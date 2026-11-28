@@ -2191,7 +2191,45 @@
 
 /* Character sits at study desk in Scene 1, steps to archery position in Scene 2 & 3, then runs to JOBS door in Scene 4 */
 #story-stage[data-scene="1"] #story-character {
-    transform: translate(45px, 10px);
+    transform: translate(34px, 8px);
+}
+
+#story-stage[data-scene="1"] #story-standing-legs {
+    display: none;
+}
+
+#story-stage[data-scene="1"] #story-sitting-legs {
+    display: block;
+}
+
+#story-stage:not([data-scene="1"]) #story-standing-legs {
+    display: block;
+}
+
+#story-stage:not([data-scene="1"]) #story-sitting-legs {
+    display: none;
+}
+
+#story-stage[data-scene="1"] #story-study-arms {
+    display: block;
+    animation: studyReadingArms 2.4s ease-in-out infinite;
+}
+
+@keyframes studyReadingArms {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(1px, -2px); }
+}
+
+#story-stage[data-scene="1"] #story-shooting-arms {
+    display: none;
+}
+
+#story-stage:not([data-scene="1"]) #story-study-arms {
+    display: none;
+}
+
+#story-stage:not([data-scene="1"]) #story-shooting-arms {
+    display: block;
 }
 
 #story-stage[data-scene="2"] #story-character,
@@ -2349,15 +2387,19 @@
     100% { transform: translate(552px, 214px) rotate(12deg); opacity: 0; }
 }
 
-#story-stage[data-scene="3"] #story-guide-arrow,
-#story-stage[data-scene="4"] #story-guide-arrow {
+#story-stage[data-scene="3"] #story-guide-arrow {
     opacity: 1;
-    animation: arrowBullseyeFlight 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: arrowBullseyeFlight 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#story-stage[data-scene="4"] #story-guide-arrow {
+    opacity: 0;
 }
 
 @keyframes arrowBullseyeFlight {
     0% { transform: translate(172px, 144px) rotate(-3deg); opacity: 1; }
-    100% { transform: translate(552px, 165px) rotate(4deg); opacity: 1; }
+    92% { transform: translate(552px, 165px) rotate(4deg); opacity: 1; }
+    100% { transform: translate(552px, 165px) rotate(4deg); opacity: 0; }
 }
 
 #story-arrow-trail {
@@ -2382,26 +2424,66 @@
     opacity: 0.45;
 }
 
-/* Target-Stuck Arrows (bob with target naturally, appearing on Scene 2 misses & Scene 3 bullseye) */
+/* Target-Stuck Arrows (ZERO pre-spawning: only appear when flying arrow embeds on impact!) */
 #story-target-stuck-1,
 #story-target-stuck-2,
 #story-target-bullseye-arrow {
-    transition: opacity 0.3s ease;
+    transition: opacity 0.2s ease;
     opacity: 0;
 }
 
-#story-stage[data-scene="2"] #story-target-stuck-1,
+/* Scene 1: Completely clean target with ZERO stuck arrows */
+#story-stage[data-scene="1"] #story-target-stuck-1,
+#story-stage[data-scene="1"] #story-target-stuck-2,
+#story-stage[data-scene="1"] #story-target-bullseye-arrow {
+    opacity: 0 !important;
+}
+
+/* Scene 2: Arrow 1 embeds on shot 1 landing (35%); Arrow 2 embeds on shot 2 landing (85%) */
+#story-stage[data-scene="2"] #story-target-stuck-1 {
+    animation: stuckArrow1Impact 2.3s ease infinite;
+}
+
 #story-stage[data-scene="2"] #story-target-stuck-2 {
+    animation: stuckArrow2Impact 2.3s ease infinite;
+}
+
+#story-stage[data-scene="2"] #story-target-bullseye-arrow {
+    opacity: 0 !important;
+}
+
+@keyframes stuckArrow1Impact {
+    0%, 33% { opacity: 0; transform: translate(-28px, -20px) rotate(14deg) scale(0.5); }
+    36%, 100% { opacity: 1; transform: translate(-28px, -20px) rotate(14deg) scale(1); }
+}
+
+@keyframes stuckArrow2Impact {
+    0%, 82% { opacity: 0; transform: translate(-26px, 22px) rotate(-10deg) scale(0.5); }
+    86%, 100% { opacity: 1; transform: translate(-26px, 22px) rotate(-10deg) scale(1); }
+}
+
+/* Scene 3 & 4: Bullseye arrow embeds at 0.5s upon landing, alongside previous attempts */
+#story-stage[data-scene="3"] #story-target-stuck-1,
+#story-stage[data-scene="4"] #story-target-stuck-1 {
     opacity: 1;
 }
 
-#story-stage[data-scene="3"] #story-target-stuck-1,
 #story-stage[data-scene="3"] #story-target-stuck-2,
-#story-stage[data-scene="3"] #story-target-bullseye-arrow,
-#story-stage[data-scene="4"] #story-target-stuck-1,
-#story-stage[data-scene="4"] #story-target-stuck-2,
+#story-stage[data-scene="4"] #story-target-stuck-2 {
+    opacity: 1;
+}
+
+#story-stage[data-scene="3"] #story-target-bullseye-arrow {
+    animation: bullseyeHitImpact 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 #story-stage[data-scene="4"] #story-target-bullseye-arrow {
     opacity: 1;
+}
+
+@keyframes bullseyeHitImpact {
+    0%, 75% { opacity: 0; transform: translate(0, 0) rotate(2deg) scale(0.4); }
+    80%, 100% { opacity: 1; transform: translate(0, 0) rotate(2deg) scale(1); }
 }
 
 @media (max-width: 768px) {
