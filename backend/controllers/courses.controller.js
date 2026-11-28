@@ -24,11 +24,26 @@ function getCoursesList(req, res, query = {}) {
             courses = courses.filter(c => c.level && c.level.toLowerCase() === query.level.toLowerCase());
         }
         if (query.q) {
-            const term = query.q.toLowerCase();
-            courses = courses.filter(c =>
-                c.title.toLowerCase().includes(term) ||
-                (c.institution && c.institution.toLowerCase().includes(term))
-            );
+            const term = query.q.trim().toLowerCase();
+            const isAi = (term === 'ai');
+            courses = courses.filter(c => {
+                const title = (c.title || '').toLowerCase();
+                const provider = (c.provider || c.institution || '').toLowerCase();
+                const desc = (c.description || '').toLowerCase();
+                const track = (c.track || '').toLowerCase();
+                const skills = (c.skills || []).join(' ').toLowerCase();
+
+                if (isAi) {
+                    return /\bai\b/.test(title) || /\bai\b/.test(desc) || /\bai\b/.test(skills) ||
+                           title.includes('artificial intelligence') || desc.includes('artificial intelligence') ||
+                           title.includes('deep learning') || title.includes('machine learning') ||
+                           track.includes('ai') || title.includes('langchain') || title.includes('neural');
+                }
+
+                const tokens = term.split(/\s+/).filter(Boolean);
+                const hay = [title, provider, desc, track, skills].join(' ');
+                return tokens.every(tok => hay.includes(tok));
+            });
         }
 
         return sendJSON(res, 200, {
