@@ -131,7 +131,25 @@
             </aside>
 
             <section aria-label="Catalog Results">
-                <div class="explore-results-grid" id="explore-results-grid"></div>
+                <!-- Action Bar: Results Count + Layout Switcher -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.15rem; flex-wrap: wrap; gap: 0.75rem;">
+                    <div id="explore-count-label" style="font-size: 0.9rem; color: var(--color-muted-foreground); font-weight: 500;">
+                        Showing catalog results...
+                    </div>
+                    <div class="layout-toggle-group" aria-label="View Mode">
+                        <button type="button" class="layout-toggle-btn active" data-layout="grid" onclick="setExploreLayout('grid', this)" title="Grid View (Square Cards / كروت مربعة)" aria-label="Grid View">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                        </button>
+                        <button type="button" class="layout-toggle-btn" data-layout="list" onclick="setExploreLayout('list', this)" title="List View (Horizontal Rows / صفوف بالعرض)" aria-label="List View">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                        </button>
+                        <button type="button" class="layout-toggle-btn" data-layout="compact" onclick="setExploreLayout('compact', this)" title="Compact View (Dense Cards / بطاقات بالطول)" aria-label="Compact View">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="4" height="18" x="4" y="3" rx="1"/><rect width="4" height="18" x="10" y="3" rx="1"/><rect width="4" height="18" x="16" y="3" rx="1"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="explore-results-grid layout-grid" id="explore-results-grid"></div>
                 <!-- Interactive High-Performance Pagination & Count Summary -->
                 <nav id="explore-pagination-wrap" class="explore-pagination-container" aria-label="Catalog Pagination"></nav>
             </section>
@@ -200,6 +218,51 @@
         const ITEMS_PER_PAGE = 12;
         let currentPage = 1;
         let currentFilteredResults = [];
+        let currentLayout = localStorage.getItem('hyt_explore_layout') || 'grid';
+
+        function setExploreLayout(layout, btn) {
+            currentLayout = layout;
+            localStorage.setItem('hyt_explore_layout', layout);
+            const grid = document.getElementById('explore-results-grid');
+            if (grid) {
+                grid.classList.remove('layout-grid', 'layout-list', 'layout-compact');
+                grid.classList.add(`layout-${layout}`);
+            }
+            document.querySelectorAll('.layout-toggle-btn').forEach(b => b.classList.remove('active'));
+            if (btn) {
+                btn.classList.add('active');
+            } else {
+                const targetBtn = document.querySelector(`.layout-toggle-btn[data-layout="${layout}"]`);
+                if (targetBtn) targetBtn.classList.add('active');
+            }
+        }
+
+        function getCardLogoSrc(provider) {
+            if (!provider) return null;
+            const p = provider.toLowerCase();
+            if (p.includes('google')) return '../assets/logos/google-cloud-icon-logo.svg';
+            if (p.includes('microsoft')) return '../assets/logos/microsoft-logo.svg';
+            if (p.includes('cisco')) return '../assets/logos/cisco-logo.svg';
+            if (p.includes('ibm')) return '../assets/logos/ibm-logo.svg';
+            if (p.includes('harvard') || p.includes('cs50')) return '../assets/logos/harvard-university-logo-horizontal.svg';
+            if (p.includes('stanford')) return '../assets/logos/stanford-university-logo.svg';
+            if (p.includes('mit')) return '../assets/logos/mit-logo-horizontal.svg';
+            if (p.includes('aws') || p.includes('amazon')) return '../assets/logos/aws-logo.svg';
+            if (p.includes('deeplearning')) return '../assets/logos/dlai-logo.webp';
+            if (p.includes('wharton')) return '../assets/logos/wharton-logo.svg';
+            if (p.includes('yale')) return '../assets/logos/yale logo.jpg';
+            if (p.includes('delft')) return '../assets/logos/TU delft logo.jpg';
+            if (p.includes('vodafone')) return '../assets/logos/vodafone-icon.svg';
+            if (p.includes('iti')) return '../assets/logos/iti-logo-text.png';
+            if (p.includes('valeo')) return '../assets/logos/valeo logo.png';
+            if (p.includes('fawry')) return '../assets/logos/fawry-Logo.webp';
+            if (p.includes('siemens')) return '../assets/logos/siemens-energy-logo.png';
+            if (p.includes('shalakany')) return '../assets/logos/Shalakany Law Office-Logo-SLOLex.png';
+            if (p.includes('ey') || p.includes('pwc')) return '../assets/logos/pwc-logo.svg';
+            if (p.includes('coursera')) return '../assets/logos/coursera-logo.svg';
+            if (p.includes('edx')) return '../assets/logos/edx-logo.svg';
+            return null;
+        }
 
         function goToExplorePage(p) {
             currentPage = Math.max(1, p);
@@ -251,14 +314,24 @@
                 if (platform !== 'all' && item._platform !== platform) return false;
                 if (level !== 'all' && item._level !== level) return false;
                 if (q) {
-                    const hay = [
-                        item.title,
-                        item.provider,
-                        item.platform,
-                        item.description,
-                        ...(item.skills || [])
-                    ].join(' ').toLowerCase();
-                    if (!hay.includes(q)) return false;
+                    const isAi = (q === 'ai');
+                    const title = (item.title || '').toLowerCase();
+                    const provider = (item.provider || '').toLowerCase();
+                    const platform = (item._platform || item.platform || '').toLowerCase();
+                    const desc = (item.description || '').toLowerCase();
+                    const track = (item.track || '').toLowerCase();
+                    const skills = (item.skills || []).join(' ').toLowerCase();
+
+                    if (isAi) {
+                        return /\bai\b/.test(title) || /\bai\b/.test(desc) || /\bai\b/.test(skills) ||
+                               title.includes('artificial intelligence') || desc.includes('artificial intelligence') ||
+                               title.includes('deep learning') || title.includes('machine learning') ||
+                               track.includes('ai') || title.includes('langchain') || title.includes('neural');
+                    }
+
+                    const tokens = q.split(/\s+/).filter(Boolean);
+                    const hay = [title, provider, platform, desc, track, skills].join(' ');
+                    return tokens.every(tok => hay.includes(tok));
                 }
                 return true;
             });
@@ -313,12 +386,16 @@
                 const detailsUrl = `details.html?type=${item._kind}&id=${encodeURIComponent(item.id)}`;
                 const badgeText = isCourse ? '100% FREE' : 'INTERNSHIP';
                 const badgeBg = isCourse ? 'rgba(16, 185, 129, 0.92)' : 'rgba(14, 165, 233, 0.92)';
+                const logoSrc = getCardLogoSrc(item.provider);
+                const logoImgHtml = logoSrc
+                    ? `<img src="${logoSrc}" alt="${item.provider}" style="width: 17px; height: 17px; object-fit: contain; margin-right: 5px; vertical-align: middle; display: inline-block;">`
+                    : '';
 
                 return `
                     <article class="cc-card">
                         <div class="cc-card-thumb">
                             <img src="${item.thumbnail || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&auto=format&fit=crop&q=80'}" alt="${item.title}" loading="lazy">
-                            <span class="cc-provider-pill">${item.provider}</span>
+                            <span class="cc-provider-pill" style="display: inline-flex; align-items: center;">${logoImgHtml}<span>${item.provider}</span></span>
                             <span class="cc-free-pill" style="background: ${badgeBg};">${badgeText}</span>
                         </div>
                         <div class="cc-card-body">
@@ -391,6 +468,7 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             if (window.HYT_CATALOG) window.HYT_CATALOG.renderHeaderAuth('subpage-auth-actions');
+            setExploreLayout(currentLayout);
             const params = new URLSearchParams(window.location.search);
             const qParam = params.get('q');
             const facParam = params.get('faculty');

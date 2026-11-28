@@ -629,6 +629,21 @@ Claude and autonomous AI agents working in this repository MUST leverage the cur
   - **Active Corporate Internships & Distinct Topic-Matched Thumbnails (`frontend/js/opportunities.js`, `database/nosql/opportunities.json`, `scripts/generate-250-courses.js`, `database/nosql/courses-catalog.json`, `frontend/js/catalog-store.js`):** Added 4 active 2027 internships (Google, Microsoft, Siemens Energy, EY). Overhauled course generator with curated topic-specific, authentic high-resolution photography, replacing repeating thumbnails with unique, topic-relevant imagery across all 255 courses.
   - **Verification:** 100% compliance across `npm test` (all 9 E2E sections, backend modular API, hybrid SQL/NoSQL databases) and `tests/test-9-screens-journey.spec.js` (9-screen journey, responsive mobile/desktop, zero overflow).
 
+### 🟢 US54: UI Polish, Favorites Full-Card, Layout Switcher & K8s Architecture Setup (2026-11-28 22:50 UTC+2)
+
+- **Issue:** #153 (US54)
+- **Deliverables:**
+  - **Transparent Preloader Branding (`frontend/css/style.css`):** Removed white box container, borders, padding, and background card from `.hyt-preloader-card` so the slanted 'H' logo and orbiting arrow float completely transparently on the blurred background without any boxed appearance or text labels.
+  - **Identical Rich Card Design in Profile Favorites (`frontend/pages/profile.html`):** Overhauled the Saved Favorites tab to render full, beautiful `.cc-card` components identical to Explore and Home (with thumbnail media, provider logo pill, rating, free badge, level, title, description, skills chips, and interactive bookmark button).
+  - **Persistent Bookmark Status on Home & Explore (`frontend/index.html`, `frontend/js/opportunities.js`):** Connected course and opportunity card rendering directly with `HYT_CATALOG.isFavorite()`. Bookmarking any item preserves the `.active` state, amber highlight (`#F59E0B`), and filled ribbon icon seamlessly on reload or navigation back to Home.
+  - **Class Central Style Multi-Layout Switcher (`frontend/pages/explore.html`, `frontend/css/screens.css`):** Implemented view-mode toggle (Grid / مربع, Horizontal List / بالعرض, and Compact Density / بالطول) with `localStorage` persistence, responsive mobile stacking, and smooth transitions.
+  - **Smart Token & AI Keyword Search (`frontend/pages/explore.html`, `backend/controllers/courses.controller.js`, `backend/controllers/opportunities.controller.js`):** Upgraded search matching so queries like `AI`, `ML`, `Python`, etc., intelligently search across title, description, skills, track, and provider.
+  - **Authentic Partner Logos Integration (`frontend/assets/logos/`, `frontend/pages/explore.html`, `frontend/js/opportunities.js`):** Linked verified SVG and PNG logos (Google, Microsoft, Cisco, IBM, Harvard, MIT, Stanford, AWS, DLAI, Fawry, Valeo, ITI, Siemens Energy, PwC/EY, Vodafone) into card headers.
+  - **Docker & Kubernetes Orchestration (`docker-compose.yml`, `Dockerfile`, `backend/Dockerfile`, `k8s/`):** Created full-stack container orchestration covering frontend Nginx, Node.js backend, hybrid MySQL relational DB, MongoDB NoSQL catalog, and reverse API ingestion worker, with 8 Kubernetes manifests (`00-namespace.yaml` through `07-ingestion-cronjob.yaml`).
+  - **Deterministic Reverse API Engineering Pipeline (`scripts/ingestion/`):** Built non-AI autonomous ingestion engine mapping public Coursera, edX, and Class Central catalog endpoints with automated deadline expiration worker.
+  - **Verification:** 100% compliance across `npm test` and `tests/test-9-screens-journey.spec.js` (9-screen journey, responsive layouts, zero console errors).
+
+
 
 
 
