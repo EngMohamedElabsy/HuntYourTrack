@@ -24,6 +24,68 @@
     let isPaused = false;
     let soundEnabled = false;
     let audioCtx = null;
+    let sceneTimeouts = [];
+
+    function clearSceneTimeouts() {
+        sceneTimeouts.forEach(t => clearTimeout(t));
+        sceneTimeouts = [];
+    }
+
+    function syncArrowHits(sceneNum) {
+        clearSceneTimeouts();
+        const stuck1 = document.getElementById('story-target-stuck-1');
+        const stuck2 = document.getElementById('story-target-stuck-2');
+        const bullseye = document.getElementById('story-target-bullseye-arrow');
+        const guideArrow = document.getElementById('story-guide-arrow');
+
+        if (!stuck1 || !stuck2 || !bullseye) return;
+
+        if (sceneNum === 1) {
+            // Scene 1: Completely clean target with ZERO stuck arrows
+            stuck1.style.opacity = '0';
+            stuck2.style.opacity = '0';
+            bullseye.style.opacity = '0';
+            if (guideArrow) guideArrow.style.opacity = '0';
+        } else if (sceneNum === 2) {
+            // Scene 2: Starts with zero arrows on target; arrows only appear upon flight impact
+            stuck1.style.opacity = '0';
+            stuck2.style.opacity = '0';
+            bullseye.style.opacity = '0';
+            if (guideArrow) guideArrow.style.opacity = '1';
+
+            // Shot 1 flies and embeds on outer ring at ~780ms
+            sceneTimeouts.push(setTimeout(() => {
+                stuck1.style.opacity = '1';
+                playTone(330, 0.08, 'triangle');
+            }, 780));
+
+            // Shot 2 flies and embeds on lower ring at ~1900ms
+            sceneTimeouts.push(setTimeout(() => {
+                stuck2.style.opacity = '1';
+                playTone(280, 0.08, 'triangle');
+            }, 1900));
+        } else if (sceneNum === 3) {
+            // Scene 3: Previous attempts remain; bullseye arrow is HIDDEN until flying arrow embeds!
+            stuck1.style.opacity = '1';
+            stuck2.style.opacity = '1';
+            bullseye.style.opacity = '0';
+            if (guideArrow) guideArrow.style.opacity = '1';
+
+            // Arrow flies from bow and embeds in dead-center bullseye at 480ms
+            sceneTimeouts.push(setTimeout(() => {
+                bullseye.style.opacity = '1';
+                if (guideArrow) guideArrow.style.opacity = '0';
+                playTone(587.33, 0.15, 'sine');
+                setTimeout(() => playTone(880, 0.25, 'sine'), 130);
+            }, 480));
+        } else if (sceneNum === 4) {
+            // Scene 4: All arrows stay embedded, JOBS door opens
+            stuck1.style.opacity = '1';
+            stuck2.style.opacity = '1';
+            bullseye.style.opacity = '1';
+            if (guideArrow) guideArrow.style.opacity = '0';
+        }
+    }
 
     function playTone(freq, duration, type) {
         if (!soundEnabled) return;
@@ -58,6 +120,7 @@
 
         currentScene = sceneNum;
         stage.setAttribute('data-scene', String(sceneNum));
+        syncArrowHits(sceneNum);
 
         document.querySelectorAll('.story-scene-pill').forEach(btn => {
             btn.classList.toggle('active', Number(btn.dataset.scene) === sceneNum);
