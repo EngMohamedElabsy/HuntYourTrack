@@ -20,7 +20,83 @@ if (typeof window !== 'undefined') {
     };
     window.addEventListener('scroll', handleNavScroll, { passive: true });
     handleNavScroll();
+
+    // Initialize branded rotating arrow preloader
+    window.addEventListener('DOMContentLoaded', () => {
+        createSitePreloader();
+        setTimeout(() => HYT_LOADER.hide(), 250);
+    });
 }
+
+/**
+ * HuntYourTrack - Branded Rotating Arrow Preloader (US53)
+ */
+function createSitePreloader() {
+    if (typeof document === 'undefined') return;
+    if (document.getElementById('hyt-site-preloader')) return;
+    const loader = document.createElement('div');
+    loader.id = 'hyt-site-preloader';
+    loader.className = 'hyt-preloader-backdrop';
+    loader.innerHTML = `
+        <div class="hyt-preloader-card" aria-label="Loading">
+            <svg class="hyt-preloader-svg" viewBox="0 0 64 64" fill="none">
+                <defs>
+                    <linearGradient id="loadHLeft" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#22F5EA"/>
+                        <stop offset="55%" stop-color="#06B6D4"/>
+                        <stop offset="100%" stop-color="#0284C7"/>
+                    </linearGradient>
+                    <linearGradient id="loadHRight" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#0EA5E9"/>
+                        <stop offset="50%" stop-color="#1D4ED8"/>
+                        <stop offset="100%" stop-color="#1E3A8A"/>
+                    </linearGradient>
+                    <linearGradient id="loadHArch" x1="18" y1="30" x2="46" y2="24" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#0284C7"/>
+                        <stop offset="100%" stop-color="#1D4ED8"/>
+                    </linearGradient>
+                    <linearGradient id="loadArrowGrad" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#0EA5E9"/>
+                        <stop offset="30%" stop-color="#BAE6FD"/>
+                        <stop offset="100%" stop-color="#FFFFFF"/>
+                    </linearGradient>
+                    <filter id="loadDrop" x="-12%" y="-12%" width="128%" height="128%">
+                        <feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#0B1F4D" flood-opacity="0.32"/>
+                    </filter>
+                </defs>
+                <!-- Slanted H Base -->
+                <g class="hyt-preloader-h" transform="skewX(-9) translate(8, 0)">
+                    <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#loadHLeft)"/>
+                    <path d="M12 42C16 37 21 34 24 33V48C24 52.4 20.4 56 16 56H12V42Z" fill="#0284C7" opacity="0.45"/>
+                    <path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#loadHArch)"/>
+                    <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#loadHRight)"/>
+                </g>
+                <!-- Rotating Arrow around center -->
+                <g id="hyt-preloader-arrow-rotator" class="hyt-preloader-arrow-wrap" filter="url(#loadDrop)">
+                    <path d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#loadArrowGrad)"/>
+                </g>
+            </svg>
+        </div>
+    `;
+    document.body.appendChild(loader);
+}
+
+const HYT_LOADER = {
+    show() {
+        createSitePreloader();
+        const el = document.getElementById('hyt-site-preloader');
+        if (el) {
+            el.classList.remove('hyt-loaded');
+        }
+    },
+    hide() {
+        const el = document.getElementById('hyt-site-preloader');
+        if (el) {
+            el.classList.add('hyt-loaded');
+        }
+    }
+};
+window.HYT_LOADER = HYT_LOADER;
 
 /**
  * Universal Toast Notification System

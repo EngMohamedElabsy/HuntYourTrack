@@ -479,7 +479,7 @@
         "reviewsCount": 1235,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -509,7 +509,7 @@
         "reviewsCount": 1264,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Embedded%20Systems%20%26%20IoT%20Microcontrollers",
-        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1553406830-ef2513450d76?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Embedded C",
             "ARM Cortex",
@@ -539,7 +539,7 @@
         "reviewsCount": 1293,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Global%20Supply%20Chain%20Operations",
-        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1519003722824-194d4455a60c?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Supply Chain",
             "ERP",
@@ -569,7 +569,7 @@
         "reviewsCount": 1322,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1579165466791-7881892e5804?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -599,7 +599,7 @@
         "reviewsCount": 1351,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -629,7 +629,7 @@
         "reviewsCount": 1380,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Deep%20Learning%20with%20PyTorch",
-        "thumbnail": "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PyTorch",
             "TensorFlow",
@@ -659,7 +659,7 @@
         "reviewsCount": 1409,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Electric%20Vehicle%20Battery%20Management%20(BMS)",
-        "thumbnail": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1593941707882-a5bba14938c7?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "BMS",
             "Lithium Batteries",
@@ -689,7 +689,7 @@
         "reviewsCount": 1438,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Agile%20Product%20Management%20%26%20Scrum",
-        "thumbnail": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Product Roadmap",
             "Agile/Scrum",
@@ -719,7 +719,7 @@
         "reviewsCount": 1467,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -749,7 +749,7 @@
         "reviewsCount": 1496,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -779,7 +779,7 @@
         "reviewsCount": 1525,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -809,7 +809,7 @@
         "reviewsCount": 1554,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=PLC%20Automation%20%26%20Industrial%20SCADA",
-        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563770660941-20978e870e26?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PLC Ladder Logic",
             "Siemens TIA Portal",
@@ -899,7 +899,7 @@
         "reviewsCount": 1641,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -959,7 +959,7 @@
         "reviewsCount": 1699,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=VLSI%20%26%20Digital%20ASIC%20Architecture",
-        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Verilog",
             "RTL Design",
@@ -989,7 +989,7 @@
         "reviewsCount": 1728,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Algorithmic%20Trading%20Strategies%20with%20Python",
-        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Quant Finance",
             "Pandas",
@@ -1019,7 +1019,7 @@
         "reviewsCount": 1757,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1579165466791-7881892e5804?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -1049,7 +1049,7 @@
         "reviewsCount": 1786,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -1079,7 +1079,7 @@
         "reviewsCount": 1815,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -1109,7 +1109,7 @@
         "reviewsCount": 1844,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Wind%20Turbine%20Power%20Aerodynamics",
-        "thumbnail": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Aerodynamics",
             "Blade Design",
@@ -1139,7 +1139,7 @@
         "reviewsCount": 1873,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=FinTech%20%26%20Open%20Banking%20Rails",
-        "thumbnail": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Payment Rails",
             "APIs",
@@ -1169,7 +1169,7 @@
         "reviewsCount": 1902,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -1199,7 +1199,7 @@
         "reviewsCount": 1931,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -1229,7 +1229,7 @@
         "reviewsCount": 1960,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Deep%20Learning%20with%20PyTorch",
-        "thumbnail": "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PyTorch",
             "TensorFlow",
@@ -1259,7 +1259,7 @@
         "reviewsCount": 1989,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Automotive%20AUTOSAR%20%26%20CAN%20Bus%20Protocols",
-        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "AUTOSAR",
             "CAN-bus",
@@ -1289,7 +1289,7 @@
         "reviewsCount": 2018,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Financial%20Valuation%20%26%20DCF%20Modeling",
-        "thumbnail": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Financial Modeling",
             "Excel",
@@ -1349,7 +1349,7 @@
         "reviewsCount": 2076,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -1379,7 +1379,7 @@
         "reviewsCount": 2105,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -1409,7 +1409,7 @@
         "reviewsCount": 2134,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Robotics%20Kinematics%20with%20ROS2",
-        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "ROS2",
             "Kinematics",
@@ -1439,7 +1439,7 @@
         "reviewsCount": 2163,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Global%20Supply%20Chain%20Operations",
-        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1519003722824-194d4455a60c?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Supply Chain",
             "ERP",
@@ -1469,7 +1469,7 @@
         "reviewsCount": 2192,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1579165466791-7881892e5804?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -1499,7 +1499,7 @@
         "reviewsCount": 2221,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -1529,7 +1529,7 @@
         "reviewsCount": 2250,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Deep%20Learning%20with%20PyTorch",
-        "thumbnail": "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PyTorch",
             "TensorFlow",
@@ -1559,7 +1559,7 @@
         "reviewsCount": 2279,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Solar%20Photovoltaic%20Grid%20Systems",
-        "thumbnail": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PV System Design",
             "Inverters",
@@ -1589,7 +1589,7 @@
         "reviewsCount": 2308,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Agile%20Product%20Management%20%26%20Scrum",
-        "thumbnail": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Product Roadmap",
             "Agile/Scrum",
@@ -1619,7 +1619,7 @@
         "reviewsCount": 2337,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -1649,7 +1649,7 @@
         "reviewsCount": 2366,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -1679,7 +1679,7 @@
         "reviewsCount": 2395,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -1709,7 +1709,7 @@
         "reviewsCount": 2424,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Embedded%20Systems%20%26%20IoT%20Microcontrollers",
-        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Embedded C",
             "ARM Cortex",
@@ -1799,7 +1799,7 @@
         "reviewsCount": 2511,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -1859,7 +1859,7 @@
         "reviewsCount": 2569,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Electric%20Vehicle%20Battery%20Management%20(BMS)",
-        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1558441719-aa34bbe5f347?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "BMS",
             "Lithium Batteries",
@@ -1889,7 +1889,7 @@
         "reviewsCount": 2598,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Algorithmic%20Trading%20Strategies%20with%20Python",
-        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Quant Finance",
             "Pandas",
@@ -1919,7 +1919,7 @@
         "reviewsCount": 2627,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1579165466791-7881892e5804?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -1949,7 +1949,7 @@
         "reviewsCount": 2656,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -1979,7 +1979,7 @@
         "reviewsCount": 2685,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -2009,7 +2009,7 @@
         "reviewsCount": 2714,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=PLC%20Automation%20%26%20Industrial%20SCADA",
-        "thumbnail": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PLC Ladder Logic",
             "Siemens TIA Portal",
@@ -2039,7 +2039,7 @@
         "reviewsCount": 2743,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=FinTech%20%26%20Open%20Banking%20Rails",
-        "thumbnail": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Payment Rails",
             "APIs",
@@ -2069,7 +2069,7 @@
         "reviewsCount": 2772,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -2099,7 +2099,7 @@
         "reviewsCount": 2801,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -2129,7 +2129,7 @@
         "reviewsCount": 2830,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Deep%20Learning%20with%20PyTorch",
-        "thumbnail": "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PyTorch",
             "TensorFlow",
@@ -2159,7 +2159,7 @@
         "reviewsCount": 2859,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=VLSI%20%26%20Digital%20ASIC%20Architecture",
-        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Verilog",
             "RTL Design",
@@ -2189,7 +2189,7 @@
         "reviewsCount": 2888,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Financial%20Valuation%20%26%20DCF%20Modeling",
-        "thumbnail": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Financial Modeling",
             "Excel",
@@ -2249,7 +2249,7 @@
         "reviewsCount": 2946,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -2279,7 +2279,7 @@
         "reviewsCount": 2975,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -2309,7 +2309,7 @@
         "reviewsCount": 3004,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Wind%20Turbine%20Power%20Aerodynamics",
-        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1532601224476-15c79f2f7a51?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Aerodynamics",
             "Blade Design",
@@ -2339,7 +2339,7 @@
         "reviewsCount": 3033,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Global%20Supply%20Chain%20Operations",
-        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1519003722824-194d4455a60c?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Supply Chain",
             "ERP",
@@ -2369,7 +2369,7 @@
         "reviewsCount": 3062,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1579165466791-7881892e5804?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -2399,7 +2399,7 @@
         "reviewsCount": 3091,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -2429,7 +2429,7 @@
         "reviewsCount": 3120,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Deep%20Learning%20with%20PyTorch",
-        "thumbnail": "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PyTorch",
             "TensorFlow",
@@ -2459,7 +2459,7 @@
         "reviewsCount": 3149,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Automotive%20AUTOSAR%20%26%20CAN%20Bus%20Protocols",
-        "thumbnail": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "AUTOSAR",
             "CAN-bus",
@@ -2489,7 +2489,7 @@
         "reviewsCount": 3178,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Agile%20Product%20Management%20%26%20Scrum",
-        "thumbnail": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Product Roadmap",
             "Agile/Scrum",
@@ -2519,7 +2519,7 @@
         "reviewsCount": 3207,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -2549,7 +2549,7 @@
         "reviewsCount": 3236,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -2579,7 +2579,7 @@
         "reviewsCount": 3265,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -2609,7 +2609,7 @@
         "reviewsCount": 3294,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Robotics%20Kinematics%20with%20ROS2",
-        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1535378917042-10a22c95931a?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "ROS2",
             "Kinematics",
@@ -2699,7 +2699,7 @@
         "reviewsCount": 3381,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -2759,7 +2759,7 @@
         "reviewsCount": 3439,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Solar%20Photovoltaic%20Grid%20Systems",
-        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1508873696983-2df5293cb32f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PV System Design",
             "Inverters",
@@ -2789,7 +2789,7 @@
         "reviewsCount": 3468,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Algorithmic%20Trading%20Strategies%20with%20Python",
-        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Quant Finance",
             "Pandas",
@@ -2819,7 +2819,7 @@
         "reviewsCount": 3497,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1579165466791-7881892e5804?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -2849,7 +2849,7 @@
         "reviewsCount": 3526,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -2879,7 +2879,7 @@
         "reviewsCount": 3555,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -2909,7 +2909,7 @@
         "reviewsCount": 3584,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Embedded%20Systems%20%26%20IoT%20Microcontrollers",
-        "thumbnail": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Embedded C",
             "ARM Cortex",
@@ -2939,7 +2939,7 @@
         "reviewsCount": 3613,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=FinTech%20%26%20Open%20Banking%20Rails",
-        "thumbnail": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Payment Rails",
             "APIs",
@@ -2969,7 +2969,7 @@
         "reviewsCount": 3642,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -2999,7 +2999,7 @@
         "reviewsCount": 3671,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -3029,7 +3029,7 @@
         "reviewsCount": 3700,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Deep%20Learning%20with%20PyTorch",
-        "thumbnail": "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PyTorch",
             "TensorFlow",
@@ -3059,7 +3059,7 @@
         "reviewsCount": 3729,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Electric%20Vehicle%20Battery%20Management%20(BMS)",
-        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563720223185-11003d516935?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "BMS",
             "Lithium Batteries",
@@ -3089,7 +3089,7 @@
         "reviewsCount": 3758,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Financial%20Valuation%20%26%20DCF%20Modeling",
-        "thumbnail": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Financial Modeling",
             "Excel",
@@ -3149,7 +3149,7 @@
         "reviewsCount": 3816,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -3179,7 +3179,7 @@
         "reviewsCount": 3845,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -3209,7 +3209,7 @@
         "reviewsCount": 3874,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=PLC%20Automation%20%26%20Industrial%20SCADA",
-        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PLC Ladder Logic",
             "Siemens TIA Portal",
@@ -3239,7 +3239,7 @@
         "reviewsCount": 3903,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Global%20Supply%20Chain%20Operations",
-        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1519003722824-194d4455a60c?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Supply Chain",
             "ERP",
@@ -3269,7 +3269,7 @@
         "reviewsCount": 3932,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1579165466791-7881892e5804?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -3299,7 +3299,7 @@
         "reviewsCount": 3961,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -3329,7 +3329,7 @@
         "reviewsCount": 3990,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Deep%20Learning%20with%20PyTorch",
-        "thumbnail": "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PyTorch",
             "TensorFlow",
@@ -3359,7 +3359,7 @@
         "reviewsCount": 4019,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=VLSI%20%26%20Digital%20ASIC%20Architecture",
-        "thumbnail": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Verilog",
             "RTL Design",
@@ -3389,7 +3389,7 @@
         "reviewsCount": 4048,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Agile%20Product%20Management%20%26%20Scrum",
-        "thumbnail": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Product Roadmap",
             "Agile/Scrum",
@@ -3419,7 +3419,7 @@
         "reviewsCount": 4077,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -3449,7 +3449,7 @@
         "reviewsCount": 4106,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -3479,7 +3479,7 @@
         "reviewsCount": 4135,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -3509,7 +3509,7 @@
         "reviewsCount": 4164,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Wind%20Turbine%20Power%20Aerodynamics",
-        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Aerodynamics",
             "Blade Design",
@@ -3599,7 +3599,7 @@
         "reviewsCount": 4251,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -3659,7 +3659,7 @@
         "reviewsCount": 4309,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Automotive%20AUTOSAR%20%26%20CAN%20Bus%20Protocols",
-        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "AUTOSAR",
             "CAN-bus",
@@ -3689,7 +3689,7 @@
         "reviewsCount": 4338,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Algorithmic%20Trading%20Strategies%20with%20Python",
-        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Quant Finance",
             "Pandas",
@@ -3719,7 +3719,7 @@
         "reviewsCount": 4367,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1579165466791-7881892e5804?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -3749,7 +3749,7 @@
         "reviewsCount": 4396,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -3779,7 +3779,7 @@
         "reviewsCount": 4425,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -3809,7 +3809,7 @@
         "reviewsCount": 4454,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Robotics%20Kinematics%20with%20ROS2",
-        "thumbnail": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1561557944-6e7860d1a7eb?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "ROS2",
             "Kinematics",
@@ -3839,7 +3839,7 @@
         "reviewsCount": 4483,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=FinTech%20%26%20Open%20Banking%20Rails",
-        "thumbnail": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Payment Rails",
             "APIs",
@@ -3869,7 +3869,7 @@
         "reviewsCount": 4512,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -3899,7 +3899,7 @@
         "reviewsCount": 4541,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -3929,7 +3929,7 @@
         "reviewsCount": 4570,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Deep%20Learning%20with%20PyTorch",
-        "thumbnail": "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PyTorch",
             "TensorFlow",
@@ -3959,7 +3959,7 @@
         "reviewsCount": 4599,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Solar%20Photovoltaic%20Grid%20Systems",
-        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1497440001374-f26997328c1b?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PV System Design",
             "Inverters",
@@ -3989,7 +3989,7 @@
         "reviewsCount": 4628,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Financial%20Valuation%20%26%20DCF%20Modeling",
-        "thumbnail": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Financial Modeling",
             "Excel",
@@ -4049,7 +4049,7 @@
         "reviewsCount": 4686,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -4079,7 +4079,7 @@
         "reviewsCount": 4715,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -4109,7 +4109,7 @@
         "reviewsCount": 4744,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Embedded%20Systems%20%26%20IoT%20Microcontrollers",
-        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1553406830-ef2513450d76?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Embedded C",
             "ARM Cortex",
@@ -4139,7 +4139,7 @@
         "reviewsCount": 4773,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Global%20Supply%20Chain%20Operations",
-        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1519003722824-194d4455a60c?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Supply Chain",
             "ERP",
@@ -4169,7 +4169,7 @@
         "reviewsCount": 4802,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1579165466791-7881892e5804?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -4199,7 +4199,7 @@
         "reviewsCount": 4831,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -4229,7 +4229,7 @@
         "reviewsCount": 4860,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Deep%20Learning%20with%20PyTorch",
-        "thumbnail": "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PyTorch",
             "TensorFlow",
@@ -4259,7 +4259,7 @@
         "reviewsCount": 4889,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Electric%20Vehicle%20Battery%20Management%20(BMS)",
-        "thumbnail": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1593941707882-a5bba14938c7?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "BMS",
             "Lithium Batteries",
@@ -4289,7 +4289,7 @@
         "reviewsCount": 4918,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Agile%20Product%20Management%20%26%20Scrum",
-        "thumbnail": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Product Roadmap",
             "Agile/Scrum",
@@ -4319,7 +4319,7 @@
         "reviewsCount": 4947,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -4349,7 +4349,7 @@
         "reviewsCount": 4976,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -4379,7 +4379,7 @@
         "reviewsCount": 5005,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -4409,7 +4409,7 @@
         "reviewsCount": 5034,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=PLC%20Automation%20%26%20Industrial%20SCADA",
-        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563770660941-20978e870e26?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PLC Ladder Logic",
             "Siemens TIA Portal",
@@ -4499,7 +4499,7 @@
         "reviewsCount": 5121,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -4559,7 +4559,7 @@
         "reviewsCount": 5179,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=VLSI%20%26%20Digital%20ASIC%20Architecture",
-        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Verilog",
             "RTL Design",
@@ -4589,7 +4589,7 @@
         "reviewsCount": 5208,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Algorithmic%20Trading%20Strategies%20with%20Python",
-        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Quant Finance",
             "Pandas",
@@ -4619,7 +4619,7 @@
         "reviewsCount": 5237,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1579165466791-7881892e5804?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -4649,7 +4649,7 @@
         "reviewsCount": 5266,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -4679,7 +4679,7 @@
         "reviewsCount": 5295,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -4709,7 +4709,7 @@
         "reviewsCount": 5324,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Wind%20Turbine%20Power%20Aerodynamics",
-        "thumbnail": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Aerodynamics",
             "Blade Design",
@@ -4739,7 +4739,7 @@
         "reviewsCount": 5353,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=FinTech%20%26%20Open%20Banking%20Rails",
-        "thumbnail": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Payment Rails",
             "APIs",
@@ -4769,7 +4769,7 @@
         "reviewsCount": 5382,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -4799,7 +4799,7 @@
         "reviewsCount": 5411,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -4829,7 +4829,7 @@
         "reviewsCount": 5440,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Deep%20Learning%20with%20PyTorch",
-        "thumbnail": "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PyTorch",
             "TensorFlow",
@@ -4859,7 +4859,7 @@
         "reviewsCount": 5469,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Automotive%20AUTOSAR%20%26%20CAN%20Bus%20Protocols",
-        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "AUTOSAR",
             "CAN-bus",
@@ -4889,7 +4889,7 @@
         "reviewsCount": 5498,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Financial%20Valuation%20%26%20DCF%20Modeling",
-        "thumbnail": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Financial Modeling",
             "Excel",
@@ -4949,7 +4949,7 @@
         "reviewsCount": 5556,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -4979,7 +4979,7 @@
         "reviewsCount": 5585,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -5009,7 +5009,7 @@
         "reviewsCount": 5614,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Robotics%20Kinematics%20with%20ROS2",
-        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "ROS2",
             "Kinematics",
@@ -5039,7 +5039,7 @@
         "reviewsCount": 5643,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Global%20Supply%20Chain%20Operations",
-        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1519003722824-194d4455a60c?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Supply Chain",
             "ERP",
@@ -5069,7 +5069,7 @@
         "reviewsCount": 5672,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1579165466791-7881892e5804?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -5099,7 +5099,7 @@
         "reviewsCount": 5701,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -5129,7 +5129,7 @@
         "reviewsCount": 5730,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Deep%20Learning%20with%20PyTorch",
-        "thumbnail": "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PyTorch",
             "TensorFlow",
@@ -5159,7 +5159,7 @@
         "reviewsCount": 5759,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Solar%20Photovoltaic%20Grid%20Systems",
-        "thumbnail": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PV System Design",
             "Inverters",
@@ -5189,7 +5189,7 @@
         "reviewsCount": 5788,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Agile%20Product%20Management%20%26%20Scrum",
-        "thumbnail": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Product Roadmap",
             "Agile/Scrum",
@@ -5219,7 +5219,7 @@
         "reviewsCount": 5817,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -5249,7 +5249,7 @@
         "reviewsCount": 5846,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -5279,7 +5279,7 @@
         "reviewsCount": 5875,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -5309,7 +5309,7 @@
         "reviewsCount": 5904,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Embedded%20Systems%20%26%20IoT%20Microcontrollers",
-        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Embedded C",
             "ARM Cortex",
@@ -5399,7 +5399,7 @@
         "reviewsCount": 5991,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -5459,7 +5459,7 @@
         "reviewsCount": 6049,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Electric%20Vehicle%20Battery%20Management%20(BMS)",
-        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1558441719-aa34bbe5f347?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "BMS",
             "Lithium Batteries",
@@ -5489,7 +5489,7 @@
         "reviewsCount": 6078,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Algorithmic%20Trading%20Strategies%20with%20Python",
-        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Quant Finance",
             "Pandas",
@@ -5519,7 +5519,7 @@
         "reviewsCount": 6107,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1579165466791-7881892e5804?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -5549,7 +5549,7 @@
         "reviewsCount": 6136,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -5579,7 +5579,7 @@
         "reviewsCount": 6165,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -5609,7 +5609,7 @@
         "reviewsCount": 6194,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=PLC%20Automation%20%26%20Industrial%20SCADA",
-        "thumbnail": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PLC Ladder Logic",
             "Siemens TIA Portal",
@@ -5639,7 +5639,7 @@
         "reviewsCount": 6223,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=FinTech%20%26%20Open%20Banking%20Rails",
-        "thumbnail": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Payment Rails",
             "APIs",
@@ -5669,7 +5669,7 @@
         "reviewsCount": 6252,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -5699,7 +5699,7 @@
         "reviewsCount": 6281,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -5729,7 +5729,7 @@
         "reviewsCount": 6310,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Deep%20Learning%20with%20PyTorch",
-        "thumbnail": "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PyTorch",
             "TensorFlow",
@@ -5759,7 +5759,7 @@
         "reviewsCount": 6339,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=VLSI%20%26%20Digital%20ASIC%20Architecture",
-        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Verilog",
             "RTL Design",
@@ -5789,7 +5789,7 @@
         "reviewsCount": 6368,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Financial%20Valuation%20%26%20DCF%20Modeling",
-        "thumbnail": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Financial Modeling",
             "Excel",
@@ -5849,7 +5849,7 @@
         "reviewsCount": 6426,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -5879,7 +5879,7 @@
         "reviewsCount": 6455,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -5909,7 +5909,7 @@
         "reviewsCount": 6484,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Wind%20Turbine%20Power%20Aerodynamics",
-        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1532601224476-15c79f2f7a51?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Aerodynamics",
             "Blade Design",
@@ -5939,7 +5939,7 @@
         "reviewsCount": 6513,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Global%20Supply%20Chain%20Operations",
-        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1519003722824-194d4455a60c?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Supply Chain",
             "ERP",
@@ -5969,7 +5969,7 @@
         "reviewsCount": 6542,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1579165466791-7881892e5804?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -5999,7 +5999,7 @@
         "reviewsCount": 6571,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -6029,7 +6029,7 @@
         "reviewsCount": 6600,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Deep%20Learning%20with%20PyTorch",
-        "thumbnail": "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PyTorch",
             "TensorFlow",
@@ -6059,7 +6059,7 @@
         "reviewsCount": 6629,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Automotive%20AUTOSAR%20%26%20CAN%20Bus%20Protocols",
-        "thumbnail": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "AUTOSAR",
             "CAN-bus",
@@ -6089,7 +6089,7 @@
         "reviewsCount": 6658,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Agile%20Product%20Management%20%26%20Scrum",
-        "thumbnail": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Product Roadmap",
             "Agile/Scrum",
@@ -6119,7 +6119,7 @@
         "reviewsCount": 6687,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -6149,7 +6149,7 @@
         "reviewsCount": 6716,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -6179,7 +6179,7 @@
         "reviewsCount": 6745,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -6209,7 +6209,7 @@
         "reviewsCount": 6774,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Robotics%20Kinematics%20with%20ROS2",
-        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1535378917042-10a22c95931a?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "ROS2",
             "Kinematics",
@@ -6299,7 +6299,7 @@
         "reviewsCount": 6861,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -6359,7 +6359,7 @@
         "reviewsCount": 6919,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Solar%20Photovoltaic%20Grid%20Systems",
-        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1508873696983-2df5293cb32f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PV System Design",
             "Inverters",
@@ -6389,7 +6389,7 @@
         "reviewsCount": 6948,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Algorithmic%20Trading%20Strategies%20with%20Python",
-        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Quant Finance",
             "Pandas",
@@ -6419,7 +6419,7 @@
         "reviewsCount": 6977,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1579165466791-7881892e5804?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -6449,7 +6449,7 @@
         "reviewsCount": 7006,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -6479,7 +6479,7 @@
         "reviewsCount": 7035,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -6509,7 +6509,7 @@
         "reviewsCount": 7064,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Embedded%20Systems%20%26%20IoT%20Microcontrollers",
-        "thumbnail": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Embedded C",
             "ARM Cortex",
@@ -6539,7 +6539,7 @@
         "reviewsCount": 7093,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=FinTech%20%26%20Open%20Banking%20Rails",
-        "thumbnail": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Payment Rails",
             "APIs",
@@ -6569,7 +6569,7 @@
         "reviewsCount": 7122,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -6599,7 +6599,7 @@
         "reviewsCount": 7151,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -6629,7 +6629,7 @@
         "reviewsCount": 7180,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Deep%20Learning%20with%20PyTorch",
-        "thumbnail": "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PyTorch",
             "TensorFlow",
@@ -6659,7 +6659,7 @@
         "reviewsCount": 7209,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Electric%20Vehicle%20Battery%20Management%20(BMS)",
-        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563720223185-11003d516935?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "BMS",
             "Lithium Batteries",
@@ -6689,7 +6689,7 @@
         "reviewsCount": 7238,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Financial%20Valuation%20%26%20DCF%20Modeling",
-        "thumbnail": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Financial Modeling",
             "Excel",
@@ -6749,7 +6749,7 @@
         "reviewsCount": 7296,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -6779,7 +6779,7 @@
         "reviewsCount": 825,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -6809,7 +6809,7 @@
         "reviewsCount": 854,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=PLC%20Automation%20%26%20Industrial%20SCADA",
-        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PLC Ladder Logic",
             "Siemens TIA Portal",
@@ -6839,7 +6839,7 @@
         "reviewsCount": 883,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Global%20Supply%20Chain%20Operations",
-        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1519003722824-194d4455a60c?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Supply Chain",
             "ERP",
@@ -6869,7 +6869,7 @@
         "reviewsCount": 912,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1579165466791-7881892e5804?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -6899,7 +6899,7 @@
         "reviewsCount": 941,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -6929,7 +6929,7 @@
         "reviewsCount": 970,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Deep%20Learning%20with%20PyTorch",
-        "thumbnail": "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PyTorch",
             "TensorFlow",
@@ -6959,7 +6959,7 @@
         "reviewsCount": 999,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=VLSI%20%26%20Digital%20ASIC%20Architecture",
-        "thumbnail": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Verilog",
             "RTL Design",
@@ -6989,7 +6989,7 @@
         "reviewsCount": 1028,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Agile%20Product%20Management%20%26%20Scrum",
-        "thumbnail": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Product Roadmap",
             "Agile/Scrum",
@@ -7019,7 +7019,7 @@
         "reviewsCount": 1057,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -7049,7 +7049,7 @@
         "reviewsCount": 1086,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -7079,7 +7079,7 @@
         "reviewsCount": 1115,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -7109,7 +7109,7 @@
         "reviewsCount": 1144,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Wind%20Turbine%20Power%20Aerodynamics",
-        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Aerodynamics",
             "Blade Design",
@@ -7199,7 +7199,7 @@
         "reviewsCount": 1231,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -7259,7 +7259,7 @@
         "reviewsCount": 1289,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Automotive%20AUTOSAR%20%26%20CAN%20Bus%20Protocols",
-        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "AUTOSAR",
             "CAN-bus",
@@ -7289,7 +7289,7 @@
         "reviewsCount": 1318,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Algorithmic%20Trading%20Strategies%20with%20Python",
-        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Quant Finance",
             "Pandas",
@@ -7319,7 +7319,7 @@
         "reviewsCount": 1347,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1579165466791-7881892e5804?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -7349,7 +7349,7 @@
         "reviewsCount": 1376,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -7379,7 +7379,7 @@
         "reviewsCount": 1405,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Threat%20Intelligence%20%26%20SIEM",
-        "thumbnail": "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "SIEM",
             "Splunk",
@@ -7409,7 +7409,7 @@
         "reviewsCount": 1434,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Robotics%20Kinematics%20with%20ROS2",
-        "thumbnail": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1561557944-6e7860d1a7eb?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "ROS2",
             "Kinematics",
@@ -7439,7 +7439,7 @@
         "reviewsCount": 1463,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=FinTech%20%26%20Open%20Banking%20Rails",
-        "thumbnail": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Payment Rails",
             "APIs",
@@ -7469,7 +7469,7 @@
         "reviewsCount": 1492,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Biostatistics%20%26%20Clinical%20Trial%20Design",
-        "thumbnail": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1507668077129-56e32842fceb?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Biostatistics",
             "Survival Analysis",
@@ -7499,7 +7499,7 @@
         "reviewsCount": 1521,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
@@ -7529,7 +7529,7 @@
         "reviewsCount": 1550,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Deep%20Learning%20with%20PyTorch",
-        "thumbnail": "https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PyTorch",
             "TensorFlow",
@@ -7559,7 +7559,7 @@
         "reviewsCount": 1579,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Solar%20Photovoltaic%20Grid%20Systems",
-        "thumbnail": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1497440001374-f26997328c1b?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "PV System Design",
             "Inverters",
@@ -7589,7 +7589,7 @@
         "reviewsCount": 1608,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Financial%20Valuation%20%26%20DCF%20Modeling",
-        "thumbnail": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Financial Modeling",
             "Excel",
@@ -7649,7 +7649,7 @@
         "reviewsCount": 1666,
         "language": "English",
         "enrollmentUrl": "https://www.classcentral.com/search?q=Cyber%20Law%20%26%20Digital%20Forensics%20Evidence",
-        "thumbnail": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&auto=format&fit=crop&q=80",
+        "thumbnail": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=600&auto=format&fit=crop&q=80",
         "skills": [
             "Cyber Law",
             "Forensic Evidence",
