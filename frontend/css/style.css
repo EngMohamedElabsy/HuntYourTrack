@@ -1838,4 +1838,131 @@ img {
     }
 }
 
+/* =========================================================================
+   HuntYourTrack Branded Rotating Arrow Preloader / Loading Indicator
+   ========================================================================= */
+.hyt-preloader-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-background);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.4s ease;
+}
+
+.hyt-preloader-backdrop.hyt-loaded {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.hyt-preloader-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.15rem;
+    padding: 2rem;
+    border-radius: 24px;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.12);
+    transform: scale(1);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hyt-preloader-backdrop.hyt-loaded .hyt-preloader-card {
+    transform: scale(0.92);
+}
+
+.hyt-preloader-svg {
+    width: 68px;
+    height: 68px;
+    overflow: visible;
+}
+
+.hyt-preloader-h {
+    filter: drop-shadow(0 4px 10px rgba(14, 165, 233, 0.25));
+}
+
+.hyt-preloader-arrow-wrap {
+    transform-origin: 32px 32px;
+    animation: hytArrowOrbit 1.25s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    will-change: transform;
+}
+
+.hyt-preloader-backdrop.hyt-loaded .hyt-preloader-arrow-wrap {
+    animation: none;
+    transform: rotate(0deg);
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes hytArrowOrbit {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* =========================================================================
+   YouTube-style Skeleton Shimmer Placeholders (US53)
+   ========================================================================= */
+.skeleton-card {
+    pointer-events: none;
+    border-color: var(--color-border) !important;
+}
+
+.skeleton-shimmer {
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.04) 25%,
+        rgba(255, 255, 255, 0.12) 50%,
+        rgba(255, 255, 255, 0.04) 75%
+    );
+    background-size: 200% 100%;
+    animation: skeletonShimmerAnim 1.6s ease-in-out infinite;
+    border-radius: 8px;
+}
+
+[data-theme="light"] .skeleton-shimmer {
+    background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.04) 25%,
+        rgba(0, 0, 0, 0.09) 50%,
+        rgba(0, 0, 0, 0.04) 75%
+    );
+    background-size: 200% 100%;
+}
+
+@keyframes skeletonShimmerAnim {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.skeleton-media {
+    width: 100%;
+    height: 150px;
+    border-radius: 14px 14px 0 0;
+}
+
+.skeleton-content {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.skeleton-line {
+    height: 14px;
+}
+
+
 
