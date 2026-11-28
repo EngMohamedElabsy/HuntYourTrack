@@ -132,6 +132,8 @@
 
             <section aria-label="Catalog Results">
                 <div class="explore-results-grid" id="explore-results-grid"></div>
+                <!-- Interactive High-Performance Pagination & Count Summary -->
+                <nav id="explore-pagination-wrap" class="explore-pagination-container" aria-label="Catalog Pagination"></nav>
             </section>
         </div>
     </main>
@@ -193,6 +195,17 @@
                 btn.title = added ? 'Saved to Favorites' : 'Save to Favorites';
                 btn.setAttribute('aria-label', added ? 'Saved to Favorites' : 'Save to Favorites');
             }
+        }
+
+        const ITEMS_PER_PAGE = 12;
+        let currentPage = 1;
+        let currentFilteredResults = [];
+
+        function goToExplorePage(p) {
+            currentPage = Math.max(1, p);
+            renderExploreCurrentPage();
+            const grid = document.getElementById('explore-results-grid');
+            if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         function applyExploreFilters() {
@@ -258,24 +271,43 @@
                 combined.sort((a, b) => Number(b._rating || 0) - Number(a._rating || 0));
             }
 
-            const countEl = document.getElementById('explore-count-label');
-            if (countEl) countEl.textContent = `${combined.length} results found`;
+            currentFilteredResults = combined;
+            currentPage = 1;
+            renderExploreCurrentPage();
+        }
 
+        function renderExploreCurrentPage() {
+            const store = window.HYT_CATALOG;
             const grid = document.getElementById('explore-results-grid');
-            if (!grid) return;
+            const pagWrap = document.getElementById('explore-pagination-wrap');
+            const countEl = document.getElementById('explore-count-label');
+            if (!grid || !store) return;
 
-            if (combined.length === 0) {
+            const total = currentFilteredResults.length;
+            const totalPages = Math.ceil(total / ITEMS_PER_PAGE) || 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+            const endIdx = Math.min(startIdx + ITEMS_PER_PAGE, total);
+            const pageItems = currentFilteredResults.slice(startIdx, endIdx);
+
+            if (countEl) {
+                countEl.textContent = total === 0 ? '0 results found' : `Showing ${startIdx + 1}–${endIdx} of ${total} results`;
+            }
+
+            if (total === 0) {
                 grid.innerHTML = `
                     <div class="panel" style="grid-column: 1 / -1; text-align: center; padding: 3rem 1.5rem;">
                         <h3>No matching courses or internships found</h3>
-                        <p style="color: var(--color-muted-foreground);">Try clearing one or more filters.</p>
+                        <p style="color: var(--color-muted-foreground);">Try clearing one or more filters or search terms.</p>
                         <button type="button" class="btn btn-secondary" onclick="resetExploreFilters()">Reset Filters</button>
                     </div>
                 `;
+                if (pagWrap) pagWrap.innerHTML = '';
                 return;
             }
 
-            grid.innerHTML = combined.map(item => {
+            grid.innerHTML = pageItems.map(item => {
                 const isCourse = item._kind === 'course';
                 const isFav = store.isFavorite(item._kind, item.id);
                 const detailsUrl = `details.html?type=${item._kind}&id=${encodeURIComponent(item.id)}`;
@@ -320,6 +352,41 @@
                     </article>
                 `;
             }).join('');
+
+            // Render Pagination Buttons
+            if (!pagWrap) return;
+            if (totalPages <= 1) {
+                pagWrap.innerHTML = '';
+                return;
+            }
+
+            let pageButtons = [];
+            const maxVisible = 5;
+            let startP = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+            let endP = Math.min(totalPages, startP + maxVisible - 1);
+            if (endP - startP + 1 < maxVisible) {
+                startP = Math.max(1, endP - maxVisible + 1);
+            }
+
+            for (let p = startP; p <= endP; p++) {
+                pageButtons.push(`
+                    <button type="button" class="pag-btn ${p === currentPage ? 'active' : ''}" onclick="goToExplorePage(${p})">${p}</button>
+                `);
+            }
+
+            pagWrap.innerHTML = `
+                <div class="pag-controls">
+                    <button type="button" class="pag-btn pag-nav" ${currentPage <= 1 ? 'disabled' : ''} onclick="goToExplorePage(${currentPage - 1})">
+                        ← Previous
+                    </button>
+                    ${startP > 1 ? `<button type="button" class="pag-btn" onclick="goToExplorePage(1)">1</button>${startP > 2 ? '<span class="pag-ellipsis">…</span>' : ''}` : ''}
+                    ${pageButtons.join('')}
+                    ${endP < totalPages ? `${endP < totalPages - 1 ? '<span class="pag-ellipsis">…</span>' : ''}<button type="button" class="pag-btn" onclick="goToExplorePage(${totalPages})">${totalPages}</button>` : ''}
+                    <button type="button" class="pag-btn pag-nav" ${currentPage >= totalPages ? 'disabled' : ''} onclick="goToExplorePage(${currentPage + 1})">
+                        Next →
+                    </button>
+                </div>
+            `;
         }
 
         document.addEventListener('DOMContentLoaded', () => {
