@@ -1,0 +1,100 @@
+version: '3.8'
+
+services:
+  # MySQL Relational Database (Users, Progress, RBAC, CV Metadata)
+  mysql:
+    image: mysql:8.0
+    container_name: hyt-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: huntyourtrack
+      MYSQL_USER: hyt_user
+      MYSQL_PASSWORD: hyt_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database/sql:/docker-entrypoint-initdb.d
+    networks:
+      - hyt-network
+
+  # MongoDB NoSQL Database (Courses & Internships Dynamic Catalog with TTL)
+  mongodb:
+    image: mongo:6.0
+    container_name: hyt-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: hyt_admin
+      MONGO_INITDB_ROOT_PASSWORD: hyt_mongo_password
+      MONGO_INITDB_DATABASE: huntyourtrack_catalog
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - hyt-network
+
+  # Modular Backend REST API Service
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: hyt-backend
+    restart: unless-stopped
+    depends_on:
+      - mysql
+      - mongodb
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DB: huntyourtrack
+      MYSQL_USER: hyt_user
+      MYSQL_PASSWORD: hyt_password
+      MONGO_URI: mongodb://hyt_admin:hyt_mongo_password@mongodb:27017/huntyourtrack_catalog?authSource=admin
+    ports:
+      - "3000:3000"
+    networks:
+      - hyt-network
+
+  # Ingestion & Expiration Background Worker (Reverse API Pipelines)
+  ingestion-worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: hyt-ingestion-worker
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - mongodb
+    command: ["node", "scripts/ingestion/reverse-api-ingestion.js", "--daemon"]
+    environment:
+      NODE_ENV: production
+      API_ENDPOINT: http://backend:3000/api/v1
+      SYNC_INTERVAL_HOURS: 12
+    networks:
+      - hyt-network
+
+  # Frontend Nginx Web Server
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hyt-frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    networks:
+      - hyt-network
+
+networks:
+  hyt-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
+  mongo-data:

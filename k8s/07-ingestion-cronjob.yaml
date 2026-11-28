@@ -1,0 +1,37 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: hyt-catalog-ingestion-cronjob
+  namespace: huntyourtrack
+spec:
+  schedule: "0 */6 * * *" # Run every 6 hours
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: hyt-ingestion-job
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: ingestion-worker
+              image: huntyourtrack-backend:latest
+              imagePullPolicy: IfNotPresent
+              command: ["node", "scripts/ingestion/reverse-api-ingestion.js", "--run-once"]
+              envFrom:
+                - configMapRef:
+                    name: hyt-config
+              env:
+                - name: MYSQL_USER
+                  valueFrom:
+                    secretKeyRef:
+                      name: hyt-secrets
+                      key: MYSQL_USER
+                - name: MYSQL_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: hyt-secrets
+                      key: MYSQL_PASSWORD

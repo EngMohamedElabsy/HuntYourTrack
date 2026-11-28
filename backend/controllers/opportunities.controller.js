@@ -30,12 +30,23 @@ function getOpportunitiesList(req, res, query = {}) {
             opportunities = opportunities.filter(o => o.type === query.type);
         }
         if (query.q) {
-            const term = query.q.toLowerCase();
-            opportunities = opportunities.filter(o =>
-                o.title.toLowerCase().includes(term) ||
-                o.orgName.toLowerCase().includes(term) ||
-                (o.skills && o.skills.some(s => s.toLowerCase().includes(term)))
-            );
+            const term = query.q.trim().toLowerCase();
+            const isAi = (term === 'ai');
+            opportunities = opportunities.filter(o => {
+                const title = (o.title || '').toLowerCase();
+                const org = (o.orgName || '').toLowerCase();
+                const desc = (o.description || o.desc || '').toLowerCase();
+                const skills = (o.skills || []).join(' ').toLowerCase();
+
+                if (isAi) {
+                    return /\bai\b/.test(title) || /\bai\b/.test(desc) || /\bai\b/.test(skills) ||
+                           title.includes('artificial intelligence') || desc.includes('artificial intelligence') ||
+                           title.includes('machine learning');
+                }
+                const tokens = term.split(/\s+/).filter(Boolean);
+                const hay = [title, org, desc, skills].join(' ');
+                return tokens.every(tok => hay.includes(tok));
+            });
         }
 
         return sendJSON(res, 200, {

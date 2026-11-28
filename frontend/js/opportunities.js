@@ -669,6 +669,23 @@ class OpportunitiesManager {
                         <img src="${opp.imageUrl}" alt="${title}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.parentElement.style.display='none';" />
                     </div>` : '';
 
+                const isFav = window.HYT_CATALOG ? window.HYT_CATALOG.isFavorite('internship', opp.id) : false;
+                const orgNameLower = (orgName || '').toLowerCase();
+                let orgLogoSrc = null;
+                if (orgNameLower.includes('vodafone')) orgLogoSrc = 'assets/logos/vodafone-icon.svg';
+                else if (orgNameLower.includes('iti') || orgNameLower.includes('information technology')) orgLogoSrc = 'assets/logos/iti-logo-text.png';
+                else if (orgNameLower.includes('valeo')) orgLogoSrc = 'assets/logos/valeo logo.png';
+                else if (orgNameLower.includes('fawry')) orgLogoSrc = 'assets/logos/fawry-Logo.webp';
+                else if (orgNameLower.includes('siemens')) orgLogoSrc = 'assets/logos/siemens-energy-logo.png';
+                else if (orgNameLower.includes('shalakany')) orgLogoSrc = 'assets/logos/Shalakany Law Office-Logo-SLOLex.png';
+                else if (orgNameLower.includes('google')) orgLogoSrc = 'assets/logos/google-cloud-icon-logo.svg';
+                else if (orgNameLower.includes('microsoft')) orgLogoSrc = 'assets/logos/microsoft-logo.svg';
+                else if (orgNameLower.includes('ey') || orgNameLower.includes('ernst') || orgNameLower.includes('pwc')) orgLogoSrc = 'assets/logos/pwc-logo.svg';
+
+                const logoInnerHtml = orgLogoSrc
+                    ? `<img src="${orgLogoSrc}" alt="${orgName}" style="width: 100%; height: 100%; object-fit: contain; padding: 2px;" onerror="this.outerHTML='${opp.orgLogoText || 'H'}';" />`
+                    : (opp.orgLogoText || (opp.organization ? opp.organization.charAt(0) : "H"));
+
                 return `
                     <article class="opp-card opp-card-modern tilt-target" data-faculty="${opp.facultyTrack || "general"}" data-id="${opp.id}">
                         <div>
@@ -676,7 +693,7 @@ class OpportunitiesManager {
                             <div class="opp-header-row">
                                 <div class="opp-brand-info">
                                     <div class="opp-brand-logo">
-                                        ${opp.orgLogoText || (opp.organization ? opp.organization.charAt(0) : "H")}
+                                        ${logoInnerHtml}
                                     </div>
                                     <div>
                                         <div class="opp-company-name">
@@ -742,8 +759,8 @@ class OpportunitiesManager {
                                         <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
                                     </svg>
                                 </button>
-                                <button type="button" class="btn btn-secondary bookmark-btn icon-action-btn" onclick="window.toggleBookmarkOpportunity('${opp.id}', this)" title="Save Opportunity" aria-label="Save Opportunity" style="padding: 0.45rem 0.65rem; display: inline-flex; align-items: center; justify-content: center;">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="bookmark-icon">
+                                <button type="button" class="btn btn-secondary bookmark-btn icon-action-btn ${isFav ? 'active' : ''}" onclick="window.toggleBookmarkOpportunity('${opp.id}', this)" title="${isFav ? 'Saved Opportunity' : 'Save Opportunity'}" aria-label="${isFav ? 'Saved Opportunity' : 'Save Opportunity'}" style="padding: 0.45rem 0.65rem; display: inline-flex; align-items: center; justify-content: center; ${isFav ? 'color: #F59E0B;' : ''}">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? '#F59E0B' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="bookmark-icon">
                                         <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
                                     </svg>
                                 </button>

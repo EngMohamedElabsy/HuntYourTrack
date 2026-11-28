@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hyt-config
+  namespace: huntyourtrack
+data:
+  NODE_ENV: "production"
+  PORT: "3000"
+  MYSQL_HOST: "hyt-mysql-service"
+  MYSQL_PORT: "3306"
+  MYSQL_DB: "huntyourtrack"
+  MONGO_HOST: "hyt-mongodb-service"
+  MONGO_PORT: "27017"
+  MONGO_DB: "huntyourtrack_catalog"
+  API_BASE_URL: "http://hyt-backend-service:3000/api/v1"
+  TTL_EXPIRATION_HOURS: "24"

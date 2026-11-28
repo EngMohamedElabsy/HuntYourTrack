@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: huntyourtrack
+  labels:
+    app.kubernetes.io/name: huntyourtrack
+    app.kubernetes.io/part-of: huntyourtrack-platform
