@@ -289,6 +289,73 @@
   display: block;
 }
 
+/* Catalog Pagination Controls */
+.explore-pagination-container {
+  margin-top: 2rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.pag-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  padding: 0.45rem 0.65rem;
+  border-radius: 9999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.pag-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--color-foreground);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 0.5rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.18s ease;
+}
+
+.pag-btn:hover:not(:disabled) {
+  background: var(--color-muted);
+  border-color: var(--color-border);
+  color: var(--color-primary);
+}
+
+.pag-btn.active {
+  background: var(--color-primary);
+  color: #FFFFFF !important;
+  border-color: var(--color-primary);
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+}
+
+.pag-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pag-btn.pag-nav {
+  padding: 0 0.85rem;
+  border-radius: 9999px;
+}
+
+.pag-ellipsis {
+  color: var(--color-muted-foreground);
+  font-size: 0.85rem;
+  padding: 0 0.2rem;
+}
+
 .cc-provider-pill {
   position: absolute;
   top: 0.75rem;
