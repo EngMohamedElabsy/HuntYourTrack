@@ -76,23 +76,28 @@ async function runTestSuite() {
         assert.strictEqual(corsRes.headers['access-control-allow-origin'], '*');
         console.log('  ✓ CORS middleware headers verified.');
 
-        // [3/8] Courses Modular Router & Catalog
+        // [3/8] Courses Modular Router & Catalog (Paginated)
         console.log('--- [3/8] Testing Courses Modular Router (/api/v1/courses) ---');
-        const coursesRes = await makeRequest('GET', '/api/v1/courses');
+        const coursesRes = await makeRequest('GET', '/api/v1/courses?page=1&limit=20');
         assert.strictEqual(coursesRes.status, 200);
         assert.strictEqual(coursesRes.data.success, true);
-        assert(coursesRes.data.count > 0, 'Courses count should be > 0');
+        assert.strictEqual(coursesRes.data.page, 1);
+        assert.strictEqual(coursesRes.data.limit, 20);
+        assert(coursesRes.data.total >= coursesRes.data.count, 'Total courses must be >= page count');
+        assert(coursesRes.data.count > 0 && coursesRes.data.count <= 20, 'Paginated courses count should be between 1 and 20');
 
         const trackFilterRes = await makeRequest('GET', '/api/v1/courses?track=ai-deeplearning');
         assert.strictEqual(trackFilterRes.status, 200);
         assert(trackFilterRes.data.courses.every(c => c.track === 'ai-deeplearning'));
-        console.log('  ✓ Courses router and filtering verified.');
+        console.log('  ✓ Courses router, pagination, and filtering verified.');
 
-        // [4/8] Opportunities Modular Router & Applications
+        // [4/8] Opportunities Modular Router & Applications (Paginated)
         console.log('--- [4/8] Testing Opportunities Router (/api/v1/opportunities) ---');
-        const oppsRes = await makeRequest('GET', '/api/v1/opportunities');
+        const oppsRes = await makeRequest('GET', '/api/v1/opportunities?page=1&limit=20');
         assert.strictEqual(oppsRes.status, 200);
         assert.strictEqual(oppsRes.data.success, true);
+        assert.strictEqual(oppsRes.data.page, 1);
+        assert.strictEqual(oppsRes.data.limit, 20);
         assert(oppsRes.data.count >= 5, 'Opportunities count should be >= 5 multi-faculty postings');
 
         const applyRes = await makeRequest('POST', '/api/v1/opportunities/apply', {}, {
@@ -120,13 +125,14 @@ async function runTestSuite() {
         // [6/8] Auth & RBAC Modular Controller
         console.log('--- [6/8] Testing Auth & Session Flow (/api/v1/auth) ---');
         const regRes = await makeRequest('POST', '/api/v1/auth/register', {}, {
-            email: 'newstudent@university.edu.eg',
+            email: `newstudent.${Date.now()}@university.edu.eg`,
+            password: 'StrongTestPassword2026!',
             name: 'Ali Ahmed',
             role: 'student'
         });
         assert.strictEqual(regRes.status, 201);
         assert.strictEqual(regRes.data.success, true);
-        assert(regRes.data.token.startsWith('student:'));
+        assert.strictEqual(regRes.data.token.split('.').length, 3);
 
         const meRes = await makeRequest('GET', '/api/v1/auth/me', {
             'Authorization': `Bearer ${regRes.data.token}`
