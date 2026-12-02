@@ -7,400 +7,225 @@
 
 const DEFAULT_OPPORTUNITIES = [
     {
-        id: "opp-vois-2026",
-        title: "Cloud & DevOps Summer Internship 2026",
-        titleEn: "Cloud & DevOps Summer Internship 2026",
-        orgName: "Vodafone Intelligent Solutions (_VOIS Egypt)",
-        orgNameEn: "Vodafone Intelligent Solutions (_VOIS Egypt)",
-        orgLogoText: "VO",
-        type: "Internship",
-        facultyTrack: "computing",
-        targetFaculty: "Computers & Information / Engineering",
-        targetFacultyEn: "Computers & Information / Engineering",
-        desc: "Hands-on engineering program focused on AWS/Azure, Kubernetes microservices, CI/CD automation pipelines, and enterprise reliability monitoring.",
-        descEn: "Hands-on engineering program focused on AWS/Azure, Kubernetes microservices, CI/CD automation pipelines, and enterprise reliability monitoring.",
-        imageUrl: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=600&q=80",
-        startDate: "2026-11-05",
-        endDate: "2026-12-28",
-        applyUrl: "https://careers.vodafone.com/engineering-egypt",
-        stipend: "EGP 8,500/mo",
-        stipendEn: "EGP 8,500/mo (Paid)",
-        term: "8 – 12 weeks",
-        termEn: "8 – 12 weeks",
-        location: "Smart Village, Giza",
-        locationEn: "Smart Village, Giza (Hybrid)",
-        applicantsCount: 42,
-        matchScore: 96,
-        skills: ["AWS", "Docker", "Kubernetes", "CI/CD", "Linux"],
-        requirementsEn: [
-            "Solid foundations in Linux administration and Bash scripting",
-            "Familiarity with containerization fundamentals (Docker)",
-            "Understanding of microservices and RESTful API architecture"
+        "id": "opp-microsoft-2027",
+        "title": "Microsoft Students & University Internships",
+        "titleEn": "Microsoft Students & University Internships",
+        "orgName": "Microsoft",
+        "orgNameEn": "Microsoft",
+        "orgLogoText": "MSFT",
+        "type": "Internship",
+        "facultyTrack": "computing",
+        "targetFaculty": "Computers & Information / Engineering",
+        "targetFacultyEn": "Computers & Information / Engineering",
+        "desc": "Explore global Microsoft software engineering, cloud architecture, Azure AI, and product management internships for university students.",
+        "descEn": "Explore global Microsoft software engineering, cloud architecture, Azure AI, and product management internships for university students.",
+        "imageUrl": "https://careers.microsoft.com/content/dam/microsoftcareersvnext/en/images/system-icons-do-not-delete-/fav-icon.png",
+        "startDate": "2026-12-01",
+        "endDate": "2027-03-31",
+        "applyUrl": "https://careers.microsoft.com/v2/global/en/students",
+        "stipend": "Competitive Paid Internship",
+        "stipendEn": "Competitive Paid Internship",
+        "term": "8 - 12 weeks",
+        "termEn": "8 - 12 weeks",
+        "location": "Global / Hybrid",
+        "locationEn": "Global / Hybrid",
+        "applicantsCount": 45,
+        "matchScore": 95,
+        "skills": [
+            "Azure",
+            "Python",
+            "C#",
+            "Cloud Architecture",
+            "Software Engineering"
         ],
-        benefitsEn: [
-            "Direct 1-on-1 mentorship with Senior Cloud Architects",
-            "Monthly paid stipend (EGP 8,500) & transport allowances",
-            "Official Faculty Internship Endorsement and credit hours"
+        "requirementsEn": [
+            "University student or recent graduate",
+            "Relevant academic or project background"
         ],
-        verified: true,
-        postedBy: "Vodafone Talent Acquisition"
+        "benefitsEn": [
+            "Verified official partner program",
+            "Hands-on industry mentorship"
+        ],
+        "verified": true,
+        "postedBy": "Microsoft Recruiting"
     },
     {
-        id: "opp-itida-2026",
-        title: "Full-Stack Web & AI Graduation Track",
-        titleEn: "Full-Stack Web & AI Graduation Track",
-        orgName: "ITIDA & Information Technology Institute (ITI)",
-        orgNameEn: "ITIDA & Information Technology Institute (ITI)",
-        orgLogoText: "ITI",
-        type: "Training Course",
-        facultyTrack: "computing",
-        targetFaculty: "Computers & Information / Engineering / Commerce",
-        targetFacultyEn: "Computers & Information / Engineering / Commerce",
-        desc: "Intensive 3-month accredited training path covering Next.js, Node.js, Generative AI integration, and production deployment at Smart Village tech labs.",
-        descEn: "Intensive 3-month accredited training path covering Next.js, Node.js, Generative AI integration, and production deployment at Smart Village tech labs.",
-        imageUrl: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=600&q=80",
-        startDate: "2026-11-01",
-        endDate: "2026-12-20",
-        applyUrl: "https://iti.gov.eg/tracks/fullstack-ai",
-        stipend: "100% Free Scholarship",
-        stipendEn: "Fully Sponsored (100% Free)",
-        term: "3 months",
-        termEn: "3 months intensive",
-        location: "ITI Smart Village / Alexandria Hub",
-        locationEn: "ITI Smart Village / Alexandria Hub",
-        applicantsCount: 68,
-        matchScore: 92,
-        skills: ["React", "Node.js", "Python", "Generative AI", "PostgreSQL"],
-        requirementsEn: [
-            "Good command of modern JavaScript / TypeScript fundamentals",
-            "University student (Years 3 or 4) or recent university graduate",
-            "Commitment to full-time on-site laboratory attendance"
+        "id": "opp-ibm-2027",
+        "title": "IBM Early Career & Student Internships",
+        "titleEn": "IBM Early Career & Student Internships",
+        "orgName": "IBM",
+        "orgNameEn": "IBM",
+        "orgLogoText": "IBM",
+        "type": "Internship",
+        "facultyTrack": "computing",
+        "targetFaculty": "Computers & Information / Engineering / Business",
+        "targetFacultyEn": "Computers & Information / Engineering / Business",
+        "desc": "Join IBM Research, Cloud, Quantum, and Enterprise Consulting teams for hands-on undergraduate and graduate internship programs.",
+        "descEn": "Join IBM Research, Cloud, Quantum, and Enterprise Consulting teams for hands-on undergraduate and graduate internship programs.",
+        "imageUrl": "https://www.ibm.com/content/dam/worldwide-content/creative-assets/tai/ul/g/b6/b2/2-transparent-small_chandana_hiring-process-app-steps-and-tips-page_our-steps.png/_jcr_content/renditions/cq5dam.web.1280.1280.jpeg",
+        "startDate": "2026-12-01",
+        "endDate": "2027-02-28",
+        "applyUrl": "https://www.ibm.com/careers",
+        "stipend": "Paid Internship",
+        "stipendEn": "Paid Internship",
+        "term": "8 - 12 weeks",
+        "termEn": "8 - 12 weeks",
+        "location": "Global / Hybrid",
+        "locationEn": "Global / Hybrid",
+        "applicantsCount": 45,
+        "matchScore": 95,
+        "skills": [
+            "Cloud",
+            "AI",
+            "Cybersecurity",
+            "Data Science",
+            "Consulting"
         ],
-        benefitsEn: [
-            "Government-accredited professional certification",
-            "Graduation project showcase attended by 50+ hiring tech companies",
-            "Free access to high-performance GPU clusters for AI model training"
+        "requirementsEn": [
+            "University student or recent graduate",
+            "Relevant academic or project background"
         ],
-        verified: true,
-        postedBy: "ITI Academic Council"
+        "benefitsEn": [
+            "Verified official partner program",
+            "Hands-on industry mentorship"
+        ],
+        "verified": true,
+        "postedBy": "IBM Recruiting"
     },
     {
-        id: "opp-valeo-2026",
-        title: "Embedded Systems & Automotive Software Internship",
-        titleEn: "Embedded Systems & Automotive Software Internship",
-        orgName: "Silicon Egypt & Valeo Systems",
-        orgNameEn: "Silicon Egypt & Valeo Systems",
-        orgLogoText: "VA",
-        type: "Internship",
-        facultyTrack: "engineering",
-        targetFaculty: "Engineering / Computer Science",
-        targetFacultyEn: "Engineering / Computer Science",
-        desc: "Automotive software engineering internship specializing in Embedded C/C++, AUTOSAR architecture, RTOS scheduling, and CAN-bus protocol testing.",
-        descEn: "Automotive software engineering internship specializing in Embedded C/C++, AUTOSAR architecture, RTOS scheduling, and CAN-bus protocol testing.",
-        imageUrl: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80",
-        startDate: "2026-11-10",
-        endDate: "2026-12-25",
-        applyUrl: "https://valeo.com/careers/egypt-embedded",
-        stipend: "EGP 7,500/mo",
-        stipendEn: "EGP 7,500/mo (Paid)",
-        term: "8 weeks",
-        termEn: "8 weeks",
-        location: "Smart Village, Cairo",
-        locationEn: "Smart Village, Cairo",
-        applicantsCount: 29,
-        matchScore: 94,
-        skills: ["Embedded C", "C++", "AUTOSAR", "RTOS", "CAN-bus"],
-        requirementsEn: [
-            "Strong grasp of C and basic hardware interfacing",
-            "Familiarity with microcontroller peripherals (UART, SPI, I2C, Timers)",
-            "Enrolled in Electrical, Computer Engineering, or Computer Science"
+        "id": "opp-goldman-2027",
+        "title": "Goldman Sachs Student & Summer Analyst Internships",
+        "titleEn": "Goldman Sachs Student & Summer Analyst Internships",
+        "orgName": "Goldman Sachs",
+        "orgNameEn": "Goldman Sachs",
+        "orgLogoText": "GS",
+        "type": "Internship",
+        "facultyTrack": "business",
+        "targetFaculty": "Business, Commerce & FinTech",
+        "targetFacultyEn": "Business, Commerce & FinTech",
+        "desc": "Summer analyst and engineering internship opportunities across investment banking, quantitative finance, risk, and FinTech.",
+        "descEn": "Summer analyst and engineering internship opportunities across investment banking, quantitative finance, risk, and FinTech.",
+        "imageUrl": "https://www.goldmansachs.com/images/defaults/3x2.jpg",
+        "startDate": "2026-12-01",
+        "endDate": "2027-02-20",
+        "applyUrl": "https://www.goldmansachs.com/careers/students",
+        "stipend": "Paid Summer Analyst",
+        "stipendEn": "Paid Summer Analyst",
+        "term": "10 weeks",
+        "termEn": "10 weeks",
+        "location": "Global Financial Hubs",
+        "locationEn": "Global Financial Hubs",
+        "applicantsCount": 45,
+        "matchScore": 95,
+        "skills": [
+            "Financial Modeling",
+            "Quantitative Finance",
+            "Excel",
+            "Python",
+            "Valuation"
         ],
-        benefitsEn: [
-            "Hands-on work on electronic control units (ECU) for tier-1 cars",
-            "Fast-track full-time employment offer upon graduation",
-            "Direct sponsorship for your academic graduation project"
+        "requirementsEn": [
+            "University student or recent graduate",
+            "Relevant academic or project background"
         ],
-        verified: true,
-        postedBy: "Valeo Egypt Tech Hub"
+        "benefitsEn": [
+            "Verified official partner program",
+            "Hands-on industry mentorship"
+        ],
+        "verified": true,
+        "postedBy": "Goldman Sachs Recruiting"
     },
     {
-        id: "opp-fawry-2026",
-        title: "FinTech Software Engineering & Financial Systems",
-        titleEn: "FinTech Software Engineering & Financial Systems",
-        orgName: "Fawry Banking & Electronic Payments",
-        orgNameEn: "Fawry Banking & Electronic Payments",
-        orgLogoText: "FW",
-        type: "Internship",
-        facultyTrack: "business",
-        targetFaculty: "Business & Commerce / Computers & Information",
-        targetFacultyEn: "Business & Commerce / Computers & Information",
-        desc: "Build next-generation digital payment rails, micro-lending platforms, and secure transaction ledgers handling 5M+ daily transactions.",
-        descEn: "Build next-generation digital payment rails, micro-lending platforms, and secure transaction ledgers handling 5M+ daily transactions.",
-        imageUrl: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=600&q=80",
-        startDate: "2026-11-04",
-        endDate: "2026-12-30",
-        applyUrl: "https://fawry.com/careers/internships",
-        stipend: "EGP 6,000/mo",
-        stipendEn: "EGP 6,000/mo (Paid)",
-        term: "10 weeks",
-        termEn: "10 weeks",
-        location: "New Cairo, Egypt",
-        locationEn: "New Cairo, Egypt (Hybrid)",
-        applicantsCount: 35,
-        matchScore: 89,
-        skills: ["Financial Modeling", "SQL", "Payment Gateways", "Java", "Excel"],
-        requirementsEn: [
-            "Understanding of financial accounting and banking concepts",
-            "Working knowledge of SQL databases and transaction integrity",
-            "Strong numerical aptitude and analytical problem-solving skills"
+        "id": "opp-who-2027",
+        "title": "World Health Organization (WHO) Internship Programme",
+        "titleEn": "World Health Organization (WHO) Internship Programme",
+        "orgName": "World Health Organization",
+        "orgNameEn": "World Health Organization",
+        "orgLogoText": "WHO",
+        "type": "Internship",
+        "facultyTrack": "science",
+        "targetFaculty": "Science, Bioinformatics & Public Health",
+        "targetFacultyEn": "Science, Bioinformatics & Public Health",
+        "desc": "Gain practical experience in public health, epidemiology, bioinformatics, and global health policy with WHO technical teams.",
+        "descEn": "Gain practical experience in public health, epidemiology, bioinformatics, and global health policy with WHO technical teams.",
+        "imageUrl": "https://cdn.who.int/media/images/default-source/careers/dr-tedros-and-interns-1280x800.tmb-1200v.jpg?sfvrsn=898f40fa_12",
+        "startDate": "2026-12-01",
+        "endDate": "2027-04-30",
+        "applyUrl": "https://www.who.int/careers/internship-programme",
+        "stipend": "WHO Stipend & Health Insurance",
+        "stipendEn": "WHO Stipend & Health Insurance",
+        "term": "6 - 24 weeks",
+        "termEn": "6 - 24 weeks",
+        "location": "Geneva & Regional Offices",
+        "locationEn": "Geneva & Regional Offices",
+        "applicantsCount": 45,
+        "matchScore": 95,
+        "skills": [
+            "Bioinformatics",
+            "Biostatistics",
+            "Public Health",
+            "Data Analysis",
+            "Research"
         ],
-        benefitsEn: [
-            "Real-world exposure to financial compliance (PCI-DSS)",
-            "Paid monthly stipend and flexible working hours",
-            "Opportunity to secure an Associate Financial Analyst role"
+        "requirementsEn": [
+            "University student or recent graduate",
+            "Relevant academic or project background"
         ],
-        verified: true,
-        postedBy: "Fawry Engineering Campus"
+        "benefitsEn": [
+            "Verified official partner program",
+            "Hands-on industry mentorship"
+        ],
+        "verified": true,
+        "postedBy": "World Health Organization Recruiting"
     },
     {
-        id: "opp-bio-2026",
-        title: "Healthcare Bioinformatics & Genomic Analysis Track",
-        titleEn: "Healthcare Bioinformatics & Genomic Analysis Track",
-        orgName: "Damanhour Faculty of Science & AI Research Labs",
-        orgNameEn: "Damanhour Faculty of Science & AI Research Labs",
-        orgLogoText: "DM",
-        type: "Training Course",
-        facultyTrack: "science",
-        targetFaculty: "Science / Computers & Information",
-        targetFacultyEn: "Science / Computers & Information",
-        desc: "Advanced computational biology program applying deep learning algorithms to DNA sequencing, molecular modeling, and disease biomarker discovery.",
-        descEn: "Advanced computational biology program applying deep learning algorithms to DNA sequencing, molecular modeling, and disease biomarker discovery.",
-        imageUrl: "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=600&q=80",
-        startDate: "2026-11-06",
-        endDate: "2027-01-10",
-        applyUrl: "https://damanhour.edu.eg/science-bio-fellowship",
-        stipend: "Academic Grant",
-        stipendEn: "Academic Grant & Lab Endorsement",
-        term: "8 weeks",
-        termEn: "8 weeks",
-        location: "Damanhour University Science Complex",
-        locationEn: "Damanhour University Science Complex",
-        applicantsCount: 19,
-        matchScore: 91,
-        skills: ["Biotech/PCR", "Bioinformatics", "Python", "Data Analysis", "Genomics"],
-        requirementsEn: [
-            "Foundational understanding of molecular biology or genetics",
-            "Basic experience with Python data manipulation (NumPy/Pandas)",
-            "Enrolled in Faculty of Science or Computers & AI"
+        "id": "opp-mlh-2027",
+        "title": "MLH Fellowship & Open-Source Engineering Seasons",
+        "titleEn": "MLH Fellowship & Open-Source Engineering Seasons",
+        "orgName": "Major League Hacking (MLH)",
+        "orgNameEn": "Major League Hacking (MLH)",
+        "orgLogoText": "MLH",
+        "type": "Training Course",
+        "facultyTrack": "computing",
+        "targetFaculty": "Computers & Information / Engineering",
+        "targetFacultyEn": "Computers & Information / Engineering",
+        "desc": "Remote software engineering and open-source fellowship collaborating with global maintainers on production repositories.",
+        "descEn": "Remote software engineering and open-source fellowship collaborating with global maintainers on production repositories.",
+        "imageUrl": "https://assets.mlh.io/cms/mlhcomsocialog_a35a275889.png",
+        "startDate": "2026-12-01",
+        "endDate": "2027-03-10",
+        "applyUrl": "https://www.mlh.com/seasons/2026/events",
+        "stipend": "Need-Based Educational Stipend",
+        "stipendEn": "Need-Based Educational Stipend",
+        "term": "12 weeks",
+        "termEn": "12 weeks",
+        "location": "Remote (Global)",
+        "locationEn": "Remote (Global)",
+        "applicantsCount": 45,
+        "matchScore": 95,
+        "skills": [
+            "Open Source",
+            "JavaScript",
+            "Python",
+            "Git",
+            "Full-Stack Web"
         ],
-        benefitsEn: [
-            "Co-authorship on peer-reviewed scientific publications",
-            "Access to specialized PCR and bioinformatics computational clusters",
-            "Dean Recommendation for postgraduate scholarships"
+        "requirementsEn": [
+            "University student or recent graduate",
+            "Relevant academic or project background"
         ],
-        verified: true,
-        postedBy: "Scientific Research Council"
-    },
-    {
-        id: "opp-law-2026",
-        title: "Intellectual Property & Digital Rights Legal Fellowship",
-        titleEn: "Intellectual Property & Digital Rights Legal Fellowship",
-        orgName: "Cairo Commercial Law & Arbitration Consortium",
-        orgNameEn: "Cairo Commercial Law & Arbitration Consortium",
-        orgLogoText: "LAW",
-        type: "Training Course",
-        facultyTrack: "law",
-        targetFaculty: "Law & Legal Studies",
-        targetFacultyEn: "Law & Legal Studies",
-        desc: "Comprehensive practical fellowship on technology licensing, cyber law compliance, international trade arbitration, and SaaS trademark protection.",
-        descEn: "Comprehensive practical fellowship on technology licensing, cyber law compliance, international trade arbitration, and SaaS trademark protection.",
-        imageUrl: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=600&q=80",
-        startDate: "2026-11-03",
-        endDate: "2027-01-15",
-        applyUrl: "https://cairo-arbitration.org/fellowship",
-        stipend: "Accredited Fellowship",
-        stipendEn: "Certified Fellowship & Arbitration Hours",
-        term: "6 weeks",
-        termEn: "6 weeks",
-        location: "Zamalek, Cairo (Hybrid)",
-        locationEn: "Zamalek, Cairo (Hybrid)",
-        applicantsCount: 16,
-        matchScore: 88,
-        skills: ["Intellectual Property", "Commercial Arbitration", "Contract Law", "Legal Tech"],
-        requirementsEn: [
-            "Student at Faculty of Law (Years 3 or 4) or Law Graduate",
-            "Demonstrated interest in Intellectual Property & Tech Regulation",
-            "Proficiency in Arabic legal drafting and contract review"
+        "benefitsEn": [
+            "Verified official partner program",
+            "Hands-on industry mentorship"
         ],
-        benefitsEn: [
-            "Hands-on moot arbitration trials under leading commercial judges",
-            "Accredited Commercial Arbitration Certificate",
-            "Exclusive network connection to major corporate legal departments"
-        ],
-        verified: true,
-        postedBy: "Commercial Arbitration Board"
-    },
-    {
-        id: "opp-google-2027",
-        title: "Software Engineering & AI Summer Internship 2027",
-        titleEn: "Software Engineering & AI Summer Internship 2027",
-        orgName: "Google Egypt",
-        orgNameEn: "Google Egypt",
-        orgLogoText: "GOOG",
-        type: "Internship",
-        facultyTrack: "computing",
-        targetFaculty: "Computers & Information / Engineering",
-        targetFacultyEn: "Computers & Information / Engineering",
-        desc: "Design and implement scalable distributed systems, ML recommendation engines, and high-performance search infrastructure with Google engineers.",
-        descEn: "Design and implement scalable distributed systems, ML recommendation engines, and high-performance search infrastructure with Google engineers.",
-        imageUrl: "https://images.unsplash.com/photo-1572021335469-31706a17aaef?auto=format&fit=crop&w=600&q=80",
-        startDate: "2026-12-01",
-        endDate: "2027-02-15",
-        applyUrl: "https://careers.google.com/jobs/results/?location=Egypt",
-        stipend: "EGP 12,500/mo",
-        stipendEn: "EGP 12,500/mo (Paid)",
-        term: "10 – 12 weeks",
-        termEn: "10 – 12 weeks",
-        location: "New Cairo, Egypt (Hybrid)",
-        locationEn: "New Cairo, Egypt (Hybrid)",
-        applicantsCount: 78,
-        matchScore: 97,
-        skills: ["Algorithms", "Python", "C++", "Distributed Systems", "Machine Learning"],
-        requirementsEn: [
-            "Strong foundation in Data Structures, Algorithms, and System Design",
-            "Proficiency in one or more: Python, C++, Go, or Java",
-            "Enrolled in a Bachelor's degree in Computer Science or related engineering field"
-        ],
-        benefitsEn: [
-            "1-on-1 mentorship with Staff Google Software Engineers",
-            "Housing allowance and competitive monthly stipend",
-            "Direct pipeline to full-time Associate Software Engineer offers"
-        ],
-        verified: true,
-        postedBy: "Google Student Programs"
-    },
-    {
-        id: "opp-microsoft-2027",
-        title: "Cloud Solutions Architecture & Azure AI Intern",
-        titleEn: "Cloud Solutions Architecture & Azure AI Intern",
-        orgName: "Microsoft Egypt",
-        orgNameEn: "Microsoft Egypt",
-        orgLogoText: "MSFT",
-        type: "Internship",
-        facultyTrack: "computing",
-        targetFaculty: "Computers & Information / Engineering",
-        targetFacultyEn: "Computers & Information / Engineering",
-        desc: "Build next-generation enterprise AI solutions using Azure OpenAI, cloud container apps, and zero-trust security architecture.",
-        descEn: "Build next-generation enterprise AI solutions using Azure OpenAI, cloud container apps, and zero-trust security architecture.",
-        imageUrl: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=600&q=80",
-        startDate: "2026-12-05",
-        endDate: "2027-02-28",
-        applyUrl: "https://careers.microsoft.com/",
-        stipend: "EGP 11,000/mo",
-        stipendEn: "EGP 11,000/mo (Paid)",
-        term: "8 – 10 weeks",
-        termEn: "8 – 10 weeks",
-        location: "Smart Village, Giza",
-        locationEn: "Smart Village, Giza",
-        applicantsCount: 52,
-        matchScore: 94,
-        skills: ["Azure", "C#", "Python", "Cloud Architecture", "Generative AI"],
-        requirementsEn: [
-            "Familiarity with cloud concepts, networking, and virtualization",
-            "Hands-on coding experience in Python, C#, or TypeScript",
-            "Passionate about enterprise Generative AI adoption"
-        ],
-        benefitsEn: [
-            "Microsoft Certified Professional (MCP) exam vouchers included",
-            "Access to Microsoft high-performance computing clusters",
-            "Graduation project technical sponsorship"
-        ],
-        verified: true,
-        postedBy: "Microsoft University Recruiting"
-    },
-    {
-        id: "opp-siemens-energy-2027",
-        title: "Smart Grid & Renewable Micro-Grid Automation Intern",
-        titleEn: "Smart Grid & Renewable Micro-Grid Automation Intern",
-        orgName: "Siemens Energy Egypt",
-        orgNameEn: "Siemens Energy Egypt",
-        orgLogoText: "SE",
-        type: "Internship",
-        facultyTrack: "engineering",
-        targetFaculty: "Faculty of Engineering (Electrical & Power)",
-        targetFacultyEn: "Faculty of Engineering (Electrical & Power)",
-        desc: "Hands-on engineering placement on SCADA power control rooms, PLC ladder logic configuration, and renewable micro-grid stability simulation.",
-        descEn: "Hands-on engineering placement on SCADA power control rooms, PLC ladder logic configuration, and renewable micro-grid stability simulation.",
-        imageUrl: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=600&q=80",
-        startDate: "2026-12-10",
-        endDate: "2027-03-01",
-        applyUrl: "https://jobs.siemens-energy.com/",
-        stipend: "EGP 8,000/mo",
-        stipendEn: "EGP 8,000/mo (Paid)",
-        term: "8 weeks",
-        termEn: "8 weeks",
-        location: "Ain Sokhna / New Cairo",
-        locationEn: "Ain Sokhna / New Cairo",
-        applicantsCount: 31,
-        matchScore: 93,
-        skills: ["PLC", "SCADA", "MATLAB", "Circuit Design", "Power Systems"],
-        requirementsEn: [
-            "Undergraduate in Electrical Engineering or Mechatronics",
-            "Understanding of power distribution, relay protection, and industrial circuits",
-            "Knowledge of MATLAB / Simulink power simulation"
-        ],
-        benefitsEn: [
-            "Field access to national grid control centers",
-            "Industrial safety certification (OSHA standards)",
-            "Priority interview for Graduate Engineering Program"
-        ],
-        verified: true,
-        postedBy: "Siemens Energy Academy"
-    },
-    {
-        id: "opp-ey-2027",
-        title: "Technology Consulting & Digital Risk Advisory Intern",
-        titleEn: "Technology Consulting & Digital Risk Advisory Intern",
-        orgName: "Ernst & Young (EY)",
-        orgNameEn: "Ernst & Young (EY)",
-        orgLogoText: "EY",
-        type: "Internship",
-        facultyTrack: "business",
-        targetFaculty: "Faculty of Commerce & Business / Computers",
-        targetFacultyEn: "Faculty of Commerce & Business / Computers",
-        desc: "Evaluate IT controls, corporate governance, digital transformation strategies, and cybersecurity compliance for Fortune 500 clients.",
-        descEn: "Evaluate IT controls, corporate governance, digital transformation strategies, and cybersecurity compliance for Fortune 500 clients.",
-        imageUrl: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=600&q=80",
-        startDate: "2026-12-15",
-        endDate: "2027-03-15",
-        applyUrl: "https://careers.ey.com/",
-        stipend: "EGP 9,500/mo",
-        stipendEn: "EGP 9,500/mo (Paid)",
-        term: "10 weeks",
-        termEn: "10 weeks",
-        location: "New Cairo, Egypt",
-        locationEn: "New Cairo, Egypt",
-        applicantsCount: 44,
-        matchScore: 91,
-        skills: ["Risk Advisory", "Financial Modeling", "IT Audit", "Power BI", "Excel"],
-        requirementsEn: [
-            "Enrolled in Commerce, Business Administration, or Management Information Systems",
-            "Strong communication and business presentation skills",
-            "Basic understanding of ERP systems and financial processes"
-        ],
-        benefitsEn: [
-            "Direct engagement with executive consulting teams",
-            "Comprehensive training on international consulting methodologies",
-            "Opportunity to secure an Associate Consultant placement"
-        ],
-        verified: true,
-        postedBy: "EY MENA Campus Team"
+        "verified": true,
+        "postedBy": "Major League Hacking (MLH) Recruiting"
     }
 ];
 
 class OpportunitiesManager {
     constructor() {
-        this.storageKey = "hyt_opportunities_v5";
+        this.storageKey = "hyt_opportunities_v6";
         this.opportunities = [];
         this.facultyFilter = "all";
         this.typeFilter = "all";
@@ -441,26 +266,35 @@ class OpportunitiesManager {
     }
 
     async syncFromBackend() {
-        if (!window.HYT_API || typeof window.HYT_API.getOpportunities !== "function") return;
+        const prefix = window.location.pathname.includes("/pages/") ? "../" : "";
+        let incoming = [];
         try {
-            const res = await window.HYT_API.getOpportunities();
-            if (res && res.ok && Array.isArray(res.data) && res.data.length > 0) {
-                const byId = new Map(this.opportunities.map(o => [o.id, o]));
-                let changed = false;
-                for (const item of res.data) {
-                    if (!byId.has(item.id)) {
-                        byId.set(item.id, item);
-                        changed = true;
-                    }
-                }
-                if (changed) {
-                    this.opportunities = Array.from(byId.values());
-                    this.save();
-                    this.renderCatalog("opportunities-catalog-container");
-                }
+            const resp = await fetch(`${prefix}data/opportunities.json`);
+            if (resp.ok) {
+                const json = await resp.json();
+                if (Array.isArray(json) && json.length > 0) incoming = json;
             }
-        } catch (e) {
-            // Offline / static GitHub Pages mode uses localStorage cache gracefully
+        } catch (e) {}
+
+        if (incoming.length === 0 && window.HYT_API && typeof window.HYT_API.getOpportunities === "function") {
+            try {
+                const list = await window.HYT_API.getOpportunities();
+                if (Array.isArray(list) && list.length > 0) incoming = list;
+            } catch (e) {}
+        }
+
+        if (incoming.length > 0) {
+            this.opportunities = incoming.map(o => ({
+                ...o,
+                endDate: o.endDate || o.deadline,
+                imageUrl: o.imageUrl || o.thumbnail,
+                facultyTrack: o.facultyTrack || o.discipline || "computing",
+                type: (o.type || "internship").toLowerCase().includes("train") ? "Training Course" : "Internship"
+            }));
+            this.pruneExpired();
+            this.save();
+            this.renderCatalog("opportunities-catalog-container");
+            window.dispatchEvent(new CustomEvent("hyt:opportunitiesUpdated"));
         }
     }
 
@@ -499,26 +333,35 @@ class OpportunitiesManager {
     }
 
     async syncFromBackend() {
-        if (!window.HYT_API || typeof window.HYT_API.getOpportunities !== "function") return;
+        const prefix = window.location.pathname.includes("/pages/") ? "../" : "";
+        let incoming = [];
         try {
-            const res = await window.HYT_API.getOpportunities();
-            if (res && res.ok && Array.isArray(res.data) && res.data.length > 0) {
-                const byId = new Map(this.opportunities.map(o => [o.id, o]));
-                let changed = false;
-                for (const item of res.data) {
-                    if (!byId.has(item.id)) {
-                        byId.set(item.id, item);
-                        changed = true;
-                    }
-                }
-                if (changed) {
-                    this.opportunities = Array.from(byId.values());
-                    this.save();
-                    this.renderCatalog("opportunities-catalog-container");
-                }
+            const resp = await fetch(`${prefix}data/opportunities.json`);
+            if (resp.ok) {
+                const json = await resp.json();
+                if (Array.isArray(json) && json.length > 0) incoming = json;
             }
-        } catch (e) {
-            // Offline / static GitHub Pages mode uses localStorage cache gracefully
+        } catch (e) {}
+
+        if (incoming.length === 0 && window.HYT_API && typeof window.HYT_API.getOpportunities === "function") {
+            try {
+                const list = await window.HYT_API.getOpportunities();
+                if (Array.isArray(list) && list.length > 0) incoming = list;
+            } catch (e) {}
+        }
+
+        if (incoming.length > 0) {
+            this.opportunities = incoming.map(o => ({
+                ...o,
+                endDate: o.endDate || o.deadline,
+                imageUrl: o.imageUrl || o.thumbnail,
+                facultyTrack: o.facultyTrack || o.discipline || "computing",
+                type: (o.type || "internship").toLowerCase().includes("train") ? "Training Course" : "Internship"
+            }));
+            this.pruneExpired();
+            this.save();
+            this.renderCatalog("opportunities-catalog-container");
+            window.dispatchEvent(new CustomEvent("hyt:opportunitiesUpdated"));
         }
     }
 
@@ -670,21 +513,11 @@ class OpportunitiesManager {
                     </div>` : '';
 
                 const isFav = window.HYT_CATALOG ? window.HYT_CATALOG.isFavorite('internship', opp.id) : false;
-                const orgNameLower = (orgName || '').toLowerCase();
-                let orgLogoSrc = null;
-                if (orgNameLower.includes('vodafone')) orgLogoSrc = 'assets/logos/vodafone-icon.svg';
-                else if (orgNameLower.includes('iti') || orgNameLower.includes('information technology')) orgLogoSrc = 'assets/logos/iti-logo-text.png';
-                else if (orgNameLower.includes('valeo')) orgLogoSrc = 'assets/logos/valeo-logo.png';
-                else if (orgNameLower.includes('fawry')) orgLogoSrc = 'assets/logos/fawry-logo.webp';
-                else if (orgNameLower.includes('siemens')) orgLogoSrc = 'assets/logos/siemens-energy-logo.png';
-                else if (orgNameLower.includes('shalakany')) orgLogoSrc = 'assets/logos/shalakany-law-logo.png';
-                else if (orgNameLower.includes('google')) orgLogoSrc = 'assets/logos/google-cloud-icon-logo.svg';
-                else if (orgNameLower.includes('microsoft')) orgLogoSrc = 'assets/logos/microsoft-logo.svg';
-                else if (orgNameLower.includes('ey') || orgNameLower.includes('ernst') || orgNameLower.includes('pwc')) orgLogoSrc = 'assets/logos/pwc-logo.svg';
+                const orgLogoSrc = window.HYT_LOGOS
+                    ? window.HYT_LOGOS.getLogoForProvider(orgName, 'Corporate')
+                    : 'assets/logos/cc-logo.webp';
 
-                const logoInnerHtml = orgLogoSrc
-                    ? `<img src="${orgLogoSrc}" alt="${orgName}" style="width: 100%; height: 100%; object-fit: contain; padding: 2px;" onerror="this.outerHTML='${opp.orgLogoText || 'H'}';" />`
-                    : (opp.orgLogoText || (opp.organization ? opp.organization.charAt(0) : "H"));
+                const logoInnerHtml = `<img src="${orgLogoSrc}" alt="${orgName}" style="width: 100%; height: 100%; object-fit: contain; padding: 2px;" onerror="this.outerHTML='${opp.orgLogoText || 'H'}';" />`;
 
                 return `
                     <article class="opp-card opp-card-modern tilt-target" data-faculty="${opp.facultyTrack || "general"}" data-id="${opp.id}">
