@@ -653,6 +653,15 @@ Claude and autonomous AI agents working in this repository MUST leverage the cur
   - **100% English Hygiene:** Removed remaining Arabic text from `AGENTS.md` and `CLAUDE.md` and kept both files 100% synchronized.
 - **Next Priority:** Checkpoint 2 approval -> Run `env-tools-agent` (Level 3) before executing Production Sprints 1–4.
 
+### 🟢 Production Overhaul Level 3–4 (Sprints 1–4): Full-Stack Hybrid Launch Complete (2026-12-02 23:44 UTC+2)
+
+- **Issues & PRs:** Closed #155 (PR #156), #157 (PR #158), #159 (PR #160), and #161 (PR #162) — all squashed & merged into `main`.
+- **Deliverables:**
+  - **Sprint 1 (UI/UX & Safe Deletions):** Deleted legacy employer & internal dev/prototype pages, updated `.github/workflows/ci.yml` & E2E tests, normalized curated logos to `kebab-case`, fixed `.student-tab-btn` duplicate tooltip, removed remaining Arabic text, cleaned footer/admin dev links, and synced `MASTER.md` tokens.
+  - **Sprint 2 (Hybrid MySQL 8.0 & MongoDB + Auth/Pagination):** Deleted legacy `01_schema_init.sql`, updated `001..005_*.sql` for MySQL 8.0, externalized secrets into `.env` (`.env.example` committed), wired `backend/` (`mysql2`, `mongodb`, `bcryptjs`, `dotenv`) + paginated `/api/v1/courses` & `/api/v1/opportunities`, and removed hardcoded `SEEDED_ACCOUNTS` passwords from `frontend/js/api.js`.
+  - **Sprint 3 & 4 Pre-Launch (Unlimited Real Ingestion & Product Flows):** Deleted `scripts/generate-250-courses.js`; built unlimited multi-provider ingestion (`1,186` verified English real courses + `5` live-verified `HTTP 200` & `og:image` internships) into `database/nosql/` and `frontend/data/`; added `window.HYT_LOGOS` logo boxes & instructor/institution attribution on all cards; wired Beginner/Experienced onboarding paths, `/api/v1/courses/:id/verify` (Certificate URL / GitHub / Quiz), `/api/v1/cv/generate` (optional `GEMINI_API_KEY` from `.env`), and `docs/DEPLOYMENT.md`.
+- **Verification:** `npm test` (9/9 backend/DB + smoke + 9 E2E audit sections), `test-9-screens-journey.spec.js`, `test-user-flow.spec.js`, Playwright DOM/logo check (`logosOk: true`, `oppLogosOk: true`, `0` 404s), zero-Arabic scan, and `gitleaks` (`0` real secrets).
+
 ---
 
 ## 9. Multi-Agent Architecture (`.agents/`) & Cross-Tool Compatibility
