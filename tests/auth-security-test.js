@@ -222,11 +222,11 @@ async function runSecurityTests() {
             `
             const AUTH_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             const ROLE_REDIRECTS = { student: 'student.html', employer: 'employer.html', admin: 'admin.html' };
-            const KNOWN_REDIRECT_PAGES = new Set(['student.html', 'employer.html', 'employer-dashboard.html', 'post-internship.html', 'applicants-review.html', 'admin.html', 'workflow.html', 'index.html']);
+            const KNOWN_REDIRECT_PAGES = new Set(['student.html', 'employer.html', 'admin.html', 'index.html']);
             const ROLE_ALLOWED_PAGES = {
                 student: new Set(['student.html', 'index.html']),
-                employer: new Set(['employer.html', 'employer-dashboard.html', 'post-internship.html', 'applicants-review.html', 'index.html']),
-                admin: new Set(['admin.html', 'workflow.html', 'student.html', 'employer.html', 'employer-dashboard.html', 'post-internship.html', 'applicants-review.html', 'index.html'])
+                employer: new Set(['employer.html', 'index.html']),
+                admin: new Set(['admin.html', 'student.html', 'employer.html', 'index.html'])
             };
             function getSafeRedirectTarget(fallback, role) {
                 const defaultTarget = fallback || (role && ROLE_REDIRECTS[role]) || ROLE_REDIRECTS.student;
@@ -300,15 +300,15 @@ async function runSecurityTests() {
         console.log('  ✓ Redirect whitelist, role protection, and path resolution verified.');
 
         // -------------------------------------------------------------
-        // 8. ROUTE GUARDS ON PROTECTED PAGES & WORKFLOW.HTML
+        // 8. ROUTE GUARDS ON PROTECTED PAGES & ADMIN.HTML
         // -------------------------------------------------------------
         console.log('\n--- [8/8] Testing Protected Page Route Guards ---');
-        const workflowHtml = fs.readFileSync(path.resolve(__dirname, '../frontend/pages/workflow.html'), 'utf8');
+        const adminHtml = fs.readFileSync(path.resolve(__dirname, '../frontend/pages/admin.html'), 'utf8');
         assert.ok(
-            workflowHtml.includes('<script src="../js/guard.js" data-allowed-roles="admin"></script>'),
-            'workflow.html must be protected by guard.js with admin role'
+            adminHtml.includes('<script src="../js/guard.js" data-allowed-roles="admin"></script>'),
+            'admin.html must be protected by guard.js with admin role'
         );
-        console.log('  ✓ workflow.html is protected with data-allowed-roles="admin".');
+        console.log('  ✓ admin.html is protected with data-allowed-roles="admin".');
 
         console.log('\n✅ ALL 8 AUTH & SECURITY TEST SUITES PASSED CLEANLY!\n');
     } finally {

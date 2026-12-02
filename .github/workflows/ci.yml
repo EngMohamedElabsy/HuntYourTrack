@@ -37,17 +37,16 @@ jobs:
             'frontend/pages/auth.html',
             'frontend/pages/admin.html',
             'frontend/pages/employer.html',
-            'frontend/pages/employer-dashboard.html',
-            'frontend/pages/post-internship.html',
-            'frontend/pages/applicants-review.html',
-            'frontend/pages/workflow.html',
-            'frontend/pages/components.html',
+            'frontend/pages/explore.html',
+            'frontend/pages/details.html',
+            'frontend/pages/profile.html',
+            'frontend/pages/onboarding.html',
+            'frontend/pages/splash.html',
             'frontend/css/style.css',
             'frontend/css/landing.css',
+            'frontend/css/screens.css',
             'frontend/css/auth.css',
             'frontend/css/admin.css',
-            'frontend/css/workflow.css',
-            'frontend/css/components.css',
             'frontend/js/auth.js',
             'frontend/js/admin.js',
             'frontend/js/components.js'
@@ -58,7 +57,7 @@ jobs:
               process.exit(1);
             }
           });
-          console.log('✓ All 15 modular frontend entry points & assets verified.');
+          console.log('✓ All modular frontend entry points & assets verified.');
           "
 
   # Stage 2: Security & Supply Chain Audit

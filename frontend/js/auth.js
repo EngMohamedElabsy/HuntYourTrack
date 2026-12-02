@@ -164,11 +164,7 @@ const AUTH_ERROR_MESSAGES = {
 const KNOWN_REDIRECT_PAGES = new Set([
     'student.html',
     'employer.html',
-    'employer-dashboard.html',
-    'post-internship.html',
-    'applicants-review.html',
     'admin.html',
-    'workflow.html',
     'explore.html',
     'details.html',
     'profile.html',
@@ -177,8 +173,8 @@ const KNOWN_REDIRECT_PAGES = new Set([
 ]);
 const ROLE_ALLOWED_PAGES = {
     student: new Set(['student.html', 'explore.html', 'details.html', 'profile.html', 'onboarding.html', 'index.html']),
-    employer: new Set(['employer.html', 'employer-dashboard.html', 'post-internship.html', 'applicants-review.html', 'explore.html', 'details.html', 'profile.html', 'index.html']),
-    admin: new Set(['admin.html', 'workflow.html', 'student.html', 'employer.html', 'employer-dashboard.html', 'post-internship.html', 'applicants-review.html', 'explore.html', 'details.html', 'profile.html', 'onboarding.html', 'index.html'])
+    employer: new Set(['employer.html', 'explore.html', 'details.html', 'profile.html', 'index.html']),
+    admin: new Set(['admin.html', 'student.html', 'employer.html', 'explore.html', 'details.html', 'profile.html', 'onboarding.html', 'index.html'])
 };
 let authRequestInFlight = false;
 

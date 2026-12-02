@@ -15,28 +15,26 @@
 
 ## Global Rules
 
-### Color Palette
+### Color Palette (Synced 3-Color Production System)
 
 | Role | Hex | CSS Variable |
 |------|-----|--------------|
-| Primary | `#6366F1` | `--color-primary` |
-| On Primary | `#000000` | `--color-on-primary` |
-| Secondary | `#818CF8` | `--color-secondary` |
-| On Secondary | `#0F172A` | `--color-on-secondary` |
-| Accent/CTA | `#16A34A` | `--color-accent` |
-| On Accent/CTA | `#000000` | `--color-on-accent` |
-| Background | `#EEF2FF` | `--color-background` |
-| Foreground | `#312E81` | `--color-foreground` |
-| Card | `#FFFFFF` | `--color-card` |
-| Card Foreground | `#312E81` | `--color-card-foreground` |
-| Muted | `#EBEFF9` | `--color-muted` |
-| Muted Foreground | `#475569` | `--color-muted-foreground` |
-| Border | `#C7D2FE` | `--color-border` |
+| Primary (Cobalt Sky) | `#0284C7` (Dark: `#0EA5E9`) | `--color-primary` |
+| On Primary | `#FFFFFF` | `--color-on-primary` |
+| Secondary / Accent (Emerald) | `#059669` (Dark: `#10B981`) | `--color-accent` |
+| On Accent/CTA | `#FFFFFF` | `--color-on-accent` |
+| Background | `#F8FAFC` (Dark: `#0B0F19`) | `--color-background` |
+| Foreground | `#0F172A` (Dark: `#F8FAFC`) | `--color-foreground` |
+| Card | `#FFFFFF` (Dark: `#111827`) | `--color-card` |
+| Card Foreground | `#0F172A` (Dark: `#F8FAFC`) | `--color-card-foreground` |
+| Muted | `#F1F5F9` (Dark: `#1E293B`) | `--color-muted` |
+| Muted Foreground | `#475569` (Dark: `#94A3B8`) | `--color-muted-foreground` |
+| Border | `#E2E8F0` (Dark: `#1E293B`) | `--color-border` |
 | Destructive | `#DC2626` | `--color-destructive` |
 | On Destructive | `#FFFFFF` | `--color-on-destructive` |
-| Ring | `#6366F1` | `--color-ring` |
+| Ring | `#0284C7` | `--color-ring` |
 
-**Color Notes:** Creative indigo + hire green [Accent adjusted from #22C55E]
+**Color Notes:** 60% neutral slate, 30% high-contrast ink, 10% cobalt-sky (`#0284C7` / `#0EA5E9`) + emerald (`#059669` / `#10B981`). Zero `#4F46E5` / `#6366F1` AI-slop indigo.
 
 ### Typography
 
