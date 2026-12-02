@@ -150,11 +150,16 @@
                     <div class="explore-results-grid">
                         ${courses.map(c => {
                             const detailsUrl = `details.html?type=course&id=${encodeURIComponent(c.id)}`;
+                            const logoSrc = window.HYT_LOGOS ? window.HYT_LOGOS.getLogoForProvider(c.provider, c.platform) : '../assets/logos/cc-logo.webp';
+                            const attribution = window.HYT_LOGOS ? window.HYT_LOGOS.formatAttribution(c) : c.provider;
                             return `
                                 <article class="cc-card">
                                     <div class="cc-card-thumb">
-                                        <img src="${c.thumbnail || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&auto=format&fit=crop&q=80'}" alt="${c.title}" loading="lazy">
-                                        <span class="cc-provider-pill">${c.provider}</span>
+                                        <img src="${c.thumbnail || logoSrc}" alt="${c.title}" loading="lazy" onerror="this.onerror=null; this.src='${logoSrc}';">
+                                        <span class="cc-provider-pill" style="display: inline-flex; align-items: center; gap: 5px;">
+                                            <img src="${logoSrc}" alt="${c.provider}" style="width: 16px; height: 16px; object-fit: contain; border-radius: 3px; background: #fff; padding: 1px;">
+                                            <span>${attribution}</span>
+                                        </span>
                                         <span class="cc-free-pill" style="background: rgba(16, 185, 129, 0.92);">100% FREE</span>
                                     </div>
                                     <div class="cc-card-body">
@@ -190,11 +195,16 @@
                         }).join('')}
                         ${opps.map(o => {
                             const detailsUrl = `details.html?type=internship&id=${encodeURIComponent(o.id)}`;
+                            const org = o.orgNameEn || o.orgName || 'Partner';
+                            const logoSrc = window.HYT_LOGOS ? window.HYT_LOGOS.getLogoForProvider(org, 'Corporate') : '../assets/logos/cc-logo.webp';
                             return `
                                 <article class="cc-card">
                                     <div class="cc-card-thumb">
-                                        <img src="${o.imageUrl || 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=600&auto=format&fit=crop&q=80'}" alt="${o.titleEn || o.title}" loading="lazy">
-                                        <span class="cc-provider-pill">${o.orgNameEn || o.orgName}</span>
+                                        <img src="${o.imageUrl || logoSrc}" alt="${o.titleEn || o.title}" loading="lazy" onerror="this.onerror=null; this.src='${logoSrc}';">
+                                        <span class="cc-provider-pill" style="display: inline-flex; align-items: center; gap: 5px;">
+                                            <img src="${logoSrc}" alt="${org}" style="width: 16px; height: 16px; object-fit: contain; border-radius: 3px; background: #fff; padding: 1px;">
+                                            <span>${org}</span>
+                                        </span>
                                         <span class="cc-free-pill" style="background: rgba(14, 165, 233, 0.92);">INTERNSHIP</span>
                                     </div>
                                     <div class="cc-card-body">

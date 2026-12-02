@@ -5,6 +5,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const https = require('https');
 const { sendJSON, handleError, handleBadRequest } = require('../middleware/error.middleware');
 
 const KEYWORDS_PATH = path.join(__dirname, '..', '..', 'database', 'nosql', 'ats_keywords.json');
@@ -76,7 +77,78 @@ function getKeywordsCatalog(req, res) {
     }
 }
 
+async function callGeminiSummary(promptText) {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) return null;
+
+    const payload = JSON.stringify({
+        contents: [{ parts: [{ text: promptText }] }]
+    });
+
+    return new Promise((resolve) => {
+        const req = https.request(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) },
+                timeout: 8000
+            },
+            (res) => {
+                let data = '';
+                res.on('data', c => { data += c; });
+                res.on('end', () => {
+                    try {
+                        const parsed = JSON.parse(data);
+                        const text = parsed?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        resolve(text ? text.trim() : null);
+                    } catch {
+                        resolve(null);
+                    }
+                });
+            }
+        );
+        req.on('error', () => resolve(null));
+        req.on('timeout', () => { req.destroy(); resolve(null); });
+        req.write(payload);
+        req.end();
+    });
+}
+
+async function handleGenerateCv(req, res, body) {
+    try {
+        const payload = JSON.parse(body || '{}');
+        const name = String(payload.name || 'Student Candidate').trim();
+        const faculty = String(payload.faculty || 'Computing & AI').trim();
+        const track = String(payload.track || 'ai-deeplearning').trim();
+        const skills = Array.isArray(payload.skills) ? payload.skills.slice(0, 12) : [];
+        const completedCourses = Array.isArray(payload.completedCourses) ? payload.completedCourses.slice(0, 10) : [];
+
+        const deterministicSummary = `${name} is a ${faculty} student specializing in ${track}, building practical competence in ${skills.join(', ') || 'foundational engineering'}${completedCourses.length ? ` with ${completedCourses.length} verified course completion(s)` : ''}.`;
+
+        const aiSummary = await callGeminiSummary(
+            `Write a concise, 2-sentence ATS-ready professional resume summary in English for ${name} (${faculty}, track: ${track}, skills: ${skills.join(', ')}, completed courses: ${completedCourses.join(', ')}).`
+        );
+
+        return sendJSON(res, 200, {
+            success: true,
+            poweredBy: aiSummary ? 'gemini-api' : 'structured-template',
+            cv: {
+                fullName: name,
+                faculty,
+                track,
+                summary: aiSummary || deterministicSummary,
+                skills,
+                verifiedCourses: completedCourses,
+                updatedAt: new Date().toISOString()
+            }
+        });
+    } catch {
+        return handleBadRequest(res, 'Invalid JSON body for CV generation.');
+    }
+}
+
 module.exports = {
     handleParseKeywords,
-    getKeywordsCatalog
+    getKeywordsCatalog,
+    handleGenerateCv
 };
