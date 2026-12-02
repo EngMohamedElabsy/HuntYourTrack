@@ -79,37 +79,6 @@
         return data;
     }
 
-    // Seeded offline demo accounts for local / GitHub Pages resilience
-    const SEEDED_ACCOUNTS = {
-        'admin@damanhour.edu.eg': {
-            id: 'admin-01',
-            email: 'admin@damanhour.edu.eg',
-            password: 'AdminPass2026!',
-            name: 'Platform Administrator',
-            role: 'admin',
-            faculty: 'computers',
-            department: 'cs'
-        },
-        'student@damanhour.edu.eg': {
-            id: 'student-01',
-            email: 'student@damanhour.edu.eg',
-            password: 'StudentPass2026!',
-            name: 'Student Explorer',
-            role: 'student',
-            faculty: 'computers',
-            department: 'ai'
-        },
-        'employer@vodafone.com': {
-            id: 'emp-01',
-            email: 'employer@vodafone.com',
-            password: 'EmployerPass2026!',
-            name: 'Vodafone Partner',
-            role: 'employer',
-            faculty: 'engineering',
-            department: 'cce'
-        }
-    };
-
     function getLocalRegisteredUsers() {
         try {
             const raw = localStorage.getItem('hyt_registered_users');
@@ -280,25 +249,16 @@
                 // Server is unreachable (offline / GitHub Pages) - activate seamless local simulation
             }
 
-            // Offline Resilience Fallback — strict password check required
-            const seeded = SEEDED_ACCOUNTS[cleanEmail];
+            // Offline Resilience Fallback — strict password check against locally registered users
+            const localUsers = getLocalRegisteredUsers();
+            const found = localUsers[cleanEmail];
             let user = null;
-            if (seeded) {
-                if (password !== seeded.password) {
+            if (found) {
+                if (found.password && password !== found.password) {
                     throw new Error('Invalid email or password. Please try again.');
                 }
-                const { password: _pwd, ...safeSeeded } = seeded;
-                user = safeSeeded;
-            } else {
-                const localUsers = getLocalRegisteredUsers();
-                const found = localUsers[cleanEmail];
-                if (found) {
-                    if (found.password && password !== found.password) {
-                        throw new Error('Invalid email or password. Please try again.');
-                    }
-                    const { password: _pwd, ...safeFound } = found;
-                    user = safeFound;
-                }
+                const { password: _pwd, ...safeFound } = found;
+                user = safeFound;
             }
 
             if (!user) {
@@ -422,48 +382,57 @@
             } catch (e) {}
         },
 
-        /**
-         * Fetch courses catalog with optional track filter
-         * @param {string} [track]
-         * @returns {Promise<Array>}
-         */
-        async getCourses(track) {
+        async getCoursesPaginated(params = {}) {
+            const qs = new URLSearchParams();
+            qs.set('page', String(params.page || 1));
+            qs.set('limit', String(params.limit || 20));
+            if (params.track && params.track !== 'all') qs.set('track', params.track);
+            if (params.faculty && params.faculty !== 'all') qs.set('faculty', params.faculty);
+            if (params.level && params.level !== 'all') qs.set('level', params.level);
+            if (params.q) qs.set('q', params.q);
             try {
-                const query = track ? `?track=${encodeURIComponent(track)}` : '';
-                const res = await fetch(`${API_BASE}/courses${query}`, { method: 'GET' });
-                if (res.ok) {
-                    const data = await res.json();
-                    return data.courses || [];
-                }
-            } catch (e) {
-                // Silently fall back to embedded verified catalog
-            }
+                const res = await fetch(`${API_BASE}/courses?${qs.toString()}`, { method: 'GET' });
+                if (res.ok) return await res.json();
+            } catch (e) {}
             const source = (window.HYT_CATALOG && typeof window.HYT_CATALOG.getAllCourses === 'function')
                 ? window.HYT_CATALOG.getAllCourses()
                 : FALLBACK_COURSES;
-            if (track) {
-                return source.filter(c => c.track === track);
-            }
-            return source;
+            const filtered = params.track && params.track !== 'all' ? source.filter(c => c.track === params.track) : source;
+            const page = Math.max(1, Number(params.page) || 1);
+            const limit = Math.max(1, Number(params.limit) || 20);
+            const skip = (page - 1) * limit;
+            const items = filtered.slice(skip, skip + limit);
+            return { success: true, page, limit, total: filtered.length, totalPages: Math.max(1, Math.ceil(filtered.length / limit)), count: items.length, courses: items };
         },
 
-        /**
-         * Fetch opportunities with optional discipline filter
-         * @param {string} [discipline]
-         * @returns {Promise<Array>}
-         */
-        async getOpportunities(discipline) {
+        async getCourses(track) {
+            const data = await this.getCoursesPaginated({ track, page: 1, limit: 100 });
+            return data.courses || [];
+        },
+
+        async getOpportunitiesPaginated(params = {}) {
+            const qs = new URLSearchParams();
+            qs.set('page', String(params.page || 1));
+            qs.set('limit', String(params.limit || 20));
+            if (params.discipline && params.discipline !== 'all') qs.set('discipline', params.discipline);
+            if (params.type && params.type !== 'all') qs.set('type', params.type);
+            if (params.q) qs.set('q', params.q);
             try {
-                const query = discipline ? `?discipline=${encodeURIComponent(discipline)}` : '';
-                const res = await fetch(`${API_BASE}/opportunities${query}`, { method: 'GET' });
-                if (res.ok) {
-                    const data = await res.json();
-                    return data.opportunities || [];
-                }
-            } catch (e) {
-                // Silently fall back
-            }
-            return (window.DEFAULT_OPPORTUNITIES || []);
+                const res = await fetch(`${API_BASE}/opportunities?${qs.toString()}`, { method: 'GET' });
+                if (res.ok) return await res.json();
+            } catch (e) {}
+            const source = (window.DEFAULT_OPPORTUNITIES || []);
+            const filtered = params.discipline && params.discipline !== 'all' ? source.filter(o => o.discipline === params.discipline) : source;
+            const page = Math.max(1, Number(params.page) || 1);
+            const limit = Math.max(1, Number(params.limit) || 20);
+            const skip = (page - 1) * limit;
+            const items = filtered.slice(skip, skip + limit);
+            return { success: true, page, limit, total: filtered.length, totalPages: Math.max(1, Math.ceil(filtered.length / limit)), count: items.length, opportunities: items };
+        },
+
+        async getOpportunities(discipline) {
+            const data = await this.getOpportunitiesPaginated({ discipline, page: 1, limit: 100 });
+            return data.opportunities || [];
         },
 
         /**

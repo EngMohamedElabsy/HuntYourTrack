@@ -1,34 +1,57 @@
 /**
  * HuntYourTrack - Opportunities Controller
- * Manages internships, training tracks, and student applications
+ * Serves paginated opportunities from MongoDB (with JSON fallback) and persists
+ * applications to MySQL 8.0 when connected.
  */
 
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { getMongoDb, getMysqlPool } = require('../config/db');
 const { sendJSON, handleError, handleNotFound, handleBadRequest } = require('../middleware/error.middleware');
 
 const OPPORTUNITIES_PATH = path.join(__dirname, '..', '..', 'database', 'nosql', 'opportunities.json');
 
-function getOpportunitiesList(req, res, query = {}) {
+function parsePagination(query) {
+    const page = Math.max(1, parseInt(query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(query.limit, 10) || 20));
+    return { page, limit, skip: (page - 1) * limit };
+}
+
+function isNotExpired(opp, now) {
+    if (!opp.deadline) return true;
+    return new Date(`${opp.deadline}T23:59:59`).getTime() >= now;
+}
+
+async function getOpportunitiesList(req, res, query = {}) {
     try {
-        if (!fs.existsSync(OPPORTUNITIES_PATH)) {
-            return sendJSON(res, 200, { success: true, count: 0, opportunities: [] });
-        }
-        const raw = fs.readFileSync(OPPORTUNITIES_PATH, 'utf-8');
-        let opportunities = JSON.parse(raw);
+        const { page, limit, skip } = parsePagination(query);
+        const now = Date.now();
+        const db = await getMongoDb();
 
-        // Auto-prune expired deadlines unless explicitly requested otherwise
+        let opportunities;
+        if (db) {
+            const filter = {};
+            if (query.discipline && query.discipline !== 'all') filter.discipline = query.discipline;
+            if (query.type && query.type !== 'all') filter.type = query.type;
+            opportunities = await db.collection('opportunities').find(filter, { projection: { _id: 0 } }).toArray();
+        } else {
+            if (!fs.existsSync(OPPORTUNITIES_PATH)) {
+                return sendJSON(res, 200, { success: true, page, limit, total: 0, totalPages: 1, count: 0, opportunities: [] });
+            }
+            opportunities = JSON.parse(fs.readFileSync(OPPORTUNITIES_PATH, 'utf-8'));
+            if (query.discipline && query.discipline !== 'all') {
+                opportunities = opportunities.filter(o => o.discipline === query.discipline);
+            }
+            if (query.type && query.type !== 'all') {
+                opportunities = opportunities.filter(o => o.type === query.type);
+            }
+        }
+
         if (query.includeExpired !== 'true') {
-            const now = Date.now();
-            opportunities = opportunities.filter(o => !o.deadline || new Date(o.deadline + 'T23:59:59').getTime() >= now);
+            opportunities = opportunities.filter(o => isNotExpired(o, now));
         }
 
-        if (query.discipline) {
-            opportunities = opportunities.filter(o => o.discipline === query.discipline);
-        }
-        if (query.type) {
-            opportunities = opportunities.filter(o => o.type === query.type);
-        }
         if (query.q) {
             const term = query.q.trim().toLowerCase();
             const isAi = (term === 'ai');
@@ -49,23 +72,36 @@ function getOpportunitiesList(req, res, query = {}) {
             });
         }
 
+        const total = opportunities.length;
+        const items = opportunities.slice(skip, skip + limit);
+
         return sendJSON(res, 200, {
             success: true,
-            count: opportunities.length,
-            opportunities
+            page,
+            limit,
+            total,
+            totalPages: Math.max(1, Math.ceil(total / limit)),
+            count: items.length,
+            opportunities: items
         });
     } catch (err) {
         return handleError(res, err, 'Failed to fetch opportunities');
     }
 }
 
-function getOpportunityById(req, res, id) {
+async function getOpportunityById(req, res, id) {
     try {
+        const db = await getMongoDb();
+        if (db) {
+            const opp = await db.collection('opportunities').findOne({ id }, { projection: { _id: 0 } });
+            if (!opp) return handleNotFound(res, `Opportunity with ID ${id}`);
+            return sendJSON(res, 200, { success: true, opportunity: opp });
+        }
+
         if (!fs.existsSync(OPPORTUNITIES_PATH)) {
             return handleNotFound(res, 'Opportunity');
         }
-        const raw = fs.readFileSync(OPPORTUNITIES_PATH, 'utf-8');
-        const opportunities = JSON.parse(raw);
+        const opportunities = JSON.parse(fs.readFileSync(OPPORTUNITIES_PATH, 'utf-8'));
         const opp = opportunities.find(o => o.id === id);
 
         if (!opp) {
@@ -78,16 +114,28 @@ function getOpportunityById(req, res, id) {
     }
 }
 
-function handleApply(req, res, body) {
+async function handleApply(req, res, body) {
     try {
         const payload = JSON.parse(body || '{}');
-        const { opportunityId, applicantEmail, resumeText } = payload;
+        const { opportunityId, applicantEmail, opportunityTitle, companyName, resumeUrl, notes } = payload;
 
         if (!opportunityId || !applicantEmail) {
             return handleBadRequest(res, 'opportunityId and applicantEmail are required');
         }
 
-        const applicationId = `app_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+        const applicationId = `app_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+        const pool = await getMysqlPool();
+        if (pool) {
+            const [users] = await pool.execute('SELECT id FROM users WHERE email = ? LIMIT 1', [String(applicantEmail).trim().toLowerCase()]);
+            if (users.length > 0) {
+                await pool.execute(
+                    `INSERT INTO opportunity_applications (id, user_id, opportunity_id, opportunity_title, company_name, status, resume_url, notes)
+                     VALUES (?, ?, ?, ?, ?, 'submitted', ?, ?)
+                     ON DUPLICATE KEY UPDATE status = 'submitted', updated_at = CURRENT_TIMESTAMP`,
+                    [applicationId, users[0].id, opportunityId, opportunityTitle || opportunityId, companyName || 'Partner Organization', resumeUrl || null, notes || null]
+                );
+            }
+        }
 
         return sendJSON(res, 201, {
             success: true,
