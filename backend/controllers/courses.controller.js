@@ -1,68 +1,125 @@
 /**
  * HuntYourTrack - Courses Controller
- * Manages verified course catalogs and syllabi
+ * Serves paginated verified course catalogs from MongoDB (with JSON fallback).
  */
 
 const fs = require('fs');
 const path = require('path');
+const { getMongoDb } = require('../config/db');
 const { sendJSON, handleError, handleNotFound } = require('../middleware/error.middleware');
 
 const CATALOG_PATH = path.join(__dirname, '..', '..', 'database', 'nosql', 'courses-catalog.json');
 
-function getCoursesList(req, res, query = {}) {
+function parsePagination(query) {
+    const page = Math.max(1, parseInt(query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(query.limit, 10) || 20));
+    return { page, limit, skip: (page - 1) * limit };
+}
+
+function filterCoursesInMemory(courses, query) {
+    let filtered = courses;
+    if (query.faculty && query.faculty !== 'all') {
+        filtered = filtered.filter(c => c.faculty === query.faculty);
+    }
+    if (query.track && query.track !== 'all') {
+        filtered = filtered.filter(c => c.track === query.track);
+    }
+    if (query.level && query.level !== 'all') {
+        filtered = filtered.filter(c => c.level && c.level.toLowerCase() === query.level.toLowerCase());
+    }
+    if (query.q) {
+        const term = query.q.trim().toLowerCase();
+        const isAi = (term === 'ai');
+        filtered = filtered.filter(c => {
+            const title = (c.title || '').toLowerCase();
+            const provider = (c.provider || c.institution || '').toLowerCase();
+            const desc = (c.description || '').toLowerCase();
+            const track = (c.track || '').toLowerCase();
+            const skills = (c.skills || []).join(' ').toLowerCase();
+
+            if (isAi) {
+                return /\bai\b/.test(title) || /\bai\b/.test(desc) || /\bai\b/.test(skills) ||
+                       title.includes('artificial intelligence') || desc.includes('artificial intelligence') ||
+                       title.includes('deep learning') || title.includes('machine learning') ||
+                       track.includes('ai') || title.includes('langchain') || title.includes('neural');
+            }
+
+            const tokens = term.split(/\s+/).filter(Boolean);
+            const hay = [title, provider, desc, track, skills].join(' ');
+            return tokens.every(tok => hay.includes(tok));
+        });
+    }
+    return filtered;
+}
+
+async function getCoursesList(req, res, query = {}) {
     try {
-        if (!fs.existsSync(CATALOG_PATH)) {
-            return sendJSON(res, 200, { success: true, count: 0, courses: [] });
-        }
-        const raw = fs.readFileSync(CATALOG_PATH, 'utf-8');
-        let courses = JSON.parse(raw);
+        const { page, limit, skip } = parsePagination(query);
+        const db = await getMongoDb();
 
-        if (query.track) {
-            courses = courses.filter(c => c.track === query.track);
-        }
-        if (query.level) {
-            courses = courses.filter(c => c.level && c.level.toLowerCase() === query.level.toLowerCase());
-        }
-        if (query.q) {
-            const term = query.q.trim().toLowerCase();
-            const isAi = (term === 'ai');
-            courses = courses.filter(c => {
-                const title = (c.title || '').toLowerCase();
-                const provider = (c.provider || c.institution || '').toLowerCase();
-                const desc = (c.description || '').toLowerCase();
-                const track = (c.track || '').toLowerCase();
-                const skills = (c.skills || []).join(' ').toLowerCase();
+        if (db) {
+            const col = db.collection('courses');
+            const filter = {};
+            if (query.faculty && query.faculty !== 'all') filter.faculty = query.faculty;
+            if (query.track && query.track !== 'all') filter.track = query.track;
+            if (query.level && query.level !== 'all') filter.level = new RegExp(`^${query.level}$`, 'i');
+            if (query.q) {
+                const escaped = query.q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const rx = new RegExp(escaped, 'i');
+                filter.$or = [{ title: rx }, { provider: rx }, { description: rx }, { track: rx }, { skills: rx }];
+            }
 
-                if (isAi) {
-                    return /\bai\b/.test(title) || /\bai\b/.test(desc) || /\bai\b/.test(skills) ||
-                           title.includes('artificial intelligence') || desc.includes('artificial intelligence') ||
-                           title.includes('deep learning') || title.includes('machine learning') ||
-                           track.includes('ai') || title.includes('langchain') || title.includes('neural');
-                }
+            const [total, items] = await Promise.all([
+                col.countDocuments(filter),
+                col.find(filter, { projection: { _id: 0 } }).skip(skip).limit(limit).toArray()
+            ]);
 
-                const tokens = term.split(/\s+/).filter(Boolean);
-                const hay = [title, provider, desc, track, skills].join(' ');
-                return tokens.every(tok => hay.includes(tok));
+            return sendJSON(res, 200, {
+                success: true,
+                page,
+                limit,
+                total,
+                totalPages: Math.max(1, Math.ceil(total / limit)),
+                count: items.length,
+                courses: items
             });
         }
 
+        if (!fs.existsSync(CATALOG_PATH)) {
+            return sendJSON(res, 200, { success: true, page, limit, total: 0, totalPages: 1, count: 0, courses: [] });
+        }
+        const allCourses = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf-8'));
+        const filtered = filterCoursesInMemory(allCourses, query);
+        const total = filtered.length;
+        const items = filtered.slice(skip, skip + limit);
+
         return sendJSON(res, 200, {
             success: true,
-            count: courses.length,
-            courses
+            page,
+            limit,
+            total,
+            totalPages: Math.max(1, Math.ceil(total / limit)),
+            count: items.length,
+            courses: items
         });
     } catch (err) {
         return handleError(res, err, 'Failed to fetch courses catalog');
     }
 }
 
-function getCourseById(req, res, id) {
+async function getCourseById(req, res, id) {
     try {
+        const db = await getMongoDb();
+        if (db) {
+            const course = await db.collection('courses').findOne({ id }, { projection: { _id: 0 } });
+            if (!course) return handleNotFound(res, `Course with ID ${id}`);
+            return sendJSON(res, 200, { success: true, course });
+        }
+
         if (!fs.existsSync(CATALOG_PATH)) {
             return handleNotFound(res, 'Course');
         }
-        const raw = fs.readFileSync(CATALOG_PATH, 'utf-8');
-        const courses = JSON.parse(raw);
+        const courses = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf-8'));
         const course = courses.find(c => c.id === id);
 
         if (!course) {
