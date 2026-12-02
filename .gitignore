@@ -35,3 +35,7 @@ dist-ssr
 .serena/
 test-results/
 local-credentials.csv
+.env
+.env.*
+!.env.example
+backend/node_modules/

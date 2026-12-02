@@ -1,23 +1,34 @@
 /**
  * HuntYourTrack - Auth Controller
- * Handles user authentication, registration, session management, and RBAC
- * Supports scrypt password hashing, HMAC-SHA256 session tokens, and zero user enumeration.
+ * Handles user authentication, registration, session management, and RBAC.
+ * Uses bcryptjs (plus scrypt backward-compatibility), HMAC-SHA256 tokens from .env,
+ * MySQL 8.0 persistence (with in-memory fallback for offline unit tests), and zero user enumeration.
  */
 
 const crypto = require('crypto');
-const { sendJSON, handleBadRequest } = require('../middleware/error.middleware');
+const bcrypt = require('bcryptjs');
+const { getMysqlPool } = require('../config/db');
+const { sendJSON } = require('../middleware/error.middleware');
 
-const TOKEN_SECRET = process.env.TOKEN_SECRET || 'hunt-your-track-default-dev-secret-2026-key-32bytes!';
+function resolveTokenSecret() {
+    if (process.env.TOKEN_SECRET && process.env.TOKEN_SECRET.length >= 16) {
+        return process.env.TOKEN_SECRET;
+    }
+    if (process.env.NODE_ENV === 'production') {
+        throw new Error('TOKEN_SECRET environment variable must be configured in production.');
+    }
+    return crypto.randomBytes(32).toString('hex');
+}
+
+const TOKEN_SECRET = resolveTokenSecret();
 const TOKEN_SECRET_BUFFER = Buffer.from(TOKEN_SECRET, 'utf8');
 const parsedTokenTtl = Number(process.env.TOKEN_TTL_SECONDS);
 const TOKEN_TTL_SECONDS = Number.isFinite(parsedTokenTtl) && parsedTokenTtl > 0 ? parsedTokenTtl : 3600;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const SCRYPT_N = 16384;
-const SCRYPT_R = 8;
-const SCRYPT_P = 1;
-const SCRYPT_KEYLEN = 64;
-const SCRYPT_SALT_BYTES = 16;
+const BCRYPT_ROUNDS = 10;
+const ROLE_TO_ID = { student: 1, employer: 2, admin: 3 };
+const ID_TO_ROLE = { 1: 'student', 2: 'employer', 3: 'admin' };
 
 const usersById = new Map();
 const userIdByEmail = new Map();
@@ -35,59 +46,160 @@ function base64url(buffer) {
     return Buffer.from(buffer).toString('base64url');
 }
 
-function hashPasswordSync(password) {
-    const salt = crypto.randomBytes(SCRYPT_SALT_BYTES);
-    const derived = crypto.scryptSync(password, salt, SCRYPT_KEYLEN, {
-        N: SCRYPT_N,
-        r: SCRYPT_R,
-        p: SCRYPT_P
-    });
-    return `scrypt$${SCRYPT_N}$${SCRYPT_R}$${SCRYPT_P}$${salt.toString('hex')}$${derived.toString('hex')}`;
+async function hashPassword(password) {
+    return bcrypt.hash(password, BCRYPT_ROUNDS);
 }
 
-function hashPassword(password) {
-    return new Promise((resolve, reject) => {
-        const salt = crypto.randomBytes(SCRYPT_SALT_BYTES);
-        crypto.scrypt(password, salt, SCRYPT_KEYLEN, { N: SCRYPT_N, r: SCRYPT_R, p: SCRYPT_P }, (err, derived) => {
-            if (err) return reject(err);
-            resolve(`scrypt$${SCRYPT_N}$${SCRYPT_R}$${SCRYPT_P}$${salt.toString('hex')}$${derived.toString('hex')}`);
+async function verifyPassword(password, storedHash) {
+    if (typeof storedHash !== 'string' || !storedHash) return false;
+    if (storedHash.startsWith('$2a$') || storedHash.startsWith('$2b$') || storedHash.startsWith('$2y$')) {
+        return bcrypt.compare(password, storedHash);
+    }
+    // Backward-compatible scrypt verification
+    const parts = storedHash.split('$');
+    if (parts.length !== 6 || parts[0] !== 'scrypt') return false;
+    const N = Number(parts[1]);
+    const r = Number(parts[2]);
+    const p = Number(parts[3]);
+    if (![N, r, p].every(Number.isInteger) || N <= 0 || r <= 0 || p <= 0) return false;
+    try {
+        const salt = Buffer.from(parts[4], 'hex');
+        const expected = Buffer.from(parts[5], 'hex');
+        return await new Promise((resolve) => {
+            crypto.scrypt(password, salt, expected.length, { N, r, p }, (err, derived) => {
+                if (err || derived.length !== expected.length) return resolve(false);
+                resolve(crypto.timingSafeEqual(derived, expected));
+            });
         });
-    });
+    } catch {
+        return false;
+    }
 }
 
-function verifyPassword(password, storedHash) {
-    return new Promise((resolve) => {
-        if (typeof storedHash !== 'string') return resolve(false);
-        const parts = storedHash.split('$');
-        if (parts.length !== 6 || parts[0] !== 'scrypt') return resolve(false);
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync(crypto.randomBytes(24).toString('hex'), BCRYPT_ROUNDS);
 
-        const N = Number(parts[1]);
-        const r = Number(parts[2]);
-        const p = Number(parts[3]);
-        if (![N, r, p].every(Number.isInteger) || N <= 0 || r <= 0 || p <= 0) return resolve(false);
+function publicUser(user) {
+    return {
+        id: user.id,
+        user_uuid: user.user_uuid || user.id,
+        email: user.email,
+        name: user.full_name,
+        role: user.role,
+        faculty: user.faculty,
+        department: user.department,
+        isVerified: Boolean(user.is_verified),
+        createdAt: user.created_at
+    };
+}
 
-        let salt;
-        let expected;
-        try {
-            salt = Buffer.from(parts[4], 'hex');
-            expected = Buffer.from(parts[5], 'hex');
-        } catch {
-            return resolve(false);
+function signToken(user) {
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    const header = base64url(JSON.stringify({ alg: 'HS256', typ: 'HYT' }));
+    const payload = base64url(JSON.stringify({
+        sub: user.id,
+        email: user.email,
+        role: user.role,
+        iat: nowSeconds,
+        exp: nowSeconds + TOKEN_TTL_SECONDS
+    }));
+    const signingInput = `${header}.${payload}`;
+    const signature = base64url(crypto.createHmac('sha256', TOKEN_SECRET_BUFFER).update(signingInput).digest());
+    return `${signingInput}.${signature}`;
+}
+
+function verifyToken(token) {
+    if (typeof token !== 'string') return null;
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+
+    const [headerB64, payloadB64, signatureB64] = parts;
+    const signingInput = `${headerB64}.${payloadB64}`;
+    const expectedSig = base64url(crypto.createHmac('sha256', TOKEN_SECRET_BUFFER).update(signingInput).digest());
+
+    const sigBuf = Buffer.from(signatureB64, 'utf8');
+    const expectedBuf = Buffer.from(expectedSig, 'utf8');
+    if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+        return null;
+    }
+
+    try {
+        const header = JSON.parse(Buffer.from(headerB64, 'base64url').toString('utf8'));
+        const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+        if (!header || header.alg !== 'HS256') return null;
+        if (!payload || payload.sub === undefined || !payload.role) return null;
+        const nowSeconds = Math.floor(Date.now() / 1000);
+        if (typeof payload.exp !== 'number' || payload.exp <= nowSeconds) return null;
+        return payload;
+    } catch {
+        return null;
+    }
+}
+
+async function dbFindUserByEmail(email) {
+    const pool = await getMysqlPool();
+    if (pool) {
+        const [rows] = await pool.execute(
+            'SELECT id, email, password_hash, full_name, role_id, faculty, department, is_verified, created_at FROM users WHERE email = ? LIMIT 1',
+            [email]
+        );
+        if (rows.length > 0) {
+            const row = rows[0];
+            return {
+                ...row,
+                user_uuid: row.id,
+                role: ID_TO_ROLE[row.role_id] || 'student'
+            };
         }
-        if (salt.length === 0 || expected.length === 0) return resolve(false);
-
-        crypto.scrypt(password, salt, expected.length, { N, r, p }, (err, derived) => {
-            if (err) return resolve(false);
-            if (derived.length !== expected.length) return resolve(false);
-            resolve(crypto.timingSafeEqual(derived, expected));
-        });
-    });
+        return null;
+    }
+    const id = userIdByEmail.get(email);
+    return id ? usersById.get(id) || null : null;
 }
 
-const DUMMY_PASSWORD_HASH = hashPasswordSync(crypto.randomBytes(32).toString('hex'));
+async function dbFindUserById(id) {
+    const pool = await getMysqlPool();
+    if (pool) {
+        const [rows] = await pool.execute(
+            'SELECT id, email, password_hash, full_name, role_id, faculty, department, is_verified, created_at FROM users WHERE id = ? LIMIT 1',
+            [String(id)]
+        );
+        if (rows.length > 0) {
+            const row = rows[0];
+            return {
+                ...row,
+                user_uuid: row.id,
+                role: ID_TO_ROLE[row.role_id] || 'student'
+            };
+        }
+        return null;
+    }
+    return usersById.get(id) || null;
+}
 
-function createUser({ email, passwordHash, name, role, faculty, department, isVerified }) {
+async function dbCreateUser({ email, passwordHash, name, role, faculty, department, isVerified }) {
     const now = new Date().toISOString();
+    const pool = await getMysqlPool();
+    if (pool) {
+        const id = crypto.randomUUID ? crypto.randomUUID() : `usr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        const roleId = ROLE_TO_ID[role] || 1;
+        await pool.execute(
+            'INSERT INTO users (id, email, password_hash, full_name, role_id, faculty, department, is_verified) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            [id, normalizeEmail(email), passwordHash, name, roleId, faculty || 'computers-ai', department || null, Boolean(isVerified)]
+        );
+        return {
+            id,
+            user_uuid: id,
+            email: normalizeEmail(email),
+            password_hash: passwordHash,
+            full_name: name,
+            role,
+            faculty: faculty || 'computers-ai',
+            department: department || null,
+            is_verified: Boolean(isVerified),
+            created_at: now
+        };
+    }
+
     const user = {
         id: nextUserId++,
         user_uuid: crypto.randomUUID ? crypto.randomUUID() : `uuid_${Date.now()}_${Math.random()}`,
@@ -98,102 +210,22 @@ function createUser({ email, passwordHash, name, role, faculty, department, isVe
         faculty: faculty || 'computers-ai',
         department: department || null,
         is_verified: Boolean(isVerified),
-        created_at: now,
-        updated_at: now
+        created_at: now
     };
     usersById.set(user.id, user);
     userIdByEmail.set(user.email, user.id);
     return user;
 }
 
-function findUserByEmail(email) {
-    const id = userIdByEmail.get(normalizeEmail(email));
-    return id ? usersById.get(id) : null;
-}
-
-function findUserById(id) {
-    return usersById.get(id) || null;
-}
-
-function publicUser(user) {
-    return {
-        id: user.id,
-        email: user.email,
-        name: user.full_name,
-        role: user.role
-    };
-}
-
-function seedAdminFromEnv() {
-    const adminEmail = process.env.ADMIN_EMAIL || 'admin@damanhour.edu.eg';
-    const adminPassword = process.env.ADMIN_PASSWORD || 'AdminSecurePassword2026!';
-
-    if (!findUserByEmail(adminEmail)) {
-        createUser({
-            email: normalizeEmail(adminEmail),
-            passwordHash: hashPasswordSync(adminPassword),
-            name: 'Platform Administrator',
-            role: 'admin',
-            faculty: 'computers-ai',
-            department: null,
-            isVerified: true
-        });
-    }
-}
-
-seedAdminFromEnv();
-
-function signToken(user) {
-    const issuedAt = Math.floor(Date.now() / 1000);
-    const payload = {
-        sub: user.id,
-        role: user.role,
-        iat: issuedAt,
-        exp: issuedAt + TOKEN_TTL_SECONDS
-    };
-    const encodedPayload = base64url(JSON.stringify(payload));
-    const signature = crypto.createHmac('sha256', TOKEN_SECRET_BUFFER).update(encodedPayload).digest();
-    return `${user.role}:${encodedPayload}.${base64url(signature)}`;
-}
-
-function verifyToken(token) {
-    if (typeof token !== 'string') return null;
-    let rawToken = token;
-    if (rawToken.includes(':')) {
-        rawToken = rawToken.split(':').slice(1).join(':');
-    }
-    const parts = rawToken.split('.');
-    if (parts.length !== 2) return null;
-
-    const [encodedPayload, encodedSignature] = parts;
-    if (!encodedPayload || !encodedSignature) return null;
-
-    const expectedSignature = crypto.createHmac('sha256', TOKEN_SECRET_BUFFER).update(encodedPayload).digest();
-    let providedSignature;
-    try {
-        providedSignature = Buffer.from(encodedSignature, 'base64url');
-    } catch {
-        return null;
-    }
-    if (providedSignature.length !== expectedSignature.length) return null;
-    if (!crypto.timingSafeEqual(providedSignature, expectedSignature)) return null;
-
-    let payload;
-    try {
-        payload = JSON.parse(Buffer.from(encodedPayload, 'base64url').toString('utf8'));
-    } catch {
-        return null;
-    }
-    if (!payload || typeof payload !== 'object') return null;
-    if (!Number.isInteger(payload.sub)) return null;
-    if (typeof payload.role !== 'string') return null;
-    if (typeof payload.exp !== 'number') return null;
-
-    const now = Math.floor(Date.now() / 1000);
-    if (payload.exp <= now) return null;
-    if (typeof payload.iat === 'number' && payload.iat > now + 60) return null;
-
-    return payload;
+async function dbCreateSession(userId, token) {
+    const pool = await getMysqlPool();
+    if (!pool) return;
+    const id = crypto.randomUUID ? crypto.randomUUID() : `ses_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const expiresAt = new Date(Date.now() + TOKEN_TTL_SECONDS * 1000);
+    await pool.execute(
+        'INSERT INTO sessions (id, user_id, session_token, expires_at) VALUES (?, ?, ?, ?)',
+        [id, String(userId), token, expiresAt]
+    ).catch(() => {});
 }
 
 async function handleRegister(req, res, body) {
@@ -201,7 +233,7 @@ async function handleRegister(req, res, body) {
         const payload = typeof body === 'string' ? JSON.parse(body || '{}') : (body || {});
         const name = typeof payload.name === 'string' ? payload.name.trim() : '';
         const email = typeof payload.email === 'string' ? normalizeEmail(payload.email) : '';
-        const password = typeof payload.password === 'string' && payload.password ? payload.password : 'SecureAutoPass2026!';
+        const password = typeof payload.password === 'string' ? payload.password : '';
 
         if (payload.role !== undefined && typeof payload.role !== 'string') {
             return sendJSON(res, 400, { error: 'Invalid role specified.' }, { 'Cache-Control': 'no-store' });
@@ -232,17 +264,12 @@ async function handleRegister(req, res, body) {
         if (password.length < 8) {
             return sendJSON(res, 400, { error: 'Password must be at least 8 characters.' }, { 'Cache-Control': 'no-store' });
         }
-        if (findUserByEmail(email)) {
+        if (await dbFindUserByEmail(email)) {
             return sendJSON(res, 409, { error: 'Email is already registered.' }, { 'Cache-Control': 'no-store' });
         }
 
         const passwordHash = await hashPassword(password);
-
-        if (findUserByEmail(email)) {
-            return sendJSON(res, 409, { error: 'Email is already registered.' }, { 'Cache-Control': 'no-store' });
-        }
-
-        const user = createUser({
+        const user = await dbCreateUser({
             email,
             passwordHash,
             name,
@@ -251,13 +278,18 @@ async function handleRegister(req, res, body) {
             department,
             isVerified: false
         });
+        const token = signToken(user);
+        await dbCreateSession(user.id, token);
 
         return sendJSON(res, 201, {
             success: true,
-            token: signToken(user),
+            token,
             user: publicUser(user)
         }, { 'Cache-Control': 'no-store' });
-    } catch {
+    } catch (err) {
+        if (err && err.code === 'ER_DUP_ENTRY') {
+            return sendJSON(res, 409, { error: 'Email is already registered.' }, { 'Cache-Control': 'no-store' });
+        }
         return sendJSON(res, 400, { error: 'Invalid JSON payload' }, { 'Cache-Control': 'no-store' });
     }
 }
@@ -272,16 +304,19 @@ async function handleLogin(req, res, body) {
             return sendJSON(res, 400, { error: 'Email and password are required.' }, { 'Cache-Control': 'no-store' });
         }
 
-        const user = findUserByEmail(email);
+        const user = await dbFindUserByEmail(email);
         const passwordMatches = await verifyPassword(password, user ? user.password_hash : DUMMY_PASSWORD_HASH);
 
         if (!user || !passwordMatches) {
             return sendJSON(res, 401, { error: 'Invalid email or password.' }, { 'Cache-Control': 'no-store' });
         }
 
+        const token = signToken(user);
+        await dbCreateSession(user.id, token);
+
         return sendJSON(res, 200, {
             success: true,
-            token: signToken(user),
+            token,
             user: publicUser(user)
         }, { 'Cache-Control': 'no-store' });
     } catch {
@@ -289,7 +324,7 @@ async function handleLogin(req, res, body) {
     }
 }
 
-function handleGetMe(req, res) {
+async function handleGetMe(req, res) {
     const authHeader = req.headers.authorization || '';
     const headerMatch = /^Bearer\s+(.+)$/i.exec(authHeader);
     if (!headerMatch) {
@@ -301,7 +336,7 @@ function handleGetMe(req, res) {
         return sendJSON(res, 401, { error: 'Invalid or expired token.' }, { 'Cache-Control': 'no-store' });
     }
 
-    const user = findUserById(payload.sub);
+    const user = await dbFindUserById(payload.sub);
     if (!user || user.role !== payload.role) {
         return sendJSON(res, 401, { error: 'Invalid or expired token.' }, { 'Cache-Control': 'no-store' });
     }

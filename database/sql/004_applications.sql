@@ -1,7 +1,7 @@
 -- ============================================================================
 -- HuntYourTrack Modular SQL Schema: 004_applications.sql
 -- Module: Internship & Training Applications Lifecycle
--- Compatibility: PostgreSQL / MySQL / SQLite / Microsoft SQL Server
+-- Dialect: MySQL 8.0+ (utf8mb4)
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS opportunity_applications (
@@ -10,16 +10,15 @@ CREATE TABLE IF NOT EXISTS opportunity_applications (
   opportunity_id VARCHAR(64) NOT NULL,
   opportunity_title VARCHAR(255) NOT NULL,
   company_name VARCHAR(150) NOT NULL,
-  status VARCHAR(50) NOT NULL DEFAULT 'submitted', -- submitted, reviewing, shortlisted, rejected, accepted
-  resume_url VARCHAR(255),
-  match_rate DECIMAL(5, 2) DEFAULT 0.00,
-  notes TEXT,
+  status VARCHAR(50) NOT NULL DEFAULT 'submitted',
+  resume_url VARCHAR(255) NULL,
+  match_rate DECIMAL(5, 2) NOT NULL DEFAULT 0.00,
+  notes TEXT NULL,
   applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_apps_user_id (user_id),
+  INDEX idx_apps_opp_id (opportunity_id),
+  INDEX idx_apps_status (status),
   CONSTRAINT fk_apps_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
   CONSTRAINT uq_user_opportunity UNIQUE (user_id, opportunity_id)
-);
-
-CREATE INDEX IF NOT EXISTS idx_apps_user_id ON opportunity_applications (user_id);
-CREATE INDEX IF NOT EXISTS idx_apps_opp_id ON opportunity_applications (opportunity_id);
-CREATE INDEX IF NOT EXISTS idx_apps_status ON opportunity_applications (status);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
