@@ -96,11 +96,11 @@ async function run() {
     await page.screenshot({ path: path.join(artifactDir, '06_admin_verification_modal.png') });
     console.log('[✓] Captured: 06_admin_verification_modal.png');
 
-    console.log('--- 8. Testing Connected Architecture & System Workflow Map ---');
-    await page.goto(`http://127.0.0.1:${port}/workflow.html`);
+    console.log('--- 8. Testing Explore Catalog View ---');
+    await page.goto(`http://127.0.0.1:${port}/explore.html`);
     await page.waitForTimeout(600);
-    await page.screenshot({ path: path.join(artifactDir, '07_connected_workflow_map.png') });
-    console.log('[✓] Captured: 07_connected_workflow_map.png');
+    await page.screenshot({ path: path.join(artifactDir, '07_explore_catalog.png') });
+    console.log('[✓] Captured: 07_explore_catalog.png');
 
     await browser.close();
     server.close();
