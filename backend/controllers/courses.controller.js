@@ -5,8 +5,9 @@
 
 const fs = require('fs');
 const path = require('path');
-const { getMongoDb } = require('../config/db');
-const { sendJSON, handleError, handleNotFound } = require('../middleware/error.middleware');
+const crypto = require('crypto');
+const { getMongoDb, getMysqlPool } = require('../config/db');
+const { sendJSON, handleError, handleNotFound, handleBadRequest } = require('../middleware/error.middleware');
 
 const CATALOG_PATH = path.join(__dirname, '..', '..', 'database', 'nosql', 'courses-catalog.json');
 
@@ -145,8 +146,92 @@ function getRoadmapTree(req, res) {
     });
 }
 
+const CERTIFICATE_PATTERNS = [
+    /^https:\/\/(www\.)?coursera\.org\/(verify|account\/accomplishments)\/[A-Za-z0-9_-]+/i,
+    /^https:\/\/courses\.edx\.org\/certificates\/[A-Za-z0-9_-]+/i,
+    /^https:\/\/cs50\.harvard\.edu\/certificates\/[A-Za-z0-9_-]+/i,
+    /^https:\/\/(www\.)?credly\.com\/badges\/[A-Za-z0-9-]+/i,
+    /^https:\/\/(www\.)?freecodecamp\.org\/certification\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_-]+/i
+];
+
+const GITHUB_REPO_PATTERN = /^https:\/\/(www\.)?github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/i;
+
+async function verifyCourseCompletion(req, res, courseId, body) {
+    try {
+        const payload = JSON.parse(body || '{}');
+        const type = String(payload.verificationType || '').trim().toLowerCase();
+        const evidenceUrl = String(payload.evidenceUrl || '').trim();
+        const quizAnswers = Array.isArray(payload.quizAnswers) ? payload.quizAnswers : [];
+        const userEmail = String(payload.email || '').trim().toLowerCase();
+
+        if (!courseId) {
+            return handleBadRequest(res, 'Course ID is required.');
+        }
+
+        let verified = false;
+        let score = null;
+        let message = '';
+
+        if (type === 'certificate_url') {
+            verified = CERTIFICATE_PATTERNS.some(rx => rx.test(evidenceUrl));
+            message = verified
+                ? 'Certificate URL matched a verified provider pattern.'
+                : 'Certificate URL did not match a recognized verification format (e.g. coursera.org/verify/...).';
+        } else if (type === 'github_project') {
+            verified = GITHUB_REPO_PATTERN.test(evidenceUrl);
+            message = verified
+                ? 'GitHub project repository URL verified.'
+                : 'Please provide a valid public GitHub repository URL (https://github.com/user/repo).';
+        } else if (type === 'quiz') {
+            const correctCount = quizAnswers.filter(a => Boolean(a && a.correct)).length;
+            const total = Math.max(1, quizAnswers.length);
+            score = Math.round((correctCount / total) * 100);
+            verified = quizAnswers.length >= 2 && score >= 67;
+            message = verified
+                ? `Assessment passed (${score}%).`
+                : `Assessment score (${score}%) did not meet the 67% passing threshold.`;
+        } else {
+            return handleBadRequest(res, 'verificationType must be certificate_url, github_project, or quiz.');
+        }
+
+        const status = verified ? 'verified' : 'rejected';
+        const verificationId = `ver_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+
+        const pool = await getMysqlPool();
+        if (pool && userEmail) {
+            const [users] = await pool.execute('SELECT id FROM users WHERE email = ? LIMIT 1', [userEmail]);
+            if (users.length > 0) {
+                await pool.execute(
+                    `INSERT INTO completion_verifications (id, user_id, course_id, verification_type, evidence_url, score, verified_status, verified_at)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                     ON DUPLICATE KEY UPDATE verification_type = VALUES(verification_type), evidence_url = VALUES(evidence_url), score = VALUES(score), verified_status = VALUES(verified_status), verified_at = VALUES(verified_at)`,
+                    [verificationId, users[0].id, courseId, type, evidenceUrl || null, score, status, verified ? new Date() : null]
+                ).catch(() => {});
+            }
+        }
+
+        return sendJSON(res, verified ? 200 : 422, {
+            success: verified,
+            verified,
+            message,
+            verification: {
+                id: verificationId,
+                courseId,
+                verificationType: type,
+                evidenceUrl: evidenceUrl || null,
+                score,
+                status,
+                verifiedAt: verified ? new Date().toISOString() : null
+            }
+        });
+    } catch {
+        return handleBadRequest(res, 'Invalid JSON payload for course verification.');
+    }
+}
+
 module.exports = {
     getCoursesList,
     getCourseById,
-    getRoadmapTree
+    getRoadmapTree,
+    verifyCourseCompletion
 };

@@ -262,6 +262,7 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
 
         for (const item of elements) {
             if (!item.slug || !item.name || !item.photoUrl) continue;
+            if (/[\u0600-\u06FF]/.test(item.name) || /[\u0600-\u06FF]/.test(item.description || '')) continue;
             const partnerNames = (item.partnerIds || [])
                 .map(id => partnerMap.get(String(id)))
                 .filter(Boolean);
