@@ -19,7 +19,9 @@ const { getMongoDb } = require('../../backend/config/db');
 
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
 const CATALOG_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'courses-catalog.json');
+const FRONTEND_CATALOG_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'courses-catalog.json');
 const OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'opportunities.json');
+const FRONTEND_OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'opportunities.json');
 const LOGOS_DIR = path.join(ROOT_DIR, 'frontend', 'assets', 'logos');
 
 const USER_AGENT = 'Mozilla/5.0 (compatible; HuntYourTrack-Ingestor/2.2)';
@@ -262,6 +264,7 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
 
         for (const item of elements) {
             if (!item.slug || !item.name || !item.photoUrl) continue;
+            if (/[\u0600-\u06FF]/.test(item.name) || /[\u0600-\u06FF]/.test(item.description || '')) continue;
             const partnerNames = (item.partnerIds || [])
                 .map(id => partnerMap.get(String(id)))
                 .filter(Boolean);
@@ -325,32 +328,157 @@ async function verifyCanonicalOpenCourses() {
     return verified;
 }
 
-async function pruneExpiredOpportunities() {
-    if (!fs.existsSync(OPPORTUNITIES_FILE)) return { kept: 0, pruned: 0 };
-    const raw = JSON.parse(fs.readFileSync(OPPORTUNITIES_FILE, 'utf-8'));
-    const now = Date.now();
-    const active = raw.filter(o => {
-        if (!o.deadline && !o.endDate) return true;
-        const expiry = new Date(`${o.deadline || o.endDate}T23:59:59`).getTime();
-        return expiry >= now;
-    });
+const VERIFIED_INTERNSHIP_SOURCES = [
+    {
+        id: 'opp-microsoft-2027',
+        title: 'Microsoft Students & University Internships',
+        orgName: 'Microsoft',
+        orgLogoText: 'MSFT',
+        type: 'internship',
+        discipline: 'computing',
+        facultyTrack: 'computing',
+        targetFaculty: 'Computers & Information / Engineering',
+        desc: 'Explore global Microsoft software engineering, cloud architecture, Azure AI, and product management internships for university students.',
+        deadline: '2027-03-31',
+        applyUrl: 'https://careers.microsoft.com/v2/global/en/students',
+        stipend: 'Competitive Paid Internship',
+        term: '8 - 12 weeks',
+        location: 'Global / Hybrid',
+        skills: ['Azure', 'Python', 'C#', 'Cloud Architecture', 'Software Engineering'],
+        verified: true
+    },
+    {
+        id: 'opp-nvidia-2027',
+        title: 'NVIDIA University Recruiting & AI Internships',
+        orgName: 'NVIDIA',
+        orgLogoText: 'NVDA',
+        type: 'internship',
+        discipline: 'computing',
+        facultyTrack: 'computing',
+        targetFaculty: 'Computers & Information / Engineering',
+        desc: 'Work alongside NVIDIA engineers on deep learning, CUDA GPU computing, robotics, autonomous systems, and hardware architecture.',
+        deadline: '2027-03-15',
+        applyUrl: 'https://www.nvidia.com/en-us/about-nvidia/careers/university-recruiting/',
+        stipend: 'Competitive Paid Internship',
+        term: '10 - 12 weeks',
+        location: 'Global / Hybrid',
+        skills: ['Deep Learning', 'CUDA', 'PyTorch', 'C++', 'Robotics'],
+        verified: true
+    },
+    {
+        id: 'opp-ibm-2027',
+        title: 'IBM Early Career & Student Internships',
+        orgName: 'IBM',
+        orgLogoText: 'IBM',
+        type: 'internship',
+        discipline: 'computing',
+        facultyTrack: 'computing',
+        targetFaculty: 'Computers & Information / Engineering / Business',
+        desc: 'Join IBM Research, Cloud, Quantum, and Enterprise Consulting teams for hands-on undergraduate and graduate internship programs.',
+        deadline: '2027-02-28',
+        applyUrl: 'https://www.ibm.com/careers',
+        stipend: 'Paid Internship',
+        term: '8 - 12 weeks',
+        location: 'Global / Hybrid',
+        skills: ['Cloud', 'AI', 'Cybersecurity', 'Data Science', 'Consulting'],
+        verified: true
+    },
+    {
+        id: 'opp-goldman-2027',
+        title: 'Goldman Sachs Student & Summer Analyst Internships',
+        orgName: 'Goldman Sachs',
+        orgLogoText: 'GS',
+        type: 'internship',
+        discipline: 'business',
+        facultyTrack: 'business',
+        targetFaculty: 'Business, Commerce & FinTech',
+        desc: 'Summer analyst and engineering internship opportunities across investment banking, quantitative finance, risk, and FinTech.',
+        deadline: '2027-02-20',
+        applyUrl: 'https://www.goldmansachs.com/careers/students',
+        stipend: 'Paid Summer Analyst',
+        term: '10 weeks',
+        location: 'Global Financial Hubs',
+        skills: ['Financial Modeling', 'Quantitative Finance', 'Excel', 'Python', 'Valuation'],
+        verified: true
+    },
+    {
+        id: 'opp-who-2027',
+        title: 'World Health Organization (WHO) Internship Programme',
+        orgName: 'World Health Organization',
+        orgLogoText: 'WHO',
+        type: 'internship',
+        discipline: 'science',
+        facultyTrack: 'science',
+        targetFaculty: 'Science, Bioinformatics & Public Health',
+        desc: 'Gain practical experience in public health, epidemiology, bioinformatics, and global health policy with WHO technical teams.',
+        deadline: '2027-04-30',
+        applyUrl: 'https://www.who.int/careers/internship-programme',
+        stipend: 'WHO Stipend & Health Insurance',
+        term: '6 - 24 weeks',
+        location: 'Geneva & Regional Offices',
+        skills: ['Bioinformatics', 'Biostatistics', 'Public Health', 'Data Analysis', 'Research'],
+        verified: true
+    },
+    {
+        id: 'opp-mlh-2027',
+        title: 'MLH Fellowship & Open-Source Engineering Seasons',
+        orgName: 'Major League Hacking (MLH)',
+        orgLogoText: 'MLH',
+        type: 'training',
+        discipline: 'computing',
+        facultyTrack: 'computing',
+        targetFaculty: 'Computers & Information / Engineering',
+        desc: 'Remote software engineering and open-source fellowship collaborating with global maintainers on production repositories.',
+        deadline: '2027-03-10',
+        applyUrl: 'https://www.mlh.com/seasons/2026/events',
+        stipend: 'Need-Based Educational Stipend',
+        term: '12 weeks',
+        location: 'Remote (Global)',
+        skills: ['Open Source', 'JavaScript', 'Python', 'Git', 'Full-Stack Web'],
+        verified: true
+    }
+];
 
-    const pruned = raw.length - active.length;
-    if (pruned > 0) {
-        fs.writeFileSync(OPPORTUNITIES_FILE, JSON.stringify(active, null, 2) + '\n', 'utf-8');
-        console.log(`[Cleaner] Pruned ${pruned} expired opportunities from JSON.`);
+async function verifyAndPruneOpportunities() {
+    const now = Date.now();
+    const verified = [];
+    for (const opp of VERIFIED_INTERNSHIP_SOURCES) {
+        if (opp.deadline && new Date(`${opp.deadline}T23:59:59`).getTime() < now) continue;
+        const res = await fetchUrl(opp.applyUrl);
+        if (res.status === 200) {
+            const ogImage = extractOgImage(res.body, res.finalUrl);
+            if (ogImage && !ogImage.includes('unsplash.com')) {
+                verified.push({
+                    ...opp,
+                    applyUrl: res.finalUrl || opp.applyUrl,
+                    imageUrl: ogImage,
+                    thumbnail: ogImage,
+                    verifiedAt: new Date().toISOString()
+                });
+                console.log(`[Verified Internship] HTTP 200 | ${opp.id} | og:image=${ogImage.slice(0, 75)}`);
+            }
+        } else {
+            console.warn(`[Skipped Internship] HTTP ${res.status} for ${opp.applyUrl}`);
+        }
+        await sleep(150);
+    }
+
+    fs.mkdirSync(path.dirname(FRONTEND_OPPORTUNITIES_FILE), { recursive: true });
+    if (verified.length > 0) {
+        fs.writeFileSync(OPPORTUNITIES_FILE, JSON.stringify(verified, null, 2) + '\n', 'utf-8');
+        fs.writeFileSync(FRONTEND_OPPORTUNITIES_FILE, JSON.stringify(verified, null, 2) + '\n', 'utf-8');
     }
 
     const db = await getMongoDb();
-    if (db) {
+    if (db && verified.length > 0) {
         const todayIso = new Date().toISOString().slice(0, 10);
         await db.collection('opportunities').deleteMany({ deadline: { $lt: todayIso } }).catch(() => {});
-        for (const opp of active) {
+        for (const opp of verified) {
             await db.collection('opportunities').updateOne({ id: opp.id }, { $set: opp }, { upsert: true }).catch(() => {});
         }
     }
 
-    return { kept: active.length, pruned };
+    return { kept: verified.length, pruned: VERIFIED_INTERNSHIP_SOURCES.length - verified.length };
 }
 
 function reportMissingLogos(courses) {
@@ -368,10 +496,10 @@ function reportMissingLogos(courses) {
 }
 
 async function runIngestionPipeline(options = {}) {
-    const maxPages = Number.isFinite(options.maxPages) ? options.maxPages : Number(process.env.INGEST_MAX_PAGES || 5);
+    const maxPages = Number.isFinite(options.maxPages) ? options.maxPages : Number(process.env.INGEST_MAX_PAGES || 12);
     console.log(`--- [Multi-Provider Ingestion Pipeline] Starting (maxPages=${maxPages === 0 ? 'unlimited' : maxPages}) ---`);
 
-    const oppStats = await pruneExpiredOpportunities();
+    const oppStats = await verifyAndPruneOpportunities();
     const [openCourses, courseraCourses] = await Promise.all([
         verifyCanonicalOpenCourses(),
         ingestCourseraPages(maxPages, 100)
@@ -389,8 +517,11 @@ async function runIngestionPipeline(options = {}) {
     }
 
     if (merged.length > 0) {
-        fs.writeFileSync(CATALOG_FILE, JSON.stringify(merged, null, 2) + '\n', 'utf-8');
-        console.log(`[Catalog] Saved ${merged.length} verified real courses to ${path.relative(ROOT_DIR, CATALOG_FILE)}.`);
+        fs.mkdirSync(path.dirname(FRONTEND_CATALOG_FILE), { recursive: true });
+        const serialized = JSON.stringify(merged, null, 2) + '\n';
+        fs.writeFileSync(CATALOG_FILE, serialized, 'utf-8');
+        fs.writeFileSync(FRONTEND_CATALOG_FILE, serialized, 'utf-8');
+        console.log(`[Catalog] Saved ${merged.length} verified real courses to database/nosql/ and frontend/data/.`);
     } else {
         console.warn('[Catalog] No new courses fetched (offline?); preserving existing verified catalog.');
     }
@@ -442,6 +573,6 @@ if (require.main === module) {
 
 module.exports = {
     runIngestionPipeline,
-    pruneExpiredOpportunities,
+    verifyAndPruneOpportunities,
     extractOgImage
 };

@@ -110,12 +110,21 @@
                 </div>
             </section>
 
-            <!-- Step 3: Skills & Launch -->
+            <!-- Step 3: Experience Path, Skills & Launch -->
             <section id="step-3" class="onboarding-step" style="display: none;">
-                <h1 style="font-size: 1.65rem; margin: 0 0 0.5rem;">Pick skills you want to build</h1>
-                <p style="color: var(--color-muted-foreground); margin: 0;">Select one or more skills to personalize your Explore catalog and Dashboard.</p>
+                <h1 style="font-size: 1.65rem; margin: 0 0 0.5rem;">Choose your starting path &amp; skills</h1>
+                <p style="color: var(--color-muted-foreground); margin: 0;">Pick skills for a tailored beginner roadmap, or paste CV highlights for instant ATS matching.</p>
 
-                <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.5rem 0 2rem;" id="skills-picker">
+                <div style="display: flex; gap: 0.65rem; margin: 1.15rem 0 0.75rem; flex-wrap: wrap;">
+                    <button type="button" class="skill-chip-toggle selected" id="path-beginner-btn" onclick="setOnboardingPath('beginner')">Beginner · Guided Roadmap &amp; CV Builder</button>
+                    <button type="button" class="skill-chip-toggle" id="path-experienced-btn" onclick="setOnboardingPath('experienced')">Experienced · Paste/Upload CV Keywords</button>
+                </div>
+
+                <div id="experienced-cv-box" style="display: none; margin-bottom: 1rem;">
+                    <textarea id="onboarding-cv-text" rows="3" class="form-control" style="width: 100%; padding: 0.7rem; border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-foreground);" placeholder="Paste key skills or resume summary (e.g., Python, PyTorch, Docker, React, SQL)..."></textarea>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1rem 0 1.75rem;" id="skills-picker">
                     <button type="button" class="skill-chip-toggle selected" onclick="toggleSkill(this)">Python</button>
                     <button type="button" class="skill-chip-toggle selected" onclick="toggleSkill(this)">React &amp; Web</button>
                     <button type="button" class="skill-chip-toggle" onclick="toggleSkill(this)">Machine Learning</button>
@@ -139,10 +148,19 @@
     </main>
 
     <script src="../js/i18n.js"></script>
+    <script src="../js/api.js"></script>
     <script src="../js/catalog-store.js"></script>
     <script>
         let selectedFaculty = 'computers-ai';
         let selectedGoal = 'Free MOOCs & Certificates';
+        let onboardingPath = 'beginner';
+
+        function setOnboardingPath(pathMode) {
+            onboardingPath = pathMode === 'experienced' ? 'experienced' : 'beginner';
+            document.getElementById('path-beginner-btn').classList.toggle('selected', onboardingPath === 'beginner');
+            document.getElementById('path-experienced-btn').classList.toggle('selected', onboardingPath === 'experienced');
+            document.getElementById('experienced-cv-box').style.display = onboardingPath === 'experienced' ? 'block' : 'none';
+        }
 
         function selectFaculty(btn) {
             document.querySelectorAll('#faculty-choices .choice-card').forEach(c => c.classList.remove('selected'));
@@ -179,20 +197,33 @@
             if (lbl) lbl.textContent = labels[step];
         }
 
-        function finishOnboarding(target) {
+        async function finishOnboarding(target) {
             const skills = Array.from(document.querySelectorAll('#skills-picker .skill-chip-toggle.selected'))
                 .map(el => el.textContent.trim());
+            let recommendedTrack = '';
+            const cvText = (document.getElementById('onboarding-cv-text')?.value || '').trim();
+            if (onboardingPath === 'experienced' && cvText && window.HYT_API) {
+                try {
+                    const parsed = await window.HYT_API.parseCvKeywords(cvText);
+                    if (parsed && parsed.recommendedTrack) {
+                        recommendedTrack = parsed.recommendedTrack;
+                    }
+                } catch (e) {}
+            }
             if (window.HYT_CATALOG) {
                 window.HYT_CATALOG.saveOnboardingPrefs({
                     faculty: selectedFaculty,
                     goal: selectedGoal,
+                    path: onboardingPath,
+                    recommendedTrack,
                     skills
                 });
             }
             if (target === 'auth') {
                 window.location.href = 'auth.html?redirect=student.html';
             } else {
-                window.location.href = `explore.html?faculty=${encodeURIComponent(selectedFaculty)}`;
+                const trackParam = recommendedTrack ? `&track=${encodeURIComponent(recommendedTrack)}` : '';
+                window.location.href = `explore.html?faculty=${encodeURIComponent(selectedFaculty)}${trackParam}`;
             }
         }
     </script>
