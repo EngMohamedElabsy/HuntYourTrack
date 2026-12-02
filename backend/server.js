@@ -1,17 +1,12 @@
 /**
- * HuntYourTrack — Lightweight Modular Backend API Server (US38)
- * Architecture: Modular routes/, controllers/, and middleware/
- * Runtime: Pure Node.js (Zero external npm packages required to preserve network quota)
- * Endpoints:
- *  - GET  /api/v1/health
- *  - Auth: POST /api/v1/auth/register, POST /api/v1/auth/login, GET /api/v1/auth/me, POST /api/v1/auth/logout
- *  - Courses: GET /api/v1/courses, GET /api/v1/courses/:id, GET /api/v1/roadmaps/tree
- *  - Opportunities: GET /api/v1/opportunities, GET /api/v1/opportunities/:id, POST /api/v1/opportunities/apply
- *  - CV & ATS: POST /api/v1/cv/parse-keywords, GET /api/v1/cv/keywords
+ * HuntYourTrack — Modular Backend API Server
+ * Architecture: Modular routes/, controllers/, config/, and middleware/
+ * Hybrid Persistence: MySQL 8.0 (Auth/RBAC/Sessions/Applications) + MongoDB (Paginated Catalogs)
  */
 
 const http = require('http');
 
+const { getDbHealth } = require('./config/db');
 const { handleCors } = require('./middleware/cors.middleware');
 const { checkRateLimit } = require('./middleware/rate-limit.middleware');
 const { sendJSON, handleNotFound } = require('./middleware/error.middleware');
@@ -26,12 +21,10 @@ const MAX_BODY_BYTES = 16 * 1024; // 16KB security limit
 
 function createServer() {
     return http.createServer((req, res) => {
-        // 1. CORS Preflight & Headers
         if (handleCors(req, res)) {
             return;
         }
 
-        // 2. In-memory Rate Limiting
         if (!checkRateLimit(req, res)) {
             return;
         }
@@ -40,18 +33,27 @@ function createServer() {
         const pathname = parsedUrl.pathname;
         const query = Object.fromEntries(parsedUrl.searchParams.entries());
 
-        // 3. Health check endpoint
         if (pathname === '/api/v1/health' && req.method === 'GET') {
-            return sendJSON(res, 200, {
-                status: 'ok',
-                service: 'HuntYourTrack Modular Backend API',
-                version: '2.1.0',
-                architecture: 'modular (routes/controllers/middleware)',
-                timestamp: new Date().toISOString()
-            });
+            getDbHealth()
+                .then((db) => sendJSON(res, 200, {
+                    status: 'ok',
+                    service: 'HuntYourTrack Modular Backend API',
+                    version: '2.2.0',
+                    architecture: 'modular (routes/controllers/middleware)',
+                    db,
+                    timestamp: new Date().toISOString()
+                }))
+                .catch(() => sendJSON(res, 200, {
+                    status: 'ok',
+                    service: 'HuntYourTrack Modular Backend API',
+                    version: '2.2.0',
+                    architecture: 'modular (routes/controllers/middleware)',
+                    db: { mysql: 'fallback', mongodb: 'fallback' },
+                    timestamp: new Date().toISOString()
+                }));
+            return;
         }
 
-        // 4. Content-Length Header Guard
         const rawContentLength = req.headers['content-length'];
         if (rawContentLength !== undefined) {
             const contentLength = Number(rawContentLength);
@@ -64,7 +66,6 @@ function createServer() {
             }
         }
 
-        // 5. Ingest Body for POST/PUT requests
         let body = '';
         let tooLarge = false;
 
@@ -83,13 +84,11 @@ function createServer() {
         req.on('end', () => {
             if (tooLarge) return;
 
-            // 6. Dispatch to Modular Routers
             if (authRoutes(req, res, pathname, query, body)) return;
             if (coursesRoutes(req, res, pathname, query, body)) return;
             if (opportunitiesRoutes(req, res, pathname, query, body)) return;
             if (cvRoutes(req, res, pathname, query, body)) return;
 
-            // 7. Fallback 404
             return handleNotFound(res, `Route ${pathname}`);
         });
     });

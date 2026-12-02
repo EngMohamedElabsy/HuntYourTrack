@@ -3,18 +3,18 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-# Copy root package.json if present
+# Copy root and backend package manifests
 COPY package*.json ./
+COPY backend/package*.json ./backend/
 
-# Install production dependencies
-RUN npm ci --only=production || npm install --production
+# Install backend production dependencies
+RUN npm install --prefix backend --omit=dev
 
-# Copy backend source and database seed files
+# Copy backend source, database schemas, and ingestion scripts
 COPY backend/ ./backend/
 COPY database/ ./database/
 COPY scripts/ ./scripts/
 
-# Expose backend port
 EXPOSE 3000
 
 ENV NODE_ENV=production
