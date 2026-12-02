@@ -1,6 +1,7 @@
 /**
- * HuntYourTrack — Unified Catalog & State Store
- * Hydrates real verified courses from MongoDB / Backend API (with static JSON fallback),
+ * HuntYourTrack — Unified Catalog, Logo Resolver & State Store
+ * Hydrates all verified courses from MongoDB / Backend API or static frontend/data/courses-catalog.json,
+ * resolves curated partner logos from frontend/assets/logos/ (never AI-generated),
  * and manages per-user favorites, enrollments, onboarding preferences, and notifications.
  */
 (function (window) {
@@ -11,7 +12,71 @@
     const ONBOARDING_KEY = 'hyt_onboarding_prefs_v1';
     const NOTIF_READ_KEY = 'hyt_notifications_read_v1';
 
-    // Compact verified core seed (used synchronously before async API/JSON hydration completes)
+    function getAssetPrefix() {
+        return window.location.pathname.includes('/pages/') ? '../' : '';
+    }
+
+    // Maps provider/institution/platform names to existing curated logos in frontend/assets/logos/
+    function getLogoForProvider(provider, platform) {
+        const prefix = `${getAssetPrefix()}assets/logos/`;
+        const p = `${provider || ''} ${platform || ''}`.toLowerCase();
+
+        if (p.includes('google cloud')) return `${prefix}google-cloud-icon-logo.svg`;
+        if (p.includes('google')) return `${prefix}google-logo.svg`;
+        if (p.includes('microsoft') || p.includes('azure')) return `${prefix}microsoft-logo.svg`;
+        if (p.includes('cisco') || p.includes('netacad')) return `${prefix}cisco-logo.svg`;
+        if (p.includes('ibm')) return `${prefix}ibm-logo.svg`;
+        if (p.includes('harvard') || p.includes('cs50')) return `${prefix}harvard-university-logo-horizontal.svg`;
+        if (p.includes('stanford')) return `${prefix}stanford-university-logo.svg`;
+        if (p.includes('mit')) return `${prefix}mit-logo-horizontal.svg`;
+        if (p.includes('aws') || p.includes('amazon')) return `${prefix}aws-logo.svg`;
+        if (p.includes('deeplearning')) return `${prefix}dlai-logo.webp`;
+        if (p.includes('wharton')) return `${prefix}wharton-logo.svg`;
+        if (p.includes('yale')) return `${prefix}yale-logo.jpg`;
+        if (p.includes('delft')) return `${prefix}tu-delft-logo.jpg`;
+        if (p.includes('michigan')) return `${prefix}Michigan_Wolverines_Block_M.png`;
+        if (p.includes('imperial')) return `${prefix}imperial.jpg`;
+        if (p.includes('meta') || p.includes('facebook')) return `${prefix}meta logo.jpg`;
+        if (p.includes('nvidia')) return `${prefix}nvidia-logo.svg`;
+        if (p.includes('oracle')) return `${prefix}Logo_oracle.jpg`;
+        if (p.includes('huawei')) return `${prefix}huawei-logo.webp`;
+        if (p.includes('linux foundation')) return `${prefix}linux-foundation.svg`;
+        if (p.includes('freecodecamp')) return `${prefix}FreeCodeCamp_logo.png`;
+        if (p.includes('khan academy')) return `${prefix}khan academy logo.jpg`;
+        if (p.includes('vodafone')) return `${prefix}vodafone-icon.svg`;
+        if (p.includes('iti')) return `${prefix}iti-logo-text.png`;
+        if (p.includes('valeo')) return `${prefix}valeo-logo.png`;
+        if (p.includes('fawry')) return `${prefix}fawry-logo.webp`;
+        if (p.includes('siemens')) return `${prefix}siemens-energy-logo.png`;
+        if (p.includes('shalakany')) return `${prefix}shalakany-law-logo.png`;
+        if (p.includes('ey') || p.includes('pwc')) return `${prefix}pwc-logo.svg`;
+        if (p.includes('etisalat')) return `${prefix}Etisalat-Logo.png`;
+        if (p.includes('orange')) return `${prefix}Orange_Egypt-Logo.wine.png`;
+        if (p.includes('damanhour')) return `${prefix}damnhour logo.webp`;
+        if (p.includes('depi')) return `${prefix}depi logo.png`;
+        if (p.includes('nti')) return `${prefix}nti logo.jpg`;
+        if (p.includes('edx')) return `${prefix}edx-logo.svg`;
+        if (p.includes('coursera')) return `${prefix}coursera-logo.webp`;
+        return `${prefix}cc-logo.webp`;
+    }
+
+    function formatAttribution(course) {
+        const provider = (course && course.provider) || 'Partner Institution';
+        const platform = (course && course.platform) || '';
+        if (course && course.instructor) {
+            return `${course.instructor} · ${provider}`;
+        }
+        if (platform && !provider.toLowerCase().includes(platform.toLowerCase().split(' ')[0])) {
+            return `${provider} · ${platform}`;
+        }
+        return provider;
+    }
+
+    window.HYT_LOGOS = {
+        getLogoForProvider,
+        formatAttribution
+    };
+
     const VERIFIED_CORE_SEED = [
         {
             id: 'course-ai-02',
@@ -111,7 +176,7 @@
     ];
 
     let _coursesCache = VERIFIED_CORE_SEED.slice();
-    let _syncStarted = false;
+    let _syncPromise = null;
 
     function getCurrentUser() {
         try {
@@ -152,26 +217,12 @@
     }
 
     async function hydrateCatalogFromApiOrJson() {
-        if (_syncStarted) return _coursesCache;
-        _syncStarted = true;
-        try {
-            if (window.HYT_API && typeof window.HYT_API.getCoursesPaginated === 'function') {
-                const res = await window.HYT_API.getCoursesPaginated({ page: 1, limit: 100 });
-                if (res && Array.isArray(res.courses) && res.courses.length > VERIFIED_CORE_SEED.length) {
-                    _coursesCache = res.courses;
-                    window.dispatchEvent(new CustomEvent('hyt:catalogUpdated', { detail: { total: res.total || res.courses.length } }));
-                    return _coursesCache;
-                }
-            }
-        } catch (e) {}
-
-        // Static GitHub Pages / local server fallback from database/nosql/courses-catalog.json
-        const jsonPaths = window.location.pathname.includes('/pages/')
-            ? ['../../database/nosql/courses-catalog.json', '../database/nosql/courses-catalog.json']
-            : ['../database/nosql/courses-catalog.json', 'database/nosql/courses-catalog.json'];
-        for (const p of jsonPaths) {
+        if (_syncPromise) return _syncPromise;
+        _syncPromise = (async () => {
+            // 1. Try local static data/courses-catalog.json (works on port 8080, Docker Nginx, & GitHub Pages)
+            const dataUrl = `${getAssetPrefix()}data/courses-catalog.json`;
             try {
-                const resp = await fetch(p);
+                const resp = await fetch(dataUrl);
                 if (resp.ok) {
                     const data = await resp.json();
                     if (Array.isArray(data) && data.length > 0) {
@@ -181,8 +232,32 @@
                     }
                 }
             } catch (e) {}
-        }
-        return _coursesCache;
+
+            // 2. Fallback to paginated Backend API if running
+            try {
+                if (window.HYT_API && typeof window.HYT_API.getCoursesPaginated === 'function') {
+                    const allItems = [];
+                    let page = 1;
+                    let totalPages = 1;
+                    do {
+                        const res = await window.HYT_API.getCoursesPaginated({ page, limit: 100 });
+                        if (!res || !Array.isArray(res.courses) || res.courses.length === 0) break;
+                        allItems.push(...res.courses);
+                        totalPages = res.totalPages || 1;
+                        page++;
+                    } while (page <= totalPages && page <= 30);
+
+                    if (allItems.length > VERIFIED_CORE_SEED.length) {
+                        _coursesCache = allItems;
+                        window.dispatchEvent(new CustomEvent('hyt:catalogUpdated', { detail: { total: allItems.length } }));
+                        return _coursesCache;
+                    }
+                }
+            } catch (e) {}
+
+            return _coursesCache;
+        })();
+        return _syncPromise;
     }
 
     const CatalogStore = {
@@ -193,8 +268,7 @@
         requireAuthForAction(redirectPage) {
             if (isAuthenticated()) return true;
             const target = redirectPage || (window.location.pathname.split('/').pop() + window.location.search) || 'explore.html';
-            const inPages = window.location.pathname.includes('/pages/');
-            const authPath = inPages ? 'auth.html' : 'pages/auth.html';
+            const authPath = `${getAssetPrefix()}pages/auth.html`;
             window.location.href = `${authPath}?error=login_required&redirect=${encodeURIComponent(target)}`;
             return false;
         },
@@ -286,6 +360,8 @@
             const payload = {
                 faculty: prefs.faculty || 'computers-ai',
                 goal: prefs.goal || 'Software & AI Career',
+                path: prefs.path || 'beginner',
+                recommendedTrack: prefs.recommendedTrack || '',
                 skills: Array.isArray(prefs.skills) ? prefs.skills : [],
                 completedAt: new Date().toISOString()
             };

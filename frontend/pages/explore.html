@@ -177,6 +177,7 @@
     </nav>
 
     <script src="../js/i18n.js"></script>
+    <script src="../js/api.js"></script>
     <script src="../js/opportunities.js"></script>
     <script src="../js/catalog-store.js"></script>
     <script>
@@ -237,31 +238,11 @@
             }
         }
 
-        function getCardLogoSrc(provider) {
-            if (!provider) return null;
-            const p = provider.toLowerCase();
-            if (p.includes('google')) return '../assets/logos/google-cloud-icon-logo.svg';
-            if (p.includes('microsoft')) return '../assets/logos/microsoft-logo.svg';
-            if (p.includes('cisco')) return '../assets/logos/cisco-logo.svg';
-            if (p.includes('ibm')) return '../assets/logos/ibm-logo.svg';
-            if (p.includes('harvard') || p.includes('cs50')) return '../assets/logos/harvard-university-logo-horizontal.svg';
-            if (p.includes('stanford')) return '../assets/logos/stanford-university-logo.svg';
-            if (p.includes('mit')) return '../assets/logos/mit-logo-horizontal.svg';
-            if (p.includes('aws') || p.includes('amazon')) return '../assets/logos/aws-logo.svg';
-            if (p.includes('deeplearning')) return '../assets/logos/dlai-logo.webp';
-            if (p.includes('wharton')) return '../assets/logos/wharton-logo.svg';
-            if (p.includes('yale')) return '../assets/logos/yale-logo.jpg';
-            if (p.includes('delft')) return '../assets/logos/tu-delft-logo.jpg';
-            if (p.includes('vodafone')) return '../assets/logos/vodafone-icon.svg';
-            if (p.includes('iti')) return '../assets/logos/iti-logo-text.png';
-            if (p.includes('valeo')) return '../assets/logos/valeo-logo.png';
-            if (p.includes('fawry')) return '../assets/logos/fawry-logo.webp';
-            if (p.includes('siemens')) return '../assets/logos/siemens-energy-logo.png';
-            if (p.includes('shalakany')) return '../assets/logos/shalakany-law-logo.png';
-            if (p.includes('ey') || p.includes('pwc')) return '../assets/logos/pwc-logo.svg';
-            if (p.includes('coursera')) return '../assets/logos/coursera-logo.webp';
-            if (p.includes('edx')) return '../assets/logos/edx-logo.svg';
-            return null;
+        function getCardLogoSrc(provider, platform) {
+            if (window.HYT_LOGOS && typeof window.HYT_LOGOS.getLogoForProvider === 'function') {
+                return window.HYT_LOGOS.getLogoForProvider(provider, platform);
+            }
+            return '../assets/logos/cc-logo.webp';
         }
 
         function goToExplorePage(p) {
@@ -386,16 +367,15 @@
                 const detailsUrl = `details.html?type=${item._kind}&id=${encodeURIComponent(item.id)}`;
                 const badgeText = isCourse ? '100% FREE' : 'INTERNSHIP';
                 const badgeBg = isCourse ? 'rgba(16, 185, 129, 0.92)' : 'rgba(14, 165, 233, 0.92)';
-                const logoSrc = getCardLogoSrc(item.provider);
-                const logoImgHtml = logoSrc
-                    ? `<img src="${logoSrc}" alt="${item.provider}" style="width: 17px; height: 17px; object-fit: contain; margin-right: 5px; vertical-align: middle; display: inline-block;">`
-                    : '';
+                const logoSrc = getCardLogoSrc(item.provider, item._platform);
+                const attribution = window.HYT_LOGOS ? window.HYT_LOGOS.formatAttribution(item) : item.provider;
+                const logoImgHtml = `<img src="${logoSrc}" alt="${item.provider}" style="width: 17px; height: 17px; object-fit: contain; margin-right: 5px; vertical-align: middle; display: inline-block; border-radius: 3px; background: #fff; padding: 1px;">`;
 
                 return `
                     <article class="cc-card">
                         <div class="cc-card-thumb">
-                            <img src="${item.thumbnail || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600&auto=format&fit=crop&q=80'}" alt="${item.title}" loading="lazy">
-                            <span class="cc-provider-pill" style="display: inline-flex; align-items: center;">${logoImgHtml}<span>${item.provider}</span></span>
+                            <img src="${item.thumbnail || logoSrc}" alt="${item.title}" loading="lazy" onerror="this.onerror=null; this.src='${logoSrc}';">
+                            <span class="cc-provider-pill" style="display: inline-flex; align-items: center;">${logoImgHtml}<span>${attribution}</span></span>
                             <span class="cc-free-pill" style="background: ${badgeBg};">${badgeText}</span>
                         </div>
                         <div class="cc-card-body">
@@ -481,7 +461,12 @@
             } else {
                 applyExploreFilters();
             }
+            if (window.HYT_CATALOG && typeof window.HYT_CATALOG.syncCatalog === 'function') {
+                window.HYT_CATALOG.syncCatalog().then(() => applyExploreFilters());
+            }
         });
+        window.addEventListener('hyt:catalogUpdated', applyExploreFilters);
+        window.addEventListener('hyt:opportunitiesUpdated', applyExploreFilters);
     </script>
 </body>
 </html>

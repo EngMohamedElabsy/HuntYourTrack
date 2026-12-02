@@ -1,8 +1,8 @@
 # HuntYourTrack — Project Execution State
 
-**Current Phase:** Level 4 — Sprint 4 Complete · Awaiting **Checkpoint 7 (Final Launch Gate)**
-**Last Updated:** 2026-12-02 23:18 UTC+2
-**Git Branch:** `feature/sprint4-integration-flows-launch`
+**Current Phase:** Level 4 — Sprint 4 Pre-Launch Fixes Complete · Awaiting **Checkpoint 7B**
+**Last Updated:** 2026-12-02 23:41 UTC+2
+**Git Branch:** `feature/sprint4-integration-flows-launch` (PR #162)
 
 ---
 
@@ -17,6 +17,12 @@
   - Created `docs/DEPLOYMENT.md` for production deployment (GitHub Pages/Vercel, Render/Railway/Docker/K8s, MongoDB Atlas, Aiven/TiDB MySQL).
   - Verified with `node --check`, zero-Arabic scan, `npm test`, `test-9-screens-journey.spec.js`, `test-user-flow.spec.js`, and `gitleaks`.
 
+- [x] **Level 4 — Sprint 4 Pre-Launch Fixes (PR #162 Updated):**
+  - Fixed static/API catalog hydration in `frontend/js/catalog-store.js`, `frontend/index.html`, and `frontend/pages/explore.html` by writing verified catalogs to `frontend/data/courses-catalog.json` (**1,186** real English courses) and `frontend/data/opportunities.json` (**5** live-verified `HTTP 200` internships with real `og:image` thumbnails) alongside `database/nosql/`.
+  - Added `window.HYT_LOGOS` in `frontend/js/catalog-store.js` mapping all 36 curated partner logos in `frontend/assets/logos/` (zero deletions/overwrites, zero AI SVGs) with platform logo fallback and `Instructor · Affiliation` attribution on every course card (`index.html`, `explore.html`, `profile.html`).
+  - Removed all remaining `unsplash.com` URLs across `index.html`, `explore.html`, `details.html`, `profile.html`, and `opportunities.js`.
+  - Verified with Playwright DOM & logo check (`1,191` Explore results, `8`+`1,178` Home courses, `5` active internships, `logosOk: true`, `oppLogosOk: true`, `0` 404s, `0` errors), `npm test`, `test-9-screens-journey.spec.js`, `test-user-flow.spec.js`, and `gitleaks`.
+
 ## Active Rules & Constraints
 1. **100% English Only:** Zero Arabic text anywhere in the repository.
 2. **Zero Mock Data / Zero Fake Media:** All 299 courses have verified real URLs & authentic thumbnails.
@@ -24,4 +30,4 @@
 4. **Mandatory Pre-Push Security Gate:** `.env`, `.env.*`, `local-credentials.csv`, and `backend/node_modules/` remain gitignored; `git status` and `git diff --cached` audited before every push.
 
 ## Next Step
-- **CHECKPOINT 7 (Final Launch Gate):** Await explicit user approval to merge Sprint 4 PR into `main` and launch.
+- **CHECKPOINT 7B (Final Launch Gate):** Await explicit user approval to merge PR **#162** into `main` and launch.
