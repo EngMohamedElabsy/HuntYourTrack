@@ -25,11 +25,11 @@ HuntYourTrack is an AI-assisted career navigator and opportunity aggregator desi
 
 ## 2. Technical Stack & Current Implementation Status
 
-- **Current Phase:** 100% Client-Side Pure Frontend Prototype. No heavy server runtimes or backend database dependencies. Authentication, session states, and resume parsing are simulated client-side (`localStorage`).
-- **Frontend Stack:** Semantic HTML5, CSS3 Custom Properties (Design Tokens), Modular ES6+ JavaScript, HTML5 Canvas API (Track Hunter Radar at 60fps).
-- **Future Backend Stack:** Node.js / Express API, MongoDB Atlas, Cloud Document Storage, Google APIs & LinkedIn Career Integrations.
+- **Current Phase:** Full-Stack Hybrid Production Architecture (Frontend + Modular Node.js Backend + Hybrid MySQL 8.0 & MongoDB Databases + Docker/Kubernetes Ingestion Workers).
+- **Frontend Stack:** Semantic HTML5, CSS3 Custom Properties (Design Tokens), Modular ES6+ JavaScript, HTML5 Canvas API (Track Hunter Radar at 60fps), progressive API client (`frontend/js/api.js`) with graceful static fallback on GitHub Pages.
+- **Backend & Hybrid Database Stack:** Modular Node.js REST API (`backend/`), MySQL 8.0 (users, RBAC, profiles, sessions, applications, completion verifications), MongoDB (paginated courses & internships catalog, ATS keywords, ingestion logs), Docker Compose & Kubernetes manifests (`k8s/`), and scheduled reverse-API ingestion pipelines (`scripts/ingestion/`).
 - **Privacy & Professional Standard:** Zero personal academic or contributor names inside user-facing web interfaces. The platform is presented as an authentic, production-grade SaaS product.
-- **Language Classification & Linguist Hygiene:** The primary codebase is strictly JavaScript, HTML5, and CSS3. To prevent auxiliary AI skills and tooling scripts (TypeScript, Python, Shell in `.global_skills/`) from distorting GitHub's language statistics bar, `.gitattributes` configures `linguist-vendored` overrides so GitHub accurately reflects our authentic frontend stack.
+- **Language Classification & Linguist Hygiene:** The primary codebase is strictly JavaScript, HTML5, CSS3, and SQL. To prevent auxiliary AI skills and tooling scripts (TypeScript, Python, Shell in `.global_skills/`) from distorting GitHub's language statistics bar, `.gitattributes` configures `linguist-vendored` overrides so GitHub accurately reflects our authentic stack.
 
 ### 2.1. Bilingual Input Translation & 100% English Execution Directive
 - **Arabic User Prompt Ingestion:** When the lead engineer or team communicates in Arabic, Claude / Codex / Cursor MUST internally decompose and translate the requirements into structured English specifications and task plans.
@@ -221,12 +221,13 @@ Before writing any code or tackling any issue, Claude and any AI assistant MUST 
 - Inspect browser console logs, DOM mismatches, and responsive overflow.
 - Resolve all identified bugs systematically before moving forward.
 
-#### 🔒 Phase 5: Security & Privacy Audit
+#### 🔒 Phase 5: Security, Secret & Debug-Leak Gate (Mandatory Pre-Push)
 
 - **Zero Academic/Personal Names:** Verify that no real student/instructor names, emails, or personal data leak into user-facing HTML.
-- **Route Guard Integrity (RBAC):** Confirm client-side authentication guards execute in `<head>` before DOM render.
-- **Data Sanitization:** Ensure inputs are sanitized against XSS and sessions in `localStorage` cannot be hijacked.
-- **Zero Secrets:** Confirm no private API tokens, `.env` values, or credentials are tracked in Git.
+- **Route Guard Integrity (RBAC):** Confirm client-side authentication guards execute in `<head>` before DOM render and backend endpoints enforce RBAC.
+- **Data Sanitization:** Ensure inputs are sanitized against XSS/SQLi/NoSQLi and sessions cannot be hijacked.
+- **Zero Secrets on GitHub:** `.env`, `.env.*`, `local-credentials.csv`, tokens, API keys, and private keys MUST remain strictly in `.gitignore` and NEVER be committed or pushed. Only `.env.example` with empty/dummy placeholders may be committed.
+- **Mandatory Pre-Push Security & Debug Scan:** Before ANY `git push` or PR creation, `qa-code-check-agent` and `git-devops-agent` MUST audit `git status` and `git diff --cached` (plus run `gitleaks` / pattern scans) to guarantee zero hardcoded API keys, JWT secrets, DB passwords, plaintext demo credentials, exposed debug logs, stack traces, debug bypasses, or unguarded endpoints exist in staged/tracked files.
 
 #### 🎯 Phase 6: Verification, PR Merge, & Issue Closure
 
@@ -373,7 +374,7 @@ Claude and autonomous AI agents working in this repository MUST leverage the cur
 - **Issues Addressed:** US33 (#108), US34 (#109), US35 (#110), US36 (#111)
 - **Deliverables:**
   - **Single-Click Pure B&W Theme Toggle (US35 / Issue #110):** Transformed `#hyt-theme-btn` into an instant single-click Sun/Moon toggle button switching directly between pure Black (Dark) and White (Light) modes without color swatches. Updated `#theme-btn-icon` to dynamically display Sun icon in dark mode and Moon icon in light mode. Retained hidden accessibility/test fixtures for backwards compatibility.
-  - **Minimal Navigation & Visible Search Bar (US36 / Issue #111):** Replaced redundant "Ctrl+K" trigger button with a directly visible, responsive search input bar (`.nav-search-bar`). Eliminated duplicate "دخول المنصة" and "بحث سريع (Ctrl+K)" buttons from `.hero-actions`, providing a single clear authentication CTA in the top bar. Hero actions now cleanly emphasize "استكشف المسارات التخصصية ←" (`#tracks`) and "رادار اصطياد المسار" (`#hunter-radar-section`).
+  - **Minimal Navigation & Visible Search Bar (US36 / Issue #111):** Replaced redundant "Ctrl+K" trigger button with a directly visible, responsive search input bar (`.nav-search-bar`). Eliminated duplicate "Platform Sign In" and "Quick Search (Ctrl+K)" buttons from `.hero-actions`, providing a single clear authentication CTA in the top bar. Hero actions now cleanly emphasize "Explore Specialized Tracks" (`#tracks`) and "Track Hunter Radar" (`#hunter-radar-section`).
   - **Track Hunter Radar Redesign (US33, US34 / Issues #108, #109):** Centered radar canvas on a high-fidelity stylized Planet Earth with atmospheric glow, spherical lighting, rotating continents, and satellite orbit. Organized track nodes across 3 harmonic elliptical orbital tiers. Eliminated connecting spiderweb lines. Nodes render strictly track titles in clean glass pill badges with zero RA/DEC clutter. Clicking any node emits a photon laser from Earth and displays syllabus roadmap details in `#hooked-track-panel`.
   - **Skills Directory:** Created project root `skills/` symlink linking to `.global_skills/`.
   - **Quality Gate:** All 9 Playwright deep E2E audit sections and US17 smoke test assertions passed with 100% compliance (`npm test`).
@@ -636,16 +637,43 @@ Claude and autonomous AI agents working in this repository MUST leverage the cur
   - **Transparent Preloader Branding (`frontend/css/style.css`):** Removed white box container, borders, padding, and background card from `.hyt-preloader-card` so the slanted 'H' logo and orbiting arrow float completely transparently on the blurred background without any boxed appearance or text labels.
   - **Identical Rich Card Design in Profile Favorites (`frontend/pages/profile.html`):** Overhauled the Saved Favorites tab to render full, beautiful `.cc-card` components identical to Explore and Home (with thumbnail media, provider logo pill, rating, free badge, level, title, description, skills chips, and interactive bookmark button).
   - **Persistent Bookmark Status on Home & Explore (`frontend/index.html`, `frontend/js/opportunities.js`):** Connected course and opportunity card rendering directly with `HYT_CATALOG.isFavorite()`. Bookmarking any item preserves the `.active` state, amber highlight (`#F59E0B`), and filled ribbon icon seamlessly on reload or navigation back to Home.
-  - **Class Central Style Multi-Layout Switcher (`frontend/pages/explore.html`, `frontend/css/screens.css`):** Implemented view-mode toggle (Grid / مربع, Horizontal List / بالعرض, and Compact Density / بالطول) with `localStorage` persistence, responsive mobile stacking, and smooth transitions.
+  - **Class Central Style Multi-Layout Switcher (`frontend/pages/explore.html`, `frontend/css/screens.css`):** Implemented view-mode toggle (Grid, Horizontal List, and Compact Density) with `localStorage` persistence, responsive mobile stacking, and smooth transitions.
   - **Smart Token & AI Keyword Search (`frontend/pages/explore.html`, `backend/controllers/courses.controller.js`, `backend/controllers/opportunities.controller.js`):** Upgraded search matching so queries like `AI`, `ML`, `Python`, etc., intelligently search across title, description, skills, track, and provider.
   - **Authentic Partner Logos Integration (`frontend/assets/logos/`, `frontend/pages/explore.html`, `frontend/js/opportunities.js`):** Linked verified SVG and PNG logos (Google, Microsoft, Cisco, IBM, Harvard, MIT, Stanford, AWS, DLAI, Fawry, Valeo, ITI, Siemens Energy, PwC/EY, Vodafone) into card headers.
   - **Docker & Kubernetes Orchestration (`docker-compose.yml`, `Dockerfile`, `backend/Dockerfile`, `k8s/`):** Created full-stack container orchestration covering frontend Nginx, Node.js backend, hybrid MySQL relational DB, MongoDB NoSQL catalog, and reverse API ingestion worker, with 8 Kubernetes manifests (`00-namespace.yaml` through `07-ingestion-cronjob.yaml`).
   - **Deterministic Reverse API Engineering Pipeline (`scripts/ingestion/`):** Built non-AI autonomous ingestion engine mapping public Coursera, edX, and Class Central catalog endpoints with automated deadline expiration worker.
   - **Verification:** 100% compliance across `npm test` and `tests/test-9-screens-journey.spec.js` (9-screen journey, responsive layouts, zero console errors).
 
+### 🟢 Production Overhaul Level 0–2: Repository Audit, Multi-Agent Architecture & Cross-Tool Sync (2026-12-02 21:32 UTC+2)
 
+- **Deliverables:**
+  - **Level 0 & 1 Audit:** Mapped all 153 active repository files and 16 `.global_skills/` entries, identified architectural gaps (JSON/in-memory backend vs. MySQL/MongoDB containers, synthetic 255-course data, PostgreSQL DDL syntax in `001_users_rbac.sql`, duplicate tooltip CSS in `student.html`, hardcoded demo secrets, legacy employer/dev pages), and secured Checkpoint 1 approval.
+  - **Multi-Agent Team Setup (`.agents/agents/`):** Created `tech-lead-orchestrator.md` + 8 specialized subagents (`env-tools-agent.md`, `research-scraper-agent.md`, `automation-infra-agent.md`, `database-agent.md`, `backend-agent.md`, `frontend-ui-agent.md`, `qa-code-check-agent.md`, `git-devops-agent.md`).
+  - **Shared Project Memory:** Created `.agents/PROJECT_CONTEXT.md` and root `PROJECT_STATE.md` initialized at Level 2.
+  - **100% English Hygiene:** Removed remaining Arabic text from `AGENTS.md` and `CLAUDE.md` and kept both files 100% synchronized.
+- **Next Priority:** Checkpoint 2 approval -> Run `env-tools-agent` (Level 3) before executing Production Sprints 1–4.
 
+---
 
+## 9. Multi-Agent Architecture (`.agents/`) & Cross-Tool Compatibility
 
+This repository supports teammates collaborating simultaneously across **Antigravity**, **Claude Code**, and **OpenCode**. Every AI assistant MUST treat `AGENTS.md`, `CLAUDE.md`, `.agents/PROJECT_CONTEXT.md`, and `PROJECT_STATE.md` as the shared source of truth:
+
+- **Shared Context & State:** Read `.agents/PROJECT_CONTEXT.md` (architecture map, known bugs, logo policy, product flows) and `PROJECT_STATE.md` (completed levels, active blockers, next step) before reading source files or editing code.
+- **Role-Scoped Subagents (`.agents/agents/`):**
+  - `tech-lead-orchestrator.md` — Sequential/pair coordination, Pre-QA reviews, Checkpoints, `PROJECT_STATE.md` updates.
+  - `env-tools-agent.md` — Local Arch Linux runtime, DBs, containers, and MCP/plugin audits.
+  - `research-scraper-agent.md` — Unlimited real multi-provider ingestion (`HTTP 200` URLs + real `og:image` + missing official logos only).
+  - `automation-infra-agent.md` — Docker Compose, K8s manifests, `.env` secrets, scheduled sync & deadline pruning.
+  - `database-agent.md` — Hybrid MySQL 8.0 relational schemas + MongoDB catalog/indexes.
+  - `backend-agent.md` — Modular REST API, `bcrypt`/`argon2` RBAC, paginated catalog endpoints, CV parsing, certificate URL verification.
+  - `frontend-ui-agent.md` — Responsive UI/UX, role sidebars, tooltip/count fixes, strict `kebab-case` logo preservation.
+  - `qa-code-check-agent.md` — Linters, typechecks, zero-Arabic/zero-mock audits, Playwright E2E gates.
+  - `git-devops-agent.md` — GitHub issues/PRs, CI/CD alignment, deployment readiness.
+- **Non-Negotiable Production Invariants:**
+  1. **100% English Only** across all files, UI, comments, docs, commits, and PRs.
+  2. **Zero Mock Data & Unlimited Real Ingestion** (remove 250-course synthetic cap; serve paginated MongoDB results via `/api/v1/courses` & `/api/v1/opportunities`).
+  3. **Strict Logo Policy:** Never delete or overwrite the 22 curated logos in `frontend/assets/logos/` (only normalize filenames to `kebab-case`), never AI-generate SVG logos, and always render real logo `<img>` beside company names.
+  4. **Safe Deletion Policy:** Execute only user-approved deletions alongside coupled `.github/workflows/ci.yml` and `tests/` updates.
 
 

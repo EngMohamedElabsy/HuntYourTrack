@@ -603,31 +603,6 @@
  color: #FFFFFF;
  }
 
- .student-tab-btn[data-tooltip]::after {
- content: attr(data-tooltip);
- position: absolute;
- left: 105%;
- top: 50%;
- transform: translateY(-50%) translateX(6px);
- background: var(--color-foreground);
- color: var(--color-background);
- padding: 0.35rem 0.65rem;
- border-radius: 8px;
- font-size: 0.75rem;
- font-weight: 600;
- white-space: nowrap;
- opacity: 0;
- pointer-events: none;
- transition: opacity 0.2s ease, transform 0.2s ease;
- z-index: 100;
- box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
- }
-
- .student-tab-btn[data-tooltip]:hover::after {
- opacity: 1;
- transform: translateY(-50%) translateX(10px);
- }
-
  .student-tab-panel {
  display: none;
  }
@@ -749,19 +724,19 @@
  <main class="dashboard-content">
  <div class="student-workspace-grid">
  <aside class="student-sidebar" aria-label="Student Workspace Sections">
- <button type="button" class="student-tab-btn active" data-tab="overview" onclick="switchStudentTab('overview', this)" data-tooltip="Overview &amp; Roadmap">
+ <button type="button" class="student-tab-btn active" data-tab="overview" onclick="switchStudentTab('overview', this)" aria-label="Overview &amp; Roadmap">
      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
      <span class="tab-label">Overview &amp; Roadmap</span>
  </button>
- <button type="button" class="student-tab-btn" data-tab="cv" onclick="switchStudentTab('cv', this)" data-tooltip="CV &amp; Skills Matcher">
+ <button type="button" class="student-tab-btn" data-tab="cv" onclick="switchStudentTab('cv', this)" aria-label="CV &amp; Skills Matcher">
      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
      <span class="tab-label">CV &amp; Skills</span>
  </button>
- <button type="button" class="student-tab-btn" data-tab="opportunities" onclick="switchStudentTab('opportunities', this)" data-tooltip="Applications &amp; Jobs">
+ <button type="button" class="student-tab-btn" data-tab="opportunities" onclick="switchStudentTab('opportunities', this)" aria-label="Applications &amp; Jobs">
      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
      <span class="tab-label">Applications &amp; Jobs</span>
  </button>
- <button type="button" class="student-tab-btn" data-tab="profile" onclick="switchStudentTab('profile', this)" data-tooltip="Profile &amp; Avatar">
+ <button type="button" class="student-tab-btn" data-tab="profile" onclick="switchStudentTab('profile', this)" aria-label="Profile &amp; Avatar">
      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
      <span class="tab-label">Profile &amp; Avatar</span>
  </button>
