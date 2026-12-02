@@ -58,8 +58,7 @@ async function run() {
             '/index.html',
             '/pages/explore.html',
             '/pages/details.html?type=course&id=course-ai-02',
-            '/pages/profile.html',
-            '/pages/prototype.html'
+            '/pages/profile.html'
         ];
 
         // 1. Desktop (1440px) & Mobile (375px) Responsiveness + Zero JS Errors

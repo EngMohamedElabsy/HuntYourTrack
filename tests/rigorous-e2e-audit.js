@@ -256,14 +256,14 @@ async function runAudit() {
         await page.waitForURL(/auth\.html/);
         assert.ok(page.url().includes('auth.html?redirect=admin'), 'Student role attempting direct URL access to admin.html must be redirected instantly');
 
-        // 4d. Direct URL injection test on workflow.html
+        // 4d. Direct URL injection test on employer.html
         activeAuditRole = 'guest';
         await page.evaluate(() => {
             try { sessionStorage.clear(); } catch(e) {}
         });
-        await page.goto(`${baseUrl}/workflow.html`);
+        await page.goto(`${baseUrl}/employer.html`);
         await page.waitForURL(/auth\.html/);
-        assert.ok(page.url().includes('auth.html?redirect=workflow'), 'Direct access to workflow.html without auth must redirect immediately to auth.html');
+        assert.ok(page.url().includes('auth.html?redirect=employer'), 'Direct access to employer.html without auth must redirect immediately to auth.html');
         console.log('  ✓ Strict JavaScript route guards in <head> block unauthorized access before DOM painting.');
 
         // -------------------------------------------------------------------------------------------------

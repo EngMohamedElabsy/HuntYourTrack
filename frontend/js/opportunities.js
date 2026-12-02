@@ -674,10 +674,10 @@ class OpportunitiesManager {
                 let orgLogoSrc = null;
                 if (orgNameLower.includes('vodafone')) orgLogoSrc = 'assets/logos/vodafone-icon.svg';
                 else if (orgNameLower.includes('iti') || orgNameLower.includes('information technology')) orgLogoSrc = 'assets/logos/iti-logo-text.png';
-                else if (orgNameLower.includes('valeo')) orgLogoSrc = 'assets/logos/valeo logo.png';
-                else if (orgNameLower.includes('fawry')) orgLogoSrc = 'assets/logos/fawry-Logo.webp';
+                else if (orgNameLower.includes('valeo')) orgLogoSrc = 'assets/logos/valeo-logo.png';
+                else if (orgNameLower.includes('fawry')) orgLogoSrc = 'assets/logos/fawry-logo.webp';
                 else if (orgNameLower.includes('siemens')) orgLogoSrc = 'assets/logos/siemens-energy-logo.png';
-                else if (orgNameLower.includes('shalakany')) orgLogoSrc = 'assets/logos/Shalakany Law Office-Logo-SLOLex.png';
+                else if (orgNameLower.includes('shalakany')) orgLogoSrc = 'assets/logos/shalakany-law-logo.png';
                 else if (orgNameLower.includes('google')) orgLogoSrc = 'assets/logos/google-cloud-icon-logo.svg';
                 else if (orgNameLower.includes('microsoft')) orgLogoSrc = 'assets/logos/microsoft-logo.svg';
                 else if (orgNameLower.includes('ey') || orgNameLower.includes('ernst') || orgNameLower.includes('pwc')) orgLogoSrc = 'assets/logos/pwc-logo.svg';

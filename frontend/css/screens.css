@@ -591,7 +591,7 @@
   gap: 1.25rem;
 }
 
-/* Horizontal List Layout (Wide Rows / بالعرض) */
+/* Horizontal List Layout (Wide Rows) */
 .explore-results-grid.layout-list {
   display: flex;
   flex-direction: column;
@@ -632,7 +632,7 @@
   }
 }
 
-/* Compact Density Layout (Slim Vertical Cards / بالطول) */
+/* Compact Density Layout (Slim Vertical Cards) */
 .explore-results-grid.layout-compact {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
