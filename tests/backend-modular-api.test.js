@@ -169,7 +169,35 @@ async function runTestSuite() {
         }
         console.log('  ✓ All 3 modular NoSQL JSON catalogs validated.');
 
-        console.log('\n🎉 ALL 8 US38 MODULAR BACKEND & DATABASE TESTS PASSED WITH 100% COMPLIANCE!\n');
+        // [9/10] Course Completion Verification & Dynamic CV Builder
+        console.log('--- [9/10] Testing Course Verification & Dynamic CV Generation ---');
+        const certRes = await makeRequest('POST', '/api/v1/courses/course-ai-02/verify', {}, {
+            verificationType: 'certificate_url',
+            evidenceUrl: 'https://www.coursera.org/verify/ABC123XYZ9'
+        });
+        assert.strictEqual(certRes.status, 200);
+        assert.strictEqual(certRes.data.verified, true);
+
+        const ghRes = await makeRequest('POST', '/api/v1/courses/course-web-02/verify', {}, {
+            verificationType: 'github_project',
+            evidenceUrl: 'https://github.com/EngMohamedElabsy/HuntYourTrack'
+        });
+        assert.strictEqual(ghRes.status, 200);
+        assert.strictEqual(ghRes.data.verified, true);
+
+        const cvGenRes = await makeRequest('POST', '/api/v1/cv/generate', {}, {
+            name: 'Student Candidate',
+            faculty: 'Computing & AI',
+            track: 'ai-deeplearning',
+            skills: ['Python', 'PyTorch'],
+            completedCourses: ['course-ai-02']
+        });
+        assert.strictEqual(cvGenRes.status, 200);
+        assert.strictEqual(cvGenRes.data.success, true);
+        assert(cvGenRes.data.cv.summary.includes('Student Candidate'));
+        console.log('  ✓ Course completion verification and dynamic CV generation verified.');
+
+        console.log('\n🎉 ALL US38/SPRINT4 MODULAR BACKEND & DATABASE TESTS PASSED WITH 100% COMPLIANCE!\n');
     } finally {
         server.close();
     }

@@ -931,6 +931,24 @@
  </div>
  </div>
  </section>
+
+ <!-- Course Completion Verification & Public Portfolio Builder -->
+ <section class="academic-settings-card" style="margin-top: 1.25rem;" aria-label="Course Verification and Portfolio">
+ <h2 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.35rem;">Verify Course Completion &amp; Update Public Portfolio</h2>
+ <p style="font-size: 0.86rem; color: var(--color-muted-foreground); margin-bottom: 1rem;">Submit an official certificate link (e.g. <code>coursera.org/verify/...</code>) or a GitHub project URL to verify progress and refresh your dynamic CV summary.</p>
+ <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem; margin-bottom: 0.85rem;">
+ <select id="verify-method-select" style="padding: 0.6rem 0.75rem; border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-foreground);">
+ <option value="certificate_url">Certificate URL (Coursera / edX / CS50)</option>
+ <option value="github_project">GitHub Project Repository URL</option>
+ </select>
+ <input id="verify-evidence-input" type="url" placeholder="https://coursera.org/verify/..." style="padding: 0.6rem 0.75rem; border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-foreground);">
+ <button type="button" class="btn btn-primary" onclick="submitCourseVerification()">Verify &amp; Sync Portfolio</button>
+ </div>
+ <div id="verify-status-msg" style="font-size: 0.84rem; font-weight: 600; margin-bottom: 0.65rem;"></div>
+ <div id="dynamic-portfolio-preview" style="padding: 0.85rem 1rem; border-radius: 12px; background: var(--color-muted); font-size: 0.85rem; line-height: 1.5;">
+ Dynamic Portfolio Summary: Ready to sync verified courses and skills.
+ </div>
+ </section>
  </div>
 
  <div id="student-tab-opportunities" class="student-tab-panel">
@@ -1537,6 +1555,36 @@
  });
 
  document.getElementById('logout-btn').addEventListener('click', handleStudentLogout);
+
+ async function submitCourseVerification() {
+     const method = document.getElementById('verify-method-select')?.value || 'certificate_url';
+     const url = (document.getElementById('verify-evidence-input')?.value || '').trim();
+     const statusEl = document.getElementById('verify-status-msg');
+     const previewEl = document.getElementById('dynamic-portfolio-preview');
+     if (!url) {
+         if (statusEl) { statusEl.textContent = 'Please enter a certificate or GitHub repository URL.'; statusEl.style.color = '#DC2626'; }
+         return;
+     }
+     const res = await window.HYT_API.verifyCourseCompletion('course-ai-02', { verificationType: method, evidenceUrl: url });
+     if (statusEl) {
+         statusEl.textContent = res.message || (res.verified ? 'Verified!' : 'Verification failed.');
+         statusEl.style.color = res.verified ? '#059669' : '#DC2626';
+     }
+     if (res.verified && previewEl) {
+         const user = (window.HYT_CATALOG && window.HYT_CATALOG.getCurrentUser()) || {};
+         const cvRes = await window.HYT_API.generateDynamicCv({
+             name: user.name || 'Student Candidate',
+             faculty: user.faculty || 'Computing & AI',
+             track: 'ai-deeplearning',
+             skills: ['Python', 'Machine Learning', 'Docker'],
+             completedCourses: ['course-ai-02']
+         });
+         if (cvRes && cvRes.cv) {
+             previewEl.textContent = `Verified Portfolio (${cvRes.poweredBy}): ${cvRes.cv.summary}`;
+         }
+     }
+ }
+ window.submitCourseVerification = submitCourseVerification;
  </script>
 </body>
 </html>
