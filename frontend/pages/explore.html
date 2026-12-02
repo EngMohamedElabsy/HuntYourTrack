@@ -137,13 +137,13 @@
                         Showing catalog results...
                     </div>
                     <div class="layout-toggle-group" aria-label="View Mode">
-                        <button type="button" class="layout-toggle-btn active" data-layout="grid" onclick="setExploreLayout('grid', this)" title="Grid View (Square Cards / كروت مربعة)" aria-label="Grid View">
+                        <button type="button" class="layout-toggle-btn active" data-layout="grid" onclick="setExploreLayout('grid', this)" title="Grid View (Square Cards)" aria-label="Grid View">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
                         </button>
-                        <button type="button" class="layout-toggle-btn" data-layout="list" onclick="setExploreLayout('list', this)" title="List View (Horizontal Rows / صفوف بالعرض)" aria-label="List View">
+                        <button type="button" class="layout-toggle-btn" data-layout="list" onclick="setExploreLayout('list', this)" title="List View (Horizontal Rows)" aria-label="List View">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
                         </button>
-                        <button type="button" class="layout-toggle-btn" data-layout="compact" onclick="setExploreLayout('compact', this)" title="Compact View (Dense Cards / بطاقات بالطول)" aria-label="Compact View">
+                        <button type="button" class="layout-toggle-btn" data-layout="compact" onclick="setExploreLayout('compact', this)" title="Compact View (Dense Cards)" aria-label="Compact View">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="4" height="18" x="4" y="3" rx="1"/><rect width="4" height="18" x="10" y="3" rx="1"/><rect width="4" height="18" x="16" y="3" rx="1"/></svg>
                         </button>
                     </div>
@@ -250,16 +250,16 @@
             if (p.includes('aws') || p.includes('amazon')) return '../assets/logos/aws-logo.svg';
             if (p.includes('deeplearning')) return '../assets/logos/dlai-logo.webp';
             if (p.includes('wharton')) return '../assets/logos/wharton-logo.svg';
-            if (p.includes('yale')) return '../assets/logos/yale logo.jpg';
-            if (p.includes('delft')) return '../assets/logos/TU delft logo.jpg';
+            if (p.includes('yale')) return '../assets/logos/yale-logo.jpg';
+            if (p.includes('delft')) return '../assets/logos/tu-delft-logo.jpg';
             if (p.includes('vodafone')) return '../assets/logos/vodafone-icon.svg';
             if (p.includes('iti')) return '../assets/logos/iti-logo-text.png';
-            if (p.includes('valeo')) return '../assets/logos/valeo logo.png';
-            if (p.includes('fawry')) return '../assets/logos/fawry-Logo.webp';
+            if (p.includes('valeo')) return '../assets/logos/valeo-logo.png';
+            if (p.includes('fawry')) return '../assets/logos/fawry-logo.webp';
             if (p.includes('siemens')) return '../assets/logos/siemens-energy-logo.png';
-            if (p.includes('shalakany')) return '../assets/logos/Shalakany Law Office-Logo-SLOLex.png';
+            if (p.includes('shalakany')) return '../assets/logos/shalakany-law-logo.png';
             if (p.includes('ey') || p.includes('pwc')) return '../assets/logos/pwc-logo.svg';
-            if (p.includes('coursera')) return '../assets/logos/coursera-logo.svg';
+            if (p.includes('coursera')) return '../assets/logos/coursera-logo.webp';
             if (p.includes('edx')) return '../assets/logos/edx-logo.svg';
             return null;
         }
