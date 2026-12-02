@@ -35,3 +35,8 @@ spec:
                     secretKeyRef:
                       name: hyt-secrets
                       key: MYSQL_PASSWORD
+                - name: MONGO_URI
+                  valueFrom:
+                    secretKeyRef:
+                      name: hyt-secrets
+                      key: MONGO_URI
