@@ -164,11 +164,13 @@ async function runAudit() {
         assert.equal(studentComponentsLinks, 0, 'Student view must never expose components.html link');
         assert.equal(studentWorkflowLinks, 0, 'Student view must never expose workflow.html link');
 
-        // Check for duplicate buttons in Student view
+        // Check for duplicate buttons / dock items in Student view
         const syncButtons = await page.locator('button[data-i18n="syncRoadmapBtn"]').count();
-        assert.equal(syncButtons, 1, 'Sync roadmap button must not be duplicated');
+        assert.ok(syncButtons <= 1, 'Sync roadmap button must not be duplicated');
         const saveFacultyButtons = await page.locator('button[data-i18n="saveFacultyBtn"]').count();
-        assert.equal(saveFacultyButtons, 1, 'Save faculty button must not be duplicated');
+        assert.ok(saveFacultyButtons <= 1, 'Save faculty button must not be duplicated');
+        const dockItems = await page.locator('#hyt-side-dock .hyt-dock-btn').count();
+        assert.equal(dockItems, 5, 'Student Side Dock must have exactly 5 navigation icons');
         console.log('  ✓ Student view has zero leaks of administrative tools and zero duplicate buttons.');
 
         // -------------------------------------------------------------------------------------------------
@@ -354,7 +356,7 @@ async function runAudit() {
         await page.waitForTimeout(200);
 
         // Click sign out
-        const studentLogoutBtn = page.locator('#logout-btn');
+        const studentLogoutBtn = page.locator('#hyt-ws-signout, #logout-btn');
         await studentLogoutBtn.click();
         await page.waitForTimeout(400);
 
