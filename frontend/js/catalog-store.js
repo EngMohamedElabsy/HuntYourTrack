@@ -59,14 +59,6 @@
         if (p.includes('cloudflare')) return `${prefix}cloudflare.png`;
         if (p.includes('stripe')) return `${prefix}stripe.png`;
         if (p.includes('figma')) return `${prefix}figma.png`;
-        if (p.includes('cynlr')) return `${prefix}cynlr.png`;
-        if (p.includes('mollie')) return `${prefix}mollie.png`;
-        if (p.includes('picnic')) return `${prefix}teampicnic.png`;
-        if (p.includes('pennylane')) return `${prefix}pennylane-sas.png`;
-        if (p.includes('sonio')) return `${prefix}sonio.png`;
-        if (p.includes('dufour')) return `${prefix}dufour-aerospace.png`;
-        if (p.includes('wayve')) return `${prefix}wayve.png`;
-        if (p.includes('cozycozy')) return `${prefix}cozycozy.png`;
         if (p.includes('mit') || p.includes('massachusetts institute')) return `${prefix}massachusetts-institute-of-technology.png`;
         if (p.includes('harvard') || p.includes('cs50')) return `${prefix}harvard-university-logo-horizontal.svg`;
         if (p.includes('stanford')) return `${prefix}stanford-university-logo.svg`;
@@ -84,7 +76,6 @@
         if (p.includes('columbia')) return `${prefix}columbia-university.png`;
         if (p.includes('princeton')) return `${prefix}princeton-university.png`;
         if (p.includes('virginia')) return `${prefix}university-of-virginia.png`;
-        if (p.includes('fao') || p.includes('food and agriculture')) return `${prefix}food-and-agriculture-organization-fao.png`;
         if (p.includes('world health') || p.includes('who')) return `${prefix}world-health-organization.png`;
         if (p.includes('goldman sachs')) return `${prefix}goldman-sachs.png`;
         if (p.includes('mlh') || p.includes('major league hacking')) return `${prefix}major-league-hacking-mlh.png`;
