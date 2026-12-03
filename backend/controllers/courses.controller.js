@@ -28,6 +28,12 @@ function filterCoursesInMemory(courses, query) {
     if (query.level && query.level !== 'all') {
         filtered = filtered.filter(c => c.level && c.level.toLowerCase() === query.level.toLowerCase());
     }
+    if (query.region && query.region !== 'all') {
+        filtered = filtered.filter(c => (c.region || 'Global').toLowerCase() === query.region.toLowerCase());
+    }
+    if (query.language && query.language !== 'all') {
+        filtered = filtered.filter(c => (c.language || 'English').toLowerCase() === query.language.toLowerCase());
+    }
     if (query.q) {
         const term = query.q.trim().toLowerCase();
         const isAi = (term === 'ai');
@@ -63,7 +69,18 @@ async function getCoursesList(req, res, query = {}) {
             const filter = {};
             if (query.faculty && query.faculty !== 'all') filter.faculty = query.faculty;
             if (query.track && query.track !== 'all') filter.track = query.track;
-            if (query.level && query.level !== 'all') filter.level = new RegExp(`^${query.level}$`, 'i');
+            if (query.level && query.level !== 'all') {
+                const escapedLevel = query.level.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                filter.level = new RegExp(`^${escapedLevel}$`, 'i');
+            }
+            if (query.region && query.region !== 'all') {
+                const escapedRegion = query.region.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                filter.region = new RegExp(`^${escapedRegion}$`, 'i');
+            }
+            if (query.language && query.language !== 'all') {
+                const escapedLang = query.language.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                filter.language = new RegExp(`^${escapedLang}$`, 'i');
+            }
             if (query.q) {
                 const escaped = query.q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
                 const rx = new RegExp(escaped, 'i');
