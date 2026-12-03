@@ -1,8 +1,8 @@
 # HuntYourTrack — Project Execution State
 
-**Current Phase:** Sprint 8 — Checkpoint 11 Pending Review
-**Last Updated:** 2026-12-03 10:05 UTC+2
-**Git Branch:** `feature/sprint8-home-internships-search-egypt` (Issue `#170`)
+**Current Phase:** Production Ready (Sprint 8 Complete)
+**Last Updated:** 2026-12-03 10:27 UTC+2
+**Git Branch:** `main`
 
 ---
 
@@ -38,10 +38,10 @@
   - Implemented `window.HYT_SEARCH.searchAndRank()` with `\b` word-boundary matching + relevance scoring across `index.html`, `courses.html`, and `internships.html`.
   - Upgraded 3D cards in `catalog-store.js` & `screens.css` to directional drag-to-flip (`+180deg` / `-180deg`), fixed backface visibility, added `36x36` square icon-only Save & Details buttons, and redesigned `courses.html` & `internships.html` filter bars into a horizontal `.hyt-filter-toolbar`.
   - Expanded `scripts/ingestion/reverse-api-ingestion.js` (The Muse, Arbeitnow, Remotive, Greenhouse public boards + Egypt/global sources) to **45** verified HTTP 200 internships and added `.github/workflows/daily-catalog-sync.yml`.
-- [x] **Sprint 8 (PR Pending Checkpoint 11, Issue #170):**
-  - Fixed blank `#opportunities` section on `index.html` by removing `.section-wrapper`/`.opp-card`/`.course-card` from `initScrollReveals()` (`opacity: 0` trap on tall sections) and slicing Home's `#opportunities-catalog-container` to 9 cards + `View All Internships` CTA.
-  - Fixed `submitCommandSearch()` in `index.html` so pressing Enter always opens `pages/courses.html?q=<query>` (all matching results) instead of auto-opening a single `details.html` page.
-  - Added strict internship-only title filtering, per-company cap (max 2), and image/title deduplication in `reverse-api-ingestion.js` alongside verified Egyptian national & student programs (**DEPI**, **ITI**, **Mahara-Tech**, **Creativa/ITIDA**, **Fawry**, **Vodafone Egypt**, **Orange Egypt**) — **41** unique verified internships (`7` Egypt).
+- [x] **Sprint 8 & Polish (Merged PR #171, Closed Issue #170):**
+  - Fixed blank `#opportunities` section on `index.html` (`initScrollReveals()` `opacity: 0` trap) + sliced Home internships to 9 + `View All Internships` CTA.
+  - Centered Command Search modal showing Recent Searches only when empty, and added Facebook-style `pages/search.html` (All/Courses/Internships/Organizations) + Grid/Horizontal List view switcher across `search.html`, `courses.html`, and `internships.html`.
+  - Added thumbnail shimmer + `object-fit: contain` banner framing, downloaded 15 missing official logos (`databricks`, `cloudflare`, `stripe`, `figma`, `creativa`, `iti`, `mahara-tech`), and enforced strict internship-only + per-company dedup (**41** unique verified internships, **7** Egypt programs).
 
 ## Status
-- **Checkpoint 11 Pending Review** on `feature/sprint8-home-internships-search-egypt`. All Playwright, backend, and `gitleaks` checks passed.
+- **Production Ready** on `main` (Sprints 1–8 merged and verified).
