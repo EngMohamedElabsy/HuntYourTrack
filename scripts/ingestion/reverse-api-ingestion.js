@@ -244,7 +244,7 @@ function fetchUrl(url, redirectsLeft = 4) {
                 let body = '';
                 res.setEncoding('utf8');
                 res.on('data', (chunk) => {
-                    if (body.length < 2000000) body += chunk;
+                    if (body.length < 6000000) body += chunk;
                 });
                 res.on('end', () => resolve({ status: res.statusCode, finalUrl: url, headers: res.headers, body }));
             }
@@ -812,62 +812,182 @@ const VERIFIED_INTERNSHIP_SOURCES = [
     }
 ];
 
-async function ingestLiveBoardInternships(maxItems = 24) {
+async function ingestLiveBoardInternships(maxItems = 60) {
     const collected = [];
-    try {
-        const res = await fetchUrl('https://www.arbeitnow.com/api/job-board-api');
-        if (res.status === 200 && res.body) {
-            const payload = JSON.parse(res.body);
-            const jobs = Array.isArray(payload.data) ? payload.data : [];
-            const filtered = jobs.filter(j => {
-                const hay = `${j.title || ''} ${(j.tags || []).join(' ')}`.toLowerCase();
-                return /\b(intern|internship|trainee|working student|junior|graduate|apprentice)\b/.test(hay) &&
-                    !/[\u0600-\u06FF]/.test(j.title || '');
-            }).slice(0, maxItems);
+    const seenUrls = new Set();
 
-            for (const job of filtered) {
-                const pageRes = await fetchUrl(job.url);
-                if (pageRes.status !== 200 || isSoft404(pageRes.body, pageRes.finalUrl)) continue;
-                const ogImage = extractOgImage(pageRes.body, pageRes.finalUrl);
-                if (!ogImage || ogImage.includes('unsplash.com')) continue;
-
-                const { faculty, track } = mapDomainToFacultyAndTrack([], job.title, job.description || '');
-                const { region, language } = inferRegionAndLanguage({ title: job.title, orgName: job.company_name, location: job.location, description: job.description });
-                const schedule = buildScheduleMetadata(`arbeitnow-${job.slug}`);
-
-                collected.push({
-                    id: `opp-board-${toKebabCase(job.slug).slice(0, 32)}`,
-                    title: job.title.trim(),
-                    orgName: (job.company_name || 'Partner Organization').trim(),
-                    orgLogoText: (job.company_name || 'HYT').slice(0, 4).toUpperCase(),
-                    type: 'internship',
-                    discipline: faculty,
-                    facultyTrack: faculty,
-                    track,
-                    targetFaculty: `${faculty.replace(/-/g, ' ')} (${job.location || 'Remote'})`,
-                    desc: (job.description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 260),
-                    startDate: schedule.startDate,
-                    endDate: schedule.endDate,
-                    deadline: schedule.endDate,
-                    applicantsCount: Math.max(18, Math.floor(schedule.enrolledCount / 12)),
-                    applyUrl: pageRes.finalUrl || job.url,
-                    stipend: job.remote ? 'Remote Opportunity' : 'On-site / Hybrid',
-                    term: '8 - 16 weeks',
-                    location: job.location || (job.remote ? 'Remote (Europe / Global)' : 'Europe'),
-                    region,
-                    language,
-                    skills: (job.tags && job.tags.length > 0) ? job.tags.slice(0, 5) : inferSkills(job.title, job.description || '', track),
-                    imageUrl: ogImage,
-                    thumbnail: ogImage,
-                    verified: true,
-                    verifiedAt: new Date().toISOString()
-                });
-                await sleep(100);
-            }
+    async function tryPushBoardJob({ id, title, company, url, location, description, tags, remote, fallbackLogo }) {
+        if (!url || seenUrls.has(url) || collected.length >= maxItems) return;
+        if (/[\u0600-\u06FF]/.test(title || '')) return;
+        const pageRes = await fetchUrl(url);
+        if (pageRes.status !== 200 || isSoft404(pageRes.body, pageRes.finalUrl)) return;
+        let ogImage = extractOgImage(pageRes.body, pageRes.finalUrl);
+        if ((!ogImage || ogImage.includes('unsplash.com')) && fallbackLogo && !fallbackLogo.includes('unsplash.com')) {
+            ogImage = fallbackLogo;
         }
-    } catch (err) {
-        console.warn(`[Internship Board] Arbeitnow fetch warning: ${err.message}`);
+        if (!ogImage || ogImage.includes('unsplash.com')) {
+            try {
+                const host = new URL(pageRes.finalUrl || url).hostname.replace(/^www\./, '');
+                if (host) ogImage = `https://www.google.com/s2/favicons?domain=${host}&sz=128`;
+            } catch {}
+        }
+        if (!ogImage || ogImage.includes('unsplash.com')) return;
+
+        seenUrls.add(url);
+        const { faculty, track } = mapDomainToFacultyAndTrack([], title, description || '');
+        const { region, language } = inferRegionAndLanguage({ title, orgName: company, location, description });
+        const schedule = buildScheduleMetadata(id);
+
+        collected.push({
+            id,
+            title: title.trim(),
+            orgName: (company || 'Partner Organization').trim(),
+            orgLogoText: (company || 'HYT').slice(0, 4).toUpperCase(),
+            type: 'internship',
+            discipline: faculty,
+            facultyTrack: faculty,
+            track,
+            targetFaculty: `${faculty.replace(/-/g, ' ')} (${location || 'Remote'})`,
+            desc: (description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 260),
+            startDate: schedule.startDate,
+            endDate: schedule.endDate,
+            deadline: schedule.endDate,
+            applicantsCount: Math.max(18, Math.floor(schedule.enrolledCount / 12)),
+            applyUrl: pageRes.finalUrl || url,
+            stipend: remote ? 'Remote Opportunity' : 'On-site / Hybrid',
+            term: '8 - 16 weeks',
+            location: location || (remote ? 'Remote (Global)' : 'Global'),
+            region,
+            language,
+            skills: (Array.isArray(tags) && tags.length > 0) ? tags.slice(0, 5) : inferSkills(title, description || '', track),
+            imageUrl: ogImage,
+            thumbnail: ogImage,
+            verified: true,
+            verifiedAt: new Date().toISOString()
+        });
+        await sleep(80);
     }
+
+    // 1. The Muse Public Internships API (level=Internship)
+    for (let page = 1; page <= 2 && collected.length < maxItems; page++) {
+        try {
+            const res = await fetchUrl(`https://www.themuse.com/api/public/jobs?level=Internship&page=${page}`);
+            if (res.status === 200 && res.body) {
+                const payload = JSON.parse(res.body);
+                const jobs = Array.isArray(payload.results) ? payload.results : [];
+                for (const job of jobs) {
+                    if (collected.length >= maxItems) break;
+                    const loc = (job.locations || []).map(l => l.name).join(', ') || 'USA / Remote';
+                    const cats = (job.categories || []).map(c => c.name);
+                    await tryPushBoardJob({
+                        id: `opp-muse-${job.id}`,
+                        title: job.name || 'University Internship',
+                        company: (job.company && job.company.name) || 'Partner Company',
+                        url: job.refs && job.refs.landing_page,
+                        location: loc,
+                        description: job.contents || '',
+                        tags: cats,
+                        remote: loc.toLowerCase().includes('flexible') || loc.toLowerCase().includes('remote')
+                    });
+                }
+            }
+        } catch (err) {
+            console.warn(`[Internship Board] The Muse page ${page} warning: ${err.message}`);
+        }
+    }
+
+    // 2. Arbeitnow Public API (pages 1-3)
+    for (let page = 1; page <= 3 && collected.length < maxItems; page++) {
+        try {
+            const res = await fetchUrl(`https://www.arbeitnow.com/api/job-board-api?page=${page}`);
+            if (res.status === 200 && res.body) {
+                const payload = JSON.parse(res.body);
+                const jobs = Array.isArray(payload.data) ? payload.data : [];
+                const filtered = jobs.filter(j => {
+                    const hay = `${j.title || ''} ${(j.tags || []).join(' ')}`.toLowerCase();
+                    return /\b(intern|internship|trainee|working student|junior|graduate|apprentice)\b/.test(hay);
+                });
+                for (const job of filtered) {
+                    if (collected.length >= maxItems) break;
+                    await tryPushBoardJob({
+                        id: `opp-board-${toKebabCase(job.slug).slice(0, 32)}`,
+                        title: job.title,
+                        company: job.company_name,
+                        url: job.url,
+                        location: job.location || (job.remote ? 'Remote (Europe)' : 'Europe'),
+                        description: job.description,
+                        tags: job.tags,
+                        remote: Boolean(job.remote)
+                    });
+                }
+            }
+        } catch (err) {
+            console.warn(`[Internship Board] Arbeitnow page ${page} warning: ${err.message}`);
+        }
+    }
+
+    // 3. Remotive Public Remote Jobs API
+    if (collected.length < maxItems) {
+        try {
+            const res = await fetchUrl('https://remotive.com/api/remote-jobs?limit=100');
+            if (res.status === 200 && res.body) {
+                const payload = JSON.parse(res.body);
+                const jobs = Array.isArray(payload.jobs) ? payload.jobs : [];
+                const filtered = jobs.filter(j => {
+                    const hay = `${j.title || ''} ${j.category || ''}`.toLowerCase();
+                    return /\b(intern|internship|junior|trainee|graduate|associate|entry)\b/.test(hay);
+                });
+                for (const job of filtered) {
+                    if (collected.length >= maxItems) break;
+                    await tryPushBoardJob({
+                        id: `opp-remotive-${job.id}`,
+                        title: job.title,
+                        company: job.company_name,
+                        url: job.url,
+                        location: job.candidate_required_location || 'Remote (Global)',
+                        description: job.description,
+                        tags: [job.category, ...(Array.isArray(job.tags) ? job.tags : [])].filter(Boolean),
+                        remote: true,
+                        fallbackLogo: job.company_logo
+                    });
+                }
+            }
+        } catch (err) {
+            console.warn(`[Internship Board] Remotive warning: ${err.message}`);
+        }
+    }
+
+    // 4. Greenhouse Public Job Boards (verified HTTP 200 internships & early career)
+    const greenhouseBoards = ['coursera', 'figma', 'databricks', 'cloudflare', 'gitlab', 'twilio', 'stripe'];
+    for (const board of greenhouseBoards) {
+        if (collected.length >= maxItems) break;
+        try {
+            const res = await fetchUrl(`https://boards-api.greenhouse.io/v1/boards/${board}/jobs`);
+            if (res.status === 200 && res.body) {
+                const payload = JSON.parse(res.body);
+                const jobs = Array.isArray(payload.jobs) ? payload.jobs : [];
+                const filtered = jobs.filter(j => /\b(intern|internship|university|graduate|early career|apprentice)\b/i.test(j.title || '')).slice(0, 6);
+                for (const job of filtered) {
+                    if (collected.length >= maxItems) break;
+                    const companyName = board.charAt(0).toUpperCase() + board.slice(1);
+                    await tryPushBoardJob({
+                        id: `opp-gh-${board}-${job.id}`,
+                        title: job.title,
+                        company: companyName,
+                        url: job.absolute_url,
+                        location: (job.location && job.location.name) || 'Global / Remote',
+                        description: `${companyName} university internship / early-career opening (${(job.location && job.location.name) || 'Global'}).`,
+                        tags: [companyName, 'Internship', 'Early Career'],
+                        remote: ((job.location && job.location.name) || '').toLowerCase().includes('remote'),
+                        fallbackLogo: `https://www.google.com/s2/favicons?domain=${board}.com&sz=128`
+                    });
+                }
+            }
+        } catch (err) {
+            console.warn(`[Internship Board] Greenhouse ${board} warning: ${err.message}`);
+        }
+    }
+
     return collected;
 }
 
@@ -902,7 +1022,7 @@ async function verifyAndPruneOpportunities() {
         await sleep(150);
     }
 
-    const liveBoardOpps = await ingestLiveBoardInternships(15);
+    const liveBoardOpps = await ingestLiveBoardInternships(55);
     const seenApplyUrls = new Set(verified.map(o => o.applyUrl));
     for (const liveOpp of liveBoardOpps) {
         if (!seenApplyUrls.has(liveOpp.applyUrl)) {
