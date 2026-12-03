@@ -349,6 +349,7 @@ async function handleSignupSubmit(e) {
     try {
         const user = await api.register({ name, email, password, role, faculty, department });
         const userRole = user && user.role ? user.role : 'student';
+        saveEmail(email);
         setAuthStatus('Account created successfully. Redirecting...', 'success');
         showToast(`Welcome, ${user.name || name}.`, 'success');
         setTimeout(() => redirectAfterAuth(userRole), 600);
@@ -362,6 +363,16 @@ async function handleSignupSubmit(e) {
     }
 }
 window.handleSignupSubmit = handleSignupSubmit;
+
+function handleDemoSession(role) {
+    const api = window.HYT_API;
+    if (!api || typeof api.startDemoSession !== 'function') return;
+    const user = api.startDemoSession(role);
+    setAuthStatus(`Launching Demo ${user.role} workspace...`, 'success');
+    showToast(`Signed in as Demo ${user.role}.`, 'success');
+    setTimeout(() => redirectAfterAuth(user.role), 250);
+}
+window.handleDemoSession = handleDemoSession;
 
 function showToast(message, type = 'info') {
     const container = document.getElementById('toast-container');
