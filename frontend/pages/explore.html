@@ -33,9 +33,9 @@
 
             <ul class="nav-menu">
                 <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="courses.html" class="nav-link">Courses</a></li>
+                <li><a href="internships.html" class="nav-link">Internships</a></li>
                 <li><a href="explore.html" class="nav-link" style="color: var(--color-primary); font-weight: 700;">Explore</a></li>
-                <li><a href="../index.html#courses" class="nav-link">Courses</a></li>
-                <li><a href="../index.html#opportunities" class="nav-link">Internships</a></li>
             </ul>
 
             <div class="nav-cta-group">
@@ -361,54 +361,12 @@
                 return;
             }
 
-            grid.innerHTML = pageItems.map(item => {
-                const isCourse = item._kind === 'course';
-                const isFav = store.isFavorite(item._kind, item.id);
-                const detailsUrl = `details.html?type=${item._kind}&id=${encodeURIComponent(item.id)}`;
-                const badgeText = isCourse ? '100% FREE' : 'INTERNSHIP';
-                const badgeBg = isCourse ? 'rgba(16, 185, 129, 0.92)' : 'rgba(14, 165, 233, 0.92)';
-                const logoSrc = getCardLogoSrc(item.provider, item._platform);
-                const attribution = window.HYT_LOGOS ? window.HYT_LOGOS.formatAttribution(item) : item.provider;
-                const logoImgHtml = `<img src="${logoSrc}" alt="${item.provider}" style="width: 17px; height: 17px; object-fit: contain; margin-right: 5px; vertical-align: middle; display: inline-block; border-radius: 3px; background: #fff; padding: 1px;">`;
-
-                return `
-                    <article class="cc-card">
-                        <div class="cc-card-thumb">
-                            <img src="${item.thumbnail || logoSrc}" alt="${item.title}" loading="lazy" onerror="this.onerror=null; this.src='${logoSrc}';">
-                            <span class="cc-provider-pill" style="display: inline-flex; align-items: center;">${logoImgHtml}<span>${attribution}</span></span>
-                            <span class="cc-free-pill" style="background: ${badgeBg};">${badgeText}</span>
-                        </div>
-                        <div class="cc-card-body">
-                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--color-muted-foreground);">
-                                <span>${item._platform} · ${item._level}</span>
-                                <span style="font-weight: 700; color: var(--color-foreground);">★ ${item._rating}</span>
-                            </div>
-                            <h2 class="cc-card-title">
-                                <a href="${detailsUrl}" style="color: inherit; text-decoration: none;">${item.title}</a>
-                            </h2>
-                            <p style="margin: 0; font-size: 0.85rem; color: var(--color-muted-foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                                ${item.description}
-                            </p>
-                            <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.25rem;">
-                                ${(item.skills || []).slice(0, 3).map(s => `<span class="skill-pill" style="font-size: 0.72rem;">${s}</span>`).join('')}
-                            </div>
-                            <div class="cc-card-actions" style="display: flex; align-items: center; gap: 0.45rem;">
-                                <a href="${detailsUrl}" class="btn btn-primary" style="flex: 1; text-align: center; padding: 0.45rem 0.85rem; font-size: 0.84rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
-                                    </svg>
-                                    <span>View Details</span>
-                                </a>
-                                <button type="button" class="btn btn-secondary bookmark-btn icon-action-btn ${isFav ? 'active' : ''}" style="padding: 0.45rem 0.65rem; display: inline-flex; align-items: center; justify-content: center; ${isFav ? 'color: #F59E0B;' : ''}" onclick="toggleCardFav('${item._kind}', '${item.id}', this)" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? '#F59E0B' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
-                                    </svg>
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
+            if (window.HYT_CARDS && typeof window.HYT_CARDS.renderUnifiedCard === 'function') {
+                grid.innerHTML = pageItems.map(item => window.HYT_CARDS.renderUnifiedCard(item, item._kind, { inPages: true })).join('');
+                window.HYT_CARDS.startLiveTimers();
+            } else {
+                grid.innerHTML = '';
+            }
 
             // Render Pagination Buttons
             if (!pagWrap) return;

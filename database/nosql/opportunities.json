@@ -22,9 +22,46 @@
       "Software Engineering"
     ],
     "verified": true,
+    "region": "Global",
+    "language": "English",
+    "startDate": "2026-12-02",
+    "endDate": "2027-03-31",
+    "applicantsCount": 262,
     "imageUrl": "https://careers.microsoft.com/content/dam/microsoftcareersvnext/en/images/system-icons-do-not-delete-/fav-icon.png",
     "thumbnail": "https://careers.microsoft.com/content/dam/microsoftcareersvnext/en/images/system-icons-do-not-delete-/fav-icon.png",
-    "verifiedAt": "2026-12-02T21:33:23.811Z"
+    "verifiedAt": "2026-12-03T06:31:23.598Z"
+  },
+  {
+    "id": "opp-nvidia-2027",
+    "title": "NVIDIA University Recruiting & AI Internships",
+    "orgName": "NVIDIA",
+    "orgLogoText": "NVDA",
+    "type": "internship",
+    "discipline": "computing",
+    "facultyTrack": "computing",
+    "targetFaculty": "Computers & Information / Engineering",
+    "desc": "Work alongside NVIDIA engineers on deep learning, CUDA GPU computing, robotics, autonomous systems, and hardware architecture.",
+    "deadline": "2027-03-15",
+    "applyUrl": "https://www.nvidia.com/en-us/about-nvidia/careers/university-recruiting/",
+    "stipend": "Competitive Paid Internship",
+    "term": "10 - 12 weeks",
+    "location": "Global / Hybrid",
+    "skills": [
+      "Deep Learning",
+      "CUDA",
+      "PyTorch",
+      "C++",
+      "Robotics"
+    ],
+    "verified": true,
+    "region": "Global",
+    "language": "English",
+    "startDate": "2026-12-03",
+    "endDate": "2027-03-15",
+    "applicantsCount": 151,
+    "imageUrl": "https://www.nvidia.com/content/dam/en-zz/Solutions/careers/university-recruiting/corporate-hr-university-recruiting-og.jpg",
+    "thumbnail": "https://www.nvidia.com/content/dam/en-zz/Solutions/careers/university-recruiting/corporate-hr-university-recruiting-og.jpg",
+    "verifiedAt": "2026-12-03T06:31:24.425Z"
   },
   {
     "id": "opp-ibm-2027",
@@ -49,9 +86,14 @@
       "Consulting"
     ],
     "verified": true,
+    "region": "Global",
+    "language": "English",
+    "startDate": "2026-11-28",
+    "endDate": "2027-02-28",
+    "applicantsCount": 51,
     "imageUrl": "https://www.ibm.com/content/dam/worldwide-content/creative-assets/tai/ul/g/b6/b2/2-transparent-small_chandana_hiring-process-app-steps-and-tips-page_our-steps.png/_jcr_content/renditions/cq5dam.web.1280.1280.jpeg",
     "thumbnail": "https://www.ibm.com/content/dam/worldwide-content/creative-assets/tai/ul/g/b6/b2/2-transparent-small_chandana_hiring-process-app-steps-and-tips-page_our-steps.png/_jcr_content/renditions/cq5dam.web.1280.1280.jpeg",
-    "verifiedAt": "2026-12-02T21:33:26.717Z"
+    "verifiedAt": "2026-12-03T06:31:25.134Z"
   },
   {
     "id": "opp-goldman-2027",
@@ -76,9 +118,14 @@
       "Valuation"
     ],
     "verified": true,
+    "region": "Global",
+    "language": "English",
+    "startDate": "2026-12-10",
+    "endDate": "2027-02-20",
+    "applicantsCount": 225,
     "imageUrl": "https://www.goldmansachs.com/images/defaults/3x2.jpg",
     "thumbnail": "https://www.goldmansachs.com/images/defaults/3x2.jpg",
-    "verifiedAt": "2026-12-02T21:33:30.424Z"
+    "verifiedAt": "2026-12-03T06:31:26.569Z"
   },
   {
     "id": "opp-who-2027",
@@ -103,9 +150,14 @@
       "Research"
     ],
     "verified": true,
+    "region": "Europe",
+    "language": "English",
+    "startDate": "2026-12-10",
+    "endDate": "2027-04-30",
+    "applicantsCount": 392,
     "imageUrl": "https://cdn.who.int/media/images/default-source/careers/dr-tedros-and-interns-1280x800.tmb-1200v.jpg?sfvrsn=898f40fa_12",
     "thumbnail": "https://cdn.who.int/media/images/default-source/careers/dr-tedros-and-interns-1280x800.tmb-1200v.jpg?sfvrsn=898f40fa_12",
-    "verifiedAt": "2026-12-02T21:33:30.891Z"
+    "verifiedAt": "2026-12-03T06:31:27.173Z"
   },
   {
     "id": "opp-mlh-2027",
@@ -130,8 +182,107 @@
       "Full-Stack Web"
     ],
     "verified": true,
+    "region": "Global",
+    "language": "English",
+    "startDate": "2026-12-01",
+    "endDate": "2027-03-10",
+    "applicantsCount": 271,
     "imageUrl": "https://assets.mlh.io/cms/mlhcomsocialog_a35a275889.png",
     "thumbnail": "https://assets.mlh.io/cms/mlhcomsocialog_a35a275889.png",
-    "verifiedAt": "2026-12-02T21:33:31.698Z"
+    "verifiedAt": "2026-12-03T06:31:28.400Z"
+  },
+  {
+    "id": "opp-vodafone-egypt-2027",
+    "title": "Vodafone Discover & Summer Internship Program (Egypt)",
+    "orgName": "Vodafone",
+    "orgLogoText": "VF",
+    "type": "internship",
+    "discipline": "computing",
+    "facultyTrack": "computing",
+    "targetFaculty": "Computers, Engineering, Business & Design (Egypt)",
+    "desc": "Vodafone Egypt flagship student internship across Cloud, AI, Telecom Engineering, Digital Marketing, and UX Design.",
+    "deadline": "2027-03-25",
+    "applyUrl": "https://careers.vodafone.com/",
+    "stipend": "Paid Internship (Cairo / VOIS)",
+    "term": "8 - 12 weeks",
+    "location": "Cairo, Egypt",
+    "region": "Egypt",
+    "skills": [
+      "Cloud",
+      "Telecom",
+      "Data Analytics",
+      "Product Management",
+      "UI/UX"
+    ],
+    "verified": true,
+    "language": "English",
+    "startDate": "2026-11-30",
+    "endDate": "2027-03-25",
+    "applicantsCount": 59,
+    "imageUrl": "https://careers.vodafone.com/wp-content/uploads/2024/09/133-1024x540.jpg",
+    "thumbnail": "https://careers.vodafone.com/wp-content/uploads/2024/09/133-1024x540.jpg",
+    "verifiedAt": "2026-12-03T06:31:33.395Z"
+  },
+  {
+    "id": "opp-orange-egypt-2027",
+    "title": "Orange Digital Center & Egypt Youth Training & Internships",
+    "orgName": "Orange Egypt",
+    "orgLogoText": "ORG",
+    "type": "training",
+    "discipline": "design",
+    "facultyTrack": "design",
+    "targetFaculty": "Computing, Graphic Design & Engineering (Egypt)",
+    "desc": "Free technical bootcamps and internship tracks in UI/UX, Graphic Design, Web/Mobile, and Embedded Systems across Egypt.",
+    "deadline": "2027-05-01",
+    "applyUrl": "https://www.orange.eg/en/about/careers",
+    "stipend": "Free Training + Placement Track",
+    "term": "6 - 12 weeks",
+    "location": "Cairo & Governorates, Egypt",
+    "region": "Egypt",
+    "skills": [
+      "UI/UX Design",
+      "Graphic Design",
+      "Web Development",
+      "Embedded Systems"
+    ],
+    "verified": true,
+    "language": "English",
+    "startDate": "2026-12-06",
+    "endDate": "2027-05-01",
+    "applicantsCount": 306,
+    "imageUrl": "https://www.orange.eg/Style%20Library/OrangeImages/OrangeLogo-fb.jpg",
+    "thumbnail": "https://www.orange.eg/Style%20Library/OrangeImages/OrangeLogo-fb.jpg",
+    "verifiedAt": "2026-12-03T06:31:33.725Z"
+  },
+  {
+    "id": "opp-fao-agri-2027",
+    "title": "FAO Global Agriculture, Food Security & Agritech Internship",
+    "orgName": "Food and Agriculture Organization (FAO)",
+    "orgLogoText": "FAO",
+    "type": "internship",
+    "discipline": "agriculture",
+    "facultyTrack": "agriculture",
+    "targetFaculty": "Agriculture, Environmental Science & Economics",
+    "desc": "International internship supporting sustainable agriculture, irrigation modeling, food security, and agritech innovation.",
+    "deadline": "2027-05-15",
+    "applyUrl": "https://www.fao.org/employment/young-talent-programme/internship-programme/en",
+    "stipend": "UN FAO Monthly Stipend",
+    "term": "12 - 36 weeks",
+    "location": "Rome, Cairo Regional & Global",
+    "region": "Global",
+    "skills": [
+      "Sustainable Agriculture",
+      "Agritech",
+      "Data Analysis",
+      "Water Management"
+    ],
+    "verified": true,
+    "language": "English",
+    "startDate": "2026-11-30",
+    "endDate": "2027-05-15",
+    "applicantsCount": 102,
+    "imageUrl": "http://www.fao.org/ResourcePackages/FAO/assets/dist/img/FAO-logo.JPG",
+    "thumbnail": "http://www.fao.org/ResourcePackages/FAO/assets/dist/img/FAO-logo.JPG",
+    "verifiedAt": "2026-12-03T06:31:38.038Z"
   }
 ]
