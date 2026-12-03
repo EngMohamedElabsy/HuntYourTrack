@@ -160,19 +160,22 @@ async function run() {
         const bodyFont = getComputedStyle(document.body).fontFamily || '';
         const badge = document.querySelector('.status-badge, .role-tag');
         const style = badge ? getComputedStyle(badge) : null;
-        const userNames = Array.from(document.querySelectorAll('#admin-users-tbody td > div'));
+        const userNames = Array.from(document.querySelectorAll('#admin-users-tbody td .user-name, #admin-users-tbody td .user-email'));
         const minNameLum = userNames.reduce((min, el) => {
           const m = (getComputedStyle(el).color || '').match(/\d+/g);
           if (!m) return 0;
           const lum = 0.2126 * Number(m[0]) + 0.7152 * Number(m[1]) + 0.0722 * Number(m[2]);
           return Math.min(min, lum);
         }, 255);
+        const brandTitle = document.querySelector('.hyt-ws-topbar .brand-title');
+        const brandTitleCollapsed = brandTitle ? getComputedStyle(brandTitle).opacity === '0' : false;
         const provisionForm = document.querySelector('#provision-admin-form');
         const overflow = document.documentElement.scrollWidth > window.innerWidth + 2;
         return {
           hasDock: !!dock,
           dockVisible: !!dockStyle && dockStyle.display !== 'none' && dockRect.width > 0,
           bodyFont,
+          brandTitleCollapsed,
           hasProvisionForm: !!provisionForm,
           badgeDistinct: style ? style.color !== style.backgroundColor : true,
           userCount: userNames.length,
@@ -181,8 +184,9 @@ async function run() {
         };
       });
       assert(adminCheck.hasDock && adminCheck.dockVisible && adminCheck.hasProvisionForm, `[${vp.name}] Admin dock or provision form missing`);
+      assert(adminCheck.brandTitleCollapsed, `[${vp.name}] Hover-reveal logo should collapse brand-title by default`);
       assert(!/times|^serif$/i.test(adminCheck.bodyFont) && /inter|jakarta/i.test(adminCheck.bodyFont), `[${vp.name}] Admin body font fell back to ${adminCheck.bodyFont}`);
-      assert(adminCheck.userCount > 0 && adminCheck.minNameLum >= 180, `[${vp.name}] Admin dark-mode user name contrast too low: lum=${adminCheck.minNameLum}`);
+      assert(adminCheck.userCount > 0 && adminCheck.minNameLum >= 200, `[${vp.name}] Admin dark-mode user name/email contrast too low: lum=${adminCheck.minNameLum}`);
       assert(adminCheck.badgeDistinct, `[${vp.name}] Admin dark-mode badge contrast failure`);
       assert(!adminCheck.overflow, `[${vp.name}] Admin horizontal overflow detected`);
       assert(failedCss.length === 0, `[${vp.name}] 404/failed CSS stylesheets detected: ${failedCss.join(', ')}`);

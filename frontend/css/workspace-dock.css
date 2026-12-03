@@ -141,6 +141,88 @@
   backdrop-filter: blur(14px);
 }
 
+.hyt-ws-brand-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+.hyt-ws-topbar .brand-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.hyt-ws-topbar .brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #061830, #0C2B54);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+}
+
+.hyt-ws-topbar .brand-wrapper:hover .brand-mark,
+.hyt-ws-topbar .brand-wrapper:focus-visible .brand-mark {
+  transform: scale(1.06);
+  box-shadow: 0 0 20px rgba(14, 165, 233, 0.42);
+}
+
+.hyt-ws-topbar .brand-title {
+  font-weight: 800;
+  font-size: 1.15rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 0;
+  opacity: 0;
+  margin-inline-start: 0;
+  transform: translateX(-8px);
+  transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.32s ease,
+              transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+              margin-inline-start 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hyt-ws-topbar .brand-wrapper:hover .brand-title,
+.hyt-ws-topbar .brand-wrapper:focus-visible .brand-title {
+  max-width: 195px;
+  opacity: 1;
+  margin-inline-start: 0.6rem;
+  transform: translateX(0);
+}
+
+.hyt-ws-topbar .brand-word-hunt,
+.hyt-ws-topbar .brand-word-your {
+  color: var(--color-foreground);
+}
+
+.hyt-ws-topbar .brand-word-track {
+  background: linear-gradient(135deg, #19F0E8 0%, #0EA5E9 50%, #1D4ED8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hyt-ws-avatar-chip {
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--color-foreground);
+}
+
+.hyt-ws-saved-btn {
+  text-decoration: none;
+  color: var(--color-foreground);
+}
+
 .hyt-ws-brand {
   display: inline-flex;
   align-items: center;
