@@ -378,11 +378,20 @@
 .data-table td {
     padding: 0.95rem 1rem;
     border-bottom: 1px solid var(--color-border);
-    color: var(--color-foreground);
+    color: #0F172A;
     vertical-align: middle;
 }
 
+.data-table td div,
+.data-table td strong,
+.data-table td .user-name {
+    color: #0F172A;
+}
+
 [data-theme="dark"] .data-table td,
+[data-theme="dark"] .data-table td div,
+[data-theme="dark"] .data-table td strong,
+[data-theme="dark"] .data-table td .user-name,
 [data-theme="dark"] .data-table td a,
 [data-theme="dark"] .data-table td span {
     color: #F8FAFC;
