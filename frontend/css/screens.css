@@ -653,3 +653,225 @@
   gap: 0.4rem;
 }
 
+
+/* ---------- Sprint 5: Unified Course & Internship Card System ---------- */
+.hyt-unified-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+  gap: 1.35rem;
+}
+
+.hyt-unified-card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.hyt-unified-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(14, 165, 233, 0.45);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08);
+}
+
+.hyt-card-media {
+  width: 100%;
+  height: 168px;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(6, 182, 212, 0.08));
+  overflow: hidden;
+  position: relative;
+}
+
+.hyt-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hyt-card-body {
+  padding: 1.05rem 1.15rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.55rem;
+}
+
+.hyt-card-org-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 26px;
+}
+
+.hyt-logo-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  padding: 2px;
+  flex-shrink: 0;
+  overflow: hidden;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #0284c7;
+}
+
+.hyt-logo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.hyt-logo-monogram {
+  background: rgba(14, 165, 233, 0.12);
+  color: #0369a1;
+  border-color: rgba(14, 165, 233, 0.28);
+}
+
+[data-theme="dark"] .hyt-logo-monogram {
+  color: #38bdf8;
+}
+
+.hyt-card-org-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-muted-foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hyt-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.hyt-tag-pill {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(14, 165, 233, 0.1);
+  color: #0369a1;
+}
+
+[data-theme="dark"] .hyt-tag-pill {
+  color: #38bdf8;
+}
+
+.hyt-card-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.hyt-card-title a {
+  color: var(--color-foreground);
+  text-decoration: none;
+}
+
+.hyt-card-title a:hover {
+  color: var(--color-primary);
+}
+
+.hyt-card-desc {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: var(--color-muted-foreground);
+}
+
+.hyt-card-schedule {
+  margin-top: auto;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  background: var(--color-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  color: var(--color-muted-foreground);
+}
+
+.hyt-sched-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.hyt-live-timer {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 700;
+  font-size: 0.75rem;
+  color: #047857;
+  background: rgba(16, 185, 129, 0.14);
+  padding: 0.14rem 0.5rem;
+  border-radius: 6px;
+}
+
+[data-theme="dark"] .hyt-live-timer {
+  color: #34d399;
+}
+
+.hyt-count-badge {
+  font-weight: 600;
+}
+
+.hyt-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  padding-top: 0.5rem;
+}
+
+.hyt-fav-toggle {
+  margin-left: auto;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-muted-foreground);
+  border-radius: 8px;
+  padding: 0.36rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hyt-fav-toggle.active {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: rgba(14, 165, 233, 0.1);
+}
+
+.explore-results-grid.layout-list .hyt-unified-card {
+  flex-direction: row;
+}
+
+.explore-results-grid.layout-list .hyt-card-media {
+  width: 260px;
+  min-width: 260px;
+  height: auto;
+}
+
+@media (max-width: 768px) {
+  .explore-results-grid.layout-list .hyt-unified-card {
+    flex-direction: column;
+  }
+  .explore-results-grid.layout-list .hyt-card-media {
+    width: 100%;
+    min-width: 100%;
+    height: 156px;
+  }
+}
