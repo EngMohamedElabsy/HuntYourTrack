@@ -105,7 +105,7 @@ async function run() {
         await page.waitForTimeout(200);
         const cardCount = await page.locator('#explore-results-grid .cc-card').count();
         assert(cardCount >= 1, 'Expected at least 1 CS50 search result in Explore');
-        await page.click('#explore-results-grid .cc-card a.btn-primary');
+        await page.click('#explore-results-grid .cc-card a[href*="details.html"]');
         await page.waitForURL('**/pages/details.html*');
         console.log('  ✓ Screen 5/7 (Explore & Search) -> Screen 6 (Details) connected.');
 

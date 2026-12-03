@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HuntYourTrack · Verified Internships &amp; Training</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/landing.css">
+    <link rel="stylesheet" href="../css/screens.css">
+</head>
+<body class="gd-mesh-bg">
+    <nav class="landing-nav" id="main-nav">
+        <div class="nav-container">
+            <a href="../index.html" class="brand-wrapper" aria-label="HuntYourTrack Home">
+                <span class="brand-mark">
+                    <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="hytNavL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22F5EA"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
+                            <linearGradient id="hytNavR" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+                            <linearGradient id="hytNavA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="35%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient>
+                        </defs>
+                        <g transform="skewX(-9) translate(8, 0)">
+                            <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#hytNavL)"/>
+                            <path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#hytNavR)"/>
+                            <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#hytNavR)"/>
+                        </g>
+                        <path class="hyt-logo-arrow" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#hytNavA)"/>
+                    </svg>
+                </span>
+                <span class="brand-title"><span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span></span>
+            </a>
+
+            <ul class="nav-menu">
+                <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="courses.html" class="nav-link">Courses</a></li>
+                <li><a href="internships.html" class="nav-link active" style="color: var(--color-primary); font-weight: 700;">Internships</a></li>
+                <li><a href="explore.html" class="nav-link">Explore</a></li>
+            </ul>
+
+            <div class="nav-cta-group">
+                <a href="profile.html" class="nav-util-btn nav-icon-only-btn" aria-label="Saved Favorites" title="Saved Favorites">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                </a>
+                <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+                <div id="subpage-auth-actions" style="display: flex; gap: 0.5rem; align-items: center;">
+                    <a href="auth.html" class="btn btn-primary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">Sign In</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="explore-shell">
+        <header class="explore-header">
+            <div>
+                <span class="tag-pill" style="margin-bottom: 0.5rem; display: inline-block;">Active Opportunities · Soft-404 Verified</span>
+                <h1 style="margin: 0; font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em;">
+                    Global &amp; Egypt Internships Directory
+                </h1>
+                <p style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
+                    Live verified internships and training programs across Computing, Design, Engineering, Medicine, Law, Agriculture, and Business.
+                </p>
+            </div>
+            <div style="min-width: min(380px, 100%); flex: 1; max-width: 460px;">
+                <input id="opp-search" type="search" class="form-control" placeholder="Search Microsoft, Vodafone Egypt, Valeo, WHO, Design, Law..." oninput="applyOppFilters(1)">
+            </div>
+        </header>
+
+        <div class="explore-layout">
+            <aside class="filter-panel" aria-label="Internship Filters">
+                <h3>Filter Internships</h3>
+
+                <div class="filter-group">
+                    <label for="opp-discipline">Discipline / Faculty</label>
+                    <select id="opp-discipline" onchange="applyOppFilters(1)">
+                        <option value="all">All Disciplines</option>
+                        <option value="computing">Programming &amp; AI</option>
+                        <option value="design">Graphic Design &amp; UI/UX</option>
+                        <option value="engineering">Engineering</option>
+                        <option value="medicine">Medicine &amp; Healthcare</option>
+                        <option value="business">Business &amp; FinTech</option>
+                        <option value="law">Law &amp; Arbitration</option>
+                        <option value="agriculture">Agriculture &amp; Agritech</option>
+                        <option value="science">Science &amp; Bioinformatics</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="opp-region">Region / Country</label>
+                    <select id="opp-region" onchange="applyOppFilters(1)">
+                        <option value="all">All Regions</option>
+                        <option value="Egypt">Egypt</option>
+                        <option value="MENA">MENA</option>
+                        <option value="USA">USA</option>
+                        <option value="Europe">Europe</option>
+                        <option value="Global">Global / Remote</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="opp-type">Program Type</label>
+                    <select id="opp-type" onchange="applyOppFilters(1)">
+                        <option value="all">All Types</option>
+                        <option value="internship">Internship</option>
+                        <option value="training">Training / Fellowship</option>
+                    </select>
+                </div>
+
+                <button type="button" class="btn btn-secondary" style="width: 100%; font-size: 0.85rem;" onclick="resetOppFilters()">Reset All Filters</button>
+            </aside>
+
+            <section aria-live="polite">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
+                    <span id="opp-results-count" style="font-size: 0.9rem; font-weight: 600; color: var(--color-muted-foreground);">Loading internships...</span>
+                </div>
+
+                <div id="opp-results-grid" class="hyt-unified-grid"></div>
+                <div id="opp-pagination" style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap;"></div>
+            </section>
+        </div>
+    </main>
+
+    <script src="../js/i18n.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/opportunities.js"></script>
+    <script src="../js/catalog-store.js"></script>
+    <script>
+        let currentOppPage = 1;
+        const OPP_PAGE_SIZE = 18;
+        let filteredOpps = [];
+
+        function applyOppFilters(page = 1) {
+            const store = window.HYT_CATALOG;
+            if (!store) return;
+
+            const q = (document.getElementById('opp-search').value || '').trim().toLowerCase();
+            const disc = document.getElementById('opp-discipline').value;
+            const region = document.getElementById('opp-region').value;
+            const type = document.getElementById('opp-type').value;
+            const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+
+            const all = store.getAllOpportunities();
+            filteredOpps = all.filter(o => {
+                const oDisc = (o.discipline || o.facultyTrack || '').toLowerCase();
+                if (disc !== 'all') {
+                    if (disc === 'computing' && !oDisc.includes('comput')) return false;
+                    else if (disc !== 'computing' && !oDisc.includes(disc)) return false;
+                }
+                if (region !== 'all' && (o.region || 'Global') !== region) return false;
+                if (type !== 'all' && (o.type || 'internship').toLowerCase() !== type) return false;
+                if (tokens.length > 0) {
+                    const hay = [
+                        o.title, o.orgName, o.desc, o.discipline, o.facultyTrack,
+                        o.location, o.region, ...(o.skills || [])
+                    ].join(' ').toLowerCase();
+                    if (!tokens.every(tok => hay.includes(tok))) return false;
+                }
+                return true;
+            });
+
+            currentOppPage = page;
+            renderOppPage();
+        }
+
+        function renderOppPage() {
+            const grid = document.getElementById('opp-results-grid');
+            const countEl = document.getElementById('opp-results-count');
+            const pagEl = document.getElementById('opp-pagination');
+            if (!grid || !window.HYT_CARDS) return;
+
+            const total = filteredOpps.length;
+            const totalPages = Math.max(1, Math.ceil(total / OPP_PAGE_SIZE));
+            if (currentOppPage > totalPages) currentOppPage = totalPages;
+
+            const start = (currentOppPage - 1) * OPP_PAGE_SIZE;
+            const slice = filteredOpps.slice(start, start + OPP_PAGE_SIZE);
+
+            if (countEl) {
+                countEl.textContent = `Showing ${total === 0 ? 0 : start + 1}-${Math.min(start + slice.length, total)} of ${total} active internships & programs`;
+            }
+
+            if (slice.length === 0) {
+                grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px;">No internships matched your filters. <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="resetOppFilters()">Reset Filters</button></div>`;
+                if (pagEl) pagEl.innerHTML = '';
+                return;
+            }
+
+            grid.innerHTML = slice.map(o => window.HYT_CARDS.renderUnifiedCard(o, 'internship', { inPages: true })).join('');
+            window.HYT_CARDS.startLiveTimers();
+
+            if (pagEl) {
+                if (totalPages <= 1) {
+                    pagEl.innerHTML = '';
+                } else {
+                    pagEl.innerHTML = `
+                        <button type="button" class="btn btn-secondary btn-sm" ${currentOppPage <= 1 ? 'disabled' : ''} onclick="applyOppFilters(${currentOppPage - 1}); window.scrollTo({top:0,behavior:'smooth'})">← Previous</button>
+                        <span style="font-size: 0.88rem; font-weight: 600;">Page ${currentOppPage} of ${totalPages}</span>
+                        <button type="button" class="btn btn-secondary btn-sm" ${currentOppPage >= totalPages ? 'disabled' : ''} onclick="applyOppFilters(${currentOppPage + 1}); window.scrollTo({top:0,behavior:'smooth'})">Next →</button>
+                    `;
+                }
+            }
+        }
+
+        function resetOppFilters() {
+            document.getElementById('opp-search').value = '';
+            document.getElementById('opp-discipline').value = 'all';
+            document.getElementById('opp-region').value = 'all';
+            document.getElementById('opp-type').value = 'all';
+            applyOppFilters(1);
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (window.HYT_CATALOG) {
+                window.HYT_CATALOG.renderHeaderAuth('subpage-auth-actions');
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('q')) document.getElementById('opp-search').value = params.get('q');
+                if (params.get('region')) document.getElementById('opp-region').value = params.get('region');
+                if (window.hytOpportunities && typeof window.hytOpportunities.syncFromBackend === 'function') {
+                    await window.hytOpportunities.syncFromBackend();
+                }
+                applyOppFilters(1);
+            }
+        });
+    </script>
+</body>
+</html>

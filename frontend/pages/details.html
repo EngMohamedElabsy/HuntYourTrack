@@ -33,9 +33,9 @@
 
             <ul class="nav-menu">
                 <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="courses.html" class="nav-link">Courses</a></li>
+                <li><a href="internships.html" class="nav-link">Internships</a></li>
                 <li><a href="explore.html" class="nav-link">Explore</a></li>
-                <li><a href="../index.html#courses" class="nav-link">Courses</a></li>
-                <li><a href="../index.html#opportunities" class="nav-link">Internships</a></li>
             </ul>
 
             <div class="nav-cta-group">
@@ -85,20 +85,52 @@
     </nav>
 
     <script src="../js/i18n.js"></script>
+    <script src="../js/api.js"></script>
     <script src="../js/opportunities.js"></script>
     <script src="../js/catalog-store.js"></script>
     <script>
-        function renderDetailsPage() {
+        async function renderDetailsPage() {
             const store = window.HYT_CATALOG;
             if (!store) return;
 
             const params = new URLSearchParams(window.location.search);
             let type = params.get('type') || 'course';
-            let id = params.get('id') || 'course-ai-02';
+            let id = params.get('id') || '';
 
-            let item = type === 'internship'
-                ? store.getOpportunityById(id)
-                : store.getCourseById(id);
+            // Await full catalog & opportunities hydration BEFORE resolving ID
+            try {
+                await Promise.all([
+                    typeof store.syncCatalog === 'function' ? store.syncCatalog() : Promise.resolve(),
+                    window.hytOpportunities && typeof window.hytOpportunities.syncFromBackend === 'function'
+                        ? window.hytOpportunities.syncFromBackend()
+                        : Promise.resolve()
+                ]);
+            } catch (e) {}
+
+            let item = null;
+            if (id) {
+                if (type === 'internship') {
+                    item = store.getOpportunityById(id) ||
+                        (window.hytOpportunities && window.hytOpportunities.opportunities
+                            ? window.hytOpportunities.opportunities.find(o => o.id === id || o._id === id)
+                            : null);
+                } else {
+                    item = store.getCourseById(id);
+                }
+            }
+
+            if (!item && id) {
+                // Cross-check the other collection in case type param was omitted or mismatched
+                const altCourse = store.getCourseById(id);
+                const altOpp = store.getOpportunityById(id);
+                if (altCourse) {
+                    type = 'course';
+                    item = altCourse;
+                } else if (altOpp) {
+                    type = 'internship';
+                    item = altOpp;
+                }
+            }
 
             if (!item) {
                 type = 'course';
@@ -245,9 +277,9 @@
             btn.classList.toggle('btn-secondary', !added);
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             if (window.HYT_CATALOG) window.HYT_CATALOG.renderHeaderAuth('subpage-auth-actions');
-            renderDetailsPage();
+            await renderDetailsPage();
         });
     </script>
 </body>

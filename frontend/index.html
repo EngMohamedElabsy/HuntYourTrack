@@ -14,6 +14,7 @@
     <!-- Stylesheets -->
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/landing.css">
+    <link rel="stylesheet" href="css/screens.css">
 </head>
 <body>
 
@@ -43,9 +44,9 @@
 
             <!-- Desktop Links -->
             <ul class="nav-menu">
+                <li><a href="pages/courses.html" class="nav-link">Courses</a></li>
+                <li><a href="pages/internships.html" class="nav-link">Internships</a></li>
                 <li><a href="pages/explore.html" class="nav-link">Explore</a></li>
-                <li><a href="#courses" class="nav-link">Courses</a></li>
-                <li><a href="#opportunities" class="nav-link">Internships</a></li>
                 <li><a href="#hunter-radar-section" class="nav-link">Roadmaps</a></li>
             </ul>
 
@@ -1024,50 +1025,12 @@
             }
 
             const visible = homeCoursesList.slice(0, homeCoursesLimit);
-            container.innerHTML = visible.map(course => {
-                const isFav = window.HYT_CATALOG ? window.HYT_CATALOG.isFavorite('course', course.id) : false;
-                const logoSrc = window.HYT_LOGOS ? window.HYT_LOGOS.getLogoForProvider(course.provider, course.platform) : 'assets/logos/cc-logo.webp';
-                const attribution = window.HYT_LOGOS ? window.HYT_LOGOS.formatAttribution(course) : (course.provider || 'Partner');
-                return `
-                <article class="course-card tilt-target" data-track="${course.track}">
-                    <div class="course-media">
-                        <img src="${course.thumbnail || logoSrc}" alt="${course.title}" loading="lazy" onerror="this.onerror=null; this.src='${logoSrc}';" />
-                        <span class="course-provider-badge" style="display: inline-flex; align-items: center; gap: 0.4rem;">
-                            <img src="${logoSrc}" alt="${course.provider}" style="width: 16px; height: 16px; object-fit: contain; border-radius: 3px; background: #fff; padding: 1px;">
-                            <span>${attribution}</span>
-                        </span>
-                    </div>
-                    <div class="course-content">
-                        <h3 class="course-title">${course.title}</h3>
-                        <p class="course-desc">${course.description}</p>
-                        <div class="course-meta-tags">
-                            <span class="course-meta-item">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                                ${course.duration}
-                            </span>
-                            <span class="course-meta-item">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                                ${course.rating || '4.9'}
-                            </span>
-                            <span class="course-meta-item" style="color: var(--color-accent); font-weight: 600;">
-                                ${course.certificate || 'Free Audit'}
-                            </span>
-                        </div>
-                    </div>
-                    <div class="course-footer" style="display: flex; align-items: center; gap: 0.45rem;">
-                        <a href="${course.enrollmentUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex: 1; text-align: center; padding: 0.45rem 0.9rem; font-size: 0.84rem; font-weight: 700;">
-                            Enroll Free →
-                        </a>
-                        <a href="pages/details.html?type=course&id=${encodeURIComponent(course.id)}" class="btn btn-secondary icon-action-btn" title="Course Details" aria-label="Course Details" style="padding: 0.45rem 0.65rem; display: inline-flex; align-items: center; justify-content: center;">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                        </a>
-                        <button type="button" class="btn btn-secondary bookmark-btn icon-action-btn ${isFav ? 'active' : ''}" onclick="toggleCourseFavorite('${course.id}', this)" title="${isFav ? 'Saved Course' : 'Save Course'}" aria-label="${isFav ? 'Saved Course' : 'Save Course'}" style="padding: 0.45rem 0.65rem; display: inline-flex; align-items: center; justify-content: center; ${isFav ? 'color: #F59E0B;' : ''}">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? '#F59E0B' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
-                        </button>
-                    </div>
-                </article>
-            `;
-            }).join('');
+            if (window.HYT_CARDS && typeof window.HYT_CARDS.renderUnifiedCard === 'function') {
+                container.innerHTML = visible.map(course => window.HYT_CARDS.renderUnifiedCard(course, 'course', { inPages: false })).join('');
+                window.HYT_CARDS.startLiveTimers();
+            } else {
+                container.innerHTML = '';
+            }
 
             if (showMoreBtn) {
                 if (homeCoursesLimit >= homeCoursesList.length) {
@@ -1314,23 +1277,29 @@
 
             let html = '';
 
-            // Search Free Courses & MOOCs (Class Central Catalog)
+            // Search ALL Free Courses & MOOCs across full catalog
+            let totalCourseMatches = 0;
             if (window.HYT_CATALOG && typeof window.HYT_CATALOG.getAllCourses === 'function') {
-                const courses = window.HYT_CATALOG.getAllCourses().filter(c => {
+                const allCourses = window.HYT_CATALOG.getAllCourses().filter(c => {
                     if (!q) return true;
                     const hay = [
                         c.title,
                         c.provider,
                         c.platform,
                         c.track,
+                        c.faculty,
+                        c.region,
+                        c.language,
                         c.description,
                         ...(c.skills || [])
                     ].join(' ').toLowerCase();
-                    return hay.includes(q);
-                }).slice(0, 6);
+                    return q.split(/\s+/).every(tok => hay.includes(tok));
+                });
+                totalCourseMatches = allCourses.length;
+                const courses = allCourses.slice(0, 20);
 
                 if (courses.length > 0) {
-                    html += `<div style="font-size: 0.78rem; font-weight: 700; color: var(--color-muted-foreground); padding: 0.25rem 0.75rem; text-transform: uppercase;">Free Courses &amp; MOOCs</div>`;
+                    html += `<div style="font-size: 0.78rem; font-weight: 700; color: var(--color-muted-foreground); padding: 0.25rem 0.75rem; text-transform: uppercase;">Free Courses &amp; MOOCs (${totalCourseMatches} matches)</div>`;
                     courses.forEach(c => {
                         html += `
                             <div class="cmd-result-item" onclick="selectCommandCourse('${c.id}')">
@@ -1338,7 +1307,7 @@
                                     <span class="tag-pill" style="font-size: 0.72rem; padding: 0.2rem 0.5rem; background: rgba(16, 185, 129, 0.14); color: #10B981; font-weight: 700;">FREE</span>
                                     <div>
                                         <div style="font-weight: 600; font-size: 0.95rem;">${c.title}</div>
-                                        <small style="color: var(--color-muted-foreground); font-size: 0.78rem;">${c.provider} · ${c.platform} · ★ ${c.rating}</small>
+                                        <small style="color: var(--color-muted-foreground); font-size: 0.78rem;">${c.provider} · ${c.platform} · ${c.region || 'Global'}</small>
                                     </div>
                                 </div>
                                 <span style="font-size: 0.78rem; color: var(--color-primary); font-weight: 600;">Details ↗</span>
@@ -1368,17 +1337,29 @@
                 });
             }
 
-            // Search corporate opportunities if available
+            // Search ALL corporate opportunities
+            let totalOppMatches = 0;
             if (window.hytOpportunities && window.hytOpportunities.opportunities) {
-                const opps = window.hytOpportunities.opportunities.filter(o => {
+                const allOpps = window.hytOpportunities.opportunities.filter(o => {
                     if (!q) return true;
-                    return (o.title || '').toLowerCase().includes(q) ||
-                           (o.orgName || '').toLowerCase().includes(q) ||
-                           (o.type || '').toLowerCase().includes(q);
-                }).slice(0, 5);
+                    const hay = [
+                        o.title,
+                        o.orgName,
+                        o.type,
+                        o.discipline,
+                        o.facultyTrack,
+                        o.location,
+                        o.region,
+                        o.desc,
+                        ...(o.skills || [])
+                    ].join(' ').toLowerCase();
+                    return q.split(/\s+/).every(tok => hay.includes(tok));
+                });
+                totalOppMatches = allOpps.length;
+                const opps = allOpps.slice(0, 12);
 
                 if (opps.length > 0) {
-                    html += `<div style="font-size: 0.78rem; font-weight: 700; color: var(--color-muted-foreground); padding: 0.5rem 0.75rem 0.25rem; text-transform: uppercase;">Internships & MOOCs</div>`;
+                    html += `<div style="font-size: 0.78rem; font-weight: 700; color: var(--color-muted-foreground); padding: 0.5rem 0.75rem 0.25rem; text-transform: uppercase;">Internships &amp; Training (${totalOppMatches} matches)</div>`;
                     opps.forEach(o => {
                         const oppTitle = o.title || o.titleEn || 'Opportunity';
                         const oppOrg = o.orgName || o.orgNameEn || 'Accredited Partner';
@@ -1389,7 +1370,7 @@
                                     <span class="tag-pill" style="font-size: 0.75rem; padding: 0.2rem 0.5rem; background: var(--color-muted); color: var(--color-accent); font-weight: 700;">OPP</span>
                                     <div>
                                         <div style="font-weight: 600; font-size: 0.95rem;">${oppTitle}</div>
-                                        <small style="color: var(--color-muted-foreground); font-size: 0.78rem;">${oppOrg} · ${oppType}</small>
+                                        <small style="color: var(--color-muted-foreground); font-size: 0.78rem;">${oppOrg} · ${oppType} · ${o.region || o.location || 'Global'}</small>
                                     </div>
                                 </div>
                                 <span style="font-size: 0.78rem; color: #10B981; font-weight: 600;">View ↗</span>
@@ -1401,9 +1382,13 @@
 
             if (q && html) {
                 html += `
-                    <div class="cmd-result-item" style="border-top: 1px solid var(--color-border); margin-top: 0.35rem;" onclick="window.location.href='pages/explore.html?q=' + encodeURIComponent('${q.replace(/'/g, '')}')">
-                        <div style="font-weight: 600; font-size: 0.9rem; color: var(--color-primary);">Open full Explore &amp; Filters for "${q.replace(/</g, '&lt;')}"</div>
-                        <span style="font-size: 0.78rem; color: var(--color-primary); font-weight: 600;">Explore →</span>
+                    <div class="cmd-result-item" style="border-top: 1px solid var(--color-border); margin-top: 0.35rem;" onclick="window.location.href='pages/courses.html?q=' + encodeURIComponent('${q.replace(/'/g, '')}')">
+                        <div style="font-weight: 600; font-size: 0.9rem; color: var(--color-primary);">Browse all ${totalCourseMatches} matching Courses for "${q.replace(/</g, '&lt;')}"</div>
+                        <span style="font-size: 0.78rem; color: var(--color-primary); font-weight: 600;">Courses →</span>
+                    </div>
+                    <div class="cmd-result-item" onclick="window.location.href='pages/internships.html?q=' + encodeURIComponent('${q.replace(/'/g, '')}')">
+                        <div style="font-weight: 600; font-size: 0.9rem; color: #10B981;">Browse all ${totalOppMatches} matching Internships for "${q.replace(/</g, '&lt;')}"</div>
+                        <span style="font-size: 0.78rem; color: #10B981; font-weight: 600;">Internships →</span>
                     </div>
                 `;
             }
