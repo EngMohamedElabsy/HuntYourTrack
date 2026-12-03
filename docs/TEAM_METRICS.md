@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-03 08:26:43 UTC`
+**Generated At:** `2026-12-03 12:11:11 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **30** | 🔵 **0** | ⚪ **0** | **100%** |
+| **30** | 🟢 **29** | 🔵 **0** | ⚪ **1** | **97%** |
 
 ```
-Sprint Completion Velocity: [████████████████████] 100%
+Sprint Completion Velocity: [███████████████████░] 97%
 ```
 
 ---
@@ -23,8 +23,8 @@ Sprint Completion Velocity: [█████████████████
 
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
-- **Assigned Stories:** **16** Issues
-- **Completion Status:** 🟢 **16 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
+- **Assigned Stories:** **15** Issues
+- **Completion Status:** 🟢 **15 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
 - **Engineering Badge:** 🌟 Early Completion Champion (100%)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
@@ -44,7 +44,6 @@ Sprint Completion Velocity: [█████████████████
 | **#112** | US37: motionsites.ai Interactive Landing & 3D Tilt Micro-Motions | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#111** | US36: motionsites.ai Minimalist Navigation & Icon-Driven System | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#109** | US34: Class Central & Roadmap Course Aggregator with Visual Syllabi | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#108** | US33: Remove Arabic Language & Unify 100% English UI | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
