@@ -95,9 +95,10 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install Playwright & Chromium Engine
+      - name: Install Root, Backend & Playwright Dependencies
         run: |
-          npm install playwright
+          npm ci --ignore-scripts
+          npm ci --prefix backend --ignore-scripts
           npx playwright install chromium --with-deps
 
       - name: Run Full End-to-End Smoke Tests
