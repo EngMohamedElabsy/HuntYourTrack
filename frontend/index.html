@@ -46,7 +46,6 @@
             <ul class="nav-menu">
                 <li><a href="pages/courses.html" class="nav-link">Courses</a></li>
                 <li><a href="pages/internships.html" class="nav-link">Internships</a></li>
-                <li><a href="pages/explore.html" class="nav-link">Explore</a></li>
                 <li><a href="#hunter-radar-section" class="nav-link">Roadmaps</a></li>
             </ul>
 
@@ -1277,24 +1276,13 @@
 
             let html = '';
 
-            // Search ALL Free Courses & MOOCs across full catalog
+            // Search ALL Free Courses & MOOCs with word-boundary relevance scoring
             let totalCourseMatches = 0;
             if (window.HYT_CATALOG && typeof window.HYT_CATALOG.getAllCourses === 'function') {
-                const allCourses = window.HYT_CATALOG.getAllCourses().filter(c => {
-                    if (!q) return true;
-                    const hay = [
-                        c.title,
-                        c.provider,
-                        c.platform,
-                        c.track,
-                        c.faculty,
-                        c.region,
-                        c.language,
-                        c.description,
-                        ...(c.skills || [])
-                    ].join(' ').toLowerCase();
-                    return q.split(/\s+/).every(tok => hay.includes(tok));
-                });
+                const rawCourses = window.HYT_CATALOG.getAllCourses();
+                const allCourses = (window.HYT_SEARCH && typeof window.HYT_SEARCH.searchAndRank === 'function')
+                    ? window.HYT_SEARCH.searchAndRank(rawCourses, q)
+                    : rawCourses;
                 totalCourseMatches = allCourses.length;
                 const courses = allCourses.slice(0, 20);
 
@@ -1337,24 +1325,13 @@
                 });
             }
 
-            // Search ALL corporate opportunities
+            // Search ALL corporate opportunities with word-boundary relevance scoring
             let totalOppMatches = 0;
             if (window.hytOpportunities && window.hytOpportunities.opportunities) {
-                const allOpps = window.hytOpportunities.opportunities.filter(o => {
-                    if (!q) return true;
-                    const hay = [
-                        o.title,
-                        o.orgName,
-                        o.type,
-                        o.discipline,
-                        o.facultyTrack,
-                        o.location,
-                        o.region,
-                        o.desc,
-                        ...(o.skills || [])
-                    ].join(' ').toLowerCase();
-                    return q.split(/\s+/).every(tok => hay.includes(tok));
-                });
+                const rawOpps = window.hytOpportunities.opportunities;
+                const allOpps = (window.HYT_SEARCH && typeof window.HYT_SEARCH.searchAndRank === 'function')
+                    ? window.HYT_SEARCH.searchAndRank(rawOpps, q)
+                    : rawOpps;
                 totalOppMatches = allOpps.length;
                 const opps = allOpps.slice(0, 12);
 
