@@ -35,7 +35,6 @@
                 <li><a href="../index.html" class="nav-link">Home</a></li>
                 <li><a href="courses.html" class="nav-link">Courses</a></li>
                 <li><a href="internships.html" class="nav-link active" style="color: var(--color-primary); font-weight: 700;">Internships</a></li>
-                <li><a href="explore.html" class="nav-link">Explore</a></li>
             </ul>
 
             <div class="nav-cta-group">
@@ -60,66 +59,62 @@
                     Global &amp; Egypt Internships Directory
                 </h1>
                 <p style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
-                    Live verified internships and training programs across Computing, Design, Engineering, Medicine, Law, Agriculture, and Business.
+                    Drag or swipe any card left or right to flip for details, or click Bookmark to save.
                 </p>
             </div>
-            <div style="min-width: min(380px, 100%); flex: 1; max-width: 460px;">
-                <input id="opp-search" type="search" class="form-control" placeholder="Search Microsoft, Vodafone Egypt, Valeo, WHO, Design, Law..." oninput="applyOppFilters(1)">
+            <div style="min-width: min(360px, 100%); flex: 1; max-width: 440px;">
+                <input id="opp-search" type="search" class="form-control" placeholder="Search AI, Vodafone Egypt, IBM, WHO, Design, Engineering..." oninput="applyOppFilters(1)">
             </div>
         </header>
 
-        <div class="explore-layout">
-            <aside class="filter-panel" aria-label="Internship Filters">
-                <h3>Filter Internships</h3>
+        <section class="hyt-filter-toolbar" aria-label="Internship Filters">
+            <div class="hyt-filter-item">
+                <label for="opp-discipline">Discipline</label>
+                <select id="opp-discipline" onchange="applyOppFilters(1)">
+                    <option value="all">All Disciplines</option>
+                    <option value="computing">Programming &amp; AI</option>
+                    <option value="design">Graphic Design &amp; UI/UX</option>
+                    <option value="engineering">Engineering</option>
+                    <option value="medicine">Medicine &amp; Healthcare</option>
+                    <option value="business">Business &amp; FinTech</option>
+                    <option value="law">Law &amp; Arbitration</option>
+                    <option value="agriculture">Agriculture &amp; Agritech</option>
+                    <option value="science">Science &amp; Bioinformatics</option>
+                </select>
+            </div>
 
-                <div class="filter-group">
-                    <label for="opp-discipline">Discipline / Faculty</label>
-                    <select id="opp-discipline" onchange="applyOppFilters(1)">
-                        <option value="all">All Disciplines</option>
-                        <option value="computing">Programming &amp; AI</option>
-                        <option value="design">Graphic Design &amp; UI/UX</option>
-                        <option value="engineering">Engineering</option>
-                        <option value="medicine">Medicine &amp; Healthcare</option>
-                        <option value="business">Business &amp; FinTech</option>
-                        <option value="law">Law &amp; Arbitration</option>
-                        <option value="agriculture">Agriculture &amp; Agritech</option>
-                        <option value="science">Science &amp; Bioinformatics</option>
-                    </select>
-                </div>
+            <div class="hyt-filter-item">
+                <label for="opp-region">Region</label>
+                <select id="opp-region" onchange="applyOppFilters(1)">
+                    <option value="all">All Regions</option>
+                    <option value="Egypt">Egypt</option>
+                    <option value="MENA">MENA</option>
+                    <option value="USA">USA</option>
+                    <option value="Europe">Europe</option>
+                    <option value="Global">Global / Remote</option>
+                </select>
+            </div>
 
-                <div class="filter-group">
-                    <label for="opp-region">Region / Country</label>
-                    <select id="opp-region" onchange="applyOppFilters(1)">
-                        <option value="all">All Regions</option>
-                        <option value="Egypt">Egypt</option>
-                        <option value="MENA">MENA</option>
-                        <option value="USA">USA</option>
-                        <option value="Europe">Europe</option>
-                        <option value="Global">Global / Remote</option>
-                    </select>
-                </div>
+            <div class="hyt-filter-item">
+                <label for="opp-type">Program Type</label>
+                <select id="opp-type" onchange="applyOppFilters(1)">
+                    <option value="all">All Types</option>
+                    <option value="internship">Internship</option>
+                    <option value="training">Training / Fellowship</option>
+                </select>
+            </div>
 
-                <div class="filter-group">
-                    <label for="opp-type">Program Type</label>
-                    <select id="opp-type" onchange="applyOppFilters(1)">
-                        <option value="all">All Types</option>
-                        <option value="internship">Internship</option>
-                        <option value="training">Training / Fellowship</option>
-                    </select>
-                </div>
+            <button type="button" class="btn btn-secondary hyt-filter-reset-btn" onclick="resetOppFilters()">Reset Filters</button>
+        </section>
 
-                <button type="button" class="btn btn-secondary" style="width: 100%; font-size: 0.85rem;" onclick="resetOppFilters()">Reset All Filters</button>
-            </aside>
+        <section aria-live="polite">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
+                <span id="opp-results-count" style="font-size: 0.9rem; font-weight: 600; color: var(--color-muted-foreground);">Loading internships...</span>
+            </div>
 
-            <section aria-live="polite">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
-                    <span id="opp-results-count" style="font-size: 0.9rem; font-weight: 600; color: var(--color-muted-foreground);">Loading internships...</span>
-                </div>
-
-                <div id="opp-results-grid" class="hyt-unified-grid"></div>
-                <div id="opp-pagination" style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap;"></div>
-            </section>
-        </div>
+            <div id="opp-results-grid" class="hyt-unified-grid"></div>
+            <div id="opp-pagination" style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap;"></div>
+        </section>
     </main>
 
     <script src="../js/i18n.js"></script>
@@ -135,14 +130,12 @@
             const store = window.HYT_CATALOG;
             if (!store) return;
 
-            const q = (document.getElementById('opp-search').value || '').trim().toLowerCase();
+            const q = (document.getElementById('opp-search').value || '').trim();
             const disc = document.getElementById('opp-discipline').value;
             const region = document.getElementById('opp-region').value;
             const type = document.getElementById('opp-type').value;
-            const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
 
-            const all = store.getAllOpportunities();
-            filteredOpps = all.filter(o => {
+            let list = store.getAllOpportunities().filter(o => {
                 const oDisc = (o.discipline || o.facultyTrack || '').toLowerCase();
                 if (disc !== 'all') {
                     if (disc === 'computing' && !oDisc.includes('comput')) return false;
@@ -150,16 +143,14 @@
                 }
                 if (region !== 'all' && (o.region || 'Global') !== region) return false;
                 if (type !== 'all' && (o.type || 'internship').toLowerCase() !== type) return false;
-                if (tokens.length > 0) {
-                    const hay = [
-                        o.title, o.orgName, o.desc, o.discipline, o.facultyTrack,
-                        o.location, o.region, ...(o.skills || [])
-                    ].join(' ').toLowerCase();
-                    if (!tokens.every(tok => hay.includes(tok))) return false;
-                }
                 return true;
             });
 
+            if (q && window.HYT_SEARCH && typeof window.HYT_SEARCH.searchAndRank === 'function') {
+                list = window.HYT_SEARCH.searchAndRank(list, q);
+            }
+
+            filteredOpps = list;
             currentOppPage = page;
             renderOppPage();
         }

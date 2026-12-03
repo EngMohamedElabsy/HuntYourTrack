@@ -541,10 +541,12 @@
         const regionLabel = item.region || 'Global';
         const langLabel = item.language || 'English';
         const skills = Array.isArray(item.skills) && item.skills.length > 0 ? item.skills.slice(0, 5) : [trackLabel];
-        const favIconSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
+        const favIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
+        const infoIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+        const audienceLabel = item.targetFaculty || item.targetFacultyEn || `${(item.faculty || item.discipline || 'All Disciplines').replace(/-/g, ' ')} · ${item.level || 'All Levels'}`;
 
         return `
-        <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}">
+        <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}">
             <div class="hyt-3d-inner">
                 <div class="hyt-3d-face hyt-3d-front">
                     <div class="hyt-card-media">
@@ -570,9 +572,9 @@
                             <div class="hyt-sched-row"><span class="hyt-live-timer opp-countdown-badge" data-countdown-end="${escapeHtml(endDate)}">${formatCountdown(endDate)}</span><span class="hyt-count-badge">${escapeHtml(countLabel)}</span></div>
                         </div>
                         <div class="hyt-card-actions opp-footer-actions">
-                            <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">${isCourse ? 'Enroll Free →' : 'Apply Now →'}</a>
-                            <a href="${detailsUrl}" class="btn btn-secondary btn-sm">View Details</a>
-                            <button type="button" class="hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}<span>${isFav ? 'Saved' : 'Save'}</span></button>
+                            <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? 'Enroll Free →' : 'Apply Now →'}</a>
+                            <a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details">${infoIconSvg}</a>
+                            <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                     </div>
                 </div>
@@ -593,29 +595,36 @@
                             </button>
                         </div>
                         <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
+                        <div class="hyt-back-meta-grid">
+                            <div class="hyt-back-meta-item"><strong>Who it's for:</strong> <span>${escapeHtml(audienceLabel)}</span></div>
+                            <div class="hyt-back-meta-item"><strong>Track &amp; Level:</strong> <span>${escapeHtml(trackLabel)} · ${escapeHtml(item.level || 'All Levels')}</span></div>
+                        </div>
                         <p class="hyt-back-summary">${escapeHtml(backDesc)}${fullDesc.length > 220 ? '...' : ''}</p>
                         <div class="hyt-back-skills">
-                            ${skills.map(s => `<span class="hyt-tag-pill">${escapeHtml(s)}</span>`).join('')}
+                            ${skills.slice(0, 4).map(s => `<span class="hyt-tag-pill">${escapeHtml(s)}</span>`).join('')}
                         </div>
                         <div class="hyt-card-schedule">
                             <div class="hyt-sched-row"><span><strong>Start:</strong> ${escapeHtml(startDate)}</span><span><strong>End:</strong> ${escapeHtml(endDate)}</span></div>
                             <div class="hyt-sched-row"><span><strong>Region:</strong> ${escapeHtml(regionLabel)}</span><span><strong>Language:</strong> ${escapeHtml(langLabel)}</span></div>
                         </div>
                         <div class="hyt-back-actions">
-                            <a href="${detailsUrl}" class="btn btn-secondary btn-sm hyt-icon-btn" title="Show Details">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                                <span>Details</span>
-                            </a>
-                            <button type="button" class="hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}<span>${isFav ? 'Saved' : 'Save'}</span></button>
-                            <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-icon-btn" title="${isCourse ? 'Enroll Free' : 'Apply Now'}">
-                                <span>${isCourse ? 'Enroll' : 'Apply'}</span>
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                            </a>
+                            <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? 'Enroll Free →' : 'Apply Now →'}</a>
+                            <a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details">${infoIconSvg}</a>
+                            <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                     </div>
                 </div>
             </div>
         </article>`;
+    }
+
+    function setCardAngle(card, angle) {
+        if (!card) return;
+        card.dataset.flipAngle = String(angle);
+        const inner = card.querySelector('.hyt-3d-inner');
+        if (inner) inner.style.transform = `rotateY(${angle}deg)`;
+        const showingBack = Math.abs(Math.round(angle / 180)) % 2 === 1;
+        card.classList.toggle('is-flipped', showingBack);
     }
 
     let _dragBound = false;
@@ -653,8 +662,8 @@
                 currentDx = dx;
                 const inner = activeCard.querySelector('.hyt-3d-inner');
                 if (inner) {
-                    const baseDeg = activeCard.classList.contains('is-flipped') ? 180 : 0;
-                    const tiltDeg = Math.max(-35, Math.min(35, dx * 0.35));
+                    const baseDeg = Number(activeCard.dataset.flipAngle || 0);
+                    const tiltDeg = Math.max(-40, Math.min(40, dx * 0.38));
                     inner.style.transform = `rotateY(${baseDeg + tiltDeg}deg)`;
                 }
             }
@@ -663,12 +672,14 @@
         const finishDrag = () => {
             if (!activeCard) return;
             const card = activeCard;
-            const inner = card.querySelector('.hyt-3d-inner');
+            const baseDeg = Number(card.dataset.flipAngle || 0);
             card.classList.remove('is-dragging');
-            if (inner) inner.style.transform = '';
             if (isDragging && Math.abs(currentDx) >= 48) {
-                card.classList.toggle('is-flipped');
+                const dir = currentDx > 0 ? 1 : -1;
+                setCardAngle(card, baseDeg + dir * 180);
                 suppressClickUntil = Date.now() + 250;
+            } else {
+                setCardAngle(card, baseDeg);
             }
             activeCard = null;
             isDragging = false;
@@ -689,6 +700,59 @@
         bind3DInteractions();
     }
 
+    function tokenMatchesField(fieldText, token) {
+        if (!fieldText || !token) return false;
+        const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        if (/^[a-z0-9]+$/i.test(token)) {
+            if (token === 'ai') {
+                return /\bai\b/i.test(fieldText) ||
+                    /\bartificial intelligence\b/i.test(fieldText) ||
+                    /\bmachine learning\b/i.test(fieldText) ||
+                    /\bdeep learning\b/i.test(fieldText) ||
+                    /\bgenerative ai\b/i.test(fieldText) ||
+                    /\bneural network/i.test(fieldText) ||
+                    /\bai-deeplearning\b/i.test(fieldText);
+            }
+            return new RegExp(`\\b${escaped}\\b`, 'i').test(fieldText);
+        }
+        return fieldText.toLowerCase().includes(token.toLowerCase());
+    }
+
+    function scoreSearchItem(item, tokens) {
+        if (!tokens || tokens.length === 0) return 1;
+        const title = String(item.title || item.titleEn || '');
+        const trackMeta = [item.track, item.faculty, item.discipline, ...(item.skills || [])].filter(Boolean).join(' ');
+        const orgMeta = [item.provider, item.orgName, item.orgNameEn, item.platform].filter(Boolean).join(' ');
+        const desc = String(item.description || item.desc || item.descEn || '');
+
+        let totalScore = 0;
+        for (const tok of tokens) {
+            let tokScore = 0;
+            if (tokenMatchesField(title, tok)) tokScore += 12;
+            if (tokenMatchesField(trackMeta, tok)) tokScore += 8;
+            if (tokenMatchesField(orgMeta, tok)) tokScore += 4;
+            if (tokenMatchesField(desc, tok)) tokScore += 1;
+            if (tokScore === 0) return 0; // ALL tokens must match with word-boundary accuracy
+            totalScore += tokScore;
+        }
+        return totalScore;
+    }
+
+    window.HYT_SEARCH = {
+        searchAndRank(items, query) {
+            const q = String(query || '').trim().toLowerCase();
+            if (!q) return Array.isArray(items) ? items.slice() : [];
+            const tokens = q.split(/\s+/).filter(Boolean);
+            const scored = [];
+            for (const item of (items || [])) {
+                const score = scoreSearchItem(item, tokens);
+                if (score > 0) scored.push({ item, score });
+            }
+            scored.sort((a, b) => b.score - a.score);
+            return scored.map(s => s.item);
+        }
+    };
+
     window.HYT_CARDS = {
         formatCountdown,
         startLiveTimers,
@@ -697,7 +761,8 @@
         toggleFlip(el) {
             const card = el && el.closest('.hyt-3d-card');
             if (card && !card.classList.contains('is-gold-celebration')) {
-                card.classList.toggle('is-flipped');
+                const current = Number(card.dataset.flipAngle || 0);
+                setCardAngle(card, current + 180);
             }
         },
         handleFavToggle(type, id, btn) {
@@ -707,15 +772,16 @@
             const safeId = (window.CSS && typeof window.CSS.escape === 'function') ? window.CSS.escape(id) : String(id).replace(/"/g, '\\"');
             scope.querySelectorAll(`.hyt-fav-toggle[data-fav-id="${safeId}"]`).forEach((b) => {
                 b.classList.toggle('active', added);
+                b.title = added ? 'Saved to Favorites' : 'Save to Favorites';
                 const svg = b.querySelector('svg');
                 if (svg) svg.setAttribute('fill', added ? 'currentColor' : 'none');
-                const span = b.querySelector('span');
-                if (span) span.textContent = added ? 'Saved' : 'Save';
             });
             if (added && card) {
-                card.classList.add('is-gold-celebration', 'is-flipped');
+                const startAngle = Number(card.dataset.flipAngle || 0);
+                card.classList.add('is-gold-celebration');
+                setCardAngle(card, startAngle + 180);
                 window.setTimeout(() => {
-                    card.classList.remove('is-flipped');
+                    setCardAngle(card, startAngle);
                     window.setTimeout(() => {
                         card.classList.remove('is-gold-celebration');
                     }, 520);

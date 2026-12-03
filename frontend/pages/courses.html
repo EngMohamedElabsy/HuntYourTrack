@@ -35,7 +35,6 @@
                 <li><a href="../index.html" class="nav-link">Home</a></li>
                 <li><a href="courses.html" class="nav-link active" style="color: var(--color-primary); font-weight: 700;">Courses</a></li>
                 <li><a href="internships.html" class="nav-link">Internships</a></li>
-                <li><a href="explore.html" class="nav-link">Explore</a></li>
             </ul>
 
             <div class="nav-cta-group">
@@ -60,107 +59,103 @@
                     Free Courses Across Every Discipline
                 </h1>
                 <p style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
-                    Filter by discipline, sub-track, region (Egypt, MENA, USA, Europe, Global), and language.
+                    Drag or swipe any card left or right to flip for details, or click Bookmark to save.
                 </p>
             </div>
-            <div style="min-width: min(380px, 100%); flex: 1; max-width: 460px;">
-                <input id="courses-search" type="search" class="form-control" placeholder="Search AI, Photoshop, Civil Engineering, Medicine, Law, Python..." oninput="applyCoursesFilters(1)">
+            <div style="min-width: min(360px, 100%); flex: 1; max-width: 440px;">
+                <input id="courses-search" type="search" class="form-control" placeholder="Search AI, Python, Photoshop, Civil Engineering, Medicine, Law..." oninput="applyCoursesFilters(1)">
             </div>
         </header>
 
-        <div class="explore-layout">
-            <aside class="filter-panel" aria-label="Course Filters">
-                <h3>Filter Courses</h3>
+        <section class="hyt-filter-toolbar" aria-label="Course Filters">
+            <div class="hyt-filter-item">
+                <label for="filter-discipline">Discipline</label>
+                <select id="filter-discipline" onchange="applyCoursesFilters(1)">
+                    <option value="all">All Disciplines</option>
+                    <option value="computers-ai">Programming, AI &amp; Cybersecurity</option>
+                    <option value="design">Graphic Design, Photoshop &amp; Video</option>
+                    <option value="engineering">Engineering (Civil, Mechanical, Electrical)</option>
+                    <option value="medicine">Medicine &amp; Healthcare</option>
+                    <option value="business">Business, Finance &amp; Marketing</option>
+                    <option value="law">Law &amp; Governance</option>
+                    <option value="agriculture">Agriculture &amp; Agritech</option>
+                    <option value="languages">Languages &amp; Communication</option>
+                    <option value="science">Science &amp; Bioinformatics</option>
+                </select>
+            </div>
 
-                <div class="filter-group">
-                    <label for="filter-discipline">Discipline / Faculty</label>
-                    <select id="filter-discipline" onchange="applyCoursesFilters(1)">
-                        <option value="all">All Disciplines</option>
-                        <option value="computers-ai">Programming, AI &amp; Cybersecurity</option>
-                        <option value="design">Graphic Design, Photoshop &amp; Video</option>
-                        <option value="engineering">Engineering (Civil, Mechanical, Electrical)</option>
-                        <option value="medicine">Medicine &amp; Healthcare</option>
-                        <option value="business">Business, Finance &amp; Marketing</option>
-                        <option value="law">Law &amp; Governance</option>
-                        <option value="agriculture">Agriculture &amp; Agritech</option>
-                        <option value="languages">Languages &amp; Communication</option>
-                        <option value="science">Science &amp; Bioinformatics</option>
-                    </select>
-                </div>
+            <div class="hyt-filter-item">
+                <label for="filter-subtrack">Sub-Track</label>
+                <select id="filter-subtrack" onchange="applyCoursesFilters(1)">
+                    <option value="all">All Sub-Tracks</option>
+                    <option value="ai-deeplearning">AI &amp; Deep Learning</option>
+                    <option value="fullstack-web">Full-Stack Web</option>
+                    <option value="cybersecurity">Cybersecurity</option>
+                    <option value="cloud-devops">Cloud &amp; DevOps</option>
+                    <option value="graphic-design">Graphic Design</option>
+                    <option value="photoshop-illustration">Photoshop &amp; Illustration</option>
+                    <option value="video-editing">Video Editing &amp; Motion</option>
+                    <option value="ui-ux-design">UI/UX Design</option>
+                    <option value="civil-engineering">Civil Engineering</option>
+                    <option value="mechanical-engineering">Mechanical Engineering</option>
+                    <option value="electrical-engineering">Electrical Engineering</option>
+                    <option value="embedded-systems">Embedded Systems &amp; IoT</option>
+                    <option value="renewable-energy">Renewable Energy</option>
+                    <option value="medicine-healthcare">Medicine &amp; Clinical</option>
+                    <option value="public-health">Public Health</option>
+                    <option value="fintech">FinTech &amp; Finance</option>
+                    <option value="digital-marketing">Digital Marketing</option>
+                    <option value="cyberlaw">Digital &amp; Corporate Law</option>
+                    <option value="sustainable-agriculture">Sustainable Agriculture &amp; Agritech</option>
+                    <option value="english-communication">English &amp; Communication</option>
+                    <option value="global-languages">Global Languages</option>
+                    <option value="bioinformatics">Bioinformatics</option>
+                </select>
+            </div>
 
-                <div class="filter-group">
-                    <label for="filter-subtrack">Sub-Track</label>
-                    <select id="filter-subtrack" onchange="applyCoursesFilters(1)">
-                        <option value="all">All Sub-Tracks</option>
-                        <option value="ai-deeplearning">AI &amp; Deep Learning</option>
-                        <option value="fullstack-web">Full-Stack Web</option>
-                        <option value="cybersecurity">Cybersecurity</option>
-                        <option value="cloud-devops">Cloud &amp; DevOps</option>
-                        <option value="graphic-design">Graphic Design</option>
-                        <option value="photoshop-illustration">Photoshop &amp; Illustration</option>
-                        <option value="video-editing">Video Editing &amp; Motion</option>
-                        <option value="ui-ux-design">UI/UX Design</option>
-                        <option value="civil-engineering">Civil Engineering</option>
-                        <option value="mechanical-engineering">Mechanical Engineering</option>
-                        <option value="electrical-engineering">Electrical Engineering</option>
-                        <option value="embedded-systems">Embedded Systems &amp; IoT</option>
-                        <option value="renewable-energy">Renewable Energy</option>
-                        <option value="medicine-healthcare">Medicine &amp; Clinical</option>
-                        <option value="public-health">Public Health</option>
-                        <option value="fintech">FinTech &amp; Finance</option>
-                        <option value="digital-marketing">Digital Marketing</option>
-                        <option value="cyberlaw">Digital &amp; Corporate Law</option>
-                        <option value="sustainable-agriculture">Sustainable Agriculture &amp; Agritech</option>
-                        <option value="english-communication">English &amp; Communication</option>
-                        <option value="global-languages">Global Languages</option>
-                        <option value="bioinformatics">Bioinformatics</option>
-                    </select>
-                </div>
+            <div class="hyt-filter-item">
+                <label for="filter-region">Region</label>
+                <select id="filter-region" onchange="applyCoursesFilters(1)">
+                    <option value="all">All Regions</option>
+                    <option value="Egypt">Egypt</option>
+                    <option value="MENA">MENA</option>
+                    <option value="USA">USA</option>
+                    <option value="Europe">Europe</option>
+                    <option value="Global">Global</option>
+                </select>
+            </div>
 
-                <div class="filter-group">
-                    <label for="filter-region">Region / Country</label>
-                    <select id="filter-region" onchange="applyCoursesFilters(1)">
-                        <option value="all">All Regions</option>
-                        <option value="Egypt">Egypt</option>
-                        <option value="MENA">MENA</option>
-                        <option value="USA">USA</option>
-                        <option value="Europe">Europe</option>
-                        <option value="Global">Global</option>
-                    </select>
-                </div>
+            <div class="hyt-filter-item">
+                <label for="filter-language">Language</label>
+                <select id="filter-language" onchange="applyCoursesFilters(1)">
+                    <option value="all">All Languages</option>
+                    <option value="English">English</option>
+                    <option value="Arabic">Arabic</option>
+                    <option value="Multilingual">Multilingual</option>
+                </select>
+            </div>
 
-                <div class="filter-group">
-                    <label for="filter-language">Course Language</label>
-                    <select id="filter-language" onchange="applyCoursesFilters(1)">
-                        <option value="all">All Languages</option>
-                        <option value="English">English</option>
-                        <option value="Arabic">Arabic</option>
-                        <option value="Multilingual">Multilingual</option>
-                    </select>
-                </div>
+            <div class="hyt-filter-item">
+                <label for="filter-level">Skill Level</label>
+                <select id="filter-level" onchange="applyCoursesFilters(1)">
+                    <option value="all">All Levels</option>
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                </select>
+            </div>
 
-                <div class="filter-group">
-                    <label for="filter-level">Skill Level</label>
-                    <select id="filter-level" onchange="applyCoursesFilters(1)">
-                        <option value="all">All Levels</option>
-                        <option value="Beginner">Beginner</option>
-                        <option value="Intermediate">Intermediate</option>
-                        <option value="Advanced">Advanced</option>
-                    </select>
-                </div>
+            <button type="button" class="btn btn-secondary hyt-filter-reset-btn" onclick="resetCoursesFilters()">Reset Filters</button>
+        </section>
 
-                <button type="button" class="btn btn-secondary" style="width: 100%; font-size: 0.85rem;" onclick="resetCoursesFilters()">Reset All Filters</button>
-            </aside>
+        <section aria-live="polite">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
+                <span id="courses-results-count" style="font-size: 0.9rem; font-weight: 600; color: var(--color-muted-foreground);">Loading courses...</span>
+            </div>
 
-            <section aria-live="polite">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
-                    <span id="courses-results-count" style="font-size: 0.9rem; font-weight: 600; color: var(--color-muted-foreground);">Loading courses...</span>
-                </div>
-
-                <div id="courses-results-grid" class="hyt-unified-grid"></div>
-                <div id="courses-pagination" style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap;"></div>
-            </section>
-        </div>
+            <div id="courses-results-grid" class="hyt-unified-grid"></div>
+            <div id="courses-pagination" style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap;"></div>
+        </section>
     </main>
 
     <script src="../js/i18n.js"></script>
@@ -175,31 +170,27 @@
             const store = window.HYT_CATALOG;
             if (!store) return;
 
-            const q = (document.getElementById('courses-search').value || '').trim().toLowerCase();
+            const q = (document.getElementById('courses-search').value || '').trim();
             const discipline = document.getElementById('filter-discipline').value;
             const subtrack = document.getElementById('filter-subtrack').value;
             const region = document.getElementById('filter-region').value;
             const language = document.getElementById('filter-language').value;
             const level = document.getElementById('filter-level').value;
 
-            const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
-
-            filteredCourses = store.getAllCourses().filter(c => {
+            let list = store.getAllCourses().filter(c => {
                 if (discipline !== 'all' && (c.faculty || '') !== discipline) return false;
                 if (subtrack !== 'all' && (c.track || '') !== subtrack) return false;
                 if (region !== 'all' && (c.region || 'Global') !== region) return false;
                 if (language !== 'all' && (c.language || 'English') !== language) return false;
                 if (level !== 'all' && (c.level || '').toLowerCase() !== level.toLowerCase()) return false;
-                if (tokens.length > 0) {
-                    const hay = [
-                        c.title, c.provider, c.platform, c.track, c.faculty,
-                        c.region, c.language, c.description, ...(c.skills || [])
-                    ].join(' ').toLowerCase();
-                    if (!tokens.every(tok => hay.includes(tok))) return false;
-                }
                 return true;
             });
 
+            if (q && window.HYT_SEARCH && typeof window.HYT_SEARCH.searchAndRank === 'function') {
+                list = window.HYT_SEARCH.searchAndRank(list, q);
+            }
+
+            filteredCourses = list;
             currentCoursesPage = page;
             renderCoursesPage();
         }
