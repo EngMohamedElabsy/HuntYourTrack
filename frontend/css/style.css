@@ -160,6 +160,21 @@ html[lang="ar"] body {
     letter-spacing: 0;
 }
 
+/* Cross-Document View Transitions (SPA-like smooth navigation) */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 180ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.landing-nav {
+    view-transition-name: hyt-navbar;
+}
+
 /* Global Brand Mark & Reticle Typography */
 .brand-wrapper {
     display: inline-flex;
