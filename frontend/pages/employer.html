@@ -1,920 +1,681 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr" data-theme="light">
 <head>
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
-    
- <!-- Shared API + Server-Verified Route Guard (US35) -->
- <script src="../js/api.js"></script>
- <script src="../js/guard.js" data-allowed-roles="employer"></script>
- <meta charset="UTF-8">
- <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <meta name="theme-color" content="#EEF2FF">
- <title data-i18n="empPageTitle">HuntYourTrack · Employer & Partner Workspace | Employer Hub</title>
- <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
- <!-- Fonts & Base Styles -->
- <link rel="preconnect" href="https://fonts.googleapis.com">
- <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
- <link rel="stylesheet" href="../css/style.css">
- <style>
- .employer-layout {
- min-height: 100vh;
- display: flex;
- flex-direction: column;
- background-color: var(--color-background);
- color: var(--color-foreground);
- }
-
- .employer-nav {
- background: var(--color-card);
- border-bottom: 1px solid var(--color-border);
- padding: 0.85rem 2rem;
- display: flex;
- align-items: center;
- justify-content: space-between;
- position: sticky;
- top: 0;
- z-index: 100;
- box-shadow: 0 2px 10px rgba(0,0,0,0.03);
- }
-
- .nav-brand {
- display: flex;
- align-items: center;
- gap: 0.75rem;
- text-decoration: none;
- color: var(--color-foreground);
- font-weight: 700;
- font-size: 1.15rem;
- }
-
- .nav-brand img {
- height: 38px;
- width: auto;
- border-radius: 8px;
- }
-
- .nav-tabs {
- display: flex;
- gap: 0.5rem;
- align-items: center;
- }
-
- .tab-btn {
- background: transparent;
- border: 1px solid transparent;
- color: var(--color-muted-foreground);
- padding: 0.55rem 1.1rem;
- border-radius: 10px;
- font-family: inherit;
- font-weight: 600;
- font-size: 0.92rem;
- cursor: pointer;
- transition: all 0.2s ease;
- text-decoration: none;
- display: inline-flex;
- align-items: center;
- gap: 0.5rem;
- }
-
- .tab-btn:hover {
- color: var(--color-primary);
- background: var(--color-muted);
- }
-
- .tab-btn.active {
- background: var(--color-primary);
- color: #FFFFFF;
- }
-
- .tab-badge {
- background: rgba(255,255,255,0.25);
- color: inherit;
- border-radius: 999px;
- font-size: 0.75rem;
- padding: 0.1rem 0.5rem;
- font-weight: 700;
- }
-
- .tab-btn:not(.active) .tab-badge {
- background: var(--color-border);
- color: var(--color-foreground);
- }
-
- .nav-actions {
- display: flex;
- align-items: center;
- gap: 0.75rem;
- }
-
- .portal-container {
- max-width: 1200px;
- margin: 2rem auto;
- padding: 0 1.5rem;
- width: 100%;
- flex: 1;
- }
-
- .tab-content {
- display: none;
- }
-
- .tab-content.active {
- display: block;
- animation: fadeIn 0.25s ease-out;
- }
-
- @keyframes fadeIn {
- from { opacity: 0; transform: translateY(6px); }
- to { opacity: 1; transform: translateY(0); }
- }
-
- /* Stats Cards */
- .stats-grid {
- display: grid;
- grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
- gap: 1.25rem;
- margin-bottom: 2rem;
- }
-
- .stat-card {
- background: var(--color-card);
- border: 1px solid var(--color-border);
- border-radius: 18px;
- padding: 1.5rem;
- box-shadow: 0 4px 15px rgba(0,0,0,0.02);
- display: flex;
- flex-direction: column;
- gap: 0.35rem;
- }
-
- .stat-val {
- font-size: 2.2rem;
- font-weight: 800;
- color: var(--color-primary);
- line-height: 1.1;
- }
-
- .stat-title {
- color: var(--color-muted-foreground);
- font-size: 0.92rem;
- font-weight: 600;
- }
-
- /* Two columns */
- .split-grid {
- display: grid;
- grid-template-columns: 1.6fr 1fr;
- gap: 1.5rem;
- }
-
- @media (max-width: 900px) {
- .split-grid { grid-template-columns: 1fr; }
- .employer-nav { flex-wrap: wrap; gap: 1rem; }
- }
-
- .panel-card {
- background: var(--color-card);
- border: 1px solid var(--color-border);
- border-radius: 20px;
- padding: 1.75rem;
- box-shadow: 0 4px 20px rgba(0,0,0,0.02);
- }
-
- .panel-head {
- display: flex;
- justify-content: space-between;
- align-items: center;
- margin-bottom: 1.25rem;
- padding-bottom: 0.75rem;
- border-bottom: 1px solid var(--color-border);
- }
-
- .panel-head h2, .panel-head h3 {
- font-size: 1.2rem;
- font-weight: 700;
- margin: 0;
- }
-
- /* Post Item */
- .post-row {
- display: flex;
- justify-content: space-between;
- align-items: center;
- padding: 1rem 0;
- border-bottom: 1px solid var(--color-border);
- gap: 1rem;
- }
-
- .post-row:last-child { border-bottom: none; }
-
- .tag-pill {
- display: inline-block;
- font-size: 0.75rem;
- font-weight: 600;
- border-radius: 999px;
- padding: 0.2rem 0.65rem;
- background: var(--color-muted);
- color: var(--color-foreground);
- margin-inline-end: 0.5rem;
- }
-
- .tag-pill.paid {
- background: rgba(22, 163, 74, 0.15);
- color: #16A34A;
- }
-
- .tag-pill.free {
- background: rgba(99, 102, 241, 0.15);
- color: var(--color-primary);
- }
-
- /* Form elements */
- .form-group {
- margin-bottom: 1.25rem;
- }
-
- .form-group label {
- display: block;
- margin-bottom: 0.45rem;
- font-weight: 600;
- font-size: 0.92rem;
- }
-
- .form-control {
- width: 100%;
- padding: 0.75rem 1rem;
- border: 1px solid var(--color-border);
- border-radius: 12px;
- background: var(--color-card);
- color: var(--color-foreground);
- font-family: inherit;
- font-size: 0.95rem;
- }
-
- .form-control:focus {
- outline: none;
- border-color: var(--color-primary);
- box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
- }
-
- /* Skill chips */
- .skills-picker {
- border: 1px solid var(--color-border);
- border-radius: 12px;
- padding: 0.75rem;
- background: var(--color-card);
- }
-
- .selected-skills {
- display: flex;
- flex-wrap: wrap;
- gap: 0.45rem;
- margin-bottom: 0.5rem;
- min-height: 28px;
- }
-
- .skill-tag {
- background: var(--color-primary);
- color: #FFFFFF;
- padding: 0.25rem 0.65rem;
- border-radius: 999px;
- font-size: 0.85rem;
- font-weight: 600;
- display: inline-flex;
- align-items: center;
- gap: 0.35rem;
- }
-
- .skill-tag button {
- background: transparent;
- border: none;
- color: #FFFFFF;
- cursor: pointer;
- font-size: 1rem;
- line-height: 1;
- }
-
- .skill-options {
- display: flex;
- flex-wrap: wrap;
- gap: 0.35rem;
- max-height: 120px;
- overflow-y: auto;
- margin-top: 0.5rem;
- padding-top: 0.5rem;
- border-top: 1px solid var(--color-border);
- }
-
- .skill-opt-btn {
- background: var(--color-muted);
- border: 1px solid var(--color-border);
- color: var(--color-foreground);
- padding: 0.25rem 0.65rem;
- border-radius: 999px;
- cursor: pointer;
- font-size: 0.82rem;
- font-family: inherit;
- }
-
- .skill-opt-btn:hover {
- border-color: var(--color-primary);
- }
-
- .skill-opt-btn.active {
- background: var(--color-primary);
- color: #FFFFFF;
- border-color: var(--color-primary);
- }
-
- /* Applicant Review Split View */
- .applicant-split {
- display: grid;
- grid-template-columns: 340px 1fr;
- gap: 1.5rem;
- }
-
- @media (max-width: 800px) {
- .applicant-split { grid-template-columns: 1fr; }
- }
-
- .applicant-item {
- display: flex;
- align-items: center;
- gap: 0.85rem;
- padding: 0.9rem;
- border-radius: 12px;
- border: 1px solid var(--color-border);
- margin-bottom: 0.5rem;
- cursor: pointer;
- background: var(--color-card);
- transition: all 0.2s ease;
- }
-
- .applicant-item:hover, .applicant-item.selected {
- border-color: var(--color-primary);
- background: rgba(99, 102, 241, 0.04);
- }
-
- .match-circle {
- width: 44px;
- height: 44px;
- border-radius: 50%;
- display: grid;
- place-items: center;
- font-weight: 800;
- font-size: 0.88rem;
- flex-shrink: 0;
- border: 2px solid;
- }
-
- .match-high { border-color: #16A34A; color: #16A34A; background: rgba(22, 163, 74, 0.1); }
- .match-mid { border-color: #EAB308; color: #CA8A04; background: rgba(234, 179, 8, 0.1); }
- .match-low { border-color: #EF4444; color: #DC2626; background: rgba(239, 68, 68, 0.1); }
-
- @media (max-width: 768px) {
-  .employer-layout, .employer-main {
-   max-width: 100vw;
-   overflow-x: hidden;
-  }
-  .employer-nav {
-   flex-wrap: wrap;
-   gap: 0.65rem;
-   padding: 0.75rem 1rem;
-  }
-  .nav-tabs {
-   width: 100%;
-   overflow-x: auto;
-   flex-wrap: nowrap;
-   padding-bottom: 0.25rem;
-  }
-  .tab-btn {
-   white-space: nowrap;
-   font-size: 0.82rem;
-   padding: 0.45rem 0.75rem;
-  }
-  .employer-main {
-   padding: 1rem;
-  }
- }
- </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employer Workspace — HuntYourTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="../js/api.js"></script>
+  <script src="../js/guard.js" data-allowed-roles="employer"></script>
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/screens.css" />
+  <link rel="stylesheet" href="../css/workspace-dock.css" />
+  <style>
+    .hyt-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .hyt-kpi-card {
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: 14px;
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .hyt-kpi-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--color-muted-foreground);
+    }
+    .hyt-kpi-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-top: 0.35rem;
+      color: var(--color-foreground);
+    }
+    .hyt-panel-card {
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      padding: 1.35rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .hyt-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.15rem;
+    }
+    .hyt-section-head h1, .hyt-section-head h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+    .hyt-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    @media (max-width: 720px) {
+      .hyt-form-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    .hyt-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .hyt-field label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--color-foreground);
+    }
+    .hyt-field input, .hyt-field select, .hyt-field textarea {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--color-border);
+      background: var(--color-background);
+      color: var(--color-foreground);
+      font: inherit;
+    }
+    .hyt-list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 1rem;
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      background: var(--color-background);
+      margin-bottom: 0.75rem;
+    }
+    .hyt-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .hyt-badge-active { background: #ECFDF5; color: #047857; }
+    .hyt-badge-closed { background: #FEF2F2; color: #B91C1C; }
+    [data-theme="dark"] .hyt-badge-active { background: rgba(16, 185, 129, 0.2); color: #6EE7B7; }
+    [data-theme="dark"] .hyt-badge-closed { background: rgba(239, 68, 68, 0.2); color: #FCA5A5; }
+    .hyt-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .hyt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .hyt-table th, .hyt-table td {
+      text-align: left;
+      padding: 0.75rem 0.85rem;
+      border-bottom: 1px solid var(--color-border);
+      white-space: nowrap;
+    }
+    .hyt-avatar-preview {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 2px solid var(--color-border);
+      background: var(--color-primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.35rem;
+      overflow: hidden;
+    }
+  </style>
 </head>
-<body class="employer-layout">
+<body class="hyt-ws-body">
+  <header class="hyt-ws-topbar">
+    <a href="../index.html" class="hyt-ws-brand" aria-label="HuntYourTrack Home">
+      <span class="brand-mark" style="width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: #0f172a;">
+        <svg width="20" height="20" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="#06B6D4"/>
+          <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="#0EA5E9"/>
+        </svg>
+      </span>
+      <span>HuntYourTrack</span>
+      <span class="hyt-ws-role-pill">Employer</span>
+    </a>
 
- <!-- Employer Navigation Header -->
- <header class="employer-nav">
- <a href="../index.html" class="nav-brand brand-wrapper" aria-label="HuntYourTrack Home">
-     <span class="brand-mark" style="width: 32px; height: 32px; border-radius: 9px;">
-         <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                        <defs>
-                            <linearGradient id="hytNavL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22F5EA"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
-                            <linearGradient id="hytNavR" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
-                            <linearGradient id="hytNavA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="35%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient>
-                        </defs>
-                        <g transform="skewX(-9) translate(8, 0)">
-                            <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#hytNavL)"/>
-                            <path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#hytNavR)"/>
-                            <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#hytNavR)"/>
-                        </g>
-                        <path class="hyt-logo-arrow" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#hytNavA)"/>
-                    </svg>
-     </span>
-     <div>
-         <span class="brand-title" dir="ltr" style="font-size: 1.15rem; display: inline-flex; direction: ltr; unicode-bidi: isolate;">
-             <span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span>
-         </span>
-         <span style="display: block; font-size: 0.75rem; color: var(--color-primary); font-weight: 600;"> Employer & Partner Workspace</span>
-     </div>
- </a>
+    <nav class="hyt-ws-nav-links" aria-label="Primary Navigation">
+      <a href="../index.html">Home</a>
+      <a href="courses.html">Courses</a>
+      <a href="internships.html">Internships</a>
+    </nav>
 
- <!-- Navigation Tabs -->
- <nav class="nav-tabs" aria-label="Employer Sections">
- <button type="button" class="tab-btn active" data-tab="overview" onclick="switchSection('overview')">
- <span data-i18n="empTabOverview">Dashboard Overview</span>
- </button>
- <button type="button" class="tab-btn" data-tab="post" onclick="switchSection('post')">
- <span data-i18n="empTabPost">Post New Internship</span>
- </button>
- <button type="button" class="tab-btn" data-tab="applicants" onclick="switchSection('applicants')">
- <span data-i18n="empTabApplicants">Review Applicants</span>
- <span class="tab-badge" id="applicants-badge">5</span>
- </button>
- </nav>
+    <form id="hyt-ws-search-form" class="hyt-ws-search-form" role="search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.6;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="hyt-ws-search-input" type="search" placeholder="Search courses, internships, or @accounts (Ctrl+K)..." autocomplete="off">
+    </form>
 
- <!-- Actions & Theme Toggle -->
- <div class="nav-actions">
- <a href="../index.html" class="btn btn-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.82rem;">Home</a>
- <a href="explore.html" class="btn btn-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.82rem;">Explore</a>
+    <div class="hyt-ws-user-cluster">
+      <div class="hyt-ws-avatar-chip">
+        <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">E</span>
+        <span id="hyt-ws-user-name">Employer</span>
+      </div>
+      <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+      <button type="button" id="hyt-ws-signout" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.signOut()">Sign Out</button>
+    </div>
+  </header>
 
- <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="toggleAppTheme(event)">
-     <span id="theme-btn-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
- </button>
- <button type="button" onclick="window.hytSignOut(event);" class="btn btn-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.82rem;" data-i18n="empSignOut">Sign Out</button>
- </div>
- </header>
+  <aside id="hyt-side-dock" class="hyt-side-dock" aria-label="Employer Workspace Dock"></aside>
 
- <!-- Main Container -->
- <main class="portal-container">
+  <main class="hyt-workspace-main" id="employer-workspace-main">
+    <!-- Section 1: Overview & Hiring Analytics -->
+    <section class="hyt-ws-section active" data-ws-section="overview">
+      <div class="hyt-section-head">
+        <div>
+          <h1 id="emp-welcome-heading">Employer Hiring Hub</h1>
+          <p class="text-muted">Manage internships, free partner courses, and ATS-ranked university candidates.</p>
+        </div>
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="quick-post-btn">+ Post Opportunity</button>
+          <button type="button" class="btn btn-outline" id="quick-applicants-btn">Review Applicants</button>
+        </div>
+      </div>
 
- <!-- ================= SECTION 1: OVERVIEW (US10) ================= -->
- <section id="section-overview" class="tab-content active">
- <div class="stats-grid">
- <div class="stat-card">
- <span class="stat-val" id="kpi-posts">4</span>
- <span class="stat-title" data-i18n="empKpiPosts">Active Internship Postings</span>
- </div>
- <div class="stat-card">
- <span class="stat-val" id="kpi-apps">91</span>
- <span class="stat-title" data-i18n="empKpiApps">Total Candidate Applications</span>
- </div>
- <div class="stat-card">
- <span class="stat-val" id="kpi-matched">3</span>
- <span class="stat-title" data-i18n="empKpiMatched">High-Match Candidates (> 85%)</span>
- </div>
- </div>
+      <div class="hyt-kpi-grid">
+        <div class="hyt-kpi-card">
+          <div class="hyt-kpi-label">Active Postings</div>
+          <div class="hyt-kpi-value" id="emp-kpi-active">0</div>
+        </div>
+        <div class="hyt-kpi-card">
+          <div class="hyt-kpi-label">Total Applicants</div>
+          <div class="hyt-kpi-value" id="emp-kpi-applicants">0</div>
+        </div>
+        <div class="hyt-kpi-card">
+          <div class="hyt-kpi-label">High-Match Candidates</div>
+          <div class="hyt-kpi-value" id="emp-kpi-highmatch">0</div>
+        </div>
+      </div>
 
- <div class="split-grid">
- <!-- Active Postings Panel -->
- <div class="panel-card">
- <div class="panel-head">
- <h2 data-i18n="empYourPostings">Your Published Postings</h2>
- <button type="button" onclick="switchSection('post')" class="btn btn-primary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;" data-i18n="empAddPostBtn">+ Add Internship</button>
- </div>
- <div id="postings-list">
- <!-- Populated by JavaScript -->
- </div>
- </div>
+      <div class="hyt-panel-card">
+        <h2 style="font-size:1.1rem;margin-bottom:0.85rem;">Recent Partner Postings</h2>
+        <div id="emp-overview-postings"></div>
+      </div>
+    </section>
 
- <!-- High-Match Alerts Panel -->
- <div class="panel-card">
- <div class="panel-head">
- <h3 data-i18n="empAlertsHeading">High-Match Candidate Alerts</h3>
- </div>
- <div id="alerts-list">
- <!-- Populated by JavaScript -->
- </div>
- </div>
- </div>
- </section>
+    <!-- Section 2: Manage Postings -->
+    <section class="hyt-ws-section" data-ws-section="postings">
+      <div class="hyt-section-head">
+        <div>
+          <h1>Manage Postings</h1>
+          <p class="text-muted">Edit details, pause/reopen applications, or remove expired listings.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="new-posting-from-list-btn">+ New Listing</button>
+      </div>
+      <div class="hyt-panel-card">
+        <div id="emp-manage-postings-list"></div>
+      </div>
+    </section>
 
- <!-- ================= SECTION 2: POST INTERNSHIP (US11) ================= -->
- <section id="section-post" class="tab-content">
- <div class="panel-card" style="max-width: 760px; margin: 0 auto;">
- <div class="panel-head">
- <div>
- <h2 data-i18n="empPostTitle">Publish Summer Internship or Accredited Course</h2>
- <p style="color: var(--color-muted-foreground); font-size: 0.88rem; margin-top: 0.25rem;" data-i18n="empPostDescSub">Specify role competencies and skill prerequisites to automatically match qualified students across target faculties.</p>
- </div>
- </div>
+    <!-- Section 3: Post New Opportunity -->
+    <section class="hyt-ws-section" data-ws-section="post">
+      <div class="hyt-section-head">
+        <div>
+          <h1 id="post-form-heading">Post New Opportunity</h1>
+          <p class="text-muted">Publish an internship or free partner course directly to the HuntYourTrack catalog.</p>
+        </div>
+      </div>
+      <div class="hyt-panel-card">
+        <form id="emp-post-form">
+          <input type="hidden" id="post-edit-id" value="" />
+          <div class="hyt-form-grid">
+            <div class="hyt-field">
+              <label for="post-title">Opportunity Title</label>
+              <input type="text" id="post-title" required placeholder="e.g. Summer AI Engineering Internship" />
+            </div>
+            <div class="hyt-field">
+              <label for="post-kind">Listing Type</label>
+              <select id="post-kind">
+                <option value="internship">Internship / Training Program</option>
+                <option value="course">Free Certified Course</option>
+              </select>
+            </div>
+            <div class="hyt-field">
+              <label for="post-faculty">Target Faculty</label>
+              <select id="post-faculty">
+                <option value="Computing & AI">Computing & AI</option>
+                <option value="Engineering">Engineering</option>
+                <option value="Business & Commerce">Business & Commerce</option>
+                <option value="Law">Law</option>
+                <option value="Science">Science</option>
+              </select>
+            </div>
+            <div class="hyt-field">
+              <label for="post-location">Location / Mode</label>
+              <input type="text" id="post-location" value="Cairo / Hybrid" required />
+            </div>
+            <div class="hyt-field">
+              <label for="post-deadline">Application Deadline</label>
+              <input type="date" id="post-deadline" required />
+            </div>
+            <div class="hyt-field">
+              <label for="post-url">Official Apply / Registration URL</label>
+              <input type="url" id="post-url" placeholder="https://company.example.com/careers/intern" required />
+            </div>
+          </div>
+          <div class="hyt-field" style="margin-top:1rem;">
+            <label for="post-description">Role Summary & Required Skills</label>
+            <textarea id="post-description" rows="3" placeholder="Outline key responsibilities, skills, and eligibility..." required></textarea>
+          </div>
+          <div style="margin-top:1.15rem;display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+            <button type="submit" class="btn btn-primary" id="emp-publish-btn">Publish Opportunity</button>
+            <button type="button" class="btn btn-outline" id="emp-cancel-edit-btn" style="display:none;">Cancel Edit</button>
+            <span id="emp-post-status" style="font-size:0.88rem;font-weight:600;"></span>
+          </div>
+        </form>
+      </div>
+    </section>
 
- <form id="post-internship-form" onsubmit="handlePostSubmit(event)">
- <div class="form-group">
- <label for="post-title" data-i18n="empFormTitleLabel">Internship / Role Title *</label>
- <input type="text" id="post-title" class="form-control" placeholder="e.g. Cloud Security Intern" data-i18n="empFormTitlePh" required minlength="5">
- </div>
+    <!-- Section 4: Applicant Screening Matrix -->
+    <section class="hyt-ws-section" data-ws-section="applicants">
+      <div class="hyt-section-head">
+        <div>
+          <h1>Applicant Screening Matrix</h1>
+          <p class="text-muted">Filter university candidates by ATS keyword match and update hiring decisions.</p>
+        </div>
+        <select id="applicant-filter-status" style="padding:0.55rem 0.85rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-card);color:var(--color-foreground);">
+          <option value="all">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Shortlisted">Shortlisted</option>
+          <option value="Accepted">Accepted</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+      </div>
+      <div class="hyt-panel-card">
+        <div class="hyt-table-wrap">
+          <table class="hyt-table">
+            <thead>
+              <tr>
+                <th>Candidate</th>
+                <th>Track / Faculty</th>
+                <th>ATS Match</th>
+                <th>Status</th>
+                <th>Decision</th>
+              </tr>
+            </thead>
+            <tbody id="emp-applicants-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
- <div class="form-group">
- <label for="post-track" data-i18n="empFormTrackLabel">Career or Academic Track *</label>
- <select id="post-track" class="form-control" required>
- <option value="" data-i18n="empTrackSelectPh">Select relevant track...</option>
- <option value="Cloud and DevOps" data-i18n="empTrackCloud">Cloud & DevOps</option>
- <option value="Cybersecurity" data-i18n="empTrackCyber">Cybersecurity</option>
- <option value="Frontend" data-i18n="empTrackFrontend">Frontend Development</option>
- <option value="Backend" data-i18n="empTrackBackend">Backend Development</option>
- <option value="Data and AI" data-i18n="empTrackDataAI">Data Science & AI</option>
- <option value="Mobile" data-i18n="empTrackMobile">Mobile Development</option>
- <option value="UI/UX design" data-i18n="empTrackUIUX">UI/UX Design</option>
- <option value="QA" data-i18n="empTrackQA">Quality Assurance (QA)</option>
- </select>
- </div>
+    <!-- Section 5: Organization Profile & Settings -->
+    <section class="hyt-ws-section" data-ws-section="settings">
+      <div class="hyt-section-head">
+        <div>
+          <h1>Organization Profile & Settings</h1>
+          <p class="text-muted">Your organization details persist across sign-out and appear in partner search.</p>
+        </div>
+      </div>
+      <div class="hyt-panel-card">
+        <form id="emp-settings-form">
+          <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;">
+            <div class="hyt-avatar-preview" id="emp-avatar-preview">OR</div>
+            <div class="hyt-field" style="flex:1;min-width:220px;">
+              <label for="emp-avatar-file">Organization Logo / Avatar</label>
+              <input type="file" id="emp-avatar-file" accept="image/*" />
+            </div>
+          </div>
+          <div class="hyt-form-grid">
+            <div class="hyt-field">
+              <label for="emp-org-name">Organization Name</label>
+              <input type="text" id="emp-org-name" required />
+            </div>
+            <div class="hyt-field">
+              <label for="emp-org-email">Contact Email</label>
+              <input type="email" id="emp-org-email" disabled />
+            </div>
+            <div class="hyt-field">
+              <label for="emp-org-industry">Industry</label>
+              <input type="text" id="emp-org-industry" placeholder="e.g. Cloud Software & AI" />
+            </div>
+            <div class="hyt-field">
+              <label for="emp-org-website">Official Website</label>
+              <input type="url" id="emp-org-website" placeholder="https://example.com" />
+            </div>
+          </div>
+          <div class="hyt-field" style="margin-top:1rem;">
+            <label for="emp-org-bio">Organization Overview</label>
+            <textarea id="emp-org-bio" rows="3" placeholder="Describe your internship programs and partner tracks..."></textarea>
+          </div>
+          <div style="margin-top:1.15rem;display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="save-emp-settings-btn">Save Organization Profile</button>
+            <span id="emp-settings-status" style="font-size:0.88rem;font-weight:600;"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
 
- <div class="form-group">
- <label for="post-desc" data-i18n="empFormDescLabel">Description & Responsibilities *</label>
- <textarea id="post-desc" class="form-control" rows="4" placeholder="Write a detailed description of intern tasks, deliverables, and competencies gained..." data-i18n="empFormDescPh" required minlength="30" oninput="updateCharCount(this)">Write a detailed description of intern tasks, deliverables, and competencies gained...</textarea>
- <div style="text-align: end; font-size: 0.8rem; color: var(--color-muted-foreground); margin-top: 0.25rem;">
- <span id="char-counter">0</span> <span data-i18n="empCharSuffix">/ 1000 characters</span>
- </div>
- </div>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/catalog-store.js"></script>
+  <script src="../js/opportunities.js"></script>
+  <script src="../js/workspace-dock.js"></script>
+  <script>
+    (function () {
+      const POSTINGS_KEY = 'hyt_employer_postings_v1';
+      const APPLICANTS_KEY = 'hyt_employer_applicants_v1';
+      let currentUser = null;
+      let pendingAvatarUrl = '';
 
- <div class="form-group">
- <label data-i18n="empSkillsLabel">Required Skills & Competencies *</label>
- <div class="skills-picker">
- <div class="selected-skills" id="selected-skills-box"></div>
- <input type="text" id="skill-input-search" class="form-control" placeholder="Search for a skill or type and press Enter to add..." data-i18n="empSkillInputPh" onkeydown="handleSkillKey(event)">
- <div class="skill-options" id="predefined-skills-box"></div>
- </div>
- </div>
+      function readPostings() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(POSTINGS_KEY) || '[]');
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        } catch { /* fallback */ }
+        const seeded = [
+          {
+            id: 'emp-post-1',
+            title: 'Cloud & DevOps Summer Internship',
+            kind: 'internship',
+            faculty: 'Computing & AI',
+            location: 'Cairo / Hybrid',
+            deadline: '2027-06-30',
+            url: 'https://huntyourtrack.example.com/internships/cloud-devops',
+            description: 'Hands-on Kubernetes, Docker, and CI/CD automation training.',
+            status: 'Active'
+          },
+          {
+            id: 'emp-post-2',
+            title: 'Applied Data Analytics Track',
+            kind: 'course',
+            faculty: 'Business & Commerce',
+            location: 'Online',
+            deadline: '2027-08-15',
+            url: 'https://huntyourtrack.example.com/courses/data-analytics',
+            description: 'Free 6-week SQL, Python, and BI dashboard certification.',
+            status: 'Active'
+          }
+        ];
+        localStorage.setItem(POSTINGS_KEY, JSON.stringify(seeded));
+        return seeded;
+      }
 
- <div class="form-group">
- <label data-i18n="empCompLabel">Financial Compensation</label>
- <div style="display: flex; gap: 1rem; align-items: center;">
- <label style="display: inline-flex; align-items: center; gap: 0.35rem; font-weight: normal; cursor: pointer;">
- <input type="radio" name="pay-type" value="paid" checked> <span data-i18n="empPaidLabel">Paid Internship</span>
- </label>
- <label style="display: inline-flex; align-items: center; gap: 0.35rem; font-weight: normal; cursor: pointer;">
- <input type="radio" name="pay-type" value="free"> <span data-i18n="empFreeLabel">Academic / Non-Stipend</span>
- </label>
- </div>
- </div>
+      function writePostings(list) {
+        localStorage.setItem(POSTINGS_KEY, JSON.stringify(list));
+        try {
+          const opps = list.filter((p) => p.status === 'Active').map((p) => ({
+            id: p.id,
+            title: p.title,
+            company: (currentUser && currentUser.name) || 'Partner Organization',
+            track: p.faculty,
+            location: p.location,
+            deadline: p.deadline,
+            applyUrl: p.url,
+            description: p.description,
+            kind: p.kind
+          }));
+          localStorage.setItem('hytOpportunities', JSON.stringify(opps));
+        } catch { /* ignore */ }
+      }
 
- <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
- <button type="submit" class="btn btn-primary" style="padding: 0.75rem 2rem;" data-i18n="empSubmitPostBtn">Publish Internship Now</button>
- <button type="reset" class="btn btn-secondary" onclick="resetSkillForm()" data-i18n="empResetFormBtn">Reset Form</button>
- </div>
+      function readApplicants() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(APPLICANTS_KEY) || '[]');
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        } catch { /* fallback */ }
+        const seeded = [
+          { id: 'app-1', name: 'Nourhan Adel', track: 'Computing & AI', atsScore: 92, status: 'Shortlisted' },
+          { id: 'app-2', name: 'Karim Tarek', track: 'Engineering', atsScore: 86, status: 'Pending' },
+          { id: 'app-3', name: 'Salma Hassan', track: 'Business & Commerce', atsScore: 81, status: 'Pending' }
+        ];
+        localStorage.setItem(APPLICANTS_KEY, JSON.stringify(seeded));
+        return seeded;
+      }
 
- <div id="post-success-banner" style="display: none; background: rgba(22, 163, 74, 0.15); border: 1px solid #16A34A; color: #16A34A; padding: 1rem; border-radius: 12px; margin-top: 1.25rem; font-weight: 600;" data-i18n="empSuccessBanner">Internship published successfully! Now live and visible to Damanhour University students.</div>
- </form>
- </div>
- </section>
+      function writeApplicants(list) {
+        localStorage.setItem(APPLICANTS_KEY, JSON.stringify(list));
+      }
 
- <!-- ================= SECTION 3: APPLICANT REVIEW (US12) ================= -->
- <section id="section-applicants" class="tab-content">
- <div class="panel-card">
- <div class="panel-head">
- <div>
- <h2 data-i18n="empMatrixHeading">Applicant Review & Screening Matrix</h2>
- <p style="color: var(--color-muted-foreground); font-size: 0.88rem; margin-top: 0.25rem;" data-i18n="empMatrixSub">Precise candidate evaluation and ATS keyword match scoring powered by AI algorithms.</p>
- </div>
- <div style="display: flex; gap: 0.5rem; align-items: center;">
- <label for="filter-status-select" style="font-size: 0.85rem; font-weight: 600;" data-i18n="empFilterStatusLabel">Filter by Status:</label>
- <select id="filter-status-select" class="form-control" style="width: auto; padding: 0.4rem 0.75rem;" onchange="renderApplicants()">
- <option value="all" data-i18n="empStatusAll">All Statuses</option>
- <option value="New" data-i18n="empStatusNew">New</option>
- <option value="Shortlisted" data-i18n="empStatusShortlisted">Shortlisted</option>
- <option value="Accepted" data-i18n="empStatusAccepted">Accepted</option>
- <option value="Rejected" data-i18n="empStatusRejected">Rejected</option>
- </select>
- </div>
- </div>
+      function renderPostings() {
+        const list = readPostings();
+        const activeCount = list.filter((p) => p.status === 'Active').length;
+        document.getElementById('emp-kpi-active').textContent = String(activeCount);
 
- <div class="applicant-split">
- <!-- Candidates List -->
- <div id="candidates-container" style="max-height: 520px; overflow-y: auto;">
- <!-- Populated by JavaScript -->
- </div>
+        const rowHtml = (p, withActions) => `
+          <div class="hyt-list-row" data-posting-id="${p.id}">
+            <div>
+              <div style="font-weight:700;font-size:1rem;">${p.title}</div>
+              <div class="text-muted" style="font-size:0.84rem;">${p.faculty} · ${p.location} · Deadline: ${p.deadline}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <span class="hyt-badge ${p.status === 'Active' ? 'hyt-badge-active' : 'hyt-badge-closed'}">${p.status}</span>
+              ${withActions ? `
+                <button type="button" class="btn btn-outline btn-sm" data-action="edit" data-id="${p.id}">Edit</button>
+                <button type="button" class="btn btn-outline btn-sm" data-action="toggle" data-id="${p.id}">${p.status === 'Active' ? 'Close' : 'Reopen'}</button>
+                <button type="button" class="btn btn-outline btn-sm" data-action="delete" data-id="${p.id}">Delete</button>
+              ` : ''}
+            </div>
+          </div>
+        `;
 
- <!-- Candidate Details -->
- <div id="candidate-detail-pane" class="panel-card" style="border-color: var(--color-border); background: var(--color-muted);">
- <!-- Populated by JavaScript -->
- </div>
- </div>
- </div>
- </section>
+        document.getElementById('emp-overview-postings').innerHTML =
+          list.slice(0, 3).map((p) => rowHtml(p, false)).join('') || '<p class="text-muted">No postings yet.</p>';
+        document.getElementById('emp-manage-postings-list').innerHTML =
+          list.map((p) => rowHtml(p, true)).join('') || '<p class="text-muted">No postings yet.</p>';
+      }
 
- </main>
+      function renderApplicants() {
+        const list = readApplicants();
+        const filter = document.getElementById('applicant-filter-status')?.value || 'all';
+        const filtered = filter === 'all' ? list : list.filter((a) => a.status === filter);
+        document.getElementById('emp-kpi-applicants').textContent = String(list.length);
+        document.getElementById('emp-kpi-highmatch').textContent = String(list.filter((a) => a.atsScore >= 85).length);
 
- <!-- Scripts -->
- <script>
- // Initial Mock Data (Synchronized with US10, US11, US12)
- const DEFAULT_POSTS = [
- { id: 1, title: "Cloud Security Intern", track: "Cloud and DevOps", paid: true, open: true, apps: 24, fresh: 5 },
- { id: 2, title: "Frontend Developer Intern", track: "Frontend", paid: false, open: true, apps: 41, fresh: 8 },
- { id: 3, title: "Data Analyst Intern", track: "Data and AI", paid: true, open: true, apps: 17, fresh: 0 },
- { id: 4, title: "QA Engineer Intern", track: "QA", paid: false, open: false, apps: 9, fresh: 0 }
- ];
+        const tbody = document.getElementById('emp-applicants-tbody');
+        tbody.innerHTML = filtered.map((a) => `
+          <tr>
+            <td><strong>${a.name}</strong></td>
+            <td>${a.track}</td>
+            <td><strong>${a.atsScore}%</strong></td>
+            <td>${a.status}</td>
+            <td>
+              <div style="display:flex;gap:0.4rem;">
+                <button type="button" class="btn btn-outline btn-sm" data-app-id="${a.id}" data-decision="Shortlisted">Shortlist</button>
+                <button type="button" class="btn btn-primary btn-sm" data-app-id="${a.id}" data-decision="Accepted">Accept</button>
+                <button type="button" class="btn btn-outline btn-sm" data-app-id="${a.id}" data-decision="Rejected">Reject</button>
+              </div>
+            </td>
+          </tr>
+        `).join('') || '<tr><td colspan="5" class="text-muted">No matching applicants.</td></tr>';
+      }
 
- let applicants = [
- { id: 101, name: "Mariam Hassan", post: 1, match: 94, status: "New", faculty: "Computing & AI", major: "Cybersecurity", skills: ["Linux", "AWS", "Docker", "Python"], missing: ["Terraform"], experience: "Graduation project in cloud security architecture and trainee security analyst" },
- { id: 102, name: "Omar Khaled", post: 2, match: 91, status: "New", faculty: "Computing & AI", major: "Computer Science", skills: ["React", "JavaScript", "HTML5", "CSS3"], missing: ["TypeScript"], experience: "Built modular interactive frontend interfaces across multiple university projects" },
- { id: 103, name: "Nour Ibrahim", post: 1, match: 88, status: "New", faculty: "Engineering", major: "Communications & Electronics", skills: ["Networking", "Linux", "Git"], missing: ["AWS"], experience: "CCNA certified with hands-on lab networking configuration experience" },
- { id: 104, name: "Youssef Adel", post: 3, match: 76, status: "Shortlisted", faculty: "Business & Commerce", major: "Information Systems", skills: ["SQL", "Excel", "PowerBI"], missing: ["Python"], experience: "Financial statement modeling and executive dashboard reporting" },
- { id: 105, name: "Salma Tarek", post: 2, match: 69, status: "Reviewing", faculty: "Computing & AI", major: "Information Technology", skills: ["HTML5", "CSS3"], missing: ["React", "Git"], experience: "Junior web developer with responsive design portfolio" }
- ];
+      function syncSettingsForm(user) {
+        if (!user) return;
+        document.getElementById('emp-welcome-heading').textContent = `${user.name || 'Employer'} Hiring Hub`;
+        document.getElementById('emp-org-name').value = user.name || '';
+        document.getElementById('emp-org-email').value = user.email || '';
+        document.getElementById('emp-org-industry').value = user.industry || '';
+        document.getElementById('emp-org-website').value = user.website || '';
+        document.getElementById('emp-org-bio').value = user.bio || '';
+        pendingAvatarUrl = user.avatarUrl || '';
+        const preview = document.getElementById('emp-avatar-preview');
+        if (preview) {
+          if (pendingAvatarUrl) {
+            preview.innerHTML = `<img src="${pendingAvatarUrl}" alt="Organization logo" style="width:100%;height:100%;object-fit:cover;" />`;
+          } else {
+            const initials = String(user.name || 'OR').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+            preview.textContent = initials || 'OR';
+          }
+        }
+      }
 
- let selectedCandidateId = 101;
+      function resetPostForm() {
+        document.getElementById('post-edit-id').value = '';
+        document.getElementById('post-form-heading').textContent = 'Post New Opportunity';
+        document.getElementById('emp-publish-btn').textContent = 'Publish Opportunity';
+        document.getElementById('emp-cancel-edit-btn').style.display = 'none';
+        document.getElementById('emp-post-form').reset();
+      }
 
- const AVAILABLE_SKILLS = [
- "JavaScript", "TypeScript", "React", "Node.js", "Python", "Java", "SQL",
- "MongoDB", "Git", "Docker", "AWS", "Linux", "Figma", "REST APIs",
- "Machine Learning", "Networking", "Flutter", "Testing"
- ];
- const selectedSkills = new Set(["AWS", "Linux"]);
+      document.addEventListener('DOMContentLoaded', async () => {
+        window.HYT_WORKSPACE_INIT({
+          role: 'employer',
+          defaultSection: 'overview',
+          items: [
+            { id: 'overview', label: 'Hiring Overview', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>' },
+            { id: 'postings', label: 'Manage Postings', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>' },
+            { id: 'post', label: 'Post Opportunity', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>' },
+            { id: 'applicants', label: 'Applicant Screening', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' },
+            { id: 'settings', label: 'Organization Settings', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>' }
+          ]
+        });
 
- function getPosts() {
- let posts = [...DEFAULT_POSTS];
- try {
- const stored = JSON.parse(localStorage.getItem('posted_internships') || '[]');
- if (Array.isArray(stored)) {
- posts = [...stored, ...posts];
- }
- } catch(e) {}
- return posts;
- }
+        currentUser = await window.HYT_API.me();
+        syncSettingsForm(currentUser);
+        if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.syncUserCluster) {
+          window.HYT_WORKSPACE.syncUserCluster(currentUser);
+        }
 
- // Section Tabs Switching
- function switchSection(tabName) {
- document.querySelectorAll('.tab-btn').forEach(btn => {
- btn.classList.toggle('active', btn.dataset.tab === tabName);
- });
- document.querySelectorAll('.tab-content').forEach(sec => {
- sec.classList.toggle('active', sec.id === 'section-' + tabName);
- });
- window.location.hash = tabName;
- if (tabName === 'overview') renderOverview();
- if (tabName === 'applicants') renderApplicants();
- }
+        renderPostings();
+        renderApplicants();
 
- // Render Overview Tab
- function renderOverview() {
- const posts = getPosts();
- const openPosts = posts.filter(p => p.open);
- const totalApps = posts.reduce((sum, p) => sum + (p.apps || 0), 0);
- const highMatches = applicants.filter(a => a.match >= 85);
+        document.getElementById('quick-post-btn').addEventListener('click', () => {
+          resetPostForm();
+          window.HYT_WORKSPACE.select('post');
+        });
+        document.getElementById('new-posting-from-list-btn').addEventListener('click', () => {
+          resetPostForm();
+          window.HYT_WORKSPACE.select('post');
+        });
+        document.getElementById('quick-applicants-btn').addEventListener('click', () => {
+          window.HYT_WORKSPACE.select('applicants');
+        });
+        document.getElementById('emp-cancel-edit-btn').addEventListener('click', resetPostForm);
 
- document.getElementById('kpi-posts').textContent = openPosts.length;
- document.getElementById('kpi-apps').textContent = totalApps;
- document.getElementById('kpi-matched').textContent = highMatches.length;
- document.getElementById('applicants-badge').textContent = applicants.length;
+        document.getElementById('emp-manage-postings-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const id = btn.getAttribute('data-id');
+          const action = btn.getAttribute('data-action');
+          const list = readPostings();
+          const idx = list.findIndex((p) => p.id === id);
+          if (idx === -1) return;
 
- const postingsList = document.getElementById('postings-list');
- postingsList.innerHTML = posts.map(p => `
- <div class="post-row">
- <div>
- <h4 style="font-size: 1rem; margin-bottom: 0.25rem;">${p.title}</h4>
- <div>
- <span class="tag-pill ${p.paid ? 'paid' : 'free'}">${p.paid ? 'Paid' : 'Free'}</span>
- <span class="tag-pill">${p.track}</span>
- ${!p.open ? '<span class="tag-pill" style="background: rgba(239,68,68,0.15); color: #EF4444;">Closed</span>' : ''}
- </div>
- </div>
- <div style="text-align: end;">
- <b style="font-size: 1.35rem; color: var(--color-primary);">${p.apps}</b>
- <div style="font-size: 0.78rem; color: var(--color-muted-foreground);">Applicants</div>
- </div>
- </div>
- `).join('');
+          if (action === 'delete') {
+            list.splice(idx, 1);
+            writePostings(list);
+            renderPostings();
+          } else if (action === 'toggle') {
+            list[idx].status = list[idx].status === 'Active' ? 'Closed' : 'Active';
+            writePostings(list);
+            renderPostings();
+          } else if (action === 'edit') {
+            const p = list[idx];
+            document.getElementById('post-edit-id').value = p.id;
+            document.getElementById('post-title').value = p.title;
+            document.getElementById('post-kind').value = p.kind;
+            document.getElementById('post-faculty').value = p.faculty;
+            document.getElementById('post-location').value = p.location;
+            document.getElementById('post-deadline').value = p.deadline;
+            document.getElementById('post-url').value = p.url;
+            document.getElementById('post-description').value = p.description;
+            document.getElementById('post-form-heading').textContent = 'Edit Opportunity';
+            document.getElementById('emp-publish-btn').textContent = 'Save Changes';
+            document.getElementById('emp-cancel-edit-btn').style.display = 'inline-flex';
+            window.HYT_WORKSPACE.select('post');
+          }
+        });
 
- const alertsList = document.getElementById('alerts-list');
- alertsList.innerHTML = highMatches.map(a => `
- <div style="display: flex; gap: 0.75rem; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--color-border);">
- <div class="match-circle match-high">${a.match}%</div>
- <div style="flex: 1;">
- <b>${a.name}</b>
- <div style="font-size: 0.8rem; color: var(--color-muted-foreground);">Applied for #${a.post}</div>
- </div>
- <button type="button" class="btn btn-secondary" style="padding: 0.35rem 0.65rem; font-size: 0.78rem;" onclick="openApplicantDetail(${a.id})">
- Review
- </button>
- </div>
- `).join('');
- }
+        document.getElementById('emp-post-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const list = readPostings();
+          const editId = document.getElementById('post-edit-id').value;
+          const payload = {
+            id: editId || `emp-post-${Date.now()}`,
+            title: document.getElementById('post-title').value.trim(),
+            kind: document.getElementById('post-kind').value,
+            faculty: document.getElementById('post-faculty').value,
+            location: document.getElementById('post-location').value.trim(),
+            deadline: document.getElementById('post-deadline').value,
+            url: document.getElementById('post-url').value.trim(),
+            description: document.getElementById('post-description').value.trim(),
+            status: 'Active'
+          };
+          if (editId) {
+            const idx = list.findIndex((p) => p.id === editId);
+            if (idx !== -1) list[idx] = { ...list[idx], ...payload };
+          } else {
+            list.unshift(payload);
+          }
+          writePostings(list);
+          renderPostings();
+          resetPostForm();
+          const status = document.getElementById('emp-post-status');
+          status.textContent = editId ? 'Posting updated.' : 'Opportunity published!';
+          status.style.color = '#059669';
+          window.HYT_WORKSPACE.select('postings');
+        });
 
- // Render Applicants Tab
- function renderApplicants() {
- const filter = document.getElementById('filter-status-select').value;
- const container = document.getElementById('candidates-container');
- const posts = getPosts();
+        document.getElementById('applicant-filter-status').addEventListener('change', renderApplicants);
+        document.getElementById('emp-applicants-tbody').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-app-id]');
+          if (!btn) return;
+          const appId = btn.getAttribute('data-app-id');
+          const decision = btn.getAttribute('data-decision');
+          const list = readApplicants();
+          const item = list.find((a) => a.id === appId);
+          if (item) {
+            item.status = decision;
+            writeApplicants(list);
+            renderApplicants();
+          }
+        });
 
- const filtered = applicants.filter(a => filter === 'all' || a.status === filter);
+        document.getElementById('emp-avatar-file').addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file || !window.HYT_WORKSPACE || !window.HYT_WORKSPACE.compressAvatarFile) return;
+          pendingAvatarUrl = await window.HYT_WORKSPACE.compressAvatarFile(file);
+          const preview = document.getElementById('emp-avatar-preview');
+          if (preview && pendingAvatarUrl) {
+            preview.innerHTML = `<img src="${pendingAvatarUrl}" alt="Organization logo" style="width:100%;height:100%;object-fit:cover;" />`;
+          }
+        });
 
- if (!filtered.length) {
- container.innerHTML = '<p style="padding: 1.5rem; text-align: center; color: var(--color-muted-foreground);">No applications matching filter criteria.</p>';
- return;
- }
-
- container.innerHTML = filtered.map(a => {
- const matchClass = a.match >= 85 ? 'match-high' : (a.match >= 70 ? 'match-mid' : 'match-low');
- const isSelected = a.id === selectedCandidateId;
- const post = posts.find(p => p.id === a.post) || { title: 'Posting #' + a.post };
- return `
- <div class="applicant-item ${isSelected ? 'selected' : ''}" onclick="selectCandidate(${a.id})">
- <div class="match-circle ${matchClass}">${a.match}%</div>
- <div style="flex: 1;">
- <b style="display: block; font-size: 0.95rem;">${a.name}</b>
- <span style="font-size: 0.78rem; color: var(--color-muted-foreground);">${post.title}</span>
- <div style="margin-top: 0.2rem;">
- <span class="tag-pill" style="font-size: 0.72rem;">${a.status}</span>
- </div>
- </div>
- </div>
- `;
- }).join('');
-
- renderCandidateDetail();
- }
-
- function selectCandidate(id) {
- selectedCandidateId = id;
- renderApplicants();
- }
-
- function openApplicantDetail(id) {
- selectedCandidateId = id;
- switchSection('applicants');
- }
-
- function setApplicantStatus(id, newStatus) {
- const cand = applicants.find(a => a.id === id);
- if (cand) {
- cand.status = newStatus;
- renderApplicants();
- renderOverview();
- }
- }
-
- function renderCandidateDetail() {
- const pane = document.getElementById('candidate-detail-pane');
- const cand = applicants.find(a => a.id === selectedCandidateId);
- const posts = getPosts();
-
- if (!cand) {
- pane.innerHTML = '<p style="color: var(--color-muted-foreground);">Select a candidate to review full profile details.</p>';
- return;
- }
-
- const post = posts.find(p => p.id === cand.post) || { title: 'Specialized Internship' };
- const matchClass = cand.match >= 85 ? 'match-high' : (cand.match >= 70 ? 'match-mid' : 'match-low');
-
- pane.innerHTML = `
- <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem;">
- <div>
- <h3 style="font-size: 1.35rem; margin-bottom: 0.25rem;">${cand.name}</h3>
- <p style="color: var(--color-muted-foreground); font-size: 0.88rem;">${cand.faculty} · ${cand.major}</p>
- <div style="margin-top: 0.35rem; font-size: 0.85rem;">Applied for: <b>${post.title}</b></div>
- </div>
- <div style="text-align: end;">
- <div class="match-circle ${matchClass}" style="width: 56px; height: 56px; font-size: 1.15rem; margin-inline-start: auto;">${cand.match}%</div>
- <span style="font-size: 0.75rem; color: var(--color-muted-foreground);">ATS Match</span>
- </div>
- </div>
-
- <div style="background: var(--color-card); border-radius: 12px; padding: 1rem; border: 1px solid var(--color-border); margin-bottom: 1rem;">
- <h4 style="font-size: 0.92rem; margin-bottom: 0.5rem;">Matching Skills:</h4>
- <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.75rem;">
- ${cand.skills.map(s => `<span class="tag-pill" style="background: rgba(22, 163, 74, 0.15); color: #16A34A;">✓ ${s}</span>`).join('')}
- </div>
- <h4 style="font-size: 0.92rem; margin-bottom: 0.5rem;">Skill Gaps:</h4>
- <div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
- ${cand.missing.map(m => `<span class="tag-pill" style="background: rgba(239, 68, 68, 0.12); color: #DC2626;"> ${m}</span>`).join('')}
- </div>
- </div>
-
- <div style="background: var(--color-card); border-radius: 12px; padding: 1rem; border: 1px solid var(--color-border); margin-bottom: 1.25rem;">
- <h4 style="font-size: 0.92rem; margin-bottom: 0.35rem;">Academic Summary & Background:</h4>
- <p style="font-size: 0.88rem; color: var(--color-foreground); line-height: 1.5;">${cand.experience}</p>
- </div>
-
- <!-- Action Buttons -->
- <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
- <button type="button" class="btn" style="background: #16A34A; color: #FFF; border: none; padding: 0.6rem 1.25rem; font-weight: 700;" onclick="setApplicantStatus(${cand.id}, 'Accepted')">
- ✓ Accept Candidate
- </button>
- <button type="button" class="btn btn-primary" style="padding: 0.6rem 1.25rem;" onclick="setApplicantStatus(${cand.id}, 'Shortlisted')">
- Shortlist
- </button>
- <button type="button" class="btn" style="background: #EF4444; color: #FFF; border: none; padding: 0.6rem 1.25rem;" onclick="setApplicantStatus(${cand.id}, 'Rejected')">
- Reject
- </button>
- </div>
- `;
- }
-
- // Skills Picker Logic
- function renderSkillChips() {
- const selectedBox = document.getElementById('selected-skills-box');
- selectedBox.innerHTML = Array.from(selectedSkills).map(s => `
- <span class="skill-tag">
- ${s}
- <button type="button" onclick="removeSkill('${s}')">&times;</button>
- </span>
- `).join('');
-
- const optsBox = document.getElementById('predefined-skills-box');
- optsBox.innerHTML = AVAILABLE_SKILLS.map(s => {
- const isSelected = selectedSkills.has(s);
- return `
- <button type="button" class="skill-opt-btn ${isSelected ? 'active' : ''}" onclick="toggleSkill('${s}')">
- ${isSelected ? '✓ ' : '+ '}${s}
- </button>
- `;
- }).join('');
- }
-
- function toggleSkill(skill) {
- if (selectedSkills.has(skill)) selectedSkills.delete(skill);
- else selectedSkills.add(skill);
- renderSkillChips();
- }
-
- function removeSkill(skill) {
- selectedSkills.delete(skill);
- renderSkillChips();
- }
-
- function handleSkillKey(e) {
- if (e.key === 'Enter') {
- e.preventDefault();
- const val = e.target.value.trim();
- if (val) {
- selectedSkills.add(val);
- e.target.value = '';
- renderSkillChips();
- }
- }
- }
-
- function updateCharCount(textarea) {
- document.getElementById('char-counter').textContent = textarea.value.length;
- }
-
- function resetSkillForm() {
- selectedSkills.clear();
- renderSkillChips();
- document.getElementById('char-counter').textContent = '0';
- document.getElementById('post-success-banner').style.display = 'none';
- }
-
- function handlePostSubmit(e) {
- e.preventDefault();
- const title = document.getElementById('post-title').value.trim();
- const track = document.getElementById('post-track').value;
- const desc = document.getElementById('post-desc').value.trim();
- const isPaid = document.querySelector('input[name="pay-type"]:checked').value === 'paid';
-
- const payload = {
- id: Date.now(),
- title: title,
- track: track,
- description: desc,
- requiredSkills: Array.from(selectedSkills),
- paid: isPaid,
- open: true,
- apps: 0,
- fresh: 0
- };
-
- try {
- const stored = JSON.parse(localStorage.getItem('posted_internships') || '[]');
- stored.unshift(payload);
- localStorage.setItem('posted_internships', JSON.stringify(stored));
- } catch(err) {}
-
- document.getElementById('post-success-banner').style.display = 'block';
- setTimeout(() => {
- switchSection('overview');
- }, 1400);
- }
- </script>
-
- <!-- Unified Framework Scripts -->
- <script src="../js/i18n.js"></script>
- <script src="../js/ocean-background.js"></script>
- <script>
- // Initial Routing on Load
- window.addEventListener('load', () => {
- const hash = (window.location.hash || '').replace('#', '');
- if (hash === 'post' || hash === 'applicants') {
- switchSection(hash);
- } else {
- switchSection('overview');
- }
- renderSkillChips();
- });
-
- window.addEventListener('hyt:langChanged', () => {
- renderOverview();
- renderApplicants();
- });
- </script>
+        document.getElementById('emp-settings-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const status = document.getElementById('emp-settings-status');
+          const updated = await window.HYT_API.updateProfile({
+            name: document.getElementById('emp-org-name').value.trim(),
+            industry: document.getElementById('emp-org-industry').value.trim(),
+            website: document.getElementById('emp-org-website').value.trim(),
+            bio: document.getElementById('emp-org-bio').value.trim(),
+            avatarUrl: pendingAvatarUrl
+          });
+          currentUser = updated.user || await window.HYT_API.me();
+          syncSettingsForm(currentUser);
+          if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.syncUserCluster) {
+            window.HYT_WORKSPACE.syncUserCluster(currentUser);
+          }
+          status.textContent = 'Organization profile saved permanently.';
+          status.style.color = '#059669';
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

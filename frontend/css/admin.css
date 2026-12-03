@@ -417,8 +417,17 @@
     padding: 0.2rem 0.5rem;
     border-radius: 6px;
     background: #EEF2FF;
-    color: #4338CA;
+    color: #3730A3;
 }
+
+[data-theme="dark"] .status-badge.active { background: rgba(16, 185, 129, 0.22); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.4); }
+[data-theme="dark"] .status-badge.suspended { background: rgba(239, 68, 68, 0.22); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.4); }
+[data-theme="dark"] .status-badge.pending { background: rgba(245, 158, 11, 0.22); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.4); }
+[data-theme="dark"] .role-tag { background: rgba(14, 165, 233, 0.2); color: #7DD3FC; border: 1px solid rgba(14, 165, 233, 0.35); }
+[data-theme="dark"] .data-table td .role-tag { color: #7DD3FC; }
+[data-theme="dark"] .data-table td .status-badge.active { color: #6EE7B7; }
+[data-theme="dark"] .data-table td .status-badge.suspended { color: #FCA5A5; }
+[data-theme="dark"] .data-table td .status-badge.pending { color: #FCD34D; }
 
 /* Verification Cards Grid (US05) */
 .queue-grid {

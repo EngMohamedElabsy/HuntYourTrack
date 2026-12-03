@@ -354,11 +354,106 @@ function handleLogout(req, res) {
     });
 }
 
+async function resolveAuthUser(req) {
+    const authHeader = req.headers.authorization || '';
+    const headerMatch = /^Bearer\s+(.+)$/i.exec(authHeader);
+    if (!headerMatch) return null;
+    const payload = verifyToken(headerMatch[1].trim());
+    if (!payload) return null;
+    const user = await dbFindUserById(payload.sub);
+    if (!user || user.role !== payload.role) return null;
+    return user;
+}
+
+async function handleUpdateProfile(req, res, body) {
+    const user = await resolveAuthUser(req);
+    if (!user) {
+        return sendJSON(res, 401, { error: 'Authentication required.' }, { 'Cache-Control': 'no-store' });
+    }
+    try {
+        const payload = typeof body === 'string' ? JSON.parse(body || '{}') : (body || {});
+        const nextName = typeof payload.name === 'string' && payload.name.trim() ? payload.name.trim().slice(0, 120) : user.name;
+        const nextFaculty = typeof payload.faculty === 'string' ? payload.faculty.trim().slice(0, 80) : user.faculty;
+        const nextDept = typeof payload.department === 'string' ? payload.department.trim().slice(0, 80) : user.department;
+        const nextBio = typeof payload.bio === 'string' ? payload.bio.trim().slice(0, 500) : (user.bio || '');
+        const nextAvatar = typeof payload.avatarUrl === 'string' ? payload.avatarUrl.slice(0, 350000) : (user.avatarUrl || '');
+        const nextIndustry = typeof payload.industry === 'string' ? payload.industry.trim().slice(0, 120) : (user.industry || '');
+        const nextWebsite = typeof payload.website === 'string' ? payload.website.trim().slice(0, 200) : (user.website || '');
+
+        user.name = nextName;
+        user.faculty = nextFaculty;
+        user.department = nextDept;
+        user.bio = nextBio;
+        user.avatarUrl = nextAvatar;
+        user.industry = nextIndustry;
+        user.website = nextWebsite;
+
+        const pool = await getMysqlPool();
+        if (pool) {
+            await pool.execute(
+                'UPDATE users SET full_name = ?, faculty = ?, department = ? WHERE id = ?',
+                [nextName, nextFaculty, nextDept, user.id]
+            ).catch(() => {});
+        }
+
+        return sendJSON(res, 200, {
+            success: true,
+            user: {
+                ...publicUser(user),
+                bio: user.bio,
+                avatarUrl: user.avatarUrl,
+                industry: user.industry,
+                website: user.website
+            }
+        }, { 'Cache-Control': 'no-store' });
+    } catch {
+        return sendJSON(res, 400, { error: 'Invalid profile update payload.' }, { 'Cache-Control': 'no-store' });
+    }
+}
+
+async function handleProvisionAdmin(req, res, body) {
+    const actor = await resolveAuthUser(req);
+    if (!actor) {
+        return sendJSON(res, 401, { error: 'Authentication required.' }, { 'Cache-Control': 'no-store' });
+    }
+    if (actor.role !== 'admin') {
+        return sendJSON(res, 403, { error: 'Only existing administrators can provision new admin accounts.' }, { 'Cache-Control': 'no-store' });
+    }
+    try {
+        const payload = typeof body === 'string' ? JSON.parse(body || '{}') : (body || {});
+        const email = typeof payload.email === 'string' ? normalizeEmail(payload.email) : '';
+        const password = typeof payload.password === 'string' ? payload.password : '';
+        const name = typeof payload.name === 'string' ? payload.name.trim() : '';
+
+        if (!isValidEmail(email) || password.length < 8 || !name) {
+            return sendJSON(res, 400, { error: 'Valid name, email, and password (8+ chars) are required.' }, { 'Cache-Control': 'no-store' });
+        }
+        const existing = await dbFindUserByEmail(email);
+        if (existing) {
+            return sendJSON(res, 409, { error: 'Email is already registered.' }, { 'Cache-Control': 'no-store' });
+        }
+        const passwordHash = await hashPassword(password);
+        const created = await dbCreateUser({
+            name: name.slice(0, 120),
+            email,
+            passwordHash,
+            role: 'admin',
+            faculty: 'administration',
+            department: 'platform-ops'
+        });
+        return sendJSON(res, 201, { success: true, user: publicUser(created) }, { 'Cache-Control': 'no-store' });
+    } catch {
+        return sendJSON(res, 400, { error: 'Invalid admin provisioning payload.' }, { 'Cache-Control': 'no-store' });
+    }
+}
+
 module.exports = {
     handleRegister,
     handleLogin,
     handleGetMe,
     handleLogout,
+    handleUpdateProfile,
+    handleProvisionAdmin,
     signToken,
     verifyToken
 };

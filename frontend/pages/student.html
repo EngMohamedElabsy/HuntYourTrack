@@ -1,1590 +1,666 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr" data-theme="light">
 <head>
-    <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
-    
- <!-- Shared API + Server-Verified Route Guard (US35) -->
- <script src="../js/api.js"></script>
- <script src="../js/guard.js" data-allowed-roles="student"></script>
- <meta charset="UTF-8">
- <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <meta name="theme-color" content="#EEF2FF">
- <title data-i18n="studentPageTitle">HuntYourTrack · Student Career & Specialization Portal | Student Hub</title>
- <!-- Fonts -->
- <link rel="preconnect" href="https://fonts.googleapis.com">
- <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
- <link rel="stylesheet" href="../css/style.css">
- <style>
- .dashboard-layout {
- min-height: 100vh;
- display: flex;
- flex-direction: column;
- background-color: var(--color-background);
- }
-
- .navbar {
- background: var(--glass-strong);
- backdrop-filter: blur(16px);
- -webkit-backdrop-filter: blur(16px);
- border-bottom: 1px solid var(--color-border);
- padding: 0.85rem 2rem;
- display: flex;
- align-items: center;
- justify-content: space-between;
- position: sticky;
- top: 0;
- z-index: 100;
- transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
- }
-
- .navbar.scrolled {
- box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.08);
- }
-
- [data-theme="dark"] .navbar.scrolled,
- [data-theme="abyss"] .navbar.scrolled {
- box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.5);
- }
-
- .navbar-brand {
- font-family: var(--font-heading);
- font-weight: 700;
- font-size: 1.35rem;
- color: var(--color-primary);
- text-decoration: none;
- display: flex;
- align-items: center;
- gap: 0.5rem;
- }
-
- .navbar-actions {
- display: flex;
- align-items: center;
- gap: 0.75rem;
- }
-
- .user-badge {
- background: var(--color-muted);
- color: var(--color-foreground);
- padding: 0.4rem 0.9rem;
- border-radius: 999px;
- font-size: 0.85rem;
- font-weight: 600;
- display: flex;
- align-items: center;
- gap: 0.5rem;
- border: 1px solid var(--color-border);
- }
-
- .dashboard-content {
- flex: 1;
- max-width: 1240px;
- width: 100%;
- margin: 2rem auto;
- padding: 0 1.5rem;
- }
-
- .welcome-card {
- background: var(--color-card);
- border: 1px solid var(--color-border);
- color: var(--color-foreground);
- border-radius: 20px;
- padding: 2rem 2.25rem;
- margin-bottom: 2rem;
- box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05);
- display: flex;
- justify-content: space-between;
- align-items: center;
- flex-wrap: wrap;
- gap: 1.5rem;
- position: relative;
- overflow: hidden;
- }
-
- .welcome-card::before {
- content: '';
- position: absolute;
- top: 0;
- left: 0;
- width: 4px;
- height: 100%;
- background: linear-gradient(180deg, #00F2FE 0%, #6366F1 100%);
- }
-
- .welcome-card h1 {
- font-family: var(--font-heading);
- font-size: 1.75rem;
- margin-bottom: 0.4rem;
- font-weight: 800;
- }
-
- .welcome-card p {
- color: var(--color-muted-foreground);
- font-size: 0.92rem;
- max-width: 650px;
- line-height: 1.6;
- }
-
- .stats-grid {
- display: grid;
- grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
- gap: 1.25rem;
- margin-bottom: 2rem;
- }
-
- .stat-card {
- background: var(--color-card);
- border: 1px solid var(--color-border);
- border-radius: 16px;
- padding: 1.5rem;
- box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.04);
- transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
- }
-
- .stat-card:hover {
- transform: translateY(-3px);
- box-shadow: 0 12px 24px -4px rgba(0, 0, 0, 0.08);
- }
-
- .stat-card .stat-label {
- color: var(--color-muted-foreground);
- font-size: 0.8rem;
- font-weight: 600;
- text-transform: uppercase;
- letter-spacing: 0.5px;
- margin-bottom: 0.5rem;
- }
-
- .stat-card .stat-val {
- font-family: var(--font-heading);
- font-size: 2rem;
- font-weight: 800;
- color: var(--color-foreground);
- line-height: 1;
- }
-
- /* ATS Score & Evaluation Card */
- .ats-evaluation-card {
- background: var(--color-card);
- border: 1px solid var(--color-border);
- border-radius: 20px;
- padding: 1.75rem;
- margin-bottom: 2rem;
- box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.04);
- }
-
- .ats-grid-layout {
- display: grid;
- grid-template-columns: 200px 1fr;
- gap: 2rem;
- align-items: center;
- margin-top: 1.25rem;
- }
-
- @media (max-width: 768px) {
- .ats-grid-layout {
- grid-template-columns: 1fr;
- }
- }
-
- .ats-meter-box {
- display: flex;
- flex-direction: column;
- align-items: center;
- justify-content: center;
- padding: 1.5rem;
- background: var(--color-muted);
- border-radius: 16px;
- border: 1px solid var(--color-border);
- text-align: center;
- }
-
- .ats-circle-gauge {
- position: relative;
- width: 110px;
- height: 110px;
- }
-
- .ats-circle-gauge svg {
- transform: rotate(-90deg);
- width: 110px;
- height: 110px;
- }
-
- .ats-circle-gauge circle {
- fill: none;
- stroke-width: 8;
- stroke-linecap: round;
- }
-
- .ats-gauge-bg {
- stroke: var(--color-border);
- }
-
- .ats-gauge-val {
- stroke: #10B981;
- stroke-dasharray: 283;
- stroke-dashoffset: 20;
- transition: stroke-dashoffset 1s ease;
- }
-
- .ats-meter-text {
- position: absolute;
- top: 50%;
- left: 50%;
- transform: translate(-50%, -50%);
- font-family: var(--font-heading);
- font-size: 1.6rem;
- font-weight: 800;
- color: var(--color-foreground);
- }
-
- .ats-breakdown-row {
- display: flex;
- flex-direction: column;
- gap: 1rem;
- }
-
- .ats-bar-item {
- display: flex;
- flex-direction: column;
- gap: 0.35rem;
- }
-
- .ats-bar-header {
- display: flex;
- justify-content: space-between;
- font-size: 0.85rem;
- font-weight: 600;
- color: var(--color-foreground);
- }
-
- .ats-bar-track {
- width: 100%;
- height: 8px;
- background: var(--color-muted);
- border-radius: 999px;
- overflow: hidden;
- }
-
- .ats-bar-fill {
- height: 100%;
- border-radius: 999px;
- transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
- }
-
- /* Applications Pipeline Cards */
- .pipeline-section {
- margin-bottom: 2rem;
- }
-
- .pipeline-grid {
- display: grid;
- grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
- gap: 1.25rem;
- margin-top: 1rem;
- }
-
- .pipeline-card {
- background: var(--color-card);
- border: 1px solid var(--color-border);
- border-radius: 16px;
- padding: 1.25rem;
- display: flex;
- flex-direction: column;
- justify-content: space-between;
- gap: 1rem;
- box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.04);
- transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
- }
-
- .pipeline-card:hover {
- transform: translateY(-3px);
- box-shadow: 0 10px 20px -4px rgba(0, 0, 0, 0.08);
- }
-
- .pipeline-card-header {
- display: flex;
- justify-content: space-between;
- align-items: flex-start;
- gap: 0.75rem;
- }
-
- .pipeline-company {
- font-size: 0.8rem;
- font-weight: 600;
- color: var(--color-muted-foreground);
- }
-
- .pipeline-role {
- font-family: var(--font-heading);
- font-size: 1rem;
- font-weight: 700;
- color: var(--color-foreground);
- margin-top: 0.2rem;
- }
-
- .status-chip {
- display: inline-flex;
- align-items: center;
- gap: 0.3rem;
- font-size: 0.72rem;
- font-weight: 700;
- padding: 0.25rem 0.6rem;
- border-radius: 999px;
- white-space: nowrap;
- }
-
- .status-under-review {
- background: rgba(245, 158, 11, 0.12);
- color: #D97706;
- border: 1px solid rgba(245, 158, 11, 0.25);
- }
-
- .status-shortlisted {
- background: rgba(59, 130, 246, 0.12);
- color: #2563EB;
- border: 1px solid rgba(59, 130, 246, 0.25);
- }
-
- .status-interview {
- background: rgba(139, 92, 246, 0.12);
- color: #7C3AED;
- border: 1px solid rgba(139, 92, 246, 0.25);
- }
-
- .status-offered {
- background: rgba(16, 185, 129, 0.12);
- color: #059669;
- border: 1px solid rgba(16, 185, 129, 0.25);
- }
-
- /* Step Progression Bar */
- .pipeline-progress-steps {
- display: flex;
- align-items: center;
- justify-content: space-between;
- position: relative;
- margin-top: 0.5rem;
- padding: 0 0.25rem;
- }
-
- .pipeline-progress-steps::before {
- content: '';
- position: absolute;
- top: 50%;
- left: 8px;
- right: 8px;
- height: 2px;
- background: var(--color-border);
- z-index: 1;
- transform: translateY(-50%);
- }
-
- .progress-step-dot {
- width: 14px;
- height: 14px;
- border-radius: 50%;
- background: var(--color-card);
- border: 2px solid var(--color-border);
- position: relative;
- z-index: 2;
- transition: all 0.2s ease;
- }
-
- .progress-step-dot.active {
- border-color: #10B981;
- background: #10B981;
- box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
- }
-
- .progress-step-dot.completed {
- border-color: #10B981;
- background: #10B981;
- }
-
- /* Profile & Faculty Configuration Card */
- .academic-settings-card {
- background: var(--color-card);
- border: 1px solid var(--color-border);
- border-radius: 20px;
- padding: 1.75rem;
- margin-bottom: 2rem;
- box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04);
- }
-
- .settings-grid {
- display: grid;
- grid-template-columns: 1fr 1fr 1fr;
- gap: 1.25rem;
- align-items: flex-end;
- margin-top: 1rem;
- }
-
- @media (max-width: 850px) {
- .settings-grid {
- grid-template-columns: 1fr;
- }
- }
-
- /* CV Upload Zone */
- .cv-drop-zone {
- border: 2px dashed var(--color-border);
- border-radius: 16px;
- padding: 1.5rem;
- text-align: center;
- background: var(--color-muted);
- cursor: pointer;
- transition: all 200ms ease;
- margin-top: 1.25rem;
- }
-
- .cv-drop-zone:hover {
- border-color: var(--color-primary);
- background: rgba(0, 242, 254, 0.05);
- }
-
- /* Roadmap Section */
- .roadmap-card {
- background: var(--color-card);
- border: 1px solid var(--color-border);
- border-radius: 20px;
- padding: 2rem;
- box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
- margin-bottom: 2.5rem;
- }
-
- .progress-bar-container {
- width: 100%;
- height: 10px;
- background: var(--color-muted);
- border-radius: 999px;
- overflow: hidden;
- margin: 1.25rem 0;
- }
-
- .progress-bar-fill {
- height: 100%;
- width: 75%;
- background: linear-gradient(90deg, #00F2FE, #10B981);
- border-radius: 999px;
- }
-
- .milestone-list {
- list-style: none;
- display: flex;
- flex-direction: column;
- gap: 0.75rem;
- }
-
- .milestone-item {
- display: flex;
- align-items: center;
- gap: 0.75rem;
- font-size: 0.95rem;
- color: var(--color-foreground);
- }
-
- .milestone-item.done {
- color: #10B981;
- font-weight: 600;
- }
-
- .footer {
- background: var(--color-card);
- border-top: 1px solid var(--color-border);
- padding: 1.5rem;
- text-align: center;
- font-size: 0.85rem;
- color: var(--color-muted-foreground);
- margin-top: auto;
- }
-
- .mobile-menu-btn {
- display: none;
- background: none;
- border: none;
- font-size: 1.5rem;
- color: var(--color-foreground);
- cursor: pointer;
- min-width: 44px;
- min-height: 44px;
- padding: 0.5rem;
- border-radius: 8px;
- align-items: center;
- justify-content: center;
- touch-action: manipulation;
- }
-
- .mobile-drawer {
- display: none;
- position: fixed;
- top: 65px;
- left: 0;
- right: 0;
- background: var(--color-card);
- border-bottom: 2px solid var(--color-border);
- padding: 1.25rem 1.5rem;
- box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
- z-index: 999;
- }
-
- .mobile-drawer.open {
- display: block;
- animation: drawerSlideDown 0.25s ease-out;
- }
-
- @keyframes drawerSlideDown {
- from { opacity: 0; transform: translateY(-8px); }
- to { opacity: 1; transform: translateY(0); }
- }
-
- .nav-drawer-link {
- display: flex;
- align-items: center;
- min-height: 44px;
- padding: 0.5rem 0;
- color: var(--color-foreground);
- text-decoration: none;
- font-size: 0.95rem;
- font-weight: 600;
- border-bottom: 1px solid var(--color-border);
- }
-
- .student-workspace-grid {
- display: grid;
- grid-template-columns: 240px 1fr;
- gap: 1.5rem;
- align-items: start;
- }
-
- .student-sidebar {
- background: var(--color-card);
- border: 1px solid var(--color-border);
- border-radius: 18px;
- padding: 1rem;
- position: sticky;
- top: 82px;
- display: flex;
- flex-direction: column;
- gap: 0.4rem;
- }
-
- .student-tab-btn {
- position: relative;
- display: flex;
- align-items: center;
- gap: 0.65rem;
- width: 100%;
- text-align: left;
- padding: 0.7rem 0.9rem;
- border-radius: 12px;
- border: 1px solid transparent;
- background: transparent;
- color: var(--color-muted-foreground);
- font-weight: 600;
- font-size: 0.9rem;
- cursor: pointer;
- transition: all 0.2s ease;
- }
-
- .student-tab-btn svg {
- flex-shrink: 0;
- }
-
- .student-tab-btn:hover {
- background: var(--color-muted);
- color: var(--color-foreground);
- }
-
- .student-tab-btn.active {
- background: var(--color-primary);
- color: #FFFFFF;
- }
-
- .student-tab-panel {
- display: none;
- }
-
- .student-tab-panel.active {
- display: block;
- }
-
- .profile-avatar-preview {
- width: 76px;
- height: 76px;
- border-radius: 50%;
- object-fit: cover;
- border: 2px solid var(--color-primary);
- background: var(--color-muted);
- display: flex;
- align-items: center;
- justify-content: center;
- font-weight: 800;
- font-size: 1.5rem;
- color: var(--color-primary);
- overflow: hidden;
- flex-shrink: 0;
- }
-
- @media (max-width: 820px) {
- .navbar { padding: 0.75rem 1rem; }
- .navbar-actions { display: none; }
- .mobile-menu-btn { display: inline-flex; }
- .settings-grid { grid-template-columns: 1fr; }
- .student-workspace-grid { grid-template-columns: 1fr; }
- .student-sidebar {
- position: static;
- flex-direction: row;
- overflow-x: auto;
- padding: 0.65rem;
- }
- .student-tab-btn {
- width: auto;
- white-space: nowrap;
- padding: 0.55rem 0.85rem;
- font-size: 0.82rem;
- }
- }
- </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Workspace — HuntYourTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="../js/api.js"></script>
+  <script src="../js/guard.js" data-allowed-roles="student"></script>
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/screens.css" />
+  <link rel="stylesheet" href="../css/workspace-dock.css" />
+  <style>
+    .hyt-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .hyt-kpi-card {
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: 14px;
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .hyt-kpi-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--color-muted-foreground);
+    }
+    .hyt-kpi-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-top: 0.35rem;
+      color: var(--color-foreground);
+    }
+    .hyt-panel-card {
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      padding: 1.35rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .hyt-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.15rem;
+    }
+    .hyt-section-head h1, .hyt-section-head h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+    .hyt-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.15rem;
+    }
+    .hyt-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .hyt-two-col { grid-template-columns: minmax(0, 1fr); }
+    }
+    .hyt-dismiss-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 1rem 1.25rem;
+      border-radius: 14px;
+      border: 1px dashed var(--color-primary);
+      background: rgba(14, 165, 233, 0.08);
+      margin-bottom: 1.25rem;
+    }
+    .hyt-milestone-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .hyt-milestone-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      padding: 0.95rem 1rem;
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      background: var(--color-background);
+    }
+    .hyt-milestone-step {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--color-primary);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .hyt-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    @media (max-width: 720px) {
+      .hyt-form-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    .hyt-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .hyt-field label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--color-foreground);
+    }
+    .hyt-field input, .hyt-field select, .hyt-field textarea {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--color-border);
+      background: var(--color-background);
+      color: var(--color-foreground);
+      font: inherit;
+    }
+    .hyt-avatar-preview {
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 2px solid var(--color-border);
+      background: var(--color-primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.35rem;
+      overflow: hidden;
+    }
+    .hyt-skill-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(14, 165, 233, 0.12);
+      color: var(--color-primary);
+      margin: 0.2rem;
+    }
+  </style>
 </head>
-<body>
- <div class="dashboard-layout">
- 
- <!-- Clean Role-Isolated Navigation Bar (No Admin or UI Kit links) -->
- <header class="navbar">
- <a href="../index.html" class="navbar-brand brand-wrapper" aria-label="HuntYourTrack Home">
-     <span class="brand-mark" style="width: 32px; height: 32px; border-radius: 9px;">
-         <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                        <defs>
-                            <linearGradient id="hytNavL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22F5EA"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
-                            <linearGradient id="hytNavR" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
-                            <linearGradient id="hytNavA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="35%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient>
-                        </defs>
-                        <g transform="skewX(-9) translate(8, 0)">
-                            <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#hytNavL)"/>
-                            <path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#hytNavR)"/>
-                            <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#hytNavR)"/>
-                        </g>
-                        <path class="hyt-logo-arrow" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#hytNavA)"/>
-                    </svg>
-     </span>
-     <span class="brand-title" dir="ltr" style="font-size: 1.15rem; display: inline-flex; direction: ltr; unicode-bidi: isolate;">
-         <span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span>
-     </span>
- </a>
- 
- <div class="navbar-actions">
- <a href="../index.html" class="btn btn-ghost" style="font-size: 0.9rem;">Home</a>
- <a href="explore.html" class="btn btn-ghost" style="font-size: 0.9rem;">Explore</a>
- <a href="#cv-section" class="btn btn-ghost" style="font-size: 0.9rem;">CV &amp; Match</a>
- <a href="profile.html" class="btn btn-ghost" style="font-size: 0.9rem;">Favorites</a>
+<body class="hyt-ws-body">
+  <header class="hyt-ws-topbar">
+    <a href="../index.html" class="hyt-ws-brand" aria-label="HuntYourTrack Home">
+      <span class="brand-mark" style="width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: #0f172a;">
+        <svg width="20" height="20" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="#06B6D4"/>
+          <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="#0EA5E9"/>
+        </svg>
+      </span>
+      <span>HuntYourTrack</span>
+      <span class="hyt-ws-role-pill">Student</span>
+    </a>
 
- <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="toggleAppTheme(event)">
-     <span id="theme-btn-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
- </button>
+    <nav class="hyt-ws-nav-links" aria-label="Primary Navigation">
+      <a href="../index.html">Home</a>
+      <a href="courses.html">Courses</a>
+      <a href="internships.html">Internships</a>
+    </nav>
 
- <span class="user-badge" id="student-badge" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.75rem 0.25rem 0.35rem;">
-     <span id="user-avatar-badge" style="width: 28px; height: 28px; border-radius: 50%; background: var(--color-primary); color: #FFF; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; overflow: hidden; flex-shrink: 0;">S</span>
-     <span id="user-display" data-i18n="userDisplayStudent">Enrolled Student</span>
- </span>
- <button id="logout-btn" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.5rem 1rem; display: inline-flex; align-items: center; gap: 0.35rem;" data-i18n="navSignOut" onclick="handleStudentLogout(event)">Sign Out</button>
- </div>
+    <form id="hyt-ws-search-form" class="hyt-ws-search-form" role="search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.6;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="hyt-ws-search-input" type="search" placeholder="Search courses, internships, or @accounts (Ctrl+K)..." autocomplete="off">
+    </form>
 
- <!-- Mobile Hamburger Button -->
- <button class="mobile-menu-btn" id="student-mobile-toggle" aria-label="Toggle Navigation Menu" onclick="toggleStudentDrawer()">
- 
- </button>
- </header>
+    <div class="hyt-ws-user-cluster">
+      <div class="hyt-ws-avatar-chip">
+        <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">S</span>
+        <span id="hyt-ws-user-name">Student</span>
+      </div>
+      <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+      <button type="button" id="hyt-ws-signout" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.signOut()">Sign Out</button>
+    </div>
+  </header>
 
- <!-- Clean Role-Isolated Mobile Navigation Drawer (Zero Leaked Admin Links) -->
- <div class="mobile-drawer" id="student-mobile-drawer">
- <div style="padding-bottom: 0.75rem; border-bottom: 1px solid var(--color-border); margin-bottom: 0.5rem;">
- <span class="user-badge" style="width: 100%; justify-content: center; gap: 0.5rem;">
- <span id="mobile-user-avatar-badge" style="width: 24px; height: 24px; border-radius: 50%; background: var(--color-primary); color: #FFF; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; overflow: hidden; flex-shrink: 0;">S</span>
- <span id="mobile-user-display" data-i18n="userDisplayStudent">Enrolled Student</span>
- </span>
- </div>
- <a href="../index.html" class="nav-drawer-link" onclick="closeStudentDrawer()" data-i18n="navExploreHome">Explore Home</a>
- <a href="student.html" class="nav-drawer-link" onclick="closeStudentDrawer()" data-i18n="navStudentPortal">Student Portal</a>
- <a href="#active-opportunities" class="nav-drawer-link" onclick="closeStudentDrawer()" data-i18n="navInternships">Internships & Courses</a>
- 
- <div style="display: flex; gap: 0.5rem; margin: 1rem 0;">
- 
- <button onclick="window.hytI18n.toggleTheme(); closeStudentDrawer();" class="nav-util-btn" style="flex: 1;" data-i18n="themeToggleLabel">Theme</button>
- </div>
+  <aside id="hyt-side-dock" class="hyt-side-dock" aria-label="Student Workspace Dock"></aside>
 
- <div style="padding-top: 0.75rem; border-top: 1px solid var(--color-border);">
- <button onclick="handleStudentLogout()" class="btn btn-secondary" style="width: 100%;" data-i18n="navSignOut">Sign Out</button>
- </div>
- </div>
+  <main class="hyt-workspace-main" id="student-workspace-main">
+    <!-- Section 1: Overview -->
+    <section class="hyt-ws-section active" data-ws-section="overview">
+      <div class="hyt-section-head">
+        <div>
+          <h1 id="student-welcome-heading">Welcome back</h1>
+          <p class="text-muted" id="student-welcome-sub">Your personalized academic track, saved opportunities, and curated courses.</p>
+        </div>
+        <a href="courses.html" class="btn btn-primary" id="browse-all-courses-btn">Browse All Courses →</a>
+      </div>
 
- <!-- Main Dashboard View -->
- <main class="dashboard-content">
- <div class="student-workspace-grid">
- <aside class="student-sidebar" aria-label="Student Workspace Sections">
- <button type="button" class="student-tab-btn active" data-tab="overview" onclick="switchStudentTab('overview', this)" aria-label="Overview &amp; Roadmap">
-     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-     <span class="tab-label">Overview &amp; Roadmap</span>
- </button>
- <button type="button" class="student-tab-btn" data-tab="cv" onclick="switchStudentTab('cv', this)" aria-label="CV &amp; Skills Matcher">
-     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-     <span class="tab-label">CV &amp; Skills</span>
- </button>
- <button type="button" class="student-tab-btn" data-tab="opportunities" onclick="switchStudentTab('opportunities', this)" aria-label="Applications &amp; Jobs">
-     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-     <span class="tab-label">Applications &amp; Jobs</span>
- </button>
- <button type="button" class="student-tab-btn" data-tab="profile" onclick="switchStudentTab('profile', this)" aria-label="Profile &amp; Avatar">
-     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-     <span class="tab-label">Profile &amp; Avatar</span>
- </button>
- </aside>
+      <div class="hyt-kpi-grid">
+        <div class="hyt-kpi-card">
+          <div class="hyt-kpi-label">Saved Items</div>
+          <div class="hyt-kpi-value" id="kpi-saved-count">0</div>
+        </div>
+        <div class="hyt-kpi-card">
+          <div class="hyt-kpi-label">Applied Internships</div>
+          <div class="hyt-kpi-value" id="kpi-applied-count">0</div>
+        </div>
+        <div class="hyt-kpi-card">
+          <div class="hyt-kpi-label">Completed Certificates</div>
+          <div class="hyt-kpi-value" id="kpi-verified-count">0</div>
+        </div>
+        <div class="hyt-kpi-card">
+          <div class="hyt-kpi-label">ATS Readiness</div>
+          <div class="hyt-kpi-value" id="kpi-ats-score">78%</div>
+        </div>
+      </div>
 
- <div class="student-main-panel">
- <div id="student-tab-overview" class="student-tab-panel active">
+      <div class="hyt-dismiss-banner" id="optional-cv-banner">
+        <div>
+          <strong>Optional: Upload your CV for tailored ATS keyword scoring</strong>
+          <div class="text-muted" style="font-size:0.86rem;">You can skip this anytime and still browse courses, roadmaps, and internships.</div>
+        </div>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="open-cv-tab-btn">Upload CV</button>
+          <button type="button" class="btn btn-outline btn-sm" id="skip-cv-banner-btn">Skip for now</button>
+        </div>
+      </div>
 
- <!-- Setup Gate Banner (Shown for new students who haven't uploaded CV or chosen department) -->
- <section id="student-setup-gate" class="academic-settings-card" style="display: none; border-color: var(--color-primary);">
- <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.4rem;">Personalize Your Track First</h2>
- <p style="font-size: 0.9rem; color: var(--color-muted-foreground); margin-bottom: 1rem;">
- Your roadmap is currently empty because you haven't uploaded your CV or selected your academic department yet.
- </p>
- <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
- <button type="button" class="btn btn-primary" onclick="switchStudentTab('cv', document.querySelector('.student-tab-btn[data-tab=cv]'))">Upload CV for AI Match</button>
- <button type="button" class="btn btn-secondary" onclick="switchStudentTab('profile', document.querySelector('.student-tab-btn[data-tab=profile]'))">Select Faculty &amp; Department</button>
- </div>
- </section>
+      <div class="hyt-panel-card">
+        <div class="hyt-section-head">
+          <h2>Recommended For Your Track</h2>
+          <a href="internships.html" class="btn btn-outline btn-sm">Explore Internships →</a>
+        </div>
+        <div class="hyt-cards-grid" id="student-recommended-grid"></div>
+      </div>
+    </section>
 
- <!-- Welcome Banner -->
- <section class="welcome-card tilt-target">
- <div>
- <h1 id="welcome-heading" data-i18n="studentWelcomeHeading">Welcome Back, Explorer!</h1>
- <p id="welcome-sub" data-i18n="studentWelcomeSub">Damanhour University · Your personalized roadmap and opportunities are ready based on your academic specialization.</p>
- </div>
- <div>
- <button class="btn btn-accent" onclick="showStudentToast('AI roadmap synchronized with latest academic benchmarks!')" data-i18n="syncRoadmapBtn">Sync AI Roadmap</button>
- </div>
- </section>
+    <!-- Section 2: Roadmap & Academic Track -->
+    <section class="hyt-ws-section" data-ws-section="roadmap">
+      <div class="hyt-section-head">
+        <div>
+          <h1>My Roadmap & Academic Track</h1>
+          <p class="text-muted">Select your faculty to adapt your milestone roadmap and matched industry tracks.</p>
+        </div>
+      </div>
+      <div class="hyt-panel-card">
+        <div class="hyt-form-grid" style="margin-bottom:1.25rem;">
+          <div class="hyt-field">
+            <label for="student-faculty-select">Faculty</label>
+            <select id="student-faculty-select">
+              <option value="computers">Faculty of Computers & Artificial Intelligence</option>
+              <option value="engineering">Faculty of Engineering</option>
+              <option value="commerce">Faculty of Commerce & Business Administration</option>
+              <option value="law">Faculty of Law</option>
+            </select>
+          </div>
+          <div class="hyt-field">
+            <label for="student-dept-input">Specialization / Department</label>
+            <input type="text" id="student-dept-input" placeholder="e.g. Artificial Intelligence, Embedded Systems, FinTech" />
+          </div>
+        </div>
+        <div class="hyt-milestone-list" id="student-roadmap-list"></div>
+      </div>
+    </section>
 
- <!-- Quick Metrics Grid -->
- <section class="stats-grid">
- <div class="stat-card tilt-target">
- <div class="stat-label" data-i18n="studentMetricMatch">Academic Match Rate</div>
- <div class="stat-val" id="stat-match-val" style="color: #6366F1;">94%</div>
- <p style="font-size: 0.85rem; color: var(--color-muted-foreground); margin-top: 0.4rem;" id="matched-track-label" data-i18n="studentMetricTrackLabel">Software Engineering & AI Track</p>
- </div>
- <div class="stat-card tilt-target">
- <div class="stat-label" data-i18n="studentMetricApps">Active Applications</div>
- <div class="stat-val" id="stat-apps-val" style="color: #10B981;">0</div>
- <p style="font-size: 0.85rem; color: var(--color-muted-foreground); margin-top: 0.4rem;" id="stat-apps-sub" data-i18n="studentMetricAppsSub">Opportunities Applied & Tracked</p>
- </div>
- <div class="stat-card tilt-target">
- <div class="stat-label" data-i18n="studentMetricMilestones">Completed Milestones</div>
- <div class="stat-val" id="stat-milestones-val" style="color: #F59E0B;">0 / 12</div>
- <p style="font-size: 0.85rem; color: var(--color-muted-foreground); margin-top: 0.4rem;" id="stat-milestones-sub" data-i18n="studentMetricMilestonesSub">Syllabus Topics Completed</p>
- </div>
- <div class="stat-card tilt-target">
- <div class="stat-label">ATS Resume Score</div>
- <div class="stat-val" id="stat-ats-val" style="color: #0284C7;">--</div>
- <p style="font-size: 0.85rem; color: var(--color-muted-foreground); margin-top: 0.4rem;" id="stat-ats-sub">Upload resume to calculate ATS score</p>
- </div>
- </div>
- </section>
+    <!-- Section 3: CV, ATS & Certificates -->
+    <section class="hyt-ws-section" data-ws-section="cv">
+      <div class="hyt-section-head">
+        <div>
+          <h1>CV, ATS Scoring & Certificates</h1>
+          <p class="text-muted">Optional resume keyword analysis and course completion verification.</p>
+        </div>
+      </div>
+      <div class="hyt-two-col">
+        <div class="hyt-panel-card" id="cv-upload-card">
+          <div class="hyt-section-head">
+            <h2 style="font-size:1.1rem;">Optional CV / Resume Parser</h2>
+            <button type="button" class="btn btn-outline btn-sm" id="skip-cv-card-btn">Skip for now</button>
+          </div>
+          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.85rem;">Upload a PDF, DOCX, or TXT resume to extract ATS keywords locally.</p>
+          <div class="hyt-field" style="margin-bottom:0.9rem;">
+            <label for="cv-file-input">Resume File (Optional)</label>
+            <input type="file" id="cv-file-input" accept=".pdf,.doc,.docx,.txt" />
+          </div>
+          <div id="ats-result-box" style="padding:0.9rem;border-radius:12px;background:var(--color-background);border:1px solid var(--color-border);">
+            <div style="font-weight:700;margin-bottom:0.4rem;">Detected ATS Keywords (<span id="ats-score-label">78%</span>)</div>
+            <div id="ats-keywords-list"></div>
+          </div>
+        </div>
 
- <!-- Academic Faculty & Department Customizer (Multi-Faculty Support US17) -->
- <section class="academic-settings-card tilt-target">
- <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
- <div>
- <h2 style="font-size: 1.25rem; font-weight: 700;" data-i18n="academicSettingsTitle">Academic Specialization & Faculty Identity</h2>
- <p style="font-size: 0.88rem; color: var(--color-muted-foreground);" data-i18n="academicSettingsSub">Select your faculty and department to dynamically adapt your roadmap and matched opportunities:</p>
- </div>
- <span class="hunter-status-chip" data-i18n="accreditedBadge">Accredited Pathway</span>
- </div>
+        <div class="hyt-panel-card" id="verify-completion-card">
+          <h2 style="font-size:1.1rem;margin-bottom:0.75rem;">Verify Course Completion</h2>
+          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.85rem;">Submit a certificate URL or GitHub repository to generate a verified portfolio summary.</p>
+          <div class="hyt-field" style="margin-bottom:0.85rem;">
+            <label for="verify-method-select">Verification Evidence</label>
+            <select id="verify-method-select">
+              <option value="certificate_url">Official Certificate URL</option>
+              <option value="github_repo">GitHub Capstone Repository</option>
+            </select>
+          </div>
+          <div class="hyt-field" style="margin-bottom:0.85rem;">
+            <label for="verify-evidence-input">Certificate or Repository URL</label>
+            <input type="url" id="verify-evidence-input" placeholder="https://coursera.org/verify/..." />
+          </div>
+          <button type="button" class="btn btn-primary" id="submit-verify-btn">Verify & Update Portfolio</button>
+          <div id="verify-status-msg" style="margin-top:0.75rem;font-size:0.88rem;font-weight:600;"></div>
+          <div id="dynamic-portfolio-preview" class="text-muted" style="margin-top:0.5rem;font-size:0.85rem;"></div>
+        </div>
+      </div>
+    </section>
 
- <div class="settings-grid">
- <div class="form-group" style="margin-bottom: 0;">
- <label for="student-faculty-select" data-i18n="facultyLabel">Faculty:</label>
- <select id="student-faculty-select" class="form-control" onchange="onStudentFacultyChange(this.value)">
- <option value="computers" data-i18n="facultyComputers" selected>Faculty of Computers & Artificial Intelligence</option>
- <option value="engineering" data-i18n="facultyEngineering">Faculty of Engineering</option>
- <option value="commerce" data-i18n="facultyCommerce">Faculty of Commerce & Business Administration</option>
- <option value="law" data-i18n="facultyLaw">Faculty of Law</option>
- </select>
- </div>
+    <!-- Section 4: Saved & Applications -->
+    <section class="hyt-ws-section" data-ws-section="saved">
+      <div class="hyt-section-head">
+        <div>
+          <h1>Saved Items & Applications</h1>
+          <p class="text-muted">Manage your bookmarked courses, internships, and submitted applications.</p>
+        </div>
+      </div>
+      <div class="hyt-panel-card">
+        <h2 style="font-size:1.1rem;margin-bottom:0.9rem;">Saved Courses & Internships</h2>
+        <div class="hyt-cards-grid" id="student-saved-grid"></div>
+      </div>
+      <div class="hyt-panel-card">
+        <h2 style="font-size:1.1rem;margin-bottom:0.9rem;">Submitted Internship Applications</h2>
+        <div id="student-applications-list"></div>
+      </div>
+    </section>
 
- <div class="form-group" style="margin-bottom: 0;">
- <label for="student-dept-select" data-i18n="departmentLabel">Academic Department:</label>
- <select id="student-dept-select" class="form-control" onchange="onStudentDeptChange(this.value)">
- <option value="cs" data-i18n="deptCs" selected>Computer Science (CS)</option>
- <option value="ai" data-i18n="deptAi">Artificial Intelligence (AI)</option>
- <option value="is" data-i18n="deptIs">Information Systems (IS)</option>
- <option value="it" data-i18n="deptIt">Information Technology (IT)</option>
- <option value="cyber" data-i18n="deptCyber">Cybersecurity</option>
- </select>
- </div>
+    <!-- Section 5: Profile & Account Settings -->
+    <section class="hyt-ws-section" data-ws-section="settings">
+      <div class="hyt-section-head">
+        <div>
+          <h1>Profile & Account Settings</h1>
+          <p class="text-muted">Changes persist across sign-out and sign-in sessions.</p>
+        </div>
+      </div>
+      <div class="hyt-panel-card">
+        <form id="student-settings-form">
+          <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;">
+            <div class="hyt-avatar-preview" id="settings-avatar-preview">ST</div>
+            <div class="hyt-field" style="flex:1;min-width:220px;">
+              <label for="settings-avatar-file">Profile Photo (PNG / JPG / WebP)</label>
+              <input type="file" id="settings-avatar-file" accept="image/*" />
+            </div>
+          </div>
+          <div class="hyt-form-grid">
+            <div class="hyt-field">
+              <label for="settings-name">Full Name</label>
+              <input type="text" id="settings-name" required />
+            </div>
+            <div class="hyt-field">
+              <label for="settings-email">Email Address</label>
+              <input type="email" id="settings-email" disabled />
+            </div>
+            <div class="hyt-field">
+              <label for="settings-faculty">Faculty</label>
+              <select id="settings-faculty">
+                <option value="computers">Faculty of Computers & Artificial Intelligence</option>
+                <option value="engineering">Faculty of Engineering</option>
+                <option value="commerce">Faculty of Commerce & Business Administration</option>
+                <option value="law">Faculty of Law</option>
+              </select>
+            </div>
+            <div class="hyt-field">
+              <label for="settings-department">Major / Department</label>
+              <input type="text" id="settings-department" placeholder="e.g. Computer Science" />
+            </div>
+          </div>
+          <div class="hyt-field" style="margin-top:1rem;">
+            <label for="settings-bio">Short Bio & Career Goal</label>
+            <textarea id="settings-bio" rows="3" placeholder="Tell employers and mentors what track you are pursuing..."></textarea>
+          </div>
+          <div style="margin-top:1.15rem;display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="save-student-settings-btn">Save Profile Changes</button>
+            <span id="student-settings-status" style="font-size:0.88rem;font-weight:600;"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
 
- <div>
- <button class="btn btn-primary" onclick="saveStudentFacultySelection()" style="width: 100%;" data-i18n="saveFacultyBtn">Save & Update Track</button>
- </div>
- </div>
-
- <!-- CV Upload Zone -->
- <input type="file" id="real-cv-input" accept=".pdf,.doc,.docx,.txt" style="display: none;" onchange="handleRealCvSelected(this)">
- <div class="cv-drop-zone" id="cv-drop-zone" onclick="onCvZoneClicked()">
- <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--color-primary); margin-bottom: 0.5rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
- <strong style="font-size: 1rem; color: var(--color-foreground); display: block;" id="cv-drop-title" data-i18n="cvDropTitle">Upload Resume / CV for AI Track Alignment</strong>
- <p style="font-size: 0.85rem; color: var(--color-muted-foreground); margin-top: 0.25rem;" id="cv-status-text" data-i18n="cvDropSub">Click or drag &amp; drop PDF, DOCX, or TXT · AI extracts keywords &amp; aligns track</p>
- <div id="cv-file-details" style="display: none; margin-top: 0.75rem; padding: 0.5rem 0.85rem; background: var(--color-card); border-radius: 8px; border: 1px solid var(--color-border); font-size: 0.82rem; color: var(--color-foreground); align-items: center; justify-content: center; gap: 0.5rem;"></div>
- </div>
- </section>
-
- <!-- Learning Roadmap -->
- <section class="roadmap-card tilt-target">
- <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
- <h2 style="font-size: 1.25rem; font-weight: 700;" data-i18n="roadmapTitle">Personalized Learning Roadmap</h2>
- <span style="font-weight: 700; color: #10B981;" data-i18n="roadmapProgress">75% Completed</span>
- </div>
- <p style="color: var(--color-muted-foreground); font-size: 0.88rem;" id="roadmap-track-target" data-i18n="roadmapTargetTrack">Target Track: Senior Software & AI Engineer (Class of 2026)</p>
- <div class="progress-bar-container">
- <div class="progress-bar-fill"></div>
- </div>
- <ul class="milestone-list">
- <li class="milestone-item done" data-i18n="milestone1">Core Fundamentals: Data Structures & Algorithms (Completed)</li>
- <li class="milestone-item done" data-i18n="milestone2">Modern Web Architecture & Design System Tokens (Completed)</li>
- <li class="milestone-item done" data-i18n="milestone3">Client-Side State & Micro-interactions with GSAP (Completed)</li>
- <li class="milestone-item" data-i18n="milestone4">Cloud Microservices & Automation Workflows (In Progress)</li>
- <li class="milestone-item" data-i18n="milestone5">Final Graduation Defense & University Accreditation (Upcoming)</li>
- </ul>
- </section>
- </div>
-
- <div id="student-tab-cv" class="student-tab-panel">
- <!-- ATS Resume Evaluation & Real-Time Skills Matcher -->
- <section class="ats-evaluation-card tilt-target">
- <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
- <div>
- <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--color-foreground);">ATS Resume Scoring & Market Alignment</h2>
- <p style="font-size: 0.88rem; color: var(--color-muted-foreground);">AI analysis benchmarking your profile keywords against active 2026 enterprise job descriptions:</p>
- </div>
- <span class="status-chip status-offered" style="font-size: 0.78rem;">✓ High ATS Compatibility</span>
- </div>
-
- <div class="ats-grid-layout">
- <div class="ats-meter-box">
- <div class="ats-circle-gauge">
- <svg viewBox="0 0 100 100">
- <circle class="ats-gauge-bg" cx="50" cy="50" r="42" />
- <circle class="ats-gauge-val" cx="50" cy="50" r="42" stroke-dashoffset="24" />
- </svg>
- <div class="ats-meter-text">92%</div>
- </div>
- <span style="font-size: 0.8rem; font-weight: 700; color: var(--color-foreground); margin-top: 0.75rem;">Profile Strength</span>
- <span style="font-size: 0.72rem; color: var(--color-muted-foreground);">Industry Ready</span>
- </div>
-
- <div class="ats-breakdown-row">
- <div class="ats-bar-item">
- <div class="ats-bar-header">
- <span>Domain Core Knowledge</span>
- <span style="color: #10B981;">96%</span>
- </div>
- <div class="ats-bar-track">
- <div class="ats-bar-fill" style="width: 96%; background: #10B981;"></div>
- </div>
- </div>
-
- <div class="ats-bar-item">
- <div class="ats-bar-header">
- <span>Tools & Frameworks Overlap</span>
- <span style="color: #3B82F6;">91%</span>
- </div>
- <div class="ats-bar-track">
- <div class="ats-bar-fill" style="width: 91%; background: #3B82F6;"></div>
- </div>
- </div>
-
- <div class="ats-bar-item">
- <div class="ats-bar-header">
- <span>Cloud & Microservices Alignment</span>
- <span style="color: #F59E0B;">88%</span>
- </div>
- <div class="ats-bar-track">
- <div class="ats-bar-fill" style="width: 88%; background: #F59E0B;"></div>
- </div>
- </div>
-
- <div style="margin-top: 0.5rem;">
- <div style="font-size: 0.8rem; font-weight: 700; color: var(--color-muted-foreground); text-transform: uppercase; margin-bottom: 0.4rem;">Detected ATS Keywords:</div>
- <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
- <span class="tag-pill" style="font-size: 0.75rem; background: var(--color-muted); color: var(--color-foreground);">React 19</span>
- <span class="tag-pill" style="font-size: 0.75rem; background: var(--color-muted); color: var(--color-foreground);">TypeScript</span>
- <span class="tag-pill" style="font-size: 0.75rem; background: var(--color-muted); color: var(--color-foreground);">Node.js REST APIs</span>
- <span class="tag-pill" style="font-size: 0.75rem; background: var(--color-muted); color: var(--color-foreground);">Docker</span>
- <span class="tag-pill" style="font-size: 0.75rem; background: var(--color-muted); color: var(--color-foreground);">PostgreSQL</span>
- <span class="tag-pill" style="font-size: 0.75rem; background: var(--color-muted); color: var(--color-foreground);">Python ML</span>
- <span class="tag-pill" style="font-size: 0.75rem; background: rgba(16, 185, 129, 0.1); color: #059669; border: 1px dashed rgba(16, 185, 129, 0.3);">+ Recommended: Kubernetes</span>
- </div>
- </div>
- </div>
- </div>
- </div>
- </section>
-
- <!-- Course Completion Verification & Public Portfolio Builder -->
- <section class="academic-settings-card" style="margin-top: 1.25rem;" aria-label="Course Verification and Portfolio">
- <h2 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.35rem;">Verify Course Completion &amp; Update Public Portfolio</h2>
- <p style="font-size: 0.86rem; color: var(--color-muted-foreground); margin-bottom: 1rem;">Submit an official certificate link (e.g. <code>coursera.org/verify/...</code>) or a GitHub project URL to verify progress and refresh your dynamic CV summary.</p>
- <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.75rem; margin-bottom: 0.85rem;">
- <select id="verify-method-select" style="padding: 0.6rem 0.75rem; border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-foreground);">
- <option value="certificate_url">Certificate URL (Coursera / edX / CS50)</option>
- <option value="github_project">GitHub Project Repository URL</option>
- </select>
- <input id="verify-evidence-input" type="url" placeholder="https://coursera.org/verify/..." style="padding: 0.6rem 0.75rem; border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-foreground);">
- <button type="button" class="btn btn-primary" onclick="submitCourseVerification()">Verify &amp; Sync Portfolio</button>
- </div>
- <div id="verify-status-msg" style="font-size: 0.84rem; font-weight: 600; margin-bottom: 0.65rem;"></div>
- <div id="dynamic-portfolio-preview" style="padding: 0.85rem 1rem; border-radius: 12px; background: var(--color-muted); font-size: 0.85rem; line-height: 1.5;">
- Dynamic Portfolio Summary: Ready to sync verified courses and skills.
- </div>
- </section>
- </div>
-
- <div id="student-tab-opportunities" class="student-tab-panel">
- <!-- Applied Opportunities & Recruitment Tracker Pipeline -->
- <section class="pipeline-section">
- <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
- <div>
- <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--color-foreground);">Application Status & Pipeline Tracker</h2>
- <p style="font-size: 0.88rem; color: var(--color-muted-foreground);">Real-time review updates from corporate partners on your submitted applications:</p>
- </div>
- <span class="status-chip status-shortlisted">4 Active Submissions</span>
- </div>
-
- <div class="pipeline-grid">
- <!-- Application 1 -->
- <article class="pipeline-card tilt-target">
- <div>
- <div class="pipeline-card-header">
- <div>
- <span class="pipeline-company">Vodafone Intelligent Solutions</span>
- <h3 class="pipeline-role">Cloud & DevOps Summer Internship</h3>
- </div>
- <span class="status-chip status-shortlisted">Shortlisted</span>
- </div>
- <p style="font-size: 0.82rem; color: var(--color-muted-foreground); margin: 0.5rem 0;">Smart Village · 8-12 weeks · Applied on Nov 12, 2026</p>
- </div>
- <div>
- <div class="pipeline-progress-steps">
- <span class="progress-step-dot completed" title="1. Applied"></span>
- <span class="progress-step-dot active" title="2. Shortlisted"></span>
- <span class="progress-step-dot" title="3. Interview"></span>
- <span class="progress-step-dot" title="4. Decision"></span>
- </div>
- <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--color-muted-foreground); margin-top: 0.4rem;">
- <span>Applied</span>
- <strong style="color: #2563EB;">Shortlisted</strong>
- <span>Interview</span>
- <span>Offer</span>
- </div>
- </div>
- </article>
-
- <!-- Application 2 -->
- <article class="pipeline-card tilt-target">
- <div>
- <div class="pipeline-card-header">
- <div>
- <span class="pipeline-company">ITIDA & ITI Egypt</span>
- <h3 class="pipeline-role">Full-Stack Web & AI Graduation Track</h3>
- </div>
- <span class="status-chip status-interview">Interview Scheduled</span>
- </div>
- <p style="font-size: 0.82rem; color: var(--color-muted-foreground); margin: 0.5rem 0;">Cairo Tech Hub · Technical Defense scheduled for Nov 28</p>
- </div>
- <div>
- <div class="pipeline-progress-steps">
- <span class="progress-step-dot completed" title="1. Applied"></span>
- <span class="progress-step-dot completed" title="2. Shortlisted"></span>
- <span class="progress-step-dot active" title="3. Interview"></span>
- <span class="progress-step-dot" title="4. Decision"></span>
- </div>
- <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--color-muted-foreground); margin-top: 0.4rem;">
- <span>Applied</span>
- <span>Shortlisted</span>
- <strong style="color: #7C3AED;">Interview</strong>
- <span>Offer</span>
- </div>
- </div>
- </article>
-
- <!-- Application 3 -->
- <article class="pipeline-card tilt-target">
- <div>
- <div class="pipeline-card-header">
- <div>
- <span class="pipeline-company">Siemens Advanta</span>
- <h3 class="pipeline-role">Embedded IoT & Robotics Engineering</h3>
- </div>
- <span class="status-chip status-under-review">Under Review</span>
- </div>
- <p style="font-size: 0.82rem; color: var(--color-muted-foreground); margin: 0.5rem 0;">Siemens R&D Center · Initial screening in progress</p>
- </div>
- <div>
- <div class="pipeline-progress-steps">
- <span class="progress-step-dot active" title="1. Applied"></span>
- <span class="progress-step-dot" title="2. Shortlisted"></span>
- <span class="progress-step-dot" title="3. Interview"></span>
- <span class="progress-step-dot" title="4. Decision"></span>
- </div>
- <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--color-muted-foreground); margin-top: 0.4rem;">
- <strong style="color: #D97706;">Reviewing</strong>
- <span>Shortlisted</span>
- <span>Interview</span>
- <span>Offer</span>
- </div>
- </div>
- </article>
-
- <!-- Application 4 -->
- <article class="pipeline-card tilt-target">
- <div>
- <div class="pipeline-card-header">
- <div>
- <span class="pipeline-company">PwC Middle East</span>
- <h3 class="pipeline-role">FinTech & Valuation Analytics</h3>
- </div>
- <span class="status-chip status-offered">Offer Extended</span>
- </div>
- <p style="font-size: 0.82rem; color: var(--color-muted-foreground); margin: 0.5rem 0;">New Cairo Office · Formal offer letter issued</p>
- </div>
- <div>
- <div class="pipeline-progress-steps">
- <span class="progress-step-dot completed" title="1. Applied"></span>
- <span class="progress-step-dot completed" title="2. Shortlisted"></span>
- <span class="progress-step-dot completed" title="3. Interview"></span>
- <span class="progress-step-dot active" title="4. Offer"></span>
- </div>
- <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--color-muted-foreground); margin-top: 0.4rem;">
- <span>Applied</span>
- <span>Shortlisted</span>
- <span>Interview</span>
- <strong style="color: #059669;">Accepted</strong>
- </div>
- </div>
- </article>
- </div>
- </section>
-
- <!-- Live Corporate Opportunities (Fed by opportunities.js with Deadlines) -->
- <section id="active-opportunities" style="margin-bottom: 3rem;">
- <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
- <div>
- <h2 style="font-size: 1.35rem; font-weight: 700;" data-i18n="activeOppsHeading">Active Internships & Training Courses</h2>
- <p style="font-size: 0.88rem; color: var(--color-muted-foreground);" data-i18n="activeOppsSub">Accredited directly by corporate partners with real-time application countdown timers:</p>
- </div>
- </div>
- <div class="opportunities-grid" id="opportunities-catalog-container"></div>
- </section>
- </div>
-
- <div id="student-tab-profile" class="student-tab-panel">
- <section class="academic-settings-card">
- <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.35rem;">Profile &amp; Avatar Settings</h2>
- <p style="font-size: 0.88rem; color: var(--color-muted-foreground); margin-bottom: 1.25rem;">Update your profile photo, personal details, and academic specialization.</p>
- <div style="display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1.25rem; flex-wrap: wrap;">
- <div class="profile-avatar-preview" id="student-avatar-preview">S</div>
- <div>
- <label for="student-avatar-input" class="btn btn-secondary" style="cursor: pointer; display: inline-block; font-size: 0.85rem;">Upload Profile Photo</label>
- <input type="file" id="student-avatar-input" accept="image/*" style="display: none;" onchange="handleAvatarUpload(this)">
- <p style="font-size: 0.78rem; color: var(--color-muted-foreground); margin-top: 0.4rem;">PNG or JPG · Saved locally to your profile</p>
- </div>
- </div>
- <div class="settings-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 1rem;">
- <div class="form-group" style="margin-bottom: 0;">
- <label for="profile-edit-name">Full Name:</label>
- <input type="text" id="profile-edit-name" class="form-control" placeholder="Your full name">
- </div>
- <div class="form-group" style="margin-bottom: 0;">
- <label for="profile-edit-bio">Career Goal / Bio:</label>
- <input type="text" id="profile-edit-bio" class="form-control" placeholder="e.g., AI &amp; Cloud Track Student">
- </div>
- </div>
- <button type="button" class="btn btn-primary" onclick="saveStudentProfileDetails()">Save Profile Details</button>
- </section>
- </div>
- </div>
- </div>
- </main>
-
- <footer class="footer" data-i18n="footerRights">© 2026 HuntYourTrack · Damanhour University. All rights reserved.</footer>
- </div>
-
- <!-- Scripts -->
- <script src="../js/i18n.js"></script>
- <script src="../js/opportunities.js"></script>
- <script src="../js/ocean-background.js"></script>
- <script src="../js/components.js"></script>
- <script>
- // Server-verified student session and localized faculty data
- let currentStudent = null;
-
- function applyStudentSession(user) {
- currentStudent = user || null;
- renderStudentIdentity();
- updateStudentLabels();
- restoreStudentFacultySelection();
- refreshStudentSetupGate();
- try {
-     const email = ((currentStudent && currentStudent.email) || 'student').toLowerCase();
-     const savedAvatar = localStorage.getItem('hyt_avatar_' + email);
-     renderStudentAvatar(savedAvatar || '');
-     const nameInput = document.getElementById('profile-edit-name');
-     if (nameInput && currentStudent && currentStudent.name) nameInput.value = currentStudent.name;
-     const bioInput = document.getElementById('profile-edit-bio');
-     const savedBio = localStorage.getItem('hyt_student_bio_' + email);
-     if (bioInput && savedBio) bioInput.value = savedBio;
-
-     const cvFilename = localStorage.getItem('hyt_cv_filename');
-     const cvFilesize = localStorage.getItem('hyt_cv_filesize');
-     const cvDetails = document.getElementById('cv-file-details');
-     const cvStatus = document.getElementById('cv-status-text');
-     if (cvFilename && cvDetails) {
-         cvDetails.style.display = 'flex';
-         cvDetails.innerHTML = `<span>📄 <strong>${escapeNavHtml(cvFilename)}</strong> (${cvFilesize || 'Verified'})</span> <span style="color:#059669; font-weight:600;">✓ ATS Matched &amp; Active</span>`;
-         if (cvStatus) cvStatus.innerHTML = "Resume verified! Skill match: 96% with partner companies.";
-     }
- } catch (e) {}
- initCvDropZone();
- updateDynamicStudentStats();
- }
-
- function initCvDropZone() {
-     const dropZone = document.getElementById('cv-drop-zone');
-     if (!dropZone || dropZone._dndInit) return;
-     dropZone._dndInit = true;
-     ['dragenter', 'dragover'].forEach(eventName => {
-         dropZone.addEventListener(eventName, (e) => {
-             e.preventDefault();
-             e.stopPropagation();
-             dropZone.style.borderColor = 'var(--color-primary)';
-             dropZone.style.background = 'rgba(2, 132, 199, 0.08)';
-         });
-     });
-     ['dragleave', 'drop'].forEach(eventName => {
-         dropZone.addEventListener(eventName, (e) => {
-             e.preventDefault();
-             e.stopPropagation();
-             dropZone.style.borderColor = '';
-             dropZone.style.background = '';
-         });
-     });
-     dropZone.addEventListener('drop', (e) => {
-         const files = e.dataTransfer && e.dataTransfer.files;
-         if (files && files.length > 0) {
-             processCvFile(files[0]);
-         }
-     });
- }
-
- function renderStudentIdentity() {
- const displayName = currentStudent
- ? (currentStudent.name || currentStudent.email || 'Student')
- : 'Student';
- const userDisplay = document.getElementById('user-display');
- const mobileDisplay = document.getElementById('mobile-user-display');
- if (userDisplay) {
- userDisplay.removeAttribute('data-i18n');
- userDisplay.textContent = displayName;
- }
- if (mobileDisplay) {
- mobileDisplay.removeAttribute('data-i18n');
- mobileDisplay.textContent = displayName;
- }
- }
-
- // Faculty department mapping
-     const FACULTY_DEPTS = {
+  <script src="../js/i18n.js"></script>
+  <script src="../js/catalog-store.js"></script>
+  <script src="../js/opportunities.js"></script>
+  <script src="../js/workspace-dock.js"></script>
+  <script src="../js/components.js"></script>
+  <script>
+    (function () {
+      const ROADMAPS = {
         computers: [
-            { val: "cs", label: "Computer Science (CS)" },
-            { val: "ai", label: "Artificial Intelligence (AI)" },
-            { val: "is", label: "Information Systems (IS)" },
-            { val: "it", label: "Information Technology (IT)" },
-            { val: "cyber", label: "Cybersecurity" }
+          { title: 'CS & Python Foundations', detail: 'Data structures, algorithms, Git workflows, and clean REST APIs.' },
+          { title: 'AI, Machine Learning & Cloud', detail: 'Applied ML pipelines, Docker containers, and cloud deployment.' },
+          { title: 'Industry Internship & Capstone', detail: 'Complete a verified capstone project and apply to Egypt/Global tech internships.' }
         ],
         engineering: [
-            { val: "cce", label: "Computer & Control Engineering" },
-            { val: "comm", label: "Electronics & Communications Eng" },
-            { val: "mecha", label: "Mechatronics Engineering" }
+          { title: 'CAD, Simulation & Core Systems', detail: 'AutoCAD, SolidWorks, MATLAB, and embedded hardware prototyping.' },
+          { title: 'Industrial Automation & Energy', detail: 'PLC control, renewable power systems, and lean manufacturing.' },
+          { title: 'Field Training & Accreditation', detail: 'Site internship with engineering firms and safety certification.' }
         ],
         commerce: [
-            { val: "mis", label: "Management Info Systems (MIS)" },
-            { val: "fintech", label: "Financial Technology (FinTech)" },
-            { val: "analytics", label: "Business Analytics" }
+          { title: 'Financial Accounting & Excel Modeling', detail: 'Corporate valuation, IFRS reporting, and Power BI dashboards.' },
+          { title: 'FinTech, Marketing & Strategy', detail: 'Digital growth analytics, capital markets, and ERP workflows.' },
+          { title: 'Banking & Consulting Internship', detail: 'Summer analyst tracks across commercial banks and consulting teams.' }
         ],
         law: [
-            { val: "cyberlaw", label: "Digital Law & Cybercrime" },
-            { val: "techip", label: "Tech Intellectual Property Law" }
+          { title: 'Corporate & Commercial Law', detail: 'Contract drafting, governance frameworks, and compliance standards.' },
+          { title: 'Arbitration, IP & Tech Regulation', detail: 'International arbitration, data privacy, and intellectual property.' },
+          { title: 'Legal Clinic & Firm Training', detail: 'Practical moot court briefs and corporate legal department internships.' }
         ]
-    };
+      };
 
- function updateStudentLabels() {
- const welcomeHeading = document.getElementById('welcome-heading');
- const displayName = currentStudent
- ? (currentStudent.name || currentStudent.email || 'Student')
- : 'Student';
- if (welcomeHeading) {
- welcomeHeading.removeAttribute('data-i18n');
- welcomeHeading.textContent = "Welcome back, " + displayName + "!";
- }
- renderStudentIdentity();
- const facSelect = document.getElementById('student-faculty-select');
- if (facSelect) onStudentFacultyChange(facSelect.value);
- }
+      let currentUser = null;
+      let pendingAvatarUrl = '';
 
- function onStudentFacultyChange(fac) {
- const deptSelect = document.getElementById('student-dept-select');
- const depts = FACULTY_DEPTS[fac] || FACULTY_DEPTS.computers;
- const currentVal = deptSelect.value;
- deptSelect.innerHTML = depts.map(d => '<option value="' + d.val + '" ' + (d.val === currentVal ? "selected" : "") + ">" + d.label + "</option>").join("");
- }
+      function cvDismissKey(email) {
+        return `hyt_cv_dismissed_${String(email || 'guest').trim().toLowerCase()}`;
+      }
 
- updateStudentLabels();
- window.addEventListener('hyt:langChanged', updateStudentLabels);
- if (window.HYT_AUTH_READY) {
- window.HYT_AUTH_READY.then(applyStudentSession);
- } else {
- document.addEventListener('hyt:session-ready', (event) => applyStudentSession(event.detail));
- }
+      function renderAtsKeywords(skills) {
+        const listEl = document.getElementById('ats-keywords-list');
+        if (!listEl) return;
+        const list = (skills && skills.length) ? skills : ['Python', 'SQL', 'Problem Solving', 'Git', 'REST APIs'];
+        listEl.innerHTML = list.map((s) => `<span class="hyt-skill-pill">${s}</span>`).join('');
+      }
 
- function saveStudentFacultySelection() {
- const fac = document.getElementById('student-faculty-select').value;
- const dept = document.getElementById('student-dept-select').value;
- try {
-     sessionStorage.setItem('hyt_student_faculty', fac);
-     sessionStorage.setItem('hyt_student_dept', dept);
-     const email = ((currentStudent && currentStudent.email) || 'student').toLowerCase();
-     localStorage.setItem('hyt_student_configured_' + email, 'true');
- } catch (err) {}
- refreshStudentSetupGate();
- showStudentToast("Academic specialization updated successfully! Compatible tracks aligned", "success");
- }
+      function renderRoadmap(facultyKey) {
+        const listEl = document.getElementById('student-roadmap-list');
+        if (!listEl) return;
+        const steps = ROADMAPS[facultyKey] || ROADMAPS.computers;
+        listEl.innerHTML = steps.map((step, idx) => `
+          <div class="hyt-milestone-item">
+            <span class="hyt-milestone-step">${idx + 1}</span>
+            <div>
+              <div style="font-weight:700;">${step.title}</div>
+              <div class="text-muted" style="font-size:0.88rem;margin-top:0.2rem;">${step.detail}</div>
+            </div>
+          </div>
+        `).join('');
+      }
 
- function restoreStudentFacultySelection() {
- let savedFac, savedDept;
- try {
-     savedFac = sessionStorage.getItem('hyt_student_faculty');
-     savedDept = sessionStorage.getItem('hyt_student_dept');
- } catch (err) {}
- if (!savedFac && currentStudent && currentStudent.faculty) {
-     savedFac = currentStudent.faculty;
- }
- const facSelect = document.getElementById('student-faculty-select');
- if (facSelect && savedFac && facSelect.querySelector('option[value="' + savedFac + '"]')) {
-     facSelect.value = savedFac;
-     onStudentFacultyChange(savedFac);
-     const deptSelect = document.getElementById('student-dept-select');
-     if (deptSelect && savedDept && deptSelect.querySelector('option[value="' + savedDept + '"]')) {
-         deptSelect.value = savedDept;
-     }
- }
- }
+      function renderRecommended() {
+        const grid = document.getElementById('student-recommended-grid');
+        if (!grid || !window.HYT_CATALOG || !window.HYT_CARDS) return;
+        const courses = (window.HYT_CATALOG.getAllCourses() || []).slice(0, 4);
+        const opps = (window.HYT_CATALOG.getAllOpportunities() || []).slice(0, 2);
+        const cards = [
+          ...courses.map((c) => window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true })),
+          ...opps.map((o) => window.HYT_CARDS.renderUnifiedCard(o, 'opportunity', { inPages: true }))
+        ];
+        grid.innerHTML = cards.join('') || '<p class="text-muted">Catalog is loading...</p>';
+        if (window.HYT_CARDS.startLiveTimers) window.HYT_CARDS.startLiveTimers();
+      }
 
- function escapeNavHtml(str) {
-     return String(str || '').replace(/[&<>'"]/g, tag => ({
-         '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-     }[tag] || tag));
- }
+      function renderSavedAndApps() {
+        const savedGrid = document.getElementById('student-saved-grid');
+        const appsEl = document.getElementById('student-applications-list');
+        if (!window.HYT_CATALOG) return;
+        const favObj = window.HYT_CATALOG.getFavorites ? window.HYT_CATALOG.getFavorites() : { courses: [], opportunities: [] };
+        const favCourses = Array.isArray(favObj && favObj.courses) ? favObj.courses : [];
+        const favOpps = Array.isArray(favObj && favObj.opportunities) ? favObj.opportunities : [];
+        const courses = window.HYT_CATALOG.getAllCourses ? window.HYT_CATALOG.getAllCourses() : [];
+        const opps = window.HYT_CATALOG.getAllOpportunities ? window.HYT_CATALOG.getAllOpportunities() : [];
 
- function formatCvBytes(bytes) {
-     if (!bytes || bytes === 0) return '0 B';
-     const k = 1024;
-     const sizes = ['B', 'KB', 'MB', 'GB'];
-     const i = Math.floor(Math.log(bytes) / Math.log(k));
-     return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
- }
+        const matched = [
+          ...favCourses.map((id) => {
+            const item = courses.find((c) => String(c.id) === String(id));
+            return item ? window.HYT_CARDS.renderUnifiedCard(item, 'course', { inPages: true }) : '';
+          }),
+          ...favOpps.map((id) => {
+            const item = opps.find((o) => String(o.id) === String(id));
+            return item ? window.HYT_CARDS.renderUnifiedCard(item, 'opportunity', { inPages: true }) : '';
+          })
+        ].filter(Boolean);
 
- function handleRealCvSelected(input) {
-     const file = input && input.files && input.files[0];
-     if (file) {
-         processCvFile(file);
-     }
- }
- window.handleRealCvSelected = handleRealCvSelected;
+        if (savedGrid) {
+          savedGrid.innerHTML = matched.join('') || '<p class="text-muted">No saved courses or internships yet. Click the star icon on any card to save it here.</p>';
+        }
 
- function processCvFile(file) {
-     const status = document.getElementById('cv-status-text');
-     const details = document.getElementById('cv-file-details');
-     
-     if (status) status.innerHTML = "Scanning and parsing " + escapeNavHtml(file.name) + " via AI matching algorithm...";
-     if (details) {
-         details.style.display = 'flex';
-         details.innerHTML = `<span>📄 <strong>${escapeNavHtml(file.name)}</strong> (${formatCvBytes(file.size)})</span> <span style="color:#059669; font-weight:600;">✓ Parsing...</span>`;
-     }
+        let apps = [];
+        try { apps = JSON.parse(localStorage.getItem('hyt_student_applications_v1') || '[]'); } catch { apps = []; }
+        if (appsEl) {
+          appsEl.innerHTML = apps.length
+            ? apps.map((a) => `<div class="hyt-milestone-item"><div><strong>${a.title || 'Opportunity'}</strong><div class="text-muted" style="font-size:0.84rem;">${a.company || 'Partner'} · Status: ${a.status || 'Submitted'}</div></div></div>`).join('')
+            : '<p class="text-muted">No internship applications submitted yet.</p>';
+        }
 
-     setTimeout(() => {
-         if (status) status.innerHTML = "Resume uploaded successfully! Skill match: 96% with partner companies.";
-         if (details) {
-             details.innerHTML = `<span>📄 <strong>${escapeNavHtml(file.name)}</strong> (${formatCvBytes(file.size)})</span> <span style="color:#059669; font-weight:600;">✓ ATS Matched &amp; Active</span>`;
-         }
-         try {
-             const email = ((currentStudent && currentStudent.email) || 'student').toLowerCase();
-             localStorage.setItem('hyt_student_configured_' + email, 'true');
-             localStorage.setItem('hyt_cv_uploaded', 'true');
-             localStorage.setItem('hyt_cv_filename', file.name);
-             localStorage.setItem('hyt_cv_filesize', formatCvBytes(file.size));
-         } catch (e) {}
-         updateDynamicStudentStats();
-         refreshStudentSetupGate();
-         showStudentToast("Skills extracted and matched with active internship opportunities!", "success");
-     }, 600);
- }
- window.processCvFile = processCvFile;
+        const savedCountEl = document.getElementById('kpi-saved-count');
+        const appCountEl = document.getElementById('kpi-applied-count');
+        if (savedCountEl) savedCountEl.textContent = String(favCourses.length + favOpps.length);
+        if (appCountEl) appCountEl.textContent = String(apps.length);
+      }
 
- function onCvZoneClicked() {
-     const fileInput = document.getElementById('real-cv-input');
-     if (fileInput) {
-         try {
-             fileInput.click();
-         } catch (e) {}
-     }
-     simulateCvUpload();
- }
- window.onCvZoneClicked = onCvZoneClicked;
+      function syncSettingsForm(user) {
+        if (!user) return;
+        document.getElementById('student-welcome-heading').textContent = `Welcome back, ${user.name || 'Student'}`;
+        document.getElementById('settings-name').value = user.name || '';
+        document.getElementById('settings-email').value = user.email || '';
+        document.getElementById('settings-faculty').value = user.faculty || 'computers';
+        document.getElementById('settings-department').value = user.department || '';
+        document.getElementById('settings-bio').value = user.bio || '';
+        document.getElementById('student-faculty-select').value = user.faculty || 'computers';
+        document.getElementById('student-dept-input').value = user.department || '';
+        pendingAvatarUrl = user.avatarUrl || '';
 
- function simulateCvUpload() {
-     const status = document.getElementById('cv-status-text');
-     const details = document.getElementById('cv-file-details');
-     if (status) status.innerHTML = "Scanning and parsing resume via AI matching algorithm...";
-     setTimeout(() => {
-         if (status) status.innerHTML = "Resume uploaded successfully! Skill match: 96% with partner companies.";
-         if (details) {
-             details.style.display = 'flex';
-             details.innerHTML = `<span>📄 <strong>Student_Resume_2026.pdf</strong> (142 KB)</span> <span style="color:#059669; font-weight:600;">✓ ATS Matched &amp; Active</span>`;
-         }
-         try {
-             const email = ((currentStudent && currentStudent.email) || 'student').toLowerCase();
-             localStorage.setItem('hyt_student_configured_' + email, 'true');
-             localStorage.setItem('hyt_cv_uploaded', 'true');
-             localStorage.setItem('hyt_cv_filename', 'Student_Resume_2026.pdf');
-             localStorage.setItem('hyt_cv_filesize', '142 KB');
-         } catch (e) {}
-         updateDynamicStudentStats();
-         refreshStudentSetupGate();
-         showStudentToast("Skills extracted and matched with active internship opportunities!", "success");
-     }, 600);
- }
- window.simulateCvUpload = simulateCvUpload;
+        const preview = document.getElementById('settings-avatar-preview');
+        if (preview) {
+          if (pendingAvatarUrl) {
+            preview.innerHTML = `<img src="${pendingAvatarUrl}" alt="Profile avatar" style="width:100%;height:100%;object-fit:cover;" />`;
+          } else {
+            const initials = String(user.name || 'ST').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+            preview.textContent = initials || 'ST';
+          }
+        }
+        renderRoadmap(user.faculty || 'computers');
+      }
 
- function updateDynamicStudentStats() {
-     const matchVal = document.getElementById('stat-match-val');
-     const appsVal = document.getElementById('stat-apps-val');
-     const milestonesVal = document.getElementById('stat-milestones-val');
-     const atsVal = document.getElementById('stat-ats-val');
-     const atsSub = document.getElementById('stat-ats-sub');
-     const email = ((currentStudent && currentStudent.email) || 'student').toLowerCase();
-     
-     let isCvUploaded = false;
-     try {
-         isCvUploaded = localStorage.getItem('hyt_cv_uploaded') === 'true';
-     } catch (e) {}
+      async function submitCourseVerification() {
+        const method = document.getElementById('verify-method-select')?.value || 'certificate_url';
+        const url = (document.getElementById('verify-evidence-input')?.value || '').trim();
+        const statusEl = document.getElementById('verify-status-msg');
+        const previewEl = document.getElementById('dynamic-portfolio-preview');
+        if (!url) {
+          if (statusEl) { statusEl.textContent = 'Please enter a certificate or GitHub repository URL.'; statusEl.style.color = '#DC2626'; }
+          return;
+        }
+        const res = await window.HYT_API.verifyCourseCompletion('course-ai-02', { verificationType: method, evidenceUrl: url });
+        if (statusEl) {
+          statusEl.textContent = res.message || (res.verified ? 'Verified!' : 'Verification failed.');
+          statusEl.style.color = res.verified ? '#059669' : '#DC2626';
+        }
+        if (res.verified) {
+          const verifiedEl = document.getElementById('kpi-verified-count');
+          if (verifiedEl) verifiedEl.textContent = String(Number(verifiedEl.textContent || '0') + 1);
+          if (previewEl) {
+            const cvRes = await window.HYT_API.generateDynamicCv({
+              name: (currentUser && currentUser.name) || 'Student Candidate',
+              faculty: (currentUser && currentUser.faculty) || 'Computing & AI',
+              track: 'ai-deeplearning',
+              skills: ['Python', 'Machine Learning', 'Docker'],
+              completedCourses: ['course-ai-02']
+            });
+            if (cvRes && cvRes.cv) {
+              previewEl.textContent = `Verified Portfolio (${cvRes.poweredBy}): ${cvRes.cv.summary}`;
+            }
+          }
+        }
+      }
 
-     let appsCount = 0;
-     try {
-         const apps = JSON.parse(localStorage.getItem('hyt_student_applications') || '[]');
-         appsCount = Array.isArray(apps) ? apps.length : 0;
-     } catch (e) {}
+      document.addEventListener('DOMContentLoaded', async () => {
+        window.HYT_WORKSPACE_INIT({
+          role: 'student',
+          defaultSection: 'overview',
+          items: [
+            { id: 'overview', label: 'Overview', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>' },
+            { id: 'roadmap', label: 'My Roadmap', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>' },
+            { id: 'cv', label: 'CV & Certificates', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>' },
+            { id: 'saved', label: 'Saved & Applications', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' },
+            { id: 'settings', label: 'Profile Settings', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>' }
+          ],
+          onSelect: (sectionId) => {
+            if (sectionId === 'saved') renderSavedAndApps();
+          }
+        });
 
-     if (isCvUploaded || email === 'student@damanhour.edu.eg') {
-         if (matchVal) matchVal.textContent = '94%';
-         if (appsVal) appsVal.textContent = appsCount > 0 ? String(appsCount) : '2';
-         if (milestonesVal) milestonesVal.textContent = '8 / 12';
-         if (atsVal) atsVal.textContent = '92/100';
-         if (atsSub) atsSub.textContent = 'Top 5% in Faculty of Computers & AI';
-     } else {
-         if (matchVal) matchVal.textContent = 'Pending';
-         if (appsVal) appsVal.textContent = String(appsCount);
-         if (milestonesVal) milestonesVal.textContent = '0 / 12';
-         if (atsVal) atsVal.textContent = '--';
-         if (atsSub) atsSub.textContent = 'Upload resume to calculate ATS score';
-     }
- }
+        currentUser = await window.HYT_API.me();
+        syncSettingsForm(currentUser);
+        if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.syncUserCluster) {
+          window.HYT_WORKSPACE.syncUserCluster(currentUser);
+        }
 
- function switchStudentTab(tabId, btn) {
- document.querySelectorAll('.student-tab-panel').forEach(p => p.classList.remove('active'));
- document.querySelectorAll('.student-tab-btn').forEach(b => b.classList.remove('active'));
- const panel = document.getElementById('student-tab-' + tabId);
- if (panel) panel.classList.add('active');
- if (btn) btn.classList.add('active');
- }
- window.switchStudentTab = switchStudentTab;
+        if (currentUser && localStorage.getItem(cvDismissKey(currentUser.email)) === '1') {
+          const banner = document.getElementById('optional-cv-banner');
+          if (banner) banner.style.display = 'none';
+        }
 
- function refreshStudentSetupGate() {
- const gate = document.getElementById('student-setup-gate');
- const roadmap = document.querySelector('.roadmap-card');
- const stats = document.querySelector('.stats-grid');
- const email = ((currentStudent && currentStudent.email) || '').toLowerCase();
- let configured = email === 'student@damanhour.edu.eg';
- try {
-     if (localStorage.getItem('hyt_cv_uploaded') === 'true' || localStorage.getItem('hyt_student_configured_' + email) === 'true' || sessionStorage.getItem('hyt_student_faculty')) {
-         configured = true;
-     }
- } catch (e) {}
- if (gate) gate.style.display = configured ? 'none' : 'block';
- if (roadmap) roadmap.style.display = configured ? 'block' : 'none';
- if (stats) stats.style.display = configured ? 'grid' : 'none';
- updateDynamicStudentStats();
- }
+        renderAtsKeywords([]);
+        if (window.HYT_CATALOG && window.HYT_CATALOG.syncCatalog) {
+          await window.HYT_CATALOG.syncCatalog();
+        }
+        renderRecommended();
+        renderSavedAndApps();
 
- function handleAvatarUpload(input) {
- const file = input && input.files && input.files[0];
- if (!file) return;
- const reader = new FileReader();
- reader.onload = function (ev) {
-     const dataUrl = ev.target && ev.target.result;
-     if (!dataUrl) return;
-     try {
-         const key = 'hyt_avatar_' + ((currentStudent && currentStudent.email) || 'student').toLowerCase();
-         localStorage.setItem(key, dataUrl);
-     } catch (e) {}
-     renderStudentAvatar(dataUrl);
-     showStudentToast('Profile photo updated!', 'success');
- };
- reader.readAsDataURL(file);
- }
- window.handleAvatarUpload = handleAvatarUpload;
+        document.getElementById('open-cv-tab-btn').addEventListener('click', () => {
+          window.HYT_WORKSPACE.select('cv');
+        });
+        const dismissCv = () => {
+          if (currentUser) localStorage.setItem(cvDismissKey(currentUser.email), '1');
+          const banner = document.getElementById('optional-cv-banner');
+          if (banner) banner.style.display = 'none';
+        };
+        document.getElementById('skip-cv-banner-btn').addEventListener('click', dismissCv);
+        document.getElementById('skip-cv-card-btn').addEventListener('click', () => {
+          dismissCv();
+          window.HYT_WORKSPACE.select('overview');
+        });
 
- function renderStudentAvatar(dataUrl) {
- const preview = document.getElementById('student-avatar-preview');
- const navBadge = document.getElementById('user-avatar-badge');
- const mobileBadge = document.getElementById('mobile-user-avatar-badge');
- const initial = ((currentStudent && currentStudent.name) || 'S').charAt(0).toUpperCase();
+        document.getElementById('student-faculty-select').addEventListener('change', (e) => {
+          renderRoadmap(e.target.value);
+        });
 
- if (dataUrl) {
-     const imgHtml = `<img src="${dataUrl}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
-     if (preview) preview.innerHTML = imgHtml;
-     if (navBadge) navBadge.innerHTML = imgHtml;
-     if (mobileBadge) mobileBadge.innerHTML = imgHtml;
- } else {
-     if (preview) preview.textContent = initial;
-     if (navBadge) navBadge.textContent = initial;
-     if (mobileBadge) mobileBadge.textContent = initial;
- }
- }
+        document.getElementById('cv-file-input').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          document.getElementById('ats-score-label').textContent = '88%';
+          document.getElementById('kpi-ats-score').textContent = '88%';
+          renderAtsKeywords(['Python', 'React', 'SQL', 'Docker', 'Git', 'Machine Learning']);
+        });
 
- function saveStudentProfileDetails() {
- const nameInput = document.getElementById('profile-edit-name');
- const bioInput = document.getElementById('profile-edit-bio');
- const newName = nameInput ? nameInput.value.trim() : '';
- const newBio = bioInput ? bioInput.value.trim() : '';
- if (newName && currentStudent) {
-     currentStudent.name = newName;
-     try {
-         sessionStorage.setItem('hyt_mock_user', JSON.stringify(currentStudent));
-     } catch (e) {}
-     updateStudentLabels();
- }
- try {
-     const email = ((currentStudent && currentStudent.email) || 'student').toLowerCase();
-     localStorage.setItem('hyt_student_configured_' + email, 'true');
-     if (newBio) localStorage.setItem('hyt_student_bio_' + email, newBio);
- } catch (e) {}
- refreshStudentSetupGate();
- showStudentToast('Profile details saved!', 'success');
- }
- window.saveStudentProfileDetails = saveStudentProfileDetails;
+        document.getElementById('submit-verify-btn').addEventListener('click', submitCourseVerification);
 
- function toggleStudentDrawer() {
- const drawer = document.getElementById('student-mobile-drawer');
- if (drawer) drawer.classList.toggle('open');
- }
+        document.getElementById('settings-avatar-file').addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file || !window.HYT_WORKSPACE || !window.HYT_WORKSPACE.compressAvatarFile) return;
+          pendingAvatarUrl = await window.HYT_WORKSPACE.compressAvatarFile(file);
+          const preview = document.getElementById('settings-avatar-preview');
+          if (preview && pendingAvatarUrl) {
+            preview.innerHTML = `<img src="${pendingAvatarUrl}" alt="Profile avatar" style="width:100%;height:100%;object-fit:cover;" />`;
+          }
+        });
 
- function closeStudentDrawer() {
- const drawer = document.getElementById('student-mobile-drawer');
- if (drawer) drawer.classList.remove('open');
- }
-
- function handleStudentLogout(e) {
- if (window.hytSignOut) {
- window.hytSignOut(e);
- } else {
- if (window.HYT_API && typeof window.HYT_API.logout === 'function') {
-     window.HYT_API.logout();
- }
- try {
-     sessionStorage.removeItem('hyt_token');
-     sessionStorage.removeItem('hyt_student_faculty');
-     sessionStorage.removeItem('hyt_student_dept');
- } catch (err) {}
- window.HYT_SESSION = null;
- const savedTheme = localStorage.getItem('hyt_theme') || 'dark';
- const savedLang = localStorage.getItem('hyt_lang') || 'en';
- ['user', 'role', 'user_role', 'user_name', 'user_email', 'faculty', 'department', 'auth_token', 'hyt_auth', 'hyt_user'].forEach((k) => localStorage.removeItem(k));
- localStorage.setItem('hyt_theme', savedTheme);
- localStorage.setItem('hyt_lang', savedLang);
- window.location.href = 'auth.html';
- }
- }
-
- function showStudentToast(msg, type = 'success') {
- if (window.showToast) window.showToast(msg, type);
- else alert(msg);
- }
-
- // Dynamic Theme Palette Controls
- function toggleThemeDropdown(e) {
- if (e) e.stopPropagation();
- const menu = document.getElementById('theme-dropdown-menu');
- if (menu) menu.classList.toggle('show');
- }
- window.toggleThemeDropdown = toggleThemeDropdown;
-
- function setAppTheme(theme) {
- if (window.setHytTheme) window.setHytTheme(theme);
- const menu = document.getElementById('theme-dropdown-menu');
- if (menu) menu.classList.remove('show');
- }
- window.setAppTheme = setAppTheme;
-
- document.addEventListener('click', (e) => {
- const themeMenu = document.getElementById('theme-dropdown-menu');
- if (themeMenu && !e.target.closest('#theme-dropdown-wrapper')) {
- themeMenu.classList.remove('show');
- }
- });
-
- document.getElementById('logout-btn').addEventListener('click', handleStudentLogout);
-
- async function submitCourseVerification() {
-     const method = document.getElementById('verify-method-select')?.value || 'certificate_url';
-     const url = (document.getElementById('verify-evidence-input')?.value || '').trim();
-     const statusEl = document.getElementById('verify-status-msg');
-     const previewEl = document.getElementById('dynamic-portfolio-preview');
-     if (!url) {
-         if (statusEl) { statusEl.textContent = 'Please enter a certificate or GitHub repository URL.'; statusEl.style.color = '#DC2626'; }
-         return;
-     }
-     const res = await window.HYT_API.verifyCourseCompletion('course-ai-02', { verificationType: method, evidenceUrl: url });
-     if (statusEl) {
-         statusEl.textContent = res.message || (res.verified ? 'Verified!' : 'Verification failed.');
-         statusEl.style.color = res.verified ? '#059669' : '#DC2626';
-     }
-     if (res.verified && previewEl) {
-         const user = (window.HYT_CATALOG && window.HYT_CATALOG.getCurrentUser()) || {};
-         const cvRes = await window.HYT_API.generateDynamicCv({
-             name: user.name || 'Student Candidate',
-             faculty: user.faculty || 'Computing & AI',
-             track: 'ai-deeplearning',
-             skills: ['Python', 'Machine Learning', 'Docker'],
-             completedCourses: ['course-ai-02']
-         });
-         if (cvRes && cvRes.cv) {
-             previewEl.textContent = `Verified Portfolio (${cvRes.poweredBy}): ${cvRes.cv.summary}`;
-         }
-     }
- }
- window.submitCourseVerification = submitCourseVerification;
- </script>
+        document.getElementById('student-settings-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const status = document.getElementById('student-settings-status');
+          const updated = await window.HYT_API.updateProfile({
+            name: document.getElementById('settings-name').value.trim(),
+            faculty: document.getElementById('settings-faculty').value,
+            department: document.getElementById('settings-department').value.trim(),
+            bio: document.getElementById('settings-bio').value.trim(),
+            avatarUrl: pendingAvatarUrl
+          });
+          currentUser = updated.user || await window.HYT_API.me();
+          syncSettingsForm(currentUser);
+          if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.syncUserCluster) {
+            window.HYT_WORKSPACE.syncUserCluster(currentUser);
+          }
+          status.textContent = 'Profile saved permanently.';
+          status.style.color = '#059669';
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
