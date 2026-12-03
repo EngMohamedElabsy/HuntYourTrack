@@ -1,7 +1,7 @@
 # HuntYourTrack — Project Execution State
 
-**Current Phase:** Production Ready (Sprint 6 Complete)
-**Last Updated:** 2026-12-03 09:01 UTC+2
+**Current Phase:** Production Ready (Sprint 6 + CI/Deep Audit Complete)
+**Last Updated:** 2026-12-03 09:13 UTC+2
 **Git Branch:** `main`
 
 ---
@@ -30,5 +30,9 @@
   - Fixed `frontend/pages/employer.html` mobile 375px horizontal overflow and removed 4 unbacked logo paths in `frontend/js/catalog-store.js` for zero local 404s.
   - Added and passed `tests/sprint6-full-platform-qa.spec.js` across Desktop (1440px) and Mobile (375px), all 3 role dashboards (`student.html`, `employer.html`, `admin.html`), `npm test`, `test-9-screens-journey.spec.js`, `test-user-flow.spec.js`, and `gitleaks`.
 
+- [x] **CI & Deep Algorithm/Logic Audit (Merged PR #167):**
+  - Updated `.github/workflows/ci.yml` (`browser-smoke-tests`) to install both root and `backend/` dependencies (`npm ci --prefix backend --ignore-scripts`).
+  - Added `region`/`language` filters + regex escaping in `backend/controllers/courses.controller.js`, word-boundary `matchesKeyword()` in `backend/controllers/cv.controller.js`, and `CSS.escape` in `frontend/js/catalog-store.js`.
+
 ## Status
-- **Production Ready** on `main` (Sprints 1–6 merged and verified).
+- **Production Ready** on `main` (Sprints 1–6 & CI/Audit fixes merged and verified).
