@@ -406,6 +406,28 @@
         },
 
         /**
+         * Passwordless static-mode demo session launcher (zero hardcoded passwords)
+         * @param {string} role 'student' | 'employer' | 'admin'
+         * @returns {Object} demo user session
+         */
+        startDemoSession(role = 'student') {
+            const safeRole = ['student', 'employer', 'admin'].includes(role) ? role : 'student';
+            const label = safeRole.charAt(0).toUpperCase() + safeRole.slice(1);
+            const demoUser = {
+                id: `demo-${safeRole}`,
+                email: `${safeRole}@huntyourtrack.io`,
+                name: `Demo ${label}`,
+                role: safeRole,
+                faculty: 'computers',
+                department: 'ai'
+            };
+            const simulatedToken = `simulated-token-${safeRole}-${btoa(JSON.stringify(demoUser))}`;
+            setToken(simulatedToken);
+            setSessionUser(demoUser);
+            return demoUser;
+        },
+
+        /**
          * Discard the session token; theme and language preferences are untouched
          */
         logout() {

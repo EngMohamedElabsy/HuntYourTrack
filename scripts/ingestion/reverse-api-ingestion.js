@@ -1262,8 +1262,16 @@ async function fetchMissingOfficialLogos(items, partnerLogoMap = new Map()) {
 
         for (const logoUrl of candidates) {
             const imgRes = await fetchBinaryUrl(logoUrl);
-            if (imgRes.status === 200 && imgRes.buffer && imgRes.buffer.length > 200 && imgRes.contentType.startsWith('image/')) {
+            if (imgRes.status === 200 && imgRes.buffer && imgRes.buffer.length > 260 && imgRes.contentType.startsWith('image/')) {
                 const ext = imgRes.contentType.includes('svg') ? 'svg' : imgRes.contentType.includes('webp') ? 'webp' : imgRes.contentType.includes('jpeg') ? 'jpg' : 'png';
+                if (ext === 'png' && imgRes.buffer.length >= 24) {
+                    const w = imgRes.buffer.readUInt32BE(16);
+                    const h = imgRes.buffer.readUInt32BE(20);
+                    if (w < 32 || h < 32) {
+                        console.warn(`[Logo Fetcher] Skipped tiny/generic ${w}x${h} PNG for ${rawProvider}`);
+                        continue;
+                    }
+                }
                 const filename = `${slug}.${ext}`;
                 const targetPath = path.join(LOGOS_DIR, filename);
                 if (!fs.existsSync(targetPath)) {
