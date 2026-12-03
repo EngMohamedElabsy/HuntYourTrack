@@ -371,6 +371,32 @@
  .match-high { border-color: #16A34A; color: #16A34A; background: rgba(22, 163, 74, 0.1); }
  .match-mid { border-color: #EAB308; color: #CA8A04; background: rgba(234, 179, 8, 0.1); }
  .match-low { border-color: #EF4444; color: #DC2626; background: rgba(239, 68, 68, 0.1); }
+
+ @media (max-width: 768px) {
+  .employer-layout, .employer-main {
+   max-width: 100vw;
+   overflow-x: hidden;
+  }
+  .employer-nav {
+   flex-wrap: wrap;
+   gap: 0.65rem;
+   padding: 0.75rem 1rem;
+  }
+  .nav-tabs {
+   width: 100%;
+   overflow-x: auto;
+   flex-wrap: nowrap;
+   padding-bottom: 0.25rem;
+  }
+  .tab-btn {
+   white-space: nowrap;
+   font-size: 0.82rem;
+   padding: 0.45rem 0.75rem;
+  }
+  .employer-main {
+   padding: 1rem;
+  }
+ }
  </style>
 </head>
 <body class="employer-layout">

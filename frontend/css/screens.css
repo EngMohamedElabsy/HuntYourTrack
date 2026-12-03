@@ -839,6 +839,9 @@
 
 .hyt-fav-toggle {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   border: 1px solid var(--color-border);
   background: transparent;
   color: var(--color-muted-foreground);
@@ -847,15 +850,198 @@
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
+  transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
+}
+
+.hyt-fav-toggle:hover {
+  border-color: #f59e0b;
+  color: #b45309;
 }
 
 .hyt-fav-toggle.active {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-  background: rgba(14, 165, 233, 0.1);
+  border-color: #f59e0b;
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.14);
 }
 
-.explore-results-grid.layout-list .hyt-unified-card {
+[data-theme="dark"] .hyt-fav-toggle.active,
+[data-theme="dark"] .hyt-fav-toggle:hover {
+  color: #fbbf24;
+  border-color: #fbbf24;
+  background: rgba(251, 191, 36, 0.16);
+}
+
+/* ---------- Sprint 6: 3D Flip Card & Gold Save Celebration ---------- */
+.hyt-3d-card {
+  perspective: 1200px;
+  background: transparent;
+  border: none;
+  overflow: visible;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.hyt-3d-card:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+.hyt-3d-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hyt-3d-card.is-dragging .hyt-3d-inner {
+  transition: none;
+}
+
+.hyt-3d-card.is-flipped .hyt-3d-inner {
+  transform: rotateY(180deg);
+}
+
+.hyt-3d-face {
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hyt-3d-card:hover .hyt-3d-face {
+  border-color: rgba(14, 165, 233, 0.45);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08);
+}
+
+.hyt-3d-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  padding: 1.15rem;
+}
+
+.hyt-flip-trigger {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.hyt-flip-trigger:hover {
+  background: rgba(14, 165, 233, 0.12);
+  color: var(--color-primary);
+}
+
+.hyt-back-details-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  height: 100%;
+}
+
+.hyt-back-summary {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--color-muted-foreground);
+  overflow-y: auto;
+}
+
+.hyt-back-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.hyt-back-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.hyt-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Gold Save Celebration State */
+.hyt-gold-celebration-panel {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  height: 100%;
+  gap: 0.75rem;
+  padding: 1.25rem;
+}
+
+.hyt-3d-card.is-gold-celebration .hyt-3d-back {
+  border: 2px solid #f59e0b;
+  box-shadow: 0 0 28px rgba(245, 158, 11, 0.42), inset 0 0 24px rgba(245, 158, 11, 0.14);
+  background: radial-gradient(circle at center, rgba(245, 158, 11, 0.18), var(--color-card) 72%);
+}
+
+.hyt-3d-card.is-gold-celebration .hyt-back-details-panel {
+  display: none;
+}
+
+.hyt-3d-card.is-gold-celebration .hyt-gold-celebration-panel {
+  display: flex;
+}
+
+.hyt-gold-emblem {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #fbbf24, #d97706);
+  color: #ffffff;
+  box-shadow: 0 10px 26px rgba(245, 158, 11, 0.45);
+}
+
+.hyt-gold-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #b45309;
+}
+
+[data-theme="dark"] .hyt-gold-title {
+  color: #fbbf24;
+}
+
+.hyt-gold-sub {
+  font-size: 0.85rem;
+  color: var(--color-muted-foreground);
+  max-width: 90%;
+}
+
+.explore-results-grid.layout-list .hyt-3d-front {
   flex-direction: row;
 }
 
@@ -866,7 +1052,7 @@
 }
 
 @media (max-width: 768px) {
-  .explore-results-grid.layout-list .hyt-unified-card {
+  .explore-results-grid.layout-list .hyt-3d-front {
     flex-direction: column;
   }
   .explore-results-grid.layout-list .hyt-card-media {
