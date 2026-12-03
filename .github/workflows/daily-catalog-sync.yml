@@ -1,0 +1,40 @@
+name: Daily Catalog & Internship Sync
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-catalog:
+    name: Sync Verified Courses & Internships
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Backend Dependencies
+        run: npm ci --prefix backend --ignore-scripts
+
+      - name: Run Multi-Provider Ingestion Pipeline
+        run: node scripts/ingestion/reverse-api-ingestion.js --max-pages=20
+
+      - name: Commit Updated Catalog Data
+        run: |
+          if [ -n "$(git status --porcelain database/nosql frontend/data frontend/assets/logos)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add database/nosql/ frontend/data/ frontend/assets/logos/
+            git commit -m "chore(catalog): automated daily courses & internships sync"
+            git push
+          else
+            echo "No catalog changes detected."
+          fi
