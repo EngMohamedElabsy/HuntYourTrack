@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HuntYourTrack · Free Global &amp; Egypt Courses Catalog</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/landing.css">
+    <link rel="stylesheet" href="../css/screens.css">
+</head>
+<body class="gd-mesh-bg">
+    <nav class="landing-nav" id="main-nav">
+        <div class="nav-container">
+            <a href="../index.html" class="brand-wrapper" aria-label="HuntYourTrack Home">
+                <span class="brand-mark">
+                    <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="hytNavL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22F5EA"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
+                            <linearGradient id="hytNavR" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+                            <linearGradient id="hytNavA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="35%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient>
+                        </defs>
+                        <g transform="skewX(-9) translate(8, 0)">
+                            <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#hytNavL)"/>
+                            <path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#hytNavR)"/>
+                            <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#hytNavR)"/>
+                        </g>
+                        <path class="hyt-logo-arrow" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#hytNavA)"/>
+                    </svg>
+                </span>
+                <span class="brand-title"><span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span></span>
+            </a>
+
+            <ul class="nav-menu">
+                <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="courses.html" class="nav-link active" style="color: var(--color-primary); font-weight: 700;">Courses</a></li>
+                <li><a href="internships.html" class="nav-link">Internships</a></li>
+                <li><a href="explore.html" class="nav-link">Explore</a></li>
+            </ul>
+
+            <div class="nav-cta-group">
+                <a href="profile.html" class="nav-util-btn nav-icon-only-btn" aria-label="Saved Favorites" title="Saved Favorites">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                </a>
+                <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+                <div id="subpage-auth-actions" style="display: flex; gap: 0.5rem; align-items: center;">
+                    <a href="auth.html" class="btn btn-primary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">Sign In</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="explore-shell">
+        <header class="explore-header">
+            <div>
+                <span class="tag-pill" style="margin-bottom: 0.5rem; display: inline-block;">Verified Free Courses · Global &amp; Egypt</span>
+                <h1 style="margin: 0; font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em;">
+                    Free Courses Across Every Discipline
+                </h1>
+                <p style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
+                    Filter by discipline, sub-track, region (Egypt, MENA, USA, Europe, Global), and language.
+                </p>
+            </div>
+            <div style="min-width: min(380px, 100%); flex: 1; max-width: 460px;">
+                <input id="courses-search" type="search" class="form-control" placeholder="Search AI, Photoshop, Civil Engineering, Medicine, Law, Python..." oninput="applyCoursesFilters(1)">
+            </div>
+        </header>
+
+        <div class="explore-layout">
+            <aside class="filter-panel" aria-label="Course Filters">
+                <h3>Filter Courses</h3>
+
+                <div class="filter-group">
+                    <label for="filter-discipline">Discipline / Faculty</label>
+                    <select id="filter-discipline" onchange="applyCoursesFilters(1)">
+                        <option value="all">All Disciplines</option>
+                        <option value="computers-ai">Programming, AI &amp; Cybersecurity</option>
+                        <option value="design">Graphic Design, Photoshop &amp; Video</option>
+                        <option value="engineering">Engineering (Civil, Mechanical, Electrical)</option>
+                        <option value="medicine">Medicine &amp; Healthcare</option>
+                        <option value="business">Business, Finance &amp; Marketing</option>
+                        <option value="law">Law &amp; Governance</option>
+                        <option value="agriculture">Agriculture &amp; Agritech</option>
+                        <option value="languages">Languages &amp; Communication</option>
+                        <option value="science">Science &amp; Bioinformatics</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filter-subtrack">Sub-Track</label>
+                    <select id="filter-subtrack" onchange="applyCoursesFilters(1)">
+                        <option value="all">All Sub-Tracks</option>
+                        <option value="ai-deeplearning">AI &amp; Deep Learning</option>
+                        <option value="fullstack-web">Full-Stack Web</option>
+                        <option value="cybersecurity">Cybersecurity</option>
+                        <option value="cloud-devops">Cloud &amp; DevOps</option>
+                        <option value="graphic-design">Graphic Design</option>
+                        <option value="photoshop-illustration">Photoshop &amp; Illustration</option>
+                        <option value="video-editing">Video Editing &amp; Motion</option>
+                        <option value="ui-ux-design">UI/UX Design</option>
+                        <option value="civil-engineering">Civil Engineering</option>
+                        <option value="mechanical-engineering">Mechanical Engineering</option>
+                        <option value="electrical-engineering">Electrical Engineering</option>
+                        <option value="embedded-systems">Embedded Systems &amp; IoT</option>
+                        <option value="renewable-energy">Renewable Energy</option>
+                        <option value="medicine-healthcare">Medicine &amp; Clinical</option>
+                        <option value="public-health">Public Health</option>
+                        <option value="fintech">FinTech &amp; Finance</option>
+                        <option value="digital-marketing">Digital Marketing</option>
+                        <option value="cyberlaw">Digital &amp; Corporate Law</option>
+                        <option value="sustainable-agriculture">Sustainable Agriculture &amp; Agritech</option>
+                        <option value="english-communication">English &amp; Communication</option>
+                        <option value="global-languages">Global Languages</option>
+                        <option value="bioinformatics">Bioinformatics</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filter-region">Region / Country</label>
+                    <select id="filter-region" onchange="applyCoursesFilters(1)">
+                        <option value="all">All Regions</option>
+                        <option value="Egypt">Egypt</option>
+                        <option value="MENA">MENA</option>
+                        <option value="USA">USA</option>
+                        <option value="Europe">Europe</option>
+                        <option value="Global">Global</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filter-language">Course Language</label>
+                    <select id="filter-language" onchange="applyCoursesFilters(1)">
+                        <option value="all">All Languages</option>
+                        <option value="English">English</option>
+                        <option value="Arabic">Arabic</option>
+                        <option value="Multilingual">Multilingual</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filter-level">Skill Level</label>
+                    <select id="filter-level" onchange="applyCoursesFilters(1)">
+                        <option value="all">All Levels</option>
+                        <option value="Beginner">Beginner</option>
+                        <option value="Intermediate">Intermediate</option>
+                        <option value="Advanced">Advanced</option>
+                    </select>
+                </div>
+
+                <button type="button" class="btn btn-secondary" style="width: 100%; font-size: 0.85rem;" onclick="resetCoursesFilters()">Reset All Filters</button>
+            </aside>
+
+            <section aria-live="polite">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
+                    <span id="courses-results-count" style="font-size: 0.9rem; font-weight: 600; color: var(--color-muted-foreground);">Loading courses...</span>
+                </div>
+
+                <div id="courses-results-grid" class="hyt-unified-grid"></div>
+                <div id="courses-pagination" style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap;"></div>
+            </section>
+        </div>
+    </main>
+
+    <script src="../js/i18n.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/catalog-store.js"></script>
+    <script>
+        let currentCoursesPage = 1;
+        const COURSES_PAGE_SIZE = 24;
+        let filteredCourses = [];
+
+        function applyCoursesFilters(page = 1) {
+            const store = window.HYT_CATALOG;
+            if (!store) return;
+
+            const q = (document.getElementById('courses-search').value || '').trim().toLowerCase();
+            const discipline = document.getElementById('filter-discipline').value;
+            const subtrack = document.getElementById('filter-subtrack').value;
+            const region = document.getElementById('filter-region').value;
+            const language = document.getElementById('filter-language').value;
+            const level = document.getElementById('filter-level').value;
+
+            const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+
+            filteredCourses = store.getAllCourses().filter(c => {
+                if (discipline !== 'all' && (c.faculty || '') !== discipline) return false;
+                if (subtrack !== 'all' && (c.track || '') !== subtrack) return false;
+                if (region !== 'all' && (c.region || 'Global') !== region) return false;
+                if (language !== 'all' && (c.language || 'English') !== language) return false;
+                if (level !== 'all' && (c.level || '').toLowerCase() !== level.toLowerCase()) return false;
+                if (tokens.length > 0) {
+                    const hay = [
+                        c.title, c.provider, c.platform, c.track, c.faculty,
+                        c.region, c.language, c.description, ...(c.skills || [])
+                    ].join(' ').toLowerCase();
+                    if (!tokens.every(tok => hay.includes(tok))) return false;
+                }
+                return true;
+            });
+
+            currentCoursesPage = page;
+            renderCoursesPage();
+        }
+
+        function renderCoursesPage() {
+            const grid = document.getElementById('courses-results-grid');
+            const countEl = document.getElementById('courses-results-count');
+            const pagEl = document.getElementById('courses-pagination');
+            if (!grid || !window.HYT_CARDS) return;
+
+            const total = filteredCourses.length;
+            const totalPages = Math.max(1, Math.ceil(total / COURSES_PAGE_SIZE));
+            if (currentCoursesPage > totalPages) currentCoursesPage = totalPages;
+
+            const start = (currentCoursesPage - 1) * COURSES_PAGE_SIZE;
+            const slice = filteredCourses.slice(start, start + COURSES_PAGE_SIZE);
+
+            if (countEl) {
+                countEl.textContent = `Showing ${total === 0 ? 0 : start + 1}-${Math.min(start + slice.length, total)} of ${total} verified free courses`;
+            }
+
+            if (slice.length === 0) {
+                grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px;">No courses matched your filters. <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="resetCoursesFilters()">Reset Filters</button></div>`;
+                if (pagEl) pagEl.innerHTML = '';
+                return;
+            }
+
+            grid.innerHTML = slice.map(c => window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true })).join('');
+            window.HYT_CARDS.startLiveTimers();
+
+            if (pagEl) {
+                if (totalPages <= 1) {
+                    pagEl.innerHTML = '';
+                } else {
+                    pagEl.innerHTML = `
+                        <button type="button" class="btn btn-secondary btn-sm" ${currentCoursesPage <= 1 ? 'disabled' : ''} onclick="applyCoursesFilters(${currentCoursesPage - 1}); window.scrollTo({top:0,behavior:'smooth'})">← Previous</button>
+                        <span style="font-size: 0.88rem; font-weight: 600;">Page ${currentCoursesPage} of ${totalPages}</span>
+                        <button type="button" class="btn btn-secondary btn-sm" ${currentCoursesPage >= totalPages ? 'disabled' : ''} onclick="applyCoursesFilters(${currentCoursesPage + 1}); window.scrollTo({top:0,behavior:'smooth'})">Next →</button>
+                    `;
+                }
+            }
+        }
+
+        function resetCoursesFilters() {
+            document.getElementById('courses-search').value = '';
+            document.getElementById('filter-discipline').value = 'all';
+            document.getElementById('filter-subtrack').value = 'all';
+            document.getElementById('filter-region').value = 'all';
+            document.getElementById('filter-language').value = 'all';
+            document.getElementById('filter-level').value = 'all';
+            applyCoursesFilters(1);
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (window.HYT_CATALOG) {
+                window.HYT_CATALOG.renderHeaderAuth('subpage-auth-actions');
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('q')) document.getElementById('courses-search').value = params.get('q');
+                if (params.get('track')) document.getElementById('filter-subtrack').value = params.get('track');
+                if (params.get('region')) document.getElementById('filter-region').value = params.get('region');
+                await window.HYT_CATALOG.syncCatalog();
+                applyCoursesFilters(1);
+            }
+        });
+    </script>
+</body>
+</html>
