@@ -1217,7 +1217,16 @@ const KNOWN_PROVIDER_DOMAINS = {
     'Food and Agriculture Organization (FAO)': 'fao.org',
     'Major League Hacking (MLH)': 'mlh.io',
     'World Health Organization': 'who.int',
-    'Goldman Sachs': 'goldmansachs.com'
+    'Goldman Sachs': 'goldmansachs.com',
+    'Databricks': 'databricks.com',
+    'Cloudflare': 'cloudflare.com',
+    'Stripe': 'stripe.com',
+    'Twilio': 'twilio.com',
+    'GitLab': 'gitlab.com',
+    'Figma': 'figma.com',
+    'Creativa / ITIDA Egypt': 'creativa.gov.eg',
+    'DEPI (MCIT Egypt)': 'depi.gov.eg',
+    'Mahara-Tech (ITI)': 'maharatech.gov.eg'
 };
 
 async function fetchMissingOfficialLogos(items, partnerLogoMap = new Map()) {
@@ -1266,7 +1275,7 @@ async function fetchMissingOfficialLogos(items, partnerLogoMap = new Map()) {
                 break;
             }
         }
-        if (downloaded.length >= 20) break;
+        if (downloaded.length >= 40) break;
     }
     return downloaded;
 }
@@ -1352,5 +1361,6 @@ if (require.main === module) {
 module.exports = {
     runIngestionPipeline,
     verifyAndPruneOpportunities,
+    fetchMissingOfficialLogos,
     extractOgImage
 };

@@ -1261,13 +1261,64 @@
         }
         window.closeCommandSearch = closeCommandSearch;
 
+        const RECENT_SEARCHES_KEY = 'hyt_recent_searches_v1';
+
+        function getRecentSearches() {
+            try {
+                const raw = localStorage.getItem(RECENT_SEARCHES_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveRecentSearch(q) {
+            const clean = String(q || '').trim();
+            if (!clean) return;
+            try {
+                const prev = getRecentSearches().filter(x => x.toLowerCase() !== clean.toLowerCase());
+                prev.unshift(clean);
+                localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(prev.slice(0, 8)));
+            } catch {}
+        }
+
+        function clearRecentSearches() {
+            try { localStorage.removeItem(RECENT_SEARCHES_KEY); } catch {}
+            handleCommandSearch('');
+        }
+        window.clearRecentSearches = clearRecentSearches;
+
         function handleCommandSearch(query) {
             const list = document.getElementById('cmd-results-list');
             if (!list) return;
             const q = (query || '').trim().toLowerCase();
 
+            // When input is empty, show ONLY Recent Searches (never dump 1,978 courses)
+            if (!q) {
+                const recents = getRecentSearches();
+                if (recents.length === 0) {
+                    list.innerHTML = `<div style="padding: 2rem 1.25rem; text-align: center; color: var(--color-muted-foreground); font-size: 0.9rem;">Start typing to search courses, internships, tracks, or <strong>@organizations</strong>...</div>`;
+                } else {
+                    list.innerHTML = `
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:0.35rem 0.75rem;">
+                            <span style="font-size: 0.76rem; font-weight: 700; color: var(--color-muted-foreground); text-transform: uppercase;">Recent Searches</span>
+                            <button type="button" onclick="clearRecentSearches()" style="background:none;border:none;color:var(--color-primary);font-size:0.76rem;font-weight:600;cursor:pointer;">Clear</button>
+                        </div>
+                        ${recents.map(term => `
+                            <div class="cmd-result-item" onclick="window.location.href='pages/search.html?q=' + encodeURIComponent('${term.replace(/'/g, '')}')">
+                                <div style="display:flex;align-items:center;gap:0.65rem;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.6;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                    <span style="font-weight:600;font-size:0.92rem;">${term.replace(/</g, '&lt;')}</span>
+                                </div>
+                                <span style="font-size:0.76rem;color:var(--color-primary);font-weight:600;">Search →</span>
+                            </div>
+                        `).join('')}
+                    `;
+                }
+                return;
+            }
+
             let matchedTracks = COMMAND_TRACKS.filter(t => {
-                if (!q) return true;
                 const title = (t.title || t.titleEn || t.titleAr || '').toLowerCase();
                 const faculty = (t.faculty || t.facultyEn || t.facultyAr || '').toLowerCase();
                 const id = (t.id || '').toLowerCase();
@@ -1381,11 +1432,12 @@
         function submitCommandSearch() {
             const input = document.getElementById('cmd-search-input');
             const q = (input ? input.value : '').trim();
+            if (q) saveRecentSearch(q);
             closeCommandSearch();
             if (q) {
-                window.location.href = `pages/courses.html?q=${encodeURIComponent(q)}`;
+                window.location.href = `pages/search.html?q=${encodeURIComponent(q)}`;
             } else {
-                window.location.href = 'pages/courses.html';
+                window.location.href = 'pages/search.html';
             }
         }
         window.submitCommandSearch = submitCommandSearch;

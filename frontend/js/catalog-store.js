@@ -52,6 +52,24 @@
         if (p.includes('valeo')) return `${prefix}valeo-logo.png`;
         if (p.includes('fawry')) return `${prefix}fawry-logo.webp`;
         if (p.includes('siemens')) return `${prefix}siemens-energy-logo.png`;
+        if (p.includes('creativa')) return `${prefix}creativa-itida-egypt.png`;
+        if (p.includes('mahara')) return `${prefix}mahara-tech-iti.png`;
+        if (p.includes('iti')) return `${prefix}information-technology-institute-iti.png`;
+        if (p.includes('databricks')) return `${prefix}databricks.png`;
+        if (p.includes('cloudflare')) return `${prefix}cloudflare.png`;
+        if (p.includes('stripe')) return `${prefix}stripe.png`;
+        if (p.includes('figma')) return `${prefix}figma.png`;
+        if (p.includes('cynlr')) return `${prefix}cynlr.png`;
+        if (p.includes('mollie')) return `${prefix}mollie.png`;
+        if (p.includes('picnic')) return `${prefix}teampicnic.png`;
+        if (p.includes('pennylane')) return `${prefix}pennylane-sas.png`;
+        if (p.includes('sonio')) return `${prefix}sonio.png`;
+        if (p.includes('dufour')) return `${prefix}dufour-aerospace.png`;
+        if (p.includes('wayve')) return `${prefix}wayve.png`;
+        if (p.includes('cozycozy')) return `${prefix}cozycozy.png`;
+        if (p.includes('mit') || p.includes('massachusetts institute')) return `${prefix}massachusetts-institute-of-technology.png`;
+        if (p.includes('harvard') || p.includes('cs50')) return `${prefix}harvard-university-logo-horizontal.svg`;
+        if (p.includes('stanford')) return `${prefix}stanford-university-logo.svg`;
         if (p.includes('shalakany')) return `${prefix}shalakany-law-logo.png`;
         if (p.includes('ey') || p.includes('pwc')) return `${prefix}pwc-logo.svg`;
         if (p.includes('etisalat')) return `${prefix}Etisalat-Logo.png`;
@@ -73,6 +91,16 @@
         if (p.includes('edx')) return `${prefix}edx-logo.svg`;
         if (p.includes('coursera')) return `${prefix}coursera-logo.webp`;
         return '';
+    }
+
+    function getWordmarkLogoForProvider(provider, platform) {
+        const prefix = `${getAssetPrefix()}assets/logos/`;
+        const p = `${provider || ''} ${platform || ''}`.toLowerCase();
+        if (p.includes('harvard')) return `${prefix}harvard-university-logo-horizontal.svg`;
+        if (p.includes('mit') || p.includes('massachusetts institute')) return `${prefix}mit-logo-horizontal.svg`;
+        if (p.includes('stanford')) return `${prefix}stanford-university-logo.svg`;
+        if (p.includes('iti')) return `${prefix}iti-logo-text.png`;
+        return getLogoForProvider(provider, platform);
     }
 
     function getMonogramText(name) {
@@ -537,6 +565,7 @@
         if (thumb && !thumb.startsWith('http') && !thumb.startsWith('data:') && !thumb.startsWith('../') && opts.inPages) {
             thumb = `../${thumb.replace(/^\/+/, '')}`;
         }
+        const isBannerOrLogoThumb = thumb && (/assets\/logos\/|favicons|logo|og-image|mlhcomsocialog/i.test(thumb));
         const { startDate, endDate, count } = computeDatesAndCount(item, normalizedKind);
         const countLabel = isCourse ? `${count.toLocaleString()} enrolled` : `${count.toLocaleString()} applicants`;
         const isFav = CatalogStore.isFavorite(normalizedKind, item.id);
@@ -552,8 +581,8 @@
         <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}">
             <div class="hyt-3d-inner">
                 <div class="hyt-3d-face hyt-3d-front">
-                    <div class="hyt-card-media">
-                        ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" draggable="false" onerror="this.style.display='none';" />` : ''}
+                    <div class="hyt-card-media ${isBannerOrLogoThumb ? 'hyt-thumb-contain' : ''} ${thumb ? '' : 'is-loaded'}">
+                        ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" onload="this.parentElement.classList.add('is-loaded');" onerror="this.style.display='none';this.parentElement.classList.add('is-loaded');" />` : ''}
                     </div>
                     <div class="hyt-card-body">
                         <div class="hyt-card-org-row">

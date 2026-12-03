@@ -155,7 +155,7 @@ async function run() {
         await page.fill('#cmd-search-input', 'AI');
         await page.waitForTimeout(200);
         await page.press('#cmd-search-input', 'Enter');
-        await page.waitForURL('**/pages/courses.html*');
+        await page.waitForURL('**/pages/search.html*');
         console.log('  ✓ Home Command Search "AI" (redirects to full results), Favicon, Desk/Bow/Confetti Animation & Navbar Icon verified.');
 
         // Step 7: Strict Password Rejection Check on auth.html
