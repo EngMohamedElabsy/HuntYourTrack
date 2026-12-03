@@ -144,50 +144,6 @@
   </style>
 </head>
 <body class="hyt-ws-body">
-  <header class="hyt-ws-topbar">
-    <a href="../index.html" class="hyt-ws-brand" aria-label="HuntYourTrack Home">
-      <span class="brand-mark">
-        <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="hytEmpL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22F5EA"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
-            <linearGradient id="hytEmpR" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
-            <linearGradient id="hytEmpA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="35%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient>
-          </defs>
-          <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#hytEmpL)"/>
-          <path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#hytEmpR)"/>
-          <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#hytEmpR)"/>
-          <path class="hyt-logo-arrow" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#hytEmpA)"/>
-        </svg>
-      </span>
-      <span class="brand-title"><span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span></span>
-      <span class="hyt-ws-role-pill">Employer</span>
-    </a>
-
-    <nav class="hyt-ws-nav-links" aria-label="Primary Navigation">
-      <a href="../index.html">Home</a>
-      <a href="courses.html">Courses</a>
-      <a href="internships.html">Internships</a>
-    </nav>
-
-    <form id="hyt-ws-search-form" class="hyt-ws-search-form" role="search">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.6;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input id="hyt-ws-search-input" type="search" placeholder="Search courses, internships, or @accounts (Ctrl+K)..." autocomplete="off">
-    </form>
-
-    <div class="hyt-ws-user-cluster">
-      <div class="hyt-ws-avatar-chip">
-        <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">E</span>
-        <span id="hyt-ws-user-name">Employer</span>
-      </div>
-      <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-      </button>
-      <button type="button" id="hyt-ws-signout" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.signOut()">Sign Out</button>
-    </div>
-  </header>
-
-  <aside id="hyt-side-dock" class="hyt-side-dock" aria-label="Employer Workspace Dock"></aside>
-
   <main class="hyt-workspace-main" id="employer-workspace-main">
     <!-- Section 1: Overview & Hiring Analytics -->
     <section class="hyt-ws-section active" data-ws-section="overview">
@@ -382,6 +338,7 @@
   <script src="../js/catalog-store.js"></script>
   <script src="../js/opportunities.js"></script>
   <script src="../js/workspace-dock.js"></script>
+  <script src="../js/shared-shell.js"></script>
   <script>
     (function () {
       const POSTINGS_KEY = 'hyt_employer_postings_v1';
@@ -540,8 +497,9 @@
       }
 
       document.addEventListener('DOMContentLoaded', async () => {
-        window.HYT_WORKSPACE_INIT({
+        window.HYT_SHARED_SHELL.mount({
           role: 'employer',
+          roleLabel: 'Employer',
           defaultSection: 'overview',
           items: [
             { id: 'overview', label: 'Hiring Overview', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>' },
