@@ -496,7 +496,18 @@ class OpportunitiesManager {
             `;
         } else if (window.HYT_CARDS && typeof window.HYT_CARDS.renderUnifiedCard === 'function') {
             const inPages = typeof window !== 'undefined' && window.location.pathname.includes('/pages/');
-            gridHtml = filtered.map(opp => window.HYT_CARDS.renderUnifiedCard(opp, 'internship', { inPages })).join('');
+            const visibleList = inPages ? filtered : filtered.slice(0, 9);
+            gridHtml = visibleList.map(opp => window.HYT_CARDS.renderUnifiedCard(opp, 'internship', { inPages })).join('');
+            if (!inPages && filtered.length > 9 && parentSection) {
+                let moreBtn = parentSection.querySelector('#home-opps-view-all');
+                if (!moreBtn) {
+                    moreBtn = document.createElement('div');
+                    moreBtn.id = 'home-opps-view-all';
+                    moreBtn.style.cssText = 'text-align: center; margin-top: 1.5rem;';
+                    container.insertAdjacentElement('afterend', moreBtn);
+                }
+                moreBtn.innerHTML = `<a href="pages/internships.html" class="btn btn-secondary" style="padding: 0.7rem 1.75rem; font-weight: 700;">View All Internships (${filtered.length}) →</a>`;
+            }
         } else {
             gridHtml = filtered.map(opp => {
                 const countdown = this.calculateCountdown(opp.endDate);

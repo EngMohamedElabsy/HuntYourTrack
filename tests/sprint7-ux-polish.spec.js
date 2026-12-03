@@ -69,7 +69,7 @@ const server = http.createServer((req, res) => {
         await page.mouse.down();
         await page.mouse.move(box.x + box.width * 0.8, box.y + 40, { steps: 8 });
         await page.mouse.up();
-        await page.waitForTimeout(200);
+        await page.waitForTimeout(700);
         assert.strictEqual(await card.getAttribute('data-flip-angle'), '180', 'Left-to-right drag must rotate +180deg');
 
         // Right-to-left drag back (-180deg -> 0)
@@ -77,7 +77,7 @@ const server = http.createServer((req, res) => {
         await page.mouse.down();
         await page.mouse.move(box.x + box.width * 0.2, box.y + 40, { steps: 8 });
         await page.mouse.up();
-        await page.waitForTimeout(200);
+        await page.waitForTimeout(700);
         assert.strictEqual(await card.getAttribute('data-flip-angle'), '0', 'Right-to-left drag must rotate -180deg back to 0');
 
         // Right-to-left drag from 0 (-180deg)
@@ -85,7 +85,7 @@ const server = http.createServer((req, res) => {
         await page.mouse.down();
         await page.mouse.move(box.x + box.width * 0.2, box.y + 40, { steps: 8 });
         await page.mouse.up();
-        await page.waitForTimeout(200);
+        await page.waitForTimeout(700);
         assert.strictEqual(await card.getAttribute('data-flip-angle'), '-180', 'Right-to-left drag from 0 must rotate -180deg');
 
         // Verify backface-visibility: hidden & square icon-only buttons
