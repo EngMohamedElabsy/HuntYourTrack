@@ -22,6 +22,16 @@ function loadKeywords() {
     };
 }
 
+function matchesKeyword(text, kw) {
+    const cleanKw = String(kw || '').trim().toLowerCase();
+    if (!cleanKw) return false;
+    const escaped = cleanKw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (/^[a-z0-9]+$/.test(cleanKw)) {
+        return new RegExp(`\\b${escaped}\\b`, 'i').test(text);
+    }
+    return text.includes(cleanKw);
+}
+
 function handleParseKeywords(req, res, body) {
     try {
         const payload = JSON.parse(body || '{}');
@@ -38,7 +48,7 @@ function handleParseKeywords(req, res, body) {
         let maxMatches = -1;
 
         for (const [track, keywords] of Object.entries(keywordsByTrack)) {
-            const matches = keywords.filter(kw => text.includes(kw.toLowerCase()));
+            const matches = keywords.filter(kw => matchesKeyword(text, kw));
             matchedKeywords[track] = matches;
             trackScores[track] = matches.length;
 

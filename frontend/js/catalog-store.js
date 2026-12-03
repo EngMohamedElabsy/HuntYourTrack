@@ -704,7 +704,8 @@
             const added = CatalogStore.toggleFavorite(type, id);
             const card = btn && btn.closest('.hyt-3d-card');
             const scope = card || document;
-            scope.querySelectorAll(`.hyt-fav-toggle[data-fav-id="${id}"]`).forEach((b) => {
+            const safeId = (window.CSS && typeof window.CSS.escape === 'function') ? window.CSS.escape(id) : String(id).replace(/"/g, '\\"');
+            scope.querySelectorAll(`.hyt-fav-toggle[data-fav-id="${safeId}"]`).forEach((b) => {
                 b.classList.toggle('active', added);
                 const svg = b.querySelector('svg');
                 if (svg) svg.setAttribute('fill', added ? 'currentColor' : 'none');
