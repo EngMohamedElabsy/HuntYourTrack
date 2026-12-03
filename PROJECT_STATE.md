@@ -1,7 +1,7 @@
 # HuntYourTrack — Project Execution State
 
-**Current Phase:** Production Ready (Sprint 9 Complete)
-**Last Updated:** 2026-12-03 14:38 UTC+2
+**Current Phase:** Production Ready (Sprint 10 Complete)
+**Last Updated:** 2026-12-03 15:33 UTC+2
 **Git Branch:** `main`
 
 ---
@@ -48,6 +48,9 @@
   - Implemented permanent profile/avatar persistence (`PATCH /api/v1/auth/profile`, `POST /api/v1/auth/admin/provision`, `hyt_user_profiles_v1` in `api.js` preserved across logout/login, synced to `pages/search.html` directory).
   - Expanded free courses with verified Grow with Google, Edraak, and DEPI entries (**1,981** verified courses, 2 new official logos `edraak.png` & `nti-egypt.png`).
   - Added & passed `tests/sprint9-workspaces-qa.spec.js`, `tests/frontend-smoke-test.js`, `tests/rigorous-e2e-audit.js`, `tests/sprint7-ux-polish.spec.js`, and `gitleaks` (0 real secrets).
+- [x] **Sprint 10 (Hotfix PR #175 & DRY Shared Shell):**
+  - Created `frontend/js/shared-shell.js` as single-source-of-truth workspace shell (hover-to-reveal `H` logo, unified topbar, `ocean-background.js` cosmic canvas, translucent glassmorphic cards, floating `.hyt-side-dock`) across `student.html`, `employer.html`, and `admin.html`.
+  - Fixed `admin.html` dark-mode user name/email contrast (`#F8FAFC`, luminance >= 200) + added inline Delete control; added `process.exit(0)` to `tests/backend-modular-api.test.js`.
 
 ## Status
 - **Production Ready** on `main` (Sprints 1–8 merged and verified).

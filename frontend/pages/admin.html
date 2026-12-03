@@ -13,53 +13,7 @@
     <link rel="stylesheet" href="../css/workspace-dock.css">
 </head>
 <body class="hyt-ws-body admin-layout">
-    <!-- Unified Top Workspace Bar -->
-    <header class="hyt-ws-topbar">
-        <a href="../index.html" class="hyt-ws-brand" aria-label="HuntYourTrack Home">
-            <span class="brand-mark">
-                <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="hytAdmL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22F5EA"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
-                        <linearGradient id="hytAdmR" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
-                        <linearGradient id="hytAdmA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="35%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient>
-                    </defs>
-                    <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#hytAdmL)"/>
-                    <path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#hytAdmR)"/>
-                    <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#hytAdmR)"/>
-                    <path class="hyt-logo-arrow" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#hytAdmA)"/>
-                </svg>
-            </span>
-            <span class="brand-title"><span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span></span>
-            <span class="hyt-ws-role-pill">Admin</span>
-        </a>
-
-        <nav class="hyt-ws-nav-links" aria-label="Primary Navigation">
-            <a href="../index.html">Home</a>
-            <a href="courses.html">Courses</a>
-            <a href="internships.html">Internships</a>
-        </nav>
-
-        <form id="hyt-ws-search-form" class="hyt-ws-search-form" role="search">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.6;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="hyt-ws-search-input" type="search" placeholder="Search courses, internships, or @accounts (Ctrl+K)..." autocomplete="off">
-        </form>
-
-        <div class="hyt-ws-user-cluster">
-            <div class="hyt-ws-avatar-chip">
-                <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">A</span>
-                <span id="hyt-ws-user-name">Admin</span>
-            </div>
-            <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-            </button>
-            <button type="button" id="admin-logout-btn" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.signOut()">Sign Out</button>
-        </div>
-    </header>
-
-    <!-- Floating Icon-Only Side Dock -->
-    <aside id="hyt-side-dock" class="hyt-side-dock" aria-label="Admin Workspace Dock"></aside>
-
-    <!-- Main Workspace Area -->
+    <!-- Main Workspace Area (Topbar & Side Dock mounted by shared-shell.js) -->
     <main class="hyt-workspace-main">
         <!-- 1. Dashboard Overview -->
         <section class="hyt-ws-section active" data-ws-section="overview">
@@ -247,6 +201,7 @@
     <script src="../js/opportunities.js"></script>
     <script src="../js/catalog-store.js"></script>
     <script src="../js/workspace-dock.js"></script>
+    <script src="../js/shared-shell.js"></script>
     <script>
         const ADMIN_USERS_KEY = 'hyt_admin_users_state_v1';
         const ADMIN_MOD_KEY = 'hyt_catalog_moderation_v1';
@@ -292,6 +247,7 @@
             const statusF = document.getElementById('admin-status-filter').value;
 
             const users = getAdminUsersList().filter(u => {
+                if (u.deleted) return false;
                 if (roleF !== 'all' && u.role !== roleF) return false;
                 if (statusF !== 'all' && u.status !== statusF) return false;
                 if (q && !`${u.name} ${u.email}`.toLowerCase().includes(q)) return false;
@@ -301,8 +257,8 @@
             tbody.innerHTML = users.map(u => `
                 <tr>
                     <td>
-                        <div style="font-weight:700;">${u.name}</div>
-                        <small style="color:var(--color-muted-foreground);">${u.email}</small>
+                        <div class="user-name" style="font-weight:700;">${u.name}</div>
+                        <small class="user-email">${u.email}</small>
                     </td>
                     <td><span class="role-tag">${u.role.toUpperCase()}</span></td>
                     <td><span class="status-badge ${u.status === 'suspended' ? 'suspended' : 'active'}">${u.status === 'suspended' ? 'SUSPENDED' : 'ACTIVE'}</span></td>
@@ -314,6 +270,7 @@
                                 <option value="employer" ${u.role === 'employer' ? 'selected' : ''}>Employer</option>
                                 <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
                             </select>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="updateAdminUserState('${u.email}', { deleted: true })">Delete</button>
                         </div>
                     </td>
                 </tr>
@@ -412,8 +369,9 @@
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
-            window.HYT_WORKSPACE_INIT({
+            window.HYT_SHARED_SHELL.mount({
                 role: 'admin',
+                roleLabel: 'Admin',
                 defaultSection: 'overview',
                 items: [
                     { id: 'overview', label: 'Dashboard Overview', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>' },
