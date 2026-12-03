@@ -1,8 +1,8 @@
 # HuntYourTrack — Project Execution State
 
-**Current Phase:** Sprint 5 — Checkpoint 8 Pending Review
-**Last Updated:** 2026-12-03 08:35 UTC+2
-**Git Branch:** `feature/sprint5-ux-unification-global-automation` (Issue `#163`)
+**Current Phase:** Sprint 6 — Checkpoint 9 Pending Review
+**Last Updated:** 2026-12-03 08:50 UTC+2
+**Git Branch:** `feature/sprint6-3d-cards-full-qa` (Issue `#165`)
 
 ---
 
@@ -23,11 +23,12 @@
 3. **Strict Logo Policy:** All curated partner logos preserved (`frontend/assets/logos/`).
 4. **Mandatory Pre-Push Security Gate:** `.env`, `.env.*`, `local-credentials.csv`, and `backend/node_modules/` remain gitignored; `git status` and `git diff --cached` audited before every push.
 
-- [x] **Sprint 5 (PR Pending Checkpoint 8, Issue #163):**
-  - Fixed static/online login persistence in `frontend/js/api.js` (hashed local registration, `localStorage` + `sessionStorage` sync, simulated-token preservation) and fixed `frontend/pages/details.html` async hydration so exact course/internship IDs load reliably.
-  - Created dedicated `frontend/pages/courses.html` and `frontend/pages/internships.html` views with Discipline, Sub-Track, Region/Country (Egypt, MENA, USA, Europe, Global), and Course Language filters + updated top navbar links and multi-result Command Search.
-  - Unified Course & Internship card layout (`window.HYT_CARDS.renderUnifiedCard`) with clean top thumbnail (no logo overlay), Logo Box + Institution/Company directly below, Start/End dates, live `1s` countdown timer, and enrolled/applicant counts; banned `cc-logo.webp` as generic fallback.
-  - Expanded `scripts/ingestion/reverse-api-ingestion.js` with Soft-404 detection, automated missing official logo downloader (`12` new logos saved to `frontend/assets/logos/`), global disciplines & Egypt focus — hydrated **1,978** verified real courses and **9** live-verified internships (`HTTP 200` + `og:image`).
+- [x] **Sprint 5 (Merged PR #164, Closed Issue #163):**
+  - Fixed static/online login persistence in `frontend/js/api.js`, fixed `frontend/pages/details.html` async hydration, created dedicated `pages/courses.html` & `pages/internships.html` with Discipline/Region/Language filters, unified card layout (`window.HYT_CARDS`) with live `1s` countdowns & banned `cc-logo.webp` fallback, and added Soft-404 + missing logo fetcher (`1,978` courses, `9` internships, `12` new logos).
+- [x] **Sprint 6 (PR Pending Checkpoint 9, Issue #165):**
+  - Upgraded `window.HYT_CARDS.renderUnifiedCard` into a 60fps 3D Flip Card (`perspective: 1200px`, `preserve-3d`, `backface-visibility: hidden`) with mouse drag / touch swipe to flip 180°, backface summary/skills/dates/actions, and a 1.1s gold Save celebration flip.
+  - Fixed `frontend/pages/employer.html` mobile 375px horizontal overflow and removed 4 unbacked logo paths in `frontend/js/catalog-store.js` for zero local 404s.
+  - Added and passed `tests/sprint6-full-platform-qa.spec.js` across Desktop (1440px) and Mobile (375px), all 3 role dashboards (`student.html`, `employer.html`, `admin.html`), `npm test`, `test-9-screens-journey.spec.js`, `test-user-flow.spec.js`, and `gitleaks`.
 
 ## Status
-- **Checkpoint 8 Pending Review** on `feature/sprint5-ux-unification-global-automation`. All Playwright, backend, and `gitleaks` checks passed.
+- **Checkpoint 9 Pending Review** on `feature/sprint6-3d-cards-full-qa`. All Playwright, backend, and `gitleaks` checks passed.

@@ -62,14 +62,10 @@
         if (p.includes('pennsylvania') || p.includes('upenn')) return `${prefix}university-of-pennsylvania.png`;
         if (p.includes('johns hopkins')) return `${prefix}johns-hopkins-university.png`;
         if (p.includes('toronto')) return `${prefix}university-of-toronto.png`;
-        if (p.includes('helsinki')) return `${prefix}university-of-helsinki.png`;
-        if (p.includes('illinois')) return `${prefix}university-of-illinois.png`;
         if (p.includes('duke')) return `${prefix}duke-university.png`;
         if (p.includes('columbia')) return `${prefix}columbia-university.png`;
         if (p.includes('princeton')) return `${prefix}princeton-university.png`;
-        if (p.includes('edinburgh')) return `${prefix}university-of-edinburgh.png`;
         if (p.includes('virginia')) return `${prefix}university-of-virginia.png`;
-        if (p.includes('california')) return `${prefix}university-of-california.png`;
         if (p.includes('fao') || p.includes('food and agriculture')) return `${prefix}food-and-agriculture-organization-fao.png`;
         if (p.includes('world health') || p.includes('who')) return `${prefix}world-health-organization.png`;
         if (p.includes('goldman sachs')) return `${prefix}goldman-sachs.png`;
@@ -534,7 +530,9 @@
         const title = item.title || item.titleEn || 'Untitled Opportunity';
         const provider = isCourse ? (item.provider || 'Partner Institution') : (item.orgName || item.orgNameEn || 'Partner Organization');
         const attribution = formatAttribution({ ...item, provider });
-        const desc = (item.description || item.desc || item.descEn || '').slice(0, 130);
+        const fullDesc = item.description || item.desc || item.descEn || 'Verified opportunity with structured skills and career track alignment.';
+        const desc = fullDesc.slice(0, 130);
+        const backDesc = fullDesc.slice(0, 220);
         const thumb = item.thumbnail || item.imageUrl || '';
         const { startDate, endDate, count } = computeDatesAndCount(item, normalizedKind);
         const countLabel = isCourse ? `${count.toLocaleString()} enrolled` : `${count.toLocaleString()} applicants`;
@@ -542,46 +540,185 @@
         const trackLabel = (item.track || item.faculty || item.discipline || 'Career').replace(/-/g, ' ');
         const regionLabel = item.region || 'Global';
         const langLabel = item.language || 'English';
+        const skills = Array.isArray(item.skills) && item.skills.length > 0 ? item.skills.slice(0, 5) : [trackLabel];
+        const favIconSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
 
         return `
-        <article class="hyt-unified-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-kind="${normalizedKind}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}">
-            <div class="hyt-card-media">
-                ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" onerror="this.style.display='none';" />` : ''}
-            </div>
-            <div class="hyt-card-body">
-                <div class="hyt-card-org-row">
-                    ${renderLogoBox(provider, item.platform, 24)}
-                    <span class="hyt-card-org-name">${escapeHtml(attribution)}</span>
+        <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}">
+            <div class="hyt-3d-inner">
+                <div class="hyt-3d-face hyt-3d-front">
+                    <div class="hyt-card-media">
+                        ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" draggable="false" onerror="this.style.display='none';" />` : ''}
+                    </div>
+                    <div class="hyt-card-body">
+                        <div class="hyt-card-org-row">
+                            ${renderLogoBox(provider, item.platform, 24)}
+                            <span class="hyt-card-org-name">${escapeHtml(attribution)}</span>
+                            <button type="button" class="hyt-flip-trigger" title="Flip card for details" aria-label="Flip card for details" onclick="window.HYT_CARDS.toggleFlip(this)">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                            </button>
+                        </div>
+                        <div class="hyt-card-tags">
+                            <span class="hyt-tag-pill">${escapeHtml(trackLabel)}</span>
+                            <span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>
+                            <span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>
+                        </div>
+                        <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
+                        <p class="hyt-card-desc">${escapeHtml(desc)}${fullDesc.length > 130 ? '...' : ''}</p>
+                        <div class="hyt-card-schedule">
+                            <div class="hyt-sched-row"><span><strong>Start:</strong> ${escapeHtml(startDate)}</span><span><strong>End:</strong> ${escapeHtml(endDate)}</span></div>
+                            <div class="hyt-sched-row"><span class="hyt-live-timer opp-countdown-badge" data-countdown-end="${escapeHtml(endDate)}">${formatCountdown(endDate)}</span><span class="hyt-count-badge">${escapeHtml(countLabel)}</span></div>
+                        </div>
+                        <div class="hyt-card-actions opp-footer-actions">
+                            <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">${isCourse ? 'Enroll Free →' : 'Apply Now →'}</a>
+                            <a href="${detailsUrl}" class="btn btn-secondary btn-sm">View Details</a>
+                            <button type="button" class="hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}<span>${isFav ? 'Saved' : 'Save'}</span></button>
+                        </div>
+                    </div>
                 </div>
-                <div class="hyt-card-tags">
-                    <span class="hyt-tag-pill">${escapeHtml(trackLabel)}</span>
-                    <span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>
-                    <span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>
-                </div>
-                <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
-                <p class="hyt-card-desc">${escapeHtml(desc)}${desc.length >= 130 ? '...' : ''}</p>
-                <div class="hyt-card-schedule">
-                    <div class="hyt-sched-row"><span><strong>Start:</strong> ${escapeHtml(startDate)}</span><span><strong>End:</strong> ${escapeHtml(endDate)}</span></div>
-                    <div class="hyt-sched-row"><span class="hyt-live-timer opp-countdown-badge" data-countdown-end="${escapeHtml(endDate)}">${formatCountdown(endDate)}</span><span class="hyt-count-badge">${escapeHtml(countLabel)}</span></div>
-                </div>
-                <div class="hyt-card-actions opp-footer-actions">
-                    <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">${isCourse ? 'Enroll Free →' : 'Apply Now →'}</a>
-                    <a href="${detailsUrl}" class="btn btn-secondary btn-sm">View Details</a>
-                    <button type="button" class="hyt-fav-toggle ${isFav ? 'active' : ''}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${isFav ? 'Saved' : 'Save'}</button>
+                <div class="hyt-3d-face hyt-3d-back">
+                    <div class="hyt-gold-celebration-panel" aria-hidden="true">
+                        <div class="hyt-gold-emblem">
+                            <svg width="54" height="54" viewBox="0 0 24 24" fill="currentColor" stroke="#FEF3C7" stroke-width="1.4"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                        </div>
+                        <div class="hyt-gold-title">Saved to Favorites</div>
+                        <div class="hyt-gold-sub">${escapeHtml(title)}</div>
+                    </div>
+                    <div class="hyt-back-details-panel">
+                        <div class="hyt-card-org-row">
+                            ${renderLogoBox(provider, item.platform, 24)}
+                            <span class="hyt-card-org-name">${escapeHtml(attribution)}</span>
+                            <button type="button" class="hyt-flip-trigger" title="Flip back" aria-label="Flip back" onclick="window.HYT_CARDS.toggleFlip(this)">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+                            </button>
+                        </div>
+                        <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
+                        <p class="hyt-back-summary">${escapeHtml(backDesc)}${fullDesc.length > 220 ? '...' : ''}</p>
+                        <div class="hyt-back-skills">
+                            ${skills.map(s => `<span class="hyt-tag-pill">${escapeHtml(s)}</span>`).join('')}
+                        </div>
+                        <div class="hyt-card-schedule">
+                            <div class="hyt-sched-row"><span><strong>Start:</strong> ${escapeHtml(startDate)}</span><span><strong>End:</strong> ${escapeHtml(endDate)}</span></div>
+                            <div class="hyt-sched-row"><span><strong>Region:</strong> ${escapeHtml(regionLabel)}</span><span><strong>Language:</strong> ${escapeHtml(langLabel)}</span></div>
+                        </div>
+                        <div class="hyt-back-actions">
+                            <a href="${detailsUrl}" class="btn btn-secondary btn-sm hyt-icon-btn" title="Show Details">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                                <span>Details</span>
+                            </a>
+                            <button type="button" class="hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}<span>${isFav ? 'Saved' : 'Save'}</span></button>
+                            <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hyt-icon-btn" title="${isCourse ? 'Enroll Free' : 'Apply Now'}">
+                                <span>${isCourse ? 'Enroll' : 'Apply'}</span>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </article>`;
+    }
+
+    let _dragBound = false;
+    function bind3DInteractions() {
+        if (_dragBound || typeof document === 'undefined') return;
+        _dragBound = true;
+        let activeCard = null;
+        let startX = 0;
+        let startY = 0;
+        let currentDx = 0;
+        let isDragging = false;
+        let suppressClickUntil = 0;
+
+        document.addEventListener('pointerdown', (e) => {
+            if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+            if (e.target && e.target.closest('a, button, input, select, textarea')) return;
+            const card = e.target && e.target.closest('.hyt-3d-card');
+            if (!card || card.classList.contains('is-gold-celebration')) return;
+            activeCard = card;
+            startX = e.clientX;
+            startY = e.clientY;
+            currentDx = 0;
+            isDragging = false;
+        }, { passive: true });
+
+        document.addEventListener('pointermove', (e) => {
+            if (!activeCard) return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            if (!isDragging && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+                isDragging = true;
+                activeCard.classList.add('is-dragging');
+            }
+            if (isDragging) {
+                currentDx = dx;
+                const inner = activeCard.querySelector('.hyt-3d-inner');
+                if (inner) {
+                    const baseDeg = activeCard.classList.contains('is-flipped') ? 180 : 0;
+                    const tiltDeg = Math.max(-35, Math.min(35, dx * 0.35));
+                    inner.style.transform = `rotateY(${baseDeg + tiltDeg}deg)`;
+                }
+            }
+        }, { passive: true });
+
+        const finishDrag = () => {
+            if (!activeCard) return;
+            const card = activeCard;
+            const inner = card.querySelector('.hyt-3d-inner');
+            card.classList.remove('is-dragging');
+            if (inner) inner.style.transform = '';
+            if (isDragging && Math.abs(currentDx) >= 48) {
+                card.classList.toggle('is-flipped');
+                suppressClickUntil = Date.now() + 250;
+            }
+            activeCard = null;
+            isDragging = false;
+            currentDx = 0;
+        };
+
+        document.addEventListener('pointerup', finishDrag, { passive: true });
+        document.addEventListener('pointercancel', finishDrag, { passive: true });
+        document.addEventListener('click', (e) => {
+            if (Date.now() < suppressClickUntil && e.target && e.target.closest('.hyt-3d-card')) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }, true);
+    }
+
+    if (typeof document !== 'undefined') {
+        bind3DInteractions();
     }
 
     window.HYT_CARDS = {
         formatCountdown,
         startLiveTimers,
         renderUnifiedCard,
+        bind3DInteractions,
+        toggleFlip(el) {
+            const card = el && el.closest('.hyt-3d-card');
+            if (card && !card.classList.contains('is-gold-celebration')) {
+                card.classList.toggle('is-flipped');
+            }
+        },
         handleFavToggle(type, id, btn) {
             const added = CatalogStore.toggleFavorite(type, id);
-            if (btn) {
-                btn.textContent = added ? 'Saved' : 'Save';
-                btn.classList.toggle('active', added);
+            const card = btn && btn.closest('.hyt-3d-card');
+            const scope = card || document;
+            scope.querySelectorAll(`.hyt-fav-toggle[data-fav-id="${id}"]`).forEach((b) => {
+                b.classList.toggle('active', added);
+                const svg = b.querySelector('svg');
+                if (svg) svg.setAttribute('fill', added ? 'currentColor' : 'none');
+                const span = b.querySelector('span');
+                if (span) span.textContent = added ? 'Saved' : 'Save';
+            });
+            if (added && card) {
+                card.classList.add('is-gold-celebration', 'is-flipped');
+                window.setTimeout(() => {
+                    card.classList.remove('is-flipped');
+                    window.setTimeout(() => {
+                        card.classList.remove('is-gold-celebration');
+                    }, 520);
+                }, 1100);
             }
         }
     };
