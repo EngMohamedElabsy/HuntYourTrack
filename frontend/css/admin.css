@@ -392,9 +392,15 @@
 [data-theme="dark"] .data-table td div,
 [data-theme="dark"] .data-table td strong,
 [data-theme="dark"] .data-table td .user-name,
+[data-theme="dark"] .data-table td .user-email,
+[data-theme="dark"] .data-table td small,
 [data-theme="dark"] .data-table td a,
 [data-theme="dark"] .data-table td span {
     color: #F8FAFC;
+}
+
+[data-theme="dark"] .data-table th {
+    color: #CBD5E1;
 }
 
 [data-theme="dark"] .data-table td small,
