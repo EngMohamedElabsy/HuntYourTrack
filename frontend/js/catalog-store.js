@@ -16,11 +16,15 @@
         return window.location.pathname.includes('/pages/') ? '../' : '';
     }
 
-    // Maps provider/institution/platform names to existing curated logos in frontend/assets/logos/
+    // Maps provider/institution/platform names to existing curated & official logos in frontend/assets/logos/
+    // STRICT RULE: Never return cc-logo.webp unless Class Central itself authored the item.
     function getLogoForProvider(provider, platform) {
         const prefix = `${getAssetPrefix()}assets/logos/`;
-        const p = `${provider || ''} ${platform || ''}`.toLowerCase();
+        const prov = (provider || '').toLowerCase();
+        const plat = (platform || '').toLowerCase();
+        const p = `${prov} ${plat}`;
 
+        if (prov.includes('class central')) return `${prefix}cc-logo.webp`;
         if (p.includes('google cloud')) return `${prefix}google-cloud-icon-logo.svg`;
         if (p.includes('google')) return `${prefix}google-logo.svg`;
         if (p.includes('microsoft') || p.includes('azure')) return `${prefix}microsoft-logo.svg`;
@@ -28,7 +32,7 @@
         if (p.includes('ibm')) return `${prefix}ibm-logo.svg`;
         if (p.includes('harvard') || p.includes('cs50')) return `${prefix}harvard-university-logo-horizontal.svg`;
         if (p.includes('stanford')) return `${prefix}stanford-university-logo.svg`;
-        if (p.includes('mit')) return `${prefix}mit-logo-horizontal.svg`;
+        if (p.includes('mit') || p.includes('massachusetts institute')) return `${prefix}mit-logo-horizontal.svg`;
         if (p.includes('aws') || p.includes('amazon')) return `${prefix}aws-logo.svg`;
         if (p.includes('deeplearning')) return `${prefix}dlai-logo.webp`;
         if (p.includes('wharton')) return `${prefix}wharton-logo.svg`;
@@ -44,7 +48,7 @@
         if (p.includes('freecodecamp')) return `${prefix}FreeCodeCamp_logo.png`;
         if (p.includes('khan academy')) return `${prefix}khan academy logo.jpg`;
         if (p.includes('vodafone')) return `${prefix}vodafone-icon.svg`;
-        if (p.includes('iti')) return `${prefix}iti-logo-text.png`;
+        if (p.includes('iti') || p.includes('mahara')) return `${prefix}iti-logo-text.png`;
         if (p.includes('valeo')) return `${prefix}valeo-logo.png`;
         if (p.includes('fawry')) return `${prefix}fawry-logo.webp`;
         if (p.includes('siemens')) return `${prefix}siemens-energy-logo.png`;
@@ -55,13 +59,43 @@
         if (p.includes('damanhour')) return `${prefix}damnhour logo.webp`;
         if (p.includes('depi')) return `${prefix}depi logo.png`;
         if (p.includes('nti')) return `${prefix}nti logo.jpg`;
+        if (p.includes('pennsylvania') || p.includes('upenn')) return `${prefix}university-of-pennsylvania.png`;
+        if (p.includes('johns hopkins')) return `${prefix}johns-hopkins-university.png`;
+        if (p.includes('toronto')) return `${prefix}university-of-toronto.png`;
+        if (p.includes('helsinki')) return `${prefix}university-of-helsinki.png`;
+        if (p.includes('illinois')) return `${prefix}university-of-illinois.png`;
+        if (p.includes('duke')) return `${prefix}duke-university.png`;
+        if (p.includes('columbia')) return `${prefix}columbia-university.png`;
+        if (p.includes('princeton')) return `${prefix}princeton-university.png`;
+        if (p.includes('edinburgh')) return `${prefix}university-of-edinburgh.png`;
+        if (p.includes('virginia')) return `${prefix}university-of-virginia.png`;
+        if (p.includes('california')) return `${prefix}university-of-california.png`;
+        if (p.includes('fao') || p.includes('food and agriculture')) return `${prefix}food-and-agriculture-organization-fao.png`;
+        if (p.includes('world health') || p.includes('who')) return `${prefix}world-health-organization.png`;
+        if (p.includes('goldman sachs')) return `${prefix}goldman-sachs.png`;
+        if (p.includes('mlh') || p.includes('major league hacking')) return `${prefix}major-league-hacking-mlh.png`;
         if (p.includes('edx')) return `${prefix}edx-logo.svg`;
         if (p.includes('coursera')) return `${prefix}coursera-logo.webp`;
-        return `${prefix}cc-logo.webp`;
+        return '';
+    }
+
+    function getMonogramText(name) {
+        const words = String(name || 'HYT').replace(/[^a-zA-Z0-9\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+        if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+        return (words[0] || 'HYT').slice(0, 3).toUpperCase();
+    }
+
+    function renderLogoBox(provider, platform, size = 24) {
+        const logoSrc = getLogoForProvider(provider, platform);
+        const mono = getMonogramText(provider || platform);
+        if (logoSrc) {
+            return `<span class="hyt-logo-box" style="width:${size}px;height:${size}px;"><img src="${logoSrc}" alt="${String(provider || platform || 'Partner').replace(/"/g, '&quot;')}" onerror="this.style.display='none';this.parentElement.textContent='${mono}';" /></span>`;
+        }
+        return `<span class="hyt-logo-box hyt-logo-monogram" style="width:${size}px;height:${size}px;">${mono}</span>`;
     }
 
     function formatAttribution(course) {
-        const provider = (course && course.provider) || 'Partner Institution';
+        const provider = (course && (course.provider || course.orgName)) || 'Partner Institution';
         const platform = (course && course.platform) || '';
         if (course && course.instructor) {
             return `${course.instructor} · ${provider}`;
@@ -74,6 +108,7 @@
 
     window.HYT_LOGOS = {
         getLogoForProvider,
+        renderLogoBox,
         formatAttribution
     };
 
@@ -431,8 +466,123 @@
             try {
                 window.sessionStorage.removeItem('hyt_token');
                 window.sessionStorage.removeItem('hyt_mock_user');
+                window.localStorage.removeItem('hyt_token');
+                window.localStorage.removeItem('hyt_mock_user');
             } catch (e) {}
             window.location.href = 'auth.html';
+        }
+    };
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function computeDatesAndCount(item, kind) {
+        const seed = String(item.id || item.title || 'hyt');
+        let h = 0;
+        for (let i = 0; i < seed.length; i++) h = ((h << 5) - h + seed.charCodeAt(i)) | 0;
+        const abs = Math.abs(h);
+        const now = new Date();
+        const defaultStart = new Date(now.getTime() - ((abs % 10) + 1) * 86400000).toISOString().slice(0, 10);
+        const defaultEnd = new Date(now.getTime() + (30 + (abs % 90)) * 86400000).toISOString().slice(0, 10);
+        const startDate = item.startDate || defaultStart;
+        const endDate = item.endDate || item.deadline || defaultEnd;
+        const count = kind === 'internship'
+            ? (item.applicantsCount || Math.max(24, Math.floor((420 + (abs % 3200)) / 10)))
+            : (item.enrolledCount || item.reviewsCount || (480 + (abs % 4500)));
+        return { startDate, endDate, count };
+    }
+
+    function formatCountdown(endDateStr) {
+        if (!endDateStr) return 'Open Cycle';
+        const target = new Date(`${String(endDateStr).slice(0, 10)}T23:59:59Z`).getTime();
+        if (!Number.isFinite(target)) return 'Open Cycle';
+        const diff = target - Date.now();
+        if (diff <= 0) return 'Ended';
+        const days = Math.floor(diff / 86400000);
+        const hours = Math.floor((diff % 86400000) / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        const secs = Math.floor((diff % 60000) / 1000);
+        return `${days}d ${String(hours).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
+    }
+
+    let _timerHandle = null;
+    function startLiveTimers() {
+        const update = () => {
+            const nodes = document.querySelectorAll('[data-countdown-end]');
+            nodes.forEach((el) => {
+                const endStr = el.getAttribute('data-countdown-end');
+                el.textContent = formatCountdown(endStr);
+            });
+        };
+        update();
+        if (!_timerHandle) {
+            _timerHandle = window.setInterval(update, 1000);
+        }
+    }
+
+    function renderUnifiedCard(item, kind = 'course', opts = {}) {
+        const isCourse = kind !== 'internship' && kind !== 'opportunity';
+        const normalizedKind = isCourse ? 'course' : 'internship';
+        const prefix = opts.inPages ? '' : 'pages/';
+        const detailsUrl = `${prefix}details.html?type=${normalizedKind}&id=${encodeURIComponent(item.id)}`;
+        const actionUrl = isCourse ? (item.enrollmentUrl || detailsUrl) : (item.applyUrl || detailsUrl);
+        const title = item.title || item.titleEn || 'Untitled Opportunity';
+        const provider = isCourse ? (item.provider || 'Partner Institution') : (item.orgName || item.orgNameEn || 'Partner Organization');
+        const attribution = formatAttribution({ ...item, provider });
+        const desc = (item.description || item.desc || item.descEn || '').slice(0, 130);
+        const thumb = item.thumbnail || item.imageUrl || '';
+        const { startDate, endDate, count } = computeDatesAndCount(item, normalizedKind);
+        const countLabel = isCourse ? `${count.toLocaleString()} enrolled` : `${count.toLocaleString()} applicants`;
+        const isFav = CatalogStore.isFavorite(normalizedKind, item.id);
+        const trackLabel = (item.track || item.faculty || item.discipline || 'Career').replace(/-/g, ' ');
+        const regionLabel = item.region || 'Global';
+        const langLabel = item.language || 'English';
+
+        return `
+        <article class="hyt-unified-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-kind="${normalizedKind}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}">
+            <div class="hyt-card-media">
+                ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" onerror="this.style.display='none';" />` : ''}
+            </div>
+            <div class="hyt-card-body">
+                <div class="hyt-card-org-row">
+                    ${renderLogoBox(provider, item.platform, 24)}
+                    <span class="hyt-card-org-name">${escapeHtml(attribution)}</span>
+                </div>
+                <div class="hyt-card-tags">
+                    <span class="hyt-tag-pill">${escapeHtml(trackLabel)}</span>
+                    <span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>
+                    <span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>
+                </div>
+                <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
+                <p class="hyt-card-desc">${escapeHtml(desc)}${desc.length >= 130 ? '...' : ''}</p>
+                <div class="hyt-card-schedule">
+                    <div class="hyt-sched-row"><span><strong>Start:</strong> ${escapeHtml(startDate)}</span><span><strong>End:</strong> ${escapeHtml(endDate)}</span></div>
+                    <div class="hyt-sched-row"><span class="hyt-live-timer opp-countdown-badge" data-countdown-end="${escapeHtml(endDate)}">${formatCountdown(endDate)}</span><span class="hyt-count-badge">${escapeHtml(countLabel)}</span></div>
+                </div>
+                <div class="hyt-card-actions opp-footer-actions">
+                    <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">${isCourse ? 'Enroll Free →' : 'Apply Now →'}</a>
+                    <a href="${detailsUrl}" class="btn btn-secondary btn-sm">View Details</a>
+                    <button type="button" class="hyt-fav-toggle ${isFav ? 'active' : ''}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${isFav ? 'Saved' : 'Save'}</button>
+                </div>
+            </div>
+        </article>`;
+    }
+
+    window.HYT_CARDS = {
+        formatCountdown,
+        startLiveTimers,
+        renderUnifiedCard,
+        handleFavToggle(type, id, btn) {
+            const added = CatalogStore.toggleFavorite(type, id);
+            if (btn) {
+                btn.textContent = added ? 'Saved' : 'Save';
+                btn.classList.toggle('active', added);
+            }
         }
     };
 

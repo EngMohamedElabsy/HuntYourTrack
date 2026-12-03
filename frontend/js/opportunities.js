@@ -494,6 +494,9 @@ class OpportunitiesManager {
                     </button>
                 </div>
             `;
+        } else if (window.HYT_CARDS && typeof window.HYT_CARDS.renderUnifiedCard === 'function') {
+            const inPages = typeof window !== 'undefined' && window.location.pathname.includes('/pages/');
+            gridHtml = filtered.map(opp => window.HYT_CARDS.renderUnifiedCard(opp, 'internship', { inPages })).join('');
         } else {
             gridHtml = filtered.map(opp => {
                 const countdown = this.calculateCountdown(opp.endDate);
@@ -515,9 +518,11 @@ class OpportunitiesManager {
                 const isFav = window.HYT_CATALOG ? window.HYT_CATALOG.isFavorite('internship', opp.id) : false;
                 const orgLogoSrc = window.HYT_LOGOS
                     ? window.HYT_LOGOS.getLogoForProvider(orgName, 'Corporate')
-                    : 'assets/logos/cc-logo.webp';
+                    : '';
 
-                const logoInnerHtml = `<img src="${orgLogoSrc}" alt="${orgName}" style="width: 100%; height: 100%; object-fit: contain; padding: 2px;" onerror="this.outerHTML='${opp.orgLogoText || 'H'}';" />`;
+                const logoInnerHtml = orgLogoSrc
+                    ? `<img src="${orgLogoSrc}" alt="${orgName}" style="width: 100%; height: 100%; object-fit: contain; padding: 2px;" onerror="this.outerHTML='${opp.orgLogoText || 'H'}';" />`
+                    : (opp.orgLogoText || 'H');
 
                 return `
                     <article class="opp-card opp-card-modern tilt-target" data-faculty="${opp.facultyTrack || "general"}" data-id="${opp.id}">
@@ -605,6 +610,9 @@ class OpportunitiesManager {
         }
 
         container.innerHTML = gridHtml;
+        if (window.HYT_CARDS && typeof window.HYT_CARDS.startLiveTimers === 'function') {
+            window.HYT_CARDS.startLiveTimers();
+        }
         if (typeof window !== 'undefined' && window.init3DTiltCards) {
             window.init3DTiltCards();
         }

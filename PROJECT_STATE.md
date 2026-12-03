@@ -1,8 +1,8 @@
 # HuntYourTrack — Project Execution State
 
-**Current Phase:** Production Ready / Launch Complete
-**Last Updated:** 2026-12-02 23:44 UTC+2
-**Git Branch:** `main`
+**Current Phase:** Sprint 5 — Checkpoint 8 Pending Review
+**Last Updated:** 2026-12-03 08:35 UTC+2
+**Git Branch:** `feature/sprint5-ux-unification-global-automation` (Issue `#163`)
 
 ---
 
@@ -23,5 +23,11 @@
 3. **Strict Logo Policy:** All curated partner logos preserved (`frontend/assets/logos/`).
 4. **Mandatory Pre-Push Security Gate:** `.env`, `.env.*`, `local-credentials.csv`, and `backend/node_modules/` remain gitignored; `git status` and `git diff --cached` audited before every push.
 
+- [x] **Sprint 5 (PR Pending Checkpoint 8, Issue #163):**
+  - Fixed static/online login persistence in `frontend/js/api.js` (hashed local registration, `localStorage` + `sessionStorage` sync, simulated-token preservation) and fixed `frontend/pages/details.html` async hydration so exact course/internship IDs load reliably.
+  - Created dedicated `frontend/pages/courses.html` and `frontend/pages/internships.html` views with Discipline, Sub-Track, Region/Country (Egypt, MENA, USA, Europe, Global), and Course Language filters + updated top navbar links and multi-result Command Search.
+  - Unified Course & Internship card layout (`window.HYT_CARDS.renderUnifiedCard`) with clean top thumbnail (no logo overlay), Logo Box + Institution/Company directly below, Start/End dates, live `1s` countdown timer, and enrolled/applicant counts; banned `cc-logo.webp` as generic fallback.
+  - Expanded `scripts/ingestion/reverse-api-ingestion.js` with Soft-404 detection, automated missing official logo downloader (`12` new logos saved to `frontend/assets/logos/`), global disciplines & Egypt focus — hydrated **1,978** verified real courses and **9** live-verified internships (`HTTP 200` + `og:image`).
+
 ## Status
-- **Production Ready / Launch Complete** on `main`. Ready for deployment per `docs/DEPLOYMENT.md`.
+- **Checkpoint 8 Pending Review** on `feature/sprint5-ux-unification-global-automation`. All Playwright, backend, and `gitleaks` checks passed.

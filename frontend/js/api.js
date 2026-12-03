@@ -13,7 +13,7 @@
 
     function getToken() {
         try {
-            return window.sessionStorage.getItem(TOKEN_KEY) || '';
+            return window.sessionStorage.getItem(TOKEN_KEY) || window.localStorage.getItem(TOKEN_KEY) || '';
         } catch (err) {
             return '';
         }
@@ -22,17 +22,49 @@
     function setToken(token) {
         try {
             window.sessionStorage.setItem(TOKEN_KEY, token);
+            window.localStorage.setItem(TOKEN_KEY, token);
         } catch (err) {
-            // Session storage unavailable; the session remains memory-only.
+            // Storage unavailable; the session remains memory-only.
         }
     }
 
     function clearToken() {
         try {
             window.sessionStorage.removeItem(TOKEN_KEY);
+            window.localStorage.removeItem(TOKEN_KEY);
         } catch (err) {
-            // Nothing to clear when session storage is unavailable.
+            // Nothing to clear when storage is unavailable.
         }
+    }
+
+    function setSessionUser(user) {
+        if (!user) return;
+        const serialized = JSON.stringify(user);
+        try {
+            window.sessionStorage.setItem('hyt_mock_user', serialized);
+            window.localStorage.setItem('hyt_mock_user', serialized);
+        } catch (e) {}
+    }
+
+    function getSessionUser() {
+        try {
+            const raw = window.sessionStorage.getItem('hyt_mock_user') || window.localStorage.getItem('hyt_mock_user');
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function hashLocalPassword(raw) {
+        const str = String(raw || '');
+        let h1 = 0x811c9dc5;
+        let h2 = 0x9e3779b9;
+        for (let i = 0; i < str.length; i++) {
+            const ch = str.charCodeAt(i);
+            h1 = Math.imul(h1 ^ ch, 0x01000193);
+            h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b);
+        }
+        return 'hyt1$' + (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
     }
 
     async function apiRequest(path, options) {
@@ -236,9 +268,8 @@
                 });
                 if (data && data.token && data.user) {
                     setToken(data.token);
-                    try {
-                        window.sessionStorage.setItem('hyt_mock_user', JSON.stringify(data.user));
-                    } catch (e) {}
+                    setSessionUser(data.user);
+                    saveLocalRegisteredUser({ ...data.user, passwordHash: hashLocalPassword(password) });
                     return data.user;
                 }
             } catch (err) {
@@ -249,27 +280,28 @@
                 // Server is unreachable (offline / GitHub Pages) - activate seamless local simulation
             }
 
-            // Offline Resilience Fallback — strict password check against locally registered users
+            // Offline Resilience Fallback — verify against hashed locally registered users
             const localUsers = getLocalRegisteredUsers();
             const found = localUsers[cleanEmail];
             let user = null;
             if (found) {
-                if (found.password && password !== found.password) {
+                if (found.passwordHash && hashLocalPassword(password) !== found.passwordHash) {
                     throw new Error('Invalid email or password. Please try again.');
                 }
-                const { password: _pwd, ...safeFound } = found;
+                if (!found.passwordHash && found.password && password !== found.password) {
+                    throw new Error('Invalid email or password. Please try again.');
+                }
+                const { password: _pwd, passwordHash: _hash, ...safeFound } = found;
                 user = safeFound;
             }
 
             if (!user) {
-                throw new Error('Invalid email or password. Please sign up if you do not have an account.');
+                throw new Error('Invalid email or account not found locally. Please sign up to create your account.');
             }
 
             const simulatedToken = 'simulated-token-' + user.role + '-' + btoa(JSON.stringify(user));
             setToken(simulatedToken);
-            try {
-                window.sessionStorage.setItem('hyt_mock_user', JSON.stringify(user));
-            } catch (e) {}
+            setSessionUser(user);
             return user;
         },
 
@@ -288,23 +320,26 @@
                 });
                 if (data && data.token && data.user) {
                     setToken(data.token);
-                    try {
-                        window.sessionStorage.setItem('hyt_mock_user', JSON.stringify(data.user));
-                    } catch (e) {}
+                    setSessionUser(data.user);
+                    saveLocalRegisteredUser({ ...data.user, passwordHash: hashLocalPassword(payload.password) });
                     return data.user;
                 }
             } catch (err) {
                 // Server is unreachable (offline / GitHub Pages) - activate seamless local simulation
-                if (err && err.status === 400) {
+                if (err && (err.status === 400 || err.status === 409)) {
                     throw err;
                 }
             }
 
-            // Offline fallback registration
+            // Offline fallback registration (never stores plaintext password)
+            const existingUsers = getLocalRegisteredUsers();
+            if (existingUsers[cleanEmail]) {
+                throw new Error('An account with this email already exists locally. Please sign in.');
+            }
             const simulatedUser = {
                 id: 'sim-' + Date.now(),
                 email: cleanEmail,
-                password: payload.password,
+                passwordHash: hashLocalPassword(payload.password),
                 name: payload.name || cleanEmail.split('@')[0],
                 role: payload.role || 'student',
                 faculty: payload.faculty || 'computers',
@@ -312,12 +347,10 @@
             };
             saveLocalRegisteredUser(simulatedUser);
 
-            const { password: _pwd, ...safeUser } = simulatedUser;
+            const { passwordHash: _hash, ...safeUser } = simulatedUser;
             const simulatedToken = 'simulated-token-' + safeUser.role + '-' + btoa(JSON.stringify(safeUser));
             setToken(simulatedToken);
-            try {
-                window.sessionStorage.setItem('hyt_mock_user', JSON.stringify(safeUser));
-            } catch (e) {}
+            setSessionUser(safeUser);
             return safeUser;
         },
 
@@ -333,27 +366,27 @@
                 throw authError;
             }
 
-            try {
-                const data = await apiRequest('/auth/me', { auth: true });
-                if (data && data.user) {
-                    try {
-                        window.sessionStorage.setItem('hyt_mock_user', JSON.stringify(data.user));
-                    } catch (e) {}
-                    return data.user;
+            if (!token.startsWith('simulated-token-')) {
+                try {
+                    const data = await apiRequest('/auth/me', { auth: true });
+                    if (data && data.user) {
+                        setSessionUser(data.user);
+                        return data.user;
+                    }
+                } catch (err) {
+                    if (err && err.status === 401) {
+                        clearToken();
+                        throw err;
+                    }
+                    // Server unreachable: inspect local session storage
                 }
-            } catch (err) {
-                if (err && err.status === 401) {
-                    clearToken();
-                    throw err;
-                }
-                // Server unreachable: inspect local session storage
             }
 
+            const storedUser = getSessionUser();
+            if (storedUser) {
+                return storedUser;
+            }
             try {
-                const storedUser = window.sessionStorage.getItem('hyt_mock_user');
-                if (storedUser) {
-                    return JSON.parse(storedUser);
-                }
                 if (token.startsWith('simulated-token-')) {
                     const parts = token.split('-');
                     const b64 = parts.slice(3).join('-');
@@ -364,7 +397,7 @@
             // Fallback default student if token exists
             return {
                 id: 'session-user',
-                email: 'student@damanhour.edu.eg',
+                email: 'explorer@huntyourtrack.io',
                 name: 'Student Explorer',
                 role: 'student',
                 faculty: 'computers',
@@ -379,6 +412,7 @@
             clearToken();
             try {
                 window.sessionStorage.removeItem('hyt_mock_user');
+                window.localStorage.removeItem('hyt_mock_user');
             } catch (e) {}
         },
 

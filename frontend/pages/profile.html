@@ -147,99 +147,12 @@
                 }
 
                 container.innerHTML = `
-                    <div class="explore-results-grid">
-                        ${courses.map(c => {
-                            const detailsUrl = `details.html?type=course&id=${encodeURIComponent(c.id)}`;
-                            const logoSrc = window.HYT_LOGOS ? window.HYT_LOGOS.getLogoForProvider(c.provider, c.platform) : '../assets/logos/cc-logo.webp';
-                            const attribution = window.HYT_LOGOS ? window.HYT_LOGOS.formatAttribution(c) : c.provider;
-                            return `
-                                <article class="cc-card">
-                                    <div class="cc-card-thumb">
-                                        <img src="${c.thumbnail || logoSrc}" alt="${c.title}" loading="lazy" onerror="this.onerror=null; this.src='${logoSrc}';">
-                                        <span class="cc-provider-pill" style="display: inline-flex; align-items: center; gap: 5px;">
-                                            <img src="${logoSrc}" alt="${c.provider}" style="width: 16px; height: 16px; object-fit: contain; border-radius: 3px; background: #fff; padding: 1px;">
-                                            <span>${attribution}</span>
-                                        </span>
-                                        <span class="cc-free-pill" style="background: rgba(16, 185, 129, 0.92);">100% FREE</span>
-                                    </div>
-                                    <div class="cc-card-body">
-                                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--color-muted-foreground);">
-                                            <span>${c.platform} · ${c.level}</span>
-                                            <span style="font-weight: 700; color: var(--color-foreground);">★ ${c.rating || 4.8}</span>
-                                        </div>
-                                        <h2 class="cc-card-title">
-                                            <a href="${detailsUrl}" style="color: inherit; text-decoration: none;">${c.title}</a>
-                                        </h2>
-                                        <p style="margin: 0; font-size: 0.85rem; color: var(--color-muted-foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                                            ${c.description}
-                                        </p>
-                                        <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.25rem;">
-                                            ${(c.skills || []).slice(0, 3).map(s => `<span class="skill-pill" style="font-size: 0.72rem;">${s}</span>`).join('')}
-                                        </div>
-                                        <div class="cc-card-actions" style="display: flex; align-items: center; gap: 0.45rem;">
-                                            <a href="${detailsUrl}" class="btn btn-primary" style="flex: 1; text-align: center; padding: 0.45rem 0.85rem; font-size: 0.84rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;">
-                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
-                                                </svg>
-                                                <span>View Details</span>
-                                            </a>
-                                            <button type="button" class="btn btn-secondary bookmark-btn icon-action-btn active" style="padding: 0.45rem 0.65rem; display: inline-flex; align-items: center; justify-content: center; color: #F59E0B;" onclick="removeFav('course', '${c.id}')" title="Remove from Favorites" aria-label="Remove from Favorites">
-                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="#F59E0B" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
-                                                </svg>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </article>
-                            `;
-                        }).join('')}
-                        ${opps.map(o => {
-                            const detailsUrl = `details.html?type=internship&id=${encodeURIComponent(o.id)}`;
-                            const org = o.orgNameEn || o.orgName || 'Partner';
-                            const logoSrc = window.HYT_LOGOS ? window.HYT_LOGOS.getLogoForProvider(org, 'Corporate') : '../assets/logos/cc-logo.webp';
-                            return `
-                                <article class="cc-card">
-                                    <div class="cc-card-thumb">
-                                        <img src="${o.imageUrl || logoSrc}" alt="${o.titleEn || o.title}" loading="lazy" onerror="this.onerror=null; this.src='${logoSrc}';">
-                                        <span class="cc-provider-pill" style="display: inline-flex; align-items: center; gap: 5px;">
-                                            <img src="${logoSrc}" alt="${org}" style="width: 16px; height: 16px; object-fit: contain; border-radius: 3px; background: #fff; padding: 1px;">
-                                            <span>${org}</span>
-                                        </span>
-                                        <span class="cc-free-pill" style="background: rgba(14, 165, 233, 0.92);">INTERNSHIP</span>
-                                    </div>
-                                    <div class="cc-card-body">
-                                        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--color-muted-foreground);">
-                                            <span>Corporate · Intermediate</span>
-                                            <span style="font-weight: 700; color: var(--color-foreground);">★ ${((o.matchScore || 92) / 20).toFixed(1)}</span>
-                                        </div>
-                                        <h2 class="cc-card-title">
-                                            <a href="${detailsUrl}" style="color: inherit; text-decoration: none;">${o.titleEn || o.title}</a>
-                                        </h2>
-                                        <p style="margin: 0; font-size: 0.85rem; color: var(--color-muted-foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                                            ${o.descEn || o.desc}
-                                        </p>
-                                        <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.25rem;">
-                                            ${(o.skills || []).slice(0, 3).map(s => `<span class="skill-pill" style="font-size: 0.72rem;">${s}</span>`).join('')}
-                                        </div>
-                                        <div class="cc-card-actions" style="display: flex; align-items: center; gap: 0.45rem;">
-                                            <a href="${detailsUrl}" class="btn btn-primary" style="flex: 1; text-align: center; padding: 0.45rem 0.85rem; font-size: 0.84rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;">
-                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
-                                                </svg>
-                                                <span>View Details</span>
-                                            </a>
-                                            <button type="button" class="btn btn-secondary bookmark-btn icon-action-btn active" style="padding: 0.45rem 0.65rem; display: inline-flex; align-items: center; justify-content: center; color: #F59E0B;" onclick="removeFav('internship', '${o.id}')" title="Remove from Favorites" aria-label="Remove from Favorites">
-                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="#F59E0B" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                    <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
-                                                </svg>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </article>
-                            `;
-                        }).join('')}
+                    <div class="hyt-unified-grid">
+                        ${courses.map(c => window.HYT_CARDS ? window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true }) : '').join('')}
+                        ${opps.map(o => window.HYT_CARDS ? window.HYT_CARDS.renderUnifiedCard(o, 'internship', { inPages: true }) : '').join('')}
                     </div>
                 `;
+                if (window.HYT_CARDS) window.HYT_CARDS.startLiveTimers();
             } else if (currentTab === 'enrolled') {
                 const enrolledIds = store.getEnrolledCourses();
                 const courses = enrolledIds.map(id => store.getCourseById(id)).filter(Boolean);
