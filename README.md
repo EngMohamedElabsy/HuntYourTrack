@@ -19,15 +19,14 @@ The static frontend prototype is continuously deployed to GitHub Pages on every 
 ---
 
 ## Project Overview
-**HuntYourTrack** is a career guidance and internship matching platform created for Egyptian university students. It bridges academic curricula and labor market expectations by providing structured learning roadmaps, skill assessment radar visualizations, and verified internship listings with corporate partners.
+**HuntYourTrack** is an AI-assisted career navigator, verified course aggregator, and internship matching platform built for university students across **Computing & AI, Engineering, Business & Commerce, Law, Science, Medicine, and Design**. It bridges academic curricula and labor market expectations with structured learning roadmaps, an interactive HTML5 Canvas Track Hunter radar, and verified opportunities from global and Egyptian ecosystems.
 
-### Key Capabilities
-- **Product Landing Page:** An open public showcase detailing specialized technology tracks (Full-Stack, AI/ML, Mobile, Cybersecurity, DevOps, Data Science) and live internship opportunities.
-- **Student Career Hub:** Personalized dashboard featuring skill radar analytics, milestone progress tracking, and 1-click internship applications.
-- **Enterprise Admin Console:** Executive KPI overview, user management with role filtering, and partner organization verification queues.
-- **Bilingual Support (i18n):** Complete native support for Arabic (RTL) and English (LTR) with instant language switching and zero interface mixing.
-- **Theme Engine:** Integrated Light and Dark mode using custom CSS design tokens across all views and interactive components.
-- **Client-Side RBAC Guard:** Role-based access control protecting administrative routes from unauthorized access.
+### Key Features & Highlights
+- **1,981 Verified Free Courses & 41+ Live Internships:** Automated multi-provider ingestion (`scripts/ingestion/reverse-api-ingestion.js`) with HTTP `200` + Soft-404 filtering, authentic `og:image` thumbnails, and a daily GitHub Actions catalog sync (`.github/workflows/daily-catalog-sync.yml`). Includes Egyptian national & tech programs (**DEPI, NTI, ITI, Mahara-Tech, Creativa, Vodafone Egypt, Orange Egypt, Fawry**) alongside global providers (**Microsoft, NVIDIA, IBM, Goldman Sachs, Grow with Google, Edraak, MIT OCW, freeCodeCamp**).
+- **3D Directional Interactive Cards:** 60fps 3D flip cards (`window.HYT_CARDS`) with horizontal mouse-drag / touch-swipe (`+180°` / `-180°`), live `1s` countdown timers, square icon-only Save & Details actions, and a `1.1s` gold Save celebration flip.
+- **Unified Search (`Ctrl+K`) & Word-Boundary Ranking:** Centered Command Search modal and Facebook-style `pages/search.html` (`All` / `Courses` / `Internships` / `Organizations` tabs) powered by `window.HYT_SEARCH.searchAndRank()` with `\b` word-boundary matching and Grid/Horizontal List view switching.
+- **Unified Workspace Architecture (RBAC):** Student (`student.html`), Employer/Organization (`employer.html`), and Executive Admin (`admin.html`) portals share a single DRY shell (`frontend/js/shared-shell.js` + `frontend/css/workspace-dock.css`) featuring a hover-to-reveal `H` logo, `40×40px` Floating Icon-Only Side Dock (with collapsible mobile arrow toggle), cosmic `ocean-background.js` canvas, cross-document `@view-transition` navigation, and persistent Profile/Avatar settings (`PATCH /api/v1/auth/profile` + `hyt_user_profiles_v1`) preserved across Logout/Login.
+- **Resume / ATS Keyword Matching & Certificate Verification:** Client/server ATS keyword extraction (`POST /api/v1/cv/parse-keywords`), optional/dismissible student CV analysis, and verified course portfolio generation (`POST /api/v1/courses/:id/verify` & `POST /api/v1/cv/generate`).
 
 ---
 
@@ -54,61 +53,48 @@ This repository satisfies all formal graduation project evaluation requirements:
 
 ```
 HuntYourTrack/
-├── CONCEPT_AND_TOOLS.md      # Project vision, problem statement, solution & tech stack
+├── CONCEPT_AND_TOOLS.md          # Project vision, problem statement, solution & tech stack
+├── backend/                      # Modular Node.js REST API (/api/v1/*)
+│   ├── server.js                 # Express/HTTP entry, CORS, rate limiting & security headers
+│   ├── routes/                   # auth, courses, opportunities, cv routers
+│   └── controllers/              # RBAC, bcryptjs auth, paginated catalog, ATS & verification
+├── database/
+│   ├── sql/                      # MySQL 8.0 relational DDL (users, RBAC, sessions, applications)
+│   └── nosql/                    # MongoDB JSON catalogs (1,981 courses, 41+ internships, ATS)
 ├── frontend/
-│   ├── index.html            # Public Product Landing Entry Point
-│   ├── assets/               # Brand imagery & official logo
-│   │   └── logo.png
-│   ├── pages/                # Modular HTML workspaces & secondary portals
-│   │   ├── student.html      # Student Career Hub & roadmap progression
-│   │   ├── employer.html     # Unified Employer Portal (Dashboard, Posting, Review)
-│   │   ├── employer-dashboard.html # Postings KPI monitor
-│   │   ├── post-internship.html    # Interactive internship publisher form
-│   │   ├── applicants-review.html  # Split-pane candidate ATS review matrix
-│   │   ├── admin.html        # Executive administration & accreditation
-│   │   ├── auth.html         # Multi-faculty authentication & registration
-│   │   ├── workflow.html     # Interactive platform architecture flow
-│   │   └── components.html   # Shared design system & UI component library
-│   ├── css/                  # Shared design tokens, typography, and dark theme
-│   │   ├── style.css         # Global variables, button semantics, and layouts
-│   │   ├── landing.css       # Landing page hero, tracks grid, and cards
-│   │   ├── auth.css          # Split-panel responsive authentication styling
-│   │   ├── admin.css         # Admin data tables and review modals
-│   │   ├── workflow.css      # Visual pipeline graph and YAML studio
-│   │   └── components.css    # Reusable component kit styling
-│   └── js/                   # Modular ES6+ client-side logic
-│       ├── auth.js           # Session simulation, form validation & role guards
-│       ├── admin.js          # Authorization guards & verification actions
-│       ├── opportunities.js  # Pre-seeded internship catalog & countdown timers
-│       ├── hunter-canvas.js  # HTML5 Canvas skill constellation & radar graphics
-│       ├── i18n.js           # Bilingual localization engine & theme persistence
-│       └── components.js     # Shared modal and toast notification helpers
-├── tests/
-│   ├── frontend-smoke-test.js # Playwright automated smoke suite across all views
-│   └── rigorous-e2e-audit.js  # Deep E2E audit: i18n leaks, RBAC & contrast checks
-├── docs/                     # Specifications, requirements, diagrams, and scorecards
-│   ├── REQUIREMENTS.md       # Software Requirements Specification (SRS) & traceability
-│   ├── DESIGNS.md            # UML diagrams, Use Cases, Class & State models
-│   ├── UI_UX_DESIGN.md       # Figma links, wireframes, and design token specs
-│   ├── TEAM_METRICS.md       # Automated sprint velocity & deadline tracker
-│   └── diagrams/             # Version-controlled PlantUML source files (.puml)
-├── scripts/                  # CI/CD metric generation and environment utilities
-└── .github/workflows/        # Automated 5-stage testing, deployment, and sprint tracking
+│   ├── index.html                # Public Product Landing Entry Point
+│   ├── courses.html              # Paginated Free Courses Catalog & Discipline/Region filters
+│   ├── internships.html          # Verified Internships & Live Countdown Catalog
+│   ├── details.html              # Unified Course / Internship Details View
+│   ├── assets/logos/             # Curated official partner logos (kebab-case PNG/SVG)
+│   ├── pages/
+│   │   ├── student.html          # Student Workspace (Overview, Roadmap, CV/ATS, Saved, Settings)
+│   │   ├── employer.html         # Employer Workspace (Overview, Postings, Applicants, Settings)
+│   │   ├── admin.html            # Admin Workspace (KPIs, Users, Provision Admin, Catalog, Settings)
+│   │   ├── search.html           # Unified Search (All, Courses, Internships, Organizations)
+│   │   ├── auth.html             # Sign In / Create Account / Demo Role Switcher
+│   │   └── onboarding.html       # Beginner & Experienced Student Onboarding
+│   ├── css/                      # style.css, landing.css, screens.css, workspace-dock.css, admin.css
+│   └── js/                       # shared-shell.js, workspace-dock.js, api.js, guard.js, catalog-store.js
+├── k8s/ & docker-compose.yml     # Containerized deployment & scheduled ingestion CronJobs
+├── scripts/ingestion/            # Multi-provider HTTP 200 / Soft-404 ingestion & logo fetcher
+├── tests/                        # Playwright E2E, Computed-Style QA & Backend API test suites
+└── .github/workflows/            # CI (5-stage), GitHub Pages deploy, & daily catalog sync
 ```
 
 ### Technology Stack
-- **Frontend Core:** Semantic HTML5, CSS3 Custom Properties (Design Tokens), and Modular ES6+ JavaScript.
-- **Graphics & Motion:** HTML5 Canvas API for interactive radar charts, GSAP (with CSS transition fallback resilience).
-- **Testing & Quality Assurance:** Automated end-to-end browser testing with Playwright (`npm test`).
-- **CI/CD Pipeline:** GitHub Actions for automated regression testing, GitHub Pages deployment, and milestone tracking.
-- **Design Principles:** Mobile-first responsive layouts, WCAG 2.1 AA color contrast compliance, and pure client-side portability without heavy server dependencies.
+- **Frontend Core:** Semantic HTML5, CSS3 Custom Properties (Design Tokens), Modular ES6+ JavaScript, Cross-Document `@view-transition`, and HTML5 Canvas (`ocean-background.js` & `hunter-canvas.js`).
+- **Backend & Hybrid Database:** Modular Node.js REST API (`backend/`), **MySQL 8.0** (`mysql2` for users, RBAC, profiles, sessions, applications, verifications) + **MongoDB** (paginated courses/internships catalog & ATS keywords).
+- **Security & Testing:** `bcryptjs` password hashing, `.env` secret externalization, `gitleaks` secret scanning, Playwright E2E & computed-style visual audits (`npm test`, `tests/sprint9-workspaces-qa.spec.js`).
+- **CI/CD & Infrastructure:** Docker Compose, Kubernetes manifests (`k8s/`), and GitHub Actions for regression testing, daily catalog ingestion, and GitHub Pages deployment.
 
 ---
 
-## Local Development & Setup
+## Local Development, Docker & Deployment
 
 ### Prerequisites
-- [Node.js](https://nodejs.org/) (v18 or higher recommended for running tests).
+- [Node.js](https://nodejs.org/) (v20 or higher recommended).
+- Optional for full-stack DB mode: Docker & Docker Compose (see **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**).
 
 ### Quick Start
 1. **Clone the repository:**
@@ -117,17 +103,21 @@ HuntYourTrack/
    cd HuntYourTrack
    ```
 
-2. **Launch the local preview server:**
+2. **Launch the static preview server:**
    ```bash
    npm start
    ```
    Open `http://localhost:8080` in your browser.
 
-3. **Run the automated test suite:**
+3. **Run the full automated test suite:**
    ```bash
    npm test
+   node tests/sprint9-workspaces-qa.spec.js
    ```
-   Executes headless Playwright smoke tests and the comprehensive E2E audit (language consistency, route guards, dark mode).
+   Executes backend/DB API tests, Playwright smoke tests, 9-section E2E audit, and computed-style workspace QA (1440px & 375px, Light & Dark modes).
+
+4. **Full-stack Docker / Production deployment:**
+   Follow **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** to configure `.env` and start MySQL 8.0, MongoDB, the Node.js API, and ingestion workers via `docker compose up -d`.
 
 ---
 
