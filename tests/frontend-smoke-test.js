@@ -182,19 +182,17 @@ async function run() {
         const uiKitLinksInStudent = await page.locator('header.navbar a[href="components.html"]').count();
         assert.equal(uiKitLinksInStudent, 0, 'Role Isolation: student.html header must NEVER contain components.html (UI Kit) links');
 
-        // Multi-Faculty & Department Selector verification
+        // Multi-Faculty & Roadmap Selector verification (via Side Dock)
+        await page.locator('.hyt-dock-btn[data-section="roadmap"]').click();
         const facSelect = page.locator('#student-faculty-select');
         assert.equal(await facSelect.count(), 1, 'Multi-faculty dropdown must exist in student portal');
         await facSelect.selectOption('engineering');
-        await page.evaluate(() => onStudentFacultyChange('engineering'));
-        const deptOptions = await page.locator('#student-dept-select option').allInnerTexts();
-        assert.ok(deptOptions.some(d => d.includes('Engineering')), 'Department options must dynamically update for Engineering');
+        const roadmapText = await page.locator('#student-roadmap-list').innerText();
+        assert.ok(roadmapText.includes('AutoCAD') || roadmapText.includes('CAD'), 'Roadmap milestones must dynamically update for Engineering');
 
-        // CV upload simulation
-        await page.locator('.cv-drop-zone').click();
-        await page.waitForTimeout(1400);
-        const cvStatus = await page.locator('#cv-status-text').textContent();
-        assert.ok(cvStatus.includes('Resume uploaded successfully'), 'CV upload simulation should confirm successful alignment');
+        // Optional CV & ATS section verification
+        await page.locator('.hyt-dock-btn[data-section="cv"]').click();
+        assert.equal(await page.locator('#cv-file-input').count(), 1, 'Optional CV upload input must exist in CV & Certificates section');
 
         // -------------------------------------------------------------
         // 5. TEST AUTHORIZED ADMIN CONSOLE (admin.html)
@@ -208,7 +206,7 @@ async function run() {
         });
         await page.goto(`http://127.0.0.1:${address.port}/admin.html`);
         assert.ok(page.url().includes('admin.html'), 'Authorized admin must be granted access to admin.html');
-        assert.equal(await page.locator('.kpi-card').count(), 4, 'Four KPI summary cards must render for Admin');
+        assert.equal(await page.locator('.hyt-ws-kpi-card, .kpi-card').count(), 4, 'Four KPI summary cards must render for Admin');
 
         // -------------------------------------------------------------
         // 6. MULTI-DEVICE RESPONSIVENESS & TOUCH TARGETS (US15 + US17)

@@ -128,6 +128,12 @@
                 if (c.instructor) addOrg(c.instructor, 'course', c.region);
             });
             opps.forEach(o => addOrg(o.orgName || o.orgNameEn, 'internship', o.region));
+            if (window.HYT_API && typeof window.HYT_API.getDirectoryProfiles === 'function') {
+                window.HYT_API.getDirectoryProfiles().forEach(u => {
+                    const label = u.role === 'employer' ? `${u.name} (Organization)` : `${u.name} (Student)`;
+                    addOrg(label, u.role === 'employer' ? 'internship' : 'course', u.faculty || 'Global');
+                });
+            }
 
             let list = Array.from(map.values());
             if (q) {
