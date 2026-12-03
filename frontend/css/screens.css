@@ -679,10 +679,22 @@
 
 .hyt-card-media {
   width: 100%;
-  height: 168px;
-  background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(6, 182, 212, 0.08));
+  aspect-ratio: 16 / 9;
+  min-height: 165px;
+  background: linear-gradient(110deg, rgba(14, 165, 233, 0.08) 8%, rgba(14, 165, 233, 0.18) 18%, rgba(14, 165, 233, 0.08) 33%);
+  background-size: 200% 100%;
+  animation: hytThumbShimmer 1.4s linear infinite;
   overflow: hidden;
   position: relative;
+}
+
+.hyt-card-media.is-loaded {
+  animation: none;
+  background: var(--color-muted);
+}
+
+@keyframes hytThumbShimmer {
+  to { background-position-x: -200%; }
 }
 
 .hyt-card-media img {
@@ -690,6 +702,75 @@
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.hyt-card-media.hyt-thumb-contain {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.05), rgba(14, 165, 233, 0.1));
+  padding: 0.9rem 1.25rem;
+}
+
+[data-theme="dark"] .hyt-card-media.hyt-thumb-contain {
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+}
+
+.hyt-card-media.hyt-thumb-contain img {
+  object-fit: contain;
+}
+
+/* View Switcher (Grid vs Horizontal List View) */
+.hyt-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+}
+
+.hyt-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 32px;
+  padding: 0 0.7rem;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-muted-foreground);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hyt-view-btn.active {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.hyt-unified-grid.hyt-list-view {
+  grid-template-columns: 1fr;
+}
+
+.hyt-unified-grid.hyt-list-view .hyt-3d-front {
+  flex-direction: row;
+}
+
+.hyt-unified-grid.hyt-list-view .hyt-card-media {
+  width: 280px;
+  min-width: 280px;
+  aspect-ratio: 16 / 10;
+  height: auto;
+}
+
+@media (max-width: 768px) {
+  .hyt-unified-grid.hyt-list-view .hyt-3d-front {
+    flex-direction: column;
+  }
+  .hyt-unified-grid.hyt-list-view .hyt-card-media {
+    width: 100%;
+    min-width: 100%;
+  }
 }
 
 .hyt-card-body {
