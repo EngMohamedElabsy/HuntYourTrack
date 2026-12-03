@@ -45,34 +45,39 @@
         const savedHref = role === 'student' ? '#saved' : 'courses.html';
         return `
             <header class="hyt-ws-topbar" id="hyt-shared-topbar">
-                ${renderBrandLogo(roleLabel)}
+                <div class="hyt-ws-topbar-inner">
+                    ${renderBrandLogo(roleLabel)}
 
-                <nav class="hyt-ws-nav-links" aria-label="Primary Navigation">
-                    <a href="courses.html">Courses</a>
-                    <a href="internships.html">Internships</a>
-                    <a href="${roadmapsHref}" data-ws-nav-roadmaps="1">Roadmaps</a>
-                </nav>
+                    <nav class="hyt-ws-nav-links" aria-label="Primary Navigation">
+                        <a href="courses.html">Courses</a>
+                        <a href="internships.html">Internships</a>
+                        <a href="${roadmapsHref}" data-ws-nav-roadmaps="1">Roadmaps</a>
+                    </nav>
 
-                <form id="hyt-ws-search-form" class="hyt-ws-search-form" role="search">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.6;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input id="hyt-ws-search-input" type="search" placeholder="Search tracks or skills... Ctrl K" autocomplete="off">
-                </form>
+                    <form id="hyt-ws-search-form" class="hyt-ws-search-form" role="search">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.6;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        <input id="hyt-ws-search-input" type="search" placeholder="Search tracks or skills... Ctrl K" autocomplete="off">
+                    </form>
 
-                <div class="hyt-ws-user-cluster">
-                    <a href="${savedHref}" class="nav-util-btn nav-icon-only-btn hyt-ws-saved-btn" id="hyt-ws-bookmarks-btn" aria-label="Saved & Bookmarks" title="Saved & Bookmarks">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-                    </a>
-                    <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-                    </button>
-                    <button type="button" class="hyt-ws-avatar-chip" id="hyt-ws-profile-chip" title="Account Settings" onclick="window.HYT_WORKSPACE && window.HYT_WORKSPACE.select('settings')">
-                        <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">${escapeHtml((roleLabel || 'U').charAt(0).toUpperCase())}</span>
-                        <span id="hyt-ws-user-name">${escapeHtml(roleLabel)}</span>
-                    </button>
-                    <button type="button" id="hyt-ws-signout" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE && window.HYT_WORKSPACE.signOut()">Sign Out</button>
+                    <div class="hyt-ws-user-cluster">
+                        <a href="${savedHref}" class="nav-util-btn nav-icon-only-btn hyt-ws-saved-btn" id="hyt-ws-bookmarks-btn" aria-label="Saved & Bookmarks" title="Saved & Bookmarks">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                        </a>
+                        <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                        </button>
+                        <button type="button" class="hyt-ws-avatar-chip" id="hyt-ws-profile-chip" title="Account Settings" onclick="window.HYT_WORKSPACE && window.HYT_WORKSPACE.select('settings')">
+                            <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">${escapeHtml((roleLabel || 'U').charAt(0).toUpperCase())}</span>
+                            <span id="hyt-ws-user-name">${escapeHtml(roleLabel)}</span>
+                        </button>
+                        <button type="button" id="hyt-ws-signout" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE && window.HYT_WORKSPACE.signOut()">Sign Out</button>
+                    </div>
                 </div>
             </header>
             <aside id="hyt-side-dock" class="hyt-side-dock" aria-label="${escapeHtml(roleLabel)} Workspace Dock"></aside>
+            <button type="button" id="hyt-dock-mobile-toggle" class="hyt-dock-mobile-toggle" aria-label="Toggle Workspace Dock" aria-expanded="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
         `;
     }
 
@@ -81,7 +86,7 @@
         const roleLabel = config.roleLabel || (role.charAt(0).toUpperCase() + role.slice(1));
 
         // Remove any legacy/duplicate headers or docks before mounting the canonical shell
-        document.querySelectorAll('#hyt-shared-topbar, header.hyt-ws-topbar, header.navbar, aside#hyt-side-dock').forEach((el) => el.remove());
+        document.querySelectorAll('#hyt-shared-topbar, header.hyt-ws-topbar, header.navbar, aside#hyt-side-dock, #hyt-dock-mobile-toggle').forEach((el) => el.remove());
 
         const wrapper = document.createElement('div');
         wrapper.innerHTML = renderTopbar(role, roleLabel);
@@ -89,6 +94,16 @@
         body.classList.add('hyt-ws-body');
         while (wrapper.lastElementChild) {
             body.insertBefore(wrapper.lastElementChild, body.firstChild);
+        }
+
+        const dockToggle = document.getElementById('hyt-dock-mobile-toggle');
+        const sideDock = document.getElementById('hyt-side-dock');
+        if (dockToggle && sideDock) {
+            dockToggle.addEventListener('click', () => {
+                const collapsed = sideDock.classList.toggle('is-collapsed');
+                dockToggle.classList.toggle('is-collapsed', collapsed);
+                dockToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            });
         }
 
         if (role === 'student') {
