@@ -1381,14 +1381,11 @@
         function submitCommandSearch() {
             const input = document.getElementById('cmd-search-input');
             const q = (input ? input.value : '').trim();
-            const firstItem = document.querySelector('#cmd-results-list .cmd-result-item');
-            if (firstItem) {
-                firstItem.click();
-                return;
-            }
+            closeCommandSearch();
             if (q) {
-                closeCommandSearch();
-                window.location.href = `pages/explore.html?q=${encodeURIComponent(q)}`;
+                window.location.href = `pages/courses.html?q=${encodeURIComponent(q)}`;
+            } else {
+                window.location.href = 'pages/courses.html';
             }
         }
         window.submitCommandSearch = submitCommandSearch;

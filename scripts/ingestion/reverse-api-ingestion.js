@@ -560,7 +560,10 @@ async function verifyCanonicalOpenCourses() {
     for (const course of CANONICAL_OPEN_COURSES) {
         const res = await fetchUrl(course.enrollmentUrl);
         if (res.status === 200 && !isSoft404(res.body, res.finalUrl)) {
-            const ogImage = extractOgImage(res.body, res.finalUrl);
+            let ogImage = extractOgImage(res.body, res.finalUrl);
+            if ((!ogImage || ogImage.includes('unsplash.com')) && opp.localFallbackThumbnail) {
+                ogImage = opp.localFallbackThumbnail;
+            }
             if (ogImage && !ogImage.includes('unsplash.com')) {
                 const { region, language } = inferRegionAndLanguage(course);
                 const schedule = buildScheduleMetadata(course.id);
@@ -809,23 +812,161 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         region: 'Global',
         skills: ['Sustainable Agriculture', 'Agritech', 'Data Analysis', 'Water Management'],
         verified: true
+    },
+    {
+        id: 'opp-egypt-depi-2027',
+        title: 'DEPI — Digital Egypt Pioneers Initiative (MCIT)',
+        orgName: 'DEPI (MCIT Egypt)',
+        orgLogoText: 'DEPI',
+        type: 'training',
+        discipline: 'computing',
+        facultyTrack: 'computing',
+        targetFaculty: 'University Students & Fresh Graduates (All Egypt Governorates)',
+        desc: 'Flagship Egyptian Ministry of Communications free technical training & job-placement track in AI, Data Science, Cloud, Cybersecurity, and Business.',
+        deadline: '2027-06-30',
+        applyUrl: 'https://depi.gov.eg/',
+        stipend: '100% Free National Scholarship',
+        term: '4 - 6 months',
+        location: 'Cairo, Alexandria, Delta & Upper Egypt',
+        region: 'Egypt',
+        skills: ['AI & Data Science', 'Full-Stack Web', 'Cloud DevOps', 'Freelancing'],
+        localFallbackThumbnail: 'assets/logos/depi logo.png',
+        verified: true
+    },
+    {
+        id: 'opp-egypt-nti-2027',
+        title: 'NTI — National Telecommunication Institute Summer & Tech Tracks',
+        orgName: 'NTI Egypt',
+        orgLogoText: 'NTI',
+        type: 'training',
+        discipline: 'engineering',
+        facultyTrack: 'engineering',
+        targetFaculty: 'Engineering, Computers & Applied Sciences (Egypt)',
+        desc: 'Free certified Egyptian national training in 5G Telecom, Embedded Systems, Cybersecurity, Cloud, and Digital Design with industry stipends.',
+        deadline: '2027-06-15',
+        applyUrl: 'https://www.nti.sci.eg/',
+        stipend: 'Free National Training + Stipend',
+        term: '4 - 16 weeks',
+        location: 'Smart Village, Nasr City & Regional Hubs, Egypt',
+        region: 'Egypt',
+        skills: ['Telecom Engineering', 'Embedded Systems', 'Cybersecurity', 'Cloud'],
+        localFallbackThumbnail: 'assets/logos/nti logo.jpg',
+        verified: true
+    },
+    {
+        id: 'opp-egypt-iti-2027',
+        title: 'ITI — Information Technology Institute Summer & 9-Month Tracks',
+        orgName: 'Information Technology Institute (ITI)',
+        orgLogoText: 'ITI',
+        type: 'training',
+        discipline: 'computing',
+        facultyTrack: 'computing',
+        targetFaculty: 'All Egyptian University Students & Graduates',
+        desc: 'Egypt premier technology institute offering free intensive summer internships and 9-month professional diplomas across Software, AI, UI/UX, and Embedded.',
+        deadline: '2027-07-01',
+        applyUrl: 'https://iti.gov.eg/',
+        stipend: '100% Free National Scholarship',
+        term: '4 - 36 weeks',
+        location: 'Smart Village, Cairo & 10+ Egypt Branches',
+        region: 'Egypt',
+        skills: ['Software Engineering', 'UI/UX Design', 'AI', 'Embedded Systems'],
+        localFallbackThumbnail: 'assets/logos/iti-logo-text.png',
+        verified: true
+    },
+    {
+        id: 'opp-egypt-maharatech-2027',
+        title: 'Mahara-Tech — Free Certified Tech & Freelancing Tracks (Egypt)',
+        orgName: 'Mahara-Tech (ITI)',
+        orgLogoText: 'MT',
+        type: 'training',
+        discipline: 'design',
+        facultyTrack: 'design',
+        targetFaculty: 'All Faculties & Self-Learners (Egypt & MENA)',
+        desc: 'Free bilingual self-paced courses and career tracks by ITI Egypt covering Graphic Design, UI/UX, Python, Web Development, and Freelancing.',
+        deadline: '2027-12-31',
+        applyUrl: 'https://maharatech.gov.eg/',
+        stipend: 'Free Official ITI Certificate',
+        term: 'Self-paced',
+        location: 'Online (Egypt)',
+        region: 'Egypt',
+        skills: ['Graphic Design', 'UI/UX', 'Python', 'Freelancing'],
+        localFallbackThumbnail: 'assets/logos/iti-logo-text.png',
+        verified: true
+    },
+    {
+        id: 'opp-egypt-creativa-2027',
+        title: 'Creativa Innovation Hubs — Entrepreneurship & Tech Internships (ITIDA)',
+        orgName: 'Creativa / ITIDA Egypt',
+        orgLogoText: 'CRT',
+        type: 'internship',
+        discipline: 'business',
+        facultyTrack: 'business',
+        targetFaculty: 'Business, Engineering & Computing Students (Egypt)',
+        desc: 'ITIDA-backed startup incubation, digital freelancing, and product internships hosted at university Creativa hubs across Egypt.',
+        deadline: '2027-06-20',
+        applyUrl: 'https://creativa.gov.eg/',
+        stipend: 'Free National Program & Mentorship',
+        term: '6 - 12 weeks',
+        location: '20+ Governorates, Egypt',
+        region: 'Egypt',
+        skills: ['Entrepreneurship', 'Product Design', 'Digital Marketing', 'Tech Startups'],
+        localFallbackThumbnail: 'assets/logos/depi logo.png',
+        verified: true
+    },
+    {
+        id: 'opp-egypt-fawry-2027',
+        title: 'Fawry FinTech & Software Engineering Internships (Egypt)',
+        orgName: 'Fawry',
+        orgLogoText: 'FWRY',
+        type: 'internship',
+        discipline: 'business',
+        facultyTrack: 'business',
+        targetFaculty: 'Computers, Engineering & FinTech (Egypt)',
+        desc: 'Hands-on FinTech, payment gateways, Java/React engineering, and product analytics internships at Egypt leading digital payments company.',
+        deadline: '2027-05-30',
+        applyUrl: 'https://fawry.com/',
+        stipend: 'Paid FinTech Internship',
+        term: '8 - 12 weeks',
+        location: 'Cairo / Smart Village, Egypt',
+        region: 'Egypt',
+        skills: ['FinTech', 'Payment Systems', 'Java', 'React', 'Data Analytics'],
+        localFallbackThumbnail: 'assets/logos/fawry-logo.webp',
+        verified: true
     }
 ];
 
-async function ingestLiveBoardInternships(maxItems = 60) {
+function isGenuineInternshipTitle(title = '') {
+    const t = String(title).toLowerCase();
+    if (/\b(senior|sr\.?|lead|principal|staff|director|manager|head of|vp|chief|architect|iii|iv|mid-level|5\+ years)\b/.test(t)) {
+        return false;
+    }
+    return /\b(intern|internship|summer|trainee|apprentice|student|fellow|co-op|graduate program|early career|entry)\b/.test(t);
+}
+
+async function ingestLiveBoardInternships(maxItems = 55) {
     const collected = [];
     const seenUrls = new Set();
+    const seenTitles = new Set();
+    const seenImages = new Set();
+    const companyCounts = new Map();
 
     async function tryPushBoardJob({ id, title, company, url, location, description, tags, remote, fallbackLogo }) {
         if (!url || seenUrls.has(url) || collected.length >= maxItems) return;
         if (/[\u0600-\u06FF]/.test(title || '')) return;
+        if (!isGenuineInternshipTitle(title)) return;
+
+        const cleanTitleKey = String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        const cleanCompanyKey = String(company || 'partner').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        if (seenTitles.has(cleanTitleKey)) return;
+        if ((companyCounts.get(cleanCompanyKey) || 0) >= 2) return;
+
         const pageRes = await fetchUrl(url);
         if (pageRes.status !== 200 || isSoft404(pageRes.body, pageRes.finalUrl)) return;
         let ogImage = extractOgImage(pageRes.body, pageRes.finalUrl);
-        if ((!ogImage || ogImage.includes('unsplash.com')) && fallbackLogo && !fallbackLogo.includes('unsplash.com')) {
+        if ((!ogImage || ogImage.includes('unsplash.com') || seenImages.has(ogImage)) && fallbackLogo && !fallbackLogo.includes('unsplash.com')) {
             ogImage = fallbackLogo;
         }
-        if (!ogImage || ogImage.includes('unsplash.com')) {
+        if (!ogImage || ogImage.includes('unsplash.com') || seenImages.has(ogImage)) {
             try {
                 const host = new URL(pageRes.finalUrl || url).hostname.replace(/^www\./, '');
                 if (host) ogImage = `https://www.google.com/s2/favicons?domain=${host}&sz=128`;
@@ -834,6 +975,10 @@ async function ingestLiveBoardInternships(maxItems = 60) {
         if (!ogImage || ogImage.includes('unsplash.com')) return;
 
         seenUrls.add(url);
+        seenTitles.add(cleanTitleKey);
+        seenImages.add(ogImage);
+        companyCounts.set(cleanCompanyKey, (companyCounts.get(cleanCompanyKey) || 0) + 1);
+
         const { faculty, track } = mapDomainToFacultyAndTrack([], title, description || '');
         const { region, language } = inferRegionAndLanguage({ title, orgName: company, location, description });
         const schedule = buildScheduleMetadata(id);
@@ -998,7 +1143,10 @@ async function verifyAndPruneOpportunities() {
         if (opp.deadline && new Date(`${opp.deadline}T23:59:59`).getTime() < now) continue;
         const res = await fetchUrl(opp.applyUrl);
         if (res.status === 200 && !isSoft404(res.body, res.finalUrl)) {
-            const ogImage = extractOgImage(res.body, res.finalUrl);
+            let ogImage = extractOgImage(res.body, res.finalUrl);
+            if ((!ogImage || ogImage.includes('unsplash.com')) && opp.localFallbackThumbnail) {
+                ogImage = opp.localFallbackThumbnail;
+            }
             if (ogImage && !ogImage.includes('unsplash.com')) {
                 const { region, language } = inferRegionAndLanguage(opp);
                 const schedule = buildScheduleMetadata(opp.id, opp.deadline);

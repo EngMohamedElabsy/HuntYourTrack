@@ -533,7 +533,10 @@
         const fullDesc = item.description || item.desc || item.descEn || 'Verified opportunity with structured skills and career track alignment.';
         const desc = fullDesc.slice(0, 130);
         const backDesc = fullDesc.slice(0, 220);
-        const thumb = item.thumbnail || item.imageUrl || '';
+        let thumb = item.thumbnail || item.imageUrl || '';
+        if (thumb && !thumb.startsWith('http') && !thumb.startsWith('data:') && !thumb.startsWith('../') && opts.inPages) {
+            thumb = `../${thumb.replace(/^\/+/, '')}`;
+        }
         const { startDate, endDate, count } = computeDatesAndCount(item, normalizedKind);
         const countLabel = isCourse ? `${count.toLocaleString()} enrolled` : `${count.toLocaleString()} applicants`;
         const isFav = CatalogStore.isFavorite(normalizedKind, item.id);
