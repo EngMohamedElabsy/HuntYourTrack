@@ -110,6 +110,10 @@
         <section aria-live="polite">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
                 <span id="opp-results-count" style="font-size: 0.9rem; font-weight: 600; color: var(--color-muted-foreground);">Loading internships...</span>
+                <div class="hyt-view-toggle" role="group" aria-label="Layout View Switcher">
+                    <button type="button" class="hyt-view-btn active" data-view="grid" onclick="setOppViewMode('grid')">Grid</button>
+                    <button type="button" class="hyt-view-btn" data-view="list" onclick="setOppViewMode('list')">Horizontal List</button>
+                </div>
             </div>
 
             <div id="opp-results-grid" class="hyt-unified-grid"></div>
@@ -125,6 +129,13 @@
         let currentOppPage = 1;
         const OPP_PAGE_SIZE = 18;
         let filteredOpps = [];
+
+        function setOppViewMode(mode) {
+            try { localStorage.setItem('hyt_view_mode', mode); } catch {}
+            document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.getAttribute('data-view') === mode));
+            const grid = document.getElementById('opp-results-grid');
+            if (grid) grid.classList.toggle('hyt-list-view', mode === 'list');
+        }
 
         function applyOppFilters(page = 1) {
             const store = window.HYT_CATALOG;
@@ -203,6 +214,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
+            setOppViewMode(localStorage.getItem('hyt_view_mode') || 'grid');
             if (window.HYT_CATALOG) {
                 window.HYT_CATALOG.renderHeaderAuth('subpage-auth-actions');
                 const params = new URLSearchParams(window.location.search);
