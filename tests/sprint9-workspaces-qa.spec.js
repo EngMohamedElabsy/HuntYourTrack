@@ -64,24 +64,49 @@ async function run() {
     for (const vp of [{ name: 'desktop', width: 1440, height: 900 }, { name: 'mobile', width: 375, height: 812 }]) {
       const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
       const page = await context.newPage();
+      const failedCss = [];
       page.on('pageerror', (err) => console.error(`[${vp.name} pageerror]`, err.message));
+      page.on('response', (res) => {
+        if (res.url().includes('.css') && res.status() >= 400) {
+          failedCss.push(`${res.status()} ${res.url()}`);
+        }
+      });
 
       await page.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
 
-      // A. Student Workspace
+      // A. Student Workspace (Light + Dark)
       await seedStaticSession(page, { email: 'student.qa@huntyourtrack.test', name: 'QA Student', role: 'student' });
       await page.goto(`${baseUrl}/pages/student.html`, { waitUntil: 'networkidle' });
 
       const studentCheck = await page.evaluate(() => {
         const dock = document.querySelector('.hyt-side-dock');
+        const dockStyle = dock ? getComputedStyle(dock) : null;
+        const dockRect = dock ? dock.getBoundingClientRect() : { width: 0, height: 0 };
+        const bodyFont = getComputedStyle(document.body).fontFamily || '';
+        const primaryBtn = document.querySelector('#browse-all-courses-btn');
+        const btnStyle = primaryBtn ? getComputedStyle(primaryBtn) : null;
         const tooltips = document.querySelectorAll('.hyt-dock-btn .hyt-dock-tooltip').length;
         const searchBar = document.querySelector('#hyt-ws-search-input');
         const exploreLinks = Array.from(document.querySelectorAll('a,button')).filter((el) => /^explore$/i.test((el.textContent || '').trim()));
         const cards = document.querySelectorAll('#student-recommended-grid .hyt-unified-card, #student-recommended-grid .flip-card').length;
         const overflow = document.documentElement.scrollWidth > window.innerWidth + 2;
-        return { url: location.href, hasDock: !!dock, tooltips, hasSearch: !!searchBar, exploreCount: exploreLinks.length, cards, overflow };
+        return {
+          url: location.href,
+          hasDock: !!dock,
+          dockVisible: !!dockStyle && dockStyle.display !== 'none' && dockRect.width > 0,
+          bodyFont,
+          btnBg: btnStyle ? btnStyle.backgroundImage || btnStyle.backgroundColor : '',
+          btnRadius: btnStyle ? btnStyle.borderRadius : '0px',
+          tooltips,
+          hasSearch: !!searchBar,
+          exploreCount: exploreLinks.length,
+          cards,
+          overflow
+        };
       });
-      assert(studentCheck.hasDock, `[${vp.name}] Student missing .hyt-side-dock (url=${studentCheck.url})`);
+      assert(studentCheck.hasDock && studentCheck.dockVisible, `[${vp.name}] Student .hyt-side-dock not visible (url=${studentCheck.url})`);
+      assert(!/times|^serif$/i.test(studentCheck.bodyFont) && /inter|jakarta/i.test(studentCheck.bodyFont), `[${vp.name}] Student body font fell back to ${studentCheck.bodyFont}`);
+      assert(studentCheck.btnRadius !== '0px' && studentCheck.btnBg !== 'rgb(239, 239, 239)', `[${vp.name}] Student primary button unstyled`);
       assert(studentCheck.tooltips === 5, `[${vp.name}] Student expected 5 dock tooltips, got ${studentCheck.tooltips}`);
       assert(studentCheck.hasSearch, `[${vp.name}] Student missing global search bar`);
       assert(studentCheck.exploreCount === 0, `[${vp.name}] Student has Explore nav link`);
@@ -93,19 +118,34 @@ async function run() {
       const bannerVisible = await page.isVisible('#optional-cv-banner');
       assert(!bannerVisible, `[${vp.name}] Student CV banner did not dismiss`);
 
-      // B. Employer Workspace
+      // B. Employer Workspace (Light + Dark)
       await seedStaticSession(page, { email: 'employer.qa@huntyourtrack.test', name: 'QA Partner Corp', role: 'employer' });
       await page.goto(`${baseUrl}/pages/employer.html`, { waitUntil: 'networkidle' });
-      const empCheck = await page.evaluate(() => ({
-        url: location.href,
-        hasDock: !!document.querySelector('.hyt-side-dock'),
-        tooltips: document.querySelectorAll('.hyt-dock-btn .hyt-dock-tooltip').length,
-        overflow: document.documentElement.scrollWidth > window.innerWidth + 2
-      }));
-      assert(empCheck.hasDock && empCheck.tooltips === 5, `[${vp.name}] Employer dock check failed: ${JSON.stringify(empCheck)}`);
+      await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+      const empCheck = await page.evaluate(() => {
+        const dock = document.querySelector('.hyt-side-dock');
+        const dockStyle = dock ? getComputedStyle(dock) : null;
+        const dockRect = dock ? dock.getBoundingClientRect() : { width: 0 };
+        const bodyFont = getComputedStyle(document.body).fontFamily || '';
+        const postBtn = document.querySelector('#quick-post-btn');
+        const btnStyle = postBtn ? getComputedStyle(postBtn) : null;
+        return {
+          url: location.href,
+          hasDock: !!dock,
+          dockVisible: !!dockStyle && dockStyle.display !== 'none' && dockRect.width > 0,
+          bodyFont,
+          btnRadius: btnStyle ? btnStyle.borderRadius : '0px',
+          btnBg: btnStyle ? btnStyle.backgroundImage || btnStyle.backgroundColor : '',
+          tooltips: document.querySelectorAll('.hyt-dock-btn .hyt-dock-tooltip').length,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 2
+        };
+      });
+      assert(empCheck.hasDock && empCheck.dockVisible && empCheck.tooltips === 5, `[${vp.name}] Employer dock check failed: ${JSON.stringify(empCheck)}`);
+      assert(!/times|^serif$/i.test(empCheck.bodyFont) && /inter|jakarta/i.test(empCheck.bodyFont), `[${vp.name}] Employer body font fell back to ${empCheck.bodyFont}`);
+      assert(empCheck.btnRadius !== '0px' && empCheck.btnBg !== 'rgb(239, 239, 239)', `[${vp.name}] Employer primary button unstyled`);
       assert(!empCheck.overflow, `[${vp.name}] Employer horizontal overflow detected`);
 
-      // C. Admin Workspace + Dark Mode Badge Contrast
+      // C. Admin Workspace + Dark Mode Badge & User Name Luminance Contrast
       await seedStaticSession(page, { email: 'admin.qa@huntyourtrack.test', name: 'QA Admin', role: 'admin' });
       await page.goto(`${baseUrl}/pages/admin.html`, { waitUntil: 'networkidle' });
       await page.evaluate(() => {
@@ -115,20 +155,37 @@ async function run() {
       await page.click('.hyt-dock-btn[data-section="users"]');
       const adminCheck = await page.evaluate(() => {
         const dock = document.querySelector('.hyt-side-dock');
+        const dockStyle = dock ? getComputedStyle(dock) : null;
+        const dockRect = dock ? dock.getBoundingClientRect() : { width: 0 };
+        const bodyFont = getComputedStyle(document.body).fontFamily || '';
         const badge = document.querySelector('.status-badge, .role-tag');
         const style = badge ? getComputedStyle(badge) : null;
+        const userNames = Array.from(document.querySelectorAll('#admin-users-tbody td > div'));
+        const minNameLum = userNames.reduce((min, el) => {
+          const m = (getComputedStyle(el).color || '').match(/\d+/g);
+          if (!m) return 0;
+          const lum = 0.2126 * Number(m[0]) + 0.7152 * Number(m[1]) + 0.0722 * Number(m[2]);
+          return Math.min(min, lum);
+        }, 255);
         const provisionForm = document.querySelector('#provision-admin-form');
         const overflow = document.documentElement.scrollWidth > window.innerWidth + 2;
         return {
           hasDock: !!dock,
+          dockVisible: !!dockStyle && dockStyle.display !== 'none' && dockRect.width > 0,
+          bodyFont,
           hasProvisionForm: !!provisionForm,
           badgeDistinct: style ? style.color !== style.backgroundColor : true,
+          userCount: userNames.length,
+          minNameLum,
           overflow
         };
       });
-      assert(adminCheck.hasDock && adminCheck.hasProvisionForm, `[${vp.name}] Admin dock or provision form missing`);
+      assert(adminCheck.hasDock && adminCheck.dockVisible && adminCheck.hasProvisionForm, `[${vp.name}] Admin dock or provision form missing`);
+      assert(!/times|^serif$/i.test(adminCheck.bodyFont) && /inter|jakarta/i.test(adminCheck.bodyFont), `[${vp.name}] Admin body font fell back to ${adminCheck.bodyFont}`);
+      assert(adminCheck.userCount > 0 && adminCheck.minNameLum >= 180, `[${vp.name}] Admin dark-mode user name contrast too low: lum=${adminCheck.minNameLum}`);
       assert(adminCheck.badgeDistinct, `[${vp.name}] Admin dark-mode badge contrast failure`);
       assert(!adminCheck.overflow, `[${vp.name}] Admin horizontal overflow detected`);
+      assert(failedCss.length === 0, `[${vp.name}] 404/failed CSS stylesheets detected: ${failedCss.join(', ')}`);
 
       await context.close();
     }

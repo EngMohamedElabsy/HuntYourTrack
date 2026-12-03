@@ -204,10 +204,12 @@ async function runTestSuite() {
 }
 
 if (require.main === module) {
-    runTestSuite().catch(err => {
-        console.error('❌ US38 Test Suite Failed:', err);
-        process.exit(1);
-    });
+    runTestSuite()
+        .then(() => process.exit(0))
+        .catch(err => {
+            console.error('❌ US38 Test Suite Failed:', err);
+            process.exit(1);
+        });
 }
 
 module.exports = { runTestSuite };
