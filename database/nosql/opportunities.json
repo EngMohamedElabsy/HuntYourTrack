@@ -1,5 +1,37 @@
 [
   {
+    "id": "opp-microsoft-2027",
+    "title": "Microsoft Students & University Internships",
+    "orgName": "Microsoft",
+    "orgLogoText": "MSFT",
+    "type": "internship",
+    "discipline": "computing",
+    "facultyTrack": "computing",
+    "targetFaculty": "Computers & Information / Engineering",
+    "desc": "Explore global Microsoft software engineering, cloud architecture, Azure AI, and product management internships for university students.",
+    "deadline": "2027-03-31",
+    "applyUrl": "https://careers.microsoft.com/v2/global/en/students",
+    "stipend": "Competitive Paid Internship",
+    "term": "8 - 12 weeks",
+    "location": "Global / Hybrid",
+    "skills": [
+      "Azure",
+      "Python",
+      "C#",
+      "Cloud Architecture",
+      "Software Engineering"
+    ],
+    "verified": true,
+    "region": "Global",
+    "language": "English",
+    "startDate": "2026-12-02",
+    "endDate": "2027-03-31",
+    "applicantsCount": 262,
+    "imageUrl": "https://careers.microsoft.com/content/dam/microsoftcareersvnext/en/images/system-icons-do-not-delete-/fav-icon.png",
+    "thumbnail": "https://careers.microsoft.com/content/dam/microsoftcareersvnext/en/images/system-icons-do-not-delete-/fav-icon.png",
+    "verifiedAt": "2026-12-03T12:25:54.089Z"
+  },
+  {
     "id": "opp-nvidia-2027",
     "title": "NVIDIA University Recruiting & AI Internships",
     "orgName": "NVIDIA",
@@ -29,7 +61,7 @@
     "applicantsCount": 151,
     "imageUrl": "https://www.nvidia.com/content/dam/en-zz/Solutions/careers/university-recruiting/corporate-hr-university-recruiting-og.jpg",
     "thumbnail": "https://www.nvidia.com/content/dam/en-zz/Solutions/careers/university-recruiting/corporate-hr-university-recruiting-og.jpg",
-    "verifiedAt": "2026-12-03T08:00:10.441Z"
+    "verifiedAt": "2026-12-03T12:25:56.963Z"
   },
   {
     "id": "opp-ibm-2027",
@@ -61,7 +93,7 @@
     "applicantsCount": 51,
     "imageUrl": "https://www.ibm.com/content/dam/worldwide-content/creative-assets/tai/ul/g/b6/b2/2-transparent-small_chandana_hiring-process-app-steps-and-tips-page_our-steps.png/_jcr_content/renditions/cq5dam.web.1280.1280.jpeg",
     "thumbnail": "https://www.ibm.com/content/dam/worldwide-content/creative-assets/tai/ul/g/b6/b2/2-transparent-small_chandana_hiring-process-app-steps-and-tips-page_our-steps.png/_jcr_content/renditions/cq5dam.web.1280.1280.jpeg",
-    "verifiedAt": "2026-12-03T08:00:11.123Z"
+    "verifiedAt": "2026-12-03T12:25:58.118Z"
   },
   {
     "id": "opp-goldman-2027",
@@ -93,7 +125,7 @@
     "applicantsCount": 225,
     "imageUrl": "https://www.goldmansachs.com/images/defaults/3x2.jpg",
     "thumbnail": "https://www.goldmansachs.com/images/defaults/3x2.jpg",
-    "verifiedAt": "2026-12-03T08:00:16.190Z"
+    "verifiedAt": "2026-12-03T12:26:00.631Z"
   },
   {
     "id": "opp-who-2027",
@@ -125,7 +157,7 @@
     "applicantsCount": 392,
     "imageUrl": "https://cdn.who.int/media/images/default-source/careers/dr-tedros-and-interns-1280x800.tmb-1200v.jpg?sfvrsn=898f40fa_12",
     "thumbnail": "https://cdn.who.int/media/images/default-source/careers/dr-tedros-and-interns-1280x800.tmb-1200v.jpg?sfvrsn=898f40fa_12",
-    "verifiedAt": "2026-12-03T08:00:16.685Z"
+    "verifiedAt": "2026-12-03T12:26:01.103Z"
   },
   {
     "id": "opp-mlh-2027",
@@ -157,7 +189,7 @@
     "applicantsCount": 271,
     "imageUrl": "https://assets.mlh.io/cms/mlhcomsocialog_a35a275889.png",
     "thumbnail": "https://assets.mlh.io/cms/mlhcomsocialog_a35a275889.png",
-    "verifiedAt": "2026-12-03T08:00:18.024Z"
+    "verifiedAt": "2026-12-03T12:26:01.606Z"
   },
   {
     "id": "opp-vodafone-egypt-2027",
@@ -189,7 +221,7 @@
     "applicantsCount": 59,
     "imageUrl": "https://careers.vodafone.com/wp-content/uploads/2024/09/133-1024x540.jpg",
     "thumbnail": "https://careers.vodafone.com/wp-content/uploads/2024/09/133-1024x540.jpg",
-    "verifiedAt": "2026-12-03T08:00:21.829Z"
+    "verifiedAt": "2026-12-03T12:26:04.838Z"
   },
   {
     "id": "opp-orange-egypt-2027",
@@ -220,7 +252,38 @@
     "applicantsCount": 306,
     "imageUrl": "https://www.orange.eg/Style%20Library/OrangeImages/OrangeLogo-fb.jpg",
     "thumbnail": "https://www.orange.eg/Style%20Library/OrangeImages/OrangeLogo-fb.jpg",
-    "verifiedAt": "2026-12-03T08:00:23.269Z"
+    "verifiedAt": "2026-12-03T12:26:05.220Z"
+  },
+  {
+    "id": "opp-fao-agri-2027",
+    "title": "FAO Global Agriculture, Food Security & Agritech Internship",
+    "orgName": "Food and Agriculture Organization (FAO)",
+    "orgLogoText": "FAO",
+    "type": "internship",
+    "discipline": "agriculture",
+    "facultyTrack": "agriculture",
+    "targetFaculty": "Agriculture, Environmental Science & Economics",
+    "desc": "International internship supporting sustainable agriculture, irrigation modeling, food security, and agritech innovation.",
+    "deadline": "2027-05-15",
+    "applyUrl": "https://www.fao.org/employment/young-talent-programme/internship-programme/en",
+    "stipend": "UN FAO Monthly Stipend",
+    "term": "12 - 36 weeks",
+    "location": "Rome, Cairo Regional & Global",
+    "region": "Global",
+    "skills": [
+      "Sustainable Agriculture",
+      "Agritech",
+      "Data Analysis",
+      "Water Management"
+    ],
+    "verified": true,
+    "language": "English",
+    "startDate": "2026-11-30",
+    "endDate": "2027-05-15",
+    "applicantsCount": 102,
+    "imageUrl": "http://www.fao.org/ResourcePackages/FAO/assets/dist/img/FAO-logo.JPG",
+    "thumbnail": "http://www.fao.org/ResourcePackages/FAO/assets/dist/img/FAO-logo.JPG",
+    "verifiedAt": "2026-12-03T12:26:10.586Z"
   },
   {
     "id": "opp-egypt-depi-2027",
@@ -252,7 +315,7 @@
     "applicantsCount": 211,
     "imageUrl": "https://depi.gov.eg/assets/images/og-image.jpg",
     "thumbnail": "https://depi.gov.eg/assets/images/og-image.jpg",
-    "verifiedAt": "2026-12-03T08:00:33.023Z"
+    "verifiedAt": "2026-12-03T12:26:12.906Z"
   },
   {
     "id": "opp-egypt-iti-2027",
@@ -284,7 +347,7 @@
     "applicantsCount": 320,
     "imageUrl": "assets/logos/iti-logo-text.png",
     "thumbnail": "assets/logos/iti-logo-text.png",
-    "verifiedAt": "2026-12-03T08:00:42.628Z"
+    "verifiedAt": "2026-12-03T12:26:22.522Z"
   },
   {
     "id": "opp-egypt-maharatech-2027",
@@ -316,39 +379,7 @@
     "applicantsCount": 337,
     "imageUrl": "assets/logos/iti-logo-text.png",
     "thumbnail": "assets/logos/iti-logo-text.png",
-    "verifiedAt": "2026-12-03T08:00:45.169Z"
-  },
-  {
-    "id": "opp-egypt-creativa-2027",
-    "title": "Creativa Innovation Hubs — Entrepreneurship & Tech Internships (ITIDA)",
-    "orgName": "Creativa / ITIDA Egypt",
-    "orgLogoText": "CRT",
-    "type": "internship",
-    "discipline": "business",
-    "facultyTrack": "business",
-    "targetFaculty": "Business, Engineering & Computing Students (Egypt)",
-    "desc": "ITIDA-backed startup incubation, digital freelancing, and product internships hosted at university Creativa hubs across Egypt.",
-    "deadline": "2027-06-20",
-    "applyUrl": "https://creativa.gov.eg/",
-    "stipend": "Free National Program & Mentorship",
-    "term": "6 - 12 weeks",
-    "location": "20+ Governorates, Egypt",
-    "region": "Egypt",
-    "skills": [
-      "Entrepreneurship",
-      "Product Design",
-      "Digital Marketing",
-      "Tech Startups"
-    ],
-    "localFallbackThumbnail": "assets/logos/depi logo.png",
-    "verified": true,
-    "language": "English",
-    "startDate": "2026-12-03",
-    "endDate": "2027-06-20",
-    "applicantsCount": 507,
-    "imageUrl": "assets/logos/depi logo.png",
-    "thumbnail": "assets/logos/depi logo.png",
-    "verifiedAt": "2026-12-03T08:00:46.124Z"
+    "verifiedAt": "2026-12-03T12:26:24.298Z"
   },
   {
     "id": "opp-egypt-fawry-2027",
@@ -381,36 +412,94 @@
     "applicantsCount": 87,
     "imageUrl": "https://www.fawry.com/wp-content/uploads/2022/11/logo_to_share.png",
     "thumbnail": "https://www.fawry.com/wp-content/uploads/2022/11/logo_to_share.png",
-    "verifiedAt": "2026-12-03T08:00:50.212Z"
+    "verifiedAt": "2026-12-03T12:26:41.629Z"
   },
   {
-    "id": "opp-board-robotics-engineering-intern-swit",
-    "title": "Robotics Engineering Intern",
-    "orgName": "Cynlr",
-    "orgLogoText": "CYNL",
+    "id": "opp-board-working-student-applied-artifici",
+    "title": "Working Student Applied Artificial Intelligence (m/f/x)",
+    "orgName": "Logivations",
+    "orgLogoText": "LOGI",
     "type": "internship",
-    "discipline": "engineering",
-    "facultyTrack": "engineering",
-    "track": "embedded-systems",
-    "targetFaculty": "engineering (Switzerland)",
-    "desc": "Explore of detailed JD here: Careers at CynLr | Robotics &amp; Deep-Tech Jobs Find more English Speaking Jobs in Switzerland on Arbeitnow",
-    "startDate": "2026-11-29",
-    "endDate": "2027-04-09",
-    "deadline": "2027-04-09",
-    "applicantsCount": 73,
-    "applyUrl": "https://www.arbeitnow.ch/jobs/companies/cynlr/robotics-engineering-intern-switzerland-156471",
+    "discipline": "languages",
+    "facultyTrack": "languages",
+    "track": "english-communication",
+    "targetFaculty": "languages (Munich)",
+    "desc": "Logivations is a Munich technology & consulting company developing innovative solutions for logistics. Our software W2MO together with our award-winning camera and AI-based tracking and localization technology changes the way logistics are done. You will have ",
+    "startDate": "2026-11-30",
+    "endDate": "2027-01-16",
+    "deadline": "2027-01-16",
+    "applicantsCount": 36,
+    "applyUrl": "https://www.arbeitnow.com/jobs/companies/logivations/working-student-applied-artificial-intelligence-munich-476566",
     "stipend": "On-site / Hybrid",
     "term": "8 - 16 weeks",
-    "location": "Switzerland",
-    "region": "Global",
+    "location": "Munich",
+    "region": "Europe",
     "language": "English",
     "skills": [
-      "Engineering & Design | Switzerland"
+      "Data Scientist"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/Robotics%20Engineering%20Intern.png?company_name=Cynlr",
-    "thumbnail": "https://og-images.arbeitnow.com/Robotics%20Engineering%20Intern.png?company_name=Cynlr",
+    "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20Applied%20Artificial%20Intelligence%20%28m%2Ff%2Fx%29.png?company_name=Logivations",
+    "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20Applied%20Artificial%20Intelligence%20%28m%2Ff%2Fx%29.png?company_name=Logivations",
     "verified": true,
-    "verifiedAt": "2026-12-03T08:01:05.515Z"
+    "verifiedAt": "2026-12-03T12:26:55.549Z"
+  },
+  {
+    "id": "opp-board-working-student-global-content-a",
+    "title": "Working Student Global Content (all genders)",
+    "orgName": "Tonies",
+    "orgLogoText": "TONI",
+    "type": "internship",
+    "discipline": "languages",
+    "facultyTrack": "languages",
+    "track": "english-communication",
+    "targetFaculty": "languages (Düsseldorf)",
+    "desc": "You as Part of tonies: At tonies, creativity, storytelling, and technology come together to create magical audio experiences for children. As a member of our Own Content Team, you play a key role in bringing unique stories, songs, and content to life, inspirin",
+    "startDate": "2026-12-02",
+    "endDate": "2027-02-21",
+    "deadline": "2027-02-21",
+    "applicantsCount": 409,
+    "applyUrl": "https://www.arbeitnow.com/jobs/companies/tonies/working-student-global-content-all-genders-dusseldorf-291499",
+    "stipend": "On-site / Hybrid",
+    "term": "8 - 16 weeks",
+    "location": "Düsseldorf",
+    "region": "Europe",
+    "language": "English",
+    "skills": [
+      "CXO"
+    ],
+    "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20Global%20Content%20%28all%20genders%29.png?company_name=Tonies",
+    "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20Global%20Content%20%28all%20genders%29.png?company_name=Tonies",
+    "verified": true,
+    "verifiedAt": "2026-12-03T12:26:55.868Z"
+  },
+  {
+    "id": "opp-board-design-studio-intern-garching-be",
+    "title": "Design Studio Intern",
+    "orgName": "Vesoma",
+    "orgLogoText": "VESO",
+    "type": "internship",
+    "discipline": "design",
+    "facultyTrack": "design",
+    "track": "photoshop-illustration",
+    "targetFaculty": "design (Munich)",
+    "desc": "About us We are building a global leader in physical AI, anchored in Europe’s strongest robotics heritage. Founded by entrepreneurs with backgrounds in scaling digital products and advanced robotics, the team is bolstered by senior leadership from top-tier AI ",
+    "startDate": "2026-12-03",
+    "endDate": "2027-04-05",
+    "deadline": "2027-04-05",
+    "applicantsCount": 322,
+    "applyUrl": "https://www.arbeitnow.com/jobs/companies/vesoma/design-studio-intern-garching-bei-munchen-167828",
+    "stipend": "On-site / Hybrid",
+    "term": "8 - 16 weeks",
+    "location": "Munich",
+    "region": "Europe",
+    "language": "English",
+    "skills": [
+      "Design"
+    ],
+    "imageUrl": "https://og-images.arbeitnow.com/Design%20Studio%20Intern.png?company_name=Vesoma",
+    "thumbnail": "https://og-images.arbeitnow.com/Design%20Studio%20Intern.png?company_name=Vesoma",
+    "verified": true,
+    "verifiedAt": "2026-12-03T12:26:56.865Z"
   },
   {
     "id": "opp-board-working-student-operations-speci",
@@ -439,7 +528,7 @@
     "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20-%20Operations%20Specialist%20%28In-Person%20Payments%29.png?company_name=Mollie",
     "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20-%20Operations%20Specialist%20%28In-Person%20Payments%29.png?company_name=Mollie",
     "verified": true,
-    "verifiedAt": "2026-12-03T08:01:06.408Z"
+    "verifiedAt": "2026-12-03T12:26:58.139Z"
   },
   {
     "id": "opp-board-working-student-visual-design-am",
@@ -468,7 +557,7 @@
     "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20-%20Visual%20Design.png?company_name=Teampicnic",
     "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20-%20Visual%20Design.png?company_name=Teampicnic",
     "verified": true,
-    "verifiedAt": "2026-12-03T08:01:07.748Z"
+    "verifiedAt": "2026-12-03T12:26:58.376Z"
   },
   {
     "id": "opp-board-working-student-talent-acquisiti",
@@ -497,152 +586,7 @@
     "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20-%20Talent%20Acquisition.png?company_name=Teampicnic",
     "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20-%20Talent%20Acquisition.png?company_name=Teampicnic",
     "verified": true,
-    "verifiedAt": "2026-12-03T08:01:08.007Z"
-  },
-  {
-    "id": "opp-board-customer-success-intern-all-gend",
-    "title": "Customer Success Intern (all genders)",
-    "orgName": "Ark Software GmbH",
-    "orgLogoText": "ARK ",
-    "type": "internship",
-    "discipline": "medicine",
-    "facultyTrack": "medicine",
-    "track": "medicine-healthcare",
-    "targetFaculty": "medicine (Munich)",
-    "desc": "What you will work on Support our customers on their way to net zero, and learn a holistic skillset from stakeholder management through to product development. As our Customer Success Intern (all genders), you will play a pivotal role in supporting local gover",
-    "startDate": "2026-11-29",
-    "endDate": "2027-04-23",
-    "deadline": "2027-04-23",
-    "applicantsCount": 174,
-    "applyUrl": "https://www.arbeitnow.com/jobs/companies/ark-software-gmbh/customer-success-intern-all-genders-munich-72118",
-    "stipend": "On-site / Hybrid",
-    "term": "8 - 16 weeks",
-    "location": "Munich",
-    "region": "USA",
-    "language": "English",
-    "skills": [
-      "Customer Service"
-    ],
-    "imageUrl": "https://og-images.arbeitnow.com/Customer%20Success%20Intern%20%28all%20genders%29.png?company_name=Ark%20Software%20GmbH",
-    "thumbnail": "https://og-images.arbeitnow.com/Customer%20Success%20Intern%20%28all%20genders%29.png?company_name=Ark%20Software%20GmbH",
-    "verified": true,
-    "verifiedAt": "2026-12-03T08:01:16.517Z"
-  },
-  {
-    "id": "opp-board-consulting-intern-munich-345765",
-    "title": "Consulting Intern",
-    "orgName": "Ark Software GmbH",
-    "orgLogoText": "ARK ",
-    "type": "internship",
-    "discipline": "medicine",
-    "facultyTrack": "medicine",
-    "track": "medicine-healthcare",
-    "targetFaculty": "medicine (Munich)",
-    "desc": "What you will work on Create climate strategies for cities all across Germany (and soon internationally). As our Consulting Intern (all genders), you will play a pivotal role in supporting local governments on their path to climate neutrality. We are looking f",
-    "startDate": "2026-11-28",
-    "endDate": "2027-03-09",
-    "deadline": "2027-03-09",
-    "applicantsCount": 400,
-    "applyUrl": "https://www.arbeitnow.com/jobs/companies/ark-software-gmbh/consulting-intern-munich-345765",
-    "stipend": "On-site / Hybrid",
-    "term": "8 - 16 weeks",
-    "location": "Munich",
-    "region": "USA",
-    "language": "English",
-    "skills": [
-      "Power Engineering and Environmental Engineering"
-    ],
-    "imageUrl": "https://og-images.arbeitnow.com/Consulting%20Intern.png?company_name=Ark%20Software%20GmbH",
-    "thumbnail": "https://og-images.arbeitnow.com/Consulting%20Intern.png?company_name=Ark%20Software%20GmbH",
-    "verified": true,
-    "verifiedAt": "2026-12-03T08:01:17.435Z"
-  },
-  {
-    "id": "opp-board-working-student-pool-your-start-",
-    "title": "Working Student Pool - Your start at Quantum-Systems",
-    "orgName": "Quantum-Systems GmbH",
-    "orgLogoText": "QUAN",
-    "type": "internship",
-    "discipline": "languages",
-    "facultyTrack": "languages",
-    "track": "english-communication",
-    "targetFaculty": "languages (Gilching, Bayern, Germany)",
-    "desc": "You would like to gain valuable practical experience during your studies and gain exciting insights into the drone industry? You want to be part of a team that challenges you, supports your growth, and where you can really make a difference? Then you’ve come t",
-    "startDate": "2026-12-07",
-    "endDate": "2027-03-22",
-    "deadline": "2027-03-22",
-    "applicantsCount": 291,
-    "applyUrl": "https://www.arbeitnow.com/jobs/companies/quantum-systems-gmbh/working-student-pool-your-start-at-quantum-systems-gilching-140407",
-    "stipend": "On-site / Hybrid",
-    "term": "8 - 16 weeks",
-    "location": "Gilching, Bayern, Germany",
-    "region": "USA",
-    "language": "English",
-    "skills": [
-      "Student & Early Professionals"
-    ],
-    "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20Pool%20-%20Your%20start%20at%20Quantum-Systems.png?company_name=Quantum-Systems%20GmbH",
-    "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20Pool%20-%20Your%20start%20at%20Quantum-Systems.png?company_name=Quantum-Systems%20GmbH",
-    "verified": true,
-    "verifiedAt": "2026-12-03T08:01:17.815Z"
-  },
-  {
-    "id": "opp-board-working-student-wire-harness-eng",
-    "title": "Working Student – Wire Harness Engineering (m/f/d)",
-    "orgName": "Quantum-Systems GmbH",
-    "orgLogoText": "QUAN",
-    "type": "internship",
-    "discipline": "languages",
-    "facultyTrack": "languages",
-    "track": "english-communication",
-    "targetFaculty": "languages (Gilching, Bayern, Germany)",
-    "desc": "About the role: As a Working Student (m/f/d) Electrical Engineering , you will support our engineering team in building, testing, and documenting prototype wire harnesses for our drones. Working closely with the engineering team, you will help ensure that elec",
-    "startDate": "2026-11-30",
-    "endDate": "2027-04-20",
-    "deadline": "2027-04-20",
-    "applicantsCount": 244,
-    "applyUrl": "https://www.arbeitnow.com/jobs/companies/quantum-systems-gmbh/working-student-wire-harness-engineering-gilching-342865",
-    "stipend": "On-site / Hybrid",
-    "term": "8 - 16 weeks",
-    "location": "Gilching, Bayern, Germany",
-    "region": "USA",
-    "language": "English",
-    "skills": [
-      "Student & Early Professionals"
-    ],
-    "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20%E2%80%93%20Wire%20Harness%20Engineering%20%28m%2Ff%2Fd%29.png?company_name=Quantum-Systems%20GmbH",
-    "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20%E2%80%93%20Wire%20Harness%20Engineering%20%28m%2Ff%2Fd%29.png?company_name=Quantum-Systems%20GmbH",
-    "verified": true,
-    "verifiedAt": "2026-12-03T08:01:18.521Z"
-  },
-  {
-    "id": "opp-board-founders-associate-intern-bielef",
-    "title": "Founders Associate Intern",
-    "orgName": "paddy",
-    "orgLogoText": "PADD",
-    "type": "internship",
-    "discipline": "languages",
-    "facultyTrack": "languages",
-    "track": "global-languages",
-    "targetFaculty": "languages (Bielefeld)",
-    "desc": "Mit paddy bauen wir das Agentic Operating System für Teaching und Learning, unterstützt von starken Investoren. Als Founders Associate Intern arbeitest du direkt mit unserem CEO an strategischen und operativen Schlüsselthemen. Du begleitest den Austausch mit I",
-    "startDate": "2026-12-07",
-    "endDate": "2027-03-24",
-    "deadline": "2027-03-24",
-    "applicantsCount": 211,
-    "applyUrl": "https://www.arbeitnow.com/jobs/companies/paddy/founders-associate-intern-bielefeld-349062",
-    "stipend": "On-site / Hybrid",
-    "term": "8 - 16 weeks",
-    "location": "Bielefeld",
-    "region": "USA",
-    "language": "English",
-    "skills": [
-      "Business Operations"
-    ],
-    "imageUrl": "https://og-images.arbeitnow.com/Founders%20Associate%20Intern.png?company_name=paddy",
-    "thumbnail": "https://og-images.arbeitnow.com/Founders%20Associate%20Intern.png?company_name=paddy",
-    "verified": true,
-    "verifiedAt": "2026-12-03T08:01:18.887Z"
+    "verifiedAt": "2026-12-03T12:26:58.614Z"
   },
   {
     "id": "opp-board-software-engineering-internship-",
@@ -652,7 +596,7 @@
     "type": "internship",
     "discipline": "languages",
     "facultyTrack": "languages",
-    "track": "english-communication",
+    "track": "global-languages",
     "targetFaculty": "languages (Paris offices)",
     "desc": "WHY this position is important Pennylane builds a financial management and accounting platform for SMEs and accounting firms in France, Germany and Spain. Hundreds of engineers work in a single codebase and merge thousands of pull requests every month. These i",
     "startDate": "2026-12-04",
@@ -671,7 +615,7 @@
     "imageUrl": "https://og-images.arbeitnow.com/Software%20Engineering%20Internship%20%28CI%2C%20AI%20Security%20%26%20Engineering%20Factory%29.png?company_name=Pennylane%20SAS",
     "thumbnail": "https://og-images.arbeitnow.com/Software%20Engineering%20Internship%20%28CI%2C%20AI%20Security%20%26%20Engineering%20Factory%29.png?company_name=Pennylane%20SAS",
     "verified": true,
-    "verifiedAt": "2026-12-03T08:01:19.558Z"
+    "verifiedAt": "2026-12-03T12:27:04.186Z"
   },
   {
     "id": "opp-board-devops-engineering-intern-paris-",
@@ -700,7 +644,7 @@
     "imageUrl": "https://og-images.arbeitnow.com/DevOps%20Engineering%20Intern.png?company_name=Sonio",
     "thumbnail": "https://og-images.arbeitnow.com/DevOps%20Engineering%20Intern.png?company_name=Sonio",
     "verified": true,
-    "verifiedAt": "2026-12-03T08:01:19.781Z"
+    "verifiedAt": "2026-12-03T12:27:04.408Z"
   },
   {
     "id": "opp-board-data-science-internship-paris-48",
@@ -729,36 +673,123 @@
     "imageUrl": "https://og-images.arbeitnow.com/Data%20Science%20Internship.png?company_name=Sonio",
     "thumbnail": "https://og-images.arbeitnow.com/Data%20Science%20Internship.png?company_name=Sonio",
     "verified": true,
-    "verifiedAt": "2026-12-03T08:01:20.658Z"
+    "verifiedAt": "2026-12-03T12:27:04.632Z"
   },
   {
-    "id": "opp-board-ai-enablement-intern-dubendorf-7",
-    "title": "AI Enablement Intern",
-    "orgName": "Dufour Aerospace",
-    "orgLogoText": "DUFO",
+    "id": "opp-board-robotics-engineering-intern-swit",
+    "title": "Robotics Engineering Intern",
+    "orgName": "Cynlr",
+    "orgLogoText": "CYNL",
     "type": "internship",
-    "discipline": "computers-ai",
-    "facultyTrack": "computers-ai",
-    "track": "cybersecurity",
-    "targetFaculty": "computers ai (Dübendorf)",
-    "desc": "As an AI Enablement Intern at Dufour Aerospace, you will help put our AI strategy into practice across the company. You will work directly with teams to find processes worth automating, build agents that connect our internal tools and help colleagues use them.",
-    "startDate": "2026-11-28",
-    "endDate": "2027-04-20",
-    "deadline": "2027-04-20",
-    "applicantsCount": 194,
-    "applyUrl": "https://www.arbeitnow.ch/jobs/companies/dufour-aerospace/ai-enablement-intern-dubendorf-70409",
+    "discipline": "engineering",
+    "facultyTrack": "engineering",
+    "track": "embedded-systems",
+    "targetFaculty": "engineering (Switzerland)",
+    "desc": "Explore of detailed JD here: Careers at CynLr | Robotics &amp; Deep-Tech Jobs Find Jobs in Switzerland on Arbeitnow",
+    "startDate": "2026-11-29",
+    "endDate": "2027-04-09",
+    "deadline": "2027-04-09",
+    "applicantsCount": 73,
+    "applyUrl": "https://www.arbeitnow.ch/jobs/companies/cynlr/robotics-engineering-intern-switzerland-156471",
     "stipend": "On-site / Hybrid",
     "term": "8 - 16 weeks",
-    "location": "Dübendorf",
+    "location": "Switzerland",
     "region": "Global",
     "language": "English",
     "skills": [
-      "Software Development"
+      "Engineering & Design | Switzerland"
     ],
-    "imageUrl": "https://og-images.arbeitnow.com/AI%20Enablement%20Intern.png?company_name=Dufour%20Aerospace",
-    "thumbnail": "https://og-images.arbeitnow.com/AI%20Enablement%20Intern.png?company_name=Dufour%20Aerospace",
+    "imageUrl": "https://og-images.arbeitnow.com/Robotics%20Engineering%20Intern.png?company_name=Cynlr",
+    "thumbnail": "https://og-images.arbeitnow.com/Robotics%20Engineering%20Intern.png?company_name=Cynlr",
     "verified": true,
-    "verifiedAt": "2026-12-03T08:01:21.201Z"
+    "verifiedAt": "2026-12-03T12:27:05.148Z"
+  },
+  {
+    "id": "opp-board-working-student-pool-your-start-",
+    "title": "Working Student Pool - Your start at Quantum-Systems",
+    "orgName": "Quantum-Systems GmbH",
+    "orgLogoText": "QUAN",
+    "type": "internship",
+    "discipline": "languages",
+    "facultyTrack": "languages",
+    "track": "english-communication",
+    "targetFaculty": "languages (Gilching, Bayern, Germany)",
+    "desc": "You would like to gain valuable practical experience during your studies and gain exciting insights into the drone industry? You want to be part of a team that challenges you, supports your growth, and where you can really make a difference? Then you’ve come t",
+    "startDate": "2026-12-07",
+    "endDate": "2027-03-22",
+    "deadline": "2027-03-22",
+    "applicantsCount": 291,
+    "applyUrl": "https://www.arbeitnow.com/jobs/companies/quantum-systems-gmbh/working-student-pool-your-start-at-quantum-systems-gilching-140407",
+    "stipend": "On-site / Hybrid",
+    "term": "8 - 16 weeks",
+    "location": "Gilching, Bayern, Germany",
+    "region": "USA",
+    "language": "English",
+    "skills": [
+      "Student & Early Professionals"
+    ],
+    "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20Pool%20-%20Your%20start%20at%20Quantum-Systems.png?company_name=Quantum-Systems%20GmbH",
+    "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20Pool%20-%20Your%20start%20at%20Quantum-Systems.png?company_name=Quantum-Systems%20GmbH",
+    "verified": true,
+    "verifiedAt": "2026-12-03T12:27:11.017Z"
+  },
+  {
+    "id": "opp-board-working-student-wire-harness-eng",
+    "title": "Working Student – Wire Harness Engineering (m/f/d)",
+    "orgName": "Quantum-Systems GmbH",
+    "orgLogoText": "QUAN",
+    "type": "internship",
+    "discipline": "languages",
+    "facultyTrack": "languages",
+    "track": "english-communication",
+    "targetFaculty": "languages (Gilching, Bayern, Germany)",
+    "desc": "About the role: As a Working Student (m/f/d) Electrical Engineering , you will support our engineering team in building, testing, and documenting prototype wire harnesses for our drones. Working closely with the engineering team, you will help ensure that elec",
+    "startDate": "2026-11-30",
+    "endDate": "2027-04-20",
+    "deadline": "2027-04-20",
+    "applicantsCount": 244,
+    "applyUrl": "https://www.arbeitnow.com/jobs/companies/quantum-systems-gmbh/working-student-wire-harness-engineering-gilching-342865",
+    "stipend": "On-site / Hybrid",
+    "term": "8 - 16 weeks",
+    "location": "Gilching, Bayern, Germany",
+    "region": "USA",
+    "language": "English",
+    "skills": [
+      "Student & Early Professionals"
+    ],
+    "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20%E2%80%93%20Wire%20Harness%20Engineering%20%28m%2Ff%2Fd%29.png?company_name=Quantum-Systems%20GmbH",
+    "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20%E2%80%93%20Wire%20Harness%20Engineering%20%28m%2Ff%2Fd%29.png?company_name=Quantum-Systems%20GmbH",
+    "verified": true,
+    "verifiedAt": "2026-12-03T12:27:12.839Z"
+  },
+  {
+    "id": "opp-board-founders-associate-intern-bielef",
+    "title": "Founders Associate Intern",
+    "orgName": "paddy",
+    "orgLogoText": "PADD",
+    "type": "internship",
+    "discipline": "languages",
+    "facultyTrack": "languages",
+    "track": "english-communication",
+    "targetFaculty": "languages (Bielefeld)",
+    "desc": "Mit paddy bauen wir das Agentic Operating System für Teaching und Learning, unterstützt von starken Investoren. Als Founders Associate Intern arbeitest du direkt mit unserem CEO an strategischen und operativen Schlüsselthemen. Du begleitest den Austausch mit I",
+    "startDate": "2026-12-07",
+    "endDate": "2027-03-24",
+    "deadline": "2027-03-24",
+    "applicantsCount": 211,
+    "applyUrl": "https://www.arbeitnow.com/jobs/companies/paddy/founders-associate-intern-bielefeld-349062",
+    "stipend": "On-site / Hybrid",
+    "term": "8 - 16 weeks",
+    "location": "Bielefeld",
+    "region": "USA",
+    "language": "English",
+    "skills": [
+      "Business Operations"
+    ],
+    "imageUrl": "https://og-images.arbeitnow.com/Founders%20Associate%20Intern.png?company_name=paddy",
+    "thumbnail": "https://og-images.arbeitnow.com/Founders%20Associate%20Intern.png?company_name=paddy",
+    "verified": true,
+    "verifiedAt": "2026-12-03T12:27:16.429Z"
   },
   {
     "id": "opp-board-working-student-content-creation",
@@ -788,7 +819,7 @@
     "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20Content%20Creation%20%26%20Design%20%28f%2Fm%2Fd%29.png?company_name=eleQtron%20GmbH",
     "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20Content%20Creation%20%26%20Design%20%28f%2Fm%2Fd%29.png?company_name=eleQtron%20GmbH",
     "verified": true,
-    "verifiedAt": "2026-12-03T08:01:28.444Z"
+    "verifiedAt": "2026-12-03T12:27:16.928Z"
   },
   {
     "id": "opp-board-working-student-marketing-event-",
@@ -818,123 +849,7 @@
     "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20Marketing%20%26%20Event%20Support%20%28f%2Fm%2Fd%29.png?company_name=eleQtron%20GmbH",
     "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20Marketing%20%26%20Event%20Support%20%28f%2Fm%2Fd%29.png?company_name=eleQtron%20GmbH",
     "verified": true,
-    "verifiedAt": "2026-12-03T08:01:29.791Z"
-  },
-  {
-    "id": "opp-board-marketing-creative-intern-7nxt-h",
-    "title": "Marketing Creative Intern (f/m/d) - 7NXT Health Group",
-    "orgName": "7NXT GmbH",
-    "orgLogoText": "7NXT",
-    "type": "internship",
-    "discipline": "design",
-    "facultyTrack": "design",
-    "track": "video-editing",
-    "targetFaculty": "design (Berlin)",
-    "desc": "Marketing Creative Intern (f/m/d) The essentials Team: Marketing — Creative & Content Start date: As soon as possible Salary band: Shared before your first interview Working language: Native-level German required; English (internal company language) Your impac",
-    "startDate": "2026-12-05",
-    "endDate": "2027-02-04",
-    "deadline": "2027-02-04",
-    "applicantsCount": 427,
-    "applyUrl": "https://www.arbeitnow.com/jobs/companies/7nxt-gmbh/marketing-creative-intern-7nxt-health-group-berlin-227960",
-    "stipend": "On-site / Hybrid",
-    "term": "8 - 16 weeks",
-    "location": "Berlin",
-    "region": "Europe",
-    "language": "English",
-    "skills": [
-      "Social Media Manager"
-    ],
-    "imageUrl": "https://og-images.arbeitnow.com/Marketing%20Creative%20Intern%20%28f%2Fm%2Fd%29%20-%207NXT%20Health%20Group.png?company_name=7NXT%20GmbH",
-    "thumbnail": "https://og-images.arbeitnow.com/Marketing%20Creative%20Intern%20%28f%2Fm%2Fd%29%20-%207NXT%20Health%20Group.png?company_name=7NXT%20GmbH",
-    "verified": true,
-    "verifiedAt": "2026-12-03T08:01:30.697Z"
-  },
-  {
-    "id": "opp-board-marketing-intern-besigheim-30956",
-    "title": "Marketing Intern",
-    "orgName": "CEPA Study Abroad/ Terra Education Europe GmbH",
-    "orgLogoText": "CEPA",
-    "type": "internship",
-    "discipline": "design",
-    "facultyTrack": "design",
-    "track": "photoshop-illustration",
-    "targetFaculty": "design (Besigheim)",
-    "desc": "Who we are CEPA Study Abroad is a U.S.-based study abroad organization founded in 1997 that partners with higher education institutions to develop and run custom faculty-led programs in over 40 countries and operates study abroad programs across Europe, includ",
-    "startDate": "2026-12-08",
-    "endDate": "2027-01-26",
-    "deadline": "2027-01-26",
-    "applicantsCount": 167,
-    "applyUrl": "https://www.arbeitnow.com/jobs/companies/cepa-study-abroad-terra-education-europe-gmbh/marketing-intern-besigheim-30956",
-    "stipend": "On-site / Hybrid",
-    "term": "8 - 16 weeks",
-    "location": "Besigheim",
-    "region": "USA",
-    "language": "English",
-    "skills": [
-      "Marketing Assistant"
-    ],
-    "imageUrl": "https://og-images.arbeitnow.com/Marketing%20Intern.png?company_name=CEPA%20Study%20Abroad%2F%20Terra%20Education%20Europe%20GmbH",
-    "thumbnail": "https://og-images.arbeitnow.com/Marketing%20Intern.png?company_name=CEPA%20Study%20Abroad%2F%20Terra%20Education%20Europe%20GmbH",
-    "verified": true,
-    "verifiedAt": "2026-12-03T08:01:31.885Z"
-  },
-  {
-    "id": "opp-board-trainee-produktmanagement-ostfil",
-    "title": "Trainee (m/w/d) Produktmanagement",
-    "orgName": "Simba Computer Systeme GmbH",
-    "orgLogoText": "SIMB",
-    "type": "internship",
-    "discipline": "languages",
-    "facultyTrack": "languages",
-    "track": "global-languages",
-    "targetFaculty": "languages (Ostfildern)",
-    "desc": "Gestalte heute mit uns, was morgen zählt – mit Teamgeist, Köpfchen und dem Anspruch, gemeinsam Lösungen zu schaffen, die wirklich weiterhelfen. Bei Simba findest du ein Umfeld, das auf klare Prozesse, echtes Miteinander und kontinuierliche Weiterentwicklung se",
-    "startDate": "2026-12-04",
-    "endDate": "2027-04-30",
-    "deadline": "2027-04-30",
-    "applicantsCount": 144,
-    "applyUrl": "https://www.arbeitnow.com/jobs/companies/simba-computer-systeme-gmbh/trainee-produktmanagement-ostfildern-61053",
-    "stipend": "On-site / Hybrid",
-    "term": "8 - 16 weeks",
-    "location": "Ostfildern",
-    "region": "USA",
-    "language": "English",
-    "skills": [
-      "Product Management"
-    ],
-    "imageUrl": "https://og-images.arbeitnow.com/Trainee%20%28m%2Fw%2Fd%29%20Produktmanagement.png?company_name=Simba%20Computer%20Systeme%20GmbH",
-    "thumbnail": "https://og-images.arbeitnow.com/Trainee%20%28m%2Fw%2Fd%29%20Produktmanagement.png?company_name=Simba%20Computer%20Systeme%20GmbH",
-    "verified": true,
-    "verifiedAt": "2026-12-03T08:01:32.255Z"
-  },
-  {
-    "id": "opp-board-intern-forge-london-39643",
-    "title": "Intern, FORGE",
-    "orgName": "Wayve",
-    "orgLogoText": "WAYV",
-    "type": "internship",
-    "discipline": "law",
-    "facultyTrack": "law",
-    "track": "corporate-law",
-    "targetFaculty": "law (London, United Kingdom)",
-    "desc": "Before the detail, here's the challenge you'd help us solve. We build the embodied intelligence that moves real vehicles safely, and the ecosystem a billion machines will run on in the future. Very few people in AI can say this. Every role here, whatever the t",
-    "startDate": "2026-12-02",
-    "endDate": "2027-02-17",
-    "deadline": "2027-02-17",
-    "applicantsCount": 228,
-    "applyUrl": "https://www.arbeitnow.co.uk/jobs/companies/wayve/intern-forge-london-39643",
-    "stipend": "On-site / Hybrid",
-    "term": "8 - 16 weeks",
-    "location": "London, United Kingdom",
-    "region": "USA",
-    "language": "English",
-    "skills": [
-      "Wayve Labs"
-    ],
-    "imageUrl": "https://og-images.arbeitnow.com/Intern%2C%20FORGE.png?company_name=Wayve",
-    "thumbnail": "https://og-images.arbeitnow.com/Intern%2C%20FORGE.png?company_name=Wayve",
-    "verified": true,
-    "verifiedAt": "2026-12-03T08:01:33.054Z"
+    "verifiedAt": "2026-12-03T12:27:17.782Z"
   },
   {
     "id": "opp-board-data-science-intern-paris-470683",
@@ -963,7 +878,7 @@
     "imageUrl": "https://og-images.arbeitnow.com/Data%20Science%20Intern.png?company_name=cozycozy",
     "thumbnail": "https://og-images.arbeitnow.com/Data%20Science%20Intern.png?company_name=cozycozy",
     "verified": true,
-    "verifiedAt": "2026-12-03T08:01:33.619Z"
+    "verifiedAt": "2026-12-03T12:27:18.442Z"
   },
   {
     "id": "opp-board-global-social-media-marketing-in",
@@ -992,7 +907,36 @@
     "imageUrl": "https://og-images.arbeitnow.com/Global%20Social%20Media%20Marketing%20-Internship.png?company_name=cozycozy",
     "thumbnail": "https://og-images.arbeitnow.com/Global%20Social%20Media%20Marketing%20-Internship.png?company_name=cozycozy",
     "verified": true,
-    "verifiedAt": "2026-12-03T08:01:33.927Z"
+    "verifiedAt": "2026-12-03T12:27:18.698Z"
+  },
+  {
+    "id": "opp-board-ai-enablement-intern-dubendorf-7",
+    "title": "AI Enablement Intern",
+    "orgName": "Dufour Aerospace",
+    "orgLogoText": "DUFO",
+    "type": "internship",
+    "discipline": "computers-ai",
+    "facultyTrack": "computers-ai",
+    "track": "cybersecurity",
+    "targetFaculty": "computers ai (Dübendorf)",
+    "desc": "As an AI Enablement Intern at Dufour Aerospace, you will help put our AI strategy into practice across the company. You will work directly with teams to find processes worth automating, build agents that connect our internal tools and help colleagues use them.",
+    "startDate": "2026-11-28",
+    "endDate": "2027-04-20",
+    "deadline": "2027-04-20",
+    "applicantsCount": 194,
+    "applyUrl": "https://www.arbeitnow.ch/jobs/companies/dufour-aerospace/ai-enablement-intern-dubendorf-70409",
+    "stipend": "On-site / Hybrid",
+    "term": "8 - 16 weeks",
+    "location": "Dübendorf",
+    "region": "Global",
+    "language": "English",
+    "skills": [
+      "Software Development"
+    ],
+    "imageUrl": "https://og-images.arbeitnow.com/AI%20Enablement%20Intern.png?company_name=Dufour%20Aerospace",
+    "thumbnail": "https://og-images.arbeitnow.com/AI%20Enablement%20Intern.png?company_name=Dufour%20Aerospace",
+    "verified": true,
+    "verifiedAt": "2026-12-03T12:27:19.131Z"
   },
   {
     "id": "opp-gh-figma-6178851004",
@@ -1023,7 +967,7 @@
     "imageUrl": "https://s4-recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/400/377/100/original/Figma-icon-sm.png?1726611002",
     "thumbnail": "https://s4-recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/400/377/100/original/Figma-icon-sm.png?1726611002",
     "verified": true,
-    "verifiedAt": "2026-12-03T08:01:36.522Z"
+    "verifiedAt": "2026-12-03T12:27:20.820Z"
   },
   {
     "id": "opp-gh-figma-6174190004",
@@ -1054,38 +998,7 @@
     "imageUrl": "https://www.google.com/s2/favicons?domain=figma.com&sz=128",
     "thumbnail": "https://www.google.com/s2/favicons?domain=figma.com&sz=128",
     "verified": true,
-    "verifiedAt": "2026-12-03T08:01:37.142Z"
-  },
-  {
-    "id": "opp-gh-databricks-6866538002",
-    "title": "Data Science Intern (2027 Start)",
-    "orgName": "Databricks",
-    "orgLogoText": "DATA",
-    "type": "internship",
-    "discipline": "computers-ai",
-    "facultyTrack": "computers-ai",
-    "track": "ai-deeplearning",
-    "targetFaculty": "computers ai (Mountain View, California; San Francisco, California)",
-    "desc": "Databricks university internship / early-career opening (Mountain View, California; San Francisco, California).",
-    "startDate": "2026-12-01",
-    "endDate": "2027-01-07",
-    "deadline": "2027-01-07",
-    "applicantsCount": 45,
-    "applyUrl": "https://www.databricks.com/company/careers/university-recruiting---engineering/data-science-intern-2027-start-6866538002?gh_jid=6866538002",
-    "stipend": "On-site / Hybrid",
-    "term": "8 - 16 weeks",
-    "location": "Mountain View, California; San Francisco, California",
-    "region": "USA",
-    "language": "English",
-    "skills": [
-      "Databricks",
-      "Internship",
-      "Early Career"
-    ],
-    "imageUrl": "https://www.databricks.com/sites/default/files/2024-11/databricks-careers-open-positions-og_0.png",
-    "thumbnail": "https://www.databricks.com/sites/default/files/2024-11/databricks-careers-open-positions-og_0.png",
-    "verified": true,
-    "verifiedAt": "2026-12-03T08:01:41.952Z"
+    "verifiedAt": "2026-12-03T12:27:22.041Z"
   },
   {
     "id": "opp-gh-databricks-7011263002",
@@ -1113,10 +1026,41 @@
       "Internship",
       "Early Career"
     ],
+    "imageUrl": "https://www.databricks.com/sites/default/files/2024-11/databricks-careers-open-positions-og_0.png",
+    "thumbnail": "https://www.databricks.com/sites/default/files/2024-11/databricks-careers-open-positions-og_0.png",
+    "verified": true,
+    "verifiedAt": "2026-12-03T12:27:25.079Z"
+  },
+  {
+    "id": "opp-gh-databricks-8787352002",
+    "title": "Product Design Intern (2027 Start)",
+    "orgName": "Databricks",
+    "orgLogoText": "DATA",
+    "type": "internship",
+    "discipline": "computers-ai",
+    "facultyTrack": "computers-ai",
+    "track": "ai-deeplearning",
+    "targetFaculty": "computers ai (San Francisco, California; Seattle, Washington)",
+    "desc": "Databricks university internship / early-career opening (San Francisco, California; Seattle, Washington).",
+    "startDate": "2026-12-07",
+    "endDate": "2027-04-21",
+    "deadline": "2027-04-21",
+    "applicantsCount": 424,
+    "applyUrl": "https://www.databricks.com/company/careers/university-recruiting---product/product-design-intern-2027-start-8787352002?gh_jid=8787352002",
+    "stipend": "On-site / Hybrid",
+    "term": "8 - 16 weeks",
+    "location": "San Francisco, California; Seattle, Washington",
+    "region": "USA",
+    "language": "English",
+    "skills": [
+      "Databricks",
+      "Internship",
+      "Early Career"
+    ],
     "imageUrl": "https://www.google.com/s2/favicons?domain=databricks.com&sz=128",
     "thumbnail": "https://www.google.com/s2/favicons?domain=databricks.com&sz=128",
     "verified": true,
-    "verifiedAt": "2026-12-03T08:01:43.980Z"
+    "verifiedAt": "2026-12-03T12:27:28.234Z"
   },
   {
     "id": "opp-gh-cloudflare-8245197",
@@ -1147,7 +1091,7 @@
     "imageUrl": "https://recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/000/007/685/original/Image_20221024_121529_116.png?1666631611",
     "thumbnail": "https://recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/000/007/685/original/Image_20221024_121529_116.png?1666631611",
     "verified": true,
-    "verifiedAt": "2026-12-03T08:01:45.418Z"
+    "verifiedAt": "2026-12-03T12:27:29.501Z"
   },
   {
     "id": "opp-gh-cloudflare-8199958",
@@ -1178,10 +1122,10 @@
     "imageUrl": "https://www.google.com/s2/favicons?domain=cloudflare.com&sz=128",
     "thumbnail": "https://www.google.com/s2/favicons?domain=cloudflare.com&sz=128",
     "verified": true,
-    "verifiedAt": "2026-12-03T08:01:45.933Z"
+    "verifiedAt": "2026-12-03T12:27:30.109Z"
   },
   {
-    "id": "opp-gh-stripe-8194291",
+    "id": "opp-gh-stripe-8194287",
     "title": "Data Analyst, Intern",
     "orgName": "Stripe",
     "orgLogoText": "STRI",
@@ -1189,17 +1133,17 @@
     "discipline": "computers-ai",
     "facultyTrack": "computers-ai",
     "track": "ai-deeplearning",
-    "targetFaculty": "computers ai (New York, Seattle, South San Francisco HQ)",
-    "desc": "Stripe university internship / early-career opening (New York, Seattle, South San Francisco HQ).",
-    "startDate": "2026-11-28",
-    "endDate": "2027-02-15",
-    "deadline": "2027-02-15",
-    "applicantsCount": 98,
-    "applyUrl": "https://stripe.com/careers/listing/data-analyst-intern/8194291?gh_jid=8194291",
+    "targetFaculty": "computers ai (Toronto)",
+    "desc": "Stripe university internship / early-career opening (Toronto).",
+    "startDate": "2026-12-09",
+    "endDate": "2027-03-12",
+    "deadline": "2027-03-12",
+    "applicantsCount": 100,
+    "applyUrl": "https://stripe.com/careers/listing/data-analyst-intern/8194287?gh_jid=8194287",
     "stipend": "On-site / Hybrid",
     "term": "8 - 16 weeks",
-    "location": "New York, Seattle, South San Francisco HQ",
-    "region": "USA",
+    "location": "Toronto",
+    "region": "Global",
     "language": "English",
     "skills": [
       "Stripe",
@@ -1209,7 +1153,7 @@
     "imageUrl": "https://images.stripeassets.com/fzn2n1nzq965/1pQDlQflIuwMso48w3gLiT/03a8665febbd963d43ff4917ce9069dc/careers-main_en-US_2x.png",
     "thumbnail": "https://images.stripeassets.com/fzn2n1nzq965/1pQDlQflIuwMso48w3gLiT/03a8665febbd963d43ff4917ce9069dc/careers-main_en-US_2x.png",
     "verified": true,
-    "verifiedAt": "2026-12-03T08:01:50.451Z"
+    "verifiedAt": "2026-12-03T12:27:33.716Z"
   },
   {
     "id": "opp-gh-stripe-8186442",
@@ -1240,6 +1184,6 @@
     "imageUrl": "https://www.google.com/s2/favicons?domain=stripe.com&sz=128",
     "thumbnail": "https://www.google.com/s2/favicons?domain=stripe.com&sz=128",
     "verified": true,
-    "verifiedAt": "2026-12-03T08:01:52.238Z"
+    "verifiedAt": "2026-12-03T12:27:34.614Z"
   }
 ]
