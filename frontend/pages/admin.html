@@ -153,7 +153,9 @@
                                 <th>Title</th>
                                 <th>Provider / Org</th>
                                 <th>Type</th>
-                                <th>Moderation</th>
+                                <th>Track / Region</th>
+                                <th>Status</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody id="admin-catalog-tbody"></tbody>
@@ -285,23 +287,42 @@
             const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
 
             const courses = (kindF === 'all' || kindF === 'course')
-                ? window.HYT_CATALOG.getAllCourses().slice(0, 40).map(c => ({ id: c.id, title: c.title, org: c.provider, kind: 'course' }))
+                ? window.HYT_CATALOG.getAllCourses().slice(0, 40).map(c => ({
+                    id: c.id,
+                    title: c.title,
+                    org: c.provider,
+                    kind: 'course',
+                    trackRegion: [c.track, c.region].filter(Boolean).join(' · ') || 'Global'
+                }))
                 : [];
             const opps = (kindF === 'all' || kindF === 'internship')
-                ? window.HYT_CATALOG.getAllOpportunities().map(o => ({ id: o.id, title: o.title || o.titleEn, org: o.orgName || o.orgNameEn, kind: 'internship' }))
+                ? window.HYT_CATALOG.getAllOpportunities().map(o => ({
+                    id: o.id,
+                    title: o.title || o.titleEn,
+                    org: o.orgName || o.orgNameEn,
+                    kind: 'internship',
+                    trackRegion: [o.track, o.region || o.location].filter(Boolean).join(' · ') || 'Global'
+                }))
                 : [];
 
-            const items = [...opps, ...courses].filter(i => !q || `${i.title} ${i.org}`.toLowerCase().includes(q)).slice(0, 25);
+            const items = [...opps, ...courses].filter(i => !q || `${i.title} ${i.org} ${i.trackRegion}`.toLowerCase().includes(q)).slice(0, 25);
             tbody.innerHTML = items.map(item => {
                 const status = modMap[item.id] || 'approved';
+                const detailsHref = `details.html?type=${item.kind}&id=${encodeURIComponent(item.id)}`;
                 return `
                     <tr>
-                        <td style="font-weight:600;"><a href="details.html?type=${item.kind}&id=${encodeURIComponent(item.id)}" style="color:inherit;">${item.title}</a></td>
+                        <td style="font-weight:600;"><a href="${detailsHref}" style="color:inherit;">${item.title}</a></td>
                         <td>${item.org || 'Partner'}</td>
                         <td><span class="role-tag">${item.kind.toUpperCase()}</span></td>
+                        <td>${item.trackRegion}</td>
                         <td>
                             <span class="status-badge ${status === 'flagged' ? 'pending' : 'active'}">${status === 'flagged' ? 'FLAGGED' : 'APPROVED'}</span>
-                            <button type="button" class="btn btn-secondary btn-sm" style="margin-left:0.4rem;" onclick="toggleCatalogModeration('${item.id}')">${status === 'flagged' ? 'Approve' : 'Flag'}</button>
+                        </td>
+                        <td style="white-space:nowrap;">
+                            <div style="display:inline-flex;align-items:center;gap:0.4rem;flex-wrap:nowrap;">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="toggleCatalogModeration('${item.id}')">${status === 'flagged' ? 'Approve' : 'Flag'}</button>
+                                <a href="${detailsHref}" class="btn btn-outline btn-sm">Inspect</a>
+                            </div>
                         </td>
                     </tr>
                 `;
