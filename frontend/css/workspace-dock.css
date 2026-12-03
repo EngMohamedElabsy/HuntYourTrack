@@ -3,11 +3,127 @@
    Supports Student, Employer, and Admin workspaces (Desktop + Mobile)
    ========================================================================== */
 
+:root {
+  --color-background: #f8fafc;
+  --color-card: rgba(255, 255, 255, 0.86);
+  --color-foreground: #0f172a;
+  --color-muted: #f1f5f9;
+  --color-muted-foreground: #475569;
+  --color-border: rgba(148, 163, 184, 0.28);
+  --color-primary: #0ea5e9;
+  --shadow-sm: 0 6px 24px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="dark"] {
+  --color-background: #0b0f19;
+  --color-card: rgba(19, 27, 46, 0.78);
+  --color-foreground: #f8fafc;
+  --color-muted: rgba(30, 41, 59, 0.85);
+  --color-muted-foreground: #94a3b8;
+  --color-border: rgba(148, 163, 184, 0.22);
+  --color-primary: #38bdf8;
+  --shadow-sm: 0 8px 28px rgba(2, 6, 23, 0.5);
+}
+
 .hyt-ws-body {
   min-height: 100vh;
   background: var(--color-background);
   color: var(--color-foreground);
+  font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
   overflow-x: hidden;
+  margin: 0;
+}
+
+.hyt-ws-body .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.88rem;
+  line-height: 1.2;
+  padding: 0.58rem 1.05rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.hyt-ws-body .btn-sm {
+  padding: 0.42rem 0.82rem;
+  font-size: 0.82rem;
+  border-radius: 8px;
+}
+
+.hyt-ws-body .btn-primary {
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  color: #ffffff;
+  border-color: rgba(14, 165, 233, 0.4);
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+}
+
+.hyt-ws-body .btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
+}
+
+.hyt-ws-body .btn-secondary,
+.hyt-ws-body .btn-outline {
+  background: var(--color-card);
+  color: var(--color-foreground);
+  border-color: var(--color-border);
+}
+
+.hyt-ws-body .btn-secondary:hover,
+.hyt-ws-body .btn-outline:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.hyt-ws-body .btn-danger {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #b91c1c;
+}
+
+.hyt-ws-body .ws-card,
+.hyt-ws-body .ws-kpi-card,
+.hyt-ws-body .hyt-panel-card,
+.hyt-ws-body .hyt-kpi-card,
+.hyt-ws-body .panel-card,
+.hyt-ws-body .hyt-ws-kpi-card {
+  background: var(--color-card);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.hyt-ws-body .ws-list-item,
+.hyt-ws-body .hyt-list-row {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.hyt-ws-body input:not([type="checkbox"]):not([type="radio"]),
+.hyt-ws-body select,
+.hyt-ws-body textarea {
+  font-family: inherit;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.hyt-ws-body .text-muted {
+  color: var(--color-muted-foreground);
 }
 
 /* Unified Top Workspace Bar */
