@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HuntYourTrack · Unified Search Results</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/landing.css">
+    <link rel="stylesheet" href="../css/screens.css">
+</head>
+<body class="gd-mesh-bg">
+    <nav class="landing-nav" id="main-nav">
+        <div class="nav-container">
+            <a href="../index.html" class="brand-wrapper" aria-label="HuntYourTrack Home">
+                <span class="brand-mark">
+                    <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="hytNavL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22F5EA"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
+                            <linearGradient id="hytNavR" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+                            <linearGradient id="hytNavA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="35%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient>
+                        </defs>
+                        <g transform="skewX(-9) translate(8, 0)">
+                            <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#hytNavL)"/>
+                            <path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#hytNavR)"/>
+                            <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#hytNavR)"/>
+                        </g>
+                        <path class="hyt-logo-arrow" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#hytNavA)"/>
+                    </svg>
+                </span>
+                <span class="brand-title"><span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span></span>
+            </a>
+
+            <ul class="nav-menu">
+                <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="courses.html" class="nav-link">Courses</a></li>
+                <li><a href="internships.html" class="nav-link">Internships</a></li>
+            </ul>
+
+            <div class="nav-cta-group">
+                <a href="profile.html" class="nav-util-btn nav-icon-only-btn" aria-label="Saved Favorites" title="Saved Favorites">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                </a>
+                <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+                <div id="subpage-auth-actions" style="display: flex; gap: 0.5rem; align-items: center;">
+                    <a href="auth.html" class="btn btn-primary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">Sign In</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="explore-shell">
+        <header class="explore-header">
+            <div>
+                <span class="tag-pill" style="margin-bottom: 0.5rem; display: inline-block;">Unified Search · Courses, Internships &amp; Organizations</span>
+                <h1 id="search-page-title" style="margin: 0; font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em;">
+                    Search Results
+                </h1>
+                <p id="search-page-sub" style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
+                    Use keywords like <strong>AI</strong>, <strong>Python</strong>, or <strong>@Harvard</strong> / <strong>@Databricks</strong> to find courses, internships, and partners.
+                </p>
+            </div>
+            <div style="min-width: min(380px, 100%); flex: 1; max-width: 480px; display: flex; gap: 0.5rem;">
+                <input id="unified-search-input" type="search" class="form-control" placeholder="Search courses, internships, or @organization..." oninput="runUnifiedSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();runUnifiedSearch(true);}">
+                <button type="button" class="btn btn-primary" onclick="runUnifiedSearch(true)" style="white-space: nowrap;">Search</button>
+            </div>
+        </header>
+
+        <!-- Facebook-Style Unified Search Tabs + View Switcher -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;" role="tablist" aria-label="Search Result Categories">
+                <button type="button" class="opp-filter-chip active" data-search-tab="all" onclick="setSearchTab('all', this)">All (<span id="tab-count-all">0</span>)</button>
+                <button type="button" class="opp-filter-chip" data-search-tab="courses" onclick="setSearchTab('courses', this)">Courses (<span id="tab-count-courses">0</span>)</button>
+                <button type="button" class="opp-filter-chip" data-search-tab="internships" onclick="setSearchTab('internships', this)">Internships (<span id="tab-count-internships">0</span>)</button>
+                <button type="button" class="opp-filter-chip" data-search-tab="orgs" onclick="setSearchTab('orgs', this)">Organizations &amp; People (<span id="tab-count-orgs">0</span>)</button>
+            </div>
+
+            <div class="hyt-view-toggle" role="group" aria-label="Layout View Switcher">
+                <button type="button" class="hyt-view-btn active" data-view="grid" onclick="setSearchViewMode('grid', this)">Grid</button>
+                <button type="button" class="hyt-view-btn" data-view="list" onclick="setSearchViewMode('list', this)">Horizontal List</button>
+            </div>
+        </div>
+
+        <section id="search-results-root" aria-live="polite"></section>
+    </main>
+
+    <script src="../js/i18n.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/opportunities.js"></script>
+    <script src="../js/catalog-store.js"></script>
+    <script>
+        let currentTab = 'all';
+        let currentView = (localStorage.getItem('hyt_view_mode') || 'grid');
+
+        function setSearchTab(tab, btn) {
+            currentTab = tab;
+            document.querySelectorAll('[data-search-tab]').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            runUnifiedSearch();
+        }
+
+        function setSearchViewMode(mode, btn) {
+            currentView = mode;
+            try { localStorage.setItem('hyt_view_mode', mode); } catch {}
+            document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.getAttribute('data-view') === mode));
+            document.querySelectorAll('.hyt-unified-grid').forEach(g => g.classList.toggle('hyt-list-view', mode === 'list'));
+        }
+
+        function buildOrgDirectory(courses, opps, rawQuery) {
+            const q = rawQuery.replace(/^@/, '').trim().toLowerCase();
+            const map = new Map();
+
+            const addOrg = (name, kind, region) => {
+                const clean = String(name || '').trim();
+                if (!clean) return;
+                if (!map.has(clean)) {
+                    map.set(clean, { name: clean, courses: 0, internships: 0, region: region || 'Global' });
+                }
+                const entry = map.get(clean);
+                if (kind === 'course') entry.courses++;
+                else entry.internships++;
+            };
+
+            courses.forEach(c => {
+                addOrg(c.provider, 'course', c.region);
+                if (c.instructor) addOrg(c.instructor, 'course', c.region);
+            });
+            opps.forEach(o => addOrg(o.orgName || o.orgNameEn, 'internship', o.region));
+
+            let list = Array.from(map.values());
+            if (q) {
+                list = list.filter(item => item.name.toLowerCase().includes(q));
+            }
+            list.sort((a, b) => (b.courses + b.internships) - (a.courses + a.internships));
+            return list;
+        }
+
+        function runUnifiedSearch(saveToRecent = false) {
+            const store = window.HYT_CATALOG;
+            if (!store || !window.HYT_SEARCH) return;
+
+            const rawInput = (document.getElementById('unified-search-input').value || '').trim();
+            const cleanQuery = rawInput.replace(/^@/, '').trim();
+
+            if (saveToRecent && rawInput) {
+                try {
+                    const prev = JSON.parse(localStorage.getItem('hyt_recent_searches_v1') || '[]').filter(x => x.toLowerCase() !== rawInput.toLowerCase());
+                    prev.unshift(rawInput);
+                    localStorage.setItem('hyt_recent_searches_v1', JSON.stringify(prev.slice(0, 8)));
+                } catch {}
+            }
+
+            const allCourses = store.getAllCourses();
+            const allOpps = store.getAllOpportunities();
+
+            const matchedCourses = cleanQuery ? window.HYT_SEARCH.searchAndRank(allCourses, cleanQuery) : allCourses;
+            const matchedOpps = cleanQuery ? window.HYT_SEARCH.searchAndRank(allOpps, cleanQuery) : allOpps;
+            const matchedOrgs = buildOrgDirectory(allCourses, allOpps, rawInput);
+
+            document.getElementById('tab-count-all').textContent = matchedCourses.length + matchedOpps.length + matchedOrgs.length;
+            document.getElementById('tab-count-courses').textContent = matchedCourses.length;
+            document.getElementById('tab-count-internships').textContent = matchedOpps.length;
+            document.getElementById('tab-count-orgs').textContent = matchedOrgs.length;
+
+            const titleEl = document.getElementById('search-page-title');
+            if (titleEl) {
+                titleEl.textContent = rawInput ? `Results for "${rawInput}"` : 'Unified Platform Search';
+            }
+
+            const root = document.getElementById('search-results-root');
+            const viewClass = currentView === 'list' ? 'hyt-unified-grid hyt-list-view' : 'hyt-unified-grid';
+            let html = '';
+
+            if (currentTab === 'all' || currentTab === 'orgs') {
+                const orgSlice = currentTab === 'all' ? matchedOrgs.slice(0, 6) : matchedOrgs.slice(0, 30);
+                if (orgSlice.length > 0) {
+                    html += `
+                        <div style="margin-bottom: 2rem;">
+                            <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0 0 0.85rem;">Organizations &amp; Instructors (${matchedOrgs.length})</h2>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.9rem;">
+                                ${orgSlice.map(org => `
+                                    <div class="panel" style="padding: 1rem; display: flex; align-items: center; gap: 0.75rem; cursor: pointer;" onclick="document.getElementById('unified-search-input').value='${org.name.replace(/'/g, '')}'; setSearchTab('courses', document.querySelector('[data-search-tab=courses]'));">
+                                        ${window.HYT_LOGOS ? window.HYT_LOGOS.renderLogoBox(org.name, '', 36) : ''}
+                                        <div style="min-width: 0;">
+                                            <div style="font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${org.name}</div>
+                                            <div style="font-size: 0.78rem; color: var(--color-muted-foreground);">${org.courses} courses · ${org.internships} internships</div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            if (currentTab === 'all' || currentTab === 'courses') {
+                const courseSlice = currentTab === 'all' ? matchedCourses.slice(0, 12) : matchedCourses.slice(0, 48);
+                if (courseSlice.length > 0) {
+                    html += `
+                        <div style="margin-bottom: 2.25rem;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                                <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Free Courses (${matchedCourses.length})</h2>
+                                ${currentTab === 'all' && matchedCourses.length > 12 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="setSearchTab('courses', document.querySelector('[data-search-tab=courses]'))">See all ${matchedCourses.length} courses →</button>` : ''}
+                            </div>
+                            <div class="${viewClass}">
+                                ${courseSlice.map(c => window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true })).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            if (currentTab === 'all' || currentTab === 'internships') {
+                const oppSlice = currentTab === 'all' ? matchedOpps.slice(0, 12) : matchedOpps.slice(0, 48);
+                if (oppSlice.length > 0) {
+                    html += `
+                        <div style="margin-bottom: 2rem;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                                <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Internships &amp; Programs (${matchedOpps.length})</h2>
+                                ${currentTab === 'all' && matchedOpps.length > 12 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="setSearchTab('internships', document.querySelector('[data-search-tab=internships]'))">See all ${matchedOpps.length} internships →</button>` : ''}
+                            </div>
+                            <div class="${viewClass}">
+                                ${oppSlice.map(o => window.HYT_CARDS.renderUnifiedCard(o, 'internship', { inPages: true })).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            if (!html) {
+                html = `<div class="panel" style="padding: 3rem; text-align: center;">No results found for "<strong>${rawInput.replace(/</g, '&lt;')}</strong>". Try another keyword or clear your search.</div>`;
+            }
+
+            root.innerHTML = html;
+            if (window.HYT_CARDS) window.HYT_CARDS.startLiveTimers();
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (window.HYT_CATALOG) {
+                window.HYT_CATALOG.renderHeaderAuth('subpage-auth-actions');
+                setSearchViewMode(currentView);
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('q')) document.getElementById('unified-search-input').value = params.get('q');
+                await Promise.all([
+                    window.HYT_CATALOG.syncCatalog(),
+                    window.hytOpportunities && typeof window.hytOpportunities.syncFromBackend === 'function'
+                        ? window.hytOpportunities.syncFromBackend()
+                        : Promise.resolve()
+                ]);
+                runUnifiedSearch();
+            }
+        });
+    </script>
+</body>
+</html>

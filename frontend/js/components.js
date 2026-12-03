@@ -515,9 +515,10 @@ function initScrollReveals() {
                 obs.unobserve(entry.target);
             }
         });
-    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+    }, { threshold: 0.01, rootMargin: '120px 0px 120px 0px' });
 
-    document.querySelectorAll('.section-wrapper, .course-card, .opp-card, .track-card-3d-wrapper, .stat-card, .kpi-card, .roadmap-card, .feature-card').forEach(el => {
+    // Never hide tall containers (.section-wrapper) or dynamic cards at opacity: 0
+    document.querySelectorAll('.stat-card, .kpi-card, .roadmap-card, .feature-card').forEach(el => {
         el.classList.add('reveal-on-scroll');
         observer.observe(el);
     });
