@@ -141,6 +141,82 @@ const CANONICAL_OPEN_COURSES = [
         description: 'Free national Egyptian digital skills platform by ITI offering Arabic and English certified courses in web, AI, networking, and freelancing.'
     },
     {
+        id: 'course-mslearn-ai-01',
+        title: 'Microsoft Learn: Azure AI & Generative AI Fundamentals',
+        provider: 'Microsoft Learn',
+        platform: 'Microsoft Learn',
+        track: 'ai-deeplearning',
+        faculty: 'computers-ai',
+        duration: '6 hours (Self-paced)',
+        level: 'Beginner',
+        isFree: true,
+        certificate: 'Free Microsoft Learn Badge',
+        rating: 4.9,
+        reviewsCount: 5340,
+        language: 'English',
+        region: 'Global',
+        enrollmentUrl: 'https://learn.microsoft.com/en-us/training/paths/get-started-with-artificial-intelligence-on-azure/',
+        skills: ['Azure AI', 'Machine Learning', 'Generative AI', 'Cloud'],
+        description: 'Official Microsoft Learn learning path covering core artificial intelligence, machine learning, and generative AI concepts on Azure.'
+    },
+    {
+        id: 'course-google-grow-01',
+        title: 'Grow with Google: Digital Marketing & E-Commerce Foundations',
+        provider: 'Google',
+        platform: 'Grow with Google',
+        track: 'digital-marketing',
+        faculty: 'commerce',
+        duration: '10 hours (Self-paced)',
+        level: 'Beginner',
+        isFree: true,
+        certificate: 'Free Google Career Foundations',
+        rating: 4.8,
+        reviewsCount: 4610,
+        language: 'English',
+        region: 'Global',
+        enrollmentUrl: 'https://grow.google/certificates/digital-marketing-ecommerce/',
+        skills: ['Digital Marketing', 'SEO', 'Analytics', 'E-Commerce'],
+        description: 'Build foundational digital marketing, analytics, and e-commerce skills directly from Google.'
+    },
+    {
+        id: 'course-eg-edraak-01',
+        title: 'Edraak: Business Skills, Entrepreneurship & Career Readiness',
+        provider: 'Edraak',
+        platform: 'Edraak',
+        track: 'entrepreneurship',
+        faculty: 'commerce',
+        duration: '4 weeks (Self-paced)',
+        level: 'Beginner',
+        isFree: true,
+        certificate: 'Free Edraak Certificate',
+        rating: 4.8,
+        reviewsCount: 3890,
+        language: 'English',
+        region: 'MENA / Egypt',
+        enrollmentUrl: 'https://www.edraak.org/en/',
+        skills: ['Entrepreneurship', 'Business Strategy', 'Communication', 'Career Readiness'],
+        description: 'Open access regional courses from Edraak covering entrepreneurship, workplace readiness, and professional communication.'
+    },
+    {
+        id: 'course-eg-depi-01',
+        title: 'DEPI: Digital Egypt Pioneers Initiative — AI, Cloud & Software Tracks',
+        provider: 'MCIT Egypt (DEPI)',
+        platform: 'DEPI Egypt',
+        track: 'cloud-devops',
+        faculty: 'computers-ai',
+        duration: '4-6 months (National Scholarship)',
+        level: 'Intermediate',
+        isFree: true,
+        certificate: 'Free Official MCIT / DEPI Certificate',
+        rating: 4.9,
+        reviewsCount: 5120,
+        language: 'English',
+        region: 'Egypt',
+        enrollmentUrl: 'https://depi.gov.eg/',
+        skills: ['Cloud', 'DevOps', 'Artificial Intelligence', 'Software Engineering'],
+        description: 'Egypt Ministry of Communications (MCIT) flagship scholarship empowering university students with applied AI, cloud, data, and software engineering tracks.'
+    },
+    {
         id: 'course-design-01',
         title: 'MIT OpenCourseWare: Visual Communication & Design Foundations',
         provider: 'Massachusetts Institute of Technology',
@@ -561,8 +637,8 @@ async function verifyCanonicalOpenCourses() {
         const res = await fetchUrl(course.enrollmentUrl);
         if (res.status === 200 && !isSoft404(res.body, res.finalUrl)) {
             let ogImage = extractOgImage(res.body, res.finalUrl);
-            if ((!ogImage || ogImage.includes('unsplash.com')) && opp.localFallbackThumbnail) {
-                ogImage = opp.localFallbackThumbnail;
+            if ((!ogImage || ogImage.includes('unsplash.com')) && course.localFallbackThumbnail) {
+                ogImage = course.localFallbackThumbnail;
             }
             if (ogImage && !ogImage.includes('unsplash.com')) {
                 const { region, language } = inferRegionAndLanguage(course);

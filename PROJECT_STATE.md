@@ -1,8 +1,8 @@
 # HuntYourTrack — Project Execution State
 
-**Current Phase:** Production Ready (Sprint 8 Complete)
-**Last Updated:** 2026-12-03 10:27 UTC+2
-**Git Branch:** `main`
+**Current Phase:** Sprint 9 — End-to-End HCI Workspaces, Floating Icon Dock & Profile Persistence (Awaiting Checkpoint 12)
+**Last Updated:** 2026-12-03 14:33 UTC+2
+**Git Branch:** `feature/sprint9-hci-workspaces-dock-persistence` (Issue `#173`)
 
 ---
 
@@ -42,6 +42,12 @@
   - Fixed blank `#opportunities` section on `index.html` (`initScrollReveals()` `opacity: 0` trap) + sliced Home internships to 9 + `View All Internships` CTA.
   - Centered Command Search modal showing Recent Searches only when empty, and added Facebook-style `pages/search.html` (All/Courses/Internships/Organizations) + Grid/Horizontal List view switcher across `search.html`, `courses.html`, and `internships.html`.
   - Added thumbnail shimmer + `object-fit: contain` banner framing, downloaded 15 missing official logos (`databricks`, `cloudflare`, `stripe`, `figma`, `creativa`, `iti`, `mahara-tech`), and enforced strict internship-only + per-company dedup (**41** unique verified internships, **7** Egypt programs).
+- [ ] **Sprint 9 (Issue #173, Awaiting Checkpoint 12):**
+  - Built shared workspace shell & floating icon-only side dock (`frontend/css/workspace-dock.css`, `frontend/js/workspace-dock.js`) across `admin.html`, `student.html`, and `employer.html` (desktop left dock + 375px mobile bottom dock, hover tooltips, global search bar, zero `Explore` links).
+  - Rebuilt all 3 workspaces end-to-end: Admin (dark-mode WCAG AA badge contrast in `admin.css`, 5 sections including Provision Admin), Student (clean CSS grid, optional/dismissible CV prompt, 6-card Recommended grid + "Browse All Courses →", Roadmap, Saved & Applications, Settings), Employer (5 sections including Manage Postings Edit/Close/Delete, Post Opportunity, Applicant Screening, Organization Settings).
+  - Implemented permanent profile/avatar persistence (`PATCH /api/v1/auth/profile`, `POST /api/v1/auth/admin/provision`, `hyt_user_profiles_v1` in `api.js` preserved across logout/login, synced to `pages/search.html` directory).
+  - Expanded free courses with verified Grow with Google, Edraak, and DEPI entries (**1,981** verified courses, 2 new official logos `edraak.png` & `nti-egypt.png`).
+  - Added & passed `tests/sprint9-workspaces-qa.spec.js`, `tests/frontend-smoke-test.js`, `tests/rigorous-e2e-audit.js`, `tests/sprint7-ux-polish.spec.js`, and `gitleaks` (0 real secrets).
 
 ## Status
 - **Production Ready** on `main` (Sprints 1–8 merged and verified).

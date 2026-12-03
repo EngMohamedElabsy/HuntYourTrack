@@ -129,6 +129,39 @@
         } catch (e) {}
     }
 
+    const PROFILES_STORE_KEY = 'hyt_user_profiles_v1';
+
+    function getStoredProfiles() {
+        try {
+            const raw = localStorage.getItem(PROFILES_STORE_KEY);
+            return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveStoredProfile(email, updates) {
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        if (!cleanEmail) return {};
+        try {
+            const all = getStoredProfiles();
+            const merged = { ...(all[cleanEmail] || {}), ...(updates || {}), email: cleanEmail, updatedAt: new Date().toISOString() };
+            all[cleanEmail] = merged;
+            localStorage.setItem(PROFILES_STORE_KEY, JSON.stringify(all));
+            return merged;
+        } catch (e) {
+            return updates || {};
+        }
+    }
+
+    function mergeStoredProfile(user) {
+        if (!user || !user.email) return user;
+        const all = getStoredProfiles();
+        const saved = all[String(user.email).trim().toLowerCase()];
+        if (!saved) return user;
+        return { ...user, ...saved, role: user.role, id: user.id, email: user.email };
+    }
+
     // Offline fallback catalog (Class Central & Top Universities Verified Courses)
     const FALLBACK_COURSES = [
         {
@@ -267,10 +300,11 @@
                     body: { email: cleanEmail, password }
                 });
                 if (data && data.token && data.user) {
+                    const hydrated = mergeStoredProfile(data.user);
                     setToken(data.token);
-                    setSessionUser(data.user);
-                    saveLocalRegisteredUser({ ...data.user, passwordHash: hashLocalPassword(password) });
-                    return data.user;
+                    setSessionUser(hydrated);
+                    saveLocalRegisteredUser({ ...hydrated, passwordHash: hashLocalPassword(password) });
+                    return hydrated;
                 }
             } catch (err) {
                 // If it's a 401 invalid credentials error from a reachable server, rethrow it
@@ -299,10 +333,11 @@
                 throw new Error('Invalid email or account not found locally. Please sign up to create your account.');
             }
 
-            const simulatedToken = 'simulated-token-' + user.role + '-' + btoa(JSON.stringify(user));
+            const simulatedToken = 'simulated-token-' + user.role + '-' + btoa(unescape(encodeURIComponent(JSON.stringify(user))));
+            const hydratedUser = mergeStoredProfile(user);
             setToken(simulatedToken);
-            setSessionUser(user);
-            return user;
+            setSessionUser(hydratedUser);
+            return hydratedUser;
         },
 
         /**
@@ -384,13 +419,13 @@
 
             const storedUser = getSessionUser();
             if (storedUser) {
-                return storedUser;
+                return mergeStoredProfile(storedUser);
             }
             try {
                 if (token.startsWith('simulated-token-')) {
                     const parts = token.split('-');
                     const b64 = parts.slice(3).join('-');
-                    if (b64) return JSON.parse(atob(b64));
+                    if (b64) return mergeStoredProfile(JSON.parse(decodeURIComponent(escape(atob(b64)))));
                 }
             } catch (e) {}
 
@@ -421,10 +456,102 @@
                 faculty: 'computers',
                 department: 'ai'
             };
-            const simulatedToken = `simulated-token-${safeRole}-${btoa(JSON.stringify(demoUser))}`;
+            const simulatedToken = `simulated-token-${safeRole}-${btoa(unescape(encodeURIComponent(JSON.stringify(demoUser))))}`;
+            const hydratedDemo = mergeStoredProfile(demoUser);
             setToken(simulatedToken);
-            setSessionUser(demoUser);
-            return demoUser;
+            setSessionUser(hydratedDemo);
+            return hydratedDemo;
+        },
+
+        /**
+         * Persist profile & avatar edits to Backend + permanent per-email localStorage store
+         */
+        async updateProfile(updates = {}) {
+            const current = getSessionUser() || await this.me().catch(() => null);
+            if (!current || !current.email) throw new Error('Authentication required.');
+            const saved = saveStoredProfile(current.email, { ...updates, role: current.role });
+            let nextUser = { ...current, ...saved };
+
+            const token = getToken();
+            if (token && !token.startsWith('simulated-token-')) {
+                try {
+                    const res = await apiRequest('/auth/profile', { method: 'PATCH', auth: true, body: updates });
+                    if (res && res.user) {
+                        nextUser = { ...nextUser, ...res.user };
+                    }
+                } catch (err) {
+                    // Keep permanent local profile synced even if backend is offline
+                }
+            }
+
+            // Also sync display name into hyt_registered_users
+            const regUsers = getLocalRegisteredUsers();
+            const key = current.email.toLowerCase();
+            if (regUsers[key]) {
+                regUsers[key] = { ...regUsers[key], name: nextUser.name, faculty: nextUser.faculty, department: nextUser.department };
+                try { localStorage.setItem('hyt_registered_users', JSON.stringify(regUsers)); } catch (e) {}
+            }
+
+            setSessionUser(nextUser);
+            return nextUser;
+        },
+
+        /**
+         * Provision a new Admin account (strict RBAC: only existing Admins may call)
+         */
+        async provisionAdmin(payload = {}) {
+            const current = getSessionUser() || await this.me().catch(() => null);
+            if (!current || current.role !== 'admin') {
+                throw new Error('Only existing administrators can provision new admin accounts.');
+            }
+            const cleanEmail = String(payload.email || '').trim().toLowerCase();
+            if (!cleanEmail || !payload.name || !payload.password || payload.password.length < 8) {
+                throw new Error('Valid name, email, and password (8+ characters) are required.');
+            }
+
+            const token = getToken();
+            if (token && !token.startsWith('simulated-token-')) {
+                const res = await apiRequest('/auth/admin/provision', {
+                    method: 'POST',
+                    auth: true,
+                    body: { name: payload.name.trim(), email: cleanEmail, password: payload.password }
+                });
+                if (res && res.user) return res.user;
+            }
+
+            const existing = getLocalRegisteredUsers();
+            if (existing[cleanEmail]) {
+                throw new Error('An account with this email already exists.');
+            }
+            const newAdmin = {
+                id: 'adm-' + Date.now(),
+                email: cleanEmail,
+                passwordHash: hashLocalPassword(payload.password),
+                name: payload.name.trim(),
+                role: 'admin',
+                faculty: 'administration',
+                department: 'platform-ops'
+            };
+            saveLocalRegisteredUser(newAdmin);
+            saveStoredProfile(cleanEmail, { name: newAdmin.name, role: 'admin', faculty: 'administration' });
+            const { passwordHash: _h, ...safeAdmin } = newAdmin;
+            return safeAdmin;
+        },
+
+        /**
+         * Return public-safe Student & Organization profiles for Unified Search
+         */
+        getDirectoryProfiles() {
+            const profiles = getStoredProfiles();
+            const reg = getLocalRegisteredUsers();
+            const merged = {};
+            for (const [email, u] of Object.entries(reg)) {
+                merged[email] = { email, name: u.name, role: u.role || 'student', faculty: u.faculty || '', bio: '', industry: '', avatarUrl: '' };
+            }
+            for (const [email, p] of Object.entries(profiles)) {
+                merged[email] = { ...(merged[email] || { email }), ...p };
+            }
+            return Object.values(merged).filter(u => u.role === 'student' || u.role === 'employer');
         },
 
         /**
@@ -433,8 +560,15 @@
         logout() {
             clearToken();
             try {
-                window.sessionStorage.removeItem('hyt_mock_user');
-                window.localStorage.removeItem('hyt_mock_user');
+                const keysToClear = [
+                    'user', 'role', 'user_role', 'user_name', 'user_email', 'hyt_user_email',
+                    'faculty', 'department', 'auth_token', 'hyt_auth', 'hyt_user',
+                    'hyt_mock_user', 'hyt_session_user'
+                ];
+                keysToClear.forEach((k) => {
+                    window.sessionStorage.removeItem(k);
+                    window.localStorage.removeItem(k);
+                });
             } catch (e) {}
         },
 

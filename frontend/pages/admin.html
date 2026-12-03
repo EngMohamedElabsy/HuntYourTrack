@@ -1,269 +1,436 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr" data-theme="light">
 <head>
-    <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
-    
- <!-- Shared API + Server-Verified Route Guard (US35) -->
- <script src="../js/api.js"></script>
- <script src="../js/guard.js" data-allowed-roles="admin"></script>
- <meta charset="UTF-8">
- <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <title>HuntYourTrack · Admin Control Panel & Verification Hub</title>
- <!-- Fonts -->
- <link rel="preconnect" href="https://fonts.googleapis.com">
- <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
- <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
- <!-- Shared Design Tokens & Admin Styling -->
- <link rel="stylesheet" href="../css/style.css">
- <link rel="stylesheet" href="../css/admin.css">
+    <script src="../js/api.js"></script>
+    <script src="../js/guard.js" data-allowed-roles="admin"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#EEF2FF">
+    <title>HuntYourTrack · Executive Admin Workspace</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/workspace-dock.css">
 </head>
-<body class="admin-layout">
+<body class="hyt-ws-body admin-layout">
+    <!-- Unified Top Workspace Bar -->
+    <header class="hyt-ws-topbar">
+        <a href="../index.html" class="hyt-ws-brand" aria-label="HuntYourTrack Home">
+            <span class="brand-mark" style="width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: #0f172a;">
+                <svg width="20" height="20" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="#06B6D4"/>
+                    <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="#0EA5E9"/>
+                </svg>
+            </span>
+            <span>HuntYourTrack</span>
+            <span class="hyt-ws-role-pill">Admin</span>
+        </a>
 
- <!-- Top Admin Bar -->
- <header class="admin-navbar">
- <div class="brand-section">
- <a href="../index.html" class="brand-logo brand-wrapper" aria-label="HuntYourTrack Home">
-     <span class="brand-mark" style="width: 30px; height: 30px; border-radius: 8px;">
-         <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                        <defs>
-                            <linearGradient id="hytNavL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22F5EA"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
-                            <linearGradient id="hytNavR" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
-                            <linearGradient id="hytNavA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="35%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient>
-                        </defs>
-                        <g transform="skewX(-9) translate(8, 0)">
-                            <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#hytNavL)"/>
-                            <path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#hytNavR)"/>
-                            <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#hytNavR)"/>
-                        </g>
-                        <path class="hyt-logo-arrow" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#hytNavA)"/>
-                    </svg>
-     </span>
-     <span class="brand-title" dir="ltr" style="font-size: 1.15rem; display: inline-flex; direction: ltr; unicode-bidi: isolate;">
-         <span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span>
-     </span>
- </a>
- <span class="admin-badge" data-i18n="adminBrandBadge">Admin Workspace</span>
- </div>
+        <nav class="hyt-ws-nav-links" aria-label="Primary Navigation">
+            <a href="../index.html">Home</a>
+            <a href="courses.html">Courses</a>
+            <a href="internships.html">Internships</a>
+        </nav>
 
- <nav class="nav-links">
- <a href="../index.html" class="nav-link" data-i18n="adminNavHome">Platform Home</a>
- <a href="admin.html" class="nav-link active" data-i18n="adminNavConsole">Admin Console</a>
- </nav>
+        <form id="hyt-ws-search-form" class="hyt-ws-search-form" role="search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.6;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="hyt-ws-search-input" type="search" placeholder="Search courses, internships, or @accounts (Ctrl+K)..." autocomplete="off">
+        </form>
 
- <div style="display: flex; align-items: center; gap: 0.5rem;">
- 
- <!-- Single-Click Theme & Appearance Toggle (Sun/Moon Pure Vector - Zero Popup Clutter) -->
- <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="toggleAppTheme(event)">
-     <span id="theme-btn-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
- </button>
- 
- <div class="admin-profile">
- <div class="avatar" style="background: rgba(99, 102, 241, 0.2); color: var(--color-foreground); border: 1px solid rgba(99, 102, 241, 0.4); display: inline-flex; align-items: center; justify-content: center;">
-     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
- </div>
- <span id="admin-user-display" style="font-weight: 600; font-size: 0.85rem;"></span>
- <button type="button" id="admin-logout-btn" title="Sign Out" onclick="handleAdminLogout(event)" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 0.35rem;">
-     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-     <span data-i18n="navSignOut">Sign Out</span>
- </button>
- </div>
- </div>
+        <div class="hyt-ws-user-cluster">
+            <div class="hyt-ws-avatar-chip">
+                <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">A</span>
+                <span id="hyt-ws-user-name">Admin</span>
+            </div>
+            <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </button>
+            <button type="button" id="admin-logout-btn" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.signOut()">Sign Out</button>
+        </div>
+    </header>
 
- <!-- Mobile Hamburger Toggle -->
- <button class="mobile-menu-btn" id="admin-mobile-toggle" aria-label="Toggle Navigation Menu" onclick="toggleAdminDrawer()">
- 
- </button>
- </header>
+    <!-- Floating Icon-Only Side Dock -->
+    <aside id="hyt-side-dock" class="hyt-side-dock" aria-label="Admin Workspace Dock"></aside>
 
- <!-- Admin Mobile Navigation Drawer -->
- <div class="mobile-drawer" id="admin-mobile-drawer">
- <div style="padding-bottom: 0.75rem; border-bottom: 1px solid var(--color-border); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
- <div class="avatar" style="display: inline-flex; align-items: center; justify-content: center;">
-     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
- </div>
- <span id="mobile-admin-user-display" style="font-weight: 600; font-size: 0.9rem;"></span>
- </div>
- <a href="../index.html" class="nav-drawer-link" onclick="closeAdminDrawer()">Product Landing</a>
- <a href="student.html" class="nav-drawer-link" onclick="closeAdminDrawer()">Student Career Hub</a>
- <a href="admin.html" class="nav-drawer-link active" onclick="closeAdminDrawer()">Admin Console</a>
- <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--color-border);">
- <button onclick="handleAdminLogout(event)" class="btn btn-secondary" style="width: 100%;">Sign Out</button>
- </div>
- </div>
+    <!-- Main Workspace Area -->
+    <main class="hyt-workspace-main">
+        <!-- 1. Dashboard Overview -->
+        <section class="hyt-ws-section active" data-ws-section="overview">
+            <div class="hyt-ws-header">
+                <div>
+                    <h1>Platform Executive Overview</h1>
+                    <p>Monitor live catalog health, user accounts, and moderation tasks across HuntYourTrack.</p>
+                </div>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="window.HYT_WORKSPACE.select('provision')">+ Provision Admin</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('users')">Manage Users</button>
+                </div>
+            </div>
 
- <!-- Main Admin Dashboard View -->
- <main class="admin-container">
- <!-- Page Title & University Metadata -->
- <section class="page-header">
- <h1 class="page-title" data-i18n="adminPageTitle">Executive Control Center</h1>
- <p class="page-subtitle" data-i18n="adminPageSub">Faculty of Computers and Information · Damanhour University (CS Department). Platform Governance & Corporate Accreditation Engine.</p>
- </section>
+            <div class="hyt-ws-kpi-grid">
+                <div class="hyt-ws-kpi-card">
+                    <div class="hyt-ws-kpi-label">Registered Accounts</div>
+                    <div class="hyt-ws-kpi-value" id="kpi-total-users">0</div>
+                </div>
+                <div class="hyt-ws-kpi-card">
+                    <div class="hyt-ws-kpi-label">Verified Free Courses</div>
+                    <div class="hyt-ws-kpi-value" id="kpi-total-courses">0</div>
+                </div>
+                <div class="hyt-ws-kpi-card">
+                    <div class="hyt-ws-kpi-label">Active Internships</div>
+                    <div class="hyt-ws-kpi-value" id="kpi-total-opps">0</div>
+                </div>
+                <div class="hyt-ws-kpi-card">
+                    <div class="hyt-ws-kpi-label">Flagged / Pending Items</div>
+                    <div class="hyt-ws-kpi-value" id="kpi-pending-reviews">0</div>
+                </div>
+            </div>
 
- <!-- KPI Metrics Grid (US04) -->
- <section class="kpi-grid">
- <div class="kpi-card tilt-target" style="--card-accent: #6366F1;">
- <span class="kpi-label" data-i18n="adminKpi1Label">Registered Students</span>
- <div class="kpi-val" id="kpi-students">1,424</div>
- <span class="kpi-meta" data-i18n="adminKpi1Meta">↑ 12% enrollment growth this semester</span>
- </div>
+            <div class="panel-card">
+                <h3 style="margin:0 0 0.75rem;">Quick Governance Shortcuts</h3>
+                <p style="margin:0 0 1rem;color:var(--color-muted-foreground);font-size:0.9rem;">Use the floating icon dock on the left to switch between User Management, Admin Provisioning, Catalog Audit, and System Settings.</p>
+                <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('users')">Audit User Roles &amp; Status</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('catalog')">Inspect Courses &amp; Internships</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('settings')">Update Admin Profile</button>
+                </div>
+            </div>
+        </section>
 
- <div class="kpi-card tilt-target" style="--card-accent: #16A34A;">
- <span class="kpi-label" data-i18n="adminKpi2Label">Accredited Employers</span>
- <div class="kpi-val" id="kpi-employers">84</div>
- <span class="kpi-meta" data-i18n="adminKpi2Meta">Active corporate training partners</span>
- </div>
+        <!-- 2. User & Account Management -->
+        <section class="hyt-ws-section" data-ws-section="users">
+            <div class="hyt-ws-header">
+                <div>
+                    <h2>User &amp; Account Management</h2>
+                    <p>Filter accounts by role or status, update roles, or suspend/activate access immediately.</p>
+                </div>
+            </div>
 
- <div class="kpi-card tilt-target" style="--card-accent: #F59E0B;">
- <span class="kpi-label" data-i18n="adminKpi3Label">Pending Verifications</span>
- <div class="kpi-val" id="kpi-queue-count" style="color: #D97706;">3</div>
- <span class="kpi-meta" data-i18n="adminKpi3Meta">Entities awaiting accreditation review</span>
- </div>
+            <div class="panel-card">
+                <div class="toolbar" style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
+                    <input type="search" id="admin-user-search" class="form-control" style="max-width:300px;" placeholder="Search name or email..." oninput="renderAdminUsersTable()">
+                    <select id="admin-role-filter" class="form-control" style="max-width:180px;" onchange="renderAdminUsersTable()">
+                        <option value="all">All Roles</option>
+                        <option value="student">Student</option>
+                        <option value="employer">Employer</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                    <select id="admin-status-filter" class="form-control" style="max-width:180px;" onchange="renderAdminUsersTable()">
+                        <option value="all">All Statuses</option>
+                        <option value="active">Active</option>
+                        <option value="suspended">Suspended</option>
+                    </select>
+                </div>
 
- <div class="kpi-card tilt-target" style="--card-accent: #0284C7;">
- <span class="kpi-label" data-i18n="adminKpi4Label">AI Engine & Matching</span>
- <div class="kpi-val" style="color: #0284C7;">99.8%</div>
- <span class="kpi-meta" data-i18n="adminKpi4Meta">Operational · 312 Active Matched Internships</span>
- </div>
- </section>
+                <div class="table-responsive" style="overflow-x:auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th>Account Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-users-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
 
- <!-- Admin Workspace Tabs -->
- <div class="admin-tabs">
- <button class="admin-tab-btn active" data-tab="users" onclick="switchAdminTab('users')" data-i18n="adminTabUsers">User Management (Data-Table)</button>
- <button class="admin-tab-btn" data-tab="verification" onclick="switchAdminTab('verification')">
- <span data-i18n="adminTabQueue">Corporate Accreditation Queue</span> <span class="tab-badge" id="badge-queue-count">3</span>
- </button>
- <button class="admin-tab-btn" data-tab="settings" onclick="switchAdminTab('settings')" data-i18n="adminTabSettings">Platform Configuration</button>
- </div>
+        <!-- 3. Provision Admin Account (Strict RBAC) -->
+        <section class="hyt-ws-section" data-ws-section="provision">
+            <div class="hyt-ws-header">
+                <div>
+                    <h2>Provision New Admin Account</h2>
+                    <p>Strict RBAC: Public registration only allows Students and Employers. New Admins can only be provisioned here.</p>
+                </div>
+            </div>
 
- <!-- TAB 1: User Management Data-Table (US04) -->
- <div id="tab-users" class="tab-panel active">
- <div class="panel-card">
- <div class="toolbar">
- <div class="search-box">
- <span class="search-icon"></span>
- <input type="text" id="search-users" class="search-input" data-i18n="adminSearchPlaceholder" placeholder="Search by name, email, or faculty...">
- </div>
+            <div class="panel-card" style="max-width: 560px;">
+                <form id="provision-admin-form" onsubmit="handleProvisionAdminSubmit(event)" style="display:flex;flex-direction:column;gap:1rem;">
+                    <div class="form-group">
+                        <label for="prov-admin-name">Full Name</label>
+                        <input id="prov-admin-name" type="text" class="form-control" placeholder="Platform Administrator" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prov-admin-email">Work / Admin Email</label>
+                        <input id="prov-admin-email" type="email" class="form-control" placeholder="admin.ops@huntyourtrack.io" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prov-admin-password">Temporary Password (8+ characters)</label>
+                        <input id="prov-admin-password" type="password" class="form-control" minlength="8" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" id="prov-admin-submit" class="btn btn-primary">Provision Admin Account →</button>
+                    <div id="prov-admin-status" style="font-size:0.88rem;font-weight:600;"></div>
+                </form>
+            </div>
+        </section>
 
- <div class="filter-pills">
- <button class="filter-pill active" data-role="All" onclick="filterByRole('All')" data-i18n="adminFilterAll">All Users</button>
- <button class="filter-pill" data-role="Student" onclick="filterByRole('Student')" data-i18n="adminFilterStudents">Students</button>
- <button class="filter-pill" data-role="Employer" onclick="filterByRole('Employer')" data-i18n="adminFilterEmployers">Employers</button>
- <button class="filter-pill" data-role="Admin" onclick="filterByRole('Admin')" data-i18n="adminFilterAdmins">Admins</button>
- </div>
- </div>
+        <!-- 4. Catalog & Content Control -->
+        <section class="hyt-ws-section" data-ws-section="catalog">
+            <div class="hyt-ws-header">
+                <div>
+                    <h2>Catalog &amp; Content Control</h2>
+                    <p>Audit live courses and corporate internships, approve verified items, or flag entries for review.</p>
+                </div>
+            </div>
 
- <div class="table-responsive">
- <table class="data-table">
- <thead>
- <tr>
- <th style="width: 80px;" data-i18n="adminThId">ID</th>
- <th data-i18n="adminThProfile">User Profile & Email</th>
- <th data-i18n="adminThRole">Role</th>
- <th data-i18n="adminThAffiliation">Affiliation / Organization</th>
- <th data-i18n="adminThStatus">Account Status</th>
- <th style="width: 140px;" data-i18n="adminThAction">Action</th>
- </tr>
- </thead>
- <tbody id="users-table-body">
- <!-- Populated dynamically by admin.js -->
- </tbody>
- </table>
- </div>
- </div>
- </div>
+            <div class="panel-card">
+                <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1rem;">
+                    <input type="search" id="admin-catalog-search" class="form-control" style="max-width:320px;" placeholder="Search course or internship title..." oninput="renderAdminCatalogTable()">
+                    <select id="admin-catalog-kind" class="form-control" style="max-width:190px;" onchange="renderAdminCatalogTable()">
+                        <option value="all">Courses &amp; Internships</option>
+                        <option value="course">Free Courses</option>
+                        <option value="internship">Internships</option>
+                    </select>
+                </div>
+                <div class="table-responsive" style="overflow-x:auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Provider / Org</th>
+                                <th>Type</th>
+                                <th>Moderation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-catalog-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
 
- <!-- TAB 2: Corporate Verification Workflow (US05) -->
- <div id="tab-verification" class="tab-panel">
- <div class="panel-card">
- <div style="margin-bottom: 1.25rem;">
- <h2 style="font-size: 1.2rem; font-family: var(--font-heading); color: #0F172A; margin-bottom: 0.25rem;" data-i18n="adminQueueTitle">Employer Accreditation Queue</h2>
- <p style="color: #64748B; font-size: 0.88rem;" data-i18n="adminQueueSub">Review commercial credentials, tax card IDs, and domain integrity before granting university internship posting privileges.</p>
- </div>
+        <!-- 5. Admin Profile & System Settings -->
+        <section class="hyt-ws-section" data-ws-section="settings">
+            <div class="hyt-ws-header">
+                <div>
+                    <h2>Admin Profile &amp; System Settings</h2>
+                    <p>Changes persist across sign-out and sign-in via your permanent account profile.</p>
+                </div>
+            </div>
 
- <div class="queue-grid" id="queue-grid">
- <!-- Populated dynamically by admin.js -->
- </div>
- </div>
- </div>
+            <div class="panel-card" style="max-width: 620px;">
+                <form id="admin-settings-form" onsubmit="handleAdminSettingsSave(event)" style="display:flex;flex-direction:column;gap:1rem;">
+                    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+                        <span class="hyt-ws-avatar-img" id="admin-settings-avatar-preview" style="width:64px;height:64px;font-size:1.35rem;">A</span>
+                        <div>
+                            <label for="admin-avatar-file" class="btn btn-secondary btn-sm" style="cursor:pointer;">Upload Profile Photo</label>
+                            <input id="admin-avatar-file" type="file" accept="image/*" style="display:none;" onchange="handleAdminAvatarChange(this)">
+                            <div style="font-size:0.76rem;color:var(--color-muted-foreground);margin-top:0.35rem;">PNG, JPG or WebP (auto-compressed)</div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-settings-name">Full Name</label>
+                        <input id="admin-settings-name" type="text" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-settings-bio">Role Bio / Notes</label>
+                        <textarea id="admin-settings-bio" class="form-control" rows="2" placeholder="Executive Platform Administrator"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Admin Profile →</button>
+                    <div id="admin-settings-status" style="font-size:0.88rem;font-weight:600;"></div>
+                </form>
+            </div>
+        </section>
+    </main>
 
- <!-- TAB 3: Platform Settings (US04) -->
- <div id="tab-settings" class="tab-panel">
- <div class="panel-card" style="max-width: 720px;">
- <h2 style="font-size: 1.2rem; font-family: var(--font-heading); color: #0F172A; margin-bottom: 1rem;">System Rules & Matching Parameters</h2>
- 
- <form id="platform-settings-form">
- <div class="settings-group">
- <label class="settings-label" for="setting-min-gpa">Academic GPA Cut-off for Direct Internship Recommendations</label>
- <p class="settings-desc">Minimum student GPA required to trigger automated AI matching highlights.</p>
- <input type="number" id="setting-min-gpa" class="form-control" value="2.5" step="0.1" min="1.0" max="4.0" style="max-width: 200px;" required>
- </div>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/opportunities.js"></script>
+    <script src="../js/catalog-store.js"></script>
+    <script src="../js/workspace-dock.js"></script>
+    <script>
+        const ADMIN_USERS_KEY = 'hyt_admin_users_state_v1';
+        const ADMIN_MOD_KEY = 'hyt_catalog_moderation_v1';
+        let pendingAdminAvatar = '';
 
- <div class="settings-group">
- <label class="settings-label" for="setting-ai-threshold">AI Match Confidence Threshold</label>
- <p class="settings-desc">Minimum matching score percentage required before alerting students.</p>
- <select id="setting-ai-threshold" class="form-control" style="max-width: 280px;">
- <option value="80">80% - Balanced Recommendations</option>
- <option value="85" selected>85% - High Confidence Match (Recommended)</option>
- <option value="90">90% - Strict Domain Fit Only</option>
- </select>
- </div>
+        function getAdminUsersList() {
+            const stateMap = JSON.parse(localStorage.getItem(ADMIN_USERS_KEY) || '{}');
+            const regUsers = JSON.parse(localStorage.getItem('hyt_registered_users') || '{}');
+            const baseList = [
+                { email: 'admin@huntyourtrack.io', name: 'Platform Lead Admin', role: 'admin', status: 'active' },
+                { email: 'student@huntyourtrack.io', name: 'Sample Student Explorer', role: 'student', status: 'active' },
+                { email: 'partner@huntyourtrack.io', name: 'Sample Corporate Partner', role: 'employer', status: 'active' }
+            ];
+            const byEmail = {};
+            baseList.forEach(u => { byEmail[u.email] = { ...u, ...(stateMap[u.email] || {}) }; });
+            Object.values(regUsers).forEach(u => {
+                if (!u || !u.email) return;
+                const key = u.email.toLowerCase();
+                byEmail[key] = {
+                    email: key,
+                    name: u.name || key.split('@')[0],
+                    role: u.role || 'student',
+                    status: 'active',
+                    ...(stateMap[key] || {})
+                };
+            });
+            return Object.values(byEmail);
+        }
 
- <div class="settings-group">
- <label class="settings-label">Automated System Email Alerts</label>
- <p class="settings-desc">Notify students and employers automatically upon status transitions.</p>
- <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; cursor: pointer;">
- <input type="checkbox" checked style="width: 18px; height: 18px; accent-color: var(--color-primary);">
- Enable automated sprint milestone and internship status notifications
- </label>
- </div>
+        function updateAdminUserState(email, patch) {
+            const stateMap = JSON.parse(localStorage.getItem(ADMIN_USERS_KEY) || '{}');
+            stateMap[email] = { ...(stateMap[email] || {}), ...patch };
+            localStorage.setItem(ADMIN_USERS_KEY, JSON.stringify(stateMap));
+            renderAdminUsersTable();
+            refreshAdminKpis();
+        }
 
- <div style="margin-top: 2rem;">
- <button type="submit" class="btn btn-primary">Save Platform Settings</button>
- </div>
- </form>
- </div>
- </div>
- </main>
+        function renderAdminUsersTable() {
+            const tbody = document.getElementById('admin-users-tbody');
+            if (!tbody) return;
+            const q = (document.getElementById('admin-user-search').value || '').trim().toLowerCase();
+            const roleF = document.getElementById('admin-role-filter').value;
+            const statusF = document.getElementById('admin-status-filter').value;
 
- <!-- Document Viewer Modal (US05) -->
- <div class="modal-overlay" id="doc-modal">
- <div class="modal-content">
- <div class="modal-header">
- <h3 class="modal-title" id="doc-modal-title">Company Credentials</h3>
- <button class="close-btn" onclick="closeModal('doc-modal')">&times;</button>
- </div>
- <div id="doc-modal-body"></div>
- <div style="margin-top: 1.5rem; text-align: right;">
- <button class="btn btn-secondary" onclick="closeModal('doc-modal')">Close Window</button>
- </div>
- </div>
- </div>
+            const users = getAdminUsersList().filter(u => {
+                if (roleF !== 'all' && u.role !== roleF) return false;
+                if (statusF !== 'all' && u.status !== statusF) return false;
+                if (q && !`${u.name} ${u.email}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
 
- <!-- Rejection Modal (US05) -->
- <div class="modal-overlay" id="reject-modal">
- <div class="modal-content">
- <div class="modal-header">
- <h3 class="modal-title" style="color: #B91C1C;">Reject Employer Registration</h3>
- <button class="close-btn" onclick="closeModal('reject-modal')">&times;</button>
- </div>
- <p style="font-size: 0.88rem; color: #475569; margin-bottom: 1rem;">
- Specify the reason for rejecting <strong id="reject-company-name"></strong>. This feedback will be sent to the applicant's official contact email:
- </p>
- <div class="form-group">
- <label for="reject-reason-input">Rejection Reason (Required)</label>
- <textarea id="reject-reason-input" class="form-control" rows="4" placeholder="e.g. Commercial registration document expired, or corporate domain could not be verified." required></textarea>
- </div>
- <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end; gap: 0.75rem;">
- <button class="btn btn-secondary" onclick="closeModal('reject-modal')">Cancel</button>
- <button class="btn-sm btn-reject" style="padding: 0.6rem 1.2rem; font-size: 0.88rem;" onclick="confirmRejectEmployer()">Confirm Rejection</button>
- </div>
- </div>
- </div>
+            tbody.innerHTML = users.map(u => `
+                <tr>
+                    <td>
+                        <div style="font-weight:700;">${u.name}</div>
+                        <small style="color:var(--color-muted-foreground);">${u.email}</small>
+                    </td>
+                    <td><span class="role-tag">${u.role.toUpperCase()}</span></td>
+                    <td><span class="status-badge ${u.status === 'suspended' ? 'suspended' : 'active'}">${u.status === 'suspended' ? 'SUSPENDED' : 'ACTIVE'}</span></td>
+                    <td>
+                        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="updateAdminUserState('${u.email}', { status: '${u.status === 'suspended' ? 'active' : 'suspended'}' })">${u.status === 'suspended' ? 'Activate' : 'Suspend'}</button>
+                            <select class="form-control" style="width:auto;padding:0.25rem 0.5rem;font-size:0.78rem;" onchange="updateAdminUserState('${u.email}', { role: this.value })">
+                                <option value="student" ${u.role === 'student' ? 'selected' : ''}>Student</option>
+                                <option value="employer" ${u.role === 'employer' ? 'selected' : ''}>Employer</option>
+                                <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+                            </select>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
 
- <script src="../js/i18n.js"></script>
- <script src="../js/ocean-background.js"></script>
- <script src="../js/components.js"></script>
- <script src="../js/admin.js"></script>
+        function renderAdminCatalogTable() {
+            const tbody = document.getElementById('admin-catalog-tbody');
+            if (!tbody || !window.HYT_CATALOG) return;
+            const q = (document.getElementById('admin-catalog-search').value || '').trim().toLowerCase();
+            const kindF = document.getElementById('admin-catalog-kind').value;
+            const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
+
+            const courses = (kindF === 'all' || kindF === 'course')
+                ? window.HYT_CATALOG.getAllCourses().slice(0, 40).map(c => ({ id: c.id, title: c.title, org: c.provider, kind: 'course' }))
+                : [];
+            const opps = (kindF === 'all' || kindF === 'internship')
+                ? window.HYT_CATALOG.getAllOpportunities().map(o => ({ id: o.id, title: o.title || o.titleEn, org: o.orgName || o.orgNameEn, kind: 'internship' }))
+                : [];
+
+            const items = [...opps, ...courses].filter(i => !q || `${i.title} ${i.org}`.toLowerCase().includes(q)).slice(0, 25);
+            tbody.innerHTML = items.map(item => {
+                const status = modMap[item.id] || 'approved';
+                return `
+                    <tr>
+                        <td style="font-weight:600;"><a href="details.html?type=${item.kind}&id=${encodeURIComponent(item.id)}" style="color:inherit;">${item.title}</a></td>
+                        <td>${item.org || 'Partner'}</td>
+                        <td><span class="role-tag">${item.kind.toUpperCase()}</span></td>
+                        <td>
+                            <span class="status-badge ${status === 'flagged' ? 'pending' : 'active'}">${status === 'flagged' ? 'FLAGGED' : 'APPROVED'}</span>
+                            <button type="button" class="btn btn-secondary btn-sm" style="margin-left:0.4rem;" onclick="toggleCatalogModeration('${item.id}')">${status === 'flagged' ? 'Approve' : 'Flag'}</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function toggleCatalogModeration(id) {
+            const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
+            modMap[id] = modMap[id] === 'flagged' ? 'approved' : 'flagged';
+            localStorage.setItem(ADMIN_MOD_KEY, JSON.stringify(modMap));
+            renderAdminCatalogTable();
+            refreshAdminKpis();
+        }
+
+        async function handleProvisionAdminSubmit(e) {
+            e.preventDefault();
+            const statusEl = document.getElementById('prov-admin-status');
+            const name = document.getElementById('prov-admin-name').value.trim();
+            const email = document.getElementById('prov-admin-email').value.trim();
+            const password = document.getElementById('prov-admin-password').value;
+            try {
+                const created = await window.HYT_API.provisionAdmin({ name, email, password });
+                statusEl.style.color = '#10B981';
+                statusEl.textContent = `Admin account provisioned: ${created.email}`;
+                document.getElementById('provision-admin-form').reset();
+                renderAdminUsersTable();
+                refreshAdminKpis();
+            } catch (err) {
+                statusEl.style.color = '#EF4444';
+                statusEl.textContent = err.message || 'Provisioning failed.';
+            }
+        }
+
+        async function handleAdminAvatarChange(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            pendingAdminAvatar = await window.HYT_WORKSPACE.compressAvatarFile(file);
+            document.getElementById('admin-settings-avatar-preview').innerHTML = `<img src="${pendingAdminAvatar}" alt="Admin Avatar" />`;
+        }
+
+        async function handleAdminSettingsSave(e) {
+            e.preventDefault();
+            const name = document.getElementById('admin-settings-name').value.trim();
+            const bio = document.getElementById('admin-settings-bio').value.trim();
+            const updates = { name, bio };
+            if (pendingAdminAvatar) updates.avatarUrl = pendingAdminAvatar;
+            const updated = await window.HYT_API.updateProfile(updates);
+            window.HYT_WORKSPACE.syncUserCluster(updated);
+            const st = document.getElementById('admin-settings-status');
+            st.style.color = '#10B981';
+            st.textContent = 'Admin profile saved & synced across sessions.';
+        }
+
+        function refreshAdminKpis() {
+            const usersCount = getAdminUsersList().length;
+            const coursesCount = window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses().length : 0;
+            const oppsCount = window.HYT_CATALOG ? window.HYT_CATALOG.getAllOpportunities().length : 0;
+            const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
+            const flagged = Object.values(modMap).filter(v => v === 'flagged').length;
+
+            document.getElementById('kpi-total-users').textContent = usersCount;
+            document.getElementById('kpi-total-courses').textContent = coursesCount.toLocaleString();
+            document.getElementById('kpi-total-opps').textContent = oppsCount;
+            document.getElementById('kpi-pending-reviews').textContent = flagged;
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            window.HYT_WORKSPACE_INIT({
+                role: 'admin',
+                defaultSection: 'overview',
+                items: [
+                    { id: 'overview', label: 'Dashboard Overview', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>' },
+                    { id: 'users', label: 'User & Account Management', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' },
+                    { id: 'provision', label: 'Provision Admin Account', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>' },
+                    { id: 'catalog', label: 'Catalog & Content Control', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>' },
+                    { id: 'settings', label: 'Admin Profile & Settings', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>' }
+                ]
+            });
+
+            if (window.HYT_CATALOG) await window.HYT_CATALOG.syncCatalog();
+            if (window.hytOpportunities) await window.hytOpportunities.syncFromBackend();
+
+            const me = await window.HYT_API.me().catch(() => null);
+            if (me) {
+                document.getElementById('admin-settings-name').value = me.name || '';
+                document.getElementById('admin-settings-bio').value = me.bio || '';
+                if (me.avatarUrl) {
+                    document.getElementById('admin-settings-avatar-preview').innerHTML = `<img src="${me.avatarUrl}" alt="Admin Avatar" />`;
+                }
+            }
+            refreshAdminKpis();
+            renderAdminUsersTable();
+            renderAdminCatalogTable();
+        });
+    </script>
 </body>
 </html>
