@@ -73,6 +73,10 @@ async function run() {
       });
 
       await page.goto(`${baseUrl}/index.html`, { waitUntil: 'domcontentloaded' });
+      const indexLogoX = await page.evaluate(() => {
+        const mark = document.querySelector('.brand-mark');
+        return mark ? mark.getBoundingClientRect().x : -1;
+      });
 
       // A. Student Workspace (Light + Dark)
       await seedStaticSession(page, { email: 'student.qa@huntyourtrack.test', name: 'QA Student', role: 'student' });
@@ -82,6 +86,10 @@ async function run() {
         const dock = document.querySelector('.hyt-side-dock');
         const dockStyle = dock ? getComputedStyle(dock) : null;
         const dockRect = dock ? dock.getBoundingClientRect() : { width: 0, height: 0 };
+        const dockBtn = document.querySelector('.hyt-dock-btn');
+        const dockBtnRect = dockBtn ? dockBtn.getBoundingClientRect() : { width: 0, height: 0 };
+        const mark = document.querySelector('.hyt-ws-topbar .brand-mark');
+        const logoX = mark ? mark.getBoundingClientRect().x : -1;
         const bodyFont = getComputedStyle(document.body).fontFamily || '';
         const primaryBtn = document.querySelector('#browse-all-courses-btn');
         const btnStyle = primaryBtn ? getComputedStyle(primaryBtn) : null;
@@ -92,6 +100,9 @@ async function run() {
         const overflow = document.documentElement.scrollWidth > window.innerWidth + 2;
         return {
           url: location.href,
+          logoX,
+          dockBtnW: Math.round(dockBtnRect.width),
+          dockBtnH: Math.round(dockBtnRect.height),
           hasDock: !!dock,
           dockVisible: !!dockStyle && dockStyle.display !== 'none' && dockRect.width > 0,
           bodyFont,
@@ -104,6 +115,8 @@ async function run() {
           overflow
         };
       });
+      assert(Math.abs(studentCheck.logoX - indexLogoX) <= 4, `[${vp.name}] Student H logo x=${studentCheck.logoX} shifted vs index=${indexLogoX}`);
+      assert(studentCheck.dockBtnW === 40 && studentCheck.dockBtnH === 40, `[${vp.name}] Student dock button expected 40x40, got ${studentCheck.dockBtnW}x${studentCheck.dockBtnH}`);
       assert(studentCheck.hasDock && studentCheck.dockVisible, `[${vp.name}] Student .hyt-side-dock not visible (url=${studentCheck.url})`);
       assert(!/times|^serif$/i.test(studentCheck.bodyFont) && /inter|jakarta/i.test(studentCheck.bodyFont), `[${vp.name}] Student body font fell back to ${studentCheck.bodyFont}`);
       assert(studentCheck.btnRadius !== '0px' && studentCheck.btnBg !== 'rgb(239, 239, 239)', `[${vp.name}] Student primary button unstyled`);
@@ -190,6 +203,33 @@ async function run() {
       assert(adminCheck.badgeDistinct, `[${vp.name}] Admin dark-mode badge contrast failure`);
       assert(!adminCheck.overflow, `[${vp.name}] Admin horizontal overflow detected`);
       assert(failedCss.length === 0, `[${vp.name}] 404/failed CSS stylesheets detected: ${failedCss.join(', ')}`);
+
+      // Mobile collapsible dock arrow toggle check at 375px
+      if (vp.width <= 768) {
+        const toggleVisible = await page.isVisible('#hyt-dock-mobile-toggle');
+        assert(toggleVisible, '[mobile] #hyt-dock-mobile-toggle must be visible');
+        await page.click('#hyt-dock-mobile-toggle');
+        const isCollapsed = await page.evaluate(() => document.getElementById('hyt-side-dock')?.classList.contains('is-collapsed'));
+        assert(isCollapsed, '[mobile] Clicking #hyt-dock-mobile-toggle should collapse dock');
+        await page.click('#hyt-dock-mobile-toggle');
+      }
+
+      // Catalog & Content Control separate STATUS & ACTIONS columns (horizontal row)
+      await page.click('.hyt-dock-btn[data-section="catalog"]');
+      const catalogCheck = await page.evaluate(() => {
+        const row = document.querySelector('#admin-catalog-tbody tr');
+        if (!row) return { ok: false };
+        const badge = row.querySelector('.status-badge');
+        const flagBtn = row.querySelector('button');
+        const bRect = badge ? badge.getBoundingClientRect() : null;
+        const fRect = flagBtn ? flagBtn.getBoundingClientRect() : null;
+        const tdCount = row.querySelectorAll('td').length;
+        return {
+          ok: !!bRect && !!fRect && tdCount === 6 && Math.abs(bRect.y - fRect.y) < 20 && fRect.x > bRect.x,
+          tdCount
+        };
+      });
+      assert(catalogCheck.ok, `[${vp.name}] Admin catalog table STATUS/ACTIONS alignment check failed: ${JSON.stringify(catalogCheck)}`);
 
       await context.close();
     }
