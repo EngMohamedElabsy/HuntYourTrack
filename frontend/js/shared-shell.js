@@ -16,22 +16,11 @@
     }
 
     function renderBrandLogo(roleLabel) {
-        const uid = escapeHtml((roleLabel || 'ws').toLowerCase());
         return `
             <div class="hyt-ws-brand-group">
                 <a href="../index.html" class="brand-wrapper" aria-label="HuntYourTrack Home">
                     <span class="brand-mark">
-                        <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                            <defs>
-                                <linearGradient id="hytLogoL-${uid}" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22F5EA"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
-                                <linearGradient id="hytLogoR-${uid}" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
-                                <linearGradient id="hytLogoA-${uid}" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="35%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient>
-                            </defs>
-                            <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#hytLogoL-${uid})"/>
-                            <path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#hytLogoR-${uid})"/>
-                            <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#hytLogoR-${uid})"/>
-                            <path class="hyt-logo-arrow" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#hytLogoA-${uid})"/>
-                        </svg>
+                        <img src="../assets/favicon.svg?v=2" alt="HuntYourTrack" width="24" height="24" style="display:block;object-fit:contain;">
                     </span>
                     <span class="brand-title"><span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span></span>
                 </a>
@@ -54,9 +43,10 @@
                         <a href="${roadmapsHref}" data-ws-nav-roadmaps="1">Roadmaps</a>
                     </nav>
 
-                    <form id="hyt-ws-search-form" class="hyt-ws-search-form" role="search">
+                    <form id="hyt-ws-search-form" class="hyt-ws-search-form hyt-topbar-search-wrap" role="search">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.6;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                        <input id="hyt-ws-search-input" type="search" placeholder="Search tracks or skills... Ctrl K" autocomplete="off">
+                        <input id="hyt-ws-search-input" type="search" placeholder="Search courses, tracks, or skills... Ctrl K" autocomplete="off">
+                        <div id="hyt-ws-search-dropdown" class="hyt-search-dropdown" hidden></div>
                     </form>
 
                     <div class="hyt-ws-user-cluster">

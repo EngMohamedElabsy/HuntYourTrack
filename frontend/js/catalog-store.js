@@ -230,7 +230,15 @@
 
     function getCurrentUser() {
         try {
-            const raw = window.sessionStorage.getItem('hyt_mock_user') || window.localStorage.getItem('hyt_user');
+            if (window.HYT_API && typeof window.HYT_API.getSession === 'function') {
+                const apiSession = window.HYT_API.getSession();
+                if (apiSession && typeof apiSession === 'object') return apiSession;
+            }
+            const raw = window.sessionStorage.getItem('hyt_mock_user')
+                || window.localStorage.getItem('hyt_mock_user')
+                || window.sessionStorage.getItem('hyt_session_user')
+                || window.localStorage.getItem('hyt_session_user')
+                || window.localStorage.getItem('hyt_user');
             if (raw && raw.startsWith('{')) return JSON.parse(raw);
         } catch (e) {}
         return null;
@@ -238,8 +246,16 @@
 
     function isAuthenticated() {
         try {
-            const hasToken = Boolean(window.sessionStorage.getItem('hyt_token'));
-            return hasToken && Boolean(getCurrentUser());
+            const user = getCurrentUser();
+            if (!user) return false;
+            const hasToken = Boolean(
+                (window.HYT_API && typeof window.HYT_API.getToken === 'function' && window.HYT_API.getToken())
+                || window.sessionStorage.getItem('hyt_token')
+                || window.localStorage.getItem('hyt_token')
+                || user.email
+                || user.role
+            );
+            return hasToken;
         } catch (e) {
             return false;
         }
@@ -317,7 +333,7 @@
 
         requireAuthForAction(redirectPage) {
             if (isAuthenticated()) return true;
-            const target = redirectPage || (window.location.pathname.split('/').pop() + window.location.search) || 'explore.html';
+            const target = redirectPage || (window.location.pathname.split('/').pop() + window.location.search) || 'courses.html';
             const authPath = `${getAssetPrefix()}pages/auth.html`;
             window.location.href = `${authPath}?error=login_required&redirect=${encodeURIComponent(target)}`;
             return false;
@@ -429,7 +445,7 @@
                     body: 'Verified free MOOCs from Harvard, Helsinki, Cisco & Coursera are synced with your career tracks.',
                     time: 'Today',
                     type: 'info',
-                    link: 'explore.html'
+                    link: 'courses.html'
                 },
                 {
                     id: 'notif-cs50',
@@ -464,27 +480,57 @@
         renderHeaderAuth(containerId) {
             const box = document.getElementById(containerId);
             if (!box) return;
+            const prefix = getAssetPrefix();
+            const renderUser = (user) => {
+                if (user && (user.email || user.role || user.name)) {
+                    const role = (user.role || 'student').toLowerCase();
+                    const dashFile = role === 'admin' ? 'admin.html' : (role === 'employer' ? 'employer.html' : 'student.html');
+                    const dashPage = `${prefix}pages/${dashFile}`;
+                    const fullName = user.name || user.email || 'Account';
+                    const shortName = user.name ? user.name.split(' ')[0] : (user.email ? user.email.split('@')[0] : 'Account');
+                    const initial = escapeHtml((fullName || 'U').trim().charAt(0).toUpperCase());
+                    let avatarHtml = initial;
+                    try {
+                        const savedAvatar = user.avatarUrl || (user.email && window.localStorage.getItem('hyt_avatar_' + user.email.toLowerCase()));
+                        if (savedAvatar) {
+                            avatarHtml = `<img src="${escapeHtml(savedAvatar)}" alt="${escapeHtml(shortName)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+                        }
+                    } catch (e) {}
+                    box.innerHTML = `
+                        <a href="${dashPage}" class="nav-user-pill hyt-auth-user-pill" title="Open ${escapeHtml(role)} dashboard" style="display:inline-flex;align-items:center;gap:0.45rem;padding:0.28rem 0.7rem 0.28rem 0.32rem;border-radius:999px;border:1px solid var(--color-border);background:var(--color-card);color:var(--color-foreground);text-decoration:none;font-size:0.83rem;font-weight:600;">
+                            <span class="user-avatar-circle" style="width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--color-primary);color:#fff;font-size:0.74rem;font-weight:700;overflow:hidden;flex-shrink:0;">${avatarHtml}</span>
+                            <span>${escapeHtml(shortName)}</span>
+                        </a>
+                        <a href="${dashPage}" class="btn btn-secondary" style="padding: 0.42rem 0.82rem; font-size: 0.82rem;">Dashboard</a>
+                        <button type="button" class="btn btn-primary" style="padding: 0.42rem 0.82rem; font-size: 0.82rem;" onclick="window.HYT_CATALOG.signOut()">Sign Out</button>
+                    `;
+                } else {
+                    box.innerHTML = `<a href="${prefix}pages/auth.html" class="btn btn-primary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">Sign In</a>`;
+                }
+            };
+
             const user = getCurrentUser();
             if (isAuthenticated() && user) {
-                const role = (user.role || 'student').toLowerCase();
-                const dashPage = role === 'admin' ? 'admin.html' : (role === 'employer' ? 'employer.html' : 'student.html');
-                box.innerHTML = `
-                    <a href="${dashPage}" class="btn btn-secondary" style="padding: 0.45rem 0.9rem; font-size: 0.84rem;">Dashboard</a>
-                    <button type="button" class="btn btn-primary" style="padding: 0.45rem 0.9rem; font-size: 0.84rem;" onclick="window.HYT_CATALOG.signOut()">Sign Out</button>
-                `;
+                renderUser(user);
+            } else if (window.HYT_API && typeof window.HYT_API.me === 'function' && window.HYT_API.getToken && window.HYT_API.getToken()) {
+                renderUser(null);
+                window.HYT_API.me().then((meUser) => { if (meUser) renderUser(meUser); }).catch(() => {});
             } else {
-                box.innerHTML = `<a href="auth.html" class="btn btn-primary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">Sign In</a>`;
+                renderUser(null);
             }
         },
 
         signOut() {
+            if (window.HYT_API && typeof window.HYT_API.logout === 'function') {
+                window.HYT_API.logout();
+            }
             try {
-                window.sessionStorage.removeItem('hyt_token');
-                window.sessionStorage.removeItem('hyt_mock_user');
-                window.localStorage.removeItem('hyt_token');
-                window.localStorage.removeItem('hyt_mock_user');
+                ['hyt_token', 'hyt_mock_user', 'hyt_session_user', 'hyt_user'].forEach((k) => {
+                    window.sessionStorage.removeItem(k);
+                    window.localStorage.removeItem(k);
+                });
             } catch (e) {}
-            window.location.href = 'auth.html';
+            window.location.href = `${getAssetPrefix()}pages/auth.html`;
         }
     };
 
@@ -761,6 +807,75 @@
         return totalScore;
     }
 
+    function levenshtein(a, b) {
+        const s = String(a || '');
+        const t = String(b || '');
+        const m = s.length;
+        const n = t.length;
+        if (!m) return n;
+        if (!n) return m;
+        if (Math.abs(m - n) > 3) return Math.abs(m - n);
+        const dp = Array.from({ length: n + 1 }, (_, j) => j);
+        for (let i = 1; i <= m; i++) {
+            let prev = dp[0];
+            dp[0] = i;
+            for (let j = 1; j <= n; j++) {
+                const temp = dp[j];
+                dp[j] = s[i - 1] === t[j - 1]
+                    ? prev
+                    : 1 + Math.min(prev, dp[j], dp[j - 1]);
+                prev = temp;
+            }
+        }
+        return dp[n];
+    }
+
+    const CORE_SEARCH_VOCAB = [
+        'python', 'machine', 'learning', 'javascript', 'typescript', 'react', 'node',
+        'cybersecurity', 'cloud', 'devops', 'docker', 'kubernetes', 'photoshop',
+        'engineering', 'fintech', 'bioinformatics', 'artificial', 'intelligence',
+        'data', 'science', 'deep', 'sql', 'design', 'graphics', 'illustrator',
+        'autocad', 'matlab', 'embedded', 'robotics', 'marketing', 'finance',
+        'healthcare', 'medicine', 'agriculture', 'renewable', 'energy', 'harvard',
+        'stanford', 'google', 'microsoft', 'vodafone', 'ibm', 'cisco', 'databricks'
+    ];
+
+    function buildSearchVocab(items) {
+        const set = new Set(CORE_SEARCH_VOCAB);
+        for (const item of (items || []).slice(0, 300)) {
+            const raw = [item.title, item.provider, item.orgName, item.platform, ...(Array.isArray(item.skills) ? item.skills : [])].join(' ');
+            for (const w of raw.toLowerCase().split(/[^a-z0-9]+/)) {
+                if (w.length >= 3) set.add(w);
+            }
+        }
+        return Array.from(set);
+    }
+
+    function suggestQueryCorrection(query, items) {
+        const clean = String(query || '').trim().toLowerCase();
+        if (!clean || clean.length < 3) return null;
+        const vocab = buildSearchVocab(items);
+        const tokens = clean.split(/\s+/).filter(Boolean);
+        let changed = false;
+        const fixed = tokens.map((tok) => {
+            if (tok.length < 3 || vocab.includes(tok)) return tok;
+            let best = tok;
+            let bestDist = tok.length <= 4 ? 1 : 2;
+            for (const cand of vocab) {
+                if (Math.abs(cand.length - tok.length) > bestDist) continue;
+                const d = levenshtein(tok, cand);
+                if (d < bestDist || (d === bestDist && cand.startsWith(tok[0]))) {
+                    bestDist = d;
+                    best = cand;
+                    changed = true;
+                }
+            }
+            return best;
+        });
+        const candidate = fixed.join(' ');
+        return changed && candidate !== clean ? candidate : null;
+    }
+
     window.HYT_SEARCH = {
         searchAndRank(items, query) {
             const q = String(query || '').trim().toLowerCase();
@@ -773,6 +888,255 @@
             }
             scored.sort((a, b) => b.score - a.score);
             return scored.map(s => s.item);
+        },
+        suggestCorrection: suggestQueryCorrection,
+        searchWithSuggestion(items, query) {
+            const direct = this.searchAndRank(items, query);
+            if (direct.length > 0 || !String(query || '').trim()) {
+                return { items: direct, suggestion: null };
+            }
+            const suggestion = suggestQueryCorrection(query, items);
+            if (suggestion) {
+                const fuzzy = this.searchAndRank(items, suggestion);
+                if (fuzzy.length > 0) {
+                    return { items: fuzzy, suggestion };
+                }
+            }
+            return { items: [], suggestion: null };
+        }
+    };
+
+    // Unified Inline Facebook-Style Topbar Search (Recent Searches + Did You Mean + Live Results)
+    const RECENT_SEARCHES_KEY = 'hyt_recent_searches_v1';
+    const TRACK_SUMMARIES = [
+        { id: 'fullstack', title: 'Full-Stack Software Engineering', faculty: 'Computing & AI' },
+        { id: 'ai', title: 'AI & Data Science Engineering', faculty: 'Computing & AI' },
+        { id: 'cyber', title: 'Cybersecurity & Digital Forensics', faculty: 'Computing & AI' },
+        { id: 'cloud', title: 'Cloud Computing & DevOps', faculty: 'Computing & AI' },
+        { id: 'embedded', title: 'Embedded Systems & Automotive', faculty: 'Engineering & Tech' },
+        { id: 'robotics', title: 'Robotics & Intelligent Mechatronics', faculty: 'Engineering & Tech' },
+        { id: 'fintech', title: 'FinTech & Business Intelligence', faculty: 'Business & Finance' },
+        { id: 'bioinfo', title: 'Bioinformatics & Computational Biology', faculty: 'Sciences' },
+        { id: 'cyberlaw', title: 'Digital Law & Smart Contracts', faculty: 'Law & Governance' }
+    ];
+
+    window.HYT_TOPBAR_SEARCH = {
+        getRecent() {
+            return safeReadJson(RECENT_SEARCHES_KEY, []);
+        },
+        saveRecent(q) {
+            const clean = String(q || '').trim();
+            if (!clean) return;
+            const prev = this.getRecent().filter(x => x.toLowerCase() !== clean.toLowerCase());
+            prev.unshift(clean);
+            safeWriteJson(RECENT_SEARCHES_KEY, prev.slice(0, 8));
+        },
+        removeRecent(q) {
+            const target = String(q || '').toLowerCase();
+            const next = this.getRecent().filter(x => x.toLowerCase() !== target);
+            safeWriteJson(RECENT_SEARCHES_KEY, next);
+        },
+        clearRecent() {
+            safeWriteJson(RECENT_SEARCHES_KEY, []);
+        },
+        mount(options = {}) {
+            const input = document.getElementById(options.inputId || 'hyt-topbar-search-input');
+            const dropdown = document.getElementById(options.dropdownId || 'hyt-topbar-search-dropdown');
+            const wrap = input ? input.closest('.hyt-topbar-search-wrap, .hyt-ws-search-form') : null;
+            if (!input || !dropdown || input.dataset.hytSearchBound === '1') return;
+            input.dataset.hytSearchBound = '1';
+            const prefix = getAssetPrefix();
+            const searchPageUrl = `${prefix}pages/search.html`;
+
+            const closeDropdown = () => {
+                dropdown.classList.remove('open');
+                dropdown.hidden = true;
+            };
+
+            const openDropdown = () => {
+                dropdown.hidden = false;
+                dropdown.classList.add('open');
+            };
+
+            const renderDropdown = (rawVal) => {
+                const q = String(rawVal || '').trim();
+                if (!q) {
+                    const recents = this.getRecent();
+                    if (recents.length === 0) {
+                        dropdown.innerHTML = `<div class="hyt-sd-empty">Start typing to search courses, internships, tracks, or <strong>@organizations</strong></div>`;
+                    } else {
+                        dropdown.innerHTML = `
+                            <div class="hyt-sd-header">
+                                <span>Recent Searches</span>
+                                <button type="button" class="hyt-sd-clear-btn" data-sd-clear="1">Clear all</button>
+                            </div>
+                            ${recents.map(term => `
+                                <div class="hyt-sd-row" data-sd-term="${escapeHtml(term)}">
+                                    <span class="hyt-sd-row-main">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.6;flex-shrink:0;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        <span>${escapeHtml(term)}</span>
+                                    </span>
+                                    <button type="button" class="hyt-sd-remove-btn" data-sd-remove="${escapeHtml(term)}" aria-label="Remove">&times;</button>
+                                </div>
+                            `).join('')}
+                        `;
+                    }
+                    openDropdown();
+                    return;
+                }
+
+                const courses = CatalogStore.getAllCourses();
+                const opps = CatalogStore.getAllOpportunities();
+                const courseRes = window.HYT_SEARCH.searchWithSuggestion(courses, q);
+                const oppRes = window.HYT_SEARCH.searchWithSuggestion(opps, q);
+                const effectiveQuery = courseRes.suggestion || oppRes.suggestion || q;
+                const suggestion = courseRes.suggestion || oppRes.suggestion;
+                const tracks = TRACK_SUMMARIES.filter(t =>
+                    t.title.toLowerCase().includes(effectiveQuery.toLowerCase()) ||
+                    t.faculty.toLowerCase().includes(effectiveQuery.toLowerCase())
+                ).slice(0, 3);
+
+                let html = '';
+                if (suggestion) {
+                    html += `
+                        <div class="hyt-sd-typo-bar">
+                            <span>Did you mean:</span>
+                            <button type="button" class="hyt-did-you-mean-chip" data-sd-apply="${escapeHtml(suggestion)}">${escapeHtml(suggestion)}</button>
+                        </div>
+                    `;
+                }
+
+                if (courseRes.items.length > 0) {
+                    html += `<div class="hyt-sd-section-label">Courses (${courseRes.items.length})</div>`;
+                    html += courseRes.items.slice(0, 4).map(c => `
+                        <a class="hyt-sd-item" href="${prefix}pages/details.html?type=course&id=${encodeURIComponent(c.id)}">
+                            <span class="hyt-sd-badge is-course">COURSE</span>
+                            <span class="hyt-sd-item-text">
+                                <strong>${escapeHtml(c.title)}</strong>
+                                <small>${escapeHtml(c.provider || c.platform || '')}</small>
+                            </span>
+                        </a>
+                    `).join('');
+                }
+
+                if (oppRes.items.length > 0) {
+                    html += `<div class="hyt-sd-section-label">Internships (${oppRes.items.length})</div>`;
+                    html += oppRes.items.slice(0, 3).map(o => `
+                        <a class="hyt-sd-item" href="${prefix}pages/details.html?type=internship&id=${encodeURIComponent(o.id)}">
+                            <span class="hyt-sd-badge is-opp">INTERN</span>
+                            <span class="hyt-sd-item-text">
+                                <strong>${escapeHtml(o.title || o.titleEn)}</strong>
+                                <small>${escapeHtml(o.orgName || o.orgNameEn || '')}</small>
+                            </span>
+                        </a>
+                    `).join('');
+                }
+
+                if (tracks.length > 0) {
+                    html += `<div class="hyt-sd-section-label">Career Tracks</div>`;
+                    html += tracks.map(t => `
+                        <a class="hyt-sd-item" href="${prefix}index.html#hunter-radar-section">
+                            <span class="hyt-sd-badge is-track">TRACK</span>
+                            <span class="hyt-sd-item-text">
+                                <strong>${escapeHtml(t.title)}</strong>
+                                <small>${escapeHtml(t.faculty)}</small>
+                            </span>
+                        </a>
+                    `).join('');
+                }
+
+                if (!html) {
+                    html = `<div class="hyt-sd-empty">No matches for "${escapeHtml(q)}". Press Enter to search all records.</div>`;
+                } else {
+                    html += `
+                        <a class="hyt-sd-footer-link" href="${searchPageUrl}?q=${encodeURIComponent(effectiveQuery)}">
+                            See all results for "${escapeHtml(effectiveQuery)}" →
+                        </a>
+                    `;
+                }
+
+                dropdown.innerHTML = html;
+                openDropdown();
+            };
+
+            input.addEventListener('focus', () => renderDropdown(input.value));
+            input.addEventListener('input', () => {
+                renderDropdown(input.value);
+                if (typeof options.onInput === 'function') {
+                    options.onInput(input.value);
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const q = input.value.trim();
+                    if (q) this.saveRecent(q);
+                    closeDropdown();
+                    if (typeof options.onSubmit === 'function') {
+                        options.onSubmit(q);
+                    } else {
+                        window.location.href = q ? `${searchPageUrl}?q=${encodeURIComponent(q)}` : searchPageUrl;
+                    }
+                } else if (e.key === 'Escape') {
+                    closeDropdown();
+                    input.blur();
+                }
+            });
+
+            dropdown.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+            });
+
+            dropdown.addEventListener('click', (e) => {
+                const clearBtn = e.target.closest('[data-sd-clear]');
+                if (clearBtn) {
+                    this.clearRecent();
+                    renderDropdown('');
+                    return;
+                }
+                const removeBtn = e.target.closest('[data-sd-remove]');
+                if (removeBtn) {
+                    this.removeRecent(removeBtn.getAttribute('data-sd-remove'));
+                    renderDropdown('');
+                    return;
+                }
+                const applyBtn = e.target.closest('[data-sd-apply]');
+                if (applyBtn) {
+                    const corrected = applyBtn.getAttribute('data-sd-apply') || '';
+                    input.value = corrected;
+                    this.saveRecent(corrected);
+                    renderDropdown(corrected);
+                    if (typeof options.onInput === 'function') options.onInput(corrected);
+                    return;
+                }
+                const row = e.target.closest('[data-sd-term]');
+                if (row) {
+                    const term = row.getAttribute('data-sd-term') || '';
+                    input.value = term;
+                    this.saveRecent(term);
+                    closeDropdown();
+                    if (typeof options.onSubmit === 'function') {
+                        options.onSubmit(term);
+                    } else {
+                        window.location.href = `${searchPageUrl}?q=${encodeURIComponent(term)}`;
+                    }
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (wrap && !wrap.contains(e.target)) {
+                    closeDropdown();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    input.focus();
+                    renderDropdown(input.value);
+                }
+            });
         }
     };
 
