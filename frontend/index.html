@@ -525,12 +525,17 @@
                 </div>
             </div>
 
-            <div class="hunter-canvas-wrapper">
+            <div class="hunter-canvas-wrapper" style="position: relative;">
                 <div class="hunter-canvas-header">
-                    <span class="hunter-status-chip" data-i18n="hunterRadarStatus">Continuous Radar Sweep Active</span>
-                    <span id="hunter-tracks-counter" class="hunter-live-stat" data-i18n="hunterLiveStat">12 Accredited Career Tracks · Click any node to hook & view roadmap</span>
+                    <span class="hunter-status-chip" id="hyt-galaxy-lod">Zoom 1.0x · Master Disciplines (Click or Scroll to Zoom)</span>
+                    <span id="hunter-tracks-counter" class="hunter-live-stat" data-i18n="hunterLiveStat">2,536 Career Tracks · Click any node to expand Sub-Tracks &amp; Layers</span>
                 </div>
                 <canvas id="hunter-radar-canvas"></canvas>
+                <div style="position:absolute;bottom:1rem;right:1rem;display:flex;gap:0.35rem;z-index:6;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="window.hytHunter && window.hytHunter.zoomIn()" aria-label="Zoom In">+</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="window.hytHunter && window.hytHunter.zoomOut()" aria-label="Zoom Out">-</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="window.hytHunter && window.hytHunter.resetView()">Reset</button>
+                </div>
             </div>
             <!-- Live Hooked Track Roadmap Panel (Outside wrapper for responsive full-width expansion) -->
             <div id="hooked-track-panel" class="hooked-track-panel"></div>
@@ -957,7 +962,7 @@
     <script src="js/catalog-store.js"></script>
     <script src="js/api.js"></script>
     <script src="js/ocean-background.js"></script>
-    <script src="js/hunter-canvas.js"></script>
+    <script src="js/track-galaxy.js"></script>
     <script src="js/opportunities.js"></script>
     <script src="js/components.js"></script>
     <script src="js/story-animation.js"></script>
