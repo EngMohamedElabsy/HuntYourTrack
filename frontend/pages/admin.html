@@ -62,10 +62,14 @@
             <div class="hyt-exec-grid-2">
                 <div class="panel-card">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-                        <h3 style="margin:0;">Pending Review</h3>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('reports')">View All →</button>
+                        <h3 style="margin:0;">Needs your attention</h3>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="filterUsersByStatus('pending');window.HYT_WORKSPACE.select('users')">Review →</button>
                     </div>
-                    <div class="hyt-pending-list" style="display:flex;flex-direction:column;gap:0.65rem;">
+                    <div id="admin-needs-attention" class="hyt-pending-list" style="display:flex;flex-direction:column;gap:0.6rem;">
+                        <div class="hyt-pending-row" style="display:flex;justify-content:space-between;align-items:center;padding:0.65rem 0.85rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
+                            <span>Pending Employer Approvals</span>
+                            <strong id="pending-employers-count">0</strong>
+                        </div>
                         <div class="hyt-pending-row" style="display:flex;justify-content:space-between;align-items:center;padding:0.65rem 0.85rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
                             <span>Courses Awaiting Approval</span>
                             <strong id="pending-courses-count">0</strong>
@@ -83,10 +87,45 @@
 
                 <div class="panel-card">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-                        <h3 style="margin:0;">Recent Admin Activity</h3>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('catalog')">Inspect Catalog →</button>
+                        <h3 style="margin:0;">Accounts by role</h3>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('users')">Manage →</button>
+                    </div>
+                    <div id="admin-accounts-by-role" style="display:flex;flex-direction:column;gap:0.85rem;"></div>
+                </div>
+            </div>
+
+            <div class="hyt-exec-grid-2">
+                <div class="panel-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                        <h3 style="margin:0;">Recent admin activity</h3>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="clearAdminActivity()">Clear</button>
                     </div>
                     <div id="admin-recent-activity" style="display:flex;flex-direction:column;gap:0.6rem;font-size:0.88rem;"></div>
+                </div>
+
+                <div class="panel-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                        <h3 style="margin:0;">Catalog at a glance</h3>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('catalog')">Open →</button>
+                    </div>
+                    <div id="admin-catalog-glance" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.75rem;">
+                        <div style="padding:0.8rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
+                            <div class="text-muted" style="font-size:0.76rem;font-weight:700;text-transform:uppercase;">Courses</div>
+                            <strong id="glance-courses" style="font-size:1.35rem;">0</strong>
+                        </div>
+                        <div style="padding:0.8rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
+                            <div class="text-muted" style="font-size:0.76rem;font-weight:700;text-transform:uppercase;">Internships</div>
+                            <strong id="glance-internships" style="font-size:1.35rem;">0</strong>
+                        </div>
+                        <div style="padding:0.8rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
+                            <div class="text-muted" style="font-size:0.76rem;font-weight:700;text-transform:uppercase;">Approved</div>
+                            <strong id="glance-approved" style="font-size:1.35rem;color:#10B981;">0</strong>
+                        </div>
+                        <div style="padding:0.8rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
+                            <div class="text-muted" style="font-size:0.76rem;font-weight:700;text-transform:uppercase;">Flagged</div>
+                            <strong id="glance-flagged" style="font-size:1.35rem;color:#EF4444;">0</strong>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -101,19 +140,19 @@
             </div>
 
             <div class="panel-card">
-                <div class="toolbar" style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
-                    <input type="search" id="admin-user-search" class="form-control" style="max-width:300px;" placeholder="Search name or email..." oninput="renderAdminUsersTable()">
-                    <select id="admin-role-filter" class="form-control" style="max-width:180px;" onchange="renderAdminUsersTable()">
-                        <option value="all">All Roles</option>
-                        <option value="student">Student</option>
-                        <option value="employer">Employer</option>
-                        <option value="admin">Admin</option>
-                    </select>
-                    <select id="admin-status-filter" class="form-control" style="max-width:180px;" onchange="renderAdminUsersTable()">
-                        <option value="all">All Statuses</option>
-                        <option value="active">Active</option>
-                        <option value="suspended">Suspended</option>
-                    </select>
+                <div class="toolbar" style="display:flex;flex-direction:column;gap:0.75rem;margin-bottom:1rem;">
+                    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;">
+                        <input type="search" id="admin-user-search" class="form-control" style="max-width:320px;" placeholder="Search name or email..." oninput="_usersPage=1;renderAdminUsersTable()">
+                        <div id="admin-status-pills" style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+                            <button type="button" class="hyt-filter-pill active" data-status-pill="all" onclick="filterUsersByStatus('all')">Any status</button>
+                            <button type="button" class="hyt-filter-pill" data-status-pill="pending" onclick="filterUsersByStatus('pending')">Pending</button>
+                            <button type="button" class="hyt-filter-pill" data-status-pill="active" onclick="filterUsersByStatus('active')">Active</button>
+                            <button type="button" class="hyt-filter-pill" data-status-pill="suspended" onclick="filterUsersByStatus('suspended')">Suspended</button>
+                        </div>
+                    </div>
+                    <div id="admin-role-pills" style="display:flex;flex-wrap:wrap;gap:0.45rem;"></div>
+                    <input type="hidden" id="admin-role-filter" value="all">
+                    <input type="hidden" id="admin-status-filter" value="all">
                 </div>
 
                 <div class="table-responsive" style="overflow-x:auto;">
@@ -121,13 +160,33 @@
                         <thead>
                             <tr>
                                 <th>User</th>
+                                <th>Joined</th>
                                 <th>Role</th>
-                                <th>Account Status</th>
+                                <th>Status</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody id="admin-users-tbody"></tbody>
                     </table>
+                </div>
+                <div id="admin-users-pagination" class="hyt-pagination-bar"></div>
+            </div>
+
+            <div class="panel-card" style="margin-top:1.15rem;">
+                <h3 style="margin:0 0 0.85rem;">What each role can do</h3>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.85rem;">
+                    <div style="padding:0.9rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
+                        <strong style="color:#6366F1;">Admin</strong>
+                        <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Full platform governance, RBAC provisioning, catalog &amp; provider moderation, and K8s sync control.</p>
+                    </div>
+                    <div style="padding:0.9rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
+                        <strong style="color:#0EA5E9;">Student</strong>
+                        <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Personalized career roadmaps, CV ATS matching, saved courses/internships, and provider following.</p>
+                    </div>
+                    <div style="padding:0.9rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
+                        <strong style="color:#10B981;">Employer</strong>
+                        <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Publish internships &amp; partner courses, screen ATS-ranked applicants, and track student followers.</p>
+                    </div>
                 </div>
             </div>
         </section>
@@ -178,11 +237,16 @@
 
             <div class="panel-card" id="admin-catalog-subpanel-items">
                 <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1rem;">
-                    <input type="search" id="admin-catalog-search" class="form-control" style="max-width:320px;" placeholder="Search course or internship title..." oninput="renderAdminCatalogTable()">
-                    <select id="admin-catalog-kind" class="form-control" style="max-width:190px;" onchange="renderAdminCatalogTable()">
+                    <input type="search" id="admin-catalog-search" class="form-control" style="max-width:300px;" placeholder="Search course or internship title..." oninput="_catalogPage=1;renderAdminCatalogTable()">
+                    <select id="admin-catalog-kind" class="form-control" style="max-width:190px;" onchange="_catalogPage=1;renderAdminCatalogTable()">
                         <option value="all">Courses &amp; Internships</option>
                         <option value="course">Free Courses</option>
                         <option value="internship">Internships</option>
+                    </select>
+                    <select id="admin-catalog-sort" class="form-control" style="max-width:190px;" onchange="_catalogPage=1;renderAdminCatalogTable()">
+                        <option value="newest">Sort: Newest / Default</option>
+                        <option value="az">Sort: Alphabetical A–Z</option>
+                        <option value="track">Sort: Track / Department</option>
                     </select>
                 </div>
                 <div class="table-responsive" style="overflow-x:auto;">
@@ -200,15 +264,20 @@
                         <tbody id="admin-catalog-tbody"></tbody>
                     </table>
                 </div>
+                <div id="admin-catalog-pagination" class="hyt-pagination-bar"></div>
             </div>
 
             <div class="panel-card" id="admin-catalog-subpanel-providers" style="display:none;">
                 <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem;">
-                    <input id="admin-provider-search" type="search" class="form-control" placeholder="Search 1,079+ providers..." style="min-width:240px;max-width:340px;" oninput="renderAdminProvidersTable()">
-                    <select id="admin-provider-status" class="form-control" style="max-width:180px;" onchange="renderAdminProvidersTable()">
+                    <input id="admin-provider-search" type="search" class="form-control" placeholder="Search 1,079+ providers..." style="min-width:240px;max-width:320px;" oninput="_providersPage=1;renderAdminProvidersTable()">
+                    <select id="admin-provider-status" class="form-control" style="max-width:170px;" onchange="_providersPage=1;renderAdminProvidersTable()">
                         <option value="all">All Statuses</option>
                         <option value="active">Active</option>
                         <option value="paused">Paused</option>
+                    </select>
+                    <select id="admin-provider-sort" class="form-control" style="max-width:190px;" onchange="_providersPage=1;renderAdminProvidersTable()">
+                        <option value="courses">Sort: Course Count</option>
+                        <option value="az">Sort: Alphabetical A–Z</option>
                     </select>
                 </div>
                 <div id="admin-provider-detail" style="display:none;margin-bottom:1.25rem;padding:1rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);"></div>
@@ -225,32 +294,35 @@
                         <tbody id="admin-providers-tbody"></tbody>
                     </table>
                 </div>
+                <div id="admin-providers-pagination" class="hyt-pagination-bar"></div>
             </div>
 
             <div class="panel-card" id="admin-catalog-subpanel-health" style="display:none;">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
                     <div>
                         <h3 style="margin:0;">Kubernetes &amp; Ingestion Sync Health</h3>
-                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">Live telemetry for hybrid MySQL + MongoDB persistence and scheduled catalog workers.</p>
+                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">Live telemetry for hybrid MySQL + MongoDB persistence and <code>k8s/07-ingestion-cronjob.yaml</code> (syncing from <code>providers.json</code>).</p>
                     </div>
                     <button type="button" class="btn btn-primary btn-sm" id="admin-run-sync-btn" onclick="runAdminSyncNow()">Run Sync Now</button>
                 </div>
                 <div class="hyt-ws-kpi-grid" style="margin-bottom:1rem;">
                     <div class="hyt-health-card" style="padding:1rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
+                        <div class="hyt-ws-kpi-label">Registered Providers</div>
+                        <div class="hyt-ws-kpi-value" id="health-providers-total" style="font-size:1.25rem;">1,079</div>
+                        <div class="text-muted" id="health-providers-breakdown" style="font-size:0.78rem;margin-top:0.25rem;">Active vs Paused</div>
+                    </div>
+                    <div class="hyt-health-card" style="padding:1rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
                         <div class="hyt-ws-kpi-label">Backend API</div>
                         <div class="hyt-ws-kpi-value" id="health-api-status" style="font-size:1.15rem;color:#10B981;">Healthy</div>
                     </div>
                     <div class="hyt-health-card" style="padding:1rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
-                        <div class="hyt-ws-kpi-label">MySQL 8.0</div>
+                        <div class="hyt-ws-kpi-label">MySQL 8.0 &amp; MongoDB</div>
                         <div class="hyt-ws-kpi-value" id="health-mysql-status" style="font-size:1.15rem;color:#10B981;">Connected</div>
+                        <div id="health-mongo-status" class="text-muted" style="font-size:0.78rem;margin-top:0.25rem;">MongoDB Connected</div>
                     </div>
                     <div class="hyt-health-card" style="padding:1rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
-                        <div class="hyt-ws-kpi-label">MongoDB</div>
-                        <div class="hyt-ws-kpi-value" id="health-mongo-status" style="font-size:1.15rem;color:#10B981;">Connected</div>
-                    </div>
-                    <div class="hyt-health-card" style="padding:1rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
-                        <div class="hyt-ws-kpi-label">K8s / Docker Ingestion Worker</div>
-                        <div class="hyt-ws-kpi-value" id="health-k8s-status" style="font-size:1.15rem;color:#0EA5E9;">Scheduled</div>
+                        <div class="hyt-ws-kpi-label">K8s CronJob Worker</div>
+                        <div class="hyt-ws-kpi-value" id="health-k8s-status" style="font-size:1.15rem;color:#0EA5E9;">Every 6h</div>
                     </div>
                 </div>
                 <div id="admin-sync-status" style="font-size:0.86rem;color:var(--color-muted-foreground);">Last sync check: ready</div>
@@ -321,14 +393,31 @@
                     <div class="form-group">
                         <label for="admin-pref-sidebar">Sidebar Navigation Style</label>
                         <select id="admin-pref-sidebar" class="form-control" onchange="saveAdminUiPrefs()">
+                            <option value="compact">Compact Floating Icon Dock (Default)</option>
                             <option value="expanded">Expanded Sidebar (Labels + Online Status)</option>
-                            <option value="compact">Compact Icon Dock (40×40 Icons)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-pref-accent">Accent Color</label>
+                        <select id="admin-pref-accent" class="form-control" onchange="saveAdminUiPrefs()">
+                            <option value="blue">Ocean Blue (Default)</option>
+                            <option value="emerald">Emerald Green</option>
+                            <option value="violet">Royal Violet</option>
+                            <option value="amber">Solar Amber</option>
                         </select>
                     </div>
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
                         <span>Theme Mode</span>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="window.hytI18n && window.hytI18n.toggleTheme()">Toggle Light / Dark Theme</button>
                     </div>
+                    <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
+                        <input type="checkbox" id="admin-pref-glass" onchange="saveAdminUiPrefs()">
+                        <span>Liquid Glass Dock Effect (macOS Frosted Blur)</span>
+                    </label>
+                    <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
+                        <input type="checkbox" id="admin-pref-motion" onchange="saveAdminUiPrefs()">
+                        <span>Reduced Motion</span>
+                    </label>
                     <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
                         <input type="checkbox" id="admin-pref-density" onchange="saveAdminUiPrefs()">
                         <span>Compact Table &amp; Card Density</span>
@@ -360,14 +449,83 @@
         const ADMIN_USERS_KEY = 'hyt_admin_users_state_v1';
         const ADMIN_MOD_KEY = 'hyt_catalog_moderation_v1';
         let pendingAdminAvatar = '';
+        let _usersPage = 1;
+        let _catalogPage = 1;
+        let _providersPage = 1;
+        let _activityCleared = false;
+
+        function renderPaginationBar(rootId, total, page, pageSize, fnName) {
+            const root = document.getElementById(rootId);
+            if (!root) return;
+            const totalPages = Math.max(1, Math.ceil(total / pageSize));
+            const safePage = Math.min(Math.max(1, page), totalPages);
+            const start = total === 0 ? 0 : (safePage - 1) * pageSize + 1;
+            const end = Math.min(total, safePage * pageSize);
+
+            const pages = [];
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || Math.abs(i - safePage) <= 1) {
+                    pages.push(i);
+                } else if (pages[pages.length - 1] !== '...') {
+                    pages.push('...');
+                }
+            }
+            root.innerHTML = `
+                <span class="hyt-page-info">Showing ${start}–${end} of ${total.toLocaleString()}</span>
+                <div class="hyt-page-btns">
+                    <button type="button" class="hyt-page-btn" ${safePage <= 1 ? 'disabled' : ''} onclick="${fnName}(${safePage - 1})">&lt;</button>
+                    ${pages.map(p => p === '...'
+                        ? `<span class="hyt-page-ellipsis">…</span>`
+                        : `<button type="button" class="hyt-page-btn ${p === safePage ? 'active' : ''}" onclick="${fnName}(${p})">${p}</button>`
+                    ).join('')}
+                    <button type="button" class="hyt-page-btn" ${safePage >= totalPages ? 'disabled' : ''} onclick="${fnName}(${safePage + 1})">&gt;</button>
+                </div>
+            `;
+        }
+
+        function setUsersPage(p) { _usersPage = p; renderAdminUsersTable(); }
+        function setCatalogPage(p) { _catalogPage = p; renderAdminCatalogTable(); }
+        function setProvidersPage(p) { _providersPage = p; renderAdminProvidersTable(); }
+
+        function filterUsersByRole(role) {
+            document.getElementById('admin-role-filter').value = role;
+            _usersPage = 1;
+            renderAdminUsersTable();
+        }
+
+        function filterUsersByStatus(status) {
+            document.getElementById('admin-status-filter').value = status;
+            document.querySelectorAll('[data-status-pill]').forEach(b => b.classList.toggle('active', b.dataset.statusPill === status));
+            _usersPage = 1;
+            renderAdminUsersTable();
+        }
+
+        function toggleKebabMenu(btn) {
+            const menu = btn.nextElementSibling;
+            const wasOpen = menu && menu.classList.contains('open');
+            document.querySelectorAll('.hyt-kebab-menu.open').forEach(m => m.classList.remove('open'));
+            if (menu && !wasOpen) menu.classList.add('open');
+        }
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.hyt-kebab-wrap')) {
+                document.querySelectorAll('.hyt-kebab-menu.open').forEach(m => m.classList.remove('open'));
+            }
+        });
+
+        function clearAdminActivity() {
+            _activityCleared = true;
+            const actRoot = document.getElementById('admin-recent-activity');
+            if (actRoot) actRoot.innerHTML = '<div class="text-muted" style="padding:0.5rem;">Activity log cleared.</div>';
+        }
 
         function getAdminUsersList() {
             const stateMap = JSON.parse(localStorage.getItem(ADMIN_USERS_KEY) || '{}');
             const regUsers = JSON.parse(localStorage.getItem('hyt_registered_users') || '{}');
             const baseList = [
-                { email: 'admin@huntyourtrack.io', name: 'Platform Lead Admin', role: 'admin', status: 'active' },
-                { email: 'student@huntyourtrack.io', name: 'Sample Student Explorer', role: 'student', status: 'active' },
-                { email: 'partner@huntyourtrack.io', name: 'Sample Corporate Partner', role: 'employer', status: 'active' }
+                { email: 'admin@huntyourtrack.io', name: 'Platform Lead Admin', role: 'admin', status: 'active', joined: 'Aug 1, 2026' },
+                { email: 'student@huntyourtrack.io', name: 'Sample Student Explorer', role: 'student', status: 'active', joined: 'Aug 5, 2026' },
+                { email: 'partner@huntyourtrack.io', name: 'Sample Corporate Partner', role: 'employer', status: 'active', joined: 'Aug 6, 2026' },
+                { email: 'talent@cairocloud.example', name: 'CairoCloud Hiring Team', role: 'employer', status: 'pending', joined: 'Dec 6, 2026' }
             ];
             const byEmail = {};
             baseList.forEach(u => { byEmail[u.email] = { ...u, ...(stateMap[u.email] || {}) }; });
@@ -379,6 +537,7 @@
                     name: u.name || key.split('@')[0],
                     role: u.role || 'student',
                     status: 'active',
+                    joined: u.joined || 'Dec 7, 2026',
                     ...(stateMap[key] || {})
                 };
             });
@@ -400,35 +559,69 @@
             const roleF = document.getElementById('admin-role-filter').value;
             const statusF = document.getElementById('admin-status-filter').value;
 
-            const users = getAdminUsersList().filter(u => {
-                if (u.deleted) return false;
+            const allActive = getAdminUsersList().filter(u => !u.deleted);
+            const rolePillsRoot = document.getElementById('admin-role-pills');
+            if (rolePillsRoot) {
+                const counts = {
+                    all: allActive.length,
+                    admin: allActive.filter(u => u.role === 'admin').length,
+                    student: allActive.filter(u => u.role === 'student').length,
+                    employer: allActive.filter(u => u.role === 'employer').length
+                };
+                rolePillsRoot.innerHTML = [
+                    ['all', `All (${counts.all})`],
+                    ['admin', `Admins (${counts.admin})`],
+                    ['student', `Students (${counts.student})`],
+                    ['employer', `Employers (${counts.employer})`]
+                ].map(([r, lbl]) => `<button type="button" class="hyt-filter-pill ${roleF === r ? 'active' : ''}" data-role-pill="${r}" onclick="filterUsersByRole('${r}')">${lbl}</button>`).join('');
+            }
+
+            const users = allActive.filter(u => {
                 if (roleF !== 'all' && u.role !== roleF) return false;
                 if (statusF !== 'all' && u.status !== statusF) return false;
                 if (q && !`${u.name} ${u.email}`.toLowerCase().includes(q)) return false;
                 return true;
             });
 
-            tbody.innerHTML = users.map(u => `
+            const pageSize = 8;
+            const totalPages = Math.max(1, Math.ceil(users.length / pageSize));
+            if (_usersPage > totalPages) _usersPage = totalPages;
+            const paged = users.slice((_usersPage - 1) * pageSize, _usersPage * pageSize);
+
+            tbody.innerHTML = paged.map(u => {
+                const stBadge = u.status === 'suspended' ? 'suspended' : (u.status === 'pending' ? 'pending' : 'active');
+                const stLabel = u.status === 'suspended' ? 'SUSPENDED' : (u.status === 'pending' ? 'PENDING' : 'ACTIVE');
+                return `
                 <tr>
                     <td>
                         <div class="user-name" style="font-weight:700;">${u.name}</div>
                         <small class="user-email">${u.email}</small>
                     </td>
+                    <td class="text-muted" style="font-size:0.82rem;white-space:nowrap;">${u.joined || 'Aug 2026'}</td>
                     <td><span class="role-tag">${u.role.toUpperCase()}</span></td>
-                    <td><span class="status-badge ${u.status === 'suspended' ? 'suspended' : 'active'}">${u.status === 'suspended' ? 'SUSPENDED' : 'ACTIVE'}</span></td>
+                    <td><span class="status-badge ${stBadge}">${stLabel}</span></td>
                     <td>
-                        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="updateAdminUserState('${u.email}', { status: '${u.status === 'suspended' ? 'active' : 'suspended'}' })">${u.status === 'suspended' ? 'Activate' : 'Suspend'}</button>
-                            <select class="form-control" style="width:auto;padding:0.25rem 0.5rem;font-size:0.78rem;" onchange="updateAdminUserState('${u.email}', { role: this.value })">
-                                <option value="student" ${u.role === 'student' ? 'selected' : ''}>Student</option>
-                                <option value="employer" ${u.role === 'employer' ? 'selected' : ''}>Employer</option>
-                                <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
-                            </select>
-                            <button type="button" class="btn btn-danger btn-sm" onclick="updateAdminUserState('${u.email}', { deleted: true })">Delete</button>
+                        <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:nowrap;">
+                            ${u.status === 'pending' ? `
+                                <button type="button" class="btn btn-primary btn-sm" onclick="updateAdminUserState('${u.email}', { status: 'active' })">Approve</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="updateAdminUserState('${u.email}', { status: 'suspended' })">Reject</button>
+                            ` : ''}
+                            <div class="hyt-kebab-wrap">
+                                <button type="button" class="hyt-kebab-btn" aria-label="User actions" onclick="toggleKebabMenu(this)">⋮</button>
+                                <div class="hyt-kebab-menu">
+                                    <button type="button" onclick="updateAdminUserState('${u.email}', { role: 'student' })">Set Role: Student</button>
+                                    <button type="button" onclick="updateAdminUserState('${u.email}', { role: 'employer' })">Set Role: Employer</button>
+                                    <button type="button" onclick="updateAdminUserState('${u.email}', { role: 'admin' })">Set Role: Admin</button>
+                                    <button type="button" onclick="updateAdminUserState('${u.email}', { status: '${u.status === 'suspended' ? 'active' : 'suspended'}' })">${u.status === 'suspended' ? 'Activate access' : 'Suspend access'}</button>
+                                    <button type="button" class="danger" onclick="updateAdminUserState('${u.email}', { deleted: true })">Delete account</button>
+                                </div>
+                            </div>
                         </div>
                     </td>
                 </tr>
-            `).join('');
+            `;
+            }).join('') || '<tr><td colspan="5" class="text-muted">No matching users.</td></tr>';
+            renderPaginationBar('admin-users-pagination', users.length, _usersPage, pageSize, 'setUsersPage');
         }
 
         function renderAdminCatalogTable() {
@@ -436,10 +629,11 @@
             if (!tbody || !window.HYT_CATALOG) return;
             const q = (document.getElementById('admin-catalog-search').value || '').trim().toLowerCase();
             const kindF = document.getElementById('admin-catalog-kind').value;
+            const sortF = document.getElementById('admin-catalog-sort')?.value || 'newest';
             const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
 
             const courses = (kindF === 'all' || kindF === 'course')
-                ? window.HYT_CATALOG.getAllCourses().slice(0, 40).map(c => ({
+                ? window.HYT_CATALOG.getAllCourses().map(c => ({
                     id: c.id,
                     title: c.title,
                     org: c.provider,
@@ -457,8 +651,16 @@
                 }))
                 : [];
 
-            const items = [...opps, ...courses].filter(i => !q || `${i.title} ${i.org} ${i.trackRegion}`.toLowerCase().includes(q)).slice(0, 25);
-            tbody.innerHTML = items.map(item => {
+            let items = [...opps, ...courses].filter(i => !q || `${i.title} ${i.org} ${i.trackRegion}`.toLowerCase().includes(q));
+            if (sortF === 'az') items.sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
+            else if (sortF === 'track') items.sort((a, b) => String(a.trackRegion || '').localeCompare(String(b.trackRegion || '')));
+
+            const pageSize = 15;
+            const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
+            if (_catalogPage > totalPages) _catalogPage = totalPages;
+            const paged = items.slice((_catalogPage - 1) * pageSize, _catalogPage * pageSize);
+
+            tbody.innerHTML = paged.map(item => {
                 const status = modMap[item.id] || 'approved';
                 const detailsHref = `details.html?type=${item.kind}&id=${encodeURIComponent(item.id)}`;
                 return `
@@ -479,6 +681,7 @@
                     </tr>
                 `;
             }).join('');
+            renderPaginationBar('admin-catalog-pagination', items.length, _catalogPage, pageSize, 'setCatalogPage');
         }
 
         function toggleCatalogModeration(id) {
@@ -529,7 +732,8 @@
         }
 
         function refreshAdminKpis() {
-            const usersCount = getAdminUsersList().length;
+            const usersList = getAdminUsersList().filter(u => !u.deleted);
+            const usersCount = usersList.length;
             const coursesCount = window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses().length : 0;
             const oppsCount = window.HYT_CATALOG ? window.HYT_CATALOG.getAllOpportunities().length : 0;
             const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
@@ -542,15 +746,50 @@
 
             const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
             const openReports = reports.filter(r => r.status !== 'resolved' && r.status !== 'removed').length;
+            const pendingEmployers = usersList.filter(u => u.status === 'pending').length;
+            const pe = document.getElementById('pending-employers-count');
             const pc = document.getElementById('pending-courses-count');
             const po = document.getElementById('pending-opps-count');
             const pr = document.getElementById('pending-reports-count');
+            if (pe) pe.textContent = pendingEmployers;
             if (pc) pc.textContent = flagged;
             if (po) po.textContent = Object.entries(modMap).filter(([k, v]) => v === 'flagged' && k.startsWith('opp')).length;
             if (pr) pr.textContent = openReports;
 
+            const rolesRoot = document.getElementById('admin-accounts-by-role');
+            if (rolesRoot) {
+                const adm = usersList.filter(u => u.role === 'admin').length;
+                const stu = usersList.filter(u => u.role === 'student').length;
+                const emp = usersList.filter(u => u.role === 'employer').length;
+                const total = Math.max(1, usersCount);
+                rolesRoot.innerHTML = [
+                    { label: 'Admins', count: adm, color: '#6366F1' },
+                    { label: 'Students', count: stu, color: '#0EA5E9' },
+                    { label: 'Employers', count: emp, color: '#10B981' }
+                ].map(r => `
+                    <div>
+                        <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:600;margin-bottom:0.3rem;">
+                            <span>${r.label}</span>
+                            <span>${r.count}</span>
+                        </div>
+                        <div style="height:8px;border-radius:999px;background:var(--color-border);overflow:hidden;">
+                            <div style="height:100%;width:${Math.round((r.count / total) * 100)}%;background:${r.color};border-radius:999px;"></div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const gc = document.getElementById('glance-courses');
+            const gi = document.getElementById('glance-internships');
+            const ga = document.getElementById('glance-approved');
+            const gf = document.getElementById('glance-flagged');
+            if (gc) gc.textContent = coursesCount.toLocaleString();
+            if (gi) gi.textContent = oppsCount;
+            if (ga) ga.textContent = Math.max(0, coursesCount + oppsCount - flagged).toLocaleString();
+            if (gf) gf.textContent = flagged;
+
             const actRoot = document.getElementById('admin-recent-activity');
-            if (actRoot) {
+            if (actRoot && !_activityCleared) {
                 const items = [
                     { text: `Catalog synced: ${coursesCount.toLocaleString()} courses & ${oppsCount} internships active`, time: 'Just now', color: '#10B981' },
                     { text: `Active user accounts audited (${usersCount} accounts)`, time: '1h ago', color: '#0EA5E9' },
@@ -578,6 +817,14 @@
         }
 
         async function checkAdminSystemHealth() {
+            const totalProv = _adminProviders.length;
+            const activeProv = _adminProviders.filter(p => p.status !== 'paused').length;
+            const pausedProv = totalProv - activeProv;
+            const ptEl = document.getElementById('health-providers-total');
+            const pbEl = document.getElementById('health-providers-breakdown');
+            if (ptEl) ptEl.textContent = totalProv.toLocaleString();
+            if (pbEl) pbEl.textContent = `${activeProv.toLocaleString()} Active · ${pausedProv} Paused`;
+
             const stEl = document.getElementById('admin-sync-status');
             try {
                 const res = await fetch('http://localhost:3000/api/v1/health');
@@ -611,11 +858,17 @@
             if (!window.HYT_UI_PREFS) return;
             const p = window.HYT_UI_PREFS.get();
             const sb = document.getElementById('admin-pref-sidebar');
+            const ac = document.getElementById('admin-pref-accent');
+            const gl = document.getElementById('admin-pref-glass');
+            const rm = document.getElementById('admin-pref-motion');
             const dn = document.getElementById('admin-pref-density');
             const nf = document.getElementById('admin-pref-notify-follows');
             const no = document.getElementById('admin-pref-notify-opps');
             const nm = document.getElementById('admin-pref-notify-msgs');
-            if (sb) sb.value = p.sidebarMode || 'expanded';
+            if (sb) sb.value = p.sidebarMode || 'compact';
+            if (ac) ac.value = p.accentColor || 'blue';
+            if (gl) gl.checked = !!p.liquidGlass;
+            if (rm) rm.checked = !!p.reducedMotion;
             if (dn) dn.checked = !!p.compactDensity;
             if (nf) nf.checked = p.notifyFollows !== false;
             if (no) no.checked = p.notifyOpps !== false;
@@ -625,7 +878,10 @@
         function saveAdminUiPrefs() {
             if (!window.HYT_UI_PREFS) return;
             window.HYT_UI_PREFS.save({
-                sidebarMode: document.getElementById('admin-pref-sidebar')?.value || 'expanded',
+                sidebarMode: document.getElementById('admin-pref-sidebar')?.value || 'compact',
+                accentColor: document.getElementById('admin-pref-accent')?.value || 'blue',
+                liquidGlass: !!document.getElementById('admin-pref-glass')?.checked,
+                reducedMotion: !!document.getElementById('admin-pref-motion')?.checked,
                 compactDensity: !!document.getElementById('admin-pref-density')?.checked,
                 notifyFollows: !!document.getElementById('admin-pref-notify-follows')?.checked,
                 notifyOpps: !!document.getElementById('admin-pref-notify-opps')?.checked,
@@ -703,12 +959,21 @@
             if (!tbody) return;
             const q = (document.getElementById('admin-provider-search')?.value || '').trim().toLowerCase();
             const st = document.getElementById('admin-provider-status')?.value || 'all';
+            const sortF = document.getElementById('admin-provider-sort')?.value || 'courses';
             const list = _adminProviders.filter(p => {
                 if (st !== 'all' && p.status !== st) return false;
                 if (q && !(p.name || '').toLowerCase().includes(q)) return false;
                 return true;
-            }).slice(0, 60);
-            tbody.innerHTML = list.map(p => `
+            });
+            if (sortF === 'az') list.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+            else list.sort((a, b) => (b.courseCount || 0) - (a.courseCount || 0));
+
+            const pageSize = 25;
+            const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
+            if (_providersPage > totalPages) _providersPage = totalPages;
+            const paged = list.slice((_providersPage - 1) * pageSize, _providersPage * pageSize);
+
+            tbody.innerHTML = paged.map(p => `
                 <tr>
                     <td><button type="button" style="background:none;border:none;color:var(--color-primary);font-weight:700;cursor:pointer;padding:0;text-align:left;" onclick="openAdminProviderDetail('${p.id}')">${p.name}</button></td>
                     <td>${p.courseCount || 0}</td>
@@ -719,6 +984,7 @@
                     </td>
                 </tr>
             `).join('') || '<tr><td colspan="4" class="text-muted">No matching providers.</td></tr>';
+            renderPaginationBar('admin-providers-pagination', list.length, _providersPage, pageSize, 'setProvidersPage');
         }
 
         function openAdminProviderDetail(provId) {
