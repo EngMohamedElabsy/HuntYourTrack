@@ -226,6 +226,7 @@
     ];
 
     let _coursesCache = VERIFIED_CORE_SEED.slice();
+    let _tracksCache = [];
     let _syncPromise = null;
 
     function getCurrentUser() {
@@ -285,6 +286,17 @@
     async function hydrateCatalogFromApiOrJson() {
         if (_syncPromise) return _syncPromise;
         _syncPromise = (async () => {
+            // Hydrate master 2,536 track vocabulary in parallel (non-blocking)
+            fetch(`${getAssetPrefix()}data/tracks-hierarchy.json`)
+                .then(r => (r.ok ? r.json() : null))
+                .then(th => {
+                    if (th && Array.isArray(th.trackTitles)) {
+                        _tracksCache = th.trackTitles;
+                        window.HYT_TRACK_HIERARCHY = th;
+                    }
+                })
+                .catch(() => {});
+
             // 1. Try local static data/courses-catalog.json (works on port 8080, Docker Nginx, & GitHub Pages)
             const dataUrl = `${getAssetPrefix()}data/courses-catalog.json`;
             try {
@@ -783,6 +795,11 @@
                     /\bneural network/i.test(fieldText) ||
                     /\bai-deeplearning\b/i.test(fieldText);
             }
+            if (token === 'ccna') {
+                return /\bccna\b/i.test(fieldText) ||
+                    (/\bcisco\b/i.test(fieldText) && /\bnetwork/i.test(fieldText)) ||
+                    /\bcisco\b/i.test(fieldText);
+            }
             return new RegExp(`\\b${escaped}\\b`, 'i').test(fieldText);
         }
         return fieldText.toLowerCase().includes(token.toLowerCase());
@@ -808,7 +825,8 @@
         return totalScore;
     }
 
-    function levenshtein(a, b) {
+    // Optimal String Alignment / Damerau-Levenshtein (handles transpositions like cnna <-> ccna as dist 1)
+    function damerauLevenshtein(a, b) {
         const s = String(a || '');
         const t = String(b || '');
         const m = s.length;
@@ -816,37 +834,59 @@
         if (!m) return n;
         if (!n) return m;
         if (Math.abs(m - n) > 3) return Math.abs(m - n);
-        const dp = Array.from({ length: n + 1 }, (_, j) => j);
+        const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+        for (let i = 0; i <= m; i++) dp[i][0] = i;
+        for (let j = 0; j <= n; j++) dp[0][j] = j;
         for (let i = 1; i <= m; i++) {
-            let prev = dp[0];
-            dp[0] = i;
             for (let j = 1; j <= n; j++) {
-                const temp = dp[j];
-                dp[j] = s[i - 1] === t[j - 1]
-                    ? prev
-                    : 1 + Math.min(prev, dp[j], dp[j - 1]);
-                prev = temp;
+                const cost = s[i - 1] === t[j - 1] ? 0 : 1;
+                let val = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+                if (i > 1 && j > 1 && s[i - 1] === t[j - 2] && s[i - 2] === t[j - 1]) {
+                    val = Math.min(val, dp[i - 2][j - 2] + 1);
+                }
+                dp[i][j] = val;
             }
         }
-        return dp[n];
+        return dp[m][n];
     }
 
+    const SHORT_ACRONYM_MAP = {
+        aa: 'ai',
+        ao: 'ai',
+        au: 'ai',
+        ml: 'machine learning',
+        mn: 'machine learning',
+        dl: 'deep learning',
+        cnna: 'ccna',
+        ccn: 'ccna',
+        py: 'python',
+        js: 'javascript',
+        ts: 'typescript',
+        ui: 'ui design',
+        ux: 'ux design'
+    };
+
     const CORE_SEARCH_VOCAB = [
-        'python', 'machine', 'learning', 'javascript', 'typescript', 'react', 'node',
-        'cybersecurity', 'cloud', 'devops', 'docker', 'kubernetes', 'photoshop',
-        'engineering', 'fintech', 'bioinformatics', 'artificial', 'intelligence',
-        'data', 'science', 'deep', 'sql', 'design', 'graphics', 'illustrator',
-        'autocad', 'matlab', 'embedded', 'robotics', 'marketing', 'finance',
-        'healthcare', 'medicine', 'agriculture', 'renewable', 'energy', 'harvard',
-        'stanford', 'google', 'microsoft', 'vodafone', 'ibm', 'cisco', 'databricks'
+        'ai', 'ccna', 'ccnp', 'ccie', 'python', 'machine', 'learning', 'javascript', 'typescript',
+        'react', 'node', 'cybersecurity', 'cloud', 'devops', 'docker', 'kubernetes', 'photoshop',
+        'engineering', 'fintech', 'bioinformatics', 'artificial', 'intelligence', 'networking',
+        'data', 'science', 'deep', 'sql', 'design', 'graphics', 'illustrator', 'autocad',
+        'matlab', 'embedded', 'robotics', 'marketing', 'finance', 'healthcare', 'medicine',
+        'agriculture', 'renewable', 'energy', 'harvard', 'stanford', 'google', 'microsoft',
+        'vodafone', 'ibm', 'cisco', 'databricks', 'comptia', 'aws', 'azure', 'flutter', 'linux'
     ];
 
     function buildSearchVocab(items) {
         const set = new Set(CORE_SEARCH_VOCAB);
-        for (const item of (items || []).slice(0, 300)) {
+        for (const t of _tracksCache) {
+            for (const w of String(t || '').toLowerCase().split(/[^a-z0-9]+/)) {
+                if (w.length >= 2) set.add(w);
+            }
+        }
+        for (const item of (items || []).slice(0, 400)) {
             const raw = [item.title, item.provider, item.orgName, item.platform, ...(Array.isArray(item.skills) ? item.skills : [])].join(' ');
             for (const w of raw.toLowerCase().split(/[^a-z0-9]+/)) {
-                if (w.length >= 3) set.add(w);
+                if (w.length >= 2) set.add(w);
             }
         }
         return Array.from(set);
@@ -854,17 +894,23 @@
 
     function suggestQueryCorrection(query, items) {
         const clean = String(query || '').trim().toLowerCase();
-        if (!clean || clean.length < 3) return null;
+        if (!clean || clean.length < 2) return null;
+        if (SHORT_ACRONYM_MAP[clean]) return SHORT_ACRONYM_MAP[clean];
+
         const vocab = buildSearchVocab(items);
         const tokens = clean.split(/\s+/).filter(Boolean);
         let changed = false;
         const fixed = tokens.map((tok) => {
-            if (tok.length < 3 || vocab.includes(tok)) return tok;
+            if (SHORT_ACRONYM_MAP[tok]) {
+                changed = true;
+                return SHORT_ACRONYM_MAP[tok];
+            }
+            if (tok.length < 2 || vocab.includes(tok)) return tok;
             let best = tok;
-            let bestDist = tok.length <= 4 ? 1 : 2;
+            let bestDist = tok.length <= 3 ? 1 : (tok.length <= 5 ? 2 : 2);
             for (const cand of vocab) {
                 if (Math.abs(cand.length - tok.length) > bestDist) continue;
-                const d = levenshtein(tok, cand);
+                const d = damerauLevenshtein(tok, cand);
                 if (d < bestDist || (d === bestDist && cand.startsWith(tok[0]))) {
                     bestDist = d;
                     best = cand;
@@ -875,6 +921,21 @@
         });
         const candidate = fixed.join(' ');
         return changed && candidate !== clean ? candidate : null;
+    }
+
+    function getAlternativeSuggestions(query, items, primary) {
+        const clean = String(query || '').trim().toLowerCase();
+        if (!clean) return [];
+        const vocab = buildSearchVocab(items);
+        const scored = [];
+        for (const cand of vocab) {
+            if (cand === clean || cand === primary || cand.length < 2) continue;
+            if (Math.abs(cand.length - clean.length) > 2) continue;
+            const d = damerauLevenshtein(clean, cand);
+            if (d <= 2) scored.push({ cand, d });
+        }
+        scored.sort((a, b) => a.d - b.d);
+        return scored.slice(0, 4).map(s => s.cand);
     }
 
     window.HYT_SEARCH = {
@@ -890,20 +951,28 @@
             scored.sort((a, b) => b.score - a.score);
             return scored.map(s => s.item);
         },
+        setTrackVocabulary(titles) {
+            if (Array.isArray(titles)) _tracksCache = titles;
+        },
         suggestCorrection: suggestQueryCorrection,
+        getAlternatives: getAlternativeSuggestions,
         searchWithSuggestion(items, query) {
             const direct = this.searchAndRank(items, query);
             if (direct.length > 0 || !String(query || '').trim()) {
-                return { items: direct, suggestion: null };
+                return { items: direct, suggestion: null, alternatives: [] };
             }
             const suggestion = suggestQueryCorrection(query, items);
             if (suggestion) {
                 const fuzzy = this.searchAndRank(items, suggestion);
                 if (fuzzy.length > 0) {
-                    return { items: fuzzy, suggestion };
+                    return {
+                        items: fuzzy,
+                        suggestion,
+                        alternatives: getAlternativeSuggestions(query, items, suggestion)
+                    };
                 }
             }
-            return { items: [], suggestion: null };
+            return { items: [], suggestion: null, alternatives: getAlternativeSuggestions(query, items, null) };
         }
     };
 

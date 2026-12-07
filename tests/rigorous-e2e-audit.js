@@ -170,7 +170,7 @@ async function runAudit() {
         const saveFacultyButtons = await page.locator('button[data-i18n="saveFacultyBtn"]').count();
         assert.ok(saveFacultyButtons <= 1, 'Save faculty button must not be duplicated');
         const dockItems = await page.locator('#hyt-side-dock .hyt-dock-btn').count();
-        assert.equal(dockItems, 5, 'Student Side Dock must have exactly 5 navigation icons');
+        assert.equal(dockItems, 6, 'Student Side Dock must have exactly 6 navigation icons');
         console.log('  ✓ Student view has zero leaks of administrative tools and zero duplicate buttons.');
 
         // -------------------------------------------------------------------------------------------------

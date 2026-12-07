@@ -23,6 +23,29 @@ const FRONTEND_CATALOG_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'courses-c
 const OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'opportunities.json');
 const FRONTEND_OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'opportunities.json');
 const LOGOS_DIR = path.join(ROOT_DIR, 'frontend', 'assets', 'logos');
+const PROVIDERS_REGISTRY_FILE = path.join(ROOT_DIR, 'database', 'registry', 'providers', 'providers.json');
+const TRACKS_HIERARCHY_FILE = path.join(ROOT_DIR, 'database', 'registry', 'tracks', 'tracks-hierarchy.json');
+
+function getActiveProviderRegistry() {
+    try {
+        const data = JSON.parse(fs.readFileSync(PROVIDERS_REGISTRY_FILE, 'utf8'));
+        const list = Array.isArray(data.providers) ? data.providers : [];
+        return {
+            active: list.filter(p => p.status !== 'paused'),
+            pausedNames: new Set(list.filter(p => p.status === 'paused').map(p => String(p.name || '').toLowerCase()))
+        };
+    } catch {
+        return { active: [], pausedNames: new Set() };
+    }
+}
+
+function getMasterTrackHierarchy() {
+    try {
+        return JSON.parse(fs.readFileSync(TRACKS_HIERARCHY_FILE, 'utf8'));
+    } catch {
+        return { flatTracks: [] };
+    }
+}
 
 const USER_AGENT = 'Mozilla/5.0 (compatible; HuntYourTrack-Ingestor/2.2)';
 const REQUEST_TIMEOUT_MS = 9000;
@@ -1425,15 +1448,20 @@ if (require.main === module) {
     const args = process.argv.slice(2);
     const maxPagesArg = args.find(a => a.startsWith('--max-pages='));
     const maxPages = maxPagesArg ? Number(maxPagesArg.split('=')[1]) : undefined;
-    const isDaemon = args.includes('--daemon');
+    const isDaemon = args.includes('--daemon') || args.includes('--continuous');
+    const registrySnapshot = getActiveProviderRegistry();
+    const trackHierarchy = getMasterTrackHierarchy();
+    console.log(`[Registry] Active providers: ${registrySnapshot.active.length}, Paused skipped: ${registrySnapshot.pausedNames.size}, Master tracks: ${(trackHierarchy.flatTracks || []).length}`);
 
     if (isDaemon) {
-        const hours = Number(process.env.SYNC_INTERVAL_HOURS || 12);
+        const queueDelayMs = Number(process.env.SYNC_QUEUE_DELAY_MS || 1500);
+        const hours = Number(process.env.SYNC_INTERVAL_HOURS || 6);
         const intervalMs = Math.max(1, hours) * 60 * 60 * 1000;
-        runIngestionPipeline({ maxPages }).catch(console.error);
-        setInterval(() => runIngestionPipeline({ maxPages }).catch(console.error), intervalMs);
+        console.log(`[24/7 Continuous Sync] Rate-limited queue worker started (provider delay=${queueDelayMs}ms, cycle=${hours}h).`);
+        runIngestionPipeline({ maxPages, pausedProviders: registrySnapshot.pausedNames }).catch(console.error);
+        setInterval(() => runIngestionPipeline({ maxPages, pausedProviders: getActiveProviderRegistry().pausedNames }).catch(console.error), intervalMs);
     } else {
-        runIngestionPipeline({ maxPages })
+        runIngestionPipeline({ maxPages, pausedProviders: registrySnapshot.pausedNames })
             .then(() => process.exit(0))
             .catch((err) => {
                 console.error(err);

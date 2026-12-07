@@ -85,12 +85,13 @@ services:
         condition: service_started
       mongodb:
         condition: service_healthy
-    command: ["node", "scripts/ingestion/reverse-api-ingestion.js", "--daemon"]
+    command: ["node", "scripts/ingestion/reverse-api-ingestion.js", "--continuous"]
     environment:
       NODE_ENV: production
       API_ENDPOINT: http://backend:3000/api/v1
       MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongodb:27017/${MONGO_DB_NAME:-huntyourtrack_catalog}?authSource=admin
-      SYNC_INTERVAL_HOURS: 12
+      SYNC_INTERVAL_HOURS: 6
+      SYNC_QUEUE_DELAY_MS: 1500
     networks:
       - hyt-network
 

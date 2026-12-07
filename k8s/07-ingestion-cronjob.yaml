@@ -40,3 +40,7 @@ spec:
                     secretKeyRef:
                       name: hyt-secrets
                       key: MONGO_URI
+                - name: SYNC_QUEUE_DELAY_MS
+                  value: "1500"
+                - name: CONTINUOUS_BATCH_SIZE
+                  value: "50"
