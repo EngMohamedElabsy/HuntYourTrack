@@ -43,12 +43,17 @@
         try {
             window.sessionStorage.setItem('hyt_mock_user', serialized);
             window.localStorage.setItem('hyt_mock_user', serialized);
+            window.sessionStorage.setItem('hyt_session_user', serialized);
+            window.localStorage.setItem('hyt_session_user', serialized);
         } catch (e) {}
     }
 
     function getSessionUser() {
         try {
-            const raw = window.sessionStorage.getItem('hyt_mock_user') || window.localStorage.getItem('hyt_mock_user');
+            const raw = window.sessionStorage.getItem('hyt_mock_user')
+                || window.localStorage.getItem('hyt_mock_user')
+                || window.sessionStorage.getItem('hyt_session_user')
+                || window.localStorage.getItem('hyt_session_user');
             return raw ? JSON.parse(raw) : null;
         } catch (e) {
             return null;
@@ -284,6 +289,7 @@
          * @returns {string}
          */
         getToken,
+        getSession: getSessionUser,
 
         /**
          * Sign in and persist the server-issued or resilient local session
