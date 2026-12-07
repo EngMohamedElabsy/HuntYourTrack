@@ -182,21 +182,41 @@
 
       <div class="hyt-kpi-grid">
         <div class="hyt-kpi-card">
-          <div class="hyt-kpi-label">Saved Items</div>
+          <div class="hyt-kpi-icon-badge blue" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </div>
           <div class="hyt-kpi-value" id="kpi-saved-count">0</div>
+          <div class="hyt-kpi-label">Saved Items</div>
         </div>
         <div class="hyt-kpi-card">
-          <div class="hyt-kpi-label">Applied Internships</div>
+          <div class="hyt-kpi-icon-badge purple" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+          </div>
           <div class="hyt-kpi-value" id="kpi-applied-count">0</div>
+          <div class="hyt-kpi-label">Applied Internships</div>
         </div>
         <div class="hyt-kpi-card">
-          <div class="hyt-kpi-label">Completed Certificates</div>
+          <div class="hyt-kpi-icon-badge green" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
           <div class="hyt-kpi-value" id="kpi-verified-count">0</div>
+          <div class="hyt-kpi-label">Completed Certificates</div>
         </div>
         <div class="hyt-kpi-card">
-          <div class="hyt-kpi-label">ATS Readiness</div>
+          <div class="hyt-kpi-icon-badge amber" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+          </div>
           <div class="hyt-kpi-value" id="kpi-ats-score">78%</div>
+          <div class="hyt-kpi-label">ATS Readiness</div>
         </div>
+      </div>
+
+      <div class="hyt-panel-card" id="student-followed-updates-card" style="margin-bottom:1.15rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+          <h2 style="font-size:1.05rem;margin:0;">Followed Providers &amp; Employers Updates</h2>
+          <a href="./courses.html" class="btn btn-outline btn-sm">Browse Providers →</a>
+        </div>
+        <div id="student-followed-updates-list" style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.88rem;"></div>
       </div>
 
       <div class="hyt-dismiss-banner" id="optional-cv-banner">
@@ -372,6 +392,39 @@
           </div>
         </form>
       </div>
+
+      <div class="hyt-panel-card" style="margin-top:1.25rem;">
+        <h2 style="font-size:1.1rem;margin-bottom:0.85rem;">UI, Layout &amp; Notification Preferences</h2>
+        <div style="display:flex;flex-direction:column;gap:0.85rem;max-width:560px;">
+          <div class="hyt-field">
+            <label for="stu-pref-sidebar">Sidebar Navigation Style</label>
+            <select id="stu-pref-sidebar">
+              <option value="expanded">Expanded Sidebar (Labels + Online Status)</option>
+              <option value="compact">Compact Icon Dock (40×40 Icons)</option>
+            </select>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
+            <span>Theme Mode</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.hytI18n && window.hytI18n.toggleTheme()">Toggle Light / Dark Theme</button>
+          </div>
+          <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
+            <input type="checkbox" id="stu-pref-density" />
+            <span>Compact Table &amp; Card Density</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
+            <input type="checkbox" id="stu-pref-notify-follows" />
+            <span>Notify on new courses &amp; internships from followed providers</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
+            <input type="checkbox" id="stu-pref-notify-opps" />
+            <span>Notify on closing-soon internship deadlines</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
+            <input type="checkbox" id="stu-pref-notify-msgs" />
+            <span>Notify on admin support replies</span>
+          </label>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -434,6 +487,46 @@
             </div>
           </div>
         `).join('');
+      }
+
+      function renderFollowedUpdates() {
+        const listEl = document.getElementById('student-followed-updates-list');
+        if (!listEl) return;
+        const follows = window.HYT_FOLLOWS ? window.HYT_FOLLOWS.getAll() : [];
+        if (!follows.length) {
+          listEl.innerHTML = '<span class="text-muted">You are not following any providers or employers yet. Click <strong>+ Follow</strong> on any course or internship card to receive instant updates here.</span>';
+          return;
+        }
+        listEl.innerHTML = follows.slice(0, 5).map((f) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
+            <span><strong>${f.targetName}</strong> · <span class="text-muted">${f.targetType || 'provider'}</span></span>
+            <span class="hyt-badge" style="background:rgba(16,185,129,0.12);color:#10B981;font-size:0.75rem;padding:0.15rem 0.5rem;border-radius:999px;">Following</span>
+          </div>
+        `).join('');
+      }
+
+      function initStudentUiPrefs() {
+        if (!window.HYT_UI_PREFS) return;
+        const p = window.HYT_UI_PREFS.get();
+        const sb = document.getElementById('stu-pref-sidebar');
+        const dn = document.getElementById('stu-pref-density');
+        const nf = document.getElementById('stu-pref-notify-follows');
+        const no = document.getElementById('stu-pref-notify-opps');
+        const nm = document.getElementById('stu-pref-notify-msgs');
+        if (sb) sb.value = p.sidebarMode || 'expanded';
+        if (dn) dn.checked = !!p.compactDensity;
+        if (nf) nf.checked = p.notifyFollows !== false;
+        if (no) no.checked = p.notifyOpps !== false;
+        if (nm) nm.checked = p.notifyMessages !== false;
+
+        const save = () => window.HYT_UI_PREFS.save({
+          sidebarMode: sb?.value || 'expanded',
+          compactDensity: !!dn?.checked,
+          notifyFollows: !!nf?.checked,
+          notifyOpps: !!no?.checked,
+          notifyMessages: !!nm?.checked
+        });
+        [sb, dn, nf, no, nm].forEach((el) => el && el.addEventListener('change', save));
       }
 
       function renderRecommended() {
@@ -579,8 +672,10 @@
           await window.HYT_CATALOG.syncCatalog();
         }
         renderRecommended();
+        renderFollowedUpdates();
         renderSavedAndApps();
         renderStudentSupportChats();
+        initStudentUiPrefs();
 
         document.getElementById('open-cv-tab-btn').addEventListener('click', () => {
           window.HYT_WORKSPACE.select('cv');

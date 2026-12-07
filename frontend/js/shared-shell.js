@@ -50,6 +50,13 @@
                     </form>
 
                     <div class="hyt-ws-user-cluster">
+                        <div class="hyt-notif-wrap" style="position:relative;display:inline-flex;">
+                            <button type="button" class="nav-util-btn nav-icon-only-btn hyt-notif-bell-btn" id="hyt-ws-notif-btn" aria-label="Notifications" title="Notifications" onclick="window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.toggleDropdown(this)">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                                <span class="hyt-notif-badge" style="display:none;">0</span>
+                            </button>
+                            <div class="hyt-notif-dropdown" hidden></div>
+                        </div>
                         <a href="${savedHref}" class="nav-util-btn nav-icon-only-btn hyt-ws-saved-btn" id="hyt-ws-bookmarks-btn" aria-label="Saved & Bookmarks" title="Saved & Bookmarks">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
                         </a>
@@ -117,6 +124,9 @@
 
         if (typeof window.HYT_WORKSPACE_INIT === 'function') {
             window.HYT_WORKSPACE_INIT(config);
+        }
+        if (window.HYT_NOTIFICATIONS && typeof window.HYT_NOTIFICATIONS.refreshBadges === 'function') {
+            window.HYT_NOTIFICATIONS.refreshBadges();
         }
     }
 

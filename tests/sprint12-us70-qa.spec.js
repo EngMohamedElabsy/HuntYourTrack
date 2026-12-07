@@ -67,7 +67,7 @@ function startStaticServer() {
             });
             await page.waitForTimeout(250);
             const panelText = await page.locator('#hooked-track-panel').innerText();
-            assert(panelText.includes('Layer 1:'), `Track Galaxy did not expand sub-track layers: ${panelText}`);
+            assert(panelText.includes('Phase 1:'), `Track Galaxy did not expand sub-track phases: ${panelText}`);
 
             await page.goto(`${BASE}/pages/details.html?type=course&id=course-ai-02`, { waitUntil: 'domcontentloaded' });
             await page.waitForTimeout(500);
