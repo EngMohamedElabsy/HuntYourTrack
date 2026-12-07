@@ -106,6 +106,15 @@
                 </select>
             </div>
 
+            <div class="hyt-filter-item">
+                <label for="opp-sort">Sort By</label>
+                <select id="opp-sort" onchange="applyOppFilters(1)">
+                    <option value="newest">Newest / Deadline</option>
+                    <option value="az">Alphabetical A–Z</option>
+                    <option value="track">Track / Department</option>
+                </select>
+            </div>
+
             <button type="button" class="btn btn-secondary hyt-filter-reset-btn" onclick="resetOppFilters()">Reset Filters</button>
         </section>
 
@@ -164,6 +173,9 @@
             if (q && window.HYT_SEARCH && typeof window.HYT_SEARCH.searchAndRank === 'function') {
                 list = window.HYT_SEARCH.searchAndRank(list, q);
             }
+            const sortBy = document.getElementById('opp-sort')?.value || 'newest';
+            if (sortBy === 'az') list = [...list].sort((a, b) => String(a.title || a.titleEn || '').localeCompare(String(b.title || b.titleEn || '')));
+            else if (sortBy === 'track') list = [...list].sort((a, b) => String(a.track || a.faculty || '').localeCompare(String(b.track || b.faculty || '')));
 
             filteredOpps = list;
             currentOppPage = page;
@@ -197,15 +209,7 @@
             window.HYT_CARDS.startLiveTimers();
 
             if (pagEl) {
-                if (totalPages <= 1) {
-                    pagEl.innerHTML = '';
-                } else {
-                    pagEl.innerHTML = `
-                        <button type="button" class="btn btn-secondary btn-sm" ${currentOppPage <= 1 ? 'disabled' : ''} onclick="applyOppFilters(${currentOppPage - 1}); window.scrollTo({top:0,behavior:'smooth'})">← Previous</button>
-                        <span style="font-size: 0.88rem; font-weight: 600;">Page ${currentOppPage} of ${totalPages}</span>
-                        <button type="button" class="btn btn-secondary btn-sm" ${currentOppPage >= totalPages ? 'disabled' : ''} onclick="applyOppFilters(${currentOppPage + 1}); window.scrollTo({top:0,behavior:'smooth'})">Next →</button>
-                    `;
-                }
+                window.HYT_CARDS.renderNumberedPagination(pagEl, total, currentOppPage, OPP_PAGE_SIZE, 'applyOppFilters');
             }
         }
 

@@ -626,7 +626,7 @@
         if (thumb && !thumb.startsWith('http') && !thumb.startsWith('data:') && !thumb.startsWith('../') && opts.inPages) {
             thumb = `../${thumb.replace(/^\/+/, '')}`;
         }
-        const isBannerOrLogoThumb = thumb && (/assets\/logos\/|favicons|logo|og-image|mlhcomsocialog/i.test(thumb));
+        const isBannerOrLogoThumb = !thumb || (/assets\/logos\/|favicons|logo|og-image|mlhcomsocialog/i.test(thumb));
         const { startDate, endDate, count } = computeDatesAndCount(item, normalizedKind);
         const countLabel = isCourse ? `${count.toLocaleString()} enrolled` : `${count.toLocaleString()} applicants`;
         const isFav = CatalogStore.isFavorite(normalizedKind, item.id);
@@ -637,14 +637,23 @@
         const favIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
         const infoIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
         const audienceLabel = item.targetFaculty || item.targetFacultyEn || `${(item.faculty || item.discipline || 'All Disciplines').replace(/-/g, ' ')} · ${item.level || 'All Levels'}`;
+        const learnBullets = [
+            skills.slice(0, 3).length ? `Core skills: ${skills.slice(0, 3).join(', ')}` : `Structured ${trackLabel} curriculum`,
+            desc.length > 15 ? desc : 'Hands-on project and career track readiness'
+        ];
 
         return `
         <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}">
             <div class="hyt-3d-inner">
                 <div class="hyt-3d-face hyt-3d-front">
-                    <div class="hyt-card-media ${isBannerOrLogoThumb ? 'hyt-thumb-contain' : ''} ${thumb ? '' : 'is-loaded'}">
-                        ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" onload="this.parentElement.classList.add('is-loaded');" onerror="this.style.display='none';this.parentElement.classList.add('is-loaded');" />` : ''}
-                    </div>
+                    ${isBannerOrLogoThumb ? `
+                    <div class="hyt-card-media hyt-card-clean-cover is-loaded">
+                        <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 26)}<span>${escapeHtml(provider)}</span></div>
+                        <span class="hyt-clean-cover-track">${escapeHtml(trackLabel)}</span>
+                    </div>` : `
+                    <div class="hyt-card-media">
+                        <img src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" onload="this.parentElement.classList.add('is-loaded');" onerror="this.style.display='none';this.parentElement.classList.add('is-loaded','hyt-card-clean-cover');" />
+                    </div>`}
                     <div class="hyt-card-body">
                         <div class="hyt-card-org-row">
                             ${renderLogoBox(provider, item.platform, 24)}
@@ -689,17 +698,22 @@
                             </button>
                         </div>
                         <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
-                        <div class="hyt-back-meta-grid">
-                            <div class="hyt-back-meta-item"><strong>Who it's for:</strong> <span>${escapeHtml(audienceLabel)}</span></div>
-                            <div class="hyt-back-meta-item"><strong>Track &amp; Level:</strong> <span>${escapeHtml(trackLabel)} · ${escapeHtml(item.level || 'All Levels')}</span></div>
-                        </div>
-                        <p class="hyt-back-summary">${escapeHtml(backDesc)}${fullDesc.length > 220 ? '...' : ''}</p>
-                        <div class="hyt-back-skills">
-                            ${skills.slice(0, 4).map(s => `<span class="hyt-tag-pill">${escapeHtml(s)}</span>`).join('')}
-                        </div>
-                        <div class="hyt-card-schedule">
-                            <div class="hyt-sched-row"><span><strong>Start:</strong> ${escapeHtml(startDate)}</span><span><strong>End:</strong> ${escapeHtml(endDate)}</span></div>
-                            <div class="hyt-sched-row"><span><strong>Region:</strong> ${escapeHtml(regionLabel)}</span><span><strong>Language:</strong> ${escapeHtml(langLabel)}</span></div>
+                        <div class="hyt-back-blocks">
+                            <div class="hyt-back-block">
+                                <strong>Who it's for</strong>
+                                <span>${escapeHtml(audienceLabel)}</span>
+                            </div>
+                            <div class="hyt-back-block">
+                                <strong>What you'll learn</strong>
+                                <ul class="hyt-back-bullets">
+                                    ${learnBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
+                                </ul>
+                            </div>
+                            <div class="hyt-back-block">
+                                <strong>How it works</strong>
+                                <span>${escapeHtml(item.level || 'All Levels')} · ${escapeHtml(regionLabel)} · ${escapeHtml(langLabel)} · ${isCourse ? 'Free & Certified' : 'Verified Application'}</span>
+                                <span style="display:block;margin-top:0.2rem;font-size:0.75rem;opacity:0.8;">${escapeHtml(startDate)} → ${escapeHtml(endDate)}</span>
+                            </div>
                         </div>
                         <div class="hyt-back-actions">
                             <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? 'Enroll Free →' : 'Apply Now →'}</a>
@@ -1234,6 +1248,31 @@
         startLiveTimers,
         renderUnifiedCard,
         bind3DInteractions,
+        renderNumberedPagination(pagEl, total, currentPage, pageSize, onPageFnName) {
+            if (!pagEl) return;
+            const totalPages = Math.max(1, Math.ceil(total / pageSize));
+            if (totalPages <= 1) { pagEl.innerHTML = ''; return; }
+            const pages = [];
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || Math.abs(i - currentPage) <= 1) pages.push(i);
+                else if (pages[pages.length - 1] !== '...') pages.push('...');
+            }
+            const start = total === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+            const end = Math.min(total, currentPage * pageSize);
+            pagEl.innerHTML = `
+                <div class="hyt-pagination-bar" style="width:100%;">
+                    <span class="hyt-page-info">Showing ${start}–${end} of ${total.toLocaleString()}</span>
+                    <div class="hyt-page-btns">
+                        <button type="button" class="hyt-page-btn" ${currentPage <= 1 ? 'disabled' : ''} onclick="${onPageFnName}(${currentPage - 1}); window.scrollTo({top:0,behavior:'smooth'})">&lt;</button>
+                        ${pages.map(p => p === '...'
+                            ? `<span class="hyt-page-ellipsis">…</span>`
+                            : `<button type="button" class="hyt-page-btn ${p === currentPage ? 'active' : ''}" onclick="${onPageFnName}(${p}); window.scrollTo({top:0,behavior:'smooth'})">${p}</button>`
+                        ).join('')}
+                        <button type="button" class="hyt-page-btn" ${currentPage >= totalPages ? 'disabled' : ''} onclick="${onPageFnName}(${currentPage + 1}); window.scrollTo({top:0,behavior:'smooth'})">&gt;</button>
+                    </div>
+                </div>
+            `;
+        },
         toggleFlip(el) {
             const card = el && el.closest('.hyt-3d-card');
             if (card && !card.classList.contains('is-gold-celebration')) {

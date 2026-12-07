@@ -399,14 +399,31 @@
           <div class="hyt-field">
             <label for="stu-pref-sidebar">Sidebar Navigation Style</label>
             <select id="stu-pref-sidebar">
+              <option value="compact">Compact Floating Icon Dock (Default)</option>
               <option value="expanded">Expanded Sidebar (Labels + Online Status)</option>
-              <option value="compact">Compact Icon Dock (40×40 Icons)</option>
+            </select>
+          </div>
+          <div class="hyt-field">
+            <label for="stu-pref-accent">Accent Color</label>
+            <select id="stu-pref-accent">
+              <option value="blue">Ocean Blue (Default)</option>
+              <option value="emerald">Emerald Green</option>
+              <option value="violet">Royal Violet</option>
+              <option value="amber">Solar Amber</option>
             </select>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
             <span>Theme Mode</span>
             <button type="button" class="btn btn-outline btn-sm" onclick="window.hytI18n && window.hytI18n.toggleTheme()">Toggle Light / Dark Theme</button>
           </div>
+          <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
+            <input type="checkbox" id="stu-pref-glass" />
+            <span>Liquid Glass Dock Effect (macOS Frosted Blur)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
+            <input type="checkbox" id="stu-pref-motion" />
+            <span>Reduced Motion</span>
+          </label>
           <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
             <input type="checkbox" id="stu-pref-density" />
             <span>Compact Table &amp; Card Density</span>
@@ -509,24 +526,33 @@
         if (!window.HYT_UI_PREFS) return;
         const p = window.HYT_UI_PREFS.get();
         const sb = document.getElementById('stu-pref-sidebar');
+        const ac = document.getElementById('stu-pref-accent');
+        const gl = document.getElementById('stu-pref-glass');
+        const rm = document.getElementById('stu-pref-motion');
         const dn = document.getElementById('stu-pref-density');
         const nf = document.getElementById('stu-pref-notify-follows');
         const no = document.getElementById('stu-pref-notify-opps');
         const nm = document.getElementById('stu-pref-notify-msgs');
-        if (sb) sb.value = p.sidebarMode || 'expanded';
+        if (sb) sb.value = p.sidebarMode || 'compact';
+        if (ac) ac.value = p.accentColor || 'blue';
+        if (gl) gl.checked = !!p.liquidGlass;
+        if (rm) rm.checked = !!p.reducedMotion;
         if (dn) dn.checked = !!p.compactDensity;
         if (nf) nf.checked = p.notifyFollows !== false;
         if (no) no.checked = p.notifyOpps !== false;
         if (nm) nm.checked = p.notifyMessages !== false;
 
         const save = () => window.HYT_UI_PREFS.save({
-          sidebarMode: sb?.value || 'expanded',
+          sidebarMode: sb?.value || 'compact',
+          accentColor: ac?.value || 'blue',
+          liquidGlass: !!gl?.checked,
+          reducedMotion: !!rm?.checked,
           compactDensity: !!dn?.checked,
           notifyFollows: !!nf?.checked,
           notifyOpps: !!no?.checked,
           notifyMessages: !!nm?.checked
         });
-        [sb, dn, nf, no, nm].forEach((el) => el && el.addEventListener('change', save));
+        [sb, ac, gl, rm, dn, nf, no, nm].forEach((el) => el && el.addEventListener('change', save));
       }
 
       function renderRecommended() {
