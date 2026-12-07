@@ -105,9 +105,15 @@
                         aria-label="${escapeHtml(item.label)}"
                         onclick="window.HYT_WORKSPACE.select('${escapeHtml(item.id)}')">
                     ${item.icon}
+                    <span class="hyt-dock-label">${escapeHtml(item.label)}</span>
                     <span class="hyt-dock-tooltip">${escapeHtml(item.label)}</span>
                 </button>
-            `).join('');
+            `).join('') + `
+                <div class="hyt-dock-online-status" aria-label="System Online">
+                    <span class="hyt-online-dot"></span>
+                    <span>Online</span>
+                </div>
+            `;
         }
 
         // Wire Global Workspace Search (Inline Dropdown + Enter -> pages/search.html?q=...)
@@ -153,6 +159,39 @@
                 window.location.href = 'auth.html';
             }
         };
+
+        const UI_PREFS_KEY = 'hyt_ui_prefs_v1';
+        const DEFAULT_UI_PREFS = {
+            sidebarMode: 'expanded',
+            compactDensity: false,
+            notifyFollows: true,
+            notifyOpps: true,
+            notifyMessages: true
+        };
+
+        window.HYT_UI_PREFS = {
+            get() {
+                try {
+                    const raw = localStorage.getItem(UI_PREFS_KEY);
+                    return { ...DEFAULT_UI_PREFS, ...(raw ? JSON.parse(raw) : {}) };
+                } catch {
+                    return { ...DEFAULT_UI_PREFS };
+                }
+            },
+            save(next) {
+                const merged = { ...this.get(), ...(next || {}) };
+                try { localStorage.setItem(UI_PREFS_KEY, JSON.stringify(merged)); } catch {}
+                this.apply();
+                return merged;
+            },
+            apply() {
+                const prefs = this.get();
+                document.body.classList.toggle('hyt-sidebar-expanded', prefs.sidebarMode !== 'compact');
+                document.body.classList.toggle('hyt-sidebar-compact', prefs.sidebarMode === 'compact');
+                document.body.classList.toggle('hyt-compact-density', Boolean(prefs.compactDensity));
+            }
+        };
+        window.HYT_UI_PREFS.apply();
 
         selectSection(activeId, { replace: true });
     }
