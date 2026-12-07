@@ -99,11 +99,14 @@
             this.targetZoom = 1;
             this.panX = 0;
             this.panY = 0;
+            this.targetPanX = 0;
+            this.targetPanY = 0;
             this.isPanning = false;
             this.dragMoved = false;
             this.lastPointer = { x: 0, y: 0 };
             this.hoverId = null;
             this.expandedId = null;
+            this.focusedSubTrackId = null;
             this.activeFaculty = 'all';
             this.searchQuery = '';
             this.nodes = CORE_TRACK_NODES;
@@ -111,9 +114,9 @@
                 const angle = (i / arr.length) * Math.PI * 2 - Math.PI / 2;
                 return {
                     ...d,
-                    x: Math.cos(angle) * 200,
-                    y: Math.sin(angle) * 145,
-                    r: 22
+                    x: Math.cos(angle) * 255,
+                    y: Math.sin(angle) * 155,
+                    r: 18
                 };
             });
             this.renderedNodes = [];
@@ -145,7 +148,8 @@
                     this.disciplines = top.map((d, i) => {
                         const existing = DEFAULT_DISCIPLINES.find(x => x.id === d.id || x.name === d.name);
                         const angle = (i / top.length) * Math.PI * 2 - Math.PI / 2;
-                        const ring = i % 2 === 0 ? 195 : 135;
+                        const rx = i % 2 === 0 ? 265 : 195;
+                        const ry = i % 2 === 0 ? 160 : 110;
                         return {
                             id: d.id,
                             name: d.name,
@@ -157,9 +161,9 @@
                                 name: st.name,
                                 layers: (st.sampleTracks || []).slice(0, 3).map((t, idx) => `Layer ${idx + 1}: ${t.title}`)
                             })),
-                            x: Math.cos(angle) * ring,
-                            y: Math.sin(angle) * (ring * 0.72),
-                            r: 20
+                            x: Math.cos(angle) * rx,
+                            y: Math.sin(angle) * ry,
+                            r: 18
                         };
                     });
                 }
@@ -215,6 +219,8 @@
                     if (Math.abs(dx) > 3 || Math.abs(dy) > 3) this.dragMoved = true;
                     this.panX += dx;
                     this.panY += dy;
+                    this.targetPanX = this.panX;
+                    this.targetPanY = this.panY;
                     this.lastPointer = { x: e.clientX, y: e.clientY };
                     return;
                 }
@@ -244,16 +250,57 @@
 
         handleNodeClick(node) {
             if (node.kind === 'discipline') {
-                this.expandedId = this.expandedId === node.id ? null : node.id;
-                if (this.expandedId) {
-                    this.targetZoom = Math.max(this.targetZoom, 1.4);
-                    this.panX = -node.x * this.targetZoom * 0.45;
-                    this.panY = -node.y * this.targetZoom * 0.45;
-                }
-                this.renderInspector(node);
+                this.drillToDiscipline(node.id);
             } else if (node.kind === 'subtrack') {
-                this.renderSubTrackPanel(node);
+                this.drillToSubTrack(node);
             }
+        }
+
+        drillToDiscipline(discId) {
+            const disc = this.disciplines.find(d => d.id === discId);
+            if (!disc) return;
+            this.expandedId = disc.id;
+            this.focusedSubTrackId = null;
+            this.targetZoom = 1.42;
+            this.targetPanX = -disc.x * this.targetZoom * 0.6;
+            this.targetPanY = -disc.y * this.targetZoom * 0.6;
+            this.renderBreadcrumb(disc, null);
+            this.renderInspector(disc);
+        }
+
+        drillToSubTrack(subNode) {
+            const disc = this.disciplines.find(d => d.id === subNode.parentId) || this.disciplines.find(d => d.id === this.expandedId);
+            if (disc) this.expandedId = disc.id;
+            this.focusedSubTrackId = subNode.id;
+            this.targetZoom = 2.15;
+            this.targetPanX = -subNode.x * this.targetZoom * 0.55;
+            this.targetPanY = -subNode.y * this.targetZoom * 0.55;
+            this.renderBreadcrumb(disc, subNode);
+            this.renderSubTrackPanel(subNode);
+        }
+
+        renderBreadcrumb(disc, sub) {
+            let bar = document.getElementById('galaxy-breadcrumb');
+            if (!bar) {
+                const host = this.canvas.closest('.hunter-wrapper') || this.canvas.parentElement;
+                if (!host) return;
+                bar = document.createElement('div');
+                bar.id = 'galaxy-breadcrumb';
+                bar.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:0.4rem;padding:0.55rem 0.9rem;margin:0.5rem 0 0;border-radius:999px;background:var(--color-card);border:1px solid var(--color-border);font-size:0.82rem;font-weight:600;';
+                host.insertBefore(bar, this.canvas.nextSibling);
+            }
+            if (!disc) {
+                bar.style.display = 'none';
+                bar.innerHTML = '';
+                return;
+            }
+            bar.style.display = 'flex';
+            bar.innerHTML = `
+                <button type="button" class="btn btn-outline btn-sm" style="padding:0.2rem 0.55rem;font-size:0.78rem;" onclick="window.hytHunter && window.hytHunter.resetView()">All Disciplines</button>
+                <span aria-hidden="true" style="opacity:0.5;">›</span>
+                <button type="button" class="btn btn-outline btn-sm" style="padding:0.2rem 0.55rem;font-size:0.78rem;${!sub ? 'border-color:var(--color-primary);color:var(--color-primary);' : ''}" onclick="window.hytHunter && window.hytHunter.drillToDiscipline('${disc.id}')">${disc.name}</button>
+                ${sub ? `<span aria-hidden="true" style="opacity:0.5;">›</span><span style="color:var(--color-primary);padding:0.2rem 0.45rem;">${sub.name}</span>` : ''}
+            `;
         }
 
         renderInspector(disc) {
@@ -321,7 +368,16 @@
 
         zoomIn() { this.targetZoom = Math.min(2.6, this.targetZoom * 1.25); }
         zoomOut() { this.targetZoom = Math.max(0.65, this.targetZoom * 0.8); }
-        resetView() { this.targetZoom = 1; this.panX = 0; this.panY = 0; this.expandedId = null; }
+        resetView() {
+            this.targetZoom = 1;
+            this.panX = 0;
+            this.panY = 0;
+            this.targetPanX = 0;
+            this.targetPanY = 0;
+            this.expandedId = null;
+            this.focusedSubTrackId = null;
+            this.renderBreadcrumb(null, null);
+        }
 
         filterFaculty(faculty) {
             this.activeFaculty = faculty || 'all';
@@ -373,8 +429,33 @@
         loop() {
             this.time += 0.016;
             this.zoom += (this.targetZoom - this.zoom) * 0.14;
+            if (!this.isPanning) {
+                this.panX += (this.targetPanX - this.panX) * 0.14;
+                this.panY += (this.targetPanY - this.panY) * 0.14;
+            }
             this.draw();
             requestAnimationFrame(() => this.loop());
+        }
+
+        drawNonOverlappingLabel(ctx, text, x, y, font, color, placedRects) {
+            ctx.font = font;
+            const metrics = ctx.measureText(text);
+            const w = metrics.width + 10;
+            const h = 15;
+            let cy = y;
+            for (let attempt = 0; attempt < 4; attempt++) {
+                const rect = { x1: x - w / 2, y1: cy - h + 3, x2: x + w / 2, y2: cy + 3 };
+                const collides = placedRects.some(r => !(rect.x2 < r.x1 || rect.x1 > r.x2 || rect.y2 < r.y1 || rect.y1 > r.y2));
+                if (!collides) {
+                    placedRects.push(rect);
+                    ctx.fillStyle = color;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(text, x, cy);
+                    return true;
+                }
+                cy += 15;
+            }
+            return false;
         }
 
         draw() {
@@ -395,57 +476,65 @@
             ctx.translate(this.width / 2 + this.panX, this.height / 2 + this.panY);
             ctx.scale(this.zoom, this.zoom);
 
-            const showSubTracks = this.zoom >= 1.35 || Boolean(this.expandedId);
-            const showSubSubTracks = this.zoom >= 2.15;
+            const hasFocused = Boolean(this.expandedId);
+            const showSubTracks = this.zoom >= 1.35 || hasFocused;
+            const showSubSubTracks = this.zoom >= 2.05 || Boolean(this.focusedSubTrackId);
             const rendered = [];
+            const placedLabels = [];
 
-            // Draw neural edges between Master Disciplines
-            for (let i = 0; i < this.disciplines.length; i++) {
-                const a = this.disciplines[i];
-                const b = this.disciplines[(i + 1) % this.disciplines.length];
-                const c = this.disciplines[(i + 3) % this.disciplines.length];
-                [b, c].forEach((target) => {
+            // Draw clean outer neural ring edges ONLY when no single discipline is focused
+            if (!hasFocused) {
+                for (let i = 0; i < this.disciplines.length; i++) {
+                    const a = this.disciplines[i];
+                    const b = this.disciplines[(i + 1) % this.disciplines.length];
                     ctx.beginPath();
                     ctx.moveTo(a.x, a.y);
-                    ctx.lineTo(target.x, target.y);
-                    ctx.strokeStyle = this.isDark ? 'rgba(56, 189, 248, 0.16)' : 'rgba(14, 165, 233, 0.2)';
+                    ctx.lineTo(b.x, b.y);
+                    ctx.strokeStyle = this.isDark ? 'rgba(56, 189, 248, 0.18)' : 'rgba(14, 165, 233, 0.22)';
                     ctx.lineWidth = 1.0 / this.zoom;
                     ctx.stroke();
-                });
+                }
             }
 
-            // Draw Master Discipline nodes + medium Sub-Tracks (1.35x+) + small Sub-Sub-Tracks (2.15x+)
+            // Draw Master Discipline nodes + radial Sub-Tracks + Sub-Sub-Tracks with collision avoidance
             for (const d of this.disciplines) {
-                const isExpanded = this.expandedId === d.id || (this.zoom >= 1.4 && (this.activeFaculty === 'all' || d.faculty === this.activeFaculty));
-                const dimmed = (this.activeFaculty !== 'all' && d.faculty !== this.activeFaculty) ||
+                const isExpanded = this.expandedId === d.id || (!hasFocused && this.zoom >= 1.4 && (this.activeFaculty === 'all' || d.faculty === this.activeFaculty));
+                const dimmed = (hasFocused && this.expandedId !== d.id) ||
+                    (this.activeFaculty !== 'all' && d.faculty !== this.activeFaculty) ||
                     (this.searchQuery && !d.name.toLowerCase().includes(this.searchQuery));
-                const alpha = dimmed ? 0.22 : 1;
+                const alpha = dimmed ? (hasFocused ? 0.1 : 0.22) : 1;
 
                 ctx.save();
                 ctx.globalAlpha = alpha;
 
                 if (showSubTracks && isExpanded && Array.isArray(d.subTracks)) {
+                    const count = d.subTracks.length;
                     d.subTracks.forEach((st, idx) => {
-                        const ang = Math.atan2(d.y, d.x) + (idx - (d.subTracks.length - 1) / 2) * 0.62;
-                        const sx = d.x + Math.cos(ang) * 92;
-                        const sy = d.y + Math.sin(ang) * 82;
+                        const ang = (idx / Math.max(1, count)) * Math.PI * 2 - Math.PI / 2;
+                        const orbitR = hasFocused ? 132 : 95;
+                        const sx = d.x + Math.cos(ang) * orbitR;
+                        const sy = d.y + Math.sin(ang) * (orbitR * 0.85);
+                        const subDimmed = this.focusedSubTrackId && this.focusedSubTrackId !== st.id;
+
+                        ctx.save();
+                        ctx.globalAlpha = subDimmed ? 0.22 : 1;
                         ctx.beginPath();
                         ctx.moveTo(d.x, d.y);
                         ctx.lineTo(sx, sy);
                         ctx.strokeStyle = d.color;
-                        ctx.lineWidth = 1.3 / this.zoom;
+                        ctx.lineWidth = 1.4 / this.zoom;
                         ctx.stroke();
 
-                        // Level 3: Sub-Sub-Track skill nodes when zoomed further (2.15x+)
-                        if (showSubSubTracks && Array.isArray(st.layers)) {
+                        // Level 3: Sub-Sub-Track skill nodes for focused subtrack or deep zoom
+                        if (showSubSubTracks && (!this.focusedSubTrackId || this.focusedSubTrackId === st.id) && Array.isArray(st.layers)) {
                             st.layers.slice(0, 3).forEach((topic, tidx) => {
-                                const tang = ang + (tidx - 1) * 0.48;
-                                const tx = sx + Math.cos(tang) * 52;
-                                const ty = sy + Math.sin(tang) * 46;
+                                const tang = ang + (tidx - 1) * 0.58;
+                                const tx = sx + Math.cos(tang) * 64;
+                                const ty = sy + Math.sin(tang) * 56;
                                 ctx.beginPath();
                                 ctx.moveTo(sx, sy);
                                 ctx.lineTo(tx, ty);
-                                ctx.strokeStyle = this.isDark ? 'rgba(148,163,184,0.35)' : 'rgba(100,116,139,0.35)';
+                                ctx.strokeStyle = this.isDark ? 'rgba(148,163,184,0.45)' : 'rgba(100,116,139,0.45)';
                                 ctx.lineWidth = 0.9 / this.zoom;
                                 ctx.stroke();
 
@@ -454,29 +543,34 @@
                                 ctx.fillStyle = d.color;
                                 ctx.fill();
 
-                                const shortTopic = String(topic).replace(/^Layer\s*\d+:\s*/i, '').split('->')[0].trim().slice(0, 22);
-                                ctx.fillStyle = this.isDark ? '#cbd5e1' : '#334155';
-                                ctx.font = `500 ${Math.max(7.5, 8.5 / Math.sqrt(this.zoom))}px Inter, sans-serif`;
-                                ctx.textAlign = 'center';
-                                ctx.fillText(shortTopic, tx, ty + 13);
+                                const shortTopic = String(topic).replace(/^Layer\s*\d+:\s*/i, '').split('->')[0].trim().slice(0, 20);
+                                this.drawNonOverlappingLabel(
+                                    ctx, shortTopic, tx, ty + 14,
+                                    `500 ${Math.max(7.5, 8.5 / Math.sqrt(this.zoom))}px Inter, sans-serif`,
+                                    this.isDark ? '#cbd5e1' : '#334155',
+                                    placedLabels
+                                );
                             });
                         }
 
                         // Medium Sub-Track circle (NO numbers inside)
                         ctx.beginPath();
-                        ctx.arc(sx, sy, 9, 0, Math.PI * 2);
-                        ctx.fillStyle = this.isDark ? '#0f172a' : '#ffffff';
+                        ctx.arc(sx, sy, 9.5, 0, Math.PI * 2);
+                        ctx.fillStyle = this.focusedSubTrackId === st.id ? d.color : (this.isDark ? '#0f172a' : '#ffffff');
                         ctx.fill();
                         ctx.strokeStyle = d.color;
                         ctx.lineWidth = 2 / this.zoom;
                         ctx.stroke();
 
-                        ctx.fillStyle = this.isDark ? '#e2e8f0' : '#0f172a';
-                        ctx.font = `600 ${Math.max(8.5, 9.5 / Math.sqrt(this.zoom))}px Inter, sans-serif`;
-                        ctx.textAlign = 'center';
-                        ctx.fillText(st.name, sx, sy + 19);
+                        this.drawNonOverlappingLabel(
+                            ctx, st.name, sx, sy + 20,
+                            `600 ${Math.max(8.5, 9.5 / Math.sqrt(this.zoom))}px Inter, sans-serif`,
+                            this.isDark ? '#e2e8f0' : '#0f172a',
+                            placedLabels
+                        );
 
-                        rendered.push({ ...st, kind: 'subtrack', x: sx, y: sy, r: 10, color: d.color });
+                        rendered.push({ ...st, parentId: d.id, kind: 'subtrack', x: sx, y: sy, r: 11, color: d.color });
+                        ctx.restore();
                     });
                 }
 
@@ -494,16 +588,19 @@
                 ctx.lineWidth = (isHover ? 3 : 2) / this.zoom;
                 ctx.stroke();
 
-                // Inner neural core dot
                 ctx.beginPath();
                 ctx.arc(d.x, d.y, 4.5, 0, Math.PI * 2);
                 ctx.fillStyle = isExpanded ? '#ffffff' : d.color;
                 ctx.fill();
 
-                ctx.fillStyle = this.isDark ? '#f8fafc' : '#0f172a';
-                ctx.font = `700 10.5px Inter, sans-serif`;
-                ctx.textAlign = 'center';
-                ctx.fillText(d.name, d.x, d.y + nodeR + 15);
+                if (!dimmed || !hasFocused) {
+                    this.drawNonOverlappingLabel(
+                        ctx, d.name, d.x, d.y + nodeR + 15,
+                        `700 10.5px Inter, sans-serif`,
+                        this.isDark ? '#f8fafc' : '#0f172a',
+                        placedLabels
+                    );
+                }
 
                 rendered.push({ ...d, kind: 'discipline', r: nodeR });
                 ctx.restore();

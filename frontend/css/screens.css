@@ -1595,3 +1595,78 @@
   font-size: 0.7rem;
   color: var(--color-muted-foreground);
 }
+
+/* Sprint 14: Clean Branded Card Covers (No Stretched Logos) & 3-Block Flip Back */
+.hyt-card-clean-cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.9rem 1rem;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(99, 102, 241, 0.08));
+  border-bottom: 1px solid var(--color-border);
+}
+[data-theme="dark"] .hyt-card-clean-cover {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(30, 41, 59, 0.65));
+}
+.hyt-clean-cover-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-foreground);
+}
+.hyt-clean-cover-track {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  color: var(--color-primary);
+}
+.hyt-back-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin: 0.5rem 0 auto;
+}
+.hyt-back-block {
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  font-size: 0.8rem;
+}
+.hyt-back-block strong {
+  display: block;
+  font-size: 0.73rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-primary);
+  margin-bottom: 0.2rem;
+}
+.hyt-back-bullets {
+  margin: 0;
+  padding-left: 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.hyt-pagination-bar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 0.75rem; margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--color-border);
+}
+.hyt-page-info { font-size: 0.84rem; color: var(--color-muted-foreground); font-weight: 600; }
+.hyt-page-btns { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+.hyt-page-btn {
+  min-width: 34px; height: 34px; padding: 0 0.6rem; border-radius: 8px;
+  border: 1px solid var(--color-border); background: var(--color-card);
+  color: var(--color-foreground); font-size: 0.84rem; font-weight: 700; cursor: pointer;
+}
+.hyt-page-btn.active { background: var(--color-primary); border-color: var(--color-primary); color: #ffffff; }
+.hyt-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.hyt-page-ellipsis { padding: 0 0.25rem; color: var(--color-muted-foreground); }

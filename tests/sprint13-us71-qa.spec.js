@@ -82,9 +82,9 @@ function startStaticServer() {
             const dockLogo = await page.locator('img[src*="favicon.svg"]').first().getAttribute('src');
             assert(dockLogo && dockLogo.includes('favicon.svg'), 'Admin workspace must preserve official favicon.svg');
 
-            // Overview Pending Review + Recent Admin Activity (no megaphone card)
+            // Overview Needs your attention + Recent admin activity (no megaphone card)
             const overviewText = await page.locator('[data-ws-section="overview"]').innerText();
-            assert(overviewText.includes('Pending Review') && overviewText.includes('Recent Admin Activity'), 'Admin Overview missing Pending Review or Recent Admin Activity');
+            assert(overviewText.includes('Needs your attention') && overviewText.toLowerCase().includes('recent admin activity'), 'Admin Overview missing Needs your attention or Recent admin activity');
             assert(!overviewText.includes('Keep up the great work'), 'AI-slop megaphone card must not exist');
 
             // Unified Catalog & Providers (no separate providers dock item)
@@ -103,12 +103,12 @@ function startStaticServer() {
             const syncMsg = await page.locator('#admin-sync-status').innerText();
             assert(syncMsg.toLowerCase().includes('sync'), `Sync status did not update: ${syncMsg}`);
 
-            // Sidebar Mode starts expanded and toggles to compact
-            assert(await page.evaluate(() => document.body.classList.contains('hyt-sidebar-expanded')), 'Sidebar should default to expanded');
+            // Sidebar Mode starts compact and toggles to expanded
+            assert(await page.evaluate(() => document.body.classList.contains('hyt-sidebar-compact')), 'Sidebar should default to compact');
             await page.locator('#hyt-side-dock .hyt-dock-btn[data-section="settings"]').click();
-            await page.selectOption('#admin-pref-sidebar', 'compact');
+            await page.selectOption('#admin-pref-sidebar', 'expanded');
             await page.waitForTimeout(200);
-            assert(!(await page.evaluate(() => document.body.classList.contains('hyt-sidebar-expanded'))), 'Sidebar should switch to compact mode');
+            assert(await page.evaluate(() => document.body.classList.contains('hyt-sidebar-expanded')), 'Sidebar should switch to expanded mode');
 
             await ctx.close();
             console.log('PASS [2/4]: Admin Executive Overview, Unified Catalog+Providers+K8s Health, and Sidebar modes verified.');
