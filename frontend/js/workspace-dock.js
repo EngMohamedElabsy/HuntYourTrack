@@ -162,8 +162,11 @@
 
         const UI_PREFS_KEY = 'hyt_ui_prefs_v1';
         const DEFAULT_UI_PREFS = {
-            sidebarMode: 'expanded',
+            sidebarMode: 'compact',
+            liquidGlass: false,
+            accentColor: 'blue',
             compactDensity: false,
+            reducedMotion: false,
             notifyFollows: true,
             notifyOpps: true,
             notifyMessages: true
@@ -186,9 +189,12 @@
             },
             apply() {
                 const prefs = this.get();
-                document.body.classList.toggle('hyt-sidebar-expanded', prefs.sidebarMode !== 'compact');
-                document.body.classList.toggle('hyt-sidebar-compact', prefs.sidebarMode === 'compact');
+                document.body.classList.toggle('hyt-sidebar-expanded', prefs.sidebarMode === 'expanded');
+                document.body.classList.toggle('hyt-sidebar-compact', prefs.sidebarMode !== 'expanded');
+                document.body.classList.toggle('hyt-liquid-glass', Boolean(prefs.liquidGlass));
                 document.body.classList.toggle('hyt-compact-density', Boolean(prefs.compactDensity));
+                document.body.classList.toggle('hyt-reduced-motion', Boolean(prefs.reducedMotion));
+                document.documentElement.setAttribute('data-accent', prefs.accentColor || 'blue');
             }
         };
         window.HYT_UI_PREFS.apply();
