@@ -41,7 +41,6 @@
                 <div class="hyt-topbar-search-wrap" id="nav-search-bar">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.65;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                     <input id="hyt-topbar-search-input" type="search" placeholder="Search internships, companies, or tracks..." autocomplete="off" aria-label="Search internships, companies, or tracks">
-                    <kbd class="nav-search-kbd">Ctrl K</kbd>
                     <div id="hyt-topbar-search-dropdown" class="hyt-search-dropdown" hidden></div>
                 </div>
                 <a href="profile.html" class="nav-util-btn nav-icon-only-btn" aria-label="Saved Favorites" title="Saved Favorites">
@@ -231,8 +230,7 @@
                     window.HYT_TOPBAR_SEARCH.mount({
                         inputId: 'hyt-topbar-search-input',
                         dropdownId: 'hyt-topbar-search-dropdown',
-                        onInput: () => applyOppFilters(1),
-                        onSubmit: () => applyOppFilters(1)
+                        onInput: () => applyOppFilters(1)
                     });
                 }
                 if (window.hytOpportunities && typeof window.hytOpportunities.syncFromBackend === 'function') {
