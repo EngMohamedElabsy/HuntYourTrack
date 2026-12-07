@@ -38,6 +38,12 @@
             </ul>
 
             <div class="nav-cta-group">
+                <div class="hyt-topbar-search-wrap" id="nav-search-bar">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.65;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input id="hyt-topbar-search-input" type="search" placeholder="Search courses, tracks, or internships..." autocomplete="off" aria-label="Search courses, tracks, or internships">
+                    <kbd class="nav-search-kbd">Ctrl K</kbd>
+                    <div id="hyt-topbar-search-dropdown" class="hyt-search-dropdown" hidden></div>
+                </div>
                 <a href="profile.html" id="hyt-fav-nav-btn" class="nav-util-btn nav-icon-only-btn" aria-label="Saved Favorites" title="Saved Favorites">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
                 </a>
@@ -54,7 +60,7 @@
     <main class="details-shell">
         <div style="margin-bottom: 1rem; font-size: 0.86rem; color: var(--color-muted-foreground);">
             <a href="../index.html" style="color: inherit; text-decoration: none;">Home</a> /
-            <a href="explore.html" style="color: inherit; text-decoration: none;">Explore</a> /
+            <a href="courses.html" style="color: inherit; text-decoration: none;">Courses</a> /
             <span id="details-breadcrumb" style="color: var(--color-foreground); font-weight: 600;">Details</span>
         </div>
 
@@ -69,9 +75,9 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
             <span>Home</span>
         </a>
-        <a href="explore.html" class="mobile-bottom-link active">
+        <a href="courses.html" class="mobile-bottom-link active">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <span>Explore</span>
+            <span>Courses</span>
         </a>
         <a href="student.html" class="mobile-bottom-link">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
@@ -83,6 +89,7 @@
         </a>
     </nav>
 
+    <script src="../js/api.js"></script>
     <script src="../js/i18n.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/opportunities.js"></script>
@@ -278,6 +285,12 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             if (window.HYT_CATALOG) window.HYT_CATALOG.renderHeaderAuth('subpage-auth-actions');
+            if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
+                window.HYT_TOPBAR_SEARCH.mount({
+                    inputId: 'hyt-topbar-search-input',
+                    dropdownId: 'hyt-topbar-search-dropdown'
+                });
+            }
             await renderDetailsPage();
         });
     </script>
