@@ -6,6 +6,8 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const PROVIDERS_FILE = path.join(ROOT, 'database', 'registry', 'providers', 'providers.json');
 const REPORTS_FILE = path.join(ROOT, 'database', 'registry', 'reports.json');
 const MESSAGES_FILE = path.join(ROOT, 'database', 'registry', 'messages.json');
+const FOLLOWS_FILE = path.join(ROOT, 'database', 'registry', 'follows.json');
+const NOTIFICATIONS_FILE = path.join(ROOT, 'database', 'registry', 'notifications.json');
 
 function readJson(filePath, fallback) {
     try {
@@ -171,6 +173,92 @@ function registryRoutes(req, res, pathname, query, body) {
         });
         writeJson(MESSAGES_FILE, chats);
         sendJSON(res, 201, { success: true, thread });
+        return true;
+    }
+
+    // Follows API (Students <-> Employers & Providers)
+    if (pathname === '/api/v1/follows' && req.method === 'GET') {
+        const follows = readJson(FOLLOWS_FILE, []);
+        const list = query.email
+            ? follows.filter(f => String(f.userEmail || '').toLowerCase() === String(query.email).toLowerCase())
+            : follows;
+        sendJSON(res, 200, { total: list.length, follows: list });
+        return true;
+    }
+
+    if (pathname === '/api/v1/follows' && req.method === 'POST') {
+        const payload = parseBody(body);
+        const follows = readJson(FOLLOWS_FILE, []);
+        const email = String(payload.userEmail || 'student@huntyourtrack.io').toLowerCase();
+        const target = String(payload.target || '').trim();
+        const idx = follows.findIndex(f => String(f.userEmail || '').toLowerCase() === email && String(f.target || '').toLowerCase() === target.toLowerCase());
+        let following = false;
+        if (idx >= 0) {
+            follows.splice(idx, 1);
+            following = false;
+        } else if (target) {
+            follows.unshift({ userEmail: email, userName: payload.userName || 'Student', target, targetType: payload.targetType || 'provider', at: new Date().toISOString() });
+            following = true;
+            const notifs = readJson(NOTIFICATIONS_FILE, []);
+            notifs.unshift({
+                id: `notif-${Date.now()}`,
+                targetEmail: email,
+                targetRole: 'student',
+                title: `Following ${target}`,
+                body: `You will be notified when ${target} posts new courses or internships.`,
+                read: false,
+                createdAt: new Date().toISOString()
+            });
+            notifs.unshift({
+                id: `notif-emp-${Date.now()}`,
+                targetRole: 'employer',
+                targetOrg: target,
+                title: 'New Follower',
+                body: `${payload.userName || 'A student'} started following ${target}.`,
+                read: false,
+                createdAt: new Date().toISOString()
+            });
+            writeJson(NOTIFICATIONS_FILE, notifs.slice(0, 200));
+        }
+        writeJson(FOLLOWS_FILE, follows);
+        const followersCount = follows.filter(f => String(f.target || '').toLowerCase() === target.toLowerCase()).length;
+        sendJSON(res, 200, { success: true, following, followersCount, target });
+        return true;
+    }
+
+    // Notifications API
+    if (pathname === '/api/v1/notifications' && req.method === 'GET') {
+        const notifs = readJson(NOTIFICATIONS_FILE, []);
+        const role = String(query.role || '').toLowerCase();
+        const email = String(query.email || '').toLowerCase();
+        const list = notifs.filter(n => (!role || n.targetRole === role) && (!n.targetEmail || !email || n.targetEmail === email));
+        sendJSON(res, 200, { total: list.length, unread: list.filter(n => !n.read).length, notifications: list });
+        return true;
+    }
+
+    if (pathname === '/api/v1/notifications/read-all' && req.method === 'POST') {
+        const payload = parseBody(body);
+        const notifs = readJson(NOTIFICATIONS_FILE, []);
+        const role = String(payload.role || '').toLowerCase();
+        notifs.forEach(n => {
+            if (!role || n.targetRole === role) n.read = true;
+        });
+        writeJson(NOTIFICATIONS_FILE, notifs);
+        sendJSON(res, 200, { success: true });
+        return true;
+    }
+
+    // Admin K8s / Ingestion Sync Trigger
+    if (pathname === '/api/v1/admin/sync' && req.method === 'POST') {
+        const reg = readJson(PROVIDERS_FILE, { total: 0, providers: [] });
+        const activeCount = (reg.providers || []).filter(p => p.status !== 'paused').length;
+        sendJSON(res, 200, {
+            success: true,
+            status: 'synced',
+            activeProviders: activeCount,
+            lastSyncAt: new Date().toISOString(),
+            message: `Queued sync across ${activeCount} active providers.`
+        });
         return true;
     }
 
