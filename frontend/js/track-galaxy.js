@@ -280,14 +280,14 @@
                     </div>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0.85rem;">
                         ${subs.map((st, idx) => {
-                            const topics = (st.layers && st.layers.length >= 3) ? st.layers : defaultTopics.slice(0, 3).map((t, i) => `Layer ${i + 1}: ${t}`);
+                            const topics = (st.layers && st.layers.length >= 3) ? st.layers : defaultTopics.slice(0, 3);
                             return `
                                 <div class="roadmap-phase-card" style="padding:0.9rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
                                     <div style="font-weight:700;font-size:0.95rem;margin-bottom:0.55rem;color:${disc.color};">Phase ${idx + 1}: ${st.name}</div>
                                     <div style="display:flex;flex-direction:column;gap:0.4rem;">
                                         ${topics.map(l => `
                                             <div class="roadmap-node-card" onclick="this.classList.toggle('completed')" style="padding:0.45rem 0.6rem;border-radius:8px;border:1px solid var(--color-border);font-size:0.8rem;cursor:pointer;">
-                                                ${l}
+                                                ${String(l).replace(/^Layer\s*\d+:\s*/i, '')}
                                             </div>
                                         `).join('')}
                                     </div>
@@ -395,7 +395,8 @@
             ctx.translate(this.width / 2 + this.panX, this.height / 2 + this.panY);
             ctx.scale(this.zoom, this.zoom);
 
-            const showDetails = this.zoom >= 1.32 || Boolean(this.expandedId);
+            const showSubTracks = this.zoom >= 1.35 || Boolean(this.expandedId);
+            const showSubSubTracks = this.zoom >= 2.15;
             const rendered = [];
 
             // Draw neural edges between Master Disciplines
@@ -407,34 +408,61 @@
                     ctx.beginPath();
                     ctx.moveTo(a.x, a.y);
                     ctx.lineTo(target.x, target.y);
-                    ctx.strokeStyle = this.isDark ? 'rgba(56, 189, 248, 0.18)' : 'rgba(14, 165, 233, 0.22)';
-                    ctx.lineWidth = 1.1 / this.zoom;
+                    ctx.strokeStyle = this.isDark ? 'rgba(56, 189, 248, 0.16)' : 'rgba(14, 165, 233, 0.2)';
+                    ctx.lineWidth = 1.0 / this.zoom;
                     ctx.stroke();
                 });
             }
 
-            // Draw Master Discipline nodes + expanded Sub-Tracks & Layers on Semantic Zoom
+            // Draw Master Discipline nodes + medium Sub-Tracks (1.35x+) + small Sub-Sub-Tracks (2.15x+)
             for (const d of this.disciplines) {
-                const isExpanded = this.expandedId === d.id || (this.zoom >= 1.45 && (this.activeFaculty === 'all' || d.faculty === this.activeFaculty));
+                const isExpanded = this.expandedId === d.id || (this.zoom >= 1.4 && (this.activeFaculty === 'all' || d.faculty === this.activeFaculty));
                 const dimmed = (this.activeFaculty !== 'all' && d.faculty !== this.activeFaculty) ||
                     (this.searchQuery && !d.name.toLowerCase().includes(this.searchQuery));
-                const alpha = dimmed ? 0.25 : 1;
+                const alpha = dimmed ? 0.22 : 1;
 
                 ctx.save();
                 ctx.globalAlpha = alpha;
 
-                if (showDetails && isExpanded && Array.isArray(d.subTracks)) {
+                if (showSubTracks && isExpanded && Array.isArray(d.subTracks)) {
                     d.subTracks.forEach((st, idx) => {
-                        const ang = Math.atan2(d.y, d.x) + (idx - (d.subTracks.length - 1) / 2) * 0.52;
-                        const sx = d.x + Math.cos(ang) * 86;
-                        const sy = d.y + Math.sin(ang) * 76;
+                        const ang = Math.atan2(d.y, d.x) + (idx - (d.subTracks.length - 1) / 2) * 0.62;
+                        const sx = d.x + Math.cos(ang) * 92;
+                        const sy = d.y + Math.sin(ang) * 82;
                         ctx.beginPath();
                         ctx.moveTo(d.x, d.y);
                         ctx.lineTo(sx, sy);
                         ctx.strokeStyle = d.color;
-                        ctx.lineWidth = 1.4 / this.zoom;
+                        ctx.lineWidth = 1.3 / this.zoom;
                         ctx.stroke();
 
+                        // Level 3: Sub-Sub-Track skill nodes when zoomed further (2.15x+)
+                        if (showSubSubTracks && Array.isArray(st.layers)) {
+                            st.layers.slice(0, 3).forEach((topic, tidx) => {
+                                const tang = ang + (tidx - 1) * 0.48;
+                                const tx = sx + Math.cos(tang) * 52;
+                                const ty = sy + Math.sin(tang) * 46;
+                                ctx.beginPath();
+                                ctx.moveTo(sx, sy);
+                                ctx.lineTo(tx, ty);
+                                ctx.strokeStyle = this.isDark ? 'rgba(148,163,184,0.35)' : 'rgba(100,116,139,0.35)';
+                                ctx.lineWidth = 0.9 / this.zoom;
+                                ctx.stroke();
+
+                                ctx.beginPath();
+                                ctx.arc(tx, ty, 5, 0, Math.PI * 2);
+                                ctx.fillStyle = d.color;
+                                ctx.fill();
+
+                                const shortTopic = String(topic).replace(/^Layer\s*\d+:\s*/i, '').split('->')[0].trim().slice(0, 22);
+                                ctx.fillStyle = this.isDark ? '#cbd5e1' : '#334155';
+                                ctx.font = `500 ${Math.max(7.5, 8.5 / Math.sqrt(this.zoom))}px Inter, sans-serif`;
+                                ctx.textAlign = 'center';
+                                ctx.fillText(shortTopic, tx, ty + 13);
+                            });
+                        }
+
+                        // Medium Sub-Track circle (NO numbers inside)
                         ctx.beginPath();
                         ctx.arc(sx, sy, 9, 0, Math.PI * 2);
                         ctx.fillStyle = this.isDark ? '#0f172a' : '#ffffff';
@@ -444,34 +472,40 @@
                         ctx.stroke();
 
                         ctx.fillStyle = this.isDark ? '#e2e8f0' : '#0f172a';
-                        ctx.font = `600 ${Math.max(9, 10 / Math.sqrt(this.zoom))}px Inter, sans-serif`;
+                        ctx.font = `600 ${Math.max(8.5, 9.5 / Math.sqrt(this.zoom))}px Inter, sans-serif`;
                         ctx.textAlign = 'center';
-                        ctx.fillText(st.name, sx, sy + 18);
+                        ctx.fillText(st.name, sx, sy + 19);
 
                         rendered.push({ ...st, kind: 'subtrack', x: sx, y: sy, r: 10, color: d.color });
                     });
                 }
 
-                // Master Discipline Node
+                // Large Master Discipline Node (Clean glowing circle — ZERO numbers inside)
                 const isHover = this.hoverId === d.id;
+                const nodeR = 16;
                 ctx.beginPath();
-                ctx.arc(d.x, d.y, isHover ? d.r + 3 : d.r, 0, Math.PI * 2);
+                ctx.arc(d.x, d.y, isHover ? nodeR + 3 : nodeR, 0, Math.PI * 2);
                 ctx.fillStyle = isExpanded ? d.color : (this.isDark ? '#131b2e' : '#ffffff');
+                ctx.shadowColor = d.color;
+                ctx.shadowBlur = isHover || isExpanded ? 16 : 8;
                 ctx.fill();
+                ctx.shadowBlur = 0;
                 ctx.strokeStyle = d.color;
                 ctx.lineWidth = (isHover ? 3 : 2) / this.zoom;
                 ctx.stroke();
 
-                ctx.fillStyle = isExpanded ? '#ffffff' : (this.isDark ? '#f8fafc' : '#0f172a');
-                ctx.font = `700 10px Inter, sans-serif`;
-                ctx.textAlign = 'center';
-                ctx.fillText(String(d.trackCount), d.x, d.y + 3.5);
+                // Inner neural core dot
+                ctx.beginPath();
+                ctx.arc(d.x, d.y, 4.5, 0, Math.PI * 2);
+                ctx.fillStyle = isExpanded ? '#ffffff' : d.color;
+                ctx.fill();
 
                 ctx.fillStyle = this.isDark ? '#f8fafc' : '#0f172a';
-                ctx.font = `700 11px Inter, sans-serif`;
-                ctx.fillText(d.name, d.x, d.y + d.r + 14);
+                ctx.font = `700 10.5px Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.fillText(d.name, d.x, d.y + nodeR + 15);
 
-                rendered.push({ ...d, kind: 'discipline' });
+                rendered.push({ ...d, kind: 'discipline', r: nodeR });
                 ctx.restore();
             }
 
@@ -480,9 +514,11 @@
 
             const lodEl = document.getElementById('hyt-galaxy-lod');
             if (lodEl) {
-                lodEl.textContent = showDetails
-                    ? `Zoom ${this.zoom.toFixed(1)}x · Sub-Tracks & Learning Layers`
-                    : `Zoom ${this.zoom.toFixed(1)}x · Master Disciplines (Click or Scroll to Zoom)`;
+                lodEl.textContent = showSubSubTracks
+                    ? `Zoom ${this.zoom.toFixed(1)}x · Skill & Sub-Sub-Track Nodes`
+                    : (showSubTracks
+                        ? `Zoom ${this.zoom.toFixed(1)}x · Sub-Tracks Expanded`
+                        : `Zoom ${this.zoom.toFixed(1)}x · Master Disciplines`);
             }
         }
 

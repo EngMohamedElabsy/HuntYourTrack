@@ -508,7 +508,17 @@
                             avatarHtml = `<img src="${escapeHtml(savedAvatar)}" alt="${escapeHtml(shortName)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
                         }
                     } catch (e) {}
+                    const bellHtml = `
+                        <div class="hyt-notif-wrap" style="position:relative;display:inline-flex;">
+                            <button type="button" class="nav-util-btn nav-icon-only-btn hyt-notif-bell-btn" aria-label="Notifications" title="Notifications" onclick="window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.toggleDropdown(this)">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                                <span class="hyt-notif-badge" style="display:none;">0</span>
+                            </button>
+                            <div class="hyt-notif-dropdown" hidden></div>
+                        </div>
+                    `;
                     box.innerHTML = `
+                        ${bellHtml}
                         <a href="${dashPage}" class="nav-user-pill hyt-auth-user-pill" title="Open ${escapeHtml(role)} dashboard" style="display:inline-flex;align-items:center;gap:0.45rem;padding:0.28rem 0.7rem 0.28rem 0.32rem;border-radius:999px;border:1px solid var(--color-border);background:var(--color-card);color:var(--color-foreground);text-decoration:none;font-size:0.83rem;font-weight:600;">
                             <span class="user-avatar-circle" style="width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--color-primary);color:#fff;font-size:0.74rem;font-weight:700;overflow:hidden;flex-shrink:0;">${avatarHtml}</span>
                             <span>${escapeHtml(shortName)}</span>
@@ -517,6 +527,7 @@
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                         </button>
                     `;
+                    if (window.HYT_NOTIFICATIONS) window.HYT_NOTIFICATIONS.refreshBadges();
                 } else {
                     box.innerHTML = `<a href="${prefix}pages/auth.html" class="btn btn-primary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">Sign In</a>`;
                 }
@@ -638,6 +649,7 @@
                         <div class="hyt-card-org-row">
                             ${renderLogoBox(provider, item.platform, 24)}
                             <span class="hyt-card-org-name">${escapeHtml(attribution)}</span>
+                            <button type="button" class="hyt-follow-btn ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>
                             <button type="button" class="hyt-flip-trigger" title="Flip card for details" aria-label="Flip card for details" onclick="window.HYT_CARDS.toggleFlip(this)">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
                             </button>
@@ -1251,6 +1263,165 @@
                     }, 520);
                 }, 1100);
             }
+        }
+    };
+
+    // Global Follow System (Students <-> Employers & Providers) + Topbar Notifications Bell
+    const FOLLOWS_KEY = 'hyt_follows_v1';
+    const NOTIFS_KEY = 'hyt_notifications_v1';
+
+    window.HYT_FOLLOWS = {
+        getAll() {
+            return safeReadJson(FOLLOWS_KEY, []);
+        },
+        isFollowing(targetName) {
+            const t = String(targetName || '').trim().toLowerCase();
+            if (!t) return false;
+            const user = getCurrentUser();
+            const email = (user && user.email ? user.email : 'guest').toLowerCase();
+            return this.getAll().some(f => f.userEmail === email && f.target.toLowerCase() === t);
+        },
+        getFollowersCount(targetName) {
+            const t = String(targetName || '').trim().toLowerCase();
+            if (!t) return this.getAll().length;
+            return this.getAll().filter(f => f.target.toLowerCase() === t).length;
+        },
+        toggle(targetName, targetType = 'provider', btn) {
+            const user = getCurrentUser();
+            const email = (user && user.email ? user.email : 'guest').toLowerCase();
+            const userName = (user && user.name) || 'Student Explorer';
+            const clean = String(targetName || '').trim();
+            if (!clean) return false;
+            const list = this.getAll();
+            const idx = list.findIndex(f => f.userEmail === email && f.target.toLowerCase() === clean.toLowerCase());
+            let following = false;
+            if (idx >= 0) {
+                list.splice(idx, 1);
+                following = false;
+            } else {
+                list.unshift({ userEmail: email, userName, target: clean, targetType, at: new Date().toISOString() });
+                following = true;
+                if (window.HYT_NOTIFICATIONS) {
+                    window.HYT_NOTIFICATIONS.push({
+                        targetRole: 'student',
+                        targetEmail: email,
+                        title: `Following ${clean}`,
+                        body: `You will receive alerts when ${clean} publishes new opportunities.`
+                    });
+                    window.HYT_NOTIFICATIONS.push({
+                        targetRole: 'employer',
+                        targetOrg: clean,
+                        title: 'New Follower',
+                        body: `${userName} started following ${clean}.`
+                    });
+                }
+            }
+            safeWriteJson(FOLLOWS_KEY, list);
+            document.querySelectorAll('.hyt-follow-btn').forEach(b => {
+                if ((b.getAttribute('data-follow-target') || '').toLowerCase() === clean.toLowerCase()) {
+                    b.classList.toggle('is-following', following);
+                    b.textContent = following ? 'Following ✓' : '+ Follow';
+                }
+            });
+            fetch('http://localhost:3000/api/v1/follows', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userEmail: email, userName, target: clean, targetType })
+            }).catch(() => {});
+            return following;
+        }
+    };
+
+    window.HYT_NOTIFICATIONS = {
+        getAll() {
+            return safeReadJson(NOTIFS_KEY, []);
+        },
+        getForCurrentUser() {
+            const user = getCurrentUser();
+            const role = (user && user.role ? user.role : 'student').toLowerCase();
+            const email = (user && user.email ? user.email : '').toLowerCase();
+            return this.getAll().filter(n => (!n.targetRole || n.targetRole === role) && (!n.targetEmail || !email || n.targetEmail === email));
+        },
+        push(item) {
+            const list = this.getAll();
+            list.unshift({
+                id: 'notif-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                targetRole: item.targetRole || 'student',
+                targetEmail: item.targetEmail || '',
+                targetOrg: item.targetOrg || '',
+                title: item.title || 'Update',
+                body: item.body || '',
+                read: false,
+                createdAt: new Date().toISOString()
+            });
+            safeWriteJson(NOTIFS_KEY, list.slice(0, 120));
+            this.refreshBadges();
+        },
+        markAllRead() {
+            const user = getCurrentUser();
+            const role = (user && user.role ? user.role : 'student').toLowerCase();
+            const list = this.getAll();
+            list.forEach(n => {
+                if (!n.targetRole || n.targetRole === role) n.read = true;
+            });
+            safeWriteJson(NOTIFS_KEY, list);
+            this.refreshBadges();
+            fetch('http://localhost:3000/api/v1/notifications/read-all', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ role })
+            }).catch(() => {});
+        },
+        refreshBadges() {
+            const unread = this.getForCurrentUser().filter(n => !n.read).length;
+            document.querySelectorAll('.hyt-notif-badge').forEach(badge => {
+                badge.textContent = unread > 9 ? '9+' : String(unread);
+                badge.style.display = unread > 0 ? 'inline-flex' : 'none';
+            });
+        },
+        toggleDropdown(btn) {
+            const wrap = btn && btn.closest('.hyt-notif-wrap');
+            const dd = wrap && wrap.querySelector('.hyt-notif-dropdown');
+            if (!dd) return;
+            const willOpen = dd.hidden;
+            document.querySelectorAll('.hyt-notif-dropdown').forEach(el => { el.hidden = true; });
+            if (!willOpen) return;
+            const items = this.getForCurrentUser().slice(0, 12);
+            dd.innerHTML = `
+                <div class="hyt-nd-header">
+                    <span>Notifications (${items.filter(i => !i.read).length})</span>
+                    <button type="button" class="hyt-sd-clear-btn" onclick="window.HYT_NOTIFICATIONS.markAllRead(); window.HYT_NOTIFICATIONS.renderDropdown(this.closest('.hyt-notif-dropdown'));">Mark all as read</button>
+                </div>
+                <div class="hyt-nd-list">
+                    ${items.length ? items.map(n => `
+                        <div class="hyt-nd-item ${n.read ? 'is-read' : 'is-unread'}">
+                            <strong>${escapeHtml(n.title)}</strong>
+                            <p>${escapeHtml(n.body)}</p>
+                            <small>${new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
+                        </div>
+                    `).join('') : '<div class="hyt-sd-empty">You are all caught up!</div>'}
+                </div>
+            `;
+            dd.hidden = false;
+        },
+        renderDropdown(dd) {
+            if (!dd) return;
+            const items = this.getForCurrentUser().slice(0, 12);
+            dd.innerHTML = `
+                <div class="hyt-nd-header">
+                    <span>Notifications (${items.filter(i => !i.read).length})</span>
+                    <button type="button" class="hyt-sd-clear-btn" onclick="window.HYT_NOTIFICATIONS.markAllRead(); window.HYT_NOTIFICATIONS.renderDropdown(this.closest('.hyt-notif-dropdown'));">Mark all as read</button>
+                </div>
+                <div class="hyt-nd-list">
+                    ${items.length ? items.map(n => `
+                        <div class="hyt-nd-item ${n.read ? 'is-read' : 'is-unread'}">
+                            <strong>${escapeHtml(n.title)}</strong>
+                            <p>${escapeHtml(n.body)}</p>
+                            <small>${new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
+                        </div>
+                    `).join('') : '<div class="hyt-sd-empty">You are all caught up!</div>'}
+                </div>
+            `;
         }
     };
 
