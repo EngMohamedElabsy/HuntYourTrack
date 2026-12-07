@@ -45,7 +45,7 @@
 
                     <form id="hyt-ws-search-form" class="hyt-ws-search-form hyt-topbar-search-wrap" role="search">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.6;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                        <input id="hyt-ws-search-input" type="search" placeholder="Search courses, tracks, or skills... Ctrl K" autocomplete="off">
+                        <input id="hyt-ws-search-input" type="search" placeholder="Search courses, tracks, or skills..." autocomplete="off">
                         <div id="hyt-ws-search-dropdown" class="hyt-search-dropdown" hidden></div>
                     </form>
 
