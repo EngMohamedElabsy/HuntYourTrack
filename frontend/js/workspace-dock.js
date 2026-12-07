@@ -59,9 +59,16 @@
     function initWorkspace(config = {}) {
         const dockEl = document.getElementById('hyt-side-dock');
         const items = Array.isArray(config.items) ? config.items : [];
-        let activeId = config.defaultSection || (items[0] && items[0].id) || 'overview';
+        const validIds = new Set(items.map(i => i.id));
+        const initialHash = String(window.location.hash || '').replace(/^#/, '');
+        let activeId = validIds.has(initialHash)
+            ? initialHash
+            : (config.defaultSection || (items[0] && items[0].id) || 'overview');
 
-        function selectSection(sectionId) {
+        function selectSection(sectionId, opts = {}) {
+            if (!validIds.has(sectionId) && items.length > 0) {
+                sectionId = config.defaultSection || items[0].id;
+            }
             activeId = sectionId;
             if (dockEl) {
                 dockEl.querySelectorAll('.hyt-dock-btn').forEach((btn) => {
@@ -71,10 +78,24 @@
             document.querySelectorAll('.hyt-ws-section').forEach((sec) => {
                 sec.classList.toggle('active', sec.getAttribute('data-ws-section') === sectionId);
             });
+            if (opts.updateHash !== false && window.location.hash !== `#${sectionId}`) {
+                if (window.history && typeof window.history.pushState === 'function' && !opts.replace) {
+                    window.history.pushState(null, '', `#${sectionId}`);
+                } else {
+                    window.location.hash = sectionId;
+                }
+            }
             if (typeof config.onSelect === 'function') {
                 config.onSelect(sectionId);
             }
         }
+
+        window.addEventListener('hashchange', () => {
+            const nextId = String(window.location.hash || '').replace(/^#/, '');
+            if (validIds.has(nextId) && nextId !== activeId) {
+                selectSection(nextId, { updateHash: false });
+            }
+        });
 
         if (dockEl && items.length > 0) {
             dockEl.innerHTML = items.map((item) => `
@@ -89,21 +110,31 @@
             `).join('');
         }
 
-        // Wire Global Workspace Search (Enter -> pages/search.html?q=...)
+        // Wire Global Workspace Search (Inline Dropdown + Enter -> pages/search.html?q=...)
         const searchForm = document.getElementById('hyt-ws-search-form');
         const searchInput = document.getElementById('hyt-ws-search-input');
         if (searchForm && searchInput) {
-            searchForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const q = searchInput.value.trim();
-                window.location.href = q ? `search.html?q=${encodeURIComponent(q)}` : 'search.html';
-            });
-            document.addEventListener('keydown', (e) => {
-                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-                    e.preventDefault();
-                    searchInput.focus();
+            if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
+                window.HYT_TOPBAR_SEARCH.mount({
+                    inputId: 'hyt-ws-search-input',
+                    dropdownId: 'hyt-ws-search-dropdown'
+                });
+                if (window.HYT_CATALOG && typeof window.HYT_CATALOG.syncCatalog === 'function') {
+                    window.HYT_CATALOG.syncCatalog().catch(() => {});
                 }
-            });
+            } else {
+                searchForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const q = searchInput.value.trim();
+                    window.location.href = q ? `search.html?q=${encodeURIComponent(q)}` : 'search.html';
+                });
+                document.addEventListener('keydown', (e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                        e.preventDefault();
+                        searchInput.focus();
+                    }
+                });
+            }
         }
 
         // Hydrate User Cluster
@@ -123,7 +154,7 @@
             }
         };
 
-        selectSection(activeId);
+        selectSection(activeId, { replace: true });
     }
 
     window.HYT_WORKSPACE_INIT = initWorkspace;
