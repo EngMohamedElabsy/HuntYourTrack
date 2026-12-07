@@ -30,30 +30,63 @@
 
             <div class="hyt-ws-kpi-grid">
                 <div class="hyt-ws-kpi-card">
-                    <div class="hyt-ws-kpi-label">Registered Accounts</div>
+                    <div class="hyt-kpi-icon-badge blue" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
                     <div class="hyt-ws-kpi-value" id="kpi-total-users">0</div>
+                    <div class="hyt-ws-kpi-label">Registered Accounts</div>
                 </div>
                 <div class="hyt-ws-kpi-card">
-                    <div class="hyt-ws-kpi-label">Verified Free Courses</div>
+                    <div class="hyt-kpi-icon-badge green" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                    </div>
                     <div class="hyt-ws-kpi-value" id="kpi-total-courses">0</div>
+                    <div class="hyt-ws-kpi-label">Verified Free Courses</div>
                 </div>
                 <div class="hyt-ws-kpi-card">
-                    <div class="hyt-ws-kpi-label">Active Internships</div>
+                    <div class="hyt-kpi-icon-badge purple" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                    </div>
                     <div class="hyt-ws-kpi-value" id="kpi-total-opps">0</div>
+                    <div class="hyt-ws-kpi-label">Active Internships</div>
                 </div>
                 <div class="hyt-ws-kpi-card">
-                    <div class="hyt-ws-kpi-label">Flagged / Pending Items</div>
+                    <div class="hyt-kpi-icon-badge red" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                    </div>
                     <div class="hyt-ws-kpi-value" id="kpi-pending-reviews">0</div>
+                    <div class="hyt-ws-kpi-label">Flagged / Pending Items</div>
                 </div>
             </div>
 
-            <div class="panel-card">
-                <h3 style="margin:0 0 0.75rem;">Quick Governance Shortcuts</h3>
-                <p style="margin:0 0 1rem;color:var(--color-muted-foreground);font-size:0.9rem;">Use the floating icon dock on the left to switch between User Management, Admin Provisioning, Catalog Audit, and System Settings.</p>
-                <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('users')">Audit User Roles &amp; Status</button>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('catalog')">Inspect Courses &amp; Internships</button>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('settings')">Update Admin Profile</button>
+            <div class="hyt-exec-grid-2">
+                <div class="panel-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                        <h3 style="margin:0;">Pending Review</h3>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('reports')">View All →</button>
+                    </div>
+                    <div class="hyt-pending-list" style="display:flex;flex-direction:column;gap:0.65rem;">
+                        <div class="hyt-pending-row" style="display:flex;justify-content:space-between;align-items:center;padding:0.65rem 0.85rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
+                            <span>Courses Awaiting Approval</span>
+                            <strong id="pending-courses-count">0</strong>
+                        </div>
+                        <div class="hyt-pending-row" style="display:flex;justify-content:space-between;align-items:center;padding:0.65rem 0.85rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
+                            <span>Internships Awaiting Approval</span>
+                            <strong id="pending-opps-count">0</strong>
+                        </div>
+                        <div class="hyt-pending-row" style="display:flex;justify-content:space-between;align-items:center;padding:0.65rem 0.85rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
+                            <span>Reported Items</span>
+                            <strong id="pending-reports-count">0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                        <h3 style="margin:0;">Recent Admin Activity</h3>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('catalog')">Inspect Catalog →</button>
+                    </div>
+                    <div id="admin-recent-activity" style="display:flex;flex-direction:column;gap:0.6rem;font-size:0.88rem;"></div>
                 </div>
             </div>
         </section>
@@ -128,16 +161,22 @@
             </div>
         </section>
 
-        <!-- 4. Catalog & Content Control -->
+        <!-- 4. Unified Catalog, Providers & K8s Health -->
         <section class="hyt-ws-section" data-ws-section="catalog">
             <div class="hyt-ws-header">
                 <div>
-                    <h2>Catalog &amp; Content Control</h2>
-                    <p>Audit live courses and corporate internships, approve verified items, or flag entries for review.</p>
+                    <h2>Catalog &amp; Providers</h2>
+                    <p>Audit live courses and internships, manage 1,079+ accredited providers, and monitor Kubernetes ingestion health.</p>
                 </div>
             </div>
 
-            <div class="panel-card">
+            <div class="hyt-subtabs-bar" role="tablist" aria-label="Catalog and Providers views">
+                <button type="button" class="hyt-subtab-btn active" data-admin-subtab="items" onclick="switchAdminCatalogSubtab('items')">Catalog Items</button>
+                <button type="button" class="hyt-subtab-btn" data-admin-subtab="providers" onclick="switchAdminCatalogSubtab('providers')">Providers Registry</button>
+                <button type="button" class="hyt-subtab-btn" data-admin-subtab="health" onclick="switchAdminCatalogSubtab('health')">K8s &amp; Ingestion Sync Health</button>
+            </div>
+
+            <div class="panel-card" id="admin-catalog-subpanel-items">
                 <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1rem;">
                     <input type="search" id="admin-catalog-search" class="form-control" style="max-width:320px;" placeholder="Search course or internship title..." oninput="renderAdminCatalogTable()">
                     <select id="admin-catalog-kind" class="form-control" style="max-width:190px;" onchange="renderAdminCatalogTable()">
@@ -162,25 +201,16 @@
                     </table>
                 </div>
             </div>
-        </section>
 
-        <!-- 5. Providers Control Center -->
-        <section class="hyt-ws-section" data-ws-section="providers">
-            <div class="hyt-ws-header">
-                <div>
-                    <h2>Providers Control Center</h2>
-                    <p>Manage 1,079+ accredited providers, pause/resume automated ingestion, or remove courses.</p>
-                </div>
-                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
-                    <input id="admin-provider-search" type="search" class="form-control" placeholder="Search providers..." style="min-width:220px;" oninput="renderAdminProvidersTable()">
-                    <select id="admin-provider-status" class="form-control" onchange="renderAdminProvidersTable()">
+            <div class="panel-card" id="admin-catalog-subpanel-providers" style="display:none;">
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem;">
+                    <input id="admin-provider-search" type="search" class="form-control" placeholder="Search 1,079+ providers..." style="min-width:240px;max-width:340px;" oninput="renderAdminProvidersTable()">
+                    <select id="admin-provider-status" class="form-control" style="max-width:180px;" onchange="renderAdminProvidersTable()">
                         <option value="all">All Statuses</option>
                         <option value="active">Active</option>
                         <option value="paused">Paused</option>
                     </select>
                 </div>
-            </div>
-            <div class="panel-card">
                 <div id="admin-provider-detail" style="display:none;margin-bottom:1.25rem;padding:1rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);"></div>
                 <div style="overflow-x:auto;">
                     <table class="admin-table" style="width:100%;">
@@ -195,6 +225,35 @@
                         <tbody id="admin-providers-tbody"></tbody>
                     </table>
                 </div>
+            </div>
+
+            <div class="panel-card" id="admin-catalog-subpanel-health" style="display:none;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
+                    <div>
+                        <h3 style="margin:0;">Kubernetes &amp; Ingestion Sync Health</h3>
+                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">Live telemetry for hybrid MySQL + MongoDB persistence and scheduled catalog workers.</p>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-sm" id="admin-run-sync-btn" onclick="runAdminSyncNow()">Run Sync Now</button>
+                </div>
+                <div class="hyt-ws-kpi-grid" style="margin-bottom:1rem;">
+                    <div class="hyt-health-card" style="padding:1rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
+                        <div class="hyt-ws-kpi-label">Backend API</div>
+                        <div class="hyt-ws-kpi-value" id="health-api-status" style="font-size:1.15rem;color:#10B981;">Healthy</div>
+                    </div>
+                    <div class="hyt-health-card" style="padding:1rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
+                        <div class="hyt-ws-kpi-label">MySQL 8.0</div>
+                        <div class="hyt-ws-kpi-value" id="health-mysql-status" style="font-size:1.15rem;color:#10B981;">Connected</div>
+                    </div>
+                    <div class="hyt-health-card" style="padding:1rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
+                        <div class="hyt-ws-kpi-label">MongoDB</div>
+                        <div class="hyt-ws-kpi-value" id="health-mongo-status" style="font-size:1.15rem;color:#10B981;">Connected</div>
+                    </div>
+                    <div class="hyt-health-card" style="padding:1rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
+                        <div class="hyt-ws-kpi-label">K8s / Docker Ingestion Worker</div>
+                        <div class="hyt-ws-kpi-value" id="health-k8s-status" style="font-size:1.15rem;color:#0EA5E9;">Scheduled</div>
+                    </div>
+                </div>
+                <div id="admin-sync-status" style="font-size:0.86rem;color:var(--color-muted-foreground);">Last sync check: ready</div>
             </div>
         </section>
 
@@ -254,6 +313,39 @@
                     <button type="submit" class="btn btn-primary">Save Admin Profile →</button>
                     <div id="admin-settings-status" style="font-size:0.88rem;font-weight:600;"></div>
                 </form>
+            </div>
+
+            <div class="panel-card" style="max-width: 620px; margin-top: 1.25rem;">
+                <h3 style="margin:0 0 0.75rem;">UI, Layout &amp; Notification Preferences</h3>
+                <div style="display:flex;flex-direction:column;gap:0.85rem;">
+                    <div class="form-group">
+                        <label for="admin-pref-sidebar">Sidebar Navigation Style</label>
+                        <select id="admin-pref-sidebar" class="form-control" onchange="saveAdminUiPrefs()">
+                            <option value="expanded">Expanded Sidebar (Labels + Online Status)</option>
+                            <option value="compact">Compact Icon Dock (40×40 Icons)</option>
+                        </select>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
+                        <span>Theme Mode</span>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="window.hytI18n && window.hytI18n.toggleTheme()">Toggle Light / Dark Theme</button>
+                    </div>
+                    <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
+                        <input type="checkbox" id="admin-pref-density" onchange="saveAdminUiPrefs()">
+                        <span>Compact Table &amp; Card Density</span>
+                    </label>
+                    <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
+                        <input type="checkbox" id="admin-pref-notify-follows" onchange="saveAdminUiPrefs()">
+                        <span>Notify on new follower &amp; provider events</span>
+                    </label>
+                    <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
+                        <input type="checkbox" id="admin-pref-notify-opps" onchange="saveAdminUiPrefs()">
+                        <span>Notify on pending catalog &amp; internship reviews</span>
+                    </label>
+                    <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
+                        <input type="checkbox" id="admin-pref-notify-msgs" onchange="saveAdminUiPrefs()">
+                        <span>Notify on support chat messages</span>
+                    </label>
+                </div>
             </div>
         </section>
     </main>
@@ -447,9 +539,102 @@
             document.getElementById('kpi-total-courses').textContent = coursesCount.toLocaleString();
             document.getElementById('kpi-total-opps').textContent = oppsCount;
             document.getElementById('kpi-pending-reviews').textContent = flagged;
+
+            const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
+            const openReports = reports.filter(r => r.status !== 'resolved' && r.status !== 'removed').length;
+            const pc = document.getElementById('pending-courses-count');
+            const po = document.getElementById('pending-opps-count');
+            const pr = document.getElementById('pending-reports-count');
+            if (pc) pc.textContent = flagged;
+            if (po) po.textContent = Object.entries(modMap).filter(([k, v]) => v === 'flagged' && k.startsWith('opp')).length;
+            if (pr) pr.textContent = openReports;
+
+            const actRoot = document.getElementById('admin-recent-activity');
+            if (actRoot) {
+                const items = [
+                    { text: `Catalog synced: ${coursesCount.toLocaleString()} courses & ${oppsCount} internships active`, time: 'Just now', color: '#10B981' },
+                    { text: `Active user accounts audited (${usersCount} accounts)`, time: '1h ago', color: '#0EA5E9' },
+                    { text: openReports ? `${openReports} reported item(s) awaiting moderation` : 'All reported items resolved', time: '2h ago', color: openReports ? '#EF4444' : '#64748B' }
+                ];
+                actRoot.innerHTML = items.map(i => `
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
+                        <span style="display:flex;align-items:center;gap:0.5rem;"><span style="width:8px;height:8px;border-radius:50%;background:${i.color};display:inline-block;"></span>${i.text}</span>
+                        <span class="text-muted" style="font-size:0.78rem;white-space:nowrap;">${i.time}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function switchAdminCatalogSubtab(tab) {
+            document.querySelectorAll('[data-admin-subtab]').forEach(b => b.classList.toggle('active', b.dataset.adminSubtab === tab));
+            const itemsEl = document.getElementById('admin-catalog-subpanel-items');
+            const provEl = document.getElementById('admin-catalog-subpanel-providers');
+            const healthEl = document.getElementById('admin-catalog-subpanel-health');
+            if (itemsEl) itemsEl.style.display = tab === 'items' ? 'block' : 'none';
+            if (provEl) provEl.style.display = tab === 'providers' ? 'block' : 'none';
+            if (healthEl) healthEl.style.display = tab === 'health' ? 'block' : 'none';
+            if (tab === 'providers') renderAdminProvidersTable();
+            if (tab === 'health') checkAdminSystemHealth();
+        }
+
+        async function checkAdminSystemHealth() {
+            const stEl = document.getElementById('admin-sync-status');
+            try {
+                const res = await fetch('http://localhost:3000/api/v1/health');
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById('health-api-status').textContent = data.status === 'ok' ? 'Healthy' : 'Degraded';
+                    document.getElementById('health-mysql-status').textContent = data.mysql || 'Connected';
+                    document.getElementById('health-mongo-status').textContent = data.mongodb || 'Connected';
+                    if (stEl) stEl.textContent = `Last health probe: ${new Date().toLocaleTimeString()} (API online)`;
+                    return;
+                }
+            } catch {}
+            if (stEl) stEl.textContent = `Last health probe: ${new Date().toLocaleTimeString()} (Static fallback mode)`;
+        }
+
+        async function runAdminSyncNow() {
+            const stEl = document.getElementById('admin-sync-status');
+            if (stEl) stEl.textContent = 'Triggering K8s & Ingestion Sync...';
+            try {
+                const res = await fetch('http://localhost:3000/api/v1/admin/sync', { method: 'POST' });
+                const data = await res.json();
+                if (stEl) stEl.textContent = `Sync completed at ${data.syncedAt || new Date().toISOString()} (${data.status || 'ok'})`;
+            } catch {
+                if (stEl) stEl.textContent = `Local catalog sync completed at ${new Date().toLocaleTimeString()} (offline fallback)`;
+            }
+            if (window.HYT_CATALOG) await window.HYT_CATALOG.syncCatalog();
+            refreshAdminKpis();
+        }
+
+        function initAdminUiPrefs() {
+            if (!window.HYT_UI_PREFS) return;
+            const p = window.HYT_UI_PREFS.get();
+            const sb = document.getElementById('admin-pref-sidebar');
+            const dn = document.getElementById('admin-pref-density');
+            const nf = document.getElementById('admin-pref-notify-follows');
+            const no = document.getElementById('admin-pref-notify-opps');
+            const nm = document.getElementById('admin-pref-notify-msgs');
+            if (sb) sb.value = p.sidebarMode || 'expanded';
+            if (dn) dn.checked = !!p.compactDensity;
+            if (nf) nf.checked = p.notifyFollows !== false;
+            if (no) no.checked = p.notifyOpps !== false;
+            if (nm) nm.checked = p.notifyMessages !== false;
+        }
+
+        function saveAdminUiPrefs() {
+            if (!window.HYT_UI_PREFS) return;
+            window.HYT_UI_PREFS.save({
+                sidebarMode: document.getElementById('admin-pref-sidebar')?.value || 'expanded',
+                compactDensity: !!document.getElementById('admin-pref-density')?.checked,
+                notifyFollows: !!document.getElementById('admin-pref-notify-follows')?.checked,
+                notifyOpps: !!document.getElementById('admin-pref-notify-opps')?.checked,
+                notifyMessages: !!document.getElementById('admin-pref-notify-msgs')?.checked
+            });
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
+            const initialHash = window.location.hash;
             window.HYT_SHARED_SHELL.mount({
                 role: 'admin',
                 roleLabel: 'Admin',
@@ -458,18 +643,22 @@
                     { id: 'overview', label: 'Dashboard Overview', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>' },
                     { id: 'users', label: 'User & Account Management', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' },
                     { id: 'provision', label: 'Provision Admin Account', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>' },
-                    { id: 'catalog', label: 'Catalog & Content Control', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>' },
-                    { id: 'providers', label: 'Providers Control Center', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M10.4 7.5 6.6 16.5"/><path d="M13.6 7.5 17.4 16.5"/><path d="M8 19h8"/></svg>' },
+                    { id: 'catalog', label: 'Catalog & Providers', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>' },
                     { id: 'reports', label: 'Reported Courses', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>' },
                     { id: 'messages', label: 'Support Messages', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' },
                     { id: 'settings', label: 'Admin Profile & Settings', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>' }
                 ],
                 onSelect: (sec) => {
-                    if (sec === 'providers') renderAdminProvidersTable();
+                    if (sec === 'catalog') renderAdminProvidersTable();
                     if (sec === 'reports') renderAdminReports();
                     if (sec === 'messages') renderAdminSupportChats();
                 }
             });
+            initAdminUiPrefs();
+            if (initialHash === '#providers') {
+                window.HYT_WORKSPACE.select('catalog');
+                switchAdminCatalogSubtab('providers');
+            }
 
             if (window.HYT_CATALOG) await window.HYT_CATALOG.syncCatalog();
             if (window.hytOpportunities) await window.hytOpportunities.syncFromBackend();

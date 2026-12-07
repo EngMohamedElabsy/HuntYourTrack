@@ -527,8 +527,8 @@
 
             <div class="hunter-canvas-wrapper" style="position: relative;">
                 <div class="hunter-canvas-header">
-                    <span class="hunter-status-chip" id="hyt-galaxy-lod">Zoom 1.0x · Master Disciplines (Click or Scroll to Zoom)</span>
-                    <span id="hunter-tracks-counter" class="hunter-live-stat" data-i18n="hunterLiveStat">2,536 Career Tracks · Click any node to expand Sub-Tracks &amp; Layers</span>
+                    <span class="hunter-status-chip" id="hyt-galaxy-lod">Zoom 1.0x · Master Disciplines</span>
+                    <span id="hunter-tracks-counter" class="hunter-live-stat" data-i18n="hunterLiveStat">12 Master Disciplines · 2,536 Tracks · Sub-Tracks &amp; Skill Nodes</span>
                 </div>
                 <canvas id="hunter-radar-canvas"></canvas>
                 <div style="position:absolute;bottom:1rem;right:1rem;display:flex;gap:0.35rem;z-index:6;">
@@ -1192,6 +1192,13 @@
                 } catch (e) {}
 
                 const sessionHtml = `
+                    <div class="hyt-notif-wrap" style="position:relative;display:inline-flex;">
+                        <button type="button" class="nav-util-btn nav-icon-only-btn hyt-notif-bell-btn" aria-label="Notifications" title="Notifications" onclick="window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.toggleDropdown(this)">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                            <span class="hyt-notif-badge" style="display:none;">0</span>
+                        </button>
+                        <div class="hyt-notif-dropdown" hidden></div>
+                    </div>
                     <div class="user-profile-menu-wrapper" id="user-profile-menu-wrapper">
                         <button class="nav-user-pill" type="button" onclick="toggleUserDropdown(event)" aria-label="User Menu">
                             <span class="user-avatar-circle">${avatarCircleHtml}</span>

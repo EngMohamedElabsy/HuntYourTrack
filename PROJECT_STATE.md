@@ -1,7 +1,7 @@
 # HuntYourTrack — Project Execution State
 
-**Current Phase:** Production Ready (Sprint 12 Complete)
-**Last Updated:** 2026-12-07 16:54 UTC+2
+**Current Phase:** Production Ready (Sprint 13 Complete)
+**Last Updated:** 2026-12-07 17:31 UTC+2
 **Git Branch:** `main`
 
 ---
@@ -66,6 +66,12 @@
   - Built Obsidian-style zoomable/pannable Neural Track Galaxy (`frontend/js/track-galaxy.js`) with semantic zoom & multi-layer skill progression + cross-domain skill links on `details.html`.
   - Added Admin **Providers Control Center**, **Reported Courses** moderation queue, and **Support Messages** chat (`backend/routes/registry.routes.js`, `admin.html`, `student.html`, `details.html`) + 24/7 rate-limited continuous sync (`reverse-api-ingestion.js`, `docker-compose.yml`, `k8s/07-ingestion-cronjob.yaml`).
   - Passed `tests/sprint12-us70-qa.spec.js` (4/4), `npm test` (9/9 E2E audit), and `gitleaks` (`0` real secrets).
+- [x] **Sprint 13 (`US-72`, Issue `#190` — 2026-12-07 17:31 UTC+2):**
+  - Upgraded `frontend/js/track-galaxy.js` & `frontend/index.html` to a true Obsidian-style Neural Track Galaxy (zero numbers inside nodes, zero `Layer` prefixes, `12 Master Disciplines · 2,536 Tracks · Sub-Tracks & Skill Nodes` counter, 3-level semantic zoom).
+  - Merged Admin `Catalog & Content Control` + `Providers Control Center` into unified `Catalog & Providers` with 3 sub-tabs (`Catalog Items`, `Providers Registry`, `K8s & Ingestion Sync Health` + `Run Sync Now` via `POST /api/v1/admin/sync`) and preserved `#providers` deep-link compatibility.
+  - Added Follow System & Topbar Notifications Bell (`+ Follow` / `Following ✓`, `/api/v1/follows`, `/api/v1/notifications`, `/api/v1/notifications/read-all`, `hyt_follows_v1`, `hyt_notifications_v1`) across public pages & workspaces.
+  - Upgraded Executive Dashboard UI across `admin.html`, `employer.html`, and `student.html` (colored KPI icon badges, `Pending Review` & `Recent Activity` feeds, Employer `Followers` KPI & `Pending Applicant Reviews`, Student `Followed Providers & Employers Updates`, two-mode `Expanded Sidebar` / `Compact Icon Dock` + `UI, Layout & Notification Preferences` via `hyt_ui_prefs_v1`, preserving `frontend/assets/favicon.svg`).
+  - Passed `tests/sprint13-us71-qa.spec.js` (4/4), `tests/sprint12-us70-qa.spec.js` (4/4), `npm test`, and `gitleaks` (`0` real secrets).
 
 ## Status
 - **Production Ready** on `main` (Sprints 1–8 merged and verified).
