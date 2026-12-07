@@ -1288,12 +1288,18 @@
 
 .hyt-topbar-search-wrap input {
   width: 100%;
-  border: none;
-  background: transparent;
+  min-width: 0;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
   color: var(--color-foreground);
   font-size: 0.85rem;
   font-family: inherit;
-  outline: none;
+  outline: none !important;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .hyt-topbar-search-wrap input::placeholder {
