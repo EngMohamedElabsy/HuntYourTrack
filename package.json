@@ -4,7 +4,7 @@
   "private": true,
   "description": "HuntYourTrack - Lightweight Frontend Graduation Project",
   "scripts": {
-    "start": "python3 -m http.server 8080 --directory frontend",
+    "start": "node scripts/serve-frontend.js",
     "setup:skills": "node scripts/setup-skills.js",
     "metrics": "node scripts/generate-team-metrics.js",
     "test": "node tests/backend-modular-api.test.js && node tests/frontend-smoke-test.js && node tests/rigorous-e2e-audit.js",

@@ -78,9 +78,9 @@ const STUDENT_SESSION = {
                 await page.waitForTimeout(350);
                 const authSel = p === '/index.html' ? '#nav-auth-actions' : '#subpage-auth-actions';
                 const text = await page.locator(authSel).innerText();
-                const fullContent = await page.locator(authSel).textContent();
+                const signOutCount = await page.locator(`${authSel} [aria-label="Sign Out"], ${authSel} .hyt-signout-btn, ${authSel} .signout-item`).count();
                 assert(!text.includes('Sign In'), `${p} reverted to Sign In: ${text}`);
-                assert(fullContent && fullContent.includes('Sign Out'), `${p} missing Sign Out: ${fullContent}`);
+                assert(signOutCount > 0, `${p} missing Sign Out control`);
                 assert(text.includes('Nour'), `${p} missing user name: ${text}`);
             }
             assert.deepStrictEqual(errors, [], `Console/page errors found: ${errors.join('; ')}`);
