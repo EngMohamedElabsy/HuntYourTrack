@@ -167,9 +167,10 @@
             root.innerHTML = `
                 <div style="display: flex; flex-direction: column; gap: 1.5rem;">
                     <article class="details-hero-card ms-fade-up">
-                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.9rem;">
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem;">
                             <span class="section-badge">${isCourse ? 'Free Aggregated MOOC' : 'Verified Internship'}</span>
                             <span class="tag-pill" style="background: var(--color-muted); color: var(--color-foreground);">${provider}</span>
+                            <button type="button" class="hyt-follow-btn ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${String(provider).replace(/"/g, '&quot;')}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${String(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>
                         </div>
 
                         <h1 style="font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 0 0 0.75rem;">${title}</h1>

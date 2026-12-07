@@ -85,7 +85,7 @@ const HYT_TRANSLATIONS = {
  hunterSub:"Move your cursor to discover competency nodes, lock onto targets, and weave your connected skill constellation.",
  hunterRadarStatus:"Continuous Radar Sweep Active",
  hunterPhysicsStatus:"12 Accredited Career Tracks · Click any node to hook & view roadmap",
- hunterLiveStat:"12 Accredited Career Tracks · Click any node to hook & view roadmap",
+ hunterLiveStat:"12 Master Disciplines · 2,536 Tracks · Sub-Tracks & Skill Nodes",
  dockAll:"All Disciplines",
  dockComputing:"Computing & AI",
  dockEngineering:"Engineering & Tech",

@@ -160,16 +160,49 @@
 
       <div class="hyt-kpi-grid">
         <div class="hyt-kpi-card">
-          <div class="hyt-kpi-label">Active Postings</div>
+          <div class="hyt-kpi-icon-badge blue" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+          </div>
           <div class="hyt-kpi-value" id="emp-kpi-active">0</div>
+          <div class="hyt-kpi-label">Active Postings</div>
         </div>
         <div class="hyt-kpi-card">
-          <div class="hyt-kpi-label">Total Applicants</div>
+          <div class="hyt-kpi-icon-badge purple" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
           <div class="hyt-kpi-value" id="emp-kpi-applicants">0</div>
+          <div class="hyt-kpi-label">Total Applicants</div>
         </div>
         <div class="hyt-kpi-card">
-          <div class="hyt-kpi-label">High-Match Candidates</div>
+          <div class="hyt-kpi-icon-badge green" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
           <div class="hyt-kpi-value" id="emp-kpi-highmatch">0</div>
+          <div class="hyt-kpi-label">High-Match Candidates</div>
+        </div>
+        <div class="hyt-kpi-card">
+          <div class="hyt-kpi-icon-badge amber" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </div>
+          <div class="hyt-kpi-value" id="emp-kpi-followers">0</div>
+          <div class="hyt-kpi-label">Followers</div>
+        </div>
+      </div>
+
+      <div class="hyt-exec-grid-2" style="margin-bottom:1rem;">
+        <div class="hyt-panel-card" style="margin-bottom:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+            <h2 style="font-size:1.05rem;margin:0;">Pending Applicant Reviews</h2>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('applicants')">Review All →</button>
+          </div>
+          <div id="emp-pending-applicants-summary" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
+        </div>
+        <div class="hyt-panel-card" style="margin-bottom:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+            <h2 style="font-size:1.05rem;margin:0;">Recent Employer Activity</h2>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('postings')">Manage Postings →</button>
+          </div>
+          <div id="emp-recent-activity" style="display:flex;flex-direction:column;gap:0.6rem;font-size:0.88rem;"></div>
         </div>
       </div>
 
@@ -330,6 +363,39 @@
           </div>
         </form>
       </div>
+
+      <div class="hyt-panel-card" style="margin-top:1.25rem;">
+        <h2 style="font-size:1.1rem;margin-bottom:0.85rem;">UI, Layout &amp; Notification Preferences</h2>
+        <div style="display:flex;flex-direction:column;gap:0.85rem;max-width:560px;">
+          <div class="hyt-field">
+            <label for="emp-pref-sidebar">Sidebar Navigation Style</label>
+            <select id="emp-pref-sidebar">
+              <option value="expanded">Expanded Sidebar (Labels + Online Status)</option>
+              <option value="compact">Compact Icon Dock (40×40 Icons)</option>
+            </select>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
+            <span>Theme Mode</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.hytI18n && window.hytI18n.toggleTheme()">Toggle Light / Dark Theme</button>
+          </div>
+          <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
+            <input type="checkbox" id="emp-pref-density" />
+            <span>Compact Table &amp; Card Density</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
+            <input type="checkbox" id="emp-pref-notify-follows" />
+            <span>Notify when students follow my organization</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
+            <input type="checkbox" id="emp-pref-notify-opps" />
+            <span>Notify on new internship applications</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
+            <input type="checkbox" id="emp-pref-notify-msgs" />
+            <span>Notify on candidate &amp; support messages</span>
+          </label>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -466,6 +532,70 @@
             </td>
           </tr>
         `).join('') || '<tr><td colspan="5" class="text-muted">No matching applicants.</td></tr>';
+        renderEmployerExecutiveOverview();
+      }
+
+      function renderEmployerExecutiveOverview() {
+        const applicants = readApplicants();
+        const postings = readPostings();
+        const orgName = (currentUser && currentUser.name) ? currentUser.name : 'Employer';
+        const followerCount = window.HYT_FOLLOWS ? window.HYT_FOLLOWS.getFollowersCount(orgName) : 0;
+        const folEl = document.getElementById('emp-kpi-followers');
+        if (folEl) folEl.textContent = String(followerCount);
+
+        const pendingEl = document.getElementById('emp-pending-applicants-summary');
+        if (pendingEl) {
+          const pending = applicants.filter((a) => a.status === 'Pending').length;
+          const shortlisted = applicants.filter((a) => a.status === 'Shortlisted').length;
+          const accepted = applicants.filter((a) => a.status === 'Accepted').length;
+          pendingEl.innerHTML = `
+            <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);"><span>Pending Review</span><strong>${pending}</strong></div>
+            <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);"><span>Shortlisted</span><strong>${shortlisted}</strong></div>
+            <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);"><span>Accepted</span><strong>${accepted}</strong></div>
+          `;
+        }
+
+        const actEl = document.getElementById('emp-recent-activity');
+        if (actEl) {
+          const notifs = window.HYT_NOTIFICATIONS ? window.HYT_NOTIFICATIONS.getForCurrentUser().slice(0, 3) : [];
+          const feed = notifs.length
+            ? notifs.map((n) => ({ text: n.title + (n.body ? ` — ${n.body}` : ''), time: 'Recent', color: '#0EA5E9' }))
+            : [
+                { text: `${postings.filter((p) => p.status === 'Active').length} active postings live in catalog`, time: 'Now', color: '#10B981' },
+                { text: `${applicants.length} total candidates screened via ATS`, time: 'Today', color: '#8B5CF6' },
+                { text: `${followerCount} student follower(s) subscribed to updates`, time: 'Live', color: '#F59E0B' }
+              ];
+          actEl.innerHTML = feed.map((f) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
+              <span style="display:flex;align-items:center;gap:0.5rem;"><span style="width:8px;height:8px;border-radius:50%;background:${f.color};display:inline-block;"></span>${f.text}</span>
+              <span class="text-muted" style="font-size:0.78rem;white-space:nowrap;">${f.time}</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      function initEmpUiPrefs() {
+        if (!window.HYT_UI_PREFS) return;
+        const p = window.HYT_UI_PREFS.get();
+        const sb = document.getElementById('emp-pref-sidebar');
+        const dn = document.getElementById('emp-pref-density');
+        const nf = document.getElementById('emp-pref-notify-follows');
+        const no = document.getElementById('emp-pref-notify-opps');
+        const nm = document.getElementById('emp-pref-notify-msgs');
+        if (sb) sb.value = p.sidebarMode || 'expanded';
+        if (dn) dn.checked = !!p.compactDensity;
+        if (nf) nf.checked = p.notifyFollows !== false;
+        if (no) no.checked = p.notifyOpps !== false;
+        if (nm) nm.checked = p.notifyMessages !== false;
+
+        const save = () => window.HYT_UI_PREFS.save({
+          sidebarMode: sb?.value || 'expanded',
+          compactDensity: !!dn?.checked,
+          notifyFollows: !!nf?.checked,
+          notifyOpps: !!no?.checked,
+          notifyMessages: !!nm?.checked
+        });
+        [sb, dn, nf, no, nm].forEach((el) => el && el.addEventListener('change', save));
       }
 
       function syncSettingsForm(user) {
@@ -518,6 +648,7 @@
 
         renderPostings();
         renderApplicants();
+        initEmpUiPrefs();
 
         document.getElementById('quick-post-btn').addEventListener('click', () => {
           resetPostForm();
