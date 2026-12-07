@@ -1,7 +1,7 @@
 # HuntYourTrack — Project Execution State
 
-**Current Phase:** Production Ready (Sprint 13 Complete)
-**Last Updated:** 2026-12-07 17:31 UTC+2
+**Current Phase:** Production Ready (Sprint 14 Complete)
+**Last Updated:** 2026-12-07 18:26 UTC+2
 **Git Branch:** `main`
 
 ---
@@ -72,6 +72,13 @@
   - Added Follow System & Topbar Notifications Bell (`+ Follow` / `Following ✓`, `/api/v1/follows`, `/api/v1/notifications`, `/api/v1/notifications/read-all`, `hyt_follows_v1`, `hyt_notifications_v1`) across public pages & workspaces.
   - Upgraded Executive Dashboard UI across `admin.html`, `employer.html`, and `student.html` (colored KPI icon badges, `Pending Review` & `Recent Activity` feeds, Employer `Followers` KPI & `Pending Applicant Reviews`, Student `Followed Providers & Employers Updates`, two-mode `Expanded Sidebar` / `Compact Icon Dock` + `UI, Layout & Notification Preferences` via `hyt_ui_prefs_v1`, preserving `frontend/assets/favicon.svg`).
   - Passed `tests/sprint13-us71-qa.spec.js` (4/4), `tests/sprint12-us70-qa.spec.js` (4/4), `npm test`, and `gitleaks` (`0` real secrets).
+- [x] **Sprint 14 (`US-73`, Issue `#192` — 2026-12-07 18:26 UTC+2):**
+  - Upgraded `frontend/js/track-galaxy.js` with label collision avoidance (`drawNonOverlappingLabel`), single-click focused drill-down (`drillToDiscipline`, `drillToSubTrack`), and `#galaxy-breadcrumb` navigation pill.
+  - Upgraded Admin Overview (`Needs your attention`, `Accounts by role` bars, `Recent admin activity` with `Clear`, `Catalog at a glance` 2×2 grid) & Users Management (role/status filter pills with live counts, inline `Approve`/`Reject` for pending employers, `⋮` kebab dropdown menu, `What each role can do` cards, numbered pagination).
+  - Set Compact Floating Icon Side Dock as default across all 3 workspaces, added macOS `Liquid Glass Dock Effect` toggle (OFF default), `Accent Color`, and `Reduced Motion` in `hyt_ui_prefs_v1` + Settings across Admin/Student/Employer.
+  - Added numbered pagination (`< 1 2 3 ... >`) & sorting across Admin Users, Catalog, all **1,079** Providers, `courses.html`, and `internships.html`, plus live provider counts in K8s Sync Health (`k8s/07-ingestion-cronjob.yaml`).
+  - Replaced stretched logo covers with clean Class Central-style branded headers (`.hyt-card-clean-cover`) and simplified 3D flip back into 3 scannable blocks (`Who it's for`, `What you'll learn`, `How it works`).
+  - Passed `tests/sprint14-us73-qa.spec.js` (5/5), `tests/sprint13-us71-qa.spec.js` (4/4), `npm test`, and `gitleaks` (`0` real secrets).
 
 ## Status
 - **Production Ready** on `main` (Sprints 1–8 merged and verified).

@@ -573,9 +573,107 @@ body.hyt-compact-density .hyt-panel-card {
 
 .hyt-dock-btn:hover {
   transform: scale(1.08);
-  background: rgba(14, 165, 233, 0.12);
+  background: rgba(14, 165, 233, 0.14);
   color: var(--color-primary);
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.22);
 }
+
+.hyt-dock-btn:hover svg,
+.nav-util-btn:hover svg,
+.hyt-ws-kpi-card:hover .hyt-kpi-icon-badge {
+  transform: scale(1.1);
+  filter: drop-shadow(0 2px 6px rgba(14, 165, 233, 0.35));
+}
+
+.hyt-kpi-icon-badge {
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+/* macOS Liquid Glass Dock Effect (OFF by default, toggled via Settings) */
+body.hyt-liquid-glass .hyt-side-dock {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.28));
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+[data-theme="dark"] body.hyt-liquid-glass .hyt-side-dock,
+body.hyt-liquid-glass[data-theme="dark"] .hyt-side-dock {
+  background: linear-gradient(155deg, rgba(30, 41, 59, 0.64), rgba(15, 23, 42, 0.42));
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* Accent Color Presets */
+[data-accent="emerald"] { --color-primary: #10b981; }
+[data-accent="violet"] { --color-primary: #8b5cf6; }
+[data-accent="amber"] { --color-primary: #f59e0b; }
+
+body.hyt-reduced-motion *,
+body.hyt-reduced-motion *::before,
+body.hyt-reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Filter Pills, Kebab Menu & Numbered Pagination */
+.hyt-filter-pill {
+  padding: 0.38rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-background);
+  color: var(--color-muted-foreground);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.hyt-filter-pill.active,
+.hyt-filter-pill:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: rgba(14, 165, 233, 0.08);
+}
+.hyt-filter-pill.active {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.hyt-kebab-wrap { position: relative; display: inline-flex; }
+.hyt-kebab-btn {
+  width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--color-border);
+  background: var(--color-background); color: var(--color-foreground);
+  font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.hyt-kebab-menu {
+  display: none; position: absolute; right: 0; top: calc(100% + 4px); z-index: 90;
+  min-width: 170px; padding: 0.35rem; border-radius: 12px;
+  border: 1px solid var(--color-border); background: var(--color-card);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22); flex-direction: column; gap: 0.2rem;
+}
+.hyt-kebab-menu.open { display: flex; }
+.hyt-kebab-menu button {
+  width: 100%; text-align: left; padding: 0.45rem 0.65rem; border: none; border-radius: 8px;
+  background: transparent; color: var(--color-foreground); font-size: 0.82rem; font-weight: 600; cursor: pointer;
+}
+.hyt-kebab-menu button:hover { background: rgba(14, 165, 233, 0.1); color: var(--color-primary); }
+.hyt-kebab-menu button.danger:hover { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+
+.hyt-pagination-bar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 0.75rem; margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--color-border);
+}
+.hyt-page-info { font-size: 0.82rem; color: var(--color-muted-foreground); font-weight: 600; }
+.hyt-page-btns { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+.hyt-page-btn {
+  min-width: 32px; height: 32px; padding: 0 0.55rem; border-radius: 8px;
+  border: 1px solid var(--color-border); background: var(--color-background);
+  color: var(--color-foreground); font-size: 0.82rem; font-weight: 700; cursor: pointer;
+}
+.hyt-page-btn.active { background: var(--color-primary); border-color: var(--color-primary); color: #ffffff; }
+.hyt-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.hyt-page-ellipsis { padding: 0 0.25rem; color: var(--color-muted-foreground); }
 
 .hyt-dock-btn.active {
   background: linear-gradient(135deg, #0ea5e9, #0284c7);
