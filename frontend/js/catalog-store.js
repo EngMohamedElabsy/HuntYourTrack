@@ -1059,7 +1059,14 @@
                 openDropdown();
             };
 
-            input.addEventListener('focus', () => renderDropdown(input.value));
+            input.addEventListener('focus', () => {
+                renderDropdown(input.value);
+                if (_coursesCache.length <= VERIFIED_CORE_SEED.length) {
+                    CatalogStore.syncCatalog().then(() => {
+                        if (document.activeElement === input) renderDropdown(input.value);
+                    }).catch(() => {});
+                }
+            });
             input.addEventListener('input', () => {
                 renderDropdown(input.value);
                 if (typeof options.onInput === 'function') {
