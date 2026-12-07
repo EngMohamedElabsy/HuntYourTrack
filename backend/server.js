@@ -15,6 +15,7 @@ const { authRoutes } = require('./routes/auth.routes');
 const { coursesRoutes } = require('./routes/courses.routes');
 const { opportunitiesRoutes } = require('./routes/opportunities.routes');
 const { cvRoutes } = require('./routes/cv.routes');
+const { registryRoutes } = require('./routes/registry.routes');
 
 const PORT = process.env.PORT || 3000;
 const MAX_BODY_BYTES = 16 * 1024; // 16KB security limit
@@ -88,6 +89,7 @@ function createServer() {
             if (coursesRoutes(req, res, pathname, query, body)) return;
             if (opportunitiesRoutes(req, res, pathname, query, body)) return;
             if (cvRoutes(req, res, pathname, query, body)) return;
+            if (registryRoutes(req, res, pathname, query, body)) return;
 
             return handleNotFound(res, `Route ${pathname}`);
         });

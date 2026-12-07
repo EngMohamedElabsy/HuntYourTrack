@@ -311,7 +311,18 @@
       </div>
     </section>
 
-    <!-- Section 5: Profile & Account Settings -->
+    <!-- Section 5: Support Chat -->
+    <section class="hyt-ws-section" data-ws-section="support">
+      <div class="hyt-section-head">
+        <div>
+          <h1>Support Messages</h1>
+          <p class="text-muted">View your reported course issues and chat directly with Platform Admin.</p>
+        </div>
+      </div>
+      <div class="hyt-panel-card" id="student-support-chats"></div>
+    </section>
+
+    <!-- Section 6: Profile & Account Settings -->
     <section class="hyt-ws-section" data-ws-section="settings">
       <div class="hyt-section-head">
         <div>
@@ -543,10 +554,12 @@
             { id: 'roadmap', label: 'My Roadmap', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>' },
             { id: 'cv', label: 'CV & Certificates', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>' },
             { id: 'saved', label: 'Saved & Applications', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' },
+            { id: 'support', label: 'Support Chat', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' },
             { id: 'settings', label: 'Profile Settings', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>' }
           ],
           onSelect: (sectionId) => {
             if (sectionId === 'saved') renderSavedAndApps();
+            if (sectionId === 'support') renderStudentSupportChats();
           }
         });
 
@@ -567,6 +580,7 @@
         }
         renderRecommended();
         renderSavedAndApps();
+        renderStudentSupportChats();
 
         document.getElementById('open-cv-tab-btn').addEventListener('click', () => {
           window.HYT_WORKSPACE.select('cv');
@@ -625,6 +639,48 @@
           status.style.color = '#059669';
         });
       });
+
+      function renderStudentSupportChats() {
+        const box = document.getElementById('student-support-chats');
+        if (!box) return;
+        const email = (currentUser && currentUser.email || '').toLowerCase();
+        const chats = JSON.parse(localStorage.getItem('hyt_support_chats_v1') || '[]')
+          .filter(c => !email || String(c.userEmail || '').toLowerCase() === email);
+        if (chats.length === 0) {
+          box.innerHTML = '<p class="text-muted">No support threads yet. Use <strong>Report Issue</strong> on any course details page to start a support conversation.</p>';
+          return;
+        }
+        box.innerHTML = chats.map(c => `
+          <div style="padding:0.9rem;border:1px solid var(--color-border);border-radius:12px;margin-bottom:0.85rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+              <strong>${c.courseTitle || 'Course Issue'}</strong>
+              <span class="tag-pill">${c.reason || 'Support'}</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0.35rem;margin-bottom:0.65rem;">
+              ${(c.messages || []).map(m => `<div style="padding:0.45rem 0.65rem;border-radius:8px;background:var(--color-background);font-size:0.85rem;"><strong>${m.sender === 'admin' ? 'Admin' : m.senderName}:</strong> ${m.text}</div>`).join('')}
+            </div>
+            <form onsubmit="window.sendStudentSupportReply(event, '${c.id}')" style="display:flex;gap:0.5rem;">
+              <input id="stu-reply-${c.id}" type="text" class="form-control" placeholder="Reply to Admin..." required style="flex:1;">
+              <button type="submit" class="btn btn-primary btn-sm">Send</button>
+            </form>
+          </div>
+        `).join('');
+      }
+
+      window.sendStudentSupportReply = function (e, chatId) {
+        e.preventDefault();
+        const input = document.getElementById(`stu-reply-${chatId}`);
+        const text = (input && input.value || '').trim();
+        if (!text) return;
+        const chats = JSON.parse(localStorage.getItem('hyt_support_chats_v1') || '[]');
+        const thread = chats.find(x => x.id === chatId);
+        if (thread) {
+          thread.messages.push({ sender: 'user', senderName: (currentUser && currentUser.name) || 'Student', text, at: new Date().toISOString() });
+          localStorage.setItem('hyt_support_chats_v1', JSON.stringify(chats));
+          fetch('http://localhost:3000/api/v1/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ threadId: chatId, sender: 'user', senderName: (currentUser && currentUser.name) || 'Student', text }) }).catch(() => {});
+        }
+        renderStudentSupportChats();
+      };
     })();
   </script>
 </body>

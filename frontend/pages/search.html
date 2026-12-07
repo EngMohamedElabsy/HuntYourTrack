@@ -166,12 +166,17 @@
             const allCourses = store.getAllCourses();
             const allOpps = store.getAllOpportunities();
 
-            const courseRes = cleanQuery ? window.HYT_SEARCH.searchWithSuggestion(allCourses, cleanQuery) : { items: allCourses, suggestion: null };
-            const oppRes = cleanQuery ? window.HYT_SEARCH.searchWithSuggestion(allOpps, cleanQuery) : { items: allOpps, suggestion: null };
-            const matchedCourses = courseRes.items;
-            const matchedOpps = oppRes.items;
+            const courseRes = cleanQuery ? window.HYT_SEARCH.searchWithSuggestion(allCourses, cleanQuery) : { items: allCourses, suggestion: null, alternatives: [] };
+            const oppRes = cleanQuery ? window.HYT_SEARCH.searchWithSuggestion(allOpps, cleanQuery) : { items: allOpps, suggestion: null, alternatives: [] };
             const typoSuggestion = courseRes.suggestion || oppRes.suggestion;
-            const matchedOrgs = buildOrgDirectory(allCourses, allOpps, rawInput);
+            const matchedCourses = (typoSuggestion && courseRes.items.length === 0)
+                ? window.HYT_SEARCH.searchAndRank(allCourses, typoSuggestion)
+                : courseRes.items;
+            const matchedOpps = (typoSuggestion && oppRes.items.length === 0)
+                ? window.HYT_SEARCH.searchAndRank(allOpps, typoSuggestion)
+                : oppRes.items;
+            const alternatives = Array.from(new Set([...(courseRes.alternatives || []), ...(oppRes.alternatives || [])])).slice(0, 3);
+            const matchedOrgs = buildOrgDirectory(allCourses, allOpps, typoSuggestion || rawInput);
 
             document.getElementById('tab-count-all').textContent = matchedCourses.length + matchedOpps.length + matchedOrgs.length;
             document.getElementById('tab-count-courses').textContent = matchedCourses.length;
@@ -187,8 +192,13 @@
             const viewClass = currentView === 'list' ? 'hyt-unified-grid hyt-list-view' : 'hyt-unified-grid';
             let html = '';
             if (typoSuggestion) {
+                const safeRaw = rawInput.replace(/</g, '&lt;');
                 const safeSug = typoSuggestion.replace(/</g, '&lt;').replace(/'/g, '&#39;');
-                html += `<div class="hyt-sd-typo-bar" style="margin-bottom:1rem;border-radius:12px;background:var(--color-card);border:1px solid var(--color-border);padding:0.65rem 1rem;"><span>Did you mean:</span> <button type="button" class="hyt-did-you-mean-chip" onclick="document.getElementById('unified-search-input').value='${safeSug}';runUnifiedSearch(true);">${safeSug}</button></div>`;
+                const altHtml = alternatives.map(alt => {
+                    const sa = alt.replace(/</g, '&lt;').replace(/'/g, '&#39;');
+                    return `<button type="button" class="hyt-did-you-mean-chip" style="opacity:0.85;" onclick="document.getElementById('unified-search-input').value='${sa}';runUnifiedSearch(true);">${sa}</button>`;
+                }).join('');
+                html += `<div class="hyt-sd-typo-bar" id="hyt-typo-banner" style="margin-bottom:1rem;border-radius:12px;background:var(--color-card);border:1px solid var(--color-border);padding:0.75rem 1rem;display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;"><span>No exact match for "<strong>${safeRaw}</strong>" — Showing closest results for</span> <button type="button" class="hyt-did-you-mean-chip" onclick="document.getElementById('unified-search-input').value='${safeSug}';runUnifiedSearch(true);">${safeSug.toUpperCase() === safeSug ? safeSug : safeSug}</button>${altHtml}</div>`;
             }
 
             if (currentTab === 'all' || currentTab === 'orgs') {
