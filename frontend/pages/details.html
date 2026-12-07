@@ -226,9 +226,15 @@
                     </section>
 
                     <section class="details-section-card ms-fade-up">
-                        <h2 style="font-size: 1.25rem; margin: 0 0 0.85rem;">Skills You Will Gain</h2>
-                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        <h2 style="font-size: 1.25rem; margin: 0 0 0.85rem;">Skills You Will Gain &amp; Tracks Unlocked</h2>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
                             ${(item.skills || ['Core Competencies']).map(s => `<span class="skill-pill">${s}</span>`).join('')}
+                        </div>
+                        <div id="cross-domain-links" style="border-top: 1px solid var(--color-border); padding-top: 0.9rem;">
+                            <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-muted-foreground); margin-bottom: 0.55rem; text-transform: uppercase; letter-spacing: 0.04em;">Who is this for? · Cross-Domain Career Paths Unlocked</div>
+                            <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
+                                ${getCrossDomainPaths(item).map(p => `<a href="courses.html?q=${encodeURIComponent(p.query)}" class="opp-filter-chip" style="text-decoration:none;">${p.label} →</a>`).join('')}
+                            </div>
                         </div>
                     </section>
                 </div>
@@ -257,6 +263,11 @@
                         <a href="profile.html" class="btn btn-secondary" style="text-align: center; padding: 0.65rem 1rem; font-size: 0.85rem;">
                             View Saved Favorites &amp; Progress
                         </a>
+
+                        <button type="button" id="details-report-btn" class="btn btn-outline" style="padding: 0.6rem 1rem; font-size: 0.84rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;" onclick="openReportIssueModal('${type}', '${item.id}', '${String(title).replace(/'/g, '')}', '${actionUrl || ''}')">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                            Report Issue
+                        </button>
                     </div>
 
                     <ul style="list-style: none; padding: 1rem 0 0; margin: 1rem 0 0; border-top: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.84rem; color: var(--color-muted-foreground);">
@@ -264,6 +275,119 @@
                     </ul>
                 </aside>
             `;
+        }
+
+        function getCrossDomainPaths(item) {
+            const text = [item.title, item.titleEn, item.track, item.faculty, ...(item.skills || [])].join(' ').toLowerCase();
+            const paths = [];
+            if (/\bpython\b/.test(text)) {
+                paths.push(
+                    { label: 'AI & Deep Learning', query: 'AI' },
+                    { label: 'Full-Stack Web (Django/FastAPI)', query: 'Web' },
+                    { label: 'Data Science & Analytics', query: 'Data Science' },
+                    { label: 'Math & Scientific Graphing', query: 'Mathematics' },
+                    { label: 'Game Dev & Simulation', query: 'Game' },
+                    { label: 'Automation & Scripting', query: 'Automation' }
+                );
+            } else if (/(javascript|typescript|react|node)/.test(text)) {
+                paths.push(
+                    { label: 'Full-Stack Web', query: 'Full-Stack' },
+                    { label: 'Mobile Apps (React Native)', query: 'Mobile' },
+                    { label: 'Cloud & Serverless APIs', query: 'Cloud' }
+                );
+            } else if (/(sql|data|excel|power bi)/.test(text)) {
+                paths.push(
+                    { label: 'Business Intelligence', query: 'Business Intelligence' },
+                    { label: 'Data Engineering', query: 'Data Engineering' },
+                    { label: 'FinTech & Analytics', query: 'FinTech' }
+                );
+            } else {
+                paths.push(
+                    { label: 'Core Track Foundations', query: item.track || 'Fundamentals' },
+                    { label: 'Applied Industry Projects', query: item.faculty || 'Engineering' }
+                );
+            }
+            return paths;
+        }
+
+        function openReportIssueModal(type, id, title, url) {
+            const user = window.HYT_CATALOG && window.HYT_CATALOG.getCurrentUser ? window.HYT_CATALOG.getCurrentUser() : null;
+            if (!user) {
+                window.location.href = `auth.html?error=login_required&redirect=${encodeURIComponent('details.html' + window.location.search)}`;
+                return;
+            }
+            const old = document.getElementById('hyt-report-modal');
+            if (old) old.remove();
+            const dlg = document.createElement('dialog');
+            dlg.id = 'hyt-report-modal';
+            dlg.style.cssText = 'max-width:460px;width:92%;border-radius:18px;padding:1.5rem;border:1px solid var(--color-border);background:var(--color-card);color:var(--color-foreground);';
+            dlg.innerHTML = `
+                <h3 style="margin:0 0 0.5rem;">Report Course Issue</h3>
+                <p style="margin:0 0 1rem;font-size:0.85rem;color:var(--color-muted-foreground);">Reporting: <strong>${title}</strong></p>
+                <form id="hyt-report-form" style="display:flex;flex-direction:column;gap:0.8rem;">
+                    <label style="font-size:0.84rem;font-weight:600;">Issue Type
+                        <select id="hyt-report-reason" class="form-control" style="margin-top:0.3rem;">
+                            <option value="Broken Link">Broken Link</option>
+                            <option value="Scam / Fraud">Scam / Fraud</option>
+                            <option value="Outdated Content">Outdated Content</option>
+                            <option value="Wrong Track">Wrong Track</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </label>
+                    <label style="font-size:0.84rem;font-weight:600;">Details
+                        <textarea id="hyt-report-msg" class="form-control" rows="3" required placeholder="Describe the issue..." style="margin-top:0.3rem;"></textarea>
+                    </label>
+                    <div id="hyt-report-status" style="font-size:0.82rem;color:#10b981;font-weight:600;"></div>
+                    <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('hyt-report-modal').close()">Cancel</button>
+                        <button type="submit" class="btn btn-primary btn-sm">Submit Report &amp; Open Chat</button>
+                    </div>
+                </form>
+            `;
+            document.body.appendChild(dlg);
+            dlg.showModal();
+            document.getElementById('hyt-report-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const reason = document.getElementById('hyt-report-reason').value;
+                const message = document.getElementById('hyt-report-msg').value.trim();
+                const report = {
+                    id: 'rep-' + Date.now(),
+                    itemType: type,
+                    courseId: id,
+                    courseTitle: title,
+                    courseUrl: url,
+                    reason,
+                    message,
+                    userEmail: user.email,
+                    userName: user.name || user.email,
+                    userRole: user.role || 'student',
+                    status: 'open',
+                    createdAt: new Date().toISOString()
+                };
+                try {
+                    const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
+                    reports.unshift(report);
+                    localStorage.setItem('hyt_course_reports_v1', JSON.stringify(reports));
+                    const chats = JSON.parse(localStorage.getItem('hyt_support_chats_v1') || '[]');
+                    chats.unshift({
+                        id: 'chat-' + Date.now(),
+                        userEmail: user.email,
+                        userName: user.name || user.email,
+                        userRole: user.role || 'student',
+                        courseId: id,
+                        courseTitle: title,
+                        reason,
+                        messages: [{ sender: 'user', senderName: user.name || user.email, text: `[${reason}] ${message}`, at: new Date().toISOString() }]
+                    });
+                    localStorage.setItem('hyt_support_chats_v1', JSON.stringify(chats));
+                } catch {}
+                try {
+                    await fetch('http://localhost:3000/api/v1/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) });
+                } catch {}
+                const st = document.getElementById('hyt-report-status');
+                if (st) st.textContent = 'Report submitted! Support thread opened with Admin.';
+                setTimeout(() => dlg.close(), 700);
+            });
         }
 
         function handlePrimaryAction(type, id) {

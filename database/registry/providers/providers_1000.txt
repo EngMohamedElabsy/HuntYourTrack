@@ -1,0 +1,1079 @@
+1. Information Technology Institute (ITI) — https://iti.gov.eg/iti/home
+2. National Telecommunication Institute (NTI) — https://nti.sci.eg/
+3. ITIDA Student Summer Training — https://itida.gov.eg/English/Programs/StudentSummerTraining/pages/default.aspx
+4. Egypt FWD — https://egfwd.com/home-3/
+5. TIEC Next Technology Leaders (NTL) — https://tiec.gov.eg/english/Programs/ntl/Pages/default.aspx
+6. TIEC Freelancer Initiative — https://tiec.gov.eg/English/Programs/Freelancer/Pages/default.aspx
+7. EBI Maharat Plus — https://entrepreneurship.ebi.gov.eg/
+8. EBI Training for Employment — https://tfe.ebi.gov.eg/mod/page/view.php?id=1
+9. AMIDEAST Egypt — https://www.amideast.org/egypt/develop-a-skill
+10. EGYCOPT Youth Training — https://egycopt.org/en/youth-training-program/
+11. MediX Training Hub — https://www.medix.education/
+12. Ministry of Communications and Information Technology (MCIT) — https://mcit.gov.eg/en/Human_Capacity/MCIT
+13. NTI Digital Egypt Youth Upskilling — https://mcit.gov.eg/en/Human_Capacity/NTI/Digital_Egypt_Youth_Upskilling_Programs
+14. NTI Wazeefa Tech — https://mcit.gov.eg/en/Human_Capacity/NTI/Wazeefa_Tech
+15. NTI Creativa Innovation Hubs — https://mcit.gov.eg/en/Human_Capacity/NTI/Digital_Egypt_Youth_Creativa_Innovation_Hubs
+16. GC Academy — https://gcacademyeg.com/en/programs
+17. Coursera — https://www.coursera.org/courses
+18. MIT OpenCourseWare — https://ocw.mit.edu/search/
+19. Stanford Online — https://online.stanford.edu/courses
+20. FutureLearn — https://www.futurelearn.com/courses
+21. Udacity — https://www.udacity.com/catalog
+22. Pluralsight — https://www.pluralsight.com/browse
+23. LinkedIn Learning — https://www.linkedin.com/learning/
+24. Udemy — https://www.udemy.com/courses/
+25. Khan Academy — https://www.khanacademy.org/
+26. OpenLearn (The Open University) — https://www.open.edu/openlearn/
+27. Alison — https://alison.com/courses
+28. AWS Skill Builder — https://skillbuilder.aws/
+29. IBM SkillsBuild — https://skillsbuild.org/
+30. Red Hat Training — https://www.redhat.com/en/services/training-and-certification
+31. Digital Egypt Pioneers Initiative (DEPI) — https://depi.gov.eg/
+32. Digilians — https://digilians.com/
+33. Applied Innovation Center (AIC) — https://aic.gov.eg/
+34. Egyptian Knowledge Bank (EKB) — https://www.ekb.eg/
+35. MaharaTech (ITI) — https://www.maharatech.gov.eg/
+36. Academy of Scientific Research and Technology (ASRT) — https://www.asrt.sci.eg/
+37. Orange Digital Center Egypt — https://orangedigitalcenters.com/country/EG/home
+38. Huawei ICT Academy Egypt — https://e.huawei.com/en/talent
+39. Global Knowledge Egypt — https://www.globalknowledge.com/en-eg/
+40. RoboGarden — https://www.robogarden.ca/
+41. Route Academy — https://www.routeacademy.com/
+42. Elzero Web School — https://elzero.org/
+43. Almentor — https://www.almentor.net/
+44. Nafham — https://www.nafham.com/
+45. Tahrir Academy — https://www.tahriracademy.org/
+46. AMIT Learning — https://amit-learning.com/
+47. Sprints — https://sprints.ai/
+48. AUC School of Continuing Education — https://sce.aucegypt.edu/
+49. Flat6Labs — https://flat6labs.com/
+50. Falak Startups — https://falakstartups.com/
+51. Fulbright Egypt — https://www.fulbright.org.eg/
+52. DAAD Egypt — https://www.daad.eg/en/
+53. British Council Egypt — https://www.britishcouncil.org.eg/en/programmes
+54. Goethe-Institut Egypt (German courses) — https://www.goethe.de/ins/eg/en/spr/kur.html
+55. Institut français d'Égypte — https://ifegypte.com/
+56. Instituto Cervantes Cairo — https://elcairo.cervantes.es/en/default.shtm
+57. Sawiris Foundation for Social Development — https://sawirisfoundation.org/
+58. Misr El Kheir Foundation — https://misrelkheir.org/
+59. INJAZ Egypt — https://www.injaz-egypt.org/
+60. Enactus Egypt — https://enactusegypt.org/
+61. AIESEC in Egypt — https://aiesec.org.eg/
+62. Nahdet El Mahrousa — https://www.nahdetelmahrousa.org/
+63. Banque Misr Rowad Summer Internship — https://apply.workable.com/bm-to/
+64. Abou Ghaly Motors Summer Internship — https://apply.workable.com/aboughaly-motors-careers/
+65. Alumil Misr Summer Internship — https://apply.workable.com/alumil-misr/
+66. Sarmad AI Summer Internship — https://apply.workable.com/sarmad/
+67. Nawy Next Internship — https://apply.workable.com/nawy-real-estate/
+68. Andersen Egypt Summer Internship — https://eg.andersen.com/?p=544
+69. Vodafone Careers and Graduate Programs — https://careers.vodafone.com/
+70. Orange Egypt Careers — https://www.orange.eg/en/about/careers
+71. e& Egypt (Etisalat Misr) Careers — https://www.etisalat.eg/etisalat/portal/careers
+72. Raya Holding — https://www.rayacorp.com/careers
+73. Giza Systems — https://www.gizasystems.com/careers
+74. ITWorx — https://www.itworx.com/careers
+75. Instabug — https://www.instabug.com/careers
+76. Fawry — https://fawry.com/careers
+77. Paymob — https://paymob.com/careers
+78. Swvl — https://www.swvl.com/careers
+79. Vezeeta — https://www.vezeeta.com/en/careers
+80. MNT-Halan — https://mnt-halan.com/careers
+81. valU — https://www.valu.com.eg/careers
+82. Breadfast — https://breadfast.com/careers
+83. Bosta — https://bosta.co/careers
+84. Mylerz — https://mylerz.com/careers
+85. MoneyFellows — https://moneyfellows.com/careers
+86. Thndr — https://thndr.app/careers
+87. Telda — https://telda.com/careers
+88. Khazna — https://khazna.app/careers
+89. CIB Egypt — https://www.cibeg.com/en/careers
+90. National Bank of Egypt — https://www.nbe.com.eg/NBE/E/#/EN/Careers
+91. QNB Egypt — https://www.qnb.com/sites/qnb/qnbegypt/page/en/encareers.html
+92. Arab African International Bank (AAIB) — https://www.aaib.com/careers
+93. HSBC Egypt — https://www.hsbc.com.eg/careers/
+94. Orascom Construction — https://www.orascom.com/careers/
+95. Hassan Allam Holding — https://www.hassanallam.com/careers
+96. Talaat Moustafa Group — https://www.tmg.com.eg/careers
+97. SODIC — https://www.sodic.com/careers
+98. Emaar Misr — https://www.emaarmisr.com/en/careers
+99. Palm Hills Developments — https://www.palmhillsdevelopments.com/careers
+100. Mountain View Egypt — https://www.mountainviewegypt.com/careers
+101. Madinet Masr — https://www.madinetmasr.com/careers
+102. ORA Developers — https://oradevelopers.com/careers
+103. Elsewedy Electric — https://www.elsewedyelectric.com/careers
+104. Ezz Steel — https://www.ezzsteel.com/careers
+105. Edita Food Industries — https://www.edita.com.eg/careers
+106. Juhayna Food Industries — https://www.juhayna.com/careers
+107. Cleopatra Hospitals Group — https://cleopatrahospitals.com/careers
+108. EVA Pharma — https://www.evapharma.com/careers
+109. Pharco Pharmaceuticals — https://www.pharco.com/careers
+110. EIPICO — https://www.eipico.com.eg/careers
+111. Hikma Pharmaceuticals — https://www.hikma.com/careers/
+112. Children's Cancer Hospital Egypt 57357 — https://www.57357.org/en/
+113. Resala Charity Organization — https://resala.org/
+114. Egyptian Food Bank — https://www.egyptianfoodbank.com/
+115. Egypt-Japan University of Science and Technology (E-JUST) — https://www.ejust.edu.eg/
+116. Zewail City of Science and Technology — https://zewailcity.edu.eg/
+117. Nile University — https://www.nu.edu.eg/
+118. German University in Cairo (GUC) — https://www.guc.edu.eg/
+119. British University in Egypt (BUE) — https://www.bue.edu.eg/
+120. MSA University — https://www.msa.edu.eg/
+121. Arab Academy for Science, Technology and Maritime Transport (AASTMT) — https://aast.edu/
+122. Assiut University Digital Egypt Initiatives — https://www.aun.edu.eg/fci/node/13610
+123. Egyptian Russian University Huawei Academy — https://eru.edu.eg/?p=27810
+124. Sewedy University of Technology — https://sut.edu.eg/
+125. IEEE Egypt Section — https://ieeeegypt.org/
+126. Careem — https://www.careem.com/en-ae/careers/
+127. Talabat — https://careers.talabat.com/
+128. Jumia Group — https://group.jumia.com/careers
+129. Amazon Egypt (Cairo) — https://www.amazon.jobs/en/locations/cairo-egypt
+130. Microsoft University and Internship Programs — https://careers.microsoft.com/v2/global/en/universityinternship
+131. Dell Technologies — https://jobs.dell.com/
+132. Intel Careers — https://jobs.intel.com/
+133. Siemens Careers — https://jobs.siemens.com/careers
+134. Schneider Electric Careers — https://www.se.com/ww/en/about-us/careers/
+135. ABB Careers — https://careers.abb/global/en
+136. Valeo Careers — https://www.valeo.com/en/careers/
+137. Synopsys Careers — https://careers.synopsys.com/
+138. Cadence Careers — https://www.cadence.com/en_US/home/company/careers.html
+139. NVIDIA Careers — https://www.nvidia.com/en-us/about-nvidia/careers/
+140. Ericsson Careers — https://www.ericsson.com/en/careers
+141. Nokia Careers — https://www.nokia.com/about-us/careers/
+142. Huawei Careers — https://career.huawei.com/reccampportal/portal5/index.html
+143. Oracle Careers — https://careers.oracle.com/
+144. SAP Careers — https://jobs.sap.com/
+145. Cisco Careers — https://jobs.cisco.com/
+146. Accenture Egypt — https://www.accenture.com/eg-en/careers
+147. Capgemini Careers — https://www.capgemini.com/careers/
+148. PwC Middle East Careers — https://www.pwc.com/m1/en/careers.html
+149. EY Egypt Careers — https://www.ey.com/en_eg/careers
+150. KPMG Egypt Careers — https://kpmg.com/eg/en/home/careers.html
+151. McKinsey Careers — https://www.mckinsey.com/careers
+152. BCG Careers — https://careers.bcg.com/
+153. Bain Careers — https://www.bain.com/careers/
+154. Unilever Careers — https://careers.unilever.com/
+155. P&G Careers — https://www.pgcareers.com/
+156. Nestle Jobs — https://www.nestle.com/jobs
+157. PepsiCo Careers — https://www.pepsicojobs.com/
+158. Coca-Cola HBC Careers — https://careers.coca-colahellenic.com/
+159. L'Oreal Careers — https://careers.loreal.com/
+160. Shell Careers — https://www.shell.com/careers.html
+161. bp Careers — https://www.bp.com/en/global/corporate/careers.html
+162. SLB Careers — https://careers.slb.com/
+163. Halliburton Careers — https://jobs.halliburton.com/
+164. Baker Hughes Careers — https://careers.bakerhughes.com/
+165. Eni Careers — https://www.eni.com/en-IT/careers.html
+166. TotalEnergies Careers — https://careers.totalenergies.com/
+167. Mastercard Careers — https://careers.mastercard.com/
+168. Visa Careers — https://usa.visa.com/careers.html
+169. Edraak — https://www.edraak.org/en/courses/
+170. Rwaq — https://www.rwaq.org/
+171. Doroob (Saudi HRDF) — https://doroob.sa/en/
+172. Misk Academy — https://misk.org.sa/
+173. edX — https://www.edx.org/
+174. Codecademy — https://www.codecademy.com/catalog
+175. freeCodeCamp — https://www.freecodecamp.org/learn
+176. The Odin Project — https://www.theodinproject.com/paths
+177. Kaggle Learn — https://www.kaggle.com/learn
+178. DataCamp — https://www.datacamp.com/courses
+179. Skillshare — https://www.skillshare.com/en/browse
+180. Domestika — https://www.domestika.org/en/courses
+181. Treehouse — https://teamtreehouse.com/library
+182. Scrimba — https://scrimba.com/learn
+183. Frontend Masters — https://frontendmasters.com/courses/
+184. Educative — https://www.educative.io/explore
+185. Great Learning — https://www.mygreatlearning.com/academy
+186. Simplilearn — https://www.simplilearn.com/courses
+187. Edureka — https://www.edureka.co/all-courses
+188. NPTEL — https://nptel.ac.in/courses
+189. SWAYAM — https://swayam.gov.in/explorer
+190. Saylor Academy — https://learn.saylor.org/
+191. University of London Online — https://www.london.ac.uk/courses
+192. Open Yale Courses — https://oyc.yale.edu/
+193. OpenStax — https://openstax.org/subjects
+194. Cybrary — https://www.cybrary.it/catalog
+195. TryHackMe — https://tryhackme.com/hacktivities
+196. Hack The Box Academy — https://academy.hackthebox.com/catalogue
+197. SANS Institute — https://www.sans.org/cyber-security-courses/
+198. EC-Council — https://www.eccouncil.org/train-certify/
+199. CompTIA — https://www.comptia.org/training
+200. ISC2 — https://www.isc2.org/training
+201. ISACA — https://www.isaca.org/training-and-events
+202. OffSec — https://www.offsec.com/courses-and-certifications/
+203. Fortinet Training Institute — https://training.fortinet.com/
+204. Palo Alto Networks Education — https://www.paloaltonetworks.com/services/education
+205. Cisco Networking Academy — https://www.netacad.com/catalogs/learn
+206. Microsoft Learn — https://learn.microsoft.com/en-us/training/
+207. Oracle University — https://education.oracle.com/
+208. Oracle Academy — https://academy.oracle.com/
+209. SAP Learning — https://learning.sap.com/
+210. Salesforce Trailhead — https://trailhead.salesforce.com/trails
+211. NVIDIA Deep Learning Institute — https://www.nvidia.com/en-us/training/
+212. Meta Blueprint — https://www.facebook.com/business/learn
+213. HubSpot Academy — https://academy.hubspot.com/courses
+214. Linux Foundation Training — https://training.linuxfoundation.org/
+215. Docker Training — https://www.docker.com/resources/trainings/
+216. HashiCorp Developer Tutorials — https://developer.hashicorp.com/tutorials
+217. Databricks Academy — https://www.databricks.com/learn/training/home
+218. Snowflake University — https://learn.snowflake.com/
+219. MongoDB University — https://learn.mongodb.com/
+220. Elastic Training — https://www.elastic.co/training
+221. Confluent Developer Courses — https://developer.confluent.io/courses/
+222. Neo4j GraphAcademy — https://graphacademy.neo4j.com/
+223. Atlassian University — https://university.atlassian.com/
+224. Tableau Training — https://www.tableau.com/learn/training
+225. Splunk Education — https://www.splunk.com/en_us/training.html
+226. ServiceNow Training — https://www.servicenow.com/services/training-and-certification.html
+227. GitHub Skills — https://skills.github.com/
+228. GitHub Education — https://education.github.com/
+229. JetBrains Academy — https://www.jetbrains.com/academy/
+230. Hyperskill — https://hyperskill.org/tracks
+231. KodeKloud — https://kodekloud.com/courses/
+232. roadmap.sh — https://roadmap.sh/
+233. MDN Web Docs Learn — https://developer.mozilla.org/en-US/docs/Learn_web_development
+234. GeeksforGeeks Courses — https://www.geeksforgeeks.org/courses
+235. AWS Educate — https://aws.amazon.com/education/awseducate/
+236. DeepLearning.AI — https://www.deeplearning.ai/courses/
+237. fast.ai — https://course.fast.ai/
+238. Hugging Face Learn — https://huggingface.co/learn
+239. LangChain Academy — https://academy.langchain.com/
+240. OpenAI Academy — https://academy.openai.com/
+241. Brilliant — https://brilliant.org/courses/
+242. PMI Learning — https://www.pmi.org/learning
+243. Scrum.org — https://www.scrum.org/courses
+244. Scrum Alliance — https://www.scrumalliance.org/get-certified
+245. PeopleCert — https://www.peoplecert.org/browse-certifications
+246. IEEE Education — https://www.ieee.org/education
+247. ACM Learning Center — https://learning.acm.org/
+248. CFA Institute — https://www.cfainstitute.org/programs
+249. ACCA — https://www.accaglobal.com/gb/en/student.html
+250. General Assembly — https://generalassemb.ly/education
+251. Le Wagon — https://www.lewagon.com/
+252. Ironhack — https://www.ironhack.com/en/
+253. Springboard — https://www.springboard.com/courses/
+254. Flatiron School — https://flatironschool.com/programs/
+255. CareerFoundry — https://careerfoundry.com/en/courses/
+256. 42 Network — https://42.fr/en/homepage/
+257. Chevening Scholarships — https://www.chevening.org/scholarships/
+258. Erasmus+ Opportunities — https://erasmus-plus.ec.europa.eu/opportunities
+259. Mastercard Foundation Scholars Program — https://mastercardfdn.org/all/scholars-program/
+260. Rhodes Scholarship — https://www.rhodeshouse.ox.ac.uk/scholarships/
+261. Commonwealth Scholarships — https://cscuk.fcdo.gov.uk/scholarships/
+262. Turkiye Burslari — https://turkiyeburslari.gov.tr/
+263. Campus China (CSC Scholarship) — https://www.campuschina.org/
+264. Stipendium Hungaricum — https://stipendiumhungaricum.hu/
+265. Study in Korea (GKS) — https://www.studyinkorea.go.kr/
+266. Study in Japan (MEXT) — https://www.studyinjapan.go.jp/en/planning/
+267. JICA Egypt — https://www.jica.go.jp/overseas/egypt/english/index.html
+268. Campus France Eiffel Scholarship — https://www.campusfrance.org/en/eiffel-scholarship-program-of-excellence
+269. World Bank Scholarships — https://www.worldbank.org/en/programs/scholarships
+270. Invest Your Talent in Italy — https://investyourtalentinitaly.esteri.it/
+271. UN Careers Internships — https://careers.un.org/
+272. UN Volunteers — https://www.unv.org/
+273. UNICEF Internships — https://www.unicef.org/careers/internships
+274. WHO Internship Programme — https://www.who.int/careers/internship
+275. World Bank Internships — https://www.worldbank.org/en/about/careers/programs-and-internships
+276. IMF Internship Program — https://www.imf.org/en/About/Recruitment/Internship-Program
+277. OECD Careers — https://www.oecd.org/careers/
+278. WTO Internship — https://www.wto.org/english/thewto_e/vacan_e/intern_e.htm
+279. FAO Internships — https://www.fao.org/employment/internship
+280. WFP Careers — https://www.wfp.org/careers
+281. UNDP Careers — https://www.undp.org/careers
+282. African Development Bank Careers — https://www.afdb.org/en/about-us/careers
+283. CERN Summer Student Programme — https://home.cern/summer-student-programme
+284. ESA Education and Internships — https://www.esa.int/About_Us/Careers_at_ESA/Education
+285. NASA Internships — https://intern.nasa.gov/
+286. Google Summer of Code — https://summerofcode.withgoogle.com/
+287. MLH Fellowship — https://fellowship.mlh.io/
+288. Outreachy — https://www.outreachy.org/
+289. LFX Mentorship — https://lfx.linuxfoundation.org/tools/mentorship
+290. Adobe Learn — https://helpx.adobe.com/learn.html
+291. Interaction Design Foundation — https://www.interaction-design.org/courses
+292. Unity Learn — https://learn.unity.com/
+293. Y Combinator Startup School — https://www.startupschool.org/
+294. WHO Academy — https://www.who.int/about/who-academy
+295. OpenWHO — https://openwho.org/
+296. ICC Academy — https://iccwbo.org/academy/
+297. Chartered Institute of Arbitrators — https://www.ciarb.org/training/
+298. FAO eLearning Academy — https://elearning.fao.org/
+299. BBC Learning English — https://www.bbc.co.uk/learningenglish
+300. Cambridge English — https://www.cambridgeenglish.org/learning-english/
+301. Cairo University — https://cu.edu.eg/
+302. Ain Shams University — https://www.asu.edu.eg/
+303. Alexandria University — https://alexu.edu.eg/
+304. Mansoura University — https://www.mans.edu.eg/
+305. Tanta University — https://tanta.edu.eg/
+306. Zagazig University — https://www.zu.edu.eg/
+307. Helwan University — https://www.helwan.edu.eg/
+308. Benha University — https://www.bu.edu.eg/
+309. Menoufia University — https://www.menofia.edu.eg/
+310. Kafrelsheikh University — https://www.kfs.edu.eg/
+311. Fayoum University — https://fayoum.edu.eg/
+312. Beni-Suef University — https://www.bsu.edu.eg/
+313. Minia University — https://www.minia.edu.eg/
+314. Sohag University — https://www.sohag-univ.edu.eg/
+315. South Valley University — https://www.svu.edu.eg/
+316. Aswan University — https://www.aswu.edu.eg/
+317. Suez Canal University — https://www.scuegypt.edu.eg/
+318. Port Said University — https://www.psu.edu.eg/
+319. Damietta University — https://www.du.edu.eg/
+320. Damanhour University — https://dmu.edu.eg/
+321. Suez University — https://suezuni.edu.eg/
+322. Arish University — https://www.aru.edu.eg/
+323. Matrouh University — https://www.mu.edu.eg/
+324. New Valley University — https://www.nvu.edu.eg/
+325. Luxor University — https://luxor.edu.eg/
+326. Egyptian E-Learning University (EELU) — https://eelu.edu.eg/
+327. Egypt University of Informatics — https://www.eui.edu.eg/
+328. Egyptian Chinese University — https://ecu.edu.eg/
+329. Misr University for Science and Technology (MUST) — https://www.must.edu.eg/
+330. Misr International University (MIU) — https://www.miuegypt.edu.eg/
+331. October 6 University — https://o6u.edu.eg/
+332. Modern University for Technology and Information — https://www.mti.edu.eg/
+333. Ahram Canadian University — https://www.acu.edu.eg/
+334. Pharos University in Alexandria — https://www.pua.edu.eg/
+335. Badr University in Cairo — https://buc.edu.eg/
+336. Sinai University — https://www.su.edu.eg/
+337. Heliopolis University — https://www.hu.edu.eg/
+338. New Giza University — https://www.ngu.edu.eg/
+339. Alamein International University — https://www.aiu.edu.eg/
+340. King Salman International University — https://ksiu.edu.eg/
+341. Delta University for Science and Technology — https://deltauniv.edu.eg/
+342. Nahda University — https://www.nub.edu.eg/
+343. Future University in Egypt — https://www.fue.edu.eg/
+344. Universite Francaise d'Egypte — https://www.ufe.edu.eg/
+345. Canadian International College — https://www.cic-cairo.com/
+346. German International University — https://giu-uni.de/
+347. Sadat Academy for Management Sciences — https://www.sadatacademy.edu.eg/
+348. Egyptian Academy for Engineering and Advanced Technology — https://eaeat.edu.eg/
+349. Higher Technological Institute (HTI) — https://hti.edu.eg/
+350. Faculty of Computers and Artificial Intelligence Cairo University — https://fcai.cu.edu.eg/
+351. Faculty of Computer and Information Sciences Ain Shams — https://cis.asu.edu.eg/
+352. Faculty of Engineering Cairo University — https://eng.cu.edu.eg/
+353. Faculty of Engineering Ain Shams University — https://eng.asu.edu.eg/
+354. Faculty of Engineering Alexandria University — https://eng.alexu.edu.eg/
+355. Faculty of Medicine Kasr Alainy — https://medicine.cu.edu.eg/
+356. Faculty of Pharmacy Cairo University — https://pharm.cu.edu.eg/
+357. Faculty of Agriculture Cairo University — https://agr.cu.edu.eg/
+358. Faculty of Commerce Cairo University — https://commerce.cu.edu.eg/
+359. Faculty of Law Cairo University — https://law.cu.edu.eg/
+360. Faculty of Science Cairo University — https://sci.cu.edu.eg/
+361. Faculty of Economics and Political Science Cairo University — https://feps.edu.eg/
+362. Faculty of Mass Communication Cairo University — https://masscomm.cu.edu.eg/
+363. Faculty of Fine Arts Helwan University — https://www.arts.helwan.edu.eg/
+364. Faculty of Tourism and Hotels Fayoum — https://fth.fayoum.edu.eg/
+365. Arab Academy for Science Technology Smart Village — https://aast.edu/en/colleges/cs/
+366. American University in Cairo (AUC) — https://www.aucegypt.edu/
+367. AUC Executive Education — https://schools.aucegypt.edu/GSBA/Pages/default.aspx
+368. AUC Venture Lab — https://www.aucegypt.edu/research/centers/venture-lab
+369. Egyptian Banking Institute (EBI) — https://www.ebi.gov.eg/
+370. Institute of National Planning — https://www.inp.edu.eg/
+371. National Institute of Governance and Sustainable Development — https://www.nigsd.org/
+372. Arab Institute for Administrative Development — https://www.aiad.org.eg/
+373. Egyptian Society of Accountants and Auditors — https://www.esaa.org.eg/
+374. Egyptian Institute of Directors — https://www.eiod.org/
+375. Egyptian Financial Supervisory Authority Academy — https://www.fra.gov.eg/
+376. Financial Regulatory Authority Egypt — https://www.fra.gov.eg/en/
+377. Egyptian Exchange Training — https://www.egx.com.eg/
+378. Misr for Central Clearing Depository — https://www.mcsd.com.eg/
+379. Egyptian Society for Quality — https://www.esq.org.eg/
+380. National Institute of Standards Egypt — https://www.nis.sci.eg/
+381. Egyptian Organization for Standardization and Quality — https://www.eos.org.eg/
+382. National Research Centre Egypt — https://www.nrc.sci.eg/
+383. National Water Research Center Egypt — https://www.nwrc.gov.eg/
+384. Agricultural Research Center Egypt — https://www.arc.sci.eg/
+385. Desert Research Center Egypt — https://www.drc.gov.eg/
+386. Nuclear Materials Authority Egypt — https://www.nma.gov.eg/
+387. Egyptian Atomic Energy Authority — https://www.eaea.org.eg/
+388. National Authority for Remote Sensing and Space Sciences — https://www.narss.sci.eg/
+389. Egyptian Space Agency — https://www.esa.gov.eg/
+390. National Institute of Oceanography and Fisheries — https://www.niof.sci.eg/
+391. Theodor Bilharz Research Institute — https://www.tbri.gov.eg/
+392. National Cancer Institute Egypt — https://www.nci.cu.edu.eg/
+393. Egyptian Drug Authority — https://www.edaegypt.gov.eg/
+394. Egyptian Ministry of Health Training — https://www.mohp.gov.eg/
+395. Egyptian Medical Syndicate — https://www.ems.org.eg/
+396. Egyptian Pharmacists Syndicate — https://www.egypt-pharmacists.org/
+397. Egyptian Engineers Syndicate — https://www.eng-syndicate.org/
+398. Egyptian Dental Syndicate — https://www.egydentalsyndicate.org/
+399. Egyptian Bar Association — https://www.ebar.org.eg/
+400. Egyptian Agricultural Syndicate — https://www.egyptianagri.org/
+401. Egyptian Journalists Syndicate — https://www.ejs.org.eg/
+402. Egyptian Society of Cardiology — https://www.escardiology.org/
+403. Egyptian Society of Radiology and Nuclear Medicine — https://www.esrnm.org/
+404. Egyptian Society of Anesthesiologists — https://www.esaegypt.org/
+405. Egyptian Fellowship Board — https://www.egyptianfellowship.org/
+406. Egyptian Medical Research Institute — https://www.mri.alexu.edu.eg/
+407. Credit Agricole Egypt — https://www.ca-egypt.com/
+408. Banque du Caire — https://www.banqueducaire.com/
+409. Bank of Alexandria (AlexBank) — https://www.alexbank.com/
+410. Faisal Islamic Bank of Egypt — https://www.faisalbank.com.eg/
+411. Abu Dhabi Islamic Bank Egypt — https://www.adib.eg/
+412. Housing and Development Bank — https://www.hdb-egy.com/
+413. Emirates NBD Egypt — https://www.emiratesnbd.com.eg/
+414. Arab Bank Egypt — https://www.arabbank.com.eg/
+415. Ahli United Bank Egypt — https://www.ahliunited.com.eg/
+416. Egyptian Gulf Bank — https://www.egbank.com.eg/
+417. Suez Canal Bank — https://www.scbank.com.eg/
+418. Misr Iran Development Bank — https://www.midbank.com/
+419. Al Baraka Bank Egypt — https://www.albaraka-bank.com.eg/
+420. Export Development Bank of Egypt — https://www.edbebank.com/
+421. Attijariwafa Bank Egypt — https://www.attijariwafabank.com.eg/
+422. National Bank of Kuwait Egypt — https://www.nbk.com/egypt/
+423. Mashreq Bank Egypt — https://www.mashreqbank.com/egypt/
+424. Citi Egypt — https://www.citibank.com.eg/
+425. United Bank Egypt — https://www.ubegypt.com/
+426. Nasser Social Bank — https://www.nasserbank.org/
+427. Egyptian Arab Land Bank — https://www.ealb.com.eg/
+428. Banque Misr Digital — https://www.banquemisr.com/
+429. Bank NXT — https://www.banknxt.com.eg/
+430. Misr Insurance — https://www.misrinsurance.com/
+431. Allianz Egypt — https://www.allianz.com.eg/
+432. AXA Egypt — https://www.axa.com.eg/
+433. MetLife Egypt — https://www.metlife.com.eg/
+434. GIG Egypt — https://www.gig.com.eg/
+435. Delta Insurance — https://www.deltainsurance.com.eg/
+436. EFG Hermes — https://www.efghermes.com/
+437. Beltone Financial — https://www.beltonefinancial.com/
+438. CI Capital — https://www.cicapital.com/
+439. HC Securities — https://www.hc-si.com/
+440. Naeem Holding — https://www.naeemholding.com/
+441. Contact Financial — https://www.contact.eg/
+442. Sympl — https://www.sympl.com/
+443. Axis — https://www.axis.com.eg/
+444. Lucky One — https://www.luckyone.com/
+445. Fawry Plus — https://www.fawry.com/
+446. Paysky — https://www.paysky.io/
+447. Money Fellows — https://www.moneyfellows.com/
+448. Tabby Egypt — https://tabby.ai/
+449. Mylo — https://www.mylo.com.eg/
+450. Kashier — https://www.kashier.io/
+451. Accept — https://www.accept.paymob.com/
+452. Instapay — https://www.instapay.eg/
+453. Egypt Post — https://www.egyptpost.gov.eg/
+454. Egyptian Banks Company — https://www.ebc.com.eg/
+455. Egyptian Credit Bureau (I-Score) — https://www.i-score.com.eg/
+456. Vodafone Egypt — https://web.vodafone.com.eg/
+457. Orange Egypt — https://www.orange.eg/
+458. e& Egypt — https://www.etisalat.eg/
+459. WE Telecom Egypt — https://te.eg/
+460. Vodafone Intelligent Solutions (VOIS) — https://www.vois.com/
+461. Raya Contact Center — https://www.rayacorp.com/
+462. Link Development — https://www.linkdev.com/
+463. Link Datacenter — https://www.linkdatacenter.net/
+464. Vision Valley — https://www.visionvalley.com/
+465. Orange Business Egypt — https://www.orange-business.com/
+466. Egypt Network Operators — https://www.noi.eg/
+467. Equinix Egypt — https://www.equinix.com/
+468. Systems Egypt — https://www.systems.com.eg/
+469. Cairo Systems — https://www.cairosystems.com/
+470. Xceed — https://www.xceedcc.com/
+471. Concentrix Egypt — https://www.concentrix.com/
+472. Teleperformance Egypt — https://www.teleperformance.com/
+473. Majorel Egypt — https://www.majorel.com/
+474. Sutherland Egypt — https://www.sutherlandglobal.com/
+475. TELUS International Egypt — https://www.telusdigital.com/
+476. Genesys Egypt — https://www.genesys.com/
+477. Mentor Graphics Egypt — https://eda.sw.siemens.com/
+478. Si-Vision — https://www.si-vision.com/
+479. Brightskies — https://www.brightskiesinc.com/
+480. Elmenus — https://www.elmenus.com/
+481. Rabbit Mart — https://www.rabbitmart.com/
+482. Mrsool Egypt — https://www.mrsool.co/
+483. Halan — https://www.halan.com/
+484. Rubikal — https://www.rubikal.com/
+485. Brimore — https://www.brimore.com/
+486. Vezeeta Doctor Training — https://www.vezeeta.com/
+487. Chefaa — https://www.chefaa.com/
+488. Yodawy — https://www.yodawy.com/
+489. Capiter — https://www.capiter.com/
+490. Maxab — https://www.maxab.io/
+491. Sprinklr Egypt — https://www.sprinklr.com/
+492. Nclude — https://www.nclude.com/
+493. Swvl Careers — https://www.swvl.com/
+494. Mylerz Logistics — https://www.mylerz.com/
+495. Aramex Egypt — https://www.aramex.com/eg/en
+496. DHL Egypt — https://www.dhl.com/eg-en/
+497. Egypt Air Training — https://www.egyptair.com/
+498. Cairo Airport Company — https://www.cairo-airport.com/
+499. Suez Canal Authority — https://www.suezcanal.gov.eg/
+500. Alexandria Container and Cargo Handling Company — https://www.alexcont.com/
+501. DP World Sokhna — https://www.dpworld.com/
+502. Egyptian National Railways — https://www.enr.gov.eg/
+503. Cairo Metro — https://www.cairometro.gov.eg/
+504. Egyptian General Petroleum Corporation — https://www.egpc.com.eg/
+505. Egyptian Natural Gas Holding (EGAS) — https://www.egas.com.eg/
+506. Petrojet — https://www.petrojet.com.eg/
+507. Petrobel — https://www.petrobel.com/
+508. ENPPI — https://www.enppi.com/
+509. Khalda Petroleum — https://www.khalda.com/
+510. Apache Egypt — https://www.apacheegypt.com/
+511. Agiba Petroleum — https://www.agiba.com/
+512. GUPCO — https://www.gupco.com.eg/
+513. Midor Refinery — https://www.midor.com.eg/
+514. Alexandria Petroleum Company — https://www.apc.com.eg/
+515. Sidi Kerir Petrochemicals — https://www.sidpec.com/
+516. Egyptian Ethylene and Derivatives Company (ETHYDCO) — https://www.ethydco.com/
+517. MOPCO Fertilizers — https://www.mopco-eg.com/
+518. Abu Qir Fertilizers — https://www.aboukir.com/
+519. Egyptian Electricity Holding Company — https://www.moee.gov.eg/
+520. Egyptian Electricity Transmission Company — https://www.eetc.net.eg/
+521. Cairo Electricity Production Company — https://www.cepc.com.eg/
+522. New and Renewable Energy Authority (NREA) — https://www.nrea.gov.eg/
+523. Egyptian Solar — https://www.egyptsolar.com/
+524. Infinity Power — https://www.infinitypower.com/
+525. Scatec Egypt — https://scatec.com/
+526. Elsewedy Electric Academy — https://www.elsewedyelectric.com/
+527. Fresh Electric — https://www.freshelectric.com/
+528. Olympic Group — https://www.olympicgroup.com.eg/
+529. El Araby Group — https://www.elarabygroup.com/
+530. Mansour Group — https://www.mansourgroup.com/
+531. Ghabbour Group — https://www.ghabbour.com/
+532. GB Corp — https://www.gbauto.com/
+533. Orascom Investment Holding — https://www.orascomih.com/
+534. Orascom Development — https://www.orascomdevelopment.com/
+535. Arab Contractors — https://www.arabcont.com/
+536. Hassan Allam Construction — https://www.hassanallam.com/
+537. Concrete Plus — https://www.concreteplus.com.eg/
+538. Metro Egypt — https://www.metroegypt.com/
+539. Tatweer Misr — https://www.tatweermisr.com/
+540. Hyde Park Developments — https://www.hydepark-eg.com/
+541. City Edge Developments — https://www.cityedgedevelopments.com/
+542. IGI Developments — https://www.igidevelopments.com/
+543. Misr Italia Properties — https://www.misritalia.com/
+544. La Vista Developments — https://www.lavistadevelopments.com/
+545. Inertia Egypt — https://www.inertiaegypt.com/
+546. Lafarge Egypt — https://www.lafarge.com.eg/
+547. Titan Cement Egypt — https://www.titan-cement.com/
+548. Suez Cement Group — https://www.suezcement.com.eg/
+549. Arabian Cement Company — https://www.arabiancement.com/
+550. Egyptian Iron and Steel Company — https://www.eisco-eg.com/
+551. Alexandria National Iron and Steel — https://www.ansteel.com.eg/
+552. Egypt Aluminum — https://www.egyptalum.com.eg/
+553. Misr Spinning and Weaving Mahalla — https://www.misrspinning.com/
+554. Delta Sugar — https://www.deltasugar.com/
+555. Domty — https://www.domty.com/
+556. Obour Land — https://www.obourland.com/
+557. Beyti — https://www.beyti.com/
+558. Americana Egypt — https://www.americana-food.com/
+559. Ahlia Group — https://www.ahlia.com.eg/
+560. Pepsi Egypt (IBC) — https://www.pepsico.com/
+561. Coca-Cola Egypt — https://www.coca-colaegypt.com/
+562. Lamar — https://www.lamarbakery.com/
+563. Bisco Misr — https://www.biscomisr.com/
+564. Cairo Poultry — https://www.cairopoultry.com/
+565. Dina Farms — https://www.dinafarms.com/
+566. Egypt Foods — https://www.egyptfoods.com/
+567. Spinneys Egypt — https://www.spinneys.com.eg/
+568. Carrefour Egypt — https://www.carrefouregypt.com/
+569. B.TECH — https://btech.com/
+570. Raya Shop — https://www.rayashop.com/
+571. Hyper One — https://www.hyperone.com.eg/
+572. Oscar Stores — https://www.oscarstores.com/
+573. Kazyon — https://www.kazyon.com/
+574. 2B Egypt — https://www.2b.com.eg/
+575. Mobica Egypt — https://www.mobica.com/
+576. EVA Pharma Academy — https://www.evapharma.com/
+577. Amoun Pharmaceutical Company — https://www.amoun.com/
+578. Minapharm — https://www.minapharm.com/
+579. Marcyrl Pharmaceutical Industries — https://www.marcyrl.com/
+580. Kahira Pharmaceuticals — https://www.kahirapharma.com/
+581. SEDICO — https://www.sedico.com/
+582. Delta Pharma — https://www.deltapharma.com.eg/
+583. Egyptian Group for Pharmaceutical Industries — https://www.egpi.com.eg/
+584. Pharaonia Pharmaceuticals — https://www.pharaonia.com/
+585. Mash Premiere — https://www.mashpremiere.com/
+586. Rameda — https://www.rameda.com/
+587. Dar Al Fouad Hospital — https://www.daralfouad.com/
+588. As-Salam International Hospital — https://www.assih.com/
+589. Cairo Specialized Hospital — https://www.cairospecialized.com/
+590. Anglo American Hospital Cairo — https://www.angloamericanhospital.com/
+591. Nile Badrawi Hospital — https://www.nilebadrawi.com/
+592. Saudi German Hospital Egypt — https://www.sghgroup.com.eg/
+593. Ibn Sina Hospital — https://www.ibnsinahospital.com/
+594. Alfa Scan — https://www.alfascan.com/
+595. Al Mokhtabar Labs — https://www.almokhtabar.com/
+596. Alfa Lab — https://www.alfalab.com.eg/
+597. Cairo Scan — https://www.cairoscan.com/
+598. Elezaby Pharmacy — https://www.elezabypharmacies.com/
+599. Seif Pharmacies — https://www.seif.com.eg/
+600. Al-Ahram Newspaper — https://english.ahram.org.eg/
+601. Al-Masry Al-Youm — https://www.almasryalyoum.com/
+602. Youm7 — https://www.youm7.com/
+603. Mada Masr — https://www.madamasr.com/
+604. Enterprise Egypt — https://enterprise.press/
+605. Egyptian Television Training Institute — https://www.maspero.eg/
+606. Egyptian Media Production City — https://www.emcegypt.com/
+607. Nile Egyptsat — https://www.nilesat.com.eg/
+608. CBC Egypt — https://www.cbc.com.eg/
+609. Al Hayah Network — https://www.alhayahtv.com/
+610. DMC Egypt — https://www.dmc.com.eg/
+611. Egypt Film Center — https://www.egyptfilmcenter.com/
+612. Cairo International Film Festival — https://www.ciff.org.eg/
+613. Cairo Opera House — https://www.cairoopera.org/
+614. Egyptian Academy of Arts — https://www.academyofarts.edu.eg/
+615. Higher Institute of Cinema — https://www.cinema.edu.eg/
+616. Egyptian Museum Training — https://www.egyptianmuseum.gov.eg/
+617. Grand Egyptian Museum — https://www.gem.gov.eg/
+618. Bibliotheca Alexandrina — https://www.bibalex.org/
+619. Egyptian National Library — https://www.dar.gov.eg/
+620. Egyptian Ministry of Culture — https://www.moc.gov.eg/
+621. Ministry of Tourism and Antiquities Training — https://www.egymonuments.gov.eg/
+622. Egyptian Hotel Association — https://www.ehaegypt.com/
+623. Four Seasons Cairo — https://www.fourseasons.com/cairo/
+624. Marriott Egypt — https://www.marriott.com/
+625. Hilton Egypt — https://www.hilton.com/
+626. Accor Egypt — https://www.accor.com/
+627. Jaz Hotels — https://www.jazhotels.com/
+628. Steigenberger Egypt — https://www.steigenberger.com/
+629. Pyramisa Hotels — https://www.pyramisa.com/
+630. Rixos Egypt — https://www.rixos.com/
+631. Movenpick Egypt — https://movenpick.com/
+632. Orange Corners Egypt — https://www.orangecorners.com/
+633. Nilepreneurs — https://www.nilepreneurs.com/
+634. RiseUp Egypt — https://riseupegypt.com/
+635. Cairo Angels — https://www.cairoangels.com/
+636. Algebra Ventures — https://www.algebraventures.com/
+637. Sawari Ventures — https://www.sawariventures.com/
+638. GrEEK Campus — https://www.thegreekcampus.com/
+639. Impact Hub Cairo — https://cairo.impacthub.net/
+640. Endeavor Egypt — https://endeavor.org/egypt/
+641. Tahya Misr Fund — https://www.tahyamisr.gov.eg/
+642. Ahl Masr Foundation — https://www.ahlmasr.org/
+643. Banque Misr Foundation for Development — https://www.bmfoundation.org.eg/
+644. Egyptian Red Crescent — https://www.egyptianrc.org/
+645. Plan International Egypt — https://plan-international.org/egypt/
+646. Save the Children Egypt — https://egypt.savethechildren.net/
+647. CARE Egypt — https://www.care.org/our-work/where-we-work/egypt/
+648. Caritas Egypt — https://www.caritasegypt.org/
+649. Alwaleed Philanthropies Egypt — https://www.alwaleedphilanthropies.org/
+650. Egyptian Youth Federation — https://www.efy.org.eg/
+651. Ministry of Youth and Sports Youth Programs — https://www.msy.gov.eg/
+652. National Council for Women — https://www.ncw.gov.eg/
+653. National Council for Childhood and Motherhood — https://www.nccm.gov.eg/
+654. Ministry of Education Egypt Technical Education — https://moe.gov.eg/
+655. Ministry of Higher Education Egypt — https://www.mohesr.gov.eg/
+656. Ministry of Manpower Egypt Training — https://www.manpower.gov.eg/
+657. Industrial Training Council Egypt — https://www.itc.gov.eg/
+658. Egyptian Federation of Industries — https://www.fei.org.eg/
+659. Federation of Egyptian Chambers of Commerce — https://www.fedcoc.org.eg/
+660. American Chamber of Commerce in Egypt — https://www.amcham.org.eg/
+661. British Egyptian Business Association — https://www.bebaegypt.com/
+662. Egyptian German Chamber (AHK Egypt) — https://egypt.ahk.de/
+663. Egyptian Italian Chamber — https://www.italchamber.org.eg/
+664. Egyptian Junior Business Association — https://www.ejb.org.eg/
+665. Egyptian Businessmen Association — https://www.eba.org.eg/
+666. Egypt Entrepreneurs Association — https://www.enea.org.eg/
+667. Chamber of Information Technology and Telecommunications (CIT) — https://www.cit.org.eg/
+668. Egyptian Software Industry Association — https://www.esia.org.eg/
+669. Egypt Fintech Association — https://www.fintech-egypt.com/
+670. Egyptian Venture Capital Association — https://www.evca.org.eg/
+671. Egyptian Engineers Society — https://www.egyeng.org/
+672. Egyptian Society of Civil Engineers — https://www.escivil.org/
+673. Egyptian Society for Petroleum — https://www.egyptsoc.org/
+674. Egyptian Geological Survey — https://www.egsma.gov.eg/
+675. Cairo Training Center — https://www.cairotrainingcenter.com/
+676. New Horizons Egypt — https://www.newhorizons.com.eg/
+677. Wall Street English Egypt — https://www.wallstreetenglish.com.eg/
+678. ICDL Arabia — https://www.icdlarabia.org/
+679. Berlitz Egypt — https://www.berlitz.com/
+680. ILA International Language Academy Egypt — https://www.ila-egypt.com/
+681. Oxford House Egypt — https://www.oxfordhouse.com/
+682. Pearson Egypt — https://www.pearson.com/
+683. Alliance Francaise Egypt — https://www.alliancefrancaise.org.eg/
+684. Dante Alighieri Cairo — https://www.dantecairo.com/
+685. Confucius Institute Cairo University — https://ci.cu.edu.eg/
+686. Japan Foundation Cairo — https://www.jpf.go.jp/e/about/world/cairo.html
+687. Yunus Emre Institute Cairo — https://cairo.yee.org.tr/
+688. Korean Cultural Center Egypt — https://eg.korean-culture.org/
+689. KOICA Egypt — https://www.koica.go.kr/
+690. GIZ Egypt — https://www.giz.de/en/worldwide/310.html
+691. USAID Egypt — https://www.usaid.gov/egypt
+692. UNDP Egypt — https://www.undp.org/egypt
+693. UNICEF Egypt — https://www.unicef.org/egypt/
+694. UN Women Egypt — https://egypt.unwomen.org/
+695. UNFPA Egypt — https://egypt.unfpa.org/
+696. ILO Cairo — https://www.ilo.org/africa/countries-covered/egypt/
+697. FAO Egypt — https://www.fao.org/egypt/
+698. WFP Egypt — https://www.wfp.org/countries/egypt
+699. IOM Egypt — https://egypt.iom.int/
+700. World Bank Egypt — https://www.worldbank.org/en/country/egypt
+701. EU Delegation to Egypt — https://www.eeas.europa.eu/egypt/
+702. Madrasty — https://www.madrasty.com/
+703. Edukan — https://www.edukan.org/
+704. Orcas — https://www.orcas.io/
+705. Elmadrasa — https://www.elmadrasa.com/
+706. Kotobi Online — https://www.kotobi.com/
+707. Ta3lem — https://www.ta3lem.com/
+708. Shatbly — https://www.shatbly.com/
+709. CodeZilla — https://www.codezilla.org/
+710. Brightskills — https://www.brightskills.com/
+711. Epsilon AI — https://www.epsilonai.org/
+712. Mentors Egypt — https://www.mentors.com.eg/
+713. IT Institute Alexandria — https://www.iti.gov.eg/iti/alexandria
+714. Egyptian Society for Information Technology — https://www.esit.org.eg/
+715. Giza Systems Training — https://www.gizasystems.com/
+716. Egypt Innovate — https://www.egyptinnovate.com/
+717. Technology Innovation and Entrepreneurship Center — https://tiec.gov.eg/
+718. Egyptian Knowledge Bank Learning Hub — https://learning.ekb.eg/
+719. Egyptian Digital Library — https://www.edl.org.eg/
+720. Egyptian Scientists Association — https://www.egyptiansociety.org/
+721. Egyptian Society of Engineers and Technicians Abroad — https://www.eset.org.eg/
+722. Egyptian Chemical Industries (Kima) — https://www.kima-egypt.com/
+723. Misr Chemical Industries — https://www.misrchem.com/
+724. Egyptian Fertilizers Company — https://www.efc.com.eg/
+725. Alexandria Fertilizers — https://www.alexfert.com/
+726. Egyptian Company for Mobile Services — https://www.mobinil.com/
+727. Giza General Contracting — https://www.ggc.com.eg/
+728. Cairo Festival City Mall — https://www.cairofestivalcity.com/
+729. Mall of Egypt — https://www.mallofegypt.com/
+730. City Stars Mall — https://www.citystars-egypt.com/
+731. Majid Al Futtaim Egypt — https://www.majidalfuttaim.com/
+732. Dr. Soliman Fakeeh Hospital Egypt — https://www.fakeeh.care/
+733. King Saud University — https://ksu.edu.sa/
+734. King Abdulaziz University — https://www.kau.edu.sa/
+735. King Fahd University of Petroleum and Minerals — https://www.kfupm.edu.sa/
+736. KAUST — https://www.kaust.edu.sa/
+737. Imam Abdulrahman Bin Faisal University — https://www.iau.edu.sa/
+738. Umm Al-Qura University — https://uqu.edu.sa/
+739. Princess Nourah University — https://www.pnu.edu.sa/
+740. Taibah University — https://www.taibahu.edu.sa/
+741. Saudi Digital Academy — https://sda.edu.sa/
+742. Tuwaiq Academy — https://tuwaiq.edu.sa/
+743. SDAIA Academy — https://sdaia.gov.sa/
+744. Human Resources Development Fund (HRDF) — https://www.hrdf.org.sa/
+745. Maharah Platform — https://maharah.sa/
+746. Saudi Aramco Careers — https://www.aramco.com/en/careers
+747. SABIC Careers — https://www.sabic.com/en/careers
+748. STC Careers — https://www.stc.com.sa/
+749. Elm Company — https://elm.sa/
+750. NEOM Careers — https://www.neom.com/en-us/careers
+751. Saudi National Bank — https://www.alahli.com/
+752. Al Rajhi Bank — https://www.alrajhibank.com.sa/
+753. Riyad Bank — https://www.riyadbank.com/
+754. Saudi Electricity Company — https://www.se.com.sa/
+755. Ma'aden — https://www.maaden.com.sa/
+756. Saudi Commission for Health Specialties — https://www.scfhs.org.sa/
+757. Saudi Council of Engineers — https://www.saudieng.sa/
+758. Saudi Data and AI Authority Bootcamps — https://sdaia.gov.sa/en/SDAIA/about/Pages/Academy.aspx
+759. Saudi Esports Federation — https://www.sef.sa/
+760. Noon Academy — https://www.noonacademy.com/
+761. Jusoor Academy — https://www.jusoor.org/
+762. Khan Academy Arabic — https://ar.khanacademy.org/
+763. Dubai Future Academy — https://www.dubaifuture.ae/
+764. Khalifa University — https://www.ku.ac.ae/
+765. Mohamed bin Zayed University of Artificial Intelligence — https://mbzuai.ac.ae/
+766. United Arab Emirates University — https://www.uaeu.ac.ae/
+767. Zayed University — https://www.zu.ac.ae/
+768. American University of Sharjah — https://www.aus.edu/
+769. University of Sharjah — https://www.sharjah.ac.ae/
+770. Abu Dhabi University — https://www.adu.ac.ae/
+771. Heriot-Watt University Dubai — https://www.hw.ac.uk/dubai/
+772. Higher Colleges of Technology — https://hct.ac.ae/
+773. Emirates Group Careers — https://www.emiratesgroupcareers.com/
+774. Emirates NBD — https://www.emiratesnbd.com/
+775. First Abu Dhabi Bank — https://www.bankfab.com/
+776. ADNOC Careers — https://www.adnoc.ae/
+777. Mubadala — https://www.mubadala.com/
+778. du Telecom — https://www.du.ae/
+779. e& UAE — https://www.eand.com/
+780. DEWA — https://www.dewa.gov.ae/
+781. Dubai Chamber — https://www.dubaichamber.com/
+782. Dubai Internet City — https://www.dubaitechnology.com/
+783. Dubai Media City — https://www.dmc.ae/
+784. Hub71 — https://www.hub71.com/
+785. in5 Dubai — https://www.in5.ae/
+786. Astrolabs — https://www.astrolabs.com/
+787. Careem UAE — https://www.careem.com/
+788. Noon UAE — https://www.noon.com/
+789. Mohammed bin Rashid Innovation Fund — https://www.mbrif.ae/
+790. Mohammed bin Rashid School of Government — https://www.mbrsg.ac.ae/
+791. Emirates Aviation University — https://www.eau.ac.ae/
+792. Alef Education — https://www.alefeducation.com/
+793. Skillsville — https://www.skillsville.com/
+794. Qatar Foundation — https://www.qf.org.qa/
+795. Qatar University — https://www.qu.edu.qa/
+796. Hamad Bin Khalifa University — https://www.hbku.edu.qa/
+797. Texas A&M University at Qatar — https://www.qatar.tamu.edu/
+798. Carnegie Mellon University Qatar — https://www.qatar.cmu.edu/
+799. Weill Cornell Medicine Qatar — https://qatar-weill.cornell.edu/
+800. Ooredoo Qatar — https://www.ooredoo.qa/
+801. Qatar Airways Careers — https://careers.qatarairways.com/
+802. QatarEnergy Careers — https://www.qatarenergy.qa/
+803. Qatar National Bank — https://www.qnb.com/
+804. Qatar Science and Technology Park — https://qstp.org.qa/
+805. Hamad Medical Corporation — https://www.hamad.qa/
+806. Doha Institute for Graduate Studies — https://www.dohainstitute.edu.qa/
+807. Luminus Technical University College — https://www.ltuc.edu.jo/
+808. Princess Sumaya University for Technology — https://www.psut.edu.jo/
+809. University of Jordan — https://www.ju.edu.jo/
+810. Jordan University of Science and Technology — https://www.just.edu.jo/
+811. German Jordanian University — https://www.gju.edu.jo/
+812. Zain Jordan — https://www.jo.zain.com/
+813. Orange Jordan — https://www.orange.jo/
+814. Arab Bank — https://www.arabbank.com/
+815. Oasis500 — https://oasis500.com/
+816. INJAZ Jordan — https://www.injaz.org.jo/
+817. Royal Scientific Society — https://www.rss.jo/
+818. Crown Prince Foundation Jordan — https://www.cpf.jo/
+819. Madrasati Jordan — https://www.madrasati.jo/
+820. Mawdoo3 — https://www.mawdoo3.com/
+821. American University of Beirut — https://www.aub.edu.lb/
+822. Lebanese American University — https://www.lau.edu.lb/
+823. Saint Joseph University of Beirut — https://www.usj.edu.lb/
+824. Notre Dame University Louaize — https://www.ndu.edu.lb/
+825. Beirut Digital District — https://www.bdd.com.lb/
+826. Berytech — https://www.berytech.org/
+827. Mohammed VI Polytechnic University (UM6P) — https://www.um6p.ma/
+828. Al Akhawayn University — https://www.aui.ma/
+829. Mohammed V University Rabat — https://www.um5.ac.ma/
+830. Cadi Ayyad University — https://www.uca.ma/
+831. OCP Group — https://www.ocpgroup.ma/
+832. 1337 Coding School — https://1337.ma/
+833. YouCode — https://youcode.ma/
+834. Maroc Telecom — https://www.iam.ma/
+835. Tunis University — https://www.utm.rnu.tn/
+836. University of Carthage — https://www.ucar.rnu.tn/
+837. Tunisia Polytechnic School — https://www.ept.rnu.tn/
+838. Tunisie Telecom — https://www.tunisietelecom.tn/
+839. Ooredoo Tunisia — https://www.ooredoo.tn/
+840. Startup Tunisia — https://www.startupact.tn/
+841. University of Algiers — https://www.univ-alger.dz/
+842. Algerie Telecom — https://www.algerietelecom.dz/
+843. Sonatrach — https://sonatrach.com/
+844. Sultan Qaboos University — https://www.squ.edu.om/
+845. Omantel — https://www.omantel.om/
+846. Petroleum Development Oman — https://www.pdo.co.om/
+847. Kuwait University — https://www.ku.edu.kw/
+848. Kuwait Institute for Scientific Research — https://www.kisr.edu.kw/
+849. Zain Kuwait — https://www.kw.zain.com/
+850. National Bank of Kuwait — https://www.nbk.com/
+851. Tamkeen Bahrain — https://www.tamkeen.bh/
+852. Bahrain Institute of Banking and Finance — https://www.bibf.com/
+853. University of Bahrain — https://www.uob.edu.bh/
+854. Batelco — https://www.batelco.com/
+855. Birzeit University — https://www.birzeit.edu/
+856. Gaza Sky Geeks — https://gazaskygeeks.com/
+857. Palestine Polytechnic University — https://www.ppu.edu/
+858. Syrian Virtual University — https://www.svuonline.org/
+859. Mosul University — https://www.uomosul.edu.iq/
+860. University of Baghdad — https://uobaghdad.edu.iq/
+861. Khartoum University — https://www.uofk.edu/
+862. Maqsad — https://www.maqsad.io/
+863. Abwaab — https://www.abwaab.com/
+864. Arab Academy for Banking and Financial Sciences — https://www.aabfs.org/
+865. Arab Gulf Programme — https://www.agfund.org/
+866. Arab Fund for Economic and Social Development — https://www.arabfund.org/
+867. Islamic Development Bank Scholarships — https://www.isdb.org/
+868. Arab League Educational Cultural and Scientific Organization — https://www.alecso.org/
+869. Arab Open University — https://www.aou.edu.kw/
+870. Arab Science and Technology Foundation — https://www.astf.net/
+871. Association of Arab Universities — https://www.aaru.edu.jo/
+872. Arab Federation for Digital Economy — https://www.arabdigitaleconomy.org/
+873. Harvard Online Learning — https://pll.harvard.edu/catalog
+874. Harvard Extension School — https://extension.harvard.edu/course-catalog/
+875. Harvard Business School Online — https://online.hbs.edu/courses/
+876. MIT xPRO — https://xpro.mit.edu/courses/
+877. MIT Sloan Executive Education — https://executive.mit.edu/openenrollment
+878. MIT Open Learning — https://openlearning.mit.edu/courses-programs
+879. Wharton Online — https://online.wharton.upenn.edu/
+880. Columbia Engineering Executive Education — https://ce.columbia.edu/
+881. Princeton Online — https://www.princeton.edu/academics/online-learning
+882. Duke Online — https://online.duke.edu/
+883. Johns Hopkins Online Programs — https://online.jhu.edu/
+884. UC Berkeley Extension — https://extension.berkeley.edu/
+885. UCLA Extension — https://www.uclaextension.edu/
+886. Georgia Tech Professional Education — https://pe.gatech.edu/
+887. Carnegie Mellon Online — https://online.cmu.edu/
+888. Cornell eCornell — https://ecornell.cornell.edu/
+889. Yale Online — https://online.yale.edu/courses
+890. University of Michigan Online — https://online.umich.edu/
+891. University of Illinois Online — https://online.illinois.edu/
+892. Arizona State University Online — https://asuonline.asu.edu/
+893. Penn State World Campus — https://www.worldcampus.psu.edu/
+894. Oxford University Online Courses — https://www.conted.ox.ac.uk/
+895. Cambridge Institute of Continuing Education — https://www.ice.cam.ac.uk/
+896. Cambridge Judge Business School Executive Education — https://www.jbs.cam.ac.uk/executive-education/
+897. Imperial College London Online — https://www.imperial.ac.uk/study/online/
+898. UCL Short Courses — https://www.ucl.ac.uk/short-courses/
+899. LSE Online Learning — https://www.lse.ac.uk/study-at-lse/online-learning
+900. LSE Summer School — https://www.lse.ac.uk/study-at-lse/summer-schools
+901. University of Edinburgh Online Learning — https://www.ed.ac.uk/studying/online-learning
+902. University of Manchester Online — https://www.manchester.ac.uk/study/online-distance-learning/
+903. King's College London Short Courses — https://www.kcl.ac.uk/short-courses
+904. University of Glasgow Online — https://www.gla.ac.uk/study/online/
+905. University of Warwick Online — https://warwick.ac.uk/study/online/
+906. Open University Courses — https://www.open.ac.uk/courses
+907. London Business School Executive Education — https://www.london.edu/executive-education
+908. INSEAD Executive Education — https://www.insead.edu/executive-education
+909. IMD Executive Education — https://www.imd.org/executive-education/
+910. ESSEC Executive Education — https://executive-education.essec.edu/
+911. HEC Paris Executive Education — https://www.hec.edu/en/executive-education
+912. IE Business School Executive Education — https://www.ie.edu/executive-education/
+913. ETH Zurich Executive Education — https://www.ethz.ch/en/studies/continuing-education.html
+914. EPFL Extension School — https://www.extension.epfl.ch/
+915. TU Munich Online — https://www.tum.de/en/studies/continuing-education
+916. Technical University of Denmark Online — https://www.dtu.dk/english/education/continuing-education
+917. KTH Royal Institute Online — https://www.kth.se/en/studies/online-learning
+918. University of Toronto School of Continuing Studies — https://learn.utoronto.ca/
+919. McGill Continuing Studies — https://www.mcgill.ca/continuingstudies/
+920. University of British Columbia Continuing Studies — https://continuingstudies.ubc.ca/
+921. University of Sydney Online Courses — https://www.sydney.edu.au/study/online.html
+922. University of Melbourne Online — https://study.unimelb.edu.au/study-with-us/online
+923. Monash University Online — https://www.monash.edu/study/online
+924. National University of Singapore Executive Education — https://nus.edu.sg/execed
+925. Nanyang Technological University Online — https://www.ntu.edu.sg/education/online-learning
+926. Tsinghua University Online — https://www.xuetangx.com/
+927. Peking University Online — https://english.pku.edu.cn/
+928. University of Tokyo Online — https://www.u-tokyo.ac.jp/en/prospective-students/
+929. KAIST Online — https://www.kaist.ac.kr/en/
+930. Indian Institute of Technology Online — https://onlinedegree.iitm.ac.in/
+931. Indian Institute of Management Online — https://www.iimcal.ac.in/
+932. O'Reilly Learning — https://www.oreilly.com/online-learning/
+933. Packt Subscription — https://www.packtpub.com/
+934. Manning Publications — https://www.manning.com/
+935. Skillsoft — https://www.skillsoft.com/
+936. CBT Nuggets — https://www.cbtnuggets.com/
+937. INE Security — https://ine.com/
+938. ITProTV — https://www.itpro.tv/
+939. Professor Messer — https://www.professormesser.com/
+940. A Cloud Guru — https://www.acloudguru.com/
+941. Class Central — https://www.classcentral.com/
+942. Study.com — https://study.com/
+943. MasterClass — https://www.masterclass.com/
+944. TED-Ed — https://ed.ted.com/
+945. Wondrium — https://www.wondrium.com/
+946. Crash Course — https://thecrashcourse.com/
+947. Envato Tuts+ — https://tutsplus.com/
+948. CreativeLive — https://www.creativelive.com/
+949. Gnomon Workshop — https://www.thegnomonworkshop.com/
+950. Animation Mentor — https://www.animationmentor.com/
+951. Proko — https://www.proko.com/
+952. Shaw Academy — https://www.shawacademy.com/
+953. Emeritus — https://emeritus.org/
+954. upGrad — https://www.upgrad.com/
+955. GetSmarter — https://www.getsmarter.com/
+956. Thinkful — https://www.thinkful.com/
+957. Codecademy Pro — https://www.codecademy.com/
+958. Zero To Mastery — https://zerotomastery.io/
+959. Coding Dojo — https://www.codingdojo.com/
+960. Hack Reactor — https://www.hackreactor.com/
+961. Lambda School BloomTech — https://www.bloomtech.com/
+962. Udemy Business — https://business.udemy.com/
+963. Duolingo — https://www.duolingo.com/
+964. Babbel — https://www.babbel.com/
+965. Busuu — https://www.busuu.com/
+966. Rosetta Stone — https://www.rosettastone.com/
+967. Preply — https://preply.com/
+968. italki — https://www.italki.com/
+969. Lingoda — https://www.lingoda.com/
+970. Memrise — https://www.memrise.com/
+971. FluentU — https://www.fluentu.com/
+972. Magoosh — https://magoosh.com/
+973. Kaplan — https://www.kaptest.com/
+974. Princeton Review — https://www.princetonreview.com/
+975. Manhattan Prep — https://www.manhattanprep.com/
+976. Pearson English — https://www.pearson.com/languages.html
+977. Oxford Online English — https://www.oxfordonlineenglish.com/
+978. EF English Live — https://www.ef.com/wwen/english-live/
+979. Cambridge Assessment English — https://www.cambridgeenglish.org/
+980. IELTS Official — https://ielts.org/
+981. TOEFL Official ETS — https://www.ets.org/toefl.html
+982. AWS Training and Certification — https://aws.amazon.com/training/
+983. Microsoft Certifications — https://learn.microsoft.com/en-us/credentials/
+984. Autodesk Learning — https://www.autodesk.com/learning
+985. Dassault Systemes SolidWorks Training — https://my.solidworks.com/training
+986. PTC University — https://www.ptc.com/en/support/training
+987. Ansys Learning — https://www.ansys.com/training-center
+988. MathWorks Training — https://www.mathworks.com/training-schedule.html
+989. Siemens Digital Industries Software Training — https://training.plm.automation.siemens.com/
+990. Bentley Institute — https://www.bentley.com/software/learning/
+991. Rockwell Automation Training — https://www.rockwellautomation.com/en-us/support/training.html
+992. Schneider Electric University — https://www.se.com/ww/en/work/services/training/
+993. Emerson Education Services — https://www.emerson.com/en-us/automation/services-support/education-services
+994. Honeywell Training — https://process.honeywell.com/us/en/services/training
+995. ABB University — https://new.abb.com/training
+996. Texas Instruments Training — https://training.ti.com/
+997. NXP Training — https://www.nxp.com/support/training-events:TRAINING-EVENTS
+998. STMicroelectronics Training — https://www.st.com/content/st_com/en/support/learning.html
+999. Arm Education — https://www.arm.com/resources/education
+1000. Keysight University — https://www.keysight.com/us/en/support/training.html
+1001. National Instruments Training — https://www.ni.com/en/support/training.html
+1002. Qualcomm Academy — https://www.qualcomm.com/developer
+1003. Bosch Academy — https://www.bosch.com/careers/
+1004. Continental Careers — https://www.continental.com/en/career/
+1005. BMW Group Careers — https://www.bmwgroup.jobs/
+1006. Mercedes-Benz Careers — https://group.mercedes-benz.com/careers/
+1007. Toyota Careers — https://www.toyota-global.com/company/careers/
+1008. Samsung Careers — https://www.samsung.com/us/careers/
+1009. Sony Careers — https://www.sony.com/en/SonyInfo/Careers/
+1010. LG Careers — https://www.lg.com/global/careers
+1011. Hyundai Careers — https://www.hyundai.com/worldwide/en/company/careers
+1012. Philips Careers — https://www.careers.philips.com/
+1013. GE Aerospace Careers — https://www.geaerospace.com/careers
+1014. Boeing Careers — https://jobs.boeing.com/
+1015. Airbus Careers — https://www.airbus.com/en/careers
+1016. Lockheed Martin Careers — https://www.lockheedmartinjobs.com/
+1017. Pfizer Careers — https://www.pfizer.com/about/careers
+1018. Novartis Careers — https://www.novartis.com/careers
+1019. Sanofi Careers — https://www.sanofi.com/en/careers
+1020. GSK Careers — https://www.gsk.com/en-gb/careers/
+1021. Roche Careers — https://careers.roche.com/
+1022. AstraZeneca Careers — https://careers.astrazeneca.com/
+1023. Bayer Careers — https://career.bayer.com/
+1024. Johnson & Johnson Careers — https://www.careers.jnj.com/
+1025. Google Careers — https://www.google.com/about/careers/applications/
+1026. Meta Careers — https://www.metacareers.com/
+1027. Apple Careers — https://www.apple.com/careers/us/
+1028. Netflix Jobs — https://jobs.netflix.com/
+1029. Uber Careers — https://www.uber.com/us/en/careers/
+1030. Booking.com Careers — https://careers.booking.com/
+1031. Spotify Careers — https://www.lifeatspotify.com/jobs
+1032. Atlassian Careers — https://www.atlassian.com/company/careers
+1033. Stripe Careers — https://stripe.com/jobs
+1034. Adobe Careers — https://careers.adobe.com/
+1035. Salesforce Careers — https://careers.salesforce.com/
+1036. IBM Careers — https://www.ibm.com/careers
+1037. HP Careers — https://careers.hp.com/
+1038. Lenovo Careers — https://www.lenovo.com/us/en/careers/
+1039. Goldman Sachs Careers — https://www.goldmansachs.com/careers/
+1040. JP Morgan Careers — https://careers.jpmorgan.com/
+1041. Morgan Stanley Careers — https://www.morganstanley.com/people-opportunities
+1042. Citi Careers — https://careers.citigroup.com/
+1043. Standard Chartered Careers — https://www.sc.com/en/careers/
+1044. Deloitte Careers — https://www.deloitte.com/global/en/careers.html
+1045. Siemens Energy Careers — https://jobs.siemens-energy.com/
+1046. Maersk Careers — https://www.maersk.com/careers
+1047. Emirates Careers — https://www.emirates.com/english/careers/
+1048. Lufthansa Technik Careers — https://www.lufthansa-technik.com/careers
+1049. IKEA Careers — https://www.ikea.com/global/en/jobs/
+1050. Carrefour Careers — https://www.carrefour.com/en/careers
+1051. Danone Careers — https://careers.danone.com/
+1052. Mondelez Careers — https://careers.mondelezinternational.com/
+1053. Nike Careers — https://jobs.nike.com/
+1054. Adidas Careers — https://careers.adidas-group.com/
+1055. Zara Inditex Careers — https://www.inditex.com/itxcomweb/en/careers
+1056. LVMH Careers — https://www.lvmh.com/join-us
+1057. Reuters Careers — https://careers.thomsonreuters.com/
+1058. BBC Careers — https://careerssearch.bbc.co.uk/
+1059. Al Jazeera Careers — https://www.aljazeera.com/careers
+1060. CNN Careers — https://careers.wbd.com/
+1061. Bloomberg Careers — https://www.bloomberg.com/company/careers/
+1062. Red Cross Careers — https://www.icrc.org/en/work-us
+1063. Doctors Without Borders Careers — https://www.msf.org/work-us
+1064. Oxfam Careers — https://www.oxfam.org/en/work-us
+1065. Amnesty International Careers — https://www.amnesty.org/en/get-involved/work-with-us/
+1066. Greenpeace Careers — https://www.greenpeace.org/international/act/work-with-us/
+1067. Ashoka Fellowship — https://www.ashoka.org/
+1068. Rotary Scholarships — https://www.rotary.org/en/our-programs/scholarships
+1069. Aga Khan Foundation Scholarships — https://www.akdn.org/our-agencies/aga-khan-foundation
+1070. Open Society University Network — https://opensocietyuniversitynetwork.org/
+1071. Wellcome Trust Training — https://wellcome.org/grant-funding
+1072. Bill & Melinda Gates Foundation Careers — https://www.gatesfoundation.org/about/careers
+1073. Rockefeller Foundation Fellowships — https://www.rockefellerfoundation.org/
+1074. Fulbright Scholar Program — https://www.cies.org/
+1075. Humphrey Fellowship — https://www.humphreyfellowship.org/
+1076. Marshall Scholarships — https://www.marshallscholarship.org/
+1077. Clarendon Scholarships — https://www.ox.ac.uk/clarendon
+1078. Swedish Institute Scholarships — https://si.se/en/apply/scholarships/
+1079. Fondation Mastercard — https://mastercardfdn.org/
