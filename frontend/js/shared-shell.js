@@ -60,7 +60,9 @@
                             <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">${escapeHtml((roleLabel || 'U').charAt(0).toUpperCase())}</span>
                             <span id="hyt-ws-user-name">${escapeHtml(roleLabel)}</span>
                         </button>
-                        <button type="button" id="hyt-ws-signout" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE && window.HYT_WORKSPACE.signOut()">Sign Out</button>
+                        <button type="button" id="hyt-ws-signout" class="nav-util-btn nav-icon-only-btn hyt-signout-btn" title="Sign Out" aria-label="Sign Out" onclick="window.HYT_WORKSPACE && window.HYT_WORKSPACE.signOut()">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        </button>
                     </div>
                 </div>
             </header>

@@ -501,8 +501,9 @@
                             <span class="user-avatar-circle" style="width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--color-primary);color:#fff;font-size:0.74rem;font-weight:700;overflow:hidden;flex-shrink:0;">${avatarHtml}</span>
                             <span>${escapeHtml(shortName)}</span>
                         </a>
-                        <a href="${dashPage}" class="btn btn-secondary" style="padding: 0.42rem 0.82rem; font-size: 0.82rem;">Dashboard</a>
-                        <button type="button" class="btn btn-primary" style="padding: 0.42rem 0.82rem; font-size: 0.82rem;" onclick="window.HYT_CATALOG.signOut()">Sign Out</button>
+                        <button type="button" class="nav-util-btn nav-icon-only-btn hyt-signout-btn" title="Sign Out" aria-label="Sign Out" onclick="window.HYT_CATALOG.signOut()">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        </button>
                     `;
                 } else {
                     box.innerHTML = `<a href="${prefix}pages/auth.html" class="btn btn-primary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">Sign In</a>`;
