@@ -38,6 +38,12 @@
             </ul>
 
             <div class="nav-cta-group">
+                <div class="hyt-topbar-search-wrap" id="nav-search-bar">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.65;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input id="hyt-topbar-search-input" type="search" placeholder="Search courses, tracks, or skills..." autocomplete="off" aria-label="Search courses, tracks, or skills">
+                    <kbd class="nav-search-kbd">Ctrl K</kbd>
+                    <div id="hyt-topbar-search-dropdown" class="hyt-search-dropdown" hidden></div>
+                </div>
                 <a href="profile.html" class="nav-util-btn nav-icon-only-btn" aria-label="Saved Favorites" title="Saved Favorites">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
                 </a>
@@ -61,9 +67,6 @@
                 <p style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
                     Drag or swipe any card left or right to flip for details, or click Bookmark to save.
                 </p>
-            </div>
-            <div style="min-width: min(360px, 100%); flex: 1; max-width: 440px;">
-                <input id="courses-search" type="search" class="form-control" placeholder="Search AI, Python, Photoshop, Civil Engineering, Medicine, Law..." oninput="applyCoursesFilters(1)">
             </div>
         </header>
 
@@ -162,6 +165,7 @@
         </section>
     </main>
 
+    <script src="../js/api.js"></script>
     <script src="../js/i18n.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/catalog-store.js"></script>
@@ -181,7 +185,8 @@
             const store = window.HYT_CATALOG;
             if (!store) return;
 
-            const q = (document.getElementById('courses-search').value || '').trim();
+            const topbarInput = document.getElementById('hyt-topbar-search-input');
+            const q = (topbarInput ? topbarInput.value : '').trim();
             const discipline = document.getElementById('filter-discipline').value;
             const subtrack = document.getElementById('filter-subtrack').value;
             const region = document.getElementById('filter-region').value;
@@ -246,7 +251,8 @@
         }
 
         function resetCoursesFilters() {
-            document.getElementById('courses-search').value = '';
+            const topbarInput = document.getElementById('hyt-topbar-search-input');
+            if (topbarInput) topbarInput.value = '';
             document.getElementById('filter-discipline').value = 'all';
             document.getElementById('filter-subtrack').value = 'all';
             document.getElementById('filter-region').value = 'all';
@@ -260,9 +266,18 @@
             if (window.HYT_CATALOG) {
                 window.HYT_CATALOG.renderHeaderAuth('subpage-auth-actions');
                 const params = new URLSearchParams(window.location.search);
-                if (params.get('q')) document.getElementById('courses-search').value = params.get('q');
+                const topbarInput = document.getElementById('hyt-topbar-search-input');
+                if (params.get('q') && topbarInput) topbarInput.value = params.get('q');
                 if (params.get('track')) document.getElementById('filter-subtrack').value = params.get('track');
                 if (params.get('region')) document.getElementById('filter-region').value = params.get('region');
+                if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
+                    window.HYT_TOPBAR_SEARCH.mount({
+                        inputId: 'hyt-topbar-search-input',
+                        dropdownId: 'hyt-topbar-search-dropdown',
+                        onInput: () => applyCoursesFilters(1),
+                        onSubmit: () => applyCoursesFilters(1)
+                    });
+                }
                 await window.HYT_CATALOG.syncCatalog();
                 applyCoursesFilters(1);
             }

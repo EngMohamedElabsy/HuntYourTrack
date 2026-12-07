@@ -51,12 +51,13 @@
 
             <!-- Controls & Auth CTAs -->
             <div class="nav-cta-group">
-                <!-- Search Trigger Pill -->
-                <button type="button" class="nav-search-pill" id="nav-search-bar" onclick="openCommandSearch()" aria-label="Search Tracks & Courses" title="Search">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nav-search-icon"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <span class="nav-search-label" data-i18n="searchTrackPlaceholder">Search courses or tracks...</span>
+                <!-- Unified Inline Topbar Search (Facebook-Style Anchored Dropdown) -->
+                <div class="hyt-topbar-search-wrap" id="nav-search-bar">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.65;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input id="hyt-topbar-search-input" type="search" placeholder="Search courses, tracks, or internships..." autocomplete="off" aria-label="Search courses, tracks, or internships">
                     <kbd class="nav-search-kbd">Ctrl K</kbd>
-                </button>
+                    <div id="hyt-topbar-search-dropdown" class="hyt-search-dropdown" hidden></div>
+                </div>
 
                 <!-- Saved Favorites Icon Button -->
                 <a href="pages/profile.html" id="hyt-fav-nav-btn" class="nav-util-btn nav-icon-only-btn" aria-label="Saved Favorites" title="Saved Favorites">
@@ -505,7 +506,7 @@
                 </div>
                 <!-- Enriched Hunter Search with Autocomplete & Non-Existent Input Guard -->
                 <div class="hunter-search-wrapper">
-                    <div class="hunter-search-box aura" style="display: flex; gap: 0.5rem; align-items: center; padding: 0.35rem 0.65rem;">
+                    <div class="hunter-search-box" style="display: flex; gap: 0.5rem; align-items: center; padding: 0.35rem 0.65rem;">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-inline-start: 4px; opacity: 0.8;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                         <input type="text" id="hunter-quick-search" placeholder="Search tracks to focus roadmap (AI, Cloud, Mechatronics...)" oninput="handleHunterSearch(this.value)" onfocus="handleHunterSearch(this.value)" data-i18n="hunterSearchPh" style="flex: 1; border: none; background: transparent; color: var(--color-foreground); outline: none; font-size: 0.92rem;" autocomplete="off" />
                         <button type="button" class="btn btn-secondary" style="padding: 0.45rem 0.9rem; font-size: 0.82rem; border-radius: 9999px; white-space: nowrap;" onclick="if(window.hytHunter) window.hytHunter.shuffleTrack();" data-i18n="hunterShuffleBtn">Shuffle Hunt</button>
@@ -557,7 +558,7 @@
             <div class="courses-grid" id="courses-catalog-container"></div>
             <div id="home-courses-actions" style="display: flex; justify-content: center; gap: 0.85rem; margin-top: 1.5rem; flex-wrap: wrap;">
                 <button type="button" id="home-show-more-btn" class="btn btn-secondary" onclick="loadMoreHomeCourses()" style="padding: 0.7rem 1.4rem;">Show More Courses ↓</button>
-                <a href="pages/explore.html?type=course" class="btn btn-primary" style="padding: 0.7rem 1.4rem;">Browse All Free Courses &amp; Filters →</a>
+                <a href="pages/courses.html" class="btn btn-primary" style="padding: 0.7rem 1.4rem;">Browse All Free Courses &amp; Filters →</a>
             </div>
         </section>
 
@@ -910,22 +911,6 @@
         </form>
     </dialog>
 
-    <!-- Command Search Palette Modal -->
-    <dialog class="cmd-palette-dialog" id="command-search-modal">
-        <div class="cmd-search-input-box">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity: 0.6; flex-shrink: 0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="text" id="cmd-search-input" placeholder="Search free courses, AI, tracks, or internships (Press Enter)..." oninput="handleCommandSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();submitCommandSearch();}" autocomplete="off">
-            <button type="button" onclick="closeCommandSearch()" class="cmd-modal-close-btn" aria-label="Close Search">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
-        </div>
-        <div class="cmd-results-list" id="cmd-results-list"></div>
-        <div style="padding: 0.6rem 1rem; border-top: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--color-muted-foreground); background: var(--color-muted);">
-            <span data-i18n="cmdPaletteHint">Press ESC or click outside to close</span>
-            <button type="button" onclick="closeCommandSearch()" class="btn btn-secondary" style="padding: 0.25rem 0.65rem; font-size: 0.75rem;" data-i18n="cmdCloseBtn">Close ✕</button>
-        </div>
-    </dialog>
-
         <!-- Footer (Canonical Link) -->
         <footer class="landing-footer">
         <div class="footer-container">
@@ -949,7 +934,7 @@
                     <li><a href="pages/student.html" data-i18n="footerStudentHubLink">Student Career Hub</a></li>
                     <li><a href="pages/employer.html">Employer Partner Portal</a></li>
                     <li><a href="pages/auth.html" data-i18n="footerAuthLink">Sign In &amp; Registration</a></li>
-                    <li><a href="pages/explore.html">Explore Courses &amp; Internships</a></li>
+                    <li><a href="pages/courses.html">Courses &amp; Internships</a></li>
                 </ul>
             </div>
             <div class="footer-col">
@@ -1148,6 +1133,18 @@
         }
 
         async function getNavSessionUser() {
+            if (window.HYT_API && typeof window.HYT_API.getSession === 'function') {
+                const cached = window.HYT_API.getSession();
+                if (cached && (cached.email || cached.role)) {
+                    return cached;
+                }
+            }
+            if (window.HYT_CATALOG && typeof window.HYT_CATALOG.getCurrentUser === 'function') {
+                const storeUser = window.HYT_CATALOG.getCurrentUser();
+                if (storeUser && (storeUser.email || storeUser.role)) {
+                    return storeUser;
+                }
+            }
             if (!window.HYT_API || typeof window.HYT_API.me !== 'function' || !window.HYT_API.getToken()) {
                 return null;
             }
@@ -1465,33 +1462,17 @@
         }
         window.selectCommandOpportunity = selectCommandOpportunity;
 
-        // Global Keyboard Shortcut (Ctrl+K or Cmd+K)
-        document.addEventListener('keydown', (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-                e.preventDefault();
-                openCommandSearch();
-            }
-            if (e.key === 'Escape') {
-                closeCommandSearch();
-            }
-        });
-
-        // Close Command Modal when clicking backdrop
-        const cmdModal = document.getElementById('command-search-modal');
-        if (cmdModal) {
-            cmdModal.addEventListener('click', (e) => {
-                if (e.target === cmdModal) {
-                    closeCommandSearch();
-                } else {
-                    const rect = cmdModal.getBoundingClientRect();
-                    const isInDialog = (rect.top <= e.clientY && e.clientY <= rect.top + rect.height &&
-                                        rect.left <= e.clientX && e.clientX <= rect.left + rect.width);
-                    if (!isInDialog) {
-                        closeCommandSearch();
-                    }
-                }
+        // Mount Unified Inline Topbar Search (Anchored Facebook-Style Dropdown)
+        if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
+            window.HYT_TOPBAR_SEARCH.mount({
+                inputId: 'hyt-topbar-search-input',
+                dropdownId: 'hyt-topbar-search-dropdown'
             });
         }
+        window.openCommandSearch = function () {
+            const input = document.getElementById('hyt-topbar-search-input');
+            if (input) input.focus();
+        };
 
         // Mobile drawer toggling
         const mobileToggle = document.getElementById('mobile-toggle');

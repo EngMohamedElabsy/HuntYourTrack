@@ -1,7 +1,7 @@
 # HuntYourTrack — Project Execution State
 
-**Current Phase:** Production Ready (Sprint 10 Complete)
-**Last Updated:** 2026-12-03 15:33 UTC+2
+**Current Phase:** Production Ready (Sprint 11 Complete)
+**Last Updated:** 2026-12-07 15:59 UTC+2
 **Git Branch:** `main`
 
 ---
@@ -53,6 +53,13 @@
   - Fixed `admin.html` dark-mode user name/email contrast (`#F8FAFC`, luminance >= 200) + added inline Delete control; added `process.exit(0)` to `tests/backend-modular-api.test.js`.
 - [x] **Final Closeout (`US-55`..`US-68` & Project #5 Sync):**
   - Standardized all sprint & polish issues to sequential `US-55`–`US-68` (linked to PRs `#156`–`#177`), synced all items to GitHub Project #5 (`Done`), upgraded `README.md` (preserving Academic Evaluation Deliverables table), and verified green CI & GitHub Pages deployment.
+- [x] **Sprint 11 (`US-69`, Issue `#183`, Merged PR `#184` — 2026-12-07 15:59 UTC+2):**
+  - Hydrated `HYT_API.getSession()` / `hyt_session_user` across all public & catalog pages (`index.html`, `courses.html`, `internships.html`, `profile.html`, `search.html`, `details.html`) so logged-in users always see Avatar/Name + Dashboard + Sign Out.
+  - Replaced centered `Ctrl+K` modal & cramped catalog filter search inputs with a unified inline Facebook-style Topbar search dropdown (`window.HYT_TOPBAR_SEARCH` in `catalog-store.js`) featuring `hyt_recent_searches_v1` and Levenshtein `"Did you mean"` typo correction (`window.HYT_SEARCH.searchWithSuggestion`).
+  - Fixed `shared-shell.js` & `workspace-dock.css` to render `frontend/assets/favicon.svg` on a clean light/dark adaptive container in Light Mode, and cleaned clashing AI gradient colors on `index.html` / `landing.css`.
+  - Cleaned `profile.html` to show Saved Favorites only and redirected legacy `explore.html` to `courses.html`.
+  - Added `#section` URL hash routing, deep-linking, and `hashchange` support to `workspace-dock.js`.
+  - Passed `tests/sprint11-us69-qa.spec.js` (5/5), `npm test`, and `gitleaks detect --no-git` (`0` real secrets).
 
 ## Status
 - **Production Ready** on `main` (Sprints 1–8 merged and verified).
