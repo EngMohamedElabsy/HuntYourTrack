@@ -98,6 +98,8 @@
   /* ---------------- data ---------------- */
 
   function loadJSON(url) {
+    // shared with the rest of the page: one fetch and one parse per URL
+    if (window.HYT_FETCH_JSON) return window.HYT_FETCH_JSON(url);
     return fetch(url, { credentials: 'same-origin' }).then(function (r) {
       if (!r.ok) throw new Error(url + ' → HTTP ' + r.status);
       return r.json();
