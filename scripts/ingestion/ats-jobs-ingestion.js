@@ -150,13 +150,14 @@ const ISO_COUNTRIES = {
 };
 
 function parseArgs(argv) {
-    const args = { maxPerBoard: 25, maxTotal: 1200, verifyPages: 0, concurrency: 6 };
+    const args = { maxPerBoard: 25, maxTotal: 1200, verifyPages: 0, concurrency: 6, refreshOnly: false };
     for (const raw of argv.slice(2)) {
         const [flag, value] = raw.replace(/^--/, '').split('=');
         if (flag === 'max-per-board') args.maxPerBoard = Number(value);
         else if (flag === 'max-total') args.maxTotal = Number(value);
         else if (flag === 'verify-pages') args.verifyPages = Number(value);
         else if (flag === 'concurrency') args.concurrency = Number(value);
+        else if (flag === 'refresh-only') args.refreshOnly = true;
     }
     return args;
 }
@@ -212,13 +213,38 @@ function stripHtml(html) {
     return toPlainText(html);
 }
 
+/*
+ * The description a card and the details page print is every block the board publishes for the
+ * posting, in the order it publishes them: the body, then the lists of responsibilities and
+ * requirements, then an "additional information" block on the boards that carry one. Each block is
+ * converted to plain text on its own, so a board that sends one field as HTML and another as text
+ * cannot mix the two, and a block that only repeats text an earlier block already carried is
+ * dropped rather than printed twice.
+ */
+function joinSections(parts) {
+    const kept = [];
+    for (const part of parts) {
+        const text = stripHtml(part || '').trim();
+        if (!text) continue;
+        if (kept.some((seen) => seen.includes(text))) continue;
+        kept.push(text);
+    }
+    return kept.join('\n\n');
+}
+
 function isoDate(value) {
     if (!value) return '';
     if (typeof value === 'number') return new Date(value).toISOString().slice(0, 10);
     const text = String(value).trim();
     if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
     const parsed = new Date(text);
-    return Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString().slice(0, 10);
+    if (Number.isNaN(parsed.getTime())) return '';
+    if (/\d{1,2}:\d{2}/.test(text)) return parsed.toISOString().slice(0, 10);
+    // A feed date with no time on it, like Amazon's "December  8, 2026", is that day in the
+    // employer's calendar. Reading it through toISOString() moves it back a day for anyone east of
+    // Greenwich, which is every reader of this site, so the local calendar parts are used instead.
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${parsed.getFullYear()}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())}`;
 }
 
 function countryFromText(text) {
@@ -302,7 +328,11 @@ function remoteFromFeed(value, locationText) {
 const MIN_DESCRIPTION_CHARS = 40;
 
 function makeRow(fields) {
-    const stripped = stripHtml(fields.description || '').trim();
+    // A board that publishes a posting in more than one field hands the blocks in as parts, and the
+    // join keeps them apart with a blank line so the details page can print them as paragraphs.
+    const stripped = Array.isArray(fields.descriptionParts)
+        ? joinSections(fields.descriptionParts)
+        : stripHtml(fields.description || '').trim();
     const description = stripped.length >= MIN_DESCRIPTION_CHARS ? stripped : '';
     const skills = Array.isArray(fields.tags) && fields.tags.length
         ? fields.tags.filter(Boolean).slice(0, 8).map(displaySkill)
@@ -322,31 +352,38 @@ function makeRow(fields) {
         country,
         remote: remoteFromFeed(fields.remote, fields.location),
         landed_url: fields.landed_url || fields.apply_url,
-        verification: `ATS API returned this posting on ${new Date().toISOString().slice(0, 10)}`,
+        // The wording is a contract, not a message: backend/lite/store.js and the health route count
+        // a posting as confirmed from the ATS feed when this string carries "ATS feed", and the
+        // public total the jobs page prints is that count. Reword it and the number drops to zero.
+        verification: `ATS feed returned this posting on ${new Date().toISOString().slice(0, 10)}`,
     };
 }
 
-async function fetchGreenhouse(board) {
-    const host = board.host || 'boards-api.greenhouse.io';
-    const { data, error } = await getJson(`https://${host}/v1/boards/${board.slug}/jobs?content=true`);
-    if (error || !data || !Array.isArray(data.jobs)) return { rows: [], error: error || 'no jobs array' };
-    const rows = data.jobs.map((job) => makeRow({
+/*
+ * One row per posting, built from the payload the board publishes.
+ *
+ * This is the only place a board's fields are read, so the field each row comes from is written
+ * once, next to its name, and tests/jobs-ingestion.test.js can put a recorded payload through it
+ * without a network. Every value is copied from the payload; nothing is filled in, and a field the
+ * board does not publish stays empty.
+ */
+const TO_ROW = {
+    // Greenhouse puts the posting on the board list itself, as one HTML field: content.
+    greenhouse: (board, job) => makeRow({
         title: job.title,
         company: board.company,
         location: job.location && job.location.name,
-        description: job.content,
+        descriptionParts: [job.content],
         apply_url: job.absolute_url,
         landed_url: job.absolute_url,
         posted_date: job.updated_at || job.first_published,
         source: 'greenhouse',
-    })).filter((row) => row.title && row.apply_url);
-    return { rows, error: '', raw: data.jobs.length };
-}
+    }),
 
-async function fetchLever(board) {
-    const { data, error } = await getJson(`https://api.lever.co/v0/postings/${board.slug}?mode=json`);
-    if (error || !Array.isArray(data)) return { rows: [], error: error || 'no postings array' };
-    const rows = data.map((job) => {
+    // Lever splits a posting three ways: descriptionPlain is the opening plus the body, lists[]
+    // holds the responsibilities and requirements as a heading and HTML, additionalPlain is the
+    // closing block. Reading descriptionPlain alone drops the requirements.
+    lever: (board, job) => {
         const categories = job.categories || {};
         const salary = job.salaryRange
             ? [job.salaryRange.min, job.salaryRange.max].filter((n) => n !== undefined && n !== null).join(' - ')
@@ -356,28 +393,28 @@ async function fetchLever(board) {
             company: board.company,
             location: categories.location,
             employment_type: categories.commitment,
-            description: job.descriptionPlain || job.description,
+            descriptionParts: [
+                job.descriptionPlain || job.description,
+                ...(Array.isArray(job.lists) ? job.lists.map((list) => `${list.text || ''}\n${list.content || ''}`) : []),
+                job.additionalPlain || job.additional,
+            ],
             salary_range: salary,
             apply_url: job.hostedUrl,
             landed_url: job.hostedUrl,
             posted_date: job.createdAt,
             source: 'lever',
         });
-    }).filter((row) => row.title && row.apply_url);
-    return { rows, error: '', raw: data.length };
-}
+    },
 
-async function fetchAshby(board) {
-    const { data, error } = await getJson(`https://api.ashbyhq.com/posting-api/job-board/${board.slug}?includeCompensation=true`);
-    if (error || !data || !Array.isArray(data.jobs)) return { rows: [], error: error || 'no jobs array' };
-    const rows = data.jobs.map((job) => {
+    // Ashby sends the posting as descriptionHtml, with descriptionPlain beside it.
+    ashby: (board, job) => {
         const comp = job.compensation && job.compensation.compensationTierSummary;
         return makeRow({
             title: job.title,
             company: board.company,
             location: job.location,
             employment_type: job.employmentType,
-            description: job.descriptionHtml || job.descriptionPlain,
+            descriptionParts: [job.descriptionHtml || job.descriptionPlain],
             salary_range: typeof comp === 'string' ? comp : '',
             apply_url: job.jobUrl,
             landed_url: job.jobUrl,
@@ -385,90 +422,193 @@ async function fetchAshby(board) {
             remote: job.isRemote,
             source: 'ashby',
         });
-    }).filter((row) => row.title && row.apply_url);
-    return { rows, error: '', raw: data.jobs.length };
-}
+    },
 
-async function fetchWorkable(board) {
-    const { data, error } = await getJson(`https://apply.workable.com/api/v1/widget/accounts/${board.slug}?details=true`);
-    if (error || !data || !Array.isArray(data.jobs)) return { rows: [], error: error || 'no jobs array' };
-    const rows = data.jobs.map((job) => makeRow({
+    // Workable's widget answers with the whole posting in description; a board that also fills
+    // requirements gets both.
+    workable: (board, job) => makeRow({
         title: job.title,
         company: board.company,
         location: [job.city, job.state, job.country].filter(Boolean).join(', '),
         employment_type: job.employment_type,
-        description: job.description || job.requirements,
+        descriptionParts: [job.description, job.requirements],
         apply_url: job.url || job.application_url,
         landed_url: job.url,
         posted_date: job.published_on || job.created_at,
         remote: job.telecommuting,
         country: countryFromCode(job.country) || countryFromText(job.country),
         source: 'workable',
-    })).filter((row) => row.title && row.apply_url);
-    return { rows, error: '', raw: data.jobs.length };
-}
+    }),
 
-async function fetchSmartRecruiters(board) {
-    const { data, error } = await getJson(`https://api.smartrecruiters.com/v1/companies/${board.slug}/postings?limit=100`);
-    if (error || !data || !Array.isArray(data.content)) return { rows: [], error: error || 'no content array' };
-    const rows = data.content.map((job) => {
+    // The SmartRecruiters list endpoint carries no posting text at all: name, location and dates
+    // only. The words are on the posting itself, under jobAd.sections, so the fetcher reads each
+    // kept posting once more and hands the detail in here. The apply link is built from the board
+    // slug and the posting id: job.ref is the API endpoint, and an Apply button that opens JSON is
+    // not an application.
+    smartrecruiters: (board, job, detail) => {
         const loc = job.location || {};
         const place = [loc.city, loc.region, loc.country].filter(Boolean).join(', ');
+        const sections = (detail && detail.jobAd && detail.jobAd.sections) || {};
+        const sectionText = (name) => (sections[name] && sections[name].text) || '';
+        const pageUrl = job.id ? `https://jobs.smartrecruiters.com/${board.slug}/${job.id}` : '';
         return makeRow({
             title: job.name,
             company: board.company,
             location: place,
             employment_type: job.typeOfEmployment && job.typeOfEmployment.label,
-            description: '',
-            apply_url: job.ref || (job.id ? `https://jobs.smartrecruiters.com/${board.slug}/${job.id}` : ''),
-            landed_url: job.ref,
+            descriptionParts: [
+                sectionText('companyDescription'),
+                sectionText('jobDescription'),
+                sectionText('qualifications'),
+                sectionText('additionalInformation'),
+            ],
+            apply_url: pageUrl,
+            landed_url: pageUrl,
             posted_date: job.releasedDate,
             remote: loc.remote,
             country: countryFromCode(loc.country) || countryFromText(loc.country),
             source: 'smartrecruiters',
         });
-    }).filter((row) => row.title && row.apply_url);
-    return { rows, error: '', raw: data.content.length };
-}
+    },
 
-async function fetchRecruitee(board) {
-    const { data, error } = await getJson(`https://${board.slug}.recruitee.com/api/offers/`);
-    if (error || !data || !Array.isArray(data.offers)) return { rows: [], error: error || 'no offers array' };
-    const rows = data.offers.map((job) => makeRow({
-        title: job.title,
-        company: board.company,
-        location: [job.city, job.country].filter(Boolean).join(', '),
-        employment_type: job.employment_type_code || job.employment_type,
-        description: job.description,
-        salary_range: job.salary && (job.salary.min || job.salary.max)
-            ? `${job.salary.currency || ''} ${job.salary.min || ''} - ${job.salary.max || ''}`.trim()
-            : '',
-        apply_url: job.careers_url || job.url,
-        landed_url: job.careers_url,
-        posted_date: job.published_at,
-        remote: job.remote,
-        country: countryFromCode(job.country_code),
-        source: 'recruitee',
-    })).filter((row) => row.title && row.apply_url);
-    return { rows, error: '', raw: data.offers.length };
-}
+    // Recruitee splits the posting into description and requirements, and repeats the same text
+    // under translations.en on the boards that fill it in.
+    recruitee: (board, job) => {
+        const english = (job.translations && job.translations.en) || {};
+        return makeRow({
+            title: job.title,
+            company: board.company,
+            location: [job.city, job.country].filter(Boolean).join(', '),
+            employment_type: job.employment_type_code || job.employment_type,
+            descriptionParts: [job.description, job.requirements, english.description],
+            salary_range: job.salary && (job.salary.min || job.salary.max)
+                ? `${job.salary.currency || ''} ${job.salary.min || ''} - ${job.salary.max || ''}`.trim()
+                : '',
+            apply_url: job.careers_url || job.url,
+            landed_url: job.careers_url,
+            posted_date: job.published_at,
+            remote: job.remote,
+            country: countryFromCode(job.country_code),
+            source: 'recruitee',
+        });
+    },
 
-async function fetchAmazon(board) {
-    const { data, error } = await getJson('https://www.amazon.jobs/en/search.json?result_limit=100&offset=0&sort=recent');
-    if (error || !data || !Array.isArray(data.jobs)) return { rows: [], error: error || 'no jobs array' };
-    const rows = data.jobs.map((job) => makeRow({
+    // Amazon's search feed carries description_short (a one-line teaser) and description (the
+    // posting), plus the two qualification blocks. The teaser is used only when the posting itself
+    // is missing, which is why every row used to arrive 200 characters long.
+    amazon: (board, job) => makeRow({
         title: job.title,
         company: 'Amazon',
         location: job.location,
         employment_type: job.job_schedule_type,
-        description: job.description_short || job.description,
+        descriptionParts: [job.description || job.description_short, job.basic_qualifications, job.preferred_qualifications],
         apply_url: job.job_path ? `https://www.amazon.jobs${job.job_path}` : '',
         landed_url: job.job_path ? `https://www.amazon.jobs${job.job_path}` : '',
         posted_date: job.posted_date,
         country: countryFromText(job.location),
         source: 'amazon',
-    })).filter((row) => row.title && row.apply_url);
-    return { rows, error: '', raw: data.jobs.length };
+    }),
+};
+
+async function fetchGreenhouse(board, options = {}) {
+    const host = board.host || 'boards-api.greenhouse.io';
+    const { data, error } = await getJson(`https://${host}/v1/boards/${board.slug}/jobs?content=true`);
+    if (error || !data || !Array.isArray(data.jobs)) return { rows: [], error: error || 'no jobs array' };
+    // The cap is applied before the row is built: a board with 4,500 postings must not build
+    // 4,500 rows to keep 25 of them.
+    const kept = data.jobs.slice(0, options.limit || data.jobs.length);
+    const rows = kept.map((job) => TO_ROW.greenhouse(board, job)).filter((row) => row.title && row.apply_url);
+    return { rows, error: '', raw: data.jobs.length, capped: data.jobs.length - kept.length };
+}
+
+async function fetchLever(board, options = {}) {
+    const { data, error } = await getJson(`https://api.lever.co/v0/postings/${board.slug}?mode=json`);
+    if (error || !Array.isArray(data)) return { rows: [], error: error || 'no postings array' };
+    // The cap is applied before the row is built: a board with 4,500 postings must not build
+    // 4,500 rows to keep 25 of them.
+    const kept = data.slice(0, options.limit || data.length);
+    const rows = kept.map((job) => TO_ROW.lever(board, job)).filter((row) => row.title && row.apply_url);
+    return { rows, error: '', raw: data.length, capped: data.length - kept.length };
+}
+
+async function fetchAshby(board, options = {}) {
+    const { data, error } = await getJson(`https://api.ashbyhq.com/posting-api/job-board/${board.slug}?includeCompensation=true`);
+    if (error || !data || !Array.isArray(data.jobs)) return { rows: [], error: error || 'no jobs array' };
+    // The cap is applied before the row is built: a board with 4,500 postings must not build
+    // 4,500 rows to keep 25 of them.
+    const kept = data.jobs.slice(0, options.limit || data.jobs.length);
+    const rows = kept.map((job) => TO_ROW.ashby(board, job)).filter((row) => row.title && row.apply_url);
+    return { rows, error: '', raw: data.jobs.length, capped: data.jobs.length - kept.length };
+}
+
+async function fetchWorkable(board, options = {}) {
+    const { data, error } = await getJson(`https://apply.workable.com/api/v1/widget/accounts/${board.slug}?details=true`);
+    if (error || !data || !Array.isArray(data.jobs)) return { rows: [], error: error || 'no jobs array' };
+    // The cap is applied before the row is built: a board with 4,500 postings must not build
+    // 4,500 rows to keep 25 of them.
+    const kept = data.jobs.slice(0, options.limit || data.jobs.length);
+    const rows = kept.map((job) => TO_ROW.workable(board, job)).filter((row) => row.title && row.apply_url);
+    return { rows, error: '', raw: data.jobs.length, capped: data.jobs.length - kept.length };
+}
+
+async function fetchSmartRecruiters(board, options = {}) {
+    const { data, error } = await getJson(`https://api.smartrecruiters.com/v1/companies/${board.slug}/postings?limit=100`);
+    if (error || !data || !Array.isArray(data.content)) return { rows: [], error: error || 'no content array' };
+    // The list carries no posting text, so every posting this run keeps costs one more request.
+    // A refresh run only needs the postings the file already holds, and it says which those are.
+    const pageUrl = (job) => (job.id ? `https://jobs.smartrecruiters.com/${board.slug}/${job.id}` : '');
+    const kept = options.known
+        ? data.content.filter((job) => options.known.has(pageUrl(job)))
+        : data.content.slice(0, options.limit || data.content.length);
+    let detailErrors = 0;
+    const details = await mapWithConcurrency(kept, 6, async (job) => {
+        const url = job.ref || `https://api.smartrecruiters.com/v1/companies/${board.slug}/postings/${job.id}`;
+        const result = await getJson(url);
+        if (result.error) detailErrors += 1;
+        return { id: job.id, detail: result.data };
+    });
+    const detailById = new Map(details.map((entry) => [entry.id, entry.detail]));
+    const rows = (options.known ? data.content : kept)
+        .map((job) => TO_ROW.smartrecruiters(board, job, detailById.get(job.id) || null))
+        .filter((row) => row.title && row.apply_url);
+    // A refresh run also reads the postings the board's newest hundred no longer lists: the file
+    // holds them, their own page still answers, and their words are one request away.
+    let extraRows = [];
+    if (options.known) {
+        const listed = new Set(data.content.map((job) => pageUrl(job)));
+        const prefix = `https://jobs.smartrecruiters.com/${board.slug}/`;
+        const missing = [...options.known].filter((url) => url.startsWith(prefix) && !listed.has(url));
+        const extra = await mapWithConcurrency(missing, 6, async (url) => {
+            const result = await getJson(`https://api.smartrecruiters.com/v1/companies/${board.slug}/postings/${url.slice(prefix.length)}`);
+            if (result.error) { detailErrors += 1; return null; }
+            return result.data;
+        });
+        extraRows = extra
+            .filter(Boolean)
+            .map((detail) => TO_ROW.smartrecruiters(board, detail, detail))
+            .filter((row) => row.title && row.apply_url);
+    }
+    return { rows: rows.concat(extraRows), error: '', raw: data.content.length, capped: data.content.length - kept.length, detailErrors };
+}
+
+async function fetchRecruitee(board, options = {}) {
+    const { data, error } = await getJson(`https://${board.slug}.recruitee.com/api/offers/`);
+    if (error || !data || !Array.isArray(data.offers)) return { rows: [], error: error || 'no offers array' };
+    // The cap is applied before the row is built: a board with 4,500 postings must not build
+    // 4,500 rows to keep 25 of them.
+    const kept = data.offers.slice(0, options.limit || data.offers.length);
+    const rows = kept.map((job) => TO_ROW.recruitee(board, job)).filter((row) => row.title && row.apply_url);
+    return { rows, error: '', raw: data.offers.length, capped: data.offers.length - kept.length };
+}
+
+async function fetchAmazon(board, options = {}) {
+    const { data, error } = await getJson('https://www.amazon.jobs/en/search.json?result_limit=100&offset=0&sort=recent');
+    if (error || !data || !Array.isArray(data.jobs)) return { rows: [], error: error || 'no jobs array' };
+    // The cap is applied before the row is built: a board with 4,500 postings must not build
+    // 4,500 rows to keep 25 of them.
+    const kept = data.jobs.slice(0, options.limit || data.jobs.length);
+    const rows = kept.map((job) => TO_ROW.amazon(board, job)).filter((row) => row.title && row.apply_url);
+    return { rows, error: '', raw: data.jobs.length, capped: data.jobs.length - kept.length };
 }
 
 const FETCHERS = {
@@ -590,48 +730,69 @@ async function verifyPages(rows, limit) {
 async function main() {
     const args = parseArgs(process.argv);
     loadKeywords();
-    console.log(`--- [ATS Jobs Ingestion] ${BOARDS.length} board(s), max ${args.maxPerBoard} per board, max ${args.maxTotal} total ---`);
+    console.log(`--- [ATS Jobs Ingestion] ${BOARDS.length} board(s), max ${args.maxPerBoard} per board, max ${args.maxTotal} total${args.refreshOnly ? ', refresh only' : ''} ---`);
+
+    // A field backfill refreshes the rows the file already holds and adds none. The file's
+    // population is what the site's counts and every before-and-after measurement are keyed to,
+    // so a run that exists to fill in a field must not change it as a side effect.
+    const existing = readExisting();
+    const known = new Set(existing.map((row) => keyOf(row)));
 
     const perBoard = await mapWithConcurrency(BOARDS, args.concurrency, async (board) => {
         const fetcher = FETCHERS[board.source];
         if (!fetcher) return { board, rows: [], error: 'no fetcher' };
-        const result = await fetcher(board);
-        const rows = result.rows.slice(0, args.maxPerBoard);
-        console.log(`[${board.source}] ${board.company || board.slug}: ${rows.length} of ${result.rows.length} posting(s)${result.error ? ` (${result.error})` : ''}`);
-        return { board, rows, returned: result.rows.length, raw: result.raw || result.rows.length, error: result.error };
+        const result = await fetcher(board, { limit: args.maxPerBoard, known: args.refreshOnly ? known : null });
+        const rows = result.rows;
+        console.log(`[${board.source}] ${board.company || board.slug}: ${rows.length} of ${result.raw || rows.length} posting(s)${result.error ? ` (${result.error})` : ''}`);
+        return {
+            board,
+            rows,
+            returned: rows.length,
+            raw: result.raw || rows.length,
+            capped: result.capped || 0,
+            error: result.error,
+        };
     });
 
-    const boardStats = perBoard.map((r) => ({
-        source: r.board.source,
-        company: r.board.company,
-        slug: r.board.slug,
-        returned: r.returned || 0,
-        included: r.rows.length,
-        // raw - returned is what the feed said and the fetcher refused: a row with no title or no
-        // apply URL. returned - included is what the per-board cap kept out.
-        dropped: Math.max(0, (r.raw || 0) - (r.returned || 0)),
-        truncated: Math.max(0, (r.returned || 0) - r.rows.length),
-        error: r.error,
-    }));
     const failures = perBoard.filter((r) => r.error);
     let incoming = [];
     const seen = new Set();
     let duplicateKeys = 0;
     let overTotalCap = 0;
+    let notInFile = 0;
     for (const result of perBoard) {
         for (const row of result.rows) {
             const key = keyOf(row);
             if (!key) continue;
+            if (args.refreshOnly && !known.has(key)) { notInFile += 1; continue; }
             if (seen.has(key)) { duplicateKeys += 1; continue; }
             seen.add(key);
             if (incoming.length >= args.maxTotal) { overTotalCap += 1; continue; }
             incoming.push(row);
         }
     }
+    if (args.refreshOnly) {
+        console.log(`[Jobs] refresh-only: ${incoming.length} fetched posting(s) are already in the file, ${notInFile} are not and were not added`);
+    }
 
-    const existing = readExisting();
     const { rows, added, updated } = mergeRows(existing, incoming);
     if (args.verifyPages > 0) await verifyPages(rows, args.verifyPages);
+
+    // included is counted off the file rather than off the run: a posting the cap kept out is not
+    // in it, and a refresh run keeps only the rows that were already there.
+    const fileKeys = new Set(rows.map(keyOf));
+    const boardStats = perBoard.map((r) => ({
+        source: r.board.source,
+        company: r.board.company,
+        slug: r.board.slug,
+        returned: r.returned || 0,
+        included: r.rows.filter((row) => fileKeys.has(keyOf(row))).length,
+        // raw - returned - capped is what the feed offered and the fetcher refused: a row with no
+        // title or no apply URL. capped is what the per-board cap kept out of this run.
+        dropped: Math.max(0, (r.raw || 0) - (r.returned || 0) - (r.capped || 0)),
+        truncated: r.capped || 0,
+        error: r.error,
+    }));
 
     const output = { meta: buildMeta(rows, boardStats, { duplicateKeys, overTotalCap, fetchedThisRun: incoming.length }), jobs: rows };
     fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
@@ -651,6 +812,8 @@ async function main() {
 module.exports = {
     BOARDS,
     makeRow,
+    TO_ROW,
+    joinSections,
     skillsFromText,
     salaryFromText,
     countryFromText,
