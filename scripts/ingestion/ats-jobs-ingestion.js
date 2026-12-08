@@ -488,7 +488,10 @@ function shardDescriptions(rows, held = readShards()) {
         shards.get(name)[key] = text;
         return {
             ...row,
-            description: text.length > EXCERPT_CHARS ? text.slice(0, EXCERPT_CHARS).trim() : text,
+            // clip(), not a bare slice: the excerpt is what a card prints, and a slice at the budget
+            // stops inside a word. 504 of 511 shipped rows ended mid-word ("...and nearly 55") because
+            // the full text was cut here rather than at a boundary.
+            description: clip(text, EXCERPT_CHARS),
             description_shard: `job-descriptions/${name}.json`,
         };
     });

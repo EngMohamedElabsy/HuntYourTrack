@@ -404,3 +404,18 @@ test('a category code becomes words, and a phrase is left alone', () => {
   assert.strictEqual(categoryLabel(''), '');
   assert.strictEqual(categoryLabel(undefined), '');
 });
+
+test('the excerpt a card prints stops between words, not inside one', () => {
+  // Every shipped row used to carry a bare slice of the posting: 504 of 511 excerpts ended inside a
+  // word ("...and nearly 55"), which is what a visitor read on the jobs page. This posting is built
+  // so that a slice at the budget lands inside "millions".
+  const sentence = 'The team builds the services that keep the marketplace running for millions of customers.';
+  const posting = Array.from({ length: 3 }, () => sentence).join(' ');
+  assert.ok(posting.length > EXCERPT_CHARS);
+  const { rows } = shardDescriptions([{ apply_url: 'https://example.com/9', description: posting }], new Map());
+  const excerpt = rows[0].description;
+  assert.ok(excerpt.length <= EXCERPT_CHARS, 'the file still carries no more than the card needs');
+  assert.ok(posting.startsWith(excerpt), 'the excerpt is a prefix of the posting, nothing invented');
+  assert.strictEqual(posting[excerpt.length], ' ', `the excerpt ends at a word boundary, not mid-word: ${JSON.stringify(excerpt.slice(-24))}`);
+  assert.ok(excerpt.length > EXCERPT_CHARS * 0.6, 'the boundary sits close to the budget, not at the start of the text');
+});
