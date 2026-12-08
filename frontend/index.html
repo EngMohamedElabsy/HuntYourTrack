@@ -16,8 +16,11 @@
     <link rel="stylesheet" href="css/landing.css">
     <link rel="stylesheet" href="css/screens.css">
     <link rel="stylesheet" href="css/galaxy.css">
+  <script src="js/api-config.js"></script>
 </head>
 <body>
+ <script src="js/api-required.js"></script>
+ <script>window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.notice('Saving a course or an internship');</script>
 
     <!-- Sticky Navigation Bar (Clean & Role-Sanitized) -->
     <nav class="landing-nav" id="main-nav">
@@ -780,7 +783,6 @@
 
     <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-    <script src="js/api-config.js"></script>
     <script src="js/api-data.js"></script>
     <script src="js/site-totals.js"></script>
     <script src="js/touch-zoom.js"></script>
@@ -791,6 +793,7 @@
         <script src="js/manual-postings.js"></script>
 <script src="js/catalog-store.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/server-mode.js"></script>
     <script src="js/ocean-background.js"></script>
     <script src="js/galaxy.js"></script>
     <script src="js/hero-galaxy.js"></script>
@@ -945,6 +948,8 @@
         function toggleCourseFavorite(courseId, btn) {
             if (!window.HYT_CATALOG) return;
             const added = window.HYT_CATALOG.toggleFavorite('course', courseId);
+            // null: no API, nothing was saved, and the helper already said why
+            if (added === null) return;
             if (btn) {
                 btn.classList.toggle('active', added);
                 btn.style.color = added ? '#F59E0B' : '';
@@ -1225,7 +1230,7 @@
                 } else {
                     list.innerHTML = `
                         <div style="display:flex;justify-content:space-between;align-items:center;padding:0.35rem 0.75rem;">
-                            <span style="font-size: 0.76rem; font-weight: 700; color: var(--color-muted-foreground); text-transform: uppercase;">Recent Searches</span>
+                            <span style="font-size: 0.76rem; font-weight: 700; color: var(--color-muted-foreground); text-transform: uppercase;">Recent searches on this device</span>
                             <button type="button" onclick="clearRecentSearches()" style="background:none;border:none;color:var(--color-primary);font-size:0.76rem;font-weight:600;cursor:pointer;">Clear</button>
                         </div>
                         ${recents.map(term => `

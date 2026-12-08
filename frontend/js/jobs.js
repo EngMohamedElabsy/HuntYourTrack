@@ -169,10 +169,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function savedJobs() {
+    // Saved jobs are account state: with no API there is no account, so no card is saved.
+    if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.off()) return new Set();
     try { return new Set(JSON.parse(localStorage.getItem('hyt_job_saved_v1') || '[]')); } catch (e) { return new Set(); }
   }
 
   function toggleSave(btn, id) {
+    if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.off()) {
+      window.HYT_API_REQUIRED.say('Saving a job');
+      return;
+    }
     var s = savedJobs();
     if (s.has(id)) { s.delete(id); btn.classList.remove('is-active'); btn.title = 'Save this job'; }
     else { s.add(id); btn.classList.add('is-active'); btn.title = 'Saved'; }
