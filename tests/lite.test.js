@@ -482,3 +482,26 @@ test('a posting is invisible until an admin approves it, then reachable by the s
     'the application names what was applied to'
   );
 });
+
+test('logout answers GET as well as POST, and the session stops working', async () => {
+  const signup = await json('/api/v1/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: `logout.${Date.now()}@university.edu.eg`,
+      password: 'Passw0rd!2345',
+      name: 'Logout Lane',
+    }),
+  });
+  assert.equal(signup.status, 201);
+  const auth = { Authorization: `Bearer ${signup.body.token}` };
+
+  assert.equal((await json('/api/v1/auth/me', { headers: auth })).status, 200);
+
+  const out = await json('/api/v1/auth/logout', { method: 'GET', headers: auth });
+  assert.equal(out.status, 200, JSON.stringify(out.body));
+  assert.equal(out.body.loggedOut, true);
+
+  assert.equal((await json('/api/v1/auth/me', { headers: auth })).status, 401, 'the token is dead after logout');
+  assert.equal((await json('/api/v1/auth/logout', { method: 'GET' })).status, 401, 'no session, no logout');
+});
