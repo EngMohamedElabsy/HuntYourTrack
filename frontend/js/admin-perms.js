@@ -37,9 +37,9 @@
     const stored = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || 'null');
     if (Array.isArray(stored) && stored.length) return stored;
     const base = [
-      { id: 'adm-demo',    name: 'Demo Admin',  email: 'admin@example.com',        perms: ALL.slice(), demo: true },
+      { id: 'adm-demo',    name: 'Omar Haddad', email: 'admin@huntyourtrack.local', perms: ALL.slice(), demo: true },
       { id: 'adm-support', name: 'Nour Hassan', email: 'nour.hassan@example.com',  perms: ['answer_support'], demo: true },
-      { id: 'adm-dean',    name: 'Dr. Ahmed Mostafa (Dean)', email: 'dean@example.com', perms: ['approve_posts', 'manage_catalogue', 'view_numbers'], demo: true }
+      { id: 'adm-dean',    name: 'Platform admin', email: 'admin@huntyourtrack.local', perms: ['approve_posts', 'manage_catalogue', 'view_numbers'], demo: true }
     ];
     localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(base));
     return base;
