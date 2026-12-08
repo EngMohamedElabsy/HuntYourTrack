@@ -522,6 +522,7 @@
     right: 0;
     z-index: 95;
     background: var(--gd-surface-glass);
+    background: var(--color-background, #ffffff);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     border-top: 1px solid var(--gd-border-luminous);
