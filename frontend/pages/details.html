@@ -317,9 +317,6 @@
                     </div>`}
 
                     <div style="display:flex;flex-wrap:wrap;gap:.35rem .9rem;font-size:.82rem;color:var(--color-muted-foreground);margin:0 0 .7rem;">
-                        ${item.level ? `<span><b style="color:var(--color-foreground);font-weight:600;">${item.level}</b> level</span>` : ''}
-                        ${item.rating ? `<span><b style="color:var(--color-foreground);font-weight:600;">${item.rating}</b> rating${item.reviewsCount ? ' (' + Number(item.reviewsCount).toLocaleString() + ')' : ''}</span>` : ''}
-                        ${item.startDate ? `<span>Starts ${new Date(item.startDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>` : ''}
                     </div>
                     <div style="font-size: 1.35rem; font-weight: 800; color: var(--color-accent); margin-bottom: 0.35rem;">
                         ${isJob ? (item.salary || 'Salary not stated') : (isCourse ? (item.isFree ? 'Free to audit' : 'Paid') : (item.stipendEn || item.stipend || 'Stipend not stated'))}
