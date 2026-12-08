@@ -1,9 +1,8 @@
 # Auto-detect text files and normalize line endings
 * text=auto
 
-# Exclude AI Skills tooling, tests, scripts, and documentation from GitHub Language Bar (Linguist)
-# This guarantees that GitHub accurately reflects the pure client-side stack: JavaScript, HTML, CSS
-.global_skills/** linguist-vendored
+# Exclude tests, scripts and documentation from the GitHub Language Bar (Linguist)
+# so it reflects the stack the product is written in: JavaScript, HTML, CSS, SQL
 tests/** linguist-documentation
 scripts/** linguist-documentation
 docs/** linguist-documentation

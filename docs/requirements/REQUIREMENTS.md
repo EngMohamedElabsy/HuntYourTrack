@@ -9,7 +9,6 @@
 > - Abdulrahman Masoud ([@abdulrhman-masoud](https://github.com/abdulrhman-masoud)) · *Information Technology Department (IT) · Employer Experience & Opportunities*  
 > **Repository:** [EngMohamedElabsy/HuntYourTrack](https://github.com/EngMohamedElabsy/HuntYourTrack)  
 > **Technical Discussions (Q&A):** [HuntYourTrack Discussions](https://github.com/EngMohamedElabsy/HuntYourTrack/discussions)  
-> **Sprint Project Board:** [HuntYourTrack - Graduation Sprint 1 & 2 (Project #5)](https://github.com/users/EngMohamedElabsy/projects/5)
 
 ---
 
