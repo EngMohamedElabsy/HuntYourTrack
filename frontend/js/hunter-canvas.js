@@ -461,6 +461,8 @@ class TrackHunterCanvas {
     }
 
     getCompletedTopics(trackId) {
+        // A ticked topic is account state: with no API there is nothing stored to read.
+        if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.off()) return [];
         try {
             return JSON.parse(localStorage.getItem('hyt_roadmap_done_' + trackId) || '[]');
         } catch {
@@ -469,6 +471,10 @@ class TrackHunterCanvas {
     }
 
     toggleTopicComplete(trackId, topicId) {
+        if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.off()) {
+            window.HYT_API_REQUIRED.say('Saving roadmap progress');
+            return;
+        }
         let done = this.getCompletedTopics(trackId);
         if (done.includes(topicId)) {
             done = done.filter(id => id !== topicId);
