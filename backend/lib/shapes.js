@@ -122,6 +122,9 @@ function jobOut(row, skills = []) {
     remote: !!row.remote,
     landed_url: row.landed_url,
     verification: row.verification,
+    department: row.department || null,
+    industry: row.industry || null,
+    experience_level: row.experience_level || null,
     providerSlug: row.provider_slug || null,
   };
 }
