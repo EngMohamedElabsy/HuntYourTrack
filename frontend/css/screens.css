@@ -1746,7 +1746,11 @@
   font-weight: 800;
   line-height: 0.8;
   letter-spacing: -0.05em;
-  color: rgba(255, 255, 255, 0.14);
+  /* The initials are the cover's subject, so they have to read. A 14% white watermark measured
+     1.50:1 against the plate. The card's own hue taken to a pale tint clears 3:1 on every hue,
+     measured with the glyph over a flat plate at the lightest lightness the gradient reaches,
+     which is stricter than the real gradient where the glyph sits over the darker end. */
+  color: hsl(var(--hyt-cover-hue, 205) 60% 92%);
   pointer-events: none;
   user-select: none;
 }
