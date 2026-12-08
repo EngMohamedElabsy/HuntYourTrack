@@ -115,6 +115,11 @@
       width: 100%;
       overflow-x: auto;
     }
+    .hyt-swipe-hint { display: none; }
+    @media (max-width: 768px) {
+      .hyt-swipe-hint { display: block; font-size: 0.78rem; opacity: 0.75; margin: 0 0 0.5rem; }
+      .hyt-table-wrap { -webkit-overflow-scrolling: touch; }
+    }
     .hyt-table {
       width: 100%;
       border-collapse: collapse;
@@ -338,6 +343,7 @@
         </select>
       </div>
       <div class="hyt-panel-card">
+        <p class="hyt-swipe-hint">Swipe the table sideways for Shortlist, Accept, Reject and Message.</p>
         <div class="hyt-table-wrap">
           <table class="hyt-table">
             <thead>
