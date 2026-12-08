@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-08 17:31:57 UTC`
+**Generated At:** `2026-12-08 17:34:25 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -29,6 +29,7 @@ Sprint Completion Velocity: [█████████████████
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#433** | 116 cards open with a Coursera Coach advert instead of the course, and ten rows carry a placeholder | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#427** | A provider string that carried a partnership lost it, and nothing on screen printed the credit | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#413** | The globe draws nine dots from the jobs table alone, so the country with the most rows has none | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#405** | The internship cover paints a favicon as a photograph, and its designed cover names a track where a course names its own | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -36,7 +37,6 @@ Sprint Completion Velocity: [█████████████████
 | **#387** | The hero globe has no country geometry, and the home page repeats the wrong Arabic count | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#383** | The phone subtitle sits 1px above the filter card, and the Course chip squeezes the provider name | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#381** | The nightly sync throws its own work away because counts.json is never rebuilt | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#373** | The course card carries things that do not describe the course, and hides its own title | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
