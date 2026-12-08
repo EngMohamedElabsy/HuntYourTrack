@@ -822,13 +822,19 @@
 }
 
 .hyt-logo-monogram {
-  background: rgba(14, 165, 233, 0.12);
-  color: #0369a1;
-  border-color: rgba(14, 165, 233, 0.28);
+  background: hsl(var(--mono-h, 199) 85% 94%);
+  color: hsl(var(--mono-h, 199) 72% 32%);
+  border-color: hsl(var(--mono-h, 199) 65% 80%);
+  letter-spacing: 0;
+  line-height: 1;
+  font-weight: 800;
+  text-transform: uppercase;
 }
 
 [data-theme="dark"] .hyt-logo-monogram {
-  color: #38bdf8;
+  background: hsl(var(--mono-h, 199) 45% 18%);
+  color: hsl(var(--mono-h, 199) 85% 78%);
+  border-color: hsl(var(--mono-h, 199) 50% 32%);
 }
 
 .hyt-card-org-name {
@@ -2936,7 +2942,7 @@ body { overflow-x: clip; }
 
 /* the card head: logo, organisation name, and a chip that says what the card is */
 .hyt-card-prov { display: flex; align-items: center; gap: .45rem; min-width: 0; margin: .1rem 0 .35rem; }
-.hyt-card-prov .hyt-logo-box { font-size: 8.5px !important; letter-spacing: 0 !important; line-height: 1; }
+.hyt-card-prov .hyt-logo-box { line-height: 1; }
 .hyt-card-prov strong { font-size: .92rem; font-weight: 800; color: var(--color-foreground, #0F172A); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hyt-kind-chip {
     margin-left: auto; flex: 0 0 auto;
