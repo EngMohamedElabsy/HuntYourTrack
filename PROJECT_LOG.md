@@ -130,6 +130,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US102 | A card whose mark is a wordmark drops the provider name from the line beside it and keeps the platform and course it adds, applied to cards already drawn as well, so the name is never printed twice | `feat/us102-card-attribution` | 2026-12-08 15:51 |
 | US103 | A course card front stops printing the provider name beside a mark that already spells it, through the same shared pass as the card back, while a symbol mark keeps its name | `feat/us103-card-front-name` | 2026-12-08 15:55 |
 | US104 | The provider band draws from sixty providers with a real logo file and a real course count, split into two disjoint sets of twenty-four so no name appears in both rows and each row fills the widest viewport on its own | `feat/us104-strip-two-sets` | 2026-12-08 16:01 |
+| US105 | Every mark on the provider band is measured for ink luminance and saturation before it may enter it, so no mark is invisible in the light or the dark theme, and the two rows keep their own disjoint sets | `feat/us105-visible-marks` | 2026-12-08 16:06 |
 
 ## How it is served
 
