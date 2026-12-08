@@ -31,7 +31,15 @@ export default defineConfig({
       url: `http://127.0.0.1:${LITE_PORT}/api/v1/health`,
       reuseExistingServer: false,
       timeout: 60000,
-      env: { DATABASE_MODE: 'lite', PORT: String(LITE_PORT) },
+      env: {
+        DATABASE_MODE: 'lite',
+        PORT: String(LITE_PORT),
+        // lite mode creates no administrator unless the run asks for one, and the
+        // specs sign in as the admin; this password is a test constant, not a
+        // deployment default
+        SEED_DEMO_ADMIN: 'true',
+        LITE_ADMIN_PASSWORD: 'HuntYourTrack2026!',
+      },
     },
   ],
   projects: [
