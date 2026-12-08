@@ -110,7 +110,9 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'edX / Harvard CS50',
         track: 'ai-deeplearning',
         faculty: 'computers-ai',
-        isFree: null,
+        isFree: true,
+        source_url: 'https://cs50.harvard.edu/ai/',
+        freeCheckedAt: '2026-12-08',
         enrollmentUrl: 'https://cs50.harvard.edu/ai/',
         description: 'Explore the concepts and algorithms at the foundation of modern artificial intelligence.'
     },
@@ -121,7 +123,9 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'edX / Harvard CS50',
         track: 'fullstack-web',
         faculty: 'computers-ai',
-        isFree: null,
+        isFree: true,
+        source_url: 'https://cs50.harvard.edu/web/',
+        freeCheckedAt: '2026-12-08',
         enrollmentUrl: 'https://cs50.harvard.edu/web/',
         description: 'Design and implement web apps with Python, JavaScript, and SQL using Django and React.'
     },
@@ -143,7 +147,9 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'edX / Harvard CS50',
         track: 'ai-deeplearning',
         faculty: 'computers-ai',
-        isFree: null,
+        isFree: true,
+        source_url: 'https://cs50.harvard.edu/python/',
+        freeCheckedAt: '2026-12-08',
         enrollmentUrl: 'https://cs50.harvard.edu/python/',
         description: 'An introduction to programming using Python, designed for students with or without prior coding experience.'
     },
@@ -154,7 +160,9 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'Cisco NetAcad',
         track: 'cybersecurity',
         faculty: 'computers-ai',
-        isFree: null,
+        isFree: true,
+        source_url: 'https://www.netacad.com/courses/introduction-to-cybersecurity',
+        freeCheckedAt: '2026-12-08',
         enrollmentUrl: 'https://www.netacad.com/courses/introduction-to-cybersecurity',
         description: 'Learn the fundamentals of protecting networks, devices, and personal data from cyber threats.'
     },
@@ -187,7 +195,9 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'Grow with Google',
         track: 'digital-marketing',
         faculty: 'commerce',
-        isFree: null,
+        isFree: false, // the page states $49 USD a month after a 7 day trial
+        source_url: 'https://grow.google/certificates/digital-marketing-ecommerce/',
+        freeCheckedAt: '2026-12-08',
         enrollmentUrl: 'https://grow.google/certificates/digital-marketing-ecommerce/',
         description: 'Build foundational digital marketing, analytics, and e-commerce skills directly from Google.'
     },
@@ -198,7 +208,9 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'Edraak',
         track: 'entrepreneurship',
         faculty: 'commerce',
-        isFree: null,
+        isFree: true,
+        source_url: 'https://www.edraak.org/en/',
+        freeCheckedAt: '2026-12-08',
         enrollmentUrl: 'https://www.edraak.org/en/',
         description: 'Open access regional courses from Edraak covering entrepreneurship, workplace readiness, and professional communication.'
     },
