@@ -227,6 +227,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US190 | every source now has a row recording its licence status, the licence and its URL, the terms we may display, when those terms were read, and how much was pulled, built from each connector's own spec and shown in the admin Data sources panel; the table count moves to 34 | `feat/source-licences` | 2026-12-08 22:15 |
 | US191 | a card with no photograph now carries the provider's own mark from the record beside its name, falling back to the provider's initials when the catalogue has no logo file for it, instead of opening on an empty band | `fix/card-cover-mark` | 2026-12-08 22:16 |
 | US192 | the browser suite runs for real in CI: the package is installed, the suite owns its own port instead of measuring whatever answered on 8080, and every spec points at /pages/ rather than the site root, with the 45fps gate recorded instead of asserted because the measurement fails the machine and not the code | `fix/playwright-suite-ci` | 2026-12-08 22:18 |
+| US193 | the ERD generator knows the connector tables and the sources table, the diagram is regenerated at 34 tables and 41 foreign keys so the rendered files match the source, and CI stage 1 fails when the diagram falls behind the migrations | `fix/erd-connector-tables` | 2026-12-08 22:20 |
 
 
 ## How it is served
