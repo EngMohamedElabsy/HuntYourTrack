@@ -1124,7 +1124,7 @@
                                 ${langLabel ? `<span class="hyt-back-fact"><em>Language</em><b>${escapeHtml(langLabel)}</b></span>` : ''}
                                 ${regionLabel ? `<span class="hyt-back-fact"><em>Region</em><b>${escapeHtml(regionLabel)}</b></span>` : ''}
                             </div>
-                            ${String(audienceLabel || '').trim() ? `<div class="hyt-back-block">
+                            ${String(audienceLabel || '').trim() ? `<div class="hyt-back-block hyt-back-block--field">
                                 <strong>Field</strong>
                                 <span class="hyt-back-chips">${String(audienceLabel).replace(/\s*\(\s*/g, ', ').replace(/\s*\)/g, '').replace(/\s*&\s*/g, ', ').replace(/\s*\/\s*/g, ', ').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4).map(x => `<span class="hyt-skill-chip">${escapeHtml(x)}</span>`).join('')}</span>
                             </div>` : ''}
