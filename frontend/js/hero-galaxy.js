@@ -10,7 +10,8 @@
  * unit named: courses, providers or jobs. Reduced motion stops the drift and the inertia.
  *
  * The counts are the shipped data: data/country-courses.json for courses,
- * data/earth-pins.json for providers, data/counts.json (jobsByCountry) for jobs.
+ * data/earth-pins.json for providers, data/counts.json (jobsByCountry) for jobs. Every country
+ * with a row in any of the three carries a dot on the disc, sized by how many rows it has.
  */
 (function () {
   'use strict';
@@ -39,8 +40,9 @@
   var providerCount = {};    // country -> providers
   var jobCount = {};         // country -> job postings
   var courseCount = {};      // country -> courses
-  var jobDots = [];          // { country, lat, lon, count }
-  var maxJob = 1;
+  var countryDots = [];      // { country, lat, lon, count } one per country with catalogue rows
+  var maxDot = 1;
+  var unplacedRows = [];     // countries with rows but no shape on the map, reported not drawn
 
   var active = null;         // the country under the pointer or tapped
   var pointer = null;        // { x, y } in css pixels
@@ -287,15 +289,15 @@
   function drawDots() {
     var focusDot = active || centre;
     var lit = focusDot ? norm(focusDot.n) : '';
-    for (var i = 0; i < jobDots.length; i++) {
-      var d = jobDots[i];
+    for (var i = 0; i < countryDots.length; i++) {
+      var d = countryDots[i];
       var p = project(d.lon, d.lat);
       if (p.z < 0.02) continue;
       var px = cx + p.x * R, py = cy - p.y * R;
       // the dots keep their weight against the sphere, so a phone card does not carry dots
       // sized for a desktop globe
       var dotScale = Math.max(0.6, Math.min(1, R / 170));
-      var base = (1.6 + 4.4 * Math.sqrt(d.count / maxJob)) * dotScale;
+      var base = (1.6 + 4.4 * Math.sqrt(d.count / maxDot)) * dotScale;
       var on = lit && norm(d.country) === lit;
       var rr = on ? base * 1.4 : base;
       var depth = 0.55 + p.z * 0.45;
@@ -368,8 +370,10 @@
     } else {
       x = Math.min(Math.max(6, pointer.x - w / 2), W - w - 6);
       y = pointer.y - h - 14;
-      if (W < 420) { x = W - w - 8; y = 6; }    // a phone card is small: the chip sits top right,
-                                                // clear of the Reset view chip at top left
+      // a phone card is small: the chip sits top right, and drops under the Reset view chip on
+      // the frames where that chip is on, which is every frame after the view has been moved
+      if (W < 420) { var resetEl = document.getElementById('hyt-hero-reset');
+        x = W - w - 8; y = (resetEl && resetEl.classList.contains('is-on')) ? 44 : 6; }
       // the top band of a wide card carries the Reset view chip on the left and the country rail
       // on the right, so a chip that would land in it goes under the pointer, or below the band
       else if (y < 100) { var below = pointer.y + 18; y = Math.min(H - h - 6, below < 100 ? 102 : below); }
@@ -659,43 +663,57 @@
       if (res[2]) courseCount = res[2];
       window.HYT_COUNTRY_COURSES = courseCount || window.HYT_COUNTRY_COURSES || null;
       var byCountry = (res[3] && res[3].jobsByCountry) || {};
-      setJobs(byCountry);
+      setDots(byCountry);
       size();   // the stat strip has its real height once the counts are in
       render();
     }).catch(function () { render(); });
   }
 
-  function setJobs(byCountry) {
+  /* One dot per country that has catalogue rows: providers based there, courses, and job
+     postings. The rows are joined on norm(), the same key the chip uses, so "DR Congo" and
+     "Democratic Republic of the Congo" land on one dot instead of two. A country with no
+     rows gets no dot at all, which is how the disc says "nothing here yet"; a country with
+     rows and no shape on the map is counted in unplacedRows rather than dropped in silence. */
+  function setDots(byCountry) {
     jobCount = {};
-    jobDots = [];
-    Object.keys(byCountry || {}).forEach(function (k) {
-      var n = byCountry[k];
+    Object.keys(byCountry || {}).forEach(function (k) { if (byCountry[k]) jobCount[k] = byCountry[k]; });
+    var acc = {};
+    function tally(label, field, n) {
       if (!n) return;
-      jobCount[k] = n;
-      var c = countryByKey[norm(k)];
-      if (!c) return;
-      jobDots.push({ country: k, lat: c.cy, lon: c.cx, count: n });
-    });
-    // a country the country table does not carry still gets its dot from the pins
-    if (!jobDots.length) {
-      Object.keys(jobCount).forEach(function (k) {
-        var p = providerCount[k];
-        if (p) jobDots.push({ country: k, lat: 0, lon: 0, count: jobCount[k] });
-      });
+      var k = norm(label);
+      var r = acc[k];
+      if (!r) r = acc[k] = { country: label, providers: 0, courses: 0, jobs: 0 };
+      r[field] += n;
     }
-    maxJob = jobDots.reduce(function (m, d) { return Math.max(m, d.count); }, 1);
+    Object.keys(providerCount).forEach(function (k) { tally(k, 'providers', providerCount[k]); });
+    Object.keys(courseCount).forEach(function (k) { tally(k, 'courses', courseCount[k]); });
+    Object.keys(jobCount).forEach(function (k) { tally(k, 'jobs', jobCount[k]); });
+
+    countryDots = [];
+    unplacedRows = [];
+    Object.keys(acc).forEach(function (k) {
+      var r = acc[k];
+      var count = r.providers + r.courses + r.jobs;
+      if (!count) return;
+      var c = countryByKey[k];
+      if (!c) { unplacedRows.push(r); return; }
+      countryDots.push({ country: r.country, lat: c.cy, lon: c.cx, count: count,
+        providers: r.providers, courses: r.courses, jobs: r.jobs });
+    });
+    maxDot = countryDots.reduce(function (m, d) { return Math.max(m, d.count); }, 1);
   }
 
   window.hytHeroDebug = function () {
     return { W: W, H: H, R: Math.round(R), cx: Math.round(cx), cy: Math.round(cy), zoom: zoom,
       countries: world && world.countries ? world.countries.length : 0,
-      courses: Object.keys(courseCount).length, providers: Object.keys(providerCount).length, dots: jobDots.length,
+      courses: Object.keys(courseCount).length, providers: Object.keys(providerCount).length,
+      dots: countryDots.length, unplaced: unplacedRows.map(function (r) { return r.country; }),
       centre: centre ? centre.n : null, active: active ? active.n : null, flying: !!flight,
       lon0: Math.round(lon0 * 10) / 10, lat0: Math.round(lat0 * 10) / 10, reduce: reduce };
   };
 
   // kept for the rest of the page
-  window.hytHeroJobs = function () { return jobDots.slice(); };
+  window.hytHeroJobs = function () { return countryDots.slice(); };  // the dots on the disc
   window.hytHeroJobPoint = function (name) {
     var c = countryByKey[norm(name)];
     if (!c) return null;
