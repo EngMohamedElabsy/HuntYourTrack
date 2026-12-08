@@ -484,6 +484,9 @@ function init3DTiltCards() {
         };
 
         const onMouseMove = (e) => {
+            // a card in the hand is being translated by the drag; the tilt must not write over it,
+            // or the card stops following the pointer and turns in 3D instead
+            if (window.HYT_CARD_DRAGGING || card.classList.contains('is-dragging')) return;
             if (!bounds) bounds = card.getBoundingClientRect();
             const mouseX = e.clientX - bounds.left;
             const mouseY = e.clientY - bounds.top;
@@ -503,6 +506,7 @@ function init3DTiltCards() {
         const onMouseLeave = () => {
             if (rafId) cancelAnimationFrame(rafId);
             bounds = null;
+            if (window.HYT_CARD_DRAGGING || card.classList.contains('is-dragging')) return;
             card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0)';
             card.style.transition = 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)';
             setTimeout(() => {
