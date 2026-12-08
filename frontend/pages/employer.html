@@ -1136,6 +1136,38 @@
           window.HYT_WORKSPACE.select('postings');
         });
 
+        // Server mode: the postings this seat already submitted live on the server.
+        // With the server off this block does nothing.
+        if (window.HYT_SERVER && window.HYT_SERVER.on()) {
+          window.HYT_SERVER.opportunities.mine().then((rows) => {
+            if (!Array.isArray(rows) || !rows.length) return;
+            const list = readPostings();
+            rows.forEach((p) => {
+              const local = {
+                id: p.id,
+                title: p.title,
+                kind: p.kind,
+                faculty: p.faculty,
+                location: p.location,
+                deadline: p.deadline,
+                url: p.url,
+                description: p.description,
+                status: p.status === 'Active' ? 'Active' : (p.status === 'Revoked' ? 'Revoked' : 'Pending review'),
+                org: p.org,
+                seat: p.seat,
+                submittedAt: p.submittedAt,
+                approval: p.approval,
+                source: 'server'
+              };
+              const idx = list.findIndex((x) => x.id === local.id);
+              if (idx >= 0) list[idx] = { ...list[idx], ...local };
+              else list.unshift(local);
+            });
+            writePostings(list);
+            if (typeof renderPostings === 'function') renderPostings();
+          }).catch(() => { /* not signed in, or the server is not reachable */ });
+        }
+
         document.getElementById('applicant-filter-status').addEventListener('change', renderApplicants);
         // Message on an applicant row opens a composer in place, then the thread lives in Messages
         document.getElementById('emp-applicants-tbody').addEventListener('click', (e) => {
