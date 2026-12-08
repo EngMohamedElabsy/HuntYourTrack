@@ -379,3 +379,4 @@ stored escaped HTML in `desc`, so a stored title prints as a title.
 | US221 | the header search placeholder reads Search, and the accessible name says what it searches - courses, skills, internships and jobs | `fix/search-placeholder` | 2026-12-09 00:01 |
 | US222 | the image-error-handlers spec waits for the first held route instead of asserting on the same tick, and still fails loudly when nothing is held | `fix/hold-race` | 2026-12-09 00:07 |
 | US223 | a posting body keeps its structure: the extraction stops flattening it and the details page prints blocks and bullets instead of one paragraph | `feat/posting-structure` | 2026-12-09 00:09 |
+| US224 | the database chain: one fetch per data file, inputs that fail instead of defaulting, an exporter that writes the shape the file has, the jobs shard pointer and stale mark through the round trip, regenerated data, a nightly floor, and the registration break on `app_users` | `feat/db-chain` | 2026-12-09 00:13 |
