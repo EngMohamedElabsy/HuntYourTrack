@@ -14,6 +14,8 @@ RUN npm install --prefix backend --omit=dev
 COPY backend/ ./backend/
 COPY database/ ./database/
 COPY scripts/ ./scripts/
+# The API also serves the site and can fall back to the shipped dataset
+COPY frontend/ ./frontend/
 
 EXPOSE 3000
 

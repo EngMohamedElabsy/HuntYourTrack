@@ -59,7 +59,11 @@
     function initWorkspace(config = {}) {
         const dockEl = document.getElementById('hyt-side-dock');
         const items = Array.isArray(config.items) ? config.items : [];
+        // a section can exist without a dock button: folded routes stay reachable
         const validIds = new Set(items.map(i => i.id));
+        document.querySelectorAll('.hyt-ws-section[data-ws-section]').forEach((sec) => {
+            validIds.add(sec.getAttribute('data-ws-section'));
+        });
         const initialHash = String(window.location.hash || '').replace(/^#/, '');
         let activeId = validIds.has(initialHash)
             ? initialHash
@@ -98,16 +102,17 @@
         });
 
         if (dockEl && items.length > 0) {
-            dockEl.innerHTML = items.map((item) => `
-                <button type="button"
-                        class="hyt-dock-btn ${item.id === activeId ? 'active' : ''}"
+            dockEl.innerHTML = items.filter((item) => item.hidden !== true).map((item) => `
+                <a class="hyt-dock-btn ${item.id === activeId ? 'active' : ''}"
+                        href="#${escapeHtml(item.id)}"
                         data-section="${escapeHtml(item.id)}"
                         aria-label="${escapeHtml(item.label)}"
+                        ${item.id === activeId ? 'aria-current="true"' : ''}
                         onclick="window.HYT_WORKSPACE.select('${escapeHtml(item.id)}')">
                     ${item.icon}
                     <span class="hyt-dock-label">${escapeHtml(item.label)}</span>
                     <span class="hyt-dock-tooltip">${escapeHtml(item.label)}</span>
-                </button>
+                </a>
             `).join('') + `
                 <div class="hyt-dock-online-status" aria-label="System Online">
                     <span class="hyt-online-dot"></span>
@@ -125,8 +130,11 @@
                     inputId: 'hyt-ws-search-input',
                     dropdownId: 'hyt-ws-search-dropdown'
                 });
+                // the catalogue is 6MB: hydrate it when the search field is first used, not on load
                 if (window.HYT_CATALOG && typeof window.HYT_CATALOG.syncCatalog === 'function') {
-                    window.HYT_CATALOG.syncCatalog().catch(() => {});
+                    const hydrate = () => { window.HYT_CATALOG.syncCatalog().catch(() => {}); };
+                    searchInput.addEventListener('focus', hydrate, { once: true });
+                    searchInput.addEventListener('input', hydrate, { once: true });
                 }
             } else {
                 searchForm.addEventListener('submit', (e) => {
@@ -204,3 +212,166 @@
 
     window.HYT_WORKSPACE_INIT = initWorkspace;
 })(window);
+
+/* Dock magnification: icons grow as the pointer nears them, and exactly one name shows:
+   the icon the pointer or focus is actually on. Nothing else may paint a chip. */
+(function () {
+  var DOCK_MAGNIFY = true;
+  if (!DOCK_MAGNIFY) return;
+  function wire() {
+    var dock = document.getElementById('hyt-side-dock');
+    if (!dock || dock.dataset.magnify === '1') return;
+    dock.dataset.magnify = '1';
+    var RANGE = 78;   // px around the pointer where growth begins
+    var MAX = 1.28;   // peak scale of the nearest icon
+
+    function buttons() { return Array.prototype.slice.call(dock.querySelectorAll('.hyt-dock-btn')); }
+
+    /* resting boxes: measured while nothing is scaled, so a magnified neighbour that
+       overlaps the hovered icon can never be mistaken for the one under the pointer */
+    var rest = [];
+    function measure() {
+      buttons().forEach(function (b) { b.style.transform = ''; });
+      rest = buttons().map(function (b) {
+        var r = b.getBoundingClientRect();
+        return { el: b, top: r.top, bottom: r.bottom, cy: r.top + r.height / 2 };
+      });
+    }
+
+    function setTip(btn) {
+      buttons().forEach(function (b) { b.classList.toggle('tip-active', b === btn); });
+    }
+
+    function reset() {
+      dock.classList.remove('is-magnifying');
+      buttons().forEach(function (b) {
+        b.style.transform = '';
+        var tip = b.querySelector('.hyt-dock-tooltip');
+        if (tip) { tip.style.opacity = ''; tip.style.transform = ''; }
+      });
+      setTip(null);
+      clearTimeout(dock._tipTimer);
+    }
+
+    function clampTips() {
+      var h = window.innerHeight;
+      buttons().forEach(function (b) {
+        var r = b.getBoundingClientRect();
+        b.classList.toggle('tip-top', r.top < 56);
+        b.classList.toggle('tip-bottom', r.bottom > h - 56);
+      });
+    }
+
+    function pick(y) {
+      for (var i = 0; i < rest.length; i++) {
+        if (y >= rest[i].top && y <= rest[i].bottom) return rest[i].el;
+      }
+      return null;   // in the gap between icons: name nothing
+    }
+
+    dock.addEventListener('pointerenter', function (e) {
+      if (e.pointerType === 'touch') return;
+      measure();
+    });
+
+    dock.addEventListener('pointermove', function (e) {
+      clampTips();
+      if (e.pointerType === 'touch') return;   // touch devices tap; see below
+      dock.classList.add('is-magnifying');
+      if (!rest.length) measure();
+      for (var i = 0; i < rest.length; i++) {
+        var d = Math.abs(e.clientY - rest[i].cy);
+        var t = Math.max(0, 1 - d / RANGE);
+        var scale = 1 + (MAX - 1) * t * t;
+        rest[i].el.style.transform = 'scale(' + scale.toFixed(3) + ')';
+      }
+      // the name belongs to the icon under the pointer, and to no other
+      setTip(pick(e.clientY));
+    });
+
+    /* touch has no hover and no mouseleave, so a tap reveals that one name and then
+       takes it away again: the timer is the release, not the pointer leaving */
+    dock.addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('.hyt-dock-btn');
+      if (!btn) return;
+      if (e.pointerType === 'mouse') return;
+      measure();
+      setTip(btn);
+      clearTimeout(dock._tipTimer);
+      dock._tipTimer = setTimeout(function () { setTip(null); }, 1800);
+    }, { passive: true });
+
+    /* keyboard: the focused icon is the one being named */
+    dock.addEventListener('focusin', function (e) {
+      var btn = e.target.closest && e.target.closest('.hyt-dock-btn');
+      if (btn) setTip(btn);
+    });
+    dock.addEventListener('focusout', function () {
+      setTimeout(function () { if (!dock.contains(document.activeElement)) setTip(null); }, 0);
+    });
+
+    dock.addEventListener('mouseleave', reset);
+    dock.addEventListener('pointerleave', reset);
+    window.addEventListener('blur', reset);
+    window.addEventListener('scroll', reset, { passive: true });
+    window.addEventListener('popstate', reset);
+    window.addEventListener('hashchange', reset);
+    window.addEventListener('resize', function () { rest = []; });
+    // the rail is re-rendered and pruned by permissions: forget the old boxes
+    if (window.MutationObserver) {
+      new MutationObserver(function () { rest = []; }).observe(dock, { childList: true });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+  else wire();
+  setTimeout(wire, 600);
+})();
+
+
+
+/* A rail with more than seven destinations becomes two rows on a phone, because twelve
+   icon-only buttons in one bar is under the touch minimum and easy to mis-tap. */
+(function () {
+  'use strict';
+  function apply() {
+    var dock = document.getElementById('hyt-side-dock');
+    if (!dock) return;
+    var n = dock.querySelectorAll('.hyt-dock-btn').length;
+    dock.classList.toggle('is-multi-row', window.innerWidth <= 768 && n > 7);
+  }
+  function run() {
+    apply();
+    setTimeout(apply, 400);
+    setTimeout(apply, 1500);
+    window.addEventListener('resize', apply);
+    window.addEventListener('orientationchange', apply);
+    var dock = document.getElementById('hyt-side-dock');
+    if (dock && window.MutationObserver) new MutationObserver(apply).observe(dock, { childList: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+})();
+
+
+/* The phone bar is measured, never assumed. The page ends clear of it plus the
+   home-indicator safe area, on every page that shows the dock. */
+(function () {
+  'use strict';
+  function apply() {
+    var dock = document.getElementById('hyt-side-dock');
+    var root = document.documentElement;
+    if (!dock || window.innerWidth > 768) { root.style.removeProperty('--hyt-dock-space'); return; }
+    var h = Math.round(dock.getBoundingClientRect().height);
+    if (!h) return;
+    root.style.setProperty('--hyt-dock-space', h + 'px');
+  }
+  function run() {
+    apply();
+    setTimeout(apply, 300);
+    setTimeout(apply, 1200);
+    window.addEventListener('resize', apply);
+    window.addEventListener('orientationchange', apply);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+})();
