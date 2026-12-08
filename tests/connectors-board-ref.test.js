@@ -163,8 +163,10 @@ test('a verdict puts a word, a sentence and a moment on the row, and nothing at 
         board_state_reason: 'answered 200 with no postings at a ref that is not a board the ingest reads; 13 stored before',
         board_state_at: '2026-12-08',
     });
-    // the word alone is never enough to present a verdict: the moment travels with it
+    // the word alone is never enough to present a verdict: the moment travels with it, or neither does
     assert.strictEqual(verdictFields({ state: 'ok' }, '2026-12-08').board_state_at, '2026-12-08');
+    assert.deepStrictEqual(verdictFields({ state: 'ok', reason: 'answered 200' }, ''), {});
+    assert.deepStrictEqual(verdictFields({ state: 'suspect-ref', reason: 'answered 200' }, undefined), {});
     // no reason is a missing key, not an empty sentence
     assert.deepStrictEqual(Object.keys(verdictFields({ state: 'ok' }, '2026-12-08')).sort(), ['board_state', 'board_state_at']);
     // absent means nothing is known: not an empty string, not a null
