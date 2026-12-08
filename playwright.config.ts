@@ -1,16 +1,22 @@
 import { defineConfig } from '@playwright/test';
 
+// The port is the suite's own and it is never reused. With reuseExistingServer
+// the suite silently attached to whatever already answered on 8080 and ran every
+// spec against a 404 page: 14 tests "passed" by measuring an empty document and
+// 8 failed for a reason that had nothing to do with the site.
+const PORT = 4321;
+
 export default defineConfig({
   testDir: './tests',
   testMatch: '**/*.spec.ts',
   use: {
-    baseURL: 'http://localhost:8080',
+    baseURL: `http://127.0.0.1:${PORT}`,
     trace: 'on-first-retry',
   },
   webServer: {
-    command: 'python3 -m http.server 8080 --directory frontend',
-    port: 8080,
-    reuseExistingServer: true,
+    command: `python3 -m http.server ${PORT} --directory frontend`,
+    port: PORT,
+    reuseExistingServer: false,
     timeout: 10000,
   },
   projects: [
