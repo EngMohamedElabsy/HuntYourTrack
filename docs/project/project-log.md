@@ -198,6 +198,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US163 | the providers strip under the hero stops clipping long provider names: the chip sizes to its name up to 208px and ends in an ellipsis beyond that, so "Universidad Carlos III de Madrid" and "Davidson College" no longer lose their first letters or their last word | `fix/us163-provider-strip` | 2026-12-08 19:40 |
 | US164 | a provider string that carried a partnership loses the second name no longer: 63 strings are rewritten across the three catalogue copies, 23 of them keep the partnership in a new credit field with the lead record as provider, and the card and the details page now print the credit where they printed the bare provider, while the logo and the pill stay on the lead record | `data/provider-identity` | 2026-12-08 19:29 |
 | US164 | the scrolling providers strip fades its last 48px at both edges instead of slicing a card in half, so the row reads as continuing past the frame rather than as a clipped name | `fix/us164-strip-fade` | 2026-12-08 19:52 |
+| US165 | the providers strip fade lands on the selector that actually wins: .hyt-provider-strip .hyt-provider-marquee carried mask-image:none with higher specificity, so the fade added in US164 never painted | `fix/us165-strip-fade-cascade` | 2026-12-08 19:56 |
 
 
 ## How it is served
