@@ -238,6 +238,8 @@ class OpportunitiesManager {
         this.opportunities = [];
         this.facultyFilter = "all";
         this.typeFilter = "all";
+        // the home row shows a short row and grows a few at a time, never the whole catalogue
+        this.homeLimit = 4;
         this.init();
     }
 
@@ -508,17 +510,23 @@ class OpportunitiesManager {
             `;
         } else if (window.HYT_CARDS && typeof window.HYT_CARDS.renderUnifiedCard === 'function') {
             const inPages = typeof window !== 'undefined' && window.location.pathname.includes('/pages/');
-            const visibleList = inPages ? filtered : filtered.slice(0, 4);
+            const homeLimit = Math.min(10, this.homeLimit || 3);
+            const visibleList = inPages ? filtered : filtered.slice(0, homeLimit);
             gridHtml = visibleList.map(opp => window.HYT_CARDS.renderUnifiedCard(opp, 'internship', { inPages })).join('');
-            if (!inPages && filtered.length > 4 && parentSection) {
+            if (!inPages && parentSection) {
                 let moreBtn = parentSection.querySelector('#home-opps-view-all');
                 if (!moreBtn) {
                     moreBtn = document.createElement('div');
                     moreBtn.id = 'home-opps-view-all';
-                    moreBtn.style.cssText = 'text-align: center; margin-top: 1.5rem;';
+                    moreBtn.style.cssText = 'text-align: center; margin-top: 1.5rem; display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;';
                     container.insertAdjacentElement('afterend', moreBtn);
                 }
-                moreBtn.innerHTML = `<a href="pages/internships.html" class="btn btn-secondary" style="padding: 0.7rem 1.75rem; font-weight: 700;">View All Internships (${filtered.length}) →</a>`;
+                // a few more at a time up to ten, then the row hands over to the full directory
+                const left = filtered.length - visibleList.length;
+                moreBtn.innerHTML = (left > 0 && homeLimit < 10)
+                    ? `<button type="button" class="btn btn-secondary" style="padding: 0.7rem 1.5rem; font-weight: 700;" onclick="window.hytHomeMoreOpps()">Show more internships (${left} more) ↓</button>`
+                      + `<a href="pages/internships.html" class="btn btn-primary" style="padding: 0.7rem 1.5rem; font-weight: 700;">See all internships →</a>`
+                    : `<a href="pages/internships.html" class="btn btn-secondary" style="padding: 0.7rem 1.75rem; font-weight: 700;">See all internships →</a>`;
             }
         } else {
             gridHtml = filtered.map(opp => {
