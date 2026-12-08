@@ -324,18 +324,31 @@
                         </div>
                     </section>` : ''}
 
-                    <section class="details-section-card ms-fade-up">
-                        <h2 style="font-size: 1.25rem; margin: 0 0 0.85rem;">${isJob ? 'Skills This Role Asks For' : (isCourse ? 'Skills You Will Gain &amp; Tracks Unlocked' : 'Skills &amp; Related Tracks')}</h2>
-                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
-                            ${(Array.isArray(item.skills) ? item.skills : []).map(s => `<span class="skill-pill">${s}</span>`).join('') || '<span style="color:var(--color-muted-foreground);font-size:0.9rem;">No skills listed for this record.</span>'}
-                        </div>
-                        ${isJob ? '' : `<div id="cross-domain-links" style="border-top: 1px solid var(--color-border); padding-top: 0.9rem;">
+                    ${(() => {
+                        // a heading must never promise something the section does not carry
+                        const pills = (Array.isArray(item.skills) ? item.skills.filter(Boolean) : []);
+                        const tracks = isJob ? [] : getCrossDomainPaths(item);
+                        if (!pills.length && !tracks.length) return '';
+                        const heading = pills.length
+                            ? (isJob ? 'Skills This Role Asks For' : (isCourse ? 'Skills You Will Gain &amp; Tracks Unlocked' : 'Skills &amp; Related Tracks'))
+                            : (isCourse ? 'Tracks Unlocked' : 'Related Tracks');
+                        const skillRow = pills.length
+                            ? `<div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">${pills.map(s => `<span class="skill-pill">${s}</span>`).join('')}</div>`
+                            : '';
+                        const trackBlock = tracks.length
+                            ? `<div id="cross-domain-links"${pills.length ? ' style="border-top: 1px solid var(--color-border); padding-top: 0.9rem;"' : ''}>
                             <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-muted-foreground); margin-bottom: 0.55rem; text-transform: uppercase; letter-spacing: 0.04em;">Cross-domain career paths unlocked</div>
                             <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
-                                ${getCrossDomainPaths(item).map(p => `<a href="courses.html?q=${encodeURIComponent(p.query)}" class="opp-filter-chip" style="text-decoration:none;">${p.label} →</a>`).join('')}
+                                ${tracks.map(p => `<a href="courses.html?q=${encodeURIComponent(p.query)}" class="opp-filter-chip" style="text-decoration:none;">${p.label} \u2192</a>`).join('')}
                             </div>
-                        </div>`}
-                    </section>
+                        </div>`
+                            : '';
+                        return `<section class="details-section-card ms-fade-up">
+                        <h2 style="font-size: 1.25rem; margin: 0 0 0.85rem;">${heading}</h2>
+                        ${skillRow}
+                        ${trackBlock}
+                    </section>`;
+                    })()}
                 </div>
 
                 <aside class="details-sticky-card ms-fade-up">
