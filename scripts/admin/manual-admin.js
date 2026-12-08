@@ -655,6 +655,9 @@ async function cli(argv) {
             const flag = row.ok && row.unverifiable ? `  ? ${row.unverifiable.why}: ${row.unverifiable.finalUrl}` : '';
             console.log(`${row.ok ? 'ok  ' : 'FAIL'} line ${row.line}  ${row.title || row.url || ''}${row.ok ? '' : `  - ${row.errors.join('; ')}`}${flag}`);
         }
+        for (const dup of out.collapsed || []) {
+            console.log(`DUP  line ${dup.line}  ${dup.provider} | ${dup.title}  kept ${dup.keptUrl}  dropped ${dup.droppedUrl}`);
+        }
         const unverifiable = out.results.filter((row) => row.ok && row.unverifiable).length;
         const blocked = out.results.filter((row) => !row.ok).length;
         if (blocked || unverifiable) console.log(`${blocked} row(s) blocked, ${unverifiable} row(s) unverifiable`);
