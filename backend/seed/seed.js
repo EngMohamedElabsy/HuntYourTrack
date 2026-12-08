@@ -500,10 +500,13 @@ async function seedMongo(courseIdMap, payloadMeta) {
 }
 
 // Demo accounts. The same three exist in lite mode (backend/lite/routes.js), with
-// the same emails and password, so the auth page's one-click demo buttons behave
-// the same whichever data layer is serving. Seeding is idempotent: an account
-// that already exists is left alone, password included, so re-running the seed
-// never duplicates an account or resets a changed password.
+// the same emails and password, so the documented sign-in works whichever data
+// layer is serving. They are the only accounts a fresh local database has, which
+// is why they stay in the seed: the static site seeds nothing in the browser and
+// offers no demo buttons, so this is how a person gets in on a new database.
+// Seeding is idempotent: an account that already exists is left alone, password
+// included, so re-running the seed never duplicates an account or resets a
+// changed password.
 const DEMO_PASSWORD = String(process.env.DEMO_PASSWORD || 'HuntYourTrack2026!');
 const DEMO_ACCOUNTS = [
   { email: 'student@huntyourtrack.local', full_name: 'Mohamed Elabsy', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' },
