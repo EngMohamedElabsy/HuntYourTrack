@@ -177,6 +177,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US144 | the job card fact labels read "Type", "Workplace", "Posted" in sentence case instead of shouting in uppercase, which is what made the card look like pasted feed text; layout, order and the values are unchanged | `build/us144-job-facts-labels` | 2026-12-08 18:29 |
 | US145 | the Providers tab lists providers: the org directory no longer adds course instructors or registered accounts, so no student appears under a tab called Providers, and the count in the heading counts only what the tab shows | `copy/us145-providers-tab` | 2026-12-08 18:29 |
 | US135 | The nightly sync stops throwing its own work away: it now rebuilds counts.json with frontend/tools/build-counts.js before the guard compares it, and the guard gains two checks that do not trust that file, absolute floors of 8,500 courses, 280 internships and 5,200 providers plus a no-regression test against the last committed counts that fails on a drop over 1% in one run and prints old, new and percentage | `fix/us135-nightly-guard` | 2026-12-08 18:31 |
+| US136 | The phone subtitle stops sitting one pixel above the filter card, measured 208 against 209 before and a 17px gap after, and the COURSE chip leaves the course cards where every card is a course and the chip only took the width the provider name needed, so DeepLearning.AI no longer renders as "Deep Lea..."; the chip stays on internships and jobs where it distinguishes | `fix/us136-card-leftovers` | 2026-12-08 18:33 |
 
 
 ## How it is served
