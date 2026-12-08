@@ -4,6 +4,8 @@
    and standing on a course shows what comes before and after it.
    The ladder is HuntYourTrack's recommended path, not a provider requirement. */
 (function () {
+/* data lives beside the page tree: pages/*.html sit one level down, root pages do not */
+var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? '../data/' : 'data/'; })();
   'use strict';
 
   var state = { trackId: '', data: null, catalog: [], placed: {}, openLayers: {}, focus: '' };
@@ -222,9 +224,9 @@
   function boot() {
     if (!document.getElementById('hyt-ladder')) return;
     Promise.all([
-      fetch('../data/track-ladders.json').then(function (r) { return r.json(); }),
-      fetch('../data/courses-catalog.json').then(function (r) { return r.json(); }),
-      fetch('../data/provider-logos.json').then(function (r) { return r.json(); }).catch(function () { return { byName: {} }; })
+      fetch(HYT_DATA_BASE + 'track-ladders.json').then(function (r) { return r.json(); }),
+      fetch(HYT_DATA_BASE + 'courses-catalog.json').then(function (r) { return r.json(); }),
+      fetch(HYT_DATA_BASE + 'provider-logos.json').then(function (r) { return r.json(); }).catch(function () { return { byName: {} }; })
     ]).then(function (res) {
       state.data = res[0];
       state.catalog = res[1];
