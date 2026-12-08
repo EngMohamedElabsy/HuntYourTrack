@@ -272,6 +272,30 @@ router.get('/admin/connectors', ...adminOnly, asyncHandler(async (req, res) => {
 
 
 /**
+ * The verification pass as the admin reads it: the last runs with their totals, the sources and
+ * when each was last checked, and the records that did not verify. A source that was checked and
+ * came back broken shows that it was checked, which is a different fact from never looked at.
+ */
+router.get('/admin/verifications', ...adminOnly, asyncHandler(async (req, res) => {
+  const runs = await queryAll(
+    `SELECT id, started_at, finished_at, source_key, records_total, checked, ok_count, mismatch_count,
+            missing_count, error_count, status, note
+       FROM verification_runs ORDER BY id DESC LIMIT 10`
+  );
+  const sources = await queryAll(
+    `SELECT source_key, label, kind, last_check_at, last_check_status FROM connector_sources ORDER BY kind, label`
+  );
+  const failures = await queryAll(
+    `SELECT r.record_kind, r.record_id, r.source_key, r.status, r.http_status, r.url, r.checked_at
+       FROM record_verifications r
+       JOIN (SELECT MAX(id) AS id FROM verification_runs) latest ON r.run_id = latest.id
+      WHERE r.status <> 'ok'
+      ORDER BY r.id DESC LIMIT 50`
+  );
+  res.json({ runs, sources, failures, latest: runs[0] || null });
+}));
+
+/**
  * The sources and the terms each one carries: who owns what we pulled, and what may be shown.
  * A licence and its terms are returned together, because a licence name with no terms beside it is
  * a claim without a source, and 'unknown' is returned as unknown rather than as a softer answer.

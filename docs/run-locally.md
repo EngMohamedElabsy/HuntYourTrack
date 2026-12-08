@@ -17,7 +17,7 @@ Nothing here costs money, needs an account, or depends on a tunnel staying up.
 | `backend/lite/` | the file-backed layer: the same API without any database |
 | `backend/seed/` | loads `frontend/data/*.json` into MySQL and MongoDB |
 | `database/sql/` | the original five DDL files (users, roles, opportunity_applications, sessions, profiles, catalogue) |
-| `database/sql/core/` | twelve migrations on top of them, 34 tables in total |
+| `database/sql/core/` | thirteen migrations on top of them, 36 tables in total |
 | `database/registry/`, `database/nosql/`, `frontend/data/` | the dataset the seed reads and the site ships |
 
 Requirements: Node 18 or newer (tested on 22.23.5). Full mode also needs MySQL 8
@@ -32,7 +32,7 @@ Verified by running it (lite mode re-checked on 8 Dec 2026 against the files in
   internships, 512 jobs and 1,757 Arabic editions from the shipped JSON in under
   300 ms, answers `/api/v1/health` with `"status":"ok"`, `/api/v1/stats` with
   `courses.total 10243`, and returns a real token from `/api/v1/auth/login`.
-- full mode: MySQL 8.0.36 + MongoDB 7.0.14, 34 tables, seeded from the same JSON,
+- full mode: MySQL 8.0.36 + MongoDB 7.0.14, 36 tables, seeded from the same JSON,
   18 of 18 `/api/v1/data` files identical to the shipped files, `npm run self-test`
   PASS, and `npm test` green: 57 node:test tests, plus the database-backed suite
   when MySQL and MongoDB answer (without them it prints `skipped`, and the stack
@@ -117,7 +117,7 @@ export MYSQL_USER=hyt_app MYSQL_PASSWORD='<the password you set>'
 export MONGO_URI='mongodb://127.0.0.1:27017' MONGO_DB_NAME=huntyourtrack_catalog
 export TOKEN_SECRET='<any long random string>'
 
-npm run migrate    # 34 tables: the original five DDL files, then the twelve migrations
+npm run migrate    # 36 tables: the original five DDL files, then the thirteen migrations
 npm run seed       # 10,243 courses, 5,304 providers, 309 internships, 512 jobs
 npm start
 ```

@@ -776,3 +776,91 @@ test('sources: every source carries a licence flag, and a licence never arrives 
   const anonymous = await api('/admin/sources');
   assert.equal(anonymous.status, 401, 'an anonymous caller cannot read the licence table');
 });
+
+test('verification: a record is verified against its own page, and the source records that it was checked', async () => {
+  const { verifyRecords } = require('../scripts/verify/records');
+  const courses = await queryAll(
+    `SELECT id, title, enrollment_url AS url, verified_at FROM courses
+      WHERE enrollment_url IS NOT NULL AND enrollment_url <> '' ORDER BY id LIMIT 5`
+  );
+  assert.equal(courses.length, 5, 'need five catalogue rows to verify');
+  const jobs = await queryAll(
+    `SELECT id, title, apply_url AS url FROM jobs
+      WHERE apply_url IS NOT NULL AND apply_url <> '' ORDER BY id LIMIT 2`
+  );
+  assert.equal(jobs.length, 2, 'need two postings to verify');
+
+  const byUrl = new Map(courses.map((row, index) => [row.url, { row, index }]));
+  const jobByUrl = new Map(jobs.map((row) => [row.url, row]));
+  const fakeFetch = async (url) => {
+    const course = byUrl.get(url);
+    if (course) {
+      if (course.index === 0) return { status: 200, url, body: `<html><head><title>${course.row.title}</title></head><body><h1>${course.row.title}</h1></body></html>` };
+      if (course.index === 1) return { status: 200, url, body: '<html><head><title>Some other page</title></head><body>nothing here at all</body></html>' };
+      if (course.index === 2) return { status: 404, url, body: 'not found' };
+      if (course.index === 3) return { status: 500, url, body: 'boom' };
+      throw new Error('socket hang up');
+    }
+    const job = jobByUrl.get(url);
+    if (job) {
+      if (job === jobs[0]) return { status: 410, url, body: 'gone' };
+      return { status: 200, url, body: `<html><head><title>${job.title}</title></head><body>${job.title}</body></html>` };
+    }
+    return { status: 500, url, body: 'unexpected' };
+  };
+
+  const courseRun = await verifyRecords({ limit: 5, fetchPage: fakeFetch, concurrency: 1 });
+  assert.equal(courseRun.checked, 5, `five records should be checked, ${courseRun.checked} were`);
+  assert.equal(courseRun.ok, 1, `one page carries its title, ${courseRun.ok} did`);
+  assert.equal(courseRun.mismatch, 1, 'a page that answered without the title is a mismatch');
+  assert.equal(courseRun.missing, 1, 'a 404 is a missing record');
+  assert.equal(courseRun.error, 2, 'a 500 and a dropped connection are errors, not verified');
+  assert.equal(courseRun.status, 'partial', 'a run with some failures is partial, not ok');
+
+  const stored = await queryAll(
+    'SELECT record_id, source_key, status, http_status, findings FROM record_verifications WHERE run_id = ? ORDER BY id',
+    [courseRun.runId]
+  );
+  assert.equal(stored.length, 5, 'one verification row per record checked');
+  assert.deepEqual(stored.map((row) => row.status), ['ok', 'mismatch', 'missing', 'error', 'error'], 'the stored statuses are the ones the pages produced');
+  const mismatchRow = stored.find((row) => row.status === 'mismatch');
+  const findings = typeof mismatchRow.findings === 'string' ? JSON.parse(mismatchRow.findings) : mismatchRow.findings;
+  assert.equal(findings.comparedOn, 'title', 'a mismatch says what was compared');
+  assert.equal(findings.titleFound, false, 'a mismatch records that the title was not found');
+  assert.equal(typeof findings.wordOverlap, 'number', 'a mismatch records how much of the record the page carried');
+  assert.ok(findings.lookedFor, 'a mismatch records the title it looked for');
+
+  const okCourse = courses[0];
+  const mismatchCourse = courses[1];
+  const afterOk = await queryAll('SELECT verified_at FROM courses WHERE id = ?', [okCourse.id]);
+  assert.ok(afterOk[0].verified_at, 'the verified record carries the date it was last seen');
+  const afterMismatch = await queryAll('SELECT verified_at FROM courses WHERE id = ?', [mismatchCourse.id]);
+  assert.equal(afterMismatch[0].verified_at, mismatchCourse.verified_at, 'a record that did not verify keeps the date it had');
+
+  const sources = await queryAll(
+    'SELECT source_key, last_check_at, last_check_status FROM connector_sources WHERE last_check_at IS NOT NULL'
+  );
+  assert.ok(sources.length > 0, 'no source records that it was checked');
+  for (const source of sources) {
+    assert.ok(['ok', 'partial', 'failed'].includes(source.last_check_status), `${source.source_key} has no check status after being checked`);
+  }
+
+  const jobRun = await verifyRecords({ kind: 'job', limit: 2, fetchPage: fakeFetch, concurrency: 1 });
+  assert.equal(jobRun.checked, 2, 'both postings were checked');
+  assert.equal(jobRun.ok, 1, 'one posting page carries its title');
+  assert.equal(jobRun.missing, 1, 'a 410 is a posting that is gone');
+
+  const admin = await makeUser('admin');
+  const list = await api('/admin/verifications', { headers: { Authorization: `Bearer ${admin.token}` } });
+  assert.equal(list.status, 200, JSON.stringify(list.body));
+  assert.equal(list.body.latest.id, jobRun.runId, 'the endpoint answers with the newest run');
+  assert.equal(list.body.latest.checked, 2, 'the newest run reports what it checked');
+  assert.equal(list.body.failures.length, 1, 'the newest run reports the record that did not verify');
+  assert.ok(list.body.sources.some((row) => row.last_check_at), 'the endpoint shows when each source was checked');
+
+  const student = await makeUser('student');
+  const refused = await api('/admin/verifications', { headers: { Authorization: `Bearer ${student.token}` } });
+  assert.equal(refused.status, 403, 'a student cannot read the verification runs');
+  const anonymous = await api('/admin/verifications');
+  assert.equal(anonymous.status, 401, 'an anonymous caller cannot read the verification runs');
+});
