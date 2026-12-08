@@ -3,16 +3,47 @@
   "version": "2.0.0",
   "private": true,
   "description": "HuntYourTrack - Lightweight Frontend Graduation Project",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "start": "node scripts/serve-frontend.js",
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js",
+    "migrate": "node backend/db/migrate.js",
+    "seed": "node backend/seed/seed.js",
+    "reset": "node backend/db/migrate.js --drop && node backend/seed/seed.js",
+    "sync": "node backend/sync/run.js",
+    "sync:reconcile": "node backend/sync/reconcile.js",
+    "data:sync": "node scripts/sync-registry-data.js",
+    "create-admin": "node backend/seed/create-admin.js",
+    "serve:frontend": "node scripts/serve-frontend.js",
     "setup:skills": "node scripts/setup-skills.js",
     "metrics": "node scripts/generate-team-metrics.js",
-    "test": "node tests/backend-modular-api.test.js && node tests/frontend-smoke-test.js && node tests/rigorous-e2e-audit.js",
+    "test": "node tests/backend-modular-api.test.js && node --test tests/lite.test.js tests/roadmap.test.js",
+    "test:legacy": "node tests/backend-modular-api.test.js && node tests/frontend-smoke-test.js && node tests/rigorous-e2e-audit.js",
     "test:backend": "node tests/backend-modular-api.test.js",
+    "test:api": "node --test tests/api.test.js",
+    "test:lite": "node --test tests/lite.test.js",
     "test:audit": "node tests/rigorous-e2e-audit.js",
     "test:auth": "node tests/frontend-smoke-test.js",
     "verify:cli": "node tests/cli-interactive-verify.js",
-    "demo:visual": "node tests/visual-live-browser-demo.js"
+    "demo:visual": "node tests/visual-live-browser-demo.js",
+    "start:lite": "DATABASE_MODE=lite node backend/server.js",
+    "start:full": "DATABASE_MODE=full node backend/server.js",
+    "self-test": "node scripts/self-test.js",
+    "wait-for": "node scripts/wait-for.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "compression": "^1.8.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "mammoth": "^1.8.0",
+    "mongodb": "^6.12.0",
+    "multer": "^2.5.0",
+    "mysql2": "^3.11.5",
+    "pdf-parse": "^1.1.1"
   },
   "devDependencies": {
     "playwright": "^1.64.1"

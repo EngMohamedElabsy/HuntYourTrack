@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HuntYourTrack · Verified Internships &amp; Training</title>
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+    <link rel="stylesheet" href="../css/fonts.css">
+    
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/landing.css">
     <link rel="stylesheet" href="../css/screens.css">
@@ -35,6 +37,9 @@
                 <li><a href="../index.html" class="nav-link">Home</a></li>
                 <li><a href="courses.html" class="nav-link">Courses</a></li>
                 <li><a href="internships.html" class="nav-link active" style="color: var(--color-primary); font-weight: 700;">Internships</a></li>
+                <li><a href="jobs.html" class="nav-link">Jobs</a></li>
+                <li><a href="roadmap.html" class="nav-link">Roadmap</a></li>
+                <li><a href="providers.html" class="nav-link">Providers</a></li>
             </ul>
 
             <div class="nav-cta-group">
@@ -59,12 +64,12 @@
     <main class="explore-shell">
         <header class="explore-header">
             <div>
-                <span class="tag-pill" style="margin-bottom: 0.5rem; display: inline-block;">Active Opportunities · Soft-404 Verified</span>
+                <span class="tag-pill" style="margin-bottom: 0.5rem; display: inline-block;">Live opportunities</span>
                 <h1 style="margin: 0; font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em;">
                     Global &amp; Egypt Internships Directory
                 </h1>
                 <p style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
-                    Drag or swipe any card left or right to flip for details, or click Bookmark to save.
+                    Every card opens its own details page. Drag or swipe a card to flip it, or press the bookmark to save it.
                 </p>
             </div>
         </header>
@@ -107,6 +112,23 @@
             </div>
 
             <div class="hyt-filter-item">
+                <label for="opp-org">Organisation</label>
+                <select id="opp-org" onchange="applyOppFilters(1)">
+                    <option value="all">All Organisations</option>
+                </select>
+            </div>
+
+            <div class="hyt-filter-item">
+                <label for="opp-deadline-from">Deadline after</label>
+                <input id="opp-deadline-from" type="date" onchange="applyOppFilters(1)">
+            </div>
+
+            <div class="hyt-filter-item">
+                <label for="opp-deadline-to">Deadline before</label>
+                <input id="opp-deadline-to" type="date" onchange="applyOppFilters(1)">
+            </div>
+
+            <div class="hyt-filter-item">
                 <label for="opp-sort">Sort By</label>
                 <select id="opp-sort" onchange="applyOppFilters(1)">
                     <option value="newest">Newest / Deadline</option>
@@ -132,11 +154,15 @@
         </section>
     </main>
 
+    <script src="../js/api-config.js"></script>
+    <script src="../js/api-data.js"></script>
     <script src="../js/api.js"></script>
+    <script src="../js/logo-form.js"></script>
     <script src="../js/i18n.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/opportunities.js"></script>
     <script src="../js/catalog-store.js"></script>
+    <script src="../js/components.js"></script>
     <script>
         let currentOppPage = 1;
         const OPP_PAGE_SIZE = 18;
@@ -158,6 +184,10 @@
             const disc = document.getElementById('opp-discipline').value;
             const region = document.getElementById('opp-region').value;
             const type = document.getElementById('opp-type').value;
+            const orgSel = document.getElementById('opp-org');
+            const org = orgSel ? orgSel.value : 'all';
+            const dlFrom = (document.getElementById('opp-deadline-from') || {}).value || '';
+            const dlTo = (document.getElementById('opp-deadline-to') || {}).value || '';
 
             let list = store.getAllOpportunities().filter(o => {
                 const oDisc = (o.discipline || o.facultyTrack || '').toLowerCase();
@@ -167,6 +197,10 @@
                 }
                 if (region !== 'all' && (o.region || 'Global') !== region) return false;
                 if (type !== 'all' && (o.type || 'internship').toLowerCase() !== type) return false;
+                if (org !== 'all' && (o.orgName || o.orgNameEn || '') !== org) return false;
+                const dl = o.deadline || o.endDate || '';
+                if (dlFrom && (!dl || dl < dlFrom)) return false;
+                if (dlTo && (!dl || dl > dlTo)) return false;
                 return true;
             });
 
@@ -219,6 +253,9 @@
             document.getElementById('opp-discipline').value = 'all';
             document.getElementById('opp-region').value = 'all';
             document.getElementById('opp-type').value = 'all';
+            const orgSel = document.getElementById('opp-org'); if (orgSel) orgSel.value = 'all';
+            const dlF = document.getElementById('opp-deadline-from'); if (dlF) dlF.value = '';
+            const dlT = document.getElementById('opp-deadline-to'); if (dlT) dlT.value = '';
             applyOppFilters(1);
         }
 
@@ -240,9 +277,24 @@
                 if (window.hytOpportunities && typeof window.hytOpportunities.syncFromBackend === 'function') {
                     await window.hytOpportunities.syncFromBackend();
                 }
+                const orgSel = document.getElementById('opp-org');
+                if (orgSel && window.HYT_CATALOG) {
+                    const counts = {};
+                    window.HYT_CATALOG.getAllOpportunities().forEach(o => {
+                        const n = o.orgName || o.orgNameEn;
+                        if (n) counts[n] = (counts[n] || 0) + 1;
+                    });
+                    Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b)).forEach(n => {
+                        const opt = document.createElement('option');
+                        opt.value = n;
+                        opt.textContent = n + ' (' + counts[n] + ')';
+                        orgSel.appendChild(opt);
+                    });
+                }
                 applyOppFilters(1);
             }
         });
     </script>
+    <script src="../js/mobile-nav.js"></script>
 </body>
 </html>

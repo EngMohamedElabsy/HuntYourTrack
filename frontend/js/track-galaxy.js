@@ -75,13 +75,13 @@
         { id: 'natural-sciences-mathematics', name: 'Natural Sciences & Math', faculty: 'science', color: '#14b8a6', trackCount: 104, subTracks: [
             { id: 'bioinfo', name: 'Bioinformatics & Data', layers: ['Layer 1: Python & Linear Algebra', 'Layer 2: Genomics & Statistics', 'Layer 3: Computational Biology'] }
         ]},
-        { id: 'law-politics-social-sciences', name: 'Law, Politics & Social Sciences', faculty: 'law', color: '#818cf8', trackCount: 133, subTracks: [
+        { id: 'law-politics-social-sciences', name: 'Law, Politics & Social Sciences', faculty: 'law', color: '#1d4ed8', trackCount: 133, subTracks: [
             { id: 'cyberlaw', name: 'Corporate & Cyber Law', layers: ['Layer 1: Contract Drafting', 'Layer 2: IP & Data Protection Law', 'Layer 3: International Arbitration'] }
         ]},
         { id: 'agriculture-environment', name: 'Agriculture & Environment', faculty: 'science', color: '#22c55e', trackCount: 169, subTracks: [
             { id: 'agritech', name: 'Precision AgriTech & IoT', layers: ['Layer 1: Soil & Crop Science', 'Layer 2: Drone Mapping & GIS', 'Layer 3: Smart Farming & Sustainability'] }
         ]},
-        { id: 'arts-design-media', name: 'Arts, Design & Media', faculty: 'business', color: '#ec4899', trackCount: 156, subTracks: [
+        { id: 'arts-design-media', name: 'Arts, Design & Media', faculty: 'business', color: '#0d9488', trackCount: 156, subTracks: [
             { id: 'uiux', name: 'UI/UX & Product Design', layers: ['Layer 1: Design Fundamentals & Figma', 'Layer 2: Design Systems & UX Research', 'Layer 3: Motion & Spatial Design'] }
         ]}
     ];
@@ -143,7 +143,7 @@
                 if (!res.ok) return;
                 const data = await res.json();
                 if (data && Array.isArray(data.disciplines) && data.disciplines.length > 0) {
-                    const palette = ['#0ea5e9', '#f59e0b', '#38bdf8', '#10b981', '#14b8a6', '#818cf8', '#22c55e', '#ec4899'];
+                    const palette = ['#0ea5e9', '#f59e0b', '#38bdf8', '#10b981', '#14b8a6', '#1d4ed8', '#22c55e', '#0d9488'];
                     const top = data.disciplines.slice(0, 12);
                     this.disciplines = top.map((d, i) => {
                         const existing = DEFAULT_DISCIPLINES.find(x => x.id === d.id || x.name === d.name);
@@ -249,6 +249,7 @@
         }
 
         handleNodeClick(node) {
+            this.selectedId = node.id;
             if (node.kind === 'discipline') {
                 this.drillToDiscipline(node.id);
             } else if (node.kind === 'subtrack') {
@@ -262,8 +263,9 @@
             this.expandedId = disc.id;
             this.focusedSubTrackId = null;
             this.targetZoom = 1.42;
-            this.targetPanX = -disc.x * this.targetZoom * 0.6;
-            this.targetPanY = -disc.y * this.targetZoom * 0.6;
+            // screen = centre + pan + world * zoom, so this puts the node under the middle
+            this.targetPanX = -disc.x * this.targetZoom;
+            this.targetPanY = -disc.y * this.targetZoom;
             this.renderBreadcrumb(disc, null);
             this.renderInspector(disc);
         }
@@ -273,8 +275,8 @@
             if (disc) this.expandedId = disc.id;
             this.focusedSubTrackId = subNode.id;
             this.targetZoom = 2.15;
-            this.targetPanX = -subNode.x * this.targetZoom * 0.55;
-            this.targetPanY = -subNode.y * this.targetZoom * 0.55;
+            this.targetPanX = -subNode.x * this.targetZoom;
+            this.targetPanY = -subNode.y * this.targetZoom;
             this.renderBreadcrumb(disc, subNode);
             this.renderSubTrackPanel(subNode);
         }
@@ -623,7 +625,7 @@
             const el = document.getElementById('hyt-typewriter');
             if (!el) return;
             const msgs = [
-                'Obsidian Neural Track Galaxy: 2,536 career tracks across 16 disciplines...',
+                'Obsidian Neural Track Galaxy: every field, sub-field and track in the catalogue...',
                 'Zoom in or click any discipline to reveal Sub-Tracks & Learning Layers...',
                 'Smart Damerau-Levenshtein Search & Cross-Domain Skill Roadmaps...'
             ];

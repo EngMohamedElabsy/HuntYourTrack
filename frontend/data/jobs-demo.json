@@ -1,0 +1,196 @@
+[
+ {
+  "id": "job-demo-1",
+  "title": "Junior Data Analyst",
+  "company": "Microsoft",
+  "logo": "microsoft-hz.svg",
+  "level": "Entry level",
+  "type": "Full-time",
+  "remote": "Hybrid",
+  "city": "Cairo",
+  "country": "Egypt",
+  "salary": "EGP 28,000 - 36,000 / month",
+  "field": "Computing & AI",
+  "posted": "2026-12-04",
+  "summary": "Work with the regional data team on reporting pipelines and dashboards for cloud adoption programmes.",
+  "duties": [
+   "Build and maintain Power BI dashboards for regional programmes",
+   "Clean and model datasets from Azure SQL and Excel sources",
+   "Partner with programme managers on weekly reporting"
+  ],
+  "needs": [
+   "0-2 years experience with SQL",
+   "Comfortable with Python or R for analysis",
+   "Clear written English"
+  ],
+  "skills": [
+   "SQL",
+   "Python",
+   "Power BI",
+   "Data Modelling"
+  ],
+  "demo": true,
+  "poster": "assets/img/jobs/data.jpg"
+ },
+ {
+  "id": "job-demo-2",
+  "title": "Frontend Engineer (React)",
+  "company": "Google Cloud",
+  "logo": "google-cloud-hz.svg",
+  "level": "Mid level",
+  "type": "Full-time",
+  "remote": "Remote",
+  "city": "Remote",
+  "country": "Global",
+  "salary": "USD 70,000 - 95,000 / year",
+  "field": "Computing & AI",
+  "posted": "2026-12-02",
+  "summary": "Build internal console surfaces used by cloud customers across the region.",
+  "duties": [
+   "Ship React and TypeScript features end to end",
+   "Own accessibility and performance budgets",
+   "Review code and mentor juniors"
+  ],
+  "needs": [
+   "3+ years with React and TypeScript",
+   "Strong CSS and accessibility fundamentals",
+   "Experience with design systems"
+  ],
+  "skills": [
+   "React",
+   "TypeScript",
+   "CSS",
+   "Accessibility"
+  ],
+  "demo": true,
+  "poster": "assets/img/jobs/software.jpg"
+ },
+ {
+  "id": "job-demo-3",
+  "title": "Civil Engineering Intern",
+  "company": "Orascom Construction",
+  "logo": "",
+  "level": "Internship",
+  "type": "Internship",
+  "remote": "On-site",
+  "city": "New Cairo",
+  "country": "Egypt",
+  "salary": "Paid stipend",
+  "field": "Engineering",
+  "posted": "2026-11-28",
+  "summary": "Site rotation across a live infrastructure package with a supervising structural engineer.",
+  "duties": [
+   "Support quantity take-offs and site inspections",
+   "Maintain daily progress records",
+   "Assist with AutoCAD drawings"
+  ],
+  "needs": [
+   "Third or fourth year civil engineering student",
+   "AutoCAD basics",
+   "Available 8 weeks"
+  ],
+  "skills": [
+   "AutoCAD",
+   "Structural Analysis",
+   "Site Reporting"
+  ],
+  "demo": true,
+  "poster": "assets/img/jobs/engineering.jpg"
+ },
+ {
+  "id": "job-demo-4",
+  "title": "Product Designer",
+  "company": "Careem",
+  "logo": "",
+  "level": "Mid level",
+  "type": "Full-time",
+  "remote": "Hybrid",
+  "city": "Dubai",
+  "country": "UAE",
+  "salary": "AED 18,000 - 24,000 / month",
+  "field": "Arts, Design & Media",
+  "posted": "2026-12-01",
+  "summary": "Design end-to-end flows for the captain app with a small product trio.",
+  "duties": [
+   "Run discovery and usability sessions",
+   "Produce flows and high fidelity UI",
+   "Maintain the design system with engineering"
+  ],
+  "needs": [
+   "Portfolio with shipped mobile work",
+   "Figma fluency",
+   "Arabic is a plus"
+  ],
+  "skills": [
+   "Figma",
+   "User Research",
+   "Design Systems"
+  ],
+  "demo": true,
+  "poster": "assets/img/jobs/design.jpg"
+ },
+ {
+  "id": "job-demo-5",
+  "title": "Cybersecurity Analyst",
+  "company": "STC",
+  "logo": "",
+  "level": "Entry level",
+  "type": "Full-time",
+  "remote": "On-site",
+  "city": "Riyadh",
+  "country": "Saudi Arabia",
+  "salary": "SAR 12,000 - 16,000 / month",
+  "field": "Computing & AI",
+  "posted": "2026-11-25",
+  "summary": "Monitor and triage security events in a 24/7 SOC rotation.",
+  "duties": [
+   "Triage alerts from SIEM",
+   "Document incidents and escalations",
+   "Support vulnerability remediation"
+  ],
+  "needs": [
+   "Understanding of network fundamentals",
+   "Security+ or equivalent is a plus",
+   "Shift rotation"
+  ],
+  "skills": [
+   "SIEM",
+   "Incident Response",
+   "Networking"
+  ],
+  "demo": true,
+  "poster": "assets/img/jobs/software.jpg"
+ },
+ {
+  "id": "job-demo-6",
+  "title": "Marketing Coordinator",
+  "company": "Edraak",
+  "logo": "edraak-hz.svg",
+  "level": "Entry level",
+  "type": "Part-time",
+  "remote": "Remote",
+  "city": "Amman",
+  "country": "Other",
+  "salary": "USD 900 - 1,200 / month",
+  "field": "Commerce, Business & Finance",
+  "posted": "2026-11-30",
+  "summary": "Coordinate campaigns for Arabic course launches across social and email.",
+  "duties": [
+   "Schedule and report on campaigns",
+   "Write Arabic and English copy",
+   "Coordinate with the content team"
+  ],
+  "needs": [
+   "Strong Arabic writing",
+   "Comfortable with analytics dashboards",
+   "20 hours a week"
+  ],
+  "skills": [
+   "Copywriting",
+   "Campaign Reporting",
+   "Arabic"
+  ],
+  "demo": true,
+  "poster": "assets/img/jobs/marketing.jpg"
+ }
+]

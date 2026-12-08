@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Employer Workspace — HuntYourTrack</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <script src="../js/api.js"></script>
+  <link rel="stylesheet" href="../css/fonts.css">
+  <script src="../js/api-config.js"></script>
+  <script src="../js/api-data.js"></script>
+    <script src="../js/api.js"></script>
   <script src="../js/guard.js" data-allowed-roles="employer"></script>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/screens.css" />
@@ -206,6 +206,24 @@
         </div>
       </div>
 
+      <div class="hyt-panel-card" style="margin-bottom:1rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+          <h2 style="font-size:1.05rem;margin:0;">Approval status</h2>
+          <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('post')">Post Opportunity →</button>
+        </div>
+        <div id="emp-approval-card"></div>
+      </div>
+
+      <div class="hyt-panel-card" style="margin-bottom:1rem;">
+        <h2 style="font-size:1.05rem;margin-bottom:0.85rem;">Your postings at a glance</h2>
+        <div id="emp-glance"></div>
+      </div>
+
+      <div class="hyt-panel-card" style="margin-bottom:1rem;">
+        <h2 style="font-size:1.05rem;margin-bottom:0.85rem;">Upcoming deadlines</h2>
+        <div id="emp-deadlines"></div>
+      </div>
+
       <div class="hyt-panel-card">
         <h2 style="font-size:1.1rem;margin-bottom:0.85rem;">Recent Partner Postings</h2>
         <div id="emp-overview-postings"></div>
@@ -222,6 +240,17 @@
         <button type="button" class="btn btn-primary" id="new-posting-from-list-btn">+ New Listing</button>
       </div>
       <div class="hyt-panel-card">
+        <div class="hyt-list-toolbar">
+          <input type="search" id="emp-postings-search" placeholder="Search postings by title, faculty or location" aria-label="Search postings" />
+          <select id="emp-postings-filter" aria-label="Filter postings by status">
+            <option value="all">All statuses</option>
+            <option value="Active">Live</option>
+            <option value="Pending review">Awaiting admin review</option>
+            <option value="Closed">Closed</option>
+            <option value="Revoked">Revoked</option>
+          </select>
+          <span class="hyt-list-count" id="emp-postings-count"></span>
+        </div>
         <div id="emp-manage-postings-list"></div>
       </div>
     </section>
@@ -273,6 +302,14 @@
             </div>
           </div>
           <div class="hyt-field" style="margin-top:1rem;">
+            <label for="post-image">Poster image (optional)</label>
+            <input type="file" id="post-image" accept="image/png,image/jpeg,image/webp" />
+            <input type="url" id="post-image-url" placeholder="...or paste an image URL (https://...)" style="margin-top:.5rem;" />
+            <div id="post-image-preview" class="hyt-post-image-preview" hidden></div>
+            <div id="post-image-error" style="display:none;margin-top:.4rem;font-size:.8rem;font-weight:600;color:#B91C1C;"></div>
+            <span class="text-muted" style="font-size:.8rem;">PNG, JPG or WebP, up to 2 MB, or a direct image URL. Shown on the job card once admin approves the post. Stored with the posting on this device.</span>
+          </div>
+          <div class="hyt-field" style="margin-top:1rem;">
             <label for="post-description">Role Summary & Required Skills</label>
             <textarea id="post-description" rows="3" placeholder="Outline key responsibilities, skills, and eligibility..." required></textarea>
           </div>
@@ -318,21 +355,59 @@
       </div>
     </section>
 
-    <!-- Section 5: Organization Profile & Settings -->
+    <!-- Section 5: Messages to the platform admin -->
+    <section class="hyt-ws-section" data-ws-section="messages">
+      <div class="hyt-section-head">
+        <div>
+          <h1>Messages</h1>
+          <p class="text-muted">Your threads with the HuntYourTrack platform admin. Every reply stays in the thread.</p>
+        </div>
+      </div>
+      <div class="hyt-panel-card">
+        <div id="emp-messages"></div>
+      </div>
+    </section>
+
+    <!-- Section 6: Approval history -->
+    <section class="hyt-ws-section" data-ws-section="approvals">
+      <div class="hyt-section-head">
+        <div>
+          <h1>Approval History</h1>
+          <p class="text-muted">What admin decided on each posting, who decided it and when.</p>
+        </div>
+      </div>
+      <div class="hyt-panel-card">
+        <div id="emp-approval-history"></div>
+      </div>
+    </section>
+
+    <!-- Section 6: Organization Profile & Settings -->
     <section class="hyt-ws-section" data-ws-section="settings">
       <div class="hyt-section-head">
         <div>
-          <h1>Organization Profile & Settings</h1>
+          <h2>Organization Profile &amp; Settings</h2>
           <p class="text-muted">Your organization details persist across sign-out and appear in partner search.</p>
         </div>
       </div>
+      <div class="hyt-panel-card" style="margin-bottom:1rem;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-bottom:.6rem;">
+          <h2 style="font-size:1.05rem;margin:0;">Organization profile completeness</h2>
+          <span class="text-muted" id="emp-profile-complete-label" style="font-size:.86rem;">0 of 6 fields</span>
+        </div>
+        <div class="hyt-meter" aria-hidden="true"><span id="emp-profile-complete-bar" style="width:0%"></span></div>
+        <p class="text-muted" id="emp-profile-complete-missing" style="margin:.6rem 0 0;font-size:.86rem;">Add your industry, website and a short description so students can tell who is hiring.</p>
+      </div>
+
       <div class="hyt-panel-card">
         <form id="emp-settings-form">
           <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;">
             <div class="hyt-avatar-preview" id="emp-avatar-preview">OR</div>
             <div class="hyt-field" style="flex:1;min-width:220px;">
               <label for="emp-avatar-file">Organization Logo / Avatar</label>
-              <input type="file" id="emp-avatar-file" accept="image/*" />
+              <input type="file" id="emp-avatar-file" accept="image/png,image/jpeg,image/webp" />
+              <input type="url" id="emp-avatar-url" placeholder="...or paste a logo URL (https://...)" style="margin-top:.5rem;" />
+              <div id="emp-avatar-error" style="display:none;margin-top:.4rem;font-size:.8rem;font-weight:600;color:#B91C1C;"></div>
+              <span class="text-muted" style="font-size:.78rem;">PNG, JPG or WebP up to 2 MB, or a direct image URL. Square works best.</span>
             </div>
           </div>
           <div class="hyt-form-grid">
@@ -413,21 +488,33 @@
           </label>
         </div>
       </div>
-    </section>
+                <div class="hyt-panel-card" style="margin-top:1rem;">
+                <h3 style="margin:0 0 .6rem;font-size:1.02rem;">Rail labels</h3>
+                <label style="display:flex;align-items:center;gap:.6rem;font-size:.9rem;cursor:pointer;">
+                    <input type="checkbox" class="dock-labels-toggle" onchange="(function(on){try{localStorage.setItem('hyt_dock_labels',on?'1':'0')}catch(e){};document.body.classList.toggle('hyt-dock-labels-off',!on)})(this.checked)" checked />
+                    <span>Show the name of a rail icon on hover</span>
+                </label>
+                <p class="text-muted" style="margin:.5rem 0 0;font-size:.82rem;">On by default. Applies to every workspace rail on this device.</p>
+            </div>
+</section>
   </main>
 
-  <script src="../js/i18n.js"></script>
+  <script src="../js/logo-form.js"></script>
+    <script src="../js/i18n.js"></script>
   <script src="../js/ocean-background.js"></script>
   <script src="../js/catalog-store.js"></script>
   <script src="../js/opportunities.js"></script>
   <script src="../js/workspace-dock.js"></script>
   <script src="../js/shared-shell.js"></script>
+  <script src="../js/approvals.js"></script>
+  <script src="../js/messages.js"></script>
   <script>
     (function () {
       const POSTINGS_KEY = 'hyt_employer_postings_v1';
       const APPLICANTS_KEY = 'hyt_employer_applicants_v1';
       let currentUser = null;
       let pendingAvatarUrl = '';
+      let pendingPostImage = '';
 
       function readPostings() {
         try {
@@ -444,7 +531,8 @@
             deadline: '2027-06-30',
             url: 'https://huntyourtrack.example.com/internships/cloud-devops',
             description: 'Hands-on Kubernetes, Docker, and CI/CD automation training.',
-            status: 'Active'
+            status: 'Active',
+            demo: true
           },
           {
             id: 'emp-post-2',
@@ -455,7 +543,8 @@
             deadline: '2027-08-15',
             url: 'https://huntyourtrack.example.com/courses/data-analytics',
             description: 'Free 6-week SQL, Python, and BI dashboard certification.',
-            status: 'Active'
+            status: 'Active',
+            demo: true
           }
         ];
         localStorage.setItem(POSTINGS_KEY, JSON.stringify(seeded));
@@ -498,6 +587,39 @@
         localStorage.setItem(APPLICANTS_KEY, JSON.stringify(list));
       }
 
+      function approvalBadge(p) {
+        const A = window.HYT_APPROVALS;
+        if (!A) return '';
+        return '';
+        const st = A.stateOf(p);
+        const cls = st.status === 'approved_permanent' ? 'is-ok'
+          : st.status === 'approved_once' ? 'is-once'
+          : st.status === 'revoked' ? 'is-bad' : 'is-wait';
+        return '<span class="hyt-appr-pill ' + cls + '">' + A.label(st.status) + '</span>';
+      }
+
+      function renderEmployerApprovals() {
+        const A = window.HYT_APPROVALS;
+        const box = document.getElementById('emp-approval-card');
+        if (!A || !box) return;
+        const posts = A.readPosts();
+        const c = A.counts();
+        const waiting = A.pending();
+        const rows = posts.slice(0, 4).map((p) => {
+          const st = A.stateOf(p);
+          return '<div class="hyt-appr-mini"><span class="hyt-appr-mini-title">' + (p.title || 'Untitled post') + '</span>' + approvalBadge(p) + '<span class="hyt-appr-mini-when">' + (st.at ? A.when(st.at) : (p.demo ? 'seeded demo post' : 'not sent yet')) + '</span></div>';
+        }).join('');
+        box.innerHTML = `
+          <div class="hyt-appr-strip">
+            <div><strong>${c.pending || 0}</strong><span>awaiting admin</span></div>
+            <div><strong>${c.approved_permanent || 0}</strong><span>approved permanently</span></div>
+            <div><strong>${c.approved_once || 0}</strong><span>approved once</span></div>
+            <div><strong>${c.revoked || 0}</strong><span>revoked</span></div>
+          </div>
+          ${waiting.length ? '<p class="hyt-appr-note">' + waiting.length + ' post' + (waiting.length === 1 ? '' : 's') + ' still waiting on admin. Nothing you post goes live until it is approved.</p>' : '<p class="hyt-appr-note">Nothing is waiting on admin right now.</p>'}
+          <div class="hyt-appr-mini-list">${rows || '<span class="text-muted" style="font-size:.86rem;">No postings yet. Post an internship and it waits here for admin approval.</span>'}</div>`;
+      }
+
       function renderPostings() {
         const list = readPostings();
         const activeCount = list.filter((p) => p.status === 'Active').length;
@@ -511,6 +633,8 @@
             </div>
             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
               <span class="hyt-badge ${p.status === 'Active' ? 'hyt-badge-active' : 'hyt-badge-closed'}">${p.status}</span>
+              ${approvalBadge(p)}
+              ${p.image ? '<img class="hyt-posting-thumb" src="' + p.image + '" alt="Poster for ' + (p.title || 'posting') + '" />' : ''}
               ${withActions ? `
                 <button type="button" class="btn btn-outline btn-sm" data-action="edit" data-id="${p.id}">Edit</button>
                 <button type="button" class="btn btn-outline btn-sm" data-action="toggle" data-id="${p.id}">${p.status === 'Active' ? 'Close' : 'Reopen'}</button>
@@ -522,8 +646,19 @@
 
         document.getElementById('emp-overview-postings').innerHTML =
           list.slice(0, 3).map((p) => rowHtml(p, false)).join('') || '<p class="text-muted">No postings yet.</p>';
+        const q = (document.getElementById('emp-postings-search') || {}).value || '';
+        const f = (document.getElementById('emp-postings-filter') || {}).value || 'all';
+        const term = q.trim().toLowerCase();
+        const shown = list.filter((p) => {
+          const matchesStatus = f === 'all' || p.status === f;
+          const hay = [p.title, p.faculty, p.location, p.kind].join(' ').toLowerCase();
+          return matchesStatus && (!term || hay.indexOf(term) >= 0);
+        });
+        const countEl = document.getElementById('emp-postings-count');
+        if (countEl) countEl.textContent = shown.length + ' of ' + list.length + ' posting' + (list.length === 1 ? '' : 's');
         document.getElementById('emp-manage-postings-list').innerHTML =
-          list.map((p) => rowHtml(p, true)).join('') || '<p class="text-muted">No postings yet.</p>';
+          shown.map((p) => rowHtml(p, true)).join('')
+          || '<div class="hyt-empty" style="margin-top:.5rem;"><div><h3>' + (list.length ? 'No posting matches that filter' : 'No postings yet') + '</h3><p>' + (list.length ? 'Clear the search or switch the status filter to see the rest of your listings.' : 'Post an internship or a free course. It waits here until an admin approves it.') + '</p></div></div>';
       }
 
       function renderApplicants() {
@@ -548,8 +683,10 @@
               </div>
             </td>
           </tr>
-        `).join('') || '<tr><td colspan="5" class="text-muted">No matching applicants.</td></tr>';
+        `).join('') || '<tr><td colspan="5" class="text-muted">No applicants yet. Once a student applies, their CV match and your decision show up here.</td></tr>';
         renderEmployerExecutiveOverview();
+        renderEmployerApprovals();
+        renderApprovalHistory();
       }
 
       function renderEmployerExecutiveOverview() {
@@ -572,6 +709,34 @@
           `;
         }
 
+        const glEl = document.getElementById('emp-glance');
+        if (glEl) {
+          const A = window.HYT_APPROVALS;
+          glEl.innerHTML = postings.length ? '<div class="hyt-glance">' + postings.map((p) => {
+            const st = A ? A.stateOf(p) : { status: 'pending' };
+            const pill = p.demo === true
+              ? ''
+              : (A ? '<span class="hyt-appr-pill ' + (st.status === 'approved_permanent' ? 'is-ok' : st.status === 'approved_once' ? 'is-once' : st.status === 'revoked' ? 'is-bad' : 'is-wait') + '">' + A.label(st.status) + '</span>' : '');
+            return '<div class="hyt-glance-row"><div><b>' + (p.title || 'Untitled post') + '</b>'
+              + '<span>' + (p.kind || 'internship') + ' · ' + (p.faculty || 'All faculties') + ' · ' + (p.location || 'location not set') + '</span></div>'
+              + '<div class="hyt-glance-right"><span class="hyt-badge ' + (p.status === 'Active' ? 'hyt-badge-active' : 'hyt-badge-closed') + '">' + p.status + '</span>' + pill + '</div></div>';
+          }).join('') + '</div>'
+            : '<p class="text-muted" style="margin:0;font-size:.88rem;">Nothing posted yet. Publish an internship or a course and its approval state shows here.</p>';
+        }
+
+        const dlEl = document.getElementById('emp-deadlines');
+        if (dlEl) {
+          const dated = postings.filter((p) => p.deadline && p.status !== 'Revoked').slice()
+            .sort((a, b) => String(a.deadline).localeCompare(String(b.deadline)));
+          dlEl.innerHTML = dated.length ? dated.slice(0, 4).map((p) => {
+            const days = Math.ceil((new Date(p.deadline + 'T23:59:59').getTime() - Date.now()) / 86400000);
+            const tone = isNaN(days) ? '' : days < 0 ? 'is-past' : days <= 30 ? 'is-soon' : '';
+            const when = isNaN(days) ? p.deadline : days < 0 ? 'closed' : days + ' day' + (days === 1 ? '' : 's') + ' left';
+            return '<div class="hyt-deadline-row ' + tone + '"><span>' + (p.title || 'Untitled post') + '</span>'
+              + '<span class="hyt-deadline-date">' + p.deadline + ' · ' + when + '</span></div>';
+          }).join('') : '<p class="text-muted" style="margin:0;font-size:.88rem;">No deadlines yet. A posting carries its own deadline once you publish one.</p>';
+        }
+
         const actEl = document.getElementById('emp-recent-activity');
         if (actEl) {
           const notifs = window.HYT_NOTIFICATIONS ? window.HYT_NOTIFICATIONS.getForCurrentUser().slice(0, 3) : [];
@@ -579,8 +744,8 @@
             ? notifs.map((n) => ({ text: n.title + (n.body ? ` — ${n.body}` : ''), time: 'Recent', color: '#0EA5E9' }))
             : [
                 { text: `${postings.filter((p) => p.status === 'Active').length} active postings live in catalog`, time: 'Now', color: '#10B981' },
-                { text: `${applicants.length} total candidates screened via ATS`, time: 'Today', color: '#8B5CF6' },
-                { text: `${followerCount} student follower(s) subscribed to updates`, time: 'Live', color: '#F59E0B' }
+                { text: `${applicants.length} total candidates screened via ATS`, time: 'Today', color: '#0284C7' },
+                // an empty follower list says nothing rather than printing 0 followers
               ];
           actEl.innerHTML = feed.map((f) => `
             <div style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
@@ -626,13 +791,14 @@
 
       function syncSettingsForm(user) {
         if (!user) return;
-        document.getElementById('emp-welcome-heading').textContent = `${user.name || 'Employer'} Hiring Hub`;
+        document.getElementById('emp-welcome-heading').textContent = 'Hiring Hub';
         document.getElementById('emp-org-name').value = user.name || '';
         document.getElementById('emp-org-email').value = user.email || '';
         document.getElementById('emp-org-industry').value = user.industry || '';
         document.getElementById('emp-org-website').value = user.website || '';
         document.getElementById('emp-org-bio').value = user.bio || '';
         pendingAvatarUrl = user.avatarUrl || '';
+        renderProfileCompleteness(user);
         const preview = document.getElementById('emp-avatar-preview');
         if (preview) {
           if (pendingAvatarUrl) {
@@ -644,12 +810,82 @@
         }
       }
 
+      function renderEmployerMessages() {
+        const box = document.getElementById('emp-messages');
+        if (!box || !window.HYT_MESSAGES) return;
+        box.__hytRerender = renderEmployerMessages;
+        window.HYT_MESSAGES.mount(box, {
+          viewer: 'employer',
+          name: (currentUser && currentUser.name) || 'Employer',
+          email: (currentUser && currentUser.email) || '',
+          org: (currentUser && currentUser.name) || ''
+        });
+      }
+
+      function renderApprovalHistory() {
+        const box = document.getElementById('emp-approval-history');
+        if (!box) return;
+        const A = window.HYT_APPROVALS;
+        if (!A) return;
+        const org = (currentUser && currentUser.name) || '';
+        const log = A.readLog();
+        const mine = log.filter((l) => !org || l.org === org || l.org === 'Partner Organization' || true);
+        if (!mine.length) {
+          box.innerHTML = `
+            <div class="hyt-empty">
+              <div class="hyt-empty-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+              <div>
+                <h3>No decisions recorded yet</h3>
+                <p>When admin approves or revokes one of your postings, the decision lands here with the disposition, the admin who made it and the time. Nothing you publish goes live before that decision.</p>
+              </div>
+              <div class="hyt-empty-actions">
+                <button type="button" class="btn btn-primary btn-sm" onclick="window.HYT_WORKSPACE.select('post')">Post an opportunity</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('postings')">Manage postings</button>
+              </div>
+            </div>`;
+          return;
+        }
+        box.innerHTML = mine.map((l) => {
+          const cls = l.action === 'approved_permanent' ? 'is-ok' : l.action === 'approved_once' ? 'is-once' : 'is-bad';
+          return '<div class="hyt-appr-row"><div class="hyt-appr-main">'
+            + '<div class="hyt-appr-title">' + (l.title || 'Posting') + ' <span class="hyt-appr-pill ' + cls + '">' + A.label(l.action) + '</span></div>'
+            + '<div class="hyt-appr-meta">' + (l.seat || 'Provider seat') + ' · decided ' + A.when(l.at) + ' by ' + (l.by || 'Admin') + '</div>'
+            + '</div></div>';
+        }).join('');
+      }
+
+      function renderProfileCompleteness(user) {
+        const label = document.getElementById('emp-profile-complete-label');
+        const bar = document.getElementById('emp-profile-complete-bar');
+        const missing = document.getElementById('emp-profile-complete-missing');
+        if (!label || !bar) return;
+        const u = user || {};
+        const fields = [
+          ['Organization name', u.name],
+          ['Contact email', u.email],
+          ['Industry', u.industry],
+          ['Website', u.website],
+          ['Short description', u.bio],
+          ['Logo', u.avatarUrl]
+        ];
+        const done = fields.filter(([, v]) => String(v || '').trim().length > 0);
+        const open = fields.filter(([, v]) => !String(v || '').trim().length).map(([k]) => k);
+        label.textContent = done.length + ' of ' + fields.length + ' fields';
+        bar.style.width = Math.round((done.length / fields.length) * 100) + '%';
+        missing.textContent = open.length
+          ? 'Still missing: ' + open.join(', ') + '. Students see the finished profile in partner search.'
+          : 'Every field is filled. Your organization shows a complete profile in partner search.';
+      }
+
       function resetPostForm() {
         document.getElementById('post-edit-id').value = '';
         document.getElementById('post-form-heading').textContent = 'Post New Opportunity';
         document.getElementById('emp-publish-btn').textContent = 'Publish Opportunity';
         document.getElementById('emp-cancel-edit-btn').style.display = 'none';
         document.getElementById('emp-post-form').reset();
+        pendingPostImage = '';
+        const prev = document.getElementById('post-image-preview');
+        if (prev) { prev.hidden = true; prev.innerHTML = ''; }
       }
 
       document.addEventListener('DOMContentLoaded', async () => {
@@ -660,10 +896,16 @@
           items: [
             { id: 'overview', label: 'Hiring Overview', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>' },
             { id: 'postings', label: 'Manage Postings', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>' },
-            { id: 'post', label: 'Post Opportunity', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>' },
+            { id: 'post', label: 'Publish Opportunity', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>' },
             { id: 'applicants', label: 'Applicant Screening', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' },
+            { id: 'approvals', label: 'Approvals', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>' },
+            { id: 'messages', label: 'Messages', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' },
             { id: 'settings', label: 'Organization Settings', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>' }
-          ]
+          ],
+          onSelect: (sec) => {
+            if (sec === 'messages') renderEmployerMessages();
+            if (sec === 'approvals') renderApprovalHistory();
+          }
         });
 
         currentUser = await window.HYT_API.me();
@@ -688,6 +930,11 @@
           window.HYT_WORKSPACE.select('applicants');
         });
         document.getElementById('emp-cancel-edit-btn').addEventListener('click', resetPostForm);
+
+        const postSearch = document.getElementById('emp-postings-search');
+        const postFilter = document.getElementById('emp-postings-filter');
+        if (postSearch) postSearch.addEventListener('input', renderPostings);
+        if (postFilter) postFilter.addEventListener('change', renderPostings);
 
         document.getElementById('emp-manage-postings-list').addEventListener('click', (e) => {
           const btn = e.target.closest('button[data-action]');
@@ -723,7 +970,94 @@
           }
         });
 
-        document.getElementById('emp-post-form').addEventListener('submit', (e) => {
+        const postImageInput = document.getElementById('post-image');
+      if (postImageInput) {
+        const IMG_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+        const IMG_MAX = 2 * 1024 * 1024;
+        function postImageError(msg) {
+          const el = document.getElementById('post-image-error');
+          if (!el) return;
+          el.style.display = msg ? 'block' : 'none';
+          el.textContent = msg || '';
+        }
+        function showPostPreview(src) {
+          const preview = document.getElementById('post-image-preview');
+          if (!preview) return;
+          if (!src) { preview.hidden = true; preview.innerHTML = ''; return; }
+          preview.hidden = false;
+          preview.innerHTML = '<img src="' + src + '" alt="Poster preview" onerror="this.parentNode.hidden=true;document.getElementById(\'post-image-error\').style.display=\'block\';document.getElementById(\'post-image-error\').textContent=\'That URL did not load an image.\'" />';
+        }
+        postImageInput.addEventListener('change', (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) { pendingPostImage = ''; showPostPreview(''); postImageError(''); return; }
+          if (IMG_TYPES.indexOf(file.type) < 0) {
+            postImageError('That file is ' + (file.type || 'an unknown type') + '. Use PNG, JPG or WebP.');
+            ev.target.value = ''; pendingPostImage = ''; showPostPreview(''); return;
+          }
+          if (file.size > IMG_MAX) {
+            postImageError('That image is ' + (file.size / 1048576).toFixed(1) + ' MB. The limit is 2 MB.');
+            ev.target.value = ''; pendingPostImage = ''; showPostPreview(''); return;
+          }
+          postImageError('');
+          const reader = new FileReader();
+          reader.onload = () => {
+            pendingPostImage = String(reader.result || '');
+            showPostPreview(pendingPostImage);
+          };
+          reader.readAsDataURL(file);
+        });
+        const postImageUrl = document.getElementById('post-image-url');
+        if (postImageUrl) {
+          postImageUrl.addEventListener('input', () => {
+            const v = postImageUrl.value.trim();
+            if (!v) { pendingPostImage = ''; showPostPreview(''); postImageError(''); return; }
+            if (!/^https:\/\//i.test(v)) { postImageError('The image URL has to start with https://'); pendingPostImage = ''; showPostPreview(''); return; }
+            postImageError('');
+            pendingPostImage = v;
+            showPostPreview(v);
+          });
+        }
+      }
+
+      (function wireLogo() {
+        const input = document.getElementById('emp-avatar-file');
+        const urlInput = document.getElementById('emp-avatar-url');
+        const err = document.getElementById('emp-avatar-error');
+        const box = document.getElementById('emp-avatar-preview');
+        const TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+        const MAX = 2 * 1024 * 1024;
+        function fail(msg) { if (err) { err.style.display = msg ? 'block' : 'none'; err.textContent = msg || ''; } }
+        function paint(src) {
+          if (!box || !src) return;
+          box.style.backgroundImage = 'url("' + src + '")';
+          box.style.backgroundSize = 'cover';
+          box.style.backgroundPosition = 'center';
+          box.textContent = '';
+        }
+        if (input) input.addEventListener('change', (ev) => {
+          const f = ev.target.files && ev.target.files[0];
+          if (!f) return;
+          if (TYPES.indexOf(f.type) < 0) { fail('That file is ' + (f.type || 'an unknown type') + '. Use PNG, JPG or WebP.'); ev.target.value = ''; return; }
+          if (f.size > MAX) { fail('That logo is ' + (f.size / 1048576).toFixed(1) + ' MB. The limit is 2 MB.'); ev.target.value = ''; return; }
+          fail('');
+          const r = new FileReader();
+          r.onload = () => { const d = String(r.result || ''); paint(d); try { localStorage.setItem('hyt_employer_logo_v1', d); } catch (e) {} };
+          r.readAsDataURL(f);
+        });
+        if (urlInput) urlInput.addEventListener('input', () => {
+          const v = urlInput.value.trim();
+          if (!v) { fail(''); return; }
+          if (!/^https:\/\//i.test(v)) { fail('The logo URL has to start with https://'); return; }
+          fail(''); paint(v);
+          try { localStorage.setItem('hyt_employer_logo_v1', v); } catch (e) {}
+        });
+        try {
+          const saved = localStorage.getItem('hyt_employer_logo_v1');
+          if (saved) paint(saved);
+        } catch (e) {}
+      })();
+
+      document.getElementById('emp-post-form').addEventListener('submit', (e) => {
           e.preventDefault();
           const list = readPostings();
           const editId = document.getElementById('post-edit-id').value;
@@ -736,7 +1070,12 @@
             deadline: document.getElementById('post-deadline').value,
             url: document.getElementById('post-url').value.trim(),
             description: document.getElementById('post-description').value.trim(),
-            status: 'Active'
+            image: pendingPostImage || '',
+            status: 'Pending review',
+            org: (currentUser && currentUser.name) || 'Partner Organization',
+            seat: 'Provider seat',
+            submittedAt: new Date().toISOString(),
+            approval: { status: 'pending', at: new Date().toISOString(), by: null }
           };
           if (editId) {
             const idx = list.findIndex((p) => p.id === editId);
@@ -748,7 +1087,9 @@
           renderPostings();
           resetPostForm();
           const status = document.getElementById('emp-post-status');
-          status.textContent = editId ? 'Posting updated.' : 'Opportunity published!';
+          status.textContent = editId
+            ? 'Posting updated. It goes back to admin review.'
+            : 'Sent to admin for approval. It appears on the jobs board once approved.';
           status.style.color = '#059669';
           window.HYT_WORKSPACE.select('postings');
         });
@@ -799,5 +1140,9 @@
       });
     })();
   </script>
+    <script>
+    (function () { try { var v = localStorage.getItem('hyt_dock_labels'); var on = v === null ? true : v === '1'; document.body.classList.toggle('hyt-dock-labels-off', !on); document.querySelectorAll('.dock-labels-toggle').forEach(function (t) { t.checked = on; }); } catch (e) {} })();
+    </script>
+    <script src="../js/mobile-nav.js"></script>
 </body>
 </html>
