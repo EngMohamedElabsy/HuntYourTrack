@@ -180,7 +180,6 @@
             level: 'Beginner to Intermediate',
             isFree: true,
             certificate: 'Free Audit Available',
-            rating: 4.9,
             enrollmentUrl: 'https://www.coursera.org/specializations/machine-learning-introduction',
             thumbnail: 'https://img.youtube.com/vi/qK46ET1xk2A/maxresdefault.jpg',
             description: 'Master foundational machine learning concepts and algorithms taught by Andrew Ng.'
@@ -193,10 +192,8 @@
             track: 'ai-deeplearning',
             faculty: 'computers-ai',
             duration: '7 weeks (10-15 hrs/week)',
-            level: 'Intermediate',
             isFree: true,
             certificate: 'Free Audit / Verified Option',
-            rating: 4.8,
             enrollmentUrl: 'https://cs50.harvard.edu/ai/',
             thumbnail: 'https://img.youtube.com/vi/qK46ET1xk2A/maxresdefault.jpg',
             description: 'Explore concepts and algorithms at the foundation of modern artificial intelligence.'
@@ -212,7 +209,6 @@
             level: 'Intermediate to Advanced',
             isFree: true,
             certificate: 'Free Audit Available',
-            rating: 4.9,
             enrollmentUrl: 'https://www.coursera.org/specializations/deep-learning',
             thumbnail: 'https://prod-discovery.edx-cdn.org/media/course/image/2cc794d0-316d-42f7-bbfd-25c34e4cd5df-033e46d516c0.small.png',
             description: 'Build neural networks, optimize hyper-parameters, and master CNNs & sequence models.'
@@ -225,10 +221,8 @@
             track: 'cybersecurity',
             faculty: 'computers-ai',
             duration: '6 months (7 hrs/week)',
-            level: 'Beginner',
             isFree: true,
             certificate: 'Free Audit / Financial Aid',
-            rating: 4.8,
             enrollmentUrl: 'https://www.coursera.org/professional-certificates/google-cybersecurity',
             thumbnail: 'https://www.netacad.com/p/ff9e491c-49be-4734-803e-a79e6e83dab1/7dc6e66c-935b-4905-b315-61b12ecb801a/image.png',
             description: 'Identify threats, mitigate vulnerabilities, and use SIEM tools for detection.'
@@ -241,10 +235,8 @@
             track: 'cybersecurity',
             faculty: 'computers-ai',
             duration: '6 hours (Self-paced)',
-            level: 'Beginner',
             isFree: true,
             certificate: 'Free Digital Badge Included',
-            rating: 4.8,
             enrollmentUrl: 'https://www.netacad.com/courses/introduction-to-cybersecurity',
             thumbnail: 'https://www.netacad.com/p/ff9e491c-49be-4734-803e-a79e6e83dab1/7dc6e66c-935b-4905-b315-61b12ecb801a/image.png',
             description: 'Learn packet analysis with Wireshark, firewall rules, and security operations.'
@@ -257,10 +249,8 @@
             track: 'cloud-devops',
             faculty: 'computers-ai',
             duration: '14 weeks (5-7 hrs/week)',
-            level: 'Beginner',
             isFree: true,
             certificate: 'Free Audit Available',
-            rating: 4.6,
             enrollmentUrl: 'https://www.edx.org/learn/linux/the-linux-foundation-introduction-to-linux',
             thumbnail: 'https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=600&auto=format&fit=crop&q=80',
             description: 'Master practical Linux command line operations and systems administration.'
@@ -273,10 +263,8 @@
             track: 'fullstack-web',
             faculty: 'computers-ai',
             duration: '12 weeks (10-15 hrs/week)',
-            level: 'Intermediate',
             isFree: true,
             certificate: '100% Free Verified Certificate & ECTS Credits',
-            rating: 4.95,
             enrollmentUrl: 'https://fullstackopen.com/en/',
             thumbnail: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600&auto=format&fit=crop&q=80',
             description: 'Deep dive into React, Redux, Node.js, Express, REST APIs, GraphQL, and TypeScript.'
@@ -438,7 +426,7 @@
             // Fallback default student if token exists
             return {
                 id: 'session-user',
-                email: 'explorer@huntyourtrack.io',
+                email: 'explorer@example.com',
                 name: 'Student Explorer',
                 role: 'student',
                 faculty: 'computers',
@@ -447,17 +435,21 @@
         },
 
         /**
-         * Passwordless static-mode demo session launcher (zero hardcoded passwords)
+         * Static-mode demo session launcher. The demo accounts are the same three in both
+         * modes: student@huntyourtrack.local, employer@huntyourtrack.local and
+         * admin@huntyourtrack.local. With no API there is nothing to check a password
+         * against, so the button opens that account locally.
          * @param {string} role 'student' | 'employer' | 'admin'
          * @returns {Object} demo user session
          */
         startDemoSession(role = 'student') {
             const safeRole = ['student', 'employer', 'admin'].includes(role) ? role : 'student';
             const label = safeRole.charAt(0).toUpperCase() + safeRole.slice(1);
+            const DEMO_NAMES = { student: 'Mohamed Elabsy', employer: 'Hiring Team', admin: 'Platform Admin' };
             const demoUser = {
                 id: `demo-${safeRole}`,
-                email: `${safeRole}@huntyourtrack.io`,
-                name: `Demo ${label}`,
+                email: `${safeRole}@huntyourtrack.local`,
+                name: DEMO_NAMES[safeRole] || label,
                 role: safeRole,
                 faculty: 'computers',
                 department: 'ai'
