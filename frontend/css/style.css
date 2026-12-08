@@ -2526,3 +2526,7 @@ html.hyt-strip-paused .hyt-provider-strip-track { animation-play-state: paused; 
 .hyt-provider-strip .hyt-provider-mark .hyt-provider-wordmark {
   font-size: .82rem; line-height: 1.1; white-space: nowrap;
 }
+/* two rows, opposite directions: each row keeps its own height and they never touch */
+.hyt-provider-strip .hyt-provider-marquee { min-height: 46px; }
+.hyt-provider-strip .hyt-provider-marquee + .hyt-provider-marquee { margin-top: 10px; }
+.hyt-provider-strip .hyt-provider-marquee--rev { display: block !important; }
