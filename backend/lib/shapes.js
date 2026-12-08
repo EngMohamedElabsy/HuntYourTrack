@@ -1,0 +1,148 @@
+'use strict';
+
+function slugify(value) {
+  return String(value || '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 150) || 'provider';
+}
+
+function dateOnly(value) {
+  if (!value) return null;
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  return String(value).slice(0, 10);
+}
+
+function num(value) {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+function courseOut(row, skills = [], provider = null) {
+  return {
+    id: row.external_id,
+    numericId: row.id,
+    title: row.title,
+    provider: row.provider_name,
+    providerSlug: provider ? provider.slug : row.provider_slug || null,
+    providerLogo: provider ? provider.logo_url : null,
+    platform: row.platform,
+    track: row.track,
+    faculty: row.faculty,
+    duration: row.duration,
+    level: row.level,
+    isFree: !!row.is_free,
+    certificate: row.certificate,
+    rating: num(row.rating),
+    reviewsCount: row.reviews_count,
+    language: row.language,
+    region: row.region,
+    startDate: dateOnly(row.start_date),
+    endDate: dateOnly(row.end_date),
+    enrolledCount: row.enrolled_count,
+    thumbnail: row.thumbnail_url,
+    enrollmentUrl: row.enrollment_url,
+    description: row.description,
+    skills,
+    verifiedAt: row.verified_at,
+  };
+}
+
+function providerOut(row) {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    type: row.type,
+    country: row.country,
+    region: row.region,
+    website: row.website,
+    logo_url: row.logo_url,
+    localLogo: row.local_logo,
+    has_courses: !!row.has_courses,
+    course_count: row.course_count,
+    site_reachable: row.site_reachable === null ? null : !!row.site_reachable,
+    status: row.status,
+    registry_rank: row.registry_rank,
+    coverage_source: row.coverage_source || null,
+  };
+}
+
+function internshipOut(row, skills = []) {
+  return {
+    id: row.external_id,
+    numericId: row.id,
+    title: row.title,
+    orgName: row.org_name,
+    orgLogoText: row.org_logo_text,
+    type: row.type,
+    discipline: row.discipline,
+    facultyTrack: row.faculty_track,
+    targetFaculty: row.target_faculty,
+    desc: row.description,
+    deadline: dateOnly(row.deadline),
+    applyUrl: row.apply_url,
+    stipend: row.stipend,
+    term: row.term,
+    location: row.location,
+    skills,
+    verified: !!row.verified,
+    region: row.region,
+    language: row.language,
+    startDate: dateOnly(row.start_date),
+    endDate: dateOnly(row.end_date),
+    applicantsCount: row.applicants_count,
+    imageUrl: row.image_url,
+    thumbnail: row.image_url,
+    verifiedAt: row.verified_at,
+    providerSlug: row.provider_slug || null,
+  };
+}
+
+function jobOut(row, skills = []) {
+  return {
+    id: row.external_id,
+    numericId: row.id,
+    title: row.title,
+    company: row.company,
+    location: row.location,
+    employment_type: row.employment_type,
+    salary_range: row.salary_range,
+    posted_date: dateOnly(row.posted_date),
+    description: row.description,
+    skills,
+    apply_url: row.apply_url,
+    source: row.source,
+    country: row.country,
+    remote: !!row.remote,
+    landed_url: row.landed_url,
+    verification: row.verification,
+    providerSlug: row.provider_slug || null,
+  };
+}
+
+function userOut(row, scopes = []) {
+  return {
+    id: row.uuid,
+    numericId: row.id,
+    email: row.email,
+    name: row.full_name,
+    role: row.role,
+    faculty: row.faculty,
+    department: row.department,
+    avatarUrl: row.avatar_url,
+    bio: row.bio,
+    country: row.country,
+    emailVerified: !!row.email_verified,
+    createdAt: row.created_at,
+    lastLoginAt: row.last_login_at,
+    scopes,
+  };
+}
+
+module.exports = { slugify, dateOnly, num, courseOut, providerOut, internshipOut, jobOut, userOut };

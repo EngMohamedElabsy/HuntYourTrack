@@ -72,7 +72,7 @@ body.auth-page {
 
 /* Visual Left Panel */
 .auth-visual-hero {
-    background: linear-gradient(135deg, #4338CA 0%, #6366F1 50%, #4F46E5 100%);
+    background: linear-gradient(135deg, #0B4F86 0%, #0284C7 52%, #38BDF8 100%);
     color: #FFFFFF;
     padding: 3.5rem 2.5rem;
     display: flex;

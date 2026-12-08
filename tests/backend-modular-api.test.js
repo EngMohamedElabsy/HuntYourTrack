@@ -100,8 +100,11 @@ async function runTestSuite() {
         assert.strictEqual(oppsRes.data.limit, 20);
         assert(oppsRes.data.count >= 5, 'Opportunities count should be >= 5 multi-faculty postings');
 
+        // the id comes from the list just fetched: hard-coding one tied this test to
+        // a single harvest, and a data refresh turned it into a 400
+        const firstOpportunityId = oppsRes.data.opportunities[0].id;
         const applyRes = await makeRequest('POST', '/api/v1/opportunities/apply', {}, {
-            opportunityId: 'opp-vois-2026',
+            opportunityId: firstOpportunityId,
             applicantEmail: 'student@fci.dmu.edu.eg',
             resumeText: 'Python, Docker, Kubernetes experience'
         });

@@ -1,0 +1,233 @@
+'use strict';
+/**
+ * Catalogue: courses, providers, tracks, facets and unified search.
+ * MySQL does the filtering, sorting and pagination; MongoDB supplies the
+ * course detail document and the Arabic localisation blob.
+ */
+const express = require('express');
+const { queryAll, one } = require('../db/mysql');
+const { asyncHandler, pagination, paged, likeTerm, ApiError } = require('../lib/http');
+const { courseOut, providerOut } = require('../lib/shapes');
+const mongo = require('../db/mongo');
+
+const router = express.Router();
+
+async function skillsFor(courseIds) {
+  if (!courseIds.length) return new Map();
+  const rows = await queryAll(
+    `SELECT course_id, skill FROM course_skills WHERE course_id IN (${courseIds.map(() => '?').join(',')}) ORDER BY skill`,
+    courseIds
+  );
+  const map = new Map();
+  for (const row of rows) {
+    if (!map.has(row.course_id)) map.set(row.course_id, []);
+    map.get(row.course_id).push(row.skill);
+  }
+  return map;
+}
+
+const COURSE_SORTS = {
+  rating: 'c.rating DESC, c.reviews_count DESC',
+  popular: 'c.enrolled_count DESC',
+  newest: 'c.start_date DESC',
+  title: 'c.title ASC',
+  relevance: 'c.rating DESC, c.enrolled_count DESC',
+};
+
+function courseFilters(q) {
+  // Moderation state is part of every catalogue read: hidden and removed courses
+  // never reach the public list, and a blocked provider's catalogue disappears with it.
+  const where = ["c.visibility = 'visible'", 'c.stale = 0', '(p.status IS NULL OR p.status = "active")'];
+  const params = [];
+  const filters = [];
+  if (q.track && q.track !== 'all') { where.push('c.track = ?'); params.push(q.track); filters.push('track'); }
+  if (q.faculty && q.faculty !== 'all') { where.push('c.faculty = ?'); params.push(q.faculty); filters.push('faculty'); }
+  if (q.level && q.level !== 'all') { where.push('c.level = ?'); params.push(q.level); filters.push('level'); }
+  if (q.language && q.language !== 'all') { where.push('c.language = ?'); params.push(q.language); filters.push('language'); }
+  if (q.region && q.region !== 'all') { where.push('c.region = ?'); params.push(q.region); filters.push('region'); }
+  if (q.provider) { where.push('(c.provider_name = ? OR p.slug = ?)'); params.push(q.provider, q.provider); filters.push('provider'); }
+  if (q.free === 'true' || q.free === '1') where.push('c.is_free = 1');
+  if (q.minRating) { where.push('c.rating >= ?'); params.push(Number(q.minRating)); }
+  if (q.skill) {
+    where.push('EXISTS (SELECT 1 FROM course_skills cs WHERE cs.course_id = c.id AND cs.skill LIKE ?)');
+    params.push(likeTerm(q.skill));
+    filters.push('skill');
+  }
+  if (q.q && String(q.q).trim()) {
+    const term = String(q.q).trim();
+    const booleanTerm = term.split(/\s+/).map((w) => `+${w.replace(/[+\-<>()~*"@]/g, '')}*`).join(' ');
+    where.push('(MATCH(c.title, c.description) AGAINST (? IN BOOLEAN MODE) OR c.title LIKE ? OR c.provider_name LIKE ?)');
+    params.push(booleanTerm, likeTerm(term), likeTerm(term));
+    filters.push('q');
+  }
+  return { where, params, filters };
+}
+
+router.get('/courses', asyncHandler(async (req, res) => {
+  const { page, limit, offset } = pagination(req.query);
+  const { where, params, filters } = courseFilters(req.query);
+  const sort = COURSE_SORTS[req.query.sort] || COURSE_SORTS.rating;
+  const whereSql = where.join(' AND ');
+  const countRow = await one(
+    `SELECT COUNT(*) AS total FROM courses c LEFT JOIN providers p ON p.id = c.provider_id WHERE ${whereSql}`,
+    params
+  );
+  const rows = await queryAll(
+    `SELECT c.*, p.slug AS provider_slug, p.logo_url AS provider_logo
+       FROM courses c LEFT JOIN providers p ON p.id = c.provider_id
+      WHERE ${whereSql}
+      ORDER BY ${sort}
+      LIMIT ${limit} OFFSET ${offset}`,
+    params
+  );
+  const skills = await skillsFor(rows.map((r) => r.id));
+  const courses = rows.map((row) => courseOut(row, skills.get(row.id) || [], { slug: row.provider_slug, logo_url: row.provider_logo }));
+  res.json({ ...paged(courses, countRow.total, page, limit, 'courses'), filters, sort: req.query.sort || 'rating' });
+}));
+
+router.get('/courses/:id', asyncHandler(async (req, res) => {
+  const key = req.params.id;
+  const row = /^\d+$/.test(key)
+    ? await one('SELECT c.*, p.slug AS provider_slug, p.logo_url AS provider_logo FROM courses c LEFT JOIN providers p ON p.id = c.provider_id WHERE c.id = ?', [Number(key)])
+    : await one('SELECT c.*, p.slug AS provider_slug, p.logo_url AS provider_logo FROM courses c LEFT JOIN providers p ON p.id = c.provider_id WHERE c.external_id = ?', [key]);
+  if (!row || row.visibility !== 'visible') throw new ApiError(404, 'Course not found.');
+
+  const skills = await skillsFor([row.id]);
+  const provider = row.provider_id ? await one('SELECT * FROM providers WHERE id = ?', [row.provider_id]) : null;
+  const related = await queryAll(
+    'SELECT c.*, p.slug AS provider_slug FROM courses c LEFT JOIN providers p ON p.id = c.provider_id WHERE c.track = ? AND c.id <> ? ORDER BY c.rating DESC LIMIT 6',
+    [row.track, row.id]
+  );
+  const relatedSkills = await skillsFor(related.map((r) => r.id));
+
+  let detail = null;
+  let localisation = null;
+  try {
+    const { courseDetails, localizations } = mongo.collections();
+    detail = await courseDetails.findOne({ externalId: row.external_id });
+    localisation = await localizations.findOne({ courseId: row.external_id });
+  } catch (err) {
+    detail = { error: err.message };
+  }
+
+  res.json({
+    success: true,
+    course: courseOut(row, skills.get(row.id) || [], provider),
+    provider: provider ? providerOut(provider) : null,
+    detail,
+    localisation,
+    related: related.map((r) => courseOut(r, relatedSkills.get(r.id) || [], { slug: r.provider_slug })),
+  });
+}));
+
+router.get('/providers', asyncHandler(async (req, res) => {
+  const { page, limit, offset } = pagination(req.query);
+  const where = ['1 = 1'];
+  const params = [];
+  if (req.query.q) {
+    where.push('(p.name LIKE ? OR p.slug LIKE ? OR p.country LIKE ?)');
+    const term = likeTerm(req.query.q);
+    params.push(term, term, term);
+  }
+  if (req.query.type && req.query.type !== 'all') { where.push('p.type = ?'); params.push(req.query.type); }
+  if (req.query.country && req.query.country !== 'all') { where.push('p.country = ?'); params.push(req.query.country); }
+  if (req.query.region && req.query.region !== 'all') { where.push('p.region = ?'); params.push(req.query.region); }
+  if (req.query.hasCourses === 'true' || req.query.hasCourses === '1') where.push('p.has_courses = 1');
+  if (req.query.status && req.query.status !== 'all') { where.push('p.status = ?'); params.push(req.query.status); }
+  const whereSql = where.join(' AND ');
+  const sort = req.query.sort === 'name' ? 'p.name ASC'
+    : req.query.sort === 'courses' ? 'p.course_count DESC, p.name ASC'
+    : 'COALESCE(p.registry_rank, 999999) ASC, p.course_count DESC, p.name ASC';
+
+  const countRow = await one(`SELECT COUNT(*) AS total FROM providers p WHERE ${whereSql}`, params);
+  const rows = await queryAll(
+    `SELECT p.* FROM providers p WHERE ${whereSql} ORDER BY ${sort} LIMIT ${limit} OFFSET ${offset}`,
+    params
+  );
+  res.json(paged(rows.map(providerOut), countRow.total, page, limit, 'providers'));
+}));
+
+router.get('/providers/:slug', asyncHandler(async (req, res) => {
+  const key = req.params.slug;
+  const row = /^\d+$/.test(key)
+    ? await one('SELECT * FROM providers WHERE id = ?', [Number(key)])
+    : await one('SELECT * FROM providers WHERE slug = ?', [key]);
+  if (!row) throw new ApiError(404, 'Provider not found.');
+
+  const { page, limit, offset } = pagination(req.query);
+  const countRow = await one("SELECT COUNT(*) AS total FROM courses WHERE provider_id = ? AND visibility = 'visible' AND stale = 0", [row.id]);
+  const courseRows = await queryAll(
+    `SELECT c.*, p.slug AS provider_slug FROM courses c LEFT JOIN providers p ON p.id = c.provider_id
+      WHERE c.provider_id = ? AND c.visibility = 'visible' ORDER BY c.rating DESC LIMIT ${limit} OFFSET ${offset}`,
+    [row.id]
+  );
+  const skills = await skillsFor(courseRows.map((r) => r.id));
+  const internships = await queryAll(
+    'SELECT external_id, title, org_name, deadline, location, apply_url FROM internships WHERE provider_id = ? LIMIT 10',
+    [row.id]
+  );
+  res.json({
+    success: true,
+    provider: providerOut(row),
+    courseCount: Number(countRow.total),
+    courses: courseRows.map((r) => courseOut(r, skills.get(r.id) || [], { slug: r.provider_slug })),
+    internships,
+    page,
+    limit,
+  });
+}));
+
+router.get('/tracks', asyncHandler(async (req, res) => {
+  let hierarchy = null;
+  try {
+    const { taxonomies } = mongo.collections();
+    const doc = await taxonomies.findOne({ _id: 'tracks-hierarchy' });
+    hierarchy = doc ? doc.data : null;
+  } catch (err) {
+    hierarchy = null;
+  }
+  const tracks = await queryAll(
+    `SELECT track, faculty, COUNT(*) AS courses, ROUND(AVG(rating), 2) AS avg_rating, SUM(enrolled_count) AS learners
+       FROM courses WHERE track IS NOT NULL GROUP BY track, faculty ORDER BY courses DESC`
+  );
+  res.json({ success: true, source: hierarchy ? 'mongodb:taxonomies' : 'mysql:courses', hierarchy, tracks });
+}));
+
+router.get('/meta/facets', asyncHandler(async (req, res) => {
+  const [tracks, faculties, levels, languages, regions, types, countries, disciplines] = await Promise.all([
+    queryAll('SELECT track AS value, COUNT(*) AS count FROM courses WHERE track IS NOT NULL GROUP BY track ORDER BY count DESC'),
+    queryAll('SELECT faculty AS value, COUNT(*) AS count FROM courses WHERE faculty IS NOT NULL GROUP BY faculty ORDER BY count DESC'),
+    queryAll('SELECT level AS value, COUNT(*) AS count FROM courses WHERE level IS NOT NULL GROUP BY level ORDER BY count DESC'),
+    queryAll('SELECT language AS value, COUNT(*) AS count FROM courses WHERE language IS NOT NULL GROUP BY language ORDER BY count DESC LIMIT 20'),
+    queryAll('SELECT region AS value, COUNT(*) AS count FROM courses WHERE region IS NOT NULL GROUP BY region ORDER BY count DESC LIMIT 30'),
+    queryAll('SELECT type AS value, COUNT(*) AS count FROM providers GROUP BY type ORDER BY count DESC'),
+    queryAll('SELECT country AS value, COUNT(*) AS count FROM providers WHERE country IS NOT NULL GROUP BY country ORDER BY count DESC LIMIT 40'),
+    queryAll('SELECT discipline AS value, COUNT(*) AS count FROM internships WHERE discipline IS NOT NULL GROUP BY discipline ORDER BY count DESC'),
+  ]);
+  res.json({ success: true, facets: { tracks, faculties, levels, languages, regions, providerTypes: types, countries, disciplines } });
+}));
+
+router.get('/search', asyncHandler(async (req, res) => {
+  const term = String(req.query.q || '').trim();
+  if (!term) throw new ApiError(400, 'A search term (q) is required.');
+  const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 10));
+  const like = likeTerm(term);
+  const [courses, providers, internships, jobs] = await Promise.all([
+    queryAll("SELECT c.*, p.slug AS provider_slug FROM courses c LEFT JOIN providers p ON p.id = c.provider_id WHERE (c.title LIKE ? OR c.provider_name LIKE ?) AND c.visibility = 'visible' ORDER BY c.rating DESC LIMIT ?", [like, like, limit]),
+    queryAll('SELECT * FROM providers WHERE name LIKE ? OR country LIKE ? ORDER BY course_count DESC LIMIT ?', [like, like, limit]),
+    queryAll('SELECT * FROM internships WHERE title LIKE ? OR org_name LIKE ? ORDER BY deadline ASC LIMIT ?', [like, like, limit]),
+    queryAll('SELECT * FROM jobs WHERE title LIKE ? OR company LIKE ? ORDER BY posted_date DESC LIMIT ?', [like, like, limit]),
+  ]);
+  const skills = await skillsFor(courses.map((r) => r.id));
+  res.json({
+    success: true,
+    query: term,
+    counts: { courses: courses.length, providers: providers.length, internships: internships.length, jobs: jobs.length },
+    courses: courses.map((r) => courseOut(r, skills.get(r.id) || [], { slug: r.provider_slug })),
+    providers: providers.map(providerOut),
+    internships,
+    jobs,
+  });
+}));
+
+module.exports = router;

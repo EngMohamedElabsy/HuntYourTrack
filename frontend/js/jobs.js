@@ -1,0 +1,213 @@
+/* HuntYourTrack · jobs listing
+   The list is the verified posting dataset: every row has a real apply_url that opens the
+   employer's own posting in a new tab. A row with no working URL never renders. The demo
+   roles are gone from this page; the numbers on each card come only from the source row. */
+(function () {
+  'use strict';
+  var ALL = [], VIEW = [], els = {}, page = 1, PAGE_SIZE = 12;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]; }); }
+  function titleCase(s) {
+    s = String(s || '').trim();
+    if (!s) return 'Not stated';
+    if (/^fulltime$/i.test(s.replace(/[-_\s]/g, ''))) return 'Full-time';
+    if (/^parttime$/i.test(s.replace(/[-_\s]/g, ''))) return 'Part-time';
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  // One posting in the source carries an unfilled template ("Full-time · [City / Remote] ·
+  // Reports to the [CTO / VP Engineering]"). Bracketed segments are dropped; if nothing
+  // readable is left, the card shows no description rather than the template.
+  function cleanDesc(v) {
+    var out = String(v || '').replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim();
+    out = out.replace(/^[·\-–—\s]+/, '').trim();
+    return out.length > 12 ? out : '';
+  }
+
+  // The source's 21 raw employment types are database values. A person reads seven groups;
+  // the raw value stays on the option so the filter can still match it exactly.
+  var TYPE_GROUPS = [
+    ['Full-time', /full[\s_-]*time|permanent|salaried/i],
+    ['Part-time', /part[\s_-]*time/i],
+    ['Contract', /contract|fixed[\s_-]*term|temporary|temp\b/i],
+    ['Internship', /intern/i],
+    ['Freelance', /freelance|consult/i],
+    ['Remote', /remote/i]
+  ];
+  function typeGroup(raw) {
+    var v = String(raw || '').trim();
+    if (!v) return 'Not stated';
+    for (var i = 0; i < TYPE_GROUPS.length; i++) if (TYPE_GROUPS[i][1].test(v)) return TYPE_GROUPS[i][0];
+    return 'Not stated';
+  }
+
+  function countryOf(j) { return j.country || 'Remote / global'; }
+  function workplaceOf(j) { return j.remote ? 'Remote' : 'On site'; }
+  function postedOf(j) {
+    if (!j.posted_date) return '';
+    var d = new Date(j.posted_date);
+    if (isNaN(d.getTime())) return j.posted_date;
+    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function usable(j) { return typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url); }
+
+  function card(j) {
+    var skills = (j.skills || []).slice(0, 4).map(function (s) { return '<span class="hyt-job-chip">' + esc(s) + '</span>'; }).join('');
+    return '<article class="hyt-job-card is-live">'
+      + '<div class="hyt-job-card-body">'
+      + '<div class="hyt-job-top"><span class="hyt-job-field">' + esc(countryOf(j)) + '</span><span class="hyt-job-live-tag">Live posting</span></div>'
+      + '<h3 class="hyt-job-title">' + esc(j.title) + '</h3>'
+      + '<span class="hyt-job-co">' + esc(j.company) + (j.location ? ' · ' + esc(j.location) : '') + '</span>'
+      + (cleanDesc(j.description) ? '<p class="hyt-job-sum">' + esc(cleanDesc(j.description).slice(0, 170)) + '</p>' : '')
+      + (skills ? '<div class="hyt-job-chips">' + skills + '</div>' : '')
+      + '<dl class="hyt-job-facts">'
+      + '<div><dt>Type</dt><dd>' + esc(titleCase(j.employment_type)) + '</dd></div>'
+      + '<div><dt>Workplace</dt><dd>' + esc(workplaceOf(j)) + '</dd></div>'
+      + (j.salary_range ? '<div><dt>Salary</dt><dd>' + esc(j.salary_range) + '</dd></div>' : '')
+      + (j.posted_date ? '<div><dt>Posted</dt><dd>' + esc(postedOf(j)) + '</dd></div>' : '')
+      + '</dl>'
+      + '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer">Apply on ' + esc(j.company) + ' ↗</a>'
+      + '</div></article>';
+  }
+
+  function filters() {
+    var q = (els.q.value || '').trim().toLowerCase();
+    return ALL.filter(function (j) {
+      if (!usable(j)) return false;
+      if (q) {
+        var hay = [j.title, j.company, j.location, countryOf(j), (j.skills || []).join(' ')].join(' ').toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      if (els.country.value && countryOf(j) !== els.country.value) return false;
+      if (els.remote.value && workplaceOf(j) !== els.remote.value) return false;
+      if (els.type.value && typeGroup(j.employment_type) !== els.type.value) return false;
+      if (els.company.value && j.company !== els.company.value) return false;
+      if (els.skill.value && (j.skills || []).indexOf(els.skill.value) < 0) return false;
+      return true;
+    });
+  }
+
+  function render() {
+    VIEW = filters();
+    var total = VIEW.length;
+    var pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (page > pages) page = pages;
+    var from = total ? (page - 1) * PAGE_SIZE + 1 : 0;
+    var to = Math.min(page * PAGE_SIZE, total);
+    els.list.innerHTML = total
+      ? VIEW.slice(from - 1, to).map(card).join('')
+      : '<p class="hyt-rm-none">No posting matches those filters. Clear one and try again.</p>';
+    els.count.textContent = total
+      ? 'Showing ' + from + '–' + to + ' of ' + total + ' live ' + (total === 1 ? 'posting' : 'postings')
+      : 'No postings match';
+    els.pager.hidden = pages <= 1;
+    els.pageno.textContent = 'Page ' + page + ' of ' + pages;
+    els.prev.disabled = page <= 1;
+    els.next.disabled = page >= pages;
+  }
+
+  /* Approved partner posts live in the posting store that the employer workspace writes
+     and the admin approves. Only posts whose latest disposition is an approval appear here;
+     a revoked post disappears the moment admin revokes it. */
+  function renderApprovedPosts() {
+    var host = document.getElementById('hyt-job-approved');
+    var A = window.HYT_APPROVALS;
+    if (!host || !A) return;
+    var posts = A.readPosts().filter(function (p) {
+      var st = A.stateOf(p).status;
+      return p.status === 'Active' && (st === 'approved_permanent' || st === 'approved_once');
+    });
+    if (!posts.length) { host.hidden = true; host.innerHTML = ''; return; }
+    host.hidden = false;
+    host.innerHTML = posts.map(function (p) {
+      var A2 = window.HYT_APPROVALS;
+      var pill = A2.label(A2.stateOf(p).status);
+      return '<article class="hyt-job-card is-approved">'
+        + (p.image ? '<div class="hyt-job-poster"><img src="' + esc(p.image) + '" alt="Poster for ' + esc(p.title) + '" loading="lazy" decoding="async"></div>' : '')
+        + '<div class="hyt-job-card-body">'
+        + '<div class="hyt-job-top"><span class="hyt-job-field">' + esc(p.faculty || 'Partner post') + '</span><span class="hyt-job-approved-tag">' + esc(pill) + '</span></div>'
+        + '<h3 class="hyt-job-title">' + esc(p.title || 'Untitled post') + '</h3>'
+        + '<span class="hyt-job-co">' + esc(p.org || 'Partner organization') + ' · ' + esc(p.location || 'Location not set') + '</span>'
+        + (cleanDesc(p.description) ? '<p class="hyt-job-sum">' + esc(cleanDesc(p.description).slice(0, 180)) + '</p>' : '')
+        + '<dl class="hyt-job-facts">'
+        + '<div><dt>Type</dt><dd>' + esc(p.kind || 'internship') + '</dd></div>'
+        + '<div><dt>Deadline</dt><dd>' + esc(p.deadline || 'not set') + '</dd></div>'
+        + '<div><dt>Approved</dt><dd>' + esc(A2.when(A2.stateOf(p).at)) + '</dd></div>'
+        + '</dl>'
+        + (p.url ? '<a class="btn btn-secondary btn-sm" href="' + esc(p.url) + '" target="_blank" rel="noopener">Apply on the partner site</a>' : '')
+        + '</div></article>';
+    }).join('');
+  }
+
+  function fillSelect(sel, values) {
+    values.forEach(function (v) {
+      if (!v) return;
+      var o = document.createElement('option');
+      o.value = v; o.textContent = v; sel.appendChild(o);
+    });
+  }
+  function distinct(key) {
+    var out = [];
+    ALL.forEach(function (j) {
+      var v = key(j);
+      if (v && out.indexOf(v) < 0) out.push(v);
+    });
+    return out.sort();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    els = {
+      q: document.getElementById('hyt-job-q'), country: document.getElementById('hyt-job-country'),
+      remote: document.getElementById('hyt-job-remote'), type: document.getElementById('hyt-job-type'),
+      company: document.getElementById('hyt-job-company'), skill: document.getElementById('hyt-job-skill'),
+      list: document.getElementById('hyt-job-list'), count: document.getElementById('hyt-job-count'),
+      pager: document.getElementById('hyt-job-pager'), pageno: document.getElementById('hyt-job-pageno'),
+      prev: document.getElementById('hyt-job-prev'), next: document.getElementById('hyt-job-next'),
+      reset: document.getElementById('hyt-job-reset')
+    };
+    if (!els.list) return;
+    renderApprovedPosts();
+    fetch('../data/jobs-live.json').then(function (r) { return r.json(); }).then(function (data) {
+      ALL = (data.jobs || data || []).filter(usable);
+      fillSelect(els.country, distinct(countryOf));
+      fillSelect(els.remote, distinct(workplaceOf));
+      (function fillTypes() {
+        var tally = {};
+        ALL.forEach(function (j) { var g = typeGroup(j.employment_type); tally[g] = (tally[g] || 0) + 1; });
+        var order = ['Full-time', 'Part-time', 'Contract', 'Internship', 'Freelance', 'Remote', 'Not stated'];
+        els.type.innerHTML = '<option value="">Any type</option>' + order.filter(function (g) { return tally[g]; })
+          .map(function (g) { return '<option value="' + g + '">' + g + ' (' + tally[g].toLocaleString() + ')</option>'; }).join('');
+      })();
+      fillSelect(els.company, distinct(function (j) { return j.company; }));
+      var skills = {};
+      ALL.forEach(function (j) { (j.skills || []).forEach(function (s) { skills[s] = (skills[s] || 0) + 1; }); });
+      fillSelect(els.skill, Object.keys(skills).sort(function (a, b) { return skills[b] - skills[a] || a.localeCompare(b); }));
+      var v = document.getElementById('hyt-job-verified');
+      if (v && data.meta) {
+        v.textContent = ALL.length.toLocaleString() + ' postings verified ' + new Date(data.meta.generated + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+          + '. Each link opens the employer\'s own posting in a new tab. Postings go stale: this list is a snapshot, not a live feed.';
+      }
+      [els.q, els.country, els.remote, els.type, els.company, els.skill].forEach(function (el) {
+        el.addEventListener('input', function () { page = 1; render(); });
+        el.addEventListener('change', function () { page = 1; render(); });
+      });
+      els.prev.addEventListener('click', function () { if (page > 1) { page--; render(); window.scrollTo({ top: els.list.offsetTop - 120, behavior: 'smooth' }); } });
+      els.next.addEventListener('click', function () { page++; render(); window.scrollTo({ top: els.list.offsetTop - 120, behavior: 'smooth' }); });
+      // arriving from the home globe: ?country=Egypt preselects the country filter
+      try {
+        var want = new URLSearchParams(location.search).get('country');
+        if (want) {
+          var opts = Array.prototype.map.call(els.country.options, function (o) { return o.value; });
+          var match = opts.filter(function (v) { return v.toLowerCase() === want.toLowerCase(); })[0];
+          if (match) { els.country.value = match; page = 1; }
+        }
+      } catch (e) {}
+      if (els.reset) els.reset.addEventListener('click', function () {
+        [els.q, els.country, els.remote, els.type, els.company, els.skill].forEach(function (el) { el.value = ''; });
+        page = 1; render();
+      });
+      render();
+    }).catch(function () {
+      els.list.innerHTML = '<p class="hyt-rm-none">The posting data could not be loaded. Open the page from the site root.</p>';
+    });
+  });
+})();

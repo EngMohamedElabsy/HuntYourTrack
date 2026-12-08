@@ -5,14 +5,14 @@
 
 // Initial Mock Database
 let usersData = [
-    { id: 1, name: "Dr. Ahmed Mostafa (Dean)", email: "dean.computers@damanhour.edu.eg", role: "Admin", faculty: "Computers & Artificial Intelligence", status: "Active", joined: "2026-09-01" },
-    { id: 2, name: "Kareem El-Sayed", email: "kareem.s@damanhour.edu.eg", role: "Student", faculty: "Computers & Information (CS)", status: "Active", joined: "2026-09-15" },
-    { id: 3, name: "TechCorp Labs Partner", email: "partners@techcorp.eg", role: "Employer", faculty: "TechCorp Labs Partner", status: "Active", joined: "2026-09-20" },
-    { id: 4, name: "Ahmed Mostafa", email: "ahmed.m@damanhour.edu.eg", role: "Student", faculty: "Computers & Information (AI)", status: "Active", joined: "2026-10-02" },
-    { id: 5, name: "Salma Hassan", email: "salma.h@damanhour.edu.eg", role: "Student", faculty: "Computers & Information (IS)", status: "Suspended", joined: "2026-10-10" },
-    { id: 6, name: "NextGen Analytics HR", email: "hr@nextgen-analytics.com", role: "Employer", faculty: "Alexandria Tech Hub", status: "Active", joined: "2026-10-12" },
-    { id: 7, name: "DesignCraft Studio", email: "careers@designcraft.io", role: "Employer", faculty: "Remote Creative Agency", status: "Active", joined: "2026-10-18" },
-    { id: 8, name: "Youssef Ibrahim", email: "youssef.i@damanhour.edu.eg", role: "Student", faculty: "Computers & Information (CS)", status: "Active", joined: "2026-10-22" }
+    { id: 1, name: "Omar Haddad", email: "admin@huntyourtrack.local", role: "Admin", faculty: "Computers & Artificial Intelligence", status: "Active", joined: "2026-09-01" },
+    { id: 2, name: "Kareem El-Sayed", email: "kareem.elsayed@example.com", role: "Student", faculty: "Computers & Information (CS)", status: "Active", joined: "2026-09-15" },
+    { id: 3, name: "TechCorp Labs Partner", email: "partners@example.com", role: "Employer", faculty: "TechCorp Labs Partner", status: "Active", joined: "2026-09-20" },
+    { id: 4, name: "Mohamed Elabsy", email: "student@huntyourtrack.local", role: "Student", faculty: "Computers & Information (AI)", status: "Active", joined: "2026-10-02" },
+    { id: 5, name: "Salma Hassan", email: "salma.hassan@example.com", role: "Student", faculty: "Computers & Information (IS)", status: "Suspended", joined: "2026-10-10" },
+    { id: 6, name: "NextGen Analytics HR", email: "hr@example.com", role: "Employer", faculty: "Alexandria Tech Hub", status: "Active", joined: "2026-10-12" },
+    { id: 7, name: "DesignCraft Studio", email: "careers@example.com", role: "Employer", faculty: "Remote Creative Agency", status: "Active", joined: "2026-10-18" },
+    { id: 8, name: "Youssef Ibrahim", email: "youssef.ibrahim@example.com", role: "Student", faculty: "Computers & Information (CS)", status: "Active", joined: "2026-10-22" }
 ];
 
 let pendingEmployers = [
@@ -21,8 +21,8 @@ let pendingEmployers = [
         name: "CloudScale Systems Egypt",
         taxId: "EG-94827104",
         crNumber: "CR-883921",
-        domain: "cloudscale.eg",
-        contactEmail: "partners@cloudscale.eg",
+        domain: "cloudscale.example",
+        contactEmail: "partners@example.com",
         industry: "Cloud Infrastructure & DevOps",
         submittedDate: "2026-10-26",
         docs: "Commercial Registration (PDF), Tax Card 2026, National ID of Delegate"
@@ -32,8 +32,8 @@ let pendingEmployers = [
         name: "DataMind AI Solutions",
         taxId: "EG-33918274",
         crNumber: "CR-774019",
-        domain: "datamind.ai",
-        contactEmail: "hr@datamind.ai",
+        domain: "datamind.example",
+        contactEmail: "hr@example.com",
         industry: "Generative AI & Data Analytics",
         submittedDate: "2026-10-27",
         docs: "Commercial Register Certificate, Smart Village License"
@@ -43,8 +43,8 @@ let pendingEmployers = [
         name: "CyberShield Security MEA",
         taxId: "EG-55109283",
         crNumber: "CR-992014",
-        domain: "cybershield.org",
-        contactEmail: "recruitment@cybershield.org",
+        domain: "cybershield.example",
+        contactEmail: "recruitment@example.com",
         industry: "Information Security & SOC",
         submittedDate: "2026-10-28",
         docs: "Cybersecurity Vendor License, Ministry of Communications Approval"
