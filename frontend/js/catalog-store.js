@@ -1279,6 +1279,53 @@
             blocks[i].hidden = true;
         }
     }
+    /* The back has the same defect the front had: the description is clamped to a fixed number of
+       lines while the column below it keeps the slack as an auto margin, so a card shows an ellipsis
+       and then a band of empty space above its action button. Let the description take that room,
+       whole lines only, and never below the count the stylesheet set. Nothing is invented, and a
+       clamp the stylesheet does not set is left alone. */
+    function fillBackSlack(card) {
+        const back = card && card.querySelector ? card.querySelector('.hyt-3d-back') : null;
+        const panel = back && back.querySelector('.hyt-back-details-panel');
+        if (!panel) return;
+        const actions = back.querySelector('.hyt-back-actions');
+        const slack = actions ? parseFloat(getComputedStyle(actions).marginTop) : NaN;
+        if (!isFinite(slack) || slack < 18) return;
+        const targets = Array.from(panel.querySelectorAll('li, p, div, span')).filter(el => {
+            if (el.classList.contains('hyt-card-title')) return false;
+            const cs = getComputedStyle(el);
+            const clamp = parseInt(cs.webkitLineClamp || '0', 10);
+            if (!clamp) return false;
+            return (el.textContent || '').trim().length > 40;
+        });
+        if (!targets.length) return;
+        const target = targets[targets.length - 1];
+        const cs = getComputedStyle(target);
+        const lineHeight = parseFloat(cs.lineHeight) || 16;
+        if (!target.dataset.baseClamp) target.dataset.baseClamp = String(parseInt(cs.webkitLineClamp, 10));
+        const base = parseInt(target.dataset.baseClamp, 10);
+        if (target.style.webkitLineClamp !== String(base)) target.style.webkitLineClamp = String(base);
+        let extra = Math.floor(slack / lineHeight);
+        while (extra > 0) {
+            target.style.webkitLineClamp = String(base + extra);
+            if (panel.scrollHeight <= panel.clientHeight + 1) return;
+            extra -= 1;
+        }
+        target.style.webkitLineClamp = String(base);
+    }
+    function fillAllBackSlack() {
+        document.querySelectorAll('.hyt-3d-card').forEach(fillBackSlack);
+    }
+    if (typeof window !== 'undefined') window.hytFillBackSlack = fillAllBackSlack;
+    /* Cards arrive after the first frame, so the pass has to run again whenever the grid changes. */
+    if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined' && document.documentElement) {
+        let backSlackFrame = null;
+        new MutationObserver(() => {
+            if (backSlackFrame) return;
+            backSlackFrame = requestAnimationFrame(() => { backSlackFrame = null; fillAllBackSlack(); });
+        }).observe(document.documentElement, { childList: true, subtree: true });
+    }
+
     function fitAllBackPanels() {
         document.querySelectorAll('.hyt-3d-card').forEach(fitBackPanel);
     }
