@@ -858,6 +858,13 @@ test('verification: a record is verified against its own page, and the source re
   assert.equal(list.body.failures.length, 1, 'the newest run reports the record that did not verify');
   assert.ok(list.body.sources.some((row) => row.last_check_at), 'the endpoint shows when each source was checked');
 
+  // the panel reads the same endpoint, so the two cannot drift apart: the block it draws and the
+  // path it fetches are asserted here rather than discovered broken in a browser
+  const adminHtml = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'pages', 'admin.html'), 'utf8');
+  assert.ok(adminHtml.includes('id="admin-verification-block"'), 'the admin page has no block for the last check');
+  assert.ok(adminHtml.includes("'/admin/verifications'"), 'the admin page does not read /admin/verifications');
+  assert.ok(adminHtml.includes('renderAdminVerifications'), 'nothing renders the last-check block');
+
   const student = await makeUser('student');
   const refused = await api('/admin/verifications', { headers: { Authorization: `Bearer ${student.token}` } });
   assert.equal(refused.status, 403, 'a student cannot read the verification runs');
