@@ -20,6 +20,7 @@ const { getMongoDb } = require('../../backend/config/db');
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
 const CATALOG_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'courses-catalog.json');
 const FRONTEND_CATALOG_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'courses-catalog.json');
+const REGISTRY_CATALOG_FILE = path.join(ROOT_DIR, 'database', 'registry', 'courses-catalog.json');
 const OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'opportunities.json');
 const FRONTEND_OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'opportunities.json');
 
@@ -109,7 +110,7 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'edX / Harvard CS50',
         track: 'ai-deeplearning',
         faculty: 'computers-ai',
-        isFree: true,
+        isFree: null,
         enrollmentUrl: 'https://cs50.harvard.edu/ai/',
         description: 'Explore the concepts and algorithms at the foundation of modern artificial intelligence.'
     },
@@ -120,7 +121,7 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'edX / Harvard CS50',
         track: 'fullstack-web',
         faculty: 'computers-ai',
-        isFree: true,
+        isFree: null,
         enrollmentUrl: 'https://cs50.harvard.edu/web/',
         description: 'Design and implement web apps with Python, JavaScript, and SQL using Django and React.'
     },
@@ -131,7 +132,7 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'University of Helsinki',
         track: 'fullstack-web',
         faculty: 'computers-ai',
-        isFree: true,
+        isFree: null,
         enrollmentUrl: 'https://fullstackopen.com/en/',
         description: 'Learn React, Redux, Node.js, MongoDB, GraphQL and TypeScript in one modern JavaScript curriculum.'
     },
@@ -142,7 +143,7 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'edX / Harvard CS50',
         track: 'ai-deeplearning',
         faculty: 'computers-ai',
-        isFree: true,
+        isFree: null,
         enrollmentUrl: 'https://cs50.harvard.edu/python/',
         description: 'An introduction to programming using Python, designed for students with or without prior coding experience.'
     },
@@ -153,7 +154,7 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'Cisco NetAcad',
         track: 'cybersecurity',
         faculty: 'computers-ai',
-        isFree: true,
+        isFree: null,
         enrollmentUrl: 'https://www.netacad.com/courses/introduction-to-cybersecurity',
         description: 'Learn the fundamentals of protecting networks, devices, and personal data from cyber threats.'
     },
@@ -164,7 +165,7 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'Mahara-Tech',
         track: 'fullstack-web',
         faculty: 'computers-ai',
-        isFree: true,
+        isFree: null,
         enrollmentUrl: 'https://maharatech.gov.eg/',
         description: 'Free national Egyptian digital skills platform by ITI offering Arabic and English certified courses in web, AI, networking, and freelancing.'
     },
@@ -175,7 +176,7 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'Microsoft Learn',
         track: 'ai-deeplearning',
         faculty: 'computers-ai',
-        isFree: true,
+        isFree: null,
         enrollmentUrl: 'https://learn.microsoft.com/en-us/training/paths/get-started-with-artificial-intelligence-on-azure/',
         description: 'Official Microsoft Learn learning path covering core artificial intelligence, machine learning, and generative AI concepts on Azure.'
     },
@@ -186,7 +187,7 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'Grow with Google',
         track: 'digital-marketing',
         faculty: 'commerce',
-        isFree: true,
+        isFree: null,
         enrollmentUrl: 'https://grow.google/certificates/digital-marketing-ecommerce/',
         description: 'Build foundational digital marketing, analytics, and e-commerce skills directly from Google.'
     },
@@ -197,7 +198,7 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'Edraak',
         track: 'entrepreneurship',
         faculty: 'commerce',
-        isFree: true,
+        isFree: null,
         enrollmentUrl: 'https://www.edraak.org/en/',
         description: 'Open access regional courses from Edraak covering entrepreneurship, workplace readiness, and professional communication.'
     },
@@ -208,7 +209,7 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'DEPI Egypt',
         track: 'cloud-devops',
         faculty: 'computers-ai',
-        isFree: true,
+        isFree: null,
         enrollmentUrl: 'https://depi.gov.eg/',
         description: 'Egypt Ministry of Communications (MCIT) flagship scholarship empowering university students with applied AI, cloud, data, and software engineering tracks.'
     },
@@ -219,7 +220,7 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'MIT OpenCourseWare',
         track: 'graphic-design',
         faculty: 'design',
-        isFree: true,
+        isFree: null,
         enrollmentUrl: 'https://ocw.mit.edu/courses/4-021-design-studio-how-to-design-spring-2015/',
         description: 'Explore core visual design principles, composition, spatial thinking, and studio critique methods.'
     },
@@ -230,7 +231,7 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'MIT OpenCourseWare',
         track: 'civil-engineering',
         faculty: 'engineering',
-        isFree: true,
+        isFree: null,
         enrollmentUrl: 'https://ocw.mit.edu/courses/1-050-engineering-mechanics-i-fall-2007/',
         description: 'Foundational civil and structural engineering mechanics covering stress, strain, trusses, and material behavior.'
     },
@@ -241,7 +242,7 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'Stanford Online',
         track: 'medicine-healthcare',
         faculty: 'medicine',
-        isFree: true,
+        isFree: null,
         enrollmentUrl: 'https://online.stanford.edu/explore?topic%5B%5D=health-and-medicine',
         description: 'Explore evidence-based medicine, clinical trials, and modern healthcare innovation from Stanford faculty.'
     },
@@ -252,7 +253,7 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'FAO elearning Academy',
         track: 'sustainable-agriculture',
         faculty: 'agriculture',
-        isFree: true,
+        isFree: null,
         enrollmentUrl: 'https://elearning.fao.org/',
         description: 'Free certified courses on climate-smart agriculture, irrigation, soil conservation, and agribusiness.'
     }
@@ -513,6 +514,13 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
             // defaulting to English is what labelled non-Latin courses English.
             const langLabel = primaryLangs.length === 0 ? '' : (primaryLangs.includes('ar') ? 'Arabic' : (primaryLangs.length > 1 ? 'Multilingual' : 'English'));
             const region = regionForProvider(provider);
+            // Free status is only what the feed states. A row with no audit or free option stated
+            // carries null, which means "the source said neither", not "probably paid".
+            const certificate = (() => {
+                const stated = (Array.isArray(item.certificates) ? item.certificates : [])
+                    .map((c) => (typeof c === 'string' ? c : JSON.stringify(c))).join(' ').toLowerCase();
+                return /free|audit/.test(stated) ? 'Free Audit Available' : '';
+            })();
 
             courses.push({
                 id: `coursera-${item.id}`,
@@ -521,17 +529,13 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
                 platform: 'Coursera',
                 track,
                 faculty,
-                isFree: true,
-                certificate: (() => {
-                    const stated = (Array.isArray(item.certificates) ? item.certificates : [])
-                        .map((c) => (typeof c === 'string' ? c : JSON.stringify(c))).join(' ').toLowerCase();
-                    return /free|audit/.test(stated) ? 'Free Audit Available' : '';
-                })(),
+                isFree: certificate ? true : null,
+                certificate,
                 region,
                 enrollmentUrl: `https://www.coursera.org/learn/${item.slug}`,
                 thumbnail: item.photoUrl,
                 skills: inferSkills(item.name, item.description || '', track),
-                description: (item.description || '').replace(/\s+/g, ' ').trim().slice(0, 320)
+                description: (item.description || '').replace(/\s+/g, ' ').trim()
             });
         }
 
@@ -817,7 +821,7 @@ async function ingestLiveBoardInternships(maxItems = 55) {
             facultyTrack: faculty,
             track,
             targetFaculty: faculty.replace(/-/g, ' '),
-            desc: (description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 260),
+            desc: (description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
             applyUrl: pageRes.finalUrl || url,
             stipend: '',
             term: '',
@@ -1169,8 +1173,13 @@ async function runIngestionPipeline(options = {}) {
         }
         const keptCourses = mergeRecords(existingCatalogue, merged, (c) => c.enrollmentUrl || c.id);
         const serialized = JSON.stringify(keptCourses, null, 2) + '\n';
+        // All three copies are written here, in one run, so none of them can lag the others. The
+        // registry copy was declared canonical by scripts/sync-registry-data.js and written by
+        // nobody, which is how it came to hold enrolledCount and hashed start dates long after the
+        // generator stopped producing them.
         fs.writeFileSync(CATALOG_FILE, serialized, 'utf-8');
         fs.writeFileSync(FRONTEND_CATALOG_FILE, serialized, 'utf-8');
+        fs.writeFileSync(REGISTRY_CATALOG_FILE, JSON.stringify(keptCourses), 'utf-8');
         console.log(`[Catalog] ${merged.length} fetched this run, ${keptCourses.length} in the catalogue after merge.`);
     } else {
         console.warn('[Catalog] No new courses fetched (offline?); preserving existing verified catalog.');
