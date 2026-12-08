@@ -68,8 +68,21 @@ function writeDoc(root, doc) {
 }
 
 /** The id follows the link, so editing a title or a location does not break the row's address. */
-function idFor(kind, url) {
-    const seed = `${kind}\n${rules.canonicalUrl(url)}`;
+/**
+ * What makes a row that row: the provider and the title, both already on it. A link is not an
+ * identity - a provider can publish several courses on one page, and keying on the link would fold
+ * them into one card.
+ */
+function identityKey(entry) {
+    const norm = (value) => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    return `${norm(entry.provider)}|${norm(entry.title)}`;
+}
+
+function idFor(kind, value) {
+    const raw = String(value || '').trim();
+    // A url is normalised before it is hashed; an identity key (provider and title) is hashed as
+    // it stands, because normalising a url would eat a name's punctuation.
+    const seed = `${kind}\n${/^https?:\/\//i.test(raw) ? rules.canonicalUrl(raw) : raw}`;
     return `manual-${kind}-${crypto.createHash('sha1').update(seed).digest('hex').slice(0, 10)}`;
 }
 
@@ -164,7 +177,7 @@ function normaliseEntry(input) {
 
 function makeCourseRow(entry, ctx) {
     return {
-        id: idFor('course', entry.url),
+        id: idFor('course', identityKey(entry)),
         kind: 'course',
         title: entry.title,
         provider: entry.provider,
@@ -178,7 +191,11 @@ function makeCourseRow(entry, ctx) {
         rating: '',
         reviewsCount: '',
         language: entry.language,
-        enrollmentUrl: ctx.finalUrl,
+        // The card links to the course's own address. When the site bounces an anonymous visitor to
+        // a login or enrolment gate, the address that answered is recorded in verification, but the
+        // row keeps the course URL: linking every MaharaTech card to one login page would also make
+        // the rows duplicates of each other.
+        enrollmentUrl: /(?:^|\/)(?:login|enrol)(?:\/|$|\?)/i.test(String(ctx.finalUrl || '')) ? entry.url : ctx.finalUrl,
         skills: [],
         // A course card we write carries no provider prose. That is the licence rule, not a gap.
         description: '',
@@ -198,7 +215,7 @@ function makeCourseRow(entry, ctx) {
 function makeInternshipRow(entry, ctx) {
     const track = entry.track || 'computing';
     return {
-        id: idFor('internship', entry.url),
+        id: idFor('internship', identityKey(entry)),
         kind: 'internship',
         title: entry.title,
         orgName: entry.provider,
@@ -243,7 +260,7 @@ function makeJobRow(entry, ctx) {
         landed_url: ctx.finalUrl,
     });
     return Object.assign({}, row, {
-        id: idFor('job', entry.url),
+        id: idFor('job', identityKey(entry)),
         kind: 'job',
         source: 'manual',
         verification: `${ctx.verification.note} HTTP ${ctx.verification.status} on ${ctx.verification.checkedAt}`,
