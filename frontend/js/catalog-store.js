@@ -1326,6 +1326,48 @@
         });
         document.querySelectorAll('.hyt-3d-card').forEach(fitBackPanel);
     }
+    /* A row is sized by its tallest card, so a card with a one-line description carries the slack as
+       blank space. Let the description take that space instead: it grows into the room the row gives
+       it and stops at whatever fits, so a short card shows more of the real text and nothing is
+       invented. The clamp never goes below the count the stylesheet set, so no card shows less than
+       it does today, and the row height cannot grow because only existing slack is consumed. */
+    function fillDescriptionSlack(card) {
+        const front = card && card.querySelector ? card.querySelector('.hyt-3d-front') : null;
+        const desc = front && front.querySelector('.hyt-card-desc');
+        if (!desc) return;
+        const cs = getComputedStyle(desc);
+        const lineHeight = parseFloat(cs.lineHeight) || 18;
+        /* A description the stylesheet does not clamp already shows all of its text; leave it alone
+           rather than imposing a clamp of our own. */
+        const stylesheetClamp = parseInt(cs.webkitLineClamp || '0', 10);
+        if (!desc.dataset.baseClamp && !stylesheetClamp) return;
+        const base = parseInt(desc.dataset.baseClamp || String(stylesheetClamp), 10) || stylesheetClamp;
+        desc.dataset.baseClamp = String(base);
+        if (desc.style.webkitLineClamp !== String(base)) desc.style.webkitLineClamp = String(base);
+        const dr = desc.getBoundingClientRect();
+        let nextTop = null;
+        front.querySelectorAll('*').forEach(el => {
+            if (el === desc || el.contains(desc) || desc.contains(el)) return;
+            const r = el.getBoundingClientRect();
+            if (r.height < 3 || r.top < dr.bottom - 1) return;
+            nextTop = nextTop === null ? r.top : Math.min(nextTop, r.top);
+        });
+        /* The footer is pinned with margin-top:auto, so the free space in the column is the resolved
+           auto margin, not the gap to the next sibling. */
+        const footer = front.querySelector('.hyt-card-actions');
+        let slack = 0;
+        if (footer) {
+            const mt = parseFloat(getComputedStyle(footer).marginTop);
+            if (isFinite(mt) && mt > 0) slack = mt;
+        }
+        if (!slack) slack = nextTop === null ? 0 : nextTop - dr.bottom;
+        if (slack >= lineHeight) desc.style.webkitLineClamp = String(base + Math.floor(slack / lineHeight));
+    }
+    function fillAllDescriptionSlack() {
+        document.querySelectorAll('.hyt-3d-card').forEach(fillDescriptionSlack);
+    }
+    if (typeof window !== 'undefined') window.hytFillDescriptionSlack = fillAllDescriptionSlack;
+
     if (typeof window !== 'undefined') window.hytSizeCardsToBacks = sizeCardsToBacks;
     if (typeof window !== 'undefined') window.hytFitBackPanels = fitAllBackPanels;
     if (typeof window !== 'undefined') window.hytSyncCardFaces = syncAllCardFaces;
@@ -1334,7 +1376,7 @@
         new MutationObserver(() => {
             if (queued) return;
             queued = true;
-            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); });
+            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); fillAllDescriptionSlack(); });
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
 
@@ -1342,12 +1384,12 @@
         window.hytSyncLogoShapes = syncLogoShapes;
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => syncLogoShapes());
         else syncLogoShapes();
-        window.addEventListener('load', () => { syncLogoShapes(); sizeCardsToBacks(); });
+        window.addEventListener('load', () => { syncLogoShapes(); sizeCardsToBacks(); fillAllDescriptionSlack(); });
         setInterval(() => syncLogoShapes(), 1200);
         let fitTimer = null;
         window.addEventListener('resize', () => {
             clearTimeout(fitTimer);
-            fitTimer = setTimeout(sizeCardsToBacks, 150);
+            fitTimer = setTimeout(() => { sizeCardsToBacks(); fillAllDescriptionSlack(); }, 150);
         });
     }
 
