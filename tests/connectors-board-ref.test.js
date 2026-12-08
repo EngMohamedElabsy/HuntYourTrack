@@ -16,7 +16,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 const { BOARDS } = require('../scripts/ingestion/ats-jobs-ingestion.js');
-const { buildBoardIndex, slugForBoard, isSlugShaped, uniqueBoardRows, reconcileBoards } = require('../backend/seed/board-ref');
+const { buildBoardIndex, slugForBoard, isSlugShaped, uniqueBoardRows, reconcileBoards, verdictFields } = require('../backend/seed/board-ref');
 
 const index = buildBoardIndex(BOARDS);
 const ROOT = path.join(__dirname, '..');
@@ -154,4 +154,21 @@ test('the surviving row of a duplicated board is the one that agrees with the in
     ];
     const second = reconcileBoards(checked, produced);
     assert.deepStrictEqual(second.keep.map((r) => r.id), [3]);
+});
+
+test('a verdict puts a word, a sentence and a moment on the row, and nothing at all when it has none', () => {
+    const fields = verdictFields({ state: 'suspect-ref', reason: 'answered 200 with no postings at a ref that is not a board the ingest reads; 13 stored before' }, '2026-12-08');
+    assert.deepStrictEqual(fields, {
+        board_state: 'suspect-ref',
+        board_state_reason: 'answered 200 with no postings at a ref that is not a board the ingest reads; 13 stored before',
+        board_state_at: '2026-12-08',
+    });
+    // the word alone is never enough to present a verdict: the moment travels with it
+    assert.strictEqual(verdictFields({ state: 'ok' }, '2026-12-08').board_state_at, '2026-12-08');
+    // no reason is a missing key, not an empty sentence
+    assert.deepStrictEqual(Object.keys(verdictFields({ state: 'ok' }, '2026-12-08')).sort(), ['board_state', 'board_state_at']);
+    // absent means nothing is known: not an empty string, not a null
+    assert.deepStrictEqual(verdictFields(null, '2026-12-08'), {});
+    assert.deepStrictEqual(verdictFields({ state: '' }, '2026-12-08'), {});
+    assert.deepStrictEqual(verdictFields({}, '2026-12-08'), {});
 });
