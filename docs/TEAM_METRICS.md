@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-08 17:51:24 UTC`
+**Generated At:** `2026-12-08 17:57:31 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -29,6 +29,7 @@ Sprint Completion Velocity: [█████████████████
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#443** | Add courses, internships, jobs and providers by hand, import them from a CSV, and export the connector picture | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#441** | An attributed row gets its own credit line, and no licence can ship without its wording on file | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#439** | 161 guided projects are still called courses on the card, the details page and the home count | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#437** | The course link guard never landed, so a dead link or a mislabelled project ships silently | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -39,7 +40,6 @@ Sprint Completion Velocity: [█████████████████
 | **#405** | The internship cover paints a favicon as a photograph, and its designed cover names a track where a course names its own | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#401** | The employer posting flow has no server side, and the nosql mirror still holds 31 of 309 rows | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#387** | The hero globe has no country geometry, and the home page repeats the wrong Arabic count | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#383** | The phone subtitle sits 1px above the filter card, and the Course chip squeezes the provider name | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
