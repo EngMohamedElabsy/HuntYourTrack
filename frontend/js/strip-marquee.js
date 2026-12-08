@@ -16,13 +16,13 @@
   var first = strip.querySelector('.hyt-provider-strip-track');
   if (!first) return;
 
-  var marks = Array.prototype.slice.call(first.querySelectorAll('.hyt-provider-mark'));
-  if (marks.length < 6) return;
-
-  // both rows carry the whole set of distinct marks, so a row never shows the same mark twice in
-  // view and never runs out before the widest viewport is filled; the second row travels the other
-  // way, and each row repeats its own set once as the copy that makes the loop seamless
-  var groups = [marks, marks];
+  // two genuinely different sets, one per row: no provider is drawn in both rows, and each row's
+  // own set is wide enough that it never runs out or gaps before its loop wraps. Each row carries
+  // its set once and then again as the copy that makes the seam exact.
+  var groups = Array.prototype.map.call(strip.querySelectorAll('.hyt-provider-marquee'), function (m) {
+    return Array.prototype.slice.call(m.querySelectorAll('.hyt-provider-mark'));
+  });
+  if (groups.length < 2 || groups[0].length < 6 || groups[1].length < 6) return;
 
   var reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var SPEED = 30;      // px per second, the same on both rows
@@ -47,8 +47,8 @@
     var track = document.createElement('div');
     track.className = 'hyt-provider-strip-track';
     group.forEach(function (mark, k) {
-      // the first row keeps the marks that are in the page; the second row carries copies of them
-      var node = i === 0 ? mark : mark.cloneNode(true);
+      // each row owns its own marks, so nothing is shared between the two rows
+      var node = mark;
       var img = node.querySelector('img');
       if (img) {
         if (i === 0 && k < 8) { img.loading = 'eager'; img.setAttribute('fetchpriority', 'high'); }
