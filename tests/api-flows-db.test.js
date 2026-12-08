@@ -518,3 +518,153 @@ test('jobs: one posting on one id, and the table matches the shipped file', asyn
   );
   assert.deepEqual(storedIds, expectedIds, 'every posting is in the table once, under the id the file implies');
 });
+
+/*
+ * The connector registry answers a question the project could not answer before: for each
+ * provider, can we read its data without anything from them, or not, and if we cannot, why.
+ *
+ * The expectations are computed from the two files the seed reads, not from the seeding code:
+ * the coverage record's own verdict per slug, and the ATS boards the jobs file carries. A check
+ * that asks the writer what it wrote agrees with whatever it got wrong.
+ *
+ *   platform-partner            -> one row of type 'platform-partner'
+ *   provider-site               -> one row of type 'site-crawl'
+ *   both                        -> one row of type 'both', which counts in both answers below
+ *   an employer board           -> ats_name and board_ref on that provider's row
+ *   no source and no board      -> one row of type 'unknown' carrying the reason
+ *
+ * A board whose employer is not a course provider gets a row of its own with a null provider_id:
+ * 49 of the 56 boards belong to companies that never published a course.
+ */
+test('connectors: one row per provider, the coverage split, and every board on a row', async () => {
+  const dataDir = path.join(__dirname, '..', 'frontend', 'data');
+  const coverage = JSON.parse(fs.readFileSync(path.join(dataDir, 'provider-coverage.json'), 'utf8')).providers || {};
+  const postings = JSON.parse(fs.readFileSync(path.join(dataDir, 'jobs-live.json'), 'utf8')).jobs || [];
+
+  const providers = await queryAll('SELECT id, slug, name FROM providers');
+  const rows = await queryAll(
+    'SELECT provider_id, connector_type, employer_name, ats_name, board_ref, secret_ref, unknown_reason FROM provider_connectors'
+  );
+
+  assert.equal(rows.length > 0, true, 'the inventory is not empty');
+  const providerRows = rows.filter((row) => row.provider_id !== null);
+  assert.equal(
+    providerRows.length,
+    providers.length,
+    `the registry holds ${providerRows.length} provider row(s) for ${providers.length} provider(s)`
+  );
+  assert.equal(new Set(providerRows.map((row) => row.provider_id)).size, providers.length, 'one row per provider');
+  const byProvider = new Map(providerRows.map((row) => [row.provider_id, row]));
+
+  const normalise = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const boardsInFile = new Map();
+  for (const job of postings) {
+    if (!job.source || !job.company) continue;
+    boardsInFile.set(`${job.source}|${job.company}`, true);
+  }
+  const boardByCompany = new Map();
+  for (const key of boardsInFile.keys()) {
+    const [source, company] = key.split('|');
+    boardByCompany.set(normalise(company), source);
+  }
+  const providerByName = new Map(providers.map((provider) => [normalise(provider.name), provider]));
+
+  const expected = { 'platform-partner': 0, 'site-crawl': 0, both: 0, ats: 0, unknown: 0 };
+  for (const provider of providers) {
+    const entry = coverage[provider.slug];
+    const source = entry && entry.source ? entry.source : null;
+    const row = byProvider.get(provider.id);
+    assert.ok(row, `${provider.slug} has no connector row`);
+    const board = boardByCompany.get(normalise(provider.name)) || null;
+    // a board is the most specific route, so it wins over the coverage verdict, exactly as
+    // frontend/data/provider-connectors.json decides it
+    const type = board ? 'ats'
+      : source === 'platform-partner' ? 'platform-partner'
+        : source === 'provider-site' ? 'site-crawl'
+          : source === 'both' ? 'both'
+            : 'unknown';
+    expected[type] += 1;
+    assert.equal(row.connector_type, type, `${provider.slug} is '${source || 'no source'}' and its row says ${row.connector_type}`);
+    if (board) {
+      assert.equal(row.ats_name, board, `${provider.slug} runs a ${board} board but its row says ${row.ats_name}`);
+      assert.equal(normalise(row.board_ref), normalise(provider.name), `${provider.slug} does not carry the board reference`);
+    }
+    if (type === 'unknown') {
+      assert.equal(Boolean(String(row.unknown_reason || '').trim()), true, `${provider.slug} says nothing about why it has no source`);
+    }
+  }
+
+  // the per-provider counts are counted over provider rows only; an employer-only board row is
+  // a data source without a provider, and is checked on its own further down
+  const counted = { 'platform-partner': 0, 'site-crawl': 0, both: 0, ats: 0, unknown: 0 };
+  for (const row of providerRows) counted[row.connector_type] += 1;
+  for (const type of Object.keys(expected)) {
+    assert.equal(counted[type], expected[type], `${type} rows: the table holds ${counted[type]}, the files imply ${expected[type]}`);
+  }
+
+  // the two answers the coverage record gives, each counting the providers covered by both
+  const verdict = { 'platform-partner': 0, 'site-crawl': 0, both: 0 };
+  for (const provider of providers) {
+    const entry = coverage[provider.slug];
+    const source = entry && entry.source ? entry.source : null;
+    if (source === 'platform-partner' || source === 'provider-site' || source === 'both') verdict[source === 'provider-site' ? 'site-crawl' : source] += 1;
+  }
+  const platformPartner = verdict['platform-partner'] + verdict.both;
+  const ownCoursePages = verdict['site-crawl'] + verdict.both;
+  assert.equal(platformPartner, 246, `platform-partner providers ${platformPartner}, the coverage file says 213 + 33`);
+  assert.equal(ownCoursePages, 904, `providers with their own course pages ${ownCoursePages}, the coverage file says 871 + 33`);
+
+  // the table and the file the admin page ships describe the same picture, row for row
+  const shipped = JSON.parse(fs.readFileSync(path.join(dataDir, 'provider-connectors.json'), 'utf8'));
+  const shippedRows = shipped.rows || [];
+  assert.equal(shippedRows.length, rows.length, `the table holds ${rows.length} row(s), provider-connectors.json ships ${shippedRows.length}`);
+  const shippedCount = { 'platform-partner': 0, 'site-crawl': 0, ats: 0, unknown: 0 };
+  for (const row of shippedRows) shippedCount[row.connector_type] = (shippedCount[row.connector_type] || 0) + 1;
+  assert.equal(counted['platform-partner'] + counted.both, shippedCount['platform-partner'], 'platform-partner rows agree with the shipped file');
+  assert.equal(counted['site-crawl'], shippedCount['site-crawl'], 'site-crawl rows agree with the shipped file');
+  assert.equal(counted.ats + (rows.length - providerRows.length), shippedCount.ats, 'ats rows agree with the shipped file');
+  assert.equal(counted.unknown, shippedCount.unknown, 'unknown rows agree with the shipped file');
+
+  // every board in the jobs file is on exactly one row, and no row invents a board
+  const boardRows = rows.filter((row) => row.board_ref !== null);
+  assert.equal(boardRows.length, 56, `the registry holds ${boardRows.length} board(s), the jobs file carries 56`);
+  assert.equal(new Set(boardRows.map((row) => row.ats_name)).size, 6, 'the boards come from six ATS systems');
+  assert.deepEqual(
+    boardRows.map((row) => `${row.ats_name}|${row.board_ref}`).sort(),
+    [...boardsInFile.keys()].sort(),
+    'the boards on the rows are the boards in the jobs file'
+  );
+  const employerOnly = boardRows.filter((row) => row.provider_id === null);
+  assert.equal(employerOnly.length, 49, `${employerOnly.length} board(s) belong to an employer with no provider row`);
+  for (const row of employerOnly) {
+    assert.equal(row.connector_type, 'ats', 'a board with no provider row is type ats');
+    assert.equal(Boolean(String(row.employer_name || '').trim()), true, 'an employer-only row names the employer');
+  }
+
+  // a secret reference is the name of a secret, never the secret: no key material here
+  for (const row of rows) {
+    if (row.secret_ref === null) continue;
+    assert.match(String(row.secret_ref), /^[A-Za-z0-9._\/-]{1,80}$/, `secret_ref holds something that is not a plain secret name: ${row.secret_ref}`);
+  }
+
+  const admin = await makeUser('admin');
+  const list = await api('/admin/connectors?limit=5', { headers: { Authorization: `Bearer ${admin.token}` } });
+  assert.equal(list.status, 200, JSON.stringify(list.body));
+  assert.equal(list.body.summary.connectors, rows.length, 'the summary counts the rows in the table');
+  assert.equal(list.body.summary.providers, providers.length, 'the summary counts the providers covered');
+  assert.equal(list.body.summary.platformPartner, 246, 'the summary prints the platform-partner split');
+  assert.equal(list.body.summary.ownCoursePages, 904, 'the summary prints the own-course-pages split');
+  assert.equal(list.body.summary.boards, 56, 'the summary counts the boards');
+  assert.equal(list.body.count, 5);
+
+  const both = await api('/admin/connectors?type=both&limit=50', { headers: { Authorization: `Bearer ${admin.token}` } });
+  assert.equal(both.body.total, 33, 'the type filter answers the providers covered by both');
+  const boardsOnly = await api('/admin/connectors?boards=1&limit=100', { headers: { Authorization: `Bearer ${admin.token}` } });
+  assert.equal(boardsOnly.body.total, 56, 'the boards filter answers every board');
+
+  const student = await makeUser('student');
+  const refused = await api('/admin/connectors', { headers: { Authorization: `Bearer ${student.token}` } });
+  assert.equal(refused.status, 403, 'a student cannot read the connector list');
+  const anonymous = await api('/admin/connectors');
+  assert.equal(anonymous.status, 401, 'an anonymous caller cannot read the connector list');
+});
