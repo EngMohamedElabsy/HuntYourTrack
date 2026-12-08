@@ -603,7 +603,16 @@
       function renderRecommended() {
         const grid = document.getElementById('student-recommended-grid');
         if (!grid || !window.HYT_CATALOG || !window.HYT_CARDS) return;
-        const courses = (window.HYT_CATALOG.getAllCourses() || []).slice(0, 4);
+        // the catalogue carries the same course twice under different ids, which put the same
+        // CS50 card on the dashboard twice in a row
+        const seenTitles = new Set();
+        const courses = [];
+        (window.HYT_CATALOG.getAllCourses() || []).forEach((c) => {
+          const k = String(c.title || '').trim().toLowerCase();
+          if (!k || seenTitles.has(k) || courses.length >= 4) return;
+          seenTitles.add(k);
+          courses.push(c);
+        });
         const opps = (window.HYT_CATALOG.getAllOpportunities() || []).slice(0, 2);
         const cards = [
           ...courses.map((c) => window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true, coverOnly: true })),
