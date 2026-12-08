@@ -78,6 +78,27 @@
       grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
       gap: 1.15rem;
     }
+    /* On a phone the recommended and saved cards are one row that moves, like the home
+       rows: the cards keep their gap and the next one peeks past the right edge, instead of
+       stacking in a single column that gave no sign more were waiting. */
+    @media (max-width: 700px) {
+      .hyt-cards-grid {
+        grid-auto-flow: column;
+        grid-template-columns: none;
+        grid-auto-columns: calc(100% - 3rem);
+        gap: 1rem;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 0.25rem;
+      }
+      .hyt-cards-grid::-webkit-scrollbar { display: none; height: 0; }
+      .hyt-cards-grid > * { scroll-snap-align: start; scroll-snap-stop: always; min-width: 0; }
+      @media (prefers-reduced-motion: reduce) { .hyt-cards-grid { scroll-behavior: auto; } }
+    }
     .hyt-two-col {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
