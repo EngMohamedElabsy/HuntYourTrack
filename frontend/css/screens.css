@@ -2934,9 +2934,11 @@ body { overflow-x: clip; }
 .hyt-card-schedule:not(:has(span)) { display: none; }
 /* a sparse cover should not read as an empty box: centre its content */
 .hyt-card-media.hyt-card-clean-cover { justify-content: center; }
-/* a photograph and a designed cover are the same media slot, so a row that mixes them stays
-   level: the cover keeps 16/9 above the phone breakpoint instead of shrinking to its content */
-.hyt-card-media.hyt-card-clean-cover { aspect-ratio: 16 / 9; min-height: 126px; height: auto; }
+/* a designed cover holds a badge and a track label, not a photograph. It used to keep 16/9 to stay
+   level with a photograph beside it, which left a 190px band of nothing above the card's own
+   content on the 2,325 rows with no usable image. The card's own height comes from the grid row,
+   so the band takes its content's height and the cover reads as a strip, not an empty box. */
+.hyt-card-media.hyt-card-clean-cover { aspect-ratio: auto; min-height: 0; height: auto; }
 
 /* the provider used to live only inside the cover badge, which a real thumbnail hides, so a
    card with a photo had no company name on it at all */
