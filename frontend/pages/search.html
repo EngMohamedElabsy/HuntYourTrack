@@ -45,7 +45,7 @@
             <div class="nav-cta-group">
                 <div class="hyt-topbar-search-wrap" id="nav-search-bar">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.65;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input id="hyt-topbar-search-input" type="search" placeholder="Search courses, internships, or @org..." autocomplete="off" aria-label="Search courses, internships, or organizations">
+                    <input id="hyt-topbar-search-input" type="search" placeholder="Search courses, internships, or @provider..." autocomplete="off" aria-label="Search courses, internships, or providers">
                     <div id="hyt-topbar-search-dropdown" class="hyt-search-dropdown" hidden></div>
                 </div>
                 <a href="profile.html" class="nav-util-btn nav-icon-only-btn" aria-label="Saved Favorites" title="Saved Favorites">
@@ -64,16 +64,16 @@
     <main class="explore-shell">
         <header class="explore-header">
             <div>
-                <span class="tag-pill" style="margin-bottom: 0.5rem; display: inline-block;">Unified Search · Courses, Internships &amp; Organizations</span>
+                <span class="tag-pill" style="margin-bottom: 0.5rem; display: inline-block;">Unified Search · Courses, Internships &amp; Providers</span>
                 <h1 id="search-page-title" style="margin: 0; font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em;">
                     Search Results
                 </h1>
                 <p id="search-page-sub" style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
-                    Use keywords like <strong>AI</strong>, <strong>Python</strong>, or <strong>@Harvard</strong> / <strong>@Databricks</strong> to find courses, internships, and partners.
+                    Use keywords like <strong>AI</strong>, <strong>Python</strong>, or <strong>@Harvard</strong> / <strong>@Databricks</strong> to find courses, internships, and providers.
                 </p>
             </div>
             <div style="min-width: min(380px, 100%); flex: 1; max-width: 480px; display: flex; gap: 0.5rem;">
-                <input id="unified-search-input" type="search" class="form-control" placeholder="Search courses, internships, or @organization..." oninput="runUnifiedSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();runUnifiedSearch(true);}">
+                <input id="unified-search-input" type="search" class="form-control" placeholder="Search courses, internships, or @provider..." oninput="runUnifiedSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();runUnifiedSearch(true);}">
                 <button type="button" class="btn btn-primary" onclick="runUnifiedSearch(true)" style="white-space: nowrap;">Search</button>
             </div>
         </header>
@@ -84,7 +84,7 @@
                 <button type="button" class="opp-filter-chip active" data-search-tab="all" onclick="setSearchTab('all', this)">All (<span id="tab-count-all">0</span>)</button>
                 <button type="button" class="opp-filter-chip" data-search-tab="courses" onclick="setSearchTab('courses', this)">Courses (<span id="tab-count-courses">0</span>)</button>
                 <button type="button" class="opp-filter-chip" data-search-tab="internships" onclick="setSearchTab('internships', this)">Internships (<span id="tab-count-internships">0</span>)</button>
-                <button type="button" class="opp-filter-chip" data-search-tab="orgs" onclick="setSearchTab('orgs', this)">Organizations (<span id="tab-count-orgs">0</span>)</button>
+                <button type="button" class="opp-filter-chip" data-search-tab="orgs" onclick="setSearchTab('orgs', this)">Providers (<span id="tab-count-orgs">0</span>)</button>
             </div>
 
             <div class="hyt-view-toggle" role="group" aria-label="Layout View Switcher">
@@ -215,7 +215,7 @@
                 if (orgSlice.length > 0) {
                     html += `
                         <div style="margin-bottom: 2rem;">
-                            <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0 0 0.85rem;">Organizations (${matchedOrgs.length.toLocaleString('en-US')})</h2>
+                            <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0 0 0.85rem;">Providers with results (${matchedOrgs.length.toLocaleString('en-US')})</h2>
                             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.9rem;">
                                 ${orgSlice.map(org => `
                                     <div class="panel" style="padding: 1rem; display: flex; align-items: center; gap: 0.75rem; cursor: pointer;" onclick="document.getElementById('unified-search-input').value='${org.name.replace(/'/g, '')}'; setSearchTab('courses', document.querySelector('[data-search-tab=courses]'));">
