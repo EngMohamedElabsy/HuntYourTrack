@@ -348,20 +348,33 @@
         </div>
 
         <div class="hyt-panel-card" id="verify-completion-card">
-          <h2 style="font-size:1.1rem;margin-bottom:0.75rem;">Verify Course Completion</h2>
-          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.85rem;">Submit a certificate URL or GitHub repository to generate a verified portfolio summary.</p>
+          <h2 style="font-size:1.1rem;margin-bottom:0.75rem;">Record a Course Completion</h2>
+          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.85rem;">
+            What this checks: a certificate URL is matched against its provider's certificate format, and a GitHub link against the public repository format. Neither link is opened, so this records the evidence you submitted; it does not confirm the provider issued it to you.
+            The short assessment asks three questions about a course in the catalogue (its provider, a skill it teaches, its level) and is graded on the server. It shows what you know about that course; it is not a certificate and not a record of finishing it.
+          </p>
           <div class="hyt-field" style="margin-bottom:0.85rem;">
-            <label for="verify-method-select">Verification Evidence</label>
+            <label for="verify-method-select">Evidence</label>
             <select id="verify-method-select">
-              <option value="certificate_url">Official Certificate URL</option>
-              <option value="github_repo">GitHub Capstone Repository</option>
+              <option value="certificate_url">Official certificate URL</option>
+              <option value="github_project">GitHub capstone repository</option>
+              <option value="quiz">Short assessment (3 questions)</option>
             </select>
           </div>
-          <div class="hyt-field" style="margin-bottom:0.85rem;">
+          <div class="hyt-field" style="margin-bottom:0.85rem;" id="verify-evidence-field">
             <label for="verify-evidence-input">Certificate or Repository URL</label>
             <input type="url" id="verify-evidence-input" placeholder="https://coursera.org/verify/..." />
           </div>
-          <button type="button" class="btn btn-primary" id="submit-verify-btn">Verify & Update Portfolio</button>
+          <div class="hyt-field" style="margin-bottom:0.85rem;display:none;" id="verify-course-field">
+            <label for="verify-course-input">Course to assess</label>
+            <div style="display:flex;gap:0.5rem;">
+              <input type="text" id="verify-course-input" placeholder="Search the catalogue by course title" />
+              <button type="button" class="btn btn-secondary btn-sm" id="verify-course-search">Find</button>
+            </div>
+            <div id="verify-course-results" style="margin-top:0.5rem;font-size:0.86rem;"></div>
+            <div id="verify-quiz-questions" style="margin-top:0.6rem;"></div>
+          </div>
+          <button type="button" class="btn btn-primary" id="submit-verify-btn">Check and save</button>
           <div id="verify-status-msg" style="margin-top:0.75rem;font-size:0.88rem;font-weight:600;"></div>
           <div id="dynamic-portfolio-preview" class="text-muted" style="margin-top:0.5rem;font-size:0.85rem;"></div>
         </div>
@@ -789,34 +802,125 @@
         renderRoadmap(user.faculty || 'computers');
       }
 
-      async function submitCourseVerification() {
-        const method = document.getElementById('verify-method-select')?.value || 'certificate_url';
-        const url = (document.getElementById('verify-evidence-input')?.value || '').trim();
-        const statusEl = document.getElementById('verify-status-msg');
-        const previewEl = document.getElementById('dynamic-portfolio-preview');
-        if (!url) {
-          if (statusEl) { statusEl.textContent = 'Please enter a certificate or GitHub repository URL.'; statusEl.style.color = '#DC2626'; }
+      // The completion panel. Everything it claims has to match what the server
+      // checked: the quiz is graded there from the course row, and an evidence URL
+      // is only pattern-matched, so the page says exactly that.
+      const verifyState = { courseId: null, quizId: null, questions: [] };
+
+      function escapeText(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => (
+          { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+        ));
+      }
+
+      function verifyStatus(text, ok) {
+        const el = document.getElementById('verify-status-msg');
+        if (!el) return;
+        el.textContent = text;
+        el.style.color = ok ? '#059669' : '#DC2626';
+      }
+
+      function setVerifyMethod(method) {
+        const isQuiz = method === 'quiz';
+        const evidence = document.getElementById('verify-evidence-field');
+        const course = document.getElementById('verify-course-field');
+        const button = document.getElementById('submit-verify-btn');
+        if (evidence) evidence.style.display = isQuiz ? 'none' : '';
+        if (course) course.style.display = isQuiz ? '' : 'none';
+        if (button) button.textContent = isQuiz ? 'Load assessment' : 'Check and save';
+        verifyState.quizId = null;
+        verifyState.questions = [];
+        const box = document.getElementById('verify-quiz-questions');
+        if (box) box.innerHTML = '';
+      }
+
+      async function searchVerifyCourses() {
+        const box = document.getElementById('verify-course-results');
+        if (!box) return;
+        const q = (document.getElementById('verify-course-input')?.value || '').trim();
+        if (!q) { box.textContent = 'Type part of a course title first.'; return; }
+        box.textContent = 'Searching the catalogue...';
+        const data = await window.HYT_API.getCoursesPaginated({ q, limit: 6 });
+        const courses = (data && data.courses) || [];
+        if (!courses.length) { box.textContent = 'No course matched that title.'; return; }
+        box.innerHTML = courses.map((c, index) => `
+          <div style="display:flex;align-items:center;gap:0.45rem;text-align:left;margin-bottom:0.35rem;">
+            <input type="radio" id="verify-course-${index}" name="verify-course-pick" value="${escapeText(c.id)}" style="width:auto;flex:0 0 auto;margin:0;" />
+            <label for="verify-course-${index}" style="text-align:left;margin:0;font-weight:400;">${escapeText(c.title)}<span class="text-muted"> — ${escapeText(c.provider || '')}</span></label>
+          </div>`).join('');
+      }
+
+      async function loadAssessment() {
+        const picked = document.querySelector('input[name="verify-course-pick"]:checked');
+        if (!picked) { verifyStatus('Pick a course from the search results first.', false); return; }
+        verifyStatus('Building the assessment...', true);
+        const quiz = await window.HYT_API.getCourseQuiz(picked.value);
+        if (!quiz || !quiz.success) {
+          verifyStatus((quiz && quiz.message) || 'The assessment could not be built for that course.', false);
           return;
         }
-        const res = await window.HYT_API.verifyCourseCompletion('course-ai-02', { verificationType: method, evidenceUrl: url });
-        if (statusEl) {
-          statusEl.textContent = res.message || (res.verified ? 'Verified!' : 'Verification failed.');
-          statusEl.style.color = res.verified ? '#059669' : '#DC2626';
+        verifyState.courseId = picked.value;
+        verifyState.quizId = quiz.quizId;
+        verifyState.questions = quiz.questions || [];
+        const box = document.getElementById('verify-quiz-questions');
+        if (box) {
+          box.innerHTML = verifyState.questions.map((q, index) => `
+            <div style="margin-bottom:0.7rem;">
+              <div style="font-weight:600;margin-bottom:0.3rem;">${index + 1}. ${escapeText(q.prompt)}</div>
+              ${(q.options || []).map((option, optionIndex) => `
+                <div style="display:flex;align-items:center;gap:0.4rem;text-align:left;margin-bottom:0.2rem;">
+                  <input type="radio" id="verify-answer-${escapeText(q.id)}-${optionIndex}" name="verify-answer-${escapeText(q.id)}" value="${optionIndex}" style="width:auto;flex:0 0 auto;margin:0;" />
+                  <label for="verify-answer-${escapeText(q.id)}-${optionIndex}" style="text-align:left;margin:0;font-weight:400;">${escapeText(option)}</label>
+                </div>`).join('')}
+            </div>`).join('');
         }
-        if (res.verified) {
-          const verifiedEl = document.getElementById('kpi-verified-count');
-          if (verifiedEl) verifiedEl.textContent = String(Number(verifiedEl.textContent || '0') + 1);
-          if (previewEl) {
-            const cvRes = await window.HYT_API.generateDynamicCv({
-              name: (currentUser && currentUser.name) || 'Student Candidate',
-              faculty: (currentUser && currentUser.faculty) || 'Computing & AI',
-              track: 'ai-deeplearning',
-              skills: ['Python', 'Machine Learning', 'Docker'],
-              completedCourses: ['course-ai-02']
-            });
-            if (cvRes && cvRes.cv) {
-              previewEl.textContent = `Verified Portfolio (${cvRes.poweredBy}): ${cvRes.cv.summary}`;
-            }
+        const button = document.getElementById('submit-verify-btn');
+        if (button) button.textContent = 'Submit answers';
+        verifyStatus('Answer the questions, then submit. The server grades them.', true);
+      }
+
+      async function submitCourseVerification() {
+        const method = document.getElementById('verify-method-select')?.value || 'certificate_url';
+        const previewEl = document.getElementById('dynamic-portfolio-preview');
+        let res;
+
+        if (method === 'quiz') {
+          if (!verifyState.quizId) { await loadAssessment(); return; }
+          const answers = {};
+          for (const question of verifyState.questions) {
+            const picked = document.querySelector(`input[name="verify-answer-${question.id}"]:checked`);
+            if (picked) answers[question.id] = Number(picked.value);
+          }
+          if (!Object.keys(answers).length) {
+            verifyStatus('Answer at least one question before submitting.', false);
+            return;
+          }
+          res = await window.HYT_API.verifyCourseCompletion(verifyState.courseId, {
+            verificationType: 'quiz',
+            quizId: verifyState.quizId,
+            answers
+          });
+        } else {
+          const url = (document.getElementById('verify-evidence-input')?.value || '').trim();
+          if (!url) { verifyStatus('Enter a certificate or GitHub repository URL.', false); return; }
+          res = await window.HYT_API.verifyCourseCompletion('course-ai-02', { verificationType: method, evidenceUrl: url });
+        }
+
+        verifyStatus(res.message || (res.verified ? 'Recorded.' : 'Not recorded.'), !!res.verified);
+        if (!res.verified) return;
+
+        const verifiedEl = document.getElementById('kpi-verified-count');
+        if (verifiedEl) verifiedEl.textContent = String(Number(verifiedEl.textContent || '0') + 1);
+        if (previewEl) {
+          const cvRes = await window.HYT_API.generateDynamicCv({
+            name: (currentUser && currentUser.name) || 'Student Candidate',
+            faculty: (currentUser && currentUser.faculty) || 'Computing & AI',
+            track: 'ai-deeplearning',
+            skills: ['Python', 'Machine Learning', 'Docker'],
+            completedCourses: [verifyState.courseId || 'course-ai-02']
+          });
+          if (cvRes && cvRes.cv) {
+            previewEl.textContent = `Portfolio summary (${cvRes.poweredBy}): ${cvRes.cv.summary}`;
           }
         }
       }
@@ -1020,6 +1124,8 @@
         });
 
         document.getElementById('submit-verify-btn').addEventListener('click', submitCourseVerification);
+        document.getElementById('verify-method-select')?.addEventListener('change', (e) => setVerifyMethod(e.target.value));
+        document.getElementById('verify-course-search')?.addEventListener('click', searchVerifyCourses);
 
         document.getElementById('settings-avatar-file').addEventListener('change', async (e) => {
           const file = e.target.files && e.target.files[0];
