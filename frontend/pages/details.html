@@ -233,6 +233,15 @@
             // the record's credit keeps a partnership the provider string alone would drop
             const credit = item.credit || provider;
             const desc = isJob ? item.description : (isCourse ? item.description : (item.descEn || item.desc));
+            // A job's stored text is paragraphs, headings and bullet lines: the board sent HTML and the
+            // extractor keeps its breaks. Printing it in one <p> collapses them back into the wall of
+            // text the extraction fixed, so each block prints as its own paragraph and the lines
+            // inside a block keep their breaks. Courses keep the single paragraph they always had.
+            const descHtml = String(desc || '').split(/\n{2,}/)
+                .map((block) => block.split('\n').map((line) => line.trim()).filter(Boolean).join('<br>'))
+                .filter(Boolean)
+                .map((block) => `<p style="margin: 0 0 0.9rem;">${block}</p>`)
+                .join('');
             const thumb = isJob ? '' : (isCourse ? item.thumbnail : item.imageUrl);
             const actionUrl = isJob ? item.applyUrl : (isCourse ? item.enrollmentUrl : item.applyUrl);
             const fmtDate = (v) => {
@@ -313,9 +322,11 @@
                         </div>
 
                         <h1 style="font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 0 0 0.75rem;">${title}</h1>
-                        <p data-desc-id="${item.id}" style="font-size: 1.02rem; color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.25rem;">
+                        ${isJob
+                            ? `<div data-desc-id="${item.id}" style="font-size: 1.02rem; color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.25rem;">${descHtml}</div>`
+                            : `<p data-desc-id="${item.id}" style="font-size: 1.02rem; color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.25rem;">
                             ${desc}
-                        </p>
+                        </p>`}
 
                         <div style="display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.9rem; color: var(--color-foreground); font-weight: 600;">
                             <span>${isJob ? (item.employmentType || '') : (isCourse ? (item.duration || '') : (item.termEn || item.term || ''))}</span>
