@@ -801,6 +801,38 @@
         return Number.isFinite(v) ? String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : String(n);
     }
 
+    // A few opportunity records store escaped HTML in their description. A card shows words:
+    // decode, strip the tags, and never let "&lt;div class=&quot;content-intro&quot;&gt;" reach
+    // the surface. Anything that still looks like markup after that is dropped, not printed.
+    function plainText(value) {
+        let text = String(value == null ? '' : value);
+        const decodeOnce = (s) => s
+            .replace(/&lt;/gi, '<')
+            .replace(/&gt;/gi, '>')
+            .replace(/&quot;/gi, '"')
+            .replace(/&#0?39;/g, "'")
+            .replace(/&apos;/gi, "'")
+            .replace(/&nbsp;/gi, ' ')
+            .replace(/&mdash;/gi, ' - ')
+            .replace(/&ndash;/gi, ' - ')
+            .replace(/&rsquo;/gi, "'")
+            .replace(/&lsquo;/gi, "'")
+            .replace(/&ldquo;/gi, '"')
+            .replace(/&rdquo;/gi, '"')
+            .replace(/&hellip;/gi, '...')
+            .replace(/&amp;/gi, '&');
+        for (let pass = 0; pass < 3; pass += 1) {
+            const next = decodeOnce(text);
+            if (next === text) break;
+            text = next;
+        }
+        text = text.replace(/<[^>]*>/g, ' ');
+        // a few source rows carry a broken tag with no closing bracket ("<strong&gt"), which the
+        // rule above cannot match; nothing that starts with a tag name survives as words
+        text = text.replace(/<\/?[a-z][a-z0-9]*[^\s>]*/gi, ' ');
+        return text.replace(/\s+/g, ' ').trim();
+    }
+
     function renderCompactCard(item) {
         const title = item.title || '';
         const provider = item.provider || 'Provider';
@@ -860,7 +892,7 @@
         const title = item.title || item.titleEn || 'Untitled Opportunity';
         const provider = isCourse ? (item.provider || 'Partner Institution') : (item.orgName || item.orgNameEn || 'Partner Organization');
         const attribution = formatAttribution({ ...item, provider });
-        const fullDesc = item.description || item.desc || item.descEn || 'Verified opportunity with structured skills and career track alignment.';
+        const fullDesc = plainText(item.description || item.desc || item.descEn) || 'Verified opportunity with structured skills and career track alignment.';
         const desc = fullDesc.slice(0, 130);
         const backDesc = fullDesc.slice(0, 220);
         let thumb = item.thumbnail || item.imageUrl || '';
