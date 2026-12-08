@@ -161,6 +161,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US125 | On a phone the catalogue shows the next card cut off at the right edge (28px at 390), a flipped card is filled rather than half empty with its panel centred and the blank band between the "For:" row and the duration closed, and a finger drag scrolls the rail instead of turning the card while a mouse drag still turns it and the Details control flips it on touch | `fix/us125-mobile-cards` | 2026-12-08 17:52 |
 | US126 | The 31 courses whose titles name a security subject sit under cybersecurity (209 to 240 rows) instead of fintech, cloud-devops, health, corporate-law, business, engineering and networking, so a cyber course reads as a cyber course | `data/cyber-track` | 2026-12-08 17:53 |
 | US138 | three titles that the US137 strips had left too thin keep their provider name and lose only the separator: HMDK Stuttgart Bachelor, UC Davis Undeclared and CBS Masteruddannelser; the rule now applies wherever a strip would leave only a degree level or a single generic word | `data/us138-thin-titles` | 2026-12-08 17:54 |
+| US139 | the free framing comes out of the copy: the catalogue title, eyebrow and heading, the search and quick-search headings, the splash, auth, onboarding, profile, explore and admin strings stop claiming free courses, and the details page stops saying "Enroll free on" for paid rows; a free-to-audit filter is proposed to the owner rather than invented | `copy/us139-free-claims` | 2026-12-08 17:55 |
 
 
 ## How it is served
