@@ -1266,7 +1266,7 @@
     } else if (tab === 'internships') {
       var dc = facetCounts(DATA.opps, function (o) { return String(o.discipline || o.facultyTrack || '__none'); });
       var oc = facetCounts(DATA.opps, function (o) { return regionName(o.region || 'Global'); });
-      var tyc = facetCounts(DATA.opps, function (o) { return String(o.type || 'internship').toLowerCase(); });
+      var tyc = facetCounts(DATA.opps, function (o) { return oppTypeGroup(o.type); });
       var orgc = facetCounts(DATA.opps, function (o) { return String(o.orgName || o.orgNameEn || '__none'); });
       html += facetSelect('hyt-fy-f-internships-discipline', 'Discipline', 'internships:discipline',
         entriesFrom(dc, function (v) { return v.charAt(0).toUpperCase() + v.slice(1); }, 'Not recorded'),
@@ -1274,7 +1274,7 @@
       html += facetSelect('hyt-fy-f-internships-region', 'Region', 'internships:region',
         entriesFrom(oc, function (v) { return v; }), 'All regions', S.f.internships.region);
       html += facetSelect('hyt-fy-f-internships-type', 'Type', 'internships:type',
-        entriesFrom(tyc, function (v) { return v.charAt(0).toUpperCase() + v.slice(1); }), 'All types', S.f.internships.type);
+        entriesFrom(tyc, function (v) { return oppTypeLabel(v); }), 'All types', S.f.internships.type);
       html += facetSelect('hyt-fy-f-internships-org', 'Organisation', 'internships:org',
         entriesFrom(orgc, function (v) { return v; }, 'Not recorded'), 'All organisations', S.f.internships.org);
       html += sortSelect('internships', [
@@ -1338,6 +1338,17 @@
   /* ── filtering and ordering one tab ───────────────────────────────────── */
   var POOL_CACHE = { key: '', byTab: {} };
 
+  /* an opportunity's type is read through the one mapping the site shares, so a training
+     programme is never silently treated as an internship and a row with no type never throws */
+  function oppTypeGroup(raw) {
+    if (window.HYT_OPP_TYPE && typeof window.HYT_OPP_TYPE.group === 'function') return window.HYT_OPP_TYPE.group(raw);
+    return String(raw == null ? '' : raw).toLowerCase().indexOf('train') >= 0 ? 'training' : 'internship';
+  }
+  function oppTypeLabel(group) {
+    if (window.HYT_OPP_TYPE && typeof window.HYT_OPP_TYPE.label === 'function') return window.HYT_OPP_TYPE.label(group);
+    return group === 'training' ? 'Training / Fellowship' : 'Internship';
+  }
+
   function tabSource(tab) {
     if (tab === 'courses') return { records: DATA.courses, kind: 'course', noun: 'courses' };
     if (tab === 'internships') return { records: DATA.opps, kind: 'internship', noun: 'internships' };
@@ -1396,7 +1407,7 @@
         var r = m.record;
         if (f.discipline !== 'all' && String(r.discipline || r.facultyTrack || '__none') !== f.discipline) return false;
         if (f.region !== 'all' && regionName(r.region || 'Global') !== f.region) return false;
-        if (f.type !== 'all' && String(r.type || 'internship').toLowerCase() !== f.type) return false;
+        if (f.type !== 'all' && oppTypeGroup(r.type) !== f.type) return false;
         if (f.org !== 'all' && String(r.orgName || r.orgNameEn || '__none') !== f.org) return false;
         return true;
       });
@@ -1964,7 +1975,7 @@
         if (f.discipline !== 'computing' && disc.indexOf(f.discipline) < 0) return false;
       }
       if (f.region !== 'all' && (o.region || 'Global') !== f.region) return false;
-      if (f.type !== 'all' && String(o.type || 'internship').toLowerCase() !== f.type) return false;
+      if (f.type !== 'all' && oppTypeGroup(o.type) !== f.type) return false;
       if (f.org !== 'all' && (o.orgName || o.orgNameEn || '') !== f.org) return false;
       var dl = o.deadline || o.endDate || '';
       if (f.deadlineFrom && (!dl || dl < f.deadlineFrom)) return false;
