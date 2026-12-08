@@ -76,6 +76,14 @@
     }
 
     async function apiRequest(path, options) {
+        // One switch for the whole page: unless the page was pointed at a server
+        // (HYT_API_CONFIG.useServer), no call leaves the browser, so a page can
+        // never half-use a server that happens to answer on this origin.
+        if (window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer === false) {
+            const off = new Error('Server mode is off: this page is using the shipped data.');
+            off.status = 0;
+            throw off;
+        }
         const config = options || {};
         const headers = { Accept: 'application/json' };
         const hasBody = config.body !== undefined;

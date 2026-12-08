@@ -1,0 +1,130 @@
+'use strict';
+/**
+ * The opportunity list against real MySQL and MongoDB.
+ *
+ *   npm test   (runs when both databases answer; tests/run-api-if-databases.js
+ *               checks the ports first and skips the file when they do not)
+ *
+ * Three things are checked, in the order a person meets them:
+ *   - the list the API answers carries the same count as the documents in MongoDB
+ *   - a pending employer posting is not in it, an approved one is
+ *   - the refusals hold: a student cannot post, an employer cannot read the queue,
+ *     and the queue needs a session
+ *
+ * Accounts are made through the real register endpoint and removed afterwards.
+ */
+const test = require('node:test');
+const assert = require('node:assert');
+const crypto = require('node:crypto');
+const { createApp } = require('../backend/app');
+const mongo = require('../backend/db/mongo');
+const { pool, queryAll } = require('../backend/db/mysql');
+
+let server;
+let base;
+const emails = [];
+const postingIds = [];
+
+async function call(path, options = {}) {
+  const response = await fetch(base + path, options);
+  const text = await response.text();
+  return { status: response.status, body: text ? JSON.parse(text) : null };
+}
+
+async function account(role) {
+  const email = `opps-${role}-${crypto.randomBytes(4).toString('hex')}@huntyourtrack.test`;
+  const password = 'TestPass123!';
+  const created = await call('/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password, name: `Test ${role}`, role: role === 'admin' ? 'student' : role }),
+  });
+  assert.equal(created.status, 201, `register ${role}: ${JSON.stringify(created.body)}`);
+  emails.push(email);
+  if (role === 'admin') {
+    // Admins are only ever provisioned, so the account is promoted directly.
+    await queryAll('UPDATE app_users SET role = ? WHERE email = ?', ['admin', email]);
+  }
+  const login = await call('/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  assert.equal(login.status, 200, `login ${role}`);
+  assert.equal(login.body.user.role, role, `${role} account has the ${role} role`);
+  return { token: login.body.token, email };
+}
+
+function live(rows, now = Date.now()) {
+  return rows.filter((row) => !row.deadline || new Date(`${row.deadline}T23:59:59`).getTime() >= now);
+}
+
+test.before(async () => {
+  await mongo.connect();
+  const app = createApp();
+  await new Promise((resolve) => { server = app.listen(0, '127.0.0.1', resolve); });
+  base = `http://127.0.0.1:${server.address().port}/api/v1`;
+});
+
+test.after(async () => {
+  for (const id of postingIds) await queryAll('DELETE FROM employer_postings WHERE posting_id = ?', [id]);
+  for (const email of emails) await queryAll('DELETE FROM app_users WHERE email = ?', [email]);
+  await new Promise((resolve) => server.close(resolve));
+  await mongo.close();
+  await pool.end();
+});
+
+test('the list answers the same count as the documents in MongoDB', async () => {
+  // The first call also warms the document side: getMongoDb seeds the collection
+  // from database/nosql when it is empty, so ask for the list before counting.
+  const first = await call('/opportunities?limit=1');
+  assert.equal(first.status, 200);
+  const db = mongo.getDb();
+  assert.ok(db, 'MongoDB has to be connected for this suite');
+  const documents = await db.collection('opportunities').find({}).toArray();
+  assert.ok(documents.length > 0, 'the catalogue mirror should have seeded the collection');
+  // Approved employer postings join the same list, so the expected count is the live
+  // documents plus whatever is approved in employer_postings at this moment.
+  const approved = await queryAll("SELECT COUNT(*) AS total FROM employer_postings WHERE status IN ('approved_permanent','approved_once')");
+  const again = await call('/opportunities?limit=1');
+  assert.equal(
+    again.body.total,
+    live(documents).length + Number(approved[0].total),
+    'the API answers the count of the documents it holds plus the approved postings'
+  );
+});
+
+test('a pending posting is hidden, an approved one is listed, and the refusals hold', async () => {
+  const employer = await account('employer');
+  const admin = await account('admin');
+  const student = await account('student');
+  const json = (token) => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${token}` });
+  const title = `DB test posting ${Date.now()}`;
+
+  const created = await call('/opportunities', {
+    method: 'POST',
+    headers: json(employer.token),
+    body: JSON.stringify({ title, kind: 'internship', deadline: '2027-08-31', location: 'Cairo' }),
+  });
+  assert.equal(created.status, 201);
+  const id = created.body.posting.id;
+  postingIds.push(id);
+  assert.equal(created.body.posting.approval.status, 'pending');
+
+  const hidden = await call(`/opportunities?q=${encodeURIComponent(title)}`);
+  assert.equal(hidden.body.opportunities.some((o) => o.id === id), false, 'a pending posting is not in the list');
+
+  const queue = await call('/approvals', { headers: json(admin.token) });
+  assert.equal(queue.status, 200);
+  assert.ok(queue.body.pending.some((p) => p.id === id), 'the admin queue holds the posting');
+
+  const approved = await call(`/approvals/${id}`, { method: 'PATCH', headers: json(admin.token), body: JSON.stringify({ decision: 'approved_once' }) });
+  assert.equal(approved.status, 200);
+  const shown = await call(`/opportunities?q=${encodeURIComponent(title)}`);
+  assert.ok(shown.body.opportunities.some((o) => o.id === id), 'an approved posting is in the list the page reads');
+
+  assert.equal((await call('/opportunities', { method: 'POST', headers: json(student.token), body: JSON.stringify({ title: 'student post' }) })).status, 403);
+  assert.equal((await call('/approvals')).status, 401);
+  assert.equal((await call('/approvals', { headers: json(employer.token) })).status, 403);
+  assert.equal((await call(`/approvals/${id}`, { method: 'PATCH', headers: json(admin.token), body: JSON.stringify({ decision: 'maybe' }) })).status, 400);
+});

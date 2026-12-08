@@ -408,7 +408,10 @@ async function submitApplication(oppId) {
 
     let sent = false;
     try {
-        if (window.HYT_API && typeof window.HYT_API.applyToOpportunity === 'function') {
+        if (window.HYT_SERVER && window.HYT_SERVER.on()) {
+            await window.HYT_SERVER.applications.add('internship', oppId);
+            sent = true;
+        } else if (window.HYT_API && typeof window.HYT_API.applyToOpportunity === 'function') {
             await window.HYT_API.applyToOpportunity(oppId);
             sent = true;
         }
