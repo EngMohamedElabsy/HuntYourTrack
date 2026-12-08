@@ -176,6 +176,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US143 | job cards stop printing the ATS field metadata that arrives inside the feed description: a label with a short value is dropped at render time and the prose is kept, so "Work Week: Sunday - Thursday Work Timings: ..." no longer opens a card; five of 512 rows change and no data file is touched | `copy/us143-job-desc-meta` | 2026-12-08 18:26 |
 | US144 | the job card fact labels read "Type", "Workplace", "Posted" in sentence case instead of shouting in uppercase, which is what made the card look like pasted feed text; layout, order and the values are unchanged | `build/us144-job-facts-labels` | 2026-12-08 18:29 |
 | US145 | the Providers tab lists providers: the org directory no longer adds course instructors or registered accounts, so no student appears under a tab called Providers, and the count in the heading counts only what the tab shows | `copy/us145-providers-tab` | 2026-12-08 18:29 |
+| US135 | The nightly sync stops throwing its own work away: it now rebuilds counts.json with frontend/tools/build-counts.js before the guard compares it, and the guard gains two checks that do not trust that file, absolute floors of 8,500 courses, 280 internships and 5,200 providers plus a no-regression test against the last committed counts that fails on a drop over 1% in one run and prints old, new and percentage | `fix/us135-nightly-guard` | 2026-12-08 18:31 |
 
 
 ## How it is served
