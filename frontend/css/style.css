@@ -2508,8 +2508,11 @@ html.hyt-strip-paused .hyt-provider-strip-track { animation-play-state: paused; 
    The gap is set from the widest mark at runtime (--hyt-strip-gap), never from a guess. */
 .hyt-provider-strip .hyt-provider-marquee {
   display: block !important; overflow: hidden; padding: .55rem 0;
-  mask-image: none;
-  -webkit-mask-image: none;
+  /* A scrolling track always meets the frame edge. Cutting a chip there reads as a broken card,
+     so the last 48px fade out and the row reads as continuing. This selector is the one that
+     wins the cascade: the bare .hyt-provider-marquee rule alone was overridden here. */
+  mask-image: linear-gradient(90deg, transparent 0, #000 48px, #000 calc(100% - 48px), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 48px, #000 calc(100% - 48px), transparent 100%);
 }
 .hyt-provider-strip .hyt-provider-strip-track {
   display: flex !important; flex-wrap: nowrap !important; align-items: center;
