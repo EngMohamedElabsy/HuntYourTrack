@@ -1,0 +1,2056 @@
+/* HuntYourTrack · roadmap canvas
+   The roadmap is a node canvas the user owns: drag a box anywhere, drag from a
+   box's dot onto another box to draw a directed arrow, click an arrow to remove
+   it, pan and zoom the surface, and Reset layout puts the boxes back where the
+   default arrangement puts them. Boxes, positions, arrows and notes are kept per
+   user and per track: the API when it answers, localStorage otherwise.
+   Vanilla JS, no build step, no dependency. */
+(function () {
+  'use strict';
+
+  var LEGACY_KEY = 'hyt_roadmap_v1';
+  var KEY_PREFIX = 'hyt_roadmap_v2';
+  var API_PATH = '/roadmap';
+  var NS = 'http://www.w3.org/2000/svg';
+  var MIN_K = 0.35, MAX_K = 2.2, NODE_W = 232;
+  // desktop boxes are wider so a step's sub-line reads in full at 1:1
+  function syncNodeW() { NODE_W = window.innerWidth > 720 ? 360 : 288; }
+  var COLORS = ['#1F5FE0', '#7C3AED', '#0EA5E9', '#F0A020', '#DB2777', '#0D9488', '#9333EA', '#DC2626'];
+  var CURRENT_COLOR = '#0E9F6E';
+
+  var CATALOG = [];
+  var LADDERS = null;
+  var layerCountCache = {};
+  var openSteps = {};
+  var openRail = null;
+  var state = blank();
+  var el = {};
+  var nodeEls = {};
+  var nodeHtmlCache = {};
+  var edgeEls = {};
+  var markerIds = {};
+  var undoStack = [];
+  var connectFrom = null;
+  var suppressClick = false;
+  var pan = null;
+  var drag = null;
+  var link = null;
+  var pointers = {};
+  var pinch = null;
+  var apiTimer = null;
+  var remote = 'local';   // 'local' | 'server'
+
+  function blank() {
+    return {
+      ids: [], track: '', layout: 'canvas', pos: {}, notes: {}, custom: {},
+      layers: 1, edges: [], view: { x: 28, y: 18, k: 1 }, updatedAt: 0
+    };
+  }
+
+  /* ── storage: one record per user, per track ─────────────────────────────── */
+
+  function userKey() {
+    var raw = null;
+    try {
+      raw = window.sessionStorage.getItem('hyt_session_user')
+        || window.localStorage.getItem('hyt_session_user')
+        || window.localStorage.getItem('hyt_mock_user')
+        || window.localStorage.getItem('hyt_user');
+    } catch (e) { raw = null; }
+    if (!raw) return 'guest';
+    var id = raw;
+    try {
+      var u = JSON.parse(raw);
+      if (u && typeof u === 'object') id = u.id || u.userId || u.email || u.username || 'guest';
+      else if (typeof u === 'string') id = u;
+    } catch (e) { /* plain string id */ }
+    return String(id || 'guest').replace(/[^A-Za-z0-9._@-]/g, '_').slice(0, 80) || 'guest';
+  }
+
+  function storeKey(track) {
+    return KEY_PREFIX + '::' + userKey() + '::' + (track || 'all');
+  }
+
+  function readJson(key) {
+    try {
+      var raw = window.localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function load(track) {
+    var next = blank();
+    var stored = readJson(storeKey(track));
+    if (!stored && !track) stored = readJson(LEGACY_KEY);
+    if (!stored && track) {
+      var legacy = readJson(LEGACY_KEY);
+      if (legacy && (!legacy.track || legacy.track === track)) stored = legacy;
+    }
+    state = adopt(stored, next);
+    if (!state.track) state.track = track || '';
+    return state;
+  }
+
+  function adopt(raw, base) {
+    var s = base || blank();
+    if (!raw || typeof raw !== 'object') return s;
+    s.ids = Array.isArray(raw.ids) ? raw.ids.filter(function (x) { return typeof x === 'string' && x; }) : [];
+    s.pos = (raw.pos && typeof raw.pos === 'object') ? raw.pos : {};
+    s.notes = (raw.notes && typeof raw.notes === 'object') ? raw.notes : {};
+    s.custom = (raw.custom && typeof raw.custom === 'object') ? raw.custom : {};
+    s.layers = Math.max(1, Math.min(24, Number(raw.layers) || 1));
+    s.layout = ['tree', 'chain', 'canvas'].indexOf(raw.layout) >= 0 ? raw.layout : 'canvas';
+    s.track = typeof raw.track === 'string' ? raw.track : '';
+    s.updatedAt = Number(raw.updatedAt) || 0;
+    if (raw.view && isFinite(raw.view.k)) {
+      s.view = { x: Number(raw.view.x) || 0, y: Number(raw.view.y) || 0, k: clampK(Number(raw.view.k) || 1) };
+    }
+    var seen = {};
+    s.edges = (Array.isArray(raw.edges) ? raw.edges : []).filter(function (e) {
+      if (!e || typeof e.from !== 'string' || typeof e.to !== 'string') return false;
+      if (e.from === e.to) return false;
+      if (s.ids.indexOf(e.from) < 0 || s.ids.indexOf(e.to) < 0) return false;
+      var key = e.from + '>' + e.to;
+      if (seen[key]) return false;
+      seen[key] = 1;
+      return true;
+    }).map(function (e) {
+      return { id: typeof e.id === 'string' && e.id ? e.id : newEdgeId(), from: e.from, to: e.to,
+               chain: e.chain === true || (!('chain' in e) && isStepId(e.from) && isStepId(e.to)) };
+    });
+    return s;
+  }
+
+  function save(opts) {
+    state.updatedAt = Date.now();
+    try { window.localStorage.setItem(storeKey(state.track), JSON.stringify(state)); } catch (e) { /* quota or private mode */ }
+    setSaveState(remote);
+    if (!opts || !opts.localOnly) queueApiPush();
+  }
+
+  function setSaveState(kind) {
+    remote = kind === 'server' ? 'server' : 'local';
+    var badge = document.getElementById('hyt-save-state');
+    if (!badge) return;
+    badge.textContent = remote === 'server' ? 'Saved to your account' : 'Saved in this browser';
+    badge.setAttribute('data-state', remote);
+  }
+
+  /* ── API: used when the server answers, localStorage is the floor ────────── */
+
+  function apiBase() {
+    var b = window.HYT_API_BASE;
+    return typeof b === 'string' ? b.replace(/\/+$/, '') : '';
+  }
+
+  function apiHeaders() {
+    var h = {};
+    try {
+      var t = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token');
+      if (t) h.Authorization = 'Bearer ' + t;
+    } catch (e) { /* no token store */ }
+    return h;
+  }
+
+  function apiGet() {
+    var base = apiBase();
+    if (!base || !window.fetch) return Promise.resolve(null);
+    var url = base + API_PATH + '?track=' + encodeURIComponent(state.track || '');
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 2500) : null;
+    return window.fetch(url, {
+      method: 'GET', headers: apiHeaders(), cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      var type = res.headers && res.headers.get ? (res.headers.get('content-type') || '') : '';
+      if (!res.ok || type.indexOf('json') < 0) return null;
+      return res.json();
+    }).then(function (body) {
+      if (!body) return null;
+      return body.roadmap || body.data || (body.success && body.roadmap) || null;
+    }).catch(function () { return null; }).then(function (v) {
+      if (timer) clearTimeout(timer);
+      return v;
+    });
+  }
+
+  function queueApiPush() {
+    if (!apiBase()) return;
+    if (apiTimer) clearTimeout(apiTimer);
+    apiTimer = setTimeout(apiPush, 900);
+  }
+
+  function apiPush() {
+    var base = apiBase();
+    if (!base || !window.fetch) return;
+    var body = JSON.stringify({ track: state.track || '', roadmap: state });
+    var headers = apiHeaders();
+    headers['Content-Type'] = 'application/json';
+    window.fetch(base + API_PATH, {
+      method: 'PUT', headers: headers, body: body, keepalive: true
+    }).then(function (res) {
+      var type = res.headers && res.headers.get ? (res.headers.get('content-type') || '') : '';
+      if (res.ok && type.indexOf('json') >= 0) setSaveState('server');
+    }).catch(function () { /* stays local */ });
+  }
+
+  /* ── helpers ─────────────────────────────────────────────────────────────── */
+
+  function clampK(k) { return Math.max(MIN_K, Math.min(MAX_K, k || 1)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+    });
+  }
+  function newEdgeId() { return 'e' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+  function byId(id) { for (var i = 0; i < CATALOG.length; i++) if (CATALOG[i].id === id) return CATALOG[i]; return null; }
+
+  function ladderById(id) {
+    if (!LADDERS || !Array.isArray(LADDERS.tracks)) return null;
+    for (var i = 0; i < LADDERS.tracks.length; i++) if (LADDERS.tracks[i].id === id) return LADDERS.tracks[i];
+    return null;
+  }
+
+  function ladderForTrack(track) {
+    if (!LADDERS || !Array.isArray(LADDERS.tracks)) return null;
+    for (var i = 0; i < LADDERS.tracks.length; i++) {
+      if ((LADDERS.tracks[i].courseTracks || []).indexOf(track) >= 0) return LADDERS.tracks[i];
+    }
+    return null;
+  }
+
+  /* the courses the authored ladder places in one layer: same title match the
+     ladder page uses, so the counts here and there agree */
+  function layerMatches(ladderId, layer) {
+    var key = ladderId + ':' + layer.n;
+    if (layerCountCache[key]) return layerCountCache[key];
+    var pats = ((layer.match && layer.match.any) || []).map(function (p) {
+      try { return new RegExp(p, 'i'); } catch (e) { return null; }
+    }).filter(Boolean);
+    var hits = pats.length ? CATALOG.filter(function (c) {
+      var t = String(c.title || '');
+      for (var i = 0; i < pats.length; i++) if (pats[i].test(t)) return true;
+      return false;
+    }) : [];
+    if (CATALOG.length) layerCountCache[key] = hits;
+    return hits;
+  }
+
+  function dominantProvider(courses) {
+    var counts = {}, platform = '';
+    courses.forEach(function (c) {
+      var p = String(c.provider || '').trim();
+      if (!p) return;
+      counts[p] = (counts[p] || 0) + 1;
+    });
+    var names = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });
+    if (!names.length) return { provider: '', platform: '' };
+    // the biggest provider that actually has a mark in the repo, else the biggest one at all
+    var withMark = names.filter(function (n) { return !!logoFileFor(n); });
+    var pick = withMark[0] || names[0];
+    courses.forEach(function (c) { if (String(c.provider || '').trim() === pick) platform = c.platform || ''; });
+    return { provider: pick, platform: platform };
+  }
+
+  function itemFor(id) {
+    var c = byId(id);
+    if (c) return c;
+    if (id.indexOf('step:') === 0) {
+      var bits = id.split(':');
+      var L = ladderById(bits[1]);
+      var n = Number(bits[2]) || 1;
+      if (!L) return null;
+      var layer = null;
+      for (var i = 0; i < L.layers.length; i++) if (Number(L.layers[i].n) === n) layer = L.layers[i];
+      if (!layer) return null;
+      var hits = layerMatches(L.id, layer);
+      var top = dominantProvider(hits);
+      return {
+        id: id, step: true, ladder: L.id, ladderName: L.name,
+        layer: n, layers: L.layers.length,
+        title: layer.name || ('Step ' + n),
+        blurb: layer.blurb || '',
+        count: hits.length,
+        courses: hits,
+        provider: top.provider,
+        platform: top.platform,
+        track: 'step-' + L.id
+      };
+    }
+    var own = state.custom[id];
+    if (!own) return null;
+    return {
+      id: id, own: true,
+      title: own.label || 'Your box',
+      url: own.url || '',
+      layer: own.layer || 1,
+      track: 'layer-' + (own.layer || 1),
+      provider: own.url ? 'Your link' : 'Your own box'
+    };
+  }
+
+  function items() { return state.ids.map(itemFor).filter(Boolean); }
+
+  function colorFor(track, isCurrent) {
+    if (isCurrent) return CURRENT_COLOR;
+    var h = 0;
+    for (var i = 0; i < String(track).length; i++) h = (h * 31 + String(track).charCodeAt(i)) % 9973;
+    return COLORS[h % COLORS.length];
+  }
+  function colorOf(item) {
+    if (item.step) return CURRENT_COLOR;
+    return colorFor(item.track || 'other', !item.own && item.track === state.track);
+  }
+
+  function announce(text, actionLabel, action) {
+    var status = document.getElementById('hyt-rm-status');
+    if (!status) return;
+    status.textContent = '';
+    var span = document.createElement('span');
+    span.textContent = text;
+    status.appendChild(span);
+    if (actionLabel && action) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hyt-status-action';
+      b.textContent = actionLabel;
+      b.addEventListener('click', action);
+      status.appendChild(b);
+    }
+  }
+
+  /* ── undo: one snapshot per change, the last 20 kept ─────────────────────── */
+
+  function snapshot() {
+    return JSON.stringify({ ids: state.ids, pos: state.pos, edges: state.edges, notes: state.notes, custom: state.custom, layers: state.layers });
+  }
+  function pushUndo() {
+    undoStack.push(snapshot());
+    if (undoStack.length > 20) undoStack.shift();
+  }
+  function undo() {
+    var raw = undoStack.pop();
+    if (!raw) { announce('Nothing to undo.'); return; }
+    var snap;
+    try { snap = JSON.parse(raw); } catch (e) { return; }
+    state.ids = snap.ids; state.pos = snap.pos; state.edges = snap.edges;
+    state.notes = snap.notes; state.custom = snap.custom; state.layers = snap.layers;
+    save(); render();
+    announce('Undone.');
+  }
+
+  /* ── node markup ─────────────────────────────────────────────────────────── */
+
+  var PORT_SVG = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h12"/><path d="m12 7 5 5-5 5"/></svg>';
+
+  /* the provider's mark, through the same helper every other card on the site
+     uses, so a missing logo degrades to a monogram exactly as it does there */
+  function logoFileFor(provider) {
+    var files = window.HYT_LOGO_FILES || {};
+    var key = String(provider || '').trim().toLowerCase();
+    if (!key) return '';
+    if (files.byName && files.byName[key]) return files.byName[key];
+    var slug = key.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    if (files.bySlug && files.bySlug[slug]) return files.bySlug[slug];
+    if (files.bySlug && files.bySlug[key]) return files.bySlug[key];
+    return '';
+  }
+
+  function monogramOf(name) {
+    var words = String(name || 'HYT').replace(/[^A-Za-z0-9\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+    if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+    return (words[0] || 'HYT').slice(0, 3).toUpperCase();
+  }
+
+  /* the provider's mark, from the repo's own provider-to-file map (the files
+     every other card on the site uses), and initials when the map has none */
+  // a mark that turns into a dark block at chip size is worse than the name in type
+  var NAME_ONLY_LOGOS = { 'Massachusetts Institute of Technology': 1 };
+
+  function logoHtml(c) {
+    var provider = String(c.provider || '').trim();
+    if (!provider) return '';
+    if (NAME_ONLY_LOGOS[provider]) return '';
+    var file = logoFileFor(provider);
+    if (!file) {
+      return '<span class="hyt-step-logo hyt-step-mono" data-provider="' + esc(provider) + '" title="' + esc(provider) + '" aria-hidden="true">' + esc(monogramOf(provider)) + '</span>';
+    }
+    var src = '../assets/logos/' + encodeURIComponent(file);
+    var fallback = '';
+    try {
+      if (window.HYT_LOGOS && typeof window.HYT_LOGOS.getLogoForProvider === 'function') {
+        fallback = window.HYT_LOGOS.getLogoForProvider(provider, '') || '';
+        // some repo files are thumbnails too small to read; the site already keeps a
+        // wordmark under the provider's short name, so try that before giving up
+        var ac = acronymOf(provider);
+        if (ac) {
+          var acFile = window.HYT_LOGOS.getLogoForProvider(ac, '') || '';
+          if (acFile && acFile.indexOf(file) < 0) fallback = acFile;
+        }
+      }
+    } catch (e) { fallback = ''; }
+    if (fallback && fallback.indexOf(file) >= 0) fallback = '';
+    return '<span class="hyt-step-logo" data-provider="' + esc(provider) + '" title="' + esc(provider) + '"><img class="hyt-step-img" src="' + src + '"' +
+      (fallback ? ' data-fallback="' + esc(fallback) + '"' : '') + ' alt="" loading="lazy"></span>';
+  }
+
+  // "Massachusetts Institute of Technology" -> "MIT", for the short-name logo lookup
+  function acronymOf(name) {
+    var words = String(name || '').replace(/[^A-Za-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
+    words = words.filter(function (w) { return !/^(of|the|and|for|de|du|at|in)$/i.test(w); });
+    if (words.length < 2) return '';
+    var ac = words.map(function (w) { return w.charAt(0); }).join('').toUpperCase();
+    return ac.length >= 2 && ac.length <= 6 ? ac : '';
+  }
+
+  function logoToMonogram(img) {
+    var host = img.parentElement;
+    if (!host) return;
+    host.className = 'hyt-step-logo hyt-step-mono';
+    host.textContent = monogramOf(host.getAttribute('data-provider') || '');
+  }
+
+  /* the repo's slug file wins; if that file is too small to read at chip size,
+     the site's own curated file for the provider is tried before initials */
+  function wireLogoImg(img) {
+    function apply() {
+      var nat = img.naturalWidth;
+      var box = img.getBoundingClientRect().width;
+      // an svg can report no intrinsic width and still draw fine: judge by its box
+      if (!nat && !(img.complete && box > 4)) { logoToMonogram(img); return; }
+      if (nat && nat < 48) {
+        var alt = img.getAttribute('data-fallback');
+        if (alt) { img.removeAttribute('data-fallback'); img.setAttribute('src', alt); }
+      }
+    }
+    img.addEventListener('error', function () { logoToMonogram(img); });
+    img.addEventListener('load', apply);
+    if (img.complete) apply();
+  }
+
+  function stepBodyHtml(c) {
+    var color = colorOf(c);
+    var open = !!openSteps[c.id];
+    var shown = open ? c.courses.slice(0, 5) : [];
+    return '<div class="hyt-node-head"><span class="hyt-step-badge" aria-hidden="true">' + rankOf(c.id) + '</span>' +
+        '<h3 class="hyt-node-title">' + esc(c.title) + '</h3></div>' +
+      (c.blurb ? '<p class="hyt-node-blurb">' + esc(c.blurb) + '</p>' : '') +
+      '<span class="hyt-node-meta hyt-node-prov">' + logoHtml(c) + '<span class="hyt-node-prov-name">' +
+        esc(c.provider || 'Several providers') + '</span>' +
+        '<span class="hyt-step-chev" aria-hidden="true">' + (open ? '&#9662;' : '&#9656;') + '</span></span>' +
+      (open ? '<div class="hyt-node-courses"><ul>' + shown.map(function (k) {
+        return '<li><a href="details.html?id=' + encodeURIComponent(k.id) + '">' + esc(k.title) + '<span>' + esc(k.provider || '') + '</span></a></li>';
+      }).join('') + '</ul>' +
+        (c.count > shown.length ? '<p class="hyt-node-more">' + (c.count - shown.length) + ' more in this step</p>' : '') + '</div>' : '') +
+      '<div class="hyt-node-actions">' +
+        '<button type="button" class="hyt-node-btn hyt-node-x" data-remove="' + esc(c.id) + '" title="Remove this block" aria-label="Remove ' + esc(c.title) + '">&times;</button>' +
+      '</div>' +
+      '<span class="hyt-node-lane" aria-hidden="true" style="--lane-color:' + color + '"></span>';
+  }
+
+  function bodyHtml(c) {
+    if (c.step) return stepBodyHtml(c);
+    var color = colorOf(c);
+    var note = state.notes[c.id];
+    var trackLabel = c.own ? ('Layer ' + (c.layer || 1)) : (c.track || 'other').replace(/-/g, ' ');
+    var titleHtml = c.own
+      ? (c.url ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' + esc(c.title) + '</a>' : esc(c.title))
+      : '<a href="details.html?id=' + encodeURIComponent(c.id) + '">' + esc(c.title) + '</a>';
+    var actions = c.own
+      ? '<button type="button" class="hyt-node-btn" data-edit="' + esc(c.id) + '" title="Edit this box" aria-label="Edit ' + esc(c.title) + '">&#9998;</button>' +
+        '<button type="button" class="hyt-node-btn" data-chain="' + esc(c.id) + '" title="Add the next box after this one" aria-label="Add the next box after ' + esc(c.title) + '">&#65291;</button>' +
+        '<button type="button" class="hyt-node-btn hyt-node-x" data-remove="' + esc(c.id) + '" title="Remove" aria-label="Remove ' + esc(c.title) + '">&times;</button>'
+      : '<a class="hyt-node-btn" href="details.html?id=' + encodeURIComponent(c.id) + '" title="Details" aria-label="Details for ' + esc(c.title) + '">i</a>' +
+        '<a class="hyt-node-btn" href="' + esc(c.enrollmentUrl || '#') + '" target="_blank" rel="noopener noreferrer" title="Enrol free" aria-label="Enrol free in ' + esc(c.title) + '">&#8599;</a>' +
+        '<button type="button" class="hyt-node-btn" data-edit="' + esc(c.id) + '" title="Add a note to this step" aria-label="Add a note to ' + esc(c.title) + '">&#9998;</button>' +
+        '<button type="button" class="hyt-node-btn" data-chain="' + esc(c.id) + '" title="Add the next box after this one" aria-label="Add the next box after ' + esc(c.title) + '">&#65291;</button>' +
+        '<button type="button" class="hyt-node-btn hyt-node-x" data-remove="' + esc(c.id) + '" title="Remove" aria-label="Remove ' + esc(c.title) + '">&times;</button>';
+    return '<span class="hyt-node-track">' + esc(trackLabel) + '</span>' +
+      '<h3 class="hyt-node-title">' + titleHtml + '</h3>' +
+      '<span class="hyt-node-meta hyt-node-prov">' + logoHtml(c) + '<span class="hyt-node-prov-name">' +
+        esc(c.provider || 'Provider not recorded') + (c.level ? ' &middot; ' + esc(c.level) : '') + '</span></span>' +
+      (note ? '<p class="hyt-node-note">' + esc(note) + '</p>' : '') +
+      '<div class="hyt-node-actions">' + actions + '</div>' +
+      '<span class="hyt-node-lane" aria-hidden="true" style="--lane-color:' + color + '"></span>';
+  }
+
+  function createNode(c) {
+    var node = document.createElement('div');
+    node.className = 'hyt-cnode';
+    node.setAttribute('data-id', c.id);
+    node.setAttribute('tabindex', '0');
+    node.setAttribute('role', 'group');
+    node.setAttribute('aria-describedby', 'hyt-cv-help');
+    var article = document.createElement('article');
+    article.className = 'hyt-node';
+    node.appendChild(article);
+    var port = document.createElement('button');
+    port.type = 'button';
+    port.className = 'hyt-port';
+    port.innerHTML = PORT_SVG;
+    node.appendChild(port);
+    wireNode(node);
+    return node;
+  }
+
+  function paintNode(node, c) {
+    var html = bodyHtml(c);
+    var article = node.querySelector('.hyt-node');
+    if (nodeHtmlCache[c.id] !== html) {
+      article.innerHTML = html;
+      nodeHtmlCache[c.id] = html;
+      Array.prototype.forEach.call(article.querySelectorAll('a'), function (a) { a.setAttribute('draggable', 'false'); });
+      wireNodeActions(node);
+    }
+    article.classList.toggle('current', !c.own && c.track === state.track);
+    article.classList.toggle('own', !!c.own);
+    article.classList.toggle('step', !!c.step);
+    node.classList.toggle('step', !!c.step);
+    article.style.setProperty('--lane-color', colorOf(c));
+    node.setAttribute('aria-label', c.step
+      ? c.title + ', ' + c.layer + ' of ' + c.layers + (c.provider ? ', ' + c.provider : '') + ', ' + c.count + ' matching courses'
+      : c.title + ', ' + (c.provider || 'no provider') + (c.own ? ', your own box' : ''));
+    if (c.step) {
+      node.setAttribute('aria-expanded', openSteps[c.id] ? 'true' : 'false');
+      node.classList.toggle('is-open', !!openSteps[c.id]);
+    }
+    Array.prototype.forEach.call(node.querySelectorAll('img.hyt-step-img'), wireLogoImg);
+    var port = node.querySelector('.hyt-port');
+    if (port) port.setAttribute('aria-label', 'Draw an arrow from ' + c.title);
+  }
+
+  function wireNodeActions(node) {
+    Array.prototype.forEach.call(node.querySelectorAll('[data-remove]'), function (b) {
+      b.addEventListener('click', function (e) { e.stopPropagation(); removeNode(b.getAttribute('data-remove')); });
+    });
+    Array.prototype.forEach.call(node.querySelectorAll('[data-edit]'), function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var target = b.getAttribute('data-edit');
+        if (state.custom[target]) {
+          var own = state.custom[target];
+          var label = window.prompt('Your box label:', own.label || '');
+          if (label === null) return;
+          if (String(label).trim()) {
+            pushUndo();
+            own.label = String(label).trim().slice(0, 90);
+            save(); render();
+          }
+          return;
+        }
+        var next = window.prompt('A note on this step (kept in your roadmap, not on the course):', state.notes[target] || '');
+        if (next === null) return;
+        pushUndo();
+        if (String(next).trim()) state.notes[target] = String(next).trim(); else delete state.notes[target];
+        save(); render();
+      });
+    });
+    Array.prototype.forEach.call(node.querySelectorAll('[data-chain]'), function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var src = itemFor(b.getAttribute('data-chain'));
+        var layer = src && src.own ? (src.layer || 1) : state.layers;
+        var label = window.prompt('Label for the next box', '');
+        if (label === null || !String(label).trim()) return;
+        var newId = addOwn(label, '', layer);
+        if (newId && src) addEdge(src.id, newId);
+      });
+    });
+  }
+
+  /* ── canvas skeleton ─────────────────────────────────────────────────────── */
+
+  function ensureCanvas(host) {
+    if (el.cv && host.contains(el.cv)) return;
+    host.innerHTML = '';
+    var cv = document.createElement('div');
+    cv.className = 'hyt-cv';
+    cv.id = 'hyt-cv';
+    cv.innerHTML =
+      '<p id="hyt-cv-help" class="hyt-sr-only">Roadmap canvas. Tab to a box, arrow keys move it, C starts a connection, C again on another box finishes it, Delete removes a selected arrow. Drag empty space to pan.</p>' +
+      '<div class="hyt-cv-world">' +
+        '<svg class="hyt-cv-edges" width="10" height="10" role="group" aria-label="Arrows between boxes"><defs></defs><g class="hyt-edge-layer"></g></svg>' +
+        '<div class="hyt-cv-nodes"></div>' +
+      '</div>';
+    host.appendChild(cv);
+    el.cv = cv;
+    el.svg = cv.querySelector('.hyt-cv-edges');
+    el.defs = cv.querySelector('defs');
+    el.edgeLayer = cv.querySelector('.hyt-edge-layer');
+    el.world = cv.querySelector('.hyt-cv-world');
+    el.nodes = cv.querySelector('.hyt-cv-nodes');
+    nodeEls = {}; nodeHtmlCache = {}; edgeEls = {}; markerIds = {};
+    wireViewport(cv);
+    applyView();
+  }
+
+  function syncNodes() {
+    var list = items();
+    var seen = {};
+    list.forEach(function (c) {
+      seen[c.id] = 1;
+      var node = nodeEls[c.id];
+      if (!node) {
+        node = createNode(c);
+        el.nodes.appendChild(node);
+        nodeEls[c.id] = node;
+      }
+      paintNode(node, c);
+      placeNode(node, c.id);
+    });
+    Object.keys(nodeEls).forEach(function (id) {
+      if (!seen[id]) { nodeEls[id].remove(); delete nodeEls[id]; delete nodeHtmlCache[id]; }
+    });
+  }
+
+  function placeNode(node, id) {
+    var p = state.pos[id];
+    if (!p) return;
+    node.style.transform = 'translate(' + Math.round(p.x) + 'px,' + Math.round(p.y) + 'px)';
+  }
+
+  function measure(id) {
+    var node = nodeEls[id];
+    if (!node) return { w: NODE_W, h: 152 };
+    return { w: node.offsetWidth || NODE_W, h: node.offsetHeight || 152 };
+  }
+
+  /* ── default arrangement: rows of boxes, one block per track ─────────────── */
+
+  function perRowFor() {
+    var w = el.cv ? el.cv.getBoundingClientRect().width : 900;
+    if (w >= 860) return 3;
+    if (w >= 540) return 2;
+    return 1;
+  }
+
+  function defaultPositions() {
+    var list = items();
+    var groups = {}, order = [];
+    list.forEach(function (c) {
+      var t = c.track || 'other';
+      if (!groups[t]) { groups[t] = []; order.push(t); }
+      groups[t].push(c);
+    });
+    order.sort(function (a, b) {
+      if (a === state.track) return -1;
+      if (b === state.track) return 1;
+      return 0;
+    });
+    var pos = {}, y0 = 36;
+    order.forEach(function (t) {
+      var perRow = perRowFor(), x = 36, y = y0, rowH = 0;
+      groups[t].forEach(function (c, i) {
+        if (i && i % perRow === 0) { y += rowH + 28; x = 36; rowH = 0; }
+        pos[c.id] = { x: x, y: y };
+        x += NODE_W + 64;
+        rowH = Math.max(rowH, measure(c.id).h);
+      });
+      y0 = y + rowH + 60;
+    });
+    return pos;
+  }
+
+  function ensurePositions() {
+    var list = items();
+    var missing = list.filter(function (c) {
+      var p = state.pos[c.id];
+      return !p || !isFinite(p.x) || !isFinite(p.y);
+    });
+    if (!missing.length) return;
+    var defaults = defaultPositions();
+    missing.forEach(function (c) {
+      state.pos[c.id] = defaults[c.id] || { x: 36, y: 36 };
+    });
+  }
+
+  function freeSpot() {
+    var y = 36;
+    items().forEach(function (c) {
+      var p = state.pos[c.id];
+      if (!p) return;
+      y = Math.max(y, p.y + measure(c.id).h + 28);
+    });
+    return { x: 36, y: y };
+  }
+
+  function bounds() {
+    var list = items();
+    if (!list.length) return { x: 0, y: 0, w: 1, h: 1 };
+    var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+    list.forEach(function (c) {
+      var p = state.pos[c.id] || { x: 0, y: 0 };
+      var m = measure(c.id);
+      x1 = Math.min(x1, p.x); y1 = Math.min(y1, p.y);
+      x2 = Math.max(x2, p.x + m.w); y2 = Math.max(y2, p.y + m.h);
+    });
+    return { x: x1, y: y1, w: Math.max(1, x2 - x1), h: Math.max(1, y2 - y1) };
+  }
+
+  /* ── edges: SVG paths that follow both boxes ─────────────────────────────── */
+
+  function round(n) { return Math.round(n * 10) / 10; }
+
+  function anchorPair(a, b) {
+    var ma = measure(a.id), mb = measure(b.id);
+    var pa = state.pos[a.id] || { x: 0, y: 0 }, pb = state.pos[b.id] || { x: 0, y: 0 };
+    var acx = pa.x + ma.w / 2, acy = pa.y + ma.h / 2;
+    var bcx = pb.x + mb.w / 2, bcy = pb.y + mb.h / 2;
+    var dx = bcx - acx, dy = bcy - acy;
+    var p1, p2;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      if (dx >= 0) {
+        p1 = { x: pa.x + ma.w, y: acy };
+        p2 = { x: pb.x, y: bcy };
+      } else {
+        p1 = { x: pa.x, y: acy };
+        p2 = { x: pb.x + mb.w, y: bcy };
+      }
+    } else if (dy >= 0) {
+      p1 = { x: acx, y: pa.y + ma.h };
+      p2 = { x: bcx, y: pb.y };
+    } else {
+      p1 = { x: acx, y: pa.y };
+      p2 = { x: bcx, y: pb.y + mb.h };
+    }
+    return { a: p1, b: p2 };
+  }
+
+  function curvePath(a, b) {
+    var dx = b.x - a.x, dy = b.y - a.y;
+    var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    // keep the bend inside the gap so short arrows do not loop back on themselves
+    var k = Math.min(150, dist * 0.42);
+    var c1, c2;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      var sx = dx >= 0 ? 1 : -1;
+      c1 = { x: a.x + sx * k, y: a.y };
+      c2 = { x: b.x - sx * k, y: b.y };
+    } else {
+      var sy = dy >= 0 ? 1 : -1;
+      c1 = { x: a.x, y: a.y + sy * k };
+      c2 = { x: b.x, y: b.y - sy * k };
+    }
+    return 'M' + round(a.x) + ' ' + round(a.y) +
+      ' C' + round(c1.x) + ' ' + round(c1.y) +
+      ' ' + round(c2.x) + ' ' + round(c2.y) +
+      ' ' + round(b.x) + ' ' + round(b.y);
+  }
+
+  /* ── routing: a curve that never runs through a box it is not joining ──────
+     Every arrow leaves its handle, bows out and arrives at the target with a
+     gap. Ten side combinations and two bend sizes are tried, then four channel
+     routes that bow right around the whole cluster. The cheapest path that
+     touches no other box wins. */
+
+  var EDGE_GAP = 9;
+  var fastEdges = false;
+
+  function rectOfId(id) {
+    var p = state.pos[id] || { x: 0, y: 0 };
+    var m = measure(id);
+    return { x: p.x, y: p.y, w: m.w, h: m.h };
+  }
+
+  function anchorOf(r, side, gap) {
+    if (side === 'r') return { x: r.x + r.w + gap, y: r.y + r.h / 2, dx: 1, dy: 0 };
+    if (side === 'l') return { x: r.x - gap, y: r.y + r.h / 2, dx: -1, dy: 0 };
+    if (side === 'b') return { x: r.x + r.w / 2, y: r.y + r.h + gap, dx: 0, dy: 1 };
+    return { x: r.x + r.w / 2, y: r.y - gap, dx: 0, dy: -1 };
+  }
+
+  function cubicAt(a, c1, c2, b, t) {
+    var u = 1 - t;
+    return {
+      x: u * u * u * a.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * b.x,
+      y: u * u * u * a.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * b.y
+    };
+  }
+
+  function hits(pts, rects, pad) {
+    var n = 0;
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      for (var j = 0; j < rects.length; j++) {
+        var r = rects[j];
+        if (p.x > r.x - pad && p.x < r.x + r.w + pad && p.y > r.y - pad && p.y < r.y + r.h + pad) { n++; break; }
+      }
+    }
+    return n;
+  }
+
+  function polylinePath(pts, radius) {
+    var d = 'M' + round(pts[0].x) + ' ' + round(pts[0].y);
+    var corners = [pts[0]];
+    for (var i = 1; i < pts.length; i++) {
+      var p = pts[i];
+      if (i < pts.length - 1) {
+        var prev = pts[i - 1], next = pts[i + 1];
+        var l1 = Math.hypot(p.x - prev.x, p.y - prev.y) || 1;
+        var l2 = Math.hypot(next.x - p.x, next.y - p.y) || 1;
+        var r1 = Math.min(radius, l1 / 2), r2 = Math.min(radius, l2 / 2);
+        var q1 = { x: p.x + (prev.x - p.x) / l1 * r1, y: p.y + (prev.y - p.y) / l1 * r1 };
+        var q2 = { x: p.x + (next.x - p.x) / l2 * r2, y: p.y + (next.y - p.y) / l2 * r2 };
+        d += ' L' + round(q1.x) + ' ' + round(q1.y) + ' Q' + round(p.x) + ' ' + round(p.y) + ' ' + round(q2.x) + ' ' + round(q2.y);
+        corners.push(q1, p, q2);
+      } else {
+        d += ' L' + round(p.x) + ' ' + round(p.y);
+        corners.push(p);
+      }
+    }
+    var dense = [];
+    for (var k = 0; k < corners.length; k++) {
+      dense.push(corners[k]);
+      if (!k) continue;
+      var a = corners[k - 1], b = corners[k];
+      var steps = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 10));
+      for (var s = 1; s < steps; s++) dense.push({ x: a.x + (b.x - a.x) * s / steps, y: a.y + (b.y - a.y) * s / steps });
+    }
+    return { d: d, samples: dense };
+  }
+
+  function routeEdge(fromId, toId) {
+    var A = rectOfId(fromId), B = rectOfId(toId);
+    var others = [];
+    items().forEach(function (c) {
+      if (c.id === fromId || c.id === toId) return;
+      others.push(rectOfId(c.id));
+    });
+    var pairs = [['r', 'l'], ['l', 'r'], ['b', 't'], ['t', 'b'], ['r', 'r'], ['l', 'l'], ['r', 't'], ['l', 'b'], ['b', 'r'], ['t', 'l']];
+    var best = null;
+    function consider(d, cost, bad) {
+      if (!best || cost < best.cost) best = { d: d, cost: cost, bad: bad };
+    }
+    pairs.forEach(function (pair) {
+      var a = anchorOf(A, pair[0], EDGE_GAP), b = anchorOf(B, pair[1], EDGE_GAP);
+      var dist = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      var tx = -(b.y - a.y) / dist, ty = (b.x - a.x) / dist;
+      var bowBase = Math.max(0, Math.min(26, dist * 0.22));
+      [0.45, 0.78].forEach(function (kf) {
+        [1, -1].forEach(function (sign) {
+          // keep the control points inside the gap so the curve cannot swing back into either box
+          var k = Math.max(12, Math.min(240, dist * kf, (dist - 4) / 2));
+          var bow = bowBase * sign;
+          var c1 = { x: a.x + a.dx * k + tx * bow, y: a.y + a.dy * k + ty * bow };
+          var c2 = { x: b.x + b.dx * k + tx * bow, y: b.y + b.dy * k + ty * bow };
+          var pts = [];
+          for (var i = 0; i <= 18; i++) pts.push(cubicAt(a, c1, c2, b, i / 18));
+          var bad = hits(pts, others, 7) * 1000 + hits(pts, [A, B], 1) * 500;
+          consider('M' + round(a.x) + ' ' + round(a.y) +
+            ' C' + round(c1.x) + ' ' + round(c1.y) +
+            ' ' + round(c2.x) + ' ' + round(c2.y) +
+            ' ' + round(b.x) + ' ' + round(b.y), bad + dist * 0.5 + Math.abs(bow) * 0.2, bad);
+        });
+      });
+    });
+    if (best && best.bad > 0) {
+      var all = others.concat([A, B]);
+      var right = Math.max.apply(null, all.map(function (r) { return r.x + r.w; })) + 26;
+      var left = Math.min.apply(null, all.map(function (r) { return r.x; })) - 26;
+      var top = Math.min.apply(null, all.map(function (r) { return r.y; })) - 26;
+      var bottom = Math.max.apply(null, all.map(function (r) { return r.y + r.h; })) + 26;
+      [{ side: 'r', x: right }, { side: 'l', x: left }, { side: 'b', y: bottom }, { side: 't', y: top }].forEach(function (ch) {
+        var a = anchorOf(A, ch.side, EDGE_GAP), b = anchorOf(B, ch.side, EDGE_GAP);
+        var mid1, mid2;
+        if (ch.x != null) { mid1 = { x: ch.x, y: a.y }; mid2 = { x: ch.x, y: b.y }; }
+        else { mid1 = { x: a.x, y: ch.y }; mid2 = { x: b.x, y: ch.y }; }
+        var poly = [a, mid1, mid2, b];
+        var built = polylinePath(poly, 22);
+        var bad = hits(built.samples, others, 7) * 1000;
+        var len = 0;
+        for (var i = 1; i < poly.length; i++) len += Math.hypot(poly[i].x - poly[i - 1].x, poly[i].y - poly[i - 1].y);
+        consider(built.d, bad + len * 0.6, bad);
+      });
+    }
+    return best ? best.d : '';
+  }
+
+  function markerFor(color) {    var key = String(color).replace(/[^A-Za-z0-9]/g, '');
+    if (markerIds[key]) return markerIds[key];
+    var id = 'hyt-arrow-' + key;
+    var marker = document.createElementNS(NS, 'marker');
+    marker.setAttribute('id', id);
+    marker.setAttribute('viewBox', '0 0 12 12');
+    marker.setAttribute('refX', '11');
+    marker.setAttribute('refY', '6');
+    marker.setAttribute('markerWidth', '14');
+    marker.setAttribute('markerHeight', '14');
+    marker.setAttribute('markerUnits', 'userSpaceOnUse');
+    marker.setAttribute('orient', 'auto-start-reverse');
+    var head = document.createElementNS(NS, 'path');
+    head.setAttribute('d', 'M1 1 L11 6 L1 11 z');
+    head.setAttribute('fill', color);
+    marker.appendChild(head);
+    el.defs.appendChild(marker);
+    markerIds[key] = id;
+    return id;
+  }
+
+  function edgeLabel(edge) {
+    var from = itemFor(edge.from), to = itemFor(edge.to);
+    return 'Arrow from ' + (from ? from.title : 'a removed box') + ' to ' + (to ? to.title : 'a removed box');
+  }
+
+  function syncEdges() {
+    var seen = {};
+    state.edges.forEach(function (edge) {
+      var from = itemFor(edge.from), to = itemFor(edge.to);
+      if (!from || !to) return;
+      seen[edge.id] = 1;
+      var color = colorOf(from);
+      var rec = edgeEls[edge.id];
+      if (!rec) {
+        var g = document.createElementNS(NS, 'g');
+        g.setAttribute('class', 'hyt-edge');
+        g.setAttribute('data-edge', edge.id);
+        var hit = document.createElementNS(NS, 'path');
+        hit.setAttribute('class', 'hyt-edge-hit');
+        hit.setAttribute('tabindex', '0');
+        hit.setAttribute('role', 'button');
+        var line = document.createElementNS(NS, 'path');
+        line.setAttribute('class', 'hyt-edge-line');
+        g.appendChild(hit);
+        g.appendChild(line);
+        el.edgeLayer.appendChild(g);
+        rec = { g: g, hit: hit, line: line };
+        edgeEls[edge.id] = rec;
+        (function (edgeId) {
+          hit.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            removeEdge(edgeId, true);
+          });
+          hit.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Delete' || ev.key === 'Backspace' || ev.key === 'Enter') {
+              ev.preventDefault();
+              ev.stopPropagation();
+              removeEdge(edgeId, true);
+            }
+          });
+          g.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
+        })(edge.id);
+      }
+      var pair = anchorPair(from, to);
+      var d = (fastEdges ? '' : routeEdge(from.id, to.id)) || curvePath(pair.a, pair.b);
+      rec.hit.setAttribute('d', d);
+      rec.line.setAttribute('d', d);
+      rec.line.setAttribute('stroke', color);
+      rec.line.setAttribute('marker-end', 'url(#' + markerFor(color) + ')');
+      rec.hit.setAttribute('aria-label', edgeLabel(edge) + '. Delete removes it.');
+    });
+    Object.keys(edgeEls).forEach(function (id) {
+      if (!seen[id]) { edgeEls[id].g.remove(); delete edgeEls[id]; }
+    });
+    syncHitWidth();
+  }
+
+  function hasEdge(from, to) {
+    return state.edges.some(function (e) { return e.from === from && e.to === to; });
+  }
+
+  function addEdge(from, to, quiet) {
+    if (!from || !to || from === to) return false;
+    if (!itemFor(from) || !itemFor(to)) return false;
+    if (hasEdge(from, to)) {
+      if (!quiet) announce('Those two boxes are already joined.');
+      return false;
+    }
+    pushUndo();
+    state.edges.push({ id: newEdgeId(), from: from, to: to });
+    save();
+    syncEdges();
+    if (!quiet) {
+      var a = itemFor(from), b = itemFor(to);
+      announce('Arrow added: ' + a.title + ' to ' + b.title + '.', 'Undo', undo);
+    }
+    return true;
+  }
+
+  function removeEdge(id, askUndo) {
+    var idx = state.edges.map(function (e) { return e.id; }).indexOf(id);
+    if (idx < 0) return;
+    var label = edgeLabel(state.edges[idx]);
+    pushUndo();
+    state.edges.splice(idx, 1);
+    save();
+    syncEdges();
+    announce(label.replace('Arrow from', 'Arrow removed:') + '.', askUndo ? 'Undo' : '', askUndo ? undo : null);
+  }
+
+  function removeNode(id) {
+    var item = itemFor(id);
+    pushUndo();
+    state.ids = state.ids.filter(function (x) { return x !== id; });
+    delete state.pos[id]; delete state.notes[id]; delete state.custom[id];
+    state.edges = state.edges.filter(function (e) { return e.from !== id && e.to !== id; });
+    if (connectFrom === id) cancelConnect(true);
+    save(); render();
+    announce('Removed ' + (item ? item.title : 'the box') + '.', 'Undo', undo);
+  }
+
+  /* ── view: pan and zoom ──────────────────────────────────────────────────── */
+
+  function applyView() {
+    if (el.world) {
+      el.world.style.transform = 'translate(' + state.view.x + 'px,' + state.view.y + 'px) scale(' + state.view.k + ')';
+    }
+    if (el.cv) {
+      el.cv.style.backgroundSize = (22 * state.view.k) + 'px ' + (22 * state.view.k) + 'px';
+      el.cv.style.backgroundPosition = state.view.x + 'px ' + state.view.y + 'px';
+    }
+    var level = document.getElementById('hyt-zoom-level');
+    if (level) level.textContent = Math.round(state.view.k * 100) + '%';
+    syncHitWidth();
+  }
+
+  /* the arrow's click/tap target keeps a constant size on screen, so it stays
+     easy to hit on a phone even when the canvas is zoomed out */
+  function syncHitWidth() {
+    var w = 26 / state.view.k;
+    Object.keys(edgeEls).forEach(function (id) { edgeEls[id].hit.setAttribute('stroke-width', w); });
+  }
+
+  function zoomAt(factor, clientX, clientY) {
+    if (!el.cv) return;
+    var rect = el.cv.getBoundingClientRect();
+    var k2 = clampK(state.view.k * factor);
+    if (k2 === state.view.k) return;
+    var sx = (clientX == null ? rect.width / 2 : clientX - rect.left);
+    var sy = (clientY == null ? rect.height / 2 : clientY - rect.top);
+    state.view.x = sx - (sx - state.view.x) * (k2 / state.view.k);
+    state.view.y = sy - (sy - state.view.y) * (k2 / state.view.k);
+    state.view.k = k2;
+    applyView();
+    save({ localOnly: false });
+  }
+
+  function fitView(opts) {
+    if (!el.cv) return;
+    var b = bounds();
+    var rect = el.cv.getBoundingClientRect();
+    var pad = 28;
+    var k = Math.min((rect.width - pad * 2) / b.w, (rect.height - pad * 2) / b.h, 1);
+    if (opts && opts.minK) k = Math.max(k, opts.minK);
+    state.view.k = clampK(k);
+    var k2 = state.view.k;
+    var fitsX = b.w * k2 <= rect.width - pad * 2;
+    var fitsY = b.h * k2 <= rect.height - pad * 2;
+    state.view.x = pad - b.x * k2 + (fitsX ? (rect.width - pad * 2 - b.w * k2) / 2 : 0);
+    state.view.y = pad - b.y * k2 + (fitsY ? (rect.height - pad * 2 - b.h * k2) / 2 : 0);
+    applyView();
+    save();
+  }
+
+  function resetLayout() {
+    pushUndo();
+    state.pos = {};
+    render();
+    ensurePositions();
+    items().forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
+    syncEdges();
+    fitView();
+    save();
+    announce('Layout reset to the default arrangement.', 'Undo', undo);
+  }
+
+  /* the boxes must be reachable when the page is opened on a narrower screen
+     than the one the view was saved on: fit only when they do not fit */
+  function contentFits() {
+    if (!el.cv) return true;
+    var b = bounds();
+    var rect = el.cv.getBoundingClientRect();
+    var left = state.view.x + b.x * state.view.k;
+    var top = state.view.y + b.y * state.view.k;
+    return left >= -2 && top >= -2 &&
+      left + b.w * state.view.k <= rect.width + 2 &&
+      top + b.h * state.view.k <= rect.height + 2;
+  }
+
+  function ensureVisibleView() {
+    if (!el.cv || !items().length) return;
+    if (contentFits()) return;
+    // a roadmap laid out on a desktop is wider than a phone screen: shrink to fit
+    // but not below a readable size, and let him pan for the rest
+    fitView({ minK: 0.62 });
+  }
+
+  /* ── pointer interaction: pan, pinch, node drag, arrow drawing ───────────── */
+
+  function worldPoint(clientX, clientY) {
+    var rect = el.cv.getBoundingClientRect();
+    return {
+      x: (clientX - rect.left - state.view.x) / state.view.k,
+      y: (clientY - rect.top - state.view.y) / state.view.k
+    };
+  }
+
+  function wireViewport(cv) {
+    cv.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('.hyt-cnode')) return;
+      if (e.target.closest('.hyt-edge-hit')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
+      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (Object.keys(pointers).length >= 2) { beginPinch(); return; }
+      pan = { id: e.pointerId, x: e.clientX, y: e.clientY, vx: state.view.x, vy: state.view.y, moved: false };
+      cv.classList.add('panning');
+      try { cv.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
+      e.preventDefault();
+    });
+
+    cv.addEventListener('pointermove', function (e) {
+      if (pointers[e.pointerId]) { pointers[e.pointerId].x = e.clientX; pointers[e.pointerId].y = e.clientY; }
+      if (pinch && Object.keys(pointers).length >= 2) { movePinch(); e.preventDefault(); return; }
+      if (!pan || pan.id !== e.pointerId) return;
+      var dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) pan.moved = true;
+      state.view.x = pan.vx + dx;
+      state.view.y = pan.vy + dy;
+      applyView();
+    });
+
+    function endPointer(e) {
+      delete pointers[e.pointerId];
+      if (pinch && Object.keys(pointers).length < 2) { pinch = null; save(); }
+      if (pan && pan.id === e.pointerId) {
+        if (pan.moved) save();
+        pan = null;
+        cv.classList.remove('panning');
+      }
+    }
+    cv.addEventListener('pointerup', endPointer);
+    cv.addEventListener('pointercancel', endPointer);
+    cv.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX, e.clientY);
+    }, { passive: false });
+    cv.addEventListener('dblclick', function (e) {
+      if (e.target.closest('.hyt-cnode') || e.target.closest('.hyt-edge-hit')) return;
+      zoomAt(1.25, e.clientX, e.clientY);
+    });
+  }
+
+  function beginPinch() {
+    var ids = Object.keys(pointers);
+    if (ids.length < 2) return;
+    var p1 = pointers[ids[0]], p2 = pointers[ids[1]];
+    var rect = el.cv.getBoundingClientRect();
+    pinch = {
+      dist: Math.hypot(p1.x - p2.x, p1.y - p2.y) || 1,
+      k: state.view.k,
+      mid: { x: (p1.x + p2.x) / 2 - rect.left, y: (p1.y + p2.y) / 2 - rect.top },
+      view: { x: state.view.x, y: state.view.y }
+    };
+    pan = null;
+    el.cv.classList.remove('panning');
+  }
+
+  function movePinch() {
+    var ids = Object.keys(pointers);
+    if (ids.length < 2 || !pinch) return;
+    var p1 = pointers[ids[0]], p2 = pointers[ids[1]];
+    var rect = el.cv.getBoundingClientRect();
+    var dist = Math.hypot(p1.x - p2.x, p1.y - p2.y) || 1;
+    var k2 = clampK(pinch.k * (dist / pinch.dist));
+    var mid = { x: (p1.x + p2.x) / 2 - rect.left, y: (p1.y + p2.y) / 2 - rect.top };
+    state.view.k = k2;
+    state.view.x = mid.x - (pinch.mid.x - pinch.view.x) * (k2 / pinch.k);
+    state.view.y = mid.y - (pinch.mid.y - pinch.view.y) * (k2 / pinch.k);
+    applyView();
+  }
+
+  var lastUndoAt = 0;
+  function pushUndoThrottled() {
+    var now = Date.now();
+    if (now - lastUndoAt < 800) return;
+    lastUndoAt = now;
+    pushUndo();
+  }
+
+  function wireNode(node) {
+    var id = node.getAttribute('data-id');
+
+    // Grab the box anywhere except its own action buttons: the title is a link, so
+    // a drag from it moves the box and a plain click still opens the course. No
+    // pointer capture here: capture would retarget the click and eat that link.
+    node.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('.hyt-node-actions')) return;
+      var p = state.pos[id];
+      if (!p) return;
+      drag = { id: e.pointerId, node: node, sx: e.clientX, sy: e.clientY, x0: p.x, y0: p.y, moved: false };
+      try { node.focus({ preventScroll: true }); } catch (err) { node.focus(); }
+      document.addEventListener('pointermove', onDragMove);
+      document.addEventListener('pointerup', endDrag);
+      document.addEventListener('pointercancel', endDrag);
+      e.stopPropagation();
+    });
+
+    // a step box opens its own courses in place: no new boxes, just the list
+    node.addEventListener('click', function (e) {
+      if (suppressClick) return;
+      var c = itemFor(id);
+      if (!c || !c.step) return;
+      if (e.target.closest('a') || e.target.closest('.hyt-node-actions')) return;
+      e.preventDefault();
+      var wasH = measure(id).h;
+      openSteps[id] = !openSteps[id];
+      render();
+      if (pushDownAfter(id, wasH)) {
+        items().forEach(function (x) { placeNode(nodeEls[x.id], x.id); });
+        syncEdges();
+        save();
+      }
+      // an opened box is taller than the closed one: keep the whole chain in view
+      if (window.innerWidth <= 720) {
+        // a phone keeps 1:1 and gets a taller canvas instead of a smaller one
+        sizeCanvas();
+        phoneView();
+      } else if (!contentFits()) {
+        fitView({ minK: 0.5 });
+      }
+      applyView();
+    });
+
+    function onDragMove(e) {
+      if (!drag || drag.id !== e.pointerId) return;
+      var dx = (e.clientX - drag.sx) / state.view.k;
+      var dy = (e.clientY - drag.sy) / state.view.k;
+      if (!drag.moved && (Math.abs(dx) > 2 || Math.abs(dy) > 2)) {
+        drag.moved = true;
+        fastEdges = true;
+        node.classList.add('dragging');
+        pushUndoThrottled();
+      }
+      if (!drag.moved) return;
+      var p = state.pos[id];
+      if (!p) return;
+      p.x = Math.max(0, drag.x0 + dx);
+      p.y = Math.max(0, drag.y0 + dy);
+      placeNode(node, id);
+      syncEdges();
+      e.preventDefault();
+    }
+
+    function endDrag(e) {
+      if (!drag || drag.id !== e.pointerId) return;
+      var moved = drag.moved;
+      drag = null;
+      node.classList.remove('dragging');
+      document.removeEventListener('pointermove', onDragMove);
+      document.removeEventListener('pointerup', endDrag);
+      document.removeEventListener('pointercancel', endDrag);
+      if (moved) {
+        fastEdges = false;
+        syncEdges();
+        settleDrop(id);
+        suppressClick = true;
+        setTimeout(function () { suppressClick = false; }, 0);
+        save();
+        var item = itemFor(id);
+        announce('Moved ' + (item ? item.title : 'the box') + '.');
+      }
+    }
+    node.addEventListener('click', function (e) {
+      if (!suppressClick) return;
+      e.preventDefault();
+      e.stopPropagation();
+      suppressClick = false;
+    }, true);
+
+    node.addEventListener('keydown', function (e) {
+      if (e.target !== node) return;
+      var step = e.shiftKey ? 40 : 10;
+      var p = state.pos[id];
+      var handled = true;
+      if (!p) return;
+      switch (e.key) {
+        case 'ArrowLeft': pushUndoThrottled(); p.x = Math.max(0, p.x - step); break;
+        case 'ArrowRight': pushUndoThrottled(); p.x += step; break;
+        case 'ArrowUp': pushUndoThrottled(); p.y = Math.max(0, p.y - step); break;
+        case 'ArrowDown': pushUndoThrottled(); p.y += step; break;
+        case 'c': case 'C': connectKey(id); return;
+        case 'Enter': case ' ':
+          if (connectFrom && connectFrom !== id) { addEdge(connectFrom, id); cancelConnect(true); }
+          return;
+        case 'Escape':
+          if (connectFrom) cancelConnect(); else handled = false;
+          break;
+        case 'Delete': case 'Backspace':
+          if (connectFrom) cancelConnect(); else handled = false;
+          break;
+        default: handled = false;
+      }
+      if (!handled) return;
+      e.preventDefault();
+      e.stopPropagation();
+      placeNode(node, id);
+      syncEdges();
+      save();
+    });
+
+    var port = node.querySelector('.hyt-port');
+    port.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      beginLink(id, e, port);
+    });
+    port.addEventListener('click', function (e) {
+      if (e.detail === 0) { e.preventDefault(); e.stopPropagation(); connectKey(id); }
+    });
+  }
+
+  function beginLink(fromId, e, port) {
+    if (!itemFor(fromId)) return;
+    var temp = document.createElementNS(NS, 'path');
+    temp.setAttribute('class', 'hyt-edge-line hyt-edge-temp');
+    temp.setAttribute('stroke', colorOf(itemFor(fromId)));
+    el.edgeLayer.appendChild(temp);
+    link = { from: fromId, id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, temp: temp, target: null };
+    el.cv.classList.add('linking');
+    try { port.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
+    document.addEventListener('pointermove', onLinkMove);
+    document.addEventListener('pointerup', onLinkUp);
+    document.addEventListener('pointercancel', cancelLink);
+    var m = measure(fromId), p = state.pos[fromId];
+    link.anchor = { x: p.x + m.w, y: p.y + m.h / 2 };
+    temp.setAttribute('d', curvePath(link.anchor, worldPoint(e.clientX, e.clientY)));
+    announce('Drawing an arrow from ' + itemFor(fromId).title + '. Drop it on another box.');
+  }
+
+  function onLinkMove(e) {
+    if (!link) return;
+    if (!link.moved && (Math.abs(e.clientX - link.sx) > 3 || Math.abs(e.clientY - link.sy) > 3)) link.moved = true;
+    var wp = worldPoint(e.clientX, e.clientY);
+    link.temp.setAttribute('d', curvePath(link.anchor, wp));
+    var hit = document.elementFromPoint(e.clientX, e.clientY);
+    var node = hit ? hit.closest('.hyt-cnode') : null;
+    var targetId = node && node.getAttribute('data-id') !== link.from ? node.getAttribute('data-id') : null;
+    if (link.target && link.target !== targetId) {
+      var prev = nodeEls[link.target];
+      if (prev) prev.classList.remove('drop-target');
+    }
+    if (targetId) {
+      var next = nodeEls[targetId];
+      if (next) next.classList.add('drop-target');
+    }
+    link.target = targetId;
+    e.preventDefault();
+  }
+
+  function onLinkUp(e) {
+    if (!link) return;
+    var from = link.from, moved = link.moved;
+    var hit = document.elementFromPoint(e.clientX, e.clientY);
+    var node = hit ? hit.closest('.hyt-cnode') : null;
+    var targetId = node ? node.getAttribute('data-id') : null;
+    var ok = false;
+    if (targetId && targetId !== from) ok = addEdge(from, targetId);
+    cleanupLink();
+    if (!ok && !moved) connectKey(from);
+    else if (!ok && moved) announce('Arrow cancelled. Drop the dot on another box to join them.');
+  }
+
+  function cancelLink() {
+    cleanupLink();
+    announce('Arrow cancelled.');
+  }
+
+  function cleanupLink() {
+    if (!link) return;
+    if (link.temp) link.temp.remove();
+    if (link.target && nodeEls[link.target]) nodeEls[link.target].classList.remove('drop-target');
+    if (el.cv) el.cv.classList.remove('linking');
+    document.removeEventListener('pointermove', onLinkMove);
+    document.removeEventListener('pointerup', onLinkUp);
+    document.removeEventListener('pointercancel', cancelLink);
+    link = null;
+  }
+
+  function connectKey(id) {
+    if (connectFrom === id) { cancelConnect(); return; }
+    if (connectFrom) {
+      var from = connectFrom;
+      cancelConnect(true);
+      addEdge(from, id);
+      return;
+    }
+    connectFrom = id;
+    if (nodeEls[id]) nodeEls[id].classList.add('connecting');
+    var item = itemFor(id);
+    announce('Connecting from ' + (item ? item.title : 'the box') + '. Tab to another box and press C to finish, or Escape to cancel.');
+  }
+
+  function cancelConnect(quiet) {
+    if (connectFrom && nodeEls[connectFrom]) nodeEls[connectFrom].classList.remove('connecting');
+    connectFrom = null;
+    if (!quiet) announce('Connection cancelled.');
+  }
+
+  /* ── the two flow layouts he already had: vertical tree, horizontal chain ── */
+
+  function cardHtml(c) {
+    var current = !c.own && c.track === state.track;
+    return '<article class="hyt-node' + (c.step ? ' step' : '') + (current ? ' current' : '') + (c.own ? ' own' : '') +
+      '" style="--lane-color:' + colorOf(c) + '">' + bodyHtml(c) + '</article>';
+  }
+
+  function emptyHtml() {
+    return '<div class="hyt-graph-empty"><p>No boxes yet. Pick a block from the rail above, search a course, or add a box of your own.</p></div>';
+  }
+
+  function groupTracks(list) {
+    var order = [], groups = {};
+    list.forEach(function (c) {
+      var t = c.track || 'other';
+      if (!groups[t]) { groups[t] = []; order.push(t); }
+      groups[t].push(c);
+    });
+    return { order: order, groups: groups };
+  }
+
+  function treeHtml(list) {
+    var g = groupTracks(list);
+    var rootTrack = g.groups[state.track] ? state.track : g.order[0];
+    var root = g.groups[rootTrack][0];
+    var branches = [];
+    g.groups[rootTrack].slice(1).forEach(function (c) { branches.push({ track: rootTrack, list: [c], current: true }); });
+    g.order.forEach(function (t) {
+      if (t !== rootTrack) branches.push({ track: t, list: g.groups[t], current: t === state.track });
+    });
+    if (!branches.length) branches.push({ track: rootTrack, list: [root], current: true });
+
+    function column(b) {
+      var color = colorFor(b.track, b.current);
+      var head = b.list[0], rest = b.list.slice(1);
+      return '<div class="hyt-tcol" style="--lane-color:' + color + '">' +
+        '<span class="hyt-tdrop" aria-hidden="true"></span>' +
+        '<div class="hyt-tbranch-head">' + cardHtml(head) + '</div>' +
+        rest.map(function (c) {
+          return '<span class="hyt-tlink" aria-hidden="true"></span><div class="hyt-tbranch-child">' + cardHtml(c) + '</div>';
+        }).join('') +
+        '</div>';
+    }
+
+    return '<div class="hyt-tree">' +
+      '<div class="hyt-troot">' + cardHtml(root) + '</div>' +
+      '<div class="hyt-tbus" aria-hidden="true"></div>' +
+      '<div class="hyt-tbranches' + (branches.length === 1 ? ' is-single' : '') + '">' +
+      branches.map(column).join('') + '</div></div>';
+  }
+
+  function chainHtml(list) {
+    var html = '<div class="hyt-chain">';
+    list.forEach(function (c, i) {
+      var color = colorOf(c);
+      if (i) {
+        html += '<span class="hyt-link" aria-hidden="true"><svg width="30" height="12" viewBox="0 0 30 12">' +
+          '<path d="M0 6h22" stroke="' + color + '" stroke-width="1.6"/>' +
+          '<path d="M22 1.5 29 6l-7 4.5z" fill="' + color + '"/></svg></span>';
+      }
+      html += cardHtml(c);
+    });
+    return html + '</div>';
+  }
+
+  /* Keep the tree's horizontal bus inside the branch span instead of the full panel width. */
+  function tidyTree() {
+    var tree = document.querySelector('.hyt-tree');
+    if (!tree) return;
+    var bus = tree.querySelector('.hyt-tbus');
+    if (!bus) return;
+    var drops = tree.querySelectorAll('.hyt-tdrop');
+    if (!drops.length) { bus.style.width = '0px'; return; }
+    var tb = tree.getBoundingClientRect();
+    var xs = [].map.call(drops, function (d) {
+      var r = d.getBoundingClientRect();
+      return r.left + r.width / 2 - tb.left;
+    });
+    var lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs);
+    bus.style.alignSelf = 'flex-start';
+    bus.style.marginLeft = Math.round(lo) + 'px';
+    bus.style.width = Math.max(0, Math.round(hi - lo)) + 'px';
+  }
+
+  function renderFlow(host, list) {
+    el.cv = null;
+    host.style.minHeight = '0px';
+    host.innerHTML = list.length ? (state.layout === 'tree' ? treeHtml(list) : chainHtml(list)) : emptyHtml();
+    wireNodeActions(host);
+    tidyTree();
+  }
+
+  /* ── render ─────────────────────────────────────────────────────────────── */
+
+  function render() {
+    var host = document.getElementById('hyt-graph');
+    if (!host) return;
+    syncLayoutButtons();
+    renderRail();
+    var list = items();
+    if (list.length !== state.ids.length) state.ids = list.map(function (c) { return c.id; });
+    if (state.layout !== 'canvas') { renderFlow(host, list); syncControls(); return; }
+    host.style.minHeight = '';
+    if (!list.length) {
+      host.innerHTML = emptyHtml();
+      el.cv = null;
+      syncControls();
+      return;
+    }
+    ensureCanvas(host);
+    sizeCanvas();
+    syncNodes();
+    ensurePositions();
+    list.forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
+    syncEdges();
+    applyView();
+    syncControls();
+  }
+
+  function syncLayoutButtons() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-layout]'), function (b) {
+      var on = b.getAttribute('data-layout') === state.layout;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function syncControls() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-canvas-only]'), function (n) {
+      n.hidden = state.layout !== 'canvas';
+    });
+    syncLayoutButtons();
+  }
+
+  /* ── add, remove, templates, own boxes, search, drop ─────────────────────── */
+
+  function add(id, at) {
+    if (!id || state.ids.indexOf(id) >= 0) return;
+    var c = byId(id);
+    if (!c) return;
+    pushUndo();
+    state.ids.push(id);
+    state.pos[id] = at || freeSpot();
+    if (!state.track) state.track = c.track;
+    save(); render();
+    announce('Added ' + c.title + '.');
+  }
+
+  function addOwn(label, url, layer) {
+    var clean = String(label || '').trim();
+    if (!clean) return null;
+    var id = 'own-' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36);
+    pushUndo();
+    state.custom[id] = { label: clean.slice(0, 90), url: String(url || '').trim(), layer: layer || 1 };
+    state.ids.push(id);
+    state.pos[id] = freeSpot();
+    if (!state.track) state.track = 'layer-' + (layer || 1);
+    save(); render();
+    return id;
+  }
+
+  var SEED_CAP = 15;
+
+  function seedTrack(track) {
+    var L = ladderForTrack(track);
+    state.track = track;
+    state.notes = {};
+    state.custom = {};
+    state.pos = {};
+    state.edges = [];
+    openSteps = {};
+    openRail = null;
+    if (!L) {
+      var picks = CATALOG.filter(function (c) { return c.track === track; }).slice(0, 4);
+      state.ids = picks.map(function (c) { return c.id; });
+      state.layers = 1;
+      save({ localOnly: true });
+      return;
+    }
+    var layers = L.layers.slice(0, SEED_CAP);
+    state.ids = layers.map(function (l) { return 'step:' + L.id + ':' + l.n; });
+    state.layers = layers.length;
+    for (var i = 1; i < layers.length; i++) {
+      state.edges.push({
+        id: newEdgeId(), chain: true,
+        from: 'step:' + L.id + ':' + layers[i - 1].n,
+        to: 'step:' + L.id + ':' + layers[i].n
+      });
+    }
+    save({ localOnly: true });
+  }
+
+  function addStep(id, at) {
+    if (state.ids.indexOf(id) >= 0) { announce('That block is already on the canvas.'); return; }
+    var item = itemFor(id);
+    if (!item) return;
+    pushUndo();
+    state.ids.push(id);
+    state.pos[id] = at || freeSpot();
+    state.layers = Math.max(state.layers, item.layers || 1);
+    save(); render();
+    announce('Added step ' + item.layer + ', ' + item.title + '.');
+  }
+
+  function renderRail() {
+    var host = document.getElementById('hyt-rail-list');
+    var panel = document.getElementById('hyt-rail-courses');
+    if (!host) return;
+    var L = ladderForTrack(state.track);
+    if (!L) {
+      host.innerHTML = '<p class="hyt-rail-hint">No ready-made blocks for this track yet. Search a course above to add boxes.</p>';
+      if (panel) { panel.hidden = true; panel.innerHTML = ''; }
+      return;
+    }
+    host.innerHTML = L.layers.map(function (l) {
+      var id = 'step:' + L.id + ':' + l.n;
+      var on = state.ids.indexOf(id) >= 0;
+      var hits = layerMatches(L.id, l);
+      var open = openRail === l.n;
+      return '<div class="hyt-rail-card' + (on ? ' is-on' : '') + '">' +
+        '<button type="button" class="hyt-rail-pick" draggable="true" data-step="' + esc(id) + '" aria-label="Add step ' + l.n + ', ' + esc(l.name) + ', ' + hits.length + ' matches">' +
+          '<span class="hyt-rail-step">Step ' + l.n + '</span><b>' + esc(l.name) + '</b>' +
+          '<span class="hyt-rail-meta">' + hits.length + (hits.length === 1 ? ' match' : ' matches') + (on ? ' \u00b7 on canvas' : '') + '</span>' +
+        '</button>' +
+        '<button type="button" class="hyt-rail-expand" data-rail-layer="' + l.n + '" aria-expanded="' + (open ? 'true' : 'false') + '">' + (open ? 'Hide courses' : 'Show courses') + '</button>' +
+      '</div>';
+    }).join('');
+
+    if (panel) {
+      var layer = null;
+      L.layers.forEach(function (l) { if (l.n === openRail) layer = l; });
+      if (!layer) { panel.hidden = true; panel.innerHTML = ''; }
+      else {
+        var hits = layerMatches(L.id, layer);
+        panel.hidden = false;
+        panel.innerHTML = hits.slice(0, 60).map(function (k) {
+          return '<button type="button" class="hyt-rail-course" draggable="true" data-course="' + esc(k.id) + '" title="Drag onto the canvas, or click to add this box">' + esc(k.title) +
+            (k.provider ? '<span>\u00b7 ' + esc(k.provider) + '</span>' : '') + '</button>';
+        }).join('') + (hits.length > 60 ? '<p class="hyt-rail-more">' + (hits.length - 60) + ' more in this step</p>' : '');
+      }
+    }
+
+    Array.prototype.forEach.call(host.querySelectorAll('[data-step]'), function (b) {
+      b.addEventListener('click', function () { addStep(b.getAttribute('data-step')); });
+      b.addEventListener('dragstart', function (e) {
+        try { e.dataTransfer.setData('text/hyt-node', b.getAttribute('data-step')); } catch (err) { /* drag still starts */ }
+        e.dataTransfer.effectAllowed = 'copy';
+      });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-rail-layer]'), function (b) {
+      b.addEventListener('click', function () {
+        var n = Number(b.getAttribute('data-rail-layer'));
+        openRail = openRail === n ? null : n;
+        renderRail();
+      });
+    });
+    if (panel) Array.prototype.forEach.call(panel.querySelectorAll('[data-course]'), function (b) {
+      b.addEventListener('click', function () { add(b.getAttribute('data-course')); });
+      b.addEventListener('dragstart', function (e) {
+        try { e.dataTransfer.setData('text/hyt-course', b.getAttribute('data-course')); } catch (err) { /* drag still starts */ }
+        e.dataTransfer.effectAllowed = 'copy';
+      });
+    });
+  }
+
+  function syncTrackSelect() {
+    var sel = document.getElementById('hyt-rm-track');
+    if (!sel) return;
+    var tracks = Object.keys(CATALOG.reduce(function (m, c) { m[c.track] = 1; return m; }, {})).sort();
+    if (state.track && tracks.indexOf(state.track) < 0) tracks.unshift(state.track);
+    sel.innerHTML = tracks.map(function (t) {
+      return '<option value="' + esc(t) + '"' + (t === state.track ? ' selected' : '') + '>' + esc(t.replace(/-/g, ' ')) + '</option>';
+    }).join('');
+    sel.value = state.track;
+  }
+
+  function changeTrack(next) {
+    if (!next || next === state.track) return;
+    save();
+    var had = !!readJson(storeKey(next));
+    load(next);
+    state.track = next;
+    if (!had && !state.ids.length) seedTrack(next);
+    render(); syncTrackSelect(); syncControls();
+    if (!had && ladderForTrack(next)) { stackChain(); freshView(); }
+    else if (!had) fitView();
+    announce('Track: ' + next.replace(/-/g, ' ') + '.');
+  }
+
+  function ownLayerOptions() {
+    var sel = document.getElementById('hyt-own-layer');
+    if (!sel) return;
+    var cur = Number(sel.value) || 1;
+    var html = '';
+    for (var i = 1; i <= state.layers; i++) html += '<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>Layer ' + i + '</option>';
+    sel.innerHTML = html;
+    if (Number(sel.value) > state.layers) sel.value = String(state.layers);
+  }
+
+  function wireOwn() {
+    var label = document.getElementById('hyt-own-label');
+    var url = document.getElementById('hyt-own-url');
+    var layer = document.getElementById('hyt-own-layer');
+    var addBtn = document.getElementById('hyt-own-add');
+    var addLayer = document.getElementById('hyt-own-add-layer');
+    if (!addBtn) return;
+    ownLayerOptions();
+    function submit() {
+      var id = addOwn(label.value, url.value, Number(layer.value) || 1);
+      if (id) {
+        label.value = ''; url.value = '';
+        announce('Box added. Drag it anywhere, or drag its dot onto another box to join them.');
+      } else {
+        announce('Type a label for the box first.');
+      }
+    }
+    addBtn.addEventListener('click', submit);
+    [label, url].forEach(function (input) {
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+    });
+    if (addLayer) addLayer.addEventListener('click', function () {
+      state.layers += 1;
+      save(); ownLayerOptions();
+      if (layer) layer.value = String(state.layers);
+      announce('Layer ' + state.layers + ' added. Boxes in a layer are grouped together in the tree and chain layouts.');
+      render();
+    });
+  }
+
+  function wireSearch() {
+    var q = document.getElementById('hyt-rm-q');
+    var box = document.getElementById('hyt-rm-results');
+    if (!q || !box) return;
+    q.addEventListener('input', function () {
+      var term = q.value.trim().toLowerCase();
+      if (term.length < 2) { box.hidden = true; return; }
+      var hits = CATALOG.filter(function (c) {
+        return (c.title || '').toLowerCase().indexOf(term) >= 0 || (c.provider || '').toLowerCase().indexOf(term) >= 0;
+      }).slice(0, 8);
+      box.innerHTML = hits.length ? hits.map(function (c) {
+        return '<button type="button" class="hyt-rm-hit" data-add="' + esc(c.id) + '"><b>' + esc(c.title) +
+          '</b><span>' + esc(c.provider) + ' &middot; ' + esc((c.track || '').replace(/-/g, ' ')) + '</span><em>Add</em></button>';
+      }).join('') : '<p class="hyt-rm-none">No course matches that. Try a shorter word.</p>';
+      box.hidden = false;
+      Array.prototype.forEach.call(box.querySelectorAll('[data-add]'), function (b) {
+        b.addEventListener('click', function () { add(b.getAttribute('data-add')); q.value = ''; box.hidden = true; });
+      });
+    });
+    document.addEventListener('click', function (e) {
+      if (!box.hidden && !box.contains(e.target) && e.target !== q) box.hidden = true;
+    });
+  }
+
+  function wireDrop() {
+    var host = document.getElementById('hyt-graph');
+    if (!host) return;
+    host.addEventListener('dragover', function (e) {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      host.classList.add('dropping');
+    });
+    host.addEventListener('dragleave', function () { host.classList.remove('dropping'); });
+    host.addEventListener('drop', function (e) {
+      e.preventDefault();
+      host.classList.remove('dropping');
+      var id = e.dataTransfer.getData('text/hyt-node') || e.dataTransfer.getData('text/hyt-course') || e.dataTransfer.getData('text/plain');
+      if (!id) return;
+      var at = null;
+      if (state.layout === 'canvas' && el.cv) {
+        var p = worldPoint(e.clientX, e.clientY);
+        at = { x: Math.max(0, p.x - NODE_W / 2), y: Math.max(0, p.y - 60) };
+      }
+      if (id.indexOf('step:') === 0) addStep(id, at); else add(id, at);
+    });
+  }
+
+  /* ── toolbar, boot ──────────────────────────────────────────────────────── */
+
+  function wireToolbar() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-layout]'), function (b) {
+      b.addEventListener('click', function () {
+        var next = b.getAttribute('data-layout');
+        if (next === state.layout) return;
+        state.layout = next;
+        save(); render();
+        if (next === 'canvas') { fitView(); announce('Free canvas. Drag a box to move it, drag its dot onto another box to draw an arrow.'); }
+        else announce(next === 'tree' ? 'Vertical tree layout.' : 'Horizontal chain layout.');
+      });
+    });
+    var zin = document.getElementById('hyt-zoom-in');
+    if (zin) zin.addEventListener('click', function () { zoomAt(1.2); });
+    var zout = document.getElementById('hyt-zoom-out');
+    if (zout) zout.addEventListener('click', function () { zoomAt(1 / 1.2); });
+    var zfit = document.getElementById('hyt-zoom-fit');
+    if (zfit) zfit.addEventListener('click', function () { fitView(); announce('Zoomed to fit every box.'); });
+    var reset = document.getElementById('hyt-reset-layout');
+    if (reset) reset.addEventListener('click', resetLayout);
+
+    var help = document.getElementById('hyt-rm-help');
+    var helpPop = document.getElementById('hyt-rm-help-pop');
+    if (help && helpPop) help.addEventListener('click', function () {
+      var open = helpPop.hasAttribute('hidden');
+      if (open) helpPop.removeAttribute('hidden'); else helpPop.setAttribute('hidden', '');
+      help.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    document.addEventListener('keydown', function (e) {
+      var tag = (e.target && e.target.tagName) || '';
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); undo(); }
+      if (e.key === 'Escape' && connectFrom) cancelConnect();
+    });
+
+    window.addEventListener('beforeunload', function () { save(); });
+
+    var resizeTimer = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { sizeCanvas(); ensureVisibleView(); applyView(); tidyTree(); }, 220);
+    });
+  }
+
+  function fetchCatalog() {
+    if (window.HYT_CATALOG && typeof window.HYT_CATALOG.getCatalogue === 'function') {
+      try {
+        var direct = window.HYT_CATALOG.getCatalogue();
+        if (Array.isArray(direct) && direct.length) return Promise.resolve(direct);
+      } catch (e) { /* fall through to the file */ }
+    }
+    return window.fetch('../data/courses-catalog.json').then(function (r) { return r.json(); }).then(function (data) {
+      return Array.isArray(data) ? data : (data.courses || []);
+    });
+  }
+
+  function fetchLadders() {
+    return window.fetch('../data/track-ladders.json')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
+
+  /* the fresh graph is a vertical chain: each box sits under the one before it,
+     spaced by its real height so the arrow between them stays in the gap */
+  function isStepId(id) { return String(id).indexOf('step:') === 0; }
+
+  // the numeral a box carries is its place in the arrangement, not the authored layer
+  function rankOf(id) {
+    var n = 0;
+    for (var i = 0; i < state.ids.length; i++) {
+      var c = itemFor(state.ids[i]);
+      if (!c || !c.step) continue;
+      n++;
+      if (state.ids[i] === id) return n;
+    }
+    return 0;
+  }
+
+  function stepIds() {
+    return state.ids.filter(function (x) { var c = itemFor(x); return c && c.step; });
+  }
+
+  function rebuildChain() {
+    var steps = stepIds();
+    state.edges = state.edges.filter(function (e) { return !e.chain; });
+    for (var i = 1; i < steps.length; i++) {
+      state.edges.push({ id: newEdgeId(), chain: true, from: steps[i - 1], to: steps[i] });
+    }
+  }
+
+  function restackSteps() {
+    var y = 36, x = 36;
+    stepIds().forEach(function (id) {
+      state.pos[id] = { x: x, y: y };
+      y += measure(id).h + 36;
+      placeNode(nodeEls[id], id);
+    });
+  }
+
+  function boxesOverlap(a, b, m, n) {
+    var g = 10;
+    return a.x < b.x + n.w + g && a.x + m.w + g > b.x && a.y < b.y + n.h + g && a.y + m.h + g > b.y;
+  }
+
+  // a free box may not sit on top of anything either
+  function nudgeFree(id) {
+    var me = measure(id), p = state.pos[id];
+    if (!p) return;
+    for (var guard = 0; guard < 60; guard++) {
+      var hit = null;
+      state.ids.forEach(function (x) {
+        if (hit || x === id) return;
+        var q = state.pos[x];
+        if (!q) return;
+        if (boxesOverlap(p, q, me, measure(x))) hit = { q: q, m: measure(x) };
+      });
+      if (!hit) break;
+      p.x = Math.round(hit.q.x + hit.m.w + 24);
+    }
+    placeNode(nodeEls[id], id);
+  }
+
+  /* A dropped step snaps into the ladder: it takes the slot nearest where it was let
+     go, the boxes it passed move up or down one, and the chain is redrawn in that
+     order. Free placement stays while the pointer is down; this only runs on release. */
+  function settleDrop(id) {
+    var c = itemFor(id);
+    if (!c) return;
+    if (!c.step) { nudgeFree(id); syncEdges(); save(); return; }
+    var order = stepIds();
+    var me = state.pos[id] || { x: 0, y: 0 };
+    var mid = me.y + measure(id).h / 2;
+    var rest = order.filter(function (x) { return x !== id; });
+    var at = 0;
+    rest.forEach(function (x) {
+      var p = state.pos[x] || { x: 0, y: 0 };
+      if (p.y + measure(x).h / 2 < mid) at++;
+    });
+    var next = rest.slice(0, at).concat([id], rest.slice(at));
+    var changed = next.join('|') !== order.join('|');
+    if (changed) {
+      var free = state.ids.filter(function (x) { return next.indexOf(x) < 0; });
+      state.ids = next.concat(free);
+      rebuildChain();
+    }
+    restackSteps();
+    var total = stepIds().length;
+    stepIds().forEach(function (sid) {
+      var node = nodeEls[sid];
+      var item = itemFor(sid);
+      if (!node || !item) return;
+      var r = rankOf(sid);
+      var badge = node.querySelector('.hyt-step-badge');
+      if (badge) badge.textContent = String(r);
+      node.setAttribute('aria-label', item.title + ', ' + r + ' of ' + total +
+        (item.provider ? ', ' + item.provider : '') + ', ' + item.count + ' matching courses');
+    });
+    syncEdges();
+    save();
+    if (changed) announce('Moved ' + c.title + ' to ' + rankOf(id) + ' of ' + total + '.');
+  }
+
+  function stackChain() {
+    var y = 36, x = 36;
+    items().forEach(function (c) {
+      state.pos[c.id] = { x: x, y: y };
+      y += measure(c.id).h + 36;
+    });
+    items().forEach(function (c) { placeNode(nodeEls[c.id], c.id); });
+    syncEdges();
+    save();
+  }
+
+  /* the canvas takes the height that is left in the window, so a seeded graph
+     can be fitted whole without the page scrolling to see it */
+  function sizeCanvas() {
+    if (!el.cv) return;
+    syncNodeW();
+    var top = el.cv.getBoundingClientRect().top + window.scrollY;
+    var avail = window.innerHeight - top - 16;
+    // desktop: a seeded ladder must render at 1:1, not fitted down to fit a short box
+    var minH = window.innerWidth <= 720 ? 380 : 780;
+    el.cv.style.height = Math.round(Math.max(minH, Math.min(840, avail))) + 'px';
+  }
+
+  function freshView() {
+    if (window.innerWidth <= 720) { phoneView(); return; }
+    fitView({ minK: 0.55 });
+  }
+
+  // a phone shows the ladder at full size and scrolls down it rather than shrinking
+  // five boxes into an unreadable thumbnail
+  function phoneView() {
+    if (!el.cv) return;
+    var b = bounds();
+    var rect = el.cv.getBoundingClientRect();
+    var need = Math.round(b.h + 56);
+    if (need > rect.height) {
+      el.cv.style.height = Math.min(1200, need) + 'px';
+      rect = el.cv.getBoundingClientRect();
+    }
+    state.view.k = 1;
+    state.view.x = Math.round((rect.width - b.w) / 2 - b.x);
+    state.view.y = Math.round(28 - b.y);
+    applyView();
+    save();
+  }
+
+  /* a box that just opened its course list covers whatever sat under it: move
+     those boxes down by the growth so nothing is hidden */
+  function pushDownAfter(grownId, oldH) {
+    var grown = rectOfId(grownId);
+    var delta = grown.h - oldH;
+    if (delta <= 0) return false;
+    var oldBottom = grown.y + oldH;
+    var moved = false;
+    items().forEach(function (c) {
+      if (c.id === grownId) return;
+      var r = rectOfId(c.id);
+      if (r.y >= oldBottom - 6 && r.x < grown.x + grown.w && r.x + r.w > grown.x) {
+        state.pos[c.id] = { x: r.x, y: r.y + delta + 24 };
+        moved = true;
+      }
+    });
+    return moved;
+  }
+
+  function boot() {
+    wireToolbar();
+    Promise.all([fetchCatalog(), fetchLadders()]).then(function (res) {
+      CATALOG = res[0] || [];
+      LADDERS = res[1] || null;
+      layerCountCache = {};
+      var track = state.track || (CATALOG[0] && CATALOG[0].track) || '';
+      var hadRecord = !!readJson(storeKey(track));
+      load(track);
+      state.track = track;
+      if (!hadRecord && !state.ids.length) seedTrack(track);
+      renderRail();
+      syncTrackSelect();
+      render();
+      if (!hadRecord && ladderForTrack(track)) { stackChain(); freshView(); }
+      else if (!hadRecord) fitView();
+      else ensureVisibleView();
+      if (!(window.HYT_LOGO_FILES && window.HYT_LOGO_FILES.ready)) {
+        setTimeout(function () { nodeHtmlCache = {}; render(); }, 700);
+      }
+      wireSearch();
+      wireDrop();
+      wireOwn();
+      setSaveState('local');
+      var sel = document.getElementById('hyt-rm-track');
+      if (sel) sel.addEventListener('change', function () { changeTrack(sel.value); });
+      var clear = document.getElementById('hyt-rm-clear');
+      if (clear) clear.addEventListener('click', function () {
+        pushUndo();
+        state.ids = []; state.pos = {}; state.notes = {}; state.custom = {}; state.edges = []; state.layers = 1;
+        save(); render(); ownLayerOptions();
+        announce('Roadmap cleared for this track.', 'Undo', undo);
+      });
+      apiGet().then(function (remoteDoc) {
+        if (!remoteDoc) { setSaveState('local'); return; }
+        if ((Number(remoteDoc.updatedAt) || 0) <= (state.updatedAt || 0)) { apiPush(); return; }
+        var incoming = adopt(remoteDoc, blank());
+        incoming.track = state.track || incoming.track;
+        incoming.layout = state.layout;
+        state = incoming;
+        render();
+        setSaveState('server');
+      });
+    }).catch(function () {
+      var host = document.getElementById('hyt-graph');
+      if (host) host.innerHTML = '<div class="hyt-graph-empty"><p>The catalogue could not be loaded, so the roadmap cannot draw. Open the page from the site root, not the file system.</p></div>';
+    });
+  }
+
+  window.HYT_ROADMAP = {
+    get state() { return state; },
+    render: render,
+    save: save,
+    undo: undo,
+    resetLayout: resetLayout,
+    fitView: fitView,
+    addEdge: addEdge,
+    removeEdge: removeEdge,
+    add: add
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
