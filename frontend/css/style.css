@@ -2255,8 +2255,9 @@ label input[type="checkbox"] { align-self: center; }
 .hyt-provider-strip-track { border: 0; padding: 0; flex-wrap: nowrap; width: max-content; }
 .hyt-provider-marquee {
     overflow: hidden; padding: .55rem 0;
-    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    /* no fade: a chip is either painted or past the edge, never a half-tinted card */
+    mask-image: none;
+    -webkit-mask-image: none;
 }
 .hyt-provider-marquee .hyt-provider-strip-track { gap: 56px; animation: hyt-strip-scroll 600s linear infinite; }
 .hyt-provider-marquee--rev .hyt-provider-strip-track { animation-direction: reverse; }
@@ -2506,8 +2507,8 @@ html.hyt-strip-paused .hyt-provider-strip-track { animation-play-state: paused; 
    The gap is set from the widest mark at runtime (--hyt-strip-gap), never from a guess. */
 .hyt-provider-strip .hyt-provider-marquee {
   display: block !important; overflow: hidden; padding: .55rem 0;
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: none;
+  -webkit-mask-image: none;
 }
 .hyt-provider-strip .hyt-provider-strip-track {
   display: flex !important; flex-wrap: nowrap !important; align-items: center;
