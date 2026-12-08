@@ -1202,25 +1202,22 @@
             }
             if (isDragging) {
                 currentDx = dx;
-                // one to one with the pointer: the card is translated by the distance the pointer
-                // has travelled, on every move event, with no interpolation of its own
-                activeCard.style.transform = `translate3d(${dx}px, ${Math.round(dy * 0.2)}px, 0)`;
             }
         }, { passive: true });
 
         const finishDrag = () => {
             if (!activeCard) return;
             const card = activeCard;
+            const baseDeg = Number(card.dataset.flipAngle || 0);
+            const wasFlipped = card.classList.contains('is-flipped');
             card.classList.remove('is-dragging');
             if (isDragging) {
-                // the card goes back where it came from, and only now may it animate; a drag never
-                // flips the card, the Details and info controls are the only way to turn it over
-                card.classList.add('is-returning');
-                card.style.transform = '';
+                // a horizontal swipe turns the card over in its own slot and never moves it:
+                // right to left shows the back, left to right turns it back. The card keeps its
+                // place in the row; it is the same flip the Details control uses.
+                if (currentDx <= -40 && !wasFlipped) setCardAngle(card, baseDeg + 180);
+                else if (currentDx >= 40 && wasFlipped) setCardAngle(card, baseDeg + 180);
                 suppressClickUntil = Date.now() + 250;
-                window.setTimeout(() => card.classList.remove('is-returning'), 340);
-            } else {
-                card.style.transform = '';
             }
             activeCard = null;
             isDragging = false;
