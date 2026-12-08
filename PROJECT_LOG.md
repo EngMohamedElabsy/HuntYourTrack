@@ -129,6 +129,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US101 | Every logo file is classified once as wordmark or symbol and stored, so a wordmark stands alone and a symbol carries the provider name beside it, on the strip, the cards, search, the provider page and the roadmap lockups, with nothing truncated | `feat/us101-logo-classification` | 2026-12-08 15:48 |
 | US102 | A card whose mark is a wordmark drops the provider name from the line beside it and keeps the platform and course it adds, applied to cards already drawn as well, so the name is never printed twice | `feat/us102-card-attribution` | 2026-12-08 15:51 |
 | US103 | A course card front stops printing the provider name beside a mark that already spells it, through the same shared pass as the card back, while a symbol mark keeps its name | `feat/us103-card-front-name` | 2026-12-08 15:55 |
+| US104 | The provider band draws from sixty providers with a real logo file and a real course count, split into two disjoint sets of twenty-four so no name appears in both rows and each row fills the widest viewport on its own | `feat/us104-strip-two-sets` | 2026-12-08 16:01 |
 
 ## How it is served
 
