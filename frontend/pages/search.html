@@ -190,7 +190,7 @@
                 ? window.HYT_SEARCH.searchAndRank(allOpps, typoSuggestion)
                 : oppRes.items;
             const alternatives = Array.from(new Set([...(courseRes.alternatives || []), ...(oppRes.alternatives || [])])).slice(0, 3);
-            const matchedOrgs = buildOrgDirectory(allCourses, allOpps, typoSuggestion || rawInput);
+            const matchedOrgs = buildOrgDirectory(matchedCourses, matchedOpps, typoSuggestion || rawInput);
 
             document.getElementById('tab-count-all').textContent = (matchedCourses.length + matchedOpps.length + matchedOrgs.length).toLocaleString('en-US');
             document.getElementById('tab-count-courses').textContent = matchedCourses.length.toLocaleString('en-US');
