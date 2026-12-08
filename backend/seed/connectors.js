@@ -39,7 +39,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { buildBoardIndex, slugForBoard, uniqueBoardRows, reconcileBoards, verdictFields } = require('./board-ref');
+const { buildBoardIndex, slugForBoard, uniqueBoardRows, reconcileBoards, verdictFields, readBoardVerdicts } = require('./board-ref');
 const env = require('../config/env');
 const { queryAll } = require('../db/mysql');
 
@@ -77,23 +77,7 @@ function readCoverage() {
  * so a board that reads nothing and a ref that is wrong stay different facts in the table.
  */
 function readBoardStates() {
-  const file = path.join(env.dataDir, 'jobs-live.json');
-  const verdicts = new Map();
-  let generated = '';
-  if (!fs.existsSync(file)) return { verdicts, generated };
-  try {
-    const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
-    const meta = (doc && doc.meta) || {};
-    generated = String(meta.generated || '');
-    const boards = Array.isArray(meta.boards) ? meta.boards : [];
-    for (const board of boards) {
-      if (!board || !board.source || !board.state) continue;
-      verdicts.set(`${board.source}|${String(board.company || '').trim()}`, { state: board.state, reason: board.state_reason || '' });
-    }
-  } catch (err) {
-    // the file is a second opinion, not a source of truth: without it the row simply has no verdict
-  }
-  return { verdicts, generated };
+  return readBoardVerdicts(path.join(env.dataDir, 'jobs-live.json'));
 }
 
 /** the coverage verdict, mapped onto the table's vocabulary; null when there is no entry */
