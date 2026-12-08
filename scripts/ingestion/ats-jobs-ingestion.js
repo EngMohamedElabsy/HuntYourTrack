@@ -21,6 +21,7 @@
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
+const { toPlainText } = require('../../backend/lib/display-text.js');
 
 const ROOT_DIR = path.join(__dirname, '..', '..');
 const OUT_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'jobs-live.json');
@@ -198,16 +199,17 @@ async function getJson(url) {
     }
 }
 
+/*
+ * The feed's HTML, as the plain text a card prints.
+ *
+ * This used to strip tags first and decode entities afterwards, which is the wrong way round for
+ * the feeds that send their HTML already escaped: "&lt;p&gt;About us&lt;/p&gt;" has no tags to
+ * strip, so the decode left "<p>About us</p>" in the description, and the page, which escapes what
+ * it prints, showed the student the brackets. backend/lib/display-text.js decodes first and drops
+ * the tags the decode restores, once per layer, and never decodes until stable.
+ */
 function stripHtml(html) {
-    return String(html || '')
-        .replace(/<[^>]+>/g, ' ')
-        .replace(/&nbsp;/g, ' ')
-        .replace(/&amp;/g, '&')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&#\d+;/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
+    return toPlainText(html);
 }
 
 function isoDate(value) {
