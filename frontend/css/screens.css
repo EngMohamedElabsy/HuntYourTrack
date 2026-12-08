@@ -2496,7 +2496,7 @@ section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
 
 /* ── The drag hint leaves the sources line ───────────────────────────────── */
 .hyt-hero-holds .hyt-holds-foot { position: relative; padding-right: 3.2rem; }
-.hyt-hero-holds .hyt-hero-holds-grip { position: absolute; right: 0; top: -1.55rem; }
+.hyt-hero-holds .hyt-hero-holds-grip { position: static; margin-left: auto; }
 
 /* ── Provider strip: one optical size for every mark ─────────────────────── */
 .hyt-provider-strip .hyt-provider-mark { height: 44px; align-items: center; gap: 0.55rem; }
