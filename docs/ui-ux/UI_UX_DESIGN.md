@@ -128,6 +128,23 @@ All 6 high-fidelity mockups have been generated in retina resolution and uploade
 | **05** | **Admin Governance Console** | Accreditation queue, user directory, audit trails | [05_Admin_Governance_Console.png](screens/05_Admin_Governance_Console.png) |
 | **06** | **Mobile Responsive View** | Stacked 375px mobile experience with zero layout shift | [06_Mobile_Responsive_Experience.png](screens/06_Mobile_Responsive_Experience.png) |
 
+### 4.1 Mockups at a readable size
+
+The files are 2x retina captures, so they are shown here at 880px wide and the table above keeps the link to each full-size file.
+
+<img src="screens/01_Landing_Page_Desktop.png" width="880" alt="Landing page, desktop">
+
+<img src="screens/02_Authentication_Portal.png" width="880" alt="Authentication portal">
+
+<img src="screens/03_Student_Career_Hub.png" width="880" alt="Student career hub">
+
+<img src="screens/04_Employer_Opportunities_Manager.png" width="880" alt="Employer portal">
+
+<img src="screens/05_Admin_Governance_Console.png" width="880" alt="Admin governance console">
+
+<img src="screens/06_Mobile_Responsive_Experience.png" width="880" alt="Mobile responsive view">
+
+
 ---
 
 ## 5. Responsive Breakpoint Standards
