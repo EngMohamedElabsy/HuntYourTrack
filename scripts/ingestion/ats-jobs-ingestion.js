@@ -295,8 +295,13 @@ function remoteFromFeed(value, locationText) {
     return /remote|work from home|home office|anywhere/.test(hay);
 }
 
+// A description shorter than this is not a description. The card prints no description line when
+// the record carries none, so a stub is blanked here rather than shipped as the employer's words.
+const MIN_DESCRIPTION_CHARS = 40;
+
 function makeRow(fields) {
-    const description = stripHtml(fields.description || '').trim();
+    const stripped = stripHtml(fields.description || '').trim();
+    const description = stripped.length >= MIN_DESCRIPTION_CHARS ? stripped : '';
     const skills = Array.isArray(fields.tags) && fields.tags.length
         ? fields.tags.filter(Boolean).slice(0, 8).map(displaySkill)
         : skillsFromText(`${fields.title || ''} ${description}`);
@@ -333,7 +338,7 @@ async function fetchGreenhouse(board) {
         posted_date: job.updated_at || job.first_published,
         source: 'greenhouse',
     })).filter((row) => row.title && row.apply_url);
-    return { rows, error: '' };
+    return { rows, error: '', raw: data.jobs.length };
 }
 
 async function fetchLever(board) {
@@ -357,7 +362,7 @@ async function fetchLever(board) {
             source: 'lever',
         });
     }).filter((row) => row.title && row.apply_url);
-    return { rows, error: '' };
+    return { rows, error: '', raw: data.length };
 }
 
 async function fetchAshby(board) {
@@ -379,7 +384,7 @@ async function fetchAshby(board) {
             source: 'ashby',
         });
     }).filter((row) => row.title && row.apply_url);
-    return { rows, error: '' };
+    return { rows, error: '', raw: data.jobs.length };
 }
 
 async function fetchWorkable(board) {
@@ -398,7 +403,7 @@ async function fetchWorkable(board) {
         country: countryFromCode(job.country) || countryFromText(job.country),
         source: 'workable',
     })).filter((row) => row.title && row.apply_url);
-    return { rows, error: '' };
+    return { rows, error: '', raw: data.jobs.length };
 }
 
 async function fetchSmartRecruiters(board) {
@@ -421,7 +426,7 @@ async function fetchSmartRecruiters(board) {
             source: 'smartrecruiters',
         });
     }).filter((row) => row.title && row.apply_url);
-    return { rows, error: '' };
+    return { rows, error: '', raw: data.content.length };
 }
 
 async function fetchRecruitee(board) {
@@ -443,7 +448,7 @@ async function fetchRecruitee(board) {
         country: countryFromCode(job.country_code),
         source: 'recruitee',
     })).filter((row) => row.title && row.apply_url);
-    return { rows, error: '' };
+    return { rows, error: '', raw: data.offers.length };
 }
 
 async function fetchAmazon(board) {
@@ -461,7 +466,7 @@ async function fetchAmazon(board) {
         country: countryFromText(job.location),
         source: 'amazon',
     })).filter((row) => row.title && row.apply_url);
-    return { rows, error: '' };
+    return { rows, error: '', raw: data.jobs.length };
 }
 
 const FETCHERS = {
@@ -516,7 +521,7 @@ async function mapWithConcurrency(items, limit, worker) {
     return results;
 }
 
-function buildMeta(rows, boardStats = []) {
+function buildMeta(rows, boardStats = [], runCounts = {}) {
     const byCountry = {};
     let withSkills = 0;
     let withSalary = 0;
@@ -557,8 +562,17 @@ function buildMeta(rows, boardStats = []) {
             company: b.company || b.slug,
             returned: b.returned || 0,
             included: b.included || 0,
+            dropped: b.dropped || 0,
+            truncated: b.truncated || 0,
             outcome: b.error ? `failed: ${b.error}` : 'ok',
         })),
+        // A run is not the file: these say what this run saw and refused, so a reader can tell a
+        // quiet board from a broken one without opening the script.
+        fetched_this_run: runCounts.fetchedThisRun || 0,
+        duplicate_urls_skipped: runCounts.duplicateKeys || 0,
+        dropped_over_total_cap: runCounts.overTotalCap || 0,
+        rows_dropped_by_feed_parser: boardStats.reduce((sum, b) => sum + (b.dropped || 0), 0),
+        rows_truncated_by_board_cap: boardStats.reduce((sum, b) => sum + (b.truncated || 0), 0),
         notes: `Every row is a single posting pulled from the employer's own applicant tracking feed and fetched live on ${new Date().toISOString().slice(0, 10)}. Salary only where the posting states one. This file is a capped sample: boards.total_available is how many postings the feeds returned, and boards[].included is how many of each board are in this file.`,
     };
 }
@@ -582,7 +596,7 @@ async function main() {
         const result = await fetcher(board);
         const rows = result.rows.slice(0, args.maxPerBoard);
         console.log(`[${board.source}] ${board.company || board.slug}: ${rows.length} of ${result.rows.length} posting(s)${result.error ? ` (${result.error})` : ''}`);
-        return { board, rows, returned: result.rows.length, error: result.error };
+        return { board, rows, returned: result.rows.length, raw: result.raw || result.rows.length, error: result.error };
     });
 
     const boardStats = perBoard.map((r) => ({
@@ -591,17 +605,24 @@ async function main() {
         slug: r.board.slug,
         returned: r.returned || 0,
         included: r.rows.length,
+        // raw - returned is what the feed said and the fetcher refused: a row with no title or no
+        // apply URL. returned - included is what the per-board cap kept out.
+        dropped: Math.max(0, (r.raw || 0) - (r.returned || 0)),
+        truncated: Math.max(0, (r.returned || 0) - r.rows.length),
         error: r.error,
     }));
     const failures = perBoard.filter((r) => r.error);
     let incoming = [];
     const seen = new Set();
+    let duplicateKeys = 0;
+    let overTotalCap = 0;
     for (const result of perBoard) {
         for (const row of result.rows) {
             const key = keyOf(row);
-            if (!key || seen.has(key)) continue;
+            if (!key) continue;
+            if (seen.has(key)) { duplicateKeys += 1; continue; }
             seen.add(key);
-            if (incoming.length >= args.maxTotal) break;
+            if (incoming.length >= args.maxTotal) { overTotalCap += 1; continue; }
             incoming.push(row);
         }
     }
@@ -610,7 +631,7 @@ async function main() {
     const { rows, added, updated } = mergeRows(existing, incoming);
     if (args.verifyPages > 0) await verifyPages(rows, args.verifyPages);
 
-    const output = { meta: buildMeta(rows, boardStats), jobs: rows };
+    const output = { meta: buildMeta(rows, boardStats, { duplicateKeys, overTotalCap, fetchedThisRun: incoming.length }), jobs: rows };
     fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
     fs.writeFileSync(OUT_FILE, `${JSON.stringify(output, null, 2)}\n`, 'utf-8');
     console.log(`[Jobs] ${incoming.length} fetched this run (${added} new, ${updated} updated), ${rows.length} in the file after merge.`);
