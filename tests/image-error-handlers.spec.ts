@@ -23,6 +23,20 @@ async function holdImages(page: Page): Promise<Route[]> {
   return held;
 }
 
+/* The grid can contain img elements before their requests reach the route handler: src is set after
+ * the node is appended, and lazy loading defers the fetch. Asserting on held.length straight after
+ * the grid shows an image therefore races the route layer - on a loaded CI runner the assertion can
+ * run inside that gap and fail with "no image was held" while nothing is wrong with the page. Wait
+ * for the first held request instead, and still fail loudly if none ever arrives, because a test
+ * that passes when nothing was blocked proves nothing. */
+async function waitForHeld(held: Route[], page: Page, timeoutMs = 10000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (held.length === 0 && Date.now() < deadline) {
+    await page.waitForTimeout(50);
+  }
+  expect(held.length, 'no image was held, so this test would prove nothing').toBeGreaterThan(0);
+}
+
 test('a card image that fails after the grid re-renders throws nothing', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
@@ -34,7 +48,7 @@ test('a card image that fails after the grid re-renders throws nothing', async (
     return !!grid && grid.querySelectorAll('img').length > 0;
   }, null, { timeout: 20000 });
 
-  expect(held.length, 'no image was held, so this test would prove nothing').toBeGreaterThan(0);
+  await waitForHeld(held, page);
 
   // re-render the grid: the images whose requests are still held are now detached nodes
   await page.evaluate(() => {
@@ -60,7 +74,7 @@ test('a card image that fails while the page stands still throws nothing', async
     const grid = document.getElementById('courses-results-grid');
     return !!grid && grid.querySelectorAll('img').length > 0;
   }, null, { timeout: 20000 });
-  expect(held.length, 'no image was held, so this test would prove nothing').toBeGreaterThan(0);
+  await waitForHeld(held, page);
 
   for (const route of held) {
     await route.abort('failed').catch(() => {});
