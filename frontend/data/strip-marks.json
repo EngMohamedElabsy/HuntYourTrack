@@ -68,6 +68,146 @@
    "courses": 6
   },
   {
+   "name": "Northwestern University",
+   "file": "northwestern-university.png",
+   "kind": "symbol",
+   "courses": 5
+  },
+  {
+   "name": "Yad Vashem",
+   "file": "yad-vashem.png",
+   "kind": "ambiguous",
+   "courses": 4
+  },
+  {
+   "name": "University of Surrey",
+   "file": "university-of-surrey.png",
+   "kind": "symbol",
+   "courses": 4
+  },
+  {
+   "name": "University of Molise",
+   "file": "university-of-molise.png",
+   "kind": "symbol",
+   "courses": 4
+  },
+  {
+   "name": "University of Cyberjaya",
+   "file": "university-of-cyberjaya-official.png",
+   "kind": "symbol",
+   "courses": 4
+  },
+  {
+   "name": "The Knowledge Hub Universities",
+   "file": "the-knowledge-hub-universities-official.png",
+   "kind": "wordmark",
+   "courses": 4
+  },
+  {
+   "name": "SUPTECH University",
+   "file": "suptech-university-official.png",
+   "kind": "symbol",
+   "courses": 4
+  },
+  {
+   "name": "Open University of Sri Lanka",
+   "file": "open-university-of-sri-lanka.png",
+   "kind": "symbol",
+   "courses": 4
+  },
+  {
+   "name": "MathWorks",
+   "file": "mathworks.png",
+   "kind": "symbol",
+   "courses": 4
+  },
+  {
+   "name": "IFP School",
+   "file": "ifp-school.png",
+   "kind": "wordmark",
+   "courses": 4
+  },
+  {
+   "name": "Emirates Aviation University",
+   "file": "emirates-aviation-university.png",
+   "kind": "symbol",
+   "courses": 4
+  },
+  {
+   "name": "Eduardo Mondlane University",
+   "file": "eduardo-mondlane-university.png",
+   "kind": "symbol",
+   "courses": 4
+  },
+  {
+   "name": "Chuka University",
+   "file": "chuka-university.png",
+   "kind": "symbol",
+   "courses": 4
+  }
+ ],
+ "rowB": [
+  {
+   "name": "Coursera",
+   "file": "coursera.png",
+   "kind": "wordmark",
+   "courses": 340
+  },
+  {
+   "name": "IBM",
+   "file": "ibm.png",
+   "kind": "wordmark",
+   "courses": 63
+  },
+  {
+   "name": "LearnKartS",
+   "file": "learnkarts-official.png",
+   "kind": "symbol",
+   "courses": 40
+  },
+  {
+   "name": "University of California, Irvine",
+   "file": "university-of-california-irvine.png",
+   "kind": "wordmark",
+   "courses": 37
+  },
+  {
+   "name": "Scrimba",
+   "file": "scrimba-official.png",
+   "kind": "symbol",
+   "courses": 18
+  },
+  {
+   "name": "University of Geneva",
+   "file": "university-of-geneva.png",
+   "kind": "wordmark",
+   "courses": 12
+  },
+  {
+   "name": "Corporate Finance Institute",
+   "file": "corporate-finance-institute-official.png",
+   "kind": "wordmark",
+   "courses": 12
+  },
+  {
+   "name": "IESE Business School",
+   "file": "iese-business-school.png",
+   "kind": "wordmark",
+   "courses": 10
+  },
+  {
+   "name": "Adobe",
+   "file": "adobe.png",
+   "kind": "wordmark",
+   "courses": 9
+  },
+  {
+   "name": "Siemens",
+   "file": "siemens.png",
+   "kind": "wordmark",
+   "courses": 7
+  },
+  {
    "name": "Sungkyunkwan University",
    "file": "sungkyunkwan-university.png",
    "kind": "wordmark",
@@ -144,150 +284,10 @@
    "file": "euclid.png",
    "kind": "symbol",
    "courses": 4
-  }
- ],
- "rowB": [
-  {
-   "name": "Coursera",
-   "file": "coursera.png",
-   "kind": "wordmark",
-   "courses": 340
   },
   {
-   "name": "IBM",
-   "file": "ibm.png",
-   "kind": "wordmark",
-   "courses": 63
-  },
-  {
-   "name": "LearnKartS",
-   "file": "learnkarts-official.png",
-   "kind": "symbol",
-   "courses": 40
-  },
-  {
-   "name": "University of California, Irvine",
-   "file": "university-of-california-irvine.png",
-   "kind": "wordmark",
-   "courses": 37
-  },
-  {
-   "name": "Scrimba",
-   "file": "scrimba-official.png",
-   "kind": "symbol",
-   "courses": 18
-  },
-  {
-   "name": "University of Geneva",
-   "file": "university-of-geneva.png",
-   "kind": "wordmark",
-   "courses": 12
-  },
-  {
-   "name": "Corporate Finance Institute",
-   "file": "corporate-finance-institute-official.png",
-   "kind": "wordmark",
-   "courses": 12
-  },
-  {
-   "name": "IESE Business School",
-   "file": "iese-business-school.png",
-   "kind": "wordmark",
-   "courses": 10
-  },
-  {
-   "name": "Adobe",
-   "file": "adobe.png",
-   "kind": "wordmark",
-   "courses": 9
-  },
-  {
-   "name": "Siemens",
-   "file": "siemens.png",
-   "kind": "wordmark",
-   "courses": 7
-  },
-  {
-   "name": "University of Denver",
-   "file": "university-of-denver-official.jpg",
-   "kind": "wordmark",
-   "courses": 6
-  },
-  {
-   "name": "Northwestern University",
-   "file": "northwestern-university.png",
-   "kind": "symbol",
-   "courses": 5
-  },
-  {
-   "name": "Yad Vashem",
-   "file": "yad-vashem.png",
-   "kind": "ambiguous",
-   "courses": 4
-  },
-  {
-   "name": "University of Surrey",
-   "file": "university-of-surrey.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "University of Molise",
-   "file": "university-of-molise.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "University of Cyberjaya",
-   "file": "university-of-cyberjaya-official.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "The Knowledge Hub Universities",
-   "file": "the-knowledge-hub-universities-official.png",
-   "kind": "wordmark",
-   "courses": 4
-  },
-  {
-   "name": "SUPTECH University",
-   "file": "suptech-university-official.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "Open University of Sri Lanka",
-   "file": "open-university-of-sri-lanka.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "MathWorks",
-   "file": "mathworks.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "IFP School",
-   "file": "ifp-school.png",
-   "kind": "wordmark",
-   "courses": 4
-  },
-  {
-   "name": "Emirates Aviation University",
-   "file": "emirates-aviation-university.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "Eduardo Mondlane University",
-   "file": "eduardo-mondlane-university.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "Chuka University",
-   "file": "chuka-university.png",
+   "name": "Asia Pacific College",
+   "file": "asia-pacific-college-official.png",
    "kind": "symbol",
    "courses": 4
   }
