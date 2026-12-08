@@ -16,6 +16,13 @@
  * provider with one answer, 'both'. The board it also runs is a column on that row, not a second
  * row, and a vendor row per ATS would say nothing about any provider.
  *
+ * A row also says which kind of jobs source it records, in feed_kind: 'board' for an employer's own
+ * ATS board, which carries the slug a check can call, and 'search_feed' for a source that ships
+ * postings with no employer board behind it (Amazon.jobs), which carries the feed's own identity in
+ * feed_ref because its URLs hold no board id to check. NULL means nothing ships postings from it.
+ * The two are different questions and the table keeps them apart: Amazon has 25 postings and no
+ * board, and calling its row a board would be a claim a check could only fail.
+ *
  * Most board employers are not course providers at all: 49 of the 56 boards belong to companies
  * that never published a course, so their board has nowhere to sit on a provider row. Those get
  * a row of their own, of type 'ats', with a null provider_id and the employer's name, so the
@@ -60,6 +67,9 @@ const ATS_SYSTEMS = [
 /** the sources that carry a company board: everything but the search feed */
 const BOARD_SOURCES = ATS_SYSTEMS.filter((system) => !system.searchFeed).map((system) => system.source);
 
+/** the sources that ship postings with no employer board behind them */
+const SEARCH_SOURCES = ATS_SYSTEMS.filter((system) => system.searchFeed).map((system) => system.source);
+
 /** provider names and ATS company names disagree on spacing and case, nothing more */
 const normalise = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -91,7 +101,10 @@ function connectorTypeOf(entry) {
 }
 
 /** the reason a provider has no source, in the order that makes it most useful */
-function unknownReason(provider, hasCoverageEntry) {
+function unknownReason(provider, hasCoverageEntry, feed) {
+  // a provider with a jobs source is not sourceless: it has no course source, and saying only
+  // "no source recorded" would hide the feed the row records beside it
+  if (feed) return `no course source recorded; its postings come from the ${feed.source} search feed`;
   if (!hasCoverageEntry) return 'no coverage record: the harvest never looked at this provider';
   if (provider.site_reachable === 0) return 'their site did not answer the last harvest';
   if (!provider.has_courses) return 'no course page found on their site';
@@ -113,6 +126,15 @@ async function buildInventory() {
       ORDER BY source, company`,
     BOARD_SOURCES
   );
+  // A search feed ships postings without a board, so there is no slug to resolve and no board id
+  // anywhere in its URLs: the feed's own identity is all a row can carry.
+  const feedRows = SEARCH_SOURCES.length ? await queryAll(
+    `SELECT source, company, COUNT(*) AS postings FROM jobs
+      WHERE source IN (${SEARCH_SOURCES.map(() => '?').join(',')}) AND company IS NOT NULL AND company <> ''
+      GROUP BY source, company
+      ORDER BY source, company`,
+    SEARCH_SOURCES
+  ) : [];
 
   const providerByName = new Map();
   for (const provider of providers) {
@@ -142,6 +164,10 @@ async function buildInventory() {
   const displayNameOf = (board) => boardDisplay.get(`${board.source}|${normalise(board.company)}`) || board.company;
   const slugOf = (board) => slugForBoard(boardSlugIndex, board.source, board.company)
     || slugForBoard(boardSlugIndex, board.source, board.slug);
+  // a search feed has no board id to carry, so its identity is the feed itself, and a check asks
+  // whether the row names it rather than whether an id in a URL matches it
+  const feedIdentityOf = (feed) => feed.source;
+  const feedLabelOf = (source) => (ATS_SYSTEMS.find((system) => system.source === source) || {}).label || source;
 
   const boardByProvider = new Map();
   const employerBoards = [];
@@ -166,6 +192,24 @@ async function buildInventory() {
     boardByProvider.set(provider.id, entry);
   }
 
+  const feedByProvider = new Map();
+  const employerFeeds = [];
+  for (const feed of feedRows) {
+    const entry = { source: feed.source, company: feed.company, postings: Number(feed.postings) };
+    const provider = providerByName.get(normalise(feed.company));
+    if (!provider) {
+      employerFeeds.push(entry);
+      continue;
+    }
+    if (feedByProvider.has(provider.id)) {
+      // one provider, one jobs source on its row: a second feed is kept as an employer row and
+      // counted as such, the same rule a second board follows
+      employerFeeds.push({ ...entry, alsoProvider: provider.slug });
+      continue;
+    }
+    feedByProvider.set(provider.id, entry);
+  }
+
   const rows = [];
   const summary = {
     providers: providers.length,
@@ -177,6 +221,9 @@ async function buildInventory() {
     boards: 0,
     boardsOnProviderRows: 0,
     boardsWithoutProvider: 0,
+    searchFeeds: 0,
+    feedsOnProviderRows: 0,
+    feedsWithoutProvider: 0,
     systems: 0,
     secretRefs: 0,
     rows: 0,
@@ -188,6 +235,7 @@ async function buildInventory() {
   for (const provider of providers) {
     const entry = coverage[provider.slug] || null;
     const board = boardByProvider.get(provider.id) || null;
+    const feed = feedByProvider.get(provider.id) || null;
     // A board is the most specific route to a provider's openings, so it wins over the coverage
     // verdict; the verdict still rides in config and in the two summary splits below. This is the
     // precedence frontend/data/provider-connectors.json uses, so the table and the shipped file
@@ -212,6 +260,13 @@ async function buildInventory() {
       config.postings = board.postings;
       Object.assign(config, verdictFields(boardStates.get(`${board.source}|${String(board.company || '').trim()}`), boardStatesAt));
     }
+    if (feed) {
+      // the feed's own settings, beside the coverage verdict: a provider can have both, and
+      // Amazon has only this one
+      config.feed = feed.source;
+      config.feed_label = feedLabelOf(feed.source);
+      config.feed_postings = feed.postings;
+    }
     if (entry) {
       config.coverage = entry.source || null; // the coverage file's own word: provider-site
       config.courses = Number(entry.courses || 0);
@@ -231,11 +286,16 @@ async function buildInventory() {
       provider_id: provider.id,
       connector_type: type,
       employer_name: provider.name,
-      ats_name: board ? board.source : null,
+      // which jobs source this row records, and which kind of source it is: a board carries the
+      // slug a check can call, a search feed carries its own identity because its URLs hold no
+      // board id to check
+      ats_name: board ? board.source : (feed ? feed.source : null),
+      feed_kind: board ? 'board' : (feed ? 'search_feed' : null),
       board_ref: board ? board.slug : null,
+      feed_ref: board ? null : (feed ? feedIdentityOf(feed) : null),
       secret_ref: null,
       config: Object.keys(config).length ? config : null,
-      unknown_reason: type === 'unknown' ? unknownReason(provider, Boolean(entry)) : null,
+      unknown_reason: type === 'unknown' ? unknownReason(provider, Boolean(entry), feed) : null,
     });
 
     if (type === 'platform-partner') summary.platformPartner += 1;
@@ -253,6 +313,10 @@ async function buildInventory() {
       summary.boards += 1;
       summary.boardsOnProviderRows += 1;
     }
+    if (feed) {
+      summary.searchFeeds += 1;
+      summary.feedsOnProviderRows += 1;
+    }
   }
 
   // a board whose employer is not a course provider is a data source in its own right
@@ -262,7 +326,9 @@ async function buildInventory() {
       connector_type: 'ats',
       employer_name: displayNameOf(board),
       ats_name: board.source,
+      feed_kind: 'board',
       board_ref: board.slug,
+      feed_ref: null,
       secret_ref: null,
       config: {
         board: board.slug,
@@ -276,8 +342,27 @@ async function buildInventory() {
     summary.boardsWithoutProvider += 1;
   }
 
-  summary.boardsWithoutSlug = rows.filter((row) => row.ats_name && !row.board_ref).length;
-  summary.systems = new Set(rows.filter((row) => row.ats_name).map((row) => row.ats_name)).size;
+  // an employer a search feed ships postings for that is not a course provider is a data source
+  // in its own right, the same way an employer board is
+  for (const feed of employerFeeds) {
+    rows.push({
+      provider_id: null,
+      connector_type: 'ats',
+      employer_name: feed.company,
+      ats_name: feed.source,
+      feed_kind: 'search_feed',
+      board_ref: null,
+      feed_ref: feedIdentityOf(feed),
+      secret_ref: null,
+      config: { feed: feed.source, feed_label: feedLabelOf(feed.source), feed_postings: feed.postings },
+      unknown_reason: null,
+    });
+    summary.searchFeeds += 1;
+    summary.feedsWithoutProvider += 1;
+  }
+
+  summary.boardsWithoutSlug = rows.filter((row) => row.feed_kind === 'board' && !row.board_ref).length;
+  summary.systems = new Set(rows.filter((row) => row.feed_kind === 'board').map((row) => row.ats_name)).size;
   summary.secretRefs = rows.filter((row) => row.secret_ref !== null).length;
   summary.rows = rows.length;
   // the two answers the coverage file gives, each counting 'both'
@@ -297,7 +382,7 @@ async function seedProviderConnectors() {
   const summary = { ...inventory.summary, boardsDuplicateIdentity: duplicates.length };
   if (!rows.length) return summary;
 
-  const columns = ['provider_id', 'connector_type', 'employer_name', 'ats_name', 'board_ref', 'secret_ref', 'config', 'unknown_reason'];
+  const columns = ['provider_id', 'connector_type', 'employer_name', 'ats_name', 'feed_kind', 'board_ref', 'feed_ref', 'secret_ref', 'config', 'unknown_reason'];
   const placeholders = `(${columns.map(() => '?').join(',')})`;
   // enabled and the health columns are deliberately absent from the update list: the inventory
   // refresh describes the source, it does not overwrite what a check found
@@ -305,7 +390,8 @@ async function seedProviderConnectors() {
   // column: a board whose employer becomes a provider (or stops being one) must follow, and the
   // row is the same board either way now that the employer is its identity.
   const updates = ['provider_id=VALUES(provider_id)', 'connector_type=VALUES(connector_type)', 'employer_name=VALUES(employer_name)',
-    'ats_name=VALUES(ats_name)', 'board_ref=VALUES(board_ref)', 'secret_ref=VALUES(secret_ref)',
+    'ats_name=VALUES(ats_name)', 'feed_kind=VALUES(feed_kind)', 'board_ref=VALUES(board_ref)',
+    'feed_ref=VALUES(feed_ref)', 'secret_ref=VALUES(secret_ref)',
     'config=VALUES(config)', 'unknown_reason=VALUES(unknown_reason)'].join(',');
   const CHUNK = 400;
   for (let i = 0; i < rows.length; i += CHUNK) {
@@ -316,7 +402,9 @@ async function seedProviderConnectors() {
       row.connector_type,
       row.employer_name,
       row.ats_name,
+      row.feed_kind,
       row.board_ref,
+      row.feed_ref,
       row.secret_ref,
       row.config === null ? null : JSON.stringify(row.config),
       row.unknown_reason,
@@ -372,4 +460,4 @@ async function projectConnectorHealth() {
   return { projected: latest.length };
 }
 
-module.exports = { seedProviderConnectors, projectConnectorHealth, buildInventory, ATS_SYSTEMS, BOARD_SOURCES };
+module.exports = { seedProviderConnectors, projectConnectorHealth, buildInventory, ATS_SYSTEMS, BOARD_SOURCES, SEARCH_SOURCES };
