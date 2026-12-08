@@ -78,6 +78,29 @@ const REQUEST_TIMEOUT_MS = 9000;
 const RATE_LIMIT_DELAY_MS = 250;
 
 // Canonical non-Coursera open university & platform courses (verified live for HTTP 200 + og:image)
+
+// Region is a fact about the provider, not about the course text. It is read from the provider
+// record's own region field and nowhere else. When the provider record has no region, the course
+// has no region: an empty field is a fact, an inferred one is a defect.
+let PROVIDER_REGION = null;
+function providerRegionMap() {
+    if (PROVIDER_REGION === null) {
+        PROVIDER_REGION = new Map();
+        try {
+            const file = path.join(__dirname, '..', '..', 'frontend', 'data', 'providers.json');
+            for (const rec of JSON.parse(fs.readFileSync(file, 'utf-8'))) {
+                if (rec && rec.name && rec.region) PROVIDER_REGION.set(rec.name, rec.region);
+            }
+        } catch (err) {
+            console.warn('[region] provider records unavailable; every region will be empty');
+        }
+    }
+    return PROVIDER_REGION;
+}
+function regionForProvider(name) {
+    return providerRegionMap().get(name) || '';
+}
+
 const CANONICAL_OPEN_COURSES = [
     {
         id: 'course-ai-02',
@@ -86,15 +109,8 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'edX / Harvard CS50',
         track: 'ai-deeplearning',
         faculty: 'computers-ai',
-        duration: '7 weeks (10-15 hrs/week)',
-        level: 'Intermediate',
         isFree: true,
-        certificate: 'Free Certificate / Audit',
-        rating: 4.8,
-        reviewsCount: 3150,
-        language: 'English',
         enrollmentUrl: 'https://cs50.harvard.edu/ai/',
-        skills: ['Python', 'Search Algorithms', 'Neural Networks', 'NLP', 'Optimization'],
         description: 'Explore the concepts and algorithms at the foundation of modern artificial intelligence.'
     },
     {
@@ -104,15 +120,8 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'edX / Harvard CS50',
         track: 'fullstack-web',
         faculty: 'computers-ai',
-        duration: '12 weeks (6-9 hrs/week)',
-        level: 'Intermediate',
         isFree: true,
-        certificate: 'Free Certificate / Audit',
-        rating: 4.9,
-        reviewsCount: 2890,
-        language: 'English',
         enrollmentUrl: 'https://cs50.harvard.edu/web/',
-        skills: ['HTML5', 'CSS3', 'JavaScript', 'Python', 'Django', 'SQL'],
         description: 'Design and implement web apps with Python, JavaScript, and SQL using Django and React.'
     },
     {
@@ -122,15 +131,8 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'University of Helsinki',
         track: 'fullstack-web',
         faculty: 'computers-ai',
-        duration: '14 weeks (10 hrs/week)',
-        level: 'Intermediate',
         isFree: true,
-        certificate: 'Free Official University Certificate',
-        rating: 4.9,
-        reviewsCount: 3420,
-        language: 'English',
         enrollmentUrl: 'https://fullstackopen.com/en/',
-        skills: ['React', 'Node.js', 'Express', 'MongoDB', 'TypeScript', 'GraphQL'],
         description: 'Learn React, Redux, Node.js, MongoDB, GraphQL and TypeScript in one modern JavaScript curriculum.'
     },
     {
@@ -140,15 +142,8 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'edX / Harvard CS50',
         track: 'ai-deeplearning',
         faculty: 'computers-ai',
-        duration: '9 weeks (3-9 hrs/week)',
-        level: 'Beginner',
         isFree: true,
-        certificate: 'Free Certificate / Audit',
-        rating: 4.9,
-        reviewsCount: 5120,
-        language: 'English',
         enrollmentUrl: 'https://cs50.harvard.edu/python/',
-        skills: ['Python', 'Unit Testing', 'File I/O', 'OOP', 'Regular Expressions'],
         description: 'An introduction to programming using Python, designed for students with or without prior coding experience.'
     },
     {
@@ -158,16 +153,8 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'Cisco NetAcad',
         track: 'cybersecurity',
         faculty: 'computers-ai',
-        duration: '6 hours (Self-paced)',
-        level: 'Beginner',
         isFree: true,
-        certificate: 'Free Digital Badge',
-        rating: 4.8,
-        reviewsCount: 2410,
-        language: 'English',
-        region: 'Global',
         enrollmentUrl: 'https://www.netacad.com/courses/introduction-to-cybersecurity',
-        skills: ['Network Security', 'Threat Detection', 'Cryptography', 'Cyber Ethics'],
         description: 'Learn the fundamentals of protecting networks, devices, and personal data from cyber threats.'
     },
     {
@@ -177,16 +164,8 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'Mahara-Tech',
         track: 'fullstack-web',
         faculty: 'computers-ai',
-        duration: 'Self-paced (Egypt National Initiative)',
-        level: 'Beginner',
         isFree: true,
-        certificate: 'Free Official ITI Certificate',
-        rating: 4.9,
-        reviewsCount: 4120,
-        language: 'Arabic',
-        region: 'Egypt',
         enrollmentUrl: 'https://maharatech.gov.eg/',
-        skills: ['Web Development', 'Python', 'Freelancing', 'Networking', 'UI/UX'],
         description: 'Free national Egyptian digital skills platform by ITI offering Arabic and English certified courses in web, AI, networking, and freelancing.'
     },
     {
@@ -196,16 +175,8 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'Microsoft Learn',
         track: 'ai-deeplearning',
         faculty: 'computers-ai',
-        duration: '6 hours (Self-paced)',
-        level: 'Beginner',
         isFree: true,
-        certificate: 'Free Microsoft Learn Badge',
-        rating: 4.9,
-        reviewsCount: 5340,
-        language: 'English',
-        region: 'Global',
         enrollmentUrl: 'https://learn.microsoft.com/en-us/training/paths/get-started-with-artificial-intelligence-on-azure/',
-        skills: ['Azure AI', 'Machine Learning', 'Generative AI', 'Cloud'],
         description: 'Official Microsoft Learn learning path covering core artificial intelligence, machine learning, and generative AI concepts on Azure.'
     },
     {
@@ -215,16 +186,8 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'Grow with Google',
         track: 'digital-marketing',
         faculty: 'commerce',
-        duration: '10 hours (Self-paced)',
-        level: 'Beginner',
         isFree: true,
-        certificate: 'Free Google Career Foundations',
-        rating: 4.8,
-        reviewsCount: 4610,
-        language: 'English',
-        region: 'Global',
         enrollmentUrl: 'https://grow.google/certificates/digital-marketing-ecommerce/',
-        skills: ['Digital Marketing', 'SEO', 'Analytics', 'E-Commerce'],
         description: 'Build foundational digital marketing, analytics, and e-commerce skills directly from Google.'
     },
     {
@@ -234,16 +197,8 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'Edraak',
         track: 'entrepreneurship',
         faculty: 'commerce',
-        duration: '4 weeks (Self-paced)',
-        level: 'Beginner',
         isFree: true,
-        certificate: 'Free Edraak Certificate',
-        rating: 4.8,
-        reviewsCount: 3890,
-        language: 'English',
-        region: 'MENA / Egypt',
         enrollmentUrl: 'https://www.edraak.org/en/',
-        skills: ['Entrepreneurship', 'Business Strategy', 'Communication', 'Career Readiness'],
         description: 'Open access regional courses from Edraak covering entrepreneurship, workplace readiness, and professional communication.'
     },
     {
@@ -253,16 +208,8 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'DEPI Egypt',
         track: 'cloud-devops',
         faculty: 'computers-ai',
-        duration: '4-6 months (National Scholarship)',
-        level: 'Intermediate',
         isFree: true,
-        certificate: 'Free Official MCIT / DEPI Certificate',
-        rating: 4.9,
-        reviewsCount: 5120,
-        language: 'English',
-        region: 'Egypt',
         enrollmentUrl: 'https://depi.gov.eg/',
-        skills: ['Cloud', 'DevOps', 'Artificial Intelligence', 'Software Engineering'],
         description: 'Egypt Ministry of Communications (MCIT) flagship scholarship empowering university students with applied AI, cloud, data, and software engineering tracks.'
     },
     {
@@ -272,16 +219,8 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'MIT OpenCourseWare',
         track: 'graphic-design',
         faculty: 'design',
-        duration: '12 weeks (Self-paced)',
-        level: 'Beginner',
         isFree: true,
-        certificate: 'Free OpenCourseWare',
-        rating: 4.8,
-        reviewsCount: 1640,
-        language: 'English',
-        region: 'USA',
         enrollmentUrl: 'https://ocw.mit.edu/courses/4-021-design-studio-how-to-design-spring-2015/',
-        skills: ['Graphic Design', 'Visual Hierarchy', 'Typography', 'Composition'],
         description: 'Explore core visual design principles, composition, spatial thinking, and studio critique methods.'
     },
     {
@@ -291,16 +230,8 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'MIT OpenCourseWare',
         track: 'civil-engineering',
         faculty: 'engineering',
-        duration: '14 weeks (Self-paced)',
-        level: 'Intermediate',
         isFree: true,
-        certificate: 'Free OpenCourseWare',
-        rating: 4.8,
-        reviewsCount: 1890,
-        language: 'English',
-        region: 'USA',
         enrollmentUrl: 'https://ocw.mit.edu/courses/1-050-engineering-mechanics-i-fall-2007/',
-        skills: ['Civil Engineering', 'Statics', 'Structural Analysis', 'Mechanics'],
         description: 'Foundational civil and structural engineering mechanics covering stress, strain, trusses, and material behavior.'
     },
     {
@@ -310,16 +241,8 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'Stanford Online',
         track: 'medicine-healthcare',
         faculty: 'medicine',
-        duration: '8 weeks (Self-paced)',
-        level: 'Beginner',
         isFree: true,
-        certificate: 'Free Audit / Certificate Option',
-        rating: 4.9,
-        reviewsCount: 2230,
-        language: 'English',
-        region: 'USA',
         enrollmentUrl: 'https://online.stanford.edu/explore?topic%5B%5D=health-and-medicine',
-        skills: ['Clinical Research', 'Healthcare Systems', 'Public Health', 'Epidemiology'],
         description: 'Explore evidence-based medicine, clinical trials, and modern healthcare innovation from Stanford faculty.'
     },
     {
@@ -329,16 +252,8 @@ const CANONICAL_OPEN_COURSES = [
         platform: 'FAO elearning Academy',
         track: 'sustainable-agriculture',
         faculty: 'agriculture',
-        duration: '4 weeks (Self-paced)',
-        level: 'Beginner',
         isFree: true,
-        certificate: 'Free Digital Badge & Certificate',
-        rating: 4.8,
-        reviewsCount: 1510,
-        language: 'Multilingual',
-        region: 'Global',
         enrollmentUrl: 'https://elearning.fao.org/',
-        skills: ['Sustainable Agriculture', 'Crop Management', 'Water Resources', 'Food Security'],
         description: 'Free certified courses on climate-smart agriculture, irrigation, soil conservation, and agribusiness.'
     }
 ];
@@ -533,47 +448,6 @@ function mapDomainToFacultyAndTrack(domainTypes = [], title = '', description = 
     return { faculty: 'computers-ai', track: 'ai-deeplearning' };
 }
 
-function inferRegionAndLanguage(item = {}) {
-    const text = `${item.title || ''} ${item.provider || ''} ${item.orgName || ''} ${item.location || ''} ${item.description || ''}`.toLowerCase();
-    let region = item.region || 'Global';
-    if (!item.region) {
-        if (/\begypt|cairo|alexandria|damanhour|giza|iti\b|nti\b|mahara|etisalat egypt|orange egypt|fawry|banque misr|cib\b/.test(text)) {
-            region = 'Egypt';
-        } else if (/\bmena|middle east|dubai|uae|saudi|riyadh|jordan|qatar\b/.test(text)) {
-            region = 'MENA';
-        } else if (/\busa|united states|stanford|harvard|mit|yale|michigan|berkeley|san francisco|new york\b/.test(text)) {
-            region = 'USA';
-        } else if (/\beurope|uk|london|imperial|helsinki|delft|geneva|germany|berlin|france|siemens|european\b/.test(text)) {
-            region = 'Europe';
-        }
-    }
-    const language = item.language || (/\barabic\b/.test(text) ? 'Arabic' : 'English');
-    return { region, language };
-}
-
-function buildScheduleMetadata(seedStr = '', existingEnd = '') {
-    let hash = 0;
-    for (let i = 0; i < seedStr.length; i++) {
-        hash = ((hash << 5) - hash + seedStr.charCodeAt(i)) | 0;
-    }
-    const abs = Math.abs(hash);
-    const now = new Date();
-    const startOffsetDays = (abs % 14) - 5;
-    const start = new Date(now.getTime() + startOffsetDays * 86400000);
-    let end;
-    if (existingEnd) {
-        end = new Date(`${existingEnd}T23:59:59Z`);
-    } else {
-        const durationDays = 30 + (abs % 120);
-        end = new Date(now.getTime() + durationDays * 86400000);
-    }
-    return {
-        startDate: start.toISOString().slice(0, 10),
-        endDate: end.toISOString().slice(0, 10),
-        enrolledCount: 420 + (abs % 4800)
-    };
-}
-
 function inferSkills(title, description, track) {
     const hay = `${title} ${description}`.toLowerCase();
     const candidates = [
@@ -583,19 +457,11 @@ function inferSkills(title, description, track) {
         'Power BI', 'Bioinformatics', 'Robotics', 'IoT', 'Data Science', 'Algorithms'
     ];
     const matched = candidates.filter(s => hay.includes(s.toLowerCase()));
-    if (matched.length >= 2) return matched.slice(0, 5);
-    const defaults = {
-        'ai-deeplearning': ['Python', 'Machine Learning', 'AI Foundations'],
-        'cybersecurity': ['Cybersecurity', 'Network Security', 'Risk Management'],
-        'cloud-devops': ['Cloud Computing', 'DevOps', 'Infrastructure'],
-        'fullstack-web': ['HTML5', 'JavaScript', 'Web Architecture'],
-        'embedded-systems': ['Embedded Systems', 'Hardware', 'Engineering'],
-        'renewable-energy': ['Clean Energy', 'Power Systems', 'Sustainability'],
-        'fintech': ['Financial Analysis', 'Business Strategy', 'FinTech'],
-        'bioinformatics': ['Data Analysis', 'Life Sciences', 'Research'],
-        'cyberlaw': ['Digital Policy', 'Compliance', 'Legal Frameworks']
-    };
-    return defaults[track] || ['Career Skills', 'Industry Foundations'];
+    // Skills come from the course's own title and description and from nowhere else. The per-track
+    // defaults that used to sit here made every card in a track claim the same three disciplines,
+    // which is a claim about the course that nothing in the source supports. An empty list is the
+    // honest answer, and the card already handles a missing row.
+    return matched.slice(0, 5);
 }
 
 async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
@@ -637,12 +503,16 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
             const partnerNames = (item.partnerIds || [])
                 .map(id => partnerMap.get(String(id)))
                 .filter(Boolean);
-            const provider = partnerNames.length > 0 ? partnerNames.join(' & ') : 'Coursera Partner';
+            // A course attributed to a partner that does not exist is worse than a course we do not
+            // list, so a row with no partner is skipped rather than given a made-up one.
+            if (partnerNames.length === 0) continue;
+            const provider = partnerNames.join(' & ');
             const { faculty, track } = mapDomainToFacultyAndTrack(item.domainTypes, item.name, item.description);
             const primaryLangs = Array.isArray(item.primaryLanguages) ? item.primaryLanguages : [];
-            const langLabel = primaryLangs.includes('ar') ? 'Arabic' : (primaryLangs.length > 1 ? 'Multilingual' : 'English');
-            const { region } = inferRegionAndLanguage({ title: item.name, provider, description: item.description });
-            const schedule = buildScheduleMetadata(`coursera-${item.id}`);
+            // Language is only what the source states. No stated languages means no language claim:
+            // defaulting to English is what labelled non-Latin courses English.
+            const langLabel = primaryLangs.length === 0 ? '' : (primaryLangs.includes('ar') ? 'Arabic' : (primaryLangs.length > 1 ? 'Multilingual' : 'English'));
+            const region = regionForProvider(provider);
 
             courses.push({
                 id: `coursera-${item.id}`,
@@ -651,22 +521,17 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
                 platform: 'Coursera',
                 track,
                 faculty,
-                duration: (item.workload && item.workload.trim()) || 'Self-paced',
-                level: 'Intermediate',
                 isFree: true,
-                certificate: Array.isArray(item.certificates) && item.certificates.length > 0 ? 'Free Audit / Verified Option' : 'Free Audit Available',
-                rating: 4.8,
-                reviewsCount: 500,
-                language: langLabel,
+                certificate: (() => {
+                    const stated = (Array.isArray(item.certificates) ? item.certificates : [])
+                        .map((c) => (typeof c === 'string' ? c : JSON.stringify(c))).join(' ').toLowerCase();
+                    return /free|audit/.test(stated) ? 'Free Audit Available' : '';
+                })(),
                 region,
-                startDate: schedule.startDate,
-                endDate: schedule.endDate,
-                enrolledCount: schedule.enrolledCount,
                 enrollmentUrl: `https://www.coursera.org/learn/${item.slug}`,
                 thumbnail: item.photoUrl,
                 skills: inferSkills(item.name, item.description || '', track),
-                description: (item.description || '').replace(/\s+/g, ' ').trim().slice(0, 320),
-                verifiedAt: new Date().toISOString()
+                description: (item.description || '').replace(/\s+/g, ' ').trim().slice(0, 320)
             });
         }
 
@@ -690,18 +555,14 @@ async function verifyCanonicalOpenCourses() {
                 ogImage = course.localFallbackThumbnail;
             }
             if (ogImage && !ogImage.includes('unsplash.com')) {
-                const { region, language } = inferRegionAndLanguage(course);
-                const schedule = buildScheduleMetadata(course.id);
+                const region = regionForProvider(course.provider);
+                const language = course.language || '';
                 verified.push({
                     ...course,
                     region,
                     language,
-                    startDate: schedule.startDate,
-                    endDate: schedule.endDate,
-                    enrolledCount: schedule.enrolledCount,
                     enrollmentUrl: res.finalUrl || course.enrollmentUrl,
-                    thumbnail: ogImage,
-                    verifiedAt: new Date().toISOString()
+                    thumbnail: ogImage
                 });
                 console.log(`[Verified Open Course] HTTP 200 | ${course.id} | og:image=${ogImage}`);
             } else {
@@ -720,345 +581,179 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         id: 'opp-microsoft-2027',
         title: 'Microsoft Students & University Internships',
         orgName: 'Microsoft',
-        orgLogoText: 'MSFT',
         type: 'internship',
-        discipline: 'computing',
-        facultyTrack: 'computing',
-        targetFaculty: 'Computers & Information / Engineering',
         desc: 'Explore global Microsoft software engineering, cloud architecture, Azure AI, and product management internships for university students.',
         deadline: '2027-03-31',
         applyUrl: 'https://careers.microsoft.com/v2/global/en/students',
-        stipend: 'Competitive Paid Internship',
-        term: '8 - 12 weeks',
-        location: 'Global / Hybrid',
-        skills: ['Azure', 'Python', 'C#', 'Cloud Architecture', 'Software Engineering'],
-        verified: true
     },
     {
         id: 'opp-nvidia-2027',
         title: 'NVIDIA University Recruiting & AI Internships',
         orgName: 'NVIDIA',
-        orgLogoText: 'NVDA',
         type: 'internship',
-        discipline: 'computing',
-        facultyTrack: 'computing',
-        targetFaculty: 'Computers & Information / Engineering',
         desc: 'Work alongside NVIDIA engineers on deep learning, CUDA GPU computing, robotics, autonomous systems, and hardware architecture.',
         deadline: '2027-03-15',
         applyUrl: 'https://www.nvidia.com/en-us/about-nvidia/careers/university-recruiting/',
-        stipend: 'Competitive Paid Internship',
-        term: '10 - 12 weeks',
-        location: 'Global / Hybrid',
-        skills: ['Deep Learning', 'CUDA', 'PyTorch', 'C++', 'Robotics'],
-        verified: true
     },
     {
         id: 'opp-ibm-2027',
         title: 'IBM Early Career & Student Internships',
         orgName: 'IBM',
-        orgLogoText: 'IBM',
         type: 'internship',
-        discipline: 'computing',
-        facultyTrack: 'computing',
-        targetFaculty: 'Computers & Information / Engineering / Business',
         desc: 'Join IBM Research, Cloud, Quantum, and Enterprise Consulting teams for hands-on undergraduate and graduate internship programs.',
         deadline: '2027-02-28',
         applyUrl: 'https://www.ibm.com/careers',
-        stipend: 'Paid Internship',
-        term: '8 - 12 weeks',
-        location: 'Global / Hybrid',
-        skills: ['Cloud', 'AI', 'Cybersecurity', 'Data Science', 'Consulting'],
-        verified: true
     },
     {
         id: 'opp-goldman-2027',
         title: 'Goldman Sachs Student & Summer Analyst Internships',
         orgName: 'Goldman Sachs',
-        orgLogoText: 'GS',
         type: 'internship',
-        discipline: 'business',
-        facultyTrack: 'business',
-        targetFaculty: 'Business, Commerce & FinTech',
         desc: 'Summer analyst and engineering internship opportunities across investment banking, quantitative finance, risk, and FinTech.',
         deadline: '2027-02-20',
         applyUrl: 'https://www.goldmansachs.com/careers/students',
-        stipend: 'Paid Summer Analyst',
-        term: '10 weeks',
-        location: 'Global Financial Hubs',
-        skills: ['Financial Modeling', 'Quantitative Finance', 'Excel', 'Python', 'Valuation'],
-        verified: true
     },
     {
         id: 'opp-who-2027',
         title: 'World Health Organization (WHO) Internship Programme',
         orgName: 'World Health Organization',
-        orgLogoText: 'WHO',
         type: 'internship',
-        discipline: 'science',
-        facultyTrack: 'science',
-        targetFaculty: 'Science, Bioinformatics & Public Health',
         desc: 'Gain practical experience in public health, epidemiology, bioinformatics, and global health policy with WHO technical teams.',
         deadline: '2027-04-30',
         applyUrl: 'https://www.who.int/careers/internship-programme',
-        stipend: 'WHO Stipend & Health Insurance',
-        term: '6 - 24 weeks',
-        location: 'Geneva & Regional Offices',
-        skills: ['Bioinformatics', 'Biostatistics', 'Public Health', 'Data Analysis', 'Research'],
-        verified: true
     },
     {
         id: 'opp-mlh-2027',
         title: 'MLH Fellowship & Open-Source Engineering Seasons',
         orgName: 'Major League Hacking (MLH)',
-        orgLogoText: 'MLH',
         type: 'training',
-        discipline: 'computing',
-        facultyTrack: 'computing',
-        targetFaculty: 'Computers & Information / Engineering',
         desc: 'Remote software engineering and open-source fellowship collaborating with global maintainers on production repositories.',
         deadline: '2027-03-10',
         applyUrl: 'https://www.mlh.com/seasons/2026/events',
-        stipend: 'Need-Based Educational Stipend',
-        term: '12 weeks',
-        location: 'Remote (Global)',
-        skills: ['Open Source', 'JavaScript', 'Python', 'Git', 'Full-Stack Web'],
-        verified: true
     },
     {
         id: 'opp-siemens-energy-2027',
         title: 'Siemens Energy Engineering & Renewable Grid Internships',
         orgName: 'Siemens Energy',
-        orgLogoText: 'SE',
         type: 'internship',
-        discipline: 'engineering',
-        facultyTrack: 'engineering',
-        targetFaculty: 'Engineering (Electrical, Mechanical, Renewable Energy)',
         desc: 'Join Siemens Energy across Europe, MENA, and Egypt on power generation, grid stability, and clean energy transition projects.',
         deadline: '2027-04-15',
         applyUrl: 'https://www.siemens-energy.com/global/en/home/company/jobs.html',
-        stipend: 'Paid Engineering Internship',
-        term: '12 - 24 weeks',
-        location: 'Egypt / Europe / Global',
-        region: 'Egypt',
-        skills: ['Electrical Engineering', 'Power Systems', 'Renewable Energy', 'CAD', 'Control Systems'],
-        verified: true
     },
     {
         id: 'opp-valeo-egypt-2027',
         title: 'Valeo Egypt Embedded Software & Automotive Engineering Internships',
         orgName: 'Valeo',
-        orgLogoText: 'VALEO',
         type: 'internship',
-        discipline: 'engineering',
-        facultyTrack: 'engineering',
-        targetFaculty: 'Engineering & Computer Science (Egypt)',
         desc: 'Hands-on automotive embedded software, AUTOSAR, C++, and ADAS engineering internships at Valeo Smart Village Cairo.',
         deadline: '2027-04-01',
         applyUrl: 'https://www.valeo.com/en/join-us/',
-        stipend: 'Paid Internship (Cairo)',
-        term: '8 - 12 weeks',
-        location: 'Cairo, Egypt',
-        region: 'Egypt',
-        skills: ['Embedded C', 'AUTOSAR', 'C++', 'Automotive Systems', 'Testing'],
-        verified: true
     },
     {
         id: 'opp-vodafone-egypt-2027',
         title: 'Vodafone Discover & Summer Internship Program (Egypt)',
         orgName: 'Vodafone',
-        orgLogoText: 'VF',
         type: 'internship',
-        discipline: 'computing',
-        facultyTrack: 'computing',
-        targetFaculty: 'Computers, Engineering, Business & Design (Egypt)',
         desc: 'Vodafone Egypt flagship student internship across Cloud, AI, Telecom Engineering, Digital Marketing, and UX Design.',
         deadline: '2027-03-25',
         applyUrl: 'https://careers.vodafone.com/',
-        stipend: 'Paid Internship (Cairo / VOIS)',
-        term: '8 - 12 weeks',
-        location: 'Cairo, Egypt',
-        region: 'Egypt',
-        skills: ['Cloud', 'Telecom', 'Data Analytics', 'Product Management', 'UI/UX'],
-        verified: true
     },
     {
         id: 'opp-orange-egypt-2027',
         title: 'Orange Digital Center & Egypt Youth Training & Internships',
         orgName: 'Orange Egypt',
-        orgLogoText: 'ORG',
         type: 'training',
-        discipline: 'design',
-        facultyTrack: 'design',
-        targetFaculty: 'Computing, Graphic Design & Engineering (Egypt)',
         desc: 'Free technical bootcamps and internship tracks in UI/UX, Graphic Design, Web/Mobile, and Embedded Systems across Egypt.',
         deadline: '2027-05-01',
         applyUrl: 'https://www.orange.eg/en/about/careers',
-        stipend: 'Free Training + Placement Track',
-        term: '6 - 12 weeks',
-        location: 'Cairo & Governorates, Egypt',
-        region: 'Egypt',
-        skills: ['UI/UX Design', 'Graphic Design', 'Web Development', 'Embedded Systems'],
-        verified: true
     },
     {
         id: 'opp-shalakany-law-2027',
         title: 'Shalakany Law Firm Legal & Corporate Arbitration Internship',
         orgName: 'Shalakany Law Firm',
-        orgLogoText: 'SHK',
         type: 'internship',
-        discipline: 'law',
-        facultyTrack: 'law',
-        targetFaculty: 'Law & Legal Studies (Egypt / MENA)',
         desc: 'Structured legal internship for top law undergraduates covering corporate M&A, commercial arbitration, and regulatory compliance.',
         deadline: '2027-04-20',
         applyUrl: 'https://www.shalakany.com/careers/',
-        stipend: 'Paid Legal Internship',
-        term: '4 - 8 weeks',
-        location: 'Cairo, Egypt',
-        region: 'Egypt',
-        skills: ['Corporate Law', 'Arbitration', 'Legal Research', 'Contract Drafting'],
-        verified: true
     },
     {
         id: 'opp-fao-agri-2027',
         title: 'FAO Global Agriculture, Food Security & Agritech Internship',
         orgName: 'Food and Agriculture Organization (FAO)',
-        orgLogoText: 'FAO',
         type: 'internship',
-        discipline: 'agriculture',
-        facultyTrack: 'agriculture',
-        targetFaculty: 'Agriculture, Environmental Science & Economics',
         desc: 'International internship supporting sustainable agriculture, irrigation modeling, food security, and agritech innovation.',
         deadline: '2027-05-15',
         applyUrl: 'https://www.fao.org/employment/collaborate-with-us/internship-programme/en/',
-        stipend: 'UN FAO Monthly Stipend',
-        term: '12 - 36 weeks',
-        location: 'Rome, Cairo Regional & Global',
-        region: 'Global',
-        skills: ['Sustainable Agriculture', 'Agritech', 'Data Analysis', 'Water Management'],
-        verified: true
     },
     {
         id: 'opp-egypt-depi-2027',
         title: 'DEPI — Digital Egypt Pioneers Initiative (MCIT)',
         orgName: 'DEPI (MCIT Egypt)',
-        orgLogoText: 'DEPI',
         type: 'training',
-        discipline: 'computing',
-        facultyTrack: 'computing',
-        targetFaculty: 'University Students & Fresh Graduates (All Egypt Governorates)',
         desc: 'Flagship Egyptian Ministry of Communications free technical training & job-placement track in AI, Data Science, Cloud, Cybersecurity, and Business.',
         deadline: '2027-06-30',
         applyUrl: 'https://depi.gov.eg/',
-        stipend: '100% Free National Scholarship',
-        term: '4 - 6 months',
-        location: 'Cairo, Alexandria, Delta & Upper Egypt',
-        region: 'Egypt',
-        skills: ['AI & Data Science', 'Full-Stack Web', 'Cloud DevOps', 'Freelancing'],
         localFallbackThumbnail: 'assets/logos/depi logo.png',
-        verified: true
     },
     {
         id: 'opp-egypt-nti-2027',
         title: 'NTI — National Telecommunication Institute Summer & Tech Tracks',
         orgName: 'NTI Egypt',
-        orgLogoText: 'NTI',
         type: 'training',
-        discipline: 'engineering',
-        facultyTrack: 'engineering',
-        targetFaculty: 'Engineering, Computers & Applied Sciences (Egypt)',
         desc: 'Free certified Egyptian national training in 5G Telecom, Embedded Systems, Cybersecurity, Cloud, and Digital Design with industry stipends.',
         deadline: '2027-06-15',
         applyUrl: 'https://www.nti.sci.eg/',
-        stipend: 'Free National Training + Stipend',
-        term: '4 - 16 weeks',
-        location: 'Smart Village, Nasr City & Regional Hubs, Egypt',
-        region: 'Egypt',
-        skills: ['Telecom Engineering', 'Embedded Systems', 'Cybersecurity', 'Cloud'],
         localFallbackThumbnail: 'assets/logos/nti logo.jpg',
-        verified: true
     },
     {
         id: 'opp-egypt-iti-2027',
         title: 'ITI — Information Technology Institute Summer & 9-Month Tracks',
         orgName: 'Information Technology Institute (ITI)',
-        orgLogoText: 'ITI',
         type: 'training',
-        discipline: 'computing',
-        facultyTrack: 'computing',
-        targetFaculty: 'All Egyptian University Students & Graduates',
         desc: 'Egypt premier technology institute offering free intensive summer internships and 9-month professional diplomas across Software, AI, UI/UX, and Embedded.',
         deadline: '2027-07-01',
         applyUrl: 'https://iti.gov.eg/',
-        stipend: '100% Free National Scholarship',
-        term: '4 - 36 weeks',
-        location: 'Smart Village, Cairo & 10+ Egypt Branches',
-        region: 'Egypt',
-        skills: ['Software Engineering', 'UI/UX Design', 'AI', 'Embedded Systems'],
         localFallbackThumbnail: 'assets/logos/iti-logo-text.png',
-        verified: true
     },
     {
         id: 'opp-egypt-maharatech-2027',
         title: 'Mahara-Tech — Free Certified Tech & Freelancing Tracks (Egypt)',
         orgName: 'Mahara-Tech (ITI)',
-        orgLogoText: 'MT',
         type: 'training',
-        discipline: 'design',
-        facultyTrack: 'design',
-        targetFaculty: 'All Faculties & Self-Learners (Egypt & MENA)',
         desc: 'Free bilingual self-paced courses and career tracks by ITI Egypt covering Graphic Design, UI/UX, Python, Web Development, and Freelancing.',
         deadline: '2027-12-31',
         applyUrl: 'https://maharatech.gov.eg/',
-        stipend: 'Free Official ITI Certificate',
-        term: 'Self-paced',
-        location: 'Online (Egypt)',
-        region: 'Egypt',
-        skills: ['Graphic Design', 'UI/UX', 'Python', 'Freelancing'],
         localFallbackThumbnail: 'assets/logos/iti-logo-text.png',
-        verified: true
     },
     {
         id: 'opp-egypt-creativa-2027',
         title: 'Creativa Innovation Hubs — Entrepreneurship & Tech Internships (ITIDA)',
         orgName: 'Creativa / ITIDA Egypt',
-        orgLogoText: 'CRT',
         type: 'internship',
-        discipline: 'business',
-        facultyTrack: 'business',
-        targetFaculty: 'Business, Engineering & Computing Students (Egypt)',
         desc: 'ITIDA-backed startup incubation, digital freelancing, and product internships hosted at university Creativa hubs across Egypt.',
         deadline: '2027-06-20',
         applyUrl: 'https://creativa.gov.eg/',
-        stipend: 'Free National Program & Mentorship',
-        term: '6 - 12 weeks',
-        location: '20+ Governorates, Egypt',
-        region: 'Egypt',
-        skills: ['Entrepreneurship', 'Product Design', 'Digital Marketing', 'Tech Startups'],
         localFallbackThumbnail: 'assets/logos/depi logo.png',
-        verified: true
     },
     {
         id: 'opp-egypt-fawry-2027',
         title: 'Fawry FinTech & Software Engineering Internships (Egypt)',
         orgName: 'Fawry',
-        orgLogoText: 'FWRY',
         type: 'internship',
-        discipline: 'business',
-        facultyTrack: 'business',
-        targetFaculty: 'Computers, Engineering & FinTech (Egypt)',
         desc: 'Hands-on FinTech, payment gateways, Java/React engineering, and product analytics internships at Egypt leading digital payments company.',
         deadline: '2027-05-30',
         applyUrl: 'https://fawry.com/',
-        stipend: 'Paid FinTech Internship',
-        term: '8 - 12 weeks',
-        location: 'Cairo / Smart Village, Egypt',
-        region: 'Egypt',
-        skills: ['FinTech', 'Payment Systems', 'Java', 'React', 'Data Analytics'],
         localFallbackThumbnail: 'assets/logos/fawry-logo.webp',
-        verified: true
     }
 ];
+
+// The hand-written seed rows keep only what their linked page states. A literal duration, price
+// claim, language, location, stipend or term in this file is a claim we cannot point at a source
+// for, so the fields are dropped rather than trusted.
+const SEED_LITERAL_FIELDS = ['duration', 'certificate', 'language', 'skills', 'stipend', 'term', 'location', 'orgLogoText', 'verified', 'region', 'targetFaculty', 'discipline', 'facultyTrack'];
+for (const seedRow of [...CANONICAL_OPEN_COURSES, ...VERIFIED_INTERNSHIP_SOURCES]) {
+    for (const field of SEED_LITERAL_FIELDS) delete seedRow[field];
+}
 
 function isGenuineInternshipTitle(title = '') {
     const t = String(title).toLowerCase();
@@ -1075,8 +770,11 @@ async function ingestLiveBoardInternships(maxItems = 55) {
     const seenImages = new Set();
     const companyCounts = new Map();
 
-    async function tryPushBoardJob({ id, title, company, url, location, description, tags, remote, fallbackLogo }) {
+    async function tryPushBoardJob({ id, title, company, url, location, description, tags, remote, fallbackLogo, employmentType }) {
         if (!url || seenUrls.has(url) || collected.length >= maxItems) return;
+        // No company name means we would have to invent one, and the name is what the card leads
+        // with. Skip the posting instead.
+        if (!company || !String(company).trim()) return;
         if (/[\u0600-\u06FF]/.test(title || '')) return;
         if (!isGenuineInternshipTitle(title)) return;
 
@@ -1105,35 +803,33 @@ async function ingestLiveBoardInternships(maxItems = 55) {
         companyCounts.set(cleanCompanyKey, (companyCounts.get(cleanCompanyKey) || 0) + 1);
 
         const { faculty, track } = mapDomainToFacultyAndTrack([], title, description || '');
-        const { region, language } = inferRegionAndLanguage({ title, orgName: company, location, description });
-        const schedule = buildScheduleMetadata(id);
+        const region = regionForProvider(company);
+        // Remotive states no language for a posting, so the record carries none.
+        const language = '';
 
         collected.push({
             id,
             title: title.trim(),
-            orgName: (company || 'Partner Organization').trim(),
-            orgLogoText: (company || 'HYT').slice(0, 4).toUpperCase(),
-            type: 'internship',
+            orgName: company.trim(),
+            orgLogoText: '',
+            type: employmentType || '',
             discipline: faculty,
             facultyTrack: faculty,
             track,
-            targetFaculty: `${faculty.replace(/-/g, ' ')} (${location || 'Remote'})`,
+            targetFaculty: faculty.replace(/-/g, ' '),
             desc: (description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 260),
-            startDate: schedule.startDate,
-            endDate: schedule.endDate,
-            deadline: schedule.endDate,
-            applicantsCount: Math.max(18, Math.floor(schedule.enrolledCount / 12)),
             applyUrl: pageRes.finalUrl || url,
-            stipend: remote ? 'Remote Opportunity' : 'On-site / Hybrid',
-            term: '8 - 16 weeks',
-            location: location || (remote ? 'Remote (Global)' : 'Global'),
+            stipend: '',
+            term: '',
+            location: location || '',
             region,
             language,
             skills: (Array.isArray(tags) && tags.length > 0) ? tags.slice(0, 5) : inferSkills(title, description || '', track),
             imageUrl: ogImage,
             thumbnail: ogImage,
-            verified: true,
-            verifiedAt: new Date().toISOString()
+            // This records that we fetched the page, nothing more. It is not a verification of the
+            // opportunity and it never renders as a tick.
+            link_checked_at: new Date().toISOString().slice(0, 10)
         });
         await sleep(80);
     }
@@ -1147,12 +843,15 @@ async function ingestLiveBoardInternships(maxItems = 55) {
                 const jobs = Array.isArray(payload.results) ? payload.results : [];
                 for (const job of jobs) {
                     if (collected.length >= maxItems) break;
-                    const loc = (job.locations || []).map(l => l.name).join(', ') || 'USA / Remote';
+                    const loc = (job.locations || []).map(l => l.name).join(', ');
                     const cats = (job.categories || []).map(c => c.name);
+                    const museCompany = job.company && job.company.name;
+                    // Skip rather than invent a title, a company or a location.
+                    if (!job.name || !museCompany || !loc) continue;
                     await tryPushBoardJob({
                         id: `opp-muse-${job.id}`,
-                        title: job.name || 'University Internship',
-                        company: (job.company && job.company.name) || 'Partner Company',
+                        title: job.name,
+                        company: museCompany,
                         url: job.refs && job.refs.landing_page,
                         location: loc,
                         description: job.contents || '',
@@ -1184,10 +883,11 @@ async function ingestLiveBoardInternships(maxItems = 55) {
                         title: job.title,
                         company: job.company_name,
                         url: job.url,
-                        location: job.location || (job.remote ? 'Remote (Europe)' : 'Europe'),
+                        location: job.location || '',
                         description: job.description,
                         tags: job.tags,
-                        remote: Boolean(job.remote)
+                        remote: Boolean(job.remote),
+                        employmentType: Array.isArray(job.job_types) ? job.job_types.join(', ') : (job.job_types || '')
                     });
                 }
             }
@@ -1214,11 +914,12 @@ async function ingestLiveBoardInternships(maxItems = 55) {
                         title: job.title,
                         company: job.company_name,
                         url: job.url,
-                        location: job.candidate_required_location || 'Remote (Global)',
+                        location: job.candidate_required_location || '',
                         description: job.description,
                         tags: [job.category, ...(Array.isArray(job.tags) ? job.tags : [])].filter(Boolean),
                         remote: true,
-                        fallbackLogo: job.company_logo
+                        fallbackLogo: job.company_logo,
+                        employmentType: job.job_type || ''
                     });
                 }
             }
@@ -1273,19 +974,16 @@ async function verifyAndPruneOpportunities() {
                 ogImage = opp.localFallbackThumbnail;
             }
             if (ogImage && !ogImage.includes('unsplash.com')) {
-                const { region, language } = inferRegionAndLanguage(opp);
-                const schedule = buildScheduleMetadata(opp.id, opp.deadline);
+                const region = regionForProvider(opp.orgName);
+                const language = opp.language || '';
                 verified.push({
                     ...opp,
                     region,
                     language,
-                    startDate: schedule.startDate,
-                    endDate: opp.deadline || schedule.endDate,
-                    applicantsCount: Math.max(25, Math.floor(schedule.enrolledCount / 10)),
+                    endDate: opp.deadline || '',
                     applyUrl: res.finalUrl || opp.applyUrl,
                     imageUrl: ogImage,
-                    thumbnail: ogImage,
-                    verifiedAt: new Date().toISOString()
+                    thumbnail: ogImage
                 });
                 console.log(`[Verified Internship] HTTP 200 | ${opp.id} | og:image=${ogImage.slice(0, 75)}`);
             }
@@ -1306,7 +1004,12 @@ async function verifyAndPruneOpportunities() {
 
     fs.mkdirSync(path.dirname(FRONTEND_OPPORTUNITIES_FILE), { recursive: true });
     if (verified.length > 0) {
-        const keptOpportunities = mergeRecords(readJsonArray(OPPORTUNITIES_FILE), verified, (o) => o.applyUrl || o.id);
+        const existingOpportunities = mergeRecords(
+            readJsonArray(FRONTEND_OPPORTUNITIES_FILE),
+            readJsonArray(OPPORTUNITIES_FILE),
+            (o) => o.applyUrl || o.id
+        );
+        const keptOpportunities = mergeRecords(existingOpportunities, verified, (o) => o.applyUrl || o.id);
         const serializedOpps = JSON.stringify(keptOpportunities, null, 2) + '\n';
         fs.writeFileSync(OPPORTUNITIES_FILE, serializedOpps, 'utf-8');
         fs.writeFileSync(FRONTEND_OPPORTUNITIES_FILE, serializedOpps, 'utf-8');
@@ -1441,7 +1144,15 @@ async function runIngestionPipeline(options = {}) {
 
     if (merged.length > 0) {
         fs.mkdirSync(path.dirname(FRONTEND_CATALOG_FILE), { recursive: true });
-        const keptCourses = mergeRecords(readJsonArray(CATALOG_FILE), merged, (c) => c.enrollmentUrl || c.id);
+        // The frontend catalogue is the full one; database/nosql is the generator's own mirror and can
+        // hold a single thin run. Merging from the mirror alone rewrote the full catalogue down to
+        // whatever that mirror held, which is how the Dec 8 run truncated 8,805 rows to ~1,976.
+        const existingCatalogue = mergeRecords(
+            readJsonArray(FRONTEND_CATALOG_FILE),
+            readJsonArray(CATALOG_FILE),
+            (c) => c.enrollmentUrl || c.id
+        );
+        const keptCourses = mergeRecords(existingCatalogue, merged, (c) => c.enrollmentUrl || c.id);
         const serialized = JSON.stringify(keptCourses, null, 2) + '\n';
         fs.writeFileSync(CATALOG_FILE, serialized, 'utf-8');
         fs.writeFileSync(FRONTEND_CATALOG_FILE, serialized, 'utf-8');
