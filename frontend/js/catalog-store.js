@@ -1058,6 +1058,15 @@
         const schedHas = isCourse ? !!(item.duration || levelLabel)
             : !!((item.term || item.termEn) || (item.location || item.locationEn));
         const skills = Array.isArray(item.skills) && item.skills.length > 0 ? item.skills.slice(0, 5) : [];
+        // ── the cover a card wears when the provider published no photograph ──
+        // Drawn from the record itself: the provider's own initial set huge and cropped by the
+        // cover's edge, and a hue hashed from the provider's name so two cards side by side are not
+        // the same block of colour. It is typography and code-art, not a picture of anything.
+        const coverGlyph = String(provider || title || '?').trim()
+            .split(/[\s.]+/).filter(Boolean).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join('');
+        let coverHue = 7;
+        for (const ch of String(provider || title || '')) coverHue = (coverHue * 31 + ch.charCodeAt(0)) % 360;
+        const coverStyle = `--hyt-cover-hue:${coverHue}`;
         const favIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
         const infoIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
         // a course that never stated a level says nothing here rather than claiming "All Levels"
@@ -1111,7 +1120,8 @@
             <div class="hyt-3d-inner">
                 <div class="hyt-3d-face hyt-3d-front">
                     ${isBannerOrLogoThumb ? `
-                    <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}">
+                    <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}" style="${coverStyle}">
+                        <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
                         <div class="hyt-clean-cover-badge">${renderLogoBox(provider, '', 40)}<span>${escapeHtml(provider)}</span></div>
                         ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                     </div>` : `
