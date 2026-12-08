@@ -104,7 +104,8 @@
     <script src="../js/i18n.js"></script>
     <script src="../js/opportunities.js"></script>
     <script <script src="../js/logo-kind.js"></script>
-    <script src="../js/catalog-store.js"></script>
+        <script src="../js/manual-postings.js"></script>
+<script src="../js/catalog-store.js"></script>
     <script src="../js/description-shards.js"></script>
     <script src="../js/messages.js"></script>
     <script>
@@ -144,6 +145,14 @@
                     const jr = await fetch('../data/jobs-live.json');
                     const jd = await jr.json();
                     const rows = (jd.jobs || jd || []).filter(j => typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url));
+                    /* hand-added postings sit after the collected ones, in the order the jobs board numbers them */
+                    try {
+                        const handAdded = window.HYT_MANUAL ? await window.HYT_MANUAL.forKind('job') : [];
+                        const usable = handAdded.filter(j => typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url));
+                        const merged = window.HYT_MANUAL.merge(rows, usable);
+                        merged.forEach((row, i) => { rows[i] = row; });
+                        for (let k = rows.length; k < merged.length; k++) rows.push(merged[k]);
+                    } catch (e) {}
                     const idx = Number(String(id).replace(/^job-/, ''));
                     const j = Number.isInteger(idx) ? rows[idx] : null;
                     if (j) {
@@ -161,6 +170,8 @@
                             remote: !!j.remote,
                             country: j.country || '',
                             source: j.source || '',
+                            manual: j.manual || null,
+                            verification: j.checked || j.verification || null,
                             sourceLabel: (function (v) {
                                 const m = { greenhouse: 'Greenhouse', lever: 'Lever', workable: 'Workable',
                                     ashby: 'Ashby', smartrecruiters: 'SmartRecruiters', recruitee: 'Recruitee',
@@ -349,6 +360,9 @@
                     })()}
                     ${(isJob ? String(item.salary || '').trim() : true) ? `<p style="font-size: 0.84rem; color: var(--color-muted-foreground); margin: 0 0 1.15rem;">
                         ${isJob ? 'Live posting from ' + provider + "'s own job board" : (isCourse ? 'Course details from ' + (item.platform || provider) : 'Verified opportunity')}
+                    </p>` : ''}
+                    ${(item.manual && typeof item.manual === 'object') ? `<p style="font-size: 0.79rem; color: var(--color-muted-foreground); margin: -0.7rem 0 1.15rem; line-height: 1.5;">
+                        Added by ${String(item.manual.addedBy || 'an administrator').replace(/[&<>]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m])}${item.manual.addedAt ? ' on ' + new Date(item.manual.addedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''}. ${item.manual.factsReadFrom ? 'Facts read from <a href="' + String(item.manual.factsReadFrom).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]) + '" target="_blank" rel="noopener noreferrer">the provider\'s own page</a>' : 'The facts were read from the provider\'s own page'}, and the link was checked${(item.verification && item.verification.checkedAt) ? ' on ' + item.verification.checkedAt : ''}.
                     </p>` : ''}
 
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
