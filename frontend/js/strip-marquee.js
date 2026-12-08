@@ -19,9 +19,10 @@
   var marks = Array.prototype.slice.call(first.querySelectorAll('.hyt-provider-mark'));
   if (marks.length < 6) return;
 
-  // the two rows share one set of marks: the first half travels left, the second half right
-  var half = Math.ceil(marks.length / 2);
-  var groups = [marks.slice(0, half), marks.slice(half)];
+  // both rows carry the whole set of distinct marks, so a row never shows the same mark twice in
+  // view and never runs out before the widest viewport is filled; the second row travels the other
+  // way, and each row repeats its own set once as the copy that makes the loop seamless
+  var groups = [marks, marks];
 
   var reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var SPEED = 30;      // px per second, the same on both rows
@@ -46,9 +47,14 @@
     var track = document.createElement('div');
     track.className = 'hyt-provider-strip-track';
     group.forEach(function (mark, k) {
-      var img = mark.querySelector('img');
-      if (img && k < 6) { img.loading = 'eager'; img.setAttribute('fetchpriority', 'high'); }
-      track.appendChild(mark);
+      // the first row keeps the marks that are in the page; the second row carries copies of them
+      var node = i === 0 ? mark : mark.cloneNode(true);
+      var img = node.querySelector('img');
+      if (img) {
+        if (i === 0 && k < 8) { img.loading = 'eager'; img.setAttribute('fetchpriority', 'high'); }
+        else if (i > 0) img.loading = 'lazy';
+      }
+      track.appendChild(node);
     });
     group.forEach(function (mark) {
       var copy = mark.cloneNode(true);
@@ -62,10 +68,27 @@
   });
 
   function measure() {
+    // a crest or a square mark cannot be recognised on its own, so it keeps its provider name
+    // beside it; a wordmark-shaped logo is already the name and stays alone
+    rows.forEach(function (row) {
+      Array.prototype.forEach.call(row.track.querySelectorAll('.hyt-provider-mark'), function (mark) {
+        var img = mark.querySelector('img');
+        if (img && img.naturalWidth && img.naturalHeight) {
+          var aspect = img.naturalWidth / img.naturalHeight;
+          // the box draws a mark 26px tall, capped at 96px wide, so a very wide logo ends up a few
+          // pixels tall; a crest is square. Those two are the shapes a visitor cannot read, and
+          // they are the only ones that get the provider name beside them.
+          var drawnHeight = Math.min(26 * aspect, 96) / aspect;
+          mark.classList.toggle('is-wordmark', aspect < 1.5 || drawnHeight < 14);
+        }
+      });
+    });
     var widest = 0;
-    marks.forEach(function (mark) {
-      var w = mark.getBoundingClientRect().width;
-      if (w > widest) widest = w;
+    rows.forEach(function (row) {
+      Array.prototype.forEach.call(row.track.querySelectorAll('.hyt-provider-mark'), function (mark) {
+        var w = mark.getBoundingClientRect().width;
+        if (w > widest) widest = w;
+      });
     });
     // the gap is read from the widest mark, so no two marks can touch at any width
     var gap = Math.min(96, Math.max(40, Math.round(widest * 0.4)));
