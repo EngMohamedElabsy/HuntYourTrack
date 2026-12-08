@@ -315,3 +315,4 @@ stored escaped HTML in `desc`, so a stored title prints as a title.
 - Live job ingestion: Jooble Egypt (free, 100 requests a day) plus keyless ATS boards
   (Greenhouse, Lever, Ashby, Workable, RemoteOK), no paid provider.
 - The language switch, and the 303 Arabic records that have no image on their own page.
+| US201 | the dashboard card rows move sideways on a phone instead of stacking one per screen, with the next card peeking past the right edge and the row snapping to a card start | `fix/dashboard-card-rows` | 2026-12-08 22:36 |
