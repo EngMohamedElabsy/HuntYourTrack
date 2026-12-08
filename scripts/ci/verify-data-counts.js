@@ -393,3 +393,66 @@ if (fabrications > 0) {
 }
 
 console.log('no fabricated fields in the shipped data');
+
+/*
+ * counts.json is regenerated from the data by frontend/tools/build-counts.js, which the nightly
+ * sync now runs before this guard. That makes the three comparisons above a file compared with
+ * itself, so they can no longer catch a collapse. These two checks do not read counts.json at
+ * all: absolute floors, and a no-regression test against the last committed numbers. Together
+ * they stop the failure this guard was written for - a night that fetches 1,976 courses and
+ * blesses it because the counts file now agrees with it.
+ */
+const actualCourses = lengthOf(readJson('frontend/data/courses-catalog.json'));
+const actualInternships = lengthOf(readJson('frontend/data/opportunities.json'));
+const actualProviders = lengthOf(readJson('frontend/data/providers.json'));
+
+const FLOORS = [
+  ['courses', actualCourses, 8500],
+  ['internships', actualInternships, 280],
+  ['providers', actualProviders, 5200],
+];
+let collapses = 0;
+for (const [name, actual, floor] of FLOORS) {
+  if (actual < floor) {
+    collapses += 1;
+    console.error(`FLOOR ${name}: ${actual} is below the floor of ${floor}. A run that fetches less than this has lost data, not found it.`);
+  } else {
+    console.log(`ok floor ${name}: ${actual} >= ${floor}`);
+  }
+}
+
+let previous = null;
+try {
+  const { execSync } = require('child_process');
+  previous = JSON.parse(execSync('git show HEAD:frontend/data/counts.json', { cwd: root, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] }));
+} catch (e) {
+  console.log('note: no committed counts.json to compare against (fresh tree or shallow clone)');
+}
+if (previous) {
+  const now = {
+    courses: actualCourses,
+    internships: actualInternships,
+    providers: actualProviders,
+    jobs: jobRows.length,
+  };
+  for (const key of ['courses', 'internships', 'providers', 'jobs']) {
+    const old = Number(previous[key]);
+    const next = Number(now[key]);
+    if (!Number.isFinite(old) || old <= 0) continue;
+    const drop = (old - next) / old;
+    if (drop > 0.01) {
+      collapses += 1;
+      console.error(`REGRESSION ${key}: ${old} -> ${next}, ${(drop * 100).toFixed(1)}% in one run. Old, new and the percentage, so the cause can be found rather than guessed.`);
+    } else {
+      console.log(`ok regression ${key}: ${old} -> ${next}`);
+    }
+  }
+}
+
+if (collapses > 0) {
+  console.error('');
+  console.error(`${collapses} data-collapse check(s) failed. These numbers are compared against floors`);
+  console.error('and against the last commit, not against a counts file this run regenerated itself.');
+  process.exit(1);
+}
+console.log('data volumes hold against the floors and the last commit');
