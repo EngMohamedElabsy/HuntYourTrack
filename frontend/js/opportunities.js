@@ -218,6 +218,20 @@ const DEFAULT_OPPORTUNITIES = [
     }
 ];
 
+/* One mapping for an opportunity's type, shared by every surface that filters or prints one.
+   The source data states "internship" and "training"; a row saved by an older build can still
+   carry the display string that build wrote. Anything missing or unrecognised counts as an
+   internship, so a filter never throws on a row without a type. */
+window.HYT_OPP_TYPE = (function () {
+    function group(raw) {
+        var t = String(raw == null ? "" : raw).toLowerCase();
+        return t.indexOf("train") >= 0 || t.indexOf("fellow") >= 0 ? "training" : "internship";
+    }
+    function label(raw) { return group(raw) === "training" ? "Training / Fellowship" : "Internship"; }
+    function chip(raw) { return group(raw) === "training" ? "Training" : "Internship"; }
+    return { group: group, label: label, chip: chip };
+})();
+
 class OpportunitiesManager {
     constructor() {
         this.storageKey = "hyt_opportunities_v6";
@@ -284,7 +298,7 @@ class OpportunitiesManager {
                 endDate: o.endDate || o.deadline,
                 imageUrl: o.imageUrl || o.thumbnail,
                 facultyTrack: o.facultyTrack || o.discipline || "computing",
-                type: (o.type || "internship").toLowerCase().includes("train") ? "Training Course" : "Internship"
+                type: o.type || "internship"
             }));
             this.pruneExpired();
             this.save();
@@ -351,7 +365,7 @@ class OpportunitiesManager {
                 endDate: o.endDate || o.deadline,
                 imageUrl: o.imageUrl || o.thumbnail,
                 facultyTrack: o.facultyTrack || o.discipline || "computing",
-                type: (o.type || "internship").toLowerCase().includes("train") ? "Training Course" : "Internship"
+                type: o.type || "internship"
             }));
             this.pruneExpired();
             this.save();
@@ -462,7 +476,10 @@ class OpportunitiesManager {
             filtered = filtered.filter(o => o.facultyTrack === this.facultyFilter);
         }
         if (this.typeFilter !== "all") {
-            filtered = filtered.filter(o => o.type.toLowerCase().includes(this.typeFilter.toLowerCase()));
+            // the type filter compares groups, never raw display strings, and a row with no
+            // type at all reads as an internship instead of throwing
+            var wantType = window.HYT_OPP_TYPE.group(this.typeFilter);
+            filtered = filtered.filter(function (o) { return window.HYT_OPP_TYPE.group(o.type) === wantType; });
         }
 
         // Render filter chips above grid
