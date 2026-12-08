@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-08 18:06:46 UTC`
+**Generated At:** `2026-12-08 18:11:42 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -23,12 +23,13 @@ Sprint Completion Velocity: [█████████████████
 
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
-- **Assigned Stories:** **12** Issues
-- **Completion Status:** 🟢 **12 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
+- **Assigned Stories:** **13** Issues
+- **Completion Status:** 🟢 **13 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
 - **Engineering Badge:** 🌟 Early Completion Champion (100%)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#449** | The stack smoke job validates compose before the .env exists, so it dies before building anything | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#447** | Record where each provider's courses come from, and give the nightly check a table to write to | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#445** | The courses count note explaining 10,245 against 10,243 renders below every card | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#443** | Add courses, internships, jobs and providers by hand, import them from a CSV, and export the connector picture | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
