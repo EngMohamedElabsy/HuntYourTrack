@@ -2530,3 +2530,4 @@ html.hyt-strip-paused .hyt-provider-strip-track { animation-play-state: paused; 
 .hyt-provider-strip .hyt-provider-marquee { min-height: 46px; }
 .hyt-provider-strip .hyt-provider-marquee + .hyt-provider-marquee { margin-top: 10px; }
 .hyt-provider-strip .hyt-provider-marquee--rev { display: block !important; }
+.hyt-provider-strip .hyt-provider-mark.is-wordmark .hyt-provider-wordmark { display: inline; }
