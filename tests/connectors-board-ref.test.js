@@ -107,7 +107,7 @@ test('a board is one row per employer, so a slug change updates it instead of ad
 });
 
 test('the connector table keys a board row on the employer, not on the address', () => {
-    const file = path.join(ROOT, 'database', 'sql', 'core', '015_connector_board_identity.sql');
+    const file = path.join(ROOT, 'database', 'sql', 'core', '020_connector_board_identity.sql');
     assert.ok(fs.existsSync(file), 'the migration that rekeys provider_connectors is missing');
     const sql = fs.readFileSync(file, 'utf8');
     assert.match(sql, /ADD UNIQUE KEY uq_connector_board_employer \(ats_name, employer_name\)/);

@@ -290,7 +290,7 @@ async function buildInventory() {
 async function seedProviderConnectors() {
   const inventory = await buildInventory();
   // A board is identified by its employer, not by the address it answers on: the unique key is
-  // (ats_name, employer_name) since 015_connector_board_identity.sql, so a slug change updates the
+  // (ats_name, employer_name) since 020_connector_board_identity.sql, so a slug change updates the
   // row it belongs to instead of creating a second one for the same board.
   const { rows, duplicates } = uniqueBoardRows(inventory.rows);
   const summary = { ...inventory.summary, boardsDuplicateIdentity: duplicates.length };

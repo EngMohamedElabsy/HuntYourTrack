@@ -249,7 +249,7 @@ against a clean worktree at `06ca26e`:
 | 0001 | yes | — |
 | 0002 | no | 0001's rewrite of `scripts/ingestion/ats-jobs-ingestion.js` |
 | 0003 | no | 0001's regenerated `frontend/data/jobs-live.json` |
-| 0004 | no | `database/sql/core/014_widen_job_location.sql`, added by 0002 |
+| 0004 | no | `database/sql/core/019_widen_job_location.sql` (cut as 012, renumbered behind main's 018), added by 0002 |
 | 0005 | no | 0001's ingestion script |
 | 0006 | no | the test-script line 0004 edits in `package.json` |
 | 0007 | no | `backend/seed/board-ref.js`, added by 0006 |
