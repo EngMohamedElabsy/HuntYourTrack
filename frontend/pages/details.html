@@ -246,7 +246,7 @@
                     item.certificate ? `Certificate: ${item.certificate}` : ''
                 ]
                 : [
-                    (item.stipendEn || item.stipend) ? `Stipend: ${item.stipendEn || item.stipend}` : '',
+                    (item.stipendEn || item.stipend) ? `Pay: ${item.stipendEn || item.stipend}` : '',
                     (item.termEn || item.term) ? `Term: ${item.termEn || item.term}` : '',
                     (item.locationEn || item.location) ? `Location: ${item.locationEn || item.location}` : '',
                     item.deadline ? `Deadline: ${fmtDate(item.deadline)}` : '',
@@ -393,11 +393,14 @@
                 t.push(['Credential', item.certificate || 'Not stated']);
                 return t;
             }
+            // A missing fact is absent, not announced: a row with no value is not printed, so a
+            // visitor is not led into the page by three "Not stated" lines. The label is Pay
+            // because the source states a category ("Paid internship"), not an amount.
             return [
-                ['Stipend', item.stipendEn || item.stipend || 'Not stated'],
-                ['Location', item.locationEn || item.location || 'Not stated'],
-                ['Term', item.termEn || item.term || 'Not stated']
-            ];
+                ['Pay', item.stipendEn || item.stipend || ''],
+                ['Location', item.locationEn || item.location || ''],
+                ['Term', item.termEn || item.term || '']
+            ].filter(row => String(row[1] == null ? '' : row[1]).trim() !== '');
         }
 
         function getCrossDomainPaths(item) {
