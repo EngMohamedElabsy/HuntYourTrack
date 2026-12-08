@@ -937,7 +937,7 @@
         const title = item.title || item.titleEn || 'Untitled Opportunity';
         const provider = isCourse ? (item.provider || 'Partner Institution') : (item.orgName || item.orgNameEn || 'Partner Organization');
         const attribution = formatAttribution({ ...item, provider });
-        const fullDesc = plainText(item.description || item.desc || item.descEn) || 'Verified opportunity with structured skills and career track alignment.';
+        const fullDesc = plainText(item.description || item.desc || item.descEn) || '';
         const desc = fullDesc.slice(0, 130);
         const backDesc = fullDesc.slice(0, 220);
         let thumb = item.thumbnail || item.imageUrl || '';
@@ -987,6 +987,15 @@
         const regionRaw = String(item.region || '').trim();
         const regionLabel = REGION_NON_ANSWERS.test(regionRaw) ? '' : (window.HYT_PLACE ? window.HYT_PLACE(regionRaw) : regionRaw);
         const langLabel = item.language || ''; // never guess the language: an empty chip is honest
+        // the provider's own facts: how long it takes, what level it is, how it was rated
+        const levelLabel = item.level ? String(item.level).trim() : '';
+        const ratingValue = Number(item.rating) > 0 ? Number(item.rating) : 0;
+        const reviewCount = Number(item.reviewsCount) > 0 ? Number(item.reviewsCount) : 0;
+        const ratingPill = ratingValue
+            ? `<span class="hyt-tag-pill hyt-rating-pill" title="Provider rating">${ratingValue.toFixed(1)} ★${reviewCount ? ` · ${reviewCount.toLocaleString()} reviews` : ''}</span>`
+            : '';
+        const schedHas = isCourse ? !!(item.duration || levelLabel)
+            : !!((item.term || item.termEn) || (item.location || item.locationEn));
         const skills = Array.isArray(item.skills) && item.skills.length > 0 ? item.skills.slice(0, 5) : [];
         const favIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
         const infoIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
@@ -994,7 +1003,6 @@
         // level is a constant in the data, so it is not printed as if it were assessed
         const audienceLabel = item.targetFaculty || item.targetFacultyEn
             || (isLanguageWord(item.faculty) || isLanguageWord(item.discipline) ? '' : facultyLabel(item.faculty || item.discipline));
-        const forChips = String(audienceLabel || '').replace(/\s*\(\s*/g, ', ').replace(/\s*\)/g, '').replace(/\s*&\s*/g, ', ').replace(/\s*\/\s*/g, ', ').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4).map(x => `<span class="hyt-for-chip">${escapeHtml(x)}</span>`).join('');
         // only what the record itself carries: its own skills and its own description.
         // nothing is invented to fill the block, and an empty block is not printed at all.
         const ownSkills = (Array.isArray(item.skills) ? item.skills : []).map(x => String(x || '').trim()).filter(Boolean);
@@ -1009,13 +1017,11 @@
                     ${isBannerOrLogoThumb ? `
                     <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}">
                         <div class="hyt-clean-cover-badge"><span>${escapeHtml(provider)}</span></div>
-                        <h3 class="hyt-clean-cover-title">${escapeHtml(title)}</h3>
                         ${trackLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(trackLabel)}</span>` : ''}
                     </div>` : `
                     <div class="hyt-card-media has-cover-base${thumb ? '' : ' is-nocover'}">
                         <div class="hyt-cover-base" aria-hidden="true">
                             <div class="hyt-clean-cover-badge"><span>${escapeHtml(provider)}</span></div>
-                            <h3 class="hyt-clean-cover-title">${escapeHtml(title)}</h3>
                             ${trackLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(trackLabel)}</span>` : ''}
                         </div>
                         ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" onload="this.parentElement.classList.add('is-loaded');" onerror="this.remove(); this.parentElement.classList.add('is-nocover');" />` : ''}
@@ -1025,17 +1031,17 @@
                         <div class="hyt-card-tags">
                             ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}
                             ${langLabel ? `<span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>` : ''}
+                            ${ratingPill}
                         </div>
                         <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
-                        <p class="hyt-card-desc">${escapeHtml(desc)}${fullDesc.length > 130 ? '…' : ''}</p>
-                        ${forChips ? `<div class="hyt-card-for"><strong>For:</strong> <span class="hyt-for-chips">${forChips}</span></div>` : ''}
-                        <div class="hyt-card-schedule">
+                        ${desc ? `<p class="hyt-card-desc">${escapeHtml(desc)}${fullDesc.length > 130 ? '…' : ''}</p>` : ''}
+                        ${schedHas ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
                                 ${isCourse
-                                    ? `${item.duration ? `<span><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}`
+                                    ? `${item.duration ? `<span><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}${levelLabel ? `<span><strong>Level:</strong> ${escapeHtml(levelLabel)}</span>` : ''}`
                                     : `${(item.term || item.termEn) ? `<span><strong>Term:</strong> ${escapeHtml(item.term || item.termEn)}</span>` : ''}${(item.location || item.locationEn) ? `<span><strong>Where:</strong> ${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(item.location || item.locationEn) : (item.location || item.locationEn))}</span>` : ''}`}
                             </div>
-                        </div>
+                        </div>` : ''}
                         <div class="hyt-card-skills">${skills.slice(0, 4).map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</div>
                         <div class="hyt-card-actions opp-footer-actions">
                             <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? (item.isFree === true ? 'Enroll Free →' : 'View course →') : 'Apply Now →'}</a>
