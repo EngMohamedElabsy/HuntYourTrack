@@ -860,7 +860,7 @@
         kind: 'opp', title: o.title || '',
         sub: o.orgName || '',
         list: [],
-        note: [fieldName, o.location || '', o.term || ''].filter(Boolean).join(' · '),
+        note: [fieldName, window.HYT_PLACE ? window.HYT_PLACE(o.location || '') : (o.location || ''), o.term || ''].filter(Boolean).join(' · '),
         url: o.applyUrl || '', urlLabel: 'Open the internship', zoomable: false
       };
     }
