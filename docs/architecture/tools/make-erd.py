@@ -31,6 +31,7 @@ GROUPS = [
     ('Messaging and trust', ['message_threads', 'messages', 'reports', 'moderation_queue',
                              'notifications', 'seed_runs']),
     ('Provider connectors', ['provider_connectors', 'provider_connector_runs', 'connector_sources']),
+    ('Record verification', ['verification_runs', 'record_verifications']),
 ]
 
 
