@@ -188,9 +188,14 @@
             if (!item) {
                 const root0 = document.getElementById('details-root');
                 if (root0) {
-                    root0.innerHTML = `<article class="details-hero-card"><h1 style="font-size:1.4rem;margin:0 0 0.5rem;">That record is not in the catalogue</h1><p style="color:var(--color-muted-foreground);margin:0 0 1rem;">Nothing matches id <code>${String(id || '').replace(/[<>&"]/g, '')}</code>. It may have been removed, or the link may be mistyped.</p><a class="btn btn-primary" href="courses.html">Browse all courses</a></article>`;
+                    const askedId = String(id || '').replace(/[<>&"]/g, '');
+                    const head = askedId ? 'That record is not in the catalogue' : 'No course or internship is open';
+                    const sub = askedId
+                        ? `Nothing matches id <code>${askedId}</code>. It may have been removed, or the link may be mistyped.`
+                        : 'This page shows one course or internship. Pick one from the catalogue and its details will appear here.';
+                    root0.innerHTML = `<article class="details-hero-card"><h1 style="font-size:1.4rem;margin:0 0 0.5rem;">${head}</h1><p style="color:var(--color-muted-foreground);margin:0 0 1rem;">${sub}</p><div style="display:flex;gap:.6rem;flex-wrap:wrap;"><a class="btn btn-primary" href="courses.html">Browse all courses</a><a class="btn btn-secondary" href="internships.html">Browse internships</a></div></article>`;
                 }
-                document.title = 'Not found · HuntYourTrack';
+                document.title = (askedId ? 'Not found' : 'Nothing open') + ' · HuntYourTrack';
                 return;
             }
 
