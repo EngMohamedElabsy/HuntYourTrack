@@ -174,3 +174,16 @@ test('a verdict puts a word, a sentence and a moment on the row, and nothing at 
     assert.deepStrictEqual(verdictFields({ state: '' }, '2026-12-08'), {});
     assert.deepStrictEqual(verdictFields({}, '2026-12-08'), {});
 });
+
+test('the board verifier reports and never writes', () => {
+    const file = path.join(ROOT, 'scripts', 'ci', 'verify-connector-boards.js');
+    assert.ok(fs.existsSync(file), 'the one-command verifier is missing');
+    const source = fs.readFileSync(file, 'utf8');
+    // the whole point of running it against a registry someone else is using
+    for (const write of ['INSERT ', 'UPDATE ', 'DELETE ', 'REPLACE ', 'ALTER ', 'DROP ']) {
+        assert.strictEqual(source.includes(write), false, `the verifier must not contain ${write.trim()}`);
+    }
+    // and it must speak the same vocabulary as the ingest rather than inventing a status list
+    assert.match(source, /require\(path\.join\(__dirname, '..', '..', 'backend', 'lib', 'board-probe\.js'\)\)/);
+    assert.match(source, /no verdict yet/);
+});
