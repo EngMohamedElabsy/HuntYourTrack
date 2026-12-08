@@ -324,3 +324,4 @@ stored escaped HTML in `desc`, so a stored title prints as a title.
 | US207 | the logout route answers a GET as well as a POST, in the real router and in lite mode, and an anonymous call is still a 401 | `fix/logout-answers-get` | 2026-12-08 22:52 |
 | US208 | the duplicated `<script` token in front of the logo-kind script is gone from fourteen pages, each now one well-formed tag loading the same file | `chore/index-stray-tag` | 2026-12-08 22:53 |
 | US209 | the verification test polls for the row it expects instead of reading the lite state file once, because lite writes that file on a 50ms timer | `fix/flaky-verify-row-read` | 2026-12-08 22:54 |
+| US210 | lite mode writes its state file before it answers instead of 50ms later, so a 200 means the change is on disk | `fix/lite-durable-writes` | 2026-12-08 22:56 |
