@@ -1,23 +1,23 @@
 {
- "generatedAt": "2026-12-08T17:18:45.997Z",
- "probeCursor": 120,
+ "generatedAt": "2026-12-08T17:33:09.533Z",
+ "probeCursor": 320,
  "groups": {
   "courses": {
-   "count": 8789,
+   "count": 9353,
    "empty": {
     "title": 0,
     "provider": 0,
     "platform": 0,
-    "description": 4827,
-    "thumbnail": 2325,
-    "language": 53,
+    "description": 2815,
+    "thumbnail": 1463,
+    "language": 617,
     "region": 1990,
-    "skills": 8531,
-    "rating": 8084,
-    "level": 7577,
-    "duration": 6752,
-    "certificate": 6819,
-    "isFree": 6813
+    "skills": 9095,
+    "rating": 8648,
+    "level": 5557,
+    "duration": 7316,
+    "certificate": 7383,
+    "isFree": 4790
    }
   },
   "internships": {
