@@ -2746,7 +2746,7 @@
     display: grid;
     grid-auto-flow: column;
     grid-template-columns: none;
-    grid-auto-columns: 100%;
+    grid-auto-columns: calc(100% - 3rem);
     gap: 1rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -2757,7 +2757,7 @@
     padding-bottom: 0.25rem;
 }
 #courses .courses-grid::-webkit-scrollbar { display: none; height: 0; }
-#courses .courses-grid > * { scroll-snap-align: center; scroll-snap-stop: always; min-width: 0; }
+#courses .courses-grid > * { scroll-snap-align: start; scroll-snap-stop: always; min-width: 0; }
 
 .courses-track-nav { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.9rem; }
 .courses-track-nav[hidden] { display: none; }
@@ -2774,8 +2774,8 @@
 .courses-track-btn:hover:not(:disabled) { border-color: var(--color-foreground); }
 .courses-track-btn:disabled { opacity: 0.35; cursor: default; }
 
-@media (min-width: 701px) { #courses .courses-grid { grid-auto-columns: calc((100% - 1.25rem) / 2); gap: 1.25rem; } }
-@media (min-width: 1100px) { #courses .courses-grid { grid-auto-columns: calc((100% - 3.75rem) / 4); } }
+@media (min-width: 701px) { #courses .courses-grid { grid-auto-columns: calc((100% - 4.5rem) / 2); gap: 1.25rem; } }
+@media (min-width: 1100px) { #courses .courses-grid { grid-auto-columns: calc((100% - 5.75rem) / 3); } }
 @media (max-width: 700px) { .courses-track-nav { display: none; } }
 @media (prefers-reduced-motion: reduce) { #courses .courses-grid { scroll-behavior: auto; } }
 
@@ -2787,7 +2787,7 @@
     display: grid;
     grid-auto-flow: column;
     grid-template-columns: none;
-    grid-auto-columns: 100%;
+    grid-auto-columns: calc(100% - 3rem);
     gap: 1rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -2798,14 +2798,13 @@
     padding-bottom: 0.25rem;
 }
 #opportunities .opportunities-grid::-webkit-scrollbar { display: none; height: 0; }
-#opportunities .opportunities-grid > * { scroll-snap-align: center; scroll-snap-stop: always; min-width: 0; }
+#opportunities .opportunities-grid > * { scroll-snap-align: start; scroll-snap-stop: always; min-width: 0; }
 
 @media (min-width: 701px) {
-    #opportunities .opportunities-grid { grid-auto-columns: calc((100% - 1.25rem) / 2); gap: 1.25rem; }
+    #opportunities .opportunities-grid { grid-auto-columns: calc((100% - 4.5rem) / 2); gap: 1.25rem; }
 }
 @media (min-width: 1100px) {
-    #opportunities .opportunities-grid { grid-auto-columns: calc((100% - 2.5rem) / 3); gap: 1.25rem; }
-    #courses .courses-grid { grid-auto-columns: calc((100% - 2.5rem) / 3); }
+    #opportunities .opportunities-grid { grid-auto-columns: calc((100% - 5.75rem) / 3); gap: 1.25rem; }
 }
 /* the arrow is a control on the phone too, centred under the row */
 @media (max-width: 700px) {
