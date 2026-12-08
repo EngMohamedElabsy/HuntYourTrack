@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-08 17:34:25 UTC`
+**Generated At:** `2026-12-08 17:38:40 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **28** | 🔵 **0** | ⚪ **2** | **93%** |
+| **30** | 🟢 **27** | 🔵 **0** | ⚪ **3** | **90%** |
 
 ```
-Sprint Completion Velocity: [██████████████████░░] 93%
+Sprint Completion Velocity: [██████████████████░░] 90%
 ```
 
 ---
@@ -23,12 +23,13 @@ Sprint Completion Velocity: [█████████████████
 
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
-- **Assigned Stories:** **8** Issues
-- **Completion Status:** 🟢 **8 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
-- **Engineering Badge:** 🌟 Early Completion Champion (100%)
+- **Assigned Stories:** **9** Issues
+- **Completion Status:** 🟢 **8 Done** (89%) · 🔵 **0 In Progress** · ⚪ **1 Todo**
+- **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#435** | 46 course links answer 404 and 161 rows are guided projects the site calls courses | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#433** | 116 cards open with a Coursera Coach advert instead of the course, and ten rows carry a placeholder | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#427** | A provider string that carried a partnership lost it, and nothing on screen printed the credit | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#413** | The globe draws nine dots from the jobs table alone, so the country with the most rows has none | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
