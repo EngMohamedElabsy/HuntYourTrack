@@ -168,7 +168,7 @@ const ISO_COUNTRIES = {
 };
 
 function parseArgs(argv) {
-    const args = { maxPerBoard: 25, maxTotal: 1200, verifyPages: 0, concurrency: 6, refreshOnly: false, staleCheck: STALE_CHECK_LIMIT };
+    const args = { maxPerBoard: 25, maxTotal: 1200, verifyPages: 0, concurrency: 6, refreshOnly: false, staleCheck: STALE_CHECK_LIMIT, staleFull: false };
     for (const raw of argv.slice(2)) {
         const [flag, value] = raw.replace(/^--/, '').split('=');
         if (flag === 'max-per-board') args.maxPerBoard = Number(value);
@@ -177,11 +177,12 @@ function parseArgs(argv) {
         else if (flag === 'concurrency') args.concurrency = Number(value);
         else if (flag === 'refresh-only') args.refreshOnly = true;
         else if (flag === 'stale-check') args.staleCheck = Number(value);
+        else if (flag === 'stale-full') args.staleFull = true;
     }
     return args;
 }
 
-function request(url, redirects = 0) {
+function request(url, redirects = 0, maxRedirects = 3) {
     return new Promise((resolve) => {
         let settled = false;
         const done = (result) => { if (!settled) { settled = true; resolve(result); } };
@@ -193,16 +194,19 @@ function request(url, redirects = 0) {
             },
             timeout: 20000,
         }, (res) => {
-            if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirects < 3) {
+            if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirects < maxRedirects) {
                 res.resume();
                 const next = res.headers.location.startsWith('http')
                     ? res.headers.location
                     : new URL(res.headers.location, url).toString();
-                return request(next, redirects + 1).then(done);
+                return request(next, redirects + 1, maxRedirects).then(done);
             }
             const chunks = [];
             res.on('data', (c) => chunks.push(c));
-            res.on('end', () => done({ status: res.statusCode, body: Buffer.concat(chunks).toString('utf-8') }));
+            // the hop's own url travels with the answer: a chain that ends on the employer's board
+            // index and a chain that ends on the posting both answer 200, and only the landing
+            // says which one happened
+            res.on('end', () => done({ status: res.statusCode, url, location: res.headers.location, body: Buffer.concat(chunks).toString('utf-8') }));
         });
         req.on('timeout', () => { req.destroy(); done({ status: 0, body: '', error: 'timeout' }); });
         req.on('error', (err) => done({ status: 0, body: '', error: err.message }));
@@ -515,23 +519,154 @@ function writeShards(shards) {
  * "The feed did not return it this run" is not on its own evidence that a posting has closed.
  * SmartRecruiters and Amazon return only their newest hundred, so a live posting leaves that window
  * while staying open - which is why rows that had dropped out of the window still answered 200 when
- * asked directly. So a row is marked only when it is also gone from its own page: a direct request
- * that answers 404 or 410. A timeout, a 500, a redirect to the employer's board or a 200 all leave
- * the row alone.
+ * asked directly. So a row is marked only when it is also gone from its own page.
+ *
+ * The status is not enough to say that. A removed Greenhouse posting answers 301 and lands the
+ * reader on the employer's own board index, which is a 200: asked with a bare status check, a
+ * posting that is not there answers like one that is. A live posting redirects too (one hop, to
+ * job-boards.greenhouse.io), so "it redirected" proves nothing either. What separates them is
+ * where the chain landed: a live posting keeps its own id in the final url, and the board index
+ * does not. So the probe follows the chain and marks a row gone when the landing has lost the
+ * posting id, or when the page itself answers 404 or 410. A timeout, a 500, a chain that stops
+ * short and a landing that still carries the id all leave the row alone, and a url with no id in
+ * it (a slug-only board) is never judged by where it landed.
  */
 const GONE_STATUSES = [404, 410];
+// A host that refuses the probe is a host we stop asking. Greenhouse answered 403 and then 406 to a
+// sweep in December 2026, for a gone row and a live control row alike. A source that throttles us is
+// a source we lose, and there is no second route to this data.
+const REFUSAL_STATUSES = [403, 406, 429];
+// An ordinary run asks about a bounded number of rows, oldest verdict first; the weekly sweep asks
+// about every row its feeds did not return.
 const STALE_CHECK_LIMIT = 100;
+// the Anduril chain is four hops: 301 to job-boards, then the employer's own careers path
+const STALE_PROBE_REDIRECTS = 6;
 
 function isGoneStatus(status) {
     return GONE_STATUSES.includes(Number(status));
 }
 
+function isRefusalStatus(status) {
+    return REFUSAL_STATUSES.includes(Number(status));
+}
+
+function hostOf(url) {
+    try { return new URL(url).host; } catch (err) { return ''; }
+}
+
+/** The id the row's url uses for the posting, or null when the url carries none. */
+function postingId(url) {
+    if (!url) return null;
+    let parsed;
+    try { parsed = new URL(url); } catch (err) { return null; }
+    for (const key of ['gh_jid', 'jobId', 'job_id', 'postingId']) {
+        const value = parsed.searchParams.get(key);
+        if (value && value.length >= 4 && /\d/.test(value)) return value;
+    }
+    const segments = parsed.pathname.split('/').filter(Boolean);
+    for (let i = segments.length - 1; i >= 0; i -= 1) {
+        let segment;
+        try { segment = decodeURIComponent(segments[i]); } catch (err) { segment = segments[i]; }
+        if (segment.length >= 4 && /\d/.test(segment)) return segment;
+    }
+    return null;
+}
+
+/**
+ * Whether an answer says the posting is gone. `answer` is { status, finalUrl, landedOff, error } or
+ * a bare status, because the probe used to record the number alone.
+ */
+function isGoneAnswer(row, answer) {
+    if (answer === null || answer === undefined) return false;
+    const status = Number(answer.status);
+    if (answer.error || status === 0) return false;
+    // a hop's Location had already lost the posting id: the redirect is the evidence, whatever the
+    // page behind it would have said
+    if (answer.landedOff) return true;
+    if (isGoneStatus(status)) return true;
+    // a 5xx, a 403, a 406 or a chain that stopped on a redirect says nothing about the posting
+    if (status < 200 || status >= 300) return false;
+    const id = postingId(row.apply_url);
+    if (!id) return false;
+    const landing = String(answer.finalUrl || '');
+    if (!landing) return false;
+    return !landing.toLowerCase().includes(id.toLowerCase());
+}
+
+/**
+ * Asks one row about its own posting. The chain is walked by hand rather than by request(), because
+ * the walk stops the moment a hop's Location has lost the posting id: that redirect is the evidence,
+ * and it costs one request instead of one per hop plus the page behind it. A refusal records its
+ * host in `refused`, and every later request to that host is skipped for the rest of the run, so one
+ * refusal costs one request rather than one per remaining row.
+ */
+async function probeForGone(row, options = {}) {
+    const fetch = options.fetch || ((url) => request(url, 0, 0));
+    const maxRedirects = options.maxRedirects || STALE_PROBE_REDIRECTS;
+    const refused = options.refused || new Set();
+    const stats = options.stats || { requests: 0, skipped: 0 };
+    const id = postingId(row.apply_url);
+    let current = row.apply_url;
+    for (let hop = 0; hop <= maxRedirects; hop += 1) {
+        const host = hostOf(current);
+        if (refused.has(host)) {
+            stats.skipped += 1;
+            return { status: 0, finalUrl: current, error: `skipped: ${host} refused earlier in this run` };
+        }
+        stats.requests += 1;
+        const res = await fetch(current);
+        if (res.error || Number(res.status) === 0) return { status: 0, finalUrl: current, error: res.error || 'no answer' };
+        if (isRefusalStatus(res.status)) {
+            refused.add(host);
+            return { status: Number(res.status), finalUrl: current, error: `refused: ${host}` };
+        }
+        if (res.status >= 300 && res.status < 400 && res.location) {
+            const next = res.location.startsWith('http')
+                ? res.location
+                : new URL(res.location, current).toString();
+            if (id && !next.toLowerCase().includes(id.toLowerCase())) {
+                return { status: Number(res.status), finalUrl: next, landedOff: true };
+            }
+            current = next;
+            continue;
+        }
+        return { status: Number(res.status), finalUrl: current };
+    }
+    return { status: 0, finalUrl: current, error: 'chain too long' };
+}
+
+/**
+ * Oldest verdict first, rows nobody has looked at leading. A bounded run should spend its requests
+ * where they are worth most instead of asking about the same first hundred every time - which is how
+ * a row outside the window stayed live in the shipped file.
+ */
+function orderStaleCandidates(rows) {
+    const seenOn = (row) => {
+        const match = /on (\d{4}-\d{2}-\d{2})/.exec(String(row.verification || ''));
+        return match ? match[1] : '';
+    };
+    return rows.slice().sort((a, b) => {
+        const sa = seenOn(a);
+        const sb = seenOn(b);
+        if (sa !== sb) return sa < sb ? -1 : 1;
+        return String(a.apply_url).localeCompare(String(b.apply_url));
+    });
+}
+
 function markGoneRows(candidates, answers, today) {
     let marked = 0;
     for (const row of candidates) {
-        if (!isGoneStatus(answers.get(row.apply_url))) continue;
+        const answer = answers.get(row.apply_url);
+        const shaped = answer !== null && typeof answer === 'object' ? answer : { status: answer };
+        if (!isGoneAnswer(row, shaped)) continue;
         row.stale = true;
         if (!row.stale_since) row.stale_since = today;
+        // the row's own account of why: the file said "the feed returned this" about a posting the
+        // feed had dropped, and a stale row whose text still claims a live feed is a claim the data
+        // cannot back
+        row.verification = isGoneStatus(Number(shaped.status))
+            ? `page answered HTTP ${Number(shaped.status)} on ${today}`
+            : `page landed on ${shaped.finalUrl} on ${today}, off the posting`;
         marked += 1;
     }
     return marked;
@@ -1110,16 +1245,21 @@ async function main() {
     // a run to a bounded number of extra requests, and the count is logged so the mark is auditable.
     const fetchedKeys = new Set(incoming.map((row) => keyOf(row)));
     const today = new Date().toISOString().slice(0, 10);
-    const staleCandidates = args.staleCheck > 0
-        ? rows.filter((row) => row.apply_url && !row.stale && !fetchedKeys.has(keyOf(row))).slice(0, args.staleCheck)
-        : [];
+    const allCandidates = orderStaleCandidates(rows.filter((row) => row.apply_url && !row.stale && !fetchedKeys.has(keyOf(row))));
+    const staleCandidates = args.staleFull
+        ? allCandidates
+        : (args.staleCheck > 0 ? allCandidates.slice(0, args.staleCheck) : []);
     const answers = new Map();
+    const probeStats = { requests: 0, skipped: 0 };
+    const refused = new Set();
     await mapWithConcurrency(staleCandidates, 4, async (row) => {
-        const res = await request(row.apply_url);
-        answers.set(row.apply_url, res.status);
+        answers.set(row.apply_url, await probeForGone(row, { refused, stats: probeStats }));
     });
     const markedGone = markGoneRows(staleCandidates, answers, today);
-    console.log(`[Jobs] stale check: ${staleCandidates.length} row(s) the feeds did not return were asked for directly, ${markedGone} answered 404 or 410 and were marked stale, ${staleCandidates.length - markedGone} were left alone`);
+    const refusalNote = refused.size
+        ? `, stopped asking ${[...refused].join(', ')} after a refusal${probeStats.skipped ? ` (${probeStats.skipped} row(s) skipped)` : ''}`
+        : '';
+    console.log(`[Jobs] stale check: ${allCandidates.length} row(s) the feeds did not return, ${staleCandidates.length} asked about directly${args.staleFull ? ' (full sweep)' : ''} in ${probeStats.requests} page request(s), ${markedGone} marked stale (404, 410, or a chain that landed off the posting), ${staleCandidates.length - markedGone} left alone${refusalNote}`);
 
     // The file the jobs page loads carries an excerpt per posting; the full text goes to its shard.
     const sharded = shardDescriptions(rows);
@@ -1148,6 +1288,11 @@ module.exports = {
     MAX_LOCATION_CHARS,
     EXCERPT_CHARS,
     isGoneStatus,
+    isRefusalStatus,
+    isGoneAnswer,
+    postingId,
+    probeForGone,
+    orderStaleCandidates,
     markGoneRows,
     shardKey,
     shardDescriptions,
