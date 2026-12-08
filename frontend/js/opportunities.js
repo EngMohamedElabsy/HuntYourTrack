@@ -551,7 +551,12 @@ class OpportunitiesManager {
                     ? window.HYT_LOGOS.getLogoForProvider(orgName, 'Corporate')
                     : '';
 
-                const logoInnerHtml = orgLogoSrc
+                // the stored kind decides: a wordmark already spells the name, a symbol needs it
+                // beside it, and a file with no classification keeps the name and drops the mark
+                const orgKind = window.hytLogoKind ? window.hytLogoKind(orgLogoSrc) : null;
+                const showOrgMark = !!orgLogoSrc && orgKind !== 'ambiguous';
+                const showOrgName = orgKind !== 'wordmark';
+                const logoInnerHtml = showOrgMark
                     ? `<img src="${orgLogoSrc}" alt="${orgName}" style="width: 100%; height: 100%; object-fit: contain; padding: 2px;" onerror="this.outerHTML='${opp.orgLogoText || 'H'}';" />`
                     : (opp.orgLogoText || 'H');
 
@@ -561,12 +566,12 @@ class OpportunitiesManager {
                             ${thumbnailHtml}
                             <div class="opp-header-row">
                                 <div class="opp-brand-info">
-                                    <div class="opp-brand-logo">
+                                    <div class="opp-brand-logo${orgKind === 'wordmark' ? ' opp-brand-logo--wordmark' : ''}">
                                         ${logoInnerHtml}
                                     </div>
                                     <div>
                                         <div class="opp-company-name">
-                                            ${orgName}
+                                            ${showOrgName ? orgName : ''}
                                             ${opp.verified ? '<span style="color: var(--color-accent); font-weight: 700;" title="Accredited Partner">✓</span>' : ""}
                                         </div>
                                         <h3 class="opp-role-title">${title}</h3>
