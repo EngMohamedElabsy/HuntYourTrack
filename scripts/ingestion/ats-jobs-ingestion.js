@@ -26,6 +26,16 @@ const { toPlainText, toPlainTextBlocks } = require('../../backend/lib/display-te
 const ROOT_DIR = path.join(__dirname, '..', '..');
 const OUT_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'jobs-live.json');
 const KEYWORD_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'ats_keywords.json');
+/*
+ * Terms measured against the postings themselves, in a file of their own.
+ *
+ * ats_keywords.json is shared with CV scoring: a CV check and a job posting are different questions,
+ * and adding job-shaped words to it would change what a CV reports without anyone deciding to. This
+ * file is read here and nowhere else. Its _meta block records how each term was counted, and the
+ * loader skips every value that is not a block of terms, so the record can sit beside the list.
+ */
+const JOB_SKILL_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'ats-jobs-skills.json');
+const KEYWORD_FILES = [KEYWORD_FILE, JOB_SKILL_FILE];
 
 const SOURCE_LABELS = {
     greenhouse: 'Greenhouse public job board API',
@@ -295,6 +305,29 @@ const SKILL_CASING = {
     'opencv': 'OpenCV', 'huggingface': 'Hugging Face', 'langchain': 'LangChain', 'numpy': 'NumPy',
     'pandas': 'pandas', 'cnn': 'CNN', 'yolo': 'YOLO', 'splunk': 'Splunk', 'owasp': 'OWASP',
     'nmap': 'Nmap', 'wireshark': 'Wireshark', 'tcp/ip': 'TCP/IP', 'soc': 'SOC', 'siem': 'SIEM',
+    // surfaced by plural-aware matching: a posting that says "transformers" now reaches the term
+    'transformer': 'Transformers',
+    // the jobs-only list: the term as it was measured, and the way it should read on a card
+    'ml': 'ML', 'rag': 'RAG', 'retrieval-augmented generation': 'RAG', 'generative ai': 'Generative AI',
+    'agentic': 'Agentic AI', 'evaluation': 'Evaluations', 'prompt engineering': 'Prompt Engineering',
+    'backend': 'Backend', 'frontend': 'Frontend', 'api': 'APIs', 'restful': 'RESTful APIs',
+    'automation': 'Automation', 'scripting': 'Scripting', 'git': 'Git', 'github': 'GitHub',
+    'kotlin': 'Kotlin', 'debugging': 'Debugging', 'data pipeline': 'Data Pipelines',
+    'latency': 'Latency', 'orchestration': 'Orchestration', 'analytics': 'Analytics',
+    'databases': 'Databases', 'connectors': 'Connectors', 'migrations': 'Migrations',
+    'telemetry': 'Telemetry', 'caching': 'Caching', 'kafka': 'Kafka', 'sdks': 'SDKs',
+    'webhooks': 'Webhooks', 'dashboards': 'Dashboards', 'relational database': 'Relational Databases',
+    'observability': 'Observability', 'networking': 'Networking', 'cloudflare': 'Cloudflare',
+    'dns': 'DNS', 'sase': 'SASE', 'saas': 'SaaS', 'waf': 'WAF', 'firewalls': 'Firewalls',
+    'devops': 'DevOps', 'tls': 'TLS', 'bgp': 'BGP', 'cdn': 'CDN', 'pulumi': 'Pulumi', 'lua': 'Lua',
+    'hipaa': 'HIPAA', 'osi model': 'OSI Model', 'blockchain': 'Blockchain',
+    'cybersecurity': 'Cybersecurity', 'authentication': 'Authentication',
+    'vulnerability': 'Vulnerability Management', 'qc': 'QC', 'qa': 'QA', 'hse': 'HSE', 'epc': 'EPC',
+    'inspection': 'Inspection', 'commissioning': 'Commissioning', 'iso': 'ISO',
+    'instrumentation': 'Instrumentation', 'cad': 'CAD', 'asme': 'ASME', 'mep': 'MEP',
+    'piping': 'Piping', 'primavera': 'Primavera P6', 'calibration': 'Calibration', 'evm': 'EVM',
+    'powerpoint': 'PowerPoint', 'crm': 'CRM', 'telecom': 'Telecom', 'agile': 'Agile',
+    'accessibility': 'Accessibility', 'ui/ux': 'UI/UX', 'oracle': 'Oracle',
 };
 function displaySkill(keyword) {
     return SKILL_CASING[String(keyword).toLowerCase()] || keyword;
@@ -311,18 +344,58 @@ function displaySkill(keyword) {
 function knownSkill(tag) {
     const text = String(tag || '').trim().toLowerCase();
     if (!text) return '';
-    const hit = KEYWORDS.find((keyword) => keyword.toLowerCase() === text);
-    return hit ? displaySkill(hit) : '';
+    const hit = KEYWORDS.find((keyword) => keyword.forms.includes(text));
+    return hit ? hit.display : '';
 }
 
+/*
+ * Every form of a term that means the same skill.
+ *
+ * A posting writes "APIs" where the vocabulary says "api", and "LLM" where it says "llms". 22 of the
+ * 512 shipped rows named a plural the vocabulary only had in the singular, and 5 of those rows shipped
+ * no skill at all, which reads as a vocabulary gap and is a matcher gap. Both directions are covered:
+ * a plural term also matches its singular, and a singular term also matches its plural.
+ */
+function keywordForms(keyword) {
+    const base = String(keyword || '').toLowerCase().trim();
+    const forms = new Set([base]);
+    // nothing to inflect on "c++", "ci/cd", "tcp/ip", or on a term too short for a plural to be safe
+    if (base.length < 3 || !/[a-z]$/.test(base)) return [...forms];
+    if (/[^aeiou]y$/.test(base)) forms.add(`${base.slice(0, -1)}ies`);
+    else if (/(s|x|z|ch|sh)$/.test(base)) {
+        forms.add(`${base}es`);
+        if (!/(ss|us|is)$/.test(base) && base.length - 1 >= 3) forms.add(base.slice(0, -1));
+    } else forms.add(`${base}s`);
+    return [...forms];
+}
+
+function keywordPattern(forms) {
+    const escaped = forms.map((form) => form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    return new RegExp(`(^|[^a-z0-9+#.])(${escaped.join('|')})([^a-z0-9+#.]|$)`);
+}
+
+// One entry per term, in file order: the shared vocabulary first, then the jobs-only list. A term the
+// shared file already carries is not read twice, and no term is dropped from the front of the list, so
+// a row that already had its chips keeps them and only gains the ones it was missing.
 let KEYWORDS = [];
 function loadKeywords() {
-    const byTrack = JSON.parse(fs.readFileSync(KEYWORD_FILE, 'utf-8'));
-    const set = new Set();
-    for (const list of Object.values(byTrack)) {
-        for (const word of list) set.add(word);
+    const seen = new Set();
+    const entries = [];
+    for (const file of KEYWORD_FILES) {
+        const byBlock = JSON.parse(fs.readFileSync(file, 'utf-8'));
+        for (const list of Object.values(byBlock)) {
+            // the _meta block is the record of how the list was measured, not a block of terms
+            if (!Array.isArray(list)) continue;
+            for (const word of list) {
+                const key = String(word).toLowerCase();
+                if (!key || seen.has(key)) continue;
+                seen.add(key);
+                const forms = keywordForms(key);
+                entries.push({ term: word, display: displaySkill(word), forms, pattern: keywordPattern(forms) });
+            }
+        }
     }
-    KEYWORDS = [...set];
+    KEYWORDS = entries;
 }
 
 // Only skills the posting itself names. No track defaults: a posting that says nothing gets [].
@@ -330,12 +403,9 @@ function skillsFromText(text) {
     const hay = ` ${String(text || '').toLowerCase()} `;
     const found = [];
     for (const keyword of KEYWORDS) {
-        const needle = ` ${keyword.toLowerCase()} `;
-        const boundary = new RegExp(`(^|[^a-z0-9+#.])${keyword.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9+#.]|$)`);
-        if (hay.includes(needle) || boundary.test(hay)) {
-            const display = displaySkill(keyword);
-            if (!found.some((f) => f.toLowerCase() === display.toLowerCase())) found.push(display);
-        }
+        const named = keyword.forms.some((form) => hay.includes(` ${form} `)) || keyword.pattern.test(hay);
+        if (!named) continue;
+        if (!found.some((f) => f.toLowerCase() === keyword.display.toLowerCase())) found.push(keyword.display);
         if (found.length >= 8) break;
     }
     return found;
@@ -1079,6 +1149,7 @@ module.exports = {
     shardKey,
     shardDescriptions,
     skillsFromText,
+    keywordForms,
     salaryFromText,
     countryFromText,
     isoDate,

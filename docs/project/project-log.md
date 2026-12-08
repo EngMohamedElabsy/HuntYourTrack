@@ -341,10 +341,40 @@ catalogue adds a Recommended for me row for the same account, and the Recommende
 repaints instead of keeping its previous colour. `plainText()` cleans 157 opportunity records that
 stored escaped HTML in `desc`, so a stored title prints as a title.
 
+## The skills a posting names
+
+`database/nosql/ats-jobs-skills.json` holds 76 skill terms measured against the postings themselves,
+and the jobs ingestion reads it beside `ats_keywords.json`. The two files answer different questions:
+the shared file is what CV scoring reads, and a CV check and a job posting are not the same question,
+so the job terms live in their own file and the shared one is untouched.
+
+Each term was counted by document frequency over a posting's title and its requirement bullet lines,
+and enters the list at 8 postings. A term earns a chip only when it names a technology, tool, method,
+standard or engineering discipline: `familiarity` (198 postings) and `proficiency` (192) are how a
+posting describes a person, not what the person is hired for. The file records every term's count, the
+terms that were counted and not used with the reason (`go` 59, `ci` 48 and `cd` 43 are prose and the
+halves of CI/CD), and the terms that fell below the floor (`java` 6, `jira` 7, `bigquery` 7,
+`microservices` 6, `guardrails` 3).
+
+Matching is plural-aware in both directions now. 22 of the 512 rows named a plural the vocabulary only
+had in the singular (`llms` 38 postings, `transformers`, `iac`, `jwt`, `plc`), and 5 of those shipped
+no skill at all. That was a matcher defect rather than a vocabulary gap, and it is worth 13 rows on
+its own.
+
+Coverage of the same 512 postings: 304 with a skill (59%) before, 317 with plural matching alone
+(62%), 464 after the list (91%). Per board: greenhouse 201/204, lever 91/115, smartrecruiters 92/99,
+workable 35/46, ashby 35/38, recruitee 10/10. The other 48 rows name no technology at all, which is a
+property of the postings and not of the list. A row shows at most eight chips, so four rows trade
+their eighth for a term they also name; no chip is invented.
+
+The data was re-derived from the descriptions already stored, not by re-running the collector. A
+collector run pulls whatever the boards published since the last one (the first attempt added 949
+rows), which would mix a vocabulary change with a data refresh.
+
 ## Data notes
 
 - 8,805 courses, 6,473 with a cover image; 2,887 provider logos; 309 internships, 134 with an image.
-- 512 job postings, each with a 240-character excerpt and its full text in `data/job-descriptions/`, 304 with skills, no image field on those records.
+- 512 job postings, each with a 240-character excerpt and its full text in `data/job-descriptions/`, 464 with skills (the section above says where the terms come from), no image field on those records.
 - 1,757 Arabic records, 1,454 with a cover, held behind the language switch.
 - Covers are hotlinked to the provider's own published URL, with `data/covers-manifest.json`
   mapping id to source URL to local file. Copyright of those images is the owner's decision.
