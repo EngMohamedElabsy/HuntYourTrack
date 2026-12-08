@@ -982,3 +982,7 @@
 .hyt-health-note { font-size: 0.78rem; color: var(--color-text-muted, #6b7280); }
 .hyt-health-time { font-size: 0.74rem; color: var(--color-text-muted, #6b7280); margin-top: auto; }
 .hyt-sync-msg.is-fail { color: #b91c1c; }
+/* a probe is running: dim what is on screen so old figures cannot pass for current ones */
+#admin-system-health[data-loading] .hyt-health-grid,
+#admin-system-health[data-loading] .hyt-health-head { opacity: 0.35; transition: opacity 0.15s ease; }
+#admin-system-health[data-loading]::after { content: "measuring…"; display: block; font-size: 0.78rem; color: var(--color-text-muted, #6b7280); margin-top: 0.4rem; }
