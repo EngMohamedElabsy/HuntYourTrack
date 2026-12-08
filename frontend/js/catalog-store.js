@@ -436,7 +436,11 @@
                 // Arabic-language courses ship as a compact card variant: the source only
                 // carries title, provider, language and the enrolment URL, so no track,
                 // level, duration or skills are invented to fill the full card shape.
-                const arabic = await loadArabicCompactCourses();
+                // The catalogue is English only for now. The Arabic set stays loaded and intact
+                // behind this flag and comes back together with the language switch; showing it
+                // before that switch exists left a second card shape in the same grid.
+                const SHOW_ARABIC_CATALOGUE = false;
+                const arabic = SHOW_ARABIC_CATALOGUE ? await loadArabicCompactCourses() : [];
                 _coursesCache = arabic.length ? baseCourses.concat(arabic) : baseCourses;
                 window.dispatchEvent(new CustomEvent('hyt:catalogUpdated', { detail: { total: _coursesCache.length, arabic: arabic.length } }));
                 return _coursesCache;
