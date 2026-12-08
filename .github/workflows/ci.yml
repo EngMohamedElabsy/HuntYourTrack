@@ -67,6 +67,36 @@ jobs:
         run: |
           python3 docs/architecture/tools/make-erd.py --check
 
+      # The ERD check above can only see the .puml. The images beside it are renders, and they
+      # drift whenever someone edits the source and not the pictures: it happened tonight, and
+      # Stage 1 went red on a merge commit because of it. This renders every diagram with a
+      # pinned PlantUML jar (verified against a sha256, not a version string that could resolve
+      # differently tomorrow) and the distribution's graphviz, and fails when a committed image
+      # is not what its source renders. When the toolchain itself has moved, the failure prints
+      # both toolchains so nobody chases a stale diagram that is only a newer graphviz.
+      - name: Install Graphviz for the diagram renders
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends graphviz
+
+      - name: Pin the JDK the committed images were rendered with
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - name: The committed diagram images match their sources
+        run: |
+          bash docs/architecture/tools/render-diagrams.sh --check --out rendered-diagrams
+
+      - name: Keep the rendered diagrams when they do not match
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-diagrams
+          path: rendered-diagrams/
+          retention-days: 7
+
   # Stage 2: Security & Supply Chain Audit
   security-audit:
     name: 🛡️ 2. Security & Zero-Contamination Audit
