@@ -1085,11 +1085,11 @@
                                 ${regionLabel ? `<span class="hyt-back-fact"><em>Region</em><b>${escapeHtml(regionLabel)}</b></span>` : ''}
                             </div>
                             ${String(audienceLabel || '').trim() ? `<div class="hyt-back-block">
-                                <strong>Who it's for</strong>
+                                <strong>Field</strong>
                                 <span class="hyt-back-chips">${String(audienceLabel).replace(/\s*\(\s*/g, ', ').replace(/\s*\)/g, '').replace(/\s*&\s*/g, ', ').replace(/\s*\/\s*/g, ', ').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4).map(x => `<span class="hyt-skill-chip">${escapeHtml(x)}</span>`).join('')}</span>
                             </div>` : ''}
                             ${learnBullets.length ? `<div class="hyt-back-block">
-                                <strong>What you'll learn</strong>
+                                <strong>${isCourse ? 'About this course' : 'About this role'}</strong>
                                 <ul class="hyt-back-bullets">
                                     ${learnBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
                                 </ul>
