@@ -52,6 +52,9 @@ function spec() {
         platform: PLATFORM,
         provider: PROVIDER,
         terms: TERMS,
+        // the name of the credential this connector needs, never its value. Both public APIs
+        // today need none, and saying so here is what keeps the export honest.
+        secret_ref: '',
         requiredFields: REQUIRED_FIELDS.slice(),
         produces: [
             'title', 'provider', 'platform', 'level', 'isFree', 'certificate', 'language', 'enrollmentUrl',

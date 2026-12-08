@@ -16,6 +16,7 @@
     "sync:reconcile": "node backend/sync/reconcile.js",
     "data:sync": "node scripts/sync-registry-data.js",
     "create-admin": "node backend/seed/create-admin.js",
+    "admin:manual": "node scripts/admin/manual-admin.js",
     "serve:frontend": "node scripts/serve-frontend.js",
     "setup:skills": "node scripts/setup-skills.js",
     "metrics": "node scripts/generate-team-metrics.js",
@@ -31,7 +32,8 @@
     "start:full": "DATABASE_MODE=full node backend/server.js",
     "self-test": "node scripts/self-test.js",
     "wait-for": "node scripts/wait-for.js",
-    "report": "node scripts/ci/run-report.js"
+    "report": "node scripts/ci/run-report.js",
+    "test:manual": "node --test tests/manual-postings.test.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

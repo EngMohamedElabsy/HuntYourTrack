@@ -282,6 +282,44 @@
                 <div id="admin-providers-pagination" class="hyt-pagination-bar"></div>
             </div>
 
+            <div class="panel-card" id="admin-manual-panel" style="margin-top:1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+                    <div>
+                        <h3 style="margin:0;font-size:1.02rem;">Hand-added postings</h3>
+                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">
+                            Courses, internships and jobs an administrator typed in for providers no collector reaches.
+                            They ship in <code>frontend/data/manual-postings.json</code>, are marked on every card, and are not part of the counts above.
+                            Add, edit or remove them with <code>npm run admin:manual</code> on the machine that holds the checkout.
+                        </p>
+                    </div>
+                    <span class="text-muted" id="admin-manual-count" style="font-size:0.84rem;"></span>
+                </div>
+                <div class="table-responsive" style="overflow:auto;max-height:40vh;">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Kind</th><th>Title</th><th>Provider</th><th>Link</th><th>Added by</th><th>Facts read from</th><th>Link check</th></tr>
+                        </thead>
+                        <tbody id="admin-manual-tbody">
+                            <tr><td colspan="7" class="text-muted">Reading the hand-added rows…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel-card" id="admin-connectors-panel" style="margin-top:1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+                    <div>
+                        <h3 style="margin:0;font-size:1.02rem;">Provider and connector picture</h3>
+                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">
+                            Every provider with its type, how it is reached, the board or endpoint that reaches it, whether a credential is registered
+                            (by name only, never a value), and what the last check said. Built from the same registry the backend seed reads.
+                        </p>
+                    </div>
+                    <a class="btn btn-secondary btn-sm" href="../data/provider-connectors.csv" download="hyt-provider-connectors.csv">Download the CSV</a>
+                </div>
+                <p class="text-muted" id="admin-connectors-tally" style="margin:0;font-size:0.84rem;">Reading the connector file…</p>
+            </div>
+
             <div class="panel-card" id="admin-catalog-subpanel-health" style="margin-top:1rem;">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
                     <div>
@@ -525,7 +563,8 @@
     <script src="../js/ocean-background.js"></script>
     <script src="../js/opportunities.js"></script>
     <script <script src="../js/logo-kind.js"></script>
-    <script src="../js/catalog-store.js"></script>
+        <script src="../js/manual-postings.js"></script>
+<script src="../js/catalog-store.js"></script>
     <script src="../js/workspace-dock.js"></script>
     <script src="../js/shared-shell.js"></script>
     <script src="../js/approvals.js"></script>
@@ -1924,5 +1963,53 @@
   <script src="../js/admin-stats-live.js"></script>
   <script src="../js/admin-health.js"></script>
     <script src="../js/mobile-nav.js"></script>
+    <script>
+    /* The hand-added rows ship in the data folder, so this panel reads the same file the cards do. */
+    (function () {
+        var tbody = document.getElementById('admin-manual-tbody');
+        var counter = document.getElementById('admin-manual-count');
+        if (!tbody) return;
+        function urlOf(row) { return row.kind === 'job' ? row.apply_url : (row.kind === 'internship' ? row.applyUrl : row.enrollmentUrl); }
+        function providerOf(row) { return row.kind === 'job' ? row.company : (row.kind === 'internship' ? row.orgName : row.provider); }
+        function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (m) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]; }); }
+        fetch('../data/provider-connectors.json', { cache: 'no-cache' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .catch(function () { return null; })
+            .then(function (doc) {
+                var el = document.getElementById('admin-connectors-tally');
+                if (!el) return;
+                if (!doc || !Array.isArray(doc.rows)) { el.textContent = 'The connector file is not in this build yet.'; return; }
+                var tally = doc.tally || {};
+                var parts = Object.keys(tally).sort().map(function (k) { return k + ': ' + tally[k].toLocaleString(); });
+                el.textContent = doc.rows.length.toLocaleString() + ' provider row(s) on ' + doc.generated + ' - ' + parts.join(', ') + '.';
+            });
+        fetch('../data/manual-postings.json', { cache: 'no-cache' })
+            .then(function (r) { return r.ok ? r.json() : { rows: [] }; })
+            .catch(function () { return { rows: [] }; })
+            .then(function (doc) {
+                var rows = (doc && doc.rows) || [];
+                var tally = { course: 0, internship: 0, job: 0 };
+                rows.forEach(function (r) { tally[r.kind] = (tally[r.kind] || 0) + 1; });
+                if (counter) counter.textContent = rows.length + ' row(s): ' + tally.course + ' course(s), ' + tally.internship + ' internship(s), ' + tally.job + ' job(s)';
+                if (!rows.length) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-muted">Nothing has been added by hand yet.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = rows.map(function (row) {
+                    var prov = row.manual || {};
+                    var check = row.verification || {};
+                    return '<tr>'
+                        + '<td>' + esc(row.kind) + '</td>'
+                        + '<td><strong>' + esc(row.title) + '</strong></td>'
+                        + '<td>' + esc(providerOf(row)) + '</td>'
+                        + '<td><a href="' + esc(urlOf(row)) + '" target="_blank" rel="noopener noreferrer">' + esc(String(urlOf(row)).slice(0, 48)) + '</a></td>'
+                        + '<td>' + esc(prov.addedBy || '') + '<br><span class="text-muted" style="font-size:0.78rem;">' + esc(prov.addedAt || '') + '</span></td>'
+                        + '<td class="text-muted" style="font-size:0.8rem;">' + esc(prov.factsReadFrom || '') + '</td>'
+                        + '<td>HTTP ' + esc(check.status || '') + '<br><span class="text-muted" style="font-size:0.78rem;">' + esc(check.checkedAt || '') + '</span></td>'
+                        + '</tr>';
+                }).join('');
+            });
+    })();
+    </script>
 </body>
 </html>

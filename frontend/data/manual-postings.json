@@ -1,0 +1,92 @@
+{
+  "generated": "2026-12-08",
+  "note": "Rows an administrator added by hand, for providers no collector reaches. Each one records who added it, when, the page its facts were read from, and the HTTP status of its link. They are read beside the catalogue and never inside it, so counts.json still counts only what a collector fetched.",
+  "rows": [
+    {
+      "id": "manual-course-e7c5472950",
+      "kind": "course",
+      "title": "Java IO and Network Programming",
+      "provider": "MaharaTech",
+      "platform": "",
+      "track": "Programming",
+      "faculty": "",
+      "duration": "",
+      "level": "Beginner",
+      "isFree": "",
+      "certificate": "",
+      "rating": "",
+      "reviewsCount": "",
+      "language": "Arabic",
+      "enrollmentUrl": "https://maharatech.gov.eg/course/view.php?id=2233",
+      "skills": [],
+      "description": "",
+      "region": "",
+      "startDate": "",
+      "endDate": "",
+      "enrolledCount": "",
+      "thumbnail": "",
+      "verifiedAt": "",
+      "source_url": "https://maharatech.gov.eg/course/view.php?id=2233",
+      "source": "manual",
+      "manual": {
+        "addedBy": "admin@huntyourtrack.local",
+        "addedAt": "2026-12-08T17:30:02.878Z",
+        "factsReadFrom": "https://maharatech.gov.eg/course/view.php?id=2233",
+        "note": "",
+        "importedFrom": "cards.csv",
+        "importBatch": "import-2026-12-08-cards-csv",
+        "editedBy": "import@huntyourtrack.local",
+        "editedAt": "2026-12-08T17:44:37.859Z"
+      },
+      "verification": {
+        "checkedAt": "2026-12-08",
+        "status": 200,
+        "finalUrl": "https://maharatech.gov.eg/course/view.php?id=2233",
+        "note": "link opened by hand"
+      }
+    },
+    {
+      "id": "manual-course-3b774d079c",
+      "kind": "course",
+      "title": "ISTQB Foundation Level V4.0 - From Basics to Certification",
+      "provider": "MaharaTech",
+      "platform": "",
+      "track": "Software Testing",
+      "faculty": "",
+      "duration": "",
+      "level": "Beginner",
+      "isFree": "",
+      "certificate": "",
+      "rating": "",
+      "reviewsCount": "",
+      "language": "Arabic",
+      "enrollmentUrl": "https://maharatech.gov.eg/course/view.php?id=2372",
+      "skills": [],
+      "description": "",
+      "region": "",
+      "startDate": "",
+      "endDate": "",
+      "enrolledCount": "",
+      "thumbnail": "",
+      "verifiedAt": "",
+      "source_url": "https://maharatech.gov.eg/course/view.php?id=2372",
+      "source": "manual",
+      "manual": {
+        "addedBy": "import@huntyourtrack.local",
+        "addedAt": "2026-12-08T17:44:26.542Z",
+        "factsReadFrom": "https://maharatech.gov.eg/course/view.php?id=2372",
+        "note": "",
+        "importedFrom": "cards.csv",
+        "importBatch": "import-2026-12-08-cards-csv",
+        "editedBy": "import@huntyourtrack.local",
+        "editedAt": "2026-12-08T17:44:37.859Z"
+      },
+      "verification": {
+        "checkedAt": "2026-12-08",
+        "status": 200,
+        "finalUrl": "https://maharatech.gov.eg/course/view.php?id=2372",
+        "note": "link opened by hand"
+      }
+    }
+  ]
+}

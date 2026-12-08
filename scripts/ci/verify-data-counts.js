@@ -706,6 +706,130 @@ if (fabrications > 0) {
 console.log('no fabricated fields in the shipped data');
 
 /*
+ * Manual postings.
+ *
+ * Some providers will never be reachable from a collector, so an administrator can add a course,
+ * an internship or a job by hand. Those rows ship in frontend/data/manual-postings.json and are
+ * read beside the catalogue, never inside it: a manual row must not be able to pad a count, keep a
+ * floor green through a night that fetched nothing, or pass itself off as something a collector
+ * found. So this section checks them with the catalogue's own rules, requires the provenance a
+ * typed row needs, refuses a row that duplicates or shadows a collected one, and counts them in a
+ * line of their own.
+ */
+const { checkManualDoc } = require(path.join(root, 'scripts', 'ci', 'manual-checks.js'));
+let manualDoc = null;
+try {
+  manualDoc = readJson('frontend/data/manual-postings.json');
+} catch (err) {
+  console.error(`MISSING frontend/data/manual-postings.json: ${err.message}. The admin's hand-added rows live there; without it they cannot ship.`);
+  process.exit(1);
+}
+const manualCheck = checkManualDoc({
+  doc: manualDoc,
+  courses: readJson('frontend/data/courses-catalog.json'),
+  opportunities: readJson('frontend/data/opportunities.json'),
+  jobs: readJson('frontend/data/jobs-live.json'),
+  providers: readJson('frontend/data/providers.json'),
+  counts,
+});
+if (manualCheck.failures.length) {
+  for (const failure of manualCheck.failures.slice(0, 12)) console.error(failure);
+  if (manualCheck.failures.length > 12) console.error(`... and ${manualCheck.failures.length - 12} more manual-row failure(s)`);
+  console.error('');
+  console.error(`${manualCheck.failures.length} hand-added row(s) break the rules the catalogue is held to.`);
+  console.error('They are not counted with the catalogue, so a bad one is not hidden by a good count.');
+  process.exit(1);
+}
+const manualTally = manualCheck.tally;
+console.log(`ok manual: ${manualCheck.rows.length} hand-added row(s) - ${manualTally.course} course(s), ${manualTally.internship} internship(s), ${manualTally.job} job(s) - checked and excluded from counts.json`);
+
+/*
+ * The provider and connector export.
+ *
+ * The admin downloads this file and forwards it, so the one thing it must never contain is a
+ * credential. It is built from the registry, which holds credential NAMES only, and this check is
+ * the belt to that braces: it looks for anything shaped like a key in both files and fails the
+ * build rather than let one ship. It also refuses a stale CSV: the two files are written in one
+ * run, so a CSV with a different row count was edited by hand or left behind.
+ */
+const CONNECTOR_JSON = 'frontend/data/provider-connectors.json';
+const CONNECTOR_CSV = 'frontend/data/provider-connectors.csv';
+const CONNECTOR_TYPES = ['platform-partner', 'site-crawl', 'ats', 'unknown'];
+const SECRET_SHAPES = [
+  [/ghp_[A-Za-z0-9]{20,}/, 'a GitHub token'],
+  [/github_pat_[A-Za-z0-9_]{20,}/, 'a GitHub token'],
+  [/\bsk-[A-Za-z0-9]{16,}/, 'an API key'],
+  [/\bAKIA[0-9A-Z]{16}\b/, 'an AWS key id'],
+  [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'a private key'],
+  [/\b[A-Fa-f0-9]{40,}\b/, 'a long hex string'],
+  [/\bBearer\s+[A-Za-z0-9._-]{16,}/i, 'a bearer token'],
+];
+let connectorFailures = 0;
+let connectorDoc = null;
+try {
+  connectorDoc = readJson(CONNECTOR_JSON);
+} catch (err) {
+  connectorFailures += 1;
+  console.error(`MISSING ${CONNECTOR_JSON}: ${err.message}. The admin's provider and connector export has nothing to read.`);
+}
+if (connectorDoc) {
+  const rows = Array.isArray(connectorDoc.rows) ? connectorDoc.rows : [];
+  if (!rows.length) {
+    connectorFailures += 1;
+    console.error(`EMPTY ${CONNECTOR_JSON}: no provider rows`);
+  }
+  for (const row of rows) {
+    if (!row || !row.provider) {
+      connectorFailures += 1;
+      console.error(`CONNECTOR-ROW ${CONNECTOR_JSON}: a row carries no provider name`);
+      break;
+    }
+    if (!CONNECTOR_TYPES.includes(row.connector_type)) {
+      connectorFailures += 1;
+      console.error(`CONNECTOR-TYPE ${row.provider}: connector_type "${row.connector_type}" is not one of ${CONNECTOR_TYPES.join(', ')}`);
+      break;
+    }
+  }
+  const csvText = (() => { try { return fs.readFileSync(path.join(root, CONNECTOR_CSV), 'utf-8'); } catch (err) { return ''; } })();
+  const haystacks = [[CONNECTOR_JSON, JSON.stringify(connectorDoc)], [CONNECTOR_CSV, csvText]];
+  for (const [file, text] of haystacks) {
+    if (!text) {
+      connectorFailures += 1;
+      console.error(`MISSING ${file}: the export ships as a JSON and a CSV written in one run`);
+      continue;
+    }
+    for (const [pattern, label] of SECRET_SHAPES) {
+      const hit = text.match(pattern);
+      if (hit) {
+        connectorFailures += 1;
+        console.error(`SECRET-IN-EXPORT ${file}: a cell looks like ${label} (${String(hit[0]).slice(0, 4)}... ${String(hit[0]).length} chars). The export carries names, never values.`);
+      }
+    }
+  }
+  try {
+    const lines = fs.readFileSync(path.join(root, CONNECTOR_CSV), 'utf-8').trim().split(/\r?\n/);
+    const dataLines = lines.length - 1;
+    if (dataLines !== rows.length) {
+      connectorFailures += 1;
+      console.error(`CONNECTOR-STALE ${CONNECTOR_CSV}: ${dataLines} row(s) against ${rows.length} in the JSON. Both are written by scripts/admin/build-provider-connectors.js in one run.`);
+    }
+  } catch (err) {
+    connectorFailures += 1;
+    console.error(`MISSING ${CONNECTOR_CSV}: ${err.message}`);
+  }
+  if (connectorFailures === 0) {
+    const tally = connectorDoc.tally || {};
+    console.log(`ok connectors: ${rows.length} provider row(s), ${Object.keys(tally).sort().map((k) => `${k} ${tally[k]}`).join(', ')}, no credential-shaped value in either file`);
+  }
+}
+if (connectorFailures > 0) {
+  console.error('');
+  console.error(`${connectorFailures} provider/connector export check(s) failed. This file is downloaded and forwarded;`);
+  console.error('a credential in it is a credential that has to be rotated everywhere.');
+  process.exit(1);
+}
+
+/*
  * counts.json is regenerated from the data by frontend/tools/build-counts.js, which the nightly
  * sync now runs before this guard. That makes the three comparisons above a file compared with
  * itself, so they can no longer catch a collapse. These two checks do not read counts.json at
