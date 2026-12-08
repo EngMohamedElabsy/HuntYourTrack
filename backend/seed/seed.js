@@ -791,6 +791,8 @@ async function main() {
       `${connectors.viaPlatformPartner} via a platform, ${connectors.withOwnCoursePages} with their own course pages; ` +
       `${connectors.boards} board(s) over ${connectors.systems} ATS system(s) ` +
       `(${connectors.boardsOnProviderRows} on a provider's row, ${connectors.boardsWithoutProvider} employer(s) with no provider row); ` +
+      `${connectors.searchFeeds} search feed row(s) ` +
+      `(${connectors.feedsOnProviderRows} on a provider's row, ${connectors.feedsWithoutProvider} employer(s) with no provider row); ` +
       `site_reachable projected for ${projected.projected}`);
   } catch (err) {
     console.warn(`[seed] connector inventory skipped: ${err.code || err.message}`);
