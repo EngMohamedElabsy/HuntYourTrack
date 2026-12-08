@@ -1208,7 +1208,7 @@
                 const baseDeg = Number(activeCard.dataset.flipAngle || 0);
                 const travel = Math.max(-1, Math.min(1, dx / width));
                 const inner = activeCard.querySelector('.hyt-3d-inner');
-                if (inner) inner.style.transform = `rotateY(${baseDeg - travel * 180}deg)`;
+                if (inner) inner.style.transform = `rotateY(${baseDeg + travel * 180}deg)`;
             }
         }, { passive: true });
 
@@ -1223,7 +1223,7 @@
                 // short of halfway it goes back to where it started. The turn happens in the
                 // card's own slot and the card never moves; it is the flip the Details control uses.
                 const travel = Math.max(-1, Math.min(1, currentDx / width));
-                const target = travel <= -0.5 ? baseDeg + 180 : travel >= 0.5 ? baseDeg - 180 : baseDeg;
+                const target = travel <= -0.5 ? baseDeg - 180 : travel >= 0.5 ? baseDeg + 180 : baseDeg;
                 card.classList.add('is-settling');
                 setCardAngle(card, target);
                 window.setTimeout(() => card.classList.remove('is-settling'), 320);
