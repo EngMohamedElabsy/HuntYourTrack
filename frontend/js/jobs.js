@@ -55,7 +55,7 @@
     return '<article class="hyt-job-card is-live">'
       + '<div class="hyt-job-card-body">'
       + '<div class="hyt-job-top"><span class="hyt-job-field">' + esc(countryOf(j)) + '</span><span class="hyt-job-live-tag">Live posting</span></div>'
-      + '<h3 class="hyt-job-title">' + esc(j.title) + '</h3>'
+      + '<h3 class="hyt-job-title"><a href="details.html?type=job&id=' + esc(j.__jid || '') + '">' + esc(j.title) + '</a></h3>'
       + '<span class="hyt-job-co">' + esc(j.company) + (j.location ? ' · ' + esc(j.location) : '') + '</span>'
       + (cleanDesc(j.description) ? '<p class="hyt-job-sum">' + esc(cleanDesc(j.description).slice(0, 170)) + '</p>' : '')
       + (skills ? '<div class="hyt-job-chips">' + skills + '</div>' : '')
@@ -65,7 +65,10 @@
       + (j.salary_range ? '<div><dt>Salary</dt><dd>' + esc(j.salary_range) + '</dd></div>' : '')
       + (j.posted_date ? '<div><dt>Posted</dt><dd>' + esc(postedOf(j)) + '</dd></div>' : '')
       + '</dl>'
+      + '<div class="hyt-job-actions">'
       + '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer">Apply on ' + esc(j.company) + ' ↗</a>'
+      + '<a class="btn btn-secondary btn-sm hyt-job-details" href="details.html?type=job&id=' + esc(j.__jid || '') + '">Details</a>'
+      + '</div>'
       + '</div></article>';
   }
 
@@ -168,6 +171,8 @@
     renderApprovedPosts();
     fetch('../data/jobs-live.json').then(function (r) { return r.json(); }).then(function (data) {
       ALL = (data.jobs || data || []).filter(usable);
+      /* stable id per posting: the details page reads the same file in the same order */
+      ALL.forEach(function (j, i) { j.__jid = 'job-' + i; });
       fillSelect(els.country, distinct(countryOf));
       fillSelect(els.remote, distinct(workplaceOf));
       (function fillTypes() {
