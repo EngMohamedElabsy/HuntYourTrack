@@ -1218,14 +1218,35 @@
         let startY = 0;
         let currentDx = 0;
         let isDragging = false;
+        let pressTimer = null;
         let suppressClickUntil = 0;
+
+        function cancelPress() {
+            if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+        }
+
+        function beginFlip(card) {
+            isDragging = true;
+            window.HYT_CARD_DRAGGING = true;
+            card.classList.add('is-dragging');
+            card.classList.remove('is-returning');
+        }
+
+        function release() {
+            activeCard = null;
+            isDragging = false;
+            currentDx = 0;
+            cancelPress();
+            window.HYT_CARD_DRAGGING = false;
+        }
 
         document.addEventListener('pointerdown', (e) => {
             if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
-            // a finger drags the rail to the next card; it never turns the card. On touch the
-            // flip is the card's own control, so no drag state is started here at all.
-            if (e.pointerType === 'touch') return;
-            if (e.target && e.target.closest('a, button, input, select, textarea')) return;
+            // the whole card is a grab surface now, including the title and the controls: a press
+            // that turns into a drag flips the card and swallows the click, so a plain click on a
+            // link still opens it. A finger cannot grab on press, because the same gesture has to
+            // stay free for scrolling the page and the row, so on touch the flip starts after a
+            // short hold and the drag that follows belongs to the card.
             const card = e.target && e.target.closest('.hyt-3d-card');
             if (!card || card.classList.contains('is-gold-celebration')) return;
             activeCard = card;
@@ -1233,32 +1254,44 @@
             startY = e.clientY;
             currentDx = 0;
             isDragging = false;
+            cancelPress();
+            if (e.pointerType === 'touch') {
+                pressTimer = window.setTimeout(() => {
+                    pressTimer = null;
+                    if (activeCard === card) beginFlip(card);
+                }, 320);
+            }
         }, { passive: true });
 
         document.addEventListener('pointermove', (e) => {
             if (!activeCard) return;
             const dx = e.clientX - startX;
             const dy = e.clientY - startY;
-            if (!isDragging && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
-                isDragging = true;
-                window.HYT_CARD_DRAGGING = true;
-                activeCard.classList.add('is-dragging');
-                activeCard.classList.remove('is-returning');
+            if (!isDragging) {
+                if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
+                // a finger that moves before the hold completes is scrolling, not grabbing
+                if (e.pointerType === 'touch') { cancelPress(); release(); return; }
+                if (Math.abs(dx) <= Math.abs(dy)) { release(); return; }
+                beginFlip(activeCard);
             }
-            if (isDragging) {
-                currentDx = dx;
-                // the card turns with the hand: the travel across the card's own width is the
-                // turn, applied on every move with no transition while the pointer is down
-                const width = activeCard.getBoundingClientRect().width || 1;
-                const baseDeg = Number(activeCard.dataset.flipAngle || 0);
-                const travel = Math.max(-1, Math.min(1, dx / width));
-                const inner = activeCard.querySelector('.hyt-3d-inner');
-                if (inner) inner.style.transform = `rotateY(${baseDeg + travel * 180}deg)`;
-            }
+            currentDx = dx;
+            // the card turns with the hand: the travel across the card's own width is the
+            // turn, applied on every move with no transition while the pointer is down
+            const width = activeCard.getBoundingClientRect().width || 1;
+            const baseDeg = Number(activeCard.dataset.flipAngle || 0);
+            const travel = Math.max(-1, Math.min(1, dx / width));
+            const inner = activeCard.querySelector('.hyt-3d-inner');
+            if (inner) inner.style.transform = `rotateY(${baseDeg + travel * 180}deg)`;
         }, { passive: true });
 
+        // once the card is grabbed on touch, the gesture is the card's: without this the page
+        // scrolls under the finger while the card turns
+        document.addEventListener('touchmove', (e) => {
+            if (isDragging && e.cancelable) e.preventDefault();
+        }, { passive: false });
+
         const finishDrag = () => {
-            if (!activeCard) return;
+            if (!activeCard) { release(); return; }
             const card = activeCard;
             const baseDeg = Number(card.dataset.flipAngle || 0);
             const width = card.getBoundingClientRect().width || 1;
@@ -1274,11 +1307,15 @@
                 window.setTimeout(() => card.classList.remove('is-settling'), 320);
                 suppressClickUntil = Date.now() + 250;
             }
-            activeCard = null;
-            isDragging = false;
-            currentDx = 0;
-            window.HYT_CARD_DRAGGING = false;
+            release();
         };
+
+        // a card is full of links, and a browser starts its own drag on a link the moment the
+        // pointer moves: that native drag cancels the pointer stream, which is why grabbing a
+        // card by its title turned into dragging the link and the card never moved.
+        document.addEventListener('dragstart', (e) => {
+            if (e.target && e.target.closest && e.target.closest('.hyt-3d-card')) e.preventDefault();
+        }, true);
 
         document.addEventListener('pointerup', finishDrag, { passive: true });
         document.addEventListener('pointercancel', finishDrag, { passive: true });
