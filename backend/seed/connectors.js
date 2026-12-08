@@ -39,6 +39,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { buildBoardIndex, slugForBoard } = require('./board-ref');
 const env = require('../config/env');
 const { queryAll } = require('../db/mysql');
 
@@ -108,24 +109,38 @@ async function buildInventory() {
     if (!providerByName.has(key)) providerByName.set(key, provider);
   }
 
-  // The jobs table stores a board's slug (Acutechgroupinc); the file the admin page ships shows
-  // the employer's display name (Acutech Group), and that label is read by people. The ingest's
-  // own board list is where both spellings live, so the table takes the label from there.
+  // The jobs table stores the employer's display name (Acutech Group), because that is what the
+  // feed calls the employer and what a person reads. board_ref cannot be that name: it is the
+  // thing a check puts in a URL, and api.lever.co/v0/postings/Welo Global answers 404 where
+  // .../weloglobal answers 459 postings. The ingest's own board list holds both spellings, so the
+  // slug is resolved from it and the label stays on employer_name. Measured 2026-12-08: all 57
+  // employer boards spell the two differently, so this is every board row, not a handful.
   const boardDisplay = new Map();
+  const boardsList = [];
   try {
     const { BOARDS } = require(path.join(__dirname, '..', '..', 'scripts', 'ingestion', 'ats-jobs-ingestion.js'));
     for (const board of BOARDS) {
+      boardsList.push(board);
       boardDisplay.set(`${board.source}|${normalise(board.slug || board.company)}`, String(board.company || '').trim());
     }
   } catch (err) {
-    // the board list is a label source only: without it the row keeps the slug it came with
+    // without the board list a row has no slug to resolve, so board_ref stays null rather than
+    // falling back to the display name: a name in a URL is a check that can only fail
   }
+  const boardSlugIndex = buildBoardIndex(boardsList);
   const displayNameOf = (board) => boardDisplay.get(`${board.source}|${normalise(board.company)}`) || board.company;
+  const slugOf = (board) => slugForBoard(boardSlugIndex, board.source, board.company)
+    || slugForBoard(boardSlugIndex, board.source, board.slug);
 
   const boardByProvider = new Map();
   const employerBoards = [];
   for (const board of boardRows) {
-    const entry = { source: board.source, company: board.company, postings: Number(board.postings) };
+    const entry = {
+      source: board.source,
+      company: board.company,
+      slug: slugOf(board),
+      postings: Number(board.postings),
+    };
     const provider = providerByName.get(normalise(board.company));
     if (!provider) {
       employerBoards.push(entry);
@@ -180,7 +195,9 @@ async function buildInventory() {
     // the shipped file answers.
     const config = {};
     if (board) {
-      config.board = board.company;
+      // board is the slug a check can call; board_label is the name a person reads
+      config.board = board.slug;
+      config.board_label = board.company;
       config.postings = board.postings;
     }
     if (entry) {
@@ -203,7 +220,7 @@ async function buildInventory() {
       connector_type: type,
       employer_name: provider.name,
       ats_name: board ? board.source : null,
-      board_ref: board ? board.company : null,
+      board_ref: board ? board.slug : null,
       secret_ref: null,
       config: Object.keys(config).length ? config : null,
       unknown_reason: type === 'unknown' ? unknownReason(provider, Boolean(entry)) : null,
@@ -233,15 +250,16 @@ async function buildInventory() {
       connector_type: 'ats',
       employer_name: displayNameOf(board),
       ats_name: board.source,
-      board_ref: board.company,
+      board_ref: board.slug,
       secret_ref: null,
-      config: { board: board.company, postings: board.postings },
+      config: { board: board.slug, board_label: board.company, postings: board.postings },
       unknown_reason: null,
     });
     summary.boards += 1;
     summary.boardsWithoutProvider += 1;
   }
 
+  summary.boardsWithoutSlug = rows.filter((row) => row.ats_name && !row.board_ref).length;
   summary.systems = new Set(rows.filter((row) => row.ats_name).map((row) => row.ats_name)).size;
   summary.secretRefs = rows.filter((row) => row.secret_ref !== null).length;
   summary.rows = rows.length;
