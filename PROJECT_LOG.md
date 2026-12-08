@@ -136,6 +136,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US109 | The band carries only marks a reader can recognise: the sixty candidates were reviewed by eye at 2x in both themes, every photograph and every mark that vanishes on one of the two bands was dropped, and the two disjoint sets were rebuilt from what survived | `feat/us109-band-eyes` | 2026-12-08 16:30 |
 | US108 | A horizontal swipe turns a card over in its own slot instead of dragging it across the row, through the same flip the Details control uses; the swipe and the button were both driven on the deployed page and the card's position in the row never moved | `feat/us108-swipe-flip` | 2026-12-08 16:40 |
 | US110 | No sheet behind a card while it turns: the flip shell no longer paints the card's gloss or its depth shadow, so at 90 degrees of the turn the card's slot shows only the page background in both themes, and the gloss and shadow ride on the two faces instead | `feat/us110-flip-sheet` | 2026-12-08 16:39 |
+| US111 | The card turns with the pointer while it is held: the travel across the card's own width is the turn, applied on every move with no transition, and the release settles past halfway or back, animated only on that last move; the card still never leaves its slot | `feat/us111-drag-turn` | 2026-12-08 16:51 |
 
 ## How it is served
 
