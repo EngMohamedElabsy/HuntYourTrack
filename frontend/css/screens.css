@@ -2608,6 +2608,21 @@ section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
 .hyt-3d-front { -webkit-transform: rotateY(0deg); transform: rotateY(0deg); }
 .hyt-3d-back { -webkit-transform: rotateY(180deg); transform: rotateY(180deg); }
 
+/* ── The flip shell paints nothing of its own ────────────────────────────── */
+/* .hyt-unified-card carries a translucent white gloss as a background-image, and the shared card
+   rule gives it a depth shadow. On a flip card the shell is the one box that does not turn, so
+   between 0 and 180 degrees that gloss and that shadow stayed flat and read as a white sheet the
+   exact size of the card. The gloss and the shadow now ride on the two faces, which turn with the
+   card, so the resting card looks the same and nothing is left behind the turn. */
+.hyt-3d-card { background-image: none !important; box-shadow: none !important; }
+.hyt-3d-face {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 55%);
+  box-shadow: var(--depth-shadow-sm), var(--depth-shadow-md);
+}
+[data-theme="dark"] .hyt-3d-face {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 60%);
+}
+
 /* ── Courses with no thumbnail get a deliberate cover, not a borrowed picture ─ */
 .hyt-card-clean-cover .hyt-logo-box.hyt-cover-mono {
   display: inline-flex; align-items: center; justify-content: center;
