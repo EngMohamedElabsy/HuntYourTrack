@@ -9,7 +9,9 @@
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Coursera_logo_%282020%29.svg/500px-Coursera_logo_%282020%29.svg.png",
     "has_courses": true,
     "course_count": 340,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "coursera.png"
   },
   {
     "name": "Packt Publishing Ltd.",
@@ -21,7 +23,9 @@
     "logo_url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Packt_Logo.png",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "packt-publishing-ltd.jpg"
   },
   {
     "name": "Google Cloud Platform",
@@ -33,7 +37,9 @@
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Google_Cloud_logo.svg/500px-Google_Cloud_logo.svg.png",
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "google-cloud-platform.png"
   },
   {
     "name": "EDUCBA",
@@ -42,10 +48,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://educba.com/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/educba-official.png",
     "has_courses": true,
     "course_count": 346,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "educba-official.png"
   },
   {
     "name": "Microsoft",
@@ -57,7 +65,9 @@
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Microsoft_logo_%282012%29.svg/500px-Microsoft_logo_%282012%29.svg.png",
     "has_courses": true,
     "course_count": 78,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "microsoft.png"
   },
   {
     "name": "Skillshare",
@@ -81,7 +91,9 @@
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/IBM_logo.svg/500px-IBM_logo.svg.png",
     "has_courses": true,
     "course_count": 63,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "ibm.png"
   },
   {
     "name": "Johns Hopkins University",
@@ -93,7 +105,9 @@
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Hopkinslogo2.jpeg/500px-Hopkinslogo2.jpeg",
     "has_courses": true,
     "course_count": 84,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "johns-hopkins-university.png"
   },
   {
     "name": "University of Colorado Boulder",
@@ -105,7 +119,9 @@
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/UC_Boulder_logo.svg/500px-UC_Boulder_logo.svg.png",
     "has_courses": true,
     "course_count": 84,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "university-of-colorado-boulder.png"
   },
   {
     "name": "Pearson",
@@ -129,7 +145,9 @@
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/University_of_Illinois_at_Urbana%E2%80%93Champaign_logo.svg/500px-University_of_Illinois_at_Urbana%E2%80%93Champaign_logo.svg.png",
     "has_courses": true,
     "course_count": 80,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "university-of-illinois-urbana-champaign.png"
   },
   {
     "name": "Wiley",
@@ -141,7 +159,9 @@
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Wiley_logo.svg/500px-Wiley_logo.svg.png",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "wiley.png"
   },
   {
     "name": "University of Michigan",
@@ -153,7 +173,9 @@
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/University_of_Michigan_logo.svg/500px-University_of_Michigan_logo.svg.png",
     "has_courses": true,
     "course_count": 69,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "university-of-michigan.png"
   },
   {
     "name": "Google",
@@ -165,7 +187,9 @@
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Google_2026_logo.svg/500px-Google_2026_logo.svg.png",
     "has_courses": true,
     "course_count": 38,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "google.png"
   },
   {
     "name": "Arizona State University",
@@ -177,7 +201,9 @@
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Arizona_State_University_logo.svg/500px-Arizona_State_University_logo.svg.png",
     "has_courses": true,
     "course_count": 46,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "arizona-state-university.png"
   },
   {
     "name": "Amazon Web Services",
@@ -189,7 +215,9 @@
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Amazon_Web_Services_Logo.svg/500px-Amazon_Web_Services_Logo.svg.png",
     "has_courses": true,
     "course_count": 83,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "amazon-web-services.png"
   },
   {
     "name": "Edureka",
@@ -198,10 +226,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://edureka.co/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/edureka-official.png",
     "has_courses": true,
     "course_count": 31,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "edureka-official.png"
   },
   {
     "name": "LearnKartS",
@@ -210,10 +240,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://learnkarts.com/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/learnkarts-official.png",
     "has_courses": true,
     "course_count": 40,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "learnkarts-official.png"
   },
   {
     "name": "Board Infinity",
@@ -222,10 +254,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://boardinfinity.com/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/board-infinity-official.png",
     "has_courses": true,
     "course_count": 33,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "ambiguous",
+    "logo_file": "board-infinity-official.png"
   },
   {
     "name": "Whizlabs",
@@ -249,7 +283,9 @@
     "logo_url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Simplilearn_Company_Logo.png",
     "has_courses": true,
     "course_count": 22,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "simplilearn.png"
   },
   {
     "name": "Logical Operations",
@@ -258,10 +294,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://logicaloperations.com/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/logical-operations-official.png",
     "has_courses": true,
     "course_count": 15,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "logical-operations-official.png"
   },
   {
     "name": "The Skill Valley",
@@ -270,10 +308,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://theskillvalley.com/",
-    "logo_url": null,
+    "logo_url": "../assets/logos/the-skill-valley-official.png",
     "has_courses": true,
     "course_count": 16,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "the-skill-valley-official.png"
   },
   {
     "name": "Duke University",
@@ -285,6 +325,8 @@
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Duke_University_logo.svg/500px-Duke_University_logo.svg.png",
     "has_courses": true,
     "course_count": 50,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "duke-university.png"
   }
 ]
