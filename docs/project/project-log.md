@@ -371,6 +371,27 @@ The data was re-derived from the descriptions already stored, not by re-running 
 collector run pulls whatever the boards published since the last one (the first attempt added 949
 rows), which would mix a vocabulary change with a data refresh.
 
+## What a posting's text keeps, and what it loses
+
+The extraction turns every `<li>` into a line beginning `- `, whatever its parent element, so a list
+survives in the stored text as a list and the renderer turns a run of those lines back into one. Two
+things do not survive it:
+
+- `<ol>` and `<ul>` arrive as the same marker, so an ordered list prints as bullets.
+- A nested list loses its depth: the marker is written with no indentation, so a sub-item is stored
+  as a sibling.
+
+Measured against the boards' own markup, not the stored text, which is where the evidence was lost:
+of the 1,461 shipped postings, 6 (0.4%) carry an `<ol>` in the source and 16 (1.1%) carry a nested
+list. Across all 56 boards behind the file and 13,787 postings the shares are 0.2% and 0.4%. The 309
+internships are curated one-paragraph records with no markup, so neither shape exists there.
+
+The boards do not send bullet characters at all: an ATS payload carries `<ul>` or `<ol>` and the
+character is the page's own styling, so the `- ` marker is ours and the flattening is a choice this
+project made rather than an oddity of a board. Keeping the distinction would mean writing indentation
+and a marker kind into the extraction and re-deriving 1,770 descriptions so that 22 of them read
+differently, which is recorded here as a known limit rather than carried as a defect.
+
 ## Data notes
 
 - 8,805 courses, 6,473 with a cover image; 2,887 provider logos; 309 internships, 134 with an image.
