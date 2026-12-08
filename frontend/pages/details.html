@@ -64,7 +64,7 @@
     <main class="details-shell">
         <div style="margin-bottom: 1rem; font-size: 0.86rem; color: var(--color-muted-foreground);">
             <a href="../index.html" style="color: inherit; text-decoration: none;">Home</a> /
-            <a href="courses.html" style="color: inherit; text-decoration: none;">Courses</a> /
+            <a href="courses.html" id="details-crumb-parent" style="color: inherit; text-decoration: none;">Courses</a> /
             <span id="details-breadcrumb" style="color: var(--color-foreground); font-weight: 600;">Details</span>
         </div>
 
@@ -104,6 +104,7 @@
     <script src="../js/i18n.js"></script>
     <script src="../js/opportunities.js"></script>
     <script src="../js/catalog-store.js"></script>
+    <script src="../js/messages.js"></script>
     <script>
         async function renderDetailsPage() {
             const store = window.HYT_CATALOG;
@@ -135,6 +136,32 @@
                 }
             }
 
+            // Live job postings live in their own file, indexed the same way the jobs board numbers them
+            if (!item && id && type === 'job') {
+                try {
+                    const jr = await fetch('../data/jobs-live.json');
+                    const jd = await jr.json();
+                    const rows = (jd.jobs || jd || []).filter(j => typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url));
+                    const idx = Number(String(id).replace(/^job-/, ''));
+                    const j = Number.isInteger(idx) ? rows[idx] : null;
+                    if (j) {
+                        item = {
+                            id: 'job-' + idx,
+                            title: j.title,
+                            company: j.company,
+                            description: j.description || '',
+                            location: j.location || '',
+                            employmentType: j.employment_type || '',
+                            salary: j.salary_range || '',
+                            posted: j.posted_date || '',
+                            skills: Array.isArray(j.skills) ? j.skills : [],
+                            applyUrl: j.apply_url,
+                            remote: !!j.remote
+                        };
+                    }
+                } catch (e) {}
+            }
+
             if (!item && id) {
                 // Cross-check the other collection in case type param was omitted or mismatched
                 const altCourse = store.getCourseById(id);
@@ -158,24 +185,43 @@
             }
 
             const isCourse = type === 'course';
-            const title = isCourse ? item.title : (item.titleEn || item.title);
-            const provider = isCourse ? item.provider : (item.orgNameEn || item.orgName);
-            const desc = isCourse ? item.description : (item.descEn || item.desc);
-            const thumb = isCourse ? item.thumbnail : item.imageUrl;
-            const actionUrl = isCourse ? item.enrollmentUrl : item.applyUrl;
+            const isJob = type === 'job';
+            const title = isJob ? item.title : (isCourse ? item.title : (item.titleEn || item.title));
+            const provider = isJob ? item.company : (isCourse ? item.provider : (item.orgNameEn || item.orgName));
+            const desc = isJob ? item.description : (isCourse ? item.description : (item.descEn || item.desc));
+            const thumb = isJob ? '' : (isCourse ? item.thumbnail : item.imageUrl);
+            const actionUrl = isJob ? item.applyUrl : (isCourse ? item.enrollmentUrl : item.applyUrl);
+            const fmtDate = (v) => {
+                if (!v) return '';
+                const d = new Date(v);
+                return isNaN(d.getTime()) ? String(v) : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+            };
             const isFav = store.isFavorite(type, item.id);
             const isEnrolled = isCourse ? store.isEnrolled(item.id) : false;
 
             document.title = `${title} · HuntYourTrack`;
             const bc = document.getElementById('details-breadcrumb');
             if (bc) bc.textContent = title;
+            const bcParent = document.getElementById('details-crumb-parent');
+            if (bcParent) {
+                bcParent.textContent = isJob ? 'Jobs' : (isCourse ? 'Courses' : 'Internships');
+                bcParent.setAttribute('href', isJob ? 'jobs.html' : (isCourse ? 'courses.html' : 'internships.html'));
+            }
 
             // Only fields the record actually carries are rendered. No syllabus, module,
             // requirement or certificate text is generated to fill a section.
             const modules = Array.isArray(item.syllabus) ? item.syllabus
                 : (Array.isArray(item.requirementsEn) ? item.requirementsEn : []);
 
-            const benefits = (isCourse
+            const benefits = (isJob
+                ? [
+                    item.employmentType ? `Type: ${item.employmentType}` : '',
+                    item.remote ? 'Workplace: Remote' : 'Workplace: On site',
+                    item.location ? `Location: ${item.location}` : '',
+                    item.salary ? `Salary: ${item.salary}` : '',
+                    item.posted ? `Posted: ${fmtDate(item.posted)}` : ''
+                ]
+                : isCourse
                 ? [
                     item.platform ? `Platform: ${item.platform}` : '',
                     item.isFree ? 'Cost: free to audit' : '',
@@ -185,8 +231,8 @@
                     (item.stipendEn || item.stipend) ? `Stipend: ${item.stipendEn || item.stipend}` : '',
                     (item.termEn || item.term) ? `Term: ${item.termEn || item.term}` : '',
                     (item.locationEn || item.location) ? `Location: ${item.locationEn || item.location}` : '',
-                    item.deadline ? `Deadline: ${item.deadline}` : '',
-                    item.verifiedAt ? `Verified: ${item.verifiedAt}` : ''
+                    item.deadline ? `Deadline: ${fmtDate(item.deadline)}` : '',
+                    item.verifiedAt ? `Verified: ${fmtDate(item.verifiedAt)}` : ''
                 ]).filter(Boolean);
 
             const root = document.getElementById('details-root');
@@ -194,7 +240,7 @@
                 <div style="display: flex; flex-direction: column; gap: 1.5rem;">
                     <article class="details-hero-card ms-fade-up">
                         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem;">
-                            <span class="section-badge">${isCourse ? 'Course' : 'Verified Internship'}</span>
+                            <span class="section-badge">${isJob ? 'Live job posting' : (isCourse ? 'Course' : 'Verified Internship')}</span>
                             <span class="tag-pill" style="background: var(--color-muted); color: var(--color-foreground);">${provider}</span>
                             <button type="button" class="hyt-follow-btn ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${String(provider).replace(/"/g, '&quot;')}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${String(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>
                         </div>
@@ -205,35 +251,23 @@
                         </p>
 
                         <div style="display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.9rem; color: var(--color-foreground); font-weight: 600;">
-                            <span>${isCourse ? (item.duration || '') : (item.termEn || item.term || '')}</span>
-                            <span>${isCourse ? (item.language || '') : (item.locationEn || item.location || '')}</span>
+                            <span>${isJob ? (item.employmentType || '') : (isCourse ? (item.duration || '') : (item.termEn || item.term || ''))}</span>
+                            <span>${isJob ? (item.location || '') : (isCourse ? (item.language || '') : (item.locationEn || item.location || ''))}</span>
                         </div>
                     </article>
 
                     <section class="details-section-card ms-fade-up">
-                        <h2 style="font-size: 1.25rem; margin: 0 0 0.85rem;">${isCourse ? 'About This Course &amp; Outcomes' : 'Program Overview'}</h2>
-                        <p style="color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.15rem;">
+                        <h2 style="font-size: 1.25rem; margin: 0 0 0.85rem;">${isCourse ? 'About This Course &amp; Outcomes' : (((item.desc || item.descEn || '') === desc) ? 'At a Glance' : (isJob ? 'About This Role' : 'Program Overview'))}</h2>
+                        ${(isCourse || (item.desc || item.descEn || '') !== desc) ? `<p style="color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.15rem;">
                             ${isCourse
                                 ? `Offered by <strong>${provider}</strong>${item.platform && item.platform !== provider ? ` via <strong>${item.platform}</strong>` : ''}.`
                                 : `${item.desc || item.descEn || ''}`}
-                        </p>
+                        </p>` : ''}
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem;">
-                            <div class="syllabus-item" style="margin: 0; flex-direction: column; align-items: flex-start; gap: 0.2rem;">
-                                <small style="color: var(--color-muted-foreground);">Pricing</small>
-                                <strong>${isCourse ? (item.isFree ? 'Free to audit' : 'Paid') : (item.stipendEn || item.stipend || 'Not stated')}</strong>
-                            </div>
-                            <div class="syllabus-item" style="margin: 0; flex-direction: column; align-items: flex-start; gap: 0.2rem;">
-                                <small style="color: var(--color-muted-foreground);">Language</small>
-                                <strong>${item.language || 'Not stated'}</strong>
-                            </div>
-                            ${(isCourse ? item.duration : (item.termEn || item.term)) ? `<div class="syllabus-item" style="margin: 0; flex-direction: column; align-items: flex-start; gap: 0.2rem;">
-                                <small style="color: var(--color-muted-foreground);">${isCourse ? 'Duration' : 'Term'}</small>
-                                <strong>${isCourse ? item.duration : (item.termEn || item.term)}</strong>
-                            </div>` : ''}
-                            <div class="syllabus-item" style="margin: 0; flex-direction: column; align-items: flex-start; gap: 0.2rem;">
-                                <small style="color: var(--color-muted-foreground);">Credential</small>
-                                <strong>${item.certificate || (isCourse ? 'Not stated' : 'Not stated')}</strong>
-                            </div>
+                            ${detailTiles(item, type).map(t => `<div class="syllabus-item" style="margin: 0; flex-direction: column; align-items: flex-start; gap: 0.2rem;">
+                                <small style="color: var(--color-muted-foreground);">${t[0]}</small>
+                                <strong>${t[1]}</strong>
+                            </div>`).join('')}
                         </div>
                     </section>
 
@@ -250,25 +284,25 @@
                     </section>` : ''}
 
                     <section class="details-section-card ms-fade-up">
-                        <h2 style="font-size: 1.25rem; margin: 0 0 0.85rem;">Skills You Will Gain &amp; Tracks Unlocked</h2>
+                        <h2 style="font-size: 1.25rem; margin: 0 0 0.85rem;">${isJob ? 'Skills This Role Asks For' : (isCourse ? 'Skills You Will Gain &amp; Tracks Unlocked' : 'Skills &amp; Related Tracks')}</h2>
                         <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
                             ${(Array.isArray(item.skills) ? item.skills : []).map(s => `<span class="skill-pill">${s}</span>`).join('') || '<span style="color:var(--color-muted-foreground);font-size:0.9rem;">No skills listed for this record.</span>'}
                         </div>
-                        <div id="cross-domain-links" style="border-top: 1px solid var(--color-border); padding-top: 0.9rem;">
+                        ${isJob ? '' : `<div id="cross-domain-links" style="border-top: 1px solid var(--color-border); padding-top: 0.9rem;">
                             <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-muted-foreground); margin-bottom: 0.55rem; text-transform: uppercase; letter-spacing: 0.04em;">Who is this for? · Cross-Domain Career Paths Unlocked</div>
                             <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
                                 ${getCrossDomainPaths(item).map(p => `<a href="courses.html?q=${encodeURIComponent(p.query)}" class="opp-filter-chip" style="text-decoration:none;">${p.label} →</a>`).join('')}
                             </div>
-                        </div>
+                        </div>`}
                     </section>
                 </div>
 
                 <aside class="details-sticky-card ms-fade-up">
-                    <div style="border-radius: 14px; overflow: hidden; height: 175px; margin-bottom: 1.15rem; background: var(--color-muted);">
+                    ${isJob ? '' : `<div style="border-radius: 14px; overflow: hidden; height: 175px; margin-bottom: 1.15rem; background: var(--color-muted);">
                         ${(thumb || (window.HYT_LOGOS && window.HYT_LOGOS.getLogoForProvider(provider, item.platform)))
                             ? `<img src="${thumb || window.HYT_LOGOS.getLogoForProvider(provider, item.platform)}" alt="${title}" style="width: 100%; height: 100%; object-fit: cover; display: block;">`
                             : `<div style="height:100%;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--color-muted-foreground);">${provider}</div>`}
-                    </div>
+                    </div>`}
 
                     <div style="display:flex;flex-wrap:wrap;gap:.35rem .9rem;font-size:.82rem;color:var(--color-muted-foreground);margin:0 0 .7rem;">
                         ${item.level ? `<span><b style="color:var(--color-foreground);font-weight:600;">${item.level}</b> level</span>` : ''}
@@ -276,15 +310,15 @@
                         ${item.startDate ? `<span>Starts ${new Date(item.startDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>` : ''}
                     </div>
                     <div style="font-size: 1.35rem; font-weight: 800; color: var(--color-accent); margin-bottom: 0.35rem;">
-                        ${isCourse ? (item.isFree ? 'Free to audit' : 'Paid') : (item.stipendEn || item.stipend || 'Stipend not stated')}
+                        ${isJob ? (item.salary || 'Salary not stated') : (isCourse ? (item.isFree ? 'Free to audit' : 'Paid') : (item.stipendEn || item.stipend || 'Stipend not stated'))}
                     </div>
                     <p style="font-size: 0.84rem; color: var(--color-muted-foreground); margin: 0 0 1.15rem;">
-                        ${isCourse ? 'Aggregated directly from ' + (item.platform || provider) : 'Verified opportunity'}
+                        ${isJob ? 'Live posting from ' + provider + "'s own job board" : (isCourse ? 'Course details from ' + (item.platform || provider) : 'Verified opportunity')}
                     </p>
 
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                         <a href="${actionUrl || '#'}" target="_blank" rel="noopener noreferrer" id="details-primary-cta" class="btn btn-primary" style="text-align: center; padding: 0.8rem 1rem;" onclick="handlePrimaryAction('${type}', '${item.id}')">
-                            ${isCourse ? `${item.isFree === false ? 'View course on' : 'Enroll free on'} ${provider} →` : 'Apply on partner site →'}
+                            ${isJob ? `Apply on ${provider} ↗` : (isCourse ? `${item.isFree === false ? 'View course on' : 'Enroll free on'} ${provider} →` : 'Apply on partner site →')}
                         </a>
 
                         <button type="button" id="details-fav-btn" class="btn ${isFav ? 'btn-accent' : 'btn-secondary'}" style="padding: 0.7rem 1rem;" onclick="handleDetailsFav('${type}', '${item.id}', this)">
@@ -306,6 +340,31 @@
                     </ul>
                 </aside>
             `;
+        }
+
+        function detailTiles(item, kind) {
+            if (kind === 'job') {
+                const t = [
+                    ['Type', item.employmentType || 'Not stated'],
+                    ['Workplace', item.remote ? 'Remote' : 'On site'],
+                    ['Location', item.location || 'Not stated']
+                ];
+                if (item.salary) t.push(['Salary', item.salary]);
+                return t;
+            }
+            if (kind === 'course') {
+                return [
+                    ['Pricing', item.isFree ? 'Free to audit' : 'Paid'],
+                    ['Language', item.language || 'Not stated'],
+                    ['Duration', item.duration || 'Not stated'],
+                    ['Credential', item.certificate || 'Not stated']
+                ];
+            }
+            return [
+                ['Stipend', item.stipendEn || item.stipend || 'Not stated'],
+                ['Location', item.locationEn || item.location || 'Not stated'],
+                ['Term', item.termEn || item.term || 'Not stated']
+            ];
         }
 
         function getCrossDomainPaths(item) {
@@ -399,21 +458,19 @@
                     const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
                     reports.unshift(report);
                     localStorage.setItem('hyt_course_reports_v1', JSON.stringify(reports));
-                    const chats = JSON.parse(localStorage.getItem('hyt_support_chats_v1') || '[]');
-                    chats.unshift({
-                        id: 'chat-' + Date.now(),
-                        userEmail: user.email,
-                        userName: user.name || user.email,
-                        userRole: user.role || 'student',
-                        courseId: id,
-                        courseTitle: title,
-                        reason,
-                        messages: [{ sender: 'user', senderName: user.name || user.email, text: `[${reason}] ${message}`, at: new Date().toISOString() }]
-                    });
-                    localStorage.setItem('hyt_support_chats_v1', JSON.stringify(chats));
+                    if (window.HYT_MESSAGES && window.HYT_MESSAGES.create) {
+                        window.HYT_MESSAGES.create({
+                            subject: 'Report: ' + title,
+                            role: user.role || 'student',
+                            name: user.name || user.email,
+                            email: user.email,
+                            courseTitle: title,
+                            body: `[${reason}] ${message}`
+                        });
+                    }
                 } catch {}
                 try {
-                    await fetch('http://localhost:3000/api/v1/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) });
+                    await fetch('/api/v1/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) });
                 } catch {}
                 const st = document.getElementById('hyt-report-status');
                 if (st) st.textContent = 'Report submitted! Support thread opened with Admin.';
