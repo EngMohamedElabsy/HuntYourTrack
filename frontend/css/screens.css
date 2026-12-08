@@ -3127,3 +3127,21 @@ body { overflow-x: clip; }
    the bottom of the face instead of being pushed out of the card. */
 .hyt-job-face--front .hyt-job-card-body { display: flex; flex-direction: column; height: 100%; }
 .hyt-job-face--front .hyt-job-flip-row { margin-top: auto; }
+
+/* ── US94: a record with no cover closes the band instead of holding an empty block ── */
+.hyt-card-media.is-nocover {
+  aspect-ratio: auto;
+  min-height: 0;
+  height: auto;
+  animation: none;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.10), rgba(2, 132, 199, 0.04));
+}
+.hyt-card-media.is-nocover .hyt-cover-base {
+  position: static;
+  inset: auto;
+  justify-content: flex-start;
+  padding: 0.85rem 1rem;
+}
+[data-theme="dark"] .hyt-card-media.is-nocover {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.6));
+}
