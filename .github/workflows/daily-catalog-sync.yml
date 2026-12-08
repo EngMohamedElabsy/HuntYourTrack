@@ -1,5 +1,18 @@
 name: Daily Catalog & Internship Sync
 
+# The nightly refresh, and the four ways it is not allowed to shrink the site by accident:
+#
+#   1. data-floor.js --check stops the run when a count falls below database/registry/data-floor.json,
+#      a record that a green run raises and only a person lowers. It reads the files the fetch just
+#      wrote, so it cannot compare the run against itself.
+#   2. The fetched tree is copied aside before anything else. After the database is seeded from it
+#      and the export writes the projection, data-diff.js compares the two, so a harvest that changed
+#      the shape of what it writes fails here instead of shipping.
+#   3. npm run data:check ends the run the way CI does: the shipped files must be what the database
+#      produces, not what a script decided to write.
+#   4. Nothing is committed unless every step above is green, and the floor is raised in the same
+#      commit as the data it describes.
+
 on:
   # The 04:00 UTC run is paused. It commits database/nosql, database/registry and
   # frontend/data, which is exactly where the catalogue, the jobs file and the
@@ -18,9 +31,41 @@ jobs:
   sync-catalog:
     name: Sync Verified Courses & Internships
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password
+          MYSQL_DATABASE: huntyourtrack
+          MYSQL_USER: hyt_app
+          MYSQL_PASSWORD: ci-app-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uci-root -pci-root-password"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd="mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: 3306
+      MYSQL_USER: hyt_app
+      MYSQL_PASSWORD: ci-app-password
+      MYSQL_DB: huntyourtrack
+      DATABASE_MODE: full
+      MONGO_URI: mongodb://127.0.0.1:27017
+      NODE_ENV: test
     steps:
+      # the guard compares against git HEAD, so the history has to be there
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js 20
         uses: actions/setup-node@v4
@@ -29,6 +74,17 @@ jobs:
 
       - name: Install Backend Dependencies
         run: npm ci --prefix backend --ignore-scripts
+
+      - name: Install Dependencies
+        run: npm ci --no-audit --no-fund
+
+      # Everything the fetch writes is compared against this copy later. If the fetch is wrong, the
+      # comparison says so; the copy is never committed.
+      - name: Copy the shipped data aside before the fetch
+        run: |
+          rm -rf /tmp/fetched
+          cp -r frontend/data /tmp/fetched
+          echo "copied $(find /tmp/fetched -name '*.json' | wc -l) file(s)"
 
       - name: Run Multi-Provider Ingestion Pipeline
         run: node scripts/ingestion/reverse-api-ingestion.js --max-pages=20
@@ -43,8 +99,26 @@ jobs:
       - name: Fetch provider catalogues
         run: node scripts/ingestion/run-providers.js --concurrency=4
 
-      - name: Rebuild counts.json from the data this run fetched
-        run: node frontend/tools/build-counts.js
+      # counts.json is not built here any more. It is one of the files the export writes from the
+      # database, like the catalogue and the provider list, so the run has one producer per file.
+
+      - name: Stop if the fetch fell below the floor
+        run: node scripts/ci/data-floor.js --check
+
+      - name: Build the schema
+        run: npm run migrate
+
+      - name: Seed the database from what the fetch wrote
+        run: DATA_DIR=/tmp/fetched npm run seed
+
+      - name: Export the projection from the database
+        run: npm run data:export
+
+      - name: The fetch and the database must agree
+        run: node scripts/ci/data-diff.js --fetched /tmp/fetched --shipped frontend/data --allow counts.json
+
+      - name: The shipped data must match the database
+        run: npm run data:check
 
       # One page, written by the pipeline: per source what came back and what was dropped and why,
       # per group the count and the change, what is empty, what repeats, what is dead. It runs
@@ -54,6 +128,10 @@ jobs:
 
       - name: Verify data counts before committing
         run: node scripts/ci/verify-data-counts.js
+
+      # Only a green run moves the floor, and it moves it in the same commit as the data.
+      - name: Raise the floor to what this run shipped
+        run: node scripts/ci/data-floor.js --raise
 
       - name: Commit Updated Catalog Data
         run: |
@@ -66,3 +144,14 @@ jobs:
           else
             echo "No catalog changes detected."
           fi
+
+      # A night that fails still leaves its explanation behind, including the fetch that failed.
+      - name: Keep the run report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-run-report
+          path: |
+            docs/DATA_RUN_REPORT.md
+            database/registry/ingestion-run-report.json
+          if-no-files-found: warn

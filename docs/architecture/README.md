@@ -109,7 +109,7 @@ dedupe -> publish -> report -> guard**. The stages map onto files like this:
 | Normaliser | `backend/lib/shapes.js`, `toRow()`, `makeRow()` | One row shape for every source; nothing invented |
 | Gate | `isSoft404()`, the HTTP 200 and `og:image` checks, `isGenuineInternshipTitle()`, `scripts/ci/verify-data-counts.js` | A record that fails is counted and dropped, never published |
 | Dedupe | `normaliseUrl()`, `slugOfUrl()`, `backend/lib/job-identity.js` | One posting, one canonical URL, one row |
-| Publish | the write block in `reverse-api-ingestion.js`, `frontend/tools/build-counts.js` | All three catalogue copies and the counts file, written in one run so none can lag |
+| Publish | the write block in `reverse-api-ingestion.js`, then `npm run data:export` from the database | All three catalogue copies in one run; `counts.json` is written by the export, not by the fetch, so the numbers and the rows have one producer |
 | Report | `meta.boards` in `jobs-live.json`, `ingestion_logs`, `sync_log`, `.data/sync-log.json` | Per-source run history, so a broken source is visible the morning after |
 | MySQL sync | `backend/sync/run.js` -> `live.js` -> `reconcile.js` | Insert, update, mark `stale = 1`; never delete |
 
