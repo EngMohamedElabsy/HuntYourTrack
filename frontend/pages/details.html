@@ -253,6 +253,27 @@
                     item.verifiedAt ? `Verified: ${fmtDate(item.verifiedAt)}` : ''
                 ]).filter(Boolean);
 
+            const factTiles = detailTiles(item, type);
+            const factProse = (isCourse || (item.desc || item.descEn || '') !== desc);
+            // an empty card with a heading is worse than no card: when every fact in the block is
+            // absent and there is no prose either, the whole block goes
+            const factsBlock = (factTiles.length || factProse) ? `
+                    <section class="details-section-card ms-fade-up">
+                        <h2 style="font-size: 1.25rem; margin: 0 0 0.85rem;">${isCourse ? 'About This Course &amp; Outcomes' : (((item.desc || item.descEn || '') === desc) ? 'At a Glance' : (isJob ? 'About This Role' : 'Program Overview'))}</h2>
+                        ${(isCourse || (item.desc || item.descEn || '') !== desc) ? `<p style="color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.15rem;">
+                            ${isCourse
+                                ? `Offered by <strong>${provider}</strong>${item.platform && item.platform !== provider ? ` via <strong>${item.platform}</strong>` : ''}.`
+                                : `${item.desc || item.descEn || ''}`}
+                        </p>` : ''}
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem;">
+                            ${factTiles.map(t => `<div class="syllabus-item" style="margin: 0; flex-direction: column; align-items: flex-start; gap: 0.2rem;">
+                                <small style="color: var(--color-muted-foreground);">${t[0]}</small>
+                                <strong>${t[1]}</strong>
+                            </div>`).join('')}
+                        </div>
+                    </section>
+` : '';
+
             const root = document.getElementById('details-root');
             root.innerHTML = `
                 <div style="display: flex; flex-direction: column; gap: 1.5rem;">
@@ -274,20 +295,7 @@
                         </div>
                     </article>
 
-                    <section class="details-section-card ms-fade-up">
-                        <h2 style="font-size: 1.25rem; margin: 0 0 0.85rem;">${isCourse ? 'About This Course &amp; Outcomes' : (((item.desc || item.descEn || '') === desc) ? 'At a Glance' : (isJob ? 'About This Role' : 'Program Overview'))}</h2>
-                        ${(isCourse || (item.desc || item.descEn || '') !== desc) ? `<p style="color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.15rem;">
-                            ${isCourse
-                                ? `Offered by <strong>${provider}</strong>${item.platform && item.platform !== provider ? ` via <strong>${item.platform}</strong>` : ''}.`
-                                : `${item.desc || item.descEn || ''}`}
-                        </p>` : ''}
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem;">
-                            ${detailTiles(item, type).map(t => `<div class="syllabus-item" style="margin: 0; flex-direction: column; align-items: flex-start; gap: 0.2rem;">
-                                <small style="color: var(--color-muted-foreground);">${t[0]}</small>
-                                <strong>${t[1]}</strong>
-                            </div>`).join('')}
-                        </div>
-                    </section>
+                    ${factsBlock}
 
                     ${modules.length ? `<section class="details-section-card ms-fade-up">
                         <h2 style="font-size: 1.25rem; margin: 0 0 1rem;">${isCourse ? 'Course Syllabus & Modules' : 'Key Requirements'}</h2>
@@ -358,9 +366,9 @@
                         </button>
                     </div>
 
-                    <ul style="list-style: none; padding: 1rem 0 0; margin: 1rem 0 0; border-top: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.84rem; color: var(--color-muted-foreground);">
+                    ${benefits.length ? `<ul style="list-style: none; padding: 1rem 0 0; margin: 1rem 0 0; border-top: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.84rem; color: var(--color-muted-foreground);">
                         ${benefits.map(b => `<li>✓ ${b}</li>`).join('')}
-                    </ul>
+                    </ul>` : ''}
                 </aside>
             `;
         }
@@ -388,9 +396,10 @@
                 // a pricing tile exists only when the record states one; an empty field is not "Paid"
                 if (item.isFree === true) t.push(['Pricing', 'Free to audit']);
                 else if (item.isFree === false) t.push(['Pricing', 'Paid']);
-                t.push(['Language', item.language || 'Not stated']);
-                t.push(['Duration', item.duration || 'Not stated']);
-                t.push(['Credential', item.certificate || 'Not stated']);
+                // a fact the record does not state is absent, not announced
+                if (item.language) t.push(['Language', item.language]);
+                if (item.duration) t.push(['Duration', item.duration]);
+                if (item.certificate) t.push(['Credential', item.certificate]);
                 return t;
             }
             // A missing fact is absent, not announced: a row with no value is not printed, so a
