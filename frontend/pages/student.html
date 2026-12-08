@@ -490,6 +490,7 @@
   <script src="../js/shared-shell.js"></script>
   <script src="../js/messages.js"></script>
   <script src="../js/components.js"></script>
+  <script src="../js/cv-text.js"></script>
   <script>
     (function () {
       const ROADMAPS = {
@@ -812,25 +813,33 @@
         async function checkChosenCv(file) {
           var label = document.getElementById('ats-score-label');
           var list = document.getElementById('ats-keywords-list');
-          if (label) label.textContent = '(reading…)';
-          if (list) list.textContent = 'Reading ' + file.name + ' against the catalogue…';
-          var cfg = window.HYT_API_CONFIG || {};
-          if (cfg.useServer === false) {
+          if (label) label.textContent = '(reading\u2026)';
+          if (list) list.textContent = 'Reading the text out of ' + file.name + '\u2026';
+          var reader = window.hytCvText;
+          if (!reader) {
             if (label) label.textContent = '(not read)';
-            if (list) list.textContent = file.name + ' was not read. No CV service answered, so nothing was scored. ' +
-              'The file stayed on your device.';
+            if (list) list.textContent = 'This page did not load its CV reader, so ' + file.name + ' was not read.';
             return;
           }
+          // the text is read here, on this machine, and only the text is sent
+          var read = await reader.fromFile(file);
+          if (!read.text) {
+            if (label) label.textContent = '(not read)';
+            if (list) list.textContent = read.reason === 'type'
+              ? file.name + ' is a .' + (read.kind || '') + ' file. The check reads PDF, DOCX and TXT, so export the CV to one of those and try again.'
+              : file.name + ' was read but carried no text, which is what a scan or a photo of a CV looks like. Export a text-based PDF (or a DOCX) and try again.';
+            return;
+          }
+          if (list) list.textContent = 'Scoring ' + read.text.length.toLocaleString() + ' characters against the catalogue\u2026';
           try {
-            var fd = new FormData();
-            fd.append('file', file);
-            var res = await fetch(cvApiBase() + '/cv/analyze', { method: 'POST', body: fd });
-            if (!res.ok) throw new Error('no answer');
-            var data = await res.json().catch(function () { throw new Error('no answer'); });
-            var skills = data.skills || data.keywords || [];
-            var matches = data.matches || data.postings || [];
-            if (label) label.textContent = data.atsScore !== undefined && data.atsScore !== null
-              ? '(' + data.atsScore + (data.atsScoreMax ? ' / ' + data.atsScoreMax : '') + ')'
+            var data = await reader.score(read.text);
+            var skills = data.skills || data.keywords || (data.cv && data.cv.skills) || [];
+            var matches = data.matches || data.postings || data.topMatches || [];
+            var ats = data.atsScore !== undefined && data.atsScore !== null ? data.atsScore
+              : (data.score !== undefined && data.score !== null ? data.score
+              : (data.cv && data.cv.atsScore !== undefined ? data.cv.atsScore : null));
+            if (label) label.textContent = ats !== null
+              ? '(' + ats + (data.atsScoreMax ? ' / ' + data.atsScoreMax : '') + ')'
               : '(read, not scored)';
             if (list) {
               list.innerHTML = '';
@@ -849,7 +858,7 @@
               line.style.fontSize = '0.85rem';
               line.textContent = skills.length
                 ? skills.length + ' skills found' + (matches.length ? ', ' + matches.length + ' postings scored against them.' : '.')
-                : 'The service returned no skills for this file.';
+                : 'The CV was read (' + read.text.length.toLocaleString() + ' characters) and the service recognised none of the skills it looks for.';
               list.appendChild(line);
               // the headline figure goes at the top of the card with the sentence that says what
               // it is the average of, so the number is never bare
@@ -857,19 +866,20 @@
               var big = document.getElementById('cv-ats-score-big');
               var basisEl = document.getElementById('cv-ats-basis');
               if (head) head.style.display = 'block';
-              if (big) big.textContent = data.atsScore !== undefined && data.atsScore !== null
-                ? String(data.atsScore) + (data.atsScoreMax ? ' / ' + data.atsScoreMax : '')
+              if (big) big.textContent = ats !== null
+                ? String(ats) + (data.atsScoreMax ? ' / ' + data.atsScoreMax : '')
                 : '';
-              if (basisEl) basisEl.textContent = data.atsScoreBasis || (data.atsScore === null || data.atsScore === undefined
+              if (basisEl) basisEl.textContent = data.atsScoreBasis || (ats === null
                 ? 'No headline figure: the service returned no average for these postings.'
                 : 'Average fit of the postings shown beside it.');
             }
             var kpi = document.getElementById('kpi-ats-score');
-            if (kpi && data.atsScore !== undefined && data.atsScore !== null) kpi.textContent = String(data.atsScore);
+            if (kpi && ats !== null) kpi.textContent = String(ats);
           } catch (err) {
-            if (label) label.textContent = '(not read)';
-            if (list) list.textContent = file.name + ' was not read. No CV service answered, so nothing was scored. ' +
-              'The file stayed on your device.';
+            if (label) label.textContent = '(not scored)';
+            if (list) list.textContent = err && err.kind === 'status'
+              ? file.name + ' was read (' + read.text.length.toLocaleString() + ' characters), but the service answered ' + err.status + ', so nothing was scored.'
+              : file.name + ' was read (' + read.text.length.toLocaleString() + ' characters), but the scoring service did not answer, so nothing was scored. The file stayed on your device.';
           }
         }
 

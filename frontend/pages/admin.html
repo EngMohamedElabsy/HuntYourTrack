@@ -606,6 +606,61 @@
             if (actRoot) actRoot.innerHTML = '<div class="text-muted" style="padding:0.5rem;">Activity log cleared.</div>';
         }
 
+        // The scopes recorded for this account: the permissions record first, then whatever
+        // the row itself carries. An account with no record is not called permissionless.
+        function permsForUser(u) {
+            if (!u) return [];
+            const acct = window.HYT_PERMS ? window.HYT_PERMS.accountForEmail(u.email) : null;
+            const fromAcct = window.HYT_PERMS ? window.HYT_PERMS.permsOf(acct) : [];
+            if (fromAcct.length) return fromAcct;
+            if (Array.isArray(u.perms) && u.perms.length) return u.perms;
+            if (Array.isArray(u.scopes) && u.scopes.length) return u.scopes;
+            return [];
+        }
+
+        window.HYT_ADMIN_SERVER_USERS = window.HYT_ADMIN_SERVER_USERS || null;
+
+        function adminApiBase() {
+            return String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
+        }
+
+        function adminToken() {
+            try { return sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token') || ''; } catch (e) { return ''; }
+        }
+
+        function loadServerAccounts() {
+            const token = adminToken();
+            if (!token) return Promise.resolve(false);
+            const opts = { headers: { Accept: 'application/json', Authorization: 'Bearer ' + token } };
+            return Promise.all([
+                fetch(adminApiBase() + '/admin/users?limit=200', opts).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+                fetch(adminApiBase() + '/admin/stats', opts).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+            ]).then(function (res) {
+                const users = res[0] && Array.isArray(res[0].users) ? res[0].users : null;
+                if (!users) return false;
+                window.HYT_ADMIN_SERVER_USERS = users.map(function (u) {
+                    return {
+                        email: String(u.email || '').toLowerCase(),
+                        name: u.name || u.email || '',
+                        role: String(u.role || 'student').toLowerCase(),
+                        status: u.status || 'active',
+                        joined: u.createdAt ? String(u.createdAt).slice(0, 10) : '',
+                        serverId: u.id || ''
+                    };
+                });
+                const list = window.HYT_ADMIN_SERVER_USERS;
+                const s = res[1] && res[1].users ? res[1].users : null;
+                const countRole = function (role) { return list.filter(function (u) { return u.role === role; }).length; };
+                window.HYT_ADMIN_SERVER_COUNTS = {
+                    total: s && typeof s.total === 'number' ? s.total : list.length,
+                    admins: s && typeof s.admins === 'number' ? s.admins : countRole('admin'),
+                    students: s && typeof s.students === 'number' ? s.students : countRole('student'),
+                    employers: s && typeof s.employers === 'number' ? s.employers : countRole('employer')
+                };
+                return true;
+            });
+        }
+
         function getAdminUsersList() {
             const stateMap = JSON.parse(localStorage.getItem(ADMIN_USERS_KEY) || '{}');
             const regUsers = JSON.parse(localStorage.getItem('hyt_registered_users') || '{}');
@@ -618,6 +673,7 @@
                     // With no API the only accounts on this device are the demo seats: list them and
                     // let the panel say the figures are local demo data. With a server, only real
                     // registrations count.
+                    if (window.HYT_ADMIN_SERVER_USERS) return;
                     if (a.demo && window.HYT_ADMIN_SERVER_COUNTS) return;
                     const key = String(a.email).toLowerCase();
                     const existing = byEmail[key];
@@ -632,7 +688,10 @@
             Object.values(regUsers).forEach(u => {
                 if (!u || !u.email) return;
                 const key = u.email.toLowerCase();
+                const prior = byEmail[key];
                 byEmail[key] = {
+                    ...(prior || {}),
+                    perms: (prior && prior.perms) ? prior.perms : undefined,
                     email: key,
                     name: u.name || key.split('@')[0],
                     role: u.role || 'student',
@@ -640,6 +699,9 @@
                     joined: u.joined || 'Dec 7, 2026',
                     ...(stateMap[key] || {})
                 };
+            });
+            (window.HYT_ADMIN_SERVER_USERS || []).forEach((u) => {
+                byEmail[u.email] = Object.assign({}, byEmail[u.email] || {}, u, stateMap[u.email] || {});
             });
             return Object.values(byEmail);
         }
@@ -700,7 +762,7 @@
                     <td>
                         <div class="user-name" style="font-weight:700;">${u.name}</div>
                         <small class="user-email">${u.email}</small>
-                        ${u.role === 'admin' ? `<div class="hyt-perm-chips">${window.HYT_PERMS.chips(window.HYT_PERMS.permsOf(window.HYT_PERMS.accountForEmail(u.email)), { max: 3 })}</div>` : ''}
+                        ${u.role === 'admin' ? `<div class="hyt-perm-chips">${window.HYT_PERMS.chips(permsForUser(u), { max: 3 })}</div>` : ''}
                     </td>
                     <td class="text-muted" style="font-size:0.82rem;white-space:nowrap;">${u.joined || 'Aug 2026'}</td>
                     <td><span class="role-tag">${u.role.toUpperCase()}</span></td>
@@ -847,12 +909,22 @@
             try {
                 const created = await window.HYT_API.provisionAdmin({ name, email, password });
                 const picked = Array.from(document.querySelectorAll('#prov-admin-perms input:checked')).map(i => i.value);
-                const accId = window.HYT_PERMS.accountForNew(created.email, name);
+                const createdEmail = String(
+                    (created && (created.email || (created.user && created.user.email) || (created.account && created.account.email))) || email
+                ).trim();
+                const accId = window.HYT_PERMS.accountForNew(createdEmail, name);
                 window.HYT_PERMS.setPerms(accId, picked);
+                // the row is read from the registry, so the scopes go there too
+                const regKey = createdEmail.toLowerCase();
+                const regUsers = JSON.parse(localStorage.getItem('hyt_registered_users') || '{}');
+                if (regUsers[regKey]) {
+                    regUsers[regKey] = { ...regUsers[regKey], role: 'admin', perms: picked.slice() };
+                    localStorage.setItem('hyt_registered_users', JSON.stringify(regUsers));
+                }
                 statusEl.style.color = '#0284C7';
                 statusEl.textContent = picked.length
-                    ? `Admin account provisioned: ${created.email} — ${picked.length} permission${picked.length === 1 ? '' : 's'} (${picked.map(k => window.HYT_PERMS.LABEL[k]).join(', ')})`
-                    : `Admin account provisioned: ${created.email} — no permissions yet, so it can open nothing but its own settings.`;
+                    ? `Admin account provisioned: ${createdEmail} — ${picked.length} permission${picked.length === 1 ? '' : 's'} (${picked.map(k => window.HYT_PERMS.LABEL[k]).join(', ')})`
+                    : `Admin account provisioned: ${createdEmail} — no permissions yet, so it can open nothing but its own settings.`;
                 document.getElementById('provision-admin-form').reset();
                 document.querySelectorAll('#prov-admin-perms input').forEach(i => { i.checked = false; });
                 renderAdminUsersTable();
@@ -1219,6 +1291,7 @@
                     document.getElementById('admin-settings-avatar-preview').innerHTML = `<img src="${me.avatarUrl}" alt="Admin Avatar" />`;
                 }
             }
+            await loadServerAccounts();
             refreshAdminKpis();
             renderAdminUsersTable();
             renderAdminCatalogTable();
