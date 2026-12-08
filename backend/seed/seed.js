@@ -477,15 +477,18 @@ async function seedJobs(providerMap) {
       text(j.verification),
       rows.length,
       text(j.description_shard),
+      text(j.department),
+      text(j.industry),
+      text(j.experience_level),
       j.stale ? 1 : 0,
       j.stale_since ? dateOnly(j.stale_since) : null,
     ]);
   });
   await upsertMany(
     'jobs',
-    ['external_id', 'title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification', 'dataset_position', 'description_shard', 'stale', 'stale_since'],
+    ['external_id', 'title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification', 'dataset_position', 'description_shard', 'department', 'industry', 'experience_level', 'stale', 'stale_since'],
     rows,
-    ['title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification', 'dataset_position', 'description_shard', 'stale', 'stale_since']
+    ['title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification', 'dataset_position', 'description_shard', 'department', 'industry', 'experience_level', 'stale', 'stale_since']
   );
   const idRows = await queryAll('SELECT id, external_id FROM jobs');
   const idMap = new Map(idRows.map((r) => [r.external_id, r.id]));
