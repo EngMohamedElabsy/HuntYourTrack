@@ -100,6 +100,32 @@ In full mode `npm run sync` additionally reconciles MySQL: new rows are inserted
 and rows that vanished from the dataset are marked `stale = 1` rather than deleted. Each run writes one
 `sync_log` document and appends to `.data/sync-log.json`.
 
+## Adding a course or a job by hand
+
+Some providers will never be reachable from a collector. An administrator adds those rows by hand:
+
+```bash
+npm run admin:manual        # a form at http://127.0.0.1:4400
+```
+
+The screen builds the row with the pipeline's own normalisation (a job goes through the jobs
+ingestion's `makeRow()`), runs the rules in `scripts/ci/manual-checks.js` that the build guard also
+runs, opens the link and records its HTTP status, and writes exactly one file:
+`frontend/data/manual-postings.json`. Publishing runs the guard, then commits that file and pushes
+it, which is what the Pages deploy picks up. A course card for a provider whose terms forbid
+republication carries facts only - the title, the provider, the language, the level, the subject and
+the link out - and never their description or their image.
+
+A hand-added row is marked `source: "manual"`, names who added it and when and which page its facts
+were read from, and is badged `Added by admin` on every card. It is not part of `counts.json`: the
+counts are built from the collected files alone, the guard fails if a manual marker ever appears
+inside one of them, and it fails if a count ever includes the manual rows.
+The same screen imports a CSV of cards (`npm run admin:manual -- --import cards.csv --as you@example.com`),
+all or nothing, with every line reported, so a lane that produces hundreds of factual cards does not
+have to be typed in. It also shows and downloads the provider and connector picture as
+`frontend/data/provider-connectors.csv`, one row per provider with the best route to it and every
+other route it is reachable by. [docs/manual-postings.md](docs/manual-postings.md) has the whole story.
+
 ## Where things live
 
 ```
