@@ -575,7 +575,7 @@
   {
     "id": "coursera-WFanvtoSEeedbRLwgi9a7A",
     "title": "FinTech Disruptive Innovation: Implications for Society",
-    "provider": "The Hong Kong University of Science and Technology",
+    "provider": "Hong Kong University of Science and Technology",
     "platform": "Coursera",
     "track": "fintech",
     "faculty": "business",
@@ -2469,7 +2469,7 @@
   {
     "id": "coursera-5YCz7-zMEeeMzQrhp6Bs1g",
     "title": "Computer Vision Basics",
-    "provider": "University at Buffalo & The State University of New York",
+    "provider": "University at Buffalo",
     "platform": "Coursera",
     "track": "ai-deeplearning",
     "faculty": "medicine",
@@ -2489,7 +2489,8 @@
     "skills": [],
     "description": "Discover how computers interpret images and understand the visual world. Computer vision is a rapidly evolving field of artificial intelligence that enables computers to analyze and interpret visual information. From autonomous vehicles and facial recognition to medical imaging and industrial…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/computer-vision-basics"
+    "source_url": "https://www.coursera.org/learn/computer-vision-basics",
+    "credit": "University at Buffalo & The State University of New York"
   },
   {
     "id": "coursera-PSoAaXwbEfGt7Ar_6uGVVQ",
@@ -2895,7 +2896,7 @@
   {
     "id": "coursera-lfKT5sS3EeWhPQ55lNYVVQ",
     "title": "From Climate Science to Action",
-    "provider": "The World Bank Group",
+    "provider": "World Bank Group",
     "platform": "Coursera",
     "track": "health",
     "faculty": "agriculture",
@@ -3454,7 +3455,7 @@
   {
     "id": "coursera-E2jbAnlBEfGqfhJYsSl2Gw",
     "title": "Micro and Nanofabrication (MEMS)",
-    "provider": "École Polytechnique Fédérale de Lausanne",
+    "provider": "École polytechnique fédérale de Lausanne",
     "platform": "Coursera",
     "track": "health",
     "faculty": "medicine",
@@ -3783,7 +3784,7 @@
   {
     "id": "coursera-GJT3MD6xEemL3g4W6JiGWA",
     "title": "Code Free Data Science",
-    "provider": "University of California San Diego",
+    "provider": "University of California, San Diego",
     "platform": "Coursera",
     "track": "ai-deeplearning",
     "faculty": "computers-ai",
@@ -4087,7 +4088,7 @@
   {
     "id": "coursera-gpAI9GK4EeWFkQ7sUCFGVQ",
     "title": "Municipal Solid Waste Management in Developing Countries",
-    "provider": "École Polytechnique Fédérale de Lausanne",
+    "provider": "École polytechnique fédérale de Lausanne",
     "platform": "Coursera",
     "track": "engineering",
     "faculty": "engineering",
@@ -4112,7 +4113,7 @@
   {
     "id": "coursera-7vsRodoREeetQAqJ6u44Wg",
     "title": "FinTech Foundations and Overview",
-    "provider": "The Hong Kong University of Science and Technology",
+    "provider": "Hong Kong University of Science and Technology",
     "platform": "Coursera",
     "track": "fintech",
     "faculty": "engineering",
@@ -6838,7 +6839,7 @@
   {
     "id": "coursera-5hRQhN9AEeWsvwp02yXW0Q",
     "title": "Molecular Evolution (Bioinformatics IV)",
-    "provider": "University of California San Diego",
+    "provider": "University of California, San Diego",
     "platform": "Coursera",
     "track": "health",
     "faculty": "medicine",
@@ -6941,7 +6942,7 @@
   {
     "id": "coursera-D65_SZLUEe6XHw4RqGpeoQ",
     "title": "Applied Sustainability Engineering",
-    "provider": "University of Colorado Boulder & Siemens",
+    "provider": "University of Colorado Boulder",
     "platform": "Coursera",
     "track": "engineering",
     "faculty": "engineering",
@@ -6961,12 +6962,13 @@
     "skills": [],
     "description": "Applied Sustainability Engineering, the second course in the \"Applied Sustainability for Technical Managers\" specialization discusses the techniques used by engineers and scientists to develop and assess the environmental impact of products and processes required to make those products. It begins…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/applied-sustainability-engineering"
+    "source_url": "https://www.coursera.org/learn/applied-sustainability-engineering",
+    "credit": "University of Colorado Boulder & Siemens"
   },
   {
     "id": "coursera-06EmILV2EeWq2A7HIftJ6w",
     "title": "Aléatoire : une introduction aux probabilités - Partie 2",
-    "provider": "École Polytechnique",
+    "provider": "École polytechnique",
     "platform": "Coursera",
     "track": "ai-deeplearning",
     "faculty": "computers-ai",
@@ -9663,7 +9665,7 @@
   {
     "id": "coursera-5epfT7cBEeScDCIAC9REiQ",
     "title": "Our Energy Future",
-    "provider": "University of California San Diego",
+    "provider": "University of California, San Diego",
     "platform": "Coursera",
     "track": "engineering",
     "faculty": "engineering",
@@ -11466,7 +11468,7 @@
   {
     "id": "coursera-L3WJuYl7EfCTGhLFj6TQiQ",
     "title": "Applied Mathematical Methods for Computing",
-    "provider": "University of London & Goldsmiths, University of London",
+    "provider": "University of London",
     "platform": "Coursera",
     "track": "data-science",
     "faculty": "computers-ai",
@@ -11489,7 +11491,8 @@
     ],
     "description": "Mathematics underpins every aspect of computing, from algorithms and artificial intelligence to data analysis and cryptography. Applied Mathematical Methods for Computing equips you with essential tools in algebra, vectors, matrices, sequences, series, combinatorics, probability, and statistics.…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/applied-mathematical-methods-for-computing"
+    "source_url": "https://www.coursera.org/learn/applied-mathematical-methods-for-computing",
+    "credit": "University of London & Goldsmiths, University of London"
   },
   {
     "id": "coursera-_geVmnwlEfGt7Ar_6uGVVQ",
@@ -12072,7 +12075,7 @@
   {
     "id": "coursera-exTaaBhwEeuZMg5ULdCeSw",
     "title": "Leading the Circular and Sustainable Business",
-    "provider": "University of Colorado Boulder & Siemens",
+    "provider": "University of Colorado Boulder",
     "platform": "Coursera",
     "track": "health",
     "faculty": "engineering",
@@ -12092,7 +12095,8 @@
     "skills": [],
     "description": "Leading the Circular and Sustainable Business is the third and final course in the specialization, Applied Sustainability for Technical Managers. This course focuses on the business case for sustainability. It begins by defining a sustainable business, one that is inclusive of all stakeholders and…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/leading-circular-sustainable-business"
+    "source_url": "https://www.coursera.org/learn/leading-circular-sustainable-business",
+    "credit": "University of Colorado Boulder & Siemens"
   },
   {
     "id": "coursera-m9Rh-EPaEeqEIAr9EHdN-Q",
@@ -13347,7 +13351,7 @@
   {
     "id": "coursera-Wv_qFVYzEeWKXg4Y7_tPaw",
     "title": "The Manager's Toolkit: A Practical Guide to Managing People at Work",
-    "provider": "University of London & Birkbeck, University of London",
+    "provider": "University of London",
     "platform": "Coursera",
     "track": "fintech",
     "faculty": "business",
@@ -13367,7 +13371,8 @@
     "skills": [],
     "description": "The aim of this course is to give you a practical guide to managing people at work. It does not matter whether you are a first time manager in a shop or a middle manager in an office environment; the same skills apply to every work place. In the course you will engage with some HR theories and then…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/people-management"
+    "source_url": "https://www.coursera.org/learn/people-management",
+    "credit": "University of London & Birkbeck, University of London"
   },
   {
     "id": "coursera-0oGWe3qxEeuopA5i1snABQ",
@@ -13821,7 +13826,7 @@
   {
     "id": "coursera-6uSYtQGGEe-sPwr_7QHe7w",
     "title": "Data Modeling, Transformation, and Serving",
-    "provider": "DeepLearning.AI & Amazon Web Services",
+    "provider": "DeepLearning.AI",
     "platform": "Coursera",
     "track": "fintech",
     "faculty": "business",
@@ -13841,7 +13846,8 @@
     "skills": [],
     "description": "In this course, you’ll model, transform, and serve data for both analytics and machine learning use cases. You’ll explore various data modeling techniques for batch analytics, including normalization, star schema, data vault, and one big table, and you’ll use dbt to transform a dataset based on a…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/data-modeling-transformation-serving"
+    "source_url": "https://www.coursera.org/learn/data-modeling-transformation-serving",
+    "credit": "DeepLearning.AI & Amazon Web Services"
   },
   {
     "id": "coursera-HzTZxtnEEfCFIgr_898wQw",
@@ -14408,7 +14414,7 @@
   {
     "id": "coursera-5dg1tMuvEeyv-RJie8hErw",
     "title": "Player Evaluation, Team Performance and Roster Management",
-    "provider": "The State University of New York",
+    "provider": "State University of New York",
     "platform": "Coursera",
     "track": "health",
     "faculty": "law",
@@ -14458,7 +14464,7 @@
   {
     "id": "coursera-F9U644l-EfCTCQ7va5w3pQ",
     "title": "Algorithms and Complexity",
-    "provider": "University of London & Goldsmiths, University of London",
+    "provider": "University of London",
     "platform": "Coursera",
     "track": "ai-deeplearning",
     "faculty": "computers-ai",
@@ -14478,7 +14484,8 @@
     "skills": [],
     "description": "Algorithms and complexity are at the heart of computer science, shaping how we design solutions and measure efficiency. This course provides a rigorous introduction to both the theory and practice of algorithms. You’ll begin with automata theory, exploring how machines recognise and process…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/algorithms-and-complexity"
+    "source_url": "https://www.coursera.org/learn/algorithms-and-complexity",
+    "credit": "University of London & Goldsmiths, University of London"
   },
   {
     "id": "coursera-nrVlVTfMEfGBzw7gKn9Mrw",
@@ -15638,7 +15645,7 @@
   {
     "id": "coursera-O0lyZeVUEeSglCIACzUL2A",
     "title": "Mastering Remote Work and Online Study in U.S. in the post-COVID Era",
-    "provider": "The State University of New York",
+    "provider": "State University of New York",
     "platform": "Coursera",
     "track": "ai-deeplearning",
     "faculty": "computers-ai",
@@ -15688,7 +15695,7 @@
   {
     "id": "coursera-RHsxQtoSEeeHwhJGCo5gVg",
     "title": "FinTech Risk Management",
-    "provider": "The Hong Kong University of Science and Technology",
+    "provider": "Hong Kong University of Science and Technology",
     "platform": "Coursera",
     "track": "fintech",
     "faculty": "law",
@@ -15994,7 +16001,7 @@
   {
     "id": "coursera-UNEaRTncEemOlwqkscvK-A",
     "title": "Digital business - Grow on digital world",
-    "provider": "École Polytechnique & Institut Mines-Télécom",
+    "provider": "École polytechnique",
     "platform": "Coursera",
     "track": "fintech",
     "faculty": "business",
@@ -16014,7 +16021,8 @@
     "skills": [],
     "description": "Digital-driven changes are both generic and specific. Most transformations apply to all industries, equally and without exception. But in some industries or places, digital transformations are singular and atypical. To be a player in the digital world, you will need to master both the…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/grow-on-digital-world"
+    "source_url": "https://www.coursera.org/learn/grow-on-digital-world",
+    "credit": "École Polytechnique & Institut Mines-Télécom"
   },
   {
     "id": "coursera-nu9lMTyCEfGKWA5ZFY9fUQ",
@@ -17742,7 +17750,7 @@
   {
     "id": "coursera-9Rh96sXcEeiTeRJBbcsvoA",
     "title": "Programming with Cloud IoT Platforms",
-    "provider": "Pohang University of Science and Technology(POSTECH)",
+    "provider": "Pohang University of Science and Technology",
     "platform": "Coursera",
     "track": "cloud-devops",
     "faculty": "engineering",
@@ -18353,7 +18361,7 @@
   {
     "id": "coursera-GVy8tIIKEeWXmQ4F86nmrw",
     "title": "Parallel programming",
-    "provider": "École Polytechnique Fédérale de Lausanne",
+    "provider": "École polytechnique fédérale de Lausanne",
     "platform": "Coursera",
     "track": "web-development",
     "faculty": "computers-ai",
@@ -19129,7 +19137,7 @@
   {
     "id": "coursera-brOoL3LHEe6Q8hJOpVICWQ",
     "title": "FortiAnalyzer Administrator",
-    "provider": "Fortinet, Inc.",
+    "provider": "Fortinet",
     "platform": "Coursera",
     "track": "fintech",
     "faculty": "business",
@@ -19981,7 +19989,7 @@
   {
     "id": "coursera-l-VzSGYDEeWq4RLQvtY_lQ",
     "title": "Alternative Approaches to Valuation and Investment",
-    "provider": "The University of Melbourne",
+    "provider": "University of Melbourne",
     "platform": "Coursera",
     "track": "fintech",
     "faculty": "business",
@@ -22622,7 +22630,7 @@
   {
     "id": "coursera-I9ur2FPvEeuoIw4T1lBSSQ",
     "title": "Comprendre la France, Advanced French Language & Culture",
-    "provider": "École Polytechnique",
+    "provider": "École polytechnique",
     "platform": "Coursera",
     "track": "health",
     "faculty": "languages",
@@ -22772,7 +22780,7 @@
   {
     "id": "coursera-7IaiuEs9EfCXGQ7_O0Gvvw",
     "title": "Supply Chain Planning",
-    "provider": "S.P. Jain Institute of Management and Research",
+    "provider": "S. P. Jain Institute of Management and Research",
     "platform": "Coursera",
     "track": "fintech",
     "faculty": "business",
@@ -23072,7 +23080,7 @@
   {
     "id": "coursera-bRPXgjY9EeW6RApRXdjJPw",
     "title": "Functional Programming Principles in Scala",
-    "provider": "École Polytechnique Fédérale de Lausanne",
+    "provider": "École polytechnique fédérale de Lausanne",
     "platform": "Coursera",
     "track": "web-development",
     "faculty": "computers-ai",
@@ -23253,7 +23261,7 @@
   {
     "id": "coursera-X4ituSzfEeWl3A7Kuc0JCQ",
     "title": "Internet of Things: Communication Technologies",
-    "provider": "University of California San Diego",
+    "provider": "University of California, San Diego",
     "platform": "Coursera",
     "track": "fintech",
     "faculty": "business",
@@ -23277,7 +23285,7 @@
   {
     "id": "coursera-wP6bopzUEeaF3g7NeAQepg",
     "title": "Materials in Oral Health",
-    "provider": "The University of Hong Kong",
+    "provider": "University of Hong Kong",
     "platform": "Coursera",
     "track": "health",
     "faculty": "medicine",
@@ -23554,7 +23562,7 @@
   {
     "id": "coursera-Z3yHdBVBEeWvmQrN_lODCw",
     "title": "User Experience: Research & Prototyping",
-    "provider": "University of California San Diego",
+    "provider": "University of California, San Diego",
     "platform": "Coursera",
     "track": "fintech",
     "faculty": "business",
@@ -24609,7 +24617,7 @@
   {
     "id": "coursera-2FGSGtfIEe-9gA68RiOXQw",
     "title": "Calculus for Engineers",
-    "provider": "The Hong Kong University of Science and Technology",
+    "provider": "Hong Kong University of Science and Technology",
     "platform": "Coursera",
     "track": "engineering",
     "faculty": "engineering",
@@ -24633,7 +24641,7 @@
   {
     "id": "coursera-At1XBOAAEeWoTg63tTECEQ",
     "title": "Fundamentals of Fluid-Solid Interactions",
-    "provider": "École Polytechnique",
+    "provider": "École polytechnique",
     "platform": "Coursera",
     "track": "health",
     "faculty": "engineering",
@@ -25343,7 +25351,7 @@
   {
     "id": "coursera-uG6NTG3NEe6vIRJJdXRzxQ",
     "title": "Sustainability and the Circular Economy",
-    "provider": "University of Colorado Boulder & Siemens",
+    "provider": "University of Colorado Boulder",
     "platform": "Coursera",
     "track": "health",
     "faculty": "agriculture",
@@ -25362,7 +25370,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/ec/99a7d4005e46288c14f38812700d23/C1-Logo.png",
     "skills": [],
     "description": "As the world’s population continues to rise toward an expected 10 billion citizens by 2050, it is imperative that business practices change to ensure a high quality of life is possible for all of us, both human and non-human. Today’s learners are very aware of this. Moreover, they are highly…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "credit": "University of Colorado Boulder & Siemens"
   },
   {
     "id": "coursera-lDbHf5HXEfG9Kw7Ug-GUQQ",
@@ -26666,7 +26675,7 @@
   {
     "id": "coursera-tpnHZ7eaEeuhvApQ-8cGMw",
     "title": "Doing Economics: Measuring Climate Change",
-    "provider": "University of London & University College London & CORE",
+    "provider": "University of London",
     "platform": "Coursera",
     "track": "cybersecurity",
     "faculty": "computers-ai",
@@ -26685,7 +26694,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/91/f590d7ee6e468aad86107fe4d38575/mooc-doing-economics-uol-shutterstock.jpg",
     "skills": [],
     "description": "This course will give you practical experience in working with real-world data, with applications to important policy issues in today’s society. Each week, you will learn specific data handling skills in Excel and use these techniques to analyse climate change data, with appropriate readings to…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "credit": "University of London & University College London & CORE"
   },
   {
     "id": "coursera-NGAcFkFsEey2HhKRvGWgpQ",
@@ -27298,7 +27308,7 @@
   {
     "id": "coursera-qYE1_lWtEee9zA480n2xtg",
     "title": "Large Marine Ecosystems: Assessment and Management",
-    "provider": "University of Cape Town & National Oceanic and Atmospheric Administration (NOAA) & IW:LEARN & Global Environment Facility (GEF) & United Nations Development Programme (UNDP-The GEF) & UNESCO-IOC & United Nations Environment Programme",
+    "provider": "University of Cape Town",
     "platform": "Coursera",
     "track": "engineering",
     "faculty": "engineering",
@@ -27317,7 +27327,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/25/7d8cf0d44011e78f8f07352234758c/Marine_Logo.png",
     "skills": [],
     "description": "Focusing on the Large Marine Ecosystems (LMEs) of the world, this course will introduce the concept and practice of ecosystem-based management. LMEs occupy areas of coastal ocean at least 200 000 km² or greater in size. These coastal waters produce 12.6 trillion USD in ecosystem goods and services…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "credit": "University of Cape Town & National Oceanic and Atmospheric Administration (NOAA) & IW:LEARN & Global Environment Facility (GEF) & United Nations Development Programme (UNDP-The GEF) & UNESCO-IOC & United Nations Environment Programme"
   },
   {
     "id": "coursera-gifRAJ-bEfC4Pg7j-iU5AQ",
@@ -27852,7 +27863,7 @@
   {
     "id": "coursera-wLwaf6GpEeua9hJHpJ2HqQ",
     "title": "Let’s Read! Learning Japanese through Science & Technology-1",
-    "provider": "The University of Tokyo",
+    "provider": "University of Tokyo",
     "platform": "Coursera",
     "track": "health",
     "faculty": "languages",
@@ -28563,7 +28574,7 @@
   {
     "id": "coursera-AzePbKBBEea7IQ5foiOduA",
     "title": "Financing Infrastructure in African Cities",
-    "provider": "United Cities and Local Governments of Africa & African Local Government Academy & Erasmus University Rotterdam & Institute for Housing and Urban Development",
+    "provider": "United Cities and Local Governments of Africa",
     "platform": "Coursera",
     "track": "health",
     "faculty": "engineering",
@@ -28582,7 +28593,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/d0/3136e02e7f11e791c1a10b2a646006/26828_logo_course_topic_800x800.jpg",
     "skills": [],
     "description": "The world is urbanizing fast. In less than a century more than 1 billion people have been urbanized. That translates into the fact that more than half of the world’s population is already living in cities. Experts forecast that very soon Africa will become one of the most urbanized continents.…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "credit": "United Cities and Local Governments of Africa & African Local Government Academy & Erasmus University Rotterdam & Institute for Housing and Urban Development"
   },
   {
     "id": "coursera-o3_Bg7S-EfC9DA7IUsuzoQ",
@@ -29083,7 +29095,7 @@
   {
     "id": "coursera-H4Lq9DClEeeckAoFzJuh9g",
     "title": "Introduction to Who Wrote Shakespeare",
-    "provider": "University of London & Goldsmiths, University of London",
+    "provider": "University of London",
     "platform": "Coursera",
     "track": "ai-deeplearning",
     "faculty": "computers-ai",
@@ -29102,7 +29114,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/43/a0dd4033e611e796f9a9262bb68011/Course-Image.jpg",
     "skills": [],
     "description": "This course from the University of London explores critical thinking, and the interpretation of texts, through the Shakespeare authorship question. Using doubt about Shakespeare’s authorship as our playground, we will explore the key concept of authorship attribution, while developing skills in…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "credit": "University of London & Goldsmiths, University of London"
   },
   {
     "id": "coursera-DWg070oJEfGEURL27pexww",
@@ -29350,7 +29363,7 @@
   {
     "id": "coursera-d31nbEAWEe-xLxIpRr2Opw",
     "title": "Introduction to Strategic Brand Management",
-    "provider": "S.P. Jain Institute of Management and Research",
+    "provider": "S. P. Jain Institute of Management and Research",
     "platform": "Coursera",
     "track": "health",
     "faculty": "business",
@@ -29518,7 +29531,7 @@
   {
     "id": "coursera-qD09U9J4EfG2XQ7_3WY3mw",
     "title": "Human Geography in Action: Tools to Understand Your World",
-    "provider": "The University of Hong Kong",
+    "provider": "University of Hong Kong",
     "platform": "Coursera",
     "track": "ai-deeplearning",
     "faculty": "computers-ai",
@@ -29910,7 +29923,7 @@
   {
     "id": "coursera-AlA2sYHeEfG7nRJddcqJRw",
     "title": "Space Mission Design and Operations",
-    "provider": "École Polytechnique Fédérale de Lausanne",
+    "provider": "École polytechnique fédérale de Lausanne",
     "platform": "Coursera",
     "track": "health",
     "faculty": "engineering",
@@ -30430,7 +30443,7 @@
   {
     "id": "coursera-1vZ1g32lEeWb-BLhFdaGww",
     "title": "African cities : An Introduction to Urban Planning",
-    "provider": "École Polytechnique Fédérale de Lausanne",
+    "provider": "École polytechnique fédérale de Lausanne",
     "platform": "Coursera",
     "track": "cybersecurity",
     "faculty": "computers-ai",
@@ -30799,7 +30812,7 @@
   {
     "id": "coursera-P71s724mEeaWZAqzz79ZVw",
     "title": "Nanotechnology: A Maker’s Course",
-    "provider": "Duke University & North Carolina State University & The University of North Carolina at Chapel Hill",
+    "provider": "Duke University",
     "platform": "Coursera",
     "track": "engineering",
     "faculty": "engineering",
@@ -30818,7 +30831,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/69/2250f0396b11e798fa550412696057/icon-for-nanotech.png",
     "skills": [],
     "description": "How can we create nano-structures that are 10,000 times smaller than the diameter of a human hair? How can we “see” at the nano-scale? Through instruction and lab demonstrations, in this course you will obtain a rich understanding of the capabilities of nanotechnology tools, and how to use this…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "credit": "Duke University & North Carolina State University & The University of North Carolina at Chapel Hill"
   },
   {
     "id": "coursera-1ldlEebJEe2nnBJXwaSqgQ",
@@ -31625,7 +31639,7 @@
   {
     "id": "coursera-ce6kg5lKEfCMGg5tbt5J0w",
     "title": "Building and Evaluating Data Agents",
-    "provider": "DeepLearning.AI & Snowflake",
+    "provider": "DeepLearning.AI",
     "platform": "Coursera",
     "track": "web-development",
     "faculty": "computers-ai",
@@ -31644,7 +31658,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/b3/0d6a1d1df9410386f8a4b7f61719bb/DeepLearning_Snoflake_Data_Agents_Banner_1000x1000.png",
     "skills": [],
     "description": "Learn how to build and evaluate a data agent in “Building and Evaluating Data Agents,” a course created in collaboration with Snowflake, and taught by Anupam Datta, AI Research Lead, and Josha Reini, Developer Advocate at Snowflake. You’ll design a data agent that connects to data sources…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "credit": "DeepLearning.AI & Snowflake"
   },
   {
     "id": "coursera-yO1M0Hj6EeWX2xK7ROQidQ",
@@ -31913,7 +31928,7 @@
   {
     "id": "coursera-hGzbPtTeEfCbngr_8AODCQ",
     "title": "AI Code Generation for Everyone",
-    "provider": "The Hong Kong University of Science and Technology",
+    "provider": "Hong Kong University of Science and Technology",
     "platform": "Coursera",
     "track": "ai-deeplearning",
     "faculty": "engineering",
@@ -32324,7 +32339,7 @@
   {
     "id": "coursera-1AOj5h1WEeaSjBI-YFKkww",
     "title": "Easing the burden of obesity, diabetes and cardiovascular disease",
-    "provider": "The University of Sydney",
+    "provider": "University of Sydney",
     "platform": "Coursera",
     "track": "health",
     "faculty": "medicine",
@@ -33670,7 +33685,7 @@
   {
     "id": "coursera-QrJStTJkEeaVZA5K9cHVCQ",
     "title": "Big Data, Genes, and Medicine",
-    "provider": "The State University of New York",
+    "provider": "State University of New York",
     "platform": "Coursera",
     "track": "data-science",
     "faculty": "medicine",
@@ -34188,7 +34203,7 @@
   {
     "id": "coursera-5Ek-BHjkEeWfrQ7ngHMGEQ",
     "title": "Mécanique Lagrangienne",
-    "provider": "École Polytechnique Fédérale de Lausanne",
+    "provider": "École polytechnique fédérale de Lausanne",
     "platform": "Coursera",
     "track": "engineering",
     "faculty": "engineering",
@@ -35335,7 +35350,7 @@
   {
     "id": "coursera-VRU4HtDXEeiCWw7c2M_UPA",
     "title": "Computational Thinking for K-12 Educators: Nested If Statements and Compound Conditionals",
-    "provider": "University of California San Diego",
+    "provider": "University of California, San Diego",
     "platform": "Coursera",
     "track": "cybersecurity",
     "faculty": "computers-ai",
@@ -35359,7 +35374,7 @@
   {
     "id": "coursera-MzseWDJmEe-MmBK4EgZ1qQ",
     "title": "Leading the Way: Becoming a Sustainability Change Agent",
-    "provider": "University of Colorado Boulder & Siemens",
+    "provider": "University of Colorado Boulder",
     "platform": "Coursera",
     "track": "health",
     "faculty": "engineering",
@@ -35378,7 +35393,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/ae/02414624bb41c59edafae655f3ca2a/1751042359955-a7d8ad6b-f169-4a8d-80c0-cec1f78a95c7_1.jpg",
     "skills": [],
     "description": "Leading the Way: Becoming a Sustainability Change Agent is designed to help you craft a meaningful career that aligns with your values and drives real change in organizations, communities, and industries. Drawing from insights shared by sustainability professionals across diverse roles, you will…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "credit": "University of Colorado Boulder & Siemens"
   },
   {
     "id": "coursera-ZOE-cdISEeyS9RLEXEFb1w",
@@ -36143,7 +36159,7 @@
   {
     "id": "coursera-meDrevxaEeeNyA6Y57g_sA",
     "title": "Mathematics for Computer Science",
-    "provider": "University of London & Goldsmiths, University of London",
+    "provider": "University of London",
     "platform": "Coursera",
     "track": "ai-deeplearning",
     "faculty": "computers-ai",
@@ -36162,7 +36178,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/91/5c7640f87811e8bad48363a367230f/3657_UoL_Online-BSc-Computer-Science-Programme_MOOC-Icons_Mathematics_05.jpg",
     "skills": [],
     "description": "Mathematics for Computer Science course is designed to give you part of the mathematical foundations needed to work in computer science in any of its strands, from business to visual digital arts, music, games. At any stage of the problem solving and modelling stage you will require numerical and…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "credit": "University of London & Goldsmiths, University of London"
   },
   {
     "id": "coursera-LrU03MUAEem-sQ7R3sNHVg",
@@ -36420,7 +36437,7 @@
   {
     "id": "coursera-bNDy-Rf2Ee2GHgpzgfTJMw",
     "title": "AI Infrastructure and Operations Fundamentals",
-    "provider": "NVIDIA",
+    "provider": "Nvidia",
     "platform": "Coursera",
     "track": "ai-deeplearning",
     "faculty": "computers-ai",
@@ -36570,7 +36587,7 @@
   {
     "id": "coursera-Xp5FeLmNEeuzGxLrFW5SVw",
     "title": "Linux Basics: The Command Line Interface - 6",
-    "provider": "Dartmouth College & Institut Mines-Télécom",
+    "provider": "Dartmouth College",
     "platform": "Coursera",
     "track": "data-science",
     "faculty": "engineering",
@@ -36594,7 +36611,8 @@
       "Data Science"
     ],
     "description": "This course will introduce you to Linux, a powerful operating system used by most professional developers! Why add Linux to your C programming skills? Most people use Linux without knowing it! Whether you use a smartphone, search the web, or use an ATM, each time Linux is involved somewhere in the…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "credit": "Dartmouth College & Institut Mines-Télécom"
   },
   {
     "id": "coursera-xg_qgE-yEfC_uBJiENVY7Q",
@@ -36695,7 +36713,7 @@
   {
     "id": "coursera-UjK_Gol9EfCTCQ7va5w3pQ",
     "title": "Logic and Reasoning for Computing",
-    "provider": "University of London & Goldsmiths, University of London",
+    "provider": "University of London",
     "platform": "Coursera",
     "track": "health",
     "faculty": "engineering",
@@ -36714,7 +36732,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/a1/ab1e81233b4c6f80185c978650dafa/Math-Course-4.png",
     "skills": [],
     "description": "Logic forms the backbone of computer science, providing the language and methods for precise reasoning, rigorous analysis, and formal proof. Logic and Reasoning for Computing equips learners with essential tools to represent statements, analyse arguments, and verify correctness. Across four…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "credit": "University of London & Goldsmiths, University of London"
   },
   {
     "id": "coursera-OWJ9snnqEfGY0wr_xirXsQ",
@@ -40334,7 +40353,7 @@
   {
     "id": "coursera-PlY4xMN1EeuBnwpnLFLhFQ",
     "title": "Chronically Ill in an Emergency: Why Mental Health Matters",
-    "provider": "University of Copenhagen & Danish Red Cross & Reference Centre for Psychosocial Support",
+    "provider": "University of Copenhagen",
     "platform": "Coursera",
     "track": "health",
     "faculty": "medicine",
@@ -40354,7 +40373,8 @@
     "skills": [],
     "description": "In humanitarian settings, mental ill-health is powerfully inter-connected with other non-communicable diseases (NCDs) such as cardiovascular diseases, cancers, diabetes and chronic respiratory diseases. Integrating mental health and psychosocial support (MHPSS) with NCD prevention and care might…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/mental-health-emergencies"
+    "source_url": "https://www.coursera.org/learn/mental-health-emergencies",
+    "credit": "University of Copenhagen & Danish Red Cross & Reference Centre for Psychosocial Support"
   },
   {
     "id": "coursera-BG4XQVdeEe6rZAooU_uugw",
@@ -40695,7 +40715,7 @@
   {
     "id": "coursera-c5-UQXf3Ee-cBRK_mZB3Bw",
     "title": "Marketing Management",
-    "provider": "S.P. Jain Institute of Management and Research",
+    "provider": "S. P. Jain Institute of Management and Research",
     "platform": "Coursera",
     "track": "health",
     "faculty": "business",
@@ -42328,7 +42348,7 @@
   {
     "id": "coursera-7pQIqpStEeWzARIeC3uC5w",
     "title": "游戏产业概论",
-    "provider": "Fudan University & 上海戏剧学院",
+    "provider": "Fudan University",
     "platform": "Coursera",
     "track": "ai-deeplearning",
     "faculty": "computers-ai",
@@ -42347,7 +42367,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/9d/af8bf0ba6c11e5b7f4377491ebab0b/game1.jpg",
     "skills": [],
     "description": "本课程为“初级课程”，为了适应初学者需求，章节安排分为三个板块。1-5章为初学者进行了知识普及和铺垫，6-7章为学员了解行业做进一步介绍，8-9章带领学员深入中国游戏行业了解产业发展和产品运营，层层进阶、循序渐进。而课程二《游戏策划与设计》整体知识难度将有升级，重视实操，请学员做好准备。 从游戏诞生之初至今已走过半个多世纪。但许多人任认为游戏产业并未成熟，然而其高速发展的势头引人注目。蕴含市场潜力的游戏产品推陈出新，品类丰富多样，终端靓丽时尚，游戏玩家人数激增，游戏产业逐渐成为欧、美、日、韩等国创意经济新的增长点。本课程包括游戏起源、游戏发展史、游戏分类、游戏的研发制作流程、世界游戏产业纵览和…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "credit": "Fudan University & 上海戏剧学院"
   },
   {
     "id": "coursera-hZNIMs-pEfC49xKE1aP74w",
@@ -42935,7 +42956,7 @@
   {
     "id": "coursera-asuGbfRSEeqKRA4yG8_0Rw",
     "title": "Practical Guide to Navigating Professional Relationships",
-    "provider": "Salesforce & SV Academy",
+    "provider": "Salesforce",
     "platform": "Coursera",
     "track": "health",
     "faculty": "business",
@@ -42954,7 +42975,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/f4/613f4b70994bd5ae69b1abc0cefbe4/Group-35-Copy-8.png",
     "skills": [],
     "description": "This is Course 5 in the Salesforce Sales Development Representative Professional Certificate. In order to successfully complete the course, please ensure you have taken Course 1: Groundwork for Success in Sales Development, Course 2: Foundations for Interviewing with Confidence, 3: Conversational…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "credit": "Salesforce & SV Academy"
   },
   {
     "id": "coursera-xQLEGt3VEe-4xBKadyB1EQ",
@@ -44833,7 +44855,7 @@
   {
     "id": "coursera-eizWF0iMEei6JRLwwzivrA",
     "title": "Digital Signal Processing 2: Filtering",
-    "provider": "École Polytechnique Fédérale de Lausanne",
+    "provider": "École polytechnique fédérale de Lausanne",
     "platform": "Coursera",
     "track": "software-engineering",
     "faculty": "engineering",
@@ -46679,7 +46701,7 @@
   {
     "id": "coursera-n0t3Cn--Ee2MDA4NmZ7FXQ",
     "title": "핀테크 위험 관리",
-    "provider": "The Hong Kong University of Science and Technology",
+    "provider": "Hong Kong University of Science and Technology",
     "platform": "Coursera",
     "track": "fintech",
     "faculty": "business",
@@ -47162,7 +47184,7 @@
   {
     "id": "coursera-rFj-2N7yEe-4xBKadyB1EQ",
     "title": "Managing High Performing Teams",
-    "provider": "S.P. Jain Institute of Management and Research",
+    "provider": "S. P. Jain Institute of Management and Research",
     "platform": "Coursera",
     "track": "fintech",
     "faculty": "business",
@@ -47694,7 +47716,7 @@
   {
     "id": "coursera-xPcHhsEbEeaXORK1gIKLbg",
     "title": "Circular Economy - Sustainable Materials Management",
-    "provider": "Lund University & EIT RawMaterials & VITO & Geological Survey of Denmark and Greenland & National Technical University of Athens & Ghent University & Delft University of Technology",
+    "provider": "Lund University",
     "platform": "Coursera",
     "track": "engineering",
     "faculty": "engineering",
@@ -47713,7 +47735,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/8a/58bed66d2747a8ab1c180b990960f2/CE-MOOC-main-image.png",
     "skills": [],
     "description": "This course looks at where important materials in products we use every day come from and how these materials can be used more efficiently, longer, and in closed loops. This is the aim of the Circular Economy, but it doesn’t happen on its own. It is the result of choices and strategies by…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "credit": "Lund University & EIT RawMaterials & VITO & Geological Survey of Denmark and Greenland & National Technical University of Athens & Ghent University & Delft University of Technology"
   },
   {
     "id": "coursera-hkf5n9q-Ee-5jgr_0ivDlQ",
@@ -49339,7 +49362,7 @@
   {
     "id": "coursera-nOUxQJHMEeWxTA6NLywNHw",
     "title": "Wind resources for renewable energies",
-    "provider": "École Polytechnique",
+    "provider": "École polytechnique",
     "platform": "Coursera",
     "track": "engineering",
     "faculty": "engineering",
