@@ -27,6 +27,10 @@ const http = require('http');
 const env = require('./config/env');
 const { createApp } = require('./app');
 const { resolveMode } = require('./mode');
+// A service this server was told to supervise is started here, before anything tries to reach it,
+// so the connection that follows is to a process this server owns and can therefore restart or
+// stop. With nothing configured this does nothing at all.
+require('./services/managed').startSupervised();
 
 function defaultMode() {
     return String(process.env.DATABASE_MODE || '').trim().toLowerCase() === 'full' ? 'full' : 'lite';

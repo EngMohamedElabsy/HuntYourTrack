@@ -362,6 +362,30 @@
                     <div class="hyt-sync-msg">Reading the sync log…</div>
                 </div>
             </div>
+
+            <!-- Service controls: whether MySQL and MongoDB answer, and what this server may do about it.
+                 Its own fetch, its own state. Drawn only when the API answers: when the API is down this
+                 block is absent, not red, and it says nothing rather than claiming the services are fine. -->
+            <div class="panel-card" id="admin-services-block" hidden style="margin-top:1rem;">
+                <div style="margin-bottom:1rem;">
+                    <h3 style="margin:0;">Service controls</h3>
+                    <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">Whether each service answers right now, when it last answered, and what this server may do about it. A control acts only on a service this server started; anything else is named as out of reach rather than offered.</p>
+                </div>
+                <div id="admin-services-health" aria-live="polite"></div>
+                <style>
+                    .hyt-svc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.75rem}
+                    .hyt-svc-card{border:1px solid #d8dee9;border-radius:.6rem;padding:.75rem;background:#fff}
+                    .hyt-svc-card.is-down{border-color:#b3261e;background:#fdf3f2}
+                    .hyt-svc-card.is-down .hyt-svc-state{color:#b3261e;font-weight:600}
+                    .hyt-svc-head{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+                    .hyt-svc-head strong{text-transform:capitalize}
+                    .hyt-svc-when{font-size:.8rem;color:#57606a;margin-top:.2rem}
+                    .hyt-svc-meta{font-size:.8rem;color:#57606a;margin-top:.3rem}
+                    .hyt-svc-controls{display:flex;gap:.4rem;margin-top:.6rem;flex-wrap:wrap;align-items:center}
+                    .hyt-svc-note{font-size:.8rem;color:#57606a}
+                    .hyt-svc-stop{border-color:#b3261e;color:#b3261e}
+                </style>
+            </div>
         </section>
 
         <!-- 6. Reported Courses Moderation Queue -->
@@ -2213,6 +2237,7 @@
     </script>
   <script src="../js/admin-stats-live.js"></script>
   <script src="../js/admin-health.js"></script>
+  <script src="../js/admin-services.js"></script>
     <script src="../js/mobile-nav.js"></script>
     <script>
     /* The hand-added rows ship in the data folder, so this panel reads the same file the cards do. */

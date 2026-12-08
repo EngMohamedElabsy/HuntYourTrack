@@ -5,12 +5,14 @@
  * catalogue sync check.
  */
 const express = require('express');
-const { queryAll, one } = require('../db/mysql');
+const { queryAll, one, query } = require('../db/mysql');
 const { asyncHandler, ApiError, pagination, paged, likeTerm } = require('../lib/http');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { courseOut, providerOut, userOut } = require('../lib/shapes');
 const mongo = require('../db/mongo');
 const { runReconcile, latestRun } = require('../sync/reconcile');
+const { buildHealth } = require('./health.api.routes');
+const managed = require('../services/managed');
 const syncState = require('../sync/state');
 
 const router = express.Router();
@@ -350,6 +352,156 @@ router.post('/admin/sync', ...adminOnly, asyncHandler(async (req, res) => {
     poll: '/api/v1/admin/sync/status',
     message: 'Sync started. Poll /api/v1/admin/sync/status for progress.',
   });
+}));
+
+
+/* ------------------------------------------------------------------ service controls */
+
+const SERVICES = ['api', 'mysql', 'mongodb'];
+
+/** the three cards the health page draws, with what this process may and may not control */
+function serviceState(service, health) {
+  const db = health.db || {};
+  const component = service === 'api'
+    ? { connected: true, latencyMs: null }
+    : (service === 'mysql' ? db.mysql : db.mongodb) || { connected: false };
+  const managedState = service === 'api'
+    ? { managed: true, running: true, reason: 'this process is the API' }
+    : managed.describe(service);
+  return {
+    service,
+    connected: Boolean(component.connected),
+    latencyMs: component.latencyMs === undefined ? null : component.latencyMs,
+    error: component.error || null,
+    // what this server can actually do to it, and the reason when the answer is nothing
+    managed: Boolean(managedState.managed),
+    running: managedState.running === undefined ? null : Boolean(managedState.running),
+    pid: managedState.pid || null,
+    managedReason: managedState.managed
+      ? (service === 'api' ? 'this process is the API' : `started by this server (pid ${managedState.pid})`)
+      : (managedState.reason || 'this server did not start it, so it cannot restart or stop it'),
+  };
+}
+
+async function recordAction({ service, action, user, startedAtMs, outcome, detail, probe }) {
+  // an action that happened but could not be written down is reported as unrecorded, never hidden
+  try {
+    await query(
+    `INSERT INTO service_actions
+       (service, action, requested_by, requested_by_email, requested_at, finished_at, duration_ms, outcome, detail, probe_latency_ms, probe_ok)
+     VALUES (?, ?, ?, ?, NOW(), NOW(), ?, ?, ?, ?, ?)`,
+    [service, action, user && user.id ? user.id : null, user && user.email ? user.email : null,
+      Date.now() - startedAtMs, outcome, detail || null,
+      probe && probe.latencyMs !== null && probe.latencyMs !== undefined ? Math.round(probe.latencyMs) : null,
+      probe ? (probe.connected ? 1 : 0) : null]
+    );
+    return true;
+  } catch (err) {
+    console.error(`[services] ${service} ${action} could not be recorded: ${err.message}`);
+    return false;
+  }
+}
+
+/** the newest record for each service, so the page shows the last thing that happened */
+async function lastActions() {
+  const rows = await queryAll(
+    `SELECT service, action, outcome, detail, requested_at, requested_by_email, duration_ms, probe_latency_ms, probe_ok
+       FROM service_actions ORDER BY id DESC LIMIT 60`
+  );
+  const out = {};
+  for (const row of rows) if (!out[row.service]) out[row.service] = row;
+  return out;
+}
+
+router.get('/admin/services', ...adminOnly, asyncHandler(async (req, res) => {
+  // stamped at the probe, not at the render: a card that says "checked N seconds ago" is honest
+  const probedAt = new Date().toISOString();
+  const health = await buildHealth();
+  const last = await lastActions();
+  res.json({
+    services: SERVICES.map((service) => ({ ...serviceState(service, health), lastAction: last[service] || null, probedAt })),
+    note: 'A control acts only on a service this server started. Everything else is named as out of reach rather than offered.',
+  });
+}));
+
+/**
+ * Ping is the probe that already exists: buildHealth, the same call the health endpoint makes. It
+ * is not a second probe and it reports the same measured latency.
+ */
+router.post('/admin/services/:service/ping', ...adminOnly, asyncHandler(async (req, res) => {
+  const service = String(req.params.service || '');
+  if (!SERVICES.includes(service)) throw new ApiError(404, 'no such service');
+  const startedAtMs = Date.now();
+  const health = await buildHealth();
+  const state = serviceState(service, health);
+  await recordAction({
+    service, action: 'ping', user: req.user, startedAtMs,
+    outcome: state.connected ? 'ok' : 'failed',
+    detail: state.connected ? `answered in ${state.latencyMs === null ? 'under a millisecond' : state.latencyMs + ' ms'}` : (state.error || 'did not answer'),
+    probe: { connected: state.connected, latencyMs: state.latencyMs },
+  });
+  res.json({ service, action: 'ping', ...state, probedAt: new Date().toISOString() });
+}));
+
+/** wait for the component to answer, or give up and say it is still restarting */
+async function probeUntil(service, wantConnected, timeoutMs = 25000) {
+  const deadline = Date.now() + timeoutMs;
+  let last = null;
+  while (Date.now() < deadline) {
+    const health = await buildHealth();
+    last = serviceState(service, health);
+    if (last.connected === wantConnected) return { state: last, settled: true };
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+  return { state: last, settled: false };
+}
+
+router.post('/admin/services/:service/restart', ...adminOnly, asyncHandler(async (req, res) => {
+  const service = String(req.params.service || '');
+  if (!SERVICES.includes(service)) throw new ApiError(404, 'no such service');
+  if (service === 'api') throw new ApiError(409, 'this server is the API: it cannot restart itself, and saying it had would be a lie');
+  const startedAtMs = Date.now();
+  try {
+    managed.requireManaged(service);
+  } catch (err) {
+    // a refusal is recorded too: the page shows what was asked and why it was not done
+    await recordAction({ service, action: 'restart', user: req.user, startedAtMs, outcome: 'refused', detail: err.message });
+    throw new ApiError(409, err.message);
+  }
+  const result = await managed.restart(service);
+  // a restart is not done until a probe says the service answers; until then it says restarting
+  const probe = await probeUntil(service, true);
+  const outcome = probe.settled ? 'restarted' : 'restarting';
+  await recordAction({
+    service, action: 'restart', user: req.user, startedAtMs, outcome,
+    detail: probe.settled
+      ? `answered in ${probe.state.latencyMs === null ? 'under a millisecond' : probe.state.latencyMs + ' ms'} after the restart`
+      : 'the process was started again but has not answered yet',
+    probe: { connected: probe.state.connected, latencyMs: probe.state.latencyMs },
+  });
+  res.json({ service, action: 'restart', outcome, pid: result.pid, previousPid: result.previousPid, ...probe.state });
+}));
+
+router.post('/admin/services/:service/stop', ...adminOnly, asyncHandler(async (req, res) => {
+  const service = String(req.params.service || '');
+  if (!SERVICES.includes(service)) throw new ApiError(404, 'no such service');
+  if (service === 'api') throw new ApiError(409, 'this server is the API: stopping it from itself would drop the request that asked');
+  const startedAtMs = Date.now();
+  try {
+    managed.requireManaged(service);
+  } catch (err) {
+    await recordAction({ service, action: 'stop', user: req.user, startedAtMs, outcome: 'refused', detail: err.message });
+    throw new ApiError(409, err.message);
+  }
+  const result = await managed.stop(service);
+  const probe = await probeUntil(service, false, 15000);
+  const outcome = probe.settled ? 'stopped' : 'failed';
+  await recordAction({
+    service, action: 'stop', user: req.user, startedAtMs, outcome,
+    detail: probe.settled ? 'stopped, and the probe agrees it is not answering' : 'the process was signalled but still answers',
+    probe: { connected: probe.state.connected, latencyMs: probe.state.latencyMs },
+  });
+  res.json({ service, action: 'stop', outcome, pid: result.pid, ...probe.state });
 }));
 
 // What the run is doing right now: phase, source, progress and running totals.
