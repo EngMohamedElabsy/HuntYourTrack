@@ -1,0 +1,85 @@
+{
+  "reason": "A description that is a placeholder rather than course text, blanked so the card prints no line instead of the same sentence on every row. The row itself is kept, and so is the text that was there.",
+  "rows": [
+    {
+      "id": "edx-rwth-aachen-university-entrepreneurship-101-getting-to-market-1",
+      "title": "Entrepreneurship 101 - Getting To Market 1",
+      "provider": "RWTH Aachen University",
+      "platform": "edX",
+      "text": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+      "pattern": "mooc-topic-line"
+    },
+    {
+      "id": "edx-rwth-aachen-university-entrepreneurship-101-getting-to-market-2",
+      "title": "Entrepreneurship 101 - Getting To Market 2",
+      "provider": "RWTH Aachen University",
+      "platform": "edX",
+      "text": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+      "pattern": "mooc-topic-line"
+    },
+    {
+      "id": "edx-rwth-aachen-university-entrepreneurship-101-start-up-cfo-1",
+      "title": "Entrepreneurship 101 - Start-up CFO 1",
+      "provider": "RWTH Aachen University",
+      "platform": "edX",
+      "text": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+      "pattern": "mooc-topic-line"
+    },
+    {
+      "id": "edx-rwth-aachen-university-entrepreneurship-101-start-up-cfo-2",
+      "title": "Entrepreneurship 101 - Start-up CFO 2",
+      "provider": "RWTH Aachen University",
+      "platform": "edX",
+      "text": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+      "pattern": "mooc-topic-line"
+    },
+    {
+      "id": "edx-rwth-aachen-university-entrepreneurship-101-thinking-acting-like-an-entrepreneur-1",
+      "title": "Entrepreneurship 101 - Thinking & Acting like an Entrepreneur 1",
+      "provider": "RWTH Aachen University",
+      "platform": "edX",
+      "text": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+      "pattern": "mooc-topic-line"
+    },
+    {
+      "id": "edx-rwth-aachen-university-entrepreneurship-101-thinking-acting-like-an-entrepreneur-2",
+      "title": "Entrepreneurship 101 - Thinking & Acting like an Entrepreneur 2",
+      "provider": "RWTH Aachen University",
+      "platform": "edX",
+      "text": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+      "pattern": "mooc-topic-line"
+    },
+    {
+      "id": "edx-rwth-aachen-university-entrepreneurship-101-thinking-acting-like-an-entrepreneur-3",
+      "title": "Entrepreneurship 101 - Thinking & Acting like an Entrepreneur 3",
+      "provider": "RWTH Aachen University",
+      "platform": "edX",
+      "text": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+      "pattern": "mooc-topic-line"
+    },
+    {
+      "id": "edx-rwth-aachen-university-entrepreneurship-101-thinking-acting-like-an-entrepreneur-4",
+      "title": "Entrepreneurship 101 - Thinking & Acting like an Entrepreneur 4",
+      "provider": "RWTH Aachen University",
+      "platform": "edX",
+      "text": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+      "pattern": "mooc-topic-line"
+    },
+    {
+      "id": "edx-rwth-aachen-university-entrepreneurship-101-venture-capital-1",
+      "title": "Entrepreneurship 101 - Venture Capital 1",
+      "provider": "RWTH Aachen University",
+      "platform": "edX",
+      "text": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+      "pattern": "mooc-topic-line"
+    },
+    {
+      "id": "edx-rwth-aachen-university-entrepreneurship-101-venture-capital-2",
+      "title": "Entrepreneurship 101 - Venture Capital 2",
+      "provider": "RWTH Aachen University",
+      "platform": "edX",
+      "text": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+      "pattern": "mooc-topic-line"
+    }
+  ]
+}
