@@ -2531,3 +2531,10 @@ html.hyt-strip-paused .hyt-provider-strip-track { animation-play-state: paused; 
 .hyt-provider-strip .hyt-provider-marquee + .hyt-provider-marquee { margin-top: 10px; }
 .hyt-provider-strip .hyt-provider-marquee--rev { display: block !important; }
 .hyt-provider-strip .hyt-provider-mark.is-wordmark .hyt-provider-wordmark { display: inline; }
+/* a wordmark carries its provider's name inside the mark, so its slot grows to keep the word
+   legible and the printed name steps out instead of repeating it */
+.opp-brand-logo.opp-brand-logo--wordmark {
+  width: auto !important; min-width: 56px; max-width: 150px; height: 24px !important;
+  background: transparent !important; border: 0 !important; padding: 0 !important;
+}
+.opp-brand-logo.opp-brand-logo--wordmark img { object-fit: contain; }
