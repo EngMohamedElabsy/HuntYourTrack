@@ -216,12 +216,38 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '</div></div>';
   }
 
+  // the source's own sentences, cut at a word boundary rather than mid-word: the median posting
+  // describes itself in 133 characters, so 240 shows the whole of most of them and the opening of
+  // the rest, and a card with a longer description still ends on a word
+  function summaryOf(j) {
+    var text = cleanDesc(j.description);
+    if (!text) return '';
+    if (text.length <= 240) return text;
+    var cut = text.slice(0, 240);
+    var space = cut.lastIndexOf(' ');
+    return (space > 180 ? cut.slice(0, space) : cut) + '\u2026';
+  }
+
+  // the same shape a course card opens with: the employer's own mark on a cover, then the role,
+  // then the two things a person checks first, where it is and what kind of work it is
+  function coverOf(j) {
+    var mark = (window.HYT_CARDS && typeof window.HYT_CARDS.renderLogoBox === 'function')
+      ? window.HYT_CARDS.renderLogoBox(j.company, '', 40)
+      : '<span class="hyt-job-cover-mark">' + esc(monogramOf(j)) + '</span>';
+    return '<div class="hyt-job-cover hyt-job-cover--post">'
+      + '<span class="hyt-job-kind">Job</span>'
+      + '<div class="hyt-job-cover-brand">' + mark + '<span class="hyt-job-cover-co">' + esc(j.company) + '</span></div>'
+      + '</div>';
+  }
+
   function card(j) {
-    var skills = (j.skills || []).slice(0, 4).map(function (s) { return '<span class="hyt-job-chip">' + esc(s) + '</span>'; }).join('');
+    var skills = (j.skills || []).slice(0, 6).map(function (s) { return '<span class="hyt-job-chip">' + esc(s) + '</span>'; }).join('');
     var jid = String(j.__jid || '');
     var isSaved = savedJobs().has(jid);
+    var meta = [j.location ? esc(j.location) : '', esc(titleCase(j.employment_type)), esc(workplaceOf(j))]
+      .filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(' \u00b7 ');
     var front = '<div class="hyt-job-face hyt-job-face--front">'
-      + '<div class="hyt-job-cover"><span class="hyt-job-kind">Job</span><span class="hyt-job-cover-mark">' + esc(monogramOf(j)) + '</span></div>'
+      + coverOf(j)
       + '<div class="hyt-job-card-body">'
       + '<div class="hyt-job-head">' + markOf(j, monogramOf(j))
       + '<div class="hyt-job-head-text"><span class="hyt-job-field">' + esc(countryOf(j)) + '</span>'
@@ -229,8 +255,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           ? '<span class="hyt-job-live-tag is-manual" title="' + esc(handNote(j)) + '">Hand-added</span>'
           : '<span class="hyt-job-live-tag">Live posting</span>') + '</div></div>'
       + '<h3 class="hyt-job-title"><a href="details.html?type=job&id=' + esc(j.__jid || '') + '">' + esc(j.title) + '</a></h3>'
-      + '<div class="hyt-job-co"><strong>' + esc(j.company) + '</strong>' + (j.location ? '<span>' + esc(j.location) + '</span>' : '') + '</div>'
-      + (cleanDesc(j.description) ? '<p class="hyt-job-sum">' + esc(cleanDesc(j.description).slice(0, 170)) + '</p>' : '')
+      + (meta ? '<p class="hyt-job-meta">' + meta + '</p>' : '')
+      + (summaryOf(j) ? '<p class="hyt-job-sum">' + esc(summaryOf(j)) + '</p>' : '')
       + (skills ? '<div class="hyt-job-chips">' + skills + '</div>' : '')
       + '<dl class="hyt-job-facts">'
       + '<div><dt>Type</dt><dd>' + esc(titleCase(j.employment_type)) + '</dd></div>'
