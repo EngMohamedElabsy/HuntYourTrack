@@ -133,6 +133,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US105 | Every mark on the provider band is measured for ink luminance and saturation before it may enter it, so no mark is invisible in the light or the dark theme, and the two rows keep their own disjoint sets | `feat/us105-visible-marks` | 2026-12-08 16:06 |
 | US106 | A dragged card follows the pointer one to one, the hover tilt stands down while it is in the hand, nothing changes its opacity or turns it, and flip stays on the Details and info controls | `feat/us106-card-drag` | 2026-12-08 16:16 |
 | US107 | Every mark on the band is measured against the band background in both themes and needs 3:1 over at least half its ink in each, photographs are rejected outright, and the two rows keep their own disjoint sets | `feat/us107-band-contrast` | 2026-12-08 16:20 |
+| US109 | The band carries only marks a reader can recognise: the sixty candidates were reviewed by eye at 2x in both themes, every photograph and every mark that vanishes on one of the two bands was dropped, and the two disjoint sets were rebuilt from what survived | `feat/us109-band-eyes` | 2026-12-08 16:30 |
 
 ## How it is served
 
