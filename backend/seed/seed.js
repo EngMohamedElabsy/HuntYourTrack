@@ -292,14 +292,15 @@ async function seedInternships(providerMap) {
 }
 
 async function seedJobs(providerMap) {
+  const { jobExternalId } = require('../lib/job-identity');
   const payload = readJson('jobs-live.json');
   const jobs = payload.jobs || [];
   const rows = [];
   const rowExternalIds = [];
-  jobs.forEach((j, index) => {
-    // the dataset lists 516 rows and 4 of them repeat a posting URL, so the key is
-    // the row's position in the dataset: every row is kept, in dataset order
-    const externalId = `job-${String(index + 1).padStart(4, '0')}`;
+  jobs.forEach((j) => {
+    // One posting, one id: the same key the reconciler uses, so a second pass adds nothing.
+    // This used to be the row's position in the dataset, which no url-keyed row could ever match.
+    const externalId = jobExternalId(j);
     rowExternalIds.push(externalId);
     rows.push([
       externalId,
