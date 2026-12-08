@@ -246,6 +246,81 @@ if (jobFailures > 0) {
 console.log(`ok jobs: ${jobRows.length} rows, ${jobIdSet.size} ids, a first reconcile adds 0`);
 
 /*
+ * Provider identity guard.
+ *
+ * A course's provider is a free string from the feed, and the site joins it to a provider record by
+ * exact name to find the logo and the provider page. The catalogue carried 30 strings that matched
+ * no record - "The University of Tokyo" against the record "University of Tokyo", "University of
+ * California San Diego" against "University of California, San Diego" - so those courses had no logo
+ * and one university appeared as several providers. The strings are normalised now: a variant is
+ * rewritten to the record's own name, and a course offered jointly by several organisations keeps
+ * the lead record as its provider and the full string in credit.
+ *
+ * A feed that reintroduces a variant, or a partnership nobody mapped, fragments the provider page
+ * again without breaking anything visible, so it fails the build here.
+ */
+let providerFailures = 0;
+const providerRecords = rowsOf('frontend/data/providers.json');
+const providerNames = new Set(providerRecords.map((p) => String((p && p.name) || '').trim()));
+const identity = readJson('frontend/data/provider-identity.json');
+const variantMap = new Map(Object.entries(identity.variants || {}));
+const compositeMap = new Map(Object.entries(identity.composites || {}));
+
+for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json', 'database/nosql/courses-catalog.json']) {
+  const unmapped = new Map();
+  const unnormalised = new Map();
+  const badCredit = [];
+  for (const row of rowsOf(file)) {
+    const name = String((row && row.provider) || '').trim();
+    if (!name) continue;
+    if (variantMap.has(name)) {
+      unnormalised.set(name, (unnormalised.get(name) || 0) + 1);
+      continue;
+    }
+    if (providerNames.has(name)) {
+      // a row mapped from a partnership must still carry the string the partnership was credited with
+      const credit = String((row && row.credit) || '').trim();
+      if (credit && !compositeMap.has(credit)) badCredit.push(credit);
+      continue;
+    }
+    if (compositeMap.has(name)) continue;
+    unmapped.set(name, (unmapped.get(name) || 0) + 1);
+  }
+  if (unnormalised.size) {
+    providerFailures += 1;
+    const detail = [...unnormalised.entries()].slice(0, 3).map(([s, n]) => `"${s}" x${n}`).join(', ');
+    console.error(`PROVIDER-UNNORMALISED ${file}: ${unnormalised.size} provider string(s) are a known variant of another record (${detail})`);
+  }
+  if (unmapped.size) {
+    providerFailures += 1;
+    const detail = [...unmapped.entries()].slice(0, 3).map(([s, n]) => `"${s}" x${n}`).join(', ');
+    console.error(`PROVIDER-UNMAPPED ${file}: ${unmapped.size} provider string(s) match no record and no identity entry (${detail})`);
+  }
+  if (badCredit.length) {
+    providerFailures += 1;
+    console.error(`PROVIDER-CREDIT ${file}: ${badCredit.length} row(s) carry a credit that is not a mapped partnership (e.g. "${badCredit[0]}")`);
+  }
+}
+
+for (const [kind, map] of [['variants', variantMap], ['composites', compositeMap]]) {
+  for (const [key, value] of map) {
+    const target = kind === 'variants' ? value : (value && value.provider);
+    if (providerNames.has(target)) continue;
+    providerFailures += 1;
+    console.error(`PROVIDER-BAD-TARGET: provider-identity.json ${kind} entry "${key}" points at "${target}", which is not a provider record`);
+  }
+}
+
+if (providerFailures > 0) {
+  console.error('');
+  console.error(`${providerFailures} provider identity check(s) failed. A course whose provider matches no record`);
+  console.error('gets no logo and splits that organisation across the provider page. Fix the data before this ships.');
+  process.exit(1);
+}
+
+console.log(`ok providers: every catalogue provider string resolves to a record (${providerNames.size} records, ${compositeMap.size} partnerships)`);
+
+/*
  * Fabricated-field guard.
  *
  * The ingestion used to mint values the source never stated: a start and end date hashed from the
