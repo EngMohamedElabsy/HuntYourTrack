@@ -2822,3 +2822,5 @@ body { overflow-x: clip; }
 .hyt-back-note { display: block; margin-top: .35rem; font-size: .74rem; opacity: .8; }
 .hyt-back-track { font-weight: 650; text-transform: none; color: var(--color-primary, #0284C7); }
 .hyt-card-schedule:not(:has(span)) { display: none; }
+/* a sparse cover should not read as an empty box: centre its content */
+.hyt-card-media.hyt-card-clean-cover { justify-content: center; }
