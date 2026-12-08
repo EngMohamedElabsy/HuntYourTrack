@@ -461,7 +461,8 @@ const TO_ROW = {
     // not an application.
     smartrecruiters: (board, job, detail) => {
         const loc = job.location || {};
-        const place = [loc.city, loc.region, loc.country].filter(Boolean).join(', ');
+        // the feed puts a country code in loc.country ("us", "eg"); the row prints a country name
+        const place = [loc.city, loc.region, countryFromCode(loc.country) || loc.country].filter(Boolean).join(', ');
         const sections = (detail && detail.jobAd && detail.jobAd.sections) || {};
         const sectionText = (name) => (sections[name] && sections[name].text) || '';
         const pageUrl = job.id ? `https://jobs.smartrecruiters.com/${board.slug}/${job.id}` : '';
