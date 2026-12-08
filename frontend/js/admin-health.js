@@ -12,7 +12,10 @@
   var cfg = window.HYT_API_CONFIG || {};
   var ROOT = null;
 
-  function base() { return cfg.useServer && cfg.baseUrl ? String(cfg.baseUrl).replace(/\/+$/, '') : ''; }
+  /* The sync endpoints live on the same origin as the site whenever a backend is serving it,
+     so a relative baseUrl is usable even when the catalogue itself is read from the bundled
+     dataset (useServer false). If nothing answers, the block says so instead of a zero. */
+  function base() { return cfg.baseUrl ? String(cfg.baseUrl).replace(/\/+$/, '') : ''; }
 
   function token() {
     var keys = ['hyt_token', 'auth_token', 'token'];
