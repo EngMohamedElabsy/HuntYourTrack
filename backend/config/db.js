@@ -13,6 +13,10 @@ try {
     // dotenv optional if environment variables are injected by Docker/K8s
 }
 
+// One place resolves the Mongo database name (config/env.js), because two places is how the
+// API came to read a different database than the seed wrote whenever only MONGO_DB was set.
+const env = require('./env');
+
 let mysql2 = null;
 let MongoClient = null;
 try { mysql2 = require('mysql2/promise'); } catch { mysql2 = null; }
@@ -153,7 +157,7 @@ async function getMongoDb() {
                 connectTimeoutMS: 2500
             });
             await mongoClient.connect();
-            const db = mongoClient.db(process.env.MONGO_DB_NAME || 'huntyourtrack_catalog');
+            const db = mongoClient.db(env.mongo.db);
             await db.command({ ping: 1 });
             const seeded = await reconcileMongoCatalogue(db);
             mongoDb = db;
