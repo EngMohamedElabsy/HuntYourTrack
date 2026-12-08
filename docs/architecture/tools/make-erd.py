@@ -2,9 +2,12 @@
 """Generate docs/architecture/erd.puml from the migrations the app actually runs.
 
 Reads database/sql/*.sql then database/sql/core/*.sql in filename order (the same
-order backend/db/migrate.js applies them), applies CREATE TABLE and the ADD/MODIFY
-COLUMN clauses of ALTER TABLE, and writes one PlantUML entity per table with its
-columns, primary key, foreign keys and one relation per foreign key. The
+order backend/db/migrate.js applies them), applies CREATE TABLE and the ADD, MODIFY,
+DROP FOREIGN KEY and ADD CONSTRAINT clauses of ALTER TABLE, and writes one PlantUML
+entity per table with its columns, primary key, foreign keys and one relation per
+foreign key. Without the foreign-key clauses a table that later repoints its key
+(the verification table moved from the legacy users table to app_users) would keep
+being drawn against the table it no longer references. The
 schema_migrations table that migrate.js creates itself is added at the end.
 
     python3 docs/architecture/tools/make-erd.py            # writes erd.puml
@@ -22,7 +25,8 @@ OUT = os.path.join(ROOT, 'docs', 'architecture', 'erd.puml')
 GROUPS = [
     ('Identity and access', ['app_users', 'admin_scopes', 'app_sessions', 'roles', 'users',
                              'student_profiles', 'sessions', 'schema_migrations']),
-    ('Catalogue', ['providers', 'courses', 'course_skills', 'course_completions',
+    ('Catalogue', ['providers', 'provider_connectors', 'provider_connector_runs',
+                   'courses', 'course_skills', 'course_completions',
                    'courses_catalog', 'student_course_enrollments', 'completion_verifications']),
     ('Opportunities', ['internships', 'internship_skills', 'jobs', 'job_skills',
                        'employer_postings', 'opportunity_applications']),
@@ -114,7 +118,7 @@ def create(stmt, schema):
     while i < len(body) and depth:
         depth += 1 if body[i] == '(' else -1 if body[i] == ')' else 0
         i += 1
-    cols, pk, fk = [], [], {}
+    cols, pk, fk, fk_names = [], [], {}, {}
     for part in split_top(body[:i - 1]):
         part = part.strip()
         upper = part.upper()
@@ -124,11 +128,14 @@ def create(stmt, schema):
             fm = FK_RE.search(part)
             if fm:
                 fk[fm.group(1)] = (fm.group(2), fm.group(3))
+                named = re.match(r'CONSTRAINT\s+`?(\w+)`?', part, re.I)
+                if named:
+                    fk_names[named.group(1)] = fm.group(1)
         else:
             cm = COL_RE.match(part)
             if cm:
                 cols.append((cm.group(1), cm.group(2)))
-    schema[name] = {'cols': cols, 'pk': pk, 'fk': fk}
+    schema[name] = {'cols': cols, 'pk': pk, 'fk': fk, 'fk_names': fk_names}
 
 
 def alter(stmt, schema):
@@ -147,6 +154,19 @@ def alter(stmt, schema):
             cm = COL_RE.match(re.sub(r'^MODIFY\s+(COLUMN\s+)?', '', part, flags=re.I))
             if cm:
                 table['cols'] = [(c, cm.group(2)) if c == cm.group(1) else (c, t) for c, t in table['cols']]
+        elif upper.startswith('DROP FOREIGN KEY'):
+            named = re.match(r'DROP\s+FOREIGN\s+KEY\s+`?(\w+)`?', part, re.I)
+            if named:
+                column = table.setdefault('fk_names', {}).pop(named.group(1), None)
+                if column:
+                    table['fk'].pop(column, None)
+        elif upper.startswith(('ADD CONSTRAINT', 'ADD FOREIGN KEY')):
+            fm = FK_RE.search(part)
+            if fm:
+                table['fk'][fm.group(1)] = (fm.group(2), fm.group(3))
+                named = re.match(r'ADD\s+CONSTRAINT\s+`?(\w+)`?', part, re.I)
+                if named:
+                    table.setdefault('fk_names', {})[named.group(1)] = fm.group(1)
 
 
 def pretty(ty):
