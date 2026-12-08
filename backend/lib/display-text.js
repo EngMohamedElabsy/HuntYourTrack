@@ -156,6 +156,98 @@ function toPlainText(value) {
 }
 
 /*
+ * Long-form text keeps its shape. A posting body is paragraphs, headings and lists, and the feeds
+ * send it as HTML. toPlainText() collapses every break, which is right for a title, a company or a
+ * location - values a page prints on one line - and wrong for a description, where it turns a
+ * requirements list into one unreadable sentence. toPlainTextBlocks() reads the same two entity
+ * layers and keeps the structure: a block element ends the line, a list item keeps a marker, a <br>
+ * or a table row breaks the line, and runs of blank lines collapse to one so a stray wrapper does
+ * not leave gaps. An inline tag adds nothing, which is what reading HTML does: "word<strong>s</strong>"
+ * is one word.
+ */
+const SINGLE_BREAK_TAGS = new Set(['br', 'tr', 'ul', 'ol', 'dl', 'hr']);
+const CELL_TAGS = new Set(['td', 'th']);
+const BLOCK_TAGS = new Set([
+    'p', 'div', 'section', 'article', 'header', 'footer', 'main', 'aside', 'nav', 'blockquote',
+    'pre', 'table', 'thead', 'tbody', 'tfoot', 'caption', 'dt', 'dd', 'figure', 'figcaption',
+    'form', 'fieldset', 'legend', 'address', 'center', 'details', 'summary', 'body', 'html',
+    'head', 'title',
+    'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+]);
+
+// An element whose content is not text at all: dropped with its body, not just its tags.
+const NON_TEXT_ELEMENTS = /<(script|style|noscript|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
+
+// A tag, with its name, so each one can be replaced by the break it means.
+const NAMED_TAG = /<\/?([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>/g;
+
+function markupToBlocks(value) {
+    return String(value == null ? '' : value)
+        .replace(/<!--[\s\S]*?-->/g, '')
+        .replace(/<![^>]*>/g, '')
+        .replace(NON_TEXT_ELEMENTS, '\n\n')
+        .replace(NAMED_TAG, (match, name) => {
+            const tag = name.toLowerCase();
+            const closing = match.charAt(1) === '/';
+            if (tag === 'br') return '\n';
+            // The marker goes on the line the item starts, so a bullet list stays a list.
+            if (tag === 'li') return closing ? '' : '\n- ';
+            if (CELL_TAGS.has(tag)) return ' ';
+            if (SINGLE_BREAK_TAGS.has(tag)) return '\n';
+            if (BLOCK_TAGS.has(tag)) return '\n\n';
+            return '';
+        });
+}
+
+/*
+ * One line per line, no trailing spaces, and no run of blank lines longer than one. A feed that
+ * wraps every paragraph in two divs, or closes a paragraph it never opened, otherwise leaves gaps
+ * the reader sees as holes in the posting.
+ */
+function collapseLines(value) {
+    const lines = String(value == null ? '' : value)
+        .replace(/\r\n?/g, '\n')
+        .replace(/\u00a0/g, ' ')
+        .replace(/[\u200b\u200c\u200d\ufeff]/g, '')
+        .split('\n')
+        .map((line) => line.replace(/[^\S\n]+/g, ' ').trim());
+    const kept = [];
+    for (const line of lines) {
+        if (!line) {
+            if (kept.length && kept[kept.length - 1] !== '') kept.push('');
+            continue;
+        }
+        kept.push(line);
+    }
+    while (kept.length && kept[kept.length - 1] === '') kept.pop();
+    let text = kept.join('\n');
+    // A marker left alone on its line, because the item's own content starts with a block element
+    // ("<li><p>..."), belongs on the first line of the item. Before another bullet it is a marker
+    // with nothing to mark, and at the end of the text it marks nothing at all.
+    text = text.replace(/^-[ \t]*\n+(?=- )/gm, '');
+    text = text.replace(/^-[ \t]*\n+/gm, '- ');
+    text = text.replace(/^-[ \t]*$/gm, '');
+    // The items of one list stay together: a blank line between two bullets is the feed's own
+    // newline after </li>, not a paragraph break.
+    for (let pass = 0; pass < 3 && /^- .*\n\n- /m.test(text); pass += 1) {
+        text = text.replace(/^(- .*)\n\n(?=- )/gm, '$1\n');
+    }
+    return text;
+}
+
+/*
+ * The plain text a page prints for a posting body: the same two layers off, with the structure the
+ * HTML carried left in it as line breaks.
+ */
+function toPlainTextBlocks(value) {
+    let text = String(value == null ? '' : value);
+    for (let layer = 0; layer < 2; layer += 1) {
+        text = markupToBlocks(decodeEntitiesOnce(text));
+    }
+    return collapseLines(text.replace(TRAILING_TAG_FRAGMENT, ''));
+}
+
+/*
  * Fields whose characters are data, not words: a url is fetched, an id is matched, a date is
  * parsed. An entity in one of these is left alone by the repair and skipped by the guard, and the
  * report names them so the choice is visible rather than silent.
@@ -182,6 +274,8 @@ module.exports = {
   stripMarkup,
   collapseWhitespace,
   toPlainText,
+  toPlainTextBlocks,
+  collapseLines,
   DATA_FIELDS,
   isDataField,
 };
