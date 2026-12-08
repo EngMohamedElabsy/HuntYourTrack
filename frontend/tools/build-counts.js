@@ -55,6 +55,7 @@ const jobStats = (function () {
 const out = {
   generated: new Date().toISOString().slice(0, 10),
   courses: Array.isArray(courses) ? courses.length : 0,
+  guidedProjects: Array.isArray(courses) ? courses.filter((c) => c && c.type === 'Guided Project').length : 0,
   localisations: Array.isArray(arabic) ? arabic.length : 0,
   coursesWithLocalisations: (Array.isArray(courses) ? courses.length : 0) + (Array.isArray(arabic) ? arabic.length : 0),
   providers: Array.isArray(providers) ? providers.length : 0,
