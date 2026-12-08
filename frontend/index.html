@@ -357,7 +357,7 @@
             <div id="hooked-track-panel" class="hooked-track-panel"></div>
         </section>
 
-        <!-- Verified Free Courses -->
+        <!-- Courses -->
         <section class="section-wrapper" id="courses">
             <div class="section-head">
                 <span class="section-badge" data-i18n="coursesBadge">What can I take?</span>
@@ -1262,13 +1262,12 @@
                 const courses = allCourses.slice(0, 20);
 
                 if (courses.length > 0) {
-                    html += `<div style="font-size: 0.78rem; font-weight: 700; color: var(--color-muted-foreground); padding: 0.25rem 0.75rem; text-transform: uppercase;">Free Courses &amp; MOOCs (${totalCourseMatches} matches)</div>`;
+                    html += `<div style="font-size: 0.78rem; font-weight: 700; color: var(--color-muted-foreground); padding: 0.25rem 0.75rem; text-transform: uppercase;">Courses &amp; MOOCs (${totalCourseMatches} matches)</div>`;
                     courses.forEach(c => {
                         html += `
                             <div class="cmd-result-item" onclick="selectCommandCourse('${c.id}')">
                                 <div style="display: flex; align-items: center; gap: 0.75rem;">
-                                    <span class="tag-pill" style="font-size: 0.72rem; padding: 0.2rem 0.5rem; background: rgba(16, 185, 129, 0.14); color: #10B981; font-weight: 700;">FREE</span>
-                                    <div>
+                                                                        <div>
                                         <div style="font-weight: 600; font-size: 0.95rem;">${c.title}</div>
                                         <small style="color: var(--color-muted-foreground); font-size: 0.78rem;">${c.provider} · ${c.platform} · ${c.region || 'Global'}</small>
                                     </div>
