@@ -1,0 +1,196 @@
+import { test, expect, Page } from '@playwright/test';
+
+/* The on-path: the same site served by the backend, in lite mode, with the API turned on
+ * the way docs/run-locally.md says to turn it on (?api=). This is the half that proves
+ * the gating did not break the real flow: a real sign-in, a real save on the account,
+ * and the role guard still doing its job. */
+
+const LITE = 'http://127.0.0.1:4322';
+const DEMO_PASSWORD = 'HuntYourTrack2026!';
+
+/* The switch api-config.js reads: a stored hytApiBase turns the API on for every page in
+ * this browser, which is what ?api= leaves behind on the first visit. Setting it before
+ * the page's own scripts run is the same state a visitor who used ?api= is in. */
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript((base: string) => {
+    try { window.localStorage.setItem('hytApiBase', base); } catch (e) { /* storage blocked */ }
+  }, LITE);
+});
+
+function withApi(path: string): string {
+  return `${LITE}${path}?api=${LITE}`;
+}
+
+async function signIn(page: Page, email: string) {
+  await page.goto(`${LITE}/pages/auth.html`);
+  await page.fill('#login-email', email);
+  await page.fill('#login-password', DEMO_PASSWORD);
+  await page.click('#login-submit-btn');
+}
+
+async function sessionToken(page: Page): Promise<string> {
+  return page.evaluate(() => sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token') || '');
+}
+
+test('the ?api= form turns the API on for the page it is on', async ({ page }) => {
+  await page.goto(`${LITE}/pages/courses.html?api=${LITE}`);
+  expect(await page.evaluate(() => (window as any).HYT_API_CONFIG.useServer)).toBe(true);
+  await expect(page.locator('#hyt-api-notice')).toHaveCount(0);
+  await expect(page.locator('#courses-results-grid .hyt-card-title').first()).toBeVisible();
+});
+
+test('a student signs in and the dashboard is the dashboard', async ({ page }) => {
+  await signIn(page, 'student@huntyourtrack.local');
+  await page.waitForURL(/student\.html/);
+
+  await expect(page.locator('#hyt-api-gate')).toHaveCount(0);
+  await expect(page.locator('#hyt-api-notice')).toHaveCount(0);
+  await expect(page.locator('#student-welcome-heading')).toContainText('Welcome back');
+
+  // A session the server issued: three JWT parts, and /auth/me answers for it.
+  const token = await sessionToken(page);
+  expect(token.split('.')).toHaveLength(3);
+  const email = await page.evaluate(async () => {
+    const base = (window as any).HYT_API_CONFIG.baseUrl;
+    const token = sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token');
+    const res = await fetch(base + '/auth/me', { headers: { Authorization: 'Bearer ' + token } });
+    return (await res.json()).user.email;
+  });
+  expect(email).toBe('student@huntyourtrack.local');
+});
+
+test('saving a course is recorded on the account', async ({ page }) => {
+  await signIn(page, 'student@huntyourtrack.local');
+  await page.waitForURL(/student\.html/);
+  await page.goto(`${LITE}/pages/courses.html`);
+
+  const save = page.locator('#courses-results-grid .hyt-fav-toggle').first();
+  await expect(save).toBeVisible();
+  const id = await save.getAttribute('data-fav-id');
+  expect(id).toBeTruthy();
+  const wasSaved = (await save.getAttribute('class') || '').includes('active');
+
+  const serverSaves = async () => page.evaluate(async () => {
+    const base = (window as any).HYT_API_CONFIG.baseUrl;
+    const token = sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token');
+    const res = await fetch(base + '/saves', { headers: { Authorization: 'Bearer ' + token } });
+    const body = await res.json();
+    return (body.saved || []).map((row: any) => String(row.course_external || row.internship_external || row.job_external || row.id));
+  });
+
+  const before = (await serverSaves()).length;
+  await save.click();
+  await expect(page.locator('#hyt-api-say')).toHaveCount(0);
+  const after = (await serverSaves()).length;
+  // One row on the account more (or one fewer when the card was already saved).
+  expect(after).toBe(wasSaved ? before - 1 : before + 1);
+});
+
+test('a student session is still sent away from the admin console', async ({ page }) => {
+  await signIn(page, 'student@huntyourtrack.local');
+  await page.waitForURL(/student\.html/);
+
+  await page.goto(`${LITE}/pages/admin.html`);
+  await expect(page).toHaveURL(/auth\.html/);
+  await expect(page.locator('#hyt-api-gate')).toHaveCount(0);
+});
+
+test('an admin session opens the console', async ({ page }) => {
+  await signIn(page, 'admin@huntyourtrack.local');
+  await page.waitForURL(/admin\.html/);
+
+  await expect(page).not.toHaveURL(/auth\.html/);
+  await expect(page.locator('#hyt-api-gate')).toHaveCount(0);
+  await expect(page.locator('#hyt-api-notice')).toHaveCount(0);
+});
+
+/* The apply modal has two states and they must never mix: a success the server
+ * confirmed, and a refusal that says nothing was sent. The failure copy used to be
+ * listed in the hand-off next to the success copy, which read as if one state said
+ * both things. These two tests pin each state to its own words. */
+
+async function firstOpportunityId(page: Page): Promise<string> {
+  for (let attempt = 0; attempt < 24; attempt++) {
+    const id = await page.evaluate(() => {
+      const manager: any = (window as any).hytOpportunities;
+      const list = manager && typeof manager.getAll === 'function' ? (manager.getAll() || []) : [];
+      const found = list.find((opp: any) => opp && opp.id);
+      return found ? String(found.id) : '';
+    });
+    if (id) return id;
+    await page.waitForTimeout(250);
+  }
+  return '';
+}
+
+async function openApply(page: Page): Promise<string> {
+  await page.goto(`${LITE}/pages/internships.html`);
+  const id = await firstOpportunityId(page);
+  expect(id).toBeTruthy();
+  await page.evaluate((target: string) => (window as any).openOpportunityApply(target), id);
+  await expect(page.locator('#apply-step-form')).toBeVisible();
+  return id;
+}
+
+test('an application the server recorded says it was recorded', async ({ page }) => {
+  await signIn(page, 'student@huntyourtrack.local');
+  await page.waitForURL(/student\.html/);
+  const id = await openApply(page);
+
+  await page.click('#confirm-apply-btn');
+  await expect(page.locator('#apply-success-title')).toHaveText('Application sent');
+  await expect(page.locator('#apply-success-copy')).toHaveText('The server recorded the application. It is also listed in your student workspace.');
+
+  const stored = await page.evaluate(async () => {
+    const base = (window as any).HYT_API_CONFIG.baseUrl;
+    const token = sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token');
+    const res = await fetch(base + '/applications', { headers: { Authorization: 'Bearer ' + token } });
+    const body = await res.json();
+    return (body.applications || []).map((row: any) => String(row.target_id || row.targetId || ''));
+  });
+  expect(stored).toContain(id);
+});
+
+test('an application the server refused says it was not sent', async ({ page }) => {
+  await signIn(page, 'student@huntyourtrack.local');
+  await page.waitForURL(/student\.html/);
+  await page.route('**/applications', (route) => {
+    if (route.request().method() === 'POST') {
+      return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ success: false, error: 'storage unavailable' }) });
+    }
+    return route.continue();
+  });
+  await openApply(page);
+
+  await page.click('#confirm-apply-btn');
+  await expect(page.locator('#apply-success-title')).toHaveText('The application was not sent');
+  const copy = page.locator('#apply-success-copy');
+  await expect(copy).toContainText('The server did not record it');
+  await expect(copy).toContainText('storage unavailable');
+  await expect(copy).not.toContainText('student workspace');
+  await expect(copy).not.toContainText('Application sent');
+  await expect(page.locator('#apply-step-success')).not.toContainText('recorded the application');
+});
+
+/* The report on a course page is the one place main and this unit met in the same
+ * function: main put the session header on the request, this unit removed the local
+ * copy and the swallowed failure. This proves the merged version reaches the queue
+ * and prints what the server said. */
+test('a course report reaches the server queue and says so', async ({ page }) => {
+  await signIn(page, 'student@huntyourtrack.local');
+  await page.waitForURL(/student\.html/);
+  await page.goto(`${LITE}/pages/courses.html`);
+  await page.waitForSelector('#courses-results-grid .hyt-fav-toggle', { timeout: 20000 });
+  const id = await page.getAttribute('#courses-results-grid .hyt-fav-toggle', 'data-fav-id');
+
+  await page.goto(`${LITE}/pages/details.html?id=${encodeURIComponent(String(id))}&api=${LITE}`);
+  await page.waitForTimeout(800);
+  await page.click('#details-report-btn');
+  await expect(page.locator('#hyt-report-form')).toBeVisible();
+  await expect(page.locator('#hyt-report-form button[type=submit]')).toHaveText('Submit Report');
+
+  await page.fill('#hyt-report-msg', 'The link on this card does not open.');
+  await page.click('#hyt-report-form button[type=submit]');
+  await expect(page.locator('#hyt-report-status')).toHaveText('Report submitted. It is in the admin report queue.');
+  await expect(page.locator('#hyt-report-status')).toHaveCSS('color', 'rgb(16, 185, 129)');
+});

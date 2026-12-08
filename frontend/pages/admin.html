@@ -3,10 +3,11 @@
 <head>
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
     <script src="../js/api-config.js"></script>
+    <script src="../js/api-required.js"></script>
     <script src="../js/api-data.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/server-mode.js"></script>
-    <script src="../js/guard.js" data-allowed-roles="admin"></script>
+    <script src="../js/guard.js" data-allowed-roles="admin" data-surface="The admin console"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#EEF2FF">
@@ -461,6 +462,7 @@
                 </div>
             </div>
             <div class="panel-card">
+                <p id="admin-report-status-note" class="text-muted" role="status" aria-live="polite" style="margin:0 0 .6rem;font-size:.84rem;"></p>
                 <div id="admin-reports-list" style="display:flex;flex-direction:column;gap:0.85rem;"></div>
             </div>
         </section>
@@ -927,6 +929,7 @@
                 `;
             }).join('');
             window.__lastCatalogItems = items;
+            adminLocalOnlyNote('admin-catalog-tbody', 'Flag, Remove and Restore on this table are kept in this browser only: the API has no endpoint for those decisions, so the server is not changed.');
             const blockCount = document.getElementById('admin-catalog-block-count');
             if (blockCount && !window.__hytCatalogSynced) {
                 // the cache is still filling: a count taken now is a count of half the catalogue
@@ -1460,6 +1463,9 @@
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
+            // Without the API there is no admin session to resolve: the guard has already
+            // put the one sentence on the page, so nothing below runs.
+            if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.blocked()) return;
             const initialHash = window.location.hash;
             window.HYT_SHARED_SHELL.mount({
                 role: 'admin',
@@ -1629,7 +1635,10 @@
             const ovr = JSON.parse(localStorage.getItem(PROV_OVR_KEY) || '{}');
             ovr[provId] = p.status;
             localStorage.setItem(PROV_OVR_KEY, JSON.stringify(ovr));
-            fetch(`${window.HYT_API_BASE || '/api/v1'}/providers/${encodeURIComponent(provId)}/status`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: p.status }) }).catch(() => {});
+            if (window.HYT_SERVER && window.HYT_SERVER.on()) {
+                window.HYT_SERVER.request('PATCH', '/providers/' + encodeURIComponent(provId) + '/status', { status: p.status })
+                    .catch(() => { if (window.HYT_API_REQUIRED) window.HYT_API_REQUIRED.say('Saving the provider status'); });
+            }
             renderAdminProvidersTable();
         }
 
@@ -1638,7 +1647,10 @@
             ovr[provId] = 'removed';
             localStorage.setItem(PROV_OVR_KEY, JSON.stringify(ovr));
             _adminProviders = _adminProviders.filter(x => x.id !== provId);
-            fetch(`${window.HYT_API_BASE || '/api/v1'}/providers/${encodeURIComponent(provId)}`, { method: 'DELETE' }).catch(() => {});
+            if (window.HYT_SERVER && window.HYT_SERVER.on()) {
+                window.HYT_SERVER.request('DELETE', '/providers/' + encodeURIComponent(provId))
+                    .catch(() => { if (window.HYT_API_REQUIRED) window.HYT_API_REQUIRED.say('Removing the provider'); });
+            }
             renderAdminProvidersTable();
         }
 
@@ -1717,6 +1729,7 @@
         function renderAdminProviderDirectory() {
             const root = document.getElementById('admin-providers-table');
             if (!root) return;
+            adminLocalOnlyNote('admin-providers-table', 'Flag, Remove and Restore on this table are kept in this browser only: the API has no endpoint for those decisions, so the server is not changed.');
             const q = (document.getElementById('admin-provider-search') || document.getElementById('admin-provider-q') || {}).value || '';
             const type = (document.getElementById('admin-provider-type') || {}).value || 'all';
             loadAdminData().then((d) => {
@@ -1841,9 +1854,29 @@
             localStorage.removeItem('hyt_admin_hidden_courses_v1');
             renderAdminCourseDirectory();
         }
+        /* Flag / Remove / Restore on these tables is kept in this browser. The API has no
+           endpoint that takes a course title, a catalogue id or a provider slug for those
+           decisions (POST /moderation/:id/decision needs a queue item), so nothing here is
+           sent to the server, and the line below says so instead of implying it was. */
+        function adminLocalOnlyNote(hostId, text) {
+            const host = document.getElementById(hostId);
+            if (!host) return;
+            const id = hostId + '-local-note';
+            const existing = document.getElementById(id);
+            if (existing) { existing.textContent = text; return; }
+            const p = document.createElement('p');
+            p.id = id;
+            p.className = 'hyt-api-local-note';
+            p.style.cssText = 'margin:.55rem 0 0;font-size:.82rem;line-height:1.5;color:#b45309;';
+            p.textContent = text;
+            const anchor = host.closest('.hyt-table-wrap, .table-responsive') || host;
+            anchor.parentNode.insertBefore(p, anchor.nextSibling);
+        }
+
         function renderAdminCourseDirectory() {
             const root = document.getElementById('admin-courses-table');
             if (!root) return;
+            adminLocalOnlyNote('admin-courses-table', 'Flag, Remove and Restore on this table are kept in this browser only: the API has no endpoint for those decisions, so the server is not changed.');
             const q = (document.getElementById('admin-course-q') || {}).value || '';
             const src = (document.getElementById('admin-course-source') || {}).value || 'all';
             loadAdminData().then((d) => {
@@ -2107,13 +2140,30 @@
             alert(url ? `Link check queued for: ${url}` : 'No external URL attached to this record.');
         }
 
+        /* The report list itself is kept in this browser. The status change goes to the
+           API as well, with the session token, and a refusal is printed instead of being
+           swallowed: a 401 used to leave the row looking decided. */
         function updateReportStatus(repId, status) {
             const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
             const r = reports.find(x => x.id === repId);
             if (r) r.status = status;
             localStorage.setItem('hyt_course_reports_v1', JSON.stringify(reports));
-            fetch(`${window.HYT_API_BASE || '/api/v1'}/reports/${encodeURIComponent(repId)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) }).catch(() => {});
             renderAdminReports();
+
+            const note = document.getElementById('admin-report-status-note');
+            const say = (text, colour) => {
+                if (!note) return;
+                note.textContent = text;
+                note.style.color = colour;
+            };
+            if (!(window.HYT_SERVER && window.HYT_SERVER.on())) {
+                say('This report list is kept in this browser: with no API running, nothing was sent to the server.', '#b45309');
+                return;
+            }
+            say('Sending the status change to the server...', '#0284C7');
+            window.HYT_SERVER.request('PATCH', '/reports/' + encodeURIComponent(repId), { status })
+                .then(() => say('The server recorded that status change.', '#059669'))
+                .catch((err) => say('The server did not record that status change: ' + String((err && err.message) || err), '#dc2626'));
         }
 
         function removeReportedCourse(repId, courseId) {
@@ -2146,7 +2196,6 @@
             renderAdminSupportChats();
         }
     </script>
-    <script src="../js/demo-seed.js"></script>
     <script>
     function saveDockLabelPref(on) {
         try { localStorage.setItem('hyt_dock_labels', on ? '1' : '0'); } catch (e) {}

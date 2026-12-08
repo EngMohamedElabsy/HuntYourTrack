@@ -186,6 +186,20 @@ const ROLE_ALLOWED_PAGES = {
 };
 let authRequestInFlight = false;
 
+function apiIsOff() {
+    if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.off === 'function') {
+        return window.HYT_API_REQUIRED.off();
+    }
+    return !(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer);
+}
+
+function apiOffMessage(what) {
+    if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.message === 'function') {
+        return window.HYT_API_REQUIRED.message(what);
+    }
+    return what + ' needs the API: this is the static preview, with no server behind it.';
+}
+
 function setAuthStatus(message, state) {
     const status = document.getElementById('auth-status');
     if (!status) return;
@@ -269,6 +283,13 @@ async function handleLoginSubmit(e) {
         return;
     }
 
+    if (apiIsOff()) {
+        const offMessage = apiOffMessage('Signing in');
+        setAuthStatus(offMessage, 'error');
+        showToast(offMessage, 'danger');
+        return;
+    }
+
     const api = window.HYT_API;
     if (!api) {
         const unavailableMessage = 'Authentication service is unavailable. Please reload the page.';
@@ -342,6 +363,13 @@ async function handleSignupSubmit(e) {
         return;
     }
 
+    if (apiIsOff()) {
+        const offMessage = apiOffMessage('Creating an account');
+        setAuthStatus(offMessage, 'error');
+        showToast(offMessage, 'danger');
+        return;
+    }
+
     const api = window.HYT_API;
     if (!api) {
         const unavailableMessage = 'Authentication service is unavailable. Please reload the page.';
@@ -371,16 +399,6 @@ async function handleSignupSubmit(e) {
     }
 }
 window.handleSignupSubmit = handleSignupSubmit;
-
-function handleDemoSession(role) {
-    const api = window.HYT_API;
-    if (!api || typeof api.startDemoSession !== 'function') return;
-    const user = api.startDemoSession(role);
-    setAuthStatus(`Launching Demo ${user.role} workspace...`, 'success');
-    showToast(`Signed in as Demo ${user.role}.`, 'success');
-    setTimeout(() => redirectAfterAuth(user.role), 250);
-}
-window.handleDemoSession = handleDemoSession;
 
 function showToast(message, type = 'info') {
     const container = document.getElementById('toast-container');
@@ -416,6 +434,13 @@ window.addEventListener('hyt:langChanged', () => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Without the API this page has nothing to do: it is where a session would be
+    // created, and it will not create one. Say what it needs and stop.
+    if (apiIsOff()) {
+        if (window.HYT_API_REQUIRED) window.HYT_API_REQUIRED.gate('Signing in');
+        return;
+    }
+
     renderSavedEmailsPicker();
     const facultySelect = document.getElementById('signup-faculty');
     if (facultySelect) {

@@ -1,8 +1,14 @@
 /**
  * HuntYourTrack — Shared Route Guard (US35)
  * Usage: <script src="../js/api.js"></script>
- *        <script src="../js/guard.js" data-allowed-roles="student"></script>
+ *        <script src="../js/guard.js" data-allowed-roles="student"
+ *                data-surface="The student dashboard"></script>
  * Resolves the session with /auth/me before revealing the page.
+ *
+ * With the API off there is nothing to resolve: the page is an account surface and the
+ * site is the static preview, so the guard shows what the page needs (api-required.js)
+ * instead of revealing a portal with no account behind it. It never trusts a locally
+ * stored role, because nothing local is a session.
  */
 
 (function () {
@@ -44,8 +50,26 @@
         window.location.replace(`auth.html?${params.toString()}`);
     }
 
+    const surfaceName = (script && script.getAttribute('data-surface')) || 'This page';
+
+    function apiIsOff() {
+        if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.off === 'function') {
+            return window.HYT_API_REQUIRED.off();
+        }
+        return !(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer);
+    }
+
     async function enforceGuard() {
         const api = window.HYT_API;
+
+        // No API: there is no account to resolve. Say what this page needs instead of
+        // showing it empty, or bouncing to a sign-in form that cannot sign anyone in.
+        if (apiIsOff()) {
+            revealPage();
+            if (window.HYT_API_REQUIRED) window.HYT_API_REQUIRED.gate(surfaceName);
+            return null;
+        }
+
         if (!api || typeof api.me !== 'function' || !api.getToken()) {
             redirectToAuth('login_required');
             return null;
@@ -64,18 +88,11 @@
                 })
             ]);
         } catch (err) {
-            const status = err && err.status;
-            if (status === 401) { redirectToAuth('session_expired'); return null; }
-            // The API is unreachable, not refusing us: he demos from a laptop with no backend.
-            // Trust the session the demo sign-in stored locally rather than bouncing to the door.
-            const local = (typeof api.getSessionUser === 'function') ? api.getSessionUser() : null;
-            const localRole = local && local.role ? String(local.role).toLowerCase() : '';
-            if (local && allowedRoles.includes(localRole)) {
-                user = local;
-            } else {
-                redirectToAuth('auth_unavailable');
-                return null;
-            }
+            // The session cannot be verified, so it is not a session. A role read out of
+            // local storage would be a page shown to nobody's account.
+            if (err && err.status === 401) { redirectToAuth('session_expired'); return null; }
+            redirectToAuth('auth_unavailable');
+            return null;
         }
 
         const role = user && user.role ? String(user.role).toLowerCase() : '';

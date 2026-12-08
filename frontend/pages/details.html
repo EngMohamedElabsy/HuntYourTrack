@@ -10,8 +10,11 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/landing.css">
     <link rel="stylesheet" href="../css/screens.css">
+  <script src="../js/api-config.js"></script>
 </head>
 <body class="gd-mesh-bg">
+ <script src="../js/api-required.js"></script>
+ <script>window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.notice('Saving an item, applying to an internship or reporting a course');</script>
     <nav class="landing-nav" id="main-nav">
         <div class="nav-container">
             <a href="../index.html" class="brand-wrapper" aria-label="HuntYourTrack Home">
@@ -97,9 +100,9 @@
         </a>
     </nav>
 
-    <script src="../js/api-config.js"></script>
     <script src="../js/api-data.js"></script>
     <script src="../js/api.js"></script>
+    <script src="../js/server-mode.js"></script>
     <script src="../js/logo-form.js"></script>
     <script src="../js/i18n.js"></script>
     <script src="../js/opportunities.js"></script>
@@ -479,6 +482,12 @@
         }
 
         function openReportIssueModal(type, id, title, url) {
+            // A report goes to the server's report queue. With no API there is nothing to
+            // send it to, so say that here instead of bouncing to a sign-in page.
+            if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.off()) {
+                window.HYT_API_REQUIRED.say('Reporting a course');
+                return;
+            }
             const user = window.HYT_CATALOG && window.HYT_CATALOG.getCurrentUser ? window.HYT_CATALOG.getCurrentUser() : null;
             if (!user) {
                 window.location.href = `auth.html?error=login_required&redirect=${encodeURIComponent('details.html' + window.location.search)}`;
@@ -508,7 +517,7 @@
                     <div id="hyt-report-status" style="font-size:0.82rem;color:#10b981;font-weight:600;"></div>
                     <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
                         <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('hyt-report-modal').close()">Cancel</button>
-                        <button type="submit" class="btn btn-primary btn-sm">Submit Report &amp; Open Chat</button>
+                        <button type="submit" class="btn btn-primary btn-sm">Submit Report</button>
                     </div>
                 </form>
             `;
@@ -518,49 +527,24 @@
                 e.preventDefault();
                 const reason = document.getElementById('hyt-report-reason').value;
                 const message = document.getElementById('hyt-report-msg').value.trim();
-                const report = {
-                    id: 'rep-' + Date.now(),
-                    itemType: type,
-                    courseId: id,
-                    courseTitle: title,
-                    courseUrl: url,
-                    reason,
-                    message,
-                    userEmail: user.email,
-                    userName: user.name || user.email,
-                    userRole: user.role || 'student',
-                    status: 'open',
-                    createdAt: new Date().toISOString()
-                };
-                try {
-                    const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
-                    reports.unshift(report);
-                    localStorage.setItem('hyt_course_reports_v1', JSON.stringify(reports));
-                    if (window.HYT_MESSAGES && window.HYT_MESSAGES.create) {
-                        window.HYT_MESSAGES.create({
-                            subject: 'Report: ' + title,
-                            role: user.role || 'student',
-                            name: user.name || user.email,
-                            email: user.email,
-                            courseTitle: title,
-                            body: `[${reason}] ${message}`
-                        });
-                    }
-                } catch {}
+                // The report is recorded by the server's report queue, and
+                // HYT_API.reportContent sends the session token with it. Nothing is written
+                // to this browser, and a refusal is printed instead of being swallowed.
+                const entityType = (type === 'internship' || type === 'job' || type === 'provider') ? type : 'course';
+                const st = document.getElementById('hyt-report-status');
                 const sent = await window.HYT_API.reportContent({
-                    entityType: 'course',
+                    entityType: entityType,
                     entityId: id,
                     reason,
                     details: message
                 });
-                const st = document.getElementById('hyt-report-status');
                 if (st) {
+                    st.style.color = sent.ok ? '#10b981' : '#dc2626';
                     st.textContent = sent.ok
-                        ? 'Report submitted! Support thread opened with Admin.'
-                        : (sent.message || 'The report could not be sent to the server.');
-                    st.style.color = sent.ok ? '#10b981' : '#DC2626';
+                        ? 'Report submitted. It is in the admin report queue.'
+                        : 'The server did not record the report: ' + (sent.message || 'the server did not answer');
                 }
-                setTimeout(() => dlg.close(), 700);
+                if (sent.ok) setTimeout(() => dlg.close(), 900);
             });
         }
 
@@ -575,6 +559,8 @@
         function handleDetailsFav(type, id, btn) {
             if (!window.HYT_CATALOG) return;
             const added = window.HYT_CATALOG.toggleFavorite(type, id);
+            // null: no API, nothing was saved, and the page already said why
+            if (added === null) return;
             btn.textContent = added ? 'Saved in Favorites ✓' : 'Save to Favorites';
             btn.classList.toggle('btn-accent', added);
             btn.classList.toggle('btn-secondary', !added);
