@@ -998,6 +998,28 @@
   transition: none;
 }
 
+/* While a card is in the hand it is translated, not turned: no rotation, no opacity change and no
+   backdrop effect, so it cannot read as a cut-out. It animates only on the way back. */
+.hyt-3d-card.is-dragging {
+  transition: none;
+  cursor: grabbing;
+  z-index: 6;
+  opacity: 1;
+}
+.hyt-3d-card.is-dragging .hyt-3d-face,
+.hyt-3d-card.is-dragging .hyt-3d-inner {
+  opacity: 1;
+  filter: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.hyt-3d-card.is-returning {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hyt-3d-card.is-returning { transition: none; }
+}
+
 .hyt-3d-face {
   width: 100%;
   height: 100%;
