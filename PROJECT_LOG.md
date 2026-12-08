@@ -137,6 +137,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US108 | A horizontal swipe turns a card over in its own slot instead of dragging it across the row, through the same flip the Details control uses; the swipe and the button were both driven on the deployed page and the card's position in the row never moved | `feat/us108-swipe-flip` | 2026-12-08 16:40 |
 | US110 | No sheet behind a card while it turns: the flip shell no longer paints the card's gloss or its depth shadow, so at 90 degrees of the turn the card's slot shows only the page background in both themes, and the gloss and shadow ride on the two faces instead | `feat/us110-flip-sheet` | 2026-12-08 16:39 |
 | US111 | The card turns with the pointer while it is held: the travel across the card's own width is the turn, applied on every move with no transition, and the release settles past halfway or back, animated only on that last move; the card still never leaves its slot | `feat/us111-drag-turn` | 2026-12-08 16:51 |
+| US112 | The turn goes the other way round: the edge the hand is holding comes toward the viewer, inverted symmetrically for a rightward drag, with the travel-to-angle mapping, the halfway threshold, the settle and the no-translate behaviour unchanged | `feat/us112-turn-out` | 2026-12-08 16:59 |
 
 ## How it is served
 
