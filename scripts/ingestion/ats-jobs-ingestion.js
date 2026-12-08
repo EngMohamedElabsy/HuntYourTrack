@@ -21,7 +21,7 @@
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
-const { toPlainTextBlocks } = require('../../backend/lib/display-text.js');
+const { toPlainText, toPlainTextBlocks } = require('../../backend/lib/display-text.js');
 
 const ROOT_DIR = path.join(__dirname, '..', '..');
 const OUT_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'jobs-live.json');
@@ -457,6 +457,33 @@ function clip(value, max) {
     return (space > max * 0.6 ? cut.slice(0, space) : cut).trim();
 }
 
+/*
+ * The board's own word for the department, industry or experience level.
+ *
+ * A board writes this in its own vocabulary and the page prints it as a fact, so nothing here
+ * invents a category: the value is the board's string, cleaned the way any display text is. The one
+ * change is a code ("entry_level", "internet"), which becomes words because a reader cannot read a
+ * code and substituting a different word would be ours rather than the board's.
+ */
+const CATEGORY_ACRONYMS = new Set([
+    'it', 'hr', 'qa', 'pr', 'ux', 'ui', 'ai', 'ml', 'bi', 'erp', 'crm', 'pm', 'cad', 'gis',
+    'hse', 'qhse', 'eod', 'itp', 'av', 'dp', 'seo', 'b2b', 'b2c',
+]);
+
+function categoryLabel(value) {
+    const first = Array.isArray(value) ? value.find((item) => item) : value;
+    const named = first && typeof first === 'object' ? (first.name || first.label || '') : first;
+    const text = toPlainText(named);
+    if (!text) return '';
+    // a code, not a phrase: "entry_level", "internet", "marketing_pr"
+    if (!/^[a-z0-9_]+$/.test(text)) return text;
+    const words = text.replace(/_/g, ' ').trim()
+        .split(' ')
+        .map((word) => (CATEGORY_ACRONYMS.has(word) ? word.toUpperCase() : word))
+        .join(' ');
+    return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 function makeRow(fields) {
     // A board that publishes a posting in more than one field hands the blocks in as parts, and the
     // join keeps them apart with a blank line so the details page can print them as paragraphs.
@@ -480,6 +507,10 @@ function makeRow(fields) {
         apply_url: fields.apply_url,
         source: fields.source,
         country,
+        // the board's own categories, printed as facts and never as skills: see categoryLabel
+        department: categoryLabel(fields.department),
+        industry: categoryLabel(fields.industry),
+        experience_level: categoryLabel(fields.experience_level),
         remote: remoteFromFeed(fields.remote, fields.location),
         landed_url: fields.landed_url || fields.apply_url,
         // The wording is a contract, not a message: backend/lite/store.js and the health route count
@@ -507,6 +538,8 @@ const TO_ROW = {
         apply_url: job.absolute_url,
         landed_url: job.absolute_url,
         posted_date: job.updated_at || job.first_published,
+        // departments comes with content=true, in the same payload the body arrives in
+        department: job.departments,
         source: 'greenhouse',
     }),
 
@@ -532,6 +565,9 @@ const TO_ROW = {
             apply_url: job.hostedUrl,
             landed_url: job.hostedUrl,
             posted_date: job.createdAt,
+            // the department is the board's own word for the department; a board that leaves it
+            // empty still names a team, and a team is closer to a department than an empty fact
+            department: categories.department || categories.team,
             source: 'lever',
         });
     },
@@ -549,6 +585,7 @@ const TO_ROW = {
             apply_url: job.jobUrl,
             landed_url: job.jobUrl,
             posted_date: job.publishedAt || job.updatedAt,
+            department: job.department || job.team,
             remote: job.isRemote,
             source: 'ashby',
         });
@@ -565,6 +602,9 @@ const TO_ROW = {
         apply_url: job.url || job.application_url,
         landed_url: job.url,
         posted_date: job.published_on || job.created_at,
+        department: job.department,
+        industry: job.industry,
+        experience_level: job.experience,
         remote: job.telecommuting,
         country: countryFromCode(job.country) || countryFromText(job.country),
         source: 'workable',
@@ -596,6 +636,11 @@ const TO_ROW = {
             apply_url: pageUrl,
             landed_url: pageUrl,
             posted_date: job.releasedDate,
+            // the board's function ("Engineering") says more to a reader than its department
+            // ("Services"), so the function is the department fact and the department is the fallback
+            department: (job.function && job.function.label) || (job.department && job.department.label),
+            industry: job.industry && job.industry.label,
+            experience_level: job.experienceLevel && job.experienceLevel.label,
             remote: loc.remote,
             country: countryFromCode(loc.country) || countryFromText(loc.country),
             source: 'smartrecruiters',
@@ -618,6 +663,9 @@ const TO_ROW = {
             apply_url: job.careers_url || job.url,
             landed_url: job.careers_url,
             posted_date: job.published_at,
+            department: job.department,
+            industry: job.category_code,
+            experience_level: job.experience_code,
             remote: job.remote,
             country: countryFromCode(job.country_code),
             source: 'recruitee',
@@ -636,6 +684,7 @@ const TO_ROW = {
         apply_url: job.job_path ? `https://www.amazon.jobs${job.job_path}` : '',
         landed_url: job.job_path ? `https://www.amazon.jobs${job.job_path}` : '',
         posted_date: job.posted_date,
+        department: job.job_category || job.job_family,
         country: countryFromText(job.location),
         source: 'amazon',
     }),
@@ -1014,6 +1063,7 @@ module.exports = {
     isoDate,
     stripHtml,
     displaySkill,
+    categoryLabel,
     loadKeywords,
     buildMeta,
     mergeRows,
