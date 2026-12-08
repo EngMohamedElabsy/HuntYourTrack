@@ -73,8 +73,11 @@ The deployed Pages site is static files only. To point a page at a backend somew
 [docs/run-locally.md](docs/run-locally.md) covers the free ways to stand that backend up.
 
 Demo accounts (lite mode creates them on first run, `npm run seed` creates them in full mode):
-`student@huntyourtrack.local`, `employer@huntyourtrack.local`, `admin@huntyourtrack.local`, all with
-the password `HuntYourTrack2026!`. `npm run create-admin` makes a real administrator under any address.
+`student@huntyourtrack.local` and `employer@huntyourtrack.local`, both with the password
+`HuntYourTrack2026!`. They are demo rows with a known password, not real users. No administrator is
+created by default: seeding one needs `SEED_DEMO_ADMIN=true` and `ADMIN_PASSWORD`, because the demo
+password is published in this repository. `npm run create-admin` makes a real administrator under any
+address.
 
 ## What the data pipeline does
 
