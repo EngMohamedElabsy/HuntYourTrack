@@ -327,6 +327,20 @@ function remoteFromFeed(value, locationText) {
 // the record carries none, so a stub is blanked here rather than shipped as the employer's words.
 const MIN_DESCRIPTION_CHARS = 40;
 
+// jobs.location is VARCHAR(1000) after migration 012. A feed that sends more than that is cut at a
+// word boundary here, because the seed inserts the jobs in one batch and one over-long value used
+// to lose the whole batch (ER_DATA_TOO_LONG). An ordinary multi-city string, like Anduril's 331
+// characters, is kept whole.
+const MAX_LOCATION_CHARS = 1000;
+
+function clip(value, max) {
+    const text = String(value == null ? '' : value).trim();
+    if (text.length <= max) return text;
+    const cut = text.slice(0, max);
+    const space = cut.lastIndexOf(' ');
+    return (space > max * 0.6 ? cut.slice(0, space) : cut).trim();
+}
+
 function makeRow(fields) {
     // A board that publishes a posting in more than one field hands the blocks in as parts, and the
     // join keeps them apart with a blank line so the details page can print them as paragraphs.
@@ -341,7 +355,7 @@ function makeRow(fields) {
     return {
         title: String(fields.title || '').trim(),
         company: String(fields.company || '').trim(),
-        location: String(fields.location || '').trim(),
+        location: clip(fields.location, MAX_LOCATION_CHARS),
         employment_type: String(fields.employment_type || '').trim(),
         salary_range: fields.salary_range || salaryFromText(description),
         posted_date: isoDate(fields.posted_date),
@@ -814,6 +828,7 @@ module.exports = {
     makeRow,
     TO_ROW,
     joinSections,
+    MAX_LOCATION_CHARS,
     skillsFromText,
     salaryFromText,
     countryFromText,

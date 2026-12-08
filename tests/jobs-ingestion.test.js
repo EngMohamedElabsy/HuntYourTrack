@@ -16,9 +16,12 @@ const {
   TO_ROW,
   joinSections,
   makeRow,
+  MAX_LOCATION_CHARS,
   loadKeywords,
   skillsFromText,
 } = require('../scripts/ingestion/ats-jobs-ingestion');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const board = { source: 'greenhouse', company: 'Example Co', slug: 'example' };
 loadKeywords();
@@ -198,6 +201,38 @@ test('makeRow keeps a long description whole and still blanks a stub', () => {
 test('a posting that names no skill gets no skills', () => {
   assert.deepStrictEqual(skillsFromText('We are a friendly team that answers the phone.'), []);
   assert.ok(skillsFromText('You will run Terraform and Kubernetes in production.').includes('Terraform'));
+});
+
+test('a multi-city location is kept whole and an unreasonable one is cut, never left to break the insert', () => {
+  // Anduril's real string is 331 characters; this one is the same shape and length.
+  const multiCity = Array.from({ length: 10 }, () => 'Atlanta, Georgia, United States').join('; ');
+  assert.ok(multiCity.length > 300 && multiCity.length < MAX_LOCATION_CHARS);
+  const kept = makeRow({ title: 'Engineer', company: 'Example Co', location: multiCity, apply_url: 'https://example.com/1' });
+  assert.strictEqual(kept.location, multiCity, 'an ordinary multi-city location reaches the row whole');
+
+  const absurd = Array.from({ length: 200 }, (_, i) => `City ${i}`).join(', ');
+  const clipped = makeRow({ title: 'Engineer', company: 'Example Co', location: absurd, apply_url: 'https://example.com/1' });
+  assert.ok(clipped.location.length <= MAX_LOCATION_CHARS, 'the row never carries more than the column holds');
+  assert.ok(absurd.startsWith(clipped.location), 'nothing is invented to fill the space, and the cut is a prefix of what the feed sent');
+  assert.ok(clipped.location.length > MAX_LOCATION_CHARS * 0.6, 'the cut keeps as much as it can rather than falling back to the start');
+});
+
+test('the schema widens jobs.location to what the collector may send', () => {
+  // One over-long value used to lose the whole jobs step of the seed (ER_DATA_TOO_LONG), so the
+  // column and the collector's own cap have to agree. This reads the migrations rather than a
+  // live database, so it runs in CI without one.
+  const dir = path.join(__dirname, '..', 'database', 'sql', 'core');
+  let width = 300; // the value in 001_schema.sql
+  for (const file of fs.readdirSync(dir).sort()) {
+    const sql = fs.readFileSync(path.join(dir, file), 'utf8');
+    for (const match of sql.matchAll(/ALTER TABLE\s+jobs\s+MODIFY COLUMN\s+location\s+VARCHAR\((\d+)\)/gi)) {
+      width = Math.max(width, Number(match[1]));
+    }
+  }
+  assert.ok(
+    width >= MAX_LOCATION_CHARS,
+    `jobs.location is VARCHAR(${width}) after the migrations, and the collector may send up to ${MAX_LOCATION_CHARS} characters`,
+  );
 });
 
 test('every board the collector reads has a row mapper', () => {
