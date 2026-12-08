@@ -39,7 +39,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { buildBoardIndex, slugForBoard } = require('./board-ref');
+const { buildBoardIndex, slugForBoard, uniqueBoardRows, reconcileBoards } = require('./board-ref');
 const env = require('../config/env');
 const { queryAll } = require('../db/mysql');
 
@@ -71,6 +71,28 @@ function readCoverage() {
   return doc.providers || {};
 }
 
+/**
+ * The ingest's own verdict per board, from the file it writes (jobs-live.json meta.boards): ok,
+ * empty, suspect-ref, gone or error. The registry carries it rather than guessing from a status,
+ * so a board that reads nothing and a ref that is wrong stay different facts in the table.
+ */
+function readBoardStates() {
+  const file = path.join(env.dataDir, 'jobs-live.json');
+  const states = new Map();
+  if (!fs.existsSync(file)) return states;
+  try {
+    const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const boards = doc && doc.meta && Array.isArray(doc.meta.boards) ? doc.meta.boards : [];
+    for (const board of boards) {
+      if (!board || !board.source || !board.state) continue;
+      states.set(`${board.source}|${String(board.company || '').trim()}`, board.state);
+    }
+  } catch (err) {
+    // the file is a second opinion, not a source of truth: without it the row simply has no state
+  }
+  return states;
+}
+
 /** the coverage verdict, mapped onto the table's vocabulary; null when there is no entry */
 function connectorTypeOf(entry) {
   if (!entry || !entry.source) return null;
@@ -95,6 +117,7 @@ function unknownReason(provider, hasCoverageEntry) {
 async function buildInventory() {
   const providers = await queryAll('SELECT id, slug, name, has_courses, site_reachable FROM providers ORDER BY id');
   const coverage = readCoverage();
+  const boardStates = readBoardStates();
   const boardRows = await queryAll(
     `SELECT source, company, COUNT(*) AS postings FROM jobs
       WHERE source IN (${BOARD_SOURCES.map(() => '?').join(',')}) AND company IS NOT NULL AND company <> ''
@@ -199,6 +222,8 @@ async function buildInventory() {
       config.board = board.slug;
       config.board_label = board.company;
       config.postings = board.postings;
+      const state = boardStates.get(`${board.source}|${String(board.company || '').trim()}`);
+      if (state) config.board_state = state;
     }
     if (entry) {
       config.coverage = entry.source || null; // the coverage file's own word: provider-site
@@ -252,7 +277,14 @@ async function buildInventory() {
       ats_name: board.source,
       board_ref: board.slug,
       secret_ref: null,
-      config: { board: board.slug, board_label: board.company, postings: board.postings },
+      config: {
+        board: board.slug,
+        board_label: board.company,
+        postings: board.postings,
+        ...(boardStates.get(`${board.source}|${String(board.company || '').trim()}`)
+          ? { board_state: boardStates.get(`${board.source}|${String(board.company || '').trim()}`) }
+          : {}),
+      },
       unknown_reason: null,
     });
     summary.boards += 1;
@@ -272,14 +304,22 @@ async function buildInventory() {
 }
 
 async function seedProviderConnectors() {
-  const { rows, summary } = await buildInventory();
+  const inventory = await buildInventory();
+  // A board is identified by its employer, not by the address it answers on: the unique key is
+  // (ats_name, employer_name) since 015_connector_board_identity.sql, so a slug change updates the
+  // row it belongs to instead of creating a second one for the same board.
+  const { rows, duplicates } = uniqueBoardRows(inventory.rows);
+  const summary = { ...inventory.summary, boardsDuplicateIdentity: duplicates.length };
   if (!rows.length) return summary;
 
   const columns = ['provider_id', 'connector_type', 'employer_name', 'ats_name', 'board_ref', 'secret_ref', 'config', 'unknown_reason'];
   const placeholders = `(${columns.map(() => '?').join(',')})`;
   // enabled and the health columns are deliberately absent from the update list: the inventory
   // refresh describes the source, it does not overwrite what a check found
-  const updates = ['connector_type=VALUES(connector_type)', 'employer_name=VALUES(employer_name)',
+  // provider_id is in the update list because it is part of the inventory's answer, not a health
+  // column: a board whose employer becomes a provider (or stops being one) must follow, and the
+  // row is the same board either way now that the employer is its identity.
+  const updates = ['provider_id=VALUES(provider_id)', 'connector_type=VALUES(connector_type)', 'employer_name=VALUES(employer_name)',
     'ats_name=VALUES(ats_name)', 'board_ref=VALUES(board_ref)', 'secret_ref=VALUES(secret_ref)',
     'config=VALUES(config)', 'unknown_reason=VALUES(unknown_reason)'].join(',');
   const CHUNK = 400;
@@ -296,6 +336,29 @@ async function seedProviderConnectors() {
       row.config === null ? null : JSON.stringify(row.config),
       row.unknown_reason,
     ]));
+  }
+
+  // The reconcile: what this run produced is the set, and a board row for one of these sources that
+  // is not in it is gone from the inventory. Scoped to the sources this run read, so a hand-added
+  // row or a source the run did not cover is not the seed's to remove. A row with recorded runs is
+  // retired (enabled = 0) rather than deleted, because provider_connector_runs cascades and the
+  // board's check history is worth more than the row count.
+  const sources = [...new Set(rows.filter((row) => row.ats_name).map((row) => row.ats_name))];
+  if (sources.length) {
+    const held = await queryAll(
+      `SELECT c.id, c.ats_name, c.employer_name, c.board_ref, c.enabled, c.last_checked_at,
+              (SELECT COUNT(*) FROM provider_connector_runs r WHERE r.connector_id = c.id) AS runs
+         FROM provider_connectors c
+        WHERE c.ats_name IN (${sources.map(() => '?').join(',')})`,
+      sources
+    );
+    const { remove, retire } = reconcileBoards(held, rows);
+    for (const row of remove) await queryAll('DELETE FROM provider_connectors WHERE id = ?', [row.id]);
+    for (const row of retire) await queryAll('UPDATE provider_connectors SET enabled = 0 WHERE id = ?', [row.id]);
+    summary.connectorsRemoved = remove.length;
+    summary.connectorsRetired = retire.length;
+    summary.connectorsRemovedRows = remove.map((row) => `${row.ats_name}:${row.employer_name} (${row.board_ref})`);
+    summary.connectorsRetiredRows = retire.map((row) => `${row.ats_name}:${row.employer_name} (${row.board_ref})`);
   }
   return summary;
 }

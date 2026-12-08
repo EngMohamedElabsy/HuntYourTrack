@@ -16,7 +16,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 const { BOARDS } = require('../scripts/ingestion/ats-jobs-ingestion.js');
-const { buildBoardIndex, slugForBoard, isSlugShaped } = require('../backend/seed/board-ref');
+const { buildBoardIndex, slugForBoard, isSlugShaped, uniqueBoardRows, reconcileBoards } = require('../backend/seed/board-ref');
 
 const index = buildBoardIndex(BOARDS);
 const ROOT = path.join(__dirname, '..');
@@ -87,4 +87,71 @@ test('no board in the ingest list ships its label as a ref', () => {
         assert.strictEqual(labels.has(String(row.board_ref).trim()), false,
             `${row.provider}: board_ref ${JSON.stringify(row.board_ref)} is an employer label`);
     }
+});
+
+test('a board is one row per employer, so a slug change updates it instead of adding a row', () => {
+    // the shape the old unique key (ats_name, board_ref) produced: the same board twice, once
+    // keyed by the name it used to store and once by the slug
+    const rows = [
+        { ats_name: 'lever', employer_name: 'Palantir', board_ref: 'Palantir' },
+        { ats_name: 'lever', employer_name: 'Palantir', board_ref: 'palantir' },
+        { ats_name: 'lever', employer_name: 'TSMG', board_ref: 'tsmg' },
+        { ats_name: null, employer_name: 'Some provider', board_ref: null },
+        { ats_name: null, employer_name: 'Some provider', board_ref: null },
+    ];
+    const { rows: kept, duplicates } = uniqueBoardRows(rows);
+    assert.strictEqual(duplicates.length, 1, 'the second Palantir row must be dropped, not upserted over the first');
+    assert.strictEqual(kept.filter((row) => row.ats_name === 'lever').length, 2);
+    // non-board rows keep their own identity: uq_provider_connector enforces one row per provider
+    assert.strictEqual(kept.filter((row) => !row.ats_name).length, 2);
+});
+
+test('the connector table keys a board row on the employer, not on the address', () => {
+    const file = path.join(ROOT, 'database', 'sql', 'core', '015_connector_board_identity.sql');
+    assert.ok(fs.existsSync(file), 'the migration that rekeys provider_connectors is missing');
+    const sql = fs.readFileSync(file, 'utf8');
+    assert.match(sql, /ADD UNIQUE KEY uq_connector_board_employer \(ats_name, employer_name\)/);
+    // the duplicates the old key left behind are removed first, or the ALTER cannot run
+    assert.match(sql, /DELETE stale/);
+});
+
+test('a reconcile leaves one row per board, removes the ones a run no longer produces, and retires the ones with history', () => {
+    const produced = [
+        { ats_name: 'lever', employer_name: 'Palantir', board_ref: 'palantir' },
+        { ats_name: 'lever', employer_name: 'TSMG', board_ref: 'tsmg' },
+    ];
+    const held = [
+        // the measured shape: one board held twice, a name-keyed row and a slug-keyed row
+        { id: 1, ats_name: 'lever', employer_name: 'Palantir', board_ref: 'Palantir', runs: 0, last_checked_at: null },
+        { id: 2, ats_name: 'lever', employer_name: 'Palantir', board_ref: 'palantir', runs: 4, last_checked_at: '2026-12-08 21:00:00' },
+        { id: 3, ats_name: 'lever', employer_name: 'TSMG', board_ref: 'TSMG', runs: 0, last_checked_at: null },
+        // a board whose label resolved to nothing, so the row carries a null ref
+        { id: 4, ats_name: 'lever', employer_name: 'Gone Employer', board_ref: null, runs: 0, last_checked_at: null },
+        // a board that left the jobs table but has been checked: its runs cascade, so it is retired
+        { id: 5, ats_name: 'lever', employer_name: 'Checked Employer', board_ref: 'checked', runs: 9, last_checked_at: '2026-12-07 09:00:00' },
+    ];
+    const { remove, retire, keep } = reconcileBoards(held, produced);
+    assert.deepStrictEqual(keep.map((r) => r.id), [2, 3], 'the checked Palantir row survives the name-keyed copy');
+    assert.deepStrictEqual(remove.map((r) => r.id).sort(), [1, 4]);
+    assert.deepStrictEqual(retire.map((r) => r.id), [5]);
+});
+
+test('the surviving row of a duplicated board is the one that agrees with the inventory', () => {
+    const produced = [{ ats_name: 'lever', employer_name: 'Palantir', board_ref: 'palantir' }];
+    // neither copy has been checked: the slug-keyed row is the right one to keep, and it is the
+    // newer id, so "keep the oldest row" would keep the display name forever
+    const held = [
+        { id: 7, ats_name: 'lever', employer_name: 'Palantir', board_ref: 'Palantir', runs: 0, last_checked_at: null },
+        { id: 9, ats_name: 'lever', employer_name: 'Palantir', board_ref: 'palantir', runs: 0, last_checked_at: null },
+    ];
+    const { remove, keep } = reconcileBoards(held, produced);
+    assert.deepStrictEqual(keep.map((r) => r.id), [9]);
+    assert.deepStrictEqual(remove.map((r) => r.id), [7]);
+    // but a checked row outranks a stale ref: history is not thrown away for a tidy column
+    const checked = [
+        { id: 3, ats_name: 'lever', employer_name: 'Palantir', board_ref: 'Palantir', runs: 5, last_checked_at: '2026-12-01 10:00:00' },
+        { id: 4, ats_name: 'lever', employer_name: 'Palantir', board_ref: 'palantir', runs: 0, last_checked_at: null },
+    ];
+    const second = reconcileBoards(checked, produced);
+    assert.deepStrictEqual(second.keep.map((r) => r.id), [3]);
 });
