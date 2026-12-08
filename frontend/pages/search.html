@@ -238,7 +238,7 @@
                     html += `
                         <div style="margin-bottom: 2.25rem;">
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-                                <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Free Courses (${matchedCourses.length})</h2>
+                                <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Courses (${matchedCourses.length})</h2>
                                 ${currentTab === 'all' && matchedCourses.length > 12 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="setSearchTab('courses', document.querySelector('[data-search-tab=courses]'))">See all ${matchedCourses.length} courses →</button>` : ''}
                             </div>
                             <div class="${viewClass}">
