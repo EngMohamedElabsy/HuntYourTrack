@@ -611,3 +611,45 @@ document.addEventListener("click", (e) => {
 document.addEventListener("DOMContentLoaded", () => {
   window.hytI18n.init();
 });
+
+/* A place is printed as a country name, never a code. The data carries both: opportunities keep
+   lower-case ISO codes inside their own location string, and a few hundred catalogue rows say
+   "USA" where the rest say "United States". One table, used everywhere a place is printed. */
+(function () {
+  var NAMES = {
+    ae: 'United Arab Emirates', sa: 'Saudi Arabia', qa: 'Qatar', kw: 'Kuwait', bh: 'Bahrain', om: 'Oman',
+    jo: 'Jordan', lb: 'Lebanon', eg: 'Egypt', ma: 'Morocco', tn: 'Tunisia', dz: 'Algeria', ly: 'Libya',
+    sd: 'Sudan', iq: 'Iraq', sy: 'Syria', ye: 'Yemen', ps: 'Palestine', tr: 'Turkey', ir: 'Iran',
+    us: 'United States', usa: 'United States', ca: 'Canada', mx: 'Mexico', br: 'Brazil',
+    ar: 'Argentina', cl: 'Chile', co: 'Colombia', pe: 'Peru',
+    gb: 'United Kingdom', uk: 'United Kingdom', ie: 'Ireland', fr: 'France', de: 'Germany',
+    nl: 'Netherlands', be: 'Belgium', lu: 'Luxembourg', ch: 'Switzerland', at: 'Austria',
+    es: 'Spain', pt: 'Portugal', it: 'Italy', gr: 'Greece', hr: 'Croatia', rs: 'Serbia',
+    si: 'Slovenia', sk: 'Slovakia', cz: 'Czechia', pl: 'Poland', hu: 'Hungary', ro: 'Romania',
+    bg: 'Bulgaria', se: 'Sweden', no: 'Norway', dk: 'Denmark', fi: 'Finland', is: 'Iceland',
+    ee: 'Estonia', lv: 'Latvia', lt: 'Lithuania', ua: 'Ukraine', ru: 'Russia',
+    in: 'India', pk: 'Pakistan', bd: 'Bangladesh', lk: 'Sri Lanka', np: 'Nepal',
+    cn: 'China', jp: 'Japan', kr: 'South Korea', sg: 'Singapore', my: 'Malaysia', id: 'Indonesia',
+    th: 'Thailand', vn: 'Vietnam', ph: 'Philippines', hk: 'Hong Kong', tw: 'Taiwan',
+    au: 'Australia', nz: 'New Zealand', za: 'South Africa', ng: 'Nigeria', ke: 'Kenya',
+    gh: 'Ghana', et: 'Ethiopia', jm: 'Jamaica', tt: 'Trinidad and Tobago'
+  };
+  function named(code) {
+    var k = String(code || '').toLowerCase();
+    return Object.prototype.hasOwnProperty.call(NAMES, k) ? NAMES[k] : null;
+  }
+  function place(value) {
+    var s = String(value == null ? '' : value).trim();
+    if (!s) return '';
+    var bare = named(s);
+    if (bare) return bare;
+    var m = s.match(/^(.*?)[,\s]+([A-Za-z]{2,3})$/);
+    if (m) {
+      var n = named(m[2]);
+      if (n) return (m[1].trim() + ', ' + n).replace(/^,\s*/, '');
+    }
+    return s;
+  }
+  window.HYT_PLACE = place;
+  window.HYT_COUNTRY_NAME = named;
+})();
