@@ -93,11 +93,18 @@ router.get('/session', requireAuth, asyncHandler(async (req, res) => {
   res.json({ success: true, user, session });
 }));
 
-router.post('/logout', requireAuth, asyncHandler(async (req, res) => {
+async function logout(req, res) {
   await queryAll('UPDATE app_sessions SET revoked_at = NOW() WHERE token_hash = ?', [sha256(req.user.token)]);
   await mongo.logEvent('auth.logout', { actorId: req.user.id });
   res.json({ success: true, loggedOut: true });
-}));
+}
+
+// GET as well as POST: the first-generation router behind legacy.bridge.js answered
+// GET /auth/logout, so a link or a page that navigates to it worked by accident and
+// would have stopped working when the bridge goes. Both verbs are requireAuth, so a
+// caller without a session still gets 401.
+router.post('/logout', requireAuth, asyncHandler(logout));
+router.get('/logout', requireAuth, asyncHandler(logout));
 
 router.patch('/profile', requireAuth, asyncHandler(async (req, res) => {
   const body = req.body || {};
