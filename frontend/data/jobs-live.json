@@ -59,26 +59,26 @@
       "Recruitee offers API",
       "Amazon.jobs public search API"
     ],
-    "total_available": 13926,
+    "total_available": 4950,
     "capped": true,
     "by_source": {
       "greenhouse": {
         "boards": 14,
         "boards_failed": 0,
-        "returned": 6013,
-        "included": 204
+        "returned": 1911,
+        "included": 154
       },
       "lever": {
         "boards": 12,
         "boards_failed": 0,
-        "returned": 5972,
-        "included": 115
+        "returned": 1293,
+        "included": 58
       },
       "ashby": {
         "boards": 13,
         "boards_failed": 0,
-        "returned": 938,
-        "included": 37
+        "returned": 743,
+        "included": 34
       },
       "workable": {
         "boards": 5,
@@ -113,25 +113,31 @@
         "included": 6,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "greenhouse",
         "company": "Anduril Industries",
-        "returned": 2614,
-        "included": 19,
+        "returned": 200,
+        "included": 0,
         "dropped": 0,
-        "truncated": 0,
-        "outcome": "ok"
+        "truncated": 2419,
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "greenhouse",
         "company": "Cloudflare",
-        "returned": 541,
-        "included": 28,
+        "returned": 200,
+        "included": 8,
         "dropped": 0,
-        "truncated": 0,
-        "outcome": "ok"
+        "truncated": 340,
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "greenhouse",
@@ -140,7 +146,9 @@
         "included": 8,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "greenhouse",
@@ -149,7 +157,9 @@
         "included": 1,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "greenhouse",
@@ -158,34 +168,42 @@
         "included": 12,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "greenhouse",
         "company": "OKX",
-        "returned": 407,
-        "included": 6,
+        "returned": 200,
+        "included": 3,
         "dropped": 0,
-        "truncated": 0,
-        "outcome": "ok"
+        "truncated": 206,
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "greenhouse",
         "company": "Scale AI",
-        "returned": 160,
+        "returned": 162,
         "included": 13,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "greenhouse",
         "company": "Speechify",
-        "returned": 738,
-        "included": 87,
+        "returned": 200,
+        "included": 82,
         "dropped": 0,
-        "truncated": 0,
-        "outcome": "ok"
+        "truncated": 538,
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "greenhouse",
@@ -194,25 +212,31 @@
         "included": 1,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "greenhouse",
         "company": "WPP Media",
-        "returned": 770,
-        "included": 1,
+        "returned": 200,
+        "included": 0,
         "dropped": 0,
-        "truncated": 0,
-        "outcome": "ok"
+        "truncated": 570,
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "greenhouse",
         "company": "Binance",
-        "returned": 225,
-        "included": 10,
+        "returned": 200,
+        "included": 9,
         "dropped": 0,
-        "truncated": 0,
-        "outcome": "ok"
+        "truncated": 25,
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "greenhouse",
@@ -221,16 +245,20 @@
         "included": 7,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "greenhouse",
         "company": "Veeam Software",
-        "returned": 209,
-        "included": 5,
+        "returned": 200,
+        "included": 4,
         "dropped": 0,
-        "truncated": 0,
-        "outcome": "ok"
+        "truncated": 8,
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "lever",
@@ -239,7 +267,9 @@
         "included": 1,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "lever",
@@ -248,7 +278,9 @@
         "included": 1,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "lever",
@@ -257,7 +289,9 @@
         "included": 9,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "lever",
@@ -266,25 +300,31 @@
         "included": 1,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "lever",
         "company": "Klivvr",
-        "returned": 6,
-        "included": 3,
+        "returned": 5,
+        "included": 2,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "lever",
         "company": "Palantir",
-        "returned": 305,
-        "included": 1,
+        "returned": 200,
+        "included": 0,
         "dropped": 0,
-        "truncated": 0,
-        "outcome": "ok"
+        "truncated": 105,
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "lever",
@@ -293,7 +333,9 @@
         "included": 6,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "lever",
@@ -302,25 +344,31 @@
         "included": 11,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "lever",
         "company": "TSMG",
-        "returned": 4514,
-        "included": 68,
+        "returned": 200,
+        "included": 19,
         "dropped": 0,
-        "truncated": 0,
-        "outcome": "ok"
+        "truncated": 4314,
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "lever",
         "company": "Welo Global",
-        "returned": 459,
-        "included": 11,
+        "returned": 200,
+        "included": 5,
         "dropped": 0,
-        "truncated": 0,
-        "outcome": "ok"
+        "truncated": 259,
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "lever",
@@ -329,7 +377,9 @@
         "included": 2,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "lever",
@@ -338,7 +388,9 @@
         "included": 1,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "ashby",
@@ -347,16 +399,20 @@
         "included": 1,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "ashby",
         "company": "Applied",
-        "returned": 312,
-        "included": 3,
+        "returned": 200,
+        "included": 0,
         "dropped": 0,
-        "truncated": 0,
-        "outcome": "ok"
+        "truncated": 112,
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "ashby",
@@ -365,25 +421,31 @@
         "included": 1,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "ashby",
         "company": "Cognition",
-        "returned": 126,
+        "returned": 131,
         "included": 3,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "ashby",
         "company": "Cohere",
-        "returned": 110,
+        "returned": 108,
         "included": 1,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "ashby",
@@ -392,16 +454,20 @@
         "included": 5,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "ashby",
         "company": "Mistral AI",
-        "returned": 286,
+        "returned": 200,
         "included": 2,
         "dropped": 0,
-        "truncated": 0,
-        "outcome": "ok"
+        "truncated": 86,
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "ashby",
@@ -410,7 +476,9 @@
         "included": 1,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "ashby",
@@ -419,7 +487,9 @@
         "included": 2,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "ashby",
@@ -428,7 +498,9 @@
         "included": 1,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "ashby",
@@ -437,7 +509,9 @@
         "included": 3,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "ashby",
@@ -446,7 +520,9 @@
         "included": 7,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "ashby",
@@ -455,7 +531,9 @@
         "included": 7,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "workable",
@@ -464,7 +542,9 @@
         "included": 4,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "workable",
@@ -473,7 +553,9 @@
         "included": 2,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "workable",
@@ -482,7 +564,9 @@
         "included": 0,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "empty",
+        "state_reason": "answered 200 with no postings; 1 stored before, and the board is real"
       },
       {
         "source": "workable",
@@ -491,7 +575,9 @@
         "included": 36,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "workable",
@@ -500,7 +586,9 @@
         "included": 4,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "smartrecruiters",
@@ -509,7 +597,9 @@
         "included": 13,
         "dropped": 0,
         "truncated": 100,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "smartrecruiters",
@@ -518,7 +608,9 @@
         "included": 26,
         "dropped": 0,
         "truncated": 84,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "smartrecruiters",
@@ -527,7 +619,9 @@
         "included": 6,
         "dropped": 0,
         "truncated": 100,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "smartrecruiters",
@@ -536,7 +630,9 @@
         "included": 27,
         "dropped": 0,
         "truncated": 81,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "smartrecruiters",
@@ -545,7 +641,9 @@
         "included": 3,
         "dropped": 0,
         "truncated": 2,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "smartrecruiters",
@@ -554,7 +652,9 @@
         "included": 8,
         "dropped": 0,
         "truncated": 96,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "smartrecruiters",
@@ -563,7 +663,9 @@
         "included": 1,
         "dropped": 0,
         "truncated": 8,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "smartrecruiters",
@@ -572,7 +674,9 @@
         "included": 4,
         "dropped": 0,
         "truncated": 14,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "smartrecruiters",
@@ -581,7 +685,9 @@
         "included": 7,
         "dropped": 0,
         "truncated": 99,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "smartrecruiters",
@@ -590,7 +696,9 @@
         "included": 4,
         "dropped": 0,
         "truncated": 3,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "recruitee",
@@ -599,7 +707,9 @@
         "included": 2,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "recruitee",
@@ -608,7 +718,9 @@
         "included": 8,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       },
       {
         "source": "amazon",
@@ -617,14 +729,16 @@
         "included": 0,
         "dropped": 0,
         "truncated": 0,
-        "outcome": "ok"
+        "outcome": "ok",
+        "state": "ok",
+        "state_reason": ""
       }
     ],
-    "fetched_this_run": 510,
+    "fetched_this_run": 400,
     "duplicate_urls_skipped": 1,
     "dropped_over_total_cap": 0,
     "rows_dropped_by_feed_parser": 0,
-    "rows_truncated_by_board_cap": 587,
+    "rows_truncated_by_board_cap": 9569,
     "notes": "Every row is a single posting pulled from the employer's own applicant tracking feed and fetched live on 2026-12-08. Salary only where the posting states one. This file is a capped sample: boards.total_available is how many postings the feeds returned, and boards[].included is how many of each board are in this file."
   },
   "jobs": [
