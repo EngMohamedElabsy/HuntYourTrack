@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-08 15:33:58 UTC`
+**Generated At:** `2026-12-08 15:35:05 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -23,8 +23,8 @@ Sprint Completion Velocity: [█████████████████
 
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
-- **Assigned Stories:** **26** Issues
-- **Completion Status:** 🟢 **26 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
+- **Assigned Stories:** **25** Issues
+- **Completion Status:** 🟢 **25 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
 - **Engineering Badge:** 🌟 Early Completion Champion (100%)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
@@ -54,7 +54,6 @@ Sprint Completion Velocity: [█████████████████
 | **#251** | US97: Home course and internship rows move as one row | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#248** | US96: The provider strip moves as one track at one speed | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#245** | US95: Every opportunity filter option lists the rows it counts | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#242** | US94: Places read as countries, no-cover cards close up | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
