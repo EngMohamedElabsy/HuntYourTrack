@@ -215,7 +215,8 @@
     <script src="../js/logo-form.js"></script>
     <script src="../js/i18n.js"></script>
     <script <script src="../js/logo-kind.js"></script>
-    <script src="../js/catalog-store.js"></script>
+        <script src="../js/manual-postings.js"></script>
+<script src="../js/catalog-store.js"></script>
     <script src="../js/for-you.js"></script>
     <script>
         let currentCoursesPage = 1;
@@ -316,14 +317,18 @@
                 const pool = window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses() : [];
                 // the same pool the filters read: the catalogue plus its Arabic localisations
                 const nLocal = pool.filter(c => c && c.compact === true).length;
-                const nBase = pool.length - nLocal;
+                // a course an administrator added by hand is listed here but is not part of the
+                // catalogue count: counts.json still describes what the collectors fetched
+                const nHandAdded = pool.filter(c => c && (c.source === 'manual' || (c.manual && typeof c.manual === 'object'))).length;
+                const nBase = pool.length - nLocal - nHandAdded;
                 countEl.textContent = `Showing ${total === 0 ? 0 : fmtN(start + 1)}-${fmtN(Math.min(start + slice.length, total))} of ${fmtN(total)} records`;
                 const noteEl = document.getElementById('courses-count-note');
                 if (noteEl) {
                     // the admin page's framing, so 10,562 is never called a number of courses
                     noteEl.textContent = nLocal
-                        ? `${fmtN(nBase)} courses in the catalogue · ${fmtN(pool.length)} records with the Arabic catalogue (${fmtN(nLocal)} localisations).`
+                        ? `${fmtN(nBase)} courses in the catalogue · ${fmtN(pool.length - nHandAdded)} records with the Arabic catalogue (${fmtN(nLocal)} localisations).`
                         : `${fmtN(nBase)} courses in the catalogue.`;
+                    if (nHandAdded) noteEl.textContent += ` ${fmtN(nHandAdded)} added by admin, marked on the card.`;
                 }
             }
 

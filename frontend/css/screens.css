@@ -2335,6 +2335,16 @@ body.gd-mesh-bg {
 .hyt-job-pager .hyt-job-arrow:disabled { opacity: .35; cursor: default; }
 .hyt-job-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
 .hyt-job-grid .hyt-job-card { display: flex; flex-direction: column; }
+.hyt-tag-pill--manual {
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-accent);
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+[data-theme="dark"] .hyt-tag-pill--manual {
+  background: color-mix(in srgb, var(--color-accent) 26%, transparent);
+}
+.hyt-job-live-tag.is-manual { color: var(--color-accent); }
 .hyt-job-live-tag { font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--color-accent); }
 .hyt-job-apply { margin-top: auto; align-self: flex-start; }
 .hyt-job-verified { margin: 1rem 0 2rem; font-size: .76rem; line-height: 1.5; color: var(--color-muted-foreground); }
