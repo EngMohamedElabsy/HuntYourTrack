@@ -1275,8 +1275,8 @@
         entriesFrom(oc, function (v) { return v; }), 'All regions', S.f.internships.region);
       html += facetSelect('hyt-fy-f-internships-type', 'Type', 'internships:type',
         entriesFrom(tyc, function (v) { return oppTypeLabel(v); }), 'All types', S.f.internships.type);
-      html += facetSelect('hyt-fy-f-internships-org', 'Organisation', 'internships:org',
-        entriesFrom(orgc, function (v) { return v; }, 'Not recorded'), 'All organisations', S.f.internships.org);
+      html += facetSelect('hyt-fy-f-internships-org', 'Provider', 'internships:org',
+        entriesFrom(orgc, function (v) { return v; }, 'Not recorded'), 'All providers', S.f.internships.org);
       html += sortSelect('internships', [
         { value: 'fit', label: 'Best fit first' },
         { value: 'deadline', label: 'Deadline soonest' },
