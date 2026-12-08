@@ -119,6 +119,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US91 | Provider strip states its own flex-wrap on the marquee selector, so the row cannot wrap into a column | `feat/us91-strip-single-row` | 2026-12-08 13:56 |
 | US92 | Map and globe draw on demand with batched dots and cached screen positions, both pause off screen, search is debounced, and the page prints one course total | `feat/us92-smoothness` | 2026-12-08 14:02 |
 | US93 | Course row becomes a scroll-snap track with desktop arrows, map points open at thumb size, search lands on the node while typing, and the chips print 16 fields with no sub-track number | `feat/us93-fields-and-mobile` | 2026-12-08 14:09 |
+| US94 | One country table prints every place as a country name across the map panel, card, chip and job rows, and a card with no cover takes its height from its own base instead of holding an empty band | `feat/us94-places-and-covers` | 2026-12-08 14:55 |
 
 ## How it is served
 
