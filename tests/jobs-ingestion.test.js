@@ -24,6 +24,7 @@ const {
   markGoneRows,
   loadKeywords,
   skillsFromText,
+  categoryLabel,
 } = require('../scripts/ingestion/ats-jobs-ingestion');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -291,4 +292,75 @@ test('every board the collector reads has a row mapper', () => {
     [...sources].sort(),
     ['amazon', 'ashby', 'greenhouse', 'lever', 'recruitee', 'smartrecruiters', 'workable'],
   );
+});
+
+/*
+ * The board's own categories. A department, an industry and an experience level are the board's
+ * words for what the role is, not for what it asks, so they print as facts and never as skill chips.
+ */
+test("each board's categories reach the row in the board's own words", () => {
+  // greenhouse sends departments as objects, in the same payload the body arrives in
+  const gh = makeRow({ title: 'Engineer', company: 'Example Co', apply_url: 'https://example.com/1', department: [{ id: 1, name: 'Engineering' }] });
+  assert.strictEqual(gh.department, 'Engineering');
+
+  // lever's department is the board's own department; a team stands in only when it is empty
+  const lv = TO_ROW.lever(board, { text: 'Engineer', hostedUrl: 'https://jobs.lever.co/example/1', categories: { department: 'Field Projects', team: 'Drive EMEA' } });
+  assert.strictEqual(lv.department, 'Field Projects');
+  const lvTeam = TO_ROW.lever(board, { text: 'Engineer', hostedUrl: 'https://jobs.lever.co/example/2', categories: { team: 'Drive EMEA' } });
+  assert.strictEqual(lvTeam.department, 'Drive EMEA');
+
+  // smartrecruiters: the function ("Engineering") says more to a reader than the department ("Services")
+  const sr = TO_ROW.smartrecruiters(board, {
+    name: 'Engineer',
+    id: '1',
+    location: { city: 'Cairo', country: 'eg' },
+    function: { label: 'Engineering' },
+    department: { label: 'Services' },
+    industry: { label: 'Oil And Energy' },
+    experienceLevel: { label: 'Entry Level' },
+  }, null);
+  assert.strictEqual(sr.department, 'Engineering');
+  assert.strictEqual(sr.industry, 'Oil And Energy');
+  assert.strictEqual(sr.experience_level, 'Entry Level');
+
+  // recruitee sends codes where the others send phrases
+  const rc = TO_ROW.recruitee(board, {
+    title: 'Engineer',
+    careers_url: 'https://example.recruitee.com/o/x',
+    department: 'Delivery & Success',
+    category_code: 'marketing_pr',
+    experience_code: 'entry_level',
+  });
+  assert.strictEqual(rc.department, 'Delivery & Success');
+  assert.strictEqual(rc.industry, 'Marketing PR');
+  assert.strictEqual(rc.experience_level, 'Entry level');
+
+  // workable publishes all three, and each stays its own fact
+  const wk = TO_ROW.workable(board, {
+    title: 'Engineer',
+    url: 'https://apply.workable.com/j/ABC',
+    department: 'Q - DP',
+    industry: 'Civil Engineering',
+    experience: 'Mid-Senior level',
+  });
+  assert.strictEqual(wk.department, 'Q - DP');
+  assert.strictEqual(wk.industry, 'Civil Engineering');
+  assert.strictEqual(wk.experience_level, 'Mid-Senior level');
+
+  // a board that publishes none leaves the fields empty rather than filling them
+  const none = makeRow({ title: 'Engineer', company: 'Example Co', apply_url: 'https://example.com/2' });
+  assert.strictEqual(none.department, '');
+  assert.strictEqual(none.industry, '');
+  assert.strictEqual(none.experience_level, '');
+});
+
+test('a category code becomes words, and a phrase is left alone', () => {
+  assert.strictEqual(categoryLabel('entry_level'), 'Entry level');
+  assert.strictEqual(categoryLabel('internet'), 'Internet');
+  assert.strictEqual(categoryLabel('marketing_pr'), 'Marketing PR');
+  assert.strictEqual(categoryLabel('Oil And Energy'), 'Oil And Energy');
+  assert.strictEqual(categoryLabel('Q - DP'), 'Q - DP');
+  assert.strictEqual(categoryLabel([{ name: 'Engineering' }]), 'Engineering');
+  assert.strictEqual(categoryLabel(''), '');
+  assert.strictEqual(categoryLabel(undefined), '');
 });

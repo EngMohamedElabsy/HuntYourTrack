@@ -172,6 +172,11 @@
                             applyUrl: j.apply_url,
                             remote: !!j.remote,
                             country: j.country || '',
+                            /* the board's own categories: a fact the posting states, printed as
+                               the board wrote it, and absent when the board publishes none */
+                            department: j.department || '',
+                            industry: j.industry || '',
+                            experience: j.experience_level || '',
                             source: j.source || '',
                             manual: j.manual || null,
                             verification: j.checked || j.verification || null,
@@ -307,6 +312,9 @@
                     item.location ? `Location: ${item.location}` : '',
                     item.salary ? `Salary: ${item.salary}` : '',
                     item.country ? `Country: ${item.country}` : '',
+                    item.department ? `Department: ${item.department}` : '',
+                    item.industry ? `Industry: ${item.industry}` : '',
+                    item.experience ? `Experience: ${item.experience}` : '',
                     item.posted ? `Posted: ${fmtDate(item.posted)}` : '',
                     item.sourceLabel ? `Posted on ${item.sourceLabel}, confirmed live` : ''
                 ]
@@ -473,6 +481,11 @@
                 if (item.location) t.push(['Location', item.location]);
                 // the posting's own fields, and only those: no tile is filled with a guess
                 if (item.country) t.push(['Country', item.country]);
+                // the board's categories, in the board's own words: a department, an industry and an
+                // experience level are not skills, so they print as facts and never as chips
+                if (item.department) t.push(['Department', item.department]);
+                if (item.industry) t.push(['Industry', item.industry]);
+                if (item.experience) t.push(['Experience', item.experience]);
                 if (item.posted) {
                     const d = new Date(item.posted);
                     t.push(['Posted', isNaN(d.getTime()) ? String(item.posted)
