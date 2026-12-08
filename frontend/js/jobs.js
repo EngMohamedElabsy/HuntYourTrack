@@ -136,7 +136,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (isNaN(d.getTime())) return j.posted_date;
     return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
   }
-  function usable(j) { return typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url); }
+  /* A posting the collector marked stale answered 404 or 410 on its own page: it is closed, so the
+     list leaves it out. The row is still in the data, so a details link or an application already
+     made against it keeps working. */
+  function usable(j) { return typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url) && !j.stale; }
 
   var COMPANY_LOGOS = {};
   var logosReady = fetch(HYT_DATA_BASE + 'company-logos.json').then(function (r) { return r.ok ? r.json() : {}; })
