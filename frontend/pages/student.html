@@ -606,8 +606,8 @@
         const courses = (window.HYT_CATALOG.getAllCourses() || []).slice(0, 4);
         const opps = (window.HYT_CATALOG.getAllOpportunities() || []).slice(0, 2);
         const cards = [
-          ...courses.map((c) => window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true })),
-          ...opps.map((o) => window.HYT_CARDS.renderUnifiedCard(o, 'opportunity', { inPages: true }))
+          ...courses.map((c) => window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true, coverOnly: true })),
+          ...opps.map((o) => window.HYT_CARDS.renderUnifiedCard(o, 'opportunity', { inPages: true, coverOnly: true }))
         ];
         grid.innerHTML = cards.join('') || '<p class="text-muted">Catalog is loading...</p>';
         if (window.HYT_CARDS.startLiveTimers) window.HYT_CARDS.startLiveTimers();
@@ -670,15 +670,35 @@
         })();
       }
 
+      function setFacultySelect(id, value) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const raw = String(value || '').trim();
+        const low = raw.toLowerCase();
+        const alias = {
+          'computers-ai': 'computers',
+          'computers & ai': 'computers',
+          'computers and ai': 'computers',
+          'ai': 'computers',
+          'business': 'commerce',
+          'administration': 'commerce'
+        };
+        const want = alias[low] || low;
+        const match = Array.from(el.options).find(
+          (o) => o.value.toLowerCase() === want || o.textContent.trim().toLowerCase() === low
+        );
+        el.value = match ? match.value : 'computers';
+      }
+
       function syncSettingsForm(user) {
         if (!user) return;
         document.getElementById('student-welcome-heading').textContent = `Welcome back, ${user.name || 'Student'}`;
         document.getElementById('settings-name').value = user.name || '';
         document.getElementById('settings-email').value = user.email || '';
-        document.getElementById('settings-faculty').value = user.faculty || 'computers';
+        setFacultySelect('settings-faculty', user.faculty);
         document.getElementById('settings-department').value = user.department || '';
         document.getElementById('settings-bio').value = user.bio || '';
-        document.getElementById('student-faculty-select').value = user.faculty || 'computers';
+        setFacultySelect('student-faculty-select', user.faculty);
         document.getElementById('student-dept-input').value = user.department || '';
         pendingAvatarUrl = user.avatarUrl || '';
 
