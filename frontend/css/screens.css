@@ -2691,3 +2691,19 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 .hyt-cat-tab.is-active { background: var(--color-primary); color: #fff; }
 .hyt-cat-tab.is-active:hover { color: #fff; }
 @media (max-width: 560px) { .hyt-cat-tabs { width: 100%; } .hyt-cat-tab { flex: 1; text-align: center; padding: 0.55rem 0.4rem; font-size: 0.86rem; } }
+
+/* ── Tablet band: the header used to push every page sideways ─────────────── */
+@media (min-width: 769px) and (max-width: 1199px) {
+  .landing-nav .nav-container { flex-wrap: wrap; row-gap: 0.5rem; justify-content: center; padding-inline: 0.9rem; }
+  .landing-nav .nav-menu { order: 3; flex-basis: 100%; justify-content: center; flex-wrap: wrap; gap: 0.15rem; }
+  .landing-nav .nav-link { padding: 0.35rem 0.5rem; font-size: 0.86rem; }
+  .landing-nav .brand-title { font-size: 1.05rem; }
+  .landing-nav .nav-cta-group { gap: 0.4rem; }
+  .landing-nav .hyt-topbar-search-wrap { min-width: 130px; max-width: 180px; flex: 0 1 180px; }
+  .landing-nav .hyt-topbar-search-wrap input { font-size: 0.8rem; }
+}
+@media (min-width: 1200px) and (max-width: 1339px) {
+  .landing-nav .hyt-topbar-search-wrap { min-width: 110px; max-width: 140px; flex: 0 1 140px; }
+}
+/* decorative bleeds (aurora, glows) must never create sideways page scroll */
+body { overflow-x: clip; }
