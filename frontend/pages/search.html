@@ -87,6 +87,7 @@
                 <button type="button" class="opp-filter-chip active" data-search-tab="all" onclick="setSearchTab('all', this)">All (<span id="tab-count-all">0</span>)</button>
                 <button type="button" class="opp-filter-chip" data-search-tab="courses" onclick="setSearchTab('courses', this)">Courses (<span id="tab-count-courses">0</span>)</button>
                 <button type="button" class="opp-filter-chip" data-search-tab="internships" onclick="setSearchTab('internships', this)">Internships (<span id="tab-count-internships">0</span>)</button>
+                <button type="button" class="opp-filter-chip" data-search-tab="jobs" onclick="setSearchTab('jobs', this)">Jobs (<span id="tab-count-jobs">0</span>)</button>
                 <button type="button" class="opp-filter-chip" data-search-tab="orgs" onclick="setSearchTab('orgs', this)">Providers (<span id="tab-count-orgs">0</span>)</button>
             </div>
 
@@ -189,13 +190,24 @@
             const matchedOpps = (typoSuggestion && oppRes.items.length === 0)
                 ? window.HYT_SEARCH.searchAndRank(allOpps, typoSuggestion)
                 : oppRes.items;
+            // the 512 live postings the jobs page shows are part of the catalogue a visitor is
+            // searching, so they are searched here too; without them a query that only a posting
+            // matches answered "No results found"
+            const allJobs = (typeof store.getAllJobs === 'function') ? store.getAllJobs() : [];
+            const jobRes = cleanQuery
+                ? window.HYT_SEARCH.searchWithSuggestion(allJobs, cleanQuery)
+                : { items: allJobs, suggestion: null, alternatives: [] };
+            const matchedJobs = (typoSuggestion && jobRes.items.length === 0)
+                ? window.HYT_SEARCH.searchAndRank(allJobs, typoSuggestion)
+                : jobRes.items;
             const alternatives = Array.from(new Set([...(courseRes.alternatives || []), ...(oppRes.alternatives || [])])).slice(0, 3);
             const matchedOrgs = buildOrgDirectory(matchedCourses, matchedOpps, typoSuggestion || rawInput);
 
-            document.getElementById('tab-count-all').textContent = (matchedCourses.length + matchedOpps.length + matchedOrgs.length).toLocaleString('en-US');
+            document.getElementById('tab-count-all').textContent = (matchedCourses.length + matchedOpps.length + matchedJobs.length + matchedOrgs.length).toLocaleString('en-US');
             document.getElementById('tab-count-courses').textContent = matchedCourses.length.toLocaleString('en-US');
             document.getElementById('tab-count-internships').textContent = matchedOpps.length.toLocaleString('en-US');
             document.getElementById('tab-count-orgs').textContent = matchedOrgs.length.toLocaleString('en-US');
+            document.getElementById('tab-count-jobs').textContent = matchedJobs.length.toLocaleString('en-US');
 
             const titleEl = document.getElementById('search-page-title');
             if (titleEl) {
@@ -271,6 +283,32 @@
                 }
             }
 
+            if (currentTab === 'all' || currentTab === 'jobs') {
+                const jobSlice = currentTab === 'all' ? matchedJobs.slice(0, 12) : matchedJobs.slice(0, 48);
+                if (jobSlice.length > 0) {
+                    // a posting is not a course and not an internship: it has a company, a
+                    // workplace and an apply link, and its details page is the jobs page's own
+                    // (details.html?type=job&id=job-N), built from the same filtered order
+                    html += `
+                        <div style="margin-bottom: 2rem;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                                <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Jobs (${matchedJobs.length})</h2>
+                                ${currentTab === 'all' && matchedJobs.length > 12 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="setSearchTab('jobs', document.querySelector('[data-search-tab=jobs]'))">See all ${matchedJobs.length} jobs →</button>` : ''}
+                            </div>
+                            <div class="hyt-unified-grid">
+                                ${jobSlice.map(j => {
+                                    const where = [j.location, j.employment_type, j.remote ? 'Remote' : ''].filter(Boolean).join(' · ');
+                                    return `<a class="panel" style="padding:1rem;display:block;text-decoration:none;color:inherit;" href="details.html?type=job&amp;id=${encodeURIComponent(j.__jid || '')}">
+                                        <div style="font-weight:700;font-size:0.98rem;">${String(j.title || 'Untitled posting').replace(/</g, '&lt;')}</div>
+                                        <div style="font-size:0.85rem;color:var(--color-muted-foreground);margin-top:0.2rem;">${String(j.company || 'Unknown employer').replace(/</g, '&lt;')}${where ? ' · ' + String(where).replace(/</g, '&lt;') : ''}</div>
+                                    </a>`;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
             if (!html) {
                 html = `<div class="panel" style="padding: 3rem; text-align: center;">No results found for "<strong>${rawInput.replace(/</g, '&lt;')}</strong>". Try another keyword or clear your search.</div>`;
             }
@@ -305,6 +343,7 @@
                 }
                 await Promise.all([
                     window.HYT_CATALOG.syncCatalog(),
+                    window.HYT_CATALOG.loadJobs ? window.HYT_CATALOG.loadJobs() : Promise.resolve(),
                     window.hytOpportunities && typeof window.hytOpportunities.syncFromBackend === 'function'
                         ? window.hytOpportunities.syncFromBackend()
                         : Promise.resolve()
