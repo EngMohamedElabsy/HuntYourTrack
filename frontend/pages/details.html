@@ -307,7 +307,7 @@
                             ${(Array.isArray(item.skills) ? item.skills : []).map(s => `<span class="skill-pill">${s}</span>`).join('') || '<span style="color:var(--color-muted-foreground);font-size:0.9rem;">No skills listed for this record.</span>'}
                         </div>
                         ${isJob ? '' : `<div id="cross-domain-links" style="border-top: 1px solid var(--color-border); padding-top: 0.9rem;">
-                            <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-muted-foreground); margin-bottom: 0.55rem; text-transform: uppercase; letter-spacing: 0.04em;">Who is this for? · Cross-Domain Career Paths Unlocked</div>
+                            <div style="font-size: 0.82rem; font-weight: 700; color: var(--color-muted-foreground); margin-bottom: 0.55rem; text-transform: uppercase; letter-spacing: 0.04em;">Cross-domain career paths unlocked</div>
                             <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
                                 ${getCrossDomainPaths(item).map(p => `<a href="courses.html?q=${encodeURIComponent(p.query)}" class="opp-filter-chip" style="text-decoration:none;">${p.label} →</a>`).join('')}
                             </div>
