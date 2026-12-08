@@ -1,16 +1,29 @@
 import { test, expect } from '@playwright/test';
 
-test('icon-only theme toggle with accessible tooltip or title', async ({ page }) => {
+test('theme switch is reachable, labelled, and actually switches the theme', async ({ page }) => {
   await page.goto('/index.html');
-  const toggle = page.locator('#theme-toggle, [data-theme-toggle], button:has-text("theme"), button:has([class*="theme"])').first();
-  await expect(toggle).toBeVisible();
-  
-  // Verify presence of vector icon inside toggle
-  const iconCount = await toggle.locator('svg, i, img').count();
-  expect(iconCount).toBeGreaterThanOrEqual(1);
+  const before = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
 
-  // Verify accessibility title, aria-label, or tooltip
-  const ariaLabel = await toggle.getAttribute('aria-label');
-  const title = await toggle.getAttribute('title');
-  expect(ariaLabel || title).toBeTruthy();
+  const headerToggle = page.locator('#hyt-theme-btn');
+  if (await headerToggle.isVisible()) {
+    // Icon-only control: a vector glyph and a name a screen reader can read.
+    expect(await headerToggle.locator('svg, i, img').count()).toBeGreaterThanOrEqual(1);
+    const ariaLabel = await headerToggle.getAttribute('aria-label');
+    const title = await headerToggle.getAttribute('title');
+    expect(ariaLabel || title).toBeTruthy();
+    await headerToggle.click();
+  } else {
+    // Below the mobile breakpoint the header cluster is hidden and the drawer
+    // carries the same control (frontend/index.html, #mobile-drawer). Asserting
+    // the header button here would fail on a phone for a design that is fine.
+    await page.locator('#mobile-toggle').click();
+    const drawerToggle = page.locator('#mobile-drawer button[aria-label="Toggle Dark/Light Mode"]');
+    await expect(drawerToggle).toBeVisible();
+    expect(await drawerToggle.locator('svg, i, img').count()).toBeGreaterThanOrEqual(1);
+    await drawerToggle.click();
+  }
+
+  const after = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+  expect(after).not.toBe(before);
+  expect(['light', 'dark']).toContain(after);
 });
