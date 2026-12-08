@@ -26,6 +26,7 @@ on:
       - 'docker-compose.yml'
       - 'package.json'
       - 'package-lock.json'
+      - 'tests/**'
       - '.github/workflows/stack-smoke.yml'
   pull_request:
     branches:
@@ -169,6 +170,27 @@ jobs:
           code="$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/v1/admin/connectors)"
           echo "anonymous /admin/connectors -> $code"
           test "$code" -eq 401
+
+      - name: Node for the suite
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: The database-backed suite, against the running stack
+        # tests/api-flows-db.test.js and tests/opportunities-db.test.js skip themselves when no
+        # database answers, so nothing else in CI runs them. Here the stack publishes MySQL on 3307
+        # and MongoDB on 27018, the runner reaches them, and the suite's own output is the proof.
+        env:
+          MYSQL_HOST: 127.0.0.1
+          MYSQL_PORT: "3307"
+          MONGO_URI: mongodb://hyt:ci-mongo-password@127.0.0.1:27018/huntyourtrack_catalog?authSource=admin
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          npm ci --prefix backend --ignore-scripts
+          node tests/run-api-if-databases.js | tee /tmp/db-suite.log
+          if grep -q 'skipped:' /tmp/db-suite.log; then echo "the database suite was skipped, which must fail here"; exit 1; fi
+          grep -E '^# (tests|pass|fail|skipped)' /tmp/db-suite.log
 
       - name: Container logs on failure
         if: failure()
