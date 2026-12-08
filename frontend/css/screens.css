@@ -2683,3 +2683,11 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 [data-theme="reef"] .skill-pill,
 [data-theme="nebula"] .skill-pill,
 [data-theme="ember"] .skill-pill { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.14); }
+
+/* one tab strip across the three catalogue pages, so Courses / Internships / Jobs read as one catalogue */
+.hyt-cat-tabs { display: flex; gap: 0.35rem; padding: 0.3rem; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-card); width: fit-content; margin: 0 0 1.1rem; }
+.hyt-cat-tab { padding: 0.55rem 1.1rem; border-radius: 10px; font-weight: 700; font-size: 0.92rem; color: var(--color-muted-foreground); text-decoration: none; white-space: nowrap; }
+.hyt-cat-tab:hover { color: var(--color-foreground); background: var(--color-muted); }
+.hyt-cat-tab.is-active { background: var(--color-primary); color: #fff; }
+.hyt-cat-tab.is-active:hover { color: #fff; }
+@media (max-width: 560px) { .hyt-cat-tabs { width: 100%; } .hyt-cat-tab { flex: 1; text-align: center; padding: 0.55rem 0.4rem; font-size: 0.86rem; } }
