@@ -2617,8 +2617,8 @@
   --color-glow-3: rgba(2, 132, 199, .12);
   --color-border: rgba(10, 14, 23, .10);
   --color-muted: rgba(10, 14, 23, .045);
-  --hyt-grad-primary: linear-gradient(135deg, #0284C7 0%, #0B4F86 100%);
-  --hyt-grad-accent: linear-gradient(135deg, #38BDF8 0%, #0284C7 55%, #0B4F86 100%);
+  --hyt-grad-primary: linear-gradient(135deg, #075985 0%, #0369A1 55%, #0F766E 100%);
+  --hyt-grad-accent: linear-gradient(135deg, #0E7490 0%, #0369A1 55%, #0F766E 100%);
 }
 [data-theme="dark"], [data-theme="abyss"] {
   --hyt-ink: #F8FAFC;
@@ -2630,8 +2630,8 @@
   --color-secondary: #161B24;
   --color-glow-2: rgba(56, 189, 248, .22);
   --color-glow-3: rgba(56, 189, 248, .14);
-  --hyt-grad-primary: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%);
-  --hyt-grad-accent: linear-gradient(135deg, #7DD3FC 0%, #38BDF8 55%, #0284C7 100%);
+  --hyt-grad-primary: linear-gradient(135deg, #075985 0%, #0369A1 55%, #0F766E 100%);
+  --hyt-grad-accent: linear-gradient(135deg, #0E7490 0%, #0369A1 55%, #0F766E 100%);
 }
 .hyt-btn-primary, .btn-primary { background-image: var(--hyt-grad-primary); background-color: transparent; border-color: transparent; }
 .hyt-btn-primary:hover, .btn-primary:hover { background-image: var(--hyt-grad-accent); }
