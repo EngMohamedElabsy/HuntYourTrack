@@ -1,0 +1,47 @@
+{
+  "note": "The lowest each shipped count may fall. scripts/ci/data-floor.js --check compares a run against it before anything is committed, and --raise moves it up on a green run. Only a person lowers a floor, in a commit that says why. The tolerances are per count on purpose: a course that disappears from a catalogue is a defect, while an employer board that closes is Tuesday.",
+  "generated": "2026-12-08",
+  "measuredFrom": "frontend/data on the branch rebased onto origin/main df47990 (the jobs series merge), measured by node scripts/ci/data-floor.js after the export; the jobs data refresh re-measures jobs and jobDescriptions",
+  "counts": {
+    "courses": {
+      "floor": 10241,
+      "tolerance": 2,
+      "why": "a course that disappears from a catalogue is a defect, not churn: 2% is 205 rows of room, and the Dec 8 truncation lost 6,829"
+    },
+    "providers": {
+      "floor": 5304,
+      "tolerance": 5,
+      "why": "providers arrive in batches and a provider that vanishes takes its courses with it, so a little more room than courses"
+    },
+    "jobs": {
+      "floor": 512,
+      "tolerance": 10,
+      "why": "employer boards genuinely open and close, so a quiet week is not a loss"
+    },
+    "internships": {
+      "floor": 309,
+      "tolerance": 10,
+      "why": "a programme round closes on its own deadline, and the list is small enough that one organiser matters"
+    },
+    "arabicEditions": {
+      "floor": 1757,
+      "tolerance": 5,
+      "why": "a localisation follows its parent course, so it should move with the catalogue rather than on its own"
+    },
+    "descriptionEntries": {
+      "floor": 5721,
+      "tolerance": 5,
+      "why": "the full text behind a truncated card: losing one is a detail page that stops mid-sentence"
+    },
+    "jobDescriptions": {
+      "floor": 509,
+      "tolerance": 5,
+      "why": "the full text behind every posting: a shard that halves is a broken export, and a row pointing at a shard that is not there is a job page with no description"
+    },
+    "countryKeys": {
+      "floor": 137,
+      "tolerance": 5,
+      "why": "the globe loses a country when its last course goes, which is a data question and not a churn one"
+    }
+  }
+}
