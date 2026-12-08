@@ -241,3 +241,24 @@ jobs:
 
       - name: The shipped data must match the database
         run: npm run data:check
+
+      # The database suites are not a gate anywhere else: `npm test` runs in Stage 3, which has
+      # no MySQL and no Mongo, so tests/run-api-if-databases.js prints its skip line there and
+      # the eighteen database tests never execute. This is the only job with both services, so
+      # they run here - after data:check, because the suites write rows into the database they
+      # point at, and a suite that ran first would make the shipped files look drifted.
+      - name: Let the app user own the reset probe database
+        # Scoped to one database name on purpose: the reset test creates and drops
+        # hyt_reset_probe and needs nothing else. Do not widen this to a wildcard, which would
+        # hand the application user rights over the catalogue it serves.
+        run: |
+          mysql -h127.0.0.1 -uroot -pci-root-password \
+            -e "GRANT ALL ON hyt_reset_probe.* TO 'hyt_app'@'%'; FLUSH PRIVILEGES;"
+
+      # Covers what the steps above cannot: that a reset runs twice on a schema containing views,
+      # that the API reads the Mongo database the seed writes, and the request-level flows (auth,
+      # messages, follows, saves, reports, connectors, sources, verification) against real data.
+      - name: The database suite runs where the databases are
+        env:
+          MONGO_DB: huntyourtrack
+        run: node tests/run-api-if-databases.js
