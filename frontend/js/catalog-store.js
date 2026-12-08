@@ -726,6 +726,17 @@
 
     // Dates and counts are read straight off the record. Nothing is synthesised here:
     // a record that does not carry a date or a count simply renders without one.
+    // live countdown text for a card timer: days, hours, minutes, seconds
+    function hytCountdown(endMs) {
+        const left = Math.max(0, endMs - Date.now());
+        if (!left) return 'Ended';
+        const d = Math.floor(left / 86400000);
+        const h = Math.floor((left % 86400000) / 3600000);
+        const m = Math.floor((left % 3600000) / 60000);
+        const sec = Math.floor((left % 60000) / 1000);
+        return `${d}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(sec).padStart(2, '0')}s`;
+    }
+
     function computeDatesAndCount(item, kind) {
         // Enrolment and applicant numbers are not shown: the catalogue's own values are
         // templated (one rating, one review count, a hashed enrolment), so printing them
@@ -830,18 +841,14 @@
         const daysLeft = endDate ? Math.ceil((new Date(endDate).getTime() - Date.now()) / 86400000) : null;
         // a real deadline when the record has one; otherwise the time it takes, projected from the
         // provider's own duration so the card still answers "when does this end"
-        let timerLabel = '';
-        if (daysLeft !== null && isFinite(daysLeft) && daysLeft >= 0) {
-            timerLabel = daysLeft === 0 ? 'Ends today' : `Ends in ${daysLeft} day${daysLeft === 1 ? '' : 's'}`;
+        let timerEndMs = null;
+        if (daysLeft !== null && isFinite(daysLeft) && endDate) {
+            timerEndMs = new Date(endDate).getTime();
         } else {
             const weeks = String(item.duration || '').match(/(\d+)\s*week/i);
             const hours = String(item.duration || '').match(/(\d+)\s*(?:hours?|hrs?)/i);
-            if (weeks) {
-                const done = new Date(Date.now() + Number(weeks[1]) * 7 * 86400000);
-                timerLabel = `≈ ends ${done.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} if you start today`;
-            } else if (hours) {
-                timerLabel = `≈ ${hours[1]} hrs of study`;
-            }
+            if (weeks) timerEndMs = Date.now() + Number(weeks[1]) * 7 * 86400000;
+            else if (hours) timerEndMs = Date.now() + Number(hours[1]) * 3600000;
         }
         const trackLabel = window.hytLabelCase(item.track || item.faculty || item.discipline || 'Career');
         const regionLabel = item.region || 'Global';
@@ -880,7 +887,7 @@
                         <div class="hyt-card-org-row hyt-card-org-row--actions">
                             <button type="button" class="hyt-follow-btn ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>
                             <button type="button" class="hyt-flip-trigger" title="Flip the card for the details" aria-label="Flip the card for the details" onclick="window.HYT_CARDS.toggleFlip(this)">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="11" height="15" rx="2"/><path d="M17.5 7.5v9a2 2 0 0 1-2 2h-1.5"/><path d="M14.5 4.5 17.5 7.5l-3 3"/></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>
                                 <span class="hyt-flip-label">Details</span>
                             </button>
                         </div>
@@ -888,9 +895,10 @@
                             <span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>
                             <span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>
                         </div>
+                        ${isBannerOrLogoThumb ? '' : `<div class="hyt-card-prov">by <span>${escapeHtml(provider)}</span></div>`}
                         <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
                         <p class="hyt-card-desc">${escapeHtml(desc)}${fullDesc.length > 130 ? '…' : ''}</p>
-                        <div class="hyt-card-for"><strong>For:</strong> ${escapeHtml(audienceLabel)}</div>
+                        <div class="hyt-card-for"><strong>For:</strong> <span class="hyt-for-chips">${String(audienceLabel).replace(/\s*\(\s*/g, ', ').replace(/\s*\)/g, '').replace(/\s*&\s*/g, ', ').replace(/\s*\/\s*/g, ', ').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4).map(x => `<span class="hyt-for-chip">${escapeHtml(x)}</span>`).join('')}</span></div>
                         <div class="hyt-card-schedule">
                             ${(startDate || endDate) ? `<div class="hyt-sched-row">${startDate ? `<span><strong>Start:</strong> ${escapeHtml(hytDateShort(startDate))}</span>` : ''}${endDate ? `<span><strong>${isCourse ? 'End' : 'Deadline'}:</strong> ${escapeHtml(hytDateShort(endDate))}</span>` : ''}</div>` : ''}
                             <div class="hyt-sched-row">
@@ -900,11 +908,12 @@
                             </div>
                             ${(item.level && isCourse) ? `<div class="hyt-sched-row"><span><strong>Level:</strong> ${escapeHtml(item.level)}</span></div>` : ''}
                             ${count ? `<div class="hyt-sched-row"><span class="hyt-count-badge">${escapeHtml(countLabel)}</span></div>` : ''}
-                            ${timerLabel ? `<div class="hyt-sched-row"><span class="hyt-timer-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg>${escapeHtml(timerLabel)}</span></div>` : ''}
+                            ${timerEndMs ? `<div class="hyt-sched-row"><span class="hyt-timer-chip" data-countdown="${timerEndMs}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg><span class="hyt-timer-text">${escapeHtml(hytCountdown(timerEndMs))}</span></span></div>` : ''}
                         </div>
                         <div class="hyt-card-skills">${skills.slice(0, 4).map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</div>
                         <div class="hyt-card-actions opp-footer-actions">
                             <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? 'Enroll Free →' : 'Apply Now →'}</a>
+                            <a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details">${infoIconSvg}</a>
                             <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                     </div>
@@ -923,14 +932,15 @@
                             <span class="hyt-card-org-name">${escapeHtml(attribution)}</span>
                             <button type="button" class="hyt-flip-trigger" title="Flip back to the front" aria-label="Flip back to the front" onclick="window.HYT_CARDS.toggleFlip(this)">
                                 <span class="hyt-flip-label">Back</span>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>
                             </button>
                         </div>
                         <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
                         <div class="hyt-back-blocks">
                             <div class="hyt-back-block">
                                 <strong>Who it's for</strong>
-                                <span>${escapeHtml(audienceLabel)}</span>
+                                <span class="hyt-back-chips">${String(audienceLabel).split(/[,&]/).map(x => x.trim()).filter(Boolean).map(x => `<span class="hyt-skill-chip">${escapeHtml(x)}</span>`).join('')}</span>
+                                <span class="hyt-back-note">Part of the <span class="hyt-back-track">${escapeHtml(trackLabel)}</span> track</span>
                             </div>
                             <div class="hyt-back-block">
                                 <strong>What you'll learn</strong>
@@ -1979,3 +1989,22 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+
+// one ticker drives every card timer on the page
+if (typeof window !== 'undefined' && !window.HYT_COUNTDOWN_TICK) {
+    window.HYT_COUNTDOWN_TICK = setInterval(function () {
+        var nodes = document.querySelectorAll('[data-countdown]');
+        for (var i = 0; i < nodes.length; i++) {
+            var end = Number(nodes[i].getAttribute('data-countdown'));
+            var txt = nodes[i].querySelector('.hyt-timer-text');
+            if (!end || !txt) continue;
+            var left = end - Date.now();
+            if (left <= 0) { txt.textContent = 'Ended'; continue; }
+            var d = Math.floor(left / 86400000);
+            var h = Math.floor((left % 86400000) / 3600000);
+            var m = Math.floor((left % 3600000) / 60000);
+            var sec = Math.floor((left % 60000) / 1000);
+            txt.textContent = d + 'd ' + String(h).padStart(2, '0') + 'h ' + String(m).padStart(2, '0') + 'm ' + String(sec).padStart(2, '0') + 's';
+        }
+    }, 1000);
+}
