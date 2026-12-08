@@ -19,8 +19,79 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   // One posting in the source carries an unfilled template ("Full-time · [City / Remote] ·
   // Reports to the [CTO / VP Engineering]"). Bracketed segments are dropped; if nothing
   // readable is left, the card shows no description rather than the template.
+  // Feed rows carry the ATS's own field metadata in the description text: "Work Week: Sunday -
+  // Thursday Work Timings: 9 AM - 6 PM", or a colon-less run like "TYPE Full time - permanent
+  // WORKPLACE On site POSTED Nov 24, 2026". Those are labels, not prose, so the card drops a
+  // label with a short value and keeps the sentences a person wrote. A label whose value runs
+  // long is left alone, because cutting it would eat the prose that follows.
+  var META_KEYS = ['employment type', 'work timings', 'working hours', 'work week', 'start date',
+    'apply by', 'type', 'workplace', 'posted', 'salary', 'location', 'industry', 'contract',
+    'hours', 'deadline', 'duration'];
+  var META_HEAD_KEYS = ['role name', 'role'];
+  var META_ANY = new RegExp('(^|[\\s.!?·)])(' + META_KEYS.join('|') + ')\\s*[:\\-–]\\s+', 'gi');
+  var META_HEAD = new RegExp('^\\s*(' + META_HEAD_KEYS.join('|') + ')\\s*[:\\-–]\\s+', 'i');
+  var META_BARE = new RegExp('(^|[\\s·])(TYPE|WORKPLACE|POSTED|SALARY|LOCATION)\\s+(?![A-Z])', 'g');
+  var SECTION_WORD = /\s(?=(about(?: us| the)?|overview|description|responsibilities|requirements|who we are|the role|role overview|we |our |the company)\b)/i;
+  var SENTENCE_END = /[.!?]\s/;
+
+  function metaMatches(s) {
+    var out = [], m;
+    META_ANY.lastIndex = 0;
+    while ((m = META_ANY.exec(s)) !== null) {
+      var at = m.index + m[1].length;
+      var prev = s.slice(Math.max(0, at - 15), at);
+      if (/(?:\bthe|\ba|\ban)\s+$/i.test(prev)) continue;
+      out.push({ start: at, end: at + m[2].length });
+    }
+    var h = META_HEAD.exec(s);
+    if (h) {
+      var hs = h[0].indexOf(h[1]);
+      out.push({ start: hs, end: hs + h[1].length });
+    }
+    out.sort(function (a, b) { return a.start - b.start; });
+    return out;
+  }
+
+  function stripFeedMeta(v) {
+    var s = String(v || '').replace(/\s+/g, ' ').trim();
+    var ms = metaMatches(s);
+    if (!ms.length) return s;
+    var cuts = [], i, m, rest, ends, x, cut, val;
+    for (i = 0; i < ms.length; i++) {
+      m = ms[i];
+      rest = s.slice(m.end, i + 1 < ms.length ? ms[i + 1].start : s.length);
+      ends = [rest.length];
+      x = SECTION_WORD.exec(rest); if (x) ends.push(x.index);
+      x = SENTENCE_END.exec(rest); if (x) ends.push(x.index + 1);
+      cut = Math.min.apply(null, ends);
+      val = rest.slice(0, cut).trim();
+      if (val.length < 60) cuts.push([m.start, m.end + cut]);
+    }
+    // colon-less run, e.g. "POSTED Nov 24, 2026" at the tail of a feed description
+    META_BARE.lastIndex = 0;
+    var b;
+    while ((b = META_BARE.exec(s)) !== null) {
+      var bStart = b.index + b[1].length;
+      var tail = s.slice(bStart);
+      var nextMark = tail.slice(b[2].length).search(META_BARE);
+      var seg = nextMark < 0 ? tail : tail.slice(0, b[2].length + nextMark);
+      if (seg.length < 40) cuts.push([bStart, bStart + seg.length]);
+    }
+    if (!cuts.length) return s;
+    cuts.sort(function (a, b2) { return a[0] - b2[0]; });
+    var out = '', pos = 0;
+    for (i = 0; i < cuts.length; i++) {
+      var a = Math.max(cuts[i][0], pos), z = cuts[i][1];
+      if (z <= a) continue;
+      out += s.slice(pos, a);
+      pos = z;
+    }
+    out += s.slice(pos);
+    return out.replace(/\s+/g, ' ').replace(/^[·\-–\s]+/, '').trim();
+  }
+
   function cleanDesc(v) {
-    var out = String(v || '').replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim();
+    var out = stripFeedMeta(String(v || '').replace(/\[[^\]]*\]/g, ' '));
     out = out.replace(/^[·\-–—\s]+/, '').trim();
     return out.length > 12 ? out : '';
   }
