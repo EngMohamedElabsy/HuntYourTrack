@@ -1,0 +1,520 @@
+'use strict';
+/**
+ * The product's write paths and read paths, against real MySQL and real MongoDB.
+ *
+ * Ported from the retired tests/api.test.js. That suite wrote its users into the
+ * original `users` table, which has no `uuid` column and which nothing authenticates
+ * against any more, so eight of its fifteen tests died before they reached an
+ * assertion. Here every account is a real row in `app_users` and logs in through
+ * `/auth/login`, so what is exercised is the path a student actually takes.
+ *
+ * Every test asserts a value it read back from the API or the database, never a bare
+ * 200. Nothing is mocked: the app under test is the same createApp() the server runs,
+ * and the databases are the seeded ones.
+ *
+ * `npm test` has to stay runnable with nothing running, so this file lives behind
+ * tests/run-api-if-databases.js, which skips it when the ports are closed.
+ */
+const test = require('node:test');
+const assert = require('node:assert');
+const crypto = require('crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const bcrypt = require('bcryptjs');
+
+const { createApp } = require('../backend/app');
+const mongo = require('../backend/db/mongo');
+const { pool, queryAll } = require('../backend/db/mysql');
+
+let server;
+let base;
+const createdUsers = [];
+
+async function api(path, options = {}) {
+  const response = await fetch(base + path, options);
+  const text = await response.text();
+  let body = null;
+  try {
+    body = text ? JSON.parse(text) : null;
+  } catch (err) {
+    body = text;
+  }
+  return { status: response.status, body };
+}
+
+async function makeUser(role = 'student') {
+  const email = `flow-${role}-${crypto.randomBytes(4).toString('hex')}@huntyourtrack.test`;
+  const password = 'TestPass123!';
+  const hash = await bcrypt.hash(password, 4);
+  const result = await queryAll(
+    'INSERT INTO app_users (uuid, email, password_hash, full_name, role) VALUES (?, ?, ?, ?, ?)',
+    [crypto.randomUUID(), email, hash, `Flow ${role}`, role]
+  );
+  const id = result.insertId;
+  createdUsers.push({ id, email });
+  const login = await api('/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  assert.equal(login.status, 200, `login failed for ${email}: ${JSON.stringify(login.body)}`);
+  assert.ok(login.body.token, 'login answered a token');
+  return { email, password, token: login.body.token, id };
+}
+
+function authHeaders(user, extra = {}) {
+  return { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}`, ...extra };
+}
+
+test.before(async () => {
+  await mongo.connect();
+  const app = createApp();
+  await new Promise((resolve) => {
+    server = app.listen(0, '127.0.0.1', resolve);
+  });
+  base = `http://127.0.0.1:${server.address().port}/api/v1`;
+});
+
+test.after(async () => {
+  const db = mongo.getDb();
+  for (const { id } of createdUsers) {
+    await queryAll('DELETE FROM follows WHERE user_id = ?', [id]).catch(() => {});
+    await queryAll('DELETE FROM saved_items WHERE user_id = ?', [id]).catch(() => {});
+    await queryAll('DELETE FROM notifications WHERE user_id = ?', [id]).catch(() => {});
+    const threads = await queryAll('SELECT id FROM message_threads WHERE created_by = ? OR participant_a = ?', [id, id]).catch(() => []);
+    for (const thread of threads) {
+      await queryAll('DELETE FROM messages WHERE thread_id = ?', [thread.id]).catch(() => {});
+      await queryAll('DELETE FROM message_threads WHERE id = ?', [thread.id]).catch(() => {});
+    }
+    await queryAll('DELETE FROM reports WHERE reporter_id = ?', [id]).catch(() => {});
+    await queryAll('DELETE FROM app_sessions WHERE user_id = ?', [id]).catch(() => {});
+    await queryAll('DELETE FROM app_users WHERE id = ?', [id]).catch(() => {});
+    if (db) {
+      await db.collection('saved_searches').deleteMany({ user_id: id }).catch(() => {});
+      await db.collection('saved_searches').deleteMany({ userId: id }).catch(() => {});
+    }
+  }
+  await new Promise((resolve) => server.close(resolve));
+  await mongo.close();
+  await pool.end();
+});
+
+/* ------------------------------------------------------------ write paths first */
+
+test('auth: register, me, duplicate email, logout and a dead token', async () => {
+  const email = `flow-reg-${crypto.randomBytes(4).toString('hex')}@huntyourtrack.test`;
+  const register = await api('/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'Register Test', email, password: 'TestPass123!' }),
+  });
+  assert.equal(register.status, 201, JSON.stringify(register.body));
+  assert.equal(register.body.user.email, email);
+  const token = register.body.token;
+  assert.ok(token, 'register answered a token');
+
+  const row = await queryAll('SELECT id, uuid, role FROM app_users WHERE email = ?', [email]);
+  assert.equal(row.length, 1, 'the account is a row in app_users');
+  createdUsers.push({ id: row[0].id, email });
+  assert.equal(row[0].role, 'student', 'a self-registered account is a student');
+
+  const me = await api('/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+  assert.equal(me.status, 200);
+  assert.equal(me.body.user.email, email);
+  assert.equal(me.body.user.id, row[0].uuid, 'the API identifies the account by its uuid');
+
+  const duplicate = await api('/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'Register Test', email, password: 'TestPass123!' }),
+  });
+  assert.equal(duplicate.status, 409, 'a second registration with the same email is refused');
+  const afterDuplicate = await queryAll('SELECT COUNT(*) AS c FROM app_users WHERE email = ?', [email]);
+  assert.equal(Number(afterDuplicate[0].c), 1, 'the refused registration did not create a second row');
+
+  const logout = await api('/auth/logout', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+  assert.equal(logout.status, 200);
+  const afterLogout = await api('/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+  assert.equal(afterLogout.status, 401, 'the token is dead after logout');
+
+  const badLogin = await api('/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password: 'wrong-password' }),
+  });
+  assert.equal(badLogin.status, 401);
+  assert.equal(badLogin.body.token, undefined, 'a wrong password answers no token');
+});
+
+test('messages: thread, reply, MongoDB mirror and read receipt', async () => {
+  const student = await makeUser('student');
+  const headers = authHeaders(student);
+  const thread = await api('/threads', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ subject: 'API test thread', category: 'student_admin', message: 'Hello admin' }),
+  });
+  assert.equal(thread.status, 201, JSON.stringify(thread.body));
+  assert.equal(thread.body.thread.routed_to, 'admin', 'a student_admin thread is routed to admin');
+  assert.equal(thread.body.thread.subject, 'API test thread');
+  const threadId = thread.body.thread.id;
+  assert.ok(threadId, 'the thread has an id');
+
+  const reply = await api('/messages', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ threadId, text: 'Second message' }),
+  });
+  assert.equal(reply.status, 201, JSON.stringify(reply.body));
+
+  const read = await api(`/threads/${threadId}`, { headers });
+  assert.equal(read.status, 200);
+  assert.equal(read.body.messages.length, 2, 'both messages are in the thread');
+  assert.equal(read.body.messages[1].body, 'Second message');
+  assert.equal(read.body.document.messageCount, 2, 'the document mirror counted both messages');
+  assert.equal(read.body.document.messages[1].body, 'Second message');
+
+  const stored = await queryAll('SELECT message_count FROM message_threads WHERE id = ?', [threadId]);
+  assert.equal(Number(stored[0].message_count), 2, 'MySQL counted both messages too');
+
+  // A read receipt only touches messages the reader did not write, so with both
+  // messages written by the student it marks nothing. An admin reply is what it marks.
+  const mine = await api(`/threads/${threadId}/read`, { method: 'POST', headers });
+  assert.equal(mine.status, 200);
+  assert.equal(mine.body.markedRead, 0, 'my own messages are not marked read by my own receipt');
+
+  const admin = await makeUser('admin');
+  const adminReply = await api('/messages', {
+    method: 'POST',
+    headers: authHeaders(admin),
+    body: JSON.stringify({ threadId, text: 'Reply from the admin' }),
+  });
+  assert.equal(adminReply.status, 201, JSON.stringify(adminReply.body));
+
+  const receipt = await api(`/threads/${threadId}/read`, { method: 'POST', headers });
+  assert.equal(receipt.status, 200);
+  assert.equal(receipt.body.markedRead, 1, 'the admin reply is the one message that gets marked');
+  const unread = await queryAll(
+    'SELECT COUNT(*) AS c FROM messages WHERE thread_id = ? AND sender_id <> ? AND read_at IS NULL',
+    [threadId, student.id]
+  );
+  assert.equal(Number(unread[0].c), 0, 'nothing from anyone else is left unread in the thread');
+});
+
+test('follows are idempotent and can be removed', async () => {
+  const student = await makeUser('student');
+  const headers = authHeaders(student);
+  const first = await api('/follows', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ entityType: 'provider', providerSlug: 'coursera' }),
+  });
+  assert.equal(first.status, 201, JSON.stringify(first.body));
+  const second = await api('/follows', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ entityType: 'provider', providerSlug: 'coursera' }),
+  });
+  assert.equal(second.status, 201);
+  assert.equal(first.body.follow.id, second.body.follow.id, 'following twice is one row, not two');
+
+  const rows = await queryAll('SELECT COUNT(*) AS c FROM follows WHERE user_id = ?', [student.id]);
+  assert.equal(Number(rows[0].c), 1, 'MySQL holds exactly one follow row');
+
+  const list = await api('/follows', { headers });
+  assert.equal(list.body.count, 1);
+  assert.equal(list.body.follows[0].id, first.body.follow.id);
+
+  const removed = await api(`/follows/${first.body.follow.id}`, { method: 'DELETE', headers });
+  assert.equal(removed.status, 200);
+  const gone = await queryAll('SELECT COUNT(*) AS c FROM follows WHERE user_id = ?', [student.id]);
+  assert.equal(Number(gone[0].c), 0, 'the row is gone from MySQL');
+});
+
+test('saves and saved searches (MySQL row + MongoDB payload)', async () => {
+  const student = await makeUser('student');
+  const headers = authHeaders(student);
+  const course = await api('/courses?limit=1');
+  const courseId = course.body.courses[0].id;
+
+  const saved = await api('/saves', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ itemType: 'course', id: courseId }),
+  });
+  assert.equal(saved.status, 201, JSON.stringify(saved.body));
+  const list = await api('/saves', { headers });
+  assert.equal(list.body.count, 1);
+  assert.equal(list.body.saved[0].course_external, courseId, 'the saved row points at the course asked for');
+
+  const search = await api('/saved-searches', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ name: 'AI in Egypt', q: 'python', filters: { track: 'ai-deeplearning' }, resultCount: 26 }),
+  });
+  assert.equal(search.status, 201, JSON.stringify(search.body));
+  const searches = await api('/saved-searches', { headers });
+  assert.equal(searches.body.count, 1);
+  assert.equal(searches.body.savedSearches[0].name, 'AI in Egypt');
+  assert.equal(searches.body.savedSearches[0].resultCount, 26, 'the result count is stored with the search');
+});
+
+test('reports create a moderation item, and a decision changes catalogue visibility', async () => {
+  const admin = await makeUser('admin');
+  const adminHeaders = authHeaders(admin);
+  const course = await api('/courses?limit=1');
+  const courseId = course.body.courses[0].id;
+  const before = course.body.total;
+
+  const report = await api('/reports', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ entityType: 'course', entityId: courseId, reason: 'fraud', details: 'flow test report' }),
+  });
+  assert.equal(report.status, 201, JSON.stringify(report.body));
+  const queueId = report.body.moderationItemId;
+  assert.ok(queueId, 'the report created a moderation item');
+
+  const queued = await queryAll('SELECT state, target_type, target_id FROM moderation_queue WHERE id = ?', [queueId]);
+  assert.equal(queued.length, 1);
+  assert.equal(queued[0].state, 'pending');
+  assert.equal(queued[0].target_id, String(courseId));
+
+  try {
+    const decision = await api(`/moderation/${queueId}/decision`, {
+      method: 'POST',
+      headers: adminHeaders,
+      body: JSON.stringify({ state: 'done', action: 'hide', notes: 'flow test' }),
+    });
+    assert.equal(decision.status, 200, JSON.stringify(decision.body));
+    assert.equal(decision.body.applied[0].visibility, 'hidden', 'the decision hid the course');
+
+    const hidden = await api(`/courses/${courseId}`);
+    assert.equal(hidden.status, 404, 'a hidden course is not readable');
+    const during = await api('/courses?limit=1');
+    assert.equal(during.body.total, before - 1, 'the catalogue shrank by exactly one');
+  } finally {
+    const restore = await api(`/moderation/${queueId}/decision`, {
+      method: 'POST',
+      headers: adminHeaders,
+      body: JSON.stringify({ state: 'done', action: 'restore' }),
+    });
+    assert.equal(restore.status, 200, JSON.stringify(restore.body));
+    const after = await api('/courses?limit=1');
+    assert.equal(after.body.total, before, 'the course is back in the catalogue');
+    const readable = await api(`/courses/${courseId}`);
+    assert.equal(readable.status, 200, 'the restored course is readable again');
+    await queryAll('DELETE FROM moderation_queue WHERE id = ?', [queueId]).catch(() => {});
+    await queryAll('DELETE FROM reports WHERE entity_id = ? AND entity_type = ?', [String(courseId), 'course']).catch(() => {});
+  }
+});
+
+/* ------------------------------------------------------------- then read paths */
+
+test('course catalogue paginates and filters', async () => {
+  const page1 = await api('/courses?limit=5&page=1');
+  assert.equal(page1.status, 200);
+  assert.equal(page1.body.courses.length, 5);
+  assert.ok(page1.body.total > 1000, `expected a catalogue, got ${page1.body.total}`);
+  assert.equal(page1.body.totalPages, Math.ceil(page1.body.total / 5));
+
+  const page2 = await api('/courses?limit=5&page=2');
+  assert.notEqual(page1.body.courses[0].id, page2.body.courses[0].id, 'page two is a different page');
+
+  const filtered = await api('/courses?track=cybersecurity&limit=3');
+  assert.equal(filtered.status, 200);
+  assert.ok(filtered.body.total > 0 && filtered.body.total < page1.body.total);
+  for (const course of filtered.body.courses) assert.equal(course.track, 'cybersecurity');
+
+  const searched = await api('/courses?q=python&limit=3');
+  assert.ok(searched.body.total > 0, 'the text search finds python courses');
+});
+
+test('course detail serves the document the handler looks up', async () => {
+  const list = await api('/courses?limit=3');
+  const ids = list.body.courses.map((course) => course.id);
+  assert.ok(ids.length > 0, 'the catalogue lists courses');
+
+  // The handler reads the `course_details` collection and looks a course up by
+  // externalId. This asserts that collection is filled by a fresh seed and that the
+  // key the handler queries is the key the seed wrote - the mismatch that made the
+  // legacy controller answer 404 for every id was exactly this pair disagreeing.
+  const db = mongo.getDb();
+  const seeded = await db.collection('course_details').countDocuments();
+  assert.ok(seeded > 0, 'a fresh seed fills course_details, the collection the handler reads');
+
+  for (const id of ids) {
+    const { status, body } = await api(`/courses/${id}`);
+    assert.equal(status, 200, `the detail endpoint serves ${id}`);
+    const stored = await db.collection('course_details').findOne({ externalId: id });
+    assert.ok(stored, `the handler finds ${id} by the key it looks up`);
+    assert.equal(body.course.title, stored.title, 'the API answers the stored document, not a stub');
+  }
+
+  const missing = await api('/courses/does-not-exist-xyz');
+  assert.equal(missing.status, 404);
+});
+
+test('providers list and detail', async () => {
+  const list = await api('/providers?limit=3&sort=courses');
+  assert.equal(list.status, 200);
+  assert.ok(list.body.total > 5000, `expected the provider directory, got ${list.body.total}`);
+  const slug = list.body.providers[0].slug;
+  const detail = await api(`/providers/${slug}`);
+  assert.equal(detail.status, 200);
+  assert.equal(detail.body.provider.slug, slug);
+  assert.ok(Array.isArray(detail.body.courses));
+  assert.ok(detail.body.courses.length > 0, 'the provider detail lists its courses');
+});
+
+test('internships and jobs', async () => {
+  const internships = await api('/internships?limit=2');
+  assert.equal(internships.status, 200);
+  assert.ok(internships.body.total > 0);
+  assert.ok(internships.body.opportunities.length > 0, 'the internship list is not empty');
+  for (const row of internships.body.opportunities) assert.ok(row.id && row.title, 'every row has an id and a title');
+
+  const jobs = await api('/jobs?limit=2');
+  assert.equal(jobs.status, 200);
+  assert.ok(jobs.body.total > 0);
+  assert.ok(jobs.body.jobs.length > 0, 'the job list is not empty');
+  const job = jobs.body.jobs[0];
+  // The API identifies a job by its dataset id, which is the external_id column.
+  const stored = await queryAll('SELECT title FROM jobs WHERE external_id = ?', [String(job.id)]);
+  assert.equal(stored.length, 1, 'the row the API answered is a row in the jobs table');
+  assert.equal(stored[0].title, job.title, 'the title in the API is the title in MySQL');
+});
+
+/* ---------------------------------------------------------------- then internals */
+
+test('data mirrors are rebuilt from the databases', async () => {
+  const providers = await api('/data/providers.json');
+  assert.equal(providers.status, 200);
+  assert.ok(Array.isArray(providers.body) && providers.body.length > 5000);
+
+  const courses = await api('/data/courses-catalog.json');
+  assert.ok(Array.isArray(courses.body) && courses.body.length > 1000);
+
+  const jobs = await api('/data/jobs-live.json');
+  assert.equal(jobs.status, 200);
+  const jobRows = await queryAll('SELECT COUNT(*) AS c FROM jobs');
+  assert.equal(jobs.body.jobs.length, Number(jobRows[0].c), 'the jobs mirror answers the rows in MySQL');
+
+  // courses-arabic.json is a source file, not a derivative: nothing generates it and its
+  // rows are not a localisation of the English catalogue. So the endpoint has to answer
+  // the file, and every row it answers has to be Arabic.
+  const arabicFile = path.join(__dirname, '..', 'frontend', 'data', 'courses-arabic.json');
+  const arabicShipped = JSON.parse(fs.readFileSync(arabicFile, 'utf8'));
+  const arabic = await api('/data/courses-arabic.json');
+  assert.ok(Array.isArray(arabic.body), 'the Arabic mirror is a list');
+  assert.equal(arabic.body.length, arabicShipped.length, 'the Arabic mirror answers the rows the site ships');
+  for (const row of arabic.body) assert.equal(row.language, 'Arabic', 'every row it answers is Arabic');
+});
+
+test('sync: reconciliation reports the seeded catalogue as already in step', async () => {
+  const admin = await makeUser('admin');
+  const headers = { Authorization: `Bearer ${admin.token}` };
+
+  const before = await api('/admin/sync/latest', { headers });
+  const previousFinish = before.body.lastRun ? before.body.lastRun.finishedAt : null;
+
+  const run = await api('/admin/sync', { method: 'POST', headers });
+  assert.equal(run.status, 202, JSON.stringify(run.body));
+  assert.equal(run.body.started, true);
+  assert.ok(run.body.runId, 'the run has an id to poll');
+
+  // The run is asynchronous: wait for the newest finished run to differ from the one
+  // that was there before the POST, rather than assuming it lands inside the request.
+  let latest = null;
+  for (let i = 0; i < 40; i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    latest = await api('/admin/sync/latest', { headers });
+    assert.equal(latest.status, 200);
+    const finished = latest.body.lastRun && latest.body.lastRun.finishedAt;
+    if (latest.body.running === null && finished && finished !== previousFinish) break;
+  }
+  assert.equal(latest.body.running, null, 'no run is in flight any more');
+  assert.ok(latest.body.lastRun, 'a run was written to MongoDB');
+  assert.ok(latest.body.lastRun.finishedAt, 'the run finished');
+  const first = latest.body.lastRun;
+  assert.deepEqual(first.errors, [], 'the first run reported no errors');
+  assert.equal(first.staled, 0, 'no seeded row may be marked stale');
+  assert.ok(first.unchanged > 2500, `expected the whole catalogue to match, got ${first.unchanged}`);
+  assert.equal(first.sources.length, 3, 'all three sources were reconciled');
+  assert.equal(latest.body.staleNow.courses, 0);
+  assert.deepEqual(latest.body.failedSources, []);
+
+  // Reconciliation has to be idempotent: whatever the first run found missing, a second
+  // run over the same files must find nothing left to add.
+  const second = await api('/admin/sync', { method: 'POST', headers });
+  assert.equal(second.status, 202);
+  let again = null;
+  for (let i = 0; i < 40; i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    again = await api('/admin/sync/latest', { headers });
+    const finished = again.body.lastRun && again.body.lastRun.finishedAt;
+    if (again.body.running === null && finished && finished !== first.finishedAt) break;
+  }
+  assert.equal(again.body.running, null, 'the second run finished');
+  assert.equal(again.body.lastRun.added, 0, 'a second run over the same files adds nothing');
+  assert.ok(
+    again.body.lastRun.unchanged >= first.unchanged + first.added,
+    `the rows the first run added are unchanged in the second: ${again.body.lastRun.unchanged} vs ${first.unchanged} + ${first.added}`
+  );
+
+  const anon = await api('/admin/sync/latest');
+  assert.equal(anon.status, 401);
+});
+
+/* ------------------------------------------------------------ then role refusals */
+
+test('role checks: a student cannot read admin stats, and neither can a stranger', async () => {
+  const student = await makeUser('student');
+  const forbidden = await api('/admin/stats', { headers: { Authorization: `Bearer ${student.token}` } });
+  assert.equal(forbidden.status, 403);
+  const anonymous = await api('/admin/stats');
+  assert.equal(anonymous.status, 401);
+
+  const admin = await makeUser('admin');
+  const stats = await api('/admin/stats', { headers: { Authorization: `Bearer ${admin.token}` } });
+  assert.equal(stats.status, 200);
+  assert.ok(stats.body.counts.courses > 1000, `an admin reads the real catalogue count, got ${stats.body.counts.courses}`);
+  const queue = await api('/moderation/queue', { headers: { Authorization: `Bearer ${admin.token}` } });
+  assert.equal(queue.status, 200);
+  assert.ok(Array.isArray(queue.body.queue));
+});
+
+/* One posting, one id, and the table holds exactly the shipped file.
+
+ * This is the assertion that catches a key-scheme mismatch between the seed and the
+ * reconciler. "A second reconcile adds nothing" does not: the first reconcile does the
+ * damage (516 position-keyed rows plus 512 url-keyed rows = 1,028 rows for 512
+ * postings) and the second then confirms the doubled table is stable.
+ *
+ * The identity rule is written out here rather than imported from the writers. A test
+ * that asks the writers what they would write agrees with whatever they both get wrong.
+ */
+test('jobs: one posting on one id, and the table matches the shipped file', async () => {
+  const file = path.join(__dirname, '..', 'frontend', 'data', 'jobs-live.json');
+  const postings = JSON.parse(fs.readFileSync(file, 'utf8')).jobs;
+  const identity = (job) => {
+    const url = String(job.apply_url || '').trim().split('#')[0];
+    if (url) return url.slice(0, 140);
+    const title = String(job.title || '').trim().toLowerCase();
+    const company = String(job.company || '').trim().toLowerCase();
+    return `${title}@${company}`.slice(0, 140);
+  };
+
+  const expected = postings.map(identity);
+  assert.equal(new Set(expected).size, expected.length, 'no two postings in the file collapse onto one id');
+
+  const stored = await queryAll('SELECT external_id FROM jobs');
+  const storedIds = stored.map((row) => String(row.external_id)).sort();
+  const expectedIds = [...expected].sort();
+  assert.equal(
+    storedIds.length,
+    expectedIds.length,
+    `the jobs table holds ${storedIds.length} rows for the ${expectedIds.length} postings in the file`
+  );
+  assert.deepEqual(storedIds, expectedIds, 'every posting is in the table once, under the id the file implies');
+});

@@ -5,7 +5,12 @@
      approved_once       – approved for this one posting
      revoked             – taken back, the post is not live
    The employer workspace writes the posts, this module reads and decides them, so both
-   pages always agree on what is approved. Stored in localStorage on this device. */
+   pages always agree on what is approved.
+
+   Two stores, one vocabulary. With the server on (HYT_API_CONFIG.useServer) the queue
+   comes from GET /api/v1/approvals and a decision goes back with PATCH
+   /api/v1/approvals/:id, so the employer, the admin and the student see the same
+   record. With the server off nothing changes: localStorage on this device. */
 (function () {
   'use strict';
   var POSTINGS_KEY = 'hyt_employer_postings_v1';
@@ -17,7 +22,48 @@
     revoked: 'Revoked'
   };
 
+  /* The server's rows, held in the same shape readPosts() already returns, so every
+     page render below stays synchronous and unaware of where the row came from. */
+  var cache = null;
+
+  function serverMode() {
+    return !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer && window.HYT_SERVER);
+  }
+
+  function fromServer(p) {
+    var a = p.approval || {};
+    return {
+      id: p.id,
+      title: p.title,
+      org: p.org,
+      kind: p.kind,
+      faculty: p.faculty,
+      location: p.location,
+      deadline: p.deadline,
+      url: p.url,
+      description: p.description,
+      seat: p.seat,
+      status: p.status,
+      submittedAt: p.submittedAt || null,
+      approval: { status: a.status || 'pending', at: a.at || p.submittedAt || null, by: a.by || null },
+      employerId: p.employerId || null,
+      source: 'server'
+    };
+  }
+
+  /* Read the queue from the server once, then hand it to the page. Resolves to the
+     list it cached; rejects only when the server itself refused. */
+  function sync() {
+    if (!serverMode()) return Promise.resolve(readPosts());
+    return window.HYT_SERVER.approvals.list().then(function (res) {
+      cache = res.pending.concat(res.decided).map(fromServer);
+      document.dispatchEvent(new CustomEvent('hyt:approvalsSynced', { detail: { counts: res.counts } }));
+      return cache;
+    });
+  }
+
   function readPosts() {
+    if (serverMode() && cache) return cache;
     try {
       var p = JSON.parse(localStorage.getItem(POSTINGS_KEY) || '[]');
       return Array.isArray(p) ? p : [];
@@ -25,7 +71,7 @@
   }
   function writePosts(list) {
     localStorage.setItem(POSTINGS_KEY, JSON.stringify(list));
-    mirrorOpportunities(list);
+    if (!serverMode()) mirrorOpportunities(list);
   }
   function mirrorOpportunities(list) {
     try {
@@ -64,8 +110,34 @@
       return Array.isArray(l) ? l : [];
     } catch (e) { return []; }
   }
+  function appendLog(post, action, by) {
+    var now = new Date().toISOString();
+    var log = readLog();
+    log.unshift({
+      id: 'dec-' + now.replace(/[^0-9]/g, '') + '-' + Math.floor(Math.random() * 1000),
+      postId: post.id, title: post.title || 'Untitled post', org: post.org || 'Partner Organization',
+      seat: post.seat || 'Provider seat', kind: post.kind || 'internship',
+      action: action, at: now, by: by || 'Admin'
+    });
+    localStorage.setItem(LOG_KEY, JSON.stringify(log.slice(0, 200)));
+  }
+
+  /* decide() is synchronous on the static site and returns the post, exactly as
+     before. With the server on it returns a promise for the recorded post: the
+     decision is only real once the server has it. */
   function decide(postId, action, by) {
-    if (['approved_permanent', 'approved_once', 'revoked'].indexOf(action) < 0) return null;
+    if (['approved_permanent', 'approved_once', 'revoked'].indexOf(action) < 0) {
+      return serverMode() ? Promise.resolve(null) : null;
+    }
+    if (serverMode()) {
+      return window.HYT_SERVER.approvals.decide(postId, action).then(function (post) {
+        var mapped = fromServer(post);
+        cache = (cache || []).map(function (p) { return p.id === mapped.id ? mapped : p; });
+        appendLog(mapped, action, by);
+        document.dispatchEvent(new CustomEvent('hyt:approvalsSynced', { detail: { post: mapped } }));
+        return mapped;
+      });
+    }
     var list = readPosts();
     var idx = -1;
     for (var i = 0; i < list.length; i++) if (list[i].id === postId) { idx = i; break; }
@@ -77,14 +149,7 @@
     else post.status = 'Active';
     list[idx] = post;
     writePosts(list);
-    var log = readLog();
-    log.unshift({
-      id: 'dec-' + now.replace(/[^0-9]/g, '') + '-' + Math.floor(Math.random() * 1000),
-      postId: postId, title: post.title || 'Untitled post', org: post.org || 'Partner Organization',
-      seat: post.seat || 'Provider seat', kind: post.kind || 'internship',
-      action: action, at: now, by: by || 'Admin'
-    });
-    localStorage.setItem(LOG_KEY, JSON.stringify(log.slice(0, 200)));
+    appendLog(post, action, by);
     return post;
   }
   function label(status) { return LABELS[status] || LABELS.pending; }
@@ -100,7 +165,7 @@
   }
 
   window.HYT_APPROVALS = {
-    POSTINGS_KEY: POSTINGS_KEY, LOG_KEY: LOG_KEY,
+    POSTINGS_KEY: POSTINGS_KEY, LOG_KEY: LOG_KEY, serverMode: serverMode, sync: sync,
     readPosts: readPosts, writePosts: writePosts, stateOf: stateOf, pending: pending, decided: decided,
     counts: counts, readLog: readLog, decide: decide, label: label, when: when, isPending: isPending
   };

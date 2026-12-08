@@ -1,0 +1,150 @@
+/* Server mode: the one place a page talks to the API when the server is on.
+ *
+ * The switch is the one api-config.js already exposes. HYT_API_CONFIG.useServer is
+ * true only when the page was pointed at a server (?api=... in the URL, or
+ * HYT_API.use('http://host:3000')). When it is false nothing here is called and
+ * every page keeps exactly the behaviour it has on the static host: the shipped
+ * JSON, localStorage, no network.
+ *
+ * Every call is the same one the page would make locally, just recorded on the
+ * server: a save, an application, a roadmap, a posting, an approval decision.
+ */
+(function () {
+  'use strict';
+
+  function on() {
+    return !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer);
+  }
+
+  function base() {
+    var b = (window.HYT_API_CONFIG && window.HYT_API_CONFIG.baseUrl) || '/api/v1';
+    return String(b).replace(/\/+$/, '');
+  }
+
+  function token() {
+    try {
+      return window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function headers(extra) {
+    var h = { Accept: 'application/json' };
+    var t = token();
+    if (t) h.Authorization = 'Bearer ' + t;
+    var k;
+    for (k in extra || {}) if (Object.prototype.hasOwnProperty.call(extra, k)) h[k] = extra[k];
+    return h;
+  }
+
+  async function request(method, path, body) {
+    var opts = { method: method, headers: headers(body === undefined ? {} : { 'Content-Type': 'application/json' }) };
+    if (body !== undefined) opts.body = JSON.stringify(body);
+    var res = await fetch(base() + path, opts);
+    var json = null;
+    try { json = await res.json(); } catch (e) { json = null; }
+    if (!res.ok) {
+      var msg = (json && (json.error || json.message)) || ('HTTP ' + res.status);
+      var err = new Error(msg);
+      err.status = res.status;
+      err.body = json;
+      throw err;
+    }
+    return json;
+  }
+
+  function needSession() {
+    if (!token()) {
+      var err = new Error('Sign in first: the server keeps saves and postings per account.');
+      err.status = 401;
+      throw err;
+    }
+  }
+
+  var server = {
+    on: on,
+    base: base,
+    token: token,
+    request: request,
+    needSession: needSession,
+
+    saves: {
+      list: async function (type) {
+        needSession();
+        var q = type ? '?type=' + encodeURIComponent(type) : '';
+        var data = await request('GET', '/saves' + q);
+        return (data && (data.saved || data.saves)) || [];
+      },
+      add: async function (itemType, id) {
+        needSession();
+        return request('POST', '/saves', { itemType: itemType, id: id });
+      },
+      remove: async function (saveId) {
+        needSession();
+        return request('DELETE', '/saves/' + encodeURIComponent(saveId));
+      }
+    },
+
+    applications: {
+      list: async function () {
+        needSession();
+        var data = await request('GET', '/applications');
+        return (data && data.applications) || [];
+      },
+      add: async function (targetType, id, coverNote) {
+        needSession();
+        return request('POST', '/applications', { targetType: targetType, id: id, coverNote: coverNote || null });
+      }
+    },
+
+    roadmap: {
+      get: async function (track) {
+        needSession();
+        var data = await request('GET', '/roadmap?track=' + encodeURIComponent(track));
+        return data && data.roadmap ? data.roadmap : null;
+      },
+      save: async function (track, roadmap) {
+        needSession();
+        return request('PUT', '/roadmap', { track: track, roadmap: roadmap });
+      }
+    },
+
+    opportunities: {
+      mine: async function () {
+        needSession();
+        var data = await request('GET', '/opportunities/mine');
+        return (data && data.postings) || [];
+      },
+      post: async function (payload) {
+        needSession();
+        var data = await request('POST', '/opportunities', payload);
+        return data && data.posting;
+      },
+      list: async function () {
+        var data = await request('GET', '/internships?limit=100');
+        var rows = (data && (data.opportunities || data.internships)) || [];
+        return rows;
+      }
+    },
+
+    approvals: {
+      list: async function () {
+        needSession();
+        var data = await request('GET', '/approvals');
+        return {
+          pending: (data && data.pending) || [],
+          decided: (data && data.decided) || [],
+          counts: (data && data.counts) || { pending: 0, approved_permanent: 0, approved_once: 0, revoked: 0, total: 0 }
+        };
+      },
+      decide: async function (postingId, decision) {
+        needSession();
+        var data = await request('PATCH', '/approvals/' + encodeURIComponent(postingId), { decision: decision });
+        return data && data.posting;
+      }
+    }
+  };
+
+  window.HYT_SERVER = server;
+})();

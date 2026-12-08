@@ -90,6 +90,12 @@ async function start() {
         console.log(`[startup] HuntYourTrack listening on http://${env.host}:${env.port} (${env.nodeEnv}, ${mode} mode)`);
         console.log(`[startup] open http://127.0.0.1:${env.port}/ for the site`);
         console.log(`[startup] health: http://127.0.0.1:${env.port}/api/v1/health`);
+        if (mode === 'full') {
+            // Warm the document side here, in the background, so the first visitor does
+            // not wait for the first connect and the catalogue insert.
+            const { warmMongoCatalogue } = require('./config/db');
+            warmMongoCatalogue().catch((err) => console.warn(`[mongo] warm-up failed: ${err && err.message ? err.message : err}`));
+        }
     });
 
     const shutdown = async (signal) => {

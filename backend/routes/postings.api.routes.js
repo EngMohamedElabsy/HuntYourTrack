@@ -1,0 +1,96 @@
+'use strict';
+/**
+ * Employer postings and the admin decision over them. MySQL, full mode only.
+ *
+ *   POST   /opportunities        employer (or admin) writes a posting, status pending
+ *   GET    /opportunities/mine   the employer's own postings, whatever their status
+ *   GET    /approvals            admin: the queue, pending first, plus what was decided
+ *   PATCH  /approvals/:id        admin: approved_permanent | approved_once | revoked
+ *
+ * The student list is not touched here: opportunities.api.routes.js appends the
+ * approved postings to the same list the catalogue already serves, so the page
+ * keeps one read path.
+ */
+const express = require('express');
+const { query, queryAll, one } = require('../db/mysql');
+const { asyncHandler, ApiError } = require('../lib/http');
+const { requireAuth, requireRole } = require('../middleware/auth');
+const postings = require('../lib/postings');
+
+const router = express.Router();
+
+router.post('/opportunities', requireAuth, requireRole('employer', 'admin'), asyncHandler(async (req, res) => {
+  let clean;
+  try {
+    clean = postings.normalize(req.body);
+  } catch (err) {
+    throw new ApiError(err.status || 400, err.message);
+  }
+  const postingId = postings.newId();
+  await query(
+    `INSERT INTO employer_postings
+       (posting_id, employer_user_id, employer_name, title, org, kind, faculty, location, deadline, apply_url, description, seat, status)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
+    [
+      postingId,
+      req.user.id,
+      req.user.name || null,
+      clean.title,
+      clean.org || req.user.name || null,
+      clean.kind,
+      clean.faculty,
+      clean.location,
+      clean.deadline,
+      clean.apply_url,
+      clean.description,
+      clean.seat,
+    ]
+  );
+  const row = await one('SELECT * FROM employer_postings WHERE posting_id = ?', [postingId]);
+  res.status(201).json({ success: true, posting: postings.toApi(row) });
+}));
+
+router.get('/opportunities/mine', requireAuth, asyncHandler(async (req, res) => {
+  const rows = await queryAll(
+    'SELECT * FROM employer_postings WHERE employer_user_id = ? ORDER BY created_at DESC',
+    [req.user.id]
+  );
+  res.json({ success: true, count: rows.length, postings: rows.map(postings.toApi) });
+}));
+
+router.get('/approvals', requireAuth, requireRole('admin'), asyncHandler(async (req, res) => {
+  const rows = await queryAll('SELECT * FROM employer_postings ORDER BY created_at DESC');
+  const api = rows.map(postings.toApi);
+  const pending = api.filter((p) => p.approval.status === 'pending');
+  const decided = api.filter((p) => p.approval.status !== 'pending');
+  res.json({
+    success: true,
+    count: api.length,
+    pending,
+    decided,
+    counts: {
+      pending: pending.length,
+      approved_permanent: api.filter((p) => p.approval.status === 'approved_permanent').length,
+      approved_once: api.filter((p) => p.approval.status === 'approved_once').length,
+      revoked: api.filter((p) => p.approval.status === 'revoked').length,
+      total: api.length,
+    },
+  });
+}));
+
+router.patch('/approvals/:id', requireAuth, requireRole('admin'), asyncHandler(async (req, res) => {
+  const decision = String((req.body || {}).decision || '').trim();
+  if (!postings.DECISIONS.includes(decision)) {
+    throw new ApiError(400, `decision must be one of ${postings.DECISIONS.join(', ')}`);
+  }
+  const row = await one('SELECT * FROM employer_postings WHERE posting_id = ?', [req.params.id]);
+  if (!row) throw new ApiError(404, 'No posting with that id.');
+  await query(
+    'UPDATE employer_postings SET status = ?, decided_by = ?, decided_at = NOW() WHERE posting_id = ?',
+    [decision, req.user.id, req.params.id]
+  );
+  const updated = await one('SELECT * FROM employer_postings WHERE posting_id = ?', [req.params.id]);
+  res.json({ success: true, posting: postings.toApi(updated) });
+}));
+
+module.exports = router;
