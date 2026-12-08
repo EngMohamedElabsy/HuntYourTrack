@@ -21,7 +21,7 @@
     "serve:frontend": "node scripts/serve-frontend.js",
     "setup:skills": "node scripts/setup-skills.js",
     "metrics": "node scripts/generate-team-metrics.js",
-    "test": "node tests/backend-modular-api.test.js && node --test --test-force-exit tests/data-inputs.test.js tests/data-floor.test.js tests/display-text.test.js tests/lite.test.js tests/roadmap.test.js tests/fallback.test.js tests/providers.test.js tests/course-verify.test.js tests/lite-durable-write.test.js tests/jobs-ingestion.test.js tests/connectors-board-ref.test.js tests/board-probe.test.js tests/board-verdict-projection.test.js tests/jobs-meta.test.js && node scripts/ci/verify-data-counts.js && node tests/run-api-if-databases.js",
+    "test": "node tests/backend-modular-api.test.js && node --test --test-force-exit tests/data-inputs.test.js tests/data-floor.test.js tests/display-text.test.js tests/lite.test.js tests/roadmap.test.js tests/fallback.test.js tests/providers.test.js tests/course-verify.test.js tests/admin-services.test.js tests/lite-durable-write.test.js tests/jobs-ingestion.test.js tests/connectors-board-ref.test.js tests/board-probe.test.js tests/board-verdict-projection.test.js tests/jobs-meta.test.js && node scripts/ci/verify-data-counts.js && node tests/run-api-if-databases.js",
     "verify:connectors": "node scripts/ci/verify-connector-boards.js",
     "test:legacy": "node tests/backend-modular-api.test.js && node tests/frontend-smoke-test.js && node tests/rigorous-e2e-audit.js",
     "test:backend": "node tests/backend-modular-api.test.js",
@@ -37,7 +37,7 @@
     "report": "node scripts/ci/run-report.js",
     "test:manual": "node --test tests/manual-postings.test.js",
     "verify:records": "node scripts/verify/records.js",
-  "test:data-inputs": "node --test --test-force-exit tests/data-inputs.test.js",
+    "test:data-inputs": "node --test --test-force-exit tests/data-inputs.test.js",
     "test:data-floor": "node --test --test-force-exit tests/data-floor.test.js",
     "data:export": "node scripts/export/frontend-data.js",
     "data:check": "node scripts/export/frontend-data.js --check"
