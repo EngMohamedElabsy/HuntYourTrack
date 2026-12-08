@@ -975,8 +975,8 @@
                                 </ul>
                             </div>
                             <div class="hyt-back-block">
-                                <strong>Skills on this card</strong>
-                                <span class="hyt-back-chips">${skills.map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</span>
+                                <strong>${isCourse ? 'After this, you can' : 'What this gets you'}</strong>
+                                <span class="hyt-back-outcome">${escapeHtml(skills.slice(0, 3).join(', '))}${trackLabel ? escapeHtml(` — worked through the ${trackLabel} track`) : ''}.</span>
                             </div>
                         </div>
                         <div class="hyt-back-actions">
