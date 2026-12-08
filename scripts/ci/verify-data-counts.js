@@ -1041,3 +1041,135 @@ if (fatalCardGroups.length || boilerplateCount) {
   process.exit(1);
 }
 console.log('no card repeats another card description, and no description carries a platform announcement');
+
+/*
+ * Display-text entity guard.
+ *
+ * A field a visitor reads is written into the page as text, and the page escapes what it prints.
+ * So a value that holds an entity-encoded sequence prints that sequence: on 2026-12-08, 212 of the
+ * 512 job rows carried one in their description (2,341 sequences, 204 of them escaped HTML markup
+ * such as &lt;p&gt;), 157 of the 309 internship rows did (1,843 sequences), and 24 Arabic course
+ * titles held &nbsp; and &quot;. A student read "&lt;p&gt;&lt;strong&gt;About us&lt;/strong&gt;"
+ * and "Research &amp; Development".
+ *
+ * backend/lib/display-text.js converts such a field once, and no more than once per layer: the
+ * feeds send HTML and some send it already escaped, so the conversion restores the feed's HTML and
+ * drops the tags. scripts/ci/decode-display-entities.js applied it to the shipped data. This check
+ * is what keeps it applied. It walks every shipped JSON file, including the courses catalogue, the
+ * opportunities and the description shards, and fails on any entity-encoded sequence in a field a
+ * visitor reads, so a collector that writes escaped text again, or a hand edit that pastes an
+ * escaped title, stops the build instead of shipping.
+ *
+ * A field whose characters are data rather than words - a url to fetch, an id to match - is not a
+ * field a visitor reads, and an entity in one of those is left alone and counted in the line this
+ * check prints. That is the whole allowlist: it is by field name in display-text.js, and a new
+ * display field is covered without being added here.
+ */
+const { findEntities, findMarkup, isDataField } = require(path.join(root, 'backend', 'lib', 'display-text.js'));
+
+const SHIPPED_DIRS = ['frontend/data', 'database/registry', 'database/nosql'];
+
+function shippedJson(dir, out) {
+  let entries = [];
+  try {
+    entries = fs.readdirSync(path.join(root, dir)).sort();
+  } catch (err) {
+    return out;
+  }
+  for (const name of entries) {
+    const rel = dir + '/' + name;
+    const stat = fs.statSync(path.join(root, rel));
+    if (stat.isDirectory()) shippedJson(rel, out);
+    else if (name.endsWith('.json')) out.push(rel);
+  }
+  return out;
+}
+
+function rowsOfShipped(doc) {
+  if (Array.isArray(doc)) return doc;
+  for (const key of ['jobs', 'records', 'items', 'data', 'courses', 'providers']) {
+    if (Array.isArray(doc[key])) return doc[key];
+  }
+  return null;
+}
+
+let entityFailures = 0;
+let markupFailures = 0;
+const encodedRows = [];
+const markupRows = [];
+let dataFieldEntities = 0;
+
+function checkValue(value, field, id, file) {
+  if (typeof value === 'string') {
+    const found = findEntities(value);
+    // Tag-shaped markup is the same fault one layer down: "<br/>" in a description is written into
+    // the page as text, so the visitor reads the tag. Only tag-shaped sequences count - a bare "<"
+    // is text ("revenue < 5m"), and a check that failed on it would be a check people switch off.
+    const tags = findMarkup(value);
+    if (!found.length && !tags.length) return;
+    if (isDataField(field)) {
+      dataFieldEntities += found.length + tags.length;
+      return;
+    }
+    if (found.length) {
+      entityFailures += 1;
+      encodedRows.push({ file, field, id, count: found.length, sample: found.slice(0, 3).join(' ') });
+    }
+    if (tags.length) {
+      markupFailures += 1;
+      markupRows.push({ file, field, id, count: tags.length, sample: tags.slice(0, 3).join(' ') });
+    }
+    return;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((item) => checkValue(item, field, id, file));
+    return;
+  }
+  if (value && typeof value === 'object') {
+    for (const key of Object.keys(value)) checkValue(value[key], field ? field + '.' + key : key, id, file);
+  }
+}
+
+for (const file of shippedJson('frontend/data', []).concat(shippedJson('database/registry', []), shippedJson('database/nosql', []))) {
+  let doc;
+  try {
+    doc = readJson(file);
+  } catch (err) {
+    continue;
+  }
+  const rows = rowsOfShipped(doc);
+  if (rows) {
+    rows.forEach((row, index) => {
+      if (!row || typeof row !== 'object') return;
+      const id = row.id || row.slug || (/(^|\/)jobs-live\.json$/.test(file) ? 'job-' + index : 'row-' + index);
+      for (const key of Object.keys(row)) checkValue(row[key], key, id, file);
+    });
+  } else if (doc && typeof doc === 'object') {
+    for (const key of Object.keys(doc)) checkValue(doc[key], key, key, file);
+  }
+}
+
+if (entityFailures > 0 || markupFailures > 0) {
+  for (const row of encodedRows.slice(0, 25)) {
+    console.error(`ENTITY-ENCODED ${row.file}: ${row.id} carries ${row.count} entity-encoded sequence(s) in ${row.field} (${row.sample})`);
+  }
+  if (encodedRows.length > 25) console.error(`  ... ${encodedRows.length - 25} more`);
+  for (const row of markupRows.slice(0, 25)) {
+    console.error(`TAG-ENCODED ${row.file}: ${row.id} carries ${row.count} tag(s) in ${row.field} (${row.sample})`);
+  }
+  if (markupRows.length > 25) console.error(`  ... ${markupRows.length - 25} more`);
+  console.error('');
+  if (entityFailures > 0) {
+    console.error(`${entityFailures} row(s) carry an entity-encoded sequence in a field a visitor reads. The page`);
+    console.error('escapes what it prints, so the student sees the entity itself. Decode the field once with');
+    console.error('backend/lib/display-text.js (scripts/ci/decode-display-entities.js does it for the whole');
+    console.error('dataset), or fix the collector that wrote it.');
+  }
+  if (markupFailures > 0) {
+    console.error(`${markupFailures} row(s) carry an HTML tag in a field a visitor reads. The page escapes what it`);
+    console.error('prints, so the student sees the tag. Strip it with backend/lib/display-text.js, or fix the');
+    console.error('collector that stored the feed markup as text.');
+  }
+  process.exit(1);
+}
+console.log(`ok display text: no entity-encoded sequence and no HTML tag in any field a visitor reads, across ${shippedJson('frontend/data', []).length + shippedJson('database/registry', []).length + shippedJson('database/nosql', []).length} shipped file(s)${dataFieldEntities ? ` (${dataFieldEntities} left alone in url fields, which are fetched rather than read)` : ''}`);
