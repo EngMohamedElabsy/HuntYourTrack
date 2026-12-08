@@ -421,7 +421,7 @@ button:focus-visible {
 [data-theme="abyss"] .btn-primary,
 [data-theme="nebula"] .btn-primary,
 [data-theme="ember"] .btn-primary {
-    background: var(--color-primary);
+    background-color: #0369A1;
     color: #ffffff;
     border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow: 0 4px 14px rgba(14, 165, 233, 0.25);
@@ -431,7 +431,7 @@ button:focus-visible {
 [data-theme="abyss"] .btn-primary:hover,
 [data-theme="nebula"] .btn-primary:hover,
 [data-theme="ember"] .btn-primary:hover {
-    background: var(--color-primary-dark);
+    background-color: #075985;
     border-color: rgba(255, 255, 255, 0.28);
     color: #ffffff;
     box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
