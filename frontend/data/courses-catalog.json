@@ -267,7 +267,8 @@
     ],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. This lab will provide an introductory, hands-on experience with Generative AI on Google Cloud.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/googlecloud-getting-started-with-the-vertex-ai-gemini-1-5-pro-model-i43mr"
+    "source_url": "https://www.coursera.org/learn/googlecloud-getting-started-with-the-vertex-ai-gemini-1-5-pro-model-i43mr",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-vLNth8slEfGf_RL_5W_m-Q",
@@ -342,7 +343,8 @@
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. Learn how to secure a Compute Engine instance with Identity-Aware Proxy (IAP).",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/googlecloud-securing-compute-engine-applications-and-resources-using-chrom-or1ml"
+    "source_url": "https://www.coursera.org/learn/googlecloud-securing-compute-engine-applications-and-resources-using-chrom-or1ml",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-hqlgGYT_EfG8nBJUASsWKw",
@@ -392,7 +394,8 @@
     "skills": [],
     "description": "À la fin de ce projet, vous aurez toutes les compétences de base pour intégrer des applications dans votre Dashboard Hootsuite. Vous serez en mesure de découvrir les différents types d’applications que vous pouvez installer et vous pourrez les intégrer facilement et rapidement à votre tableau de…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/integrer-applications-dashboard-hootsuite"
+    "source_url": "https://www.coursera.org/learn/integrer-applications-dashboard-hootsuite",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-ecoAPNowEe22LAo38arT7w",
@@ -545,7 +548,8 @@
     ],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. In this lab, you migrate MySQL data from an Amazon RDS instance for MySQL to Cloud SQL for MySQL using a one-time Database Migration Service job and an IP allowlist for connectivity. After you create and run the migration job,…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/googlecloud-migrating-to-cloud-sql-from-amazon-rds-for-mysql-using-databas-lyazm"
+    "source_url": "https://www.coursera.org/learn/googlecloud-migrating-to-cloud-sql-from-amazon-rds-for-mysql-using-databas-lyazm",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-5zjIsJq-EeW_wArffOXkOw",
@@ -620,7 +624,8 @@
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. In this lab you learn how to use Gemini code generation, explanation and suggestions in BigQuery.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/googlecloud-develop-code-with-gemini-in-bigquery-l6l2o"
+    "source_url": "https://www.coursera.org/learn/googlecloud-develop-code-with-gemini-in-bigquery-l6l2o",
+    "type": "Guided Project"
   },
   {
     "id": "coursera--apBEzvWEfC3HAr_0KfBDw",
@@ -895,7 +900,8 @@
     "skills": [],
     "description": "In this project, we will walk through the survey making process and explore the many ways that SurveyMonkey streamlines and simplifies data collection. We will learn how the program is organized and how it operates, helping you feel comfortable and confident enough to create your own survey to meet…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/create-survey-analyze-results-with-surveymonkey"
+    "source_url": "https://www.coursera.org/learn/create-survey-analyze-results-with-surveymonkey",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-GusAwbvHEfCaEgr_2GQldQ",
@@ -969,7 +975,8 @@
     "skills": [],
     "description": "In this 2-hour long project-based course, you will learn how to retrieve data from tables in a database using SQL SELECT statement with SQL Aggregate functions. The aggregate functions we will consider in this project are COUNT, SUM, MIN, MAX and AVG. Aggregate functions are used to summarize data…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/performing-data-aggregation-using-sql-aggregate-functions"
+    "source_url": "https://www.coursera.org/learn/performing-data-aggregation-using-sql-aggregate-functions",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-ZA5RDyTyEe-_Bw7l9wp8FQ",
@@ -1020,34 +1027,6 @@
     "description": "This is a comprehensive course designed to deepen your understanding of semiconductor mask technology, a critical component in the miniaturization and efficiency of electronic devices. Throughout this course, you'll explore fundamental concepts, advanced techniques, and practical applications of…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/advancing-mask-technology-for-semiconductors"
-  },
-  {
-    "id": "coursera-B6cXoZ3VEe6J0A5c28jyYQ",
-    "title": "Developing AI Policy",
-    "provider": "Fred Hutchinson Cancer Center",
-    "platform": "Coursera",
-    "track": "ai-deeplearning",
-    "faculty": "law",
-    "duration": "1-2 hours",
-    "level": "Beginner",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": 4.1,
-    "reviewsCount": 24,
-    "language": "English",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-ai-policy",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/34/1c8537ae374748a7d168ac1442f592/rocket_blasting_off_pulling_a_robot_along_with_it.png",
-    "skills": [
-      "Generative AI",
-      "Data Science"
-    ],
-    "description": "AI tools are already changing how we work, and they will continue to do so for years. Over the next few years, we’re likely going to see AI used in ways we’ve never imagined and are not anticipating. This course will guide you as you lead your organization to adopt AI in a way that’s not unethical,…",
-    "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/developing-ai-policy"
   },
   {
     "id": "coursera-MjnOatnmEfCBxQr_2fW1-Q",
@@ -1121,7 +1100,8 @@
     "skills": [],
     "description": "В этом курсе-проекте продолжительностью 1 час вы получите следующие навыки: расчет текущей ставки и текущей цены бонда, расчет доходности к погашению бонда, расчет дюрации Маколея. Примечание. Этот курс изначально создан для учащихся из Северной Америки. На данный момент мы адаптируем его и для…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/bonds-fixed-income-mathematics-ru"
+    "source_url": "https://www.coursera.org/learn/bonds-fixed-income-mathematics-ru",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-YnC4qHR6Ee2hYgoC8bKiUw",
@@ -1455,31 +1435,6 @@
     "source_url": "https://www.coursera.org/learn/growing-and-sustaining-online-communities"
   },
   {
-    "id": "coursera-bdcJIWIyEe62wwrYx-2qTQ",
-    "title": "Product Management: Developing and Delivering a New Product",
-    "provider": "SkillUp",
-    "platform": "Coursera",
-    "track": "fintech",
-    "faculty": "business",
-    "duration": "5 weeks of study, 2-3 hours/week",
-    "level": "Beginner",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": 4.7,
-    "reviewsCount": 159,
-    "language": "English",
-    "region": "",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/product-management-developing-and-delivering-a-new-product",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/c0/f042c39d7346f097ce5ad92ef41ee9/1200x1200__110376588-1-.jpg",
-    "skills": [],
-    "description": "In this course you will be introduced to the steps required to effectively develop and launch a new product. These are important phases of the product management lifecycle and generally consume majority of the product manager's time. The course highlights how resources are assigned to design,…",
-    "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/product-management-developing-and-delivering-a-new-product"
-  },
-  {
     "id": "coursera-3K3rBiYYEe6JJAruShrzEQ",
     "title": "Introduction to Image Generation - Français",
     "provider": "Google Cloud",
@@ -1702,7 +1657,8 @@
     ],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. This lab teaches you how logging works on GKE and some best practices for log collection by going through some common logging use cases.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/googlecloud-debugging-apps-on-google-kubernetes-engine-8pzmb"
+    "source_url": "https://www.coursera.org/learn/googlecloud-debugging-apps-on-google-kubernetes-engine-8pzmb",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-UbtDBfT_EfCFRg7t6P8RhQ",
@@ -1755,7 +1711,8 @@
     "skills": [],
     "description": "En este proyecto se recorrerá la plataforma de administrador de ventas de Facebook, Facebook Commerce Manager, conociendo las distintas herramientas que este administrador nos ofrece.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/facebook-commerce"
+    "source_url": "https://www.coursera.org/learn/facebook-commerce",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-PNGD38u4EfCGDQr_wTYZuQ",
@@ -1905,7 +1862,8 @@
     "skills": [],
     "description": "Al final de este proyecto, tendrás todas las habilidades básicas para crear productos de calidad y de marca utilizando la plataforma Canva, una herramienta en línea para crear y editar diseños de marketing. Podrás crear productos personalizables utilizando las diversas herramientas de diseño,…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/crea-disenos-marca-pequena-empresa-canva"
+    "source_url": "https://www.coursera.org/learn/crea-disenos-marca-pequena-empresa-canva",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-JnH_K9STEe6PnQom9vUvGw",
@@ -1930,7 +1888,8 @@
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. This lab provides a variety of different use cases enabled by multimodality with Gemini Pro Vision.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/googlecloud-multimodality-with-gemini-zlf0n"
+    "source_url": "https://www.coursera.org/learn/googlecloud-multimodality-with-gemini-zlf0n",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-j3N11nVAEe-CnQ7q4pwsMw",
@@ -2159,31 +2118,6 @@
     "description": "This course provides an in-depth look at how to manage and secure endpoints using Microsoft Endpoint Manager. You will gain a strong understanding of the key components, including Microsoft Endpoint Configuration Manager and Microsoft Intune, both of which are powerful tools for deploying,…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-mastering-microsoft-endpoint-manager-and-intune-sntyi"
-  },
-  {
-    "id": "coursera-hMq8y8TzEe62DQ4e1CW1Vw",
-    "title": "From prototyping to validating business models",
-    "provider": "The Open University",
-    "platform": "Coursera",
-    "track": "fintech",
-    "faculty": "business",
-    "duration": "Self-paced",
-    "level": "Intermediate",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": "",
-    "reviewsCount": "",
-    "language": "English",
-    "region": "United Kingdom",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/from-prototyping-to-validating-business-models",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/c8/bf77916f69409baafb22e6a5a5fc4a/Sustainability-for-business-success-800x800px.jpg",
-    "skills": [],
-    "description": "On this course, you’ll discover what sustainable business value means in the context of prototyping and validating business models. You will appraise your value proposition to stakeholders and its likely impact across people, planet, profit, and progress. You’ll develop a comprehensive snapshot of…",
-    "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/from-prototyping-to-validating-business-models"
   },
   {
     "id": "coursera-3F4Us6YgEeyjPxJkzIUqCw",
@@ -2717,7 +2651,8 @@
     "skills": [],
     "description": "After successfully completing this project, you will have created a cover letter and an envelope using Microsoft Word. While composing a cover letter, you will use various features in Word such as headers, styles, and page size. You will also learn how to adjust page margins and use the markers on…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/create-a-cover-letter-with-an-envelope-using-microsoft-word"
+    "source_url": "https://www.coursera.org/learn/create-a-cover-letter-with-an-envelope-using-microsoft-word",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-lkeIq3azEfGNzQ4X-irP_w",
@@ -2842,31 +2777,6 @@
     "description": "Fundamentals of Semiconductor Manufacturing is an intermediate level course which provides a comprehensive introduction to the foundational principles, processes, and technologies in semiconductor manufacturing with a specific focus on wafer manufacturing. Learners will dive into the entire journey…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/semiconductor-manufacturing-fundamentals"
-  },
-  {
-    "id": "coursera-8phrDvtzEe6RWQr_yLqxhQ",
-    "title": "User Interface Design and Prototyping",
-    "provider": "Microsoft",
-    "platform": "Coursera",
-    "track": "health",
-    "faculty": "design",
-    "duration": "Self-paced",
-    "level": "",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": 4.5,
-    "reviewsCount": 76,
-    "language": "English",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/user-interface-design-and-prototyping",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/57/6432d6d51644b0acf6454e8bed4978/GettyImages-1650778944_12s.jpg",
-    "skills": [],
-    "description": "In this course, you will create wireframes, mockups, and prototypes, using Figma and Fluent 2 Design.",
-    "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/user-interface-design-and-prototyping"
   },
   {
     "id": "coursera-aKgfVs3CEeu0KQ5V9fFcUQ",
@@ -3044,7 +2954,8 @@
     "skills": [],
     "description": "Welcome to this project-based course on Analyzing Box Office Data with Seaborn and Python. In this course, you will be working with the The Movie Database (TMDB) Box Office Prediction data set. The motion picture industry is raking in more revenue than ever with its expansive growth the world over.…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/analyze-data-seaborn-python"
+    "source_url": "https://www.coursera.org/learn/analyze-data-seaborn-python",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-lo08qFSsEe2HYQ674WURew",
@@ -4083,7 +3994,8 @@
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. In this lab, you will learn how to implement a full data protection strategy with NetApp Cloud Volumes ONTAP and Cloud Manager capabilities.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/googlecloud-protecting-data-with-netapp-cloud-manager-cloud-volumes-ontap-iojct"
+    "source_url": "https://www.coursera.org/learn/googlecloud-protecting-data-with-netapp-cloud-manager-cloud-volumes-ontap-iojct",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-gpAI9GK4EeWFkQ7sUCFGVQ",
@@ -4238,7 +4150,8 @@
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. This lab shows you how to assess data quality using Dataplex.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/googlecloud-assessing-data-quality-with-dataplex-fk1hs"
+    "source_url": "https://www.coursera.org/learn/googlecloud-assessing-data-quality-with-dataplex-fk1hs",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-sKN3F-NrEeqdwhKNflHjeQ",
@@ -4313,7 +4226,8 @@
     "skills": [],
     "description": "Dans ce projet guidé d'une heure, vous apprendrez à choisir un type de publication en fonction de l'engagement souhaité avec Facebook for Business. Vous apprendrez les étapes pour créer une page d'entreprise facebook. Ce projet guidé comprendra également des explications sur les différents aspects…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/choisissez-une-publication-basee-sur-l-engagement-avec-facebook-pour-entreprises"
+    "source_url": "https://www.coursera.org/learn/choisissez-une-publication-basee-sur-l-engagement-avec-facebook-pour-entreprises",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-Zt9u1Mi4Ee2XXwqx_-522w",
@@ -4413,32 +4327,8 @@
     "skills": [],
     "description": "Imagine you're working in a large company and part of your job is to send reports to other departments about employee absence from work in the past month. Basically, it is a repetitive and boring manual task that repeats every month and takes a lot of your time. However, you can easily automate it…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/automize-monthly-report-creation-power-automate"
-  },
-  {
-    "id": "coursera-meTYWAVTEe60fA6KcFIaOQ",
-    "title": "Developing Applications with Cloud Run on Google Cloud: Fundamentals",
-    "provider": "Google Cloud",
-    "platform": "Coursera",
-    "track": "cloud-devops",
-    "faculty": "computers-ai",
-    "duration": "Self-paced",
-    "level": "Beginner",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": 4.4,
-    "reviewsCount": 12,
-    "language": "English",
-    "region": "",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-applications-with-cloud-run-on-gcp-fundamentals",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/dd/5a96f85cc1488cad320393a3a908e4/Logo-Image_GC-Projects-1-.png",
-    "skills": [],
-    "description": "This course introduces the Cloud Run serverless platform for running applications. In this course, you learn about the fundamentals of Cloud Run, its resource model and the container lifecycle. You learn about service identities, how to control access to services, and how to develop and test your…",
-    "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/developing-applications-with-cloud-run-on-gcp-fundamentals"
+    "source_url": "https://www.coursera.org/learn/automize-monthly-report-creation-power-automate",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-4EOwdnX9EeuG_xLe4EWIOw",
@@ -4516,7 +4406,8 @@
     "skills": [],
     "description": "Nach Beendigung dieses Projekts kannst du eine Facebook Gruppe erstellen. Wir werden ein persönliches Profil und eine Unternehmensseite erstellen, wir werden lernen wie du eine Gruppe erstellst, wie du deine Gruppe beschreibst, wie du Leute einlädst, wie du mit den Leuten in deiner Gruppe…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/erstelle-facebook-gruppen"
+    "source_url": "https://www.coursera.org/learn/erstelle-facebook-gruppen",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-Kzg9QkDxEeWZtA4u62x6lQ",
@@ -4676,7 +4567,8 @@
     "skills": [],
     "description": "Dans ce projet guidé d'une heure, vous apprendrez à créer un tableau de bord marketing sur HubSpot, à gérer vos rapports marketing et à utiliser les meilleurs rapports marketing sur votre tableau de bord marketing. À la fin de ce projet, vous serez en mesure de créer vos tableaux de bord marketing.…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/creer-un-tableau-de-bord-d-analyse-marketing-a-l-aide-de-hubspot"
+    "source_url": "https://www.coursera.org/learn/creer-un-tableau-de-bord-d-analyse-marketing-a-l-aide-de-hubspot",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-2M9sQKuiEfGaggr_5GEzZw",
@@ -4928,7 +4820,8 @@
     ],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. In this lab you use Machine Learning (ML) to analyze the public NCAA dataset and predict NCAA tournament brackets.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/googlecloud-bracketology-with-google-machine-learning-5ytsd"
+    "source_url": "https://www.coursera.org/learn/googlecloud-bracketology-with-google-machine-learning-5ytsd",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-yO13mkySEeW_MgoxMAgbMQ",
@@ -4954,31 +4847,6 @@
     "description": "How can we shape our urban development towards sustainable and prosperous futures? This course explores sustainable cities as engines for greening the economy in Europe and around the world. We place cities in the context of sustainable urban transformation and climate change. We connect the key…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/gte-sustainable-cities"
-  },
-  {
-    "id": "coursera-O3LHo0QTEe-YIQr_7tz45w",
-    "title": "User Interface Design: Principles, Prototyping, Practices",
-    "provider": "Coursera",
-    "platform": "Coursera",
-    "track": "health",
-    "faculty": "design",
-    "duration": "1 Hour",
-    "level": "Beginner",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": 4.8,
-    "reviewsCount": 42,
-    "language": "English",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/user-interface-design-principles-prototyping-practices",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/d7/c0b3010222457db23b3bd6361e067a/BATCH-6-1200X1200-1-.png",
-    "skills": [],
-    "description": "\"User Interface Design: Principles, Prototyping, Practices\" is a comprehensive course designed to provide foundational knowledge and practical skills in UI design. This course covers essential topics including the principles of UI design, the workflow of prototyping, and best practices in creating…",
-    "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/user-interface-design-principles-prototyping-practices"
   },
   {
     "id": "coursera-n5c6ycSpEe-21A5KKJdafQ",
@@ -5532,7 +5400,8 @@
     "skills": [],
     "description": "En este proyecto, estaremos gestionando nuestras redes sociales para promover contenido a través de Hootsuite. Nuestro objetivo será conocer las herramientas, requisitos y visualizar todos los recursos que brinda la aplicación.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/introduccion-a-hootsuite"
+    "source_url": "https://www.coursera.org/learn/introduccion-a-hootsuite",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-XTo8QBI8Ee-zqA6_zzhdJQ",
@@ -5557,7 +5426,8 @@
     "skills": [],
     "description": "In this 1-hour long project-based course, you will learn how to Navigate and register on the Skills.AI platform effectively, Create infographics and visualize data using AI tools, and Interact with visual reports for enhanced insights.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/data-analytics-with-skills-ai-create-data-visualizations"
+    "source_url": "https://www.coursera.org/learn/data-analytics-with-skills-ai-create-data-visualizations",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-GcU5B60nEe--Sgr_1Yn0gw",
@@ -6635,7 +6505,8 @@
     "skills": [],
     "description": "Did you know you can automate R scripts to facilitate model deployment and enhance workflow efficiency in healthcare analytics? This Guided Project is designed for data scientists, healthcare analysts, and professionals in healthcare technology who want to harness the power of automation in R. In…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/automate-r-scripts-with-github-actions-deploy-a-model"
+    "source_url": "https://www.coursera.org/learn/automate-r-scripts-with-github-actions-deploy-a-model",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-zDub1RTVEeueYA64LqU_IQ",
@@ -6685,7 +6556,8 @@
     "skills": [],
     "description": "En este proyecto desarrollaras un aplicativo web usando Vue.js un framework progresivo fácil de integrar a tu proyecto. Crearemos un formulario usando elementos HTML y los vincularemos con el aplicativo en un documento JavaScript para que almacene y renderice los datos diligenciados. Usaremos como…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/crea-una-aplicacion-web-con-vue-js"
+    "source_url": "https://www.coursera.org/learn/crea-una-aplicacion-web-con-vue-js",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-QusK7boIEfCFjhLhySUHPQ",
@@ -6909,7 +6781,8 @@
     "skills": [],
     "description": "Gracias a este curso aprenderás a desarrollar un Business Model Canvas y un Business Case en Miro. El Business Model Canvas te permitirá crear y mejorar tu modelo de negocio. Y el Business Case te permitirá evaluar la viabilidad de tus iniciativas. Además aprenderás acerca de Miro. Miro es una…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/business-model-canvas-y-business-case-en-miro"
+    "source_url": "https://www.coursera.org/learn/business-model-canvas-y-business-case-en-miro",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-d_oOJtWtEfCZihIC4LWgUw",
@@ -7244,7 +7117,8 @@
     "skills": [],
     "description": "By the end of this project, you will know how to use Canva to promote and advertise your business on Facebook. You will learn how to create a Facebook Ad, a Facebook Post and a Facebook Cover with the help of Canva. We will use templates, and create designs from scratch. You will be able to…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/advertise-grow-business-facebook-canva"
+    "source_url": "https://www.coursera.org/learn/advertise-grow-business-facebook-canva",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-AWm8bdGwEe6EexKZmslsWw",
@@ -7798,7 +7672,8 @@
     ],
     "description": "In this beginner level project, you will implement and build ATM user interface using routing, understand Parent and Child Routing and understand WildCard Routes in Angular which will be helpful in applying routing and navigating pages in modern web layouts. The pre-requisite for this guided…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/build-atm-user-interface-routing-angular"
+    "source_url": "https://www.coursera.org/learn/build-atm-user-interface-routing-angular",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-Rsv0Tsk_EfGf_RL_5W_m-Q",
@@ -7848,7 +7723,8 @@
     "skills": [],
     "description": "Tired of spending hours looking for that one pesky bug that keeps messing up your results? This hands-on Alteryx course teaches you to audit and validate you data input and workflows, to get confidence in you output. You will learn to check input data files for potential errors, detect data loss…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/data-validation-with-alteryx-testing-and-optimization-tools"
+    "source_url": "https://www.coursera.org/learn/data-validation-with-alteryx-testing-and-optimization-tools",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-hZjH8QtZEeyNuxKAzhaylw",
@@ -7873,7 +7749,8 @@
     "skills": [],
     "description": "By the end of this project, you will learn how to create an Excel Spreadsheet by using a free version of Microsoft Office Excel. Excel is a spreadsheet that works like a database. It consists of individual cells that can be used to build functions, formulas, tables, and graphs that easily organize…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/introduction-microsoft-excel"
+    "source_url": "https://www.coursera.org/learn/introduction-microsoft-excel",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-0jk2ODDsEeiGpQoF2nM0eA",
@@ -8329,7 +8206,8 @@
     ],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. Learn how to run distributed services on multiple Google Kubernetes Engine (GKE) clusters in Google Cloud using Multi Cluster Ingress and GKE Service Mesh",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/googlecloud-manage-and-secure-distributed-services-with-gke-managed-servic-ap1vv"
+    "source_url": "https://www.coursera.org/learn/googlecloud-manage-and-secure-distributed-services-with-gke-managed-servic-ap1vv",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-3Fbjo3_FEe2MDA4NmZ7FXQ",
@@ -8637,7 +8515,8 @@
     "skills": [],
     "description": "By the end of this course, you will create templates for digital products that you can sell in the marketplace using Canva. You will be able to incorporate a color scheme, images, and other design elements for aesthetically pleasing and sellable products. This course will include intermediate to…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/create-design-digital-products-canva"
+    "source_url": "https://www.coursera.org/learn/create-design-digital-products-canva",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-TaptSY1BEe-hwhKvcVmSJQ",
@@ -8740,7 +8619,8 @@
     ],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. In this lab, you will create a Cloud Function for Node.js that reports whether a specified temperature is acceptable or too hot. You will create, test, and debug your Cloud Function using Visual Studio Code on your local…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/googlecloud-building-and-debugging-cloud-functions-for-node-js-yayd9"
+    "source_url": "https://www.coursera.org/learn/googlecloud-building-and-debugging-cloud-functions-for-node-js-yayd9",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-YJUJ5EKMEfC0sQr_9lgCRw",
@@ -8964,7 +8844,8 @@
     "skills": [],
     "description": "By the end of this project, you will be ready to use Edpuzzle to make video learning content more interactive to improve student learning. Technology plays an ever-increasing role in education, both in the classroom and when moving to online learning. With Edpuzzle, you will begin with videos they…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/creating-interactive-learning-videos-edpuzzle"
+    "source_url": "https://www.coursera.org/learn/creating-interactive-learning-videos-edpuzzle",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-B5KAz1mLEeufpw6SmrNCpQ",
@@ -9139,7 +9020,8 @@
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. In this lab you use Cloud Functions and Pub/Sub to create an end-to-end document processing pipeline using Document AI. The Document AI API is a document understanding solution that takes unstructured data, such as documents and…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/googlecloud-build-an-end-to-end-data-capture-pipeline-using-document-ai-wiisg"
+    "source_url": "https://www.coursera.org/learn/googlecloud-build-an-end-to-end-data-capture-pipeline-using-document-ai-wiisg",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-5VagU-vaEeyozBJ-29c9rQ",
@@ -9460,7 +9342,8 @@
     "skills": [],
     "description": "Have you thought about creating a query that can be called several times to perform a routine task? Stored procedures offer this with a great advantage of efficiency. This project-based course, \"Routines in SQL: Working with stored procedures in MS SQL Server\" is intended for intermediate SQL users…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/routines-in-sql-stored-procedures-in-sql-server"
+    "source_url": "https://www.coursera.org/learn/routines-in-sql-stored-procedures-in-sql-server",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-hlhVA9e5EeyQvgo7cUCLcw",
@@ -9485,7 +9368,8 @@
     "skills": [],
     "description": "Dans ce projet guidé d'une heure, vous allez comprendre Facebook Analytics en analyser la suppression de cet outil, ensuite étudier l'entonnoir de vente Facebook avec ses parties principales en parlant de quoi il se diffère d'un entonnoir de marketing. À la fin de ce projet, vous aurez appris à…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/comment-creer-un-entonnoir-avec-facebook-analytics"
+    "source_url": "https://www.coursera.org/learn/comment-creer-un-entonnoir-avec-facebook-analytics",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-3GpGDwiuEfGaeQr_0lkuzQ",
@@ -9913,31 +9797,6 @@
     "description": "Did you know that hospitals using data-driven performance metrics can reduce readmission rates by up to 25% while improving patient satisfaction scores? This Short Course was created to help data analysis professionals accomplish foundational healthcare data interpretation and metrics recognition.…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/analyze-healthcare-data-boost-patient-outcomes"
-  },
-  {
-    "id": "coursera-RG7Su7XOEfG-2xL_w9lGpQ",
-    "title": "Stress, Coping, and Preventive Health",
-    "provider": "Macmillan Learning",
-    "platform": "Coursera",
-    "track": "data-science",
-    "faculty": "science",
-    "duration": "7 hours",
-    "level": "Beginner",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": "",
-    "reviewsCount": "",
-    "language": "English",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/stress-coping-and-preventive-health",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/18/b38be41df8451f9e04db7467bf48c7/health-psychology-course-image.jpg",
-    "skills": [],
-    "description": "Stress is part of life—but how we experience and respond to it can have meaningful effects on our health. In this course, drawing on content from Richard Straub, you’ll explore the psychology and physiology of stress, including common stressors and the ways stress can contribute to illness. You’ll…",
-    "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/stress-coping-and-preventive-health"
   },
   {
     "id": "coursera-eK29QYwgEfGxewr_5t-ZEw",
@@ -10492,7 +10351,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/30/4f62c580544e21ba4d16c3fd0eb37b/imagenPortada.jpg",
     "skills": [],
     "description": "Gracias a este curso aprenderás a desarrollar un mapa de empatía en Miro. Miro es una herramienta que te permite utilizar pizarras virtuales infinitas y a colaborar en tiempo real con todo tu equipo, independientemente de donde se encuentren. Para ello, te guiaremos desde cero para que aprendas que…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-5aTJVUhVEeWJHwqqqPAooQ",
@@ -10687,7 +10547,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/63/468c3e597a46a3956cc622ad3de9f6/Logo-Image_GC-Projects-1-.png",
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. In this lab, you will learn how to use the Cloud Operations Tracing and Profiler tools to diagnose and correct application latencies.",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-I4IHiKkpEeyxDg4ukgkVlw",
@@ -10714,7 +10575,8 @@
       "Google Cloud"
     ],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. In this lab you will learn how to collect, record, and monitor time-series data on Google Cloud Platform (GCP) using OpenTSDB running on Google Kubernetes Engine and Google Cloud Bigtable.",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-ov1xf4gpEe-DEBK9SfSQ3Q",
@@ -10867,7 +10729,8 @@
     "skills": [],
     "description": "In this project, learners will become familiar with Microsoft Planner. They will learn how to create tasks and make adjustments to those tasks. Learners will also get to practice multiple scenarios involving creating plans. By the end of the course, learners will understand how to create and assign…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/get-started-microsoft-planner"
+    "source_url": "https://www.coursera.org/learn/get-started-microsoft-planner",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-YIUDKsLyEfGx4w7_66575Q",
@@ -11588,7 +11451,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/7c/7dad617b9e4e13b503d3aa677828c5/ssyt-aadd-wkhtbr-twSyl-jhz-lshbk-ldhky-28-.png",
     "skills": [],
     "description": "Enroll in this Guided Project before April 2026, for a free 1-month trial to the Creative Cloud Plan! This Guided Project, 3D Models with Adobe Photoshop: Design Pickleball Paddle, is for advanced Photoshop users. This guided project is intended on helping advanced Photoshop users accomplish…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-grsdNtGcEfGd5xL_1BR-6w",
@@ -12324,31 +12188,6 @@
     "source_url": "https://www.coursera.org/learn/boost-your-business-skills"
   },
   {
-    "id": "coursera-VIIcqc3AEeu0KQ5V9fFcUQ",
-    "title": "Stepping Up: Leading Others",
-    "provider": "Queen Mary University of London",
-    "platform": "Coursera",
-    "track": "fintech",
-    "faculty": "business",
-    "duration": "Self-paced",
-    "level": "Advanced",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": 4.6,
-    "reviewsCount": 61,
-    "language": "English",
-    "region": "United Kingdom",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/stepping-up-leading-others",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/63/bbd10acf084748abce74323eae2efc/Course-3-2-.png",
-    "skills": [],
-    "description": "In this course, you will look at how to work with a diverse range of people to create and lead a high performing team. You will consider the differences between work groups and teams and explore team dynamics, the nature of remote teams and cross-cultural implications of leading teams. You will…",
-    "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/stepping-up-leading-others"
-  },
-  {
     "id": "coursera-HxW1_n3iEeyRTg6FtAvfBw",
     "title": "Nuts and Bolts of U.S. Immigration Law",
     "provider": "University of Pennsylvania",
@@ -12911,7 +12750,8 @@
     ],
     "description": "In this project, we will use Python to perform stocks analysis such as calculating stock beta and expected returns using the Capital Asset Pricing Model (CAPM). CAPM is one of the most important models in Finance and it describes the relationship between the expected return and risk of securities.…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/copy-of-portfolio-assets-allocation-and-statistical-data-analysis"
+    "source_url": "https://www.coursera.org/learn/copy-of-portfolio-assets-allocation-and-statistical-data-analysis",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-Cga_aXSbEeyF8hLCYR41HQ",
@@ -13042,7 +12882,8 @@
     "skills": [],
     "description": "By the end of this project, you will be able to use Canva to create a presentation that uses charts to present data. In this project we will create a three-page sales presentation that incorporates a bar graph, line graph, and pie chart to display similar data in different ways. You will learn how…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/presenting-data-using-charts-canva"
+    "source_url": "https://www.coursera.org/learn/presenting-data-using-charts-canva",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-IlaflWDCEfGHDw4Tc-Ry9Q",
@@ -13092,7 +12933,8 @@
     "skills": [],
     "description": "Al final de este proyecto, tendrá todas las habilidades básicas para crear un panel de inspiración para su marca utilizando Canva, una herramienta en línea para crear y editar imágenes de marketing. Podrá definir su identidad de marca y lograr diseñar sus proyectos exitosos y creativos utilizando…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/crear-panel-inspiracion-marca-con-canva"
+    "source_url": "https://www.coursera.org/learn/crear-panel-inspiracion-marca-con-canva",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-Db42iuXJEe2AzgrDscffMQ",
@@ -13220,31 +13062,6 @@
     "source_url": "https://www.coursera.org/learn/faculty-skills-future-higher-education"
   },
   {
-    "id": "coursera-ywSk4WmnEfGYchKdZFPG6Q",
-    "title": "Human Development, Sexuality, and Gender",
-    "provider": "Pearson",
-    "platform": "Coursera",
-    "track": "data-science",
-    "faculty": "science",
-    "duration": "Self-paced",
-    "level": "Beginner",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": "",
-    "reviewsCount": "",
-    "language": "English",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/human-development-sexuality-and-gender",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/95/3435b07f7d4ef5acecece203976b1e/PEARSON_LINE-WAVE_RGB_AMETHYST-3.png",
-    "skills": [],
-    "description": "Explore how people grow and change throughout life, from infancy through older adulthood. In this course, you'll examine the physical, cognitive, and socioemotional developments that occur across the lifespan and the key milestones associated with each stage of life. You'll also explore the…",
-    "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/human-development-sexuality-and-gender"
-  },
-  {
     "id": "coursera-17rRammaEfCQqQ74KKFXEw",
     "title": "Full-Stack React with Spring Boot: Foundations",
     "provider": "Pearson",
@@ -13296,7 +13113,8 @@
     ],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. Lab has instructions to conduct distributed load testing with Kubernetes, which includes a sample web application, Docker image, and Kubernetes deployments/services.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/googlecloud-distributed-load-testing-using-kubernetes-9vl8y"
+    "source_url": "https://www.coursera.org/learn/googlecloud-distributed-load-testing-using-kubernetes-9vl8y",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-SgcGB0YOEeemlQrrzf9X-A",
@@ -14355,7 +14173,8 @@
     "skills": [],
     "description": "Welcome to this guided project on \"Create a Departure and Personal Statements for interviews”. My name is Dianna Eckford, and I will be your instructor for this project. I currently coach a wide variety of Silicon Valley professionals who have recently been impacted from their previous employer. In…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/departure-personal-statement-interviews"
+    "source_url": "https://www.coursera.org/learn/departure-personal-statement-interviews",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-XxO81pSHEfCnbQr_8XAuZw",
@@ -14459,7 +14278,8 @@
     "skills": [],
     "description": "Al final de este proyecto, creará diseños de imágenes utilizando Canva. A lo largo de las tareas, podrá editar fotografías, utilizar tipografías, colocar elementos de diseño y contenido y finalmente, su publicación en redes sociales. Este proyecto guiado es para aquellas personas interesadas en…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/crea-disenos-de-marketing-en-redes-sociales-con-canva"
+    "source_url": "https://www.coursera.org/learn/crea-disenos-de-marketing-en-redes-sociales-con-canva",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-F9U644l-EfCTCQ7va5w3pQ",
@@ -15108,7 +14928,8 @@
     "skills": [],
     "description": "By the end of this project, learners will have an understanding on how to create an Instagram Business account. According to Facebook, “with a business account, you'll be able to access insights that can help you understand who is engaging with your business on Instagram. You also have access to…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/how-create-instagram-business-account"
+    "source_url": "https://www.coursera.org/learn/how-create-instagram-business-account",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-8iTq0Tv0EfCvexL6Zx2PNQ",
@@ -15158,7 +14979,8 @@
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. This page shows you how to create a streaming pipeline using a Google-Provided Cloud Dataflow template.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/googlecloud-dataflow-qwik-start-templates-jvtzv"
+    "source_url": "https://www.coursera.org/learn/googlecloud-dataflow-qwik-start-templates-jvtzv",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-f6s8aXQ3EeWIfhKr_WcYsQ",
@@ -15765,7 +15587,8 @@
     "skills": [],
     "description": "Large language models (LLMs) are trained on human-generated text, but additional methods are needed to align an LLM with human values and preferences. Reinforcement Learning from Human Feedback (RLHF) is currently the main method for aligning LLMs with human values and preferences. RLHF is also…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/reinforcement-learning-from-human-feedback-project"
+    "source_url": "https://www.coursera.org/learn/reinforcement-learning-from-human-feedback-project",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-jj3z2nbdEfCUqgr_z0SQKQ",
@@ -15921,7 +15744,8 @@
     "skills": [],
     "description": "By the end of this course you will be able to start writing your own Jenkins scripts either in the Jenkins UI or as Jenkinsfile over a multi-stage CD workflow.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/jenkins-pipeline-write-declarative-and-iac-devops"
+    "source_url": "https://www.coursera.org/learn/jenkins-pipeline-write-declarative-and-iac-devops",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-zhX_2R07EfGuBw5BLqxbOQ",
@@ -16122,7 +15946,8 @@
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/googlecloud-dynamic-volume-provisioning-on-gke-with-google-cloud-netapp-vo-3weox"
+    "source_url": "https://www.coursera.org/learn/googlecloud-dynamic-volume-provisioning-on-gke-with-google-cloud-netapp-vo-3weox",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-5xzZA-NpEeqpVgqb3URATw",
@@ -16485,7 +16310,8 @@
     "skills": [],
     "description": "By the end of this project, you will learn how to create and design engaging stories for Instagram and Facebook in Easil to promote your business. An essential role of your social media marketing strategy is to establish your online identity and appeal to your users. In this guided project, we will…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/design-engaging-stories-instagram-facebook-easil"
+    "source_url": "https://www.coursera.org/learn/design-engaging-stories-instagram-facebook-easil",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-_lZmIdwIEfGOYQr_01SdrQ",
@@ -16560,7 +16386,8 @@
     "skills": [],
     "description": "Learn how to build multimodal search and RAG systems. RAG systems enhance an LLM by incorporating proprietary data into the prompt context. Typically, RAG applications use text documents, but, what if the desired context includes multimedia like images, audio, and video? This course covers the…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/building-multimodal-search-and-rag"
+    "source_url": "https://www.coursera.org/learn/building-multimodal-search-and-rag",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-Y8PGwZU3EfCMGg5tbt5J0w",
@@ -16860,7 +16687,8 @@
     "skills": [],
     "description": "In this hands on project, we will take a look at the different types of Facebook ads you can run as a person or as a business and how to select the one that best fits your business goals.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/discover-types-of-facebook-ads-and-the-best-for-you"
+    "source_url": "https://www.coursera.org/learn/discover-types-of-facebook-ads-and-the-best-for-you",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-85HaCXLjEfCHNwr_6AsATQ",
@@ -17261,7 +17089,8 @@
     "skills": [],
     "description": "À la fin de ce projet, vous aurez toutes les compétences de base pour créer des infographies professionnelles avec Piktochart, logiciel et outil en ligne de création et d’édition d’infographies et de visuels Marketing en tous genres. Vous serez capable de découvrir en détail les différentes…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/creez-infographies-avec-piktochart"
+    "source_url": "https://www.coursera.org/learn/creez-infographies-avec-piktochart",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-gftBfIl0EeqZsg72h675gw",
@@ -17314,7 +17143,8 @@
     "skills": [],
     "description": "By the end of this project, you will be able to create and utilize writing rubrics within Microsoft Word. Through the Microsoft Program you will be able to support and develop rubrics for a variety of topics and assessment areas. By using a rubric as an assessment tool in Microsoft Word, you are…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/create-writing-rubric-microsoft-word"
+    "source_url": "https://www.coursera.org/learn/create-writing-rubric-microsoft-word",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-7ClK5R3AEe-V5BLFv6VgIQ",
@@ -17720,7 +17550,8 @@
     "skills": [],
     "description": "By the end of this course, you will understand the test-driven development process in Java at a beginner's level.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/test-driven-development-in-java"
+    "source_url": "https://www.coursera.org/learn/test-driven-development-in-java",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-dFqtqlkZEfGTXBI3ONs8OQ",
@@ -17920,7 +17751,8 @@
     "skills": [],
     "description": "In this 1-hour long project-based course, you will learn how to create interpretable machine learning applications on the example of two classification regression models, decision tree and random forestc classifiers. You will also learn how to explain such prediction models by extracting the most…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/interpretable-machine-learning-applications-part-1"
+    "source_url": "https://www.coursera.org/learn/interpretable-machine-learning-applications-part-1",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-sSkP75SHEfGPmxKUvFioHQ",
@@ -18000,7 +17832,8 @@
       "PyTorch"
     ],
     "description": "Gradient-weighted Class Activation Mapping (Grad-CAM), uses the class-specific gradient information flowing into the final convolutional layer of a CNN to produce a coarse localization map of the important regions in the image. In this 2-hour long project-based course, you will implement GradCAM on…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-vEcI0aT1EfC41hKRBmolcQ",
@@ -18206,7 +18039,8 @@
     "skills": [],
     "description": "Knowledge graphs are used in development to structure complex data relationships, drive intelligent search functionality, and build powerful AI applications that can reason over different data types. Knowledge graphs can connect data from both structured and unstructured sources (databases,…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/knowledge-graphs-rag"
+    "source_url": "https://www.coursera.org/learn/knowledge-graphs-rag",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-78ovFfwLEfCMEQr_0svSgw",
@@ -19004,7 +18838,8 @@
     "skills": [],
     "description": "Content creation and managing when it is created is key to business in the online world. Finding tools to manage your content calendar will help to make the job much easier. By the end of this project you will have a content creation calendar on Trello that makes it a breeze. Note: This course…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/how-plan-content-calendar-trello"
+    "source_url": "https://www.coursera.org/learn/how-plan-content-calendar-trello",
+    "type": "Guided Project"
   },
   {
     "id": "coursera--CXas9YJEeiCPwpF46-ztg",
@@ -19381,7 +19216,8 @@
     "skills": [],
     "description": "By the end of this project, you will have learned how to create Facebook graphics to advertise your business on social media using the free version of Visme. Visme is a web-based graphic design platform that allows users to create professional visual content for both private and business purposes.…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/create-facebook-graphics-visme"
+    "source_url": "https://www.coursera.org/learn/create-facebook-graphics-visme",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-T_-2m7bPEfGYTgr_xdcGcQ",
@@ -19632,7 +19468,8 @@
     "skills": [],
     "description": "Welcome to this project-based course, SQL CASE Statements. In this project, you will learn how to use SQL CASE statements to query tables in a database. By the end of this 2-hour long project, you will be able to write simple CASE statements to retrieve the desired result from a database. Then, we…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/sql-case-statements"
+    "source_url": "https://www.coursera.org/learn/sql-case-statements",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-Zcj_9RYdEfGMqxJXqQYYkQ",
@@ -19781,7 +19618,8 @@
     "skills": [],
     "description": "In this 1-hour long project-based course, you will learn how to: 1) Set up a development environment incorporating ChatGPT, 2) Generate and integrate AI-assisted code into a Python project, 3) Debug and refine your application using AI guidance, and 4) Write comprehensive documentation with the…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/software-development-chatgpt-generating-code-ai"
+    "source_url": "https://www.coursera.org/learn/software-development-chatgpt-generating-code-ai",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-gPIgvstxEfC34A5Dkwi7LQ",
@@ -19834,7 +19672,8 @@
     "skills": [],
     "description": "By the end of this project, you will be able to set up a Facebook Ads campaign. Throughout the project, you will be able to create a Business Manager account and an Ad account. We will also be able to create a new Facebook Ads campaign and to select the right objective for it. Moreover, you will…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/how-to-set-up-a-facebook-ads-campaign"
+    "source_url": "https://www.coursera.org/learn/how-to-set-up-a-facebook-ads-campaign",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-WBnYgnE1EfGVGQ6ZrlcOxw",
@@ -20086,31 +19925,6 @@
     "source_url": "https://www.coursera.org/learn/apply-sqoop-for-hr-data-analytics-projects"
   },
   {
-    "id": "coursera-IsT3WDYrEeyZlQoNyXy15Q",
-    "title": "Developing Data Models with LookML",
-    "provider": "Google Cloud",
-    "platform": "Coursera",
-    "track": "ai-deeplearning",
-    "faculty": "computers-ai",
-    "duration": "Self-paced",
-    "level": "Intermediate",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": 4.7,
-    "reviewsCount": 73,
-    "language": "English",
-    "region": "",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-data-models-with-lookml",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/aa/118d48811048ba950c89880dea4b78/Data_Modelling_Dev_Looker_ML_badge_1200x1200_03.png",
-    "skills": [],
-    "description": "This course empowers you to develop scalable, performant LookML (Looker Modeling Language) models that provide your business users with the standardized, ready-to-use data that they need to answer their questions. Upon completing this course, you will be able to start building and maintaining…",
-    "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/developing-data-models-with-lookml"
-  },
-  {
     "id": "coursera-CtcolUYtEe-xRA6omnSgfQ",
     "title": "Selenium WebDriver Advanced - Complete Framework",
     "provider": "Packt",
@@ -20208,7 +20022,8 @@
     "skills": [],
     "description": "In this project you will use the adjacency list data structure and other data structures to find the shortest distance between a set of towns loaded from a file. The shortest path problem is well known in the field of computer science. An adjacency list is probably the best data structure to…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/process-map-data-using-cpp-adjacency-list-shortest-path"
+    "source_url": "https://www.coursera.org/learn/process-map-data-using-cpp-adjacency-list-shortest-path",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-7WDuuBFzEfGTgQr_yxD4Aw",
@@ -20258,31 +20073,6 @@
     "description": "Este es el séptimo curso del Certificado de análisis computacional de datos de Google. En estos cursos obtendrás las habilidades necesarias para solicitar empleos de analista de datos de nivel introductorio. En este curso, aprenderás el lenguaje de programación conocido como R. Además, se…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/analisis-de-datos-con-programacion-en-r"
-  },
-  {
-    "id": "coursera-UMcyZGZzEfGJkhKzf4xGjQ",
-    "title": "Prenatal Development and Infancy",
-    "provider": "Pearson",
-    "platform": "Coursera",
-    "track": "data-science",
-    "faculty": "science",
-    "duration": "Self-paced",
-    "level": "Intermediate",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": "",
-    "reviewsCount": "",
-    "language": "English",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/prenatal-development-and-infancy",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/e9/4740a222d8479aaa63c4aa6feedb54/PEARSON_LINE-WAVE_RGB_LIGHT-PURPLE-1.png",
-    "skills": [],
-    "description": "Learn what shapes a child’s earliest development by exploring the critical period from conception through the first two years of life. This course examines the stages of prenatal growth, the impact of genetics and environmental factors, and the key physical, cognitive, and social-emotional…",
-    "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/prenatal-development-and-infancy"
   },
   {
     "id": "coursera-WhEeKS2pEfGygxLr6QNK7w",
@@ -20359,7 +20149,8 @@
     "skills": [],
     "description": "In this 1-hour long project-based course, you will learn how to create a Java Stream object based on an array of data, and understand the distinction between terminal and intermediate stream operations. You will iterate through the data stream using the forEach method, and use a range of Stream…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/basic-data-analysis-java-streams"
+    "source_url": "https://www.coursera.org/learn/basic-data-analysis-java-streams",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-mi48yDmuEfGr3A6BTUDB0w",
@@ -20484,7 +20275,8 @@
     "skills": [],
     "description": "By the end of this project, you will create printables that you can use to structure your day, improve your productivity and enhance your performance. You will be able to incorporate a color scheme, images, and other design elements for aesthetically pleasing and value added business marketing…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/improve-productivity-performance-canva"
+    "source_url": "https://www.coursera.org/learn/improve-productivity-performance-canva",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-oQphuRttEeyf4Ar-aygVCw",
@@ -20509,7 +20301,8 @@
     "skills": [],
     "description": "Nach Abschluss dieses Projekts kannst du, unabhängig davon, ob du eine neue Marke startest oder eine bestehende mithilfe deiner Social-Media-Strategie optimieren möchtest, besser auf deine Facebook Kundschaft eingehen und diese gezielt erreichen. Ziel dieses Projekts ist es, sich mit den Interessen…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/interessen-durchschnittlichen-facebook-nutzers"
+    "source_url": "https://www.coursera.org/learn/interessen-durchschnittlichen-facebook-nutzers",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-YUAvZvB8EeyMBgrrF33wAQ",
@@ -20534,7 +20327,8 @@
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. In this lab you will learn how Authorized Views in BigQuery can be shared and consumed to create customer-specific dashboards.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/googlecloud-analytics-as-a-service-for-data-sharing-partners-tek4n"
+    "source_url": "https://www.coursera.org/learn/googlecloud-analytics-as-a-service-for-data-sharing-partners-tek4n",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-K3Kp33--EequKA5LMGaDuw",
@@ -20559,7 +20353,8 @@
     "skills": [],
     "description": "By the end of this project, you will learn the fundamentals of how to use OWASP Zed Attack Proxy (ZAP). This tool greatly aids security professionals and penetration testers to discover vulnerabilities within web applications. You will learn how to perform a basic web app vulnerability scan,…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/web-application-security-testing-with-owsap-zap"
+    "source_url": "https://www.coursera.org/learn/web-application-security-testing-with-owsap-zap",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-pTIuCD8fEe-9Ig7qA4dB5w",
@@ -20916,7 +20711,8 @@
     "skills": [],
     "description": "In this 1.5-hour long project-based course, you will learn how to create an A/B web page marketing test with Google Optimize and Google Analytics, personalizing weight option, goals, targeting, activation, and using a sample Google Sites to practice. Note: This course works best for learners who…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/create-an-a-b-web-page-and-marketing-test-with-google-optimize"
+    "source_url": "https://www.coursera.org/learn/create-an-a-b-web-page-and-marketing-test-with-google-optimize",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-R8yLy-aNEfC9UQr_76fJSQ",
@@ -21879,7 +21675,8 @@
     "skills": [],
     "description": "By the end of this project, you will be fluent in identifying and creating Empathy Maps based on persona for new products and services and in deriving opportunities from your analysis, thus generating positive results for your business venture. This project is designed to engage and harness your…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/product-empathy"
+    "source_url": "https://www.coursera.org/learn/product-empathy",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-Do8rFve4Ee2fnxIInyWU6Q",
@@ -22381,31 +22178,6 @@
     "verifiedAt": ""
   },
   {
-    "id": "coursera-uqxpJgwkEeyNuxKAzhaylw",
-    "title": "Developing a Google SRE Culture en Français",
-    "provider": "Google Cloud",
-    "platform": "Coursera",
-    "track": "fintech",
-    "faculty": "business",
-    "duration": "2 weeks of study, 2-4 hours/week",
-    "level": "Beginner",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": "",
-    "reviewsCount": "",
-    "language": "English",
-    "region": "",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-a-google-sre-culture-fr",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/ab/ed9ce4161544dabb14b4918997e425/DevOps_logo-01-copy.png",
-    "skills": [],
-    "description": "Dans bien des services informatiques, il existe des divergences entre les avantages souhaités par les développeurs, à savoir l'agilité, et ceux des opérateurs, qui recherchent la stabilité. L'ingénierie de la fiabilité des sites (SRE) permet à Google d'aligner les mesures incitatives entre le…",
-    "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/developing-a-google-sre-culture-fr"
-  },
-  {
     "id": "coursera-vzhaWB-tEfCUKg7orgMBjQ",
     "title": "Planning and Managing Information Systems Development Part 2",
     "provider": "Northeastern University",
@@ -22600,7 +22372,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/21/e361ceec594795a5ce8ef7aa12ec39/p1.png",
     "skills": [],
     "description": "This Guided Project, Introduction to D3.js is for those who want to learn about D3.js which is a JavaScript library for producing SVG-based, dynamic, interactive data visualizations in web browsers. In this 2-hour-long project-based course, you will get to know different SVG elements, build…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-WNohAeaOEfCi0BKACOfjww",
@@ -23352,7 +23125,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/e9/b841b391fa4ef9a79b48954badf7e5/5_Coursera-Originals-Content-Creator_CourseCard.png",
     "skills": [],
     "description": "Can AI be used to help us to create effective copy that actually converts? In this 2-hour project-based course, you'll discover how to leverage ChatGPT, a cutting-edge AI tool, to produce compelling content for an eco-friendly water bottle. As brands compete fiercely for consumer attention, the…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-S7anpdO4EfCOyw4T7tU5XQ",
@@ -23557,7 +23331,8 @@
       "IoT"
     ],
     "description": "In this 1-hour long project-based course, you will learn to create an IoT hub in the Azure cloud, and learn to use the Azure IoT Hub extension for Visual Studio Code to monitor and send device-to-cloud messages and cloud-to-device messages. Then you will learn to create an Azure storage account and…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-Z3yHdBVBEeWvmQrN_lODCw",
@@ -23904,7 +23679,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/79/84a7f2603e48a3bea25f2f70f84215/Canva_Market.jpg",
     "skills": [],
     "description": "By the end of this project, you will learn how to create a Storyboard from scratch using the free version of Canva. A storyboard is a graphic organizer that consists of illustrations or images displayed in sequence for the purpose of pre-visualising a motion picture, animation, motion graphic or…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-YmjaAGAeEfGI-wr_w-dMww",
@@ -23952,7 +23728,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/35/c926bb7f034014b3eaa237ae350ac7/How-to-set-up-shop-on-Facebook-Shops-using-Canva-71-.png",
     "skills": [],
     "description": "Enroll in this Guided Project before April 2026, for a free 1-month trial to the Creative Cloud Pro Plan! After we finish this project, you will be able to create a reflection of any landscape you like whether it’s in the morning or evening, and add different effects to it using Photoshop.…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-vVQ5Cu8fEeuPxAoVlSpyqQ",
@@ -23976,7 +23753,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/57/2a1541749e4242af936d2172391e92/Twitter_Ads_Nordics.png",
     "skills": [],
     "description": "In this guided tutorial, you will learn how to setup a followers campaign on Twitter. Note: This tutorial works best for learners who are based in the North America region. We're currently working on providing the same experience in other regions.",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-LaDmWbu3EeqyAQpr8ZeG6Q",
@@ -24000,7 +23778,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/58/c2d70a38ef4c03989c0fa1ea9981f3/baords.jpg",
     "skills": [],
     "description": "In this guided project, you will create and setup an Azure DevOps project; add teams to your project; create, import, and manage work items; customize the project’s boards; and explore different views of your work items, and organize them into sprints. Note: This course works best for learners who…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-5GGrGM6fEeuv8RLqjtEE6Q",
@@ -24197,7 +23976,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/f1/fa78f2b225497c90e48eb5e2af3bb3/images-6-.png",
     "skills": [],
     "description": "In diesem geführten Projekt, werden Sie ( 3 lernziele ) lernen. Wie Sie eine Facebook-Seite und eine Facebook-Unternehmensseite erstellen und verstehen, wie Sie Ihre Facebook-Unternehmensseite effektiv verwalten. Am ende dieses Projekts haben Sie gelernt, wie Sie mit dem Facebook Business Manager…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-gapI1xrsEfCgrRIWRVUcaw",
@@ -24293,7 +24073,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/29/8dbd8f701a4291b322ac1c12506fb6/p.png",
     "skills": [],
     "description": "By the end of this project, you will learn how to work with JSON data in python. we will learn what is an API and how we can access the data using HTTP requests in Python. We are going to retrieve the data and use TKinter module in python to develop a desktop application for browsing characters…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-BW0TkFv6Ee6T4g5G6GUacQ",
@@ -24513,7 +24294,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/b7/e4069e72c04f2aa903bd1f4e8689b0/Logo-Image_GC-Projects.png",
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. This lab demonstrates some of the security concerns of a default GKE cluster configuration and the corresponding hardening measures to prevent multiple paths of pod escape and cluster privilege escalation",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-RVHxrhGZEe2K4gqJREL8qw",
@@ -24537,7 +24319,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/a6/9d4df1e0c6438f9668602ad3e47745/download-60-.png",
     "skills": [],
     "description": "Dans ce projet guidé d'une heure, vous apprendrez à démarrer avec le tableau de bord Hootsuite. Vous saurez également comment intégrer les plateformes de médias sociaux telles que Facebook et Twitter au tableau de bord Hootsuite. Vous saurez également comment intégrer Google Drive et l'application…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-TOCUiD41Ee-xLxIpRr2Opw",
@@ -24708,7 +24491,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/b5/16d1ac57a545ea991d195625e4790b/visual2.png",
     "skills": [],
     "description": "In large companies there are usually many requests for new equipment on a monthly basis, and it takes a lot of steps before an employee gets the wanted piece of equipment. This project can help you turn the boring, repetitive business process into a quick solution with just a few clicks. In this…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-Q6F7vqOeEe2xVA6EmztYaw",
@@ -26445,33 +26229,6 @@
     "verifiedAt": ""
   },
   {
-    "id": "coursera-kvd--Fl-EfCekhJDthqyWw",
-    "title": "Developing and Deploying Web Applications with Python",
-    "provider": "EDUCBA",
-    "platform": "Coursera",
-    "track": "web-development",
-    "faculty": "computers-ai",
-    "duration": "Self-paced",
-    "level": "",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": "",
-    "reviewsCount": "",
-    "language": "English",
-    "region": "",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-and-deploying-web-applications-with-python",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/08/2807830bab4a20a95f3f5b314b5018/88.1.jpg",
-    "skills": [
-      "Python",
-      "React"
-    ],
-    "description": "Develop practical Python web development skills as you learn to create, connect, parse, publish, and deploy applications. Designed for learners with foundational Python knowledge, this course provides a structured path through GUI development, networking, web data processing, asynchronous…",
-    "verifiedAt": ""
-  },
-  {
     "id": "coursera-IUHc0inGEeuSLA4bQRe5jw",
     "title": "Project Initiation and Planning",
     "provider": "University of Illinois Urbana-Champaign",
@@ -26517,7 +26274,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/c3/7751578171464ab546ab2f2f7b6c78/Logo-Image_GC-Projects.png",
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. In this lab, you learn how to perform multimodal retrieval augmented generation (RAG) using Vertex AI Gemini API.",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-Hgz1FCgxEfG1_A5vub3zsQ",
@@ -26568,7 +26326,8 @@
       "Google Cloud"
     ],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. A convolution is a filter that passes over an image, processes it, and extracts features that show a commonality in the image. In this lab you'll see how they work, and try processing an image to extract features from it! You…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-GxMGwZf3Eeu46w60Xgbpdw",
@@ -26643,7 +26402,8 @@
       "PyTorch"
     ],
     "description": "In this 2-hour long project, you will learn how to analyze a dataset for sentiment analysis. You will learn how to read in a PyTorch BERT model, and adjust the architecture for multi-class classification. You will learn how to adjust an optimizer and scheduler for ideal training and performance. In…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-Xu4XKhYnEey_dQpvWp7EqQ",
@@ -26983,7 +26743,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/13/e2dd7d305642549428a27659f3a320/Logo-Image_GC-Projects-1-.png",
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console.In this lab, you build and deploy an AI-based chat application on Cloud Run that utilizes the PaLM 2 API's Chat Bison model (text-chat).",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-Hk5wdmECEe62wwrYx-2qTQ",
@@ -27007,7 +26768,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/64/b73fb7240d47a2aa9d90463e04a381/Marketing-Image_GC-Projects-1-.png",
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. In this lab, you will deploy a fully functioning microservices e-Commerce website application on Google Cloud using Redis to run the shopping cart service and then migrate that to Redis Enterprise for scalability and high…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-mt-MAgtAEfGiDQr_2-l8VQ",
@@ -27709,7 +27471,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/e7/56757697a0426489b5738e277b98ed/Logo-Image_GC-Projects.png",
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. This lab focuses on how to reverse-engineer the relationships between data tables and the pitfalls to avoid when joining them together.",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-ouDHZ5cHEe-y0Qr__T-XFQ",
@@ -27936,30 +27699,6 @@
     "verifiedAt": ""
   },
   {
-    "id": "coursera-4_8GxmblEe-EPwr_9XyAcQ",
-    "title": "Solidity In-Depth: Arrays, Mappings, and Advanced Structures",
-    "provider": "Packt",
-    "platform": "Coursera",
-    "track": "health",
-    "faculty": "law",
-    "duration": "Self-paced",
-    "level": "",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": "",
-    "reviewsCount": "",
-    "language": "English",
-    "region": "",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/packt-solidity-in-depth-arrays-mappings-and-advanced-structures-innhr",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/32/b7062d46554f259dac962285cd2dd8/V19886.jpg",
-    "skills": [],
-    "description": "Dive deep into Solidity's core data structures in this advanced course that builds on foundational knowledge of smart contract programming. Starting with constructors, you'll explore how to initialize smart contracts and manage state variables. The course transitions to mastering arrays in…",
-    "verifiedAt": ""
-  },
-  {
     "id": "coursera-rAdvCUU6Eeu5YxIbcwLDzw",
     "title": "Data Visualization e manipolazione dei dati con Tableau",
     "provider": "Università di Napoli Federico II",
@@ -28056,7 +27795,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/0d/aedcc626c546deb7874efc81e2844c/Logo.jpg",
     "skills": [],
     "description": "By the end of this project, you will have written and tested JavaScript and HTML code that validates data values entered into input fields on an HTML form. Data validation is a valuable skill in web development. Notifying users of input errors not only improves the user experience it also helps to…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-W_cs58ufEfGQRAr_3Yd14w",
@@ -28670,7 +28410,8 @@
       "Node.js"
     ],
     "description": "Do you know that according to surveys, Next.Js is among the top five most popular web development platforms for companies of all sizes? In this 1.5 hour project-based course, you will learn how to implement dynamic content generation and server side rendering with Next.js. We will do this by…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-YKUZCwhvEfC3TQ5GC5VyRw",
@@ -29018,30 +28759,6 @@
     "verifiedAt": ""
   },
   {
-    "id": "coursera-l3PkHBxyEfGIDBJFg25Yzw",
-    "title": "Google Cloud を使用したアプリケーション開発: 基礎",
-    "provider": "Google Cloud",
-    "platform": "Coursera",
-    "track": "cloud-devops",
-    "faculty": "computers-ai",
-    "duration": "Self-paced",
-    "level": "",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": "",
-    "reviewsCount": "",
-    "language": "English",
-    "region": "",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-applications-with-google-cloud-foundations-ja",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/11/2c5640217c4c52a8f146ba37ac450e/GFX_Coursera_Asset_Full_1200x1200.png",
-    "skills": [],
-    "description": "このコースでは、Google Cloud でのアプリケーション開発の基礎を学びます。クラウド アプリケーションのベスト プラクティスと、アプリケーションのユース ケースに合わせてコンピューティング オプションとデータ オプションを選択する方法を習得します。生成 AI の概要と、アプリケーション構築における活用方法について紹介します。Google Cloud で実行されているアプリケーションの認証と認可、アプリケーションのデプロイ、継続的インテグレーションと継続的デリバリー、モニタリングとパフォーマンス調整について学びます。講義とハンズオンラボを通じて、Google Cloud…",
-    "verifiedAt": ""
-  },
-  {
     "id": "coursera-4juLOxKIEe-d6hIj26omoQ",
     "title": "Detect, Respond, and Recover from Cloud Cybersecurity Attacks",
     "provider": "Google Cloud",
@@ -29238,7 +28955,8 @@
       "Machine Learning"
     ],
     "description": "In this 1-hour long guided project, you will learn how to use the \"What-If\" Tool (WIT) in the context of training and testing machine learning prediction models. In particular, you will learn a) how to set up a machine learning application in Python by using interactive Python notebook(s) on…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-e09tAdlxEfCZjQr_xpY2qQ",
@@ -29406,7 +29124,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/3e/75a9cb5eba479aa2b40ca4e1edf86a/1200-x-1200.jpg",
     "skills": [],
     "description": "Components are popular in engineering and used for building user interfaces and games. Components are elements that you can use in designs when working with Figma. They help to make your projects have consistency. Adding the concept of components to a design tool makes the composition of complex…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-MWvdwMVpEeeoqQp801tMaA",
@@ -29526,7 +29245,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/cf/4204cee28e48298179a3068991209f/logo.png",
     "skills": [],
     "description": "In this project you will use MySQL Workbench to write SQL queries that aggregate (group) data. Incorporating aggregate functions like COUNT, SUM, and AVG, your SQL queries will group and summarize data. Data that is aggregated and presented in a logical format makes it a more valuable…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-qD09U9J4EfG2XQ7_3WY3mw",
@@ -29622,7 +29342,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/f5/c917908d2845989c9d44d73b90ecfd/Logo-Image_GC-Projects-2-.png",
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console.",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-96PV34B-EfGqlRKXsb3sCw",
@@ -29698,7 +29419,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/28/8928021cc841d3b29c6a5eb9986d03/Logo-Image_GC-Projects.png",
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. Google Compute Engine lets you create and run virtual machines on Google infrastructure. In this lab you create a Windows Server instance in the Google Compute Engine and access it with RDP. Watch a short preview, Launch a…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-uXcoluXEEfCNCQr_98rv0Q",
@@ -29918,7 +29640,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/15/8eb6e75d2b4939a21602e88990cbfe/pexels-pixabay-209224.jpg",
     "skills": [],
     "description": "In this 1-hour long project-based course, you will learn how to calculate the Weighted Average Cost of Capital, calculate capital invested, finance charge, and NOPAT, and use financial statements to calculate Economic Value Added. Economic Value Added is one of the most critical metrics in…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-AlA2sYHeEfG7nRJddcqJRw",
@@ -30092,7 +29815,8 @@
       "PyTorch"
     ],
     "description": "In this 2-hour project-based course, you will be able to : - Understand the Segmentation Dataset and you will write a custom dataset class for Image-mask dataset. Additionally, you will apply segmentation augmentation to augment images as well as its masks. For image-mask augmentation you will use…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-NeYKMIpuEfGnGA7I5Wl0tQ",
@@ -30630,7 +30354,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/e2/54fcd9e8bb4fea8165bf63e7a8304c/How-to-set-up-shop-on-Facebook-Shops-using-Canva-80-.png",
     "skills": [],
     "description": "By the end of this project, you will create an interactive Gantt chart to plan a Birthday party event using Wrike. You will also be able to follow the general interface of Wrike to create your own spaces, folders, projects, and tasks. You will develop organizational skills that aid you in managing…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-8N2t8B1DEfGuBw5BLqxbOQ",
@@ -31659,7 +31384,8 @@
     "skills": [],
     "description": "Learn how to build and evaluate a data agent in “Building and Evaluating Data Agents,” a course created in collaboration with Snowflake, and taught by Anupam Datta, AI Research Lead, and Josha Reini, Developer Advocate at Snowflake. You’ll design a data agent that connects to data sources…",
     "verifiedAt": "",
-    "credit": "DeepLearning.AI & Snowflake"
+    "credit": "DeepLearning.AI & Snowflake",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-yO1M0Hj6EeWX2xK7ROQidQ",
@@ -31827,7 +31553,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/28/29740cbb9f4dbd816caf32af8a78ac/Design-ohne-Titel-22-.png",
     "skills": [],
     "description": "Nach Abschluss dieses Projekts, kannst du ansprechende Stories für Instagram und Facebook mit Hilfe der gratis Version von Visme entwerfen. User von sozialen Netzwerken werden im heutigen Zeitalter von Informationen und Bildern regelrecht überschwemmt. Aufgabe des Social Media Marketings ist es…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-sHZgC1SoEe2HYQ674WURew",
@@ -32382,7 +32109,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/83/3f5b2f9fa94c429801f2ec4c3b66a7/qwilrcoversq.png",
     "skills": [],
     "description": "By the end of this project, you will be able to create customizable sales and marketing documents. We will use a hands on approach to develop proposals. Note: This course works best for learners who are based in the North America region. We’re currently working on providing the same experience in…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-flm6dstsEe6SjxKHxThXWw",
@@ -32430,7 +32158,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/a2/ff6d4acd6d44a5a27b60bb7b2b3a5b/ssyt-aadd-wkhtbr-twSyl-jhz-lshbk-ldhky-25-.png",
     "skills": [],
     "description": "Enroll in this Guided Project before April 2026, for a free 1-month trial to the Creative Cloud Pro Plan! This Guided Project, \"\"Adobe Photoshop for Beginners: Generative AI Images\"\", is for beginner Adobe Photoshop users. This guided project is intended on helping new Adobe Photoshop users learn…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-vN4fRZbnEe-y0Qr__T-XFQ",
@@ -32550,7 +32279,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/ce/67ff7ef46f4c17bafd358775590da3/data_viz_image.png",
     "skills": [],
     "description": "In this project, you'll serve as a data analyst at an online retail company helping interpret real-world data to help make key business decisions. Your task is to explore and analyze this dataset to gain insights into the store's sales trends, customer behavior, and popular products. Upon…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-efoByQBKEeyqpRL9ChOPjQ",
@@ -32920,7 +32650,8 @@
       "Docker"
     ],
     "description": "Within this 1-hour long guided project you will learn how to scalably deploy a fullstack web application using blue-green deployment strategy using Cloud Foundry. Blue-green deployment simplifies zero-downtime deployment and you decide when to roll out after co-existing old version and the new…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-I2Ny6xkJEeiDeA4Rm_JxDg",
@@ -33459,7 +33190,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/8a/2b387ba6a14631b649fe170bfc1984/Logo-Image_GC-Projects.png",
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. In this hands-on lab you will learn how to perform basic tasks in Cloud Storage using the gsutil command-line tool. For a short preview, watch Cloud SDK - Essential Command-Line Tools for Google Cloud Platform .",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-ZL88Qk3wEfGWtRJ02S6Hnw",
@@ -33531,7 +33263,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/ed/0d923d6c914b7e8a61ac541631b189/Python_logo.jpg",
     "skills": [],
     "description": "Imagine unlocking the capabilities of ChatGPT AI in full-stack development—an idea turned into reality, now at your fingertips! Designed for web developers and Python enthusiasts, this Guided Project empowers you to seamlessly integrate Chat GPT AI into the creation of innovative full-stack…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-km3vNTB_Eeuiwg6fdhaz6w",
@@ -33560,7 +33293,8 @@
       "Algorithms"
     ],
     "description": "In this short, 1 hour long guided project, we will use a Convolutional Neural Network - the popular VGG16 model, and we will visualize various filters from different layers of the CNN. We will do this by using gradient ascent to visualize images that maximally activate specific filters from…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-wcnAlsUiEfC_WA6vdvdWGw",
@@ -33886,7 +33620,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/5c/2b403ba5f44d27a244c039398bb674/visual.png",
     "skills": [],
     "description": "It is a common situation that, in any company, employees want to get general information about a topic they are interested in, for example, how many vacation days they have, when was the company founded, do they work on weekends, are there any dressing rules, who is the CEO and so on. Of course,…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-i7GeEupNEfCfKRLUFTv0zw",
@@ -34857,7 +34592,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/8b/1a2aa8fb8f4d1fa9e3f9b89f52e34d/Modelado-de-datos-con-MySQL-Disenar-una-base-de-datos-20-.png",
     "skills": [],
     "description": "In this guided project, you will learn the fundamentals of creating and monitoring health metrics for Jenkins jobs. Through practical hands-on lessons, you'll learn how to create a custom view dashboard and how to configure additional metrics like build success/failure rate, build duration, and…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-rCQ2Bwr3EfGaeQr_0lkuzQ",
@@ -35033,7 +34769,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/e8/f5dff97e504a90bcdb723453ba92f3/images-22-.jpg",
     "skills": [],
     "description": "In diesem geführten Projekt, werden Sie ( 3 lernziele ) lernen. Erfahren Sie alles über das Erstellen eines Geschäftskontos, erfahren Sie mehr über die Verwendung des Facebook-Geschäftsmanagerkontos Schritt für Schritt und hinzufügen von Unternehmensseiten zu Ihrem Business-Manager-Konto und…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-0fcJSwIoEe-SXg6EFTZuww",
@@ -35105,30 +34842,6 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/c4/6c8f907abf11e688438b358991bcdd/IMG_0713.jpg",
     "skills": [],
     "description": "Learn Mandarin Chinese: Capstone Project is a beginner's course of Mandarin Chinese in continuation of Mandarin Chinese 3: Chinese for Beginners. In this course, learners are required to complete a few tasks of using Chinese languages in simulated real life situations. Some guidance on taking and…",
-    "verifiedAt": ""
-  },
-  {
-    "id": "coursera-UJ9pllOwEfGT0w4FftS11Q",
-    "title": "Keeping Teams Focused During Trainings",
-    "provider": "Madecraft",
-    "platform": "Coursera",
-    "track": "fintech",
-    "faculty": "business",
-    "duration": "Self-paced",
-    "level": "",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": "",
-    "reviewsCount": "",
-    "language": "English",
-    "region": "",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/keeping-teams-focused-during-trainings",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/7c/9f125c1a424af9b84fd1c6682e48e4/1411_00_00_IMG1080_coursethumbnail_Coursera.jpg",
-    "skills": [],
-    "description": "Great training earns attention; it doesn't assume it. By the end of this course you'll keep a team focused before, during, and after any session you lead. You'll set up distraction-free spaces, design agendas that balance content with interaction and breaks, and set clear expectations that give…",
     "verifiedAt": ""
   },
   {
@@ -35225,7 +34938,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/8f/e8f63ac25c4e6b8c19d15c215a56b0/sales2_Coursera-Originals_-Data-Science-Essentials-Toolkit_CertCard.png",
     "skills": [],
     "description": "In this project we will create an employee hiring and onboarding process using ClickUp. ClickUp is a free, cloud based program that helps to improve both your productivity and your budget. ClickUp helps both individuals and groups improve their work performance and productivity by consolidating…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-QOIGze_hEfCkURJ26JwNHQ",
@@ -35321,7 +35035,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/0f/8081d8e19d44bdae3b7bd9aa2cd8d6/Diseno-sin-titulo-20-.png",
     "skills": [],
     "description": "Ce projet vous permet de créer des diagrammes de Buyer Persona avec Creately. Vous découvrirez la plateforme Creately, logiciel en ligne de conception de diagrammes. Vous comprendrez les diverses fonctionnalités de la plateforme et serez capables de créer des diagrammes personnalisés et…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-l50V8Lp_Eey8ogoy0lwspQ",
@@ -35345,7 +35060,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/a0/de621d64e24613a5e25d669ddd6958/BIG-SALE-10-.jpg",
     "skills": [],
     "description": "In this project, learners will learn how to manage and schedule your content in Facebook Creator Studio. Facebook Creator Studio has all of the tools that you need together, for you to be able to publish your content, manage it, monetize it and measure your content. You can do all of that for all…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-VRU4HtDXEeiCWw7c2M_UPA",
@@ -35490,7 +35206,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/6c/9b6cb729454fb7aece2c5171b420e2/Business-image-coursera.png",
     "skills": [],
     "description": "By the end of this project, you will create the main components of a client welcome kit for use in your small business. You will be able to incorporate a color scheme, images, and other design elements for aesthetically pleasing and value-added business marketing collateral. This course will…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-S-YkRy5uEfGuHBJVdproDw",
@@ -35764,7 +35481,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/f7/9f8eb04a084bfe80d3861a2fb27623/DES-VISUELS-POUR-UNE-Boutique-Facebook-1-.png",
     "skills": [],
     "description": "À la fin de ce projet, vous aurez toutes les compétences de base pour créer des visuels attrayants et professionnels pour une boutique Facebook en utilisant les divers outils de design graphique proposés par Canva, outil en ligne de création et d’édition de visuels Marketing. Grâce à ce projet,…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-OvBreddSEfC7SA6E09_QqQ",
@@ -35911,30 +35629,6 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/0a/c2b61d8c594583ac4d8b7a9e315f8d/TDDlogo800x800.png",
     "skills": [],
     "description": "To be a proficient developer you need to have a solid grasp of test writing before putting code into production. In this course, we will take a hands-on look at Test-Driven Development by writing and implementing tests as soon as week one. TDD starts with good unit tests, so we will start there.…",
-    "verifiedAt": ""
-  },
-  {
-    "id": "coursera-pg3u3Mu3EfC_WA6vdvdWGw",
-    "title": "English for Travel and Shopping",
-    "provider": "Arizona State University",
-    "platform": "Coursera",
-    "track": "health",
-    "faculty": "languages",
-    "duration": "2 weeks of study, 5-7 hours/week",
-    "level": "",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": "",
-    "reviewsCount": "",
-    "language": "English",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/english-for-travel-and-shopping",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/d0/6d6829ce174282b08db140c1b4e714/Course-2-English-for-Travel-and-Shopping.png",
-    "skills": [],
-    "description": "Get ready to use English on the move. You will begin by talking about tourism and national parks, learning vocabulary for locations and free-time activities and using prepositions of place to say where people and things are. You will also strengthen your writing by practicing capitalization for…",
     "verifiedAt": ""
   },
   {
@@ -36952,7 +36646,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/b6/627a67b3d14135948ba870f5bcecad/igc_Coursera-Originals-Content-Creator_Course1_Instagram.png",
     "skills": [],
     "description": "By the end of this project, you will identify the Ins and outs of Instagram. This will help you create content for the algorithm, which will enable you to grow your account and monetize it in the future.Throughout the project, you will be able to to make the best decisions for your Instagram…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-DSDHv3sbEe-cBRK_mZB3Bw",
@@ -37000,7 +36695,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/1c/f9e4b4667141dc8b742e656139d28c/2.png",
     "skills": [],
     "description": "In this 1-hour long project-based course, you will learn how to build a Facebook shop, customize it and list products on it. You can use your existing Facebook page or create a brand new page for the purpose of this project. I will guide you step by step throughout the entire process of setting up…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-5Xx3BZzNEeu59RKnTT0cSw",
@@ -37024,7 +36720,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/ed/1db70bef2e4b0391f75d28584ef98b/XXX.png",
     "skills": [],
     "description": "In this 1-hour long project-based course, you will be able to analyze your organization and identify your competitive advantage with the Internal Factor Evaluation-External Factor Evaluation (IFE-EFE) matrix. IFE-EFE matrix is strategic management tools used for input stage of strategy formulation.…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-lBMOV6EmEe6oQA6J-7B2nw",
@@ -37339,7 +37036,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/7a/2d4b7739c1418ca86223e387ad0fa6/Logo-Image_GC-Projects-1-.png",
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. Learn to how to potentially reduce your costs by archiving data, unused tables, and partitions from BigQuery into Google Cloud Storage",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-4cVok8fxEe2XXwqx_-522w",
@@ -37856,7 +37554,8 @@
     "skills": [],
     "description": "Dans ce projet guidé d'une heure, vous apprendrez c'est quoi Twitter , comment on peut créer un vidéo tweet , comment on peut le t publier ,en plus des conseils pour avoir plus d’abonnés À la fin de ce projet, vous aurez appris à comment avoir plus d'abonné sur Twitter en publiant des vidéos tweets.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/avoir-plus-d-abonnes-sur-twitter-en-publiant-des-videos-tweets"
+    "source_url": "https://www.coursera.org/learn/avoir-plus-d-abonnes-sur-twitter-en-publiant-des-videos-tweets",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-sXeFnqWxEfC2PRLIx5keZQ",
@@ -38235,7 +37934,8 @@
     "skills": [],
     "description": "Genially is “the tool that brings content to life.” Genially allows you to map out a learning journey for your students using high interest images and interactive tools. By the end of this project, you will be ready to engage your students by creating infographics to teach content and help students…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/teaching-infographics-with-genially"
+    "source_url": "https://www.coursera.org/learn/teaching-infographics-with-genially",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-Mla-oqkxEeywagovoAKHOQ",
@@ -38260,7 +37960,8 @@
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. Build and edit a Hello World Flutter application using a Code Server development enviornment.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/googlecloud-getting-started-with-flutter-development-guo1q"
+    "source_url": "https://www.coursera.org/learn/googlecloud-getting-started-with-flutter-development-guo1q",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-kGwkxiGBEfGElg5jGUWygQ",
@@ -38384,7 +38085,8 @@
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. Learn how to build a BI dashboard with Looker Studio as the front end, powered by BigQuery on the back end",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/googlecloud-how-to-build-a-bi-dashboard-using-google-data-studio-and-bigqu-cfi1a"
+    "source_url": "https://www.coursera.org/learn/googlecloud-how-to-build-a-bi-dashboard-using-google-data-studio-and-bigqu-cfi1a",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-6FQWVCdHEe6mDAo3fVlzHw",
@@ -38937,7 +38639,8 @@
     "skills": [],
     "description": "By the end of this project, you will learn how to use Canva to create a simple 3D effect for a customised cover image to enhance your Linkedin profile. Canva is a graphic design platform, used to create visual contents such as social media graphics, presentations, posters, documents...The users can…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/linkedin-cover-with-canva"
+    "source_url": "https://www.coursera.org/learn/linkedin-cover-with-canva",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-zGhPyscIEfGhGBL_9a0e8Q",
@@ -39342,7 +39045,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/ff/71a791b3c4448da80426a4560adab4/Canva_diseno.jpg",
     "skills": [],
     "description": "Al final de este proyecto, usted creará dos anuncios de Redes Sociales: uno para Facebook, y uno para Instagram. Usted aprenderá a crear anuncios de medios sociales con Canva para su empresa. Podrá incorporar el esquema de colores de su empresa para crear un sentimiento de identificación y…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-7fAe0IjaEfCNMA7Hw9C81w",
@@ -39393,7 +39097,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/7a/691ff631184ba4bdee083cbbacbe81/Canva_Market.jpg",
     "skills": [],
     "description": "Al final de este proyecto, usted podrá crear una plantilla para una portada de un Ebook y un logo digital usando la versión gratis de Visme. Sus habilidades adquiridas le ayudarán a anunciar su comercio y a vender sus productos en el mercado. Usted podrá incorporar un esquema de color , imágenes, y…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-c8ICsd1SEeavSQqUZOzWHA",
@@ -39542,7 +39247,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/15/0051ed903b41f4addf7bc5034aa4c4/img-2ccb09ba-6825-4eca-8d38-578b2cf7951b-vIaVhAuK-20210531182856.png",
     "skills": [],
     "description": "In this 2-hour long project-based course, you will learn how to design effectively an infographic with infogram.com, adding line, bar and map charts, and connecting the data story with text and visuals. Note: This course works best for learners who are based in the North America region. We’re…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-KinX8iwGEeaA3A6P4rV07Q",
@@ -39591,7 +39297,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/1a/4206ee534e42e9b8645ceaf139817d/Logo-Image_GC-Projects.png",
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. In this hands-on lab you will create and use Terraform modules to organize your cloud configuration.",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-Xtshcyq8EeyxgAr51Gjbpw",
@@ -39865,7 +39572,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/ea/2812211d55411ca59e1d6bb79059fd/Untitled-1200-x-1200-px-.png",
     "skills": [],
     "description": "This project allows you to discover Creately, an online software to design Infographics. You will understand the various features of the platform and be able to create personalized and professional infographics for your business. You will have all the basic skills to use Creately easily and quickly…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-4GafNZgKEe2gEA7ELA7T8w",
@@ -40015,7 +39723,8 @@
     "skills": [],
     "description": "Have you ever wonder about a scenario, where you want to share data with your friend for a limited periode of time? Do you want to architect a design to host a website and maintain it at a very low cost? Are you confident enough of build an architecture in cloud, where your webiste wont face…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/static-website-hosting-and-cross-region-replication"
+    "source_url": "https://www.coursera.org/learn/static-website-hosting-and-cross-region-replication",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-h_uTwYyhEfCkFBLd0kMTxQ",
@@ -40610,7 +40319,8 @@
     "skills": [],
     "description": "In this structured series of hands-on guided projects, we will master the fundamentals of data analysis and manipulation with Pandas and Python. Pandas is a super powerful, fast, flexible and easy to use open-source data analysis and manipulation tool. This guided project is the first of a series…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/learning-path-data-analysis-with-pandas"
+    "source_url": "https://www.coursera.org/learn/learning-path-data-analysis-with-pandas",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-H3_leApCEfCk7gr_3iO-uQ",
@@ -40685,7 +40395,8 @@
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. Deploy and test a visual inspection AI component anomaly detection solution.",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/googlecloud-deploy-and-test-a-visual-inspection-ai-component-anomaly-detec-s3gsn"
+    "source_url": "https://www.coursera.org/learn/googlecloud-deploy-and-test-a-visual-inspection-ai-component-anomaly-detec-s3gsn",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-fMqVVAi1EfGRuRI3dERAEQ",
@@ -40888,7 +40599,8 @@
     "skills": [],
     "description": "In Building AI Applications with Haystack you will learn a high-level orchestration framework that helps ensure your applications are flexible, extendible, and maintainable, even as the technology stack changes, user needs arise, and new features are added. Using a framework can provide common…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/building-ai-applications-with-haystack"
+    "source_url": "https://www.coursera.org/learn/building-ai-applications-with-haystack",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-zXEtsx6HEfCpIQr_6QDb7Q",
@@ -40963,7 +40675,8 @@
     "skills": [],
     "description": "In this 1.5-hour project-based course, you will learn how to create an interactive client partnership proposal presentation using Miro, an online collaborative whiteboard platform. You will step into the role of a Lead Sales Engineer, design an engaging, interactive presentation that discussed and…",
     "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/miro-for-beginners-create-an-interactive-presentation"
+    "source_url": "https://www.coursera.org/learn/miro-for-beginners-create-an-interactive-presentation",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-nQU0oAi2EfGiDQr_2-l8VQ",
@@ -41742,31 +41455,6 @@
     "source_url": "https://www.coursera.org/learn/globalprocurementandsourcing-first-course-1"
   },
   {
-    "id": "coursera-2GowxoAzEe-uPQ6cY8b-gw",
-    "title": "Helping Your Organization Manage Risk and Crisis",
-    "provider": "University of Colorado Boulder",
-    "platform": "Coursera",
-    "track": "fintech",
-    "faculty": "business",
-    "duration": "3 weeks of study, 1.5 hours per week.",
-    "level": "Beginner",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": 4.7,
-    "reviewsCount": 18,
-    "language": "English",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/helping-your-organization-manage-risk-and-crisis",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/df/52ce56550046dc96243dcbea552647/Designer-15-2-.png",
-    "skills": [],
-    "description": "One of the best ways to learn about how to help an organization manage a crisis is to examine where crisis situations have been successfully addressed. But there is great value in also seeing where crisis situations have not been handled well. In this course, we look at iconic cases, both…",
-    "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/helping-your-organization-manage-risk-and-crisis"
-  },
-  {
     "id": "coursera-OTecJ8_WEe2_vw4ejszVZQ",
     "title": "Data Science Companion",
     "provider": "MathWorks",
@@ -42191,7 +41879,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/52/ca7f6834b847458243921b227c5e07/Logo-Image_GC-Projects.png",
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. In this lab, you will explore cost control mechanisms when utilizing the Managed Service for Prometheus on Google Cloud. The Google Cloud Managed Service for Prometheus charges for the number of samples ingested into Cloud…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-Cil8XPTgEeSlpiIAC7NwBA",
@@ -42242,7 +41931,8 @@
       "AWS"
     ],
     "description": "Kubernetes in AWS: Create Cluster in EKS in your own VPC IMPORTANT: You must have or create an AWS account to work along to this course. By the end of this course, you will know the steps necessary to set up your own EKS clusters in AWS. You will configure the AWS CLI and connect your local kubectl…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-hgJmFbkSEfG8rg7PhryXdQ",
@@ -42420,7 +42110,8 @@
       "IoT"
     ],
     "description": "As AI moves beyond the cloud, on-device inference is rapidly expanding to smartphones, IoT devices, robots, AR/VR headsets, and more. Billions of mobile and other edge devices are ready to run optimized AI models. This course equips you with key skills to deploy AI on device: 1. Explore how…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-O_IoHx7cEfGZtw4eClXvqQ",
@@ -42543,7 +42234,8 @@
       "Robotics"
     ],
     "description": "In this one hour long project-based course, you will tackle a real-world problem in robotics. We will be simulating a robot that can move around in an unknown environment, and have it discover its own location using only a terrain map and an elevation sensor. We will encounter some of the classic…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-X_C_ikhjEe--LxKeIkG8pQ",
@@ -42663,7 +42355,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/37/b81538e4614c04907875fd4374952d/Canva.png",
     "skills": [],
     "description": "In this 1-hour long project-based course, you will learn how to design a high-quality business card that is professional, attractive and suited for the digital age. With this card, your clients can save your contact details on their mobile in an offline mode with just a click. They will also be…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-7WXL3oVkEe-yrw4q5Oej2Q",
@@ -42759,7 +42452,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/04/fcea8de4df43f0921d4f2e485a6f18/maxresdefault.jpg",
     "skills": [],
     "description": "By the end of this project, you will learn how to use lookup reference, math and text functions in an Excel Spreadsheet by using a free version of Microsoft Office Excel.",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-57dgqtmiEfG7gxL__EX9LQ",
@@ -43182,7 +42876,8 @@
       "Generative AI"
     ],
     "description": "Machine learning and AI projects require managing diverse data sources, vast data volumes, model and parameter development, and conducting numerous test and evaluation experiments. Overseeing and tracking these aspects of a program can quickly become an overwhelming task. This course will introduce…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-2ZtMBlw5EfCulgr_yN0Fgw",
@@ -43259,7 +42954,8 @@
       "Algorithms"
     ],
     "description": "In this 1 hour long guided project, you will learn to create and train multi-task, multi-output models with Keras. You will learn to use Keras' functional API to create a multi output model which will be trained to learn two different labels given the same input example. The model will have one…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-wiiGzRWoEfCySg5RL32ELQ",
@@ -43550,7 +43246,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/41/7824e2ff0e4d2298e8e325549db34d/NLP_slides_2.png",
     "skills": [],
     "description": "In this hands-on project, we will train a Naive Bayes classifier to predict sentiment from thousands of Twitter tweets. This project could be practically used by any company with social media presence to automatically predict customer's sentiment (i.e.: whether their customers are happy or not).…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-hC-h2GzWEe-6xRKldbKQ1w",
@@ -43646,7 +43343,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/fd/112e9c56d7461aa1e0450be9e7e879/0.jpg",
     "skills": [],
     "description": "En este curso basado en un proyecto y de 1,5 horas de duración, aprenderás las bases de R, aprenderás desde cero cómo comenzar a trabajar con R, los distintos tipos de datos, funciones, ciclos, entre otros temas. A lo largo del proyecto realizaremos distintos ejemplos, los cuales puedes seguir en…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera--fSwFubNEe2nnBJXwaSqgQ",
@@ -43838,7 +43536,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/8f/80a8aa471f445697bc48b75a812843/ssyt-aadd-wkhtbr-twSyl-jhz-lshbk-ldhky-50-.png",
     "skills": [],
     "description": "In this guided project, you'll master Tableau's interactive features to create dynamic financial dashboards. Using a real-world financial statements dataset, you'll learn how to design reports that allow for deeper data exploration and analysis. You will start with learning how to use parameters to…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-jRi8NmbvEe-WbhKfqhh3sw",
@@ -44460,7 +44159,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/f4/06c7ebb9914285b1ed5234bd4b1b77/DeepLearning_Unstructured_Banner_1000x1000.png",
     "skills": [],
     "description": "Enhancing a RAG system’s performance depends on efficiently processing diverse unstructured data sources. In this course, you’ll learn techniques for representing all sorts of unstructured data, like text, images, and tables, from many different sources and implement them to extend your LLM RAG…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera--JUfqiThEfG0bhLkVBdVFw",
@@ -45571,7 +45271,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/7c/ea71b1914c4c68887533c6d47cb609/zolo-static-site.png",
     "skills": [],
     "description": "In this project, you will learn how to use the Zola static site generator to build and deploy a fast, secure static website. You will install Zola, create a site structure, incorporate themes and templates, customize content and configuration, and deploy the final site to a cloud hosting platform.…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-bT_xF8X9EfCsJBJKW5smgw",
@@ -45987,7 +45688,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/7b/8c5cca17d54a638d9ebc2bb1a2de9d/Pitch-Deck-12-.png",
     "skills": [],
     "description": "At the end of this project, you will have all the basic skills to use Piktochart, a software and online tool for creating and editing infographics and Marketing designs of all kinds. You will be able to discover in detail the different features of the platform, and will be able to test its…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-Bd1hjQihEeanEwrcMmtTvw",
@@ -46281,30 +45983,6 @@
     "verifiedAt": ""
   },
   {
-    "id": "coursera-HTR8EGOBEeiNugquZebGCg",
-    "title": "Guidance to Keep Newborn Babies Safe and Healthy",
-    "provider": "University of Colorado System",
-    "platform": "Coursera",
-    "track": "health",
-    "faculty": "medicine",
-    "duration": "Self-paced",
-    "level": "",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": "",
-    "reviewsCount": "",
-    "language": "English",
-    "region": "",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/keeping-newborn-baby-safe-healthy",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/fe/295ff96b1a4a219f6d19b6af09529d/Guidance-to-Keep-Newborn-Babies-Safe-and-Healthy.png",
-    "skills": [],
-    "description": "In your previous 2 courses, you learned some medical interventions and skills to keep newborns healthy in the days and weeks after they have been born. In this course, you will learn some key things that parents will need to do to keep their babies safe and healthy. The Guidance to Keep Newborn…",
-    "verifiedAt": ""
-  },
-  {
     "id": "coursera-HTJXW0znEfCqjwr_1EnQcQ",
     "title": "Stress Management Techniques",
     "provider": "LearnKartS",
@@ -46398,7 +46076,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/8e/12a69bc8d04d8089f2ebdae50c63a5/Logo-Image_GC-Projects.png",
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. In this lab, you familiarize yourself with Google Cloud Billing reports, which provides built-in cost reporting for GCP within the Google Cloud Console. You view Billing reports from a live billing account, understand current…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-dNFBImQ8Ee64Ug5N_Fbraw",
@@ -46984,7 +46663,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/dd/2af10ef5d94b71b558bf99457bac02/Logo-Image_GC-Projects.png",
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. In this lab, you receive hands-on practice with Security Command Center’s (SCC) threat detection features and learn how to investigate and triage common vulnerabilities associated with containers and virtual machines. You also…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-Ch2iVMlAEfGNbAr_-8tEqw",
@@ -47931,30 +47611,6 @@
     "verifiedAt": ""
   },
   {
-    "id": "coursera-OPEqsc5iEe65Mwqc6CotZw",
-    "title": "Web Scraping with Python",
-    "provider": "Duke University",
-    "platform": "Coursera",
-    "track": "web-development",
-    "faculty": "computers-ai",
-    "duration": "2",
-    "level": "",
-    "isFree": true,
-    "certificate": "Free Audit / Verified Option",
-    "rating": "",
-    "reviewsCount": "",
-    "language": "English",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "enrollmentUrl": "https://www.coursera.org/learn/python-web-scraping",
-    "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/c9/660c23c3994b93bbafee01b2c3f12f/Rust-Fundamentals-logo-14-.png",
-    "skills": [],
-    "description": "In this 2-hour long project-based course, you will learn how to analyze complex HTML structures and identify the relevant data to be extracted using Scrapy and XPath. You will apply the concepts of web scraping, including setting up a Scrapy project, generating spiders, and using XPath queries to…",
-    "verifiedAt": ""
-  },
-  {
     "id": "coursera-y67bmEpBEfGQPg4qhyyqoQ",
     "title": "AutoCAD 3D Design: Modeling and Visualization",
     "provider": "John Wiley & Sons",
@@ -48000,7 +47656,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/31/43adaffa9d4f4da2f9bd39be709b57/Engaging-Students.png",
     "skills": [],
     "description": "By the end of this project, you will have discovered an excellent math website that has been proven to increase student engagement and even improve their math skills. Prodigy is a free math website where students enjoy learning math as they explore and work through a fantasy world complete with…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-MlQ5RJViEfGImQr_xJjoZw",
@@ -48363,7 +48020,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/a8/62a01611b24a73ab6b9cc9d932ecc2/Logo-Image_GC-Projects.png",
     "skills": [],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. A step-by-step guide through the process to configure multiple methods to ingest Google Cloud data into Splunk",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-xuYFa9qOEfCZihIC4LWgUw",
@@ -48435,7 +48093,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/70/d9f26df5a044eea37c8d49cc88f140/Screenshot-2023-07-28-at-12.07.47-PM.png",
     "skills": [],
     "description": "In Building Systems With The ChatGPT API, you will learn how to automate complex workflows using chain calls to a large language model. Unlock new development capabilities and improve your efficiency in this brand new short course. You’ll build: 1. Chains of prompts that interact with the…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-4fZDfSy1Ee-d5A6qq5v0NQ",
@@ -48750,7 +48409,8 @@
       "Google Cloud"
     ],
     "description": "This is a self-paced lab that takes place in the Google Cloud console. In this lab, you deploy a backend service on Cloud Run. The backend service implements a REST API for a bank, storing customers, accounts, ATMs, and transactions in a Firestore database. You create a shared flow that retrieves…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-i_i7VUKGEfC6-g6hfV5HWQ",
@@ -49138,7 +48798,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/23/2e8accc8ea408db3529d85889a6070/chartsdashboards_square.png",
     "skills": [],
     "description": "En este proyecto, aprenderá a crear gráficos en Microsoft Excel para analizar los datos de ventas de una empresa de ejemplo. Aprenderá a crear tablas dinámicas para evaluar diferentes aspectos de la información de ventas y representar la información de las tablas como gráficos de líneas, barras y…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-LavAmus3EemMjhKUVpGhxg",
@@ -49333,7 +48994,8 @@
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/1e/41769dc054462e9800ad0dd4c031d1/Canva_Market.jpg",
     "skills": [],
     "description": "Al final de este proyecto, usted aprenderá a crear stories para Instagram y Facebook usando la versión gratis de Canva. Los consumidores hoy en día están constantemente saturados con información e imágenes en las redes sociales. Una parte esencial del marketing en redes sociales es aprender maneras…",
-    "verifiedAt": ""
+    "verifiedAt": "",
+    "type": "Guided Project"
   },
   {
     "id": "coursera-qsmTtjJoEfC3HAr_0KfBDw",
@@ -93808,30 +93470,6 @@
     "verifiedAt": ""
   },
   {
-    "id": "course-coursera-21960d",
-    "title": "Double-Entry Bookkeeping: Record and Balance Transactions",
-    "provider": "Coursera",
-    "platform": "Coursera",
-    "track": "general",
-    "faculty": "general",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/accounting-data-entry--double-entry-bookkeeping-fundamental",
-    "skills": [],
-    "description": "",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~accounting-data-entry--double-entry-bookkeeping-fundamental/XDP~COURSE!~accounting-data-entry--double-entry-bookkeeping-fundamental.jpeg",
-    "verifiedAt": ""
-  },
-  {
     "id": "course-tally-education-and-dist-9f8d85",
     "title": "Fundamentals of Accounting and Reporting",
     "provider": "Tally Education and Distribution Services Private Limited",
@@ -108160,30 +107798,6 @@
     "verifiedAt": ""
   },
   {
-    "id": "course-educba-a5931c",
-    "title": "Apply Bookkeeping & Accounting for Financial Reporting",
-    "provider": "EDUCBA",
-    "platform": "Coursera",
-    "track": "business",
-    "faculty": "business",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/apply-bookkeeping-accounting-for-financial-reporting",
-    "skills": [],
-    "description": "By the end of this course, learners will be able to record business transactions accurately, apply core accounting principles, post entries to ledgers, reconcile bank statements, and prepare and interpret key financial statements including income statements, balance sheets, and cash flow…",
-    "region": "",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~apply-bookkeeping-accounting-for-financial-reporting/XDP~COURSE!~apply-bookkeeping-accounting-for-financial-reporting.jpeg",
-    "verifiedAt": ""
-  },
-  {
     "id": "course-educba-0df7d3",
     "title": "Apply Budgeting and Forecasting Fundamentals",
     "provider": "EDUCBA",
@@ -108757,30 +108371,6 @@
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~apply-selenium-automation-testing-using-c-sharp/XDP~COURSE!~apply-selenium-automation-testing-using-c-sharp.jpeg",
-    "verifiedAt": ""
-  },
-  {
-    "id": "course-educba-c1ac3a",
-    "title": "Apply Urban Scale Mapping Techniques Using SketchUp",
-    "provider": "EDUCBA",
-    "platform": "Coursera",
-    "track": "general",
-    "faculty": "general",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/apply-urban-scale-mapping-techniques-using-sketchup",
-    "skills": [],
-    "description": "By the end of this course, learners will be able to interpret urban survey data, prepare structured AutoCAD drawings, develop urban-scale base maps, apply efficient SketchUp mapping techniques, and communicate design outcomes through professional presentations. Learners will also be able to…",
-    "region": "",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~apply-urban-scale-mapping-techniques-using-sketchup/XDP~COURSE!~apply-urban-scale-mapping-techniques-using-sketchup.jpeg",
     "verifiedAt": ""
   },
   {
@@ -113608,30 +113198,6 @@
     "verifiedAt": ""
   },
   {
-    "id": "course-microsoft-3401b2",
-    "title": "Prepare for AZ-204: Developing Solutions for Microsoft Azure",
-    "provider": "Microsoft",
-    "platform": "Coursera",
-    "track": "cloud-devops",
-    "faculty": "computers-ai",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/az-204-developing-solutions-for-microsoft-azure",
-    "skills": [],
-    "description": "Microsoft certifications give you a professional advantage by providing globally recognized and industry-endorsed evidence of mastering skills in digital and cloud businesses.​​ In this course, you will prepare to take the Exam AZ-204: Developing Solutions for Microsoft Azure. In this course, you…",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~az-204-developing-solutions-for-microsoft-azure/XDP~COURSE!~az-204-developing-solutions-for-microsoft-azure.jpeg",
-    "verifiedAt": ""
-  },
-  {
     "id": "course-amazon-web-services-32fd84",
     "title": "AWS CloudTrail Getting Started",
     "provider": "Amazon Web Services",
@@ -113941,30 +113507,6 @@
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~b2b-and-territory-sales-strategies-and-techniques/XDP~COURSE!~b2b-and-territory-sales-strategies-and-techniques.jpeg",
-    "verifiedAt": ""
-  },
-  {
-    "id": "course-educba-ca7b2e",
-    "title": "Azure Practical - Developing Your Applications",
-    "provider": "EDUCBA",
-    "platform": "Coursera",
-    "track": "cloud-devops",
-    "faculty": "computers-ai",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/azure-practical---developing-your-applications",
-    "skills": [],
-    "description": "",
-    "region": "",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~azure-practical---developing-your-applications/XDP~COURSE!~azure-practical---developing-your-applications.jpeg",
     "verifiedAt": ""
   },
   {
@@ -118667,31 +118209,6 @@
     "source_url": "https://www.coursera.org/learn/bonds-and-stocks-two"
   },
   {
-    "id": "course-intuit-6947eb",
-    "title": "Bookkeeping basics",
-    "provider": "Intuit",
-    "platform": "Coursera",
-    "track": "general",
-    "faculty": "general",
-    "duration": "",
-    "level": "Beginner",
-    "isFree": null,
-    "certificate": "",
-    "rating": 4.6,
-    "reviewsCount": 6805,
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/bookkeeping-basics",
-    "skills": [],
-    "description": "",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~bookkeeping-basics/XDP~COURSE!~bookkeeping-basics.jpeg",
-    "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/bookkeeping-basics"
-  },
-  {
     "id": "course-educba-d538b1",
     "title": "Bonds and Bond ETF Investing Fundamentals",
     "provider": "EDUCBA",
@@ -121863,31 +121380,6 @@
     "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~business-for-good-fundamentals-of-corporate-responsibility/XDP~COURSE!~business-for-good-fundamentals-of-corporate-responsibility.jpeg",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/business-for-good-fundamentals-of-corporate-responsibility"
-  },
-  {
-    "id": "course-coursera-5a8385",
-    "title": "Business Innovation: Prototyping, Markets, Strategy",
-    "provider": "Coursera",
-    "platform": "Coursera",
-    "track": "business",
-    "faculty": "business",
-    "duration": "",
-    "level": "Beginner",
-    "isFree": null,
-    "certificate": "",
-    "rating": 4.7,
-    "reviewsCount": 14,
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/business-innovation-prototyping-markets-strategy",
-    "skills": [],
-    "description": "This course is designed to provide learners with a comprehensive understanding of business innovation. It explores the importance, types, and methods of innovation, and introduces a unique model to identify and seize new venture opportunities. The course delves into the ideation process, discussing…",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~business-innovation-prototyping-markets-strategy/XDP~COURSE!~business-innovation-prototyping-markets-strategy.jpeg",
-    "verifiedAt": "",
-    "source_url": "https://www.coursera.org/learn/business-innovation-prototyping-markets-strategy"
   },
   {
     "id": "course-university-of-illinois-u-20594b",
@@ -132158,30 +131650,6 @@
     "verifiedAt": ""
   },
   {
-    "id": "course-university-of-colorado-s-df62ab",
-    "title": "Identifying Patient Populations",
-    "provider": "University of Colorado System",
-    "platform": "Coursera",
-    "track": "health",
-    "faculty": "general",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/computational-phenotyping",
-    "skills": [],
-    "description": "",
-    "region": "",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~computational-phenotyping/XDP~COURSE!~computational-phenotyping.jpeg",
-    "verifiedAt": ""
-  },
-  {
     "id": "course-arm-9567d9",
     "title": "Computer Architecture Essentials on Arm",
     "provider": "Arm",
@@ -136766,30 +136234,6 @@
     "verifiedAt": ""
   },
   {
-    "id": "course-university-of-maryland-c-598d5b",
-    "title": "Creative Design, Prototyping, and Testing",
-    "provider": "University of Maryland, College Park",
-    "platform": "Coursera",
-    "track": "design",
-    "faculty": "design",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/creative-design-prototyping-testing",
-    "skills": [],
-    "description": "A validated product idea is an important milestone, but it's only the beginning of the product development journey. Before investing in development, successful product managers use design, prototyping, and customer testing to reduce uncertainty, improve collaboration, and make better product…",
-    "region": "",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~creative-design-prototyping-testing/XDP~COURSE!~creative-design-prototyping-testing.jpeg",
-    "verifiedAt": ""
-  },
-  {
     "id": "course-university-of-sydney-5d0fc4",
     "title": "Creative Thinking and Innovation",
     "provider": "University of Sydney",
@@ -138494,222 +137938,6 @@
     "verifiedAt": ""
   },
   {
-    "id": "course-ibm-d09ec2",
-    "title": "Node.js and Express: Build Back-End Web Applications",
-    "provider": "IBM",
-    "platform": "Coursera",
-    "track": "web-development",
-    "faculty": "computers-ai",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-backend-apps-with-nodejs-and-express",
-    "skills": [],
-    "description": "",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~developing-backend-apps-with-nodejs-and-express/XDP~COURSE!~developing-backend-apps-with-nodejs-and-express.jpeg",
-    "verifiedAt": ""
-  },
-  {
-    "id": "course-university-of-maryland-c-df333d",
-    "title": "Developing Innovative Ideas for Product Leaders",
-    "provider": "University of Maryland, College Park",
-    "platform": "Coursera",
-    "track": "general",
-    "faculty": "general",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-innovative-ideas-for-product-leaders",
-    "skills": [],
-    "description": "",
-    "region": "",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~developing-innovative-ideas-for-product-leaders/XDP~COURSE!~developing-innovative-ideas-for-product-leaders.jpeg",
-    "verifiedAt": ""
-  },
-  {
-    "id": "course-amazon-web-services-458698",
-    "title": "Developing Generative AI Solutions",
-    "provider": "Amazon Web Services",
-    "platform": "Coursera",
-    "track": "ai-deeplearning",
-    "faculty": "computers-ai",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-generative-ai-solutions",
-    "skills": [],
-    "description": "",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~developing-generative-ai-solutions/XDP~COURSE!~developing-generative-ai-solutions.jpeg",
-    "verifiedAt": ""
-  },
-  {
-    "id": "course-google-cloud-f029fe",
-    "title": "Serverless Data Processing with Dataflow: Develop Pipelines",
-    "provider": "Google Cloud",
-    "platform": "Coursera",
-    "track": "cloud-devops",
-    "faculty": "general",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-pipelines-on-dataflow",
-    "skills": [],
-    "description": "",
-    "region": "",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~developing-pipelines-on-dataflow/XDP~COURSE!~developing-pipelines-on-dataflow.jpeg",
-    "verifiedAt": ""
-  },
-  {
-    "id": "course-ibm-529baa",
-    "title": "Developing Websites and Front-Ends with Bootstrap",
-    "provider": "IBM",
-    "platform": "Coursera",
-    "track": "web-development",
-    "faculty": "computers-ai",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-websites-and-front-ends-with-bootstrap",
-    "skills": [],
-    "description": "",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~developing-websites-and-front-ends-with-bootstrap/XDP~COURSE!~developing-websites-and-front-ends-with-bootstrap.jpeg",
-    "verifiedAt": ""
-  },
-  {
-    "id": "course-google-cloud-866f7b",
-    "title": "Developing Containerized Applications on Google Cloud",
-    "provider": "Google Cloud",
-    "platform": "Coursera",
-    "track": "cloud-devops",
-    "faculty": "computers-ai",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-containerized-applications-on-google-cloud",
-    "skills": [],
-    "description": "In this course, you learn about containers and how to build, and package container images. The content in this course includes best practices for creating and securing containers, and provides an introduction to Cloud Run and Google Kubernetes Engine for application developers.",
-    "region": "",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~developing-containerized-applications-on-google-cloud/XDP~COURSE!~developing-containerized-applications-on-google-cloud.jpeg",
-    "verifiedAt": ""
-  },
-  {
-    "id": "course-niit-431ec8",
-    "title": "Developing Responsive Web Pages Using HTML5 and CSS3",
-    "provider": "NIIT",
-    "platform": "Coursera",
-    "track": "web-development",
-    "faculty": "computers-ai",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-responsive-web-pages-using-html5-and-css3",
-    "skills": [],
-    "description": "The number of mobile users has increased exponentially over the past few years. Shopping, social connect, entertainment and other activities are just a few clicks away for these mobile users. A responsive web design adjusts the layout and appearance of the web pages to suit the resolution and width…",
-    "region": "India",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~developing-responsive-web-pages-using-html5-and-css3/XDP~COURSE!~developing-responsive-web-pages-using-html5-and-css3.jpeg",
-    "verifiedAt": ""
-  },
-  {
-    "id": "course-amazon-web-services-ff03f9",
-    "title": "Developing Machine Learning Solutions",
-    "provider": "Amazon Web Services",
-    "platform": "Coursera",
-    "track": "ai-deeplearning",
-    "faculty": "computers-ai",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-machine-learning-solutions",
-    "skills": [],
-    "description": "",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~developing-machine-learning-solutions/XDP~COURSE!~developing-machine-learning-solutions.jpeg",
-    "verifiedAt": ""
-  },
-  {
-    "id": "course-imperial-college-london-77ab90",
-    "title": "Developing the SIR Model",
-    "provider": "Imperial College London",
-    "platform": "Coursera",
-    "track": "general",
-    "faculty": "general",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-the-sir-model",
-    "skills": [],
-    "description": "",
-    "region": "United Kingdom",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~developing-the-sir-model/XDP~COURSE!~developing-the-sir-model.jpeg",
-    "verifiedAt": ""
-  },
-  {
     "id": "course-national-taiwan-universi-a24cae",
     "title": "(Developmental Psychology: Philosophical Bases and Methodology)",
     "provider": "National Taiwan University",
@@ -138734,54 +137962,6 @@
     "verifiedAt": ""
   },
   {
-    "id": "course-microsoft-664a2c",
-    "title": "Developing with GitHub Copilot and VS Code",
-    "provider": "Microsoft",
-    "platform": "Coursera",
-    "track": "general",
-    "faculty": "general",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-with-github-copilot-and-vs-code",
-    "skills": [],
-    "description": "",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~developing-with-github-copilot-and-vs-code/XDP~COURSE!~developing-with-github-copilot-and-vs-code.jpeg",
-    "verifiedAt": ""
-  },
-  {
-    "id": "course-ibm-031896",
-    "title": "Developing Front-End Apps with React",
-    "provider": "IBM",
-    "platform": "Coursera",
-    "track": "web-development",
-    "faculty": "computers-ai",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-frontend-apps-with-react",
-    "skills": [],
-    "description": "Learn one of the most popular front-end frameworks, JavaScript React, in this hands-on course. Take the next step in your web development journey by learning how to build client-side user interfaces. You will develop these front-ends using components, the modular building blocks of React…",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~developing-frontend-apps-with-react/XDP~COURSE!~developing-frontend-apps-with-react.jpeg",
-    "verifiedAt": ""
-  },
-  {
     "id": "course-sciences-po-1c6549",
     "title": "Cities are back in town : sociologie urbaine pour un monde globalisé",
     "provider": "Sciences Po",
@@ -138803,78 +137983,6 @@
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~developpement-urbain/XDP~COURSE!~developpement-urbain.jpeg",
-    "verifiedAt": ""
-  },
-  {
-    "id": "course-university-of-amsterdam-a60c16",
-    "title": "Teaching in University Science Laboratories (Developing Best Practice)",
-    "provider": "University of Amsterdam",
-    "platform": "Coursera",
-    "track": "education",
-    "faculty": "general",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-university-lab-education",
-    "skills": [],
-    "description": "",
-    "region": "Netherlands",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~developing-university-lab-education/XDP~COURSE!~developing-university-lab-education.jpeg",
-    "verifiedAt": ""
-  },
-  {
-    "id": "course-ibm-fb23f6",
-    "title": "Django Application Development with SQL and Databases",
-    "provider": "IBM",
-    "platform": "Coursera",
-    "track": "data-science",
-    "faculty": "general",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-applications-with-sql-databases-and-django",
-    "skills": [],
-    "description": "Working with databases is a key skill for developers, especially those in Back-End, Full Stack, and DevOps roles. This course will teach you the fundamentals of relational databases and how to access them from your applications. Some of the essential application development tasks include accessing,…",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~developing-applications-with-sql-databases-and-django/XDP~COURSE!~developing-applications-with-sql-databases-and-django.jpeg",
-    "verifiedAt": ""
-  },
-  {
-    "id": "course-kennesaw-state-universit-3b3ef8",
-    "title": "Developing a Leadership Framework",
-    "provider": "Kennesaw State University",
-    "platform": "Coursera",
-    "track": "business",
-    "faculty": "general",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-leadership-framework",
-    "skills": [],
-    "description": "",
-    "region": "United States",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~developing-leadership-framework/XDP~COURSE!~developing-leadership-framework.jpeg",
     "verifiedAt": ""
   },
   {
@@ -138923,30 +138031,6 @@
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~devops-dataops-mlops-duke/XDP~COURSE!~devops-dataops-mlops-duke.jpeg",
-    "verifiedAt": ""
-  },
-  {
-    "id": "course-educba-151c98",
-    "title": "Developing Secure IoT Applications",
-    "provider": "EDUCBA",
-    "platform": "Coursera",
-    "track": "engineering",
-    "faculty": "general",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/developing-secure-iot-applications",
-    "skills": [],
-    "description": "",
-    "region": "",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~developing-secure-iot-applications/XDP~COURSE!~developing-secure-iot-applications.jpeg",
     "verifiedAt": ""
   },
   {
@@ -141446,30 +140530,6 @@
     "verifiedAt": ""
   },
   {
-    "id": "course-university-of-western-au-8785c8",
-    "title": "Diversity and Inclusion: Developing A Strategy",
-    "provider": "University of Western Australia",
-    "platform": "Coursera",
-    "track": "business",
-    "faculty": "general",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/diversity-and-inclusion-developing-a-strategy",
-    "skills": [],
-    "description": "",
-    "region": "Australia",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~diversity-and-inclusion-developing-a-strategy/XDP~COURSE!~diversity-and-inclusion-developing-a-strategy.jpeg",
-    "verifiedAt": ""
-  },
-  {
     "id": "course-university-of-michigan-bfce5a",
     "title": "Web Application Technologies and Django",
     "provider": "University of Michigan",
@@ -142115,30 +141175,6 @@
     "endDate": "",
     "enrolledCount": "",
     "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~dp-100-microsoft-azure-ds-exam/XDP~COURSE!~dp-100-microsoft-azure-ds-exam.jpeg",
-    "verifiedAt": ""
-  },
-  {
-    "id": "course-university-of-lausanne-c7cb54",
-    "title": "Doping : Sports, Organizations and Sciences",
-    "provider": "University of Lausanne",
-    "platform": "Coursera",
-    "track": "general",
-    "faculty": "general",
-    "duration": "",
-    "level": "",
-    "isFree": null,
-    "certificate": "",
-    "rating": "",
-    "reviewsCount": "0",
-    "language": "English",
-    "enrollmentUrl": "https://www.coursera.org/learn/doping",
-    "skills": [],
-    "description": "The objective of this course is to encourage a critical understanding of doping. To achieve this goal, this course will rely on a multidisciplinary approach that allow you to see how different disciplines get into a single object, in different perspectives and in often complementary ways. This…",
-    "region": "Switzerland",
-    "startDate": "",
-    "endDate": "",
-    "enrolledCount": "",
-    "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~doping/XDP~COURSE!~doping.jpeg",
     "verifiedAt": ""
   },
   {
