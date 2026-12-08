@@ -313,10 +313,29 @@ test('the original modular backend answers what lite mode used to refuse', async
   assert.equal(cv.body.success, true);
   assert.ok(String(cv.body.cv.summary).includes('Student Candidate'));
 
-  const verify = await json('/api/v1/courses/course-ai-02/verify', post({
+  // A verification needs a session and is graded on the server now, so the
+  // anonymous call is refused and the signed-in one is recorded.
+  const anonVerify = await json('/api/v1/courses/course-ai-02/verify', post({
     verificationType: 'certificate_url',
     evidenceUrl: 'https://www.coursera.org/verify/ABC123XYZ9',
   }));
+  assert.equal(anonVerify.status, 401);
+
+  const signup = await json('/api/v1/auth/register', post({
+    email: `verifier.${Date.now()}@university.edu.eg`,
+    password: 'Passw0rd!2345',
+    name: 'Verify Lane',
+  }));
+  assert.equal(signup.status, 201);
+
+  const verify = await json('/api/v1/courses/course-ai-02/verify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${signup.body.token}` },
+    body: JSON.stringify({
+      verificationType: 'certificate_url',
+      evidenceUrl: 'https://www.coursera.org/verify/ABC123XYZ9',
+    }),
+  });
   assert.equal(verify.status, 200);
   assert.equal(verify.body.verified, true);
 

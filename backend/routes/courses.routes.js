@@ -2,11 +2,16 @@
  * HuntYourTrack - Courses Routes
  */
 
-const { getCoursesList, getCourseById, getRoadmapTree, verifyCourseCompletion } = require('../controllers/courses.controller');
+const { getCoursesList, getCourseById, getRoadmapTree, getCourseQuiz, verifyCourseCompletion } = require('../controllers/courses.controller');
 
 function coursesRoutes(req, res, pathname, query, body) {
     if (pathname === '/api/v1/courses' && req.method === 'GET') {
         getCoursesList(req, res, query);
+        return true;
+    }
+    if (pathname.startsWith('/api/v1/courses/') && pathname.endsWith('/quiz') && req.method === 'GET') {
+        const id = pathname.slice('/api/v1/courses/'.length, -'/quiz'.length);
+        getCourseQuiz(req, res, id);
         return true;
     }
     if (pathname.startsWith('/api/v1/courses/') && pathname.endsWith('/verify') && req.method === 'POST') {

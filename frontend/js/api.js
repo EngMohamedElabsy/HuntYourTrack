@@ -688,34 +688,46 @@
             };
         },
 
-        async verifyCourseCompletion(courseId, payload) {
+        async getCourseQuiz(courseId) {
             try {
+                return await apiRequest(`/courses/${encodeURIComponent(courseId)}/quiz`, { auth: true });
+            } catch (err) {
+                return { success: false, questions: [], message: err.message || 'The assessment could not be loaded.' };
+            }
+        },
+
+        async verifyCourseCompletion(courseId, payload) {
+            // The server decides whether this passed: the quiz key lives there and
+            // an evidence URL is matched there. There is no local verdict to fall
+            // back to, so an unreachable server is reported, not graded.
+            try {
+                const token = getToken();
                 const res = await fetch(`${API_BASE}/courses/${encodeURIComponent(courseId)}/verify`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...(token ? { Authorization: `Bearer ${token}` } : {})
+                    },
                     body: JSON.stringify(payload || {})
                 });
-                const data = await res.json();
-                if (res.ok || res.status === 422) return data;
-            } catch (e) {}
-            const type = String((payload && payload.verificationType) || '').toLowerCase();
-            const url = String((payload && payload.evidenceUrl) || '').trim();
-            let verified = false;
-            if (type === 'certificate_url') {
-                verified = /^https:\/\/(www\.)?(coursera\.org\/(verify|account\/accomplishments)|courses\.edx\.org\/certificates|cs50\.harvard\.edu\/certificates|credly\.com\/badges|freecodecamp\.org\/certification)\//i.test(url);
-            } else if (type === 'github_project') {
-                verified = /^https:\/\/(www\.)?github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/i.test(url);
-            } else if (type === 'quiz') {
-                const answers = (payload && payload.quizAnswers) || [];
-                const ok = answers.filter(a => a && a.correct).length;
-                verified = answers.length >= 2 && (ok / answers.length) >= 0.67;
+                const data = await res.json().catch(() => null);
+                if (res.ok || res.status === 422) {
+                    return data || { success: false, verified: false, message: 'Verification failed.' };
+                }
+                if (res.status === 401) clearToken();
+                return {
+                    success: false,
+                    verified: false,
+                    status: res.status,
+                    message: (data && (data.message || data.error)) || 'Verification could not be completed.'
+                };
+            } catch (err) {
+                return {
+                    success: false,
+                    verified: false,
+                    message: 'Unable to reach the server, so this could not be verified.'
+                };
             }
-            return {
-                success: verified,
-                verified,
-                message: verified ? 'Completion verified and saved to your portfolio.' : 'Verification evidence did not pass validation.',
-                verification: { courseId, verificationType: type, evidenceUrl: url || null, status: verified ? 'verified' : 'rejected' }
-            };
         },
 
         async generateDynamicCv(payload) {
