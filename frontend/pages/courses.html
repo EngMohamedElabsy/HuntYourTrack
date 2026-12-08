@@ -155,16 +155,6 @@
             </div>
 
             <div class="hyt-filter-item">
-                <label for="filter-start-from">Starts after <span class="hyt-optional">(optional)</span></label>
-                <input id="filter-start-from" type="month" onchange="applyCoursesFilters(1)">
-            </div>
-
-            <div class="hyt-filter-item">
-                <label for="filter-start-to">Starts before <span class="hyt-optional">(optional)</span></label>
-                <input id="filter-start-to" type="month" onchange="applyCoursesFilters(1)">
-            </div>
-
-            <div class="hyt-filter-item">
                 <label for="filter-sort"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12M4 12h8M4 17h5"/><path d="M18 9v9M18 18l3-3M18 18l-3-3"/></svg>Sort By</label>
                 <select id="filter-sort" onchange="applyCoursesFilters(1)">
                     <option value="newest">Mixed / Default</option>
@@ -259,19 +249,14 @@
             const level = 'all'; // no Level filter: 5,895 records carry no level, so it would lie
             const providerSel = document.getElementById('filter-provider');
             const provider = providerSel ? providerSel.value : 'all';
-            const startFrom = (document.getElementById('filter-start-from') || {}).value || '';
-            const startTo = (document.getElementById('filter-start-to') || {}).value || '';
 
             let list = store.getAllCourses().filter(c => {
                 if (discipline !== 'all' && (c.faculty || '__none') !== discipline) return false;
                 if (subtrack !== 'all' && (c.track || '__none') !== subtrack) return false;
                 if (region !== 'all' && regionName(c.region) !== region) return false;
-                if (language !== 'all' && (c.language || 'English') !== language) return false;
+                if (language !== 'all' && (c.language || '') !== language) return false;
                 if (level !== 'all' && (c.level || '').toLowerCase() !== level.toLowerCase()) return false;
                 if (provider !== 'all' && (c.provider || '') !== provider) return false;
-                // A record with no start date cannot match a date window; it is excluded rather than guessed.
-                if (startFrom && (!c.startDate || String(c.startDate).slice(0, 7) < startFrom)) return false;
-                if (startTo && (!c.startDate || String(c.startDate).slice(0, 7) > startTo)) return false;
                 return true;
             });
 
@@ -364,8 +349,6 @@
             document.getElementById('filter-region').value = 'all';
             document.getElementById('filter-language').value = 'all';
             const pSel = document.getElementById('filter-provider'); if (pSel) pSel.value = 'all';
-            const sF = document.getElementById('filter-start-from'); if (sF) sF.value = '';
-            const sT = document.getElementById('filter-start-to'); if (sT) sT.value = '';
             applyCoursesFilters(1);
         }
 
