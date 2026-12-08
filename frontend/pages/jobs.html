@@ -126,12 +126,26 @@
   </script>
 
     <script>
-      /* the header search box is on every page; this is the pages that carry it without a
-         filter of their own, so Enter or a suggestion opens the unified search page */
+      /* The header box searches what the page is showing, the way the courses and internships pages
+         already do. It used to mount with no callbacks, so Enter left for the unified search page,
+         which answers with courses: on the jobs page that is the wrong catalogue, and the query a
+         visitor typed was thrown away. The job filter reads #hyt-job-q, so the header writes there
+         and lets the page's own listener re-render. */
       document.addEventListener('DOMContentLoaded', function () {
-        if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
-          window.HYT_TOPBAR_SEARCH.mount({ inputId: 'hyt-topbar-search-input', dropdownId: 'hyt-topbar-search-dropdown' });
-        }
+        if (!window.HYT_TOPBAR_SEARCH || typeof window.HYT_TOPBAR_SEARCH.mount !== 'function') return;
+        var pageQuery = document.getElementById('hyt-job-q');
+        var apply = function (value) {
+          if (!pageQuery) return;
+          if (pageQuery.value === value) return;
+          pageQuery.value = value;
+          pageQuery.dispatchEvent(new Event('input', { bubbles: true }));
+        };
+        window.HYT_TOPBAR_SEARCH.mount({
+          inputId: 'hyt-topbar-search-input',
+          dropdownId: 'hyt-topbar-search-dropdown',
+          onInput: apply,
+          onSubmit: apply
+        });
       });
     </script>
 </body>
