@@ -871,31 +871,24 @@
                 <div class="hyt-3d-face hyt-3d-front">
                     ${isBannerOrLogoThumb ? `
                     <div class="hyt-card-media hyt-card-clean-cover is-loaded">
-                        <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 34)}<span>${escapeHtml(provider)}</span></div>
+                        <div class="hyt-clean-cover-badge"><span>${escapeHtml(provider)}</span></div>
                         <h3 class="hyt-clean-cover-title">${escapeHtml(title)}</h3>
                         <span class="hyt-clean-cover-track">${escapeHtml(trackLabel)}</span>
                     </div>` : `
                     <div class="hyt-card-media has-cover-base">
                         <div class="hyt-cover-base" aria-hidden="true">
-                            <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 26)}<span>${escapeHtml(provider)}</span></div>
+                            <div class="hyt-clean-cover-badge"><span>${escapeHtml(provider)}</span></div>
                             <h3 class="hyt-clean-cover-title">${escapeHtml(title)}</h3>
                             <span class="hyt-clean-cover-track">${escapeHtml(trackLabel)}</span>
                         </div>
                         <img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" onload="this.parentElement.classList.add('is-loaded');" onerror="this.remove();" />
                     </div>`}
                     <div class="hyt-card-body">
-                        <div class="hyt-card-org-row hyt-card-org-row--actions">
-                            <button type="button" class="hyt-follow-btn ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>
-                            <button type="button" class="hyt-flip-trigger" title="Flip the card for the details" aria-label="Flip the card for the details" onclick="window.HYT_CARDS.toggleFlip(this)">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>
-                                <span class="hyt-flip-label">Details</span>
-                            </button>
-                        </div>
+                        <div class="hyt-card-prov">${renderLogoBox(provider, '', 26)}<strong>${escapeHtml(provider)}</strong><span class="hyt-kind-chip">${isCourse ? 'Course' : 'Internship'}</span><button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button></div>
                         <div class="hyt-card-tags">
                             <span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>
                             <span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>
                         </div>
-                        <div class="hyt-card-prov">${getLogoForProvider(provider, '') ? renderLogoBox(provider, '', 20) : ''}<strong>${escapeHtml(provider)}</strong></div>
                         <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
                         <p class="hyt-card-desc">${escapeHtml(desc)}${fullDesc.length > 130 ? '…' : ''}</p>
                         <div class="hyt-card-for"><strong>For:</strong> <span class="hyt-for-chips">${String(audienceLabel).replace(/\s*\(\s*/g, ', ').replace(/\s*\)/g, '').replace(/\s*&\s*/g, ', ').replace(/\s*\/\s*/g, ', ').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4).map(x => `<span class="hyt-for-chip">${escapeHtml(x)}</span>`).join('')}</span></div>
@@ -908,13 +901,21 @@
                             </div>
                             ${(item.level && isCourse) ? `<div class="hyt-sched-row"><span><strong>Level:</strong> ${escapeHtml(item.level)}</span></div>` : ''}
                             ${count ? `<div class="hyt-sched-row"><span class="hyt-count-badge">${escapeHtml(countLabel)}</span></div>` : ''}
-                            ${timerEndMs ? `<div class="hyt-sched-row"><span class="hyt-timer-chip" data-countdown="${timerEndMs}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg><span class="hyt-timer-text">${escapeHtml(hytCountdown(timerEndMs))}</span></span></div>` : ''}
+                            ${timerEndMs
+                                ? `<div class="hyt-sched-row"><span class="hyt-timer-chip" data-countdown="${timerEndMs}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg><span class="hyt-timer-text">${escapeHtml(hytCountdown(timerEndMs))}</span></span></div>`
+                                : `<div class="hyt-sched-row"><span class="hyt-timer-chip hyt-timer-open" title="No closing date: you can start any time"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="hyt-timer-text">Open</span></span></div>`}
                         </div>
                         <div class="hyt-card-skills">${skills.slice(0, 4).map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</div>
                         <div class="hyt-card-actions opp-footer-actions">
                             <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? 'Enroll Free →' : 'Apply Now →'}</a>
                             <a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details">${infoIconSvg}</a>
                             <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
+                        </div>
+                        <div class="hyt-card-org-row hyt-card-org-row--actions">
+                            <button type="button" class="hyt-flip-trigger" title="Flip the card for the details" aria-label="Flip the card for the details" onclick="window.HYT_CARDS.toggleFlip(this)">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>
+                                <span class="hyt-flip-label">Details</span>
+                            </button>
                         </div>
                     </div>
                 </div>
