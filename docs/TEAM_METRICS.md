@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-08 15:44:24 UTC`
+**Generated At:** `2026-12-08 15:45:49 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -29,6 +29,7 @@ Sprint Completion Velocity: [█████████████████
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#339** | Card chips fall back to the track name, so a PHP course wears FinTech skills | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#337** | Wire the ATS jobs generator, carry sourced ratings with a source URL, and keep them across a re-fetch | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#332** | Courses filters offer a start date the site no longer shows, and count empty language as English | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#326** | Providers page and admin page print catalogue figures that disagree with counts.json | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -50,7 +51,6 @@ Sprint Completion Velocity: [█████████████████
 | **#272** | Provider strip: two genuinely different sets, one per row | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#269** | Cards: the provider name was still printed beside a wordmark mark on the card front | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#266** | Cards: a wordmark mark still printed the provider name beside it on wide cards | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#263** | Logos: classify each file as wordmark or symbol once, and never print the provider name twice | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
