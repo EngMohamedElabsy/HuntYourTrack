@@ -5,10 +5,10 @@
 
 // Initial Mock Database
 let usersData = [
-    { id: 1, name: "Dr. Ahmed Mostafa (Dean)", email: "dean@example.com", role: "Admin", faculty: "Computers & Artificial Intelligence", status: "Active", joined: "2026-09-01" },
+    { id: 1, name: "Omar Haddad", email: "admin@huntyourtrack.local", role: "Admin", faculty: "Computers & Artificial Intelligence", status: "Active", joined: "2026-09-01" },
     { id: 2, name: "Kareem El-Sayed", email: "kareem.elsayed@example.com", role: "Student", faculty: "Computers & Information (CS)", status: "Active", joined: "2026-09-15" },
     { id: 3, name: "TechCorp Labs Partner", email: "partners@example.com", role: "Employer", faculty: "TechCorp Labs Partner", status: "Active", joined: "2026-09-20" },
-    { id: 4, name: "Ahmed Mostafa", email: "ahmed.mostafa@example.com", role: "Student", faculty: "Computers & Information (AI)", status: "Active", joined: "2026-10-02" },
+    { id: 4, name: "Mohamed Elabsy", email: "student@huntyourtrack.local", role: "Student", faculty: "Computers & Information (AI)", status: "Active", joined: "2026-10-02" },
     { id: 5, name: "Salma Hassan", email: "salma.hassan@example.com", role: "Student", faculty: "Computers & Information (IS)", status: "Suspended", joined: "2026-10-10" },
     { id: 6, name: "NextGen Analytics HR", email: "hr@example.com", role: "Employer", faculty: "Alexandria Tech Hub", status: "Active", joined: "2026-10-12" },
     { id: 7, name: "DesignCraft Studio", email: "careers@example.com", role: "Employer", faculty: "Remote Creative Agency", status: "Active", joined: "2026-10-18" },

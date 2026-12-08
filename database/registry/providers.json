@@ -2420,7 +2420,7 @@
     "website": "https://ox.ac.uk/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/University_of_Oxford.svg/500px-University_of_Oxford.svg.png",
     "has_courses": true,
-    "course_count": 18,
+    "course_count": 20,
     "site_reachable": true
   },
   {
@@ -3931,8 +3931,8 @@
     "region": "Europe",
     "website": "https://bristol.ac.uk",
     "logo_url": null,
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 9,
     "site_reachable": true
   },
   {
@@ -5251,8 +5251,8 @@
     "region": "Southeast Asia",
     "website": "https://www.um.edu.my/",
     "logo_url": null,
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 8,
     "site_reachable": true
   },
   {
@@ -6367,8 +6367,8 @@
     "region": "Europe",
     "website": "https://vu.nl",
     "logo_url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Maagd_in_de_tuin.gif",
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 3,
     "site_reachable": true
   },
   {
@@ -6547,8 +6547,8 @@
     "region": "Europe",
     "website": "http://www.bath.ac.uk/",
     "logo_url": null,
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 13,
     "site_reachable": true
   },
   {
@@ -6824,7 +6824,7 @@
     "website": "https://www.strath.ac.uk/",
     "logo_url": "https://www.strath.ac.uk/media/1newwebsite/favicon/xapple-touch-icon.png,q20180627.pagespeed.ic.6DdtSMVOG0.png",
     "has_courses": true,
-    "course_count": 1,
+    "course_count": 11,
     "site_reachable": true
   },
   {
@@ -7015,8 +7015,8 @@
     "region": "Europe",
     "website": "http://www.reading.ac.uk/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/University_of_Reading_arms.svg/500px-University_of_Reading_arms.svg.png",
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 16,
     "site_reachable": true
   },
   {
@@ -10171,8 +10171,8 @@
     "region": "Oceania",
     "website": "http://www.deakin.edu.au/",
     "logo_url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Deakin_Worldly_Strip_Logo.jpg",
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 12,
     "site_reachable": true
   },
   {
@@ -11659,8 +11659,8 @@
     "region": "Europe",
     "website": "https://www.ntu.ac.uk",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Logo_Nottingham_Trent_University.svg/500px-Logo_Nottingham_Trent_University.svg.png",
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 10,
     "site_reachable": true
   },
   {
@@ -19447,8 +19447,8 @@
     "region": "East Asia",
     "website": "http://www.cuc.edu.cn/",
     "logo_url": null,
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 15,
     "site_reachable": true
   },
   {
@@ -57499,8 +57499,8 @@
     "region": "North America",
     "website": "http://www.socialfinance.org/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Social_Finance_logo_black.png/500px-Social_Finance_logo_black.png",
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 1,
     "site_reachable": true
   },
   {
