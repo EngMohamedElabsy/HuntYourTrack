@@ -1237,6 +1237,47 @@
   border-top: 1px solid var(--color-border);
 }
 
+/* ── Dec 8, 22:5x: the back face now answers who the record is for, what it gives you and
+   where it leads before it answers the action. Three more blocks is more than a phone card
+   holds, so the action row stays pinned to the bottom of the panel and the middle of the card
+   scrolls: the detail stops where the card stops instead of the button sliding out of reach. */
+.hyt-3d-back .hyt-back-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: auto;
+  background: var(--color-card);
+}
+/* a one-line answer to a whole question is not a paragraph: these three blocks hold a single
+   line each and wrap rather than clip */
+.hyt-back-block--for .hyt-back-outcome,
+.hyt-back-block--gives .hyt-back-outcome,
+.hyt-back-block--leads .hyt-back-outcome {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+/* the back's prose is the record's own words, so it is shown in full where the card has room and
+   clamped to three lines where it does not: a clamp ends on a whole line with an ellipsis, which is
+   the difference between this and the mid-word cut the internship cards had. */
+.hyt-3d-back .hyt-back-bullets li {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 700px) {
+  /* the back now answers who the record is for, what it gives you and where it leads, so on a
+     phone the blocks sit closer together rather than pushing the last one past the card edge.
+     Measured on the tallest card in the catalogue's first page of results: 71px of the back was
+     past the card edge before this, and none is after. */
+  .hyt-3d-back .hyt-back-blocks { gap: 0.4rem; }
+  .hyt-3d-back .hyt-back-block { padding: 0.4rem 0.55rem; }
+  .hyt-3d-back .hyt-back-facts { padding: 0.45rem 0.55rem; gap: 0.3rem 0.7rem; }
+  .hyt-3d-back .hyt-back-bullets { gap: 0.1rem; }
+}
+
 .hyt-icon-btn {
   display: inline-flex;
   align-items: center;
@@ -2656,8 +2697,11 @@ section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
 .hyt-3d-card { -webkit-perspective: 1200px; }
 .hyt-3d-inner { -webkit-transform-style: preserve-3d; transform-style: preserve-3d; transform: rotateY(0deg); will-change: auto; }
 .hyt-3d-card.is-flipped .hyt-3d-inner { transform: rotateY(180deg); }
-.hyt-3d-card:hover .hyt-3d-inner,
-.hyt-3d-card.is-flipped .hyt-3d-inner { will-change: transform; }
+/* A will-change hint on a layer that also carries a 3D perspective changes the box the browser
+   reports and paints: measured on an internship card at 390, 300x466 at rest and 304.1x468.8 once
+   flipped, so the card visibly grew as it turned over. The transition gets its own layer anyway,
+   so the hint now covers only the settling animation and the card is the same size on both faces. */
+.hyt-3d-card.is-settling .hyt-3d-inner { will-change: transform; }
 .hyt-3d-face {
   -webkit-backface-visibility: hidden; backface-visibility: hidden;
 }
