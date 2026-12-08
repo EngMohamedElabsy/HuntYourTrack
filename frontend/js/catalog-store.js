@@ -436,7 +436,11 @@
                 // Arabic-language courses ship as a compact card variant: the source only
                 // carries title, provider, language and the enrolment URL, so no track,
                 // level, duration or skills are invented to fill the full card shape.
-                const arabic = await loadArabicCompactCourses();
+                // The catalogue is English only for now. The Arabic set stays loaded and intact
+                // behind this flag and comes back together with the language switch; showing it
+                // before that switch exists left a second card shape in the same grid.
+                const SHOW_ARABIC_CATALOGUE = false;
+                const arabic = SHOW_ARABIC_CATALOGUE ? await loadArabicCompactCourses() : [];
                 _coursesCache = arabic.length ? baseCourses.concat(arabic) : baseCourses;
                 window.dispatchEvent(new CustomEvent('hyt:catalogUpdated', { detail: { total: _coursesCache.length, arabic: arabic.length } }));
                 return _coursesCache;
@@ -804,8 +808,29 @@
         const url = item.enrollmentUrl || '#';
         const prefix = window.location.pathname.includes('/pages/') ? '../' : '';
         const isFav = CatalogStore.isFavorite('course', item.id);
+        // A compact record can carry a cover too. Without one the tile keeps the initials on the
+        // organisation's own hue, so a compact card is the same shape whether or not it has a
+        // photograph, and a row that mixes both never steps in height.
+        let compactThumb = item.thumbnail || item.imageUrl || '';
+        if (compactThumb && !compactThumb.startsWith('http') && !compactThumb.startsWith('data:')) {
+            compactThumb = `${prefix}${compactThumb.replace(/^\/+/, '')}`;
+        }
+        // the date the record was last checked against the provider page, in words rather than ISO
+        const compactVerified = (() => {
+            const raw = item.verifiedAt ? String(item.verifiedAt) : '';
+            const d = raw ? new Date(raw) : null;
+            if (!d || isNaN(d.getTime())) return '';
+            return `Verified ${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+        })();
+        const compactMono = getMonogramText(provider);
+        const compactHue = getMonogramHue(provider);
         return `
         <article class="hyt-compact-card" data-kind="course" data-id="${escapeHtml(item.id)}" data-language="${escapeHtml(langLabel)}" dir="auto">
+            <div class="hyt-compact-media" style="--mono-h:${compactHue}" aria-hidden="true">
+                <span class="hyt-compact-mono">${escapeHtml(compactMono)}</span>
+                ${compactThumb ? `<img src="${escapeHtml(compactThumb)}" alt="" loading="lazy" onerror="this.remove();" />` : ''}
+            </div>
+            <div class="hyt-compact-body">
             <div class="hyt-compact-org">
                 ${renderLogoBox(provider, provider, 14)}
                 <span class="hyt-compact-org-name">${escapeHtml(provider)}</span>
@@ -814,11 +839,13 @@
             <div class="hyt-compact-meta">
                 <span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>
             </div>
+            ${compactVerified ? `<span class="hyt-compact-note">${compactVerified}</span>` : ''}
             <div class="hyt-compact-actions">
                 <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Enrol</a>
                 <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" title="Save to Favorites" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('course', '${escapeHtml(item.id)}', this)">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
                 </button>
+            </div>
             </div>
         </article>`;
     }
@@ -866,18 +893,27 @@
             if (weeks) timerEndMs = Date.now() + Number(weeks[1]) * 7 * 86400000;
             else if (hours) timerEndMs = Date.now() + Number(hours[1]) * 3600000;
         }
-        const trackLabel = window.hytLabelCase(item.track || item.faculty || item.discipline || 'Career');
-        const regionLabel = item.region || 'Global';
+        // a language is not a track: a record whose only field is "Arabic" or "English" says
+        // nothing about what the course is about, so it is not printed as one
+        const LANGUAGE_WORDS = /^(arabic|english|french|spanish|german|chinese|portuguese|italian|russian|japanese|korean|turkish|hindi|urdu|dutch|polish)$/i;
+        const isLanguageWord = (v) => !!v && LANGUAGE_WORDS.test(String(v).trim());
+        const trackSource = [item.track, item.faculty, item.discipline].find((v) => v && !isLanguageWord(v));
+        const trackLabel = trackSource ? window.hytLabelCase(trackSource) : '';
+        // no region on the record means no region chip. "Global" is not a region a person can
+        // picture, so it is treated as no region whether we made it up or the source did.
+        const REGION_NON_ANSWERS = /^(global|worldwide|world|all|any|online)$/i;
+        const regionRaw = String(item.region || '').trim();
+        const regionLabel = REGION_NON_ANSWERS.test(regionRaw) ? '' : regionRaw;
         const langLabel = item.language || ''; // never guess the language: an empty chip is honest
-        const skills = Array.isArray(item.skills) && item.skills.length > 0 ? item.skills.slice(0, 5) : [trackLabel];
+        const skills = Array.isArray(item.skills) && item.skills.length > 0 ? item.skills.slice(0, 5) : (trackLabel ? [trackLabel] : []);
         const favIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
         const infoIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
         // a course that never stated a level says nothing here rather than claiming "All Levels"
         // level is a constant in the data, so it is not printed as if it were assessed
         const audienceLabel = item.targetFaculty || item.targetFacultyEn
-            || facultyLabel(item.faculty || item.discipline);
+            || (isLanguageWord(item.faculty) || isLanguageWord(item.discipline) ? '' : facultyLabel(item.faculty || item.discipline));
         const learnBullets = [
-            skills.slice(0, 3).length ? `Core skills: ${skills.slice(0, 3).join(', ')}` : `Structured ${trackLabel} curriculum`,
+            skills.slice(0, 3).length ? `Core skills: ${skills.slice(0, 3).join(', ')}` : (trackLabel ? `Structured ${trackLabel} curriculum` : 'Structured curriculum with a hands-on project'),
             desc.length > 15 ? desc : 'Hands-on project and career track readiness'
         ];
 
@@ -889,21 +925,21 @@
                     <div class="hyt-card-media hyt-card-clean-cover is-loaded">
                         <div class="hyt-clean-cover-badge"><span>${escapeHtml(provider)}</span></div>
                         <h3 class="hyt-clean-cover-title">${escapeHtml(title)}</h3>
-                        <span class="hyt-clean-cover-track">${escapeHtml(trackLabel)}</span>
+                        ${trackLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(trackLabel)}</span>` : ''}
                     </div>` : `
                     <div class="hyt-card-media has-cover-base">
                         <div class="hyt-cover-base" aria-hidden="true">
                             <div class="hyt-clean-cover-badge"><span>${escapeHtml(provider)}</span></div>
                             <h3 class="hyt-clean-cover-title">${escapeHtml(title)}</h3>
-                            <span class="hyt-clean-cover-track">${escapeHtml(trackLabel)}</span>
+                            ${trackLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(trackLabel)}</span>` : ''}
                         </div>
                         <img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" onload="this.parentElement.classList.add('is-loaded');" onerror="this.remove();" />
                     </div>`}
                     <div class="hyt-card-body">
                         <div class="hyt-card-prov">${renderLogoBox(provider, '', 26)}<strong title="${escapeHtml(provider)}">${escapeHtml(provider)}</strong><span class="hyt-kind-chip">${isCourse ? 'Course' : 'Internship'}</span><button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button></div>
                         <div class="hyt-card-tags">
-                            <span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>
-                            <span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>
+                            ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}
+                            ${langLabel ? `<span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>` : ''}
                         </div>
                         <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
                         <p class="hyt-card-desc">${escapeHtml(desc)}${fullDesc.length > 130 ? '…' : ''}</p>
@@ -962,12 +998,12 @@
                                 <span class="hyt-back-fact"><em>Dates</em><b>${(startDate || endDate) ? escapeHtml([startDate ? hytDateShort(startDate) : '', endDate ? hytDateShort(endDate) : ''].filter(Boolean).join(' \u2192 ')) : (isCourse ? 'Self-paced, no closing date' : 'No deadline posted')}</b></span>
                                 ${isCourse ? `<span class="hyt-back-fact"><em>Cost</em><b>${item.isFree ? (item.certificate ? 'Free, certificate included' : 'Free') : (item.certificate ? escapeHtml(item.certificate) : 'Paid')}</b></span>` : ''}
                                 ${langLabel ? `<span class="hyt-back-fact"><em>Language</em><b>${escapeHtml(langLabel)}</b></span>` : ''}
-                                <span class="hyt-back-fact"><em>Region</em><b>${escapeHtml(regionLabel)}</b></span>
+                                ${regionLabel ? `<span class="hyt-back-fact"><em>Region</em><b>${escapeHtml(regionLabel)}</b></span>` : ''}
                             </div>
-                            <div class="hyt-back-block">
+                            ${String(audienceLabel || '').trim() ? `<div class="hyt-back-block">
                                 <strong>Who it's for</strong>
                                 <span class="hyt-back-chips">${String(audienceLabel).replace(/\s*\(\s*/g, ', ').replace(/\s*\)/g, '').replace(/\s*&\s*/g, ', ').replace(/\s*\/\s*/g, ', ').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4).map(x => `<span class="hyt-skill-chip">${escapeHtml(x)}</span>`).join('')}</span>
-                            </div>
+                            </div>` : ''}
                             <div class="hyt-back-block">
                                 <strong>What you'll learn</strong>
                                 <ul class="hyt-back-bullets">
@@ -976,7 +1012,7 @@
                             </div>
                             <div class="hyt-back-block">
                                 <strong>${isCourse ? 'After this, you can' : 'What this gets you'}</strong>
-                                <span class="hyt-back-outcome">${escapeHtml(skills.slice(0, 3).join(', '))}${trackLabel ? escapeHtml(` — worked through the ${trackLabel} track`) : ''}.</span>
+                                <span class="hyt-back-outcome">${escapeHtml(skills.slice(0, 3).join(', '))}${trackLabel ? escapeHtml(`, worked through the ${trackLabel} track`) : ''}.</span>
                             </div>
                         </div>
                         <div class="hyt-back-actions">
