@@ -138,6 +138,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US110 | No sheet behind a card while it turns: the flip shell no longer paints the card's gloss or its depth shadow, so at 90 degrees of the turn the card's slot shows only the page background in both themes, and the gloss and shadow ride on the two faces instead | `feat/us110-flip-sheet` | 2026-12-08 16:39 |
 | US111 | The card turns with the pointer while it is held: the travel across the card's own width is the turn, applied on every move with no transition, and the release settles past halfway or back, animated only on that last move; the card still never leaves its slot | `feat/us111-drag-turn` | 2026-12-08 16:51 |
 | US112 | The turn goes the other way round: the edge the hand is holding comes toward the viewer, inverted symmetrically for a rightward drag, with the travel-to-angle mapping, the halfway threshold, the settle and the no-translate behaviour unchanged | `feat/us112-turn-out` | 2026-12-08 16:59 |
+| US113 | Every provider mark sits on one chip, same width, height and radius, white in both themes; the blanket dark-theme invert is gone and the only per-mark treatment is one measured rule that inverts a transparent mark whose own ink is near-white, and the marks dropped only for contrast are back while the photographs stay out | `feat/us113-band-chips` | 2026-12-08 17:06 |
 
 ## How it is served
 
