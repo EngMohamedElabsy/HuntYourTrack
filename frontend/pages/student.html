@@ -8,6 +8,7 @@
   <script src="../js/api-config.js"></script>
   <script src="../js/api-data.js"></script>
     <script src="../js/api.js"></script>
+    <script src="../js/server-mode.js"></script>
   <script src="../js/guard.js" data-allowed-roles="student"></script>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/screens.css" />
@@ -628,11 +629,46 @@
         if (window.HYT_CARDS.startLiveTimers) window.HYT_CARDS.startLiveTimers();
       }
 
+      // Server mode: saves and applications live on the account, not on this device.
+      // With the server off both stay null and every line below reads localStorage,
+      // exactly as it does on the static host.
+      const serverLists = { saves: null, applications: null };
+
+      function serverFavoriteIds() {
+        if (!serverLists.saves) return null;
+        const courses = [];
+        const opportunities = [];
+        serverLists.saves.forEach((row) => {
+          const external = row.course_external || row.internship_external || row.job_external;
+          const key = String(external || row.id);
+          if (row.item_type === 'course') courses.push(key);
+          else if (row.item_type === 'internship' || row.item_type === 'job') opportunities.push(key);
+        });
+        return { courses, opportunities };
+      }
+
+      function serverApplicationRows() {
+        if (!serverLists.applications) return null;
+        return serverLists.applications.map((a) => ({
+          title: a.internship_title || a.course_title || a.job_title || 'Opportunity',
+          company: a.job_company || 'Partner',
+          status: a.status || 'submitted'
+        }));
+      }
+
+      async function syncServerLists() {
+        if (!(window.HYT_SERVER && window.HYT_SERVER.on())) return;
+        try { serverLists.saves = await window.HYT_SERVER.saves.list(); } catch (e) { serverLists.saves = null; }
+        try { serverLists.applications = await window.HYT_SERVER.applications.list(); } catch (e) { serverLists.applications = null; }
+        renderSavedAndApps();
+      }
+
       function renderSavedAndApps() {
         const savedGrid = document.getElementById('student-saved-grid');
         const appsEl = document.getElementById('student-applications-list');
         if (!window.HYT_CATALOG) return;
-        const favObj = window.HYT_CATALOG.getFavorites ? window.HYT_CATALOG.getFavorites() : { courses: [], opportunities: [] };
+        const fromServer = serverFavoriteIds();
+        const favObj = fromServer || (window.HYT_CATALOG.getFavorites ? window.HYT_CATALOG.getFavorites() : { courses: [], opportunities: [] });
         const favCourses = Array.isArray(favObj && favObj.courses) ? favObj.courses : [];
         const favOpps = Array.isArray(favObj && favObj.opportunities) ? favObj.opportunities : [];
         const courses = window.HYT_CATALOG.getAllCourses ? window.HYT_CATALOG.getAllCourses() : [];
@@ -655,6 +691,8 @@
 
         let apps = [];
         try { apps = JSON.parse(localStorage.getItem('hyt_student_applications_v1') || '[]'); } catch { apps = []; }
+        const serverApps = serverApplicationRows();
+        if (serverApps) apps = serverApps;
         if (appsEl) {
           appsEl.innerHTML = apps.length
             ? apps.map((a) => `<div class="hyt-milestone-item"><div><strong>${a.title || 'Opportunity'}</strong><div class="text-muted" style="font-size:0.84rem;">${a.company || 'Partner'} · Status: ${a.status || 'Submitted'}</div></div></div>`).join('')
@@ -799,6 +837,25 @@
         renderRecommended();
         renderFollowedUpdates();
         renderSavedAndApps();
+        // Server mode: the account's saves and applications replace this device's
+        // copies, and a save that the server refused says so instead of pretending.
+        if (window.HYT_SERVER && window.HYT_SERVER.on()) {
+          syncServerLists();
+          window.addEventListener('hyt:favoritesChanged', () => setTimeout(syncServerLists, 600));
+          window.addEventListener('hyt:serverSaveFailed', (e) => {
+            const msg = (e && e.detail && e.detail.message) || 'unknown error';
+            let note = document.getElementById('student-saved-note');
+            if (!note) {
+              note = document.createElement('p');
+              note.id = 'student-saved-note';
+              note.className = 'text-muted';
+              note.style.cssText = 'margin:.4rem 0 0;color:#dc2626;';
+              const grid = document.getElementById('student-saved-grid');
+              if (grid && grid.parentNode) grid.parentNode.insertBefore(note, grid.nextSibling);
+            }
+            note.textContent = 'The server did not record that save: ' + msg;
+          });
+        }
         renderStudentSupportChats();
         initStudentUiPrefs();
 

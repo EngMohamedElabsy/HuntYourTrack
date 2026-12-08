@@ -25,53 +25,14 @@ const paged = http.paged;
 const pagination = http.pagination;
 const { slugify, courseOut, providerOut, internshipOut, jobOut, userOut } = shapes;
 
-const STATE_FILE = env.liteStateFile;
-const STATE_DIR = path.dirname(STATE_FILE);
-
-// ---------------------------------------------------------------- persisted state
-// Users, follows, saves, notifications and reports are the only things a lite
-// install writes. They live in a small JSON file next to the server so a
-// restart does not lose a demo account.
-function emptyState() {
-  return { users: [], sessions: [], follows: [], saves: [], notifications: [], reports: [], threads: [], messages: [], roadmaps: {}, applications: [], seq: 1 };
-}
-
-let state = null;
-
-function loadState() {
-  if (state) return state;
-  state = emptyState();
-  try {
-    if (fs.existsSync(STATE_FILE)) {
-      const raw = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
-      state = { ...emptyState(), ...raw };
-    }
-  } catch (err) {
-    console.warn(`[lite] could not read ${STATE_FILE}: ${err.message} — starting empty`);
-    state = emptyState();
-  }
-  return state;
-}
-
-let saveTimer = null;
-function saveState() {
-  if (saveTimer) return;
-  saveTimer = setTimeout(() => {
-    saveTimer = null;
-    try {
-      fs.mkdirSync(STATE_DIR, { recursive: true });
-      fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
-    } catch (err) {
-      console.warn(`[lite] could not write ${STATE_FILE}: ${err.message}`);
-    }
-  }, 50);
-  saveTimer.unref?.();
-}
+const { loadState, saveState } = require('./state');
+const postingsLib = require('../lib/postings');
 
 const nextId = () => {
   loadState();
-  state.seq += 1;
-  return state.seq;
+  const st = loadState();
+  st.seq += 1;
+  return st.seq;
 };
 
 // ---------------------------------------------------------------- auth
@@ -132,7 +93,7 @@ function createUser({ email, password, name, role = 'student', faculty = null, d
   loadState();
   const lower = String(email || '').trim().toLowerCase();
   if (!lower || !password) throw new ApiError(400, 'Email and password are required.');
-  if (state.users.some((u) => u.email === lower)) throw new ApiError(409, 'An account with that email already exists.');
+  if (loadState().users.some((u) => u.email === lower)) throw new ApiError(409, 'An account with that email already exists.');
   const id = nextId();
   const row = {
     id,
@@ -150,7 +111,7 @@ function createUser({ email, password, name, role = 'student', faculty = null, d
     created_at: new Date().toISOString(),
     last_login_at: null,
   };
-  state.users.push(row);
+  loadState().users.push(row);
   saveState();
   return row;
 }
@@ -318,10 +279,33 @@ router.post('/applications', requireAuth, asyncHandler(async (req, res) => {
 }));
 
 router.get('/applications', requireAuth, asyncHandler(async (req, res) => {
+  const s = store();
   const rows = (loadState().applications || [])
     .filter((a) => a.user_id === req.user.id)
     .slice()
-    .reverse();
+    .reverse()
+    // The title of what was applied to, under the same keys full mode returns, so
+    // the student page renders the row without knowing which layer served it.
+    .map((a) => {
+      const key = String(a.target_id);
+      const row = { ...a };
+      if (a.target_type === 'internship') {
+        const opp = s.internshipById.get(key);
+        const posted = (loadState().postings || []).find((x) => x.posting_id === key);
+        row.internship_external = key;
+        row.internship_title = opp ? opp.title : (posted ? posted.title : null);
+      } else if (a.target_type === 'course') {
+        const course = s.courseById.get(key);
+        row.course_external = key;
+        row.course_title = course ? course.title : null;
+      } else if (a.target_type === 'job') {
+        const job = s.jobById.get(key);
+        row.job_external = key;
+        row.job_title = job ? job.title : null;
+        row.job_company = job ? job.company : null;
+      }
+      return row;
+    });
   res.json({ success: true, count: rows.length, applications: rows });
 }));
 
@@ -435,7 +419,8 @@ router.patch('/auth/profile', requireAuth, (req, res) => {
 
 router.post('/auth/logout', requireAuth, (req, res) => {
   const token = bearer(req);
-  state.sessions = loadState().sessions.filter((s) => s.token !== token);
+  const st = loadState();
+  st.sessions = st.sessions.filter((s) => s.token !== token);
   saveState();
   res.json({ success: true, loggedOut: true });
 });
@@ -588,7 +573,11 @@ router.get(['/internships', '/opportunities'], (req, res) => {
   if (q.paid === '1' || q.paid === 'true') rows = rows.filter((i) => !!i.stipend);
   rows = sortRows(rows, q.sort || 'deadline');
   const { page, limit, items } = slice(rows, req);
-  res.json(paged(items.map((i) => internshipOut(i, i.skills)), rows.length, page, limit, 'opportunities'));
+  // Approved employer postings join the same list, so a posting an admin approved
+  // is reachable through the one read path the page already uses.
+  const extra = approvedPostings();
+  const out = items.map((i) => internshipOut(i, i.skills)).concat(extra);
+  res.json(paged(out, rows.length + extra.length, page, limit, 'opportunities'));
 });
 
 router.get('/internships/:id', (req, res, next) => {
@@ -642,51 +631,96 @@ router.post('/follows', requireAuth, (req, res) => {
   const targetId = String(body.targetId || body.id || '');
   if (!targetId) throw new ApiError(400, 'targetId is required.');
   loadState();
-  const existing = state.follows.find((f) => f.userId === req.user.id && f.targetType === targetType && f.targetId === targetId);
+  const existing = loadState().follows.find((f) => f.userId === req.user.id && f.targetType === targetType && f.targetId === targetId);
   if (existing) return res.json({ success: true, follow: existing, alreadyFollowing: true });
   const follow = { id: nextId(), userId: req.user.id, targetType, targetId, createdAt: new Date().toISOString() };
-  state.follows.push(follow);
+  loadState().follows.push(follow);
   saveState();
   res.status(201).json({ success: true, follow });
 });
 
 router.delete('/follows/:targetType/:targetId', requireAuth, (req, res) => {
   loadState();
-  const before = state.follows.length;
-  state.follows = state.follows.filter(
+  const before = loadState().follows.length;
+  loadState().follows = loadState().follows.filter(
     (f) => !(f.userId === req.user.id && f.targetType === req.params.targetType && f.targetId === req.params.targetId)
   );
   saveState();
-  res.json({ success: true, removed: before !== state.follows.length });
+  res.json({ success: true, removed: before !== loadState().follows.length });
 });
+
+// Same shape as GET /saves in full mode: one row per save, the saved item's own id
+// in the column for its type, so a page can read either data layer the same way.
+function saveOut(row) {
+  const itemType = row.item_type || row.targetType || 'course';
+  const id = String(row.targetId || '');
+  return {
+    id: row.id,
+    item_type: itemType,
+    itemType,
+    note: row.note || null,
+    created_at: row.createdAt || row.created_at || null,
+    course_external: itemType === 'course' ? id : null,
+    internship_external: itemType === 'internship' ? id : null,
+    job_external: itemType === 'job' ? id : null,
+    provider_external: itemType === 'provider' ? id : null,
+    targetType: row.targetType || itemType,
+    targetId: row.targetId || null,
+  };
+}
 
 router.get('/saves', requireAuth, (req, res) => {
-  const saves = listFor('saves', req.user.id);
-  res.json({ success: true, count: saves.length, saves });
+  const type = String(req.query.type || '').toLowerCase();
+  let saves = listFor('saves', req.user.id);
+  if (type && type !== 'all') saves = saves.filter((row) => (row.item_type || row.targetType) === type);
+  const rows = saves.map(saveOut);
+  res.json({ success: true, count: rows.length, saved: rows, saves: rows });
 });
 
-router.post('/saves', requireAuth, (req, res) => {
+router.post('/saves', requireAuth, (req, res, next) => {
   const body = req.body || {};
-  const targetType = String(body.targetType || body.type || 'course');
-  const targetId = String(body.targetId || body.id || '');
-  if (!targetId) throw new ApiError(400, 'targetId is required.');
-  loadState();
-  const existing = state.saves.find((s) => s.userId === req.user.id && s.targetType === targetType && s.targetId === targetId);
-  if (existing) return res.json({ success: true, save: existing, alreadySaved: true });
-  const save = { id: nextId(), userId: req.user.id, targetType, targetId, createdAt: new Date().toISOString() };
-  state.saves.push(save);
+  const itemType = String(body.itemType || body.item_type || body.type || body.targetType || 'course').toLowerCase();
+  if (!['course', 'internship', 'job', 'provider'].includes(itemType)) {
+    return next(new ApiError(400, 'itemType must be course, internship, job or provider.'));
+  }
+  const targetId = String(body.id || body.itemId || body.targetId || body.externalId || '');
+  if (!targetId) return next(new ApiError(400, 'id is required.'));
+  const existing = loadState().saves.find(
+    (s) => s.userId === req.user.id && (s.item_type || s.targetType) === itemType && String(s.targetId) === targetId
+  );
+  if (existing) return res.json({ success: true, saved: saveOut(existing), alreadySaved: true });
+  const row = {
+    id: nextId(),
+    userId: req.user.id,
+    item_type: itemType,
+    targetType: itemType,
+    targetId,
+    createdAt: new Date().toISOString(),
+  };
+  loadState().saves.push(row);
   saveState();
-  res.status(201).json({ success: true, save });
+  res.status(201).json({ success: true, saved: saveOut(row) });
+});
+
+// By save id, the way full mode deletes.
+router.delete('/saves/:id', requireAuth, (req, res, next) => {
+  const key = String(req.params.id);
+  const rows = loadState().saves;
+  const idx = rows.findIndex((s) => s.userId === req.user.id && String(s.id) === key);
+  if (idx < 0) return next(new ApiError(404, 'Saved item not found.'));
+  rows.splice(idx, 1);
+  saveState();
+  res.json({ success: true, deleted: key });
 });
 
 router.delete('/saves/:targetType/:targetId', requireAuth, (req, res) => {
   loadState();
-  const before = state.saves.length;
-  state.saves = state.saves.filter(
+  const before = loadState().saves.length;
+  loadState().saves = loadState().saves.filter(
     (s) => !(s.userId === req.user.id && s.targetType === req.params.targetType && s.targetId === req.params.targetId)
   );
   saveState();
-  res.json({ success: true, removed: before !== state.saves.length });
+  res.json({ success: true, removed: before !== loadState().saves.length });
 });
 
 router.get('/notifications', requireAuth, (req, res) => {
@@ -697,7 +731,7 @@ router.get('/notifications', requireAuth, (req, res) => {
 router.post('/notifications/read-all', requireAuth, (req, res) => {
   loadState();
   let updated = 0;
-  for (const n of state.notifications) {
+  for (const n of loadState().notifications) {
     if (n.userId === req.user.id && !n.readAt) {
       n.readAt = new Date().toISOString();
       updated += 1;
@@ -722,7 +756,7 @@ router.post('/reports', requireAuth, (req, res) => {
     status: 'open',
     createdAt: new Date().toISOString(),
   };
-  state.reports.push(report);
+  loadState().reports.push(report);
   saveState();
   res.status(201).json({ success: true, report });
 });
@@ -748,7 +782,7 @@ router.post('/messages', requireAuth, (req, res) => {
     text: String(body.text || ''),
     createdAt: new Date().toISOString(),
   };
-  state.messages.push(message);
+  loadState().messages.push(message);
   saveState();
   res.status(201).json({ success: true, message });
 });
@@ -948,6 +982,85 @@ const notInLite = (what) => (req, res) => {
 router.post('/cv/generate', (req, res, next) => next());
 router.post('/courses/:id/verify', (req, res, next) => next());
 router.get('/moderation', adminOnly, notInLite('The moderation queue'));
-router.get('/approvals', adminOnly, notInLite('The approval queue'));
+
+// ---------------------------------------------------------------- employer postings
+// A posting is written by an employer account and waits as 'pending'. An admin
+// decides, and only an approved posting reaches the student list above. Same
+// paths, same body and same decision vocabulary as the MySQL router in
+// backend/routes/postings.api.routes.js.
+function approvedPostings() {
+  const s = loadState();
+  return (s.postings || []).filter((p) => postingsLib.LIVE.includes(p.status)).map(postingsLib.toOpportunity);
+}
+
+router.post('/opportunities', requireAuth, (req, res, next) => {
+  const user = req.user;
+  if (user.role !== 'employer' && user.role !== 'admin') {
+    return next(new ApiError(403, 'An employer or administrator account is required to post an opportunity.'));
+  }
+  let clean;
+  try {
+    clean = postingsLib.normalize(req.body);
+  } catch (err) {
+    return next(new ApiError(err.status || 400, err.message));
+  }
+  const s = loadState();
+  const row = {
+    posting_id: postingsLib.newId(),
+    employer_user_id: user.id,
+    employer_name: user.name || null,
+    ...clean,
+    status: 'pending',
+    decided_by: null,
+    decided_at: null,
+    created_at: new Date().toISOString(),
+  };
+  s.postings.push(row);
+  saveState();
+  res.status(201).json({ success: true, mode: 'lite', posting: postingsLib.toApi(row) });
+});
+
+router.get('/opportunities/mine', requireAuth, (req, res) => {
+  const s = loadState();
+  const mine = s.postings.filter((p) => String(p.employer_user_id) === String(req.user.id));
+  res.json({ success: true, mode: 'lite', count: mine.length, postings: mine.map(postingsLib.toApi) });
+});
+
+router.get('/approvals', adminOnly, (req, res) => {
+  const s = loadState();
+  const api = s.postings.map(postingsLib.toApi);
+  const pending = api.filter((p) => p.approval.status === 'pending');
+  const decided = api.filter((p) => p.approval.status !== 'pending');
+  res.json({
+    success: true,
+    mode: 'lite',
+    count: api.length,
+    pending,
+    decided,
+    counts: {
+      pending: pending.length,
+      approved_permanent: api.filter((p) => p.approval.status === 'approved_permanent').length,
+      approved_once: api.filter((p) => p.approval.status === 'approved_once').length,
+      revoked: api.filter((p) => p.approval.status === 'revoked').length,
+      total: api.length,
+    },
+  });
+});
+
+router.patch('/approvals/:id', adminOnly, (req, res, next) => {
+  const decision = String((req.body || {}).decision || '').trim();
+  if (!postingsLib.DECISIONS.includes(decision)) {
+    return next(new ApiError(400, `decision must be one of ${postingsLib.DECISIONS.join(', ')}`));
+  }
+  const s = loadState();
+  const row = s.postings.find((p) => p.posting_id === String(req.params.id));
+  if (!row) return next(new ApiError(404, 'No posting with that id.'));
+  row.status = decision;
+  row.decided_by = req.user.id;
+  row.decided_at = new Date().toISOString();
+  s.approvalLog.push({ posting_id: row.posting_id, decision, by: req.user.id, at: row.decided_at });
+  saveState();
+  res.json({ success: true, mode: 'lite', posting: postingsLib.toApi(row) });
+});
 
 module.exports = { router };
