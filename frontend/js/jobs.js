@@ -50,6 +50,31 @@
   }
   function usable(j) { return typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url); }
 
+  var COMPANY_LOGOS = {};
+  var logosReady = fetch('../data/company-logos.json').then(function (r) { return r.ok ? r.json() : {}; })
+    .then(function (m) { COMPANY_LOGOS = m || {}; })
+    .catch(function () { COMPANY_LOGOS = {}; })
+    .then(function () { try { render(); } catch (e) {} });
+
+  function normCompany(v) {
+    return String(v || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  function markOf(j, mono) {
+    var local = COMPANY_LOGOS[normCompany(j.company)];
+    var src = local || '';
+    if (!src) {
+      try {
+        var host = new URL(j.apply_url).hostname.replace(/^www\./, '');
+        if (host) src = 'https://icons.duckduckgo.com/ip3/' + host + '.ico';
+      } catch (e) { src = ''; }
+    }
+    var img = src
+      ? '<img class="hyt-job-logo" src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove();">'
+      : '';
+    return '<span class="hyt-job-mark">' + img + '<span class="hyt-job-mono" aria-hidden="true">' + esc(mono) + '</span></span>';
+  }
+
   function monogramOf(j) {
     var src = String(j.company || j.title || '?').trim();
     var parts = src.replace(/[^\p{L}\p{N} ]+/gu, ' ').split(/\s+/).filter(Boolean);
@@ -76,7 +101,7 @@
     var isSaved = savedJobs().has(jid);
     return '<article class="hyt-job-card is-live">'
       + '<div class="hyt-job-card-body">'
-      + '<div class="hyt-job-head"><span class="hyt-job-mono" aria-hidden="true">' + esc(monogramOf(j)) + '</span>'
+      + '<div class="hyt-job-head">' + markOf(j, monogramOf(j))
       + '<div class="hyt-job-head-text"><span class="hyt-job-field">' + esc(countryOf(j)) + '</span><span class="hyt-job-live-tag">Live posting</span></div></div>'
       + '<h3 class="hyt-job-title"><a href="details.html?type=job&id=' + esc(j.__jid || '') + '">' + esc(j.title) + '</a></h3>'
       + '<span class="hyt-job-co">' + esc(j.company) + (j.location ? ' · ' + esc(j.location) : '') + '</span>'

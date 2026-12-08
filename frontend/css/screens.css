@@ -2895,3 +2895,14 @@ body { overflow-x: clip; }
 .hyt-job-actions { display: flex; align-items: center; gap: .4rem; margin-top: auto; }
 .hyt-job-actions .hyt-job-apply { flex: 1; text-align: center; }
 .hyt-icon-sq-btn.is-active { color: #1D4ED8; border-color: #BFD3F7; background: #EAF1FE; }
+
+/* the logo slot: a real company logo when we hold one, the company favicon otherwise, and
+   the monogram behind both as the fallback that always renders */
+.hyt-job-mark { position: relative; width: 34px; height: 34px; flex: 0 0 34px; }
+.hyt-job-mark .hyt-job-mono { position: absolute; inset: 0; width: 34px; height: 34px; }
+.hyt-job-logo {
+    position: absolute; inset: 3px; width: 28px; height: 28px;
+    object-fit: contain; background: #fff; border-radius: 6px; z-index: 2;
+}
+.hyt-job-card-body { display: flex; flex-direction: column; min-height: 100%; }
+.hyt-job-grid { gap: .85rem; }
