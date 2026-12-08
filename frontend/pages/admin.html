@@ -930,7 +930,7 @@
             // needs-your-attention rows are rendered here so they always carry live counts
             const serverCounts = window.HYT_ADMIN_SERVER_COUNTS || null;
             const srvCounts = serverCounts || localAccountCounts();
-            const srcNote = serverCounts ? '' : ' · local demo data';
+            const srcNote = serverCounts ? '' : ' · accounts on this device';
             const attnRoot = document.getElementById('admin-needs-attention');
             const openReportsNow = reports.filter(r => r.status !== 'resolved' && r.status !== 'removed').length;
             const flaggedCourses = flagged;

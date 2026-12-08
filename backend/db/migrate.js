@@ -1,7 +1,12 @@
 'use strict';
 /**
- * Applies every .sql file in server/sql in filename order, once each.
- * Applied filenames are recorded in schema_migrations.
+ * Applies every .sql file in database/sql in filename order, once each, then the
+ * core migrations in database/sql/core. The top-level files are the original
+ * schema (users, roles, opportunity_applications, ...): the legacy routers mounted
+ * by backend/routes/legacy.bridge.js query those tables, so a full-mode install
+ * needs them too. Every statement in them is CREATE TABLE IF NOT EXISTS and none of
+ * the names collide with the core tables. Applied filenames are recorded in
+ * schema_migrations.
  *
  *   node src/db/migrate.js          -- apply pending migrations
  *   node src/db/migrate.js --drop   -- drop all tables, then apply everything
@@ -11,7 +16,8 @@ const path = require('path');
 const mysql = require('mysql2/promise');
 const env = require('../config/env');
 
-const SQL_DIR = path.join(__dirname, '..', '..', 'database', 'sql', 'core');
+const SQL_ROOT = path.join(__dirname, '..', '..', 'database', 'sql');
+const SQL_DIR = path.join(SQL_ROOT, 'core');
 
 async function main() {
   const drop = process.argv.includes('--drop');
@@ -48,13 +54,17 @@ async function main() {
   const [appliedRows] = await conn.query('SELECT filename FROM schema_migrations');
   const applied = new Set(appliedRows.map((r) => r.filename));
 
-  const files = fs.readdirSync(SQL_DIR).filter((f) => f.endsWith('.sql')).sort();
-  for (const file of files) {
+  const scan = (dir) => fs.readdirSync(dir)
+    .filter((f) => f.endsWith('.sql'))
+    .sort()
+    .map((file) => ({ file, dir }));
+  const files = [...scan(SQL_ROOT), ...scan(SQL_DIR)];
+  for (const { file, dir } of files) {
     if (applied.has(file)) {
       console.log(`[migrate] skip ${file} (already applied)`);
       continue;
     }
-    const sql = fs.readFileSync(path.join(SQL_DIR, file), 'utf8');
+    const sql = fs.readFileSync(path.join(dir, file), 'utf8');
     await conn.query(sql);
     await conn.query('INSERT INTO schema_migrations (filename) VALUES (?)', [file]);
     console.log(`[migrate] applied ${file}`);

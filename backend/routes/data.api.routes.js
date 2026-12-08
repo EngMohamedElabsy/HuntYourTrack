@@ -74,12 +74,22 @@ router.get('/data/provider-courses.json', asyncHandler(async (req, res) => {
     if (!groups.has(row.listing_slug)) {
       groups.set(row.listing_slug, []);
       firstId.set(row.listing_slug, Number(row.id));
+    } else if (Number(row.id) < firstId.get(row.listing_slug)) {
+      // "first appearance" is the lowest catalogue id, not the lowest listing
+      // position: the scan is ordered by listing_slug, so the first row seen for a
+      // slug is not necessarily the course that introduced it to the catalogue
+      firstId.set(row.listing_slug, Number(row.id));
     }
     groups.get(row.listing_slug).push(row.external_id);
   }
+  const orderDoc = await mongo.collections().taxonomies.findOne({ _id: 'provider-course-order' });
+  const stored = orderDoc && Array.isArray(orderDoc.order) ? orderDoc.order : [];
   const payload = {};
+  for (const slug of stored) {
+    if (groups.has(slug)) payload[slug] = groups.get(slug);
+  }
   for (const slug of [...groups.keys()].sort((a, b) => firstId.get(a) - firstId.get(b))) {
-    payload[slug] = groups.get(slug);
+    if (!(slug in payload)) payload[slug] = groups.get(slug);
   }
   res.set('Cache-Control', CACHE);
   res.json(payload);
@@ -155,7 +165,7 @@ router.get('/data/counts.json', asyncHandler(async (req, res) => {
 
   // jobs are counted on distinct postings (the dataset holds 516 harvest rows and
   // 4 of them repeat a posting URL), exactly as tools/build-counts.js does
-  const jobRows = await queryAll('SELECT title, apply_url, verification FROM jobs ORDER BY id');
+  const jobRows = await queryAll('SELECT title, apply_url, verification, country FROM jobs ORDER BY id');
   const distinct = new Map();
   for (const job of jobRows) {
     const key = String(job.apply_url || job.title || '').trim();
@@ -164,6 +174,14 @@ router.get('/data/counts.json', asyncHandler(async (req, res) => {
   const postings = [...distinct.values()];
   const pageLoaded = (job) => String(job.verification || '').includes('page loaded');
   const feedOnly = (job) => !pageLoaded(job) && String(job.verification || '').toLowerCase().includes('feed');
+  // postings per country over the same deduplicated set, in the order each country
+  // first appears; a posting with no country is the "Remote / global" bucket
+  const byCountry = new Map();
+  for (const job of postings) {
+    const raw = job.country === null || job.country === undefined ? '' : String(job.country).trim();
+    const key = raw || 'Remote / global';
+    byCountry.set(key, (byCountry.get(key) || 0) + 1);
+  }
 
   res.set('Cache-Control', CACHE);
   res.json({
@@ -181,6 +199,7 @@ router.get('/data/counts.json', asyncHandler(async (req, res) => {
     jobs: postings.length,
     jobsPageChecked: postings.filter(pageLoaded).length,
     jobsAtsFeed: postings.filter(feedOnly).length,
+    jobsByCountry: Object.fromEntries(byCountry),
     dataGenerated: (meta.jobsMeta && meta.jobsMeta.generated) || '',
   });
 }));

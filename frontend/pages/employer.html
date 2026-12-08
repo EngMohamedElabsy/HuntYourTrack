@@ -607,7 +607,7 @@
         const waiting = A.pending();
         const rows = posts.slice(0, 4).map((p) => {
           const st = A.stateOf(p);
-          return '<div class="hyt-appr-mini"><span class="hyt-appr-mini-title">' + (p.title || 'Untitled post') + '</span>' + approvalBadge(p) + '<span class="hyt-appr-mini-when">' + (st.at ? A.when(st.at) : (p.demo ? 'seeded demo post' : 'not sent yet')) + '</span></div>';
+          return '<div class="hyt-appr-mini"><span class="hyt-appr-mini-title">' + (p.title || 'Untitled post') + '</span>' + approvalBadge(p) + '<span class="hyt-appr-mini-when">' + (st.at ? A.when(st.at) : (p.demo ? 'sample post' : 'not sent yet')) + '</span></div>';
         }).join('');
         box.innerHTML = `
           <div class="hyt-appr-strip">

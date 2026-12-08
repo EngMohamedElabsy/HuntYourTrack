@@ -461,6 +461,13 @@ async function seedMongo(courseIdMap, payloadMeta) {
     { $set: { _id: 'provider-logos', data: logos, updatedAt: new Date() } },
     { upsert: true }
   );
+  // the order provider-courses.json lists its providers in is the harvest's own
+  // order, not something the courses imply, so it is stored and served back as-is
+  await taxonomies.updateOne(
+    { _id: 'provider-course-order' },
+    { $set: { _id: 'provider-course-order', order: Object.keys(providerCourses || {}), updatedAt: new Date() } },
+    { upsert: true }
+  );
   // the dataset's own generation date and the jobs file's meta block: the derived
   // endpoints (counts, skill-courses) date their output with it, and
   // jobs-live.json serves its meta verbatim
