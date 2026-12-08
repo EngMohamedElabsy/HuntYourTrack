@@ -1,0 +1,99 @@
+@startuml
+' HuntYourTrack - one nightly ingestion run, as the code runs it.
+' Source of truth: .github/workflows/daily-catalog-sync.yml,
+' scripts/ingestion/reverse-api-ingestion.js, scripts/ingestion/ats-jobs-ingestion.js,
+' frontend/tools/build-counts.js, scripts/ci/verify-data-counts.js and, in full mode,
+' backend/sync/run.js -> live.js -> reconcile.js.
+' There is no orchestrator service in this path: the schedule is the cron in the workflow.
+' There is no model call anywhere in this path: every field is read from the source or left empty.
+title HuntYourTrack - one ingestion run (fetch, normalise, gate, dedupe, publish, report)
+
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 10
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam maxMessageSize 260
+skinparam ParticipantPadding 8
+skinparam BoxPadding 8
+
+actor "GitHub Actions\ndaily-catalog-sync\ncron 04:00 UTC" as GH
+participant "source registry" as REG
+participant "connectors" as CON
+participant "provider sources\nCoursera API, ATS feeds,\ncourse pages" as SRC
+participant "normaliser" as NRM
+participant "validation gate" as GATE
+participant "dedupe + publish" as PUB
+database "MongoDB\nhuntyourtrack_catalog" as MG
+participant "counts builder\nbuild-counts.js" as CNT
+participant "data guard\nverify-data-counts.js" as CHK
+participant "git + Pages" as GIT
+database "MySQL\nfull mode only" as MY
+
+GH -> GH : checkout, node 20,\nnpm ci --prefix backend
+GH -> REG : read providers.json (status != paused),\ntracks-hierarchy.json, BOARDS[], VERIFIED_INTERNSHIP_SOURCES[]
+REG --> GH : active providers, paused set, board list
+
+note over GH, SRC
+  No orchestrator service sits in this path: the schedule is the cron in the workflow.\n  No model provider is called anywhere in it: every field is read from the source or left empty.
+end note
+
+GH -> CON : node scripts/ingestion/reverse-api-ingestion.js --max-pages=20
+loop pages until max-pages or the source stops
+  CON -> SRC : GET api.coursera.org/api/courses.v1?start=&limit=100 (250ms between calls)
+  SRC --> CON : elements[]
+end
+CON -> SRC : GET api.coursera.org/api/partners.v1?ids=<40 per batch>
+SRC --> CON : partner names (a missing name never drops the course)
+CON -> SRC : GET each canonical open-course page
+SRC --> CON : HTTP 200 + og:image, or a soft-404 body
+CON -> SRC : GET each verified internship board
+
+GH -> CON : node scripts/ingestion/ats-jobs-ingestion.js --max-per-board=25
+loop every board in BOARDS[]
+  CON -> SRC : GET the employer's own ATS feed\n(Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Amazon.jobs)
+  SRC --> CON : postings JSON (or an error for that board only)
+end
+
+CON -> NRM : raw records
+NRM --> CON : one row shape: stripHtml(description), isoDate(posted_date),\nskills only from the posting's own words, countryFromText(location),\nsalary only where stated, remote from the feed, verification stamp
+note over NRM
+  A field the source does not state is left empty.
+  No rating, review count, level, start date or enrolled count is ever minted here.
+end note
+
+CON -> GATE : candidate rows
+GATE -> GATE : drop a row with no enrollmentUrl or thumbnail,\nan unsplash placeholder or a /search?q= URL,\na soft-404 page, or a title that is not a genuine posting
+GATE --> CON : kept rows, dropped rows counted and printed per source
+
+CON -> PUB : kept rows + per-board run stats (returned, included, outcome)
+PUB -> PUB : dedupe on the canonical URL / apply_url,\nthen union-merge: a refetched row replaces its previous copy,\na row not fetched tonight keeps the copy it had
+PUB -> PUB : write frontend/data/courses-catalog.json,\ndatabase/nosql/courses-catalog.json,\ndatabase/registry/courses-catalog.json,\nfrontend/data/jobs-live.json, frontend/assets/logos/
+PUB -> MG : bulkWrite upsert of the courses fetched this run
+PUB -> MG : insertOne ingestion_logs {ranAt, coursesSynced,\nopportunitiesKept, opportunitiesPruned}
+PUB --> GH : per-source run log (jobs-live meta.boards, console lines)
+
+GH -> CNT : node frontend/tools/build-counts.js
+CNT -> PUB : read the shipped files
+CNT --> GH : write frontend/data/counts.json
+
+GH -> CHK : node scripts/ci/verify-data-counts.js
+CHK -> CHK : counts.json vs the files, catalogue copies vs each other,\ndescription shards, one id per posting, no fabricated field,\nfloors (8,500 courses / 280 internships / 5,200 providers),\nno drop over 1% against the last commit
+alt a check fails
+  CHK --> GH : exit 1 with the failing file and count
+  GH -> GH : the job stops. Nothing is committed, so the site keeps the last good data.
+else every check passes
+  CHK --> GH : exit 0
+  GH -> GIT : git add database/nosql database/registry frontend/data frontend/assets/logos\ngit commit "chore(catalog): automated daily sync" && git push
+  GIT -> GIT : deploy.yml reruns (database/** and frontend/** are watched),\nverify-data-counts.js, stamp-assets.mjs, Pages redeploy
+end
+
+opt full mode: npm run sync (backend/sync/run.js)
+  GH -> CON : syncLive(): page the Coursera catalogue, append the rows the dataset lacks
+  CON -> PUB : write the catalogue + a timestamped backup in .data/
+  GH -> MY : reconcile: SELECT existing, INSERT new, UPDATE changed,\nmark vanished rows stale = 1 (never DELETE)
+  MY --> GH : added, updated, staled, unchanged
+  GH -> MG : insertOne sync_log {startedAt, finishedAt, mode, source,\ndataset counts, mysql counts, errors}
+  GH -> GH : write .data/sync-log.json, print before/after counts
+end
+
+@enduml

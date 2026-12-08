@@ -1,52 +1,100 @@
-# HuntYourTrack — Production Deployment Guide
+# Deployment
 
-## 1. Architecture Overview
-HuntYourTrack uses a decoupled full-stack hybrid architecture:
-- **Frontend (`frontend/`):** Static HTML5, CSS3, and modular ES6+ JS (compatible with GitHub Pages, Vercel, Netlify, or Docker Nginx).
-- **Backend API (`backend/`):** Modular Node.js HTTP REST API (`server.js`) with `bcryptjs` auth, RBAC (`student`, `employer`, `admin`), CORS, rate limiting, and paginated catalog endpoints.
-- **Relational Database (MySQL 8.0):** Stores `roles`, `users`, `student_profiles`, `sessions`, `opportunity_applications`, `student_course_enrollments`, and `completion_verifications` (`database/sql/001..005_*.sql`).
-- **NoSQL Catalog (MongoDB):** Stores high-volume verified courses, active internships, ATS keywords, and ingestion logs.
-- **Ingestion Worker (`scripts/ingestion/reverse-api-ingestion.js`):** Periodically syncs real courses and prunes expired opportunities.
+## 1. What the deployment consists of
 
----
+- **Site (`frontend/`).** Static HTML5, CSS3 and ES6 modules. No build step. GitHub Pages serves it
+  today; any static host works, and the pages take `?api=<origin>` to talk to a backend elsewhere.
+- **API (`backend/server.js`).** One Node process that serves the site and `/api/v1` on the same port.
+  It carries `bcryptjs` password hashing, role-based access (`student`, `employer`, `admin`), CORS, rate
+  limiting, the catalogue endpoints, the CV endpoints and the social, messaging and trust endpoints.
+- **MySQL 8.0.** 31 tables: 8 first-generation tables from `database/sql/001..005`, 20 from
+  `database/sql/core/001_schema.sql`, two added by `007` and `010`, and `schema_migrations`, which the
+  migrator writes itself. The first-generation routers still query the first eight, so a full install
+  needs all of them. See [architecture/README.md](architecture/README.md#data-stores).
+- **MongoDB 7.0.** Course detail documents, localisations, message threads, the event log, saved
+  searches, taxonomies, the collector's own `courses` and `opportunities` copies, `sync_log` and
+  `ingestion_logs`.
+- **Collector (`scripts/ingestion/`).** Run by the cron in `.github/workflows/daily-catalog-sync.yml`,
+  or by the Kubernetes CronJob, or by hand. It writes the dataset the site reads, and in full mode
+  `npm run sync` reconciles MySQL against it.
 
-## 2. Required Environment Variables (`.env`)
-Copy `.env.example` to `.env` (never commit `.env` to Git):
+`DATABASE_MODE` decides which layer the process serves: `full` (MySQL and MongoDB, fails loudly if
+either is missing), `lite` (the shipped dataset, no database), or `auto` (MySQL when it answers, the
+dataset when it does not). The API paths and response bodies are identical in both layers.
+
+## 2. Environment variables
+
+Copy `.env.example` to `.env` and change the secrets. Every name below is read by
+`backend/config/env.js`; nothing else in the project has to change.
 
 | Variable | Purpose |
-| :--- | :--- |
-| `PORT` | Backend HTTP port (default `3000`) |
-| `NODE_ENV` | `production` in live environments |
-| `ALLOWED_ORIGINS` | Comma-separated frontend origins (e.g. `https://engmohamedelabsy.github.io`) |
-| `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DB`, `MYSQL_USER`, `MYSQL_PASSWORD` | Managed MySQL 8.0 connection (Aiven / TiDB Cloud / Docker) |
-| `MONGO_URI`, `MONGO_DB_NAME` | Managed MongoDB Atlas connection string |
-| `TOKEN_SECRET` | Random >=32-byte HMAC-SHA256 signing secret (required in production) |
-| `GEMINI_API_KEY` | Optional server-side Gemini API key for dynamic CV summary generation |
+| --- | --- |
+| `PORT`, `HOST`, `NODE_ENV` | App process. Default `3000`, `0.0.0.0`, `production`. |
+| `DATABASE_MODE` | `full`, `auto` or `lite`. `docker compose` sets `full`. |
+| `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DB`, `MYSQL_USER`, `MYSQL_PASSWORD` | MySQL connection. Inside compose the host is the service name `mysql`. |
+| `MYSQL_ROOT_PASSWORD` | Used once by the MySQL container to initialise. The app never reads it. |
+| `MYSQL_PORT_PUBLISHED` | Host port for the MySQL container. Default `3307`, so a local MySQL keeps 3306. |
+| `MONGO_URI`, `MONGO_DB_NAME` | MongoDB connection and database. Default database name `huntyourtrack_catalog`. |
+| `MONGO_INITDB_ROOT_USERNAME`, `MONGO_INITDB_ROOT_PASSWORD`, `MONGO_PORT_PUBLISHED` | The root user the container creates, and its host port (default `27018`). |
+| `TOKEN_SECRET`, `TOKEN_TTL_SECONDS`, `BCRYPT_ROUNDS` | Bearer-token signing secret and session lifetime (default 7 days). The session row in MySQL is what actually authenticates. |
+| `DEMO_PASSWORD` | Password given to the three seeded demo accounts. |
+| `ALLOWED_ORIGINS` | Comma-separated origins allowed to call the API. `*` reflects any origin. |
+| `HYT_SEED_ON_BOOT` | `first` seeds only when the database is empty, `always` reseeds every boot. |
+| `LITE_STATE_FILE`, `DATA_DIR` | Optional overrides for the lite state file and the dataset directory. |
+| `GEMINI_API_KEY` | Optional. Used by `POST /api/v1/cv/generate` for a generated CV summary; without it the endpoint falls back to the deterministic template. Nothing in the nightly pipeline uses it. |
+| `SYNC_API_BASE`, `SYNC_PAGES`, `SYNC_MAX_NEW`, `SYNC_TIMEOUT_MS` | Optional overrides for `npm run sync`. |
+| `INGEST_MAX_PAGES`, `SYNC_QUEUE_DELAY_MS`, `SYNC_INTERVAL_HOURS` | Optional overrides for the collector, including its `--daemon` interval. |
 
----
+## 3. Deployment shapes
 
-## 3. Deployment Steps
+### A. GitHub Pages (the site)
 
-### A. Frontend (GitHub Pages or Vercel)
-- **GitHub Pages:** Automated via `.github/workflows/deploy.yml` serving `frontend/` on push to `main`.
-- **Vercel:** Set root/output directory to `frontend/` and configure `window.HYT_API_BASE` to point to your live backend URL (`/api/v1`).
+`.github/workflows/deploy.yml` runs on a push to `main` that touches `frontend/**` or `database/**`,
+verifies the data counts, stamps asset versions, uploads `frontend/` as the Pages artifact and deploys.
 
-### B. Managed Hybrid Databases
-1. **MySQL 8.0 (Aiven / TiDB Cloud / Railway):**
-   Execute `database/sql/001_users_rbac.sql` through `005_courses_catalog.sql` in order.
-2. **MongoDB Atlas:**
-   Create a cluster and set `MONGO_URI` in your backend host environment; `backend/config/db.js` automatically creates indexes and seeds from `database/nosql/*.json` if empty.
+### B. docker compose (site, API and both databases)
 
-### C. Backend & Ingestion Worker (Render / Railway / Docker Compose / Kubernetes)
-- **Docker Compose (Local / VPS):**
-  ```bash
-  cp .env.example .env   # populate real secrets
-  docker compose up -d --build
-  ```
-- **Render / Railway (Backend Service):**
-  - Build command: `npm install --prefix backend --omit=dev`
-  - Start command: `node backend/server.js`
-  - Health check path: `/api/v1/health`
-- **Scheduled Ingestion (CronJob / Render Cron / Kubernetes `k8s/07-ingestion-cronjob.yaml`):**
-  - Command: `node scripts/ingestion/reverse-api-ingestion.js --max-pages=10`
-  - Schedule: every 6–12 hours (`0 */6 * * *`).
+```bash
+cp .env.example .env      # set MYSQL_ROOT_PASSWORD, MYSQL_PASSWORD, MONGO_INITDB_ROOT_PASSWORD, TOKEN_SECRET
+docker compose up -d --build
+```
+
+Three services: `app` (`Dockerfile.app`), `mysql` (8.0.36) and `mongodb` (7.0.14). The app waits for both
+health checks, runs `scripts/docker-entrypoint.sh` (wait, migrate, seed on first boot) and serves on
+<http://localhost:3000>. A second `docker compose up` duplicates nothing: migrations are recorded in
+`schema_migrations` and the seed only runs when the catalogue is empty.
+
+`docker-compose.legacy.yml` keeps the earlier five-service stack (nginx frontend, backend, ingestion
+worker, MySQL, MongoDB) unchanged. It is not used by the current stack.
+
+### C. Kubernetes (`k8s/`)
+
+The manifests describe the same stack: namespace, ConfigMap, Secret template, MySQL and MongoDB
+Deployments with PVCs, the app Deployment (2 replicas) and Service, an Ingress, an ingestion CronJob and
+a migrate Job. **They have not been applied to a cluster.** [k8s/README.md](../k8s/README.md) lists what
+each file creates and the apply order.
+
+### D. A plain machine
+
+```bash
+npm install
+npm run migrate && npm run seed   # MySQL and MongoDB installed locally
+npm run start:full                # or: npm start, which falls back to the dataset
+npm run self-test                 # verifies databases, migrations, counts, sign-in, catalogue
+```
+
+## 4. Health and verification
+
+- `GET /api/v1/health` reports the mode, MySQL connectivity and row counts, and MongoDB connectivity with
+  per-collection counts. Both compose and the k8s app Deployment use it as the health check.
+- `npm run self-test` prints one line per check and ends with the commands that start the stack.
+- `node scripts/ci/verify-data-counts.js` must pass before a deploy; `deploy.yml` runs it.
+
+## 5. Scheduled ingestion
+
+| Where | How |
+| --- | --- |
+| GitHub Actions | `daily-catalog-sync.yml`, cron `0 4 * * *`, then commits the data files |
+| Kubernetes | `k8s/07-ingestion-cronjob.yaml` |
+| Any host | `node scripts/ingestion/reverse-api-ingestion.js --max-pages=10`, or the same script with `--daemon` for an interval inside the process |
+| MySQL sync | `npm run sync` (or `npm run sync:reconcile`) after the data files change |

@@ -17,7 +17,6 @@
     "data:sync": "node scripts/sync-registry-data.js",
     "create-admin": "node backend/seed/create-admin.js",
     "serve:frontend": "node scripts/serve-frontend.js",
-    "setup:skills": "node scripts/setup-skills.js",
     "metrics": "node scripts/generate-team-metrics.js",
     "test": "node tests/backend-modular-api.test.js && node --test --test-force-exit tests/lite.test.js tests/roadmap.test.js tests/fallback.test.js && node tests/run-api-if-databases.js",
     "test:legacy": "node tests/backend-modular-api.test.js && node tests/frontend-smoke-test.js && node tests/rigorous-e2e-audit.js",

@@ -1,48 +1,56 @@
-# Planned Navigation Map
+# Navigation map
 
-This document records the current GitHub US02 (#40) navigation scope. It is a product map, not a claim that these routes or screens already exist. The checked-in frontend currently redirects `index.html` to the authentication page.
-
-## Sitemap
+The page map as the site is built. Every path below exists in `frontend/`.
 
 ```text
 Public
-├── Home / Landing
-└── Sign In / Create Account / Password Reset
-    ├── Student Dashboard
-    │   ├── Profile and CV
-    │   ├── Internship Matches
-    │   │   └── Internship Details / Application
-    │   └── Learning Roadmap
-    ├── Employer Dashboard
-    │   ├── My Internships
-    │   │   ├── Create Internship
-    │   │   └── Applicants / Candidate Review
-    │   └── Applicant Details
-    └── Admin Dashboard
-        ├── Platform Overview
-        ├── User Management
-        └── Employer Verification
+├── index.html                    landing page, catalogue teasers, track hunter
+├── pages/courses.html            course catalogue, filters, pagination
+├── pages/internships.html        internships and opportunities
+├── pages/jobs.html               live postings from the ATS feeds
+├── pages/providers.html          provider directory
+├── pages/provider.html           one provider and its catalogue
+├── pages/details.html            one course, internship or job
+├── pages/search.html             unified search: all, courses, internships, organisations
+├── pages/explore.html            legacy entry, redirects to the catalogue
+├── pages/splash.html             first-visit splash
+└── pages/auth.html               sign in, sign up, demo role switcher
+
+Student
+├── pages/student.html            workspace: overview, saved, applications, settings
+├── pages/onboarding.html         beginner and experienced paths
+├── pages/roadmap.html            roadmap per track, saved per account
+├── pages/cv.html                 CV upload, keyword match, ranked postings
+└── pages/profile.html            profile and saved items
+
+Employer
+└── pages/employer.html           workspace: postings, applicants, followers, settings
+
+Admin
+└── pages/admin.html              workspace: overview, users, approvals, catalogue, sync health
+
+Utility
+└── 404.html                      served for any unknown page by the API process
 ```
 
-## Shared application shell
+## Shared shell
 
-- **Top navigation:** platform mark, current section, notifications, and account menu.
-- **Sidebar:** role-specific primary destinations; on narrow screens it becomes a menu button that opens a labelled navigation drawer.
-- **Main content:** page title, primary action, and the selected route's content.
-- **Footer:** help/contact and legal links.
-- **Responsive behavior:** keep top navigation available; collapse the sidebar behind a keyboard-operable menu button, close it with Escape, and return focus to its opener.
+- **Top bar:** platform mark, current section, notifications, account menu.
+- **Dock:** the floating icon dock, expanded or compact, shared by all three workspaces
+  (`frontend/js/workspace-dock.js`, `frontend/css/workspace-dock.css`).
+- **Routing:** in-page sections use URL hashes so a section can be linked and reloaded
+  (`#providers`, `#tab-verification`, and so on), with `hashchange` support.
+- **Narrow screens:** the dock collapses behind a menu button that opens a labelled drawer, closes on
+  Escape, and returns focus to its opener.
 
-## Main user journeys
+## Journeys
 
-- **Student:** landing page → authentication → student dashboard → profile/CV or matched internship → details/application; the roadmap is available from the student dashboard.
-- **Employer:** authentication → employer dashboard → create or manage an internship → review applicant details and choose an action.
-- **Admin:** authentication → admin dashboard → employer verification queue → approve or reject with a reason.
+- **Student:** landing -> auth -> student workspace -> catalogue, saved items, roadmap, CV match.
+- **Employer:** auth -> employer workspace -> post an opportunity -> read applications -> followers.
+- **Admin:** auth -> admin workspace -> approvals queue -> catalogue and provider control -> sync health.
 
-## Current implementation status
+## Access control
 
-- **Public Landing Page (US13):** Fully implemented in `frontend/index.html` with specialized CS track cards, corporate internship listings, and platform architecture timeline.
-- **Student Career Hub:** Fully implemented in `frontend/student.html` with AI track match, internship cards, and roadmap progress.
-- **Admin Control Panel (US04 / US05):** Fully implemented in `frontend/admin.html` with KPI metrics, user management, and corporate accreditation queue.
-- **Authentication Gateway (US08):** Implemented in `frontend/auth.html` with dual-panel sliding UI.
-- **System Architecture & Workflow Graph:** Implemented in `frontend/workflow.html`.
-- **Reusable Component Library (US03):** Implemented in `frontend/components.html`.
+`frontend/js/guard.js` runs before the page paints and sends an account to `auth.html` when the stored
+session does not carry the role the page needs. The API enforces the same rules server side
+(`requireAuth`, `requireRole`), so hiding a page is never the only defence.

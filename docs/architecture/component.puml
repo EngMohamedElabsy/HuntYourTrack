@@ -1,0 +1,125 @@
+@startuml
+' HuntYourTrack - component view.
+' Every component below is a file or folder that exists in this repository.
+' Paths are relative to the repository root. Regenerate the image with:
+'   java -jar plantuml.jar -tpng -Sdpi=110 docs/architecture/component.puml
+title HuntYourTrack - components (what runs, and what it reads)
+
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 11
+skinparam componentStyle uml2
+skinparam linetype ortho
+skinparam nodesep 22
+skinparam ranksep 34
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #3F5F8F
+}
+skinparam database {
+  BackgroundColor #EEF5EE
+  BorderColor #4F7A4F
+}
+skinparam cloud {
+  BackgroundColor #FAFAFA
+  BorderColor #9AA3AE
+}
+
+actor "Visitor / student\nemployer / admin" as User
+
+package "frontend/  - static site, no build step" as FE {
+  component "index.html + pages/*.html\n(17 pages: landing, auth, courses,\ninternships, jobs, search, details,\nstudent, employer, admin, roadmap,\ncv, profile, provider(s), explore,\nonboarding, splash)" as PagesHtml
+  component "js/*.js\nshell, guards, api client,\ncanvas engines, workspace dock" as JS
+  component "css/*.css\ndesign tokens, landing,\nscreens, workspace dock" as CSS
+  component "data/*.json\nshipped dataset:\n8,789 courses, 309 internships,\n512 jobs, 5,304 providers,\nlogo manifests, counts" as Dataset
+}
+
+package "backend/  - one Node.js process, one port" as BE {
+  component "server.js -> app.js\nExpress app, CORS, compression,\nrequest log, static frontend,\n404 page, error handler" as App
+  component "mode.js\nDATABASE_MODE=auto|full|lite\nprobes MySQL, picks the layer" as Mode
+
+  package "API  /api/v1" {
+    component "routes/*.api.routes.js\nhealth, auth, catalog,\nopportunities, social, messages,\ntrust, admin, roadmap, cv,\ndata, postings" as Api
+    component "routes/legacy.bridge.js\n+ auth/courses/opportunities/\ncv/registry .routes.js\n(the endpoints that shipped first)" as Legacy
+    component "middleware/\nauth, cors, rate limit,\nerror" as MW
+    component "cv/\nrouter, match (deterministic\nskill match), text, source" as CV
+  }
+
+  package "data access" {
+    component "lite/\nstore, routes, state\nserves data/*.json from memory" as Lite
+    component "db/mysql.js\ndb/mongo.js\npools and collection handles" as DAL
+    component "db/migrate.js\nseed/seed.js\nseed/create-admin.js" as Migrate
+  }
+  component "lib/\nshapes, dataset-shapes,\njob-identity, postings,\ntoken, http" as Lib
+}
+
+database "MySQL 8.0\nhuntyourtrack\n31 tables" as MySQL
+database "MongoDB 7.0\nhuntyourtrack_catalog\ncourse_details, course_localizations,\nmessage_threads, event_log,\nsaved_searches, taxonomies,\ncourses, opportunities,\nsync_log, ingestion_logs" as Mongo
+
+package "Ingestion  - no orchestrator, no model in the nightly path" as ING {
+  component "source registry\ndatabase/registry/providers/providers.json\n(active / paused)\nBOARDS[] in ats-jobs-ingestion.js\nVERIFIED_INTERNSHIP_SOURCES[]\nCANONICAL_OPEN_COURSES[]" as Registry
+  component "connectors\nCoursera courses.v1 + partners.v1\ncanonical open-course pages (HTTP 200)\ninternship boards\nGreenhouse, Lever, Ashby, Workable,\nSmartRecruiters, Recruitee, Amazon.jobs" as Connectors
+  component "normaliser\nlib/shapes.js, toRow(), makeRow()\nstripHtml, isoDate, skills, country,\nsalary, remote" as Norm
+  component "validation gate\nisSoft404, HTTP 200, og:image,\nisGenuineInternshipTitle,\nscripts/ci/verify-data-counts.js" as Gate
+  component "dedupe\ncanonical URL (normaliseUrl, slug),\nmerge by key, union never shrink" as Dedupe
+  component "publish\nfrontend/data, database/nosql,\ndatabase/registry, assets/logos" as Publish
+  component "run log\nmeta.boards per source,\nMongo ingestion_logs / sync_log" as RunLog
+  component "MySQL sync\nbackend/sync/run.js -> live.js ->\nreconcile.js (insert / update /\nmark stale), sync/log.js" as Sync
+}
+
+package "Delivery" as DEL {
+  component ".github/workflows/\nci.yml, deploy.yml,\ndaily-catalog-sync.yml,\nteam-metrics.yml,\nsprint-monitor.yml" as CI
+  component "Dockerfile.app + docker-compose.yml\napp + mysql + mongodb\n(Dockerfile, docker-compose.legacy.yml\nkept for the earlier 5-service stack)" as Docker
+  component "k8s/*.yaml\nnamespace, config, secrets,\nmysql, mongodb, app, ingress,\ningestion CronJob, migrate Job" as K8s
+}
+
+cloud "External sources" as EXT {
+  component "api.coursera.org\ncourses.v1, partners.v1" as Coursera
+  component "employers' ATS boards\n(Greenhouse, Lever, Ashby,\nWorkable, SmartRecruiters,\nRecruitee, Amazon.jobs)" as ATS
+  component "provider course pages\n(HTTP 200 + og:image check)" as ProviderSites
+}
+cloud "GitHub Pages\n(static frontend + database/ data)" as GHPages
+
+User --> GHPages : HTTPS
+GHPages --> JS
+JS --> CSS
+JS --> Dataset
+JS ..> App : /api/v1/* when ?api=<origin>\nor HYT_API.use(origin)
+
+App --> MW
+App --> Mode
+App --> Api
+App --> Legacy
+App --> CV
+Api --> Lib
+Api --> DAL
+Api --> Lite
+CV --> Lib
+Lite --> Dataset
+DAL --> MySQL
+DAL --> Mongo
+Migrate --> MySQL
+
+Registry --> Connectors
+Connectors --> Coursera
+Connectors --> ATS
+Connectors --> ProviderSites
+Connectors --> Norm
+Norm --> Gate
+Gate --> Dedupe
+Dedupe --> Publish
+Publish --> RunLog
+Publish --> Dataset
+Sync --> Publish
+Sync --> MySQL
+Sync --> Mongo
+RunLog --> Mongo
+
+CI --> Publish : cron 04:00 UTC
+CI --> Gate
+CI --> GHPages : deploy.yml
+Docker --> App
+K8s --> App
+
+@enduml

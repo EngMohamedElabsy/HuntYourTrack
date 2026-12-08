@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+"""Generate docs/architecture/erd.puml from the migrations the app actually runs.
+
+Reads database/sql/*.sql then database/sql/core/*.sql in filename order (the same
+order backend/db/migrate.js applies them), applies CREATE TABLE and the ADD/MODIFY
+COLUMN clauses of ALTER TABLE, and writes one PlantUML entity per table with its
+columns, primary key, foreign keys and one relation per foreign key. The
+schema_migrations table that migrate.js creates itself is added at the end.
+
+    python3 docs/architecture/tools/make-erd.py            # writes erd.puml
+    python3 docs/architecture/tools/make-erd.py --check     # fails if erd.puml is stale
+"""
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+SQL_ROOT = os.path.join(ROOT, 'database', 'sql')
+SQL_CORE = os.path.join(SQL_ROOT, 'core')
+OUT = os.path.join(ROOT, 'docs', 'architecture', 'erd.puml')
+
+GROUPS = [
+    ('Identity and access', ['app_users', 'admin_scopes', 'app_sessions', 'roles', 'users',
+                             'student_profiles', 'sessions', 'schema_migrations']),
+    ('Catalogue', ['providers', 'courses', 'course_skills', 'course_completions',
+                   'courses_catalog', 'student_course_enrollments', 'completion_verifications']),
+    ('Opportunities', ['internships', 'internship_skills', 'jobs', 'job_skills',
+                       'employer_postings', 'opportunity_applications']),
+    ('Learner activity', ['applications', 'follows', 'saved_items', 'user_roadmaps']),
+    ('Messaging and trust', ['message_threads', 'messages', 'reports', 'moderation_queue',
+                             'notifications', 'seed_runs']),
+]
+
+
+def strip_comments(sql):
+    out = []
+    for line in sql.splitlines():
+        quote = False
+        cut = None
+        for i in range(len(line) - 1):
+            if line[i] == "'":
+                quote = not quote
+            elif not quote and line[i] == '-' and line[i + 1] == '-':
+                cut = i
+                break
+        out.append(line[:cut] if cut is not None else line)
+    return '\n'.join(out)
+
+
+def split_top(text):
+    """Split a comma-separated SQL fragment at paren depth 0."""
+    parts, buf, depth = [], '', 0
+    for ch in text:
+        if ch == '(':
+            depth += 1
+        elif ch == ')':
+            depth -= 1
+        if ch == ',' and depth == 0:
+            parts.append(buf)
+            buf = ''
+        else:
+            buf += ch
+    if buf.strip():
+        parts.append(buf)
+    return parts
+
+
+def statements(sql):
+    buf, depth = '', 0
+    for ch in sql:
+        if ch == '(':
+            depth += 1
+        elif ch == ')':
+            depth -= 1
+        if ch == ';' and depth <= 0:
+            yield buf
+            buf = ''
+        else:
+            buf += ch
+    if buf.strip():
+        yield buf
+
+
+COL_RE = re.compile(r'`?(\w+)`?\s+([A-Za-z]+(?:\s+UNSIGNED)?(?:\s*\([^)]*\))?)')
+FK_RE = re.compile(r'FOREIGN KEY\s*\(\s*`?(\w+)`?\s*\)\s*REFERENCES\s*`?(\w+)`?\s*\(\s*`?(\w+)`?', re.I)
+
+
+def parse(schema):
+    for path in [os.path.join(SQL_ROOT, f) for f in sorted(os.listdir(SQL_ROOT)) if f.endswith('.sql')] + \
+                [os.path.join(SQL_CORE, f) for f in sorted(os.listdir(SQL_CORE)) if f.endswith('.sql')]:
+        sql = strip_comments(open(path, encoding='utf-8').read())
+        for stmt in statements(sql):
+            head = stmt.strip().upper()
+            if head.startswith('CREATE TABLE'):
+                create(stmt, schema)
+            elif head.startswith('ALTER TABLE'):
+                alter(stmt, schema)
+    schema['schema_migrations'] = {
+        'cols': [('filename', 'varchar(160)'), ('applied_at', 'datetime')],
+        'pk': ['filename'],
+        'fk': {},
+    }
+    return schema
+
+
+def create(stmt, schema):
+    m = re.search(r'CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`?(\w+)`?\s*\(', stmt, re.I)
+    if not m or m.group(1) in schema:
+        return
+    name = m.group(1)
+    body, depth, i = stmt[m.end():], 1, 0
+    while i < len(body) and depth:
+        depth += 1 if body[i] == '(' else -1 if body[i] == ')' else 0
+        i += 1
+    cols, pk, fk = [], [], {}
+    for part in split_top(body[:i - 1]):
+        part = part.strip()
+        upper = part.upper()
+        if upper.startswith('PRIMARY KEY'):
+            pk += re.findall(r'`?(\w+)`?', part[part.index('(') + 1:part.rindex(')')])
+        elif upper.startswith(('UNIQUE', 'KEY', 'INDEX', 'FULLTEXT', 'CONSTRAINT', 'CHECK')):
+            fm = FK_RE.search(part)
+            if fm:
+                fk[fm.group(1)] = (fm.group(2), fm.group(3))
+        else:
+            cm = COL_RE.match(part)
+            if cm:
+                cols.append((cm.group(1), cm.group(2)))
+    schema[name] = {'cols': cols, 'pk': pk, 'fk': fk}
+
+
+def alter(stmt, schema):
+    m = re.search(r'ALTER\s+TABLE\s+`?(\w+)`?\s+(.*)', stmt, re.I | re.S)
+    if not m or m.group(1) not in schema:
+        return
+    table = schema[m.group(1)]
+    for part in split_top(m.group(2)):
+        part = part.strip()
+        upper = part.upper()
+        if upper.startswith('ADD') and not upper.startswith(('ADD KEY', 'ADD UNIQUE', 'ADD INDEX', 'ADD CONSTRAINT', 'ADD PRIMARY')):
+            cm = COL_RE.match(re.sub(r'^ADD\s+(COLUMN\s+)?', '', part, flags=re.I))
+            if cm and not any(c[0] == cm.group(1) for c in table['cols']):
+                table['cols'].append((cm.group(1), cm.group(2)))
+        elif upper.startswith('MODIFY'):
+            cm = COL_RE.match(re.sub(r'^MODIFY\s+(COLUMN\s+)?', '', part, flags=re.I))
+            if cm:
+                table['cols'] = [(c, cm.group(2)) if c == cm.group(1) else (c, t) for c, t in table['cols']]
+
+
+def pretty(ty):
+    return ty.replace('UNSIGNED', '').replace('  ', ' ').strip().lower()
+
+
+def render(schema, order):
+    out = [
+        '@startuml',
+        "' Generated by docs/architecture/tools/make-erd.py from database/sql/*.sql and",
+        "' database/sql/core/*.sql, in the order backend/db/migrate.js applies them.",
+        "' Regenerate after any migration: python3 docs/architecture/tools/make-erd.py",
+        'title HuntYourTrack - MySQL schema (31 tables)',
+        '',
+        'skinparam defaultFontName Helvetica',
+        'skinparam defaultFontSize 9',
+        'skinparam classFontSize 10',
+        'skinparam shadowing false',
+        'skinparam linetype polyline',
+        'skinparam nodesep 16',
+        'skinparam ranksep 28',
+        'hide circle',
+        'hide empty methods',
+        'skinparam entity {',
+        '  BackgroundColor #FFFFFF',
+        '  BorderColor #9AA3AE',
+        '  HeaderBackgroundColor #E8EEF7',
+        '}',
+        '',
+    ]
+    placed = {t for _, ts in GROUPS for t in ts}
+    missing = [t for t in order if t not in placed]
+    assert not missing, f'unplaced tables: {missing}'
+    for title, tables in GROUPS:
+        out.append(f'package "{title}" {{')
+        for t in tables:
+            pk, fk = set(schema[t]['pk']), schema[t]['fk']
+            out.append(f'  entity "{t}" as {t} {{')
+            for col, ty in schema[t]['cols']:
+                mark = '*' if col in pk else ('+' if col in fk else ' ')
+                out.append(f'    {mark} {col} : {pretty(ty)}')
+            out.append('  }')
+        out += ['}', '']
+    out.append("' one relation per foreign key")
+    seen = set()
+    for t in order:
+        for col, (parent, _) in schema[t]['fk'].items():
+            if (t, col) in seen:
+                continue
+            seen.add((t, col))
+            out.append(f'{t} }}o--|| {parent} : {col}')
+    out += ['', '@enduml']
+    return '\n'.join(out) + '\n'
+
+
+def main():
+    schema = parse({})
+    order = list(schema.keys())
+    if 'schema_migrations' in order:
+        order = [t for t in order if t != 'schema_migrations'] + ['schema_migrations']
+    text = render(schema, order)
+    if '--check' in sys.argv:
+        current = open(OUT, encoding='utf-8').read() if os.path.exists(OUT) else ''
+        if current != text:
+            print('erd.puml is stale: run python3 docs/architecture/tools/make-erd.py')
+            return 1
+        print(f'erd.puml matches {len(order)} tables')
+        return 0
+    open(OUT, 'w', encoding='utf-8').write(text)
+    print(f'wrote {OUT}: {len(order)} tables, {sum(len(v["fk"]) for v in schema.values())} foreign keys')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

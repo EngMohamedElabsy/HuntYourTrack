@@ -6,7 +6,7 @@
  *
  * Served from somewhere else (file:// or github.io): fall back to the one fixed origin
  * below. It is a Cloudflare quick tunnel: free, temporary, and dead once it is
- * reissued. RUN-LOCALLY.md explains how to run the backend yourself and point the page
+ * reissued. docs/run-locally.md explains how to run the backend yourself and point the page
  * at it without touching this file.
  */
 (function () {
