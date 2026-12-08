@@ -24,6 +24,7 @@ const {
   markGoneRows,
   loadKeywords,
   skillsFromText,
+  keywordForms,
   categoryLabel,
 } = require('../scripts/ingestion/ats-jobs-ingestion');
 const fs = require('node:fs');
@@ -229,6 +230,29 @@ test('makeRow keeps a long description whole and still blanks a stub', () => {
 test('a posting that names no skill gets no skills', () => {
   assert.deepStrictEqual(skillsFromText('We are a friendly team that answers the phone.'), []);
   assert.ok(skillsFromText('You will run Terraform and Kubernetes in production.').includes('Terraform'));
+});
+
+test('a plural in the posting matches a singular in the vocabulary, and the other way round', () => {
+  assert.deepStrictEqual(keywordForms('api'), ['api', 'apis']);
+  assert.deepStrictEqual(keywordForms('llms'), ['llms', 'llmses', 'llm']);
+  assert.deepStrictEqual(keywordForms('c++'), ['c++'], 'a term that does not end in a letter has no plural');
+
+  const skills = skillsFromText('You will design APIs, run evaluations on LLM output, and keep the backend healthy.');
+  assert.ok(skills.includes('APIs'), `APIs should match: ${skills.join(', ')}`);
+  assert.ok(skills.includes('LLMs'), `LLM should match the vocabulary's plural: ${skills.join(', ')}`);
+  assert.ok(skills.includes('Evaluations'));
+  assert.ok(skills.includes('Backend'));
+});
+
+test('the jobs list is read beside the shared vocabulary, and the shared file is not grown for jobs', () => {
+  const shared = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'database', 'nosql', 'ats_keywords.json'), 'utf-8'));
+  const sharedTerms = Object.values(shared).flat().map((term) => String(term).toLowerCase());
+  for (const jobsTerm of ['observability', 'data pipeline', 'backend', 'qc']) {
+    assert.ok(!sharedTerms.includes(jobsTerm), `${jobsTerm} belongs to the jobs list, not to the file CV scoring reads`);
+  }
+  const skills = skillsFromText('You will own observability and data pipelines for the platform.');
+  assert.ok(skills.includes('Observability'));
+  assert.ok(skills.includes('Data Pipelines'));
 });
 
 test('a multi-city location is kept whole and an unreasonable one is cut, never left to break the insert', () => {
