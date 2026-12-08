@@ -216,7 +216,9 @@
         if (logoSrc) {
             // The initials are always in the slot; a mark that loads covers them. A missing or
             // broken file therefore leaves initials, never an empty box.
-            return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" onerror="this.remove();" /></span>`;
+            // A wordmark carries the name inside the mark: give it a wide slot and let it
+            // stand alone, while a square mark keeps the name printed beside it.
+            return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" onload="this.parentElement.dataset.shape = (this.naturalWidth / Math.max(1, this.naturalHeight) >= 1.45) ? 'wide' : 'square';" onerror="this.parentElement.dataset.shape='square'; this.remove();" /></span>`;
         }
         return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
     }
@@ -952,10 +954,19 @@
                         </div>
                         <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
                         <div class="hyt-back-blocks">
+                            <div class="hyt-back-facts">
+                                ${isCourse && item.duration ? `<span class="hyt-back-fact"><em>Duration</em><b>${escapeHtml(item.duration)}</b></span>` : ''}
+                                ${isCourse && item.level ? `<span class="hyt-back-fact"><em>Level</em><b>${escapeHtml(item.level)}</b></span>` : ''}
+                                ${!isCourse && (item.term || item.termEn) ? `<span class="hyt-back-fact"><em>Term</em><b>${escapeHtml(item.term || item.termEn)}</b></span>` : ''}
+                                ${!isCourse && (item.location || item.locationEn) ? `<span class="hyt-back-fact"><em>Where</em><b>${escapeHtml(item.location || item.locationEn)}</b></span>` : ''}
+                                <span class="hyt-back-fact"><em>Dates</em><b>${(startDate || endDate) ? escapeHtml([startDate ? hytDateShort(startDate) : '', endDate ? hytDateShort(endDate) : ''].filter(Boolean).join(' \u2192 ')) : (isCourse ? 'Self-paced, no closing date' : 'No deadline posted')}</b></span>
+                                ${isCourse ? `<span class="hyt-back-fact"><em>Cost</em><b>${item.isFree ? (item.certificate ? 'Free, certificate included' : 'Free') : (item.certificate ? escapeHtml(item.certificate) : 'Paid')}</b></span>` : ''}
+                                ${langLabel ? `<span class="hyt-back-fact"><em>Language</em><b>${escapeHtml(langLabel)}</b></span>` : ''}
+                                <span class="hyt-back-fact"><em>Region</em><b>${escapeHtml(regionLabel)}</b></span>
+                            </div>
                             <div class="hyt-back-block">
                                 <strong>Who it's for</strong>
-                                <span class="hyt-back-chips">${String(audienceLabel).split(/[,&]/).map(x => x.trim()).filter(Boolean).map(x => `<span class="hyt-skill-chip">${escapeHtml(x)}</span>`).join('')}</span>
-                                <span class="hyt-back-note">Part of the <span class="hyt-back-track">${escapeHtml(trackLabel)}</span> track</span>
+                                <span class="hyt-back-chips">${String(audienceLabel).replace(/\s*\(\s*/g, ', ').replace(/\s*\)/g, '').replace(/\s*&\s*/g, ', ').replace(/\s*\/\s*/g, ', ').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4).map(x => `<span class="hyt-skill-chip">${escapeHtml(x)}</span>`).join('')}</span>
                             </div>
                             <div class="hyt-back-block">
                                 <strong>What you'll learn</strong>
@@ -964,13 +975,8 @@
                                 </ul>
                             </div>
                             <div class="hyt-back-block">
-                                <strong>How it works</strong>
-                                <span>${[regionLabel, langLabel,
-                                        isCourse
-                                            ? (item.isFree ? (item.certificate ? 'Free · certificate' : 'Free') : '')
-                                            : ((item.applyUrl || item.url || item.enrollmentUrl) ? 'Application link' : '')
-                                    ].filter(Boolean).map(escapeHtml).join(' · ')}</span>
-                                <span style="display:block;margin-top:0.2rem;font-size:0.75rem;opacity:0.8;">${escapeHtml(hytDateShort(startDate))} → ${escapeHtml(hytDateShort(endDate))}</span>
+                                <strong>Skills on this card</strong>
+                                <span class="hyt-back-chips">${skills.map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</span>
                             </div>
                         </div>
                         <div class="hyt-back-actions">
@@ -1005,6 +1011,19 @@
         if (front) front.inert = flipped;
         if (back) back.inert = !flipped;
     }
+    // Cached images never fire their inline onload, so the wide/skinny decision is made
+    // again here for anything that is already decoded when the card hits the page.
+    function syncLogoShapes(root) {
+        const scope = root && root.querySelectorAll ? root : document;
+        scope.querySelectorAll('.hyt-logo-box img').forEach((img) => {
+            const box = img.parentElement;
+            if (!box || box.dataset.shape) return;
+            const w = img.naturalWidth || 0;
+            const h = img.naturalHeight || 0;
+            if (w && h) box.dataset.shape = (w / h >= 1.45) ? 'wide' : 'square';
+        });
+    }
+
     function syncAllCardFaces() {
         document.querySelectorAll('.hyt-3d-card').forEach(syncCardFaces);
     }
@@ -1014,8 +1033,16 @@
         new MutationObserver(() => {
             if (queued) return;
             queued = true;
-            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); });
+            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); });
         }).observe(document.documentElement, { childList: true, subtree: true });
+    }
+
+    if (typeof window !== 'undefined') {
+        window.hytSyncLogoShapes = syncLogoShapes;
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => syncLogoShapes());
+        else syncLogoShapes();
+        window.addEventListener('load', () => syncLogoShapes());
+        setInterval(() => syncLogoShapes(), 1200);
     }
 
     let _dragBound = false;
