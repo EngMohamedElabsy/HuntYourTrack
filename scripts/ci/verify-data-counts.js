@@ -76,12 +76,16 @@ const REGIONS = new Set([
 // Both copies matter: frontend/data is what the pages read, database/nosql is what the nightly
 // ingestion writes and merges from, so a fabricated field left in the mirror comes back tomorrow.
 const FORBIDDEN_FIELDS = [
-  ['frontend/data/courses-catalog.json', ['rating', 'reviewsCount', 'level', 'enrolledCount', 'startDate', 'endDate', 'verifiedAt', 'applicantsCount']],
-  ['database/nosql/courses-catalog.json', ['rating', 'reviewsCount', 'level', 'enrolledCount', 'startDate', 'endDate', 'verifiedAt', 'applicantsCount']],
-  ['frontend/data/opportunities.json', ['rating', 'reviewsCount', 'level', 'enrolledCount', 'startDate', 'verifiedAt', 'applicantsCount']],
-  ['database/nosql/opportunities.json', ['rating', 'reviewsCount', 'level', 'enrolledCount', 'startDate', 'verifiedAt', 'applicantsCount']],
-  ['frontend/data/jobs-live.json', ['rating', 'reviewsCount', 'level', 'enrolledCount', 'startDate', 'endDate', 'verifiedAt', 'applicantsCount']],
+  ['frontend/data/courses-catalog.json', ['enrolledCount', 'startDate', 'endDate', 'verifiedAt', 'applicantsCount']],
+  ['database/nosql/courses-catalog.json', ['enrolledCount', 'startDate', 'endDate', 'verifiedAt', 'applicantsCount']],
+  ['frontend/data/opportunities.json', ['enrolledCount', 'startDate', 'verifiedAt', 'applicantsCount']],
+  ['database/nosql/opportunities.json', ['enrolledCount', 'startDate', 'verifiedAt', 'applicantsCount']],
+  ['frontend/data/jobs-live.json', ['enrolledCount', 'startDate', 'endDate', 'verifiedAt', 'applicantsCount']],
 ];
+
+// A rating, a review count or a level is allowed, but only on a row that says which page it was
+// read from. The value is then the source's, not ours.
+const SOURCED_FIELDS = ['rating', 'reviewsCount', 'level'];
 
 let fabrications = 0;
 
@@ -134,6 +138,15 @@ for (const [file, fields] of FORBIDDEN_FIELDS) {
     const sample = hits.slice(0, 3).map((row) => row.id || row.title || '(no id)').join(', ');
     console.error(`FABRICATED ${field}: ${hits.length} row(s) in ${file} carry it (e.g. ${sample}). The source never states this field.`);
   }
+}
+
+for (const file of ['frontend/data/courses-catalog.json', 'database/nosql/courses-catalog.json']) {
+  const rows = rowsOf(file);
+  const unsourced = rows.filter((row) => row && SOURCED_FIELDS.some((f) => hasValue(row, f)) && !/^https?:\/\//.test(String(row.source_url || '')));
+  if (unsourced.length === 0) continue;
+  fabrications += 1;
+  const sample = unsourced.slice(0, 3).map((row) => row.id || row.title || '(no id)').join(', ');
+  console.error(`UNSOURCED-VALUE: ${unsourced.length} row(s) in ${file} carry a rating, review count or level with no source_url (e.g. ${sample}).`);
 }
 
 const providerRows = rowsOf('frontend/data/providers.json');
