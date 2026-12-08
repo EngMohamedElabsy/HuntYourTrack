@@ -8,6 +8,7 @@
   <script src="../js/api-config.js"></script>
   <script src="../js/api-data.js"></script>
     <script src="../js/api.js"></script>
+    <script src="../js/server-mode.js"></script>
   <script src="../js/guard.js" data-allowed-roles="employer"></script>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/screens.css" />
@@ -1065,7 +1066,7 @@
         } catch (e) {}
       })();
 
-      document.getElementById('emp-post-form').addEventListener('submit', (e) => {
+      document.getElementById('emp-post-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const list = readPostings();
           const editId = document.getElementById('post-edit-id').value;
@@ -1085,6 +1086,39 @@
             submittedAt: new Date().toISOString(),
             approval: { status: 'pending', at: new Date().toISOString(), by: null }
           };
+          // Server mode: the posting is recorded on the server first, and it only
+          // appears on the board once an admin approves it there. If the server
+          // refuses, nothing is claimed as sent.
+          if (window.HYT_SERVER && window.HYT_SERVER.on()) {
+            const serverStatus = document.getElementById('emp-post-status');
+            if (editId) {
+              serverStatus.textContent = 'Editing a submitted posting is not part of the server flow yet. Revoke it in the admin queue and post a new one.';
+              serverStatus.style.color = '#dc2626';
+              return;
+            }
+            try {
+              const posted = await window.HYT_SERVER.opportunities.post({
+                title: payload.title,
+                kind: payload.kind,
+                faculty: payload.faculty,
+                location: payload.location,
+                deadline: payload.deadline,
+                url: payload.url,
+                description: payload.description,
+                org: payload.org,
+                seat: payload.seat
+              });
+              payload.id = posted.id;
+              payload.submittedAt = posted.submittedAt || payload.submittedAt;
+              payload.approval = posted.approval || payload.approval;
+              payload.source = 'server';
+            } catch (err) {
+              serverStatus.textContent = 'Not sent: ' + String((err && err.message) || err);
+              serverStatus.style.color = '#dc2626';
+              return;
+            }
+          }
+
           if (editId) {
             const idx = list.findIndex((p) => p.id === editId);
             if (idx !== -1) list[idx] = { ...list[idx], ...payload };
