@@ -248,6 +248,7 @@ function datasetOpportunity(row, skills = []) {
 const JOB_ORDER = [
   'title', 'company', 'location', 'employment_type', 'salary_range', 'posted_date',
   'description', 'skills', 'apply_url', 'source', 'country', 'remote', 'landed_url', 'verification',
+  'description_shard', 'stale', 'stale_since',
 ];
 
 function datasetJob(row, skills = []) {
@@ -267,6 +268,13 @@ function datasetJob(row, skills = []) {
     landed_url: text(row.landed_url),
     verification: text(row.verification),
   };
+  // the shard pointer and the stale mark are published only by the rows that have them: a
+  // posting with no shard and an open posting say nothing, and a null there would be a claim
+  if (row.description_shard) values.description_shard = text(row.description_shard);
+  if (row.stale) {
+    values.stale = true;
+    if (row.stale_since) values.stale_since = dateOnly(row.stale_since);
+  }
   return ordered(row, values, JOB_ORDER);
 }
 
