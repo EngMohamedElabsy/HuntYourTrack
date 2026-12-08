@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const https = require('https');
+const { stripPlatformAnnouncements } = require('./platform-announcements');
 
 const { getMongoDb } = require('../../backend/config/db');
 
@@ -23,6 +24,45 @@ const FRONTEND_CATALOG_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'courses-c
 const REGISTRY_CATALOG_FILE = path.join(ROOT_DIR, 'database', 'registry', 'courses-catalog.json');
 const OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'opportunities.json');
 const FRONTEND_OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'opportunities.json');
+const RUN_STATS_FILE = path.join(ROOT_DIR, 'database', 'registry', 'ingestion-run.json');
+
+// What each source returned, what we kept, and why we dropped the rest.
+// scripts/ci/run-report.js reads this file; without it a run can only say "done".
+// A dropped record is a fact about the source, so it is counted where it is dropped, not
+// reconstructed afterwards from what survived.
+const RUN_STATS = {
+    startedAt: new Date().toISOString(),
+    finishedAt: '',
+    sources: {},
+    groups: {}
+};
+
+function statSource(name) {
+    if (!RUN_STATS.sources[name]) {
+        RUN_STATS.sources[name] = { requested: 0, fetched: 0, accepted: 0, rejected: {}, error: '' };
+    }
+    return RUN_STATS.sources[name];
+}
+
+function countReject(name, reason) {
+    const stat = statSource(name);
+    stat.rejected[reason] = (stat.rejected[reason] || 0) + 1;
+}
+
+function recordError(name, message) {
+    const stat = statSource(name);
+    if (!stat.error) stat.error = String(message || 'unknown error');
+}
+
+function writeRunStats() {
+    RUN_STATS.finishedAt = new Date().toISOString();
+    try {
+        fs.mkdirSync(path.dirname(RUN_STATS_FILE), { recursive: true });
+        fs.writeFileSync(RUN_STATS_FILE, `${JSON.stringify(RUN_STATS, null, 1)}\n`, 'utf-8');
+    } catch (err) {
+        console.warn(`[stats] could not write ${RUN_STATS_FILE}: ${err.message}`);
+    }
+}
 
 // A nightly fetch is not the catalogue. This pipeline used to write only what it managed to fetch in
 // that run straight over the committed files, so a thin night replaced 8,805 courses with the 1,976 it
@@ -480,14 +520,17 @@ function inferSkills(title, description, track) {
 async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
     const courses = [];
     const partnerLogoMap = new Map();
+    const stat = statSource('coursera');
     let start = 0;
     let page = 0;
 
     while (maxPages === 0 || page < maxPages) {
         const apiUrl = `https://api.coursera.org/api/courses.v1?start=${start}&limit=${pageSize}&includes=partnerIds&fields=name,slug,description,photoUrl,workload,certificates,domainTypes,partnerIds,primaryLanguages`;
+        stat.requested += 1;
         const res = await fetchUrl(apiUrl);
         if (res.status !== 200 || !res.body) {
             console.warn(`[Coursera API] Stopped at start=${start} (HTTP ${res.status})`);
+            recordError('coursera', `HTTP ${res.status}${res.error ? ` ${res.error}` : ''} at start=${start}`);
             break;
         }
 
@@ -495,6 +538,7 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
         try {
             payload = JSON.parse(res.body);
         } catch {
+            recordError('coursera', `unparseable JSON at start=${start}`);
             break;
         }
 
@@ -508,17 +552,18 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
         }
 
         const elements = payload.elements || [];
+        stat.fetched += elements.length;
         if (elements.length === 0) break;
 
         for (const item of elements) {
-            if (!item.slug || !item.name || !item.photoUrl) continue;
-            if (/[\u0600-\u06FF]/.test(item.name) || /[\u0600-\u06FF]/.test(item.description || '')) continue;
+            if (!item.slug || !item.name || !item.photoUrl) { countReject('coursera', 'missing slug, name or photo'); continue; }
+            if (/[\u0600-\u06FF]/.test(item.name) || /[\u0600-\u06FF]/.test(item.description || '')) { countReject('coursera', 'non-Latin title or description'); continue; }
             const partnerNames = (item.partnerIds || [])
                 .map(id => partnerMap.get(String(id)))
                 .filter(Boolean);
             // A course attributed to a partner that does not exist is worse than a course we do not
             // list, so a row with no partner is skipped rather than given a made-up one.
-            if (partnerNames.length === 0) continue;
+            if (partnerNames.length === 0) { countReject('coursera', 'no resolvable partner'); continue; }
             const provider = partnerNames.join(' & ');
             const { faculty, track } = mapDomainToFacultyAndTrack(item.domainTypes, item.name, item.description);
             const primaryLangs = Array.isArray(item.primaryLanguages) ? item.primaryLanguages : [];
@@ -547,8 +592,9 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
                 enrollmentUrl: `https://www.coursera.org/learn/${item.slug}`,
                 thumbnail: item.photoUrl,
                 skills: inferSkills(item.name, item.description || '', track),
-                description: (item.description || '').replace(/\s+/g, ' ').trim()
+                description: stripPlatformAnnouncements(item.description || '')
             });
+            stat.accepted += 1;
         }
 
         page++;
@@ -563,9 +609,12 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
 
 async function verifyCanonicalOpenCourses() {
     const verified = [];
+    const stat = statSource('canonical-open-courses');
     for (const course of CANONICAL_OPEN_COURSES) {
+        stat.requested += 1;
         const res = await fetchUrl(course.enrollmentUrl);
         if (res.status === 200 && !isSoft404(res.body, res.finalUrl)) {
+            stat.fetched += 1;
             let ogImage = extractOgImage(res.body, res.finalUrl);
             if ((!ogImage || ogImage.includes('unsplash.com')) && course.localFallbackThumbnail) {
                 ogImage = course.localFallbackThumbnail;
@@ -580,11 +629,14 @@ async function verifyCanonicalOpenCourses() {
                     enrollmentUrl: res.finalUrl || course.enrollmentUrl,
                     thumbnail: ogImage
                 });
+                stat.accepted += 1;
                 console.log(`[Verified Open Course] HTTP 200 | ${course.id} | og:image=${ogImage}`);
             } else {
+                countReject('canonical-open-courses', 'no non-stock og:image');
                 console.warn(`[Skipped Open Course] Missing non-stock og:image for ${course.enrollmentUrl}`);
             }
         } else {
+            countReject('canonical-open-courses', res.status === 200 ? 'soft-404' : `HTTP ${res.status}`);
             console.warn(`[Skipped Open Course] HTTP ${res.status} or Soft-404 for ${course.enrollmentUrl}`);
         }
         await sleep(150);
@@ -786,21 +838,27 @@ async function ingestLiveBoardInternships(maxItems = 55) {
     const seenImages = new Set();
     const companyCounts = new Map();
 
-    async function tryPushBoardJob({ id, title, company, url, location, description, tags, remote, fallbackLogo, employmentType }) {
-        if (!url || seenUrls.has(url) || collected.length >= maxItems) return;
+    async function tryPushBoardJob({ source, id, title, company, url, location, description, tags, remote, fallbackLogo, employmentType }) {
+        const stat = statSource(source || 'live-board');
+        const drop = (reason) => { countReject(source || 'live-board', reason); };
+        if (!url || seenUrls.has(url) || collected.length >= maxItems) { drop(!url ? 'no url' : (seenUrls.has(url) ? 'url already seen' : 'run cap reached')); return; }
         // No company name means we would have to invent one, and the name is what the card leads
         // with. Skip the posting instead.
-        if (!company || !String(company).trim()) return;
-        if (/[\u0600-\u06FF]/.test(title || '')) return;
-        if (!isGenuineInternshipTitle(title)) return;
+        if (!company || !String(company).trim()) { drop('no company name'); return; }
+        if (/[\u0600-\u06FF]/.test(title || '')) { drop('non-Latin title'); return; }
+        if (!isGenuineInternshipTitle(title)) { drop('title is not an internship'); return; }
 
         const cleanTitleKey = String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
         const cleanCompanyKey = String(company || 'partner').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-        if (seenTitles.has(cleanTitleKey)) return;
-        if ((companyCounts.get(cleanCompanyKey) || 0) >= 2) return;
+        if (seenTitles.has(cleanTitleKey)) { drop('title already collected'); return; }
+        if ((companyCounts.get(cleanCompanyKey) || 0) >= 2) { drop('company cap of two reached'); return; }
 
         const pageRes = await fetchUrl(url);
-        if (pageRes.status !== 200 || isSoft404(pageRes.body, pageRes.finalUrl)) return;
+        if (pageRes.status !== 200 || isSoft404(pageRes.body, pageRes.finalUrl)) {
+            drop(pageRes.status !== 200 ? `apply page HTTP ${pageRes.status}` : 'apply page is a soft 404');
+            return;
+        }
+        stat.fetched += 1;
         let ogImage = extractOgImage(pageRes.body, pageRes.finalUrl);
         if ((!ogImage || ogImage.includes('unsplash.com') || seenImages.has(ogImage)) && fallbackLogo && !fallbackLogo.includes('unsplash.com')) {
             ogImage = fallbackLogo;
@@ -811,16 +869,16 @@ async function ingestLiveBoardInternships(maxItems = 55) {
                 if (host) ogImage = `https://www.google.com/s2/favicons?domain=${host}&sz=128`;
             } catch {}
         }
-        if (!ogImage || ogImage.includes('unsplash.com')) return;
+        if (!ogImage || ogImage.includes('unsplash.com')) { drop('no image and no favicon'); return; }
 
         seenUrls.add(url);
         seenTitles.add(cleanTitleKey);
         seenImages.add(ogImage);
         companyCounts.set(cleanCompanyKey, (companyCounts.get(cleanCompanyKey) || 0) + 1);
+        stat.accepted += 1;
 
         const { faculty, track } = mapDomainToFacultyAndTrack([], title, description || '');
         const region = regionForProvider(company);
-        // Remotive states no language for a posting, so the record carries none.
         const language = '';
 
         collected.push({
@@ -853,18 +911,28 @@ async function ingestLiveBoardInternships(maxItems = 55) {
     // 1. The Muse Public Internships API (level=Internship)
     for (let page = 1; page <= 2 && collected.length < maxItems; page++) {
         try {
+            const stat = statSource('muse');
+            stat.requested += 1;
             const res = await fetchUrl(`https://www.themuse.com/api/public/jobs?level=Internship&page=${page}`);
             if (res.status === 200 && res.body) {
-                const payload = JSON.parse(res.body);
+                let payload;
+                try {
+                    payload = JSON.parse(res.body);
+                } catch (err) {
+                    recordError('muse', 'answered with something that is not JSON');
+                    continue;
+                }
                 const jobs = Array.isArray(payload.results) ? payload.results : [];
+                stat.fetched += jobs.length;
                 for (const job of jobs) {
                     if (collected.length >= maxItems) break;
                     const loc = (job.locations || []).map(l => l.name).join(', ');
                     const cats = (job.categories || []).map(c => c.name);
                     const museCompany = job.company && job.company.name;
                     // Skip rather than invent a title, a company or a location.
-                    if (!job.name || !museCompany || !loc) continue;
+                    if (!job.name || !museCompany || !loc) { countReject('muse', 'missing title, company or location'); continue; }
                     await tryPushBoardJob({
+                        source: 'muse',
                         id: `opp-muse-${job.id}`,
                         title: job.name,
                         company: museCompany,
@@ -875,8 +943,11 @@ async function ingestLiveBoardInternships(maxItems = 55) {
                         remote: loc.toLowerCase().includes('flexible') || loc.toLowerCase().includes('remote')
                     });
                 }
+            } else {
+                recordError('muse', `HTTP ${res.status}`);
             }
         } catch (err) {
+            recordError('muse', err.message);
             console.warn(`[Internship Board] The Muse page ${page} warning: ${err.message}`);
         }
     }
@@ -884,17 +955,31 @@ async function ingestLiveBoardInternships(maxItems = 55) {
     // 2. Arbeitnow Public API (pages 1-3)
     for (let page = 1; page <= 3 && collected.length < maxItems; page++) {
         try {
+            const stat = statSource('arbeitnow');
+            stat.requested += 1;
             const res = await fetchUrl(`https://www.arbeitnow.com/api/job-board-api?page=${page}`);
             if (res.status === 200 && res.body) {
-                const payload = JSON.parse(res.body);
+                let payload;
+                try {
+                    payload = JSON.parse(res.body);
+                } catch (err) {
+                    recordError('arbeitnow', 'answered with something that is not JSON');
+                    continue;
+                }
                 const jobs = Array.isArray(payload.data) ? payload.data : [];
+                stat.fetched += jobs.length;
                 const filtered = jobs.filter(j => {
                     const hay = `${j.title || ''} ${(j.tags || []).join(' ')}`.toLowerCase();
                     return /\b(intern|internship|trainee|working student|junior|graduate|apprentice)\b/.test(hay);
                 });
+                const notInternships = jobs.length - filtered.length;
+                if (notInternships > 0) {
+                    stat.rejected['title and tags are not an internship'] = (stat.rejected['title and tags are not an internship'] || 0) + notInternships;
+                }
                 for (const job of filtered) {
                     if (collected.length >= maxItems) break;
                     await tryPushBoardJob({
+                        source: 'arbeitnow',
                         id: `opp-board-${toKebabCase(job.slug).slice(0, 32)}`,
                         title: job.title,
                         company: job.company_name,
@@ -908,69 +993,55 @@ async function ingestLiveBoardInternships(maxItems = 55) {
                 }
             }
         } catch (err) {
+            recordError('arbeitnow', err.message);
             console.warn(`[Internship Board] Arbeitnow page ${page} warning: ${err.message}`);
         }
     }
 
-    // 3. Remotive Public Remote Jobs API
-    if (collected.length < maxItems) {
-        try {
-            const res = await fetchUrl('https://remotive.com/api/remote-jobs?limit=100');
-            if (res.status === 200 && res.body) {
-                const payload = JSON.parse(res.body);
-                const jobs = Array.isArray(payload.jobs) ? payload.jobs : [];
-                const filtered = jobs.filter(j => {
-                    const hay = `${j.title || ''} ${j.category || ''}`.toLowerCase();
-                    return /\b(intern|internship|junior|trainee|graduate|associate|entry)\b/.test(hay);
-                });
-                for (const job of filtered) {
-                    if (collected.length >= maxItems) break;
-                    await tryPushBoardJob({
-                        id: `opp-remotive-${job.id}`,
-                        title: job.title,
-                        company: job.company_name,
-                        url: job.url,
-                        location: job.candidate_required_location || '',
-                        description: job.description,
-                        tags: [job.category, ...(Array.isArray(job.tags) ? job.tags : [])].filter(Boolean),
-                        remote: true,
-                        fallbackLogo: job.company_logo,
-                        employmentType: job.job_type || ''
-                    });
-                }
-            }
-        } catch (err) {
-            console.warn(`[Internship Board] Remotive warning: ${err.message}`);
-        }
-    }
-
-    // 4. Greenhouse Public Job Boards (verified HTTP 200 internships & early career)
+    // 3. Greenhouse Public Job Boards (verified HTTP 200 internships & early career)
     const greenhouseBoards = ['coursera', 'figma', 'databricks', 'cloudflare', 'gitlab', 'twilio', 'stripe'];
     for (const board of greenhouseBoards) {
         if (collected.length >= maxItems) break;
         try {
-            const res = await fetchUrl(`https://boards-api.greenhouse.io/v1/boards/${board}/jobs`);
+            const stat = statSource('greenhouse-internships');
+            stat.requested += 1;
+            // content=true is what makes the feed state the posting's own text. Without it the
+            // description had to be written by us, and the sentence we wrote is not the posting.
+            const res = await fetchUrl(`https://boards-api.greenhouse.io/v1/boards/${board}/jobs?content=true`);
             if (res.status === 200 && res.body) {
-                const payload = JSON.parse(res.body);
+                let payload;
+                try {
+                    payload = JSON.parse(res.body);
+                } catch (err) {
+                    recordError('greenhouse-internships', 'answered with something that is not JSON');
+                    continue;
+                }
                 const jobs = Array.isArray(payload.jobs) ? payload.jobs : [];
+                stat.fetched += jobs.length;
                 const filtered = jobs.filter(j => /\b(intern|internship|university|graduate|early career|apprentice)\b/i.test(j.title || '')).slice(0, 6);
+                const skipped = jobs.filter(j => !/\b(intern|internship|university|graduate|early career|apprentice)\b/i.test(j.title || '')).length;
+                if (skipped > 0) stat.rejected['title is not an internship'] = (stat.rejected['title is not an internship'] || 0) + skipped;
                 for (const job of filtered) {
                     if (collected.length >= maxItems) break;
                     const companyName = board.charAt(0).toUpperCase() + board.slice(1);
                     await tryPushBoardJob({
+                        source: 'greenhouse-internships',
                         id: `opp-gh-${board}-${job.id}`,
                         title: job.title,
                         company: companyName,
                         url: job.absolute_url,
                         location: (job.location && job.location.name) || 'Global / Remote',
-                        description: `${companyName} university internship / early-career opening (${(job.location && job.location.name) || 'Global'}).`,
+                        description: job.content || '',
                         tags: [companyName, 'Internship', 'Early Career'],
                         remote: ((job.location && job.location.name) || '').toLowerCase().includes('remote'),
                         fallbackLogo: `https://www.google.com/s2/favicons?domain=${board}.com&sz=128`
                     });
                 }
+            } else {
+                recordError('greenhouse-internships', `${board}: HTTP ${res.status}`);
             }
         } catch (err) {
+            recordError('greenhouse-internships', err.message);
             console.warn(`[Internship Board] Greenhouse ${board} warning: ${err.message}`);
         }
     }
@@ -981,10 +1052,13 @@ async function ingestLiveBoardInternships(maxItems = 55) {
 async function verifyAndPruneOpportunities() {
     const now = Date.now();
     const verified = [];
+    const seedStat = statSource('seed-internships');
     for (const opp of VERIFIED_INTERNSHIP_SOURCES) {
-        if (opp.deadline && new Date(`${opp.deadline}T23:59:59`).getTime() < now) continue;
+        seedStat.requested += 1;
+        if (opp.deadline && new Date(`${opp.deadline}T23:59:59`).getTime() < now) { countReject('seed-internships', 'deadline passed'); continue; }
         const res = await fetchUrl(opp.applyUrl);
         if (res.status === 200 && !isSoft404(res.body, res.finalUrl)) {
+            seedStat.fetched += 1;
             let ogImage = extractOgImage(res.body, res.finalUrl);
             if ((!ogImage || ogImage.includes('unsplash.com')) && opp.localFallbackThumbnail) {
                 ogImage = opp.localFallbackThumbnail;
@@ -1001,9 +1075,13 @@ async function verifyAndPruneOpportunities() {
                     imageUrl: ogImage,
                     thumbnail: ogImage
                 });
+                seedStat.accepted += 1;
                 console.log(`[Verified Internship] HTTP 200 | ${opp.id} | og:image=${ogImage.slice(0, 75)}`);
+            } else {
+                countReject('seed-internships', 'no non-stock og:image');
             }
         } else {
+            countReject('seed-internships', res.status === 200 ? 'soft-404' : `HTTP ${res.status}`);
             console.warn(`[Skipped Internship] HTTP ${res.status} or Soft-404 for ${opp.applyUrl}`);
         }
         await sleep(150);
@@ -1081,6 +1159,7 @@ async function fetchMissingOfficialLogos(items, partnerLogoMap = new Map()) {
     const existingFiles = fs.readdirSync(LOGOS_DIR).map(f => f.toLowerCase());
     const downloaded = [];
     const seenProviders = new Set();
+    const stat = statSource('logos');
 
     for (const item of items) {
         const rawProvider = (item.provider || item.orgName || '').split('&')[0].trim();
@@ -1092,6 +1171,7 @@ async function fetchMissingOfficialLogos(items, partnerLogoMap = new Map()) {
         const firstToken = slug.split('-').find(t => t.length >= 3 && !['the', 'university', 'institute', 'college', 'academy'].includes(t)) || slug.split('-')[0];
         const alreadyExists = existingFiles.some(f => f.includes(slug) || (firstToken && firstToken.length >= 4 && f.includes(firstToken)));
         if (alreadyExists) continue;
+        stat.requested += 1;
 
         const candidates = [];
         if (partnerLogoMap.has(rawProvider)) candidates.push(partnerLogoMap.get(rawProvider));
@@ -1116,6 +1196,7 @@ async function fetchMissingOfficialLogos(items, partnerLogoMap = new Map()) {
                     const h = imgRes.buffer.readUInt32BE(20);
                     if (w < 32 || h < 32) {
                         console.warn(`[Logo Fetcher] Skipped tiny/generic ${w}x${h} PNG for ${rawProvider}`);
+                        countReject('logos', 'tiny or generic image');
                         continue;
                     }
                 }
@@ -1125,6 +1206,7 @@ async function fetchMissingOfficialLogos(items, partnerLogoMap = new Map()) {
                     fs.writeFileSync(targetPath, imgRes.buffer);
                     existingFiles.push(filename.toLowerCase());
                     downloaded.push(filename);
+                    stat.accepted += 1;
                     console.log(`[Logo Fetcher] Saved official logo: frontend/assets/logos/${filename}`);
                 }
                 break;
@@ -1218,6 +1300,11 @@ async function runIngestionPipeline(options = {}) {
     }
 
     console.log('--- [Multi-Provider Ingestion Pipeline] Completed successfully ---');
+    RUN_STATS.groups = {
+        courses: { fetched: merged.length, kept: merged.length },
+        opportunities: { verified: oppStats.kept, keptAfterMerge: oppStats.kept }
+    };
+    writeRunStats();
     return { coursesCount: merged.length, ...oppStats };
 }
 
@@ -1242,6 +1329,7 @@ if (require.main === module) {
             .then(() => process.exit(0))
             .catch((err) => {
                 console.error(err);
+                writeRunStats();
                 process.exit(1);
             });
     }
