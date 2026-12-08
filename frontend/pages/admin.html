@@ -349,6 +349,23 @@
                 <div id="admin-connector-pagination" class="hyt-pagination-bar"></div>
             </div>
 
+            <div class="panel-card" id="admin-catalog-subpanel-system-health" style="margin-top:1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
+                    <div>
+                        <h3 style="margin:0;">System health</h3>
+                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">Measured by the server on every read: a real query against MySQL with its table count and latency, a ping and document count against MongoDB, the API process itself, the last ingestion run with its timestamp and row count, the connector count, and the last verification run with its ok/mismatch split. A component that cannot be reached says so, with the error it produced.</p>
+                    </div>
+                    <span style="display:flex;align-items:center;gap:0.5rem;">
+                        <span id="admin-health-read" class="text-muted" style="font-size:0.8rem;">not read yet</span>
+                        <button type="button" class="btn btn-secondary btn-sm" id="admin-health-refresh">Check now</button>
+                    </span>
+                </div>
+                <!-- every value below comes from GET /health/report for this read; nothing is typed in or defaulted -->
+                <div id="admin-system-health" aria-live="polite">
+                    <div class="hyt-sync-msg">Asking the server…</div>
+                </div>
+            </div>
+
             <div class="panel-card" id="admin-catalog-subpanel-health" style="margin-top:1rem;">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
                     <div>
@@ -1196,7 +1213,7 @@
 
         // one catalog-and-providers page: both blocks and the sync health sit together, nothing hides
         function switchAdminCatalogSubtab() {
-            ['admin-catalog-subpanel-items', 'admin-catalog-subpanel-providers', 'admin-catalog-subpanel-connectors', 'admin-catalog-subpanel-health'].forEach((id) => {
+            ['admin-catalog-subpanel-items', 'admin-catalog-subpanel-providers', 'admin-catalog-subpanel-connectors', 'admin-catalog-subpanel-system-health', 'admin-catalog-subpanel-health'].forEach((id) => {
                 const el = document.getElementById(id);
                 if (el) el.style.display = 'block';
             });
@@ -2236,6 +2253,7 @@
     })();
     </script>
   <script src="../js/admin-stats-live.js"></script>
+  <script src="../js/admin-health-report.js"></script>
   <script src="../js/admin-health.js"></script>
   <script src="../js/admin-services.js"></script>
     <script src="../js/mobile-nav.js"></script>

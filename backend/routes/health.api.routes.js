@@ -3,6 +3,7 @@ const express = require('express');
 const { asyncHandler } = require('../lib/http');
 const mysqlDb = require('../db/mysql');
 const mongo = require('../db/mongo');
+const { buildHealthReport } = require('../lib/health-report');
 
 const router = express.Router();
 
@@ -37,6 +38,28 @@ async function buildHealth() {
 router.get('/health', asyncHandler(async (req, res) => {
   const health = await buildHealth();
   res.status(health.status === 'ok' ? 200 : 503).json(health);
+}));
+
+// Measured health for the admin dashboard: every component answers with a value that
+// came out of a probe run for this request, or reports down with the error it produced.
+// Public on purpose - a database-backed guard would be unavailable exactly when MySQL is,
+// which is the moment this endpoint has to answer.
+router.get('/health/report', asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store, max-age=0');
+  try {
+    const report = await buildHealthReport();
+    res.status(200).json(report);
+  } catch (err) {
+    // the report itself could not be built to its own standard; say that, invent nothing
+    res.status(500).json({
+      service: 'HuntYourTrack API',
+      generatedAt: new Date().toISOString(),
+      status: 'down',
+      error: err.message,
+      problems: err.problems || null,
+      components: [],
+    });
+  }
 }));
 
 // Public totals: the numbers a public page is allowed to print, computed from the
