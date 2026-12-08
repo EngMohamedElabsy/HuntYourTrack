@@ -201,6 +201,8 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US164 | the scrolling providers strip fades its last 48px at both edges instead of slicing a card in half, so the row reads as continuing past the frame rather than as a clipped name | `fix/us164-strip-fade` | 2026-12-08 19:52 |
 | US165 | the providers strip fade lands on the selector that actually wins: .hyt-provider-strip .hyt-provider-marquee carried mask-image:none with higher specificity, so the fade added in US164 never painted | `fix/us165-strip-fade-cascade` | 2026-12-08 19:56 |
 | US166 | the providers strip has one owner: the fade lives only in .hyt-provider-strip .hyt-provider-marquee, the rule that wins the cascade, and the duplicate fade on the bare .hyt-provider-marquee is gone, so there is one implementation of the strip and one place its edges are decided | `fix/us166-strip-one-owner` | 2026-12-08 20:02 |
+| US167 | 46 Coursera rows whose page answers 404 are gone from all three catalogue copies, 161 rows Coursera serves as /projects/ now carry the type Guided Project and read as a project in the card action, the details badge and the call to action, the home subtitle prints the course figure with the guided projects named beside it, and counts.json gains guidedProjects so the site prints both numbers without arithmetic | `data/linkcheck` | 2026-12-08 19:39 |
+| US168 | the data guard fails on a course link the committed linkcheck file recorded as 404, on a row the file saw redirect to /projects/ that still calls itself a course, on any type it cannot source, and on a counts.json that disagrees with the rows actually typed Guided Project | `guard/course-links` | 2026-12-08 19:40 |
 
 
 ## How it is served
