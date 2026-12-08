@@ -120,6 +120,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US92 | Map and globe draw on demand with batched dots and cached screen positions, both pause off screen, search is debounced, and the page prints one course total | `feat/us92-smoothness` | 2026-12-08 14:02 |
 | US93 | Course row becomes a scroll-snap track with desktop arrows, map points open at thumb size, search lands on the node while typing, and the chips print 16 fields with no sub-track number | `feat/us93-fields-and-mobile` | 2026-12-08 14:09 |
 | US94 | One country table prints every place as a country name across the map panel, card, chip and job rows, and a card with no cover takes its height from its own base instead of holding an empty band | `feat/us94-places-and-covers` | 2026-12-08 14:55 |
+| US95 | Every opportunity filter option is built from the rows it filters, so Type, Discipline and Region each return what their counts promise, the 5 training records have a home and a card says Training | `feat/us95-opportunity-filters` | 2026-12-08 15:14 |
 
 ## How it is served
 
