@@ -165,10 +165,17 @@ function checkManualDoc(input) {
             failures.push(`MANUAL-URL ${label}: the row carries no http(s) url`);
         }
         const status = linkStatus(row);
+        // A site can refuse this tool and still serve a person. Such a row is accepted only when it
+        // carries the hand check in writing - who checked, when, and what answered - and the note is
+        // what the guard reads. Without that note, a status that is not 2xx/3xx fails as before.
+        const handChecked = String((row.manual && row.manual.handChecked) || '').trim();
+        const noteIsHandCheck = /^hand checked/i.test(String((row.verification && row.verification.note) || ''));
         if (!Number.isFinite(status)) {
             failures.push(`MANUAL-URL-CHECK ${label}: the row records no HTTP status for its link, so nothing shows the url resolved`);
-        } else if (status < 200 || status >= 400) {
+        } else if ((status < 200 || status >= 400) && !(handChecked && noteIsHandCheck)) {
             failures.push(`MANUAL-URL-CHECK ${label}: the recorded link check is HTTP ${status}`);
+        } else if ((status < 200 || status >= 400) && handChecked.length < 20) {
+            failures.push(`MANUAL-URL-CHECK ${label}: a hand check has to say what answered, not just that it was checked`);
         }
 
         // A field the source never stated must stay empty, exactly as in the catalogue.
@@ -204,8 +211,11 @@ function checkManualDoc(input) {
             seenIds.set(id, true);
         }
         if (url) {
-            if (seenUrls.has(url)) failures.push(`MANUAL-DUPLICATE ${url}: the url appears twice in manual-postings.json`);
-            seenUrls.set(url, true);
+            // A row's identity is the provider plus its title, not its link. A provider that
+            // publishes four courses on one category page gives four cards one link, and that is
+            // not a duplicate; two rows with the same id are.
+            if (seenUrls.has(url) && seenUrls.get(url) === id) failures.push(`MANUAL-DUPLICATE ${url}: the url appears twice for the same row`);
+            seenUrls.set(url, id || true);
         }
     }
 
@@ -237,7 +247,11 @@ function checkManualDoc(input) {
         if (id && collectedIds.has(id)) {
             failures.push(`MANUAL-COLLISION ${id}: the same id is already in a collected file`);
         }
-        if (url && collectedUrls.has(url)) {
+        // A posting's own URL is the posting; a provider's website is the provider. A collected
+        // opportunity that points at creativa.gov.eg does not make a provider row for Creativa a
+        // duplicate posting, so the posting-URL rule is about postings. Providers are covered by
+        // the registry name and host checks below, which is where a provider can actually collide.
+        if (url && row.kind !== 'provider' && collectedUrls.has(url)) {
             failures.push(`MANUAL-COLLISION ${url}: already collected in ${collectedUrls.get(url)}. A manual copy would double the posting and move a count the collector owns.`);
         }
         if (row.kind === 'provider') {

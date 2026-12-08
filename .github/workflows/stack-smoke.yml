@@ -49,9 +49,6 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Compose file is valid
-        run: docker compose config --quiet
-
       - name: Write .env for the stack
         # The compose file refuses to start without these. Every value is
         # throwaway: it only ever exists inside this job's containers.
@@ -69,6 +66,9 @@ jobs:
           ALLOWED_ORIGINS=http://localhost:3000
           HYT_SEED_ON_BOOT=first
           ENV
+
+      - name: Compose file is valid
+        run: docker compose config --quiet
 
       - name: Build and start, waiting for every healthcheck
         run: docker compose up -d --build --wait --wait-timeout 420
