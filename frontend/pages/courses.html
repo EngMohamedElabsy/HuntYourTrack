@@ -257,8 +257,8 @@
             const startTo = (document.getElementById('filter-start-to') || {}).value || '';
 
             let list = store.getAllCourses().filter(c => {
-                if (discipline !== 'all' && (c.faculty || '') !== discipline) return false;
-                if (subtrack !== 'all' && (c.track || '') !== subtrack) return false;
+                if (discipline !== 'all' && (c.faculty || '__none') !== discipline) return false;
+                if (subtrack !== 'all' && (c.track || '__none') !== subtrack) return false;
                 if (region !== 'all' && regionName(c.region) !== region) return false;
                 if (language !== 'all' && (c.language || 'English') !== language) return false;
                 if (level !== 'all' && (c.level || '').toLowerCase() !== level.toLowerCase()) return false;
@@ -297,16 +297,16 @@
             if (countEl) {
                 const fmtN = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
                 const pool = window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses() : [];
+                // the same pool the filters read: the catalogue plus its Arabic localisations
                 const nLocal = pool.filter(c => c && c.compact === true).length;
-                const nCourses = pool.length - nLocal;
-                countEl.textContent = `Showing ${total === 0 ? 0 : fmtN(start + 1)}-${fmtN(Math.min(start + slice.length, total))} of ${fmtN(total)} courses`;
+                const nBase = pool.length - nLocal;
+                countEl.textContent = `Showing ${total === 0 ? 0 : fmtN(start + 1)}-${fmtN(Math.min(start + slice.length, total))} of ${fmtN(total)} records`;
                 const noteEl = document.getElementById('courses-count-note');
                 if (noteEl) {
-                    // One public number. The base catalogue size is an internal split and is
-                    // never printed: it invites "so how many do you really have?".
+                    // the admin page's framing, so 10,562 is never called a number of courses
                     noteEl.textContent = nLocal
-                        ? `${fmtN(pool.length)} courses in total, including ${fmtN(nLocal)} Arabic-language editions.`
-                        : '';
+                        ? `${fmtN(nBase)} courses in the catalogue · ${fmtN(pool.length)} records with the Arabic catalogue (${fmtN(nLocal)} localisations).`
+                        : `${fmtN(nBase)} courses in the catalogue.`;
                 }
             }
 
@@ -370,30 +370,36 @@
                 // a value the data holds must always be reachable through its own filter.
                 (function hydrateFacetSelects() {
                     const all = window.HYT_CATALOG.getAllCourses();
-                    const build = (sel, key, labelFor, allLabel, norm) => {
+                    // One rule for the number and for the filter: an option prints exactly how
+                    // many rows picking it returns, and a row with nothing in that field still
+                    // has a bucket, so every list adds up to the header total.
+                    const NONE = '__none';
+                    const build = (sel, valueOf, labelFor, allLabel, noneLabel) => {
                         const el = document.getElementById(sel);
                         if (!el) return;
                         const known = {};
                         [...el.options].forEach(o => { known[o.value] = o.textContent; });
                         const counts = {};
                         all.forEach(c => {
-                            const raw = c && c[key];
-                            if (!raw) return;
-                            const v = norm ? norm(raw) : raw;
+                            const v = valueOf(c || {});
                             counts[v] = (counts[v] || 0) + 1;
                         });
                         const values = Object.keys(counts).sort((x, y) => counts[y] - counts[x] || x.localeCompare(y));
                         el.innerHTML = '<option value="all">' + allLabel + '</option>' + values.map(v => {
-                            const label = known[v] || labelFor(v);
+                            const label = v === NONE ? (noneLabel || 'Not stated') : (known[v] || labelFor(v));
                             return '<option value="' + v.replace(/"/g, '&quot;') + '">' + label + ' (' + counts[v].toLocaleString() + ')</option>';
                         }).join('');
                     };
                     const pretty = (v) => (window.hytLabelCase ? window.hytLabelCase(v) : String(v).replace(/[-_]+/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase()));
-                    build('filter-discipline', 'faculty', (v) => (window.hytFacultyLabel ? window.hytFacultyLabel(v) : pretty(v)), 'All disciplines');
-                    build('filter-subtrack', 'track', pretty, 'All sub-tracks');
-                    build('filter-region', 'region', pretty, 'All regions', regionName);
-                    // language is the field's own five strings: English, Arabic, Chinese, Russian, Korean
-                    build('filter-language', 'language', (v) => v, 'All languages');
+                    // The empty bucket is not a category a student picks. Every row in the
+                    // discipline bucket is an Arabic localisation record, so it is named that.
+                    // The sub-track bucket is wider (it also holds catalogue courses with a
+                    // faculty but no sub-track), so it says exactly what it holds.
+                    build('filter-discipline', (c) => (c.faculty || NONE), (v) => (window.hytFacultyLabel ? window.hytFacultyLabel(v) : pretty(v)), 'All disciplines', 'Arabic catalogue');
+                    build('filter-subtrack', (c) => (c.track || NONE), pretty, 'All sub-tracks', 'No sub-track recorded');
+                    build('filter-region', (c) => regionName(c.region), pretty, 'All regions');
+                    // language is the field's own strings: English, Arabic, Chinese, Russian, Korean
+                    build('filter-language', (c) => (c.language || 'English'), (v) => v, 'All languages');
                     const params = new URLSearchParams(window.location.search);
                     if (params.get('track')) document.getElementById('filter-subtrack').value = params.get('track');
                 })();

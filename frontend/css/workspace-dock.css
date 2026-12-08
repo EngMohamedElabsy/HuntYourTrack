@@ -1141,3 +1141,20 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
   }
   .hyt-side-dock.is-multi-row .hyt-dock-online-status { display: none; }
 }
+
+/* phone: the chip names the icon that was just tapped, so it sits whole above the bar
+   instead of being placed beside the icon and clipped by it */
+@media (max-width: 768px) {
+  .hyt-side-dock .hyt-dock-btn .hyt-dock-tooltip {
+    left: 50% !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: calc(100% + 10px) !important;
+    transform: translateX(-50%) translateY(4px) !important;
+    max-width: 72vw;
+    z-index: 220;
+  }
+  .hyt-side-dock .hyt-dock-btn.tip-active .hyt-dock-tooltip {
+    transform: translateX(-50%) translateY(0) !important;
+  }
+}
