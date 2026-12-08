@@ -1,0 +1,295 @@
+{
+ "generated": "2026-12-08",
+ "rowA": [
+  {
+   "name": "EDUCBA",
+   "file": "educba-official.png",
+   "kind": "symbol",
+   "courses": 346
+  },
+  {
+   "name": "Delft University of Technology",
+   "file": "delft-university-of-technology.png",
+   "kind": "symbol",
+   "courses": 168
+  },
+  {
+   "name": "Johns Hopkins University",
+   "file": "johns-hopkins-university.png",
+   "kind": "symbol",
+   "courses": 84
+  },
+  {
+   "name": "Microsoft",
+   "file": "microsoft.png",
+   "kind": "wordmark",
+   "courses": 78
+  },
+  {
+   "name": "RWTH Aachen University",
+   "file": "rwth-aachen-university.png",
+   "kind": "wordmark",
+   "courses": 64
+  },
+  {
+   "name": "IBM",
+   "file": "ibm.png",
+   "kind": "wordmark",
+   "courses": 63
+  },
+  {
+   "name": "Arizona State University",
+   "file": "arizona-state-university.png",
+   "kind": "wordmark",
+   "courses": 46
+  },
+  {
+   "name": "Linux Foundation",
+   "file": "linux-foundation.svg",
+   "kind": "symbol",
+   "courses": 43
+  },
+  {
+   "name": "University of California, Davis",
+   "file": "university-of-california-davis.png",
+   "kind": "symbol",
+   "courses": 42
+  },
+  {
+   "name": "Google",
+   "file": "google.png",
+   "kind": "wordmark",
+   "courses": 38
+  },
+  {
+   "name": "Curtin University",
+   "file": "curtin-university-official.jpg",
+   "kind": "wordmark",
+   "courses": 37
+  },
+  {
+   "name": "Codio",
+   "file": "codio-official.png",
+   "kind": "wordmark",
+   "courses": 33
+  },
+  {
+   "name": "Vanderbilt University",
+   "file": "vanderbilt-university.png",
+   "kind": "wordmark",
+   "courses": 31
+  },
+  {
+   "name": "Davidson College",
+   "file": "davidson-college-official.png",
+   "kind": "symbol",
+   "courses": 30
+  },
+  {
+   "name": "University of Pennsylvania",
+   "file": "university-of-pennsylvania.png",
+   "kind": "symbol",
+   "courses": 27
+  },
+  {
+   "name": "University of Minnesota",
+   "file": "university-of-minnesota.png",
+   "kind": "wordmark",
+   "courses": 24
+  },
+  {
+   "name": "University of Alberta",
+   "file": "university-of-alberta.jpg",
+   "kind": "symbol",
+   "courses": 22
+  },
+  {
+   "name": "Universidad de los Andes",
+   "file": "universidad-de-los-andes.png",
+   "kind": "symbol",
+   "courses": 21
+  },
+  {
+   "name": "IE Business School",
+   "file": "ie-business-school.png",
+   "kind": "wordmark",
+   "courses": 20
+  },
+  {
+   "name": "Yale University",
+   "file": "yale-university.png",
+   "kind": "symbol",
+   "courses": 17
+  },
+  {
+   "name": "University of Reading",
+   "file": "university-of-reading.png",
+   "kind": "symbol",
+   "courses": 16
+  },
+  {
+   "name": "National Taiwan University",
+   "file": "national-taiwan-university.png",
+   "kind": "symbol",
+   "courses": 16
+  },
+  {
+   "name": "Berklee",
+   "file": "berklee.png",
+   "kind": "wordmark",
+   "courses": 16
+  },
+  {
+   "name": "Logical Operations",
+   "file": "logical-operations-official.png",
+   "kind": "wordmark",
+   "courses": 15
+  }
+ ],
+ "rowB": [
+  {
+   "name": "Coursera",
+   "file": "coursera.png",
+   "kind": "wordmark",
+   "courses": 340
+  },
+  {
+   "name": "University of Colorado Boulder",
+   "file": "university-of-colorado-boulder.png",
+   "kind": "wordmark",
+   "courses": 84
+  },
+  {
+   "name": "Amazon Web Services",
+   "file": "amazon-web-services.png",
+   "kind": "wordmark",
+   "courses": 83
+  },
+  {
+   "name": "University of Michigan",
+   "file": "university-of-michigan.png",
+   "kind": "wordmark",
+   "courses": 69
+  },
+  {
+   "name": "Inter-American Development Bank",
+   "file": "inter-american-development-bank.png",
+   "kind": "wordmark",
+   "courses": 63
+  },
+  {
+   "name": "Duke University",
+   "file": "duke-university.png",
+   "kind": "symbol",
+   "courses": 50
+  },
+  {
+   "name": "Universidad Carlos III de Madrid",
+   "file": "universidad-carlos-iii-de-madrid.png",
+   "kind": "symbol",
+   "courses": 45
+  },
+  {
+   "name": "DeepLearning.AI",
+   "file": "deeplearning-ai-official.png",
+   "kind": "wordmark",
+   "courses": 43
+  },
+  {
+   "name": "LearnKartS",
+   "file": "learnkarts-official.png",
+   "kind": "symbol",
+   "courses": 40
+  },
+  {
+   "name": "University of California, Irvine",
+   "file": "university-of-california-irvine.png",
+   "kind": "wordmark",
+   "courses": 37
+  },
+  {
+   "name": "Goldman Sachs",
+   "file": "goldman-sachs.png",
+   "kind": "symbol",
+   "courses": 34
+  },
+  {
+   "name": "Board Infinity",
+   "file": "board-infinity-official.png",
+   "kind": "ambiguous",
+   "courses": 33
+  },
+  {
+   "name": "Edureka",
+   "file": "edureka-official.png",
+   "kind": "symbol",
+   "courses": 31
+  },
+  {
+   "name": "Kennesaw State University",
+   "file": "kennesaw-state-university.png",
+   "kind": "symbol",
+   "courses": 29
+  },
+  {
+   "name": "Georgetown University",
+   "file": "georgetown-university.png",
+   "kind": "wordmark",
+   "courses": 26
+  },
+  {
+   "name": "Rice University",
+   "file": "rice-university.png",
+   "kind": "wordmark",
+   "courses": 23
+  },
+  {
+   "name": "Simplilearn",
+   "file": "simplilearn.png",
+   "kind": "wordmark",
+   "courses": 22
+  },
+  {
+   "name": "University of Oxford",
+   "file": "university-of-oxford.png",
+   "kind": "wordmark",
+   "courses": 20
+  },
+  {
+   "name": "Scrimba",
+   "file": "scrimba-official.png",
+   "kind": "symbol",
+   "courses": 18
+  },
+  {
+   "name": "Chalmers University of Technology",
+   "file": "chalmers-university-of-technology.jpg",
+   "kind": "symbol",
+   "courses": 17
+  },
+  {
+   "name": "The Skill Valley",
+   "file": "the-skill-valley-official.png",
+   "kind": "wordmark",
+   "courses": 16
+  },
+  {
+   "name": "Macquarie University",
+   "file": "macquarie-university.png",
+   "kind": "wordmark",
+   "courses": 16
+  },
+  {
+   "name": "Stanford Online",
+   "file": "stanford-online.png",
+   "kind": "symbol",
+   "courses": 15
+  },
+  {
+   "name": "Imperial College London",
+   "file": "imperial-college-london.png",
+   "kind": "wordmark",
+   "courses": 15
+  }
+ ]
+}
