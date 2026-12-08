@@ -5422,7 +5422,7 @@
   "website": "https://www.muni.cz",
   "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/LogoMUNI-2018.png/500px-LogoMUNI-2018.png",
   "has_courses": true,
-  "course_count": 5,
+  "course_count": 3,
   "site_reachable": true,
   "logo_kind": "wordmark",
   "logo_file": "masaryk-university.png"
@@ -8160,7 +8160,7 @@
   "website": "https://www.unifr.ch",
   "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Universit%C3%A4t_Freiburg_%28Schweiz%29_logo.svg/500px-Universit%C3%A4t_Freiburg_%28Schweiz%29_logo.svg.png",
   "has_courses": true,
-  "course_count": 4,
+  "course_count": 3,
   "site_reachable": true
  },
  {
@@ -15300,7 +15300,7 @@
   "website": "https://www.u-picardie.fr",
   "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Logoupjv-bleu.png/500px-Logoupjv-bleu.png",
   "has_courses": true,
-  "course_count": 3,
+  "course_count": 2,
   "site_reachable": true
  },
  {
@@ -63262,7 +63262,7 @@
   "website": "https://www.kajabi.com/",
   "logo_url": "../assets/logos/kajabi-official.png",
   "has_courses": true,
-  "course_count": 2,
+  "course_count": 1,
   "site_reachable": true,
   "logo_kind": "symbol",
   "logo_file": "kajabi-official.png"
@@ -66740,7 +66740,7 @@
   "website": "https://aapace.org",
   "logo_url": "../assets/logos/aapace-official.png",
   "has_courses": true,
-  "course_count": 4,
+  "course_count": 3,
   "site_reachable": true,
   "logo_kind": "symbol",
   "logo_file": "aapace-official.png"
@@ -67687,7 +67687,7 @@
   "website": "https://www.packtpub.com",
   "logo_url": "",
   "has_courses": true,
-  "course_count": 206,
+  "course_count": 204,
   "site_reachable": true
  },
  {
