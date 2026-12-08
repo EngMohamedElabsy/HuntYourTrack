@@ -345,6 +345,10 @@
 
             <!-- Courses Grid Container -->
             <div class="courses-grid" id="courses-catalog-container"></div>
+            <div class="courses-track-nav" id="courses-track-nav" hidden>
+                <button type="button" class="courses-track-btn" data-track-dir="-1" onclick="hytCourseTrackScroll(-1)" aria-label="Previous courses">&larr;</button>
+                <button type="button" class="courses-track-btn" data-track-dir="1" onclick="hytCourseTrackScroll(1)" aria-label="Next courses">&rarr;</button>
+            </div>
             <div id="home-courses-actions" style="display: flex; justify-content: center; gap: 0.85rem; margin-top: 1.5rem; flex-wrap: wrap;">
                 <a href="pages/courses.html" class="btn btn-primary" style="padding: 0.7rem 1.4rem;">Browse All Free Courses &amp; Filters →</a>
             </div>
@@ -821,7 +825,38 @@
             }
 
             if (window.init3DTiltCards) window.init3DTiltCards();
+            if (window.hytCourseTrackSync) window.hytCourseTrackSync();
         }
+
+        /* the course row is a track: swipe on a phone, arrows on desktop */
+        function hytCourseTrackScroll(dir) {
+            const grid = document.getElementById('courses-catalog-container');
+            if (!grid) return;
+            const gap = parseFloat(getComputedStyle(grid).columnGap || '16') || 16;
+            const card = grid.firstElementChild;
+            const step = card ? card.getBoundingClientRect().width + gap : grid.clientWidth;
+            grid.scrollBy({ left: dir * step, behavior: 'smooth' });
+        }
+
+        function hytCourseTrackSync() {
+            const grid = document.getElementById('courses-catalog-container');
+            const nav = document.getElementById('courses-track-nav');
+            if (!grid || !nav) return;
+            nav.hidden = grid.scrollWidth <= grid.clientWidth + 4;
+            const prev = nav.querySelector('[data-track-dir="-1"]');
+            const next = nav.querySelector('[data-track-dir="1"]');
+            if (prev) prev.disabled = grid.scrollLeft < 8;
+            if (next) next.disabled = grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 8;
+        }
+        window.hytCourseTrackScroll = hytCourseTrackScroll;
+        window.hytCourseTrackSync = hytCourseTrackSync;
+
+        (function () {
+            const grid = document.getElementById('courses-catalog-container');
+            if (!grid) return;
+            grid.addEventListener('scroll', function () { window.hytCourseTrackSync(); }, { passive: true });
+            window.addEventListener('resize', function () { window.hytCourseTrackSync(); });
+        })();
 
         function loadMoreHomeCourses() {
             homeCoursesLimit += 8;
