@@ -61,7 +61,8 @@ jobs:
           MONGO_INITDB_ROOT_USERNAME=hyt
           MONGO_INITDB_ROOT_PASSWORD=ci-mongo-password
           MONGO_DB_NAME=huntyourtrack_catalog
-          TOKEN_SECRET=ci-token-secret
+          # the auth controller refuses a secret under 16 characters in production
+          TOKEN_SECRET=ci-token-secret-0123456789abcdef
           DEMO_PASSWORD=HuntYourTrack2026!
           ALLOWED_ORIGINS=http://localhost:3000
           HYT_SEED_ON_BOOT=first
