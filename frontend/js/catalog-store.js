@@ -452,6 +452,7 @@
         return _arabicPromise;
     }
 
+
     async function hydrateCatalogFromApiOrJson() {
         if (_syncPromise) return _syncPromise;
         _syncPromise = (async () => {
@@ -984,8 +985,19 @@
         const creditLabel = item.credit || provider;
         const attribution = formatAttribution({ ...item, provider });
         const fullDesc = plainText(item.description || item.desc || item.descEn) || '';
-        const desc = fullDesc.slice(0, 130);
-        const backDesc = fullDesc.slice(0, 220);
+        // a cut that lands in the middle of a word reads as a mistake, so a long description is
+        // cut at a sentence or a space and the card never shows a word with its tail missing
+        const clipWords = (text, max) => {
+            const s = String(text || '').trim();
+            if (s.length <= max) return s;
+            const cut = s.slice(0, max);
+            const stop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
+            if (stop > max * 0.55) return cut.slice(0, stop + 1);
+            const sp = cut.lastIndexOf(' ');
+            return (sp > 0 ? cut.slice(0, sp) : cut).replace(/[,;:.\s]+$/, '') + '\u2026';
+        };
+        const desc = clipWords(fullDesc, 130);
+        const backDesc = clipWords(fullDesc, 200);
         let thumb = item.thumbnail || item.imageUrl || '';
         // Thumbnails that are not course imagery. This one is a YouTube video still whose
         // frame is a screen recording of a search page, so it paints source code into the
@@ -1056,8 +1068,43 @@
         // nothing is invented to fill the block, and an empty block is not printed at all.
         const ownSkills = (Array.isArray(item.skills) ? item.skills : []).map(x => String(x || '').trim()).filter(Boolean);
         const learnBullets = [];
-        if (ownSkills.length) learnBullets.push(`Core skills: ${ownSkills.slice(0, 3).join(', ')}`);
-        if (desc.length > 15) learnBullets.push(desc);
+        if (backDesc.length > 15) learnBullets.push(backDesc);
+        // ── who it is for, what it gives you, where it leads ───────────────────
+        // All three are read off fields the record carries, and the catalogue is thin here: of
+        // 10,243 courses 2,584 state an academic level, 1,950 state a certificate and 1,717 are
+        // placed on one of our authored roadmaps; of 309 internships every row names a target
+        // faculty and 61 state a stipend. A record without the field prints no block, and none of
+        // the three is composed from the title.
+        const ACADEMIC_STAGE = /undergraduate|graduate|high school|non-credit/i;
+        const stageLabel = levelLabel && ACADEMIC_STAGE.test(levelLabel) ? levelLabel : '';
+        const difficultyLabel = levelLabel && !stageLabel ? levelLabel : '';
+        const tidyFaculties = (v) => String(v || '')
+            .replace(/\s*\([^)]*\)\s*/g, ' ')
+            .replace(/\s*[\u2022;]\s*/g, ', ')
+            .replace(/\s*&\s*/g, ', ')
+            .replace(/\s*\/\s*/g, ', ')
+            .replace(/\s+/g, ' ').trim();
+        const forLine = isCourse
+            ? stageLabel.replace(/\s*&\s*/g, ' and ')
+            : (window.hytLabelCase ? window.hytLabelCase(tidyFaculties(item.targetFaculty || item.targetFacultyEn || '')) : tidyFaculties(item.targetFaculty || item.targetFacultyEn || ''));
+        const givesLine = isCourse ? String(item.certificate || '').trim() : String(item.stipend || item.stipendEn || '').trim();
+        // "General" is the catalogue's way of saying it filed the row nowhere, so it is not
+        // printed as a field: a student learns nothing from it, and the same word fills 3,783 rows.
+        // The faculty label is printed as one value and never split, because the label already
+        // names several subjects ("Engineering (Civil, Mechanical, Electrical)") and splitting it
+        // made a merge-sort course read as civil engineering.
+        const FIELD_NON_ANSWERS = /^(general|other|unknown|all|misc)$/i;
+        const fieldLine = isCourse && audienceLabel && !FIELD_NON_ANSWERS.test(String(audienceLabel).trim())
+            ? String(audienceLabel).trim() : '';
+        // the facts grid prints only the facts this record carries: an internship with no term and
+        // no location was drawing an empty bordered box above its first block
+        const backFacts = [];
+        if (isCourse && item.duration) backFacts.push(['Duration', item.duration]);
+        if (isCourse && difficultyLabel) backFacts.push(['Level', difficultyLabel]);
+        if (!isCourse && (item.term || item.termEn)) backFacts.push(['Term', item.term || item.termEn]);
+        if (!isCourse && (item.location || item.locationEn)) backFacts.push(['Where', window.HYT_PLACE ? window.HYT_PLACE(item.location || item.locationEn) : (item.location || item.locationEn)]);
+        if (isCourse && (item.isFree === true || item.isFree === false)) backFacts.push(['Cost', item.isFree === true ? 'Free' : 'Paid']);
+        if (fieldLine) backFacts.push(['Field', fieldLine]);
 
         return `
         <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}">
@@ -1085,7 +1132,7 @@
                             ${isCourse && (item.platform || item.license) ? `<span class="hyt-tag-pill hyt-attr-pill">${item.platform ? escapeHtml(item.platform) : ''}${item.platform && item.license ? ' · ' : ''}${item.license ? (item.licenseUrl ? `<a href="${escapeHtml(item.licenseUrl)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">${escapeHtml(item.license)}</a>` : escapeHtml(item.license)) : ''}</span>` : ''}
                         </div>
                         <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
-                        ${desc ? `<p class="hyt-card-desc">${escapeHtml(desc)}${fullDesc.length > 130 ? '…' : ''}</p>` : ''}
+                        ${desc ? `<p class="hyt-card-desc">${escapeHtml(desc)}</p>` : ''}
                         ${schedHas ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
                                 ${isCourse
@@ -1126,19 +1173,18 @@
                         </div>
                         <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
                         <div class="hyt-back-blocks">
-                            <div class="hyt-back-facts">
-                                ${isCourse && item.duration ? `<span class="hyt-back-fact"><em>Duration</em><b>${escapeHtml(item.duration)}</b></span>` : ''}
-                                ${isCourse && item.level ? `<span class="hyt-back-fact"><em>Level</em><b>${escapeHtml(item.level)}</b></span>` : ''}
-                                ${!isCourse && (item.term || item.termEn) ? `<span class="hyt-back-fact"><em>Term</em><b>${escapeHtml(item.term || item.termEn)}</b></span>` : ''}
-                                ${!isCourse && (item.location || item.locationEn) ? `<span class="hyt-back-fact"><em>Where</em><b>${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(item.location || item.locationEn) : (item.location || item.locationEn))}</b></span>` : ''}
-                                ${isCourse && (item.isFree === true || item.isFree === false) ? `<span class="hyt-back-fact"><em>Cost</em><b>${item.isFree === true ? (item.certificate ? 'Free, certificate included' : 'Free') : (item.certificate ? escapeHtml(item.certificate) : 'Paid')}</b></span>` : ''}
-                                ${langLabel ? `<span class="hyt-back-fact"><em>Language</em><b>${escapeHtml(langLabel)}</b></span>` : ''}
-                                ${regionLabel ? `<span class="hyt-back-fact"><em>Region</em><b>${escapeHtml(regionLabel)}</b></span>` : ''}
-                            </div>
-                            ${String(audienceLabel || '').trim() ? `<div class="hyt-back-block hyt-back-block--field">
-                                <strong>Field</strong>
-                                <span class="hyt-back-chips">${String(audienceLabel).replace(/\s*\(\s*/g, ', ').replace(/\s*\)/g, '').replace(/\s*&\s*/g, ', ').replace(/\s*\/\s*/g, ', ').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4).map(x => `<span class="hyt-skill-chip">${escapeHtml(x)}</span>`).join('')}</span>
+                            ${backFacts.length ? `<div class="hyt-back-facts">
+                                ${backFacts.map(([k, v]) => `<span class="hyt-back-fact"><em>${escapeHtml(k)}</em><b>${escapeHtml(v)}</b></span>`).join('')}
                             </div>` : ''}
+                            ${forLine ? `<div class="hyt-back-block hyt-back-block--for">
+                                <strong>Who it is for</strong>
+                                <span class="hyt-back-outcome">${escapeHtml(forLine)}</span>
+                            </div>` : ''}
+                            ${givesLine ? `<div class="hyt-back-block hyt-back-block--gives">
+                                <strong>What you get</strong>
+                                <span class="hyt-back-outcome">${escapeHtml(givesLine)}</span>
+                            </div>` : ''}
+                            
                             ${learnBullets.length ? `<div class="hyt-back-block">
                                 <strong>${isCourse ? 'About this course' : 'About this role'}</strong>
                                 <ul class="hyt-back-bullets">
@@ -1147,7 +1193,7 @@
                             </div>` : ''}
                             ${ownSkills.length ? `<div class="hyt-back-block">
                                 <strong>${isCourse ? "What you'll practise" : 'What this gets you'}</strong>
-                                <span class="hyt-back-outcome">${escapeHtml(ownSkills.slice(0, 3).join(', ').replace(/, ([^,]*)$/, ' and $1'))}${trackLabel ? escapeHtml(` in the ${trackLabel} track`) : ''}.</span>
+                                <span class="hyt-back-outcome">${escapeHtml(ownSkills.slice(0, 3).join(', ').replace(/, ([^,]*)$/, ' and $1'))}.</span>
                             </div>` : ''}
                         </div>
                         <div class="hyt-back-actions">
@@ -1163,6 +1209,10 @@
 
     function setCardAngle(card, angle) {
         if (!card) return;
+        // the pointer-follow tilt writes an inline transform on the card, and a click puts the
+        // pointer on the card, so a tilted card turned over 4.1x2.5px larger than its front at 390.
+        // The tilt's transform is cleared here and the tilt itself stands down while flipped.
+        card.style.transform = '';
         card.dataset.flipAngle = String(angle);
         const inner = card.querySelector('.hyt-3d-inner');
         if (inner) inner.style.transform = `rotateY(${angle}deg)`;
@@ -1202,13 +1252,34 @@
     function syncAllCardFaces() {
         document.querySelectorAll('.hyt-3d-card').forEach(syncCardFaces);
     }
+
+    /* A card back shows what it can hold. The blocks are already in the order that helps a student
+       decide - who it is for, what it gives you, where it leads, then the record's own prose - so
+       when the panel is taller than the card the last one steps aside instead of the text shrinking
+       or a sentence being cut through. Measured on a home row card at 390 (297 wide) before this:
+       the panel wanted 71px more than the card had, and the touch test could not scroll it. */
+    function fitBackPanel(card) {
+        const panel = card && card.querySelector ? card.querySelector('.hyt-back-details-panel') : null;
+        if (!panel) return;
+        const blocks = Array.from(panel.querySelectorAll('.hyt-back-block'));
+        if (!blocks.length) return;
+        blocks.forEach(b => { b.hidden = false; });
+        for (let i = blocks.length - 1; i >= 0; i--) {
+            if (panel.scrollHeight <= panel.clientHeight + 1) break;
+            blocks[i].hidden = true;
+        }
+    }
+    function fitAllBackPanels() {
+        document.querySelectorAll('.hyt-3d-card').forEach(fitBackPanel);
+    }
+    if (typeof window !== 'undefined') window.hytFitBackPanels = fitAllBackPanels;
     if (typeof window !== 'undefined') window.hytSyncCardFaces = syncAllCardFaces;
     if (typeof document !== 'undefined' && window.MutationObserver) {
         let queued = false;
         new MutationObserver(() => {
             if (queued) return;
             queued = true;
-            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); });
+            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); fitAllBackPanels(); });
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
 
@@ -1216,8 +1287,13 @@
         window.hytSyncLogoShapes = syncLogoShapes;
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => syncLogoShapes());
         else syncLogoShapes();
-        window.addEventListener('load', () => syncLogoShapes());
+        window.addEventListener('load', () => { syncLogoShapes(); fitAllBackPanels(); });
         setInterval(() => syncLogoShapes(), 1200);
+        let fitTimer = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(fitTimer);
+            fitTimer = setTimeout(fitAllBackPanels, 150);
+        });
     }
 
     let _dragBound = false;
