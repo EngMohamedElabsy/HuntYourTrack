@@ -271,6 +271,25 @@ router.get('/admin/connectors', ...adminOnly, asyncHandler(async (req, res) => {
 }));
 
 
+/**
+ * The sources and the terms each one carries: who owns what we pulled, and what may be shown.
+ * A licence and its terms are returned together, because a licence name with no terms beside it is
+ * a claim without a source, and 'unknown' is returned as unknown rather than as a softer answer.
+ */
+router.get('/admin/sources', ...adminOnly, asyncHandler(async (req, res) => {
+  const rows = await queryAll(
+    `SELECT source_key, label, kind, licence_status, licence_name, licence_url, terms_display,
+            terms_url, DATE_FORMAT(terms_checked_at, '%Y-%m-%d') AS terms_checked_at,
+            records_pulled, last_check_at, last_check_status, unknown_reason
+       FROM connector_sources
+      ORDER BY kind, label`
+  );
+  const summary = { sources: rows.length, licensed: 0, unlicensed: 0, unknown: 0 };
+  for (const row of rows) summary[row.licence_status] = (summary[row.licence_status] || 0) + 1;
+  res.json({ sources: rows, summary });
+}));
+
+
 router.get('/admin/applications', ...adminOnly, asyncHandler(async (req, res) => {
   const { page, limit, offset } = pagination(req.query);
   const countRow = await one('SELECT COUNT(*) AS total FROM applications');
