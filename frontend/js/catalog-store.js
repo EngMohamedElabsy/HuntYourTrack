@@ -1497,7 +1497,7 @@
             const end = Math.min(total, currentPage * pageSize);
             pagEl.innerHTML = `
                 <div class="hyt-pagination-bar" style="width:100%;">
-                    <span class="hyt-page-info">Showing ${start}–${end} of ${fmtCount(total)}</span>
+                    <span class="hyt-page-info">Showing ${start}–${end} of ${fmtCount(total)} records</span>
                     <div class="hyt-page-btns">
                         <button type="button" class="hyt-page-btn" ${currentPage <= 1 ? 'disabled' : ''} onclick="${onPageFnName}(${currentPage - 1}); window.scrollTo({top:0,behavior:'smooth'})">&lt;</button>
                         ${pages.map(p => p === '...'
