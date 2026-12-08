@@ -17,6 +17,15 @@
     var track = entries.map(mark).join('');
     marquee.innerHTML = '<div class="hyt-provider-strip-track">' + track + '</div>' +
                         '<div class="hyt-provider-strip-track" aria-hidden="true">' + track + '</div>';
+    // a mark that cannot load is a broken box beside real wordmarks, so it leaves the row
+    Array.prototype.forEach.call(marquee.querySelectorAll('.hyt-provider-mark img'), function (img) {
+      var drop = function () {
+        var a = img.closest ? img.closest('.hyt-provider-mark') : null;
+        if (a) a.remove();
+      };
+      img.addEventListener('error', drop);
+      if (img.complete && img.naturalWidth === 0) drop();   // failed before the listener existed
+    });
   }
 
   fetch('data/provider-logo-order.json').then(function (r) { return r.json(); }).then(function (data) {
