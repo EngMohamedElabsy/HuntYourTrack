@@ -151,6 +151,9 @@
     if (!ROOT) ROOT = document.getElementById('admin-system-health');
     if (!ROOT) return Promise.resolve();
     ROOT.setAttribute('aria-busy', 'true');
+    // the old numbers stay on screen while a probe runs, so they must not read as current
+    ROOT.setAttribute('data-loading', '1');
+    if (STAMP) STAMP.textContent = 'measuring…';
     return fetch(base() + '/health/report', { cache: 'no-store', headers: { Accept: 'application/json' } })
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status + ' from ' + (base() || 'this origin') + '/health/report');
@@ -161,7 +164,10 @@
         paint(report);
       })
       .catch(fail)
-      .finally(function () { ROOT.removeAttribute('aria-busy'); });
+      .finally(function () {
+        ROOT.removeAttribute('aria-busy');
+        ROOT.removeAttribute('data-loading');
+      });
   }
 
   function start() {
