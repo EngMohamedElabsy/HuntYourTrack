@@ -749,7 +749,7 @@
                     fullName: p.name || 'Student Candidate',
                     faculty: p.faculty || 'Computing & AI',
                     track: p.track || 'ai-deeplearning',
-                    summary: `${p.name || 'Student Candidate'} (${p.faculty || 'Computing & AI'}) — specializing in ${p.track || 'ai-deeplearning'} with skills in ${skills.join(', ') || 'foundational engineering'}${completed.length ? ` and ${completed.length} verified course(s)` : ''}.`,
+                    summary: `${p.name || 'Student Candidate'} (${p.faculty || 'Computing & AI'}) — specializing in ${p.track || 'ai-deeplearning'} with skills in ${skills.join(', ') || 'foundational engineering'}${completed.length ? ` and ${completed.length} recorded course completion(s)` : ''}.`,
                     skills,
                     verifiedCourses: completed,
                     updatedAt: new Date().toISOString()

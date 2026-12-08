@@ -133,7 +133,7 @@ async function handleGenerateCv(req, res, body) {
         const skills = Array.isArray(payload.skills) ? payload.skills.slice(0, 12) : [];
         const completedCourses = Array.isArray(payload.completedCourses) ? payload.completedCourses.slice(0, 10) : [];
 
-        const deterministicSummary = `${name} is a ${faculty} student specializing in ${track}, building practical competence in ${skills.join(', ') || 'foundational engineering'}${completedCourses.length ? ` with ${completedCourses.length} verified course completion(s)` : ''}.`;
+        const deterministicSummary = `${name} is a ${faculty} student specializing in ${track}, building practical competence in ${skills.join(', ') || 'foundational engineering'}${completedCourses.length ? ` with ${completedCourses.length} recorded course completion(s)` : ''}.`;
 
         const aiSummary = await callGeminiSummary(
             `Write a concise, 2-sentence ATS-ready professional resume summary in English for ${name} (${faculty}, track: ${track}, skills: ${skills.join(', ')}, completed courses: ${completedCourses.join(', ')}).`
