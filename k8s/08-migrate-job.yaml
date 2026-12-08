@@ -1,0 +1,90 @@
+# Schema and seed, once, before the app starts.
+#
+# The app Deployment runs with HYT_SKIP_MIGRATE=1 and HYT_SEED_ON_BOOT=skip, so
+# this Job is the only thing that touches the schema. That is why the apply order
+# in README.md puts this file after the two databases and before the app.
+#
+# Both steps are idempotent: backend/db/migrate.js records applied files in
+# schema_migrations and skips them on a second run, and backend/seed/seed.js
+# upserts. Running this Job twice is safe.
+#
+# To re-run it, delete the finished Job first (a completed Job is not re-run by
+# kubectl apply):
+#   kubectl -n huntyourtrack delete job hyt-migrate-seed --ignore-not-found
+#   kubectl apply -f k8s/08-migrate-job.yaml
+#   kubectl -n huntyourtrack wait --for=condition=complete job/hyt-migrate-seed --timeout=600s
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: hyt-migrate-seed
+  namespace: huntyourtrack
+  labels:
+    app.kubernetes.io/name: huntyourtrack
+    app.kubernetes.io/component: migration
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        app: hyt-migrate-seed
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate-seed
+          image: huntyourtrack/app:2.0.0
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c"]
+          args:
+            - node scripts/wait-for.js mysql && node scripts/wait-for.js mongo && node backend/db/migrate.js && node backend/seed/seed.js
+          envFrom:
+            - configMapRef:
+                name: hyt-config
+          env:
+            - name: MYSQL_USER
+              valueFrom:
+                secretKeyRef:
+                  name: hyt-secrets
+                  key: MYSQL_USER
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: hyt-secrets
+                  key: MYSQL_PASSWORD
+            - name: MONGO_URI
+              valueFrom:
+                secretKeyRef:
+                  name: hyt-secrets
+                  key: MONGO_URI
+            - name: TOKEN_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hyt-secrets
+                  key: TOKEN_SECRET
+            - name: DEMO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: hyt-secrets
+                  key: DEMO_PASSWORD
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

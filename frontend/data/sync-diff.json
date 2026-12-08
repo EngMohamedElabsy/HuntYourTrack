@@ -1,0 +1,63 @@
+{
+ "generated": "2026-12-08T03:11:45",
+ "sources": {
+  "edx": {
+   "count": 5,
+   "added": 0,
+   "removed": 0,
+   "added_sample": [],
+   "removed_sample": []
+  },
+  "provider-site": {
+   "count": 3778,
+   "added": 8,
+   "removed": 13,
+   "added_sample": [
+    "https://posgraduacao.ufms.br/portal/cursos/buscar?buscar_curso_nome=&buscar_curso_tipo_curso_id=3&%23038;buscar_curso_nivel_id=&%23038;buscar_curso_cidade_id=&%23038;buscar_inscricoes=&%23038;buscar_matriculas=&%23038;buscar_curso_lotacao_id=",
+    "https://www.cuny.edu/admissions/undergraduate/programs/business-management-accounting/?utm_source=Direct&utm_medium=Click_Traffic&utm_campaign=FY24_DFED&utm_content=BM_Accounting",
+    "https://www.cuny.edu/admissions/undergraduate/programs/engineering-architecture/?utm_source=Direct&utm_medium=Click_Traffic&utm_campaign=FY24_DFED&utm_content=Architecture",
+    "https://www.cuny.edu/admissions/undergraduate/programs/unique-interdisciplinary-studies/?utm_source=Direct&utm_medium=Click_Traffic&utm_campaign=FY24_DFED&utm_content=Unique_InterdisciplinaryStudies",
+    "https://www.netacad.com/courses/digital-awareness?courseLang=es-XL&instance_id=bcf7f2f6-93d6-4436-8fd6-59f87109e7ce",
+    "https://www.pepperdine.edu/academics/programs/?categories%5B21%5D=21&Submit=Submit",
+    "https://www.pucminas.br/Pos-Graduacao/IEC/Cursos/Paginas/curso-listagem.aspx?moda=9&modaTipo=1",
+    "https://www.uml.edu/academics/programs/?career=undergraduate&utm_source=home"
+   ],
+   "removed_sample": [
+    "https://etna.io/formation/initial",
+    "https://posgraduacao.ufms.br/portal/cursos/buscar?buscar_curso_nome=&buscar_curso_tipo_curso_id=3&%23038;buscar_curso_nivel_id=&%23038;buscar_curso_cidade_id=&%23038;buscar_inscricoes=&%23038;buscar_matriculas=&%23038;buscar_curso_lotacao_id=",
+    "https://www.cuny.edu/admissions/undergraduate/programs/business-management-accounting/?utm_source=Direct&utm_medium=Click_Traffic&utm_campaign=FY24_DFED&utm_content=BM_Accounting",
+    "https://www.cuny.edu/admissions/undergraduate/programs/engineering-architecture/?utm_source=Direct&utm_medium=Click_Traffic&utm_campaign=FY24_DFED&utm_content=Architecture",
+    "https://www.cuny.edu/admissions/undergraduate/programs/unique-interdisciplinary-studies/?utm_source=Direct&utm_medium=Click_Traffic&utm_campaign=FY24_DFED&utm_content=Unique_InterdisciplinaryStudies",
+    "https://www.netacad.com/courses/digital-awareness?courseLang=es-XL&instance_id=bcf7f2f6-93d6-4436-8fd6-59f87109e7ce",
+    "https://www.pepperdine.edu/academics/programs/?categories%5B21%5D=21&Submit=Submit",
+    "https://www.pucminas.br/Pos-Graduacao/IEC/Cursos/Paginas/curso-listagem.aspx?moda=9&modaTipo=1",
+    "https://www.uml.edu/academics/programs/?career=undergraduate&utm_source=home",
+    "https://www.uvs.edu/universe_course/bacheloropleiding-in-fysiotherapie",
+    "https://www.uvs.edu/universe_course/bacheloropleiding-in-public-administration",
+    "https://www.uvs.edu/universe_course/bacheloropleiding-in-rechtswetenschap",
+    "https://www.vub.be/nl/studeren-aan-de-vub/alle-opleidingen/bachelor-en-masteropleidingen-aan-de-vub"
+   ]
+  },
+  "coursera": {
+   "count": 4093,
+   "added": 0,
+   "removed": 0,
+   "added_sample": [],
+   "removed_sample": []
+  },
+  "jobs": {
+   "count": 512,
+   "added": 0,
+   "removed": 0,
+   "added_sample": [],
+   "removed_sample": []
+  },
+  "internships": {
+   "count": 309,
+   "added": 0,
+   "removed": 0,
+   "added_sample": [],
+   "removed_sample": []
+  }
+ }
+}

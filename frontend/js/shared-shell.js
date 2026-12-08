@@ -24,13 +24,12 @@
                     </span>
                     <span class="brand-title"><span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span></span>
                 </a>
-                <span class="hyt-ws-role-pill">${escapeHtml(roleLabel)}</span>
             </div>
         `;
     }
 
     function renderTopbar(role, roleLabel) {
-        const roadmapsHref = role === 'student' ? '#roadmap' : '../index.html#tracks';
+        const roadmapsHref = 'roadmap.html';
         const savedHref = role === 'student' ? '#saved' : 'courses.html';
         return `
             <header class="hyt-ws-topbar" id="hyt-shared-topbar">
@@ -38,9 +37,12 @@
                     ${renderBrandLogo(roleLabel)}
 
                     <nav class="hyt-ws-nav-links" aria-label="Primary Navigation">
+                        <a href="../index.html">Home</a>
                         <a href="courses.html">Courses</a>
                         <a href="internships.html">Internships</a>
-                        <a href="${roadmapsHref}" data-ws-nav-roadmaps="1">Roadmaps</a>
+                        <a href="jobs.html">Jobs</a>
+                        <a href="roadmap.html">Roadmap</a>
+                        <a href="providers.html">Providers</a>
                     </nav>
 
                     <form id="hyt-ws-search-form" class="hyt-ws-search-form hyt-topbar-search-wrap" role="search">
@@ -78,6 +80,14 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
             </button>
         `;
+    }
+
+    function applyDockLabelPref() {
+        try {
+            var v = localStorage.getItem('hyt_dock_labels');
+            var on = v === null ? true : v === '1';
+            document.body.classList.toggle('hyt-dock-labels-off', !on);
+        } catch (e) {}
     }
 
     function mountSharedShell(config = {}) {
@@ -122,6 +132,7 @@
             }
         }
 
+        applyDockLabelPref();
         if (typeof window.HYT_WORKSPACE_INIT === 'function') {
             window.HYT_WORKSPACE_INIT(config);
         }
@@ -131,6 +142,7 @@
     }
 
     window.HYT_SHARED_SHELL = {
-        mount: mountSharedShell
+        mount: mountSharedShell,
+        applyDockLabelPref: applyDockLabelPref
     };
 })(window, document);

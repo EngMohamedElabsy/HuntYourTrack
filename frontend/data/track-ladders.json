@@ -1,0 +1,653 @@
+{
+ "meta": {
+  "authored": true,
+  "owner": "HuntYourTrack",
+  "note": "The HuntYourTrack ladder is our own recommended path, authored by HuntYourTrack. It is not a requirement or a stated prerequisite of any provider or university, and it is not drawn from a provider syllabus.",
+  "version": 1,
+  "generated": "2026-12-07"
+ },
+ "tracks": [
+  {
+   "id": "web",
+   "name": "Web Development",
+   "tagline": "From your first HTML page to shipping a full product.",
+   "courseTracks": [
+    "fullstack-web"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Foundation",
+     "blurb": "Markup and styling: the part every page is built on.",
+     "match": {
+      "any": [
+       "\\bhtml\\b",
+       "\\bcss\\b",
+       "tailwind",
+       "responsive",
+       "web design",
+       "web development",
+       "web programming"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "name": "JavaScript",
+     "blurb": "The language that makes the page do something.",
+     "match": {
+      "any": [
+       "javascript",
+       "\\bjs\\b",
+       "es6",
+       "dom manipulation"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "name": "Front-end frameworks",
+     "blurb": "Components, state and the tools teams hire for.",
+     "match": {
+      "any": [
+       "react",
+       "vue",
+       "angular",
+       "front-end",
+       "frontend",
+       "typescript",
+       "next\\.js"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "name": "Back-end and APIs",
+     "blurb": "Servers, endpoints and the data behind them.",
+     "match": {
+      "any": [
+       "\\bnode\\b",
+       "express",
+       "rest api",
+       "\\bapi\\b",
+       "\\bsql\\b",
+       "database",
+       "django",
+       "flask",
+       "php",
+       "mongodb",
+       "backend"
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "name": "Architecture and delivery",
+     "blurb": "Structure, tests, containers and shipping it.",
+     "match": {
+      "any": [
+       "architecture",
+       "system design",
+       "design pattern",
+       "testing",
+       "microservice",
+       "docker",
+       "deploy",
+       "ci/cd",
+       "performance"
+      ]
+     }
+    }
+   ],
+   "chain": [
+    "HTML and CSS",
+    "JavaScript",
+    "React",
+    "Node and APIs",
+    "Architecture and delivery"
+   ]
+  },
+  {
+   "id": "data-ai",
+   "name": "Data Science and AI",
+   "tagline": "Python, then statistics, then the models people mean when they say AI.",
+   "courseTracks": [
+    "ai-deeplearning",
+    "bioinformatics"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Python foundation",
+     "blurb": "The language and the maths models sit on.",
+     "match": {
+      "any": [
+       "\\bpython\\b",
+       "linear algebra",
+       "\\bmath\\b",
+       "statistics fundament"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "name": "Data analysis",
+     "blurb": "Querying, cleaning and reading data before modelling.",
+     "match": {
+      "any": [
+       "data analysis",
+       "pandas",
+       "\\bsql\\b",
+       "data visualization",
+       "data science fundament",
+       "statistic"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "name": "Machine learning",
+     "blurb": "Supervised and unsupervised learning, end to end.",
+     "match": {
+      "any": [
+       "machine learning",
+       "scikit",
+       "regression",
+       "classification",
+       "\\bml\\b"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "name": "Deep learning",
+     "blurb": "Networks, transformers and the models behind modern AI.",
+     "match": {
+      "any": [
+       "deep learning",
+       "neural network",
+       "transformer",
+       "\\bnlp\\b",
+       "natural language",
+       "computer vision",
+       "pytorch",
+       "tensorflow"
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "name": "Applied and production AI",
+     "blurb": "Getting a model into a product and keeping it honest.",
+     "match": {
+      "any": [
+       "mlops",
+       "model deployment",
+       "\\bllm\\b",
+       "generative ai",
+       "prompt engineering",
+       "production ml"
+      ]
+     }
+    }
+   ],
+   "chain": [
+    "Python",
+    "Python OOP",
+    "OOP and architecture",
+    "Layer 2: machine learning",
+    "Deep learning"
+   ]
+  },
+  {
+   "id": "mobile",
+   "name": "Mobile Development",
+   "tagline": "One codebase or two, built to ship to a store.",
+   "courseTracks": [
+    "embedded-systems"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Programming foundation",
+     "blurb": "Language and object design before any framework.",
+     "match": {
+      "any": [
+       "\\bpython\\b",
+       "\\bjava\\b",
+       "javascript fundament",
+       "\\boop\\b",
+       "object-oriented"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "name": "Platform basics",
+     "blurb": "The platform, its UI toolkit and its lifecycle.",
+     "match": {
+      "any": [
+       "android",
+       "kotlin",
+       "swift",
+       "\\bios\\b",
+       "mobile app development"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "name": "Cross-platform",
+     "blurb": "Flutter and React Native: one codebase, two stores.",
+     "match": {
+      "any": [
+       "flutter",
+       "react native",
+       "\\bdart\\b",
+       "cross-platform"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "name": "Apps that talk to servers",
+     "blurb": "APIs, local storage, offline and state.",
+     "match": {
+      "any": [
+       "rest api",
+       "\\bapi\\b",
+       "state management",
+       "firebase",
+       "offline",
+       "\\bsql\\b"
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "name": "Release and quality",
+     "blurb": "Testing, performance and the store review.",
+     "match": {
+      "any": [
+       "app store",
+       "publish",
+       "performance",
+       "testing",
+       "release"
+      ]
+     }
+    }
+   ],
+   "chain": [
+    "Programming language",
+    "Platform basics",
+    "Flutter or React Native",
+    "APIs and state",
+    "Store release"
+   ]
+  },
+  {
+   "id": "devops-cloud",
+   "name": "DevOps and Cloud",
+   "tagline": "The path from a Linux box to a platform a team can trust.",
+   "courseTracks": [
+    "cloud-devops"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Linux and networking",
+     "blurb": "The ground everything else runs on.",
+     "match": {
+      "any": [
+       "linux",
+       "networking",
+       "\\bbash\\b",
+       "\\bgit\\b",
+       "operating system"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "name": "Cloud fundamentals",
+     "blurb": "Compute, storage and identity on a provider.",
+     "match": {
+      "any": [
+       "\\baws\\b",
+       "\\bazure\\b",
+       "\\bgcp\\b",
+       "cloud computing",
+       "cloud fundament",
+       "cloud practitioner",
+       "google cloud"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "name": "Containers",
+     "blurb": "Packaging a service so it runs the same everywhere.",
+     "match": {
+      "any": [
+       "docker",
+       "kubernetes",
+       "container",
+       "openshift"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "name": "Automation",
+     "blurb": "Pipelines and infrastructure written as code.",
+     "match": {
+      "any": [
+       "ci/cd",
+       "terraform",
+       "ansible",
+       "jenkins",
+       "devops",
+       "automation"
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "name": "Reliability",
+     "blurb": "Monitoring, cost and keeping production up.",
+     "match": {
+      "any": [
+       "monitoring",
+       "observability",
+       "\\bsre\\b",
+       "site reliability",
+       "incident",
+       "cost optimi",
+       "cloud security"
+      ]
+     }
+    }
+   ],
+   "chain": [
+    "Linux and networking",
+    "Cloud fundamentals",
+    "Docker and Kubernetes",
+    "CI/CD and IaC",
+    "Observability"
+   ]
+  },
+  {
+   "id": "cybersecurity",
+   "name": "Cybersecurity",
+   "tagline": "Defend by understanding exactly how systems break.",
+   "courseTracks": [
+    "cybersecurity"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "IT foundation",
+     "blurb": "Systems and networks before attacks make sense.",
+     "match": {
+      "any": [
+       "networking",
+       "linux",
+       "operating system",
+       "\\bcomptia\\b"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "name": "Security essentials",
+     "blurb": "Cryptography, risk and the vocabulary of the field.",
+     "match": {
+      "any": [
+       "security fundament",
+       "cryptography",
+       "information security",
+       "risk management",
+       "cybersecurity",
+       "network security"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "name": "Offensive security",
+     "blurb": "Finding the way in, with permission.",
+     "match": {
+      "any": [
+       "penetration",
+       "ethical hack",
+       "red team",
+       "kali",
+       "exploit",
+       "vulnerability"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "name": "Defensive operations",
+     "blurb": "Detecting and answering an intrusion.",
+     "match": {
+      "any": [
+       "incident response",
+       "forensic",
+       "\\bsoc\\b",
+       "threat",
+       "malware",
+       "blue team"
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "name": "Governance and cloud",
+     "blurb": "Policy, compliance and the perimeter that moved.",
+     "match": {
+      "any": [
+       "compliance",
+       "iso 27001",
+       "\\bgdpr\\b",
+       "cloud security",
+       "zero trust",
+       "governance"
+      ]
+     }
+    }
+   ],
+   "chain": [
+    "Networking",
+    "Security essentials",
+    "Penetration testing",
+    "Incident response",
+    "Cloud security and governance"
+   ]
+  },
+  {
+   "id": "design",
+   "name": "UI/UX and Product Design",
+   "tagline": "Research first, then interfaces people can actually use.",
+   "courseTracks": [
+    "ui-ux-design",
+    "graphic-design",
+    "photoshop-illustration",
+    "video-editing"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Design foundation",
+     "blurb": "Colour, type, hierarchy and why some pages feel calm.",
+     "match": {
+      "any": [
+       "design principle",
+       "typography",
+       "colour",
+       "color theory",
+       "visual design",
+       "graphic design fundament"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "name": "Tools",
+     "blurb": "The software the work is made in.",
+     "match": {
+      "any": [
+       "figma",
+       "photoshop",
+       "illustrator",
+       "adobe",
+       "\\bsketch\\b",
+       "indesign",
+       "canva"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "name": "UX research",
+     "blurb": "Who it is for and what they actually do.",
+     "match": {
+      "any": [
+       "\\bux\\b",
+       "user research",
+       "usability",
+       "wireframe",
+       "user experience"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "name": "UI and systems",
+     "blurb": "Screens, components and consistency at scale.",
+     "match": {
+      "any": [
+       "\\bui\\b",
+       "design system",
+       "interaction design",
+       "prototyp",
+       "interface design"
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "name": "Portfolio and handoff",
+     "blurb": "Presenting the work and getting it built.",
+     "match": {
+      "any": [
+       "portfolio",
+       "handoff",
+       "accessibility",
+       "case study",
+       "design thinking"
+      ]
+     }
+    }
+   ],
+   "chain": [
+    "Design foundation",
+    "Figma",
+    "UX research",
+    "Design systems",
+    "Portfolio"
+   ]
+  },
+  {
+   "id": "fintech",
+   "name": "Fintech and Finance",
+   "tagline": "Markets, money and the software that moves both.",
+   "courseTracks": [
+    "fintech",
+    "entrepreneurship"
+   ],
+   "layers": [
+    {
+     "n": 1,
+     "name": "Finance foundation",
+     "blurb": "How money, markets and statements actually work.",
+     "match": {
+      "any": [
+       "financial market",
+       "finance fundament",
+       "accounting",
+       "financial statement",
+       "economics",
+       "banking fundament"
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "name": "Programming and data",
+     "blurb": "The tools that turn a spreadsheet into a model.",
+     "match": {
+      "any": [
+       "\\bpython\\b",
+       "\\bsql\\b",
+       "data analysis",
+       "\\bexcel\\b",
+       "\\br programming\\b",
+       "financial modeling"
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "name": "Fintech core",
+     "blurb": "Payments, digital banking and the rails underneath.",
+     "match": {
+      "any": [
+       "fintech",
+       "blockchain",
+       "payment",
+       "digital banking",
+       "cryptocurrenc",
+       "smart contract",
+       "open banking"
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "name": "Risk, fraud and regulation",
+     "blurb": "The part that keeps a product legal and solvent.",
+     "match": {
+      "any": [
+       "risk management",
+       "compliance",
+       "anti-money",
+       "fraud",
+       "regulat",
+       "audit",
+       "kyc"
+      ]
+     }
+    },
+    {
+     "n": 5,
+     "name": "Quant and advanced",
+     "blurb": "Trading, derivatives and models that price risk.",
+     "match": {
+      "any": [
+       "algorithmic trading",
+       "quantitative",
+       "derivative",
+       "portfolio",
+       "machine learning for finance",
+       "credit scoring",
+       "investment"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

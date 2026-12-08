@@ -3,14 +3,40 @@ kind: ConfigMap
 metadata:
   name: hyt-config
   namespace: huntyourtrack
+  labels:
+    app.kubernetes.io/name: huntyourtrack
 data:
+  # ---- every key below is read by the code (backend/config/env.js, backend/config/db.js)
+  # ---- and nothing else is: this list was copied from those two files, not invented.
   NODE_ENV: "production"
   PORT: "3000"
+  HOST: "0.0.0.0"
+
+  # full: MySQL + MongoDB only, the shipped dataset is not served
+  DATABASE_MODE: "full"
+
+  # the relational store (Service name from 03-mysql.yaml)
   MYSQL_HOST: "hyt-mysql-service"
   MYSQL_PORT: "3306"
   MYSQL_DB: "huntyourtrack"
-  MONGO_HOST: "hyt-mongodb-service"
-  MONGO_PORT: "27017"
-  MONGO_DB: "huntyourtrack_catalog"
-  API_BASE_URL: "http://hyt-backend-service:3000/api/v1"
-  TTL_EXPIRATION_HOURS: "24"
+  # MYSQL_USER and MYSQL_PASSWORD are in the Secret, not here
+
+  # the document store: the code reads MONGO_URI (with credentials, in the Secret)
+  # and MONGO_DB_NAME; MONGO_HOST/MONGO_PORT are not read by anything
+  MONGO_DB_NAME: "huntyourtrack_catalog"
+
+  # auth
+  TOKEN_TTL_SECONDS: "604800"
+  BCRYPT_ROUNDS: "10"
+  ALLOWED_ORIGINS: "http://localhost:3000"
+  # DEMO_PASSWORD is a password and lives in the Secret (02-secrets.yaml)
+
+  # first boot behaviour. 08-migrate-job.yaml runs migrations and the seed once;
+  # the app Deployment sets these to 1 / skip so two replicas never race each other.
+  HYT_SKIP_MIGRATE: "0"
+  HYT_SEED_ON_BOOT: "first"
+
+  # ingestion CronJob (07-ingestion-cronjob.yaml)
+  INGEST_MAX_PAGES: "12"
+  SYNC_INTERVAL_HOURS: "6"
+  SYNC_QUEUE_DELAY_MS: "1500"
