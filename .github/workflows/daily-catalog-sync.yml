@@ -30,6 +30,9 @@ jobs:
       - name: Refresh live jobs board
         run: node scripts/ingestion/ats-jobs-ingestion.js --max-per-board=25
 
+      - name: Rebuild counts.json from the data this run fetched
+        run: node frontend/tools/build-counts.js
+
       - name: Verify data counts before committing
         run: node scripts/ci/verify-data-counts.js
 
