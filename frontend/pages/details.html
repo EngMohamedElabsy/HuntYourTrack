@@ -156,7 +156,16 @@
                             posted: j.posted_date || '',
                             skills: Array.isArray(j.skills) ? j.skills : [],
                             applyUrl: j.apply_url,
-                            remote: !!j.remote
+                            remote: !!j.remote,
+                            country: j.country || '',
+                            source: j.source || '',
+                            sourceLabel: (function (v) {
+                                const m = { greenhouse: 'Greenhouse', lever: 'Lever', workable: 'Workable',
+                                    ashby: 'Ashby', smartrecruiters: 'SmartRecruiters', recruitee: 'Recruitee',
+                                    jooble: 'Jooble' };
+                                return m[String(v || '').toLowerCase()] || String(v || '');
+                            })(j.source),
+                            landedUrl: j.landed_url || ''
                         };
                     }
                 } catch (e) {}
@@ -219,7 +228,9 @@
                     item.remote ? 'Workplace: Remote' : 'Workplace: On site',
                     item.location ? `Location: ${item.location}` : '',
                     item.salary ? `Salary: ${item.salary}` : '',
-                    item.posted ? `Posted: ${fmtDate(item.posted)}` : ''
+                    item.country ? `Country: ${item.country}` : '',
+                    item.posted ? `Posted: ${fmtDate(item.posted)}` : '',
+                    item.sourceLabel ? `Posted on ${item.sourceLabel}, confirmed live` : ''
                 ]
                 : isCourse
                 ? [
@@ -349,6 +360,14 @@
                     ['Workplace', item.remote ? 'Remote' : 'On site'],
                     ['Location', item.location || 'Not stated']
                 ];
+                // the posting's own fields, and only those: no tile is filled with a guess
+                if (item.country) t.push(['Country', item.country]);
+                if (item.posted) {
+                    const d = new Date(item.posted);
+                    t.push(['Posted', isNaN(d.getTime()) ? String(item.posted)
+                        : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })]);
+                }
+                if (item.sourceLabel) t.push(['Source', item.sourceLabel]);
                 if (item.salary) t.push(['Salary', item.salary]);
                 return t;
             }
