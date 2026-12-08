@@ -114,9 +114,9 @@
             </div>
 
             <div class="hyt-filter-item">
-                <label for="opp-org"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M15 9h3a2 2 0 0 1 2 2v10M8 7h3M8 11h3M8 15h3M2 21h20"/></svg>Organisation</label>
+                <label for="opp-org"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M15 9h3a2 2 0 0 1 2 2v10M8 7h3M8 11h3M8 15h3M2 21h20"/></svg>Provider</label>
                 <select id="opp-org" onchange="applyOppFilters(1)">
-                    <option value="all">All Organisations</option>
+                    <option value="all">All Providers</option>
                 </select>
             </div>
 
@@ -297,8 +297,8 @@
 
             if (countEl) {
                 countEl.textContent = total === 0
-                    ? 'No internships or programs match these filters'
-                    : `Showing ${start + 1}-${Math.min(start + slice.length, total)} of ${total} active internships & programs`;
+                    ? 'No internships or programmes match these filters'
+                    : `Showing ${start + 1}-${Math.min(start + slice.length, total)} of ${total} active internships & programmes`;
             }
 
             if (slice.length === 0) {
