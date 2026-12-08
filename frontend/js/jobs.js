@@ -195,7 +195,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var facts = [
       ['Type', titleCase(j.employment_type)],
       ['Workplace', workplaceOf(j)],
-      ['Salary', j.salary_range || 'Not stated'],
+      /* no posting in the live feed states a salary (0 of 512, and 0 of the hand-added rows),
+         so the row is left out rather than printed as "Not stated" on every card in the feed */
       ['Posted', j.posted_date ? postedOf(j) : 'Not stated'],
       ['Location', j.location || 'Not stated'],
       ['Country', countryOf(j)]
@@ -266,6 +267,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '<h3 class="hyt-job-title"><a href="details.html?type=job&id=' + esc(j.__jid || '') + '">' + esc(j.title) + '</a></h3>'
       + (meta ? '<p class="hyt-job-meta">' + meta + '</p>' : '')
       + (summaryOf(j) ? '<p class="hyt-job-sum">' + esc(summaryOf(j)) + '</p>' : '')
+
       + (skills ? '<div class="hyt-job-chips">' + skills + '</div>' : '')
       + '<dl class="hyt-job-facts">'
       + '<div><dt>Type</dt><dd>' + esc(titleCase(j.employment_type)) + '</dd></div>'
