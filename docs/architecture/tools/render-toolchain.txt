@@ -1,0 +1,4 @@
+plantuml 1.2024.7
+openjdk version "11.0.30" 2026-01-20
+dot - graphviz version 2.43.0 (0)
+flags: -tpng -Sdpi=110 for the png, -tsvg for the svg
