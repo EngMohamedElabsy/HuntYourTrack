@@ -225,6 +225,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US188 | the same button in its hover state and on the pages that use the flat fill rather than the gradient; both were still under 4.5:1 against the white label and now share the darker blue-to-teal | `fix/primary-button-hover-and-flat` | 2026-12-08 20:58 |
 | US189 | the home Courses and Internships rows stop cutting the next card at the edge: cards are narrower than the row, the gap between them holds, the next card peeks past the right edge, and the row snaps to the start of a card instead of its centre | `fix/home-row-peek` | 2026-12-08 22:11 |
 | US190 | every source now has a row recording its licence status, the licence and its URL, the terms we may display, when those terms were read, and how much was pulled, built from each connector's own spec and shown in the admin Data sources panel; the table count moves to 34 | `feat/source-licences` | 2026-12-08 22:15 |
+| US191 | a card with no photograph now carries the provider's own mark from the record beside its name, falling back to the provider's initials when the catalogue has no logo file for it, instead of opening on an empty band | `fix/card-cover-mark` | 2026-12-08 22:16 |
 
 
 ## How it is served
