@@ -783,6 +783,7 @@
 
     <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
+    <script src="js/data-cache.js"></script>
     <script src="js/api-data.js"></script>
     <script src="js/site-totals.js"></script>
     <script src="js/touch-zoom.js"></script>
@@ -1624,6 +1625,9 @@
             });
         }
         function json(url) {
+            // through the shared cache: another script on this page asks for the same
+            // catalogue, and one fetch and one parse is enough for both
+            if (window.HYT_FETCH_JSON) return window.HYT_FETCH_JSON(url).catch(function () { return null; });
             return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
         }
         // the same read, but only once the browser is idle: the catalogue is 6.9MB and the page
