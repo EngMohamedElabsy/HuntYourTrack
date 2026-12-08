@@ -21,7 +21,7 @@
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
-const { toPlainText } = require('../../backend/lib/display-text.js');
+const { toPlainTextBlocks } = require('../../backend/lib/display-text.js');
 
 const ROOT_DIR = path.join(__dirname, '..', '..');
 const OUT_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'jobs-live.json');
@@ -217,9 +217,14 @@ async function getJson(url) {
  * strip, so the decode left "<p>About us</p>" in the description, and the page, which escapes what
  * it prints, showed the student the brackets. backend/lib/display-text.js decodes first and drops
  * the tags the decode restores, once per layer, and never decodes until stable.
+ *
+ * It also keeps the breaks the HTML carried, which a description needs and a title does not: the
+ * body is paragraphs, headings and bulleted requirements, and a one-line conversion joins them into
+ * a single block of prose the details page prints as a wall. Titles, companies and locations still
+ * go through toPlainText(), because a value printed on one line has no structure to keep.
  */
 function stripHtml(html) {
-    return toPlainText(html);
+    return toPlainTextBlocks(html);
 }
 
 /*

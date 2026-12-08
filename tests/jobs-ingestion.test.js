@@ -33,7 +33,7 @@ loadKeywords();
 
 test('joinSections keeps the blocks in the order the board publishes them', () => {
   const text = joinSections(['<p>Opening.</p>', '<ul><li>Requirement one.</li></ul>', '<p>Closing.</p>']);
-  assert.strictEqual(text, 'Opening.\n\nRequirement one.\n\nClosing.');
+  assert.strictEqual(text, 'Opening.\n\n- Requirement one.\n\nClosing.');
 });
 
 test('joinSections drops a block that only repeats text an earlier one carried', () => {
@@ -54,7 +54,7 @@ test('greenhouse: content is the posting, so the whole body is kept', () => {
     content: '&lt;div&gt;&lt;h3&gt;About Us&lt;/h3&gt;&lt;p&gt;We build things that stay up, and we keep them up.&lt;/p&gt;&lt;/div&gt;',
     updated_at: '2026-12-07T12:58:26-05:00',
   });
-  assert.strictEqual(row.description, 'About Us We build things that stay up, and we keep them up.');
+  assert.strictEqual(row.description, 'About Us\n\nWe build things that stay up, and we keep them up.');
   assert.strictEqual(row.title, 'Software Engineer');
   assert.strictEqual(row.location, 'London');
 });
@@ -95,7 +95,7 @@ test('ashby: descriptionHtml is the posting', () => {
     publishedAt: '2024-11-01T16:06:43.318+00:00',
     isRemote: true,
   });
-  assert.strictEqual(row.description, 'Who are we? We build foundation models and the tools around them.');
+  assert.strictEqual(row.description, 'Who are we?\n\nWe build foundation models and the tools around them.');
   assert.strictEqual(row.remote, true);
 });
 
@@ -113,6 +113,12 @@ test('workable: description is the posting, and requirements joins it when a boa
   assert.strictEqual(withoutRequirements.description, 'Luxury residential developments in London and Dubai.');
   const withRequirements = TO_ROW.workable(board, { ...base, description: '<p>Luxury residential developments in London and Dubai.</p>', requirements: '<p>Ten years of delivery on high-end schemes.</p>' });
   assert.strictEqual(withRequirements.description, 'Luxury residential developments in London and Dubai.\n\nTen years of delivery on high-end schemes.');
+  // A list is the case that used to hurt most: three requirements came back as one sentence.
+  const withList = TO_ROW.workable(board, {
+    ...base,
+    description: '<p>We are hiring.</p><ul><li>Five years of delivery.</li><li>A portfolio of schemes.</li></ul>',
+  });
+  assert.strictEqual(withList.description, 'We are hiring.\n\n- Five years of delivery.\n- A portfolio of schemes.');
   assert.strictEqual(withoutRequirements.country, 'United Arab Emirates');
 });
 
@@ -146,7 +152,7 @@ test('smartrecruiters: the list carries no text, the posting does', () => {
   });
   assert.strictEqual(
     withDetail.description,
-    'Work with Us. Change the World.\n\nAECOM is seeking a data scientist for analytics and machine learning.\n\nBA/BS in Computer Science.\n\nSponsorship is not available for this position.',
+    'Work with Us. Change the World.\n\nAECOM is seeking a data scientist for analytics and machine learning.\n\n- BA/BS in Computer Science.\n\n- Sponsorship is not available for this position.',
   );
 });
 
