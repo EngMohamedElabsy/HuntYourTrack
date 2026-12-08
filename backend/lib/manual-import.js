@@ -206,6 +206,43 @@ function knownProviders(root) {
  * Returns { ok, errors, results, added, updated, written, filename } where results is one entry per
  * input row: { line, url, ok, id?, errors? }.
  */
+/**
+ * When one course arrives with two links, the more specific link wins: an address that identifies
+ * an item (a query, a deeper path) beats a page that lists many. Two equally specific links keep
+ * the one that came first in the file, so the choice does not depend on the order of a network run.
+ */
+function specificity(url) {
+    const text = String(url || '');
+    let score = 0;
+    if (/\?[^=]+=/.test(text)) score += 10;
+    const path = text.replace(/^https?:\/\/[^/]+/i, '').replace(/[?#].*$/, '');
+    score += path.split('/').filter(Boolean).length * 2;
+    if (/\/(index|default|home)(\.(php|html?|aspx))?$/i.test(path)) score -= 6;
+    if (/\/(categories?|tracks?|programs?|courses)\b/i.test(path) && !/\?[^=]+=/.test(text)) score -= 4;
+    return score;
+}
+
+/** Keep one row per identity, choosing the better link rather than the last one written. */
+function dedupeBuilt(built) {
+    const byId = new Map();
+    const dropped = [];
+    for (const item of built) {
+        const seen = byId.get(item.row.id);
+        if (!seen) { byId.set(item.row.id, item); continue; }
+        const keepNew = specificity(item.row.enrollmentUrl || item.row.website) > specificity(seen.row.enrollmentUrl || seen.row.website);
+        const [winner, loser] = keepNew ? [item, seen] : [seen, item];
+        byId.set(item.row.id, winner);
+        dropped.push({
+            line: loser.line,
+            title: loser.row.title || loser.row.name || '',
+            provider: loser.row.provider || loser.row.name || '',
+            droppedUrl: loser.row.enrollmentUrl || loser.row.website || '',
+            keptUrl: winner.row.enrollmentUrl || winner.row.website || '',
+        });
+    }
+    return { rows: [...byId.values()], dropped };
+}
+
 /** The manual file with these rows merged in, without touching the disk. */
 function mergeInto(doc, built, actor, now) {
     const byId = new Map((doc.rows || []).map((row) => [row.id, row]));
@@ -400,6 +437,11 @@ async function importCsv(root, options = {}) {
             filename,
         };
     }
+    const deduped = dedupeBuilt(built);
+    built.length = 0;
+    built.push(...deduped.rows);
+    const collapsed = deduped.dropped;
+
     if (options.dryRun) {
         // A dry run that skipped the guard would promise a write the guard then refuses. So the
         // merged document is built in memory and guarded, and a collision with a collected row is
@@ -413,6 +455,7 @@ async function importCsv(root, options = {}) {
             results,
             written: 0,
             wouldWrite: guarded.failures.length ? 0 : built.length,
+            collapsed,
             filename,
         };
     }
@@ -441,7 +484,7 @@ async function importCsv(root, options = {}) {
         return { ok: false, errors: guarded.failures, results, written: 0, filename };
     }
     manual.writeDoc(root, next);
-    return { ok: true, results, added, updated, written: added + updated, filename, file: manual.manualPath(root) };
+    return { ok: true, results, added, updated, written: added + updated, collapsed, filename, file: manual.manualPath(root) };
 }
 
 module.exports = { ALIASES, parseCsv, columnMap, mapLimit, importCsv };
