@@ -147,20 +147,31 @@
                 try {
                     const jr = await fetch('../data/jobs-live.json');
                     const jd = await jr.json();
-                    const rows = (jd.jobs || jd || []).filter(j => typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url));
+                    /* the same rule the jobs board applies, so a posting the collector marked
+                       stale is not resolvable here either; the id is the posting's own, derived
+                       from its landing URL, not its position in this list */
+                    const usableRow = (j) => (window.HYT_CATALOG && typeof window.HYT_CATALOG.usableJob === 'function')
+                        ? window.HYT_CATALOG.usableJob(j)
+                        : (j && typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url) && !j.stale);
+                    const rows = (jd.jobs || jd || []).filter(usableRow);
                     /* hand-added postings sit after the collected ones, in the order the jobs board numbers them */
                     try {
                         const handAdded = window.HYT_MANUAL ? await window.HYT_MANUAL.forKind('job') : [];
-                        const usable = handAdded.filter(j => typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url));
+                        const usable = handAdded.filter(usableRow);
                         const merged = window.HYT_MANUAL.merge(rows, usable);
                         merged.forEach((row, i) => { rows[i] = row; });
                         for (let k = rows.length; k < merged.length; k++) rows.push(merged[k]);
                     } catch (e) {}
-                    const idx = Number(String(id).replace(/^job-/, ''));
-                    const j = Number.isInteger(idx) ? rows[idx] : null;
+                    const takenIds = new Set();
+                    rows.forEach((row) => {
+                        row.__jid = (window.HYT_CATALOG && typeof window.HYT_CATALOG.jobIdentity === 'function')
+                            ? window.HYT_CATALOG.jobIdentity(row, takenIds)
+                            : String(id);
+                    });
+                    const j = rows.find((row) => row.__jid === String(id)) || null;
                     if (j) {
                         item = {
-                            id: 'job-' + idx,
+                            id: j.__jid,
                             title: j.title,
                             company: j.company,
                             description: j.description || '',

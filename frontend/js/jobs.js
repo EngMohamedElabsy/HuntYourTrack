@@ -139,7 +139,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   /* A posting the collector marked stale answered 404 or 410 on its own page: it is closed, so the
      list leaves it out. The row is still in the data, so a details link or an application already
      made against it keeps working. */
-  function usable(j) { return typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url) && !j.stale; }
+  /* one rule for every consumer: the store owns it, so the jobs page, the details page,
+     for-you and search cannot drift apart again */
+  function usable(j) {
+    if (window.HYT_CATALOG && typeof window.HYT_CATALOG.usableJob === 'function') return window.HYT_CATALOG.usableJob(j);
+    return typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url) && !j.stale;
+  }
 
   var COMPANY_LOGOS = {};
   var logosReady = (window.HYT_FETCH_RESP ? window.HYT_FETCH_RESP : fetch)(HYT_DATA_BASE + 'company-logos.json').then(function (r) { return r.ok ? r.json() : {}; })
@@ -406,7 +411,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       ALL = (data.jobs || data || []).filter(usable);
       ALL = window.HYT_MANUAL ? window.HYT_MANUAL.merge(ALL, manualRows) : ALL.concat(manualRows);
       /* stable id per posting: the details page reads the same file in the same order */
-      ALL.forEach(function (j, i) { j.__jid = 'job-' + i; });
+      /* the id comes from the posting's landing URL, not from where it sits in this list:
+         a second consumer with a different filter used to name a different posting "job-199" */
+      (function () {
+        var taken = new Set();
+        ALL.forEach(function (j) {
+          j.__jid = (window.HYT_CATALOG && window.HYT_CATALOG.jobIdentity)
+            ? window.HYT_CATALOG.jobIdentity(j, taken)
+            : ('job-' + (j.landed_url || j.apply_url || '').replace(/[^a-z0-9]+/gi, '-').toLowerCase());
+        });
+      })();
       fillSelect(els.country, distinct(countryOf));
       fillSelect(els.remote, distinct(workplaceOf));
       (function fillTypes() {
