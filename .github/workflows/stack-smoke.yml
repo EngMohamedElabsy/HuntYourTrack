@@ -151,7 +151,12 @@ jobs:
       - name: One process serves the site and the API
         run: |
           set -euo pipefail
-          curl -fsS http://localhost:3000/ | grep -qi 'huntyourtrack'
+          # fetch to a file and read the file: piping curl into grep -q lets grep exit on the first
+          # match, curl dies on SIGPIPE and pipefail reports exit 23 for a page that was served fine
+          curl -fsS http://localhost:3000/ -o /tmp/smoke-index.html
+          grep -qi 'huntyourtrack' /tmp/smoke-index.html
+          title="$(grep -o -i '<title>[^<]*' /tmp/smoke-index.html | head -1 || true)"
+          echo "index: $(wc -c < /tmp/smoke-index.html) bytes, ${title:-no title tag}"
           for path in /pages/student.html /pages/employer.html /data/opportunities.json; do
             code="$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$path")"
             echo "$path -> $code"
