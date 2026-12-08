@@ -361,6 +361,16 @@ function openOpportunityApply(oppId) {
                 </div>
             </div>
 
+            <div id="apply-step-off" class="apply-step" style="display: none;">
+                <h3 style="font-size: 1.2rem; font-weight: 800; margin: 0 0 0.5rem; font-family: var(--font-heading); color: var(--color-foreground);">
+                    Applying needs the API
+                </h3>
+                <p id="apply-off-copy" style="font-size: 0.9rem; color: var(--color-muted-foreground); margin: 0 0 1.25rem; line-height: 1.55;"></p>
+                <button type="button" class="btn btn-secondary" onclick="closeOpportunityApply()" style="padding: 0.6rem 1.3rem; font-weight: 700;">
+                    Close
+                </button>
+            </div>
+
             <div id="apply-step-success" class="apply-step" style="display: none;">
                 <div class="apply-success-box">
                     <div class="apply-success-icon">✓</div>
@@ -380,6 +390,17 @@ function openOpportunityApply(oppId) {
 
     document.body.appendChild(overlay);
     requestAnimationFrame(() => overlay.classList.add('active'));
+
+    // With no API there is no application to send: the modal says so instead of taking a
+    // cover note for something that cannot leave the browser.
+    if (apiIsOff()) {
+        const form = overlay.querySelector('#apply-step-form');
+        const offStep = overlay.querySelector('#apply-step-off');
+        const copy = overlay.querySelector('#apply-off-copy');
+        if (form) form.style.display = 'none';
+        if (offStep) offStep.style.display = 'block';
+        if (copy) copy.textContent = apiOffMessage('Applying to an opportunity');
+    }
 }
 window.openOpportunityApply = openOpportunityApply;
 
@@ -392,46 +413,70 @@ function closeOpportunityApply() {
 }
 window.closeOpportunityApply = closeOpportunityApply;
 
+function apiIsOff() {
+    if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.off === 'function') {
+        return window.HYT_API_REQUIRED.off();
+    }
+    return !(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer);
+}
+
+function apiOffToast(what) {
+    if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.say === 'function') {
+        window.HYT_API_REQUIRED.say(what);
+        return;
+    }
+    showToast(apiOffMessage(what), 'info');
+}
+
+function apiOffMessage(what) {
+    if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.message === 'function') {
+        return window.HYT_API_REQUIRED.message(what);
+    }
+    return what + ' needs the API: this is the static preview, with no server behind it.';
+}
+
 async function submitApplication(oppId) {
+    if (apiIsOff()) {
+        const form = document.getElementById('apply-step-form');
+        const offStep = document.getElementById('apply-step-off');
+        const offCopy = document.getElementById('apply-off-copy');
+        if (form) form.style.display = 'none';
+        if (offStep) offStep.style.display = 'block';
+        if (offCopy) offCopy.textContent = apiOffMessage('Applying to an opportunity');
+        return;
+    }
+
     const submitBtn = document.getElementById('confirm-apply-btn');
     if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerText = 'Saving...';
+        submitBtn.innerText = 'Sending...';
     }
 
-    // Persist on this device. Nothing leaves the browser unless a server endpoint accepts it.
-    const saved = JSON.parse(localStorage.getItem('hyt_student_applications') || '[]');
-    if (!saved.includes(oppId)) {
-        saved.push(oppId);
-        localStorage.setItem('hyt_student_applications', JSON.stringify(saved));
-    }
-
-    let sent = false;
+    // The application lives on the account. Nothing is written to this device, and a
+    // failure is reported as a failure.
+    let error = null;
     try {
-        if (window.HYT_SERVER && window.HYT_SERVER.on()) {
-            await window.HYT_SERVER.applications.add('internship', oppId);
-            sent = true;
-        } else if (window.HYT_API && typeof window.HYT_API.applyToOpportunity === 'function') {
-            await window.HYT_API.applyToOpportunity(oppId);
-            sent = true;
-        }
+        await window.HYT_SERVER.applications.add('internship', oppId);
     } catch (e) {
-        sent = false;
+        error = e;
     }
 
     const title = document.getElementById('apply-success-title');
     const copy = document.getElementById('apply-success-copy');
-    if (title) title.textContent = sent ? 'Application sent' : 'Application saved on this device';
-    if (copy) {
-        copy.textContent = sent
-            ? 'Your application reached the employer. It is also listed in your student workspace.'
-            : 'There is no server connection, so nothing was sent to the employer. The application is stored in this browser and listed in your student workspace.';
-    }
     const form = document.getElementById('apply-step-form');
     const done = document.getElementById('apply-step-success');
     if (form) form.style.display = 'none';
     if (done) done.style.display = 'block';
-    showToast(sent ? 'Application sent.' : 'Application saved on this device.', 'success');
+
+    if (error) {
+        if (title) title.textContent = 'The application was not sent';
+        if (copy) copy.textContent = 'The server did not record it: ' + String((error && error.message) || error) + '. Nothing was saved on this device either, so try again once the server answers.';
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = 'Confirm & Submit'; }
+        return;
+    }
+    if (title) title.textContent = 'Application sent';
+    if (copy) copy.textContent = 'The server recorded the application. It is also listed in your student workspace.';
+    showToast('Application sent.', 'success');
 }
 window.submitApplication = submitApplication;
 
@@ -439,9 +484,14 @@ window.submitApplication = submitApplication;
  * Bookmark Opportunity (Seamless Guest & User Persistence)
  */
 function toggleBookmarkOpportunity(oppId, btn) {
+    if (apiIsOff()) {
+        apiOffToast('Saving an internship');
+        return;
+    }
     let added = false;
     if (window.HYT_CATALOG && typeof window.HYT_CATALOG.toggleFavorite === 'function') {
         added = window.HYT_CATALOG.toggleFavorite('internship', oppId);
+        if (added === null) return;
     } else {
         const bookmarks = JSON.parse(localStorage.getItem('hyt_saved_bookmarks') || '[]');
         const index = bookmarks.indexOf(oppId);
