@@ -995,10 +995,12 @@
         const audienceLabel = item.targetFaculty || item.targetFacultyEn
             || (isLanguageWord(item.faculty) || isLanguageWord(item.discipline) ? '' : facultyLabel(item.faculty || item.discipline));
         const forChips = String(audienceLabel || '').replace(/\s*\(\s*/g, ', ').replace(/\s*\)/g, '').replace(/\s*&\s*/g, ', ').replace(/\s*\/\s*/g, ', ').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4).map(x => `<span class="hyt-for-chip">${escapeHtml(x)}</span>`).join('');
-        const learnBullets = [
-            skills.slice(0, 3).length ? `Core skills: ${skills.slice(0, 3).join(', ')}` : (trackLabel ? `Structured ${trackLabel} curriculum` : 'Structured curriculum with a hands-on project'),
-            desc.length > 15 ? desc : 'Hands-on project and career track readiness'
-        ];
+        // only what the record itself carries: its own skills and its own description.
+        // nothing is invented to fill the block, and an empty block is not printed at all.
+        const ownSkills = (Array.isArray(item.skills) ? item.skills : []).map(x => String(x || '').trim()).filter(Boolean);
+        const learnBullets = [];
+        if (ownSkills.length) learnBullets.push(`Core skills: ${ownSkills.slice(0, 3).join(', ')}`);
+        if (desc.length > 15) learnBullets.push(desc);
 
         return `
         <article class="hyt-unified-card hyt-3d-card cc-card ${isCourse ? 'course-card' : 'opp-card'}" data-flip-angle="0" data-kind="${normalizedKind}" data-id="${escapeHtml(item.id)}" data-track="${escapeHtml(item.track || item.discipline || '')}" data-faculty="${escapeHtml(item.faculty || item.facultyTrack || '')}">
@@ -1080,16 +1082,16 @@
                                 <strong>Who it's for</strong>
                                 <span class="hyt-back-chips">${String(audienceLabel).replace(/\s*\(\s*/g, ', ').replace(/\s*\)/g, '').replace(/\s*&\s*/g, ', ').replace(/\s*\/\s*/g, ', ').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4).map(x => `<span class="hyt-skill-chip">${escapeHtml(x)}</span>`).join('')}</span>
                             </div>` : ''}
-                            <div class="hyt-back-block">
+                            ${learnBullets.length ? `<div class="hyt-back-block">
                                 <strong>What you'll learn</strong>
                                 <ul class="hyt-back-bullets">
                                     ${learnBullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
                                 </ul>
-                            </div>
-                            <div class="hyt-back-block">
-                                <strong>${isCourse ? 'After this, you can' : 'What this gets you'}</strong>
-                                <span class="hyt-back-outcome">${escapeHtml(skills.slice(0, 3).join(', '))}${trackLabel ? escapeHtml(`, worked through the ${trackLabel} track`) : ''}.</span>
-                            </div>
+                            </div>` : ''}
+                            ${ownSkills.length ? `<div class="hyt-back-block">
+                                <strong>${isCourse ? "What you'll practise" : 'What this gets you'}</strong>
+                                <span class="hyt-back-outcome">${escapeHtml(ownSkills.slice(0, 3).join(', ').replace(/, ([^,]*)$/, ' and $1'))}${trackLabel ? escapeHtml(` in the ${trackLabel} track`) : ''}.</span>
+                            </div>` : ''}
                         </div>
                         <div class="hyt-back-actions">
                             <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? 'Enroll Free →' : 'Apply Now →'}</a>
