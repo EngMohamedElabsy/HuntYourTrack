@@ -2716,7 +2716,7 @@ body { overflow-x: clip; }
 }
 
 /* ── Catalogue: filters move to a right-hand rail, results take the left ──── */
-@media (min-width: 1100px) {
+@media (min-width: 1500px) {
   main.explore-shell:has(> .hyt-filter-toolbar) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 300px;
@@ -2756,7 +2756,7 @@ body { overflow-x: clip; }
   main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-item select,
   main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-item input { width: 100%; }
 }
-@media (min-width: 1100px) {
+@media (min-width: 1500px) {
   main.explore-shell:has(> .hyt-filter-toolbar) > .hyt-filter-toolbar,
   main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-rest {
     justify-content: flex-start;
@@ -2933,9 +2933,3 @@ body { overflow-x: clip; }
 .hyt-card-prov { display: flex; align-items: center; gap: .45rem; min-width: 0; }
 .hyt-card-prov .hyt-logo-box { flex: 0 0 auto; }
 .hyt-card-prov strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* he wants three cards across on a wide screen, not four: bigger cards, more of the detail
-   legible without opening anything */
-@media (min-width: 1100px) {
-    .hyt-unified-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
-}
