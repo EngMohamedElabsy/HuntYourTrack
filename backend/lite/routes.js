@@ -15,6 +15,7 @@ const env = require('../config/env');
 const http = require('../lib/http');
 const shapes = require('../lib/shapes');
 const { store, reload } = require('./store');
+const verification = require('../lib/completion-verification');
 const { syncLive } = require('../sync/live');
 const { writeLog, latestLog } = require('../sync/log');
 const syncState = require('../sync/state');
@@ -980,7 +981,110 @@ const notInLite = (what) => (req, res) => {
 // database, so the request falls through to it (routes/legacy.bridge.js)
 // instead of failing here.
 router.post('/cv/generate', (req, res, next) => next());
-router.post('/courses/:id/verify', (req, res, next) => next());
+// ---------------------------------------------------------------- course completion
+// Same rules as the full-mode controller: the session says who you are, and
+// backend/lib/completion-verification.js decides whether you passed.
+function liteCourse(id) {
+  const data = store();
+  return data.courseById.get(id) || data.courseById.get(Number(id)) || null;
+}
+
+router.get('/courses/:id/quiz', requireAuth, (req, res, next) => {
+  const course = liteCourse(req.params.id);
+  if (!course) return next(new ApiError(404, 'Course not found.'));
+  const data = store();
+  const providers = data.providers.map((p) => p.name);
+  const skills = data.courses.reduce((all, c) => all.concat(c.skills || []), []);
+  let quiz;
+  try {
+    quiz = verification.issueQuiz({
+      course: { ...course, id: String(course.external_id || course.id) },
+      providers,
+      skills,
+      userId: req.user.id,
+      secret: env.auth.secret,
+    });
+  } catch (err) {
+    return next(new ApiError(err.status || 400, err.message));
+  }
+  res.json({
+    success: true,
+    mode: 'lite',
+    courseId: String(course.external_id || course.id),
+    quizId: quiz.quizId,
+    expiresAt: quiz.expiresAt,
+    questions: quiz.questions,
+  });
+});
+
+router.post('/courses/:id/verify', requireAuth, (req, res, next) => {
+  const course = liteCourse(req.params.id);
+  const body = req.body || {};
+
+  let type;
+  try {
+    type = verification.normalizeType(body.verificationType);
+  } catch (err) {
+    return next(new ApiError(err.status || 400, err.message));
+  }
+
+  // Evidence URLs do not need a catalogue row; a quiz does, because its
+  // questions come from the row.
+  if (!course && type === 'quiz') return next(new ApiError(404, 'Course not found.'));
+  const courseId = course ? String(course.external_id || course.id) : String(req.params.id);
+
+  let verdict;
+  try {
+    verdict = type === 'quiz'
+      ? verification.gradeQuiz({
+        quizId: body.quizId,
+        answers: body.answers,
+        courseId,
+        userId: req.user.id,
+        secret: env.auth.secret,
+      })
+      : verification.evidenceVerdict(type, body.evidenceUrl);
+  } catch (err) {
+    return next(new ApiError(err.status || 400, err.message));
+  }
+
+  const evidenceUrl = type === 'quiz' ? null : (String(body.evidenceUrl || '').trim() || null);
+  const record = {
+    id: `ver_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
+    user_id: req.user.id,
+    course_id: courseId,
+    verification_type: type,
+    evidence_url: evidenceUrl,
+    score: verdict.score === undefined ? null : verdict.score,
+    verified_status: verdict.verified ? 'verified' : 'rejected',
+    verified_at: verdict.verified ? new Date().toISOString() : null,
+    created_at: new Date().toISOString(),
+  };
+  const state = loadState();
+  if (!Array.isArray(state.completion_verifications)) state.completion_verifications = [];
+  const existing = state.completion_verifications.findIndex(
+    (r) => String(r.user_id) === String(req.user.id) && r.course_id === courseId
+  );
+  if (existing >= 0) state.completion_verifications[existing] = record;
+  else state.completion_verifications.push(record);
+  saveState();
+
+  res.status(verdict.verified ? 200 : 422).json({
+    success: verdict.verified,
+    mode: 'lite',
+    verified: verdict.verified,
+    message: verdict.message,
+    verification: {
+      id: record.id,
+      courseId,
+      verificationType: type,
+      evidenceUrl,
+      score: record.score,
+      status: record.verified_status,
+      verifiedAt: record.verified_at,
+    },
+  });
+});
 router.get('/moderation', adminOnly, notInLite('The moderation queue'));
 
 // ---------------------------------------------------------------- employer postings
