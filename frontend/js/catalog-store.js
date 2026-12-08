@@ -232,6 +232,35 @@
         return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
     }
 
+    // a wordmark already spells the provider name, so the line beside it drops that part and keeps
+    // what it adds: the platform, the course, the instructor. The name never appears twice.
+    function withoutProviderName(text, provider) {
+        var full = String(text || '').trim();
+        var name = String(provider || '').trim().toLowerCase();
+        if (!full || !name) return full;
+        var kept = full.split(/\s*\u00b7\s*/).filter(function (part) {
+            return part.trim().toLowerCase() !== name;
+        });
+        return kept.join(' \u00b7 ').trim();
+    }
+
+    // the same rule applied to a card already on the page, so a card drawn before the
+    // classification arrived is corrected the moment it does
+    function applyOrgNameRule(root) {
+        if (!window.HYT_LOGO_KIND || !window.HYT_LOGO_KIND.ready || !window.hytLogoKind) return;
+        const scope = root && root.querySelectorAll ? root : document;
+        scope.querySelectorAll('.hyt-card-org-row .hyt-logo-box img').forEach((img) => {
+            const row = img.closest('.hyt-card-org-row');
+            const nameEl = row && row.querySelector('.hyt-card-org-name');
+            if (!nameEl) return;
+            if (window.hytLogoKind(img.getAttribute('src') || '') !== 'wordmark') return;
+            if (!nameEl.dataset.fullText) nameEl.dataset.fullText = nameEl.textContent;
+            const left = withoutProviderName(nameEl.dataset.fullText, img.getAttribute('alt') || '');
+            nameEl.textContent = left;
+            nameEl.hidden = !left.trim();
+        });
+    }
+
     function formatAttribution(course) {
         const provider = (course && (course.provider || course.orgName)) || 'Partner Institution';
         const platform = (course && course.platform) || '';
@@ -1107,6 +1136,7 @@
             if (kind === 'ambiguous') { img.remove(); return; }
             box.dataset.shape = kind === 'wordmark' ? 'wide' : 'square';
         });
+        applyOrgNameRule(scope);
     }
 
     function syncAllCardFaces() {
