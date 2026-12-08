@@ -47,14 +47,34 @@ function today(now) {
     return new Date(now === undefined ? Date.now() : now).toISOString().slice(0, 10);
 }
 
-function readDoc(root) {
+/**
+ * The manual file, read once.
+ *
+ * A missing file is an empty list only when the caller is about to create it, which is the admin
+ * write path. Anything that reads it to produce output passes { required: true } and gets a
+ * failure instead, because an empty list and a corrupt file must never look the same to a guard.
+ */
+function readDoc(root, options) {
+    const required = Boolean(options && options.required);
+    const file = manualPath(root);
+    let text;
     try {
-        const doc = JSON.parse(fs.readFileSync(manualPath(root), 'utf-8'));
-        if (doc && Array.isArray(doc.rows)) return doc;
+        text = fs.readFileSync(file, 'utf-8');
     } catch (err) {
-        /* a missing or unreadable file is an empty list, never a crash */
+        if (err.code === 'ENOENT' && !required) return { generated: today(), rows: [] };
+        const why = err.code === 'ENOENT' ? 'the file is not there' : `the file could not be read (${err.code || err.message})`;
+        throw new Error(`[manual-postings] ${why}: ${file}`);
     }
-    return { generated: today(), rows: [] };
+    let doc;
+    try {
+        doc = JSON.parse(text);
+    } catch (err) {
+        throw new Error(`[manual-postings] the file is not valid JSON (${err.message}): ${file}`);
+    }
+    if (!doc || !Array.isArray(doc.rows)) {
+        throw new Error(`[manual-postings] the file has no rows array: ${file}`);
+    }
+    return doc;
 }
 
 function writeDoc(root, doc) {
@@ -452,11 +472,14 @@ function list(root) {
 /** The build guard's view of the manual file, over the data a checkout already holds. */
 function guardDoc(doc, root) {
     const base = root || ROOT;
+    // These are the files the checks are run against. A null here used to pass every row because
+    // there was nothing to compare it with, so a missing one fails the guard instead.
     const read = (rel) => {
+        const file = path.join(base, rel);
         try {
-            return JSON.parse(fs.readFileSync(path.join(base, rel), 'utf-8'));
+            return JSON.parse(fs.readFileSync(file, 'utf-8'));
         } catch (err) {
-            return null;
+            throw new Error(`[manual-postings] the guard cannot read ${rel} (${err.code || err.message}): ${file}`);
         }
     };
     return rules.checkManualDoc({
