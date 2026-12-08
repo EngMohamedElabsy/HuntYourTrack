@@ -231,6 +231,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US194 | the local-run guide carries the counts the shipped data actually has, the real test count, the SQL that creates the database and the app user, and .env.example defaults for a machine install with the compose values kept alongside | `docs/local-run-truth` | 2026-12-08 22:21 |
 | US195 | the simulated auth middleware, which trusted a role read straight out of the Authorization header and which no route called, is gone; the session-backed guard is untouched | `chore/remove-dead-verify-auth` | 2026-12-08 22:22 |
 | US196 | a bounded verification pass asks the source whether a record is still there and keeps what it compared, with two tables for the runs and the findings, last check state on every source, and GET /admin/verifications behind admin auth; the table count moves to 36 and the ERD with it | `feat/record-verification` | 2026-12-08 22:23 |
+| US197 | the admin Data sources panel reads the last verification run from the API and shows its counts, the ok/mismatch/missing/error split, how many sources have been checked, and the records that failed with their HTTP code and page | `feat/admin-checks` | 2026-12-08 22:25 |
 
 
 ## How it is served
