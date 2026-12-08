@@ -57,7 +57,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
     function loadCounts() {
         if (counts) return Promise.resolve(counts);
-        return fetch(HYT_DATA_BASE + 'counts.json')
+        return (window.HYT_FETCH_RESP ? window.HYT_FETCH_RESP : fetch)(HYT_DATA_BASE + 'counts.json')
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (j) { counts = j || {}; return counts; })
             .catch(function () { counts = {}; return counts; });
