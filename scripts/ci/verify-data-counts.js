@@ -46,6 +46,30 @@ for (const [name, expected, file] of checks) {
   }
 }
 
+/*
+ * The catalogue ships in three places: frontend/data is what the pages read, database/registry is
+ * the copy `npm run data:sync` used to treat as canonical, and database/nosql is the nightly run's
+ * own output. A copy that stops changing is silent. On Dec 8 the registry copy still held
+ * enrolledCount, hashed start dates, region 'Global' and mojibake titles from before the fixes, so
+ * a single `npm run data:sync` would have rolled the whole catalogue back, and this guard never
+ * looked at it. The ingestion now writes all three in one run; this check fails the build when a
+ * copy holds a different set of courses.
+ */
+const CATALOGUE_COPIES = [
+  'frontend/data/courses-catalog.json',
+  'database/registry/courses-catalog.json',
+];
+const idsOf = (rows) => new Set(rows.map((row) => row && row.id).filter(Boolean));
+const frontendIds = idsOf(rowsOf(CATALOGUE_COPIES[0]));
+for (const file of CATALOGUE_COPIES.slice(1)) {
+  const ids = idsOf(rowsOf(file));
+  const missing = [...frontendIds].filter((id) => !ids.has(id));
+  const extra = [...ids].filter((id) => !frontendIds.has(id));
+  if (missing.length === 0 && extra.length === 0) continue;
+  failures += 1;
+  console.error(`COPY-DRIFT ${file}: ${missing.length} course(s) missing that frontend/data holds, ${extra.length} it does not (e.g. ${missing[0] || extra[0] || ''})`);
+}
+
 if (failures > 0) {
   console.error('');
   console.error(`${failures} data file(s) disagree with counts.json. The site would print one number and`);
@@ -77,6 +101,7 @@ const REGIONS = new Set([
 // ingestion writes and merges from, so a fabricated field left in the mirror comes back tomorrow.
 const FORBIDDEN_FIELDS = [
   ['frontend/data/courses-catalog.json', ['enrolledCount', 'startDate', 'endDate', 'verifiedAt', 'applicantsCount']],
+  ['database/registry/courses-catalog.json', ['enrolledCount', 'startDate', 'endDate', 'verifiedAt', 'applicantsCount']],
   ['database/nosql/courses-catalog.json', ['enrolledCount', 'startDate', 'endDate', 'verifiedAt', 'applicantsCount']],
   ['frontend/data/opportunities.json', ['enrolledCount', 'startDate', 'verifiedAt', 'applicantsCount']],
   ['database/nosql/opportunities.json', ['enrolledCount', 'startDate', 'verifiedAt', 'applicantsCount']],
@@ -140,7 +165,7 @@ for (const [file, fields] of FORBIDDEN_FIELDS) {
   }
 }
 
-for (const file of ['frontend/data/courses-catalog.json', 'database/nosql/courses-catalog.json']) {
+for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json', 'database/nosql/courses-catalog.json']) {
   const rows = rowsOf(file);
   const unsourced = rows.filter((row) => row && SOURCED_FIELDS.some((f) => hasValue(row, f)) && !/^https?:\/\//.test(String(row.source_url || '')));
   if (unsourced.length === 0) continue;
@@ -184,7 +209,7 @@ const DEFAULT_SKILL_SETS = [
   'LLMs|Git|Prompt Engineering|UI Design|R',
 ].map((s) => s.toLowerCase());
 
-for (const file of ['frontend/data/courses-catalog.json', 'database/nosql/courses-catalog.json', 'frontend/data/opportunities.json', 'database/nosql/opportunities.json', 'frontend/data/jobs-live.json']) {
+for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json', 'database/nosql/courses-catalog.json', 'frontend/data/opportunities.json', 'database/nosql/opportunities.json', 'frontend/data/jobs-live.json']) {
   const rows = rowsOf(file);
   const hits = rows.filter((row) => Array.isArray(row && row.skills)
     && DEFAULT_SKILL_SETS.includes(row.skills.join('|').toLowerCase()));
