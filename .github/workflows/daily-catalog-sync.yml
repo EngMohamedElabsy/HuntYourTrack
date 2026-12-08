@@ -35,10 +35,10 @@ jobs:
 
       - name: Commit Updated Catalog Data
         run: |
-          if [ -n "$(git status --porcelain database/nosql frontend/data frontend/assets/logos)" ]; then
+          if [ -n "$(git status --porcelain database/nosql database/registry frontend/data frontend/assets/logos)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add database/nosql/ frontend/data/ frontend/assets/logos/
+            git add database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/
             git commit -m "chore(catalog): automated daily courses & internships sync"
             git push
           else
