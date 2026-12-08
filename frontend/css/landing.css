@@ -2655,10 +2655,10 @@
 
 /* home strip: mark with a legible wordmark beside it, one form per context */
 .hyt-provider-strip-track { gap: 1rem 1.6rem; }
-.hyt-provider-mark { display: inline-flex; align-items: center; gap: .5rem; width: 104px; flex: 0 0 104px; height: 40px; justify-content: center; }
+.hyt-provider-mark { display: inline-flex; align-items: center; gap: .5rem; width: auto; flex: 0 0 auto; min-width: 104px; max-width: 208px; height: 40px; justify-content: center; }
 .hyt-provider-mark img { height: 40px; width: auto; max-width: 96px; max-height: 32px; object-fit: contain; display: block; }
 .hyt-provider-mark .hyt-provider-mono { font-size: 12px; font-weight: 800; letter-spacing: .02em; }
-.hyt-provider-wordmark { font-size: .86rem; font-weight: 700; color: var(--color-foreground); white-space: nowrap; }
+.hyt-provider-wordmark { font-size: .86rem; font-weight: 700; color: var(--color-foreground); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 [data-theme="dark"] .hyt-provider-wordmark { color: #E2E8F0; }
 
 /* ── User notes, Dec 8: no edge rules on the hero panel ───────────────────── */
