@@ -3337,3 +3337,31 @@ body { overflow-x: clip; }
 @media (max-width: 768px) {
   .hyt-filter-toolbar { margin-top: 1rem; }
 }
+
+/* -- US191: the card cover carries the provider's own mark, not a blank band --
+   A card with no photograph opened on 136px of empty gradient with one small word in
+   the corner: the provider's name, and nothing else that said what the card was. The
+   cover now holds the provider's own logo (its initials when the catalogue has no file
+   for it) at 40px beside the name, centred in the band, with the track chip under it.
+   Nothing is invented: the mark and the name both come from the record. */
+.hyt-card-clean-cover { justify-content: center; gap: 0.55rem; }
+.hyt-card-clean-cover .hyt-clean-cover-badge { font-size: 0.95rem; gap: 0.6rem; align-items: center; }
+.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box {
+  width: 40px !important; height: 40px !important; min-width: 40px !important;
+  border-radius: 10px !important; background: #fff; border: 1px solid var(--color-border);
+}
+.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box img {
+  width: 100% !important; height: 100% !important; max-width: 100% !important;
+}
+@media (max-width: 700px) {
+  #courses .courses-grid .hyt-card-media.hyt-card-clean-cover,
+  #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover {
+    justify-content: center !important; height: 136px !important;
+  }
+  #courses .courses-grid .hyt-clean-cover-badge > span:not(.hyt-logo-box),
+  #opportunities .opportunities-grid .hyt-clean-cover-badge > span:not(.hyt-logo-box) { font-size: 0.82rem !important; }
+  #courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box,
+  #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-badge .hyt-logo-box {
+    width: 40px !important; height: 40px !important; min-width: 40px !important; border-radius: 10px !important;
+  }
+}
