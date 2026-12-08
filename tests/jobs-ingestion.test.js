@@ -17,6 +17,9 @@ const {
   joinSections,
   makeRow,
   MAX_LOCATION_CHARS,
+  EXCERPT_CHARS,
+  shardKey,
+  shardDescriptions,
   loadKeywords,
   skillsFromText,
 } = require('../scripts/ingestion/ats-jobs-ingestion');
@@ -233,6 +236,26 @@ test('the schema widens jobs.location to what the collector may send', () => {
     width >= MAX_LOCATION_CHARS,
     `jobs.location is VARCHAR(${width}) after the migrations, and the collector may send up to ${MAX_LOCATION_CHARS} characters`,
   );
+});
+
+test('the full posting goes to a shard and the row keeps the excerpt the card needs', () => {
+  const full = `${'The role builds and runs the platform. '.repeat(20)}And the closing line.`;
+  const { rows, shards } = shardDescriptions([{ apply_url: 'https://example.com/1', description: full }], new Map());
+  assert.ok(rows[0].description.length <= EXCERPT_CHARS, 'the file carries no more than the card needs');
+  assert.ok(full.startsWith(rows[0].description), 'the excerpt is the start of the posting, not a rewrite of it');
+  const name = shardKey('https://example.com/1');
+  assert.match(rows[0].description_shard, /^job-descriptions\/[0-9a-f]{2}\.json$/);
+  assert.strictEqual(rows[0].description_shard, `job-descriptions/${name}.json`);
+  assert.strictEqual(shards.get(name)['https://example.com/1'], full, 'the shard keeps the posting whole');
+});
+
+test('a row this run did not fetch keeps the text an earlier run put in its shard', () => {
+  const held = new Map([['https://example.com/2', 'the whole posting from an earlier run, kept so a quiet board loses nothing']]);
+  const { rows, shards } = shardDescriptions([{ apply_url: 'https://example.com/2', description: 'an excerpt' }], held);
+  assert.strictEqual(shards.get(shardKey('https://example.com/2'))['https://example.com/2'], held.get('https://example.com/2'));
+  assert.strictEqual(rows[0].description, held.get('https://example.com/2'));
+  const none = shardDescriptions([{ apply_url: 'https://example.com/3', description: '' }], new Map());
+  assert.strictEqual(none.rows[0].description_shard, undefined, 'a row with no text gets no shard');
 });
 
 test('every board the collector reads has a row mapper', () => {

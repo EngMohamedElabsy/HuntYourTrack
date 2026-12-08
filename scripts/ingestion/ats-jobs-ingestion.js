@@ -333,6 +333,78 @@ const MIN_DESCRIPTION_CHARS = 40;
 // characters, is kept whole.
 const MAX_LOCATION_CHARS = 1000;
 
+/*
+ * The full posting text lives outside the jobs file, the way the course catalogue already keeps its
+ * full text in frontend/data/descriptions/. The file the jobs page loads carries an excerpt; the
+ * details page fetches the shard for the one posting it is showing. Without this the file grows by
+ * every posting the daily run keeps, and it is loaded by every visitor to the jobs page.
+ *
+ * The shard is chosen from the posting's apply_url, which is the row's stable key, so a row keeps
+ * its shard across runs even though the jobs page numbers rows by position.
+ */
+const EXCERPT_CHARS = 240;
+const SHARD_COUNT = 64;
+const SHARD_DIR = path.join(ROOT_DIR, 'frontend', 'data', 'job-descriptions');
+
+function shardKey(url) {
+    let hash = 0x811c9dc5;
+    const text = String(url || '');
+    for (let i = 0; i < text.length; i += 1) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 0x01000193) >>> 0;
+    }
+    return (hash % SHARD_COUNT).toString(16).padStart(2, '0');
+}
+
+function readShards() {
+    const shards = new Map();
+    let files = [];
+    try { files = fs.readdirSync(SHARD_DIR).filter((name) => name.endsWith('.json')); } catch (err) { return shards; }
+    for (const name of files) {
+        try {
+            const held = JSON.parse(fs.readFileSync(path.join(SHARD_DIR, name), 'utf-8'));
+            for (const [url, text] of Object.entries(held)) shards.set(url, text);
+        } catch (err) {
+            console.warn(`[Jobs] shard ${name} is unreadable and was ignored: ${err.message}`);
+        }
+    }
+    return shards;
+}
+
+/*
+ * Every row leaves here with an excerpt in description and the full text in its shard. A row that
+ * this run did not fetch keeps the text an earlier run put in the shard, so a quiet board cannot
+ * lose a posting's words, and a row whose text is already an excerpt and has no shard behind it is
+ * left as it is rather than shortened twice.
+ */
+function shardDescriptions(rows, held = readShards()) {
+    const shards = new Map();
+    const out = rows.map((row) => {
+        const key = String(row.apply_url || '');
+        const full = String(row.description || '');
+        const text = full.length > EXCERPT_CHARS ? full : (held.get(key) || '');
+        if (!text) return row;
+        const name = shardKey(key);
+        if (!shards.has(name)) shards.set(name, {});
+        shards.get(name)[key] = text;
+        return {
+            ...row,
+            description: text.length > EXCERPT_CHARS ? text.slice(0, EXCERPT_CHARS).trim() : text,
+            description_shard: `job-descriptions/${name}.json`,
+        };
+    });
+    return { rows: out, shards };
+}
+
+function writeShards(shards) {
+    fs.mkdirSync(SHARD_DIR, { recursive: true });
+    for (const [name, held] of shards) {
+        const sorted = {};
+        for (const key of Object.keys(held).sort()) sorted[key] = held[key];
+        fs.writeFileSync(path.join(SHARD_DIR, `${name}.json`), `${JSON.stringify(sorted, null, 2)}\n`, 'utf-8');
+    }
+}
+
 function clip(value, max) {
     const text = String(value == null ? '' : value).trim();
     if (text.length <= max) return text;
@@ -809,8 +881,11 @@ async function main() {
         error: r.error,
     }));
 
-    const output = { meta: buildMeta(rows, boardStats, { duplicateKeys, overTotalCap, fetchedThisRun: incoming.length }), jobs: rows };
+    // The file the jobs page loads carries an excerpt per posting; the full text goes to its shard.
+    const sharded = shardDescriptions(rows);
+    const output = { meta: buildMeta(sharded.rows, boardStats, { duplicateKeys, overTotalCap, fetchedThisRun: incoming.length }), jobs: sharded.rows };
     fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
+    writeShards(sharded.shards);
     fs.writeFileSync(OUT_FILE, `${JSON.stringify(output, null, 2)}\n`, 'utf-8');
     console.log(`[Jobs] ${incoming.length} fetched this run (${added} new, ${updated} updated), ${rows.length} in the file after merge.`);
     if (failures.length) {
@@ -830,6 +905,9 @@ module.exports = {
     TO_ROW,
     joinSections,
     MAX_LOCATION_CHARS,
+    EXCERPT_CHARS,
+    shardKey,
+    shardDescriptions,
     skillsFromText,
     salaryFromText,
     countryFromText,
