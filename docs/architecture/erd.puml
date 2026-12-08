@@ -366,6 +366,7 @@ package "Opportunities" {
       stale_since : datetime
       created_at : datetime
       dataset_position : int
+      description_shard : varchar(160)
   }
   entity "job_skills" as job_skills {
     * job_id : bigint
