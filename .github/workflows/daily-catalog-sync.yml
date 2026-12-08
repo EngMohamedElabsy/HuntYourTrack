@@ -1,8 +1,14 @@
 name: Daily Catalog & Internship Sync
 
 on:
-  schedule:
-    - cron: '0 4 * * *'
+  # The 04:00 UTC run is paused. It commits database/nosql, database/registry and
+  # frontend/data, which is exactly where the catalogue, the jobs file and the
+  # description shards live, so a nightly run would overwrite the shipped data with
+  # whatever that night's scrape returned. Re-enable it once the pipeline is proven
+  # against the shipped data (npm run data:check on a fresh database) rather than
+  # against files it regenerated itself.
+  # schedule:
+  #   - cron: '0 4 * * *'
   workflow_dispatch:
 
 permissions:
