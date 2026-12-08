@@ -140,6 +140,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US112 | The turn goes the other way round: the edge the hand is holding comes toward the viewer, inverted symmetrically for a rightward drag, with the travel-to-angle mapping, the halfway threshold, the settle and the no-translate behaviour unchanged | `feat/us112-turn-out` | 2026-12-08 16:59 |
 | US113 | Every provider mark sits on one chip, same width, height and radius, white in both themes; the blanket dark-theme invert is gone and the only per-mark treatment is one measured rule that inverts a transparent mark whose own ink is near-white, and the marks dropped only for contrast are back while the photographs stay out | `feat/us113-band-chips` | 2026-12-08 17:06 |
 | US114 | The Boulder mark is the university's own lockup at 500x76 instead of a 96x14 thumbnail, and the provider band no longer runs an edge fade, so a chip at either edge is painted in full or already past the frame rather than tinted into a grey gradient | `feat/us114-band-fixes` | 2026-12-08 17:15 |
+| US115 | The deployed catalogue and opportunities match counts.json again (8,805 / 309 / 5,300): the nightly ingestion merges by key instead of writing only what it fetched that night, and scripts/ci/verify-data-counts.js fails the deploy and the nightly commit when any of the three data files disagrees with counts.json | `fix/us115-data-counts` | 2026-12-08 17:20 |
 
 ## How it is served
 
