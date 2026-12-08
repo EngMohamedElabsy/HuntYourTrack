@@ -11,25 +11,18 @@
     "desc": "Explore global Microsoft software engineering, cloud architecture, Azure AI, and product management internships for university students.",
     "deadline": "2027-03-31",
     "applyUrl": "https://careers.microsoft.com/v2/global/en/students",
-    "stipend": "Competitive Paid Internship",
-    "term": "8 - 12 weeks",
-    "location": "Global / Hybrid",
-    "skills": [
-      "Azure",
-      "Python",
-      "C#",
-      "Cloud Architecture",
-      "Software Engineering"
-    ],
-    "verified": true,
-    "region": "Global",
+    "stipend": "",
+    "term": "",
+    "location": "",
+    "skills": [],
+    "region": "North America",
     "language": "English",
-    "startDate": "2026-12-06",
+    "startDate": "",
     "endDate": "2027-03-31",
-    "applicantsCount": 262,
+    "applicantsCount": "",
     "imageUrl": "https://careers.microsoft.com/content/dam/microsoftcareersvnext/en/images/system-icons-do-not-delete-/fav-icon.png",
     "thumbnail": "https://careers.microsoft.com/content/dam/microsoftcareersvnext/en/images/system-icons-do-not-delete-/fav-icon.png",
-    "verifiedAt": "2026-12-07T14:46:35.823Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-nvidia-2027",
@@ -43,25 +36,18 @@
     "desc": "Work alongside NVIDIA engineers on deep learning, CUDA GPU computing, robotics, autonomous systems, and hardware architecture.",
     "deadline": "2027-03-15",
     "applyUrl": "https://www.nvidia.com/en-us/about-nvidia/careers/university-recruiting/",
-    "stipend": "Competitive Paid Internship",
-    "term": "10 - 12 weeks",
-    "location": "Global / Hybrid",
-    "skills": [
-      "Deep Learning",
-      "CUDA",
-      "PyTorch",
-      "C++",
-      "Robotics"
-    ],
-    "verified": true,
-    "region": "Global",
+    "stipend": "",
+    "term": "",
+    "location": "",
+    "skills": [],
+    "region": "",
     "language": "English",
-    "startDate": "2026-12-07",
+    "startDate": "",
     "endDate": "2027-03-15",
-    "applicantsCount": 151,
+    "applicantsCount": "",
     "imageUrl": "https://www.nvidia.com/content/dam/en-zz/Solutions/careers/university-recruiting/corporate-hr-university-recruiting-og.jpg",
     "thumbnail": "https://www.nvidia.com/content/dam/en-zz/Solutions/careers/university-recruiting/corporate-hr-university-recruiting-og.jpg",
-    "verifiedAt": "2026-12-07T14:46:36.068Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-ibm-2027",
@@ -75,25 +61,18 @@
     "desc": "Join IBM Research, Cloud, Quantum, and Enterprise Consulting teams for hands-on undergraduate and graduate internship programs.",
     "deadline": "2027-02-28",
     "applyUrl": "https://www.ibm.com/careers",
-    "stipend": "Paid Internship",
-    "term": "8 - 12 weeks",
-    "location": "Global / Hybrid",
-    "skills": [
-      "Cloud",
-      "AI",
-      "Cybersecurity",
-      "Data Science",
-      "Consulting"
-    ],
-    "verified": true,
-    "region": "Global",
+    "stipend": "",
+    "term": "",
+    "location": "",
+    "skills": [],
+    "region": "North America",
     "language": "English",
-    "startDate": "2026-12-02",
+    "startDate": "",
     "endDate": "2027-02-28",
-    "applicantsCount": 51,
+    "applicantsCount": "",
     "imageUrl": "https://www.ibm.com/content/dam/worldwide-content/creative-assets/tai/ul/g/b6/b2/2-transparent-small_chandana_hiring-process-app-steps-and-tips-page_our-steps.png/_jcr_content/renditions/cq5dam.web.1280.1280.jpeg",
     "thumbnail": "https://www.ibm.com/content/dam/worldwide-content/creative-assets/tai/ul/g/b6/b2/2-transparent-small_chandana_hiring-process-app-steps-and-tips-page_our-steps.png/_jcr_content/renditions/cq5dam.web.1280.1280.jpeg",
-    "verifiedAt": "2026-12-07T14:46:36.349Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-goldman-2027",
@@ -107,25 +86,18 @@
     "desc": "Summer analyst and engineering internship opportunities across investment banking, quantitative finance, risk, and FinTech.",
     "deadline": "2027-02-20",
     "applyUrl": "https://www.goldmansachs.com/careers/students",
-    "stipend": "Paid Summer Analyst",
-    "term": "10 weeks",
-    "location": "Global Financial Hubs",
-    "skills": [
-      "Financial Modeling",
-      "Quantitative Finance",
-      "Excel",
-      "Python",
-      "Valuation"
-    ],
-    "verified": true,
-    "region": "Global",
+    "stipend": "",
+    "term": "",
+    "location": "",
+    "skills": [],
+    "region": "North America",
     "language": "English",
-    "startDate": "2026-12-14",
+    "startDate": "",
     "endDate": "2027-02-20",
-    "applicantsCount": 225,
+    "applicantsCount": "",
     "imageUrl": "https://www.goldmansachs.com/images/defaults/3x2.jpg",
     "thumbnail": "https://www.goldmansachs.com/images/defaults/3x2.jpg",
-    "verifiedAt": "2026-12-07T14:46:37.937Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-who-2027",
@@ -139,25 +111,18 @@
     "desc": "Gain practical experience in public health, epidemiology, bioinformatics, and global health policy with WHO technical teams.",
     "deadline": "2027-04-30",
     "applyUrl": "https://www.who.int/careers/internship-programme",
-    "stipend": "WHO Stipend & Health Insurance",
-    "term": "6 - 24 weeks",
-    "location": "Geneva & Regional Offices",
-    "skills": [
-      "Bioinformatics",
-      "Biostatistics",
-      "Public Health",
-      "Data Analysis",
-      "Research"
-    ],
-    "verified": true,
+    "stipend": "",
+    "term": "",
+    "location": "",
+    "skills": [],
     "region": "Europe",
     "language": "English",
-    "startDate": "2026-12-14",
+    "startDate": "",
     "endDate": "2027-04-30",
-    "applicantsCount": 392,
+    "applicantsCount": "",
     "imageUrl": "https://cdn.who.int/media/images/default-source/careers/dr-tedros-and-interns-1280x800.tmb-1200v.jpg?sfvrsn=898f40fa_12",
     "thumbnail": "https://cdn.who.int/media/images/default-source/careers/dr-tedros-and-interns-1280x800.tmb-1200v.jpg?sfvrsn=898f40fa_12",
-    "verifiedAt": "2026-12-07T14:46:38.375Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-mlh-2027",
@@ -171,25 +136,18 @@
     "desc": "Remote software engineering and open-source fellowship collaborating with global maintainers on production repositories.",
     "deadline": "2027-03-10",
     "applyUrl": "https://www.mlh.com/seasons/2026/events",
-    "stipend": "Need-Based Educational Stipend",
-    "term": "12 weeks",
-    "location": "Remote (Global)",
-    "skills": [
-      "Open Source",
-      "JavaScript",
-      "Python",
-      "Git",
-      "Full-Stack Web"
-    ],
-    "verified": true,
-    "region": "Global",
+    "stipend": "",
+    "term": "",
+    "location": "",
+    "skills": [],
+    "region": "",
     "language": "English",
-    "startDate": "2026-12-05",
+    "startDate": "",
     "endDate": "2027-03-10",
-    "applicantsCount": 271,
+    "applicantsCount": "",
     "imageUrl": "https://assets.mlh.io/cms/mlhcomsocialog_a35a275889.png",
     "thumbnail": "https://assets.mlh.io/cms/mlhcomsocialog_a35a275889.png",
-    "verifiedAt": "2026-12-07T14:46:39.002Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-vodafone-egypt-2027",
@@ -203,25 +161,18 @@
     "desc": "Vodafone Egypt flagship student internship across Cloud, AI, Telecom Engineering, Digital Marketing, and UX Design.",
     "deadline": "2027-03-25",
     "applyUrl": "https://careers.vodafone.com/",
-    "stipend": "Paid Internship (Cairo / VOIS)",
-    "term": "8 - 12 weeks",
-    "location": "Cairo, Egypt",
+    "stipend": "",
+    "term": "",
+    "location": "",
     "region": "Egypt",
-    "skills": [
-      "Cloud",
-      "Telecom",
-      "Data Analytics",
-      "Product Management",
-      "UI/UX"
-    ],
-    "verified": true,
+    "skills": [],
     "language": "English",
-    "startDate": "2026-12-04",
+    "startDate": "",
     "endDate": "2027-03-25",
-    "applicantsCount": 59,
+    "applicantsCount": "",
     "imageUrl": "https://careers.vodafone.com/wp-content/uploads/2024/09/133-1024x540.jpg",
     "thumbnail": "https://careers.vodafone.com/wp-content/uploads/2024/09/133-1024x540.jpg",
-    "verifiedAt": "2026-12-07T14:46:42.734Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-orange-egypt-2027",
@@ -235,24 +186,18 @@
     "desc": "Free technical bootcamps and internship tracks in UI/UX, Graphic Design, Web/Mobile, and Embedded Systems across Egypt.",
     "deadline": "2027-05-01",
     "applyUrl": "https://www.orange.eg/en/about/careers",
-    "stipend": "Free Training + Placement Track",
-    "term": "6 - 12 weeks",
-    "location": "Cairo & Governorates, Egypt",
+    "stipend": "",
+    "term": "",
+    "location": "",
     "region": "Egypt",
-    "skills": [
-      "UI/UX Design",
-      "Graphic Design",
-      "Web Development",
-      "Embedded Systems"
-    ],
-    "verified": true,
+    "skills": [],
     "language": "English",
-    "startDate": "2026-12-10",
+    "startDate": "",
     "endDate": "2027-05-01",
-    "applicantsCount": 306,
+    "applicantsCount": "",
     "imageUrl": "https://www.orange.eg/Style%20Library/OrangeImages/OrangeLogo-fb.jpg",
     "thumbnail": "https://www.orange.eg/Style%20Library/OrangeImages/OrangeLogo-fb.jpg",
-    "verifiedAt": "2026-12-07T14:46:44.294Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-fao-agri-2027",
@@ -266,24 +211,18 @@
     "desc": "International internship supporting sustainable agriculture, irrigation modeling, food security, and agritech innovation.",
     "deadline": "2027-05-15",
     "applyUrl": "https://www.fao.org/employment/young-talent-programme/internship-programme/en",
-    "stipend": "UN FAO Monthly Stipend",
-    "term": "12 - 36 weeks",
-    "location": "Rome, Cairo Regional & Global",
-    "region": "Global",
-    "skills": [
-      "Sustainable Agriculture",
-      "Agritech",
-      "Data Analysis",
-      "Water Management"
-    ],
-    "verified": true,
+    "stipend": "",
+    "term": "",
+    "location": "",
+    "region": "",
+    "skills": [],
     "language": "English",
-    "startDate": "2026-12-04",
+    "startDate": "",
     "endDate": "2027-05-15",
-    "applicantsCount": 102,
+    "applicantsCount": "",
     "imageUrl": "http://www.fao.org/ResourcePackages/FAO/assets/dist/img/FAO-logo.JPG",
     "thumbnail": "http://www.fao.org/ResourcePackages/FAO/assets/dist/img/FAO-logo.JPG",
-    "verifiedAt": "2026-12-07T14:46:48.747Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-egypt-nti-2027",
@@ -297,25 +236,19 @@
     "desc": "Free certified Egyptian national training in 5G Telecom, Embedded Systems, Cybersecurity, Cloud, and Digital Design with industry stipends.",
     "deadline": "2027-06-15",
     "applyUrl": "https://www.nti.sci.eg/",
-    "stipend": "Free National Training + Stipend",
-    "term": "4 - 16 weeks",
-    "location": "Smart Village, Nasr City & Regional Hubs, Egypt",
+    "stipend": "",
+    "term": "",
+    "location": "",
     "region": "Egypt",
-    "skills": [
-      "Telecom Engineering",
-      "Embedded Systems",
-      "Cybersecurity",
-      "Cloud"
-    ],
+    "skills": [],
     "localFallbackThumbnail": "assets/logos/nti logo.jpg",
-    "verified": true,
     "language": "English",
-    "startDate": "2026-12-05",
+    "startDate": "",
     "endDate": "2027-06-15",
-    "applicantsCount": 451,
+    "applicantsCount": "",
     "imageUrl": "assets/logos/nti logo.jpg",
     "thumbnail": "assets/logos/nti logo.jpg",
-    "verifiedAt": "2026-12-07T14:46:51.735Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-egypt-iti-2027",
@@ -329,25 +262,19 @@
     "desc": "Egypt premier technology institute offering free intensive summer internships and 9-month professional diplomas across Software, AI, UI/UX, and Embedded.",
     "deadline": "2027-07-01",
     "applyUrl": "https://iti.gov.eg/",
-    "stipend": "100% Free National Scholarship",
-    "term": "4 - 36 weeks",
-    "location": "Smart Village, Cairo & 10+ Egypt Branches",
+    "stipend": "",
+    "term": "",
+    "location": "",
     "region": "Egypt",
-    "skills": [
-      "Software Engineering",
-      "UI/UX Design",
-      "AI",
-      "Embedded Systems"
-    ],
+    "skills": [],
     "localFallbackThumbnail": "assets/logos/iti-logo-text.png",
-    "verified": true,
     "language": "English",
-    "startDate": "2026-12-04",
+    "startDate": "",
     "endDate": "2027-07-01",
-    "applicantsCount": 320,
+    "applicantsCount": "",
     "imageUrl": "assets/logos/iti-logo-text.png",
     "thumbnail": "assets/logos/iti-logo-text.png",
-    "verifiedAt": "2026-12-07T14:46:52.701Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-egypt-maharatech-2027",
@@ -361,25 +288,19 @@
     "desc": "Free bilingual self-paced courses and career tracks by ITI Egypt covering Graphic Design, UI/UX, Python, Web Development, and Freelancing.",
     "deadline": "2027-12-31",
     "applyUrl": "https://maharatech.gov.eg/",
-    "stipend": "Free Official ITI Certificate",
-    "term": "Self-paced",
-    "location": "Online (Egypt)",
+    "stipend": "",
+    "term": "",
+    "location": "",
     "region": "Egypt",
-    "skills": [
-      "Graphic Design",
-      "UI/UX",
-      "Python",
-      "Freelancing"
-    ],
+    "skills": [],
     "localFallbackThumbnail": "assets/logos/iti-logo-text.png",
-    "verified": true,
     "language": "English",
-    "startDate": "2026-12-08",
+    "startDate": "",
     "endDate": "2027-12-31",
-    "applicantsCount": 337,
+    "applicantsCount": "",
     "imageUrl": "assets/logos/iti-logo-text.png",
     "thumbnail": "assets/logos/iti-logo-text.png",
-    "verifiedAt": "2026-12-07T14:46:55.947Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-egypt-creativa-2027",
@@ -393,25 +314,19 @@
     "desc": "ITIDA-backed startup incubation, digital freelancing, and product internships hosted at university Creativa hubs across Egypt.",
     "deadline": "2027-06-20",
     "applyUrl": "https://creativa.gov.eg/",
-    "stipend": "Free National Program & Mentorship",
-    "term": "6 - 12 weeks",
-    "location": "20+ Governorates, Egypt",
+    "stipend": "",
+    "term": "",
+    "location": "",
     "region": "Egypt",
-    "skills": [
-      "Entrepreneurship",
-      "Product Design",
-      "Digital Marketing",
-      "Tech Startups"
-    ],
+    "skills": [],
     "localFallbackThumbnail": "assets/logos/depi logo.png",
-    "verified": true,
     "language": "English",
-    "startDate": "2026-12-07",
+    "startDate": "",
     "endDate": "2027-06-20",
-    "applicantsCount": 507,
+    "applicantsCount": "",
     "imageUrl": "assets/logos/depi logo.png",
     "thumbnail": "assets/logos/depi logo.png",
-    "verifiedAt": "2026-12-07T14:46:56.416Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-egypt-fawry-2027",
@@ -425,26 +340,19 @@
     "desc": "Hands-on FinTech, payment gateways, Java/React engineering, and product analytics internships at Egypt leading digital payments company.",
     "deadline": "2027-05-30",
     "applyUrl": "https://www.fawry.com/",
-    "stipend": "Paid FinTech Internship",
-    "term": "8 - 12 weeks",
-    "location": "Cairo / Smart Village, Egypt",
+    "stipend": "",
+    "term": "",
+    "location": "",
     "region": "Egypt",
-    "skills": [
-      "FinTech",
-      "Payment Systems",
-      "Java",
-      "React",
-      "Data Analytics"
-    ],
+    "skills": [],
     "localFallbackThumbnail": "assets/logos/fawry-logo.webp",
-    "verified": true,
     "language": "English",
-    "startDate": "2026-12-11",
+    "startDate": "",
     "endDate": "2027-05-30",
-    "applicantsCount": 87,
+    "applicantsCount": "",
     "imageUrl": "https://www.fawry.com/wp-content/uploads/2022/11/logo_to_share.png",
     "thumbnail": "https://www.fawry.com/wp-content/uploads/2022/11/logo_to_share.png",
-    "verifiedAt": "2026-12-07T14:47:00.316Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-board-ai-digital-operations-intern-vol",
@@ -457,10 +365,10 @@
     "track": "english-communication",
     "targetFaculty": "languages (Berlin)",
     "desc": "About Millibar Technologies Millibar Technologies builds technology solutions for the scuba diving industry, bringing new software and systems to diving agencies, manufacturers, operators, and communities. What you'll do Support the founder & team with researc",
-    "startDate": "2026-12-04",
+    "startDate": "",
     "endDate": "2027-01-18",
     "deadline": "2027-01-18",
-    "applicantsCount": 96,
+    "applicantsCount": "",
     "applyUrl": "https://www.arbeitnow.com/jobs/companies/millibar-technologies/ai-digital-operations-intern-voluntary-internship-up-to-3-months-berlin-363480",
     "stipend": "Remote Opportunity",
     "term": "8 - 16 weeks",
@@ -474,7 +382,7 @@
     "imageUrl": "https://og-images.arbeitnow.com/AI%20%26%20Digital%20Operations%20Intern%20%28f%2Fm%2Fd%29%20-%20voluntary%20internship%2C%20up%20to%203%20months.png?company_name=Millibar%20Technologies",
     "thumbnail": "https://og-images.arbeitnow.com/AI%20%26%20Digital%20Operations%20Intern%20%28f%2Fm%2Fd%29%20-%20voluntary%20internship%2C%20up%20to%203%20months.png?company_name=Millibar%20Technologies",
     "verified": true,
-    "verifiedAt": "2026-12-07T14:47:01.052Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-board-social-media-intern-voluntary-in",
@@ -487,10 +395,10 @@
     "track": "english-communication",
     "targetFaculty": "languages (Berlin)",
     "desc": "About Millibar Technologies Millibar Technologies builds technology solutions for the scuba diving industry, bringing new software and systems to diving agencies, manufacturers, operators, and communities. What you will do You will shape and execute our social",
-    "startDate": "2026-12-13",
+    "startDate": "",
     "endDate": "2027-03-26",
     "deadline": "2027-03-26",
-    "applicantsCount": 431,
+    "applicantsCount": "",
     "applyUrl": "https://www.arbeitnow.com/jobs/companies/millibar-technologies/social-media-intern-voluntary-internship-up-to-3-months-berlin-268790",
     "stipend": "Remote Opportunity",
     "term": "8 - 16 weeks",
@@ -504,7 +412,7 @@
     "imageUrl": "https://og-images.arbeitnow.com/Social%20Media%20Intern%20%28f%2Fm%2Fd%29%20-%20voluntary%20internship%2C%20up%20to%203%20months.png?company_name=Millibar%20Technologies",
     "thumbnail": "https://og-images.arbeitnow.com/Social%20Media%20Intern%20%28f%2Fm%2Fd%29%20-%20voluntary%20internship%2C%20up%20to%203%20months.png?company_name=Millibar%20Technologies",
     "verified": true,
-    "verifiedAt": "2026-12-07T14:47:01.305Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-board-trainee-developer-programmierer-",
@@ -517,15 +425,15 @@
     "track": "global-languages",
     "targetFaculty": "languages (Koblenz, Rheinland-Pfalz, Deutschland)",
     "desc": "Wir sind die am schnellsten wachsende PR-Agentur Europas – und wir haben noch viel vor. Mit der Kraft von Künstlicher Intelligenz wollen wir unsere Prozesse transformieren und die Branche neu definieren. Dafür suchen wir dich: einen Developer / Programmierer, ",
-    "startDate": "2026-12-04",
+    "startDate": "",
     "endDate": "2027-01-06",
     "deadline": "2027-01-06",
-    "applicantsCount": 115,
+    "applicantsCount": "",
     "applyUrl": "https://www.arbeitnow.com/jobs/companies/dcf-verlag-gmbh/trainee-developer-programmierer-fur-ki-agenten-koblenz-176774",
     "stipend": "On-site / Hybrid",
     "term": "8 - 16 weeks",
     "location": "Koblenz, Rheinland-Pfalz, Deutschland",
-    "region": "USA",
+    "region": "",
     "language": "English",
     "skills": [
       "Business Development"
@@ -533,7 +441,7 @@
     "imageUrl": "https://og-images.arbeitnow.com/Trainee%20Developer%20%2F%20Programmierer%20f%C3%BCr%20KI-Agenten%20%28m%2Fw%2Fd%29.png?company_name=DCF%20Verlag%20GmbH",
     "thumbnail": "https://og-images.arbeitnow.com/Trainee%20Developer%20%2F%20Programmierer%20f%C3%BCr%20KI-Agenten%20%28m%2Fw%2Fd%29.png?company_name=DCF%20Verlag%20GmbH",
     "verified": true,
-    "verifiedAt": "2026-12-07T14:47:01.657Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-board-werkstudent-marketing-working-st",
@@ -546,24 +454,21 @@
     "track": "photoshop-illustration",
     "targetFaculty": "design (Hamburg)",
     "desc": "Your mission Grafikdesign &amp; Produktion: Du gestaltest und produzierst Marketingmaterialien für Print und Digital, z. B. Broschüren, Flyer, Anzeigen, Präsentationen, Messe- und Veranstaltungsmaterialien sowie digitale Assets. Bildbearbeitung &amp; Adaption:",
-    "startDate": "2026-12-02",
+    "startDate": "",
     "endDate": "2027-01-28",
     "deadline": "2027-01-28",
-    "applicantsCount": 146,
+    "applicantsCount": "",
     "applyUrl": "https://www.arbeitnow.com/jobs/companies/teliogroup/werkstudent-marketing-working-student-marketing-hamburg-185248",
     "stipend": "On-site / Hybrid",
     "term": "8 - 16 weeks",
     "location": "Hamburg",
-    "region": "USA",
+    "region": "",
     "language": "English",
-    "skills": [
-      "Career Skills",
-      "Industry Foundations"
-    ],
+    "skills": [],
     "imageUrl": "https://og-images.arbeitnow.com/Werkstudent%20Marketing%20%2F%20Working%20Student%20Marketing%20%28m%2Fw%2Fd%29.png?company_name=Teliogroup",
     "thumbnail": "https://og-images.arbeitnow.com/Werkstudent%20Marketing%20%2F%20Working%20Student%20Marketing%20%28m%2Fw%2Fd%29.png?company_name=Teliogroup",
     "verified": true,
-    "verifiedAt": "2026-12-07T14:47:03.420Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-board-working-student-software-enginee",
@@ -576,15 +481,15 @@
     "track": "english-communication",
     "targetFaculty": "languages (Munich)",
     "desc": "Our mission We’re on a mission to create 10 million human firewalls! At revel8, we redefine cybersecurity training with hyper-realistic simulations that reflect today’s evolving attack landscape. Our innovative platform combines AI-driven multi-channel attacks",
-    "startDate": "2026-12-06",
+    "startDate": "",
     "endDate": "2027-01-14",
     "deadline": "2027-01-14",
-    "applicantsCount": 225,
+    "applicantsCount": "",
     "applyUrl": "https://www.arbeitnow.com/jobs/companies/revel8/working-student-software-engineering-learning-experience-all-genders-munich-51170",
     "stipend": "On-site / Hybrid",
     "term": "8 - 16 weeks",
     "location": "Munich",
-    "region": "USA",
+    "region": "",
     "language": "English",
     "skills": [
       "engineering",
@@ -594,7 +499,7 @@
     "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20Software%20Engineering%20-%20Learning%20Experience%20%28all%20genders%29.png?company_name=Revel8",
     "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20Software%20Engineering%20-%20Learning%20Experience%20%28all%20genders%29.png?company_name=Revel8",
     "verified": true,
-    "verifiedAt": "2026-12-07T14:47:03.786Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-board-applied-ai-intern-go-to-market-a",
@@ -607,15 +512,15 @@
     "track": "english-communication",
     "targetFaculty": "languages (Munich)",
     "desc": "Our mission We're on a mission to create 10 million human firewalls! At revel8, we redefine cybersecurity training with hyper-realistic simulations that reflect today's evolving attack landscape. Our innovative platform combines AI-driven multi-channel attacks",
-    "startDate": "2026-12-10",
+    "startDate": "",
     "endDate": "2027-02-07",
     "deadline": "2027-02-07",
-    "applicantsCount": 267,
+    "applicantsCount": "",
     "applyUrl": "https://www.arbeitnow.com/jobs/companies/revel8/applied-ai-intern-go-to-market-all-genders-munich-412612",
     "stipend": "On-site / Hybrid",
     "term": "8 - 16 weeks",
     "location": "Munich",
-    "region": "USA",
+    "region": "",
     "language": "English",
     "skills": [
       "Applied AI",
@@ -627,7 +532,7 @@
     "imageUrl": "https://og-images.arbeitnow.com/Applied%20AI%20Intern%20%E2%80%93%20Go-to-Market%20%28all%20genders%29.png?company_name=Revel8",
     "thumbnail": "https://og-images.arbeitnow.com/Applied%20AI%20Intern%20%E2%80%93%20Go-to-Market%20%28all%20genders%29.png?company_name=Revel8",
     "verified": true,
-    "verifiedAt": "2026-12-07T14:47:04.307Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-board-working-student-customer-experie",
@@ -640,24 +545,21 @@
     "track": "english-communication",
     "targetFaculty": "languages (Berlin)",
     "desc": "1KOMMA5° At 1KOMMA5°, we pursue a clear vision: Living on wind and sunlight forever for free. To make this a reality, we are building the energy system of the future with Heartbeat AI. Want to be part of it? We bring together regional craftsmanship and scalabl",
-    "startDate": "2026-12-10",
+    "startDate": "",
     "endDate": "2027-02-25",
     "deadline": "2027-02-25",
-    "applicantsCount": 329,
+    "applicantsCount": "",
     "applyUrl": "https://www.arbeitnow.com/jobs/companies/1komma5grad/working-student-customer-experience-growth-berlin-319842",
     "stipend": "On-site / Hybrid",
     "term": "8 - 16 weeks",
     "location": "Berlin",
-    "region": "USA",
+    "region": "",
     "language": "English",
-    "skills": [
-      "Career Skills",
-      "Industry Foundations"
-    ],
+    "skills": [],
     "imageUrl": "https://og-images.arbeitnow.com/Working%20Student%20Customer%20Experience%20%26%20Growth%20%28m%2Ff%2Fd%29.png?company_name=1Komma5Grad",
     "thumbnail": "https://og-images.arbeitnow.com/Working%20Student%20Customer%20Experience%20%26%20Growth%20%28m%2Ff%2Fd%29.png?company_name=1Komma5Grad",
     "verified": true,
-    "verifiedAt": "2026-12-07T14:47:04.676Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-board-graduate-program-operations-12-m",
@@ -670,15 +572,15 @@
     "track": "global-languages",
     "targetFaculty": "languages (Hamburg)",
     "desc": "1KOMMA5° Bei 1KOMMA5° verfolgen wir eine Vision: Living on wind and sunlight forever for free . Dafür bauen wir mit Heartbeat AI das Energiesystem der Zukunft. Bist du dabei? Wir bringen regionales Handwerk und skalierbare Software zusammen: Solar, Speicher, W",
-    "startDate": "2026-12-12",
+    "startDate": "",
     "endDate": "2027-03-31",
     "deadline": "2027-03-31",
-    "applicantsCount": 432,
+    "applicantsCount": "",
     "applyUrl": "https://www.arbeitnow.com/jobs/companies/1komma5grad/graduate-program-operations-12-monate-hamburg-268320",
     "stipend": "On-site / Hybrid",
     "term": "8 - 16 weeks",
     "location": "Hamburg",
-    "region": "USA",
+    "region": "",
     "language": "English",
     "skills": [
       "join"
@@ -686,7 +588,7 @@
     "imageUrl": "https://og-images.arbeitnow.com/Graduate%20Program%20Operations%20-%2012%20Monate%20%28m%2Fw%2Fd%29.png?company_name=1Komma5Grad",
     "thumbnail": "https://og-images.arbeitnow.com/Graduate%20Program%20Operations%20-%2012%20Monate%20%28m%2Fw%2Fd%29.png?company_name=1Komma5Grad",
     "verified": true,
-    "verifiedAt": "2026-12-07T14:47:05.038Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-board-finance-intern-berlin-86289",
@@ -699,10 +601,10 @@
     "track": "english-communication",
     "targetFaculty": "languages (Berlin)",
     "desc": "The Role Building the financial backbone of a company defining Europe's AI infrastructure is one of the most exciting places to start a career in finance. We're looking for a sharp, driven, and analytical Finance Intern to join our founding team for a 3–6 mont",
-    "startDate": "2026-12-05",
+    "startDate": "",
     "endDate": "2027-02-10",
     "deadline": "2027-02-10",
-    "applicantsCount": 297,
+    "applicantsCount": "",
     "applyUrl": "https://www.arbeitnow.com/jobs/companies/lyceum/finance-intern-berlin-86289",
     "stipend": "On-site / Hybrid",
     "term": "8 - 16 weeks",
@@ -715,7 +617,7 @@
     "imageUrl": "https://og-images.arbeitnow.com/Finance%20Intern.png?company_name=Lyceum",
     "thumbnail": "https://og-images.arbeitnow.com/Finance%20Intern.png?company_name=Lyceum",
     "verified": true,
-    "verifiedAt": "2026-12-07T14:47:05.386Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-gh-figma-6178851004",
@@ -728,15 +630,15 @@
     "track": "ui-ux-design",
     "targetFaculty": "design (San Francisco, CA • New York, NY)",
     "desc": "Figma university internship / early-career opening (San Francisco, CA • New York, NY).",
-    "startDate": "2026-12-05",
+    "startDate": "",
     "endDate": "2027-01-21",
     "deadline": "2027-01-21",
-    "applicantsCount": 96,
+    "applicantsCount": "",
     "applyUrl": "https://job-boards.greenhouse.io/figma/jobs/6178851004?gh_jid=6178851004",
     "stipend": "On-site / Hybrid",
     "term": "8 - 16 weeks",
     "location": "San Francisco, CA • New York, NY",
-    "region": "USA",
+    "region": "",
     "language": "English",
     "skills": [
       "Figma",
@@ -746,7 +648,7 @@
     "imageUrl": "https://s4-recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/400/377/100/original/Figma-icon-sm.png?1726611002",
     "thumbnail": "https://s4-recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/400/377/100/original/Figma-icon-sm.png?1726611002",
     "verified": true,
-    "verifiedAt": "2026-12-07T14:47:07.284Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-gh-figma-6174190004",
@@ -759,15 +661,15 @@
     "track": "ui-ux-design",
     "targetFaculty": "design (San Francisco, CA • New York, NY)",
     "desc": "Figma university internship / early-career opening (San Francisco, CA • New York, NY).",
-    "startDate": "2026-12-07",
+    "startDate": "",
     "endDate": "2027-04-29",
     "deadline": "2027-04-29",
-    "applicantsCount": 314,
+    "applicantsCount": "",
     "applyUrl": "https://job-boards.greenhouse.io/figma/jobs/6174190004?gh_jid=6174190004",
     "stipend": "On-site / Hybrid",
     "term": "8 - 16 weeks",
     "location": "San Francisco, CA • New York, NY",
-    "region": "USA",
+    "region": "",
     "language": "English",
     "skills": [
       "Figma",
@@ -777,7 +679,7 @@
     "imageUrl": "https://www.google.com/s2/favicons?domain=figma.com&sz=128",
     "thumbnail": "https://www.google.com/s2/favicons?domain=figma.com&sz=128",
     "verified": true,
-    "verifiedAt": "2026-12-07T14:47:07.519Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-gh-databricks-6866538002",
@@ -790,15 +692,15 @@
     "track": "ai-deeplearning",
     "targetFaculty": "computers ai (Mountain View, California; San Francisco, California)",
     "desc": "Databricks university internship / early-career opening (Mountain View, California; San Francisco, California).",
-    "startDate": "2026-12-05",
+    "startDate": "",
     "endDate": "2027-01-11",
     "deadline": "2027-01-11",
-    "applicantsCount": 45,
+    "applicantsCount": "",
     "applyUrl": "https://www.databricks.com/company/careers/university-recruiting---engineering/data-science-intern-2027-start-6866538002?gh_jid=6866538002",
     "stipend": "On-site / Hybrid",
     "term": "8 - 16 weeks",
     "location": "Mountain View, California; San Francisco, California",
-    "region": "USA",
+    "region": "",
     "language": "English",
     "skills": [
       "Databricks",
@@ -808,7 +710,7 @@
     "imageUrl": "https://www.databricks.com/sites/default/files/2024-11/databricks-careers-open-positions-og_0.png",
     "thumbnail": "https://www.databricks.com/sites/default/files/2024-11/databricks-careers-open-positions-og_0.png",
     "verified": true,
-    "verifiedAt": "2026-12-07T14:47:08.063Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-gh-databricks-7011263002",
@@ -821,15 +723,15 @@
     "track": "ai-deeplearning",
     "targetFaculty": "computers ai (San Francisco, California)",
     "desc": "Databricks university internship / early-career opening (San Francisco, California).",
-    "startDate": "2026-12-09",
+    "startDate": "",
     "endDate": "2027-04-13",
     "deadline": "2027-04-13",
-    "applicantsCount": 243,
+    "applicantsCount": "",
     "applyUrl": "https://www.databricks.com/company/careers/university-recruiting---engineering/phd-genai-research-scientist-intern-7011263002?gh_jid=7011263002",
     "stipend": "On-site / Hybrid",
     "term": "8 - 16 weeks",
     "location": "San Francisco, California",
-    "region": "USA",
+    "region": "",
     "language": "English",
     "skills": [
       "Databricks",
@@ -839,7 +741,7 @@
     "imageUrl": "https://www.google.com/s2/favicons?domain=databricks.com&sz=128",
     "thumbnail": "https://www.google.com/s2/favicons?domain=databricks.com&sz=128",
     "verified": true,
-    "verifiedAt": "2026-12-07T14:47:08.357Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-gh-cloudflare-8245197",
@@ -852,15 +754,15 @@
     "track": "cloud-devops",
     "targetFaculty": "computers ai (In-Office)",
     "desc": "Cloudflare university internship / early-career opening (In-Office).",
-    "startDate": "2026-12-10",
+    "startDate": "",
     "endDate": "2027-04-10",
     "deadline": "2027-04-10",
-    "applicantsCount": 262,
+    "applicantsCount": "",
     "applyUrl": "https://job-boards.greenhouse.io/cloudflare/jobs/8245197?gh_jid=8245197",
     "stipend": "On-site / Hybrid",
     "term": "8 - 16 weeks",
     "location": "In-Office",
-    "region": "Global",
+    "region": "North America",
     "language": "English",
     "skills": [
       "Cloudflare",
@@ -870,7 +772,7 @@
     "imageUrl": "https://recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/000/007/685/original/Image_20221024_121529_116.png?1666631611",
     "thumbnail": "https://recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/000/007/685/original/Image_20221024_121529_116.png?1666631611",
     "verified": true,
-    "verifiedAt": "2026-12-07T14:47:08.739Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-gh-cloudflare-8199958",
@@ -883,15 +785,15 @@
     "track": "cloud-devops",
     "targetFaculty": "computers ai (In-Office)",
     "desc": "Cloudflare university internship / early-career opening (In-Office).",
-    "startDate": "2026-12-05",
+    "startDate": "",
     "endDate": "2027-03-24",
     "deadline": "2027-03-24",
-    "applicantsCount": 261,
+    "applicantsCount": "",
     "applyUrl": "https://job-boards.greenhouse.io/cloudflare/jobs/8199958?gh_jid=8199958",
     "stipend": "On-site / Hybrid",
     "term": "8 - 16 weeks",
     "location": "In-Office",
-    "region": "Global",
+    "region": "North America",
     "language": "English",
     "skills": [
       "Cloudflare",
@@ -901,7 +803,7 @@
     "imageUrl": "https://www.google.com/s2/favicons?domain=cloudflare.com&sz=128",
     "thumbnail": "https://www.google.com/s2/favicons?domain=cloudflare.com&sz=128",
     "verified": true,
-    "verifiedAt": "2026-12-07T14:47:09.043Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-gh-stripe-8194291",
@@ -914,15 +816,15 @@
     "track": "ai-deeplearning",
     "targetFaculty": "computers ai (New York, Seattle, South San Francisco HQ)",
     "desc": "Stripe university internship / early-career opening (New York, Seattle, South San Francisco HQ).",
-    "startDate": "2026-12-02",
+    "startDate": "",
     "endDate": "2027-02-19",
     "deadline": "2027-02-19",
-    "applicantsCount": 98,
+    "applicantsCount": "",
     "applyUrl": "https://stripe.com/careers/listing/data-analyst-intern/8194291?gh_jid=8194291",
     "stipend": "On-site / Hybrid",
     "term": "8 - 16 weeks",
     "location": "New York, Seattle, South San Francisco HQ",
-    "region": "USA",
+    "region": "",
     "language": "English",
     "skills": [
       "Stripe",
@@ -932,7 +834,7 @@
     "imageUrl": "https://images.stripeassets.com/fzn2n1nzq965/1pQDlQflIuwMso48w3gLiT/03a8665febbd963d43ff4917ce9069dc/careers-main_en-US_2x.png",
     "thumbnail": "https://images.stripeassets.com/fzn2n1nzq965/1pQDlQflIuwMso48w3gLiT/03a8665febbd963d43ff4917ce9069dc/careers-main_en-US_2x.png",
     "verified": true,
-    "verifiedAt": "2026-12-07T14:47:09.835Z"
+    "verifiedAt": ""
   },
   {
     "id": "opp-gh-stripe-8186442",
@@ -945,15 +847,15 @@
     "track": "ai-deeplearning",
     "targetFaculty": "computers ai (Singapore)",
     "desc": "Stripe university internship / early-career opening (Singapore).",
-    "startDate": "2026-12-11",
+    "startDate": "",
     "endDate": "2027-01-21",
     "deadline": "2027-01-21",
-    "applicantsCount": 346,
+    "applicantsCount": "",
     "applyUrl": "https://stripe.com/careers/listing/financial-data-analyst-intern-technical-operations/8186442?gh_jid=8186442",
     "stipend": "On-site / Hybrid",
     "term": "8 - 16 weeks",
     "location": "Singapore",
-    "region": "Global",
+    "region": "",
     "language": "English",
     "skills": [
       "Stripe",
@@ -963,6 +865,6 @@
     "imageUrl": "https://www.google.com/s2/favicons?domain=stripe.com&sz=128",
     "thumbnail": "https://www.google.com/s2/favicons?domain=stripe.com&sz=128",
     "verified": true,
-    "verifiedAt": "2026-12-07T14:47:10.217Z"
+    "verifiedAt": ""
   }
 ]
