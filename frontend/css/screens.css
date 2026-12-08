@@ -1816,7 +1816,8 @@
 .hyt-compact-card {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.6rem;
+  align-self: start;
   background: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: 14px;
@@ -1827,6 +1828,50 @@
   transform: translateY(-2px);
   border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
   box-shadow: 0 10px 26px -18px rgba(2, 132, 199, 0.55);
+}
+/* the compact card carries the same media slot as every other card: a photograph when the
+   record has one, otherwise the organisation's initials on its own hue. Either way the tile is
+   64px square, so the card shape never depends on whether an image was found. */
+.hyt-compact-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 126px;
+  border-radius: 10px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: hsl(var(--mono-h, 205) 55% 92%);
+  border: 1px solid color-mix(in srgb, var(--color-border) 80%, transparent);
+}
+[data-theme="dark"] .hyt-compact-media { background: hsl(var(--mono-h, 205) 32% 22%); }
+.hyt-compact-mono {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: hsl(var(--mono-h, 205) 62% 32%);
+}
+[data-theme="dark"] .hyt-compact-mono { color: hsl(var(--mono-h, 205) 70% 78%); }
+.hyt-compact-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hyt-compact-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.hyt-compact-note {
+  font-size: 0.7rem;
+  color: var(--color-muted-foreground);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 .hyt-compact-org {
   display: flex;
@@ -2426,10 +2471,12 @@ a.hyt-cv-learn-course:hover { text-decoration: underline; text-underline-offset:
   #courses .courses-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-title,
   #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-title {
     font-size: 0.78rem; line-height: 1.25; max-width: 100%;
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
   #courses .courses-grid .hyt-card-media.has-cover-base,
   #opportunities .opportunities-grid .hyt-card-media.has-cover-base { height: 136px; }
+  #courses .courses-grid .hyt-card-media.hyt-card-clean-cover,
+  #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover { height: 136px; }
   #courses .courses-grid .hyt-card-media img,
   #opportunities .opportunities-grid .hyt-card-media img { width: 100%; height: 100%; object-fit: cover; }
 }
@@ -2440,7 +2487,7 @@ a.hyt-cv-learn-course:hover { text-decoration: underline; text-underline-offset:
   #opportunities .opportunities-grid .hyt-card-media { min-height: 0 !important; }
   #courses .courses-grid .hyt-card-media.hyt-card-clean-cover,
   #opportunities .opportunities-grid .hyt-card-media.hyt-card-clean-cover {
-    aspect-ratio: auto !important; height: auto !important;
+    aspect-ratio: auto !important; height: 136px !important;
     padding: 0.55rem 0.55rem 0.5rem !important; gap: 0.3rem !important;
     justify-content: flex-start !important; overflow: hidden;
   }
@@ -2708,6 +2755,17 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
   .landing-nav .hyt-topbar-search-wrap { min-width: 130px; max-width: 180px; flex: 0 1 180px; }
   .landing-nav .hyt-topbar-search-wrap input { font-size: 0.8rem; }
 }
+
+/* Dec 8, 12:21: he wants the icon strip beside the logo on a tablet, not on its own
+   row - there is room up there and each icon names itself on hover. From 900px the
+   header stays one line; below that it keeps the wrap so nothing gets clipped. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .landing-nav .nav-container { flex-wrap: nowrap; row-gap: 0; justify-content: flex-start; padding-inline: 0.9rem; gap: 0.5rem; }
+  .landing-nav .nav-menu { order: 0; flex-basis: auto; flex-wrap: nowrap; justify-content: flex-start; gap: 0.05rem; }
+  .landing-nav .nav-link { padding: 0.3rem 0.4rem; }
+  .landing-nav .hyt-topbar-search-wrap { min-width: 96px; max-width: 132px; flex: 0 1 132px; }
+  .landing-nav .nav-cta-group { gap: 0.3rem; margin-left: auto; }
+}
 @media (min-width: 1200px) and (max-width: 1339px) {
   .landing-nav .hyt-topbar-search-wrap { min-width: 110px; max-width: 140px; flex: 0 1 140px; }
 }
@@ -2810,6 +2868,8 @@ body { overflow-x: clip; }
 
 /* a real mark in the slot covers the initials instead of stacking on them */
 .hyt-clean-cover-badge .hyt-logo-box:has(> img), .hyt-card-org-row .hyt-logo-box:has(> img) { color: transparent; background: #fff; }
+/* a mark that is actually there never shows its initials underneath it, in any slot */
+.hyt-logo-box:has(> img) { color: transparent !important; font-size: 0 !important; }
 .hyt-clean-cover-badge .hyt-logo-box > img, .hyt-card-org-row .hyt-logo-box > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 4px; background: #fff; border-radius: inherit; }
 
 /* the front face has to explain the course, name its audience and show the time left */
@@ -2830,6 +2890,9 @@ body { overflow-x: clip; }
 .hyt-card-schedule:not(:has(span)) { display: none; }
 /* a sparse cover should not read as an empty box: centre its content */
 .hyt-card-media.hyt-card-clean-cover { justify-content: center; }
+/* a photograph and a designed cover are the same media slot, so a row that mixes them stays
+   level: the cover keeps 16/9 above the phone breakpoint instead of shrinking to its content */
+.hyt-card-media.hyt-card-clean-cover { aspect-ratio: 16 / 9; min-height: 126px; height: auto; }
 
 /* the provider used to live only inside the cover badge, which a real thumbnail hides, so a
    card with a photo had no company name on it at all */
@@ -3002,7 +3065,7 @@ body { overflow-x: clip; }
       name was printed again next to it. A wide mark now gets a wide slot and stands alone.
    2. The INTERNSHIP chip sat right on the company name. The name clamps inside its own
       box and the row keeps a real gap, so nothing overlaps. ─────────────────────────── */
-.hyt-logo-box[data-shape="wide"] {
+.hyt-logo-box[data-shape="wide"]:has(> img) {
   width: 74px !important;
   height: 24px !important;
   padding: 1px 3px !important;
@@ -3010,8 +3073,11 @@ body { overflow-x: clip; }
   border-color: transparent;
 }
 .hyt-logo-box[data-shape="wide"] img { padding: 0; background: transparent; }
-.hyt-card-prov:has(.hyt-logo-box[data-shape="wide"]) > strong,
-.hyt-card-org-row:has(.hyt-logo-box[data-shape="wide"]) .hyt-card-org-name { display: none; }
+/* a wordmark carries its own name, so the printed name steps aside - but only while the mark is
+   actually there. With the image missing or removed the slot keeps its initials, and the printed
+   name has to come back or the card reads as a stray word under the logo. */
+.hyt-card-prov:has(.hyt-logo-box[data-shape="wide"]:has(> img)) > strong,
+.hyt-card-org-row:has(.hyt-logo-box[data-shape="wide"]:has(> img)) .hyt-card-org-name { display: none; }
 .hyt-card-prov { gap: .5rem; }
 .hyt-card-prov .hyt-kind-chip { margin-left: .15rem; flex: 0 0 auto; }
 .hyt-card-prov strong { overflow: hidden; text-overflow: clip; }
@@ -3030,3 +3096,31 @@ body { overflow-x: clip; }
 .hyt-job-face--back .hyt-back-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .hyt-job-face--back .hyt-job-title { font-size: .98rem; margin: 0; }
 .hyt-back-outcome { font-size: .78rem; line-height: 1.35; color: var(--color-foreground); }
+/* a job card needs a face: the company's own initials on a quiet band, and the card says
+   what it is in words, the same way a course card says COURSE. */
+.hyt-job-cover {
+  position: relative;
+  height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(14,165,233,0.14), rgba(99,102,241,0.12));
+  border-bottom: 1px solid var(--color-border);
+}
+.hyt-job-cover-mark {
+  width: 46px; height: 46px; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--color-card); border: 1px solid var(--color-border);
+  font-weight: 800; font-size: 1rem; letter-spacing: .02em; color: var(--color-foreground);
+}
+.hyt-job-kind {
+  position: absolute; top: .5rem; left: .5rem;
+  font-size: .62rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  padding: .14rem .48rem; border-radius: 999px;
+  color: #1D4ED8; background: #E6EFFE; border: 1px solid #CFE0FC;
+}
+[data-theme="dark"] .hyt-job-kind { color: #93C5FD; background: rgba(37,99,235,.22); border-color: rgba(147,197,253,.35); }
+/* the cover makes the front taller than its content, so the flip control is pinned to
+   the bottom of the face instead of being pushed out of the card. */
+.hyt-job-face--front .hyt-job-card-body { display: flex; flex-direction: column; height: 100%; }
+.hyt-job-face--front .hyt-job-flip-row { margin-top: auto; }

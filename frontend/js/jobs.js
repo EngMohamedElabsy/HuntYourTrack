@@ -132,7 +132,9 @@
     var skills = (j.skills || []).slice(0, 4).map(function (s) { return '<span class="hyt-job-chip">' + esc(s) + '</span>'; }).join('');
     var jid = String(j.__jid || '');
     var isSaved = savedJobs().has(jid);
-    var front = '<div class="hyt-job-face hyt-job-face--front"><div class="hyt-job-card-body">'
+    var front = '<div class="hyt-job-face hyt-job-face--front">'
+      + '<div class="hyt-job-cover"><span class="hyt-job-kind">Job</span><span class="hyt-job-cover-mark">' + esc(monogramOf(j)) + '</span></div>'
+      + '<div class="hyt-job-card-body">'
       + '<div class="hyt-job-head">' + markOf(j, monogramOf(j))
       + '<div class="hyt-job-head-text"><span class="hyt-job-field">' + esc(countryOf(j)) + '</span><span class="hyt-job-live-tag">Live posting</span></div></div>'
       + '<h3 class="hyt-job-title"><a href="details.html?type=job&id=' + esc(j.__jid || '') + '">' + esc(j.title) + '</a></h3>'
