@@ -50,7 +50,7 @@ function evidenceVerdict(type, evidenceUrl) {
       verified: ok,
       score: null,
       message: ok
-        ? 'Certificate URL matched a verified provider pattern.'
+        ? 'Certificate URL matched a known provider certificate format.'
         : 'Certificate URL did not match a recognized verification format (for example coursera.org/verify/...).',
     };
   }
@@ -59,7 +59,7 @@ function evidenceVerdict(type, evidenceUrl) {
     verified: ok,
     score: null,
     message: ok
-      ? 'GitHub project repository URL verified.'
+      ? 'GitHub repository URL matched the public repository format.'
       : 'Please provide a valid public GitHub repository URL (https://github.com/user/repo).',
   };
 }
