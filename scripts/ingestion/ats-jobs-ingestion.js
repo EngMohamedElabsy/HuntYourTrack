@@ -150,7 +150,7 @@ const ISO_COUNTRIES = {
 };
 
 function parseArgs(argv) {
-    const args = { maxPerBoard: 25, maxTotal: 1200, verifyPages: 0, concurrency: 6, refreshOnly: false };
+    const args = { maxPerBoard: 25, maxTotal: 1200, verifyPages: 0, concurrency: 6, refreshOnly: false, staleCheck: STALE_CHECK_LIMIT };
     for (const raw of argv.slice(2)) {
         const [flag, value] = raw.replace(/^--/, '').split('=');
         if (flag === 'max-per-board') args.maxPerBoard = Number(value);
@@ -158,6 +158,7 @@ function parseArgs(argv) {
         else if (flag === 'verify-pages') args.verifyPages = Number(value);
         else if (flag === 'concurrency') args.concurrency = Number(value);
         else if (flag === 'refresh-only') args.refreshOnly = true;
+        else if (flag === 'stale-check') args.staleCheck = Number(value);
     }
     return args;
 }
@@ -403,6 +404,36 @@ function writeShards(shards) {
         for (const key of Object.keys(held).sort()) sorted[key] = held[key];
         fs.writeFileSync(path.join(SHARD_DIR, `${name}.json`), `${JSON.stringify(sorted, null, 2)}\n`, 'utf-8');
     }
+}
+
+/*
+ * A posting that has closed. The row is marked, never deleted: an application already made against
+ * it still resolves, and the mark clears the next time a feed returns the posting, because a fresh
+ * row carries no stale fields.
+ *
+ * "The feed did not return it this run" is not on its own evidence that a posting has closed.
+ * SmartRecruiters and Amazon return only their newest hundred, so a live posting leaves that window
+ * while staying open - which is why rows that had dropped out of the window still answered 200 when
+ * asked directly. So a row is marked only when it is also gone from its own page: a direct request
+ * that answers 404 or 410. A timeout, a 500, a redirect to the employer's board or a 200 all leave
+ * the row alone.
+ */
+const GONE_STATUSES = [404, 410];
+const STALE_CHECK_LIMIT = 100;
+
+function isGoneStatus(status) {
+    return GONE_STATUSES.includes(Number(status));
+}
+
+function markGoneRows(candidates, answers, today) {
+    let marked = 0;
+    for (const row of candidates) {
+        if (!isGoneStatus(answers.get(row.apply_url))) continue;
+        row.stale = true;
+        if (!row.stale_since) row.stale_since = today;
+        marked += 1;
+    }
+    return marked;
 }
 
 function clip(value, max) {
@@ -881,6 +912,21 @@ async function main() {
         error: r.error,
     }));
 
+    // The rows this run did not see from their feed, checked against their own page. The cap keeps
+    // a run to a bounded number of extra requests, and the count is logged so the mark is auditable.
+    const fetchedKeys = new Set(incoming.map((row) => keyOf(row)));
+    const today = new Date().toISOString().slice(0, 10);
+    const staleCandidates = args.staleCheck > 0
+        ? rows.filter((row) => row.apply_url && !row.stale && !fetchedKeys.has(keyOf(row))).slice(0, args.staleCheck)
+        : [];
+    const answers = new Map();
+    await mapWithConcurrency(staleCandidates, 4, async (row) => {
+        const res = await request(row.apply_url);
+        answers.set(row.apply_url, res.status);
+    });
+    const markedGone = markGoneRows(staleCandidates, answers, today);
+    console.log(`[Jobs] stale check: ${staleCandidates.length} row(s) the feeds did not return were asked for directly, ${markedGone} answered 404 or 410 and were marked stale, ${staleCandidates.length - markedGone} were left alone`);
+
     // The file the jobs page loads carries an excerpt per posting; the full text goes to its shard.
     const sharded = shardDescriptions(rows);
     const output = { meta: buildMeta(sharded.rows, boardStats, { duplicateKeys, overTotalCap, fetchedThisRun: incoming.length }), jobs: sharded.rows };
@@ -906,6 +952,8 @@ module.exports = {
     joinSections,
     MAX_LOCATION_CHARS,
     EXCERPT_CHARS,
+    isGoneStatus,
+    markGoneRows,
     shardKey,
     shardDescriptions,
     skillsFromText,

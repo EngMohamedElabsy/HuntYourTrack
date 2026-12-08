@@ -20,6 +20,8 @@ const {
   EXCERPT_CHARS,
   shardKey,
   shardDescriptions,
+  isGoneStatus,
+  markGoneRows,
   loadKeywords,
   skillsFromText,
 } = require('../scripts/ingestion/ats-jobs-ingestion');
@@ -256,6 +258,22 @@ test('a row this run did not fetch keeps the text an earlier run put in its shar
   assert.strictEqual(rows[0].description, held.get('https://example.com/2'));
   const none = shardDescriptions([{ apply_url: 'https://example.com/3', description: '' }], new Map());
   assert.strictEqual(none.rows[0].description_shard, undefined, 'a row with no text gets no shard');
+});
+
+test('a posting is marked stale only when its own page says it is gone', () => {
+  const rows = [{ apply_url: 'https://example.com/a' }, { apply_url: 'https://example.com/b' }, { apply_url: 'https://example.com/c' }];
+  const answers = new Map([
+    ['https://example.com/a', 404],
+    ['https://example.com/b', 200],
+    ['https://example.com/c', 410],
+  ]);
+  assert.strictEqual(markGoneRows(rows, answers, '2026-12-08'), 2);
+  assert.strictEqual(rows[0].stale, true);
+  assert.strictEqual(rows[0].stale_since, '2026-12-08');
+  assert.strictEqual(rows[1].stale, undefined, 'a page that still answers leaves the row alone');
+  assert.strictEqual(rows[2].stale, true);
+  assert.strictEqual(isGoneStatus(0), false, 'a timeout is not evidence that a posting closed');
+  assert.strictEqual(isGoneStatus(301), false, 'a redirect to the employer board is not evidence either');
 });
 
 test('every board the collector reads has a row mapper', () => {
