@@ -213,6 +213,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US176 | the Egyptian import lands on the settled row identity, a provider plus its normalised title rather than its link, so a provider publishing several courses on one page is several cards with one link while two rows sharing provider and title are still a duplicate the guard refuses, and a collision reports the pair with both links instead of overwriting, for 457 course cards and 2 provider rows in `frontend/data/manual-postings.json` | `egypt/import-fix` | 2026-12-08 20:17 |
 | US177 | the stack smoke stops counting a provider's own course pages by row type and counts the route the shipped file records instead, and the step output labels the number as providers with their own course pages | `fix/stack-smoke-own-pages` | 2026-12-08 20:17 |
 | US178 | the count reads that route where the seed actually keeps it, in the connector row's config JSON rather than a column that does not exist, so the assertion asks the same question the shipped file answers | `fix/stack-smoke-route` | 2026-12-08 20:19 |
+| US179 | the own-course-pages count follows the verdict the seed actually stores, config.coverage, so the board employer whose verdict stayed site-crawl is counted with the site-crawl and both rows and the assertion asks the same question the shipped file answers | `fix/stack-smoke-verdict` | 2026-12-08 20:21 |
 
 
 ## How it is served
