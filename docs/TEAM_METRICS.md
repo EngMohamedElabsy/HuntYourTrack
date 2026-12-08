@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-08 15:51:51 UTC`
+**Generated At:** `2026-12-08 15:57:07 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **30** | 🔵 **0** | ⚪ **0** | **100%** |
+| **30** | 🟢 **29** | 🔵 **0** | ⚪ **1** | **97%** |
 
 ```
-Sprint Completion Velocity: [████████████████████] 100%
+Sprint Completion Velocity: [███████████████████░] 97%
 ```
 
 ---
@@ -23,12 +23,15 @@ Sprint Completion Velocity: [█████████████████
 
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
-- **Assigned Stories:** **20** Issues
-- **Completion Status:** 🟢 **20 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
-- **Engineering Badge:** 🌟 Early Completion Champion (100%)
+- **Assigned Stories:** **17** Issues
+- **Completion Status:** 🟢 **16 Done** (94%) · 🔵 **0 In Progress** · ⚪ **1 Todo**
+- **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#355** | Every card says Enroll Free on courses the data never marked free | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#347** | Security courses are filed under fintech, engineering and networking instead of cybersecurity | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
+| **#345** | On a phone the next card never shows, a flipped card reads half empty, and a finger drag turns the card instead of scrolling | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#339** | Card chips fall back to the track name, so a PHP course wears FinTech skills | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#337** | Wire the ATS jobs generator, carry sourced ratings with a source URL, and keep them across a re-fetch | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#332** | Courses filters offer a start date the site no longer shows, and count empty language as English | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -43,12 +46,6 @@ Sprint Completion Velocity: [█████████████████
 | **#295** | US112: the held edge of a card comes toward the viewer as it turns | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#292** | US111: the card turns with the pointer while it is held, not only on release | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#289** | US108: a horizontal swipe turns the card over instead of dragging it out of the row | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#287** | US110: no sheet behind the card while it turns | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#284** | Provider band: drop the marks that are photographs or unreadable | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#281** | Provider band: contrast against each theme background, and no photographs | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#278** | Cards: a dragged card follows the pointer instead of turning in 3D and flipping | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#276** | Provider band: only marks that stay visible in both themes | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#272** | Provider strip: two genuinely different sets, one per row | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
