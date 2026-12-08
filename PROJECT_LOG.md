@@ -187,6 +187,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US151 | the details page section label "Who is this for? · Cross-Domain Career Paths Unlocked" answers a question with the wrong content, since the chips under it are career paths; the label now says "Cross-domain career paths unlocked" | `copy/us151-cross-domain-label` | 2026-12-08 18:43 |
 | US152 | the internship facts row is labelled Pay and is not printed at all when the record states no value, so 240 of 309 rows stop leading with "Stipend: Not stated"; the same applies to Location and Term in that list | `copy/us152-pay-row` | 2026-12-08 18:44 |
 | US153 | the employer posting flow gets its server side: one postings module and one decision vocabulary shared by the SQL table, the API routes and the lite routes, employer.html records a posting on the server before it claims anything, approvals.js reads the server queue and student.html merges approved postings; database/nosql/opportunities.json is replaced with the shipped 309 rows, because the old mirror held 31 rows and 9 ids that existed nowhere else | `fix/us138-server-flows` | 2026-12-08 18:46 |
+| US153 | the course facts tiles stop announcing missing values, and a facts block that has nothing to say is not printed at all, heading included, so the Microsoft internship no longer opens on an empty "At a Glance" card; the quick-facts list follows the same rule | `copy/us153-empty-blocks` | 2026-12-08 18:46 |
 
 
 ## How it is served
