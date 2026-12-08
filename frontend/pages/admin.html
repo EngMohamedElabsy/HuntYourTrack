@@ -1386,7 +1386,7 @@
             const ovr = JSON.parse(localStorage.getItem(PROV_OVR_KEY) || '{}');
             ovr[provId] = p.status;
             localStorage.setItem(PROV_OVR_KEY, JSON.stringify(ovr));
-            fetch(`http://localhost:3000/api/v1/providers/${encodeURIComponent(provId)}/status`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: p.status }) }).catch(() => {});
+            fetch(`${window.HYT_API_BASE || '/api/v1'}/providers/${encodeURIComponent(provId)}/status`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: p.status }) }).catch(() => {});
             renderAdminProvidersTable();
         }
 
@@ -1395,7 +1395,7 @@
             ovr[provId] = 'removed';
             localStorage.setItem(PROV_OVR_KEY, JSON.stringify(ovr));
             _adminProviders = _adminProviders.filter(x => x.id !== provId);
-            fetch(`http://localhost:3000/api/v1/providers/${encodeURIComponent(provId)}`, { method: 'DELETE' }).catch(() => {});
+            fetch(`${window.HYT_API_BASE || '/api/v1'}/providers/${encodeURIComponent(provId)}`, { method: 'DELETE' }).catch(() => {});
             renderAdminProvidersTable();
         }
 
@@ -1842,7 +1842,7 @@
             const r = reports.find(x => x.id === repId);
             if (r) r.status = status;
             localStorage.setItem('hyt_course_reports_v1', JSON.stringify(reports));
-            fetch(`http://localhost:3000/api/v1/reports/${encodeURIComponent(repId)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) }).catch(() => {});
+            fetch(`${window.HYT_API_BASE || '/api/v1'}/reports/${encodeURIComponent(repId)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) }).catch(() => {});
             renderAdminReports();
         }
 
@@ -1868,13 +1868,11 @@
             const input = document.getElementById(`admin-reply-${chatId}`);
             const text = (input?.value || '').trim();
             if (!text) return;
-            const chats = JSON.parse(localStorage.getItem('hyt_support_chats_v1') || '[]');
-            const thread = chats.find(x => x.id === chatId);
-            if (thread) {
-                thread.messages.push({ sender: 'admin', senderName: 'Admin', text, at: new Date().toISOString() });
-                localStorage.setItem('hyt_support_chats_v1', JSON.stringify(chats));
-                fetch('http://localhost:3000/api/v1/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ threadId: chatId, sender: 'admin', senderName: 'Admin', text }) }).catch(() => {});
+            /* the reply goes through the same thread store the panel renders from */
+            if (window.HYT_MESSAGES && window.HYT_MESSAGES.reply) {
+                window.HYT_MESSAGES.reply(chatId, { from: 'admin', name: 'HuntYourTrack Admin', text });
             }
+            fetch('/api/v1/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ threadId: chatId, sender: 'admin', senderName: 'HuntYourTrack Admin', text }) }).catch(() => {});
             renderAdminSupportChats();
         }
     </script>

@@ -104,6 +104,7 @@
     <script src="../js/i18n.js"></script>
     <script src="../js/opportunities.js"></script>
     <script src="../js/catalog-store.js"></script>
+    <script src="../js/messages.js"></script>
     <script>
         async function renderDetailsPage() {
             const store = window.HYT_CATALOG;
@@ -457,21 +458,19 @@
                     const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
                     reports.unshift(report);
                     localStorage.setItem('hyt_course_reports_v1', JSON.stringify(reports));
-                    const chats = JSON.parse(localStorage.getItem('hyt_support_chats_v1') || '[]');
-                    chats.unshift({
-                        id: 'chat-' + Date.now(),
-                        userEmail: user.email,
-                        userName: user.name || user.email,
-                        userRole: user.role || 'student',
-                        courseId: id,
-                        courseTitle: title,
-                        reason,
-                        messages: [{ sender: 'user', senderName: user.name || user.email, text: `[${reason}] ${message}`, at: new Date().toISOString() }]
-                    });
-                    localStorage.setItem('hyt_support_chats_v1', JSON.stringify(chats));
+                    if (window.HYT_MESSAGES && window.HYT_MESSAGES.create) {
+                        window.HYT_MESSAGES.create({
+                            subject: 'Report: ' + title,
+                            role: user.role || 'student',
+                            name: user.name || user.email,
+                            email: user.email,
+                            courseTitle: title,
+                            body: `[${reason}] ${message}`
+                        });
+                    }
                 } catch {}
                 try {
-                    await fetch('http://localhost:3000/api/v1/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) });
+                    await fetch('/api/v1/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) });
                 } catch {}
                 const st = document.getElementById('hyt-report-status');
                 if (st) st.textContent = 'Report submitted! Support thread opened with Admin.';
