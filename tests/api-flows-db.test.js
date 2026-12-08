@@ -43,6 +43,26 @@ async function api(path, options = {}) {
   return { status: response.status, body };
 }
 
+/**
+ * The board id a posting's own URL names. board_ref is what a check puts in a URL, so the URL a
+ * posting was fetched from is the strongest evidence for what the row should hold: for lever,
+ * ashby, greenhouse and smartrecruiters it is the first path segment, for recruitee it is the
+ * subdomain. Workable is the one source whose URL carries a short code (apply.workable.com/j/...)
+ * rather than the board, so it can only be checked for presence there.
+ */
+function boardIdFromUrl(source, url) {
+  try {
+    const parsed = new URL(url);
+    const segments = parsed.pathname.split('/').filter(Boolean);
+    if (source === 'recruitee') return parsed.hostname.split('.')[0] || null;
+    if (source === 'workable') return null;
+    if (['greenhouse', 'lever', 'ashby', 'smartrecruiters'].includes(source)) return segments[0] || null;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 async function makeUser(role = 'student') {
   const email = `flow-${role}-${crypto.randomBytes(4).toString('hex')}@huntyourtrack.test`;
   const password = 'TestPass123!';
@@ -599,7 +619,23 @@ test('connectors: one row per provider, the coverage split, and every board on a
     assert.equal(row.connector_type, type, `${provider.slug} is '${source || 'no source'}' and its row says ${row.connector_type}`);
     if (board) {
       assert.equal(row.ats_name, board, `${provider.slug} runs a ${board} board but its row says ${row.ats_name}`);
-      assert.equal(normalise(row.board_ref), normalise(provider.name), `${provider.slug} does not carry the board reference`);
+      // The board reference is the id the feed answers on, never the display name - AECOM's
+      // SmartRecruiters board is aecom2 - so check it against the URLs its postings were fetched
+      // from rather than against the provider's name.
+      const boardIds = [...new Set(postings
+        .filter((job) => job.source === board && normalise(job.company) === normalise(provider.name))
+        .map((job) => boardIdFromUrl(board, job.apply_url))
+        .filter(Boolean))];
+      if (boardIds.length) {
+        assert.equal(boardIds.length, 1, `${provider.slug}: its postings sit under ${boardIds.length} board ids (${boardIds.join(', ')})`);
+        assert.equal(
+          String(row.board_ref || '').toLowerCase(),
+          boardIds[0].toLowerCase(),
+          `${provider.slug} points at board '${row.board_ref}', but its postings are fetched from '${boardIds[0]}'`
+        );
+      } else {
+        assert.ok(String(row.board_ref || '').trim(), `${provider.slug} runs a ${board} board but carries no board reference`);
+      }
     }
     if (type === 'unknown') {
       assert.equal(Boolean(String(row.unknown_reason || '').trim()), true, `${provider.slug} says nothing about why it has no source`);
@@ -695,10 +731,29 @@ test('connectors: one row per provider, the coverage split, and every board on a
   const boardRows = rows.filter((row) => row.board_ref !== null);
   assert.equal(boardRows.length, 56, `the registry holds ${boardRows.length} board(s), the jobs file carries 56`);
   assert.equal(new Set(boardRows.map((row) => row.ats_name)).size, 6, 'the boards come from six ATS systems');
-  assert.deepEqual(
-    boardRows.map((row) => `${row.ats_name}|${row.board_ref}`).sort(),
-    [...boardsInFile.keys()].sort(),
-    'the boards on the rows are the boards in the jobs file'
+  // Every board the postings' own URLs name has a row, and no row names a board the postings are
+  // not fetched from. The comparison is against the id in the URL, not the employer's label:
+  // AECOM's SmartRecruiters board is aecom2, and the Ashby board for Anthropic (ODE) is
+  // odewithanthropic, which no one would guess from the name. Workable is the one source whose
+  // URL carries a short code (apply.workable.com/j/...) instead of the board, so its rows are
+  // checked by count against the employers that post through it rather than by id.
+  const boardsFromUrls = new Set();
+  for (const job of postings) {
+    if (!job.source || !job.company) continue;
+    const id = boardIdFromUrl(job.source, job.apply_url);
+    if (id) boardsFromUrls.add(`${job.source}|${id.toLowerCase()}`);
+  }
+  const rowBoards = boardRows.map((row) => `${row.ats_name}|${String(row.board_ref || '').toLowerCase()}`);
+  const invented = rowBoards.filter((key) => (!key.startsWith('workable|') && !boardsFromUrls.has(key)));
+  assert.deepEqual(invented, [], `the table names ${invented.length} board(s) no posting in the jobs file is fetched from`);
+  const missingBoards = [...boardsFromUrls].filter((key) => !rowBoards.includes(key));
+  assert.deepEqual(missingBoards, [], `${missingBoards.length} board(s) in the jobs file have no row in the table`);
+  const workableRows = rowBoards.filter((key) => key.startsWith('workable|'));
+  const workableEmployers = new Set(postings.filter((job) => job.source === 'workable' && job.company).map((job) => normalise(job.company)));
+  assert.equal(
+    workableRows.length,
+    workableEmployers.size,
+    `workable rows ${workableRows.length}, workable employers in the jobs file ${workableEmployers.size}`
   );
   const employerOnly = boardRows.filter((row) => row.provider_id === null);
   assert.equal(employerOnly.length, 49, `${employerOnly.length} board(s) belong to an employer with no provider row`);
