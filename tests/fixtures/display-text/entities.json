@@ -1,0 +1,77 @@
+{
+  "why": "Fixtures for backend/lib/display-text.js. The feeds send HTML and some send it escaped, so a field can hold one layer of encoding on top of the layer the HTML text itself carries. Each case records what one decode pass must do (decode once, never until stable) and what the plain text a page prints must be. The triply-encoded case is the one that proves the pipeline does not keep going: it comes out still holding an entity, which the guard in scripts/ci/verify-data-counts.js fails the build on, because a third layer may be text the source meant to show.",
+  "cases": [
+    {
+      "name": "single-encoded ampersand",
+      "input": "Research &amp; Development",
+      "decodedOnce": "Research & Development",
+      "plain": "Research & Development"
+    },
+    {
+      "name": "doubly-encoded ampersand, the shape that printed &amp; to a student",
+      "input": "Research &amp;amp; Development",
+      "decodedOnce": "Research &amp; Development",
+      "plain": "Research & Development"
+    },
+    {
+      "name": "triply-encoded ampersand is left visible, not collapsed",
+      "input": "Research &amp;amp;amp; Development",
+      "decodedOnce": "Research &amp;amp; Development",
+      "plain": "Research &amp; Development"
+    },
+    {
+      "name": "escaped markup becomes prose",
+      "input": "&lt;p&gt;&lt;strong&gt;About us&lt;/strong&gt;&lt;/p&gt; &lt;p&gt;Tamara is a fintech platform.&lt;/p&gt;",
+      "decodedOnce": "<p><strong>About us</strong></p> <p>Tamara is a fintech platform.</p>",
+      "plain": "About us Tamara is a fintech platform."
+    },
+    {
+      "name": "escaped markup holding an escaped ampersand",
+      "input": "&lt;p&gt;January &amp;amp; June (Yearly)&lt;/p&gt;",
+      "decodedOnce": "<p>January &amp; June (Yearly)</p>",
+      "plain": "January & June (Yearly)"
+    },
+    {
+      "name": "non-breaking space written as an entity of the feed's own HTML",
+      "input": "Cohorts:&amp;nbsp;January |&amp;nbsp;June",
+      "decodedOnce": "Cohorts:&nbsp;January |&nbsp;June",
+      "plain": "Cohorts: January | June"
+    },
+    {
+      "name": "numeric and hex references",
+      "input": "It&#39;s here &#x27;now&#x27;",
+      "decodedOnce": "It's here 'now'",
+      "plain": "It's here 'now'"
+    },
+    {
+      "name": "arrow entity in a course description",
+      "input": "Explore &rarr; Plan &rarr; Code",
+      "decodedOnce": "Explore \u2192 Plan \u2192 Code",
+      "plain": "Explore \u2192 Plan \u2192 Code"
+    },
+    {
+      "name": "a tag the source cut in half goes",
+      "input": "Company Overview &lt;span style=&quot;font-size: 10pt; font-",
+      "decodedOnce": "Company Overview <span style=\"font-size: 10pt; font-",
+      "plain": "Company Overview"
+    },
+    {
+      "name": "plain text is untouched, including a real ampersand",
+      "input": "Senior Analyst, Credit & Collections",
+      "decodedOnce": "Senior Analyst, Credit & Collections",
+      "plain": "Senior Analyst, Credit & Collections"
+    },
+    {
+      "name": "a less-than that is not a tag keeps its bracket",
+      "input": "Costs a < b to run",
+      "decodedOnce": "Costs a < b to run",
+      "plain": "Costs a < b to run"
+    },
+    {
+      "name": "an entity this table does not know is left as it came",
+      "input": "Score &nosuch; here",
+      "decodedOnce": "Score &nosuch; here",
+      "plain": "Score &nosuch; here"
+    }
+  ]
+}
