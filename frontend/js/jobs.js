@@ -50,11 +50,34 @@
   }
   function usable(j) { return typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url); }
 
+  function monogramOf(j) {
+    var src = String(j.company || j.title || '?').trim();
+    var parts = src.replace(/[^\p{L}\p{N} ]+/gu, ' ').split(/\s+/).filter(Boolean);
+    if (!parts.length) return '?';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  function savedJobs() {
+    try { return new Set(JSON.parse(localStorage.getItem('hyt_job_saved_v1') || '[]')); } catch (e) { return new Set(); }
+  }
+
+  function toggleSave(btn, id) {
+    var s = savedJobs();
+    if (s.has(id)) { s.delete(id); btn.classList.remove('is-active'); btn.title = 'Save this job'; }
+    else { s.add(id); btn.classList.add('is-active'); btn.title = 'Saved'; }
+    localStorage.setItem('hyt_job_saved_v1', JSON.stringify(Array.from(s)));
+  }
+  window.HYT_JOBS_TOGGLE_SAVE = toggleSave;
+
   function card(j) {
     var skills = (j.skills || []).slice(0, 4).map(function (s) { return '<span class="hyt-job-chip">' + esc(s) + '</span>'; }).join('');
+    var jid = String(j.__jid || '');
+    var isSaved = savedJobs().has(jid);
     return '<article class="hyt-job-card is-live">'
       + '<div class="hyt-job-card-body">'
-      + '<div class="hyt-job-top"><span class="hyt-job-field">' + esc(countryOf(j)) + '</span><span class="hyt-job-live-tag">Live posting</span></div>'
+      + '<div class="hyt-job-head"><span class="hyt-job-mono" aria-hidden="true">' + esc(monogramOf(j)) + '</span>'
+      + '<div class="hyt-job-head-text"><span class="hyt-job-field">' + esc(countryOf(j)) + '</span><span class="hyt-job-live-tag">Live posting</span></div></div>'
       + '<h3 class="hyt-job-title"><a href="details.html?type=job&id=' + esc(j.__jid || '') + '">' + esc(j.title) + '</a></h3>'
       + '<span class="hyt-job-co">' + esc(j.company) + (j.location ? ' · ' + esc(j.location) : '') + '</span>'
       + (cleanDesc(j.description) ? '<p class="hyt-job-sum">' + esc(cleanDesc(j.description).slice(0, 170)) + '</p>' : '')
@@ -67,7 +90,10 @@
       + '</dl>'
       + '<div class="hyt-job-actions">'
       + '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer">Apply on ' + esc(j.company) + ' ↗</a>'
-      + '<a class="btn btn-secondary btn-sm hyt-job-details" href="details.html?type=job&id=' + esc(j.__jid || '') + '">Details</a>'
+      + '<a class="hyt-icon-sq-btn hyt-job-details" title="View details" aria-label="View details" href="details.html?type=job&id=' + esc(j.__jid || '') + '">'
+      + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></a>'
+      + '<button type="button" class="hyt-icon-sq-btn hyt-job-save' + (isSaved ? ' is-active' : '') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this, \'' + esc(jid) + '\')">'
+      + '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></button>'
       + '</div>'
       + '</div></article>';
   }
