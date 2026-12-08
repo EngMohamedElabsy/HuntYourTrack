@@ -2894,8 +2894,10 @@ body { overflow-x: clip; }
   .landing-nav .nav-link:hover .nav-txt, .landing-nav .nav-link:focus-visible .nav-txt { max-width: 150px; opacity: 1; }
   .landing-nav .nav-link { gap: 0; }
   .landing-nav .nav-link:hover, .landing-nav .nav-link:focus-visible { gap: 0.4rem; }
-  .landing-nav .brand-title { display: inline-block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width .24s ease, opacity .2s ease; }
-  .landing-nav .brand-wrapper:hover .brand-title, .landing-nav .brand-wrapper:focus-visible .brand-title { max-width: 240px; opacity: 1; }
+  /* The lockup is what gives the mark scale. Collapsing the wordmark to zero on desktop left a
+     single tile floating in an empty header, which is why the mark kept reading as small however
+     large the tile grew. It now stays beside the mark at every width above 900px. */
+  .landing-nav .brand-title { display: inline-block; max-width: 240px; opacity: 1; overflow: hidden; white-space: nowrap; }
 }
 
 /* --- richer cards: full detail set on the front face, roomier list rows --- */
