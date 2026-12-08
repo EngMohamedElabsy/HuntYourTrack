@@ -287,6 +287,13 @@ class OpportunitiesManager {
             }
         } catch (e) {}
 
+        // Internships an administrator added by hand ship in data/manual-postings.json, beside the
+        // collected file. They are listed with the rest and marked on their card.
+        try {
+            const handAdded = window.HYT_MANUAL ? await window.HYT_MANUAL.forKind("internship") : [];
+            incoming = window.HYT_MANUAL ? window.HYT_MANUAL.merge(incoming, handAdded) : incoming;
+        } catch (e) {}
+
         // Server mode: postings an employer submitted and an admin approved live only
         // on the server, so they are read from it and added to the same list.
         if (window.HYT_SERVER && window.HYT_SERVER.on()) {
@@ -364,6 +371,13 @@ class OpportunitiesManager {
                 const json = await resp.json();
                 if (Array.isArray(json) && json.length > 0) incoming = json;
             }
+        } catch (e) {}
+
+        // Internships an administrator added by hand ship in data/manual-postings.json, beside the
+        // collected file. They are listed with the rest and marked on their card.
+        try {
+            const handAdded = window.HYT_MANUAL ? await window.HYT_MANUAL.forKind("internship") : [];
+            incoming = window.HYT_MANUAL ? window.HYT_MANUAL.merge(incoming, handAdded) : incoming;
         } catch (e) {}
 
         if (incoming.length === 0 && window.HYT_API && typeof window.HYT_API.getOpportunities === "function") {

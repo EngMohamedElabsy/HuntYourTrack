@@ -1,0 +1,279 @@
+#!/usr/bin/env node
+'use strict';
+/*
+ * The provider and connector picture, as one file.
+ *
+ * It answers, for every provider the site knows: what it is, how (if at all) we reach it, which
+ * board or endpoint that is, whether a credential is registered for it, and when it was last
+ * checked. The static admin reads this file, because GitHub Pages cannot reach the database, and
+ * the CSV export is built from it.
+ *
+ * One source, two consumers. The rows come from the same places the backend seed reads - the
+ * provider registry the site ships, the connector modules under scripts/ingestion/providers, and
+ * the ATS board list the jobs collector uses - so the file and the database cannot describe
+ * different pictures. When the provider_connectors table lands, this generator reads it instead of
+ * deriving the same facts, and nothing else changes.
+ *
+ * A credential is a NAME here, never a value. The generator has no code path that reads an
+ * environment variable or a secret store: it copies `secret_ref` from a connector's declaration,
+ * and a connector that needs no credential declares none.
+ */
+
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.join(__dirname, '..', '..');
+const OUT = path.join(ROOT, 'frontend', 'data', 'provider-connectors.json');
+
+const UNKNOWN = 'unknown';
+
+function readJson(rel, fallback) {
+    try {
+        return JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf-8'));
+    } catch (err) {
+        return fallback;
+    }
+}
+
+function connectorList() {
+    const registry = require(path.join(ROOT, 'scripts', 'ingestion', 'providers', 'index.js'));
+    const active = registry.map((mod) => ({ spec: mod.spec(), enabled: true }));
+    const disabled = (registry.disabled || []).map((mod) => ({ spec: mod.spec(), enabled: false }));
+    return active.concat(disabled);
+}
+
+/*
+ * The harvest's own coverage file, which the backend seed reads. It is what says a provider's
+ * courses came through a platform catalogue, from the provider's own pages, or both; without it the
+ * only answer available is "nothing in this repository reaches it", which is not the same thing.
+ */
+function coverageMap() {
+    const doc = readJson('database/registry/provider-coverage.json', null)
+        || readJson('frontend/data/provider-coverage.json', null)
+        || {};
+    return (doc && doc.providers) || {};
+}
+
+function key(value) {
+    return String(value || '').trim().toLowerCase();
+}
+
+function build() {
+    const providers = readJson('frontend/data/providers.json', []);
+    const jobs = readJson('frontend/data/jobs-live.json', {});
+    const jobsMeta = (jobs && jobs.meta) || {};
+    const { BOARDS } = require(path.join(ROOT, 'scripts', 'ingestion', 'ats-jobs-ingestion.js'));
+    const connectors = connectorList();
+    const coverage = coverageMap();
+
+    const connectorByName = new Map();
+    for (const entry of connectors) connectorByName.set(key(entry.spec.provider), entry);
+
+    const boardByName = new Map();
+    for (const board of BOARDS) {
+        const k = key(board.company);
+        if (!boardByName.has(k)) boardByName.set(k, board);
+    }
+
+    const rows = [];
+    const seen = new Set();
+
+    function push(row) {
+        rows.push(row);
+        seen.add(key(row.provider));
+    }
+
+    for (const provider of Array.isArray(providers) ? providers : []) {
+        const name = String(provider.name || '').trim();
+        if (!name) continue;
+        const base = {
+            provider: name,
+            provider_slug: provider.slug || '',
+            provider_type: provider.type || '',
+            country: provider.country || '',
+            region: provider.region || '',
+            website: provider.website || '',
+            connector_type: UNKNOWN,
+            connector_name: '',
+            source_ref: '',
+            board_ref: '',
+            secret_registered: 'no',
+            secret_name: '',
+            enabled: UNKNOWN,
+            last_checked_at: UNKNOWN,
+            last_status: UNKNOWN,
+            last_error: '',
+            consecutive_failures: UNKNOWN,
+            next_check_at: UNKNOWN,
+            unknown_reason: '',
+        };
+
+        const connector = connectorByName.get(key(name));
+        const board = boardByName.get(key(name));
+
+        if (connector) {
+            base.connector_type = 'platform-partner';
+            base.connector_name = connector.spec.name || '';
+            base.source_ref = [connector.spec.platform, connector.spec.name].filter(Boolean).join(' / ');
+            base.enabled = connector.enabled;
+            base.secret_name = String(connector.spec.secret_ref || '');
+            base.secret_registered = base.secret_name ? 'yes' : 'no';
+            base.unknown_reason = '';
+        } else if (board) {
+            base.connector_type = 'ats';
+            base.connector_name = board.source || '';
+            base.source_ref = `${board.source}:${board.slug}`;
+            base.board_ref = board.slug || '';
+            base.enabled = true;
+            base.unknown_reason = '';
+        } else if (provider.coverage_source === 'platform-partner') {
+            base.connector_type = 'platform-partner';
+            base.connector_name = 'coursera-catalogue';
+            base.source_ref = 'Coursera partner catalogue';
+            base.enabled = true;
+            base.unknown_reason = '';
+        } else {
+            // The honest answer: no connector reaches this provider. The catalogue holds its
+            // courses because a platform's own API returned them, and that platform is the
+            // connector, not this provider.
+            base.connector_type = 'unknown';
+            // nothing is attached, so whether a secret is registered for it is unanswered
+            base.secret_registered = UNKNOWN;
+            base.unknown_reason = provider.has_courses
+                ? 'reached only through the platform catalogue'
+                : 'listed only; nothing reaches it';
+        }
+        // What actually reaches this provider, most specific first: a board is one company's
+        // openings, a platform catalogue is a partnership, the provider's own pages are a crawl.
+        const covSource = String(((coverage[provider.slug] || {}).source) || '').trim();
+        const also = [];
+        if (covSource === 'both') also.push('platform-partner', 'site-crawl');
+        else if (covSource === 'platform-partner') also.push('platform-partner');
+        else if (covSource === 'provider-site') also.push('site-crawl');
+
+        if (board) {
+            base.connector_type = 'ats';
+        } else if (also.includes('platform-partner')) {
+            base.connector_type = 'platform-partner';
+            if (!base.connector_name) base.connector_name = 'platform catalogue';
+            if (!base.source_ref) base.source_ref = 'platform catalogue (provider-coverage.json)';
+        } else if (also.includes('site-crawl')) {
+            base.connector_type = 'site-crawl';
+            if (!base.connector_name) base.connector_name = 'provider site crawl';
+        } else if (connector) {
+            base.connector_type = 'platform-partner';
+        } else {
+            base.connector_type = 'unknown';
+            base.secret_registered = UNKNOWN;
+            base.unknown_reason = provider.has_courses
+                ? 'reached only through the platform catalogue'
+                : 'listed only; nothing reaches it';
+        }
+        if (base.connector_type !== 'unknown') base.unknown_reason = '';
+        // A provider can be reached more than one way; the column above names the best route, this
+        // one keeps the rest so a single value never loses a fact.
+        base.also_reachable_via = also.filter((type) => type !== base.connector_type).join(';');
+
+        push(base);
+    }
+
+    // A connector or board whose provider has no record still belongs in the picture.
+    for (const entry of connectors) {
+        const name = String(entry.spec.provider || entry.spec.name || '').trim();
+        if (!name || seen.has(key(name))) continue;
+        push({
+            provider: name,
+            provider_slug: '',
+            provider_type: 'platform',
+            country: '',
+            region: '',
+            website: '',
+            connector_type: 'platform-partner',
+            connector_name: entry.spec.name || '',
+            source_ref: [entry.spec.platform, entry.spec.name].filter(Boolean).join(' / '),
+            board_ref: '',
+            secret_registered: entry.spec.secret_ref ? 'yes' : 'no',
+            secret_name: String(entry.spec.secret_ref || ''),
+            enabled: entry.enabled,
+            last_checked_at: UNKNOWN,
+            last_status: UNKNOWN,
+            last_error: '',
+            consecutive_failures: UNKNOWN,
+            next_check_at: UNKNOWN,
+            unknown_reason: 'connector has no provider record',
+        });
+    }
+    for (const board of BOARDS) {
+        const name = String(board.company || '').trim();
+        if (!name || seen.has(key(name))) continue;
+        push({
+            provider: name,
+            provider_slug: '',
+            provider_type: 'company',
+            country: '',
+            region: '',
+            website: '',
+            connector_type: 'ats',
+            connector_name: board.source || '',
+            source_ref: `${board.source}:${board.slug}`,
+            board_ref: board.slug || '',
+            secret_registered: 'no',
+            secret_name: '',
+            enabled: true,
+            last_checked_at: UNKNOWN,
+            last_status: UNKNOWN,
+            last_error: '',
+            consecutive_failures: UNKNOWN,
+            next_check_at: UNKNOWN,
+            unknown_reason: 'board has no provider record',
+        });
+    }
+
+    // An empty string says nothing; leaving the key out keeps the shipped file to a size the
+    // site can carry. The CSV writer treats a missing key as an empty cell.
+    const compact = rows.map((row) => {
+        const out = {};
+        for (const [field, value] of Object.entries(row)) {
+            if (value === '' || value === null || value === undefined) continue;
+            out[field] = value;
+        }
+        return out;
+    });
+    rows.length = 0;
+    rows.push(...compact);
+
+    rows.sort((a, b) => a.provider.localeCompare(b.provider));
+
+    const tally = rows.reduce((acc, row) => {
+        acc[row.connector_type] = (acc[row.connector_type] || 0) + 1;
+        return acc;
+    }, {});
+
+    return {
+        generated: new Date().toISOString().slice(0, 10),
+        note: 'One row per provider: what it is, how it is reached, which board or endpoint that is, whether a credential is registered (by name only - never a value), and what the last check said. Columns that nothing records yet read "unknown" rather than blank, so a blank always means "not applicable".',
+        last_catalogue_run: jobsMeta.generated || '',
+        connector_state_source: 'unknown until provider_connector_runs is seeded; the columns are present and marked unknown',
+        tally,
+        rows,
+    };
+}
+
+function write(doc) {
+    const payload = doc || build();
+    fs.mkdirSync(path.dirname(OUT), { recursive: true });
+    fs.writeFileSync(OUT, `${JSON.stringify(payload, null, 2)}\n`, 'utf-8');
+    // the same rows, as the file he downloads and forwards
+    const csv = require('./provider-csv.js');
+    fs.writeFileSync(OUT.replace(/\.json$/, '.csv'), csv.toCsv(payload.rows), 'utf-8');
+    return OUT;
+}
+
+if (require.main === module) {
+    const doc = build();
+    const file = write(doc);
+    console.log(`${doc.rows.length} provider row(s) written to ${path.relative(ROOT, file)} and the CSV beside it`);
+    console.log(Object.entries(doc.tally).map(([k, v]) => `${k}: ${v}`).join(', '));
+}
+
+module.exports = { build, write, OUT };

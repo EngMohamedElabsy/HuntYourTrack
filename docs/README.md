@@ -16,6 +16,7 @@ disagree, the code wins; the fix is to change the document.
 | [ui-ux/UI_UX_DESIGN.md](ui-ux/UI_UX_DESIGN.md) | design system, tokens, layouts, screens |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | environment variables and the container deployment |
 | [run-locally.md](run-locally.md) | running the API yourself and pointing the site at it |
+| [manual-postings.md](manual-postings.md) | adding a course, internship, job or provider by hand and importing a CSV of cards: the screen, the rules it passes, the provider and connector export, where rows land and what it cannot do |
 | [specs/navigation-map.md](specs/navigation-map.md) | the page map |
 | [roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md](roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md) | the track hierarchy the roadmap pages read |
 | [project/project-log.md](project/project-log.md) | version log, one row per unit of work |

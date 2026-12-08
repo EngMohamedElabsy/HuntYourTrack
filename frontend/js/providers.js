@@ -53,8 +53,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return '<article class="hyt-prov-row">' +
       logo +
       '<div class="hyt-prov-body">' +
-        '<h3 class="hyt-prov-name"><a href="provider.html?id=' + encodeURIComponent(p.slug) + '">' + esc(p.name) + '</a></h3>' +
+        '<h3 class="hyt-prov-name">' + (p.source === 'manual'
+          ? esc(p.name)
+          : '<a href="provider.html?id=' + encodeURIComponent(p.slug) + '">' + esc(p.name) + '</a>') + '</h3>' +
         '<span class="hyt-prov-type">' + esc(typeLabel(p.type)) + '</span>' +
+        (p.source === 'manual' ? '<span class="hyt-tag-pill hyt-tag-pill--manual" title="Added by ' + esc((p.manual && p.manual.addedBy) || 'an administrator') + '">Added by admin</span>' : '') +
         (placeLine(p) ? '<span class="hyt-prov-meta">' + esc(placeLine(p)) + '</span>' : '') +
       '</div>' +
       '<div class="hyt-prov-side">' +
@@ -120,12 +123,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     Promise.all([
       fetch(HYT_DATA_BASE + 'providers.json').then(function (r) { return r.json(); }),
       fetch(HYT_DATA_BASE + 'provider-courses.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
-      fetch(HYT_DATA_BASE + 'counts.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      fetch(HYT_DATA_BASE + 'counts.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+      fetch(HYT_DATA_BASE + 'manual-postings.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { rows: [] }; }).catch(function () { return { rows: [] }; })
     ]).then(function (both) {
       var data = both[0];
       SITE_COUNTS = both[2] || null;
       COURSE_COUNTS = both[1] || {};
       ALL = Array.isArray(data) ? data : (data.providers || []);
+      // Providers an administrator added by hand ship beside the registry, marked on the row and
+      // left out of every count: counts.json still describes what the collectors found.
+      var handAdded = ((both[3] && both[3].rows) || []).filter(function (row) { return row && row.kind === 'provider'; });
+      ALL = ALL.concat(handAdded);
       // A visitor who clicks a provider at random should land somewhere with courses. The
       // registry order is by rank, so providers we have catalogued are pulled to the front
       // and the rest follow alphabetically: nobody has to page through empty rows.

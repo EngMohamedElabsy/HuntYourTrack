@@ -125,6 +125,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return SOURCE_LABEL[k] || (k ? k.charAt(0).toUpperCase() + k.slice(1) : '');
   }
   function workplaceOf(j) { return j.remote ? 'Remote' : 'On site'; }
+  /* A hand-added posting says so, and says who added it and when its link was opened. */
+  function handNote(j) {
+    if (!window.HYT_MANUAL) return 'Added by an administrator';
+    return window.HYT_MANUAL.note(j) || 'Added by an administrator';
+  }
   function postedOf(j) {
     if (!j.posted_date) return '';
     var d = new Date(j.posted_date);
@@ -198,7 +203,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg></button></div>'
       + '<h3 class="hyt-job-title">' + esc(j.title) + '</h3>'
       + '<div class="hyt-back-facts">' + factHtml + '</div>'
-      + (j.source ? '<p class="hyt-job-credit">Posted on ' + esc(sourceLabel(j.source)) + ' \u00b7 confirmed live</p>' : '')
+      + (j.source === 'manual'
+          ? '<p class="hyt-job-credit">' + esc(handNote(j)) + '</p>'
+          : (j.source ? '<p class="hyt-job-credit">Posted on ' + esc(sourceLabel(j.source)) + ' \u00b7 confirmed live</p>' : ''))
       + (lines.length ? '<div class="hyt-back-block"><strong>What you would do</strong><ul class="hyt-back-bullets">'
           + lines.map(function (l) { return '<li>' + esc(l.trim()) + '</li>'; }).join('') + '</ul></div>' : '')
       + (skills ? '<div class="hyt-back-block"><strong>Skills on this posting</strong><span class="hyt-back-chips">' + skills + '</span></div>' : '')
@@ -217,7 +224,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '<div class="hyt-job-cover"><span class="hyt-job-kind">Job</span><span class="hyt-job-cover-mark">' + esc(monogramOf(j)) + '</span></div>'
       + '<div class="hyt-job-card-body">'
       + '<div class="hyt-job-head">' + markOf(j, monogramOf(j))
-      + '<div class="hyt-job-head-text"><span class="hyt-job-field">' + esc(countryOf(j)) + '</span><span class="hyt-job-live-tag">Live posting</span></div></div>'
+      + '<div class="hyt-job-head-text"><span class="hyt-job-field">' + esc(countryOf(j)) + '</span>'
+      + (j.source === 'manual'
+          ? '<span class="hyt-job-live-tag is-manual" title="' + esc(handNote(j)) + '">Hand-added</span>'
+          : '<span class="hyt-job-live-tag">Live posting</span>') + '</div></div>'
       + '<h3 class="hyt-job-title"><a href="details.html?type=job&id=' + esc(j.__jid || '') + '">' + esc(j.title) + '</a></h3>'
       + '<div class="hyt-job-co"><strong>' + esc(j.company) + '</strong>' + (j.location ? '<span>' + esc(j.location) + '</span>' : '') + '</div>'
       + (cleanDesc(j.description) ? '<p class="hyt-job-sum">' + esc(cleanDesc(j.description).slice(0, 170)) + '</p>' : '')
@@ -349,8 +359,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     };
     if (!els.list) return;
     renderApprovedPosts();
-    fetch(HYT_DATA_BASE + 'jobs-live.json').then(function (r) { return r.json(); }).then(function (data) {
+    /* The collected file and the hand-added rows are read together. A posting an administrator
+       typed in is listed with the rest, marked on its card, and never counted as collected. */
+    var collectedFile = fetch(HYT_DATA_BASE + 'jobs-live.json').then(function (r) { return r.json(); });
+    var handAddedRows = (window.HYT_MANUAL ? window.HYT_MANUAL.forKind('job') : Promise.resolve([]));
+    Promise.all([collectedFile, handAddedRows]).then(function (both) {
+      var data = both[0] || {};
+      var manualRows = (both[1] || []).filter(usable);
       ALL = (data.jobs || data || []).filter(usable);
+      ALL = window.HYT_MANUAL ? window.HYT_MANUAL.merge(ALL, manualRows) : ALL.concat(manualRows);
       /* stable id per posting: the details page reads the same file in the same order */
       ALL.forEach(function (j, i) { j.__jid = 'job-' + i; });
       fillSelect(els.country, distinct(countryOf));
@@ -368,8 +385,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       fillSelect(els.skill, Object.keys(skills).sort(function (a, b) { return skills[b] - skills[a] || a.localeCompare(b); }));
       var v = document.getElementById('hyt-job-verified');
       if (v && data.meta) {
-        v.textContent = ALL.length.toLocaleString() + ' postings verified ' + new Date(data.meta.generated + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
-          + '. Each link opens the employer\'s own posting in a new tab. Postings go stale: this list is a snapshot, not a live feed.';
+        var handCount = ALL.filter(function (j) { return j.source === 'manual'; }).length;
+        v.textContent = (ALL.length - handCount).toLocaleString() + ' postings verified ' + new Date(data.meta.generated + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+          + '. Each link opens the employer\'s own posting in a new tab. Postings go stale: this list is a snapshot, not a live feed.'
+          + (handCount ? ' ' + handCount + (handCount === 1 ? ' posting was' : ' postings were') + ' added by an administrator and is marked as such.' : '');
       }
       [els.q, els.country, els.remote, els.type, els.company, els.skill].forEach(function (el) {
         el.addEventListener('input', function () { page = 1; render(); });
