@@ -2860,3 +2860,38 @@ body { overflow-x: clip; }
     border: 1px solid #CFE0FC;
     white-space: nowrap;
 }
+
+/* the provider name was clamped to one line with an ellipsis, so long names were cut in half.
+   He wants the whole name readable in the box. */
+#courses .courses-grid .hyt-clean-cover-badge > span:not(.hyt-logo-box),
+#opportunities .opportunities-grid .hyt-clean-cover-badge > span:not(.hyt-logo-box),
+.hyt-clean-cover-badge > span:not(.hyt-logo-box) {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+    font-size: 0.72rem !important;
+    text-align: left;
+}
+.hyt-card-prov > span:last-child {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    display: block;
+}
+
+/* a job card had no picture, no save and no details affordance next to the apply button */
+.hyt-job-card { display: flex; flex-direction: column; }
+.hyt-job-mono {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; border-radius: 10px; flex: 0 0 34px;
+    background: linear-gradient(135deg, #1E5FA8, #17A2A2);
+    color: #fff; font-size: .74rem; font-weight: 800; letter-spacing: .02em;
+}
+.hyt-job-head { display: flex; align-items: center; gap: .55rem; margin-bottom: .5rem; }
+.hyt-job-head-text { min-width: 0; display: flex; flex-direction: column; gap: .1rem; }
+.hyt-job-actions { display: flex; align-items: center; gap: .4rem; margin-top: auto; }
+.hyt-job-actions .hyt-job-apply { flex: 1; text-align: center; }
+.hyt-icon-sq-btn.is-active { color: #1D4ED8; border-color: #BFD3F7; background: #EAF1FE; }
