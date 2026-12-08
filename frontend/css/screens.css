@@ -2789,3 +2789,30 @@ body { overflow-x: clip; }
   .landing-nav .brand-title { display: inline-block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width .24s ease, opacity .2s ease; }
   .landing-nav .brand-wrapper:hover .brand-title, .landing-nav .brand-wrapper:focus-visible .brand-title { max-width: 240px; opacity: 1; }
 }
+
+/* --- richer cards: full detail set on the front face, roomier list rows --- */
+.hyt-card-skills { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .1rem; }
+.hyt-skill-chip { font-size: .66rem; font-weight: 650; padding: .2rem .55rem; border-radius: 999px; background: rgba(14,165,233,.10); color: #0369a1; border: 1px solid rgba(14,165,233,.20); white-space: nowrap; }
+[data-theme="dark"] .hyt-skill-chip { background: rgba(56,189,248,.14); color: #7dd3fc; border-color: rgba(56,189,248,.26); }
+.hyt-sched-row { flex-wrap: wrap; }
+.hyt-card-org-row--actions .hyt-flip-trigger { width: auto; padding: 0 .55rem; gap: .32rem; }
+.hyt-unified-grid.hyt-list-view .hyt-3d-front { min-height: 272px; }
+.hyt-unified-grid.hyt-list-view .hyt-card-media { width: 340px; min-width: 340px; }
+.hyt-unified-grid.hyt-list-view .hyt-card-body { padding: 1.05rem 1.25rem; gap: .6rem; }
+.hyt-unified-grid.hyt-list-view .hyt-card-title { font-size: 1.18rem; }
+@media (max-width: 768px) { .hyt-unified-grid.hyt-list-view .hyt-3d-front { min-height: 0; } }
+
+/* a real mark in the slot covers the initials instead of stacking on them */
+.hyt-clean-cover-badge .hyt-logo-box:has(> img), .hyt-card-org-row .hyt-logo-box:has(> img) { color: transparent; background: #fff; }
+.hyt-clean-cover-badge .hyt-logo-box > img, .hyt-card-org-row .hyt-logo-box > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 4px; background: #fff; border-radius: inherit; }
+
+/* the front face has to explain the course, name its audience and show the time left */
+.hyt-card-desc { margin: 0; font-size: .8rem; line-height: 1.45; color: var(--color-muted-foreground, #64748B); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hyt-card-for { font-size: .74rem; color: var(--color-foreground); opacity: .85; }
+.hyt-card-for strong { font-weight: 700; }
+.hyt-timer-chip { display: inline-flex; align-items: center; gap: .3rem; font-size: .7rem; font-weight: 700; padding: .22rem .55rem; border-radius: 999px; background: rgba(245,158,11,.14); color: #B45309; border: 1px solid rgba(245,158,11,.28); }
+[data-theme="dark"] .hyt-timer-chip { background: rgba(251,191,36,.16); color: #FCD34D; border-color: rgba(251,191,36,.30); }
+
+/* filter labels carry an icon so the rail reads at a glance */
+.hyt-filter-item label { display: inline-flex; align-items: center; gap: .35rem; }
+.hyt-label-ico { flex: 0 0 auto; opacity: .75; }
