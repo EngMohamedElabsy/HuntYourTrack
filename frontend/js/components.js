@@ -177,9 +177,9 @@ function openOpportunityDetails(oppId) {
 
             </div>
 
-            <p style="font-size: 0.92rem; color: var(--color-muted-foreground); line-height: 1.6; margin-bottom: 1.25rem;">
+            ${desc ? `<p style="font-size: 0.92rem; color: var(--color-muted-foreground); line-height: 1.6; margin-bottom: 1.25rem;">
                 ${desc}
-            </p>
+            </p>` : ''}
 
             <!-- Facts Grid -->
             <div class="opp-facts-grid" style="grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.65rem; margin-bottom: 1.5rem;">
