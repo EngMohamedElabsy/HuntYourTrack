@@ -198,9 +198,9 @@
             }
 
             if (!item) {
+                const askedId = String(id || '').replace(/[<>&"]/g, '');
                 const root0 = document.getElementById('details-root');
                 if (root0) {
-                    const askedId = String(id || '').replace(/[<>&"]/g, '');
                     const head = askedId ? 'That record is not in the catalogue' : 'No course or internship is open';
                     const sub = askedId
                         ? `Nothing matches id <code>${askedId}</code>. It may have been removed, or the link may be mistyped.`
