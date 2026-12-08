@@ -214,7 +214,7 @@
     var model = {
       fields: fields, familyIndex: familyIndex, oppRows: oppRows, locs: locs,
       counts: {
-        fields: fields.length,
+        fields: fields.filter(function (f) { return f.id !== '__general'; }).length,
         families: families,
         subTracks: fields.reduce(function (n, f) { return n + f.subTracks.length; }, 0),
         courses: courses.length,
@@ -1084,7 +1084,6 @@
         stats.innerHTML =
           '<span>' + num(c.fields) + ' fields</span>' +
           '<span>' + num(c.families) + ' tracks</span>' +
-          (c.subTracks ? '<span>' + num(c.subTracks) + ' sub-tracks</span>' : '') +
           '<span>' + num(c.courses) + ' courses</span>' +
           '<span>' + num(c.providers) + ' providers tracked</span>' +
           '<span>' + num(c.opps) + ' internships</span>';
