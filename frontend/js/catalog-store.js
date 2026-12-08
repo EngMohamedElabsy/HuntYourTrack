@@ -804,8 +804,29 @@
         const url = item.enrollmentUrl || '#';
         const prefix = window.location.pathname.includes('/pages/') ? '../' : '';
         const isFav = CatalogStore.isFavorite('course', item.id);
+        // A compact record can carry a cover too. Without one the tile keeps the initials on the
+        // organisation's own hue, so a compact card is the same shape whether or not it has a
+        // photograph, and a row that mixes both never steps in height.
+        let compactThumb = item.thumbnail || item.imageUrl || '';
+        if (compactThumb && !compactThumb.startsWith('http') && !compactThumb.startsWith('data:')) {
+            compactThumb = `${prefix}${compactThumb.replace(/^\/+/, '')}`;
+        }
+        // the date the record was last checked against the provider page, in words rather than ISO
+        const compactVerified = (() => {
+            const raw = item.verifiedAt ? String(item.verifiedAt) : '';
+            const d = raw ? new Date(raw) : null;
+            if (!d || isNaN(d.getTime())) return '';
+            return `Verified ${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+        })();
+        const compactMono = getMonogramText(provider);
+        const compactHue = getMonogramHue(provider);
         return `
         <article class="hyt-compact-card" data-kind="course" data-id="${escapeHtml(item.id)}" data-language="${escapeHtml(langLabel)}" dir="auto">
+            <div class="hyt-compact-media" style="--mono-h:${compactHue}" aria-hidden="true">
+                <span class="hyt-compact-mono">${escapeHtml(compactMono)}</span>
+                ${compactThumb ? `<img src="${escapeHtml(compactThumb)}" alt="" loading="lazy" onerror="this.remove();" />` : ''}
+            </div>
+            <div class="hyt-compact-body">
             <div class="hyt-compact-org">
                 ${renderLogoBox(provider, provider, 14)}
                 <span class="hyt-compact-org-name">${escapeHtml(provider)}</span>
@@ -814,11 +835,13 @@
             <div class="hyt-compact-meta">
                 <span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>
             </div>
+            ${compactVerified ? `<span class="hyt-compact-note">${compactVerified}</span>` : ''}
             <div class="hyt-compact-actions">
                 <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Enrol</a>
                 <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" title="Save to Favorites" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('course', '${escapeHtml(item.id)}', this)">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
                 </button>
+            </div>
             </div>
         </article>`;
     }
