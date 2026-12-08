@@ -1054,7 +1054,7 @@
                 <div class="hyt-3d-face hyt-3d-front">
                     ${isBannerOrLogoThumb ? `
                     <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}">
-                        <div class="hyt-clean-cover-badge"><span>${escapeHtml(provider)}</span></div>
+                        <div class="hyt-clean-cover-badge">${renderLogoBox(provider, '', 40)}<span>${escapeHtml(provider)}</span></div>
                         ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                     </div>` : `
                     <div class="hyt-card-media has-cover-base${thumb ? '' : ' is-nocover'}">
