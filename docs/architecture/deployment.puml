@@ -1,0 +1,95 @@
+@startuml
+' HuntYourTrack - deployment view.
+' Three shapes are supported and all three are in the repository:
+'   1. GitHub Pages serves the static frontend (deploy.yml).
+'   2. docker compose runs app + MySQL + MongoDB (docker-compose.yml, Dockerfile.app).
+'   3. k8s/ holds manifests for the same stack; they have not been applied to a cluster.
+' The lite layer needs none of the databases: DATABASE_MODE=lite serves frontend/data.
+title HuntYourTrack - deployment (where each piece runs)
+
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 11
+skinparam linetype ortho
+skinparam nodesep 26
+skinparam ranksep 38
+skinparam shadowing false
+skinparam node {
+  BackgroundColor #F4F7FB
+  BorderColor #3F5F8F
+}
+skinparam artifact {
+  BackgroundColor #FFFFFF
+  BorderColor #3F5F8F
+}
+skinparam database {
+  BackgroundColor #EEF5EE
+  BorderColor #4F7A4F
+}
+skinparam cloud {
+  BackgroundColor #FAFAFA
+  BorderColor #9AA3AE
+}
+
+actor "Browser" as B
+
+node "GitHub Pages\nstatic hosting" as Pages {
+  artifact "frontend/\nindex.html, pages/, css/, js/" as FeArt
+  artifact "frontend/data/*.json\ndatabase/ data files\n(uploaded as one Pages artifact)" as DataArt
+  artifact "404.html" as NotFound
+}
+
+node "GitHub Actions runner\nubuntu-latest" as Runner {
+  artifact "deploy.yml\nstamp-assets.mjs, verify-data-counts.js,\nupload-pages-artifact" as DeployJob
+  artifact "daily-catalog-sync.yml\ncron 04:00 UTC" as CronJob
+  artifact "ci.yml\n5 stages: standards, security,\nplaywright smoke, metrics, sign-off" as CIJob
+}
+
+node "Docker host  - docker compose" as Host {
+  node "app container\nDockerfile.app, node 20\nserves site + /api/v1 on :3000" as AppC
+  database "mysql container\nmysql:8.0.36\npublished 3307 -> 3306\nvolume mysql-data" as MysqlC
+  database "mongodb container\nmongo:7.0.14\npublished 27018 -> 27017\nvolume mongo-data" as MongoC
+  artifact "network hyt (bridge)\nhealthchecks gate app start,\nmigrate + seed on first boot" as Net
+}
+
+node "Kubernetes cluster  - k8s/, not applied" as K8s {
+  artifact "Deployment hyt-app (2 replicas)\nService hyt-app-service :3000\nIngress (06-frontend.yaml)" as KApp
+  database "Deployment hyt-mysql\nService :3306 + PVC" as KMysql
+  database "Deployment hyt-mongodb\nService :27017 + PVC" as KMongo
+  artifact "CronJob hyt-ingestion\nJob hyt-migrate-seed\nConfigMap hyt-config, Secret hyt-secrets" as KJobs
+}
+
+node "Operator machine  - no containers" as Local {
+  artifact "npm start / npm run start:full\nNode + MySQL + MongoDB on the host" as LocalFull
+  artifact "npm run start:lite\nDATABASE_MODE=lite, dataset only" as LocalLite
+}
+
+cloud "Provider sources\napi.coursera.org, ATS boards,\nprovider course pages" as Sources
+
+B --> Pages : HTTPS
+Pages --> FeArt
+Pages --> DataArt
+DeployJob --> Pages : publish artifact
+CronJob --> Sources : nightly fetch
+CronJob ..> DataArt : commit data -> redeploy
+CIJob ..> DeployJob
+FeArt ..> AppC : fetch /api/v1/* when ?api=<origin>
+AppC --> MysqlC : mysql2 pool
+AppC --> MongoC : mongodb driver
+KApp --> KMysql
+KApp --> KMongo
+KJobs --> KMysql
+KJobs --> KMongo
+
+note bottom of Host
+  Supported shape. One app process serves the site and the API, so there is no
+  nginx and no separate frontend service. docker-compose.legacy.yml keeps the
+  earlier five-service stack. The same image runs with DATABASE_MODE=lite and
+  then serves the shipped dataset with no database at all.
+end note
+
+note right of Local
+  npm start picks the layer: MySQL when it answers, the shipped dataset when it
+  does not. npm run start:lite / start:full pins it.
+end note
+
+@enduml

@@ -21,7 +21,6 @@ dist-ssr
 .dev.vars
 
 # Editor directories and files
-.claude/
 .vscode/*
 !.vscode/extensions.json
 .idea
@@ -32,7 +31,6 @@ dist-ssr
 *.sln
 *.sw?
 .directory
-.serena/
 test-results/
 local-credentials.csv
 .env
