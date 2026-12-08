@@ -72,7 +72,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     els.more.textContent = 'Load more (' + Math.max(0, filtered.length - shown) + ' left)';
     els.count.textContent = filtered.length.toLocaleString() + ' provider' + (filtered.length === 1 ? '' : 's') +
       (filtered.length === ALL.length ? '' : ' of ' + ALL.length.toLocaleString()) +
-      ' · showing ' + shown.toLocaleString();
+      ' · showing ' + shown.toLocaleString() + ' of ' + ((SITE_COUNTS && SITE_COUNTS.providers) || ALL.length).toLocaleString();
   }
 
   function apply() {
@@ -100,6 +100,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return Object.keys(seen).sort();
   }
 
+  var SITE_COUNTS = null;
   document.addEventListener('DOMContentLoaded', function () {
     els = { q: document.getElementById('hyt-prov-q'), type: document.getElementById('hyt-prov-type'), region: document.getElementById('hyt-prov-region'),
       country: document.getElementById('hyt-prov-country'), has: document.getElementById('hyt-prov-has'), list: document.getElementById('hyt-prov-list'),
@@ -115,9 +116,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }).catch(function () {});
     Promise.all([
       fetch(HYT_DATA_BASE + 'providers.json').then(function (r) { return r.json(); }),
-      fetch(HYT_DATA_BASE + 'provider-courses.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+      fetch(HYT_DATA_BASE + 'provider-courses.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+      fetch(HYT_DATA_BASE + 'counts.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
     ]).then(function (both) {
       var data = both[0];
+      SITE_COUNTS = both[2] || null;
       COURSE_COUNTS = both[1] || {};
       ALL = Array.isArray(data) ? data : (data.providers || []);
       // A visitor who clicks a provider at random should land somewhere with courses. The
@@ -151,7 +154,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         })();
         var noWebsite = ALL.filter(function (p) { return !p.website; }).length;
         var parts = [
-          ALL.length.toLocaleString() + ' providers, ' + withCourse.toLocaleString() + ' with courses in the catalogue'
+          (SITE_COUNTS && SITE_COUNTS.providers ? SITE_COUNTS.providers : ALL.length).toLocaleString() + ' providers, ' + (SITE_COUNTS && SITE_COUNTS.providersWithCourses ? SITE_COUNTS.providersWithCourses : withCourse).toLocaleString() + ' with courses in the catalogue'
         ];
         els.lead.textContent = parts.join(' · ') + '.';
       }

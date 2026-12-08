@@ -1664,7 +1664,7 @@
                 const withCourses = Object.keys(d.providerCourses).length;
                 const mapped = Object.values(d.providerCourses).reduce((n, ids) => n + (ids ? ids.length : 0), 0);
                 const logos = d.providers.filter((p) => p.logo_url).length;
-                const tracks = new Set(d.catalog.map((c) => c.track).filter(Boolean)).size;
+                const tracks = counts && counts.trackFamilies ? counts.trackFamilies : new Set(d.catalog.map((c) => c.track).filter(Boolean)).size;
                 const ICONS = {
                     courses: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
                     providers: '<path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>',
