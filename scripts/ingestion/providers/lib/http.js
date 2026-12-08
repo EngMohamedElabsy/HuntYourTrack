@@ -56,7 +56,7 @@ function requestOnce(url, options) {
         });
         req.on('timeout', () => req.destroy(new Error(`timeout after ${options.timeoutMs}ms: ${url}`)));
         req.on('error', reject);
-        req.end();
+        req.end(options.body === undefined ? undefined : options.body);
     });
 }
 
@@ -67,6 +67,8 @@ async function fetchOnce(url, options = {}) {
         headers: options.headers || {},
         accept: options.accept,
         userAgent: options.userAgent,
+        method: options.method,
+        body: options.body,
     };
     let current = url;
     for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
