@@ -340,6 +340,7 @@
                 </div>
                 <p class="text-muted" style="margin:0 0 .75rem;font-size:.86rem;">How each provider's data can be read, and whether the last check worked, read live from the <code>provider_connectors</code> table rather than from the shipped file above. One row per provider, with the ATS board it also runs on that row. A connector holds the <em>name</em> of a secret, never the key: no credential is stored in the database.</p>
                 <div id="admin-connector-summary" class="text-muted" style="font-size:.86rem;margin-bottom:.6rem;">Loading…</div>
+                <div id="admin-source-licences" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:12px;background:var(--color-background);"></div>
                 <div id="admin-connector-rows" style="overflow:auto;max-height:62vh;"></div>
                 <div id="admin-connector-pagination" class="hyt-pagination-bar"></div>
             </div>
@@ -1179,11 +1180,64 @@
         let _connectorPage = 1;
         function setConnectorPage(page) { _connectorPage = page; renderAdminConnectors(); }
 
+        // The sources and the terms each one carries: who owns what we pulled, and what may be
+        // shown of it. 'unknown' is shown as unknown with the reason beside it, because it is not a
+        // quiet 'licensed' and nothing here may present it as one.
+        function renderAdminSources() {
+            const el = document.getElementById('admin-source-licences');
+            if (!el) return;
+            const esc = (v) => String(v === null || v === undefined ? '' : v)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
+            const token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+            const headers = token ? { Authorization: 'Bearer ' + token } : {};
+            el.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">Reading the sources and their terms…</p>';
+            fetch(base + '/admin/sources', { headers })
+                .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+                .then((data) => {
+                    const s = data.summary || {};
+                    const rows = data.sources || [];
+                    const head = ['Source', 'Kind', 'Licence', 'Terms we may show', 'Terms read', 'Records', 'Last check'];
+                    const body = rows.map((row) => {
+                        const licence = row.licence_status === 'licensed'
+                            ? '<strong>' + esc(row.licence_name || 'licensed') + '</strong>'
+                            : '<span class="text-muted">' + esc(row.licence_status) + '</span>';
+                        const terms = row.terms_display ? esc(row.terms_display)
+                            : '<span class="text-muted">' + esc(row.unknown_reason || 'no terms on file') + '</span>';
+                        const records = (row.records_pulled === null || row.records_pulled === undefined) ? '—' : row.records_pulled;
+                        const check = row.last_check_at
+                            ? esc(String(row.last_check_at).slice(0, 16).replace('T', ' ')) + ' (' + esc(row.last_check_status) + ')'
+                            : '<span class="text-muted">never checked</span>';
+                        return '<tr>' +
+                            '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);white-space:nowrap;">' + esc(row.label) +
+                                (row.source_key && row.source_key !== row.label ? ' <span class="text-muted" style="font-size:.78rem;">(' + esc(row.source_key) + ')</span>' : '') + '</td>' +
+                            '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);">' + esc(row.kind) + '</td>' +
+                            '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);">' + licence + '</td>' +
+                            '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);font-size:.84rem;max-width:38rem;">' + terms + '</td>' +
+                            '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);white-space:nowrap;">' + esc(row.terms_checked_at || '') + '</td>' +
+                            '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);">' + esc(records) + '</td>' +
+                            '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);white-space:nowrap;">' + check + '</td>' +
+                            '</tr>';
+                    }).join('');
+                    el.innerHTML = '<p style="margin:0 0 .5rem;font-size:.9rem;font-weight:600;">Sources and their terms</p>' +
+                        '<p class="text-muted" style="margin:0 0 .5rem;font-size:.86rem;">Sources and terms: ' +
+                        (s.licensed || 0) + ' licensed, ' + (s.unlicensed || 0) + ' unlicensed, ' + (s.unknown || 0) + ' unknown of ' +
+                        (s.sources || rows.length) + '. Unknown means nobody has read that source\'s terms and put them on file.</p>' +
+                        '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.86rem;"><thead><tr>' +
+                        head.map((h) => '<th style="text-align:left;padding:.35rem .6rem;border-bottom:1px solid var(--color-border);white-space:nowrap;">' + h + '</th>').join('') +
+                        '</tr></thead><tbody>' + body + '</tbody></table></div>';
+                })
+                .catch((err) => {
+                    el.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">The source terms could not be read: ' + esc(err.message) + '</p>';
+                });
+        }
+
         function renderAdminConnectors() {
             const summaryEl = document.getElementById('admin-connector-summary');
             const rowsEl = document.getElementById('admin-connector-rows');
             const pagerEl = document.getElementById('admin-connector-pagination');
             if (!summaryEl || !rowsEl) return;
+            renderAdminSources();
             const esc = (v) => String(v === null || v === undefined ? '' : v)
                 .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             const type = (document.getElementById('admin-connector-type') || {}).value || 'all';
