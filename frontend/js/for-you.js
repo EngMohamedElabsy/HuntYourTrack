@@ -239,6 +239,7 @@
   // marked stale because its own page answered 404 or 410. This page builds its own list, so without
   // the second rule a closed posting stays visible here after the jobs page has dropped it.
   function usableJob(j) {
+    if (window.HYT_CATALOG && typeof window.HYT_CATALOG.usableJob === 'function') return window.HYT_CATALOG.usableJob(j);
     return j && typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url) && !j.stale;
   }
 
@@ -276,8 +277,11 @@
         var rawJobs = (jobsFile && Array.isArray(jobsFile.jobs)) ? jobsFile.jobs : (Array.isArray(jobsFile) ? jobsFile : []);
         // the same order and the same filter the jobs page uses, so a details link built
         // here opens the same posting it does there
-        DATA.jobs = rawJobs.filter(usableJob).map(function (j, i) {
-          j.__jid = 'job-' + i;
+        var takenJobIds = new Set();
+        DATA.jobs = rawJobs.filter(usableJob).map(function (j) {
+          j.__jid = (window.HYT_CATALOG && window.HYT_CATALOG.jobIdentity)
+            ? window.HYT_CATALOG.jobIdentity(j, takenJobIds)
+            : ('job-' + String(j.landed_url || j.apply_url || '').replace(/[^a-z0-9]+/gi, '-').toLowerCase());
           return j;
         });
 
