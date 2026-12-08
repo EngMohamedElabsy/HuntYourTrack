@@ -17,6 +17,7 @@ const path = require('node:path');
 const {
   decodeEntitiesOnce,
   toPlainText,
+  toPlainTextBlocks,
   findEntities,
   hasEntity,
   findMarkup,
@@ -83,4 +84,49 @@ test('a url or an id is data, not display text', () => {
   for (const field of ['title', 'company', 'location', 'description', 'desc', 'skills', 'tags']) {
     assert.ok(!isDataField(field), field);
   }
+});
+
+/*
+ * Long-form text keeps its shape. The details page prints a posting body as it is stored, so a
+ * description that arrives as one line is a wall of text however good the words are.
+ */
+test('a posting body keeps its paragraphs, headings and bullets', () => {
+  const html = '<h2>About us</h2><p>We build things.</p><p>You will:</p><ul><li>Own the feed.</li><li>Ship the API.</li></ul>';
+  assert.strictEqual(
+    toPlainTextBlocks(html),
+    'About us\n\nWe build things.\n\nYou will:\n\n- Own the feed.\n- Ship the API.',
+  );
+});
+
+test('an inline tag does not split a word, and a break inside a paragraph stays one line', () => {
+  assert.strictEqual(toPlainTextBlocks('<p>word<strong>s</strong> and <em>more</em></p>'), 'words and more');
+  assert.strictEqual(toPlainTextBlocks('<p>one<br>two</p>'), 'one\ntwo');
+  assert.strictEqual(toPlainTextBlocks('<p>a<br/><br/>b</p>'), 'a\n\nb');
+});
+
+test('a stray wrapper leaves no gap, and a style block is not text', () => {
+  assert.strictEqual(toPlainTextBlocks('<div><div><p>One.</p></div></div><div><p>Two.</p></div>'), 'One.\n\nTwo.');
+  assert.strictEqual(toPlainTextBlocks('<style>p{color:red}</style><p>One.</p>'), 'One.');
+  assert.strictEqual(toPlainTextBlocks('<p>One.</p>\n\n\n\n<p>Two.</p>'), 'One.\n\nTwo.');
+});
+
+test('a body the feed escaped keeps its structure once decoded', () => {
+  assert.strictEqual(
+    toPlainTextBlocks('&lt;p&gt;One.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Two.&lt;/li&gt;&lt;/ul&gt;'),
+    'One.\n\n- Two.',
+  );
+});
+
+test('plain text that already carries its own paragraphs keeps them', () => {
+  assert.strictEqual(toPlainTextBlocks('First paragraph.\n\nSecond paragraph.'), 'First paragraph.\n\nSecond paragraph.');
+  assert.strictEqual(toPlainTextBlocks('A line.\nA second line.'), 'A line.\nA second line.');
+});
+
+test('the items of one list stay together, and a marker never sits alone on its line', () => {
+  // the feed's own newline after </li> is not a paragraph break
+  assert.strictEqual(toPlainTextBlocks('<ul>\n<li>One.</li>\n<li>Two.</li>\n</ul>'), '- One.\n- Two.');
+  // an item whose content starts with a block element keeps its marker on its first line
+  assert.strictEqual(toPlainTextBlocks('<ul><li><p>One.</p></li><li><p>Two.</p></li></ul>'), '- One.\n- Two.');
+  // a paragraph before the list keeps its blank line
+  assert.strictEqual(toPlainTextBlocks('<p>You will:</p><ul><li>One.</li></ul>'), 'You will:\n\n- One.');
 });
