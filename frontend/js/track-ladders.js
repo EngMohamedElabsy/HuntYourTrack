@@ -89,16 +89,25 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function mark(c, size) {
     var src = logoFor(c);
     var initial = esc(String(c.provider || '?').trim().charAt(0).toUpperCase());
-    if (!src) return '<span class="hyt-logo-box hyt-mark" style="height:' + size + 'px;width:' + size + 'px;">' + initial + '</span>';
+    var ready = !!(window.HYT_LOGO_KIND && window.HYT_LOGO_KIND.ready);
+    var showMark = ready && window.hytLogoShowMark ? window.hytLogoShowMark(src) : !!src;
+    if (!src || !showMark) return '<span class="hyt-logo-box hyt-mark" style="height:' + size + 'px;width:' + size + 'px;">' + initial + '</span>';
     return '<span class="hyt-logo-box hyt-mark" style="height:' + size + 'px;">'
       + '<img src="' + esc(src) + '" alt="" loading="lazy" onerror="this.remove();this.parentNode.textContent=\'' + initial + '\';">'
       + '</span>';
   }
 
+  // a wordmark is the name already, so the lockup drops the printed name instead of repeating it
+  function lockupName(c, src) {
+    var ready = !!(window.HYT_LOGO_KIND && window.HYT_LOGO_KIND.ready);
+    var show = ready && window.hytLogoShowName ? window.hytLogoShowName(src) : true;
+    return show ? '<span class="hyt-lockup-name">' + esc(c.provider || c.platform || 'Provider') + '</span>' : '';
+  }
+
   function courseCard(c, layerN) {
     var focus = state.focus === c.id ? ' is-focus' : '';
     return '<button type="button" class="hyt-ladder-card' + focus + '" data-course="' + esc(c.id) + '" data-layer="' + layerN + '">'
-      + '<span class="hyt-lockup">' + mark(c, 18) + '<span class="hyt-lockup-name">' + esc(c.provider || c.platform || 'Provider') + '</span></span>'
+      + '<span class="hyt-lockup">' + mark(c, 18) + lockupName(c, logoFor(c)) + '</span>'
       + '<span class="hyt-ladder-card-title">' + esc(c.title) + '</span>'
       + '<span class="hyt-ladder-card-meta">'
       + (c.level ? '<span class="hyt-ladder-pill">' + esc(c.level) + '</span>' : '')
