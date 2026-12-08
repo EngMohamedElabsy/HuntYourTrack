@@ -2061,6 +2061,28 @@
         return /^https?:\/\/[^/]+\/?$/i.test(String(url || ''));
     }
 
+    /*
+     * A description cut to a character budget without cutting a word. The word boundary wins when it
+     * leaves at least two thirds of the budget; below that the last sentence end inside the budget is
+     * used, and only when neither is close enough does the cut land on the budget itself. The jobs
+     * page, its approved-post cards and the for-you cards all print these, and each of them used to
+     * slice at the budget, which is how "centu" and "execu" reached the cards.
+     */
+    function clipText(text, max) {
+        const raw = String(text == null ? '' : text).trim();
+        if (!max || raw.length <= max) return raw;
+        const cut = raw.slice(0, max);
+        let sp = -1;
+        for (let i = cut.length - 1; i >= 0; i -= 1) {
+            if (/\s/.test(cut[i])) { sp = i; break; }
+        }
+        const floor = max * 2 / 3;
+        if (sp > floor) return cut.slice(0, sp).trim();
+        const sentence = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+        if (sentence > floor) return cut.slice(0, sentence + 1).trim();
+        return cut.trim();
+    }
+
     window.HYT_CARDS = {
         formatCountdown,
         startLiveTimers,
@@ -2300,6 +2322,9 @@
 
     window.HYT_CARDS.isSiteRoot = isSiteRoot;
     CatalogStore.isSiteRoot = isSiteRoot;
+
+    window.HYT_CARDS.clipText = clipText;
+    CatalogStore.clipText = clipText;
 
     window.HYT_CATALOG = CatalogStore;
     window.HYT_CATALOG.jobIdentity = jobIdentity;
