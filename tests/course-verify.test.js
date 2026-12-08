@@ -54,6 +54,30 @@ const json = async (method, url, token, body) => {
   return { status: res.status, body: await res.json() };
 };
 
+// The lite store writes through a 50ms debounce (backend/lite/state.js), so a row
+// reaches the state file a tick after the response that created it. Read it once and
+// the test passes on a slow local disk and fails on a fresh runner, which is what
+// happened on CI. Poll for the condition, bounded, with a message that says what was
+// missing when it gives up.
+const waitFor = async (check, { timeoutMs = 5000, intervalMs = 20, what = 'the condition' } = {}) => {
+  const deadline = Date.now() + timeoutMs;
+  let lastError = null;
+  for (;;) {
+    try {
+      const value = check();
+      if (value) return value;
+    } catch (err) {
+      lastError = err;
+    }
+    if (Date.now() >= deadline) {
+      throw new Error(
+        `waited ${timeoutMs}ms for ${what}${lastError ? ` (last read error: ${lastError.message})` : ''}`
+      );
+    }
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+  }
+};
+
 const register = async (email) => {
   const out = await json('POST', '/api/v1/auth/register', null, {
     email,
@@ -224,8 +248,15 @@ test('the stored row belongs to the session user, not to an email in the body', 
   });
   assert.strictEqual(out.status, 200, JSON.stringify(out.body));
 
-  const state = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
-  const rows = (state.completion_verifications || []).filter((r) => r.course_id === COURSE_ID);
+  const rowsIn = (state) => (state.completion_verifications || []).filter((r) => r.course_id === COURSE_ID);
+  const state = await waitFor(
+    () => {
+      const parsed = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
+      return rowsIn(parsed).length >= 1 ? parsed : null;
+    },
+    { what: `a stored verification row for course ${COURSE_ID} in ${STATE_FILE}` }
+  );
+  const rows = rowsIn(state);
   assert.ok(rows.length >= 1, 'a verification row was stored');
   assert.ok(
     rows.every((r) => String(r.user_id) === String(user.id)),
