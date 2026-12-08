@@ -933,7 +933,7 @@
         // picture, so it is treated as no region whether we made it up or the source did.
         const REGION_NON_ANSWERS = /^(global|worldwide|world|all|any|online)$/i;
         const regionRaw = String(item.region || '').trim();
-        const regionLabel = REGION_NON_ANSWERS.test(regionRaw) ? '' : regionRaw;
+        const regionLabel = REGION_NON_ANSWERS.test(regionRaw) ? '' : (window.HYT_PLACE ? window.HYT_PLACE(regionRaw) : regionRaw);
         const langLabel = item.language || ''; // never guess the language: an empty chip is honest
         const skills = Array.isArray(item.skills) && item.skills.length > 0 ? item.skills.slice(0, 5) : (trackLabel ? [trackLabel] : []);
         const favIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
@@ -952,18 +952,18 @@
             <div class="hyt-3d-inner">
                 <div class="hyt-3d-face hyt-3d-front">
                     ${isBannerOrLogoThumb ? `
-                    <div class="hyt-card-media hyt-card-clean-cover is-loaded">
+                    <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}">
                         <div class="hyt-clean-cover-badge"><span>${escapeHtml(provider)}</span></div>
                         <h3 class="hyt-clean-cover-title">${escapeHtml(title)}</h3>
                         ${trackLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(trackLabel)}</span>` : ''}
                     </div>` : `
-                    <div class="hyt-card-media has-cover-base">
+                    <div class="hyt-card-media has-cover-base${thumb ? '' : ' is-nocover'}">
                         <div class="hyt-cover-base" aria-hidden="true">
                             <div class="hyt-clean-cover-badge"><span>${escapeHtml(provider)}</span></div>
                             <h3 class="hyt-clean-cover-title">${escapeHtml(title)}</h3>
                             ${trackLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(trackLabel)}</span>` : ''}
                         </div>
-                        <img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" onload="this.parentElement.classList.add('is-loaded');" onerror="this.remove();" />
+                        ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" onload="this.parentElement.classList.add('is-loaded');" onerror="this.remove(); this.parentElement.classList.add('is-nocover');" />` : ''}
                     </div>`}
                     <div class="hyt-card-body">
                         <div class="hyt-card-prov">${renderLogoBox(provider, '', 26)}<strong title="${escapeHtml(provider)}">${escapeHtml(provider)}</strong><span class="hyt-kind-chip">${isCourse ? 'Course' : 'Internship'}</span><button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button></div>
@@ -979,7 +979,7 @@
                             <div class="hyt-sched-row">
                                 ${isCourse
                                     ? `${item.duration ? `<span><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}`
-                                    : `${(item.term || item.termEn) ? `<span><strong>Term:</strong> ${escapeHtml(item.term || item.termEn)}</span>` : ''}${(item.location || item.locationEn) ? `<span><strong>Where:</strong> ${escapeHtml(item.location || item.locationEn)}</span>` : ''}`}
+                                    : `${(item.term || item.termEn) ? `<span><strong>Term:</strong> ${escapeHtml(item.term || item.termEn)}</span>` : ''}${(item.location || item.locationEn) ? `<span><strong>Where:</strong> ${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(item.location || item.locationEn) : (item.location || item.locationEn))}</span>` : ''}`}
                             </div>
                             ${(item.level && isCourse) ? `<div class="hyt-sched-row"><span><strong>Level:</strong> ${escapeHtml(item.level)}</span></div>` : ''}
                             ${count ? `<div class="hyt-sched-row"><span class="hyt-count-badge">${escapeHtml(countLabel)}</span></div>` : ''}
@@ -1024,7 +1024,7 @@
                                 ${isCourse && item.duration ? `<span class="hyt-back-fact"><em>Duration</em><b>${escapeHtml(item.duration)}</b></span>` : ''}
                                 ${isCourse && item.level ? `<span class="hyt-back-fact"><em>Level</em><b>${escapeHtml(item.level)}</b></span>` : ''}
                                 ${!isCourse && (item.term || item.termEn) ? `<span class="hyt-back-fact"><em>Term</em><b>${escapeHtml(item.term || item.termEn)}</b></span>` : ''}
-                                ${!isCourse && (item.location || item.locationEn) ? `<span class="hyt-back-fact"><em>Where</em><b>${escapeHtml(item.location || item.locationEn)}</b></span>` : ''}
+                                ${!isCourse && (item.location || item.locationEn) ? `<span class="hyt-back-fact"><em>Where</em><b>${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(item.location || item.locationEn) : (item.location || item.locationEn))}</b></span>` : ''}
                                 <span class="hyt-back-fact"><em>Dates</em><b>${(startDate || endDate) ? escapeHtml([startDate ? hytDateShort(startDate) : '', endDate ? hytDateShort(endDate) : ''].filter(Boolean).join(' \u2192 ')) : (isCourse ? 'Self-paced, no closing date' : 'No deadline posted')}</b></span>
                                 ${isCourse ? `<span class="hyt-back-fact"><em>Cost</em><b>${item.isFree ? (item.certificate ? 'Free, certificate included' : 'Free') : (item.certificate ? escapeHtml(item.certificate) : 'Paid')}</b></span>` : ''}
                                 ${langLabel ? `<span class="hyt-back-fact"><em>Language</em><b>${escapeHtml(langLabel)}</b></span>` : ''}
