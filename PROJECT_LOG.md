@@ -156,6 +156,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US123 | The course filters stop offering a start date the site no longer prints: both month inputs, their filter clauses and their reset are gone, and an empty language no longer matches the English selection, so the facet stops folding the 44 unrecorded rows into English | `fix/us123-datefilters` | 2026-12-08 17:38 |
 | US135 | The card back prints only what the record carries: "What you'll learn" is the course's own skills and its own description, "What you'll practise" is a sentence only when there are skills to name, and either block disappears instead of printing a label over an empty promise | `fix/us135-card-back-frames` | 2026-12-08 17:40 |
 | US124 | A card's chip row renders only the skills its own record carries: the fallback to the track name is gone, so a record with no skills shows no chips instead of wearing the track's labels, which is what put Financial Analysis and FinTech on a PHP course | `fix/us124-chip-skills` | 2026-12-08 17:45 |
+| US136 | 108 catalogue titles are rewritten in the data: 10 out of all caps into sentence case with acronyms kept, 77 with double and non-breaking spaces and trailing punctuation normalised, 12 with a platform or provider prefix or suffix stripped where the record already carries that name, and 9 with a leading serial or a trailing Unit or Module marker removed; the data guard passes and the counts are unchanged | `data/us136-title-patches` | 2026-12-08 17:48 |
 
 
 ## How it is served
