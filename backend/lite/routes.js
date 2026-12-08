@@ -118,11 +118,16 @@ function createUser({ email, password, name, role = 'student', faculty = null, d
 }
 
 // Demo accounts. A lite install has no seeded database, so they are created in
-// the state file on the first run. The full-mode seed creates the same three
-// accounts with the same emails and password, so the auth page's one-click demo
-// buttons behave the same whichever data layer is serving. Documented in the
-// README.
+// the state file on the first run. The full-mode seed creates the same accounts
+// with the same emails, and applies the same rule to the administrator: it is
+// created only when the run asks for one and supplies its password, because the
+// demo password is published in this repository. Documented in the README.
 const DEMO_PASSWORD = String(process.env.LITE_DEMO_PASSWORD || 'HuntYourTrack2026!');
+// An admin is never created with a password that lives in this repository: it is
+// off unless SEED_DEMO_ADMIN=true is set, and then LITE_ADMIN_PASSWORD (or
+// ADMIN_PASSWORD) must be supplied - the same rule backend/seed/seed.js applies.
+const SEED_DEMO_ADMIN = process.env.SEED_DEMO_ADMIN === 'true';
+const ADMIN_PASSWORD = String(process.env.LITE_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD || '');
 const DEMO_ACCOUNTS = [
   { email: 'student@huntyourtrack.local', full_name: 'Mohamed Elabsy', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' , bio: 'Third-year Computer Science student at Damanhour University. Backend and cloud focus, currently working through Docker and Kubernetes.'},
   { email: 'employer@huntyourtrack.local', full_name: 'Nadia Fahmy', role: 'employer', faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' , bio: 'Talent acquisition lead hiring for data and backend roles across the region.'},
@@ -130,15 +135,23 @@ const DEMO_ACCOUNTS = [
 ];
 
 function ensureDemoAccounts() {
+  if (SEED_DEMO_ADMIN && ADMIN_PASSWORD.length < 8) {
+    throw new Error(
+      '[lite] SEED_DEMO_ADMIN=true needs LITE_ADMIN_PASSWORD of at least 8 characters; ' +
+      'refusing to create an admin account with the demo password that is published in this repository'
+    );
+  }
   const s = loadState();
   const added = [];
+  const created = [];
   for (const account of DEMO_ACCOUNTS) {
+    // the administrator is the only privileged account here, and the only one that
+    // must not exist unless this run asked for it
+    if (account.role === 'admin' && !SEED_DEMO_ADMIN) continue;
     const email = String(account.role === 'admin' ? process.env.LITE_ADMIN_EMAIL || account.email : account.email)
       .trim()
       .toLowerCase();
-    const password = account.role === 'admin'
-      ? String(process.env.LITE_ADMIN_PASSWORD || DEMO_PASSWORD)
-      : DEMO_PASSWORD;
+    const password = account.role === 'admin' ? ADMIN_PASSWORD : DEMO_PASSWORD;
     if (s.users.some((u) => u.email === email)) continue;
     s.users.push({
       id: nextId(),
@@ -158,10 +171,18 @@ function ensureDemoAccounts() {
       demo: true,
     });
     added.push(email);
+    created.push({ email, role: account.role });
   }
   if (added.length) {
     saveState();
-    console.log(`[lite] demo accounts ready: ${added.join(', ')} (password: ${DEMO_PASSWORD})`);
+    console.log(`[lite] demo accounts ready: ${added.join(', ')}`);
+    // name the password each class of account got, so a run log never suggests the
+    // administrator has the one printed in the repository
+    const demo = created.filter((a) => a.role !== 'admin').map((a) => a.email);
+    if (demo.length) console.log(`[lite] demo password for ${demo.join(', ')}: ${DEMO_PASSWORD}`);
+    if (created.some((a) => a.role === 'admin')) {
+      console.log('[lite] the administrator was created with LITE_ADMIN_PASSWORD, not the demo password');
+    }
   }
   return added;
 }
