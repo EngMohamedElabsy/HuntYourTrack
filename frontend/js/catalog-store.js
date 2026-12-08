@@ -1176,6 +1176,9 @@
 
         document.addEventListener('pointerdown', (e) => {
             if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+            // a finger drags the rail to the next card; it never turns the card. On touch the
+            // flip is the card's own control, so no drag state is started here at all.
+            if (e.pointerType === 'touch') return;
             if (e.target && e.target.closest('a, button, input, select, textarea')) return;
             const card = e.target && e.target.closest('.hyt-3d-card');
             if (!card || card.classList.contains('is-gold-celebration')) return;

@@ -890,7 +890,7 @@
 }
 
 .hyt-card-schedule {
-  margin-top: auto;
+  margin-top: .1rem;
   padding: 0.5rem 0.6rem;
   border-radius: 10px;
   background: var(--color-muted);
@@ -933,6 +933,7 @@
   gap: 0.45rem;
   flex-wrap: wrap;
   padding-top: 0.5rem;
+  margin-top: auto;
 }
 
 .hyt-fav-toggle {
@@ -3221,3 +3222,36 @@ body { overflow-x: clip; }
    once, from the stored measurement, so it draws dark like every other mark */
 .hyt-provider-strip .hyt-provider-mark[data-ink="light"] img { filter: invert(1) !important; }
 [data-theme="dark"] .hyt-provider-strip .hyt-provider-mark { background: #FFFFFF; border-color: rgba(148, 163, 184, 0.28); }
+
+/* ---------- Mobile card rail and back face (US125) ----------
+   A phone shows one card at a time in a grid, so nothing told a visitor the catalogue
+   continues. Below 560px the grid becomes a snapping rail whose cards are narrower than
+   the track: the next card is cut off at the right edge by roughly 28px after the gap.
+   List view keeps its own layout. */
+@media (max-width: 560px) {
+  .hyt-unified-grid:not(.hyt-list-view) {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: calc(100% - 50px);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: .5rem;
+    scrollbar-width: none;
+  }
+  .hyt-unified-grid:not(.hyt-list-view)::-webkit-scrollbar { display: none; }
+  .hyt-unified-grid:not(.hyt-list-view) > * { scroll-snap-align: start; }
+  /* the card's base rule reserves horizontal movement for the drag-to-flip; on touch the same
+     movement is the rail, so the rail's cards pan in both directions */
+  .hyt-unified-grid:not(.hyt-list-view) .hyt-3d-card { touch-action: pan-x pan-y; }
+
+  /* the back face is as tall as the taller front face; centring its content keeps it from
+     reading as a card with a hole at the bottom */
+  .hyt-3d-back { padding: 1rem; }
+  .hyt-3d-back .hyt-card-org-row { flex-wrap: wrap; row-gap: .35rem; }
+  .hyt-3d-back .hyt-card-org-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hyt-3d-back .hyt-flip-trigger { flex-shrink: 0; margin-left: auto; }
+}
+
+.hyt-3d-back .hyt-back-details-panel { justify-content: center; }
