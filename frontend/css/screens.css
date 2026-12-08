@@ -1701,6 +1701,98 @@
   padding: 0.9rem 1rem;
   background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(99, 102, 241, 0.08));
   border-bottom: 1px solid var(--color-border);
+  /* A card with no photograph wears a jacket: a deep field in a hue hashed from the provider's
+     name, the provider's own initials set large as the cover's subject, its name in small caps
+     above them, and the subject the record files itself under on a rule beneath. Typography and
+     hairlines only - no picture, no stock image, nothing the record does not carry. */
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  gap: 0.4rem;
+  color: #fff;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 9px),
+    linear-gradient(152deg,
+      hsl(var(--hyt-cover-hue, 205) 62% 30%),
+      hsl(calc(var(--hyt-cover-hue, 205) + 38) 64% 17%));
+  border-bottom: 0;
+}
+/* The jacket's field is marked important on purpose: three stylesheets paint this surface and the
+   page-scoped washes in the others carry an id, so anything short of this left white type on a
+   pale field in the light theme while the dark theme looked right. */
+.hyt-card-media.hyt-card-clean-cover {
+  background-image:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 9px),
+    linear-gradient(152deg,
+      hsl(var(--hyt-cover-hue, 205) 62% 30%),
+      hsl(calc(var(--hyt-cover-hue, 205) + 38) 64% 17%)) !important;
+  background-color: hsl(var(--hyt-cover-hue, 205) 62% 24%) !important;
+}
+[data-theme="dark"] .hyt-card-clean-cover,
+[data-theme="dark"] .hyt-card-media.hyt-card-clean-cover {
+  background-image:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 9px),
+    linear-gradient(152deg,
+      hsl(var(--hyt-cover-hue, 205) 52% 24%),
+      hsl(calc(var(--hyt-cover-hue, 205) + 38) 56% 12%));
+}
+/* the provider's own initials are the cover's subject, set in the largest type on the card */
+.hyt-clean-cover-glyph {
+  position: absolute;
+  right: 0.02em;
+  bottom: -0.16em;
+  z-index: 0;
+  font-size: 6.4rem;
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  color: rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+  user-select: none;
+}
+.hyt-card-clean-cover > .hyt-clean-cover-badge {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.82);
+}
+.hyt-card-clean-cover > .hyt-clean-cover-badge > span:not(.hyt-logo-box) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hyt-card-clean-cover > .hyt-clean-cover-track {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  max-width: 100%;
+  padding-top: 0.32rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fff;
+  background: none;
+  border-radius: 0;
+  border-left: 0; border-right: 0; border-bottom: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* the mark rides on the jacket as a small white plate so a coloured logo stays legible */
+.hyt-card-clean-cover > .hyt-clean-cover-badge .hyt-logo-box {
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 8px;
+  padding: 2px;
 }
 [data-theme="dark"] .hyt-card-clean-cover {
   background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(30, 41, 59, 0.65));
@@ -3040,6 +3132,18 @@ body { overflow-x: clip; }
    content on the 2,325 rows with no usable image. The card's own height comes from the grid row,
    so the band takes its content's height and the cover reads as a strip, not an empty box. */
 .hyt-card-media.hyt-card-clean-cover { aspect-ratio: auto; min-height: 0; height: auto; }
+/* This rule was what kept a drawn cover a strip: it comes last in the file, so it beat every
+   height set earlier for the same selector. A drawn cover now takes the height of a cover with a
+   photograph, so a row lines up whether or not the provider published a picture, and the type
+   plate has room to be read rather than cropped. */
+@media (max-width: 700px) {
+  .hyt-card-media.hyt-card-clean-cover {
+    height: 136px;
+    min-height: 136px;
+    padding: 0.8rem 0.9rem;
+    justify-content: space-between;
+  }
+}
 
 /* the provider used to live only inside the cover badge, which a real thumbnail hides, so a
    card with a photo had no company name on it at all */
