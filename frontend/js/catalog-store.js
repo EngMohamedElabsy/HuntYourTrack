@@ -43,7 +43,6 @@
     }
 
     // Maps provider/institution/platform names to existing curated & official logos in frontend/assets/logos/
-    // STRICT RULE: Never return cc-logo.webp unless Class Central itself authored the item.
     // Local marks downloaded from each provider's own logo_url, keyed by name and slug.
     // Loaded once; until it arrives the hand-curated marks below are used, and boxes are
     // patched as soon as it lands.
@@ -120,7 +119,6 @@
         const plat = (platform || '').toLowerCase();
         const p = `${prov} ${plat}`;
 
-        if (prov.includes('class central')) return `${prefix}cc-logo.webp`;
         if (p.includes('google cloud')) return `${prefix}google-cloud-icon-logo.svg`;
         if (p.includes('google')) return `${prefix}google-logo.svg`;
         if (p.includes('microsoft') || p.includes('azure')) return `${prefix}microsoft-logo.svg`;

@@ -170,13 +170,13 @@
         return { ...user, ...saved, role: user.role, id: user.id, email: user.email };
     }
 
-    // Offline fallback catalog (Class Central & Top Universities Verified Courses)
+    // Offline fallback catalog (verified courses from the major platforms)
     const FALLBACK_COURSES = [
         {
             id: 'course-ai-01',
             title: 'Machine Learning Specialization',
             provider: 'DeepLearning.AI & Stanford Online',
-            platform: 'Coursera / Class Central',
+            platform: 'Coursera',
             track: 'ai-deeplearning',
             faculty: 'computers-ai',
             duration: '8 weeks (4-6 hrs/week)',
@@ -205,7 +205,7 @@
             id: 'course-ai-03',
             title: 'Deep Learning Specialization (Neural Networks & CNNs)',
             provider: 'DeepLearning.AI',
-            platform: 'Coursera / Class Central',
+            platform: 'Coursera',
             track: 'ai-deeplearning',
             faculty: 'computers-ai',
             duration: '10 weeks (5 hrs/week)',
@@ -248,7 +248,7 @@
             id: 'course-cloud-01',
             title: 'Introduction to Linux (LFS101x)',
             provider: 'The Linux Foundation',
-            platform: 'edX / Class Central',
+            platform: 'edX',
             track: 'cloud-devops',
             faculty: 'computers-ai',
             duration: '14 weeks (5-7 hrs/week)',
