@@ -39,7 +39,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { buildBoardIndex, slugForBoard, uniqueBoardRows, reconcileBoards } = require('./board-ref');
+const { buildBoardIndex, slugForBoard, uniqueBoardRows, reconcileBoards, verdictFields } = require('./board-ref');
 const env = require('../config/env');
 const { queryAll } = require('../db/mysql');
 
@@ -78,19 +78,22 @@ function readCoverage() {
  */
 function readBoardStates() {
   const file = path.join(env.dataDir, 'jobs-live.json');
-  const states = new Map();
-  if (!fs.existsSync(file)) return states;
+  const verdicts = new Map();
+  let generated = '';
+  if (!fs.existsSync(file)) return { verdicts, generated };
   try {
     const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
-    const boards = doc && doc.meta && Array.isArray(doc.meta.boards) ? doc.meta.boards : [];
+    const meta = (doc && doc.meta) || {};
+    generated = String(meta.generated || '');
+    const boards = Array.isArray(meta.boards) ? meta.boards : [];
     for (const board of boards) {
       if (!board || !board.source || !board.state) continue;
-      states.set(`${board.source}|${String(board.company || '').trim()}`, board.state);
+      verdicts.set(`${board.source}|${String(board.company || '').trim()}`, { state: board.state, reason: board.state_reason || '' });
     }
   } catch (err) {
-    // the file is a second opinion, not a source of truth: without it the row simply has no state
+    // the file is a second opinion, not a source of truth: without it the row simply has no verdict
   }
-  return states;
+  return { verdicts, generated };
 }
 
 /** the coverage verdict, mapped onto the table's vocabulary; null when there is no entry */
@@ -117,7 +120,7 @@ function unknownReason(provider, hasCoverageEntry) {
 async function buildInventory() {
   const providers = await queryAll('SELECT id, slug, name, has_courses, site_reachable FROM providers ORDER BY id');
   const coverage = readCoverage();
-  const boardStates = readBoardStates();
+  const { verdicts: boardStates, generated: boardStatesAt } = readBoardStates();
   const boardRows = await queryAll(
     `SELECT source, company, COUNT(*) AS postings FROM jobs
       WHERE source IN (${BOARD_SOURCES.map(() => '?').join(',')}) AND company IS NOT NULL AND company <> ''
@@ -222,8 +225,7 @@ async function buildInventory() {
       config.board = board.slug;
       config.board_label = board.company;
       config.postings = board.postings;
-      const state = boardStates.get(`${board.source}|${String(board.company || '').trim()}`);
-      if (state) config.board_state = state;
+      Object.assign(config, verdictFields(boardStates.get(`${board.source}|${String(board.company || '').trim()}`), boardStatesAt));
     }
     if (entry) {
       config.coverage = entry.source || null; // the coverage file's own word: provider-site
@@ -281,9 +283,7 @@ async function buildInventory() {
         board: board.slug,
         board_label: board.company,
         postings: board.postings,
-        ...(boardStates.get(`${board.source}|${String(board.company || '').trim()}`)
-          ? { board_state: boardStates.get(`${board.source}|${String(board.company || '').trim()}`) }
-          : {}),
+        ...verdictFields(boardStates.get(`${board.source}|${String(board.company || '').trim()}`), boardStatesAt),
       },
       unknown_reason: null,
     });

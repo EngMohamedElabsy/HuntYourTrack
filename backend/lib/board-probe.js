@@ -56,27 +56,27 @@ function postingsIn(source, payload) {
 
 function classifyBoard({ status, postings, previousPostings, refKnown = false } = {}) {
   if (status === 404 || status === 410) {
-    return { state: 'gone', reason: `the address answered ${status}` };
+    return { state: 'gone', reason: `the address answered ${status}, so there is no board there` };
   }
   if (typeof postings !== 'number' || Number.isNaN(postings)) {
-    return { state: 'error', reason: status === 200 ? 'the feed answered but no postings could be counted' : 'the feed did not answer with postings' };
+    return { state: 'error', reason: status === 200 ? 'answered 200, but the body held no postings to count' : 'did not answer with postings' };
   }
   if (status !== 200) {
-    return { state: 'error', reason: `the feed answered ${status === null ? 'with no usable status' : status}` };
+    return { state: 'error', reason: status === null ? 'the request did not complete' : `answered ${status}` };
   }
   if (postings > 0) return { state: 'ok', reason: '' };
   const before = Number(previousPostings || 0);
   if (!refKnown) {
     return {
       state: 'suspect-ref',
-      reason: `200 with an empty list at a ref that is not a board the ingest reads${before > 0 ? `, after offering ${before} posting(s) on an earlier run` : ''}: check the board ref before believing the board is empty`,
+      reason: `answered 200 with no postings at a ref that is not a board the ingest reads${before > 0 ? `; ${before} stored before` : ''}, so check the ref before believing the board is empty`,
     };
   }
   return {
     state: 'empty',
     reason: before > 0
-      ? `200 with an empty list: the board is real and has nothing open, after offering ${before} posting(s) on an earlier run`
-      : '200 with an empty list, and this board has never offered postings',
+      ? `answered 200 with no postings; ${before} stored before, and the board is real`
+      : 'answered 200 with no postings, and this board has never offered any',
   };
 }
 

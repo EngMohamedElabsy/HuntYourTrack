@@ -946,8 +946,10 @@ async function main() {
         truncated: r.capped || 0,
         error: r.error,
         // the ingest's own verdict on the board, so the registry can carry it instead of a check
-        // guessing from a status: ok, empty, suspect-ref, gone or error
+        // guessing from a status: ok, empty, suspect-ref, gone or error, with the sentence a person
+        // reads beside it
         state: r.state || '',
+        state_reason: r.stateReason || '',
     }));
 
     // The rows this run did not see from their feed, checked against their own page. The cap keeps
