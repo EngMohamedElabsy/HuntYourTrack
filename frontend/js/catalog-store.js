@@ -1194,7 +1194,7 @@
             if (!activeCard) return;
             const dx = e.clientX - startX;
             const dy = e.clientY - startY;
-            if (!isDragging && Math.abs(dx) > 8) {
+            if (!isDragging && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
                 isDragging = true;
                 window.HYT_CARD_DRAGGING = true;
                 activeCard.classList.add('is-dragging');
@@ -1202,6 +1202,13 @@
             }
             if (isDragging) {
                 currentDx = dx;
+                // the card turns with the hand: the travel across the card's own width is the
+                // turn, applied on every move with no transition while the pointer is down
+                const width = activeCard.getBoundingClientRect().width || 1;
+                const baseDeg = Number(activeCard.dataset.flipAngle || 0);
+                const travel = Math.max(-1, Math.min(1, dx / width));
+                const inner = activeCard.querySelector('.hyt-3d-inner');
+                if (inner) inner.style.transform = `rotateY(${baseDeg - travel * 180}deg)`;
             }
         }, { passive: true });
 
@@ -1209,14 +1216,17 @@
             if (!activeCard) return;
             const card = activeCard;
             const baseDeg = Number(card.dataset.flipAngle || 0);
-            const wasFlipped = card.classList.contains('is-flipped');
+            const width = card.getBoundingClientRect().width || 1;
             card.classList.remove('is-dragging');
             if (isDragging) {
-                // a horizontal swipe turns the card over in its own slot and never moves it:
-                // right to left shows the back, left to right turns it back. The card keeps its
-                // place in the row; it is the same flip the Details control uses.
-                if (currentDx <= -40 && !wasFlipped) setCardAngle(card, baseDeg + 180);
-                else if (currentDx >= 40 && wasFlipped) setCardAngle(card, baseDeg + 180);
+                // the pointer let go partway through the turn: past halfway the card finishes it,
+                // short of halfway it goes back to where it started. The turn happens in the
+                // card's own slot and the card never moves; it is the flip the Details control uses.
+                const travel = Math.max(-1, Math.min(1, currentDx / width));
+                const target = travel <= -0.5 ? baseDeg + 180 : travel >= 0.5 ? baseDeg - 180 : baseDeg;
+                card.classList.add('is-settling');
+                setCardAngle(card, target);
+                window.setTimeout(() => card.classList.remove('is-settling'), 320);
                 suppressClickUntil = Date.now() + 250;
             }
             activeCard = null;
