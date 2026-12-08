@@ -233,6 +233,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US196 | a bounded verification pass asks the source whether a record is still there and keeps what it compared, with two tables for the runs and the findings, last check state on every source, and GET /admin/verifications behind admin auth; the table count moves to 36 and the ERD with it | `feat/record-verification` | 2026-12-08 22:23 |
 | US197 | the admin Data sources panel reads the last verification run from the API and shows its counts, the ok/mismatch/missing/error split, how many sources have been checked, and the records that failed with their HTTP code and page | `feat/admin-checks` | 2026-12-08 22:25 |
 | US198 | the dead CORS middleware, which app.js never used because CORS is configured inline there, and an unused import in the ERD generator are gone | `chore/quality-leftovers` | 2026-12-08 22:26 |
+| US199 | a card turns when it is dragged from anywhere on it, including its title and its buttons, and on a phone a short hold lets a finger turn it, while a plain horizontal drag still scrolls the row and a plain tap still opens the details page | `fix/card-drag-flip` | 2026-12-08 22:28 |
 
 
 ## How it is served
