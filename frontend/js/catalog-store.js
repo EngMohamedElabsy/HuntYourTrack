@@ -895,7 +895,7 @@
                             <span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>
                             <span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>
                         </div>
-                        <div class="hyt-card-prov">${renderLogoBox(provider, '', 20)}<strong>${escapeHtml(provider)}</strong></div>
+                        <div class="hyt-card-prov">${getLogoForProvider(provider, '') ? renderLogoBox(provider, '', 20) : ''}<strong>${escapeHtml(provider)}</strong></div>
                         <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
                         <p class="hyt-card-desc">${escapeHtml(desc)}${fullDesc.length > 130 ? '…' : ''}</p>
                         <div class="hyt-card-for"><strong>For:</strong> <span class="hyt-for-chips">${String(audienceLabel).replace(/\s*\(\s*/g, ', ').replace(/\s*\)/g, '').replace(/\s*&\s*/g, ', ').replace(/\s*\/\s*/g, ', ').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4).map(x => `<span class="hyt-for-chip">${escapeHtml(x)}</span>`).join('')}</span></div>
