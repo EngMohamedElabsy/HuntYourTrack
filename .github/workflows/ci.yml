@@ -60,6 +60,13 @@ jobs:
           console.log('✓ All modular frontend entry points & assets verified.');
           "
 
+      # The ERD is generated from the migrations, and the generator's own --check
+      # mode fails when the committed diagram no longer matches the schema. It went
+      # stale once already (two connector tables missing, title still saying 31).
+      - name: ERD matches the migrations
+        run: |
+          python3 docs/architecture/tools/make-erd.py --check
+
   # Stage 2: Security & Supply Chain Audit
   security-audit:
     name: 🛡️ 2. Security & Zero-Contamination Audit
