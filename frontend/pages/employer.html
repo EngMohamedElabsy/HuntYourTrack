@@ -676,10 +676,11 @@
             <td><strong>${a.atsScore}%</strong></td>
             <td>${a.status}</td>
             <td>
-              <div style="display:flex;gap:0.4rem;">
+              <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
                 <button type="button" class="btn btn-outline btn-sm" data-app-id="${a.id}" data-decision="Shortlisted">Shortlist</button>
                 <button type="button" class="btn btn-primary btn-sm" data-app-id="${a.id}" data-decision="Accepted">Accept</button>
                 <button type="button" class="btn btn-outline btn-sm" data-app-id="${a.id}" data-decision="Rejected">Reject</button>
+                <button type="button" class="btn btn-outline btn-sm" data-message-app-id="${a.id}" data-message-name="${a.name}">Message</button>
               </div>
             </td>
           </tr>
@@ -1095,7 +1096,47 @@
         });
 
         document.getElementById('applicant-filter-status').addEventListener('change', renderApplicants);
+        // Message on an applicant row opens a composer in place, then the thread lives in Messages
         document.getElementById('emp-applicants-tbody').addEventListener('click', (e) => {
+          const msgBtn = e.target.closest('button[data-message-app-id]');
+          if (msgBtn) {
+            const row = msgBtn.closest('tr');
+            const open = row && row.nextElementSibling;
+            if (open && open.classList.contains('emp-msg-compose-row')) { open.remove(); return; }
+            const list = readApplicants();
+            const app = list.find((a) => a.id === msgBtn.getAttribute('data-message-app-id'));
+            if (!row || !app) return;
+            const tr = document.createElement('tr');
+            tr.className = 'emp-msg-compose-row';
+            tr.innerHTML = '<td colspan="5" style="background:var(--color-muted);padding:.75rem;">' +
+              '<form class="emp-msg-compose-form" data-candidate="' + app.name.replace(/"/g, '&quot;') + '">' +
+              '<label style="display:block;font-weight:700;margin-bottom:.35rem;">Message ' + app.name + '</label>' +
+              '<textarea class="form-control" rows="3" placeholder="Write to ' + app.name + '..." required></textarea>' +
+              '<div style="display:flex;gap:.5rem;align-items:center;margin-top:.5rem;">' +
+              '<button type="submit" class="btn btn-primary btn-sm">Send message</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" data-cancel-message>Cancel</button>' +
+              '<span class="text-muted" style="font-size:.82rem;">It opens in Messages, in the same thread list.</span>' +
+              '</div></form></td>';
+            row.parentNode.insertBefore(tr, row.nextSibling);
+            tr.querySelector('textarea').focus();
+            tr.querySelector('[data-cancel-message]').addEventListener('click', () => tr.remove());
+            tr.querySelector('form').addEventListener('submit', (ev) => {
+              ev.preventDefault();
+              const text = tr.querySelector('textarea').value.trim();
+              if (!text) return;
+              const org = (currentUser && currentUser.name) || 'Employer';
+              if (window.HYT_MESSAGES && window.HYT_MESSAGES.startWith) {
+                window.HYT_MESSAGES.startWith({
+                  name: app.name, email: app.email || '', org: org, fromName: org,
+                  subject: 'Message from ' + org, body: text
+                });
+              }
+              tr.remove();
+              if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.select) window.HYT_WORKSPACE.select('messages');
+              renderEmployerMessages();
+            });
+            return;
+          }
           const btn = e.target.closest('button[data-app-id]');
           if (!btn) return;
           const appId = btn.getAttribute('data-app-id');

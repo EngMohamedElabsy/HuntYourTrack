@@ -38,7 +38,7 @@
  <div class="auth-nav-actions">
  
  <button id="hyt-theme-toggle" class="nav-util-btn" type="button" aria-label="Toggle Theme"></button>
- <a href="../index.html" class="btn btn-secondary" style="min-height: 40px; padding: 0.4rem 0.9rem; font-size: 0.85rem;" data-i18n="navExploreHome">Explore Home</a>
+ <a href="../index.html" class="btn btn-secondary" style="min-height: 40px; padding: 0.4rem 0.9rem; font-size: 0.85rem;" data-i18n="navExploreHome">Back to the site</a>
  </div>
  </header>
 
@@ -59,7 +59,6 @@
  <div class="auth-form-header">
  <h2 id="form-title" data-i18n="authWelcomeBack">Sign In</h2>
  <p id="form-subtitle" data-i18n="authAccessSub">Access your personalized career roadmap and dashboard.</p>
- <p class="hyt-auth-local-note">The demo accounts sign in inside this browser. Your session stays in this browser only; nothing is sent to a server.</p>
  </div>
 
  <!-- Tabs: Login vs Register -->
@@ -107,9 +106,28 @@
  </div>
 
  <div class="form-group">
- <label for="signup-faculty" data-i18n="facultyLabel">Faculty / Academic Track:</label>
- <select id="signup-faculty" name="faculty" class="form-control" onchange="updateDepartmentOptions(this.value)" required>
- <option value="computers" data-i18n="facultyComputers" selected>Faculty of Computers & Artificial Intelligence</option>
+ <label for="signup-password" data-i18n="signupPassLabel">Password (8+ characters)</label>
+ <div class="password-wrapper">
+ <input id="signup-password" name="password" type="password" class="form-control" placeholder="••••••••" minlength="8" autocomplete="new-password" required>
+ <button type="button" class="password-toggle-btn" aria-label="Toggle password visibility" onclick="togglePasswordVisibility('signup-password', this)">
+ <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+ </button>
+ </div>
+ </div>
+
+ <div class="form-group">
+ <label for="signup-role" data-i18n="signupRoleLabel">I am</label>
+ <select id="signup-role" name="role" class="form-control" required>
+ <option value="student" data-i18n="roleStudentOpt" selected>I'm a student</option>
+ <option value="employer" data-i18n="roleEmployerOpt">I'm hiring</option>
+ </select>
+ </div>
+
+ <div class="form-group">
+ <label for="signup-faculty" data-i18n="facultyLabel">Faculty (optional)</label>
+ <select id="signup-faculty" name="faculty" class="form-control" onchange="updateDepartmentOptions(this.value)">
+ <option value="" selected>Not now</option>
+ <option value="computers" data-i18n="facultyComputers">Faculty of Computers & Artificial Intelligence</option>
  <option value="engineering" data-i18n="facultyEngineering">Faculty of Engineering</option>
  <option value="commerce" data-i18n="facultyCommerce">Faculty of Commerce & Business Administration</option>
  <option value="law" data-i18n="facultyLaw">Faculty of Law</option>
@@ -118,32 +136,10 @@
  </div>
 
  <div class="form-group">
- <label for="signup-dept" data-i18n="departmentLabel">Academic Department:</label>
- <select id="signup-dept" name="department" class="form-control" required>
- <option value="cs" data-i18n="deptCs">Computer Science (CS)</option>
- <option value="ai" data-i18n="deptAi">Artificial Intelligence (AI)</option>
- <option value="is" data-i18n="deptIs">Information Systems (IS)</option>
- <option value="it" data-i18n="deptIt">Information Technology (IT)</option>
- <option value="cyber" data-i18n="deptCyber">Cybersecurity</option>
+ <label for="signup-dept" data-i18n="departmentLabel">Academic Department (optional)</label>
+ <select id="signup-dept" name="department" class="form-control">
+ <option value="">Not now</option>
  </select>
- </div>
-
- <div class="form-group">
- <label for="signup-role" data-i18n="signupRoleLabel">Account Role</label>
- <select id="signup-role" name="role" class="form-control" required>
- <option value="student" data-i18n="roleStudentOpt" selected>Student Explorer Account</option>
- <option value="employer" data-i18n="roleEmployerOpt">Employer Partner Account</option>
- </select>
- </div>
-
- <div class="form-group">
- <label for="signup-password" data-i18n="signupPassLabel">Password (8+ characters)</label>
- <div class="password-wrapper">
- <input id="signup-password" name="password" type="password" class="form-control" placeholder="••••••••" minlength="8" required>
- <button type="button" class="password-toggle-btn" aria-label="Toggle password visibility" onclick="togglePasswordVisibility('signup-password', this)">
- <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
- </button>
- </div>
  </div>
 
  <button type="submit" class="btn btn-accent auth-submit-btn" id="signup-submit-btn" data-i18n="createAccountBtn">Create Account & Activate Track →</button>

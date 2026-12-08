@@ -2589,7 +2589,10 @@
 [data-theme="dark"] .hyt-holds-item b { color: #eaf3ff; }
 [data-theme="dark"] .hyt-holds-item span { color: rgba(206,226,255,.72); }
 .hyt-holds-foot { display: flex; justify-content: space-between; gap: .5rem; margin-top: .35rem; padding-top: .3rem; border-top: 1px solid rgba(120,170,255,.14); font-size: .56rem; color: rgba(206,226,255,.6); }
-.hyt-hero-holds-grip { letter-spacing: .12em; text-transform: uppercase; opacity: .7; white-space: nowrap; }
+.hyt-holds-foot { flex-wrap: wrap; gap: .3rem .5rem; }
+.hyt-holds-foot .hyt-holds-records { flex: 1 0 100%; }
+.hyt-holds-records b { font-variant-numeric: tabular-nums; }
+.hyt-hero-holds-grip { letter-spacing: .02em; text-transform: none; opacity: .7; white-space: nowrap; }
 @media (max-width: 1100px) { .hyt-holds-strip { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 
 /* theme-adaptive readouts on the galaxy panel */
@@ -2724,4 +2727,16 @@
 @media (max-width: 768px) {
   .hyt-hero-holds { display: none !important; }
   #hyt-hero-galaxy-canvas { height: 300px !important; }
+}
+
+/* Phone: the globe is the first picture of the product, so the card has to sit whole on the
+   first screen instead of being sliced by the fold, and the reset chip belongs to the moment
+   there is something to reset, not to the resting card. */
+@media (max-width: 560px) {
+  .hero-section { padding-top: 30px !important; }
+  .hero-description { margin-bottom: 12px !important; }
+  .hero-actions { margin-bottom: 14px !important; gap: 10px !important; }
+  #hyt-hero-galaxy-canvas { height: 220px !important; }
+  #hyt-hero-reset { opacity: 0; pointer-events: none; transition: opacity .16s ease; }
+  #hyt-hero-reset.is-on { opacity: 1; pointer-events: auto; }
 }

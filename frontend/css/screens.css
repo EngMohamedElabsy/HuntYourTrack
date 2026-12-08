@@ -2648,13 +2648,6 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 #galaxy-selection-overlay { pointer-events: none !important; }
 .hyt-optional { font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--color-muted-foreground); }
 
-/* ── The rail names the section you are in, and only while you are not pointing at another ──
-   Icon-only buttons are unreadable on their own: the active one keeps its name on screen,
-   and the moment the pointer enters the rail the hovered icon takes the name over. One
-   name at a time, always the one you are actually on. */
-@media (hover: hover) and (pointer: fine) {
-  .hyt-side-dock:not(:hover):not(:focus-within) .hyt-dock-btn.active .hyt-dock-tooltip { opacity: 1 !important; }
-}
-@media (hover: none) {
-  .hyt-side-dock .hyt-dock-btn.active .hyt-dock-tooltip { opacity: 1 !important; }
-}
+/* ── The rail names one thing at a time: the icon under the pointer or the focus ──
+   js sets .tip-active on exactly that button, and nothing else may paint a chip, so an
+   idle rail shows no name at all and a hovered one shows only the hovered name. */
