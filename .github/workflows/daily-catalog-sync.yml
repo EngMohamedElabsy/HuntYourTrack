@@ -40,15 +40,21 @@ jobs:
       - name: Rebuild counts.json from the data this run fetched
         run: node frontend/tools/build-counts.js
 
+      # One page, written by the pipeline: per source what came back and what was dropped and why,
+      # per group the count and the change, what is empty, what repeats, what is dead. It runs
+      # before the guard so a night the guard rejects still leaves the page that explains it.
+      - name: Write the data run report
+        run: node scripts/ci/run-report.js
+
       - name: Verify data counts before committing
         run: node scripts/ci/verify-data-counts.js
 
       - name: Commit Updated Catalog Data
         run: |
-          if [ -n "$(git status --porcelain database/nosql database/registry frontend/data frontend/assets/logos)" ]; then
+          if [ -n "$(git status --porcelain database/nosql database/registry frontend/data frontend/assets/logos docs)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/
+            git add database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/DATA_RUN_REPORT.md
             git commit -m "chore(catalog): automated daily courses & internships sync"
             git push
           else
