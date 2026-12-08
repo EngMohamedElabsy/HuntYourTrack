@@ -2778,3 +2778,14 @@ body { overflow-x: clip; }
   .landing-nav .nav-link { padding: 0.3rem 0.36rem; font-size: 0.85rem; gap: 0.32rem; }
   .landing-nav .nav-cta-group { gap: 0.5rem; }
 }
+.hyt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hyt-view-toggle .hyt-view-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 34px; padding: 0; }
+.hyt-view-toggle .hyt-view-btn svg { display: block; }
+@media (min-width: 900px) {
+  .landing-nav .nav-txt { display: inline-block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width .2s ease, opacity .16s ease; }
+  .landing-nav .nav-link:hover .nav-txt, .landing-nav .nav-link:focus-visible .nav-txt { max-width: 150px; opacity: 1; }
+  .landing-nav .nav-link { gap: 0; }
+  .landing-nav .nav-link:hover, .landing-nav .nav-link:focus-visible { gap: 0.4rem; }
+  .landing-nav .brand-title { display: inline-block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width .24s ease, opacity .2s ease; }
+  .landing-nav .brand-wrapper:hover .brand-title, .landing-nav .brand-wrapper:focus-visible .brand-title { max-width: 240px; opacity: 1; }
+}
