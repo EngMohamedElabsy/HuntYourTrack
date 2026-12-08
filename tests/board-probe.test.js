@@ -21,13 +21,14 @@ test('200 with an empty list is empty at a real board, and a ref to check at an 
     // carried one of its postings before.
     const dopay = classifyBoard({ status: 200, postings: 0, previousPostings: 1, refKnown: true });
     assert.strictEqual(dopay.state, 'empty');
-    assert.match(dopay.reason, /after offering 1 posting/);
+    assert.match(dopay.reason, /answered 200 with no postings; 1 stored before/);
     assert.strictEqual(classifyBoard({ status: 200, postings: 0, refKnown: true }).state, 'empty');
     // the measured case: a display name answers 200 with an empty list where the real slug answers
     // 100, and the name is not a board the ingest reads
     const wrongRef = classifyBoard({ status: 200, postings: 0, previousPostings: 13, refKnown: false });
     assert.strictEqual(wrongRef.state, 'suspect-ref');
     assert.match(wrongRef.reason, /not a board the ingest reads/);
+    assert.match(wrongRef.reason, /13 stored before/);
     assert.notStrictEqual(wrongRef.state, 'ok');
     assert.notStrictEqual(wrongRef.state, 'empty');
     // a caller that has not established the ref gets the cautious answer, not a certification
