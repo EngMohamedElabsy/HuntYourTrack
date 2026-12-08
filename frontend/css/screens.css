@@ -3016,3 +3016,16 @@ body { overflow-x: clip; }
 .hyt-card-prov .hyt-kind-chip { margin-left: .15rem; flex: 0 0 auto; }
 .hyt-card-prov strong { overflow: hidden; text-overflow: clip; }
 .hyt-card-org-row .hyt-logo-box[data-shape="wide"] { width: 64px !important; height: 20px !important; }
+/* ── Job cards flip like the course and internship cards ──────────────────── */
+.hyt-job-card.hyt-job-flip { perspective: 1800px; background: transparent; border: 0; padding: 0; box-shadow: none; }
+.hyt-job-flip-inner { position: relative; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.4,0,.2,1); height: 100%; }
+.hyt-job-card.is-flipped .hyt-job-flip-inner { transform: rotateY(180deg); }
+.hyt-job-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-card); height: 100%; }
+.hyt-job-face--front { display: flex; flex-direction: column; }
+.hyt-job-face--back { position: absolute; inset: 0; transform: rotateY(180deg); display: flex; flex-direction: column; gap: .5rem; padding: .85rem 1rem 1rem; overflow-y: auto; }
+.hyt-job-flip-row { display: flex; justify-content: flex-start; margin-top: .55rem; }
+.hyt-job-back-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.hyt-job-back-head .hyt-flip-trigger { margin-left: auto; }
+.hyt-job-face--back .hyt-job-actions { margin-top: auto; padding-top: .5rem; }
+.hyt-job-face--back .hyt-back-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hyt-job-face--back .hyt-job-title { font-size: .98rem; margin: 0; }
