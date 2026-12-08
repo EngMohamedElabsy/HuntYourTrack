@@ -21,6 +21,7 @@ const crypto = require('crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const bcrypt = require('bcryptjs');
+const { uniqueUsername } = require('../backend/lib/accounts');
 
 const { createApp } = require('../backend/app');
 const mongo = require('../backend/db/mongo');
@@ -47,8 +48,8 @@ async function makeUser(role = 'student') {
   const password = 'TestPass123!';
   const hash = await bcrypt.hash(password, 4);
   const result = await queryAll(
-    'INSERT INTO app_users (uuid, email, password_hash, full_name, role) VALUES (?, ?, ?, ?, ?)',
-    [crypto.randomUUID(), email, hash, `Flow ${role}`, role]
+    'INSERT INTO app_users (uuid, username, email, password_hash, full_name, role) VALUES (?, ?, ?, ?, ?, ?)',
+    [crypto.randomUUID(), await uniqueUsername(email), email, hash, `Flow ${role}`, role]
   );
   const id = result.insertId;
   createdUsers.push({ id, email });
