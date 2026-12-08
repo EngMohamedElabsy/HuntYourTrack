@@ -326,3 +326,110 @@ test('the original modular backend answers what lite mode used to refuse', async
   const latest = await json('/api/v1/admin/sync/latest');
   assert.equal(latest.status, 401);
 });
+
+/* ── The three server-side flows, in the order a person meets them ─────────────
+   An employer posts, the posting is invisible until an admin approves it, and the
+   student's save and application carry the same posting id back. */
+test('a posting is invisible until an admin approves it, then reachable by the student', async () => {
+  const login = async (email) => {
+    const res = await json('/api/v1/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password: 'HuntYourTrack2026!' }),
+    });
+    assert.equal(res.status, 200, `login for ${email}`);
+    return res.body.token;
+  };
+  const auth = (token) => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${token}` });
+  const employer = await login('employer@huntyourtrack.local');
+  const admin = await login('admin@huntyourtrack.local');
+  const student = await login('student@huntyourtrack.local');
+
+  const title = `Lite flow posting ${Date.now()}`;
+  const created = await json('/api/v1/opportunities', {
+    method: 'POST',
+    headers: auth(employer),
+    body: JSON.stringify({ title, kind: 'internship', location: 'Cairo', deadline: '2027-08-31' }),
+  });
+  assert.equal(created.status, 201);
+  const id = created.body.posting.id;
+  assert.equal(created.body.posting.approval.status, 'pending');
+
+  const inStudentList = async () => {
+    const list = await json('/api/v1/internships?limit=100');
+    assert.equal(list.status, 200);
+    return list.body.opportunities.some((o) => o.id === id);
+  };
+  assert.equal(await inStudentList(), false, 'a pending posting must not reach the student list');
+
+  const queue = await json('/api/v1/approvals', { headers: auth(admin) });
+  assert.equal(queue.status, 200);
+  assert.ok(queue.body.pending.some((p) => p.id === id), 'the admin queue holds it');
+
+  const decided = await json(`/api/v1/approvals/${id}`, {
+    method: 'PATCH',
+    headers: auth(admin),
+    body: JSON.stringify({ decision: 'approved_once' }),
+  });
+  assert.equal(decided.status, 200);
+  assert.equal(decided.body.posting.approval.status, 'approved_once');
+  assert.equal(await inStudentList(), true, 'an approved posting reaches the student list');
+
+  const revoked = await json(`/api/v1/approvals/${id}`, {
+    method: 'PATCH',
+    headers: auth(admin),
+    body: JSON.stringify({ decision: 'revoked' }),
+  });
+  assert.equal(revoked.status, 200);
+  assert.equal(await inStudentList(), false, 'a revoked posting leaves the student list');
+
+  await json(`/api/v1/approvals/${id}`, {
+    method: 'PATCH',
+    headers: auth(admin),
+    body: JSON.stringify({ decision: 'approved_permanent' }),
+  });
+
+  const refused = await json('/api/v1/opportunities', {
+    method: 'POST',
+    headers: auth(student),
+    body: JSON.stringify({ title: 'student post' }),
+  });
+  assert.equal(refused.status, 403, 'a student cannot post');
+  const anonymous = await json('/api/v1/approvals');
+  assert.equal(anonymous.status, 401, 'the queue needs a session');
+  const wrongRole = await json('/api/v1/approvals', { headers: auth(employer) });
+  assert.equal(wrongRole.status, 403, 'an employer cannot read the queue');
+  const badDecision = await json(`/api/v1/approvals/${id}`, {
+    method: 'PATCH',
+    headers: auth(admin),
+    body: JSON.stringify({ decision: 'maybe' }),
+  });
+  assert.equal(badDecision.status, 400);
+
+  const saved = await json('/api/v1/saves', {
+    method: 'POST',
+    headers: auth(student),
+    body: JSON.stringify({ itemType: 'internship', id }),
+  });
+  assert.equal(saved.status, 201);
+  const saves = await json('/api/v1/saves', { headers: auth(student) });
+  assert.ok(
+    saves.body.saved.some((s) => s.item_type === 'internship' && s.internship_external === id),
+    'the saved row names the posting, not the save'
+  );
+  const saveId = saves.body.saved.find((s) => s.internship_external === id).id;
+  const removed = await json(`/api/v1/saves/${saveId}`, { method: 'DELETE', headers: auth(student) });
+  assert.equal(removed.status, 200);
+
+  const applied = await json('/api/v1/applications', {
+    method: 'POST',
+    headers: auth(student),
+    body: JSON.stringify({ targetType: 'internship', id }),
+  });
+  assert.equal(applied.status, 201);
+  const applications = await json('/api/v1/applications', { headers: auth(student) });
+  assert.ok(
+    applications.body.applications.some((a) => a.internship_title === title),
+    'the application names what was applied to'
+  );
+});

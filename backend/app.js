@@ -18,6 +18,7 @@ const cvRoutes = require('./routes/cv.api.routes');
 const { createCvRouter } = require('./cv/router');
 const dataRoutes = require('./routes/data.api.routes');
 const roadmapRoutes = require('./routes/roadmap.api.routes');
+const postingsRoutes = require('./routes/postings.api.routes');
 const { legacyBridge } = require('./routes/legacy.bridge');
 
 function createApp(options = {}) {
@@ -83,6 +84,7 @@ function createApp(options = {}) {
     api.use(createCvRouter({ mode }));  // /cv/analyze, /cv/sample, /cv/parse-keywords, /cv/ats-keywords
     api.use(cvRoutes);                  // /cv/generate (template CV)
     api.use(dataRoutes);                // /data/*.json (DB-backed mirrors)
+    api.use(postingsRoutes);            // POST /opportunities, GET /approvals, PATCH /approvals/:id
   }
 
   app.use('/api/v1', api);
