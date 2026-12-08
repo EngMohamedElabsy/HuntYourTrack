@@ -2497,3 +2497,32 @@ html.hyt-strip-paused .hyt-provider-strip-track { animation-play-state: paused; 
   .hunter-canvas-header .hunter-live-stat { font-size: .74rem; max-width: 52vw; }
   .hyt-galaxy-back { font-size: .8rem; }
 }
+
+/* ── Provider strip, Dec 8: one track, one measured gap, one speed ───────────
+   What was wrong: the mark box was pinned at 104px while its image was allowed up to 168px,
+   so a wide lockup painted over the mark beside it; and the band was a 600s CSS animation, so
+   it crawled and every mark appeared as its lazy image arrived. The row is now a single flex
+   track whose marks keep their natural width, moved by one transform at a constant px/second.
+   The gap is set from the widest mark at runtime (--hyt-strip-gap), never from a guess. */
+.hyt-provider-strip .hyt-provider-marquee {
+  display: block !important; overflow: hidden; padding: .55rem 0;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.hyt-provider-strip .hyt-provider-strip-track {
+  display: flex !important; flex-wrap: nowrap !important; align-items: center;
+  width: max-content !important; gap: var(--hyt-strip-gap, 56px);
+  padding: 0 !important; border: 0 !important; animation: none !important;
+  transform: translate3d(0, 0, 0); will-change: transform; backface-visibility: hidden;
+}
+.hyt-provider-strip .hyt-provider-mark {
+  flex: 0 0 auto !important; width: auto !important; min-width: 56px;
+  height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; gap: .55rem;
+}
+.hyt-provider-strip .hyt-provider-mark img {
+  height: 26px !important; max-height: 26px !important; width: auto !important;
+  max-width: 120px !important; object-fit: contain !important; display: block; position: static !important;
+}
+.hyt-provider-strip .hyt-provider-mark .hyt-provider-wordmark {
+  font-size: .82rem; line-height: 1.1; white-space: nowrap;
+}
