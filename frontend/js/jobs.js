@@ -104,7 +104,7 @@
       + '<div class="hyt-job-head">' + markOf(j, monogramOf(j))
       + '<div class="hyt-job-head-text"><span class="hyt-job-field">' + esc(countryOf(j)) + '</span><span class="hyt-job-live-tag">Live posting</span></div></div>'
       + '<h3 class="hyt-job-title"><a href="details.html?type=job&id=' + esc(j.__jid || '') + '">' + esc(j.title) + '</a></h3>'
-      + '<span class="hyt-job-co">' + esc(j.company) + (j.location ? ' · ' + esc(j.location) : '') + '</span>'
+      + '<div class="hyt-job-co"><strong>' + esc(j.company) + '</strong>' + (j.location ? '<span>' + esc(j.location) + '</span>' : '') + '</div>'
       + (cleanDesc(j.description) ? '<p class="hyt-job-sum">' + esc(cleanDesc(j.description).slice(0, 170)) + '</p>' : '')
       + (skills ? '<div class="hyt-job-chips">' + skills + '</div>' : '')
       + '<dl class="hyt-job-facts">'
