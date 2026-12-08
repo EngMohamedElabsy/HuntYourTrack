@@ -170,6 +170,73 @@
         const OPP_PAGE_SIZE = 18;
         let filteredOpps = [];
 
+        /* Every filter option is built from the rows it filters, so no option can come back empty
+           and no row is left without a home. The type mapping is the one the whole site shares. */
+        const OPP_DISCIPLINE_LABELS = {
+            computing: 'Programming & AI', business: 'Business & FinTech', design: 'Graphic Design & UI/UX',
+            engineering: 'Engineering', medicine: 'Medicine & Healthcare', law: 'Law & Arbitration',
+            agriculture: 'Agriculture & Agritech', science: 'Science & Bioinformatics', analytics: 'Data & Analytics'
+        };
+
+        function oppTypeGroup(raw) {
+            if (window.HYT_OPP_TYPE && typeof window.HYT_OPP_TYPE.group === 'function') return window.HYT_OPP_TYPE.group(raw);
+            return String(raw == null ? '' : raw).toLowerCase().indexOf('train') >= 0 ? 'training' : 'internship';
+        }
+
+        function oppTypeLabel(group) {
+            if (window.HYT_OPP_TYPE && typeof window.HYT_OPP_TYPE.label === 'function') return window.HYT_OPP_TYPE.label(group);
+            return group === 'training' ? 'Training / Fellowship' : 'Internship';
+        }
+
+        function oppDisciplineKey(raw) {
+            const v = String(raw || '').toLowerCase().trim();
+            if (!v) return 'other';
+            return v.indexOf('comput') >= 0 ? 'computing' : v;
+        }
+
+        function oppDisciplineLabel(key) {
+            if (OPP_DISCIPLINE_LABELS[key]) return OPP_DISCIPLINE_LABELS[key];
+            return key === 'other' ? 'Other / Not recorded' : key.charAt(0).toUpperCase() + key.slice(1);
+        }
+
+        function oppRegionKey(raw) {
+            const v = String(raw || '').trim();
+            if (!v) return 'Global';
+            return /^usa$/i.test(v) ? 'United States' : v;
+        }
+
+        function fillOppSelect(id, allLabel, entries) {
+            const sel = document.getElementById(id);
+            if (!sel || !entries.length) return;
+            const keep = sel.value;
+            sel.innerHTML = '<option value="all">' + allLabel + '</option>' + entries.map(function (e) {
+                return '<option value="' + e.value.replace(/"/g, '&quot;') + '">' + e.label + ' (' + e.count.toLocaleString() + ')</option>';
+            }).join('');
+            if (Array.prototype.some.call(sel.options, function (o) { return o.value === keep; })) sel.value = keep;
+        }
+
+        function buildOppFilterOptions() {
+            const list = window.HYT_CATALOG && window.HYT_CATALOG.getAllOpportunities ? window.HYT_CATALOG.getAllOpportunities() : [];
+            if (!list.length) return;
+            const tally = function (keyOf) {
+                const m = {};
+                list.forEach(function (o) { const k = keyOf(o); m[k] = (m[k] || 0) + 1; });
+                return m;
+            };
+            const types = tally(function (o) { return oppTypeGroup(o.type); });
+            fillOppSelect('opp-type', 'All Types', ['internship', 'training'].filter(function (k) { return types[k]; }).map(function (k) {
+                return { value: k, label: oppTypeLabel(k), count: types[k] };
+            }));
+            const discs = tally(function (o) { return oppDisciplineKey(o.discipline || o.facultyTrack); });
+            fillOppSelect('opp-discipline', 'All Disciplines', Object.keys(discs).sort(function (a, b) { return discs[b] - discs[a] || a.localeCompare(b); }).map(function (k) {
+                return { value: k, label: oppDisciplineLabel(k), count: discs[k] };
+            }));
+            const regions = tally(function (o) { return oppRegionKey(o.region); });
+            fillOppSelect('opp-region', 'All Regions', Object.keys(regions).sort(function (a, b) { return regions[b] - regions[a] || a.localeCompare(b); }).map(function (k) {
+                return { value: k, label: k, count: regions[k] };
+            }));
+        }
+
         function setOppViewMode(mode) {
             try { localStorage.setItem('hyt_view_mode', mode); } catch {}
             document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.getAttribute('data-view') === mode));
@@ -192,13 +259,9 @@
             const dlTo = (document.getElementById('opp-deadline-to') || {}).value || '';
 
             let list = store.getAllOpportunities().filter(o => {
-                const oDisc = (o.discipline || o.facultyTrack || '').toLowerCase();
-                if (disc !== 'all') {
-                    if (disc === 'computing' && !oDisc.includes('comput')) return false;
-                    else if (disc !== 'computing' && !oDisc.includes(disc)) return false;
-                }
-                if (region !== 'all' && (o.region || 'Global') !== region) return false;
-                if (type !== 'all' && (o.type || 'internship').toLowerCase() !== type) return false;
+                if (disc !== 'all' && oppDisciplineKey(o.discipline || o.facultyTrack) !== disc) return false;
+                if (region !== 'all' && oppRegionKey(o.region) !== region) return false;
+                if (type !== 'all' && oppTypeGroup(o.type) !== type) return false;
                 if (org !== 'all' && (o.orgName || o.orgNameEn || '') !== org) return false;
                 const dl = o.deadline || o.endDate || '';
                 if (dlFrom && (!dl || dl < dlFrom)) return false;
@@ -232,7 +295,9 @@
             const slice = filteredOpps.slice(start, start + OPP_PAGE_SIZE);
 
             if (countEl) {
-                countEl.textContent = `Showing ${total === 0 ? 0 : start + 1}-${Math.min(start + slice.length, total)} of ${total} active internships & programs`;
+                countEl.textContent = total === 0
+                    ? 'No internships or programs match these filters'
+                    : `Showing ${start + 1}-${Math.min(start + slice.length, total)} of ${total} active internships & programs`;
             }
 
             if (slice.length === 0) {
@@ -268,7 +333,11 @@
                 const params = new URLSearchParams(window.location.search);
                 const topbarInput = document.getElementById('hyt-topbar-search-input');
                 if (params.get('q') && topbarInput) topbarInput.value = params.get('q');
-                if (params.get('region')) document.getElementById('opp-region').value = params.get('region');
+                const wantRegion = params.get('region');
+                if (wantRegion) {
+                    const regionSel = document.getElementById('opp-region');
+                    if (regionSel && Array.prototype.some.call(regionSel.options, function (o) { return o.value === wantRegion; })) regionSel.value = wantRegion;
+                }
                 if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
                     window.HYT_TOPBAR_SEARCH.mount({
                         inputId: 'hyt-topbar-search-input',
@@ -279,6 +348,7 @@
                 if (window.hytOpportunities && typeof window.hytOpportunities.syncFromBackend === 'function') {
                     await window.hytOpportunities.syncFromBackend();
                 }
+                buildOppFilterOptions();
                 const orgSel = document.getElementById('opp-org');
                 if (orgSel && window.HYT_CATALOG) {
                     const counts = {};
