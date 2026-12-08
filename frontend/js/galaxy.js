@@ -214,7 +214,7 @@
     var model = {
       fields: fields, familyIndex: familyIndex, oppRows: oppRows, locs: locs,
       counts: {
-        fields: fields.length,
+        fields: fields.filter(function (f) { return f.id !== '__general'; }).length,
         families: families,
         subTracks: fields.reduce(function (n, f) { return n + f.subTracks.length; }, 0),
         courses: courses.length,
@@ -424,6 +424,7 @@
     var calm = !!(reduceQuery && reduceQuery.matches);
 
     var graph = null, W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var touchMode = false;   // a thumb needs a bigger target than a cursor
     var sxArr = null, syArr = null;   // screen positions computed once per frame, reused by hit testing
     var visible = true;               // nothing draws while the map is off screen
     var st = {
@@ -617,6 +618,16 @@
           ctx.arc(pn.x, pn.y, Math.max(0.55, r * pulse * grow) * (isHov ? 2.1 : 1), 0, Math.PI * 2);
           ctx.fillStyle = isHov ? '#FFFFFF' : COLORS[n.kind];
           ctx.fill();
+          if (i === st.sel) {   // the point he opened wears a ring
+            var ring = Math.max(10, Math.max(0.55, r * pulse * grow) + 7);
+            ctx.globalAlpha = 1;
+            ctx.beginPath(); ctx.arc(pn.x, pn.y, ring, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.globalAlpha = 0.6;
+            ctx.beginPath(); ctx.arc(pn.x, pn.y, ring + 5, 0, Math.PI * 2);
+            ctx.strokeStyle = COLORS[n.kind]; ctx.lineWidth = 1.5; ctx.stroke();
+            ctx.globalAlpha = dim;
+          }
           if (n.kind === 'field' || n.kind === 'subtrack') {
             ctx.globalAlpha = dim * 0.22;
             ctx.beginPath();
@@ -741,7 +752,7 @@
     /* ---------- hit test ---------- */
 
     function hit(mx, my) {
-      var nodes = graph.nodes, best = -1, bd = 24;
+      var nodes = graph.nodes, best = -1, bd = touchMode ? 32 : 24;
       var cached = sxArr && sxArr.length === nodes.length;
       for (var i = 0; i < nodes.length; i++) {
         var n = nodes[i];
@@ -916,6 +927,18 @@
       showPanel(n);
       setCrumbs(n);
       draw(true);
+      if (n) revealPanel();
+    }
+
+    /* opening a point has to end with its name on screen, not just selected */
+    function revealPanel() {
+      if (!root || !panel || panel.hidden) return;
+      var r = root.getBoundingClientRect();
+      var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      if (r.top < 0 || r.bottom > vh - 24) {
+        try { root.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); }
+        catch (err) { root.scrollIntoView(); }
+      }
     }
 
     function zoomToNode(n, factor) {
@@ -981,7 +1004,7 @@
         return;
       }
       if (st.dragging) {
-        st.moved = st.moved || Math.abs(p.x - st.px) + Math.abs(p.y - st.py) > 3;
+        st.moved = st.moved || Math.abs(p.x - st.px) + Math.abs(p.y - st.py) > (touchMode ? 12 : 3);
         st.x += p.x - st.px; st.y += p.y - st.py;
         st.px = p.x; st.py = p.y;
         st.tx = st.x; st.ty = st.y;
@@ -1010,6 +1033,7 @@
         return;
       }
       st.dragging = true; st.moved = false;
+      touchMode = e.pointerType === 'touch' || e.pointerType === 'pen';
       st.px = p.x; st.py = p.y;
       try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     });
@@ -1084,7 +1108,6 @@
         stats.innerHTML =
           '<span>' + num(c.fields) + ' fields</span>' +
           '<span>' + num(c.families) + ' tracks</span>' +
-          (c.subTracks ? '<span>' + num(c.subTracks) + ' sub-tracks</span>' : '') +
           '<span>' + num(c.courses) + ' courses</span>' +
           '<span>' + num(c.providers) + ' providers tracked</span>' +
           '<span>' + num(c.opps) + ' internships</span>';
