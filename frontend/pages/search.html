@@ -137,15 +137,17 @@
                 else entry.internships++;
             };
 
+            // A tab called Providers lists providers: the organisations that publish the courses
+            // and internships in the results. Instructors are people and are named on the course
+            // card itself, and a registered student account is not a provider at all.
             courses.forEach(c => {
                 addOrg(c.provider, 'course', c.region);
-                if (c.instructor) addOrg(c.instructor, 'course', c.region);
             });
             opps.forEach(o => addOrg(o.orgName || o.orgNameEn, 'internship', o.region));
             if (window.HYT_API && typeof window.HYT_API.getDirectoryProfiles === 'function') {
                 window.HYT_API.getDirectoryProfiles().forEach(u => {
-                    const label = u.role === 'employer' ? `${u.name} (Organization)` : `${u.name} (Student)`;
-                    addOrg(label, u.role === 'employer' ? 'internship' : 'course', u.faculty || 'Global');
+                    if (u.role !== 'employer') return;
+                    addOrg(u.name, 'internship', u.faculty || 'Global');
                 });
             }
 
