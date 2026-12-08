@@ -971,7 +971,7 @@
           if (!preview) return;
           if (!src) { preview.hidden = true; preview.innerHTML = ''; return; }
           preview.hidden = false;
-          preview.innerHTML = '<img src="' + src + '" alt="Poster preview" onerror="this.parentNode.hidden=true;document.getElementById(\'post-image-error\').style.display=\'block\';document.getElementById(\'post-image-error\').textContent=\'That URL did not load an image.\'" />';
+          preview.innerHTML = '<img src="' + src + '" alt="Poster preview" onerror="var p=this.parentNode;if(p)p.hidden=true;var e=document.getElementById(\'post-image-error\');if(e){e.style.display=\'block\';e.textContent=\'That URL did not load an image.\';}" />';
         }
         postImageInput.addEventListener('change', (ev) => {
           const file = ev.target.files && ev.target.files[0];
