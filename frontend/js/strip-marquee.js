@@ -1,55 +1,65 @@
-/* The home provider strip: one track, one measured gap, one constant speed.
+/* The home provider strip: two rows, one moving left and one moving right, at the same constant
+ * speed, with the same measured gap, each a single transform per frame on a single track.
  *
  * The marks come from the page itself, so the band starts moving on first paint instead of
- * waiting for a fetch to replace the row. The copy that makes the loop seamless is an exact
- * clone of the same marks in the same order, and it is a sibling in the same flex track, so the
- * gap across the seam is the same gap as between any two marks.
+ * waiting for a fetch to replace the row. Each row carries its marks once and then again as an
+ * exact clone in the same order, as siblings in the same flex track, so the gap across the seam
+ * is the gap between any two marks and the loop has no jump.
  *
- * The motion is one transform per frame on one element. Nothing here sets a transition, a
- * delay, an interval or a per-item animation, so a mark cannot move on its own.
+ * Nothing here sets a transition, a delay, an interval or a per-item animation, so a mark cannot
+ * move on its own.
  */
 (function () {
   'use strict';
   var strip = document.querySelector('.hyt-provider-strip');
   if (!strip) return;
-  var marquee = strip.querySelector('.hyt-provider-marquee');
-  if (!marquee) return;
-  var source = marquee.querySelector('.hyt-provider-strip-track');
-  if (!source) return;
+  var first = strip.querySelector('.hyt-provider-strip-track');
+  if (!first) return;
 
-  var marks = Array.prototype.slice.call(source.querySelectorAll('.hyt-provider-mark'));
-  if (marks.length < 4) return;
+  var marks = Array.prototype.slice.call(first.querySelectorAll('.hyt-provider-mark'));
+  if (marks.length < 6) return;
 
-  var track = document.createElement('div');
-  track.className = 'hyt-provider-strip-track hyt-strip-track';
-
-  marks.forEach(function (mark, i) {
-    // the marks on the first screen are preloaded: a mark that is in view is never blank
-    var img = mark.querySelector('img');
-    if (img && i < 8) {
-      img.loading = 'eager';
-      img.setAttribute('fetchpriority', 'high');
-    }
-    track.appendChild(mark);
-  });
-  marks.forEach(function (mark) {
-    var copy = mark.cloneNode(true);
-    copy.setAttribute('aria-hidden', 'true');
-    var img = copy.querySelector('img');
-    if (img) img.loading = 'lazy';
-    track.appendChild(copy);
-  });
-
-  marquee.innerHTML = '';
-  marquee.appendChild(track);
+  // the two rows share one set of marks: the first half travels left, the second half right
+  var half = Math.ceil(marks.length / 2);
+  var groups = [marks.slice(0, half), marks.slice(half)];
 
   var reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  var SPEED = 30;      // px per second, constant
+  var SPEED = 30;      // px per second, the same on both rows
   var SLOW = 12;       // the same motion, slower, when the device asks for less of it
-  var half = 0;        // the width of one full set of marks, the length of the loop
-  var x = 0;
-  var last = 0;
-  var paused = false;
+  var rows = [];
+
+  var marquees = strip.querySelectorAll('.hyt-provider-marquee');
+  // one marquee per group; the markup ships two, and any extra is removed
+  Array.prototype.forEach.call(marquees, function (m, i) {
+    if (i >= groups.length) m.remove();
+  });
+
+  groups.forEach(function (group, i) {
+    var marquee = strip.querySelectorAll('.hyt-provider-marquee')[i];
+    if (!marquee) {
+      marquee = document.createElement('div');
+      marquee.className = 'hyt-provider-marquee';
+      strip.appendChild(marquee);
+    }
+    marquee.className = 'hyt-provider-marquee hyt-provider-marquee--' + (i === 0 ? 'left' : 'right');
+    marquee.innerHTML = '';
+    var track = document.createElement('div');
+    track.className = 'hyt-provider-strip-track';
+    group.forEach(function (mark, k) {
+      var img = mark.querySelector('img');
+      if (img && k < 6) { img.loading = 'eager'; img.setAttribute('fetchpriority', 'high'); }
+      track.appendChild(mark);
+    });
+    group.forEach(function (mark) {
+      var copy = mark.cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
+      var img = copy.querySelector('img');
+      if (img) img.loading = 'lazy';
+      track.appendChild(copy);
+    });
+    marquee.appendChild(track);
+    rows.push({ marquee: marquee, track: track, dir: i === 0 ? -1 : 1, width: 0, x: 0 });
+  });
 
   function measure() {
     var widest = 0;
@@ -59,44 +69,55 @@
     });
     // the gap is read from the widest mark, so no two marks can touch at any width
     var gap = Math.min(96, Math.max(40, Math.round(widest * 0.4)));
-    track.style.setProperty('--hyt-strip-gap', gap + 'px');
+    strip.style.setProperty('--hyt-strip-gap', gap + 'px');
     strip.setAttribute('data-strip-gap', String(gap));
     strip.setAttribute('data-strip-widest', String(Math.round(widest)));
-    half = track.scrollWidth / 2;
-    strip.setAttribute('data-strip-half', String(Math.round(half)));
-    if (half > 0 && x >= half) x = x % half;
+    rows.forEach(function (row) {
+      row.width = row.track.scrollWidth / 2;
+      if (row.width > 0 && row.x >= row.width) row.x = row.x % row.width;
+    });
+    strip.setAttribute('data-strip-halves', rows.map(function (r) { return Math.round(r.width); }).join(','));
   }
 
+  var last = 0;
+  var paused = false;
   function frame(now) {
     if (!last) last = now;
     var dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (!paused && half > 0) {
-      x = (x + (reduceQuery && reduceQuery.matches ? SLOW : SPEED) * dt) % half;
-      track.style.transform = 'translate3d(' + (-x).toFixed(2) + 'px,0,0)';
+    if (!paused) {
+      var speed = (reduceQuery && reduceQuery.matches ? SLOW : SPEED) * dt;
+      rows.forEach(function (row) {
+        if (!row.width) return;
+        row.x = (row.x + speed) % row.width;
+        // the left row travels left, the right row travels right: same distance, opposite sign
+        var shift = row.dir < 0 ? -row.x : row.x - row.width;
+        row.track.style.transform = 'translate3d(' + shift.toFixed(2) + 'px,0,0)';
+      });
     }
     window.requestAnimationFrame(frame);
   }
 
-  // the loop length depends on how wide the marks end up, so it is measured again whenever a
-  // mark arrives, the row resizes, or the fonts settle: never guessed, never hardcoded
-  track.addEventListener('load', measure, true);
-  if (window.ResizeObserver) new ResizeObserver(measure).observe(track);
+  // the loop length depends on how wide the marks end up, so it is measured again whenever a mark
+  // arrives, a row resizes, or the fonts settle: never guessed, never hardcoded
+  rows.forEach(function (row) {
+    row.track.addEventListener('load', measure, true);
+    if (window.ResizeObserver) new ResizeObserver(measure).observe(row.track);
+  });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 
-  marquee.addEventListener('pointerenter', function () { paused = true; });
-  marquee.addEventListener('pointerleave', function () { paused = false; });
-  marquee.addEventListener('focusin', function () { paused = true; });
-  marquee.addEventListener('focusout', function () { paused = false; });
+  strip.addEventListener('pointerenter', function () { paused = true; });
+  strip.addEventListener('pointerleave', function () { paused = false; });
+  strip.addEventListener('focusin', function () { paused = true; });
+  strip.addEventListener('focusout', function () { paused = false; });
   document.addEventListener('visibilitychange', function () { paused = document.hidden; });
 
   measure();
   window.requestAnimationFrame(frame);
 
   window.HYT_STRIP = {
-    offset: function () { return x; },
+    offsets: function () { return rows.map(function (r) { return { dir: r.dir, x: r.x, width: r.width }; }); },
     gap: function () { return strip.getAttribute('data-strip-gap'); },
-    widest: function () { return strip.getAttribute('data-strip-widest'); },
-    half: function () { return half; }
+    widest: function () { return strip.getAttribute('data-strip-widest'); }
   };
 })();
