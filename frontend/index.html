@@ -139,7 +139,7 @@
                                 <div class="hyt-holds-item"><b data-count="internships">&mdash;</b><span>internships</span></div>
                             </div>
                             <div class="hyt-holds-foot">
-                                <span class="hyt-holds-records"><b data-count="courses-with-arabic">&mdash;</b> courses, <b data-count="arabic">&mdash;</b> of them also in Arabic</span>
+                                <span class="hyt-holds-records"><b data-count="courses">&mdash;</b> courses, plus <b data-count="arabic">&mdash;</b> Arabic-language editions</span>
                                 <span data-generated-date>Sources: Coursera, Coursera Arabic, provider sites, YouTube, employer job boards</span>
                                 <span class="hyt-hero-holds-grip" aria-hidden="true">Drag to explore</span>
                             </div>
@@ -1638,7 +1638,7 @@
             setCount('courses', c.courses); setCount('providers', c.providers); setCount('tracks', c.trackFamilies);
             setCount('internships', c.internships); setCount('marks', c.logos); setCount('provmap', c.providersWithCourses);
             setCount('countries', c.countries); setCount('withcountry', c.providersWithCountry);
-            setCount('arabic', c.localisations); setCount('courses-with-arabic', c.courses);
+            setCount('arabic', c.localisations);
             if (c.jobsPageChecked) setCount('jobs-pagechecked', c.jobsPageChecked);
             if (c.jobsAtsFeed) setCount('jobs-ats', c.jobsAtsFeed);
             var counter = document.getElementById('hunter-tracks-counter');
@@ -1691,7 +1691,7 @@
             setCount('providers', providers.length);
             setCount('internships', opps.length);
             setCount('arabic', arabic.length);
-            setCount('courses-with-arabic', courses);   // localisations are not extra courses
+            // localisations are not extra courses: the Arabic editions are their own catalogue
             setCount('tracks', Object.keys(tracks).length);
             var freeRated = base.filter(function (c) {
                 return c && c.isFree === true && c.rating !== null && c.rating !== '' && c.rating !== 0 && c.rating !== undefined;
