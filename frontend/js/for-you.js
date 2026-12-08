@@ -1936,8 +1936,6 @@
       region: inputValue('filter-region', 'all'),
       language: inputValue('filter-language', 'all'),
       provider: inputValue('filter-provider', 'all'),
-      startFrom: inputValue('filter-start-from', ''),
-      startTo: inputValue('filter-start-to', '')
     };
   }
 
@@ -1949,8 +1947,6 @@
       if (f.region !== 'all' && regionName(c.region) !== f.region) return false;
       if (f.language !== 'all' && (c.language || 'English') !== f.language) return false;
       if (f.provider !== 'all' && (c.provider || '') !== f.provider) return false;
-      if (f.startFrom && (!c.startDate || String(c.startDate).slice(0, 7) < f.startFrom)) return false;
-      if (f.startTo && (!c.startDate || String(c.startDate).slice(0, 7) > f.startTo)) return false;
       return true;
     });
   }
