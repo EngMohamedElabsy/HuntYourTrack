@@ -381,7 +381,7 @@
             </div>
             <div class="panel-card">
                 <h3 style="margin:0 0 .85rem;font-size:1.02rem;">Decision record</h3>
-                <p class="text-muted" style="margin:0 0 .85rem;font-size:.86rem;">Every disposition is kept here with who decided it and when, so an approved post is visibly approved and a revoked one visibly revoked.</p>
+                <p class="text-muted" style="margin:0 0 .85rem;font-size:.86rem;">Every decision is kept with who made it and when.</p>
                 <div id="admin-approvals-log" style="display:flex;flex-direction:column;gap:.7rem;"></div>
             </div>
         </section>
@@ -1680,12 +1680,12 @@
                     ${tile('Courses in the catalogue', (counts ? counts.courses : d.catalog.length).toLocaleString(), (counts ? counts.coursesWithLocalisations.toLocaleString() + ' records with the Arabic catalogue (' + counts.localisations.toLocaleString() + ' localisations)' : d.catalog.length.toLocaleString() + ' main · ' + d.arabic.length.toLocaleString() + ' Arabic'), 'courses', 'is-blue')}
                     ${tile('Providers', d.providers.length.toLocaleString(), (d.providers.filter((x) => String(x.type || '').toLowerCase().indexOf('university') === 0).length).toLocaleString() + ' universities · ' + (d.providers.filter((x) => String(x.type || '').toLowerCase().indexOf('company') === 0).length).toLocaleString() + ' companies · ' + (d.providers.filter((x) => String(x.type || '').toLowerCase().indexOf('individual') === 0).length).toLocaleString() + ' individuals · ' + (mapped / Math.max(1, withCourses)).toFixed(1) + ' courses each', 'providers', 'is-teal')}
                     ${tile('Providers with courses', (counts ? counts.providersWithCourses : withCourses).toLocaleString(), mapped.toLocaleString() + ' course links mapped', 'links', 'is-indigo')}
-                    ${tile('Course track tags', String(tracks), 'labels used in the catalogue, not the 16 disciplines', 'tags', 'is-slate')}
-                    ${tile('Internships & opportunities', d.opportunities.length.toLocaleString(), 'in opportunities.json', 'internships', 'is-amber')}
-                    ${tile('Countries with a pin', realCountries.toLocaleString(), 'of the ' + (counts ? counts.countries.toLocaleString() : String(countries.size)) + ' country names in the registry; four are regions, not countries', 'countries', 'is-blue')}
-                    ${tile('Provider marks on file', (counts ? counts.logos : logos).toLocaleString(), 'the files shipped with the site, not the count of logo URLs', 'marks', 'is-teal')}
+                    ${tile('Course track tags', String(tracks), 'distinct labels in use across the catalogue', 'tags', 'is-slate')}
+                    ${tile('Internships & opportunities', d.opportunities.length.toLocaleString(), 'live in the opportunities catalogue', 'internships', 'is-amber')}
+                    ${tile('Countries with a pin', realCountries.toLocaleString(), 'countries represented across provider records', 'countries', 'is-blue')}
+                    ${tile('Provider marks on file', (counts ? counts.logos : logos).toLocaleString(), 'distinct provider marks on file', 'marks', 'is-teal')}
                 </div>
-                <p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">These figures are read from the catalogue itself, the same source the home page reads.</p>`;
+                <p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Figures refresh from the current catalogue.</p>`;
             });
         }
 
@@ -1749,7 +1749,7 @@
                             <div class="hyt-appr-title"><a class="hyt-row-link" href="${p.url || ('details.html?type=internship&id=' + encodeURIComponent(p.id))}" target="_blank" rel="noopener" title="Opens the posting in a new tab">${p.title || 'Untitled post'}</a> ${approvalPill('pending')}
                                 </div>
                             <div class="hyt-appr-meta">Posted by <strong>${p.org || (p.org || 'Partner Organization')}</strong> · ${p.seat || 'Provider seat'} · ${(p.kind || 'internship')} · ${p.faculty || 'All faculties'}</div>
-                            <div class="hyt-appr-meta">Arrived ${A.when(A.stateOf(p).at)} · ${p.location || 'Location not set'} · deadline ${p.deadline || 'not set'}</div>
+                            <div class="hyt-appr-meta">${[A.stateOf(p).at ? 'Arrived ' + A.when(A.stateOf(p).at) : '', p.location || 'Location not set', (function (v) { if (!v) return 'deadline not set'; const dd = new Date(v); return 'deadline ' + (isNaN(dd.getTime()) ? v : dd.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })); })(p.deadline)].filter(Boolean).join(' · ')}</div>
                         </div>
                         <div class="hyt-appr-actions">${approvalActions(p.id)}</div>
                     </div>`;
