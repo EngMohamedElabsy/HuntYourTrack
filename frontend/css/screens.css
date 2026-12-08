@@ -3264,8 +3264,13 @@ body { overflow-x: clip; }
    and the two things that make heights vary are capped: the title at two lines, and the provider
    name at two lines so it is not clipped to "DeepL" for DeepLearning.AI. Narrow and two-column
    layouts keep stretch, where a row is one card wide and the hole cannot appear. */
+/* measured: with the cards aligned to the top of the row, the row bottoms in the filtered
+   no-cover grid scattered by 90px (585 / 495 / 525), because a card with a description and a
+   duration is far taller than one with neither. That is past the 30px the ragged edge was
+   allowed, so the row keeps equal heights and the slack stays at the bottom of the shorter
+   cards. The title clamp and the closed cover band still cut the slack down from where it was. */
 @media (min-width: 701px) {
-  .hyt-unified-grid { align-items: start; }
+  .hyt-unified-grid { align-items: stretch; }
 }
 .hyt-card-title {
   display: -webkit-box;
