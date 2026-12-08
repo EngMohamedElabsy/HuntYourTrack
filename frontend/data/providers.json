@@ -5105,8 +5105,8 @@
   "region": "Europe",
   "website": "https://www.sorbonne-universite.fr",
   "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Upmc_logo.gif/500px-Upmc_logo.gif",
-  "has_courses": true,
-  "course_count": 2,
+  "has_courses": false,
+  "course_count": 0,
   "site_reachable": true,
   "logo_kind": "wordmark",
   "logo_file": "pierre-and-marie-curie-university.png"
@@ -21655,8 +21655,8 @@
   "region": "North America",
   "website": "http://www.jsu.edu/",
   "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Jacksonville_State_University_2023.png/500px-Jacksonville_State_University_2023.png",
-  "has_courses": true,
-  "course_count": 1,
+  "has_courses": false,
+  "course_count": 0,
   "site_reachable": true
  },
  {
@@ -22201,8 +22201,8 @@
   "region": "Sub-Saharan Africa",
   "website": "http://www.sua.ac.tz",
   "logo_url": null,
-  "has_courses": true,
-  "course_count": 1,
+  "has_courses": false,
+  "course_count": 0,
   "site_reachable": true
  },
  {
@@ -32393,8 +32393,8 @@
   "region": "South Asia",
   "website": "http://www.manipuruniv.ac.in",
   "logo_url": null,
-  "has_courses": true,
-  "course_count": 1,
+  "has_courses": false,
+  "course_count": 0,
   "site_reachable": true
  },
  {
@@ -33205,8 +33205,8 @@
   "region": "South Asia",
   "website": "http://www.svuniversity.edu.in",
   "logo_url": "https://svuniversity.edu.in/wp-content/uploads/2021/12/output-onlinepngtools-49-135x150.png",
-  "has_courses": true,
-  "course_count": 1,
+  "has_courses": false,
+  "course_count": 0,
   "site_reachable": true,
   "logo_kind": "symbol",
   "logo_file": "sri-venkateswara-university.png"
@@ -49515,8 +49515,8 @@
   "region": "North America",
   "website": "http://www.hollandcollege.com",
   "logo_url": null,
-  "has_courses": true,
-  "course_count": 1,
+  "has_courses": false,
+  "course_count": 0,
   "site_reachable": true
  },
  {
@@ -60349,8 +60349,8 @@
   "region": "South Asia",
   "website": "https://ltu.edu.np/",
   "logo_url": null,
-  "has_courses": true,
-  "course_count": 1,
+  "has_courses": false,
+  "course_count": 0,
   "site_reachable": true
  },
  {
