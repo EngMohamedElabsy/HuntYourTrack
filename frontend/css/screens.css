@@ -2508,11 +2508,24 @@ a.hyt-cv-learn-course:hover { text-decoration: underline; text-underline-offset:
   #opportunities .opportunities-grid .hyt-cover-base { width: 100% !important; max-width: 100% !important; }
   #courses .courses-grid .hyt-card-org-row,
   #opportunities .opportunities-grid .hyt-card-org-row { overflow: hidden; }
-  /* a 165px card cannot show a readable back face: no flip on the phone */
-  #courses .courses-grid .hyt-3d-back,
-  #opportunities .opportunities-grid .hyt-3d-back,
-  #courses .courses-grid .hyt-flip-trigger,
-  #opportunities .opportunities-grid .hyt-flip-trigger { display: none !important; }
+  /* The back face used to be hidden here, on the reasoning that a 165px card could not show a
+     readable one. The row cards are 264px at 360 and 294px at 390 now, which is wider than the
+     two-up cards the back face was designed for, so it stays and the flip reaches real content. */
+  /* the back face has room the front does not, so a course name that runs past two lines
+     finishes there instead of being cut mid-word */
+  #courses .courses-grid .hyt-3d-back .hyt-card-title,
+  #opportunities .opportunities-grid .hyt-3d-back .hyt-card-title { -webkit-line-clamp: 3; }
+  /* the panel is a centred flex column, so a title that needs two lines was being shrunk to
+     one and a half and cut through the middle of the second line */
+  .hyt-3d-back .hyt-card-title { flex: 0 0 auto; }
+  .hyt-3d-back .hyt-back-facts, .hyt-3d-back .hyt-back-block, .hyt-3d-back .hyt-card-org-row { flex: 0 0 auto; }
+  /* if a record carries enough detail to run past the card, the back scrolls rather than
+     hiding the last block under the edge */
+  .hyt-3d-back .hyt-back-details-panel { overflow-y: auto; scrollbar-width: thin; }
+  /* the field chips are already printed on the front as tags, so on a narrow card they give
+     their room to the action button instead of pushing it under the edge */
+  #courses .courses-grid .hyt-3d-back .hyt-back-block--field,
+  #opportunities .opportunities-grid .hyt-3d-back .hyt-back-block--field { display: none; }
 }
 
 /* ── Phone two-up: the cover grows to its content instead of cropping it ──── */
