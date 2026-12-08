@@ -86,7 +86,22 @@ test('reset runs twice on a schema that contains views', async (t) => {
     const second = reset();
     assert.equal(second.status, 0, `the second reset failed: ${second.stderr || second.stdout}`);
     assert.match(second.stdout, /dropped \d+ table\(s\) and [1-9]\d* view\(s\)/, 'the second reset dropped the views it found');
-    assert.match(second.stdout, /schema ready: 41 tables/, 'the schema comes back whole');
+    // "comes back whole" is a comparison, not a number written in this file: the count moved from
+    // 41 to 42 when a later migration added a table, and a literal here fails a green reset for a
+    // reason that has nothing to do with views.
+    const schemaOf = (out) => {
+      const match = /schema ready: (\d+) tables -> (.+)$/m.exec(out);
+      return match ? { count: Number(match[1]), tables: match[2].trim() } : null;
+    };
+    const firstSchema = schemaOf(first.stdout);
+    const secondSchema = schemaOf(second.stdout);
+    assert.ok(firstSchema && secondSchema, 'both resets report the schema they built');
+    assert.equal(
+      secondSchema.count,
+      firstSchema.count,
+      `the second reset built ${secondSchema.count} table(s), the first built ${firstSchema.count}`
+    );
+    assert.equal(secondSchema.tables, firstSchema.tables, 'the second reset rebuilt a different set of tables');
     assert.ok(!/Failed to open the referenced table/.test(second.stderr), second.stderr);
 
     // and the tables the old code left behind are gone, not skipped
