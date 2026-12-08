@@ -839,7 +839,7 @@
         ? '<p class="hyt-fy-job-why">' + STAR_SVG + '<span>' + esc(m.recReason) + '</span></p>' : '') +
       '<h3 class="hyt-job-title" dir="auto"><a href="' + detailsHref + '">' + esc(j.title || 'Untitled posting') + '</a></h3>' +
       '<div class="hyt-job-co"><strong dir="auto">' + esc(j.company || '') + '</strong>' +
-      (j.location ? '<span dir="auto">' + esc(j.location) + '</span>' : '') + '</div>' +
+      (j.location ? '<span dir="auto">' + esc(window.HYT_PLACE ? window.HYT_PLACE(j.location) : j.location) + '</span>' : '') + '</div>' +
       (desc ? '<p class="hyt-job-sum" dir="auto">' + esc(desc.slice(0, 170)) + '</p>' : '') +
       (chips ? '<div class="hyt-job-chips">' + chips + '</div>' : '') +
       '<dl class="hyt-job-facts">' +
@@ -861,7 +861,7 @@
       ['Workplace', j.remote === true ? 'Remote' : 'On site'],
       ['Salary', j.salary_range || 'Not stated'],
       ['Posted', j.posted_date ? jobPosted(j.posted_date) : 'Not stated'],
-      ['Location', j.location || 'Not stated'],
+      ['Location', j.location ? (window.HYT_PLACE ? window.HYT_PLACE(j.location) : j.location) : 'Not stated'],
       ['Country', j.country || 'Not stated']
     ].map(function (f) {
       return '<span class="hyt-back-fact"><em>' + esc(f[0]) + '</em><b dir="auto">' + esc(f[1]) + '</b></span>';
