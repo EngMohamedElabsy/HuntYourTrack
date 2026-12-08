@@ -1,0 +1,212 @@
+'use strict';
+/**
+ * Jobs ingestion: the words each board publishes, and the field they live in.
+ *
+ *   node --test tests/jobs-ingestion.test.js
+ *
+ * Every payload below is the shape the live feed answers with, cut down to the fields the mapper
+ * reads. The point of the test is the mapping itself: five of the seven boards split a posting
+ * across more than one field, and reading only the first one is what left the cards thin.
+ */
+const test = require('node:test');
+const assert = require('node:assert');
+
+const {
+  BOARDS,
+  TO_ROW,
+  joinSections,
+  makeRow,
+  loadKeywords,
+  skillsFromText,
+} = require('../scripts/ingestion/ats-jobs-ingestion');
+
+const board = { source: 'greenhouse', company: 'Example Co', slug: 'example' };
+loadKeywords();
+
+test('joinSections keeps the blocks in the order the board publishes them', () => {
+  const text = joinSections(['<p>Opening.</p>', '<ul><li>Requirement one.</li></ul>', '<p>Closing.</p>']);
+  assert.strictEqual(text, 'Opening.\n\nRequirement one.\n\nClosing.');
+});
+
+test('joinSections drops a block that only repeats text an earlier one carried', () => {
+  const text = joinSections(['<p>Job Objective</p><p>Our success relies on accuracy.</p>', '<p>Job Objective</p><p>Our success relies on accuracy.</p>']);
+  assert.strictEqual(text.split('Our success relies on accuracy.').length - 1, 1);
+});
+
+test('joinSections decodes the feed HTML before it drops the tags', () => {
+  const text = joinSections(['&lt;p&gt;Research &amp;amp; Development&lt;/p&gt;']);
+  assert.strictEqual(text, 'Research & Development');
+});
+
+test('greenhouse: content is the posting, so the whole body is kept', () => {
+  const row = TO_ROW.greenhouse(board, {
+    title: 'Software Engineer',
+    absolute_url: 'https://boards.greenhouse.io/example/jobs/1',
+    location: { name: 'London' },
+    content: '&lt;div&gt;&lt;h3&gt;About Us&lt;/h3&gt;&lt;p&gt;We build things that stay up, and we keep them up.&lt;/p&gt;&lt;/div&gt;',
+    updated_at: '2026-12-07T12:58:26-05:00',
+  });
+  assert.strictEqual(row.description, 'About Us We build things that stay up, and we keep them up.');
+  assert.strictEqual(row.title, 'Software Engineer');
+  assert.strictEqual(row.location, 'London');
+});
+
+test('lever: the requirements in lists[] and the closing block reach the description', () => {
+  const row = TO_ROW.lever(board, {
+    text: 'Administrative Business Partner',
+    categories: { location: 'Singapore', commitment: 'Full-time' },
+    descriptionPlain: 'A World-Changing Company. Palantir builds software for data-driven decisions.',
+    lists: [
+      { text: 'Core Responsibilities', content: '<li>Run a portfolio of calendars for our leaders.</li><li>Own the travel booking.</li>' },
+      { text: 'What We Value', content: '<li>Five years of Kubernetes operations.</li>' },
+    ],
+    additionalPlain: 'Palantir is particularly interested in applicants with a right to work in Singapore.',
+    hostedUrl: 'https://jobs.lever.co/example/1',
+    createdAt: 1786469891368,
+  });
+  assert.match(row.description, /Run a portfolio of calendars/);
+  assert.match(row.description, /Five years of Kubernetes operations/);
+  assert.match(row.description, /right to work in Singapore/);
+  assert.ok(
+    row.description.indexOf('A World-Changing Company') < row.description.indexOf('Core Responsibilities')
+      && row.description.indexOf('Core Responsibilities') < row.description.indexOf('right to work'),
+    'the blocks keep the order the feed publishes them in',
+  );
+  assert.strictEqual(row.employment_type, 'Full-time');
+  assert.ok(row.skills.includes('Kubernetes'), 'a skill the posting names is read from the added text');
+});
+
+test('ashby: descriptionHtml is the posting', () => {
+  const row = TO_ROW.ashby(board, {
+    title: 'Member of Technical Staff',
+    location: 'London',
+    employmentType: 'FullTime',
+    descriptionHtml: '<h2>Who are we?</h2><p>We build foundation models and the tools around them.</p>',
+    descriptionPlain: 'WHO ARE WE?',
+    jobUrl: 'https://jobs.ashbyhq.com/example/1',
+    publishedAt: '2024-11-01T16:06:43.318+00:00',
+    isRemote: true,
+  });
+  assert.strictEqual(row.description, 'Who are we? We build foundation models and the tools around them.');
+  assert.strictEqual(row.remote, true);
+});
+
+test('workable: description is the posting, and requirements joins it when a board fills both', () => {
+  const base = {
+    title: 'Project Manager',
+    city: 'Dubai',
+    state: 'Dubai',
+    country: 'United Arab Emirates',
+    employment_type: 'Full-time',
+    url: 'https://apply.workable.com/j/ABC',
+    published_on: '2026-11-19',
+  };
+  const withoutRequirements = TO_ROW.workable(board, { ...base, description: '<p>Luxury residential developments in London and Dubai.</p>' });
+  assert.strictEqual(withoutRequirements.description, 'Luxury residential developments in London and Dubai.');
+  const withRequirements = TO_ROW.workable(board, { ...base, description: '<p>Luxury residential developments in London and Dubai.</p>', requirements: '<p>Ten years of delivery on high-end schemes.</p>' });
+  assert.strictEqual(withRequirements.description, 'Luxury residential developments in London and Dubai.\n\nTen years of delivery on high-end schemes.');
+  assert.strictEqual(withoutRequirements.country, 'United Arab Emirates');
+});
+
+test('smartrecruiters: the list carries no text, the posting does', () => {
+  const listJob = {
+    name: 'Applied AI Engineer',
+    id: '744000166060329',
+    ref: 'https://api.smartrecruiters.com/v1/companies/example/postings/744000166060329',
+    location: { city: 'Piscataway', region: 'NJ', country: 'us', remote: true },
+    typeOfEmployment: { label: 'Full-time' },
+    releasedDate: '2026-12-08T20:15:08.452Z',
+  };
+  const withoutDetail = TO_ROW.smartrecruiters(board, listJob, null);
+  assert.strictEqual(withoutDetail.description, '', 'the list endpoint publishes no description, so the row says nothing rather than inventing one');
+  assert.strictEqual(withoutDetail.title, 'Applied AI Engineer');
+  assert.strictEqual(
+    withoutDetail.apply_url,
+    'https://jobs.smartrecruiters.com/example/744000166060329',
+    'the apply link is the employer page, not the API endpoint the list calls ref',
+  );
+
+  const withDetail = TO_ROW.smartrecruiters(board, listJob, {
+    jobAd: {
+      sections: {
+        companyDescription: { text: '<p>Work with Us. Change the World.</p>' },
+        jobDescription: { text: '<p>AECOM is seeking a data scientist for analytics and machine learning.</p>' },
+        qualifications: { text: '<ul><li>BA/BS in Computer Science.</li></ul>' },
+        additionalInformation: { text: '<ul><li>Sponsorship is not available for this position.</li></ul>' },
+      },
+    },
+  });
+  assert.strictEqual(
+    withDetail.description,
+    'Work with Us. Change the World.\n\nAECOM is seeking a data scientist for analytics and machine learning.\n\nBA/BS in Computer Science.\n\nSponsorship is not available for this position.',
+  );
+});
+
+test('recruitee: description and requirements both reach the row, once', () => {
+  const row = TO_ROW.recruitee(board, {
+    title: 'Senior Accountant',
+    city: 'Smart Village',
+    country: 'Egypt',
+    employment_type_code: 'fulltime_permanent',
+    description: '<p><strong>Job Objective</strong></p><p>Our success relies on the accuracy of our records.</p>',
+    requirements: '<p><strong>Responsibilities:</strong></p><ul><li>Core Reconciliations.</li></ul>',
+    translations: { en: { description: '<p><strong>Job Objective</strong></p><p>Our success relies on the accuracy of our records.</p>' } },
+    careers_url: 'https://example.recruitee.com/o/senior-accountant',
+    published_at: '2026-12-01T10:00:00Z',
+    remote: false,
+    country_code: 'EG',
+  });
+  assert.match(row.description, /Core Reconciliations/);
+  assert.strictEqual(row.description.split('Our success relies on the accuracy of our records.').length - 1, 1);
+  assert.strictEqual(row.country, 'Egypt');
+});
+
+test('amazon: the posting and its qualifications are used, not the one-line teaser', () => {
+  const teaser = 'The Amazon Web Services Professional Services team for the Canadian Public Sector is seeking a senior account executive.';
+  const row = TO_ROW.amazon(board, {
+    title: 'Senior Account Executive',
+    location: 'CA, BC, Vancouver',
+    job_schedule_type: 'full-time',
+    description: `${teaser} The team helps public sector customers build on AWS, working with account managers across Canada.`,
+    basic_qualifications: '- 8+ years of technology sales experience<br/>- Experience exceeding sales targets',
+    preferred_qualifications: '- Experience working with cloud computing<br/>- Knowledge of public sector procurement',
+    description_short: teaser,
+    job_path: '/en/jobs/10623773/senior-account-executive',
+    posted_date: 'December  8, 2026',
+  });
+  assert.ok(row.description.length > teaser.length + 100, 'the row carries the posting, not the teaser');
+  assert.match(row.description, /8\+ years of technology sales experience/);
+  assert.match(row.description, /public sector procurement/);
+  assert.strictEqual(row.posted_date, '2026-12-08', 'a date-only feed value is read as that day, not shifted back a timezone');
+});
+
+test('makeRow keeps a long description whole and still blanks a stub', () => {
+  const long = 'This posting says what the role does. '.repeat(40).trim();
+  const row = makeRow({ title: 'Engineer', company: 'Example Co', description: long, apply_url: 'https://example.com/1' });
+  assert.strictEqual(row.description, long, 'nothing in the row builder truncates the description');
+  assert.ok(row.description.length > 1000);
+  assert.match(
+    row.verification,
+    /ATS feed/,
+    'backend/lite/store.js and the health route count a row as confirmed from the ATS feed by this wording, and the jobs page prints that count',
+  );
+
+  const stub = makeRow({ title: 'Engineer', company: 'Example Co', description: 'Apply now.', apply_url: 'https://example.com/1' });
+  assert.strictEqual(stub.description, '', 'a line too short to be a description is left empty rather than shipped');
+});
+
+test('a posting that names no skill gets no skills', () => {
+  assert.deepStrictEqual(skillsFromText('We are a friendly team that answers the phone.'), []);
+  assert.ok(skillsFromText('You will run Terraform and Kubernetes in production.').includes('Terraform'));
+});
+
+test('every board the collector reads has a row mapper', () => {
+  const sources = new Set(BOARDS.map((b) => b.source));
+  for (const source of sources) {
+    assert.strictEqual(typeof TO_ROW[source], 'function', `${source} has no TO_ROW mapper, so its rows would be built nowhere`);
+  }
+  assert.deepStrictEqual(
+    [...sources].sort(),
+    ['amazon', 'ashby', 'greenhouse', 'lever', 'recruitee', 'smartrecruiters', 'workable'],
+  );
+});
