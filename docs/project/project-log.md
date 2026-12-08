@@ -223,6 +223,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US186 | the header search dropdown's empty state now names skills, so it says the same thing the placeholder promises and lists everything the box finds | `fix/search-empty-state` | 2026-12-08 20:55 |
 | US187 | the primary button gradient is darker so its white label clears 4.5:1 at every stop, and dark mode keeps the gradient instead of a flat fill that measured 2.77:1 | `fix/primary-button-contrast` | 2026-12-08 20:56 |
 | US188 | the same button in its hover state and on the pages that use the flat fill rather than the gradient; both were still under 4.5:1 against the white label and now share the darker blue-to-teal | `fix/primary-button-hover-and-flat` | 2026-12-08 20:58 |
+| US189 | the home Courses and Internships rows stop cutting the next card at the edge: cards are narrower than the row, the gap between them holds, the next card peeks past the right edge, and the row snaps to the start of a card instead of its centre | `fix/home-row-peek` | 2026-12-08 22:11 |
 
 
 ## How it is served
