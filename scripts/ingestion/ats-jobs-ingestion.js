@@ -833,6 +833,12 @@ function buildMeta(rows, boardStats = [], runCounts = {}) {
             dropped: b.dropped || 0,
             truncated: b.truncated || 0,
             outcome: b.error ? `failed: ${b.error}` : 'ok',
+            // The verdict rides here because this projection IS the file's contract: the seed reads
+            // meta.boards[].state and state_reason back to put them on the connector row, and
+            // verify:connectors reports them. Carrying them on boardStats alone was not enough -
+            // the map below is what reaches the file, so a field it drops does not exist.
+            state: b.state || '',
+            state_reason: b.state_reason || '',
         })),
         // A run is not the file: these say what this run saw and refused, so a reader can tell a
         // quiet board from a broken one without opening the script.
@@ -1004,6 +1010,8 @@ module.exports = {
     stripHtml,
     displaySkill,
     loadKeywords,
+    buildMeta,
+    mergeRows,
 };
 
 if (require.main === module) {
