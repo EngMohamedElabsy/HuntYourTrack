@@ -235,8 +235,11 @@
     }).catch(function () { return null; });
   }
 
+  // the two rules the jobs page applies: a link a visitor can open, and not a posting the collector
+  // marked stale because its own page answered 404 or 410. This page builds its own list, so without
+  // the second rule a closed posting stays visible here after the jobs page has dropped it.
   function usableJob(j) {
-    return j && typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url);
+    return j && typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url) && !j.stale;
   }
 
   var DATA_PROMISE = null;
