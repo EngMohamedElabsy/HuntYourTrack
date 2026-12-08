@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-08 16:27:30 UTC`
+**Generated At:** `2026-12-08 16:30:09 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -23,8 +23,8 @@ Sprint Completion Velocity: [█████████████████
 
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
-- **Assigned Stories:** **16** Issues
-- **Completion Status:** 🟢 **16 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
+- **Assigned Stories:** **15** Issues
+- **Completion Status:** 🟢 **15 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
 - **Engineering Badge:** 🌟 Early Completion Champion (100%)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
@@ -44,7 +44,6 @@ Sprint Completion Velocity: [█████████████████
 | **#332** | Courses filters offer a start date the site no longer shows, and count empty language as English | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#326** | Providers page and admin page print catalogue figures that disagree with counts.json | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#322** | Course pages print a date, a level, an enrolment count and a countdown that the data does not hold | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#318** | 245 live job postings print default skills that were never in the posting | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
