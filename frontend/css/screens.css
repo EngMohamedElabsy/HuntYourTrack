@@ -2816,3 +2816,8 @@ body { overflow-x: clip; }
 /* filter labels carry an icon so the rail reads at a glance */
 .hyt-filter-item label { display: inline-flex; align-items: center; gap: .35rem; }
 .hyt-label-ico { flex: 0 0 auto; opacity: .75; }
+.hyt-cat-tab { display: inline-flex; align-items: center; gap: .4rem; }
+.hyt-cat-tab-ico { flex: 0 0 auto; opacity: .8; }
+.hyt-back-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .25rem; }
+.hyt-back-note { display: block; margin-top: .35rem; font-size: .74rem; opacity: .8; }
+.hyt-back-track { font-weight: 650; text-transform: none; color: var(--color-primary, #0284C7); }
