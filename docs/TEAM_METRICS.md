@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-08 18:13:39 UTC`
+**Generated At:** `2026-12-08 18:17:34 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **28** | 🔵 **0** | ⚪ **2** | **93%** |
+| **30** | 🟢 **27** | 🔵 **0** | ⚪ **3** | **90%** |
 
 ```
-Sprint Completion Velocity: [██████████████████░░] 93%
+Sprint Completion Velocity: [██████████████████░░] 90%
 ```
 
 ---
@@ -23,12 +23,14 @@ Sprint Completion Velocity: [█████████████████
 
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
-- **Assigned Stories:** **14** Issues
-- **Completion Status:** 🟢 **14 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
-- **Engineering Badge:** 🌟 Early Completion Champion (100%)
+- **Assigned Stories:** **16** Issues
+- **Completion Status:** 🟢 **15 Done** (94%) · 🔵 **0 In Progress** · ⚪ **1 Todo**
+- **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#455** | US177: the stack smoke counts a provider's own course pages by the site it reaches | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#453** | US176: the Egyptian provider import lands as 457 course cards and 2 provider rows | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#451** | The stack smoke token secret is 15 characters, so the app refuses to boot in production mode | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#449** | The stack smoke job validates compose before the .env exists, so it dies before building anything | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#447** | Record where each provider's courses come from, and give the nightly check a table to write to | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
