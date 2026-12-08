@@ -1,0 +1,277 @@
+'use strict';
+/**
+ * Provider connector tests.
+ *
+ * Each provider runs against one recorded real response: tests/fixtures/providers/mit-learn-course.json
+ * (one MIT Learn API record as api.learn.mit.edu served it on 2026-12-08) and
+ * tests/fixtures/providers/openlearn-courses.json (the OpenLearn SPARQL result for the same query).
+ * A change upstream fails here instead of quietly poisoning the catalogue.
+ *
+ * The rest pin the contract: isolation between providers, the retry count, the validation gate, the
+ * merge that must not invent a field, and the licence the MIT rows have to carry.
+ */
+
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const mitLearn = require('../scripts/ingestion/providers/mit-learn');
+const openlearn = require('../scripts/ingestion/providers/openlearn');
+const registry = require('../scripts/ingestion/providers');
+const { runProvider, runProviders, mergeRows, excerptOf, shardNameOf, reportLine } = require('../scripts/ingestion/run-providers');
+const { validateRecord, inventedFields } = require('../scripts/ingestion/providers/lib/validate');
+const { plainText } = require('../scripts/ingestion/providers/lib/text');
+
+const FIXTURES = path.join(__dirname, 'fixtures', 'providers');
+
+function mitRecord() {
+    const record = JSON.parse(fs.readFileSync(path.join(FIXTURES, 'mit-learn-course.json'), 'utf-8'));
+    assert.strictEqual(record.platform.code, 'ocw', 'the recorded MIT record is an OCW course');
+    return { url: record.url, status: 'fetched', record };
+}
+
+function openlearnRecord() {
+    const page = JSON.parse(fs.readFileSync(path.join(FIXTURES, 'openlearn-courses.json'), 'utf-8'));
+    const bindings = page.results.bindings;
+    assert.ok(bindings.length, 'the recorded SPARQL result holds rows');
+    const value = (row, name) => (row[name] && row[name].value ? row[name].value : '');
+    const first = bindings[0];
+    const record = {
+        uri: value(first, 's'),
+        title: value(first, 'title'),
+        description: value(first, 'description'),
+        locator: value(first, 'locator'),
+        image: value(first, 'image'),
+        primary: value(first, 'primary'),
+        secondary: bindings.filter((row) => value(row, 's') === value(first, 's')).map((row) => value(row, 'secondary')).filter(Boolean),
+    };
+    return { url: record.locator, status: 'fetched', record };
+}
+
+test('mit-learn: one recorded API record becomes one row the catalogue can print', () => {
+    const row = mitLearn.transform(mitRecord(), { providerRecord: { country: 'United States', region: 'North America' } });
+    assert.ok(row.title.length > 3, row.title);
+    assert.strictEqual(row.provider, 'Massachusetts Institute of Technology');
+    assert.strictEqual(row.platform, 'MIT OpenCourseWare');
+    assert.match(row.enrollmentUrl, /^https:\/\/ocw\.mit\.edu\/courses\/.+\/$/);
+    assert.strictEqual(row.region, 'United States');
+    assert.ok(row.description.length > 80, `description: ${row.description.slice(0, 60)}`);
+    assert.match(row.source_url, /^https:\/\/api\.learn\.mit\.edu\/api\/v1\/courses\/\d+\/$/);
+    assert.ok(Array.isArray(row.topics) && row.topics.length > 0, 'topics come from ocw_topics');
+    assert.strictEqual(row.isFree, true, 'the API states free: true on OCW records');
+});
+
+test('mit-learn: the row carries the licence and the platform attribution', () => {
+    const row = mitLearn.transform(mitRecord());
+    assert.strictEqual(row.license, 'CC BY-NC-SA 4.0');
+    assert.strictEqual(row.licenseUrl, 'https://creativecommons.org/licenses/by-nc-sa/4.0/');
+    assert.strictEqual(row.licenseSource, 'https://ocw.mit.edu/terms/');
+    assert.strictEqual(row.platform, 'MIT OpenCourseWare');
+});
+
+test('mit-learn: the description is plain text at the boundary', () => {
+    const row = mitLearn.transform(mitRecord());
+    assert.ok(!/[<>]/.test(row.description), 'no tag survives into the stored description');
+    assert.ok(!/&[a-z]+;|&#\d+;/i.test(row.description), 'no entity survives into the stored description');
+    assert.strictEqual(row.description, row.description.trim());
+});
+
+test('mit-learn: a field the record does not state stays empty', () => {
+    const row = mitLearn.transform(mitRecord());
+    assert.deepStrictEqual(inventedFields(row), []);
+    for (const field of ['rating', 'reviewsCount', 'startDate', 'endDate', 'enrolledCount', 'verifiedAt', 'duration']) {
+        assert.ok(!row[field], `${field} must stay empty, got ${JSON.stringify(row[field])}`);
+    }
+    assert.deepStrictEqual(row.skills, []);
+});
+
+test('mit-learn: the row passes the provider required-field gate', () => {
+    const row = mitLearn.transform(mitRecord());
+    assert.deepStrictEqual(validateRecord(row, mitLearn.requiredFields), { ok: true, missing: [] });
+});
+
+test('mit-learn: a record with no description is rejected, not filled in', () => {
+    const raw = mitRecord();
+    raw.record = Object.assign({}, raw.record, { description: null, full_description: null });
+    const row = mitLearn.transform(raw);
+    const check = validateRecord(row, mitLearn.requiredFields);
+    assert.strictEqual(check.ok, false);
+    assert.deepStrictEqual(check.missing, ['description']);
+});
+
+test('mit-learn: the existing id is kept when the course is already in the catalogue', () => {
+    const raw = mitRecord();
+    const existingByUrl = new Map([[mitLearn.parse.canonicalUrl(raw.url), { id: 'course-massachusetts-institute--abc123', track: 'science' }]]);
+    const row = mitLearn.transform(raw, { existingByUrl });
+    assert.strictEqual(row.id, 'course-massachusetts-institute--abc123');
+});
+
+test('openlearn: one recorded SPARQL row becomes a row with no licence claim', () => {
+    const row = openlearn.transform(openlearnRecord(), { providerRecord: { country: 'United Kingdom' } });
+    assert.ok(row.title.length > 3, row.title);
+    assert.strictEqual(row.provider, 'The Open University');
+    assert.strictEqual(row.platform, 'OpenLearn');
+    assert.match(row.enrollmentUrl, /^https:\/\/www\.open\.edu\/openlearn\//);
+    assert.match(row.source_url, /^http:\/\/data\.open\.ac\.uk\/openlearn\//);
+    assert.strictEqual(row.region, 'United Kingdom');
+    assert.ok(row.description.length > 40, row.description.slice(0, 60));
+    assert.ok(!/&nbsp;|&amp;/.test(row.description), 'entities are decoded');
+    assert.ok(!row.license, 'the RDF states no licence on a course resource, so the row claims none');
+    assert.match(row.licenseBasis, /CC BY-NC-SA/);
+    assert.strictEqual(row.licenseBasisUrl, 'https://www.open.edu/openlearn/about-openlearn/terms-and-conditions');
+});
+
+test('openlearn: built and tested, but not enabled in the registry', () => {
+    assert.ok(!registry.some((provider) => provider.name === 'openlearn'), 'openlearn is not an enabled provider');
+    assert.ok(registry.disabled.some((provider) => provider.name === 'openlearn'), 'openlearn sits in the disabled list');
+    assert.strictEqual(registry.byName('openlearn').name, 'openlearn');
+});
+
+test('orchestrator: one provider failing does not stop the next one', async () => {
+    const broken = {
+        name: 'broken',
+        platform: 'Broken',
+        requiredFields: ['id'],
+        discover: async () => { throw new Error('endpoint said no'); },
+        read: async () => [],
+        transform: () => ({}),
+        spec: () => ({ produces: [] }),
+    };
+    const good = {
+        name: 'good',
+        platform: 'Good',
+        requiredFields: ['id', 'title'],
+        discover: async () => ['a'],
+        read: async () => [{ url: 'a', status: 'fetched', html: 'x' }],
+        transform: () => ({ id: 'a', title: 'A course', enrollmentUrl: 'https://example.test/a' }),
+        spec: () => ({ produces: ['title', 'enrollmentUrl'] }),
+    };
+    const summary = await runProviders({ providers: [broken, good], catalogue: [], dryRun: true, persist: false });
+    assert.strictEqual(summary.providers.length, 2);
+    assert.strictEqual(summary.providers[0].status, 'failed');
+    assert.match(summary.providers[0].error, /endpoint said no/);
+    assert.strictEqual(summary.providers[1].status, 'ok');
+    assert.strictEqual(summary.providers[1].accepted, 1);
+    assert.strictEqual(summary.catalogue.after, 1);
+});
+
+test('orchestrator: a retry is counted on the provider it happened to', async () => {
+    let calls = 0;
+    const flaky = {
+        name: 'flaky',
+        platform: 'Flaky',
+        requiredFields: ['id'],
+        discover: async () => ['a', 'b'],
+        read: async (options) => {
+            calls += 1;
+            if (calls === 1) options.onRetry(1, new Error('HTTP 503'));
+            return [
+                { url: 'a', status: 'fetched', html: 'x' },
+                { url: 'b', status: 'error', error: 'HTTP 404' },
+            ];
+        },
+        transform: () => ({ id: 'a', title: 'A', enrollmentUrl: 'https://example.test/a' }),
+        spec: () => ({ produces: ['title', 'enrollmentUrl'] }),
+    };
+    const summary = await runProviders({ providers: [flaky], catalogue: [], dryRun: true, persist: false });
+    const report = summary.providers[0];
+    assert.strictEqual(report.retries, 1);
+    assert.strictEqual(report.fetched, 1);
+    assert.strictEqual(report.errors, 1);
+    assert.ok(report.reasons['http: HTTP 404'], JSON.stringify(report.reasons));
+    assert.match(reportLine(report), /\[flaky\] ok · fetched 1 · accepted 1 · rejected 0/);
+});
+
+test('orchestrator: a record that fails validation is counted and dropped', async () => {
+    const halfEmpty = {
+        name: 'half-empty',
+        platform: 'Half',
+        requiredFields: ['id', 'title', 'description'],
+        discover: async () => ['a', 'b'],
+        read: async () => [
+            { url: 'a', status: 'fetched', html: 'x' },
+            { url: 'b', status: 'fetched', html: 'y' },
+        ],
+        transform: (item) => (item.url === 'a'
+            ? { id: 'a', title: 'A', description: 'a real description', enrollmentUrl: 'https://example.test/a' }
+            : { id: 'b', title: 'B', description: '', enrollmentUrl: 'https://example.test/b' }),
+        spec: () => ({ produces: ['title', 'description', 'enrollmentUrl'] }),
+    };
+    const summary = await runProviders({ providers: [halfEmpty], catalogue: [], dryRun: true, persist: false });
+    const report = summary.providers[0];
+    assert.strictEqual(report.accepted, 1);
+    assert.strictEqual(report.rejected, 1);
+    assert.ok(report.reasons['missing description'], JSON.stringify(report.reasons));
+    assert.strictEqual(summary.catalogue.after, 1);
+});
+
+test('orchestrator: a merge keeps the labels the provider does not produce', () => {
+    const catalogue = [{
+        id: 'course-1',
+        enrollmentUrl: 'https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/',
+        title: 'Old title',
+        track: 'science',
+        faculty: 'science',
+        description: '',
+    }];
+    const incoming = [{
+        id: 'course-1',
+        enrollmentUrl: 'https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/',
+        title: 'Linear Algebra',
+        description: 'Read from the API.',
+    }];
+    const result = mergeRows(catalogue, incoming, ['title', 'description']);
+    assert.strictEqual(result.updated, 1);
+    assert.strictEqual(result.rows[0].title, 'Linear Algebra');
+    assert.strictEqual(result.rows[0].description, 'Read from the API.');
+    assert.strictEqual(result.rows[0].track, 'science');
+    assert.strictEqual(result.rows[0].faculty, 'science');
+});
+
+test('orchestrator: a new course is added, never a duplicate of one already held', () => {
+    const catalogue = [{ id: 'course-1', enrollmentUrl: 'https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/', title: 'Linear Algebra' }];
+    const incoming = [
+        { id: 'course-1', enrollmentUrl: 'https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/', title: 'Linear Algebra' },
+        { id: 'course-2', enrollmentUrl: 'https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/', title: 'Classical Mechanics' },
+    ];
+    const result = mergeRows(catalogue, incoming, ['title']);
+    assert.strictEqual(result.rows.length, 2);
+    assert.strictEqual(result.added, 1);
+    assert.strictEqual(result.updated, 1);
+});
+
+test('excerpt and shard: the card excerpt says where the rest lives', () => {
+    const long = 'x'.repeat(400);
+    const excerpt = excerptOf(long);
+    assert.strictEqual(excerpt.length, 301);
+    assert.ok(excerpt.endsWith('\u2026'));
+    assert.strictEqual(excerptOf('short text'), 'short text');
+    const shard = shardNameOf('coursera-abc');
+    assert.match(shard, /^[0-9a-f]{2}$/);
+    assert.strictEqual(shardNameOf('coursera-abc'), shard, 'the shard name is stable across runs');
+});
+
+test('plainText: tags stripped, entities decoded, markdown markers removed', () => {
+    assert.strictEqual(plainText('<p>Tom &amp; Jerry</p>'), 'Tom & Jerry');
+    assert.strictEqual(plainText('_6.0001 Intro_ to Python'), '6.0001 Intro to Python');
+    assert.strictEqual(plainText('a  b\n c'), 'a b c');
+    assert.strictEqual(plainText('&lt;b&gt;not a tag&lt;/b&gt;'), '<b>not a tag</b>');
+    assert.strictEqual(plainText('Watch <A HREF="https://example.test/x"/>this lab'), 'Watch this lab');
+    assert.strictEqual(plainText('It seeks to:\n* Motivate the model\n* Explain the method'), 'It seeks to: Motivate the model Explain the method');
+    assert.strictEqual(plainText('Read the [syllabus](https://example.test/s) first'), 'Read the syllabus first');
+    assert.strictEqual(plainText('&nbsp; This free course, Introduction'), 'This free course, Introduction');
+});
+
+test('every enabled provider declares its terms, required fields and the four verbs', () => {
+    assert.ok(registry.length >= 1);
+    for (const provider of registry) {
+        assert.ok(provider.name, 'a provider has a name');
+        assert.ok(provider.terms && provider.terms.reuse, `${provider.name} declares what its terms allow`);
+        assert.ok(provider.terms.source && /^https:\/\//.test(provider.terms.source), `${provider.name} cites its terms source`);
+        assert.ok(Array.isArray(provider.requiredFields) && provider.requiredFields.length, `${provider.name} declares required fields`);
+        for (const method of ['spec', 'discover', 'read', 'transform']) {
+            assert.strictEqual(typeof provider[method], 'function', `${provider.name} implements ${method}()`);
+        }
+    }
+});
