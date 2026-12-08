@@ -298,7 +298,9 @@
       measure();
       setTip(btn);
       clearTimeout(dock._tipTimer);
-      dock._tipTimer = setTimeout(function () { setTip(null); }, 1800);
+      // the tap navigates, and the navigation would otherwise wipe the name it just chose
+      dock._tapHold = Date.now();
+      dock._tipTimer = setTimeout(function () { setTip(null); dock._tapHold = 0; }, 1800);
     }, { passive: true });
 
     /* keyboard: the focused icon is the one being named */
@@ -311,11 +313,16 @@
     });
 
     dock.addEventListener('mouseleave', reset);
-    dock.addEventListener('pointerleave', reset);
+    dock.addEventListener('pointerleave', function (e) {
+      if (e && e.pointerType === 'touch') return;   // a lifted finger is not a pointer leaving
+      reset();
+    });
     window.addEventListener('blur', reset);
     window.addEventListener('scroll', reset, { passive: true });
-    window.addEventListener('popstate', reset);
-    window.addEventListener('hashchange', reset);
+    // the navigation a tap starts must not clear the name the tap just asked for
+    var tapHold = function () { return dock._tapHold && Date.now() - dock._tapHold < 1600; };
+    window.addEventListener('popstate', function () { if (!tapHold()) reset(); });
+    window.addEventListener('hashchange', function () { if (!tapHold()) reset(); });
     window.addEventListener('resize', function () { rest = []; });
     // the rail is re-rendered and pruned by permissions: forget the old boxes
     if (window.MutationObserver) {
