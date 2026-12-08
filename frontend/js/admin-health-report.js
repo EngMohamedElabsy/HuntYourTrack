@@ -1,0 +1,190 @@
+/* System health, measured by the server.
+ *
+ * GET {base}/health/report  -> every component with the value its probe measured,
+ *                              the time it measured it, and the error when it could not.
+ *
+ * Nothing on this block is typed in, defaulted or cached: if the endpoint does not
+ * answer, the block says that and shows no numbers at all. A component that is down
+ * shows the error the probe produced, not a zero.
+ */
+(function () {
+  'use strict';
+
+  var cfg = window.HYT_API_CONFIG || {};
+  var ROOT = null;
+  var STAMP = null;
+  var timer = null;
+  var REFRESH_MS = 15000;
+
+  var LABELS = {
+    pid: 'pid',
+    node: 'node',
+    uptimeSeconds: 'uptime',
+    startedAt: 'started',
+    memoryRssMb: 'rss',
+    loadAverage1m: 'load 1m',
+    probe: 'probe',
+    ping: 'ping',
+    version: 'version',
+    database: 'database',
+    tables: 'tables',
+    liveCourses: 'live courses',
+    collections: 'collections',
+    courseDocuments: 'course documents',
+    loadRunsRecorded: 'load runs',
+    lastLoadId: 'last load',
+    lastLoadAt: 'loaded at',
+    lastLoadSource: 'source',
+    rowsWritten: 'rows written',
+    connectorRunsRecorded: 'connector runs',
+    lastConnectorRunAt: 'last connector run',
+    total: 'connectors',
+    enabled: 'enabled',
+    boardsWithoutProvider: 'board-only rows',
+    lastCheckedAt: 'last checked',
+    byType: 'by type',
+    runId: 'run',
+    recordsChecked: 'records checked',
+    ok: 'ok',
+    mismatch: 'mismatch',
+    missing: 'missing',
+    errors: 'errors',
+    runStatus: 'run status',
+    recordsInRun: 'records in run',
+    note: 'note',
+    runsRecorded: 'runs recorded',
+  };
+
+  function base() { return cfg.baseUrl ? String(cfg.baseUrl).replace(/\/+$/, '') : ''; }
+
+  function esc(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function whenText(iso) {
+    if (!iso) return 'never';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    var stamp = d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    var mins = Math.round((Date.now() - d.getTime()) / 60000);
+    var rel;
+    if (mins < 1) rel = 'just now';
+    else if (mins < 60) rel = mins + (mins === 1 ? ' minute ago' : ' minutes ago');
+    else if (mins < 1440) { var h = Math.round(mins / 60); rel = h + (h === 1 ? ' hour ago' : ' hours ago'); }
+    else { var days = Math.round(mins / 1440); rel = days + (days === 1 ? ' day ago' : ' days ago'); }
+    return stamp + ' · ' + rel;
+  }
+
+  function valueText(v, key) {
+    if (key === 'uptimeSeconds' && typeof v === 'number') {
+      var m = Math.floor(v / 60), sec = v % 60;
+      return m ? m + 'm ' + sec + 's' : sec + 's';
+    }
+    if (v === null || v === undefined) return '—';
+    if (typeof v === 'number') return Number(v).toLocaleString();
+    if (typeof v === 'boolean') return v ? 'yes' : 'no';
+    if (Array.isArray(v)) return v.length ? v.map(valueText).join(', ') : '—';
+    if (typeof v === 'object') {
+      var parts = Object.keys(v).map(function (k) { return k + ' ' + valueText(v[k]); });
+      return parts.length ? parts.join(', ') : '—';
+    }
+    if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v)) return whenText(v);
+    return String(v);
+  }
+
+  function measuresHtml(measures) {
+    if (!measures) return '';
+    var rows = [];
+    Object.keys(measures)
+      .filter(function (k) { return measures[k] !== null && measures[k] !== undefined && k !== 'counts'; })
+      .forEach(function (k) {
+        var label = LABELS[k] || k;
+        var v = measures[k];
+        if (v && typeof v === 'object' && !Array.isArray(v)) {
+          Object.keys(v).forEach(function (sub) {
+            rows.push('<div class="hyt-health-m"><span>' + esc(label) + ' · ' + esc(sub) + '</span><b>' + esc(valueText(v[sub])) + '</b></div>');
+          });
+        } else {
+          rows.push('<div class="hyt-health-m"><span>' + esc(label) + '</span><b>' + esc(valueText(v, k)) + '</b></div>');
+        }
+      });
+    return rows.length ? '<div class="hyt-health-measures">' + rows.join('') + '</div>' : '';
+  }
+
+  function card(c) {
+    var tone = c.status === 'down' ? 'is-down' : (c.status === 'stale' ? 'is-stale' : (c.status === 'none' ? 'is-none' : 'is-up'));
+    var err = c.error ? '<div class="hyt-health-error">' + esc(c.error) + '</div>' : '';
+    var note = c.note ? '<div class="hyt-health-note">' + esc(c.note) + '</div>' : '';
+    return '<div class="hyt-health-card ' + tone + '">'
+      + '<div class="hyt-health-card-head"><span class="hyt-health-dot"></span>'
+      + '<span class="hyt-health-label">' + esc(c.label || c.key) + '</span>'
+      + '<span class="hyt-health-state">' + esc(c.status) + '</span></div>'
+      + measuresHtml(c.measures)
+      + err + note
+      + '<div class="hyt-health-time">measured ' + esc(whenText(c.measuredAt))
+      + (typeof c.latencyMs === 'number' ? ' · ' + c.latencyMs + ' ms' : '') + '</div>'
+      + '</div>';
+  }
+
+  function paint(report) {
+    if (!ROOT) return;
+    var overall = report.status === 'ok' ? 'is-up' : (report.status === 'down' ? 'is-down' : 'is-stale');
+    var head = '<div class="hyt-health-head ' + overall + '">'
+      + '<div class="hyt-health-overall"><span class="hyt-health-dot"></span><b>' + esc(report.status) + '</b>'
+      + '<span class="hyt-health-sub">measured ' + esc(whenText(report.generatedAt)) + ' · the whole report took ' + esc(report.latencyMs) + ' ms</span></div>'
+      + '<div class="hyt-health-source">every figure below came from a probe run for this read; a stale run is marked stale after ' + esc(report.staleAfterHours) + ' h</div>'
+      + '</div>';
+    ROOT.innerHTML = head + '<div class="hyt-health-grid">' + (report.components || []).map(card).join('') + '</div>';
+    if (STAMP) STAMP.textContent = 'read at ' + new Date().toLocaleTimeString();
+  }
+
+  function fail(err) {
+    if (!ROOT) return;
+    ROOT.innerHTML = '<div class="hyt-sync-msg is-fail">The server did not answer this health read: '
+      + esc(err && err.message ? err.message : String(err))
+      + '. Nothing below is measured, so no figure is shown.</div>';
+    if (STAMP) STAMP.textContent = 'read failed at ' + new Date().toLocaleTimeString();
+  }
+
+  function refresh() {
+    if (!ROOT) ROOT = document.getElementById('admin-system-health');
+    if (!ROOT) return Promise.resolve();
+    ROOT.setAttribute('aria-busy', 'true');
+    return fetch(base() + '/health/report', { cache: 'no-store', headers: { Accept: 'application/json' } })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status + ' from ' + (base() || 'this origin') + '/health/report');
+        return res.json();
+      })
+      .then(function (report) {
+        if (!report || !Array.isArray(report.components)) throw new Error('the report carried no components');
+        paint(report);
+      })
+      .catch(fail)
+      .finally(function () { ROOT.removeAttribute('aria-busy'); });
+  }
+
+  function start() {
+    ROOT = document.getElementById('admin-system-health');
+    STAMP = document.getElementById('admin-health-read');
+    var btn = document.getElementById('admin-health-refresh');
+    if (btn && !btn.dataset.bound) {
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', function () { refresh(); });
+    }
+    refresh();
+    if (timer) clearInterval(timer);
+    timer = setInterval(function () {
+      if (document.hidden) return;
+      refresh();
+    }, REFRESH_MS);
+  }
+
+  window.HYT_HEALTH_REPORT = { refresh: refresh, start: start, stop: function () { if (timer) clearInterval(timer); timer = null; } };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
