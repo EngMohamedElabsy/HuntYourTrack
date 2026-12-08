@@ -27,6 +27,9 @@ jobs:
       - name: Run Multi-Provider Ingestion Pipeline
         run: node scripts/ingestion/reverse-api-ingestion.js --max-pages=20
 
+      - name: Verify data counts before committing
+        run: node scripts/ci/verify-data-counts.js
+
       - name: Commit Updated Catalog Data
         run: |
           if [ -n "$(git status --porcelain database/nosql frontend/data frontend/assets/logos)" ]; then

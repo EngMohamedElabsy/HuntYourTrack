@@ -22,6 +22,32 @@ const CATALOG_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'courses-catalog.j
 const FRONTEND_CATALOG_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'courses-catalog.json');
 const OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'opportunities.json');
 const FRONTEND_OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'opportunities.json');
+
+// A nightly fetch is not the catalogue. This pipeline used to write only what it managed to fetch in
+// that run straight over the committed files, so a thin night replaced 8,805 courses with the 1,976 it
+// got through twenty pages, and a provider answering 503 dropped its internships. The files are now a
+// union: a record fetched today replaces the same record from yesterday, and a record we did not fetch
+// today is kept, never dropped. scripts/ci/verify-data-counts.js checks the result against counts.json.
+function readJsonArray(file) {
+    try {
+        const parsed = JSON.parse(fs.readFileSync(file, 'utf-8'));
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (err) {
+        return [];
+    }
+}
+
+function mergeRecords(existing, incoming, keyOf) {
+    const out = existing.slice();
+    const index = new Map();
+    out.forEach((record, i) => { const key = keyOf(record); if (key) index.set(key, i); });
+    for (const record of incoming) {
+        const key = keyOf(record);
+        if (key && index.has(key)) out[index.get(key)] = record;
+        else { if (key) index.set(key, out.length); out.push(record); }
+    }
+    return out;
+}
 const LOGOS_DIR = path.join(ROOT_DIR, 'frontend', 'assets', 'logos');
 const PROVIDERS_REGISTRY_FILE = path.join(ROOT_DIR, 'database', 'registry', 'providers', 'providers.json');
 const TRACKS_HIERARCHY_FILE = path.join(ROOT_DIR, 'database', 'registry', 'tracks', 'tracks-hierarchy.json');
@@ -1280,8 +1306,11 @@ async function verifyAndPruneOpportunities() {
 
     fs.mkdirSync(path.dirname(FRONTEND_OPPORTUNITIES_FILE), { recursive: true });
     if (verified.length > 0) {
-        fs.writeFileSync(OPPORTUNITIES_FILE, JSON.stringify(verified, null, 2) + '\n', 'utf-8');
-        fs.writeFileSync(FRONTEND_OPPORTUNITIES_FILE, JSON.stringify(verified, null, 2) + '\n', 'utf-8');
+        const keptOpportunities = mergeRecords(readJsonArray(OPPORTUNITIES_FILE), verified, (o) => o.applyUrl || o.id);
+        const serializedOpps = JSON.stringify(keptOpportunities, null, 2) + '\n';
+        fs.writeFileSync(OPPORTUNITIES_FILE, serializedOpps, 'utf-8');
+        fs.writeFileSync(FRONTEND_OPPORTUNITIES_FILE, serializedOpps, 'utf-8');
+        console.log(`[Opportunities] ${verified.length} verified this run, ${keptOpportunities.length} in the catalogue after merge.`);
     }
 
     const db = await getMongoDb();
@@ -1412,10 +1441,11 @@ async function runIngestionPipeline(options = {}) {
 
     if (merged.length > 0) {
         fs.mkdirSync(path.dirname(FRONTEND_CATALOG_FILE), { recursive: true });
-        const serialized = JSON.stringify(merged, null, 2) + '\n';
+        const keptCourses = mergeRecords(readJsonArray(CATALOG_FILE), merged, (c) => c.enrollmentUrl || c.id);
+        const serialized = JSON.stringify(keptCourses, null, 2) + '\n';
         fs.writeFileSync(CATALOG_FILE, serialized, 'utf-8');
         fs.writeFileSync(FRONTEND_CATALOG_FILE, serialized, 'utf-8');
-        console.log(`[Catalog] Saved ${merged.length} verified real courses to database/nosql/ and frontend/data/.`);
+        console.log(`[Catalog] ${merged.length} fetched this run, ${keptCourses.length} in the catalogue after merge.`);
     } else {
         console.warn('[Catalog] No new courses fetched (offline?); preserving existing verified catalog.');
     }
