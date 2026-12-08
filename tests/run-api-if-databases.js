@@ -1,0 +1,45 @@
+'use strict';
+/**
+ * tests/opportunities-db.test.js needs MySQL and MongoDB. `npm test` has to stay green on a
+ * machine that has neither, so this runner checks both ports first: when they
+ * answer it runs the suite, and when they do not it says so in one line instead of
+ * failing a build for a missing service.
+ */
+const net = require('node:net');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+function portOf(uri, fallback) {
+  const match = String(uri || '').match(/:(\d+)/);
+  return match ? Number(match[1]) : fallback;
+}
+
+const targets = [
+  { name: 'MySQL', host: process.env.MYSQL_HOST || '127.0.0.1', port: Number(process.env.MYSQL_PORT || 3306) },
+  { name: 'MongoDB', host: '127.0.0.1', port: portOf(process.env.MONGO_URI, 27017) },
+];
+
+function reachable({ host, port }) {
+  return new Promise((resolve) => {
+    const socket = net.connect({ host, port });
+    const finish = (ok) => { socket.destroy(); resolve(ok); };
+    socket.setTimeout(1500);
+    socket.once('connect', () => finish(true));
+    socket.once('timeout', () => finish(false));
+    socket.once('error', () => finish(false));
+  });
+}
+
+(async () => {
+  const missing = [];
+  for (const target of targets) {
+    if (!(await reachable(target))) missing.push(`${target.name} on ${target.host}:${target.port}`);
+  }
+  if (missing.length) {
+    console.log(`[api tests] skipped: ${missing.join(', ')} not reachable. Start the databases and run npm test again for the database-backed suite.`);
+    return;
+  }
+  const suites = ['opportunities-db.test.js', 'api-flows-db.test.js'].map((file) => path.join(__dirname, file));
+  const result = spawnSync(process.execPath, ['--test', '--test-force-exit', ...suites], { stdio: 'inherit' });
+  process.exit(result.status === null ? 1 : result.status);
+})();

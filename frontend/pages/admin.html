@@ -5,6 +5,7 @@
     <script src="../js/api-config.js"></script>
     <script src="../js/api-data.js"></script>
     <script src="../js/api.js"></script>
+    <script src="../js/server-mode.js"></script>
     <script src="../js/guard.js" data-allowed-roles="admin"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1785,13 +1786,40 @@
             const finish = (who) => {
                 const done = window.HYT_APPROVALS && window.HYT_APPROVALS.decide(postId, action, who || 'Admin');
                 if (!done) return;
-                renderAdminApprovals();
+                // With the server on this is a promise: the row only changes once the
+                // decision is recorded there.
+                Promise.resolve(done).then(() => renderAdminApprovals()).catch((err) => {
+                    const box = document.getElementById('admin-approvals-queue');
+                    const note = document.createElement('p');
+                    note.className = 'text-muted';
+                    note.style.cssText = 'margin:0 0 .6rem;color:#dc2626;';
+                    note.textContent = 'The server did not record that decision: ' + String((err && err.message) || err);
+                    if (box) box.insertBefore(note, box.firstChild);
+                });
             };
             if (window.HYT_API && window.HYT_API.me) {
                 window.HYT_API.me().then((me) => finish((me && me.name) || 'Admin')).catch(() => finish('Admin'));
             } else {
                 finish('Admin');
             }
+        }
+
+        // Server mode: the queue lives on the server, so read it once and redraw the
+        // panels that show it. With the server off this block does nothing.
+        if (window.HYT_APPROVALS && window.HYT_APPROVALS.serverMode && window.HYT_APPROVALS.serverMode()) {
+            document.addEventListener('hyt:approvalsSynced', () => {
+                try { renderAdminApprovals(); } catch (e) { /* section not on screen yet */ }
+                try { renderAdminEmployees(); } catch (e) { /* section not on screen yet */ }
+            });
+            window.HYT_APPROVALS.sync().catch((err) => {
+                const box = document.getElementById('admin-approvals-queue');
+                if (!box) return;
+                const note = document.createElement('p');
+                note.className = 'text-muted';
+                note.style.cssText = 'margin:0 0 .6rem;color:#dc2626;';
+                note.textContent = 'The approval queue did not load from the server: ' + String((err && err.message) || err);
+                box.insertBefore(note, box.firstChild);
+            });
         }
 
         function renderAdminReports() {

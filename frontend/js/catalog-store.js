@@ -590,6 +590,22 @@
                 safeWriteJson('hyt_saved_bookmarks', favs.opportunities);
             }
             window.dispatchEvent(new CustomEvent('hyt:favoritesChanged', { detail: { type, id, added, favs } }));
+            // Server mode: the same save is recorded on the account, so it follows the
+            // student to another device and the saved grid can be read back from it.
+            if (window.HYT_SERVER && window.HYT_SERVER.on()) {
+                const itemType = isOpp ? 'internship' : 'course';
+                const call = added
+                    ? window.HYT_SERVER.saves.add(itemType, id)
+                    : window.HYT_SERVER.saves.list().then((rows) => {
+                        const row = rows.find((r) => String(r.course_external || r.internship_external || r.job_external || r.id) === String(id));
+                        return row ? window.HYT_SERVER.saves.remove(row.id) : null;
+                    });
+                call.catch((err) => {
+                    window.dispatchEvent(new CustomEvent('hyt:serverSaveFailed', {
+                        detail: { type: itemType, id: id, added: added, message: String((err && err.message) || err) }
+                    }));
+                });
+            }
             return added;
         },
 

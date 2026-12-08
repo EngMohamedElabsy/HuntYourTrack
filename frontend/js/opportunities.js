@@ -287,6 +287,18 @@ class OpportunitiesManager {
             }
         } catch (e) {}
 
+        // Server mode: postings an employer submitted and an admin approved live only
+        // on the server, so they are read from it and added to the same list.
+        if (window.HYT_SERVER && window.HYT_SERVER.on()) {
+            try {
+                const rows = await window.HYT_SERVER.opportunities.list();
+                (rows || []).forEach((row) => {
+                    if (!row || row.source !== "employer") return;
+                    if (!incoming.some((o) => String(o.id) === String(row.id))) incoming.push(row);
+                });
+            } catch (e) { /* the shipped list stays as it is */ }
+        }
+
         if (incoming.length === 0 && window.HYT_API && typeof window.HYT_API.getOpportunities === "function") {
             try {
                 const list = await window.HYT_API.getOpportunities();

@@ -3,6 +3,7 @@
  * Internships, jobs and applications. All of it lives in MySQL.
  */
 const express = require('express');
+const postingsLib = require('../lib/postings');
 const { queryAll, one } = require('../db/mysql');
 const { asyncHandler, pagination, paged, likeTerm, ApiError } = require('../lib/http');
 const { internshipOut, jobOut } = require('../lib/shapes');
@@ -48,7 +49,17 @@ router.get('/internships', asyncHandler(async (req, res) => {
     params
   );
   const skills = await skillsMap('internship_skills', 'internship_id', rows.map((r) => r.id));
-  res.json(paged(rows.map((r) => internshipOut(r, skills.get(r.id) || [])), countRow.total, page, limit, 'opportunities'));
+  // Approved employer postings (database/sql/core/010_employer_postings.sql) join the
+  // same list, so a posting an admin approved is reachable from the one read path the
+  // page uses. A database that has not run that migration contributes nothing.
+  let extra = [];
+  try {
+    const approved = await queryAll("SELECT * FROM employer_postings WHERE status IN ('approved_permanent','approved_once') ORDER BY decided_at DESC");
+    extra = approved.map(postingsLib.toOpportunity);
+  } catch (err) {
+    extra = [];
+  }
+  res.json(paged(rows.map((r) => internshipOut(r, skills.get(r.id) || [])).concat(extra), countRow.total + extra.length, page, limit, 'opportunities'));
 }));
 
 router.get('/internships/:id', asyncHandler(async (req, res) => {
