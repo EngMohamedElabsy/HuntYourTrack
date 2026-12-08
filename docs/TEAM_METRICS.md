@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-08 13:35:07 UTC`
+**Generated At:** `2026-12-08 13:41:06 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -29,6 +29,7 @@ Sprint Completion Velocity: [█████████████████
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#260** | Provider strip: each row shows distinct marks only, no repeats in view, no end gap | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#257** | US99: No invented countdown, and buttons that say what they do | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#254** | US98: The provider band is two rows travelling opposite ways | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#251** | US97: Home course and internship rows move as one row | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -58,7 +59,6 @@ Sprint Completion Velocity: [█████████████████
 | **#192** | US-73: Sprint 14 — Clean Galaxy Drill-Down, Executive Admin/Users UI, Liquid Glass Dock Settings, Pagination/Sorting & Card Polish | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#190** | US-72: Sprint 13 — True Obsidian Galaxy, Unified Catalog+Providers & K8s Health, Executive Dashboard, Follow System & Notifications | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#188** | US-71: Sprint 12 — Smart Fuzzy Search, Master Registry, Obsidian Neural Track Galaxy, Admin Providers & Course Reports/Chat | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#185** | US-70: Hotfix — Topbar Search Styling & Results Bug, Auth Sync & Light-Mode Logo | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
