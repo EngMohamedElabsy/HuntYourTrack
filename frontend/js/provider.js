@@ -141,6 +141,9 @@
             }).catch(function () {});
           }
         }
+        // the internships block below the fold still has to resolve for a provider with no
+        // readable courses, otherwise its heading sits over an empty grid
+        renderProviderOpportunities(p, ids);
         return;
       }
 
