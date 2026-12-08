@@ -110,8 +110,8 @@ jobs:
           set -euo pipefail
           row="$(docker compose exec -T mysql sh -c \
             'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" -N -B "$MYSQL_DATABASE" -e \
-             "SELECT (SELECT COUNT(*) FROM jobs), (SELECT COUNT(*) FROM courses), (SELECT COUNT(*) FROM providers), (SELECT COUNT(*) FROM internships), (SELECT COUNT(*) FROM providers WHERE has_courses = 1), (SELECT COUNT(*) FROM provider_connectors), (SELECT COUNT(*) FROM provider_connectors WHERE board_ref IS NOT NULL), (SELECT COUNT(DISTINCT ats_name) FROM provider_connectors WHERE ats_name IS NOT NULL), (SELECT COUNT(*) FROM provider_connectors WHERE connector_type IN (\"platform-partner\",\"both\")), (SELECT COUNT(*) FROM provider_connectors WHERE connector_type IN (\"site-crawl\",\"both\"));"')"
-          echo "mysql (jobs courses providers internships with-courses connectors boards systems platform-partner own-course-pages): $row"
+             "SELECT (SELECT COUNT(*) FROM jobs), (SELECT COUNT(*) FROM courses), (SELECT COUNT(*) FROM providers), (SELECT COUNT(*) FROM internships), (SELECT COUNT(*) FROM providers WHERE has_courses = 1), (SELECT COUNT(*) FROM provider_connectors), (SELECT COUNT(*) FROM provider_connectors WHERE board_ref IS NOT NULL), (SELECT COUNT(DISTINCT ats_name) FROM provider_connectors WHERE ats_name IS NOT NULL), (SELECT COUNT(*) FROM provider_connectors WHERE connector_type IN (\"platform-partner\",\"both\")), (SELECT COUNT(*) FROM provider_connectors WHERE connector_type IN (\"site-crawl\",\"both\") OR also_reachable_via LIKE \"%site-crawl%\");"')"
+          echo "mysql (jobs courses providers internships with-courses connectors boards systems platform-partner providers-with-own-course-pages): $row"
           read -r jobs courses providers internships with_courses connectors boards systems platform_partner own_pages <<< "${row//$'\t'/ }"
           test "$jobs" -eq 512
           test "$courses" -eq 10243
@@ -123,8 +123,10 @@ jobs:
           test "$boards" -eq 56
           test "$systems" -eq 6
           test "$platform_partner" -eq 246
+          # a provider with its own course pages is a site-crawl row, or a row that also reaches
+          # one: 870 site-crawl plus 33 rows that reach a site and 1 board employer that does
           test "$own_pages" -eq 904
-          echo "mysql: 512 jobs, 10243 courses, 5304 providers, 309 internships, 5353 connectors, 56 boards over 6 systems, 246 platform-partner, 904 own pages"
+          echo "mysql: 512 jobs, 10243 courses, 5304 providers, 309 internships, 5353 connectors, 56 boards over 6 systems, 246 platform-partner, 904 providers with their own course pages"
 
       - name: The seeded counts in MongoDB
         run: |
