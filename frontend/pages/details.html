@@ -105,6 +105,7 @@
     <script src="../js/opportunities.js"></script>
     <script <script src="../js/logo-kind.js"></script>
     <script src="../js/catalog-store.js"></script>
+    <script src="../js/description-shards.js"></script>
     <script src="../js/messages.js"></script>
     <script>
         async function renderDetailsPage() {
@@ -263,7 +264,7 @@
                         </div>
 
                         <h1 style="font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 0 0 0.75rem;">${title}</h1>
-                        <p style="font-size: 1.02rem; color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.25rem;">
+                        <p data-desc-id="${item.id}" style="font-size: 1.02rem; color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.25rem;">
                             ${desc}
                         </p>
 
