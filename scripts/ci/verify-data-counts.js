@@ -642,3 +642,99 @@ if (collapses > 0) {
   process.exit(1);
 }
 console.log('data volumes hold against the floors and the last commit');
+
+/*
+ * A card whose description is the same as another card's description is not describing that
+ * course. The card prints the first 130 characters of the description (frontend/js/catalog-store.js),
+ * so that window is what a reader compares between two cards.
+ *
+ * Measured on the shipped data on 2026-12-08: 41 groups covering 222 rows. The two largest are a
+ * Coursera Coach announcement (78 rows) and the same announcement with an "Updated in May 2025"
+ * prefix (37 rows). The course's own text sits after the announcement, past the 130 characters the
+ * card shows, so those cards show no course content at all.
+ */
+const CARD_DESCRIPTION_CHARS = 130;
+const cardWindow = (row) => String((row && row.description) || '').replace(/\s+/g, ' ').trim().slice(0, CARD_DESCRIPTION_CHARS);
+const PLATFORM_BOILERPLATE = [
+  /features Coursera Coach!/i,
+  /This course now features Coursera Coach/i,
+];
+
+const catalogueRows = rowsOf('frontend/data/courses-catalog.json');
+const cardGroups = new Map();
+for (const row of catalogueRows) {
+  const key = cardWindow(row);
+  if (!key) continue;
+  if (!cardGroups.has(key)) cardGroups.set(key, []);
+  cardGroups.get(key).push(row);
+}
+const sharedCards = [...cardGroups.entries()]
+  .map(([text, rows]) => ({ text, rows, titles: new Set(rows.map((row) => row && row.title)) }))
+  .filter((group) => group.titles.size > 1)
+  .sort((a, b) => b.rows.length - a.rows.length);
+
+if (sharedCards.length) {
+  const involved = sharedCards.reduce((total, group) => total + group.rows.length, 0);
+  console.error(`SHARED-CARD-DESCRIPTION: ${sharedCards.length} description opening(s) are printed on ${involved} rows under more than one title. The card shows the first ${CARD_DESCRIPTION_CHARS} characters, so those cards say the same thing.`);
+  for (const group of sharedCards) {
+    const ids = group.rows.slice(0, 3).map((row) => row.id).join(', ');
+    console.error(`  x${group.rows.length} ${JSON.stringify(group.text.slice(0, 64))} -> ${ids}${group.rows.length > 3 ? ', ...' : ''}`);
+  }
+  console.error('');
+}
+
+const boilerplate = catalogueRows.filter((row) => PLATFORM_BOILERPLATE.some((rx) => rx.test(String(row.description || ''))));
+if (boilerplate.length) {
+  const providers = [...new Set(boilerplate.map((row) => row.provider).filter(Boolean))];
+  console.warn(`PLATFORM-BOILERPLATE: ${boilerplate.length} description(s) open with a platform announcement instead of course text (providers: ${providers.slice(0, 4).join(', ')}). It is the cause of the largest shared group above, reported here so the cause is named.`);
+}
+
+/*
+ * A description that names a different course's title is reported, not failed: a prerequisite
+ * sentence ("building on the SIR model"), a degree programme ("part of CU Boulder's Master of
+ * Science in Electrical Engineering degree") and a sibling course in a series all read the same
+ * way. On 2026-12-08 this printed 62 rows and every one read by hand was legitimate.
+ */
+const TITLE_SIGNATURE_CHARS = 25;
+const normaliseText = (value) => String(value || '')
+  .toLowerCase()
+  .replace(/&[a-z#0-9]+;/g, ' ')
+  .replace(/[^a-z0-9\u0600-\u06ff ]+/g, ' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+const titleSignatures = new Map();
+for (const row of catalogueRows) {
+  const signature = normaliseText(row.title);
+  if (signature.length >= TITLE_SIGNATURE_CHARS && !titleSignatures.has(signature)) titleSignatures.set(signature, row);
+}
+const mentions = [];
+for (const row of catalogueRows) {
+  const own = normaliseText(row.title);
+  const words = normaliseText(row.description).split(' ').filter(Boolean);
+  if (words.length < 3) continue;
+  let named = null;
+  for (let start = 0; start < words.length && !named; start += 1) {
+    let phrase = words[start];
+    for (let end = start + 1; end < Math.min(words.length, start + 30); end += 1) {
+      phrase += ' ' + words[end];
+      if (phrase.length > 220) break;
+      const other = titleSignatures.get(phrase);
+      if (other && phrase !== own && other.id !== row.id && !own.includes(phrase)) { named = other.title; break; }
+    }
+  }
+  if (named) mentions.push({ id: row.id, title: row.title, names: named });
+}
+if (mentions.length) {
+  console.warn(`FOREIGN-TITLE-MENTION: ${mentions.length} description(s) name another course title of ${TITLE_SIGNATURE_CHARS} characters or more. Reported, not failed; read them before treating any as wrong text.`);
+  for (const mention of mentions) {
+    console.warn(`  ${mention.id} ${JSON.stringify(mention.title)} names ${JSON.stringify(mention.names)}`);
+  }
+}
+
+if (sharedCards.length) {
+  console.error(`${sharedCards.length} card description(s) repeat another card. Fix the collector or the rows,`);
+  console.error('not this check: a card that repeats another card is showing text that belongs to a');
+  console.error('different course, or to no course at all.');
+  process.exit(1);
+}
+console.log('no card repeats another card description');
