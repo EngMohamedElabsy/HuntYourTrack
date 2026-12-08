@@ -899,8 +899,11 @@
         const isLanguageWord = (v) => !!v && LANGUAGE_WORDS.test(String(v).trim());
         const trackSource = [item.track, item.faculty, item.discipline].find((v) => v && !isLanguageWord(v));
         const trackLabel = trackSource ? window.hytLabelCase(trackSource) : '';
-        // no region on the record means no region chip: "Global" was a word we put there ourselves
-        const regionLabel = item.region || '';
+        // no region on the record means no region chip. "Global" is not a region a person can
+        // picture, so it is treated as no region whether we made it up or the source did.
+        const REGION_NON_ANSWERS = /^(global|worldwide|world|all|any|online)$/i;
+        const regionRaw = String(item.region || '').trim();
+        const regionLabel = REGION_NON_ANSWERS.test(regionRaw) ? '' : regionRaw;
         const langLabel = item.language || ''; // never guess the language: an empty chip is honest
         const skills = Array.isArray(item.skills) && item.skills.length > 0 ? item.skills.slice(0, 5) : (trackLabel ? [trackLabel] : []);
         const favIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
