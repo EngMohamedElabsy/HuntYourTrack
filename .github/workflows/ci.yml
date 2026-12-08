@@ -105,6 +105,21 @@ jobs:
         run: |
           npm test
 
+      # The five *.spec.ts files (guards, navigation, responsive, motion, security)
+      # were never executed: `npm test` runs node:test only. This step is the browser
+      # job the stage is named after.
+      - name: Run the Playwright browser suite
+        run: |
+          npx playwright test --reporter=line
+
+      - name: Keep the browser suite's artifacts when it fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7
+
   # Stage 4: Team Velocity & Sprint Deadline Monitor (Chained to 3)
   team-metrics:
     name: 📊 4. Team Velocity & Deadline Monitor

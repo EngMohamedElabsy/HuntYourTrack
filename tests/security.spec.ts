@@ -1,7 +1,9 @@
 import { test, expect } from '@playwright/test';
 
 test('no exposed debug accounts or hardcoded plaintext credentials', async ({ page }) => {
-  await page.goto('/auth.html');
+  // The auth portal is /pages/auth.html; '/auth.html' matched the 404 page, so the
+  // scan below inspected an error document instead of the login form.
+  await page.goto('/pages/auth.html');
   const html = await page.content();
 
   // Verify zero visible debug, bypass, or mock login buttons exist in the DOM
