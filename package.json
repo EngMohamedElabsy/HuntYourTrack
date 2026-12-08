@@ -33,7 +33,8 @@
     "self-test": "node scripts/self-test.js",
     "wait-for": "node scripts/wait-for.js",
     "report": "node scripts/ci/run-report.js",
-    "test:manual": "node --test tests/manual-postings.test.js"
+    "test:manual": "node --test tests/manual-postings.test.js",
+    "verify:records": "node scripts/verify/records.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
