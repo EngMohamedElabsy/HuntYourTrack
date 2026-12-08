@@ -423,6 +423,24 @@
   flex: 0 0 auto;
 }
 
+/* ── why a job posting is recommended, printed on the card ───────────────────
+   A job card has no ribbon slot: its cover and its flip would both be in the way, so the
+   mark and the reason share one line in the card body, under the head. */
+.hyt-fy-job-why {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.34rem;
+  margin: 0.1rem 0 0;
+  padding: 0.34rem 0.5rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+  font-size: 0.73rem;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.hyt-fy-job-why svg { flex: 0 0 auto; margin-top: 1px; color: var(--color-accent); }
+[data-theme="dark"] .hyt-fy-job-why { background: rgba(125, 211, 252, 0.13); }
+
 .hyt-fy-card {
   position: relative;
 }
