@@ -15,6 +15,7 @@ const mongo = require('../db/mongo');
 const { slugify, dateOnly } = require('../lib/shapes');
 const { text } = require('../lib/dataset-shapes');
 const { seedProviderConnectors, projectConnectorHealth } = require('./connectors');
+const { seedConnectorSources } = require('./connector-sources');
 
 /** ISO string -> the UTC wall clock a DATETIME(3) column stores, milliseconds kept */
 const dbStamp = (value) => (value ? new Date(value).toISOString().slice(0, 23).replace('T', ' ') : null);
@@ -538,7 +539,7 @@ async function seedDemoAccounts() {
 }
 
 async function mysqlCounts() {
-  const tables = ['app_users', 'app_sessions', 'providers', 'courses', 'course_skills', 'internships', 'internship_skills', 'jobs', 'job_skills', 'applications', 'follows', 'saved_items', 'message_threads', 'messages', 'reports', 'moderation_queue', 'admin_scopes', 'notifications', 'course_completions', 'provider_connectors', 'provider_connector_runs'];
+  const tables = ['app_users', 'app_sessions', 'providers', 'courses', 'course_skills', 'internships', 'internship_skills', 'jobs', 'job_skills', 'applications', 'follows', 'saved_items', 'message_threads', 'messages', 'reports', 'moderation_queue', 'admin_scopes', 'notifications', 'course_completions', 'provider_connectors', 'provider_connector_runs', 'connector_sources'];
   const out = {};
   for (const t of tables) {
     const row = await one(`SELECT COUNT(*) AS c FROM ${t}`);
@@ -573,6 +574,16 @@ async function main() {
       `site_reachable projected for ${projected.projected}`);
   } catch (err) {
     console.warn(`[seed] connector inventory skipped: ${err.code || err.message}`);
+  }
+  // The sources carry the terms we may show, built from each connector's own spec so a licence
+  // cannot drift from the code that states it. Like the inventory above, it is allowed to fail
+  // without stopping the seed.
+  try {
+    const sources = await seedConnectorSources();
+    console.log(`[seed] sources: ${sources.rows} row(s) with terms ` +
+      `(licensed ${sources.licensed}, unlicensed ${sources.unlicensed}, unknown ${sources.unknown})`);
+  } catch (err) {
+    console.warn(`[seed] source licences skipped: ${err.code || err.message}`);
   }
   const mongoStats = await seedMongo(courses.idMap, jobs.meta);
   console.log(`[seed] mongo course_details: ${mongoStats.counts.course_details}, localizations: ${mongoStats.counts.course_localizations}`);
