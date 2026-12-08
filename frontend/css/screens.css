@@ -2683,3 +2683,34 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 [data-theme="reef"] .skill-pill,
 [data-theme="nebula"] .skill-pill,
 [data-theme="ember"] .skill-pill { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.14); }
+
+/* one tab strip across the three catalogue pages, so Courses / Internships / Jobs read as one catalogue */
+.hyt-cat-tabs { display: flex; gap: 0.35rem; padding: 0.3rem; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-card); width: fit-content; margin: 0 0 1.1rem; }
+.hyt-cat-tab { padding: 0.55rem 1.1rem; border-radius: 10px; font-weight: 700; font-size: 0.92rem; color: var(--color-muted-foreground); text-decoration: none; white-space: nowrap; }
+.hyt-cat-tab:hover { color: var(--color-foreground); background: var(--color-muted); }
+.hyt-cat-tab.is-active { background: var(--color-primary); color: #fff; }
+.hyt-cat-tab.is-active:hover { color: #fff; }
+@media (max-width: 560px) { .hyt-cat-tabs { width: 100%; } .hyt-cat-tab { flex: 1; text-align: center; padding: 0.55rem 0.4rem; font-size: 0.86rem; } }
+
+/* ── Tablet band: the header used to push every page sideways ─────────────── */
+@media (min-width: 769px) and (max-width: 1199px) {
+  .landing-nav .nav-container { flex-wrap: wrap; row-gap: 0.5rem; justify-content: center; padding-inline: 0.9rem; }
+  .landing-nav .nav-menu { order: 3; flex-basis: 100%; justify-content: center; flex-wrap: wrap; gap: 0.15rem; }
+  .landing-nav .nav-link { padding: 0.35rem 0.5rem; font-size: 0.86rem; }
+  .landing-nav .brand-title { font-size: 1.05rem; }
+  .landing-nav .nav-cta-group { gap: 0.4rem; }
+  .landing-nav .hyt-topbar-search-wrap { min-width: 130px; max-width: 180px; flex: 0 1 180px; }
+  .landing-nav .hyt-topbar-search-wrap input { font-size: 0.8rem; }
+}
+@media (min-width: 1200px) and (max-width: 1339px) {
+  .landing-nav .hyt-topbar-search-wrap { min-width: 110px; max-width: 140px; flex: 0 1 140px; }
+}
+/* decorative bleeds (aurora, glows) must never create sideways page scroll */
+body { overflow-x: clip; }
+/* dashboard shell: below 1024px the topbar search is dropped so the section
+   nav and the user cluster keep their room instead of being clipped */
+@media (max-width: 1023px) {
+  .hyt-ws-topbar-inner .hyt-ws-search-form { display: none; }
+  .hyt-ws-topbar-inner .hyt-ws-nav-links { overflow-x: auto; flex-wrap: nowrap; min-width: 0; scrollbar-width: none; }
+  .hyt-ws-topbar-inner .hyt-ws-nav-links::-webkit-scrollbar { display: none; }
+}
