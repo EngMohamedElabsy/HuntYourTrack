@@ -385,6 +385,36 @@ for (const file of ['frontend/data/courses-catalog.json', 'database/registry/cou
   console.error(`DEFAULT-SKILLS: ${hits.length} row(s) in ${file} carry a per-track default skill list (e.g. ${sample}). The course never stated those skills.`);
 }
 
+/*
+ * A workplace value is not pay. The opportunity rows carry one pay field, and the internships
+ * page prints it under "Pay", so a row whose stipend reads "On-site / Hybrid" tells a visitor
+ * they will be paid on-site. The words below are the workplace vocabulary the pipeline actually
+ * uses: the jobs ingestion stores `remote` as a boolean, the API buckets a posting with no country
+ * as "Remote / global", the For You facets say "Remote" and "On site", and the opportunity records
+ * carry "In-Office" and "Global / Hybrid" in their location. A stipend made only of those words is
+ * a field holding a different field's value.
+ */
+const WORKPLACE_WORDS = new Set([
+  'on site', 'onsite', 'on-site', 'in office', 'in-office', 'in person', 'in-person',
+  'hybrid', 'remote', 'global', 'flexible', 'office',
+]);
+
+function isWorkplaceOnly(value) {
+  const text = String(value || '').trim();
+  if (!text) return false;
+  const parts = text.toLowerCase().split(/[\/,;|&]+|\band\b/).map((part) => part.trim()).filter(Boolean);
+  return parts.length > 0 && parts.every((part) => WORKPLACE_WORDS.has(part));
+}
+
+for (const file of ['frontend/data/opportunities.json', 'database/nosql/opportunities.json']) {
+  const rows = rowsOf(file);
+  const hits = rows.filter((row) => row && isWorkplaceOnly(row.stipend));
+  if (hits.length === 0) continue;
+  fabrications += 1;
+  const sample = hits.slice(0, 3).map((row) => `${row.id || row.title || '(no id)'} ("${row.stipend}")`).join(', ');
+  console.error(`WORKPLACE-IN-PAY: ${hits.length} row(s) in ${file} carry a workplace value in the stipend field (e.g. ${sample}). A workplace is not pay.`);
+}
+
 if (fabrications > 0) {
   console.error('');
   console.error(`${fabrications} fabricated-field check(s) failed. A value the source never stated would`);
