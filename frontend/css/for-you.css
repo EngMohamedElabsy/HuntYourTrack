@@ -1,0 +1,603 @@
+/* HuntYourTrack · the "for me" surface.
+   Every rule here belongs to js/for-you.js: the profile card, the three student tabs, the
+   fit marks on catalogue cards and the recommended view. Colours come from the site's own
+   tokens so both themes follow without a second palette. */
+
+/* ── boxes and type ─────────────────────────────────────────────────────── */
+.hyt-fy-box {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 1.1rem 1.2rem;
+  margin-bottom: 1.1rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.hyt-fy-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+.hyt-fy-h2 {
+  margin: 0.15rem 0 0.1rem;
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: var(--color-foreground);
+}
+
+.hyt-fy-sub {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--color-muted-foreground);
+}
+
+.hyt-fy-hint {
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--color-muted-foreground);
+}
+
+.hyt-fy-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* ── profile card ───────────────────────────────────────────────────────── */
+.hyt-fy-profile-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.hyt-fy-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+}
+
+.hyt-fy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.24rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: var(--color-muted);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+}
+
+.hyt-fy-pill.is-key {
+  background: rgba(14, 165, 233, 0.12);
+  border-color: rgba(14, 165, 233, 0.28);
+  color: #0369a1;
+}
+
+[data-theme="dark"] .hyt-fy-pill.is-key {
+  color: #7dd3fc;
+}
+
+.hyt-fy-profile-body {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.9rem;
+}
+
+/* `display: grid` above beats the browser's own [hidden] rule, so the panel has to be
+   told to stay hidden when the person collapses it. */
+.hyt-fy-profile-body[hidden] {
+  display: none;
+}
+
+.hyt-fy-grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.8rem;
+}
+
+.hyt-fy-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  min-width: 0;
+}
+
+.hyt-fy-field > label,
+.hyt-fy-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+.hyt-fy-field input,
+.hyt-fy-field select,
+.hyt-fy-toolbar input,
+.hyt-fy-toolbar select {
+  font: inherit;
+  font-size: 0.87rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-card-solid, var(--color-card));
+  color: var(--color-foreground);
+  min-width: 0;
+}
+
+.hyt-fy-field input:focus,
+.hyt-fy-field select:focus,
+.hyt-fy-toolbar input:focus,
+.hyt-fy-toolbar select:focus {
+  outline: 2px solid rgba(14, 165, 233, 0.45);
+  outline-offset: 1px;
+}
+
+.hyt-fy-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  color: var(--color-foreground);
+}
+
+.hyt-fy-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary);
+}
+
+/* skills chips the user owns */
+.hyt-fy-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.1rem 0 0.45rem;
+}
+
+.hyt-fy-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.4rem 0.22rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: rgba(14, 165, 233, 0.12);
+  color: #0369a1;
+  border: 1px solid rgba(14, 165, 233, 0.22);
+}
+
+[data-theme="dark"] .hyt-fy-chip {
+  color: #7dd3fc;
+  background: rgba(14, 165, 233, 0.18);
+}
+
+.hyt-fy-chip button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.95rem;
+  line-height: 1;
+  padding: 0 0.15rem;
+  opacity: 0.65;
+}
+
+.hyt-fy-chip button:hover {
+  opacity: 1;
+}
+
+.hyt-fy-add {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.hyt-fy-add input {
+  flex: 1 1 auto;
+}
+
+/* CV drop zone */
+.hyt-fy-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1.5px dashed var(--color-border);
+  border-radius: 14px;
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--color-muted-foreground);
+  background: var(--color-muted);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.hyt-fy-drop:hover,
+.hyt-fy-drop.is-over {
+  border-color: var(--color-primary);
+  background: rgba(14, 165, 233, 0.09);
+  color: var(--color-foreground);
+}
+
+.hyt-fy-drop strong {
+  color: var(--color-foreground);
+  font-weight: 700;
+}
+
+.hyt-fy-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* ── tabs ───────────────────────────────────────────────────────────────── */
+.hyt-fy-tabs {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  margin: 0 0 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-card);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.hyt-fy-tab {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.58rem 0.85rem;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--color-muted-foreground);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.hyt-fy-tab:hover {
+  color: var(--color-foreground);
+  background: var(--color-muted);
+}
+
+.hyt-fy-tab[aria-selected="true"] {
+  background: var(--color-primary);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.28);
+}
+
+.hyt-fy-tab-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.06rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(2, 6, 23, 0.09);
+}
+
+.hyt-fy-tab[aria-selected="true"] .hyt-fy-tab-count {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+/* ── the toolbar above each tab's results ───────────────────────────────── */
+.hyt-fy-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: flex-end;
+  margin-bottom: 0.85rem;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-card);
+}
+
+.hyt-fy-toolbar .hyt-fy-field.is-search {
+  flex: 1 1 220px;
+}
+
+.hyt-fy-toolbar .hyt-fy-field:not(.is-search) {
+  flex: 0 1 168px;
+}
+
+.hyt-fy-count {
+  margin: 0 0 0.7rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--color-muted-foreground);
+}
+
+.hyt-fy-empty {
+  border: 1px dashed var(--color-border);
+  border-radius: 14px;
+  padding: 1.6rem 1.2rem;
+  text-align: center;
+  background: var(--color-card);
+  color: var(--color-muted-foreground);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.hyt-fy-empty strong {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--color-foreground);
+  font-size: 0.98rem;
+}
+
+.hyt-fy-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 1.3rem;
+  flex-wrap: wrap;
+}
+
+.hyt-fy-page-btn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 0.5rem;
+  border-radius: 9px;
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hyt-fy-page-btn[aria-current="true"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.hyt-fy-page-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ── the mark on a catalogue card ───────────────────────────────────────── */
+.hyt-fy-fit {
+  font-weight: 700;
+  background: rgba(14, 165, 233, 0.16);
+  color: #0369a1;
+}
+
+[data-theme="dark"] .hyt-fy-fit {
+  color: #7dd3fc;
+}
+
+.hyt-fy-fit.is-none {
+  background: var(--color-muted);
+  color: var(--color-muted-foreground);
+  font-weight: 600;
+}
+
+.hyt-fy-ribbon {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.24rem 0.58rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  background: rgba(255, 255, 255, 0.95);
+  color: #0369a1;
+  box-shadow: 0 2px 10px rgba(2, 6, 23, 0.2);
+}
+
+[data-theme="dark"] .hyt-fy-ribbon {
+  background: rgba(11, 15, 25, 0.92);
+  color: #7dd3fc;
+}
+
+.hyt-fy-ribbon svg {
+  flex: 0 0 auto;
+}
+
+.hyt-fy-card {
+  position: relative;
+}
+
+/* ── the why block on the back of a card ────────────────────────────────── */
+.hyt-fy-why {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px dashed var(--color-border);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--color-foreground);
+}
+
+/* A course card's faces are sized by the front, and the why block makes the back taller
+   than that. Let the back scroll rather than clip the reason the person flipped it. */
+.hyt-fy-card .hyt-3d-back {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.hyt-fy-card .hyt-back-details-panel {
+  height: auto;
+  min-height: 100%;
+}
+
+.hyt-fy-why > strong {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+.hyt-fy-why ul {
+  margin: 0;
+  padding-left: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.hyt-fy-why a {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hyt-fy-why a:hover {
+  text-decoration: underline;
+}
+
+.hyt-fy-why b {
+  font-weight: 700;
+}
+
+.hyt-fy-nodata {
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--color-muted-foreground);
+  font-style: italic;
+}
+
+/* the job card's own slot for the mark */
+.hyt-fy-job-fit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.16rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(14, 165, 233, 0.16);
+  color: #0369a1;
+}
+
+[data-theme="dark"] .hyt-fy-job-fit {
+  color: #7dd3fc;
+}
+
+.hyt-fy-job-fit.is-none {
+  background: var(--color-muted);
+  color: var(--color-muted-foreground);
+}
+
+/* the catalogue's recommended toggle */
+.hyt-fy-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hyt-fy-toggle[aria-pressed="true"] {
+  background: rgba(14, 165, 233, 0.14);
+  border-color: rgba(14, 165, 233, 0.45);
+  color: #0369a1;
+}
+
+[data-theme="dark"] .hyt-fy-toggle[aria-pressed="true"] {
+  color: #7dd3fc;
+}
+
+.hyt-fy-toggle .hyt-fy-toggle-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-muted-foreground);
+}
+
+.hyt-fy-toggle[aria-pressed="true"] .hyt-fy-toggle-dot {
+  background: var(--color-primary);
+}
+
+.hyt-fy-note {
+  margin: 0 0 0.8rem;
+  font-size: 0.83rem;
+  line-height: 1.55;
+  color: var(--color-muted-foreground);
+}
+
+.hyt-fy-note a {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* ── narrow screens ─────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .hyt-fy-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .hyt-fy-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hyt-fy-tab {
+    flex: 0 0 auto;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.86rem;
+  }
+
+  .hyt-fy-toolbar {
+    gap: 0.5rem;
+    padding: 0.7rem;
+  }
+
+  .hyt-fy-toolbar .hyt-fy-field,
+  .hyt-fy-toolbar .hyt-fy-field.is-search {
+    flex: 1 1 100%;
+  }
+
+  .hyt-fy-box {
+    padding: 0.95rem 1rem;
+  }
+}
+
+@media (max-width: 430px) {
+  .hyt-fy-tab {
+    padding: 0.5rem 0.6rem;
+  }
+
+  .hyt-fy-tab-count {
+    display: none;
+  }
+}
