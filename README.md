@@ -1,164 +1,191 @@
 # HuntYourTrack
 
-## Live Platform
-The static frontend prototype is continuously deployed to GitHub Pages on every commit:
+A course, internship and job discovery platform for university students. The catalogue is built from
+provider data, the cards are the product surface, and every value printed on a card is either a real
+field from the record or not printed at all.
 
-🔗 **[https://engmohamedelabsy.github.io/HuntYourTrack/](https://engmohamedelabsy.github.io/HuntYourTrack/)**
+The site runs as static files on GitHub Pages and the API runs as one Node process on one port.
+The same API answers from MySQL and MongoDB, or from the shipped dataset with no database at all.
 
-## Running the backend for testing
+**Live site:** <https://engmohamedelabsy.github.io/HuntYourTrack/>
 
-The Pages site is static files only, so the API has to run somewhere. [RUN-LOCALLY.md](RUN-LOCALLY.md) covers the three ways to run it (lite with no database, full with MySQL and MongoDB, containers), how to seed it from the shipped data, and how to point the deployed site at a backend without editing any file: add `?api=<origin>` to the page URL, or call `HYT_API.use('<origin>')` in the console.
+| What ships today | Count |
+| --- | --- |
+| Courses (free and paid, 21 tracks) | 8,789 |
+| Providers | 5,304 |
+| Internships and opportunities | 309 |
+| Live job postings from employers' own ATS feeds | 512 |
+| Provider logos | 2,017 |
+| MySQL tables | 31 |
+| Pages in `frontend/pages` | 17 |
+
+Counts come from `frontend/data/counts.json`, which is rebuilt from the data files by
+`frontend/tools/build-counts.js` and checked against them before every deploy.
+
+## Run it
+
+Node 18 or newer. Nothing else is required for the first two commands.
 
 ```bash
-sh scripts/dev-up.sh          # lite: starts, waits for /api/v1/health, prints the URLs
+npm install
+npm start                 # auto: MySQL when it answers, the shipped dataset when it does not
 ```
 
----
+`npm start` serves the site and the API on <http://localhost:3000> and prints which layer it picked:
 
-## Project Overview
-**HuntYourTrack** is an AI-assisted career navigator, verified course aggregator, and internship matching platform built for university students across **Computing & AI, Engineering, Business & Commerce, Law, Science, Medicine, and Design**. It bridges academic curricula and labor market expectations with structured learning roadmaps, an interactive HTML5 Canvas Track Hunter radar, and verified opportunities from global and Egyptian ecosystems.
+```
+[mode] full - MySQL + MongoDB, the shipped dataset is not served
+[mode] mysql connected: 127.0.0.1:3306/huntyourtrack - 31 tables
+```
 
-### Key Features & Highlights
-- **1,981 Verified Free Courses & 41+ Live Internships:** Automated multi-provider ingestion (`scripts/ingestion/reverse-api-ingestion.js`) with HTTP `200` + Soft-404 filtering, authentic `og:image` thumbnails, and a daily GitHub Actions catalog sync (`.github/workflows/daily-catalog-sync.yml`). Includes Egyptian national & tech programs (**DEPI, NTI, ITI, Mahara-Tech, Creativa, Vodafone Egypt, Orange Egypt, Fawry**) alongside global providers (**Microsoft, NVIDIA, IBM, Goldman Sachs, Grow with Google, Edraak, MIT OCW, freeCodeCamp**).
-- **3D Directional Interactive Cards:** 60fps 3D flip cards (`window.HYT_CARDS`) with horizontal mouse-drag / touch-swipe (`+180°` / `-180°`), live `1s` countdown timers, square icon-only Save & Details actions, and a `1.1s` gold Save celebration flip.
-- **Unified Search (`Ctrl+K`) & Word-Boundary Ranking:** Centered Command Search modal and Facebook-style `pages/search.html` (`All` / `Courses` / `Internships` / `Organizations` tabs) powered by `window.HYT_SEARCH.searchAndRank()` with `\b` word-boundary matching and Grid/Horizontal List view switching.
-- **Unified Workspace Architecture (RBAC):** Student (`student.html`), Employer/Organization (`employer.html`), and Executive Admin (`admin.html`) portals share a single DRY shell (`frontend/js/shared-shell.js` + `frontend/css/workspace-dock.css`) featuring a hover-to-reveal `H` logo, `40×40px` Floating Icon-Only Side Dock (with collapsible mobile arrow toggle), cosmic `ocean-background.js` canvas, cross-document `@view-transition` navigation, and persistent Profile/Avatar settings (`PATCH /api/v1/auth/profile` + `hyt_user_profiles_v1`) preserved across Logout/Login.
-- **Resume / ATS Keyword Matching & Certificate Verification:** Client/server ATS keyword extraction (`POST /api/v1/cv/parse-keywords`), optional/dismissible student CV analysis, and verified course portfolio generation (`POST /api/v1/courses/:id/verify` & `POST /api/v1/cv/generate`).
+```bash
+npm run start:lite        # the shipped dataset in frontend/data, no database, no Docker
+npm run start:full        # MySQL + MongoDB, fails loudly if either is missing
+npm run migrate && npm run seed   # create the 31 tables and load the catalogue into them
+npm run self-test         # one line per check: databases, migrations, row counts, sign-in, catalogue
+```
 
----
+The full stack in containers (this is the supported deployment):
 
-## 🎓 Academic Evaluation Deliverables
+```bash
+cp .env.example .env      # set MYSQL_ROOT_PASSWORD, MYSQL_PASSWORD, MONGO_INITDB_ROOT_PASSWORD, TOKEN_SECRET
+docker compose up -d --build
+```
 
-This repository satisfies all formal graduation project evaluation requirements:
+Three services: `app` (`Dockerfile.app`, Node 20, port 3000), `mysql` (8.0.36, published on 3307) and
+`mongodb` (7.0.14, published on 27018). The app waits for both health checks, applies migrations, seeds
+on first boot, then serves the site and `/api/v1`. `docker-compose.legacy.yml` keeps the earlier
+five-service stack (with nginx and a separate ingestion worker) unchanged.
 
-| Deliverable | Description | Direct Repository Link |
-| :--- | :--- | :--- |
-| **📑 Concept & Tools** | Project vision, problem statement, solution, target personas & tech stack | **[CONCEPT_AND_TOOLS.md](CONCEPT_AND_TOOLS.md)** |
-| **📋 Requirements (SRS)** | Functional & Non-Functional specifications with issue traceability matrix | **[docs/requirements/REQUIREMENTS.md](docs/requirements/REQUIREMENTS.md)** |
-| **📐 Software Designs & UML** | Software architecture diagrams (Use Case, Class, State, Component, Sequence) | **[docs/designs/DESIGNS.md](docs/designs/DESIGNS.md)** |
-| **🎨 UI & UX Specifications** | Wireframe layouts, high-fidelity mockups, design tokens & visual assets | **[docs/ui-ux/UI_UX_DESIGN.md](docs/ui-ux/UI_UX_DESIGN.md)** |
-| **🔗 Figma Design File** | Live interactive Figma canvas with high-fidelity UI mockup frames | **[Figma Design File](https://www.figma.com/design/1IRQUalpMLnDSrWdByB0uW)** |
-| **🔗 FigJam Architecture Board**| Interactive FigJam whiteboarding canvas for system flows & lifecycles | **[FigJam System Board](https://www.figma.com/board/LZD5TcXR4hOkupzCyXfzoq)** |
-| **💬 Technical Discussions (Q&A)**| Peer-reviewed architectural Q&A covering 3D transforms & theme synchronization | **[GitHub Discussions](https://github.com/EngMohamedElabsy/HuntYourTrack/discussions)** |
-| **📊 Project Backlog Board** | Agile Scrum backlog tracking user story progress & milestones | **[GitHub Project #5](https://github.com/users/EngMohamedElabsy/projects/5)** |
+`k8s/` holds manifests for the same stack. They have not been applied to a cluster; see
+[k8s/README.md](k8s/README.md) for what each file creates and the apply order.
 
----
+The deployed Pages site is static files only. To point a page at a backend somewhere else, add
+`?api=<origin>` to the URL or call `HYT_API.use('<origin>')` in the console. No file has to change.
+[docs/run-locally.md](docs/run-locally.md) covers the free ways to stand that backend up.
 
-## Technical Architecture
+Demo accounts (lite mode creates them on first run, `npm run seed` creates them in full mode):
+`student@huntyourtrack.local`, `employer@huntyourtrack.local`, `admin@huntyourtrack.local`, all with
+the password `HuntYourTrack2026!`. `npm run create-admin` makes a real administrator under any address.
+
+## What the data pipeline does
+
+One nightly run, started by the cron in `.github/workflows/daily-catalog-sync.yml`. There is no
+orchestrator service and no model call anywhere in this path.
+
+1. **Source registry.** `database/registry/providers/providers.json` (with `status: paused` providers
+   skipped), the board list in `scripts/ingestion/ats-jobs-ingestion.js`, the verified internship
+   sources, and the canonical open-course list.
+2. **Fetch.** `scripts/ingestion/reverse-api-ingestion.js` pages the public Coursera catalogue API,
+   resolves partner names, verifies each canonical open-course page over HTTP, and reads the
+   internship boards. `scripts/ingestion/ats-jobs-ingestion.js` reads each employer's own ATS feed:
+   Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Amazon.jobs. HTTP only; no browser.
+3. **Normalise.** `backend/lib/shapes.js`, `toRow()` and `makeRow()` put every source into one row
+   shape. HTML is stripped, dates parsed, skills taken only from the posting's own words, country read
+   from the location text, salary only where the posting states one.
+4. **Gate.** A record with no canonical URL or image, an unsplash placeholder, a soft-404 page, or a
+   title that is not a genuine posting is dropped and counted, never published.
+5. **Dedupe and publish.** Rows are merged on the canonical URL (`apply_url` for jobs). A refetched row
+   replaces its previous copy; a row not fetched tonight keeps the copy it had, so a thin night cannot
+   shrink the catalogue. Output goes to `frontend/data/`, `database/nosql/` and `database/registry/`
+   in one run, plus `frontend/assets/logos/`.
+6. **Report.** Per-source run stats (`returned`, `included`, `outcome`) land in the `meta` block of
+   `jobs-live.json`, in the console, and in MongoDB (`ingestion_logs`, `sync_log`).
+7. **Guard.** `scripts/ci/verify-data-counts.js` compares the files with `counts.json` and with each
+   other, checks the description shards, checks one id per posting, refuses fabricated fields, and
+   fails the run on a floor breach (8,500 courses / 280 internships / 5,200 providers) or a drop over
+   1% against the last commit. A failed run commits nothing, so the site keeps the last good data.
+
+In full mode `npm run sync` additionally reconciles MySQL: new rows are inserted, changed rows updated,
+and rows that vanished from the dataset are marked `stale = 1` rather than deleted. Each run writes one
+`sync_log` document and appends to `.data/sync-log.json`.
+
+## Where things live
 
 ```
 HuntYourTrack/
-├── CONCEPT_AND_TOOLS.md          # Project vision, problem statement, solution & tech stack
-├── backend/                      # Modular Node.js REST API (/api/v1/*)
-│   ├── server.js                 # Express/HTTP entry, CORS, rate limiting & security headers
-│   ├── routes/                   # auth, courses, opportunities, cv routers
-│   └── controllers/              # RBAC, bcryptjs auth, paginated catalog, ATS & verification
+├── README.md                  this file
+├── frontend/                  static site, no build step
+│   ├── index.html             landing page
+│   ├── pages/                 17 pages: auth, courses, internships, jobs, search, details,
+│   │                          student, employer, admin, roadmap, cv, profile, provider(s),
+│   │                          explore, onboarding, splash
+│   ├── js/                    45 modules: shell, guards, API client, canvas engines
+│   ├── css/                   9 stylesheets (design tokens in style.css)
+│   ├── data/                  the shipped dataset the site and the API both read
+│   └── assets/                logos, images, fonts, favicon
+├── backend/                   one Node process: site + /api/v1
+│   ├── server.js, app.js      Express app, CORS, static files, 404, error handler
+│   ├── mode.js                DATABASE_MODE=auto|full|lite, probes MySQL
+│   ├── routes/                *.api.routes.js plus legacy.bridge.js for the first endpoints
+│   ├── controllers/, middleware/, lib/, cv/
+│   ├── db/                    mysql.js, mongo.js, migrate.js
+│   ├── lite/                  the file-backed layer (store, routes, state)
+│   ├── seed/                  seed.js, create-admin.js
+│   └── sync/                  run.js, live.js, reconcile.js, datasets.js, log.js
 ├── database/
-│   ├── sql/                      # MySQL 8.0 relational DDL (users, RBAC, sessions, applications)
-│   └── nosql/                    # MongoDB JSON catalogs (1,981 courses, 41+ internships, ATS)
-├── frontend/
-│   ├── index.html                # Public Product Landing Entry Point
-│   ├── courses.html              # Paginated Free Courses Catalog & Discipline/Region filters
-│   ├── internships.html          # Verified Internships & Live Countdown Catalog
-│   ├── details.html              # Unified Course / Internship Details View
-│   ├── assets/logos/             # Curated official partner logos (kebab-case PNG/SVG)
-│   ├── pages/
-│   │   ├── student.html          # Student Workspace (Overview, Roadmap, CV/ATS, Saved, Settings)
-│   │   ├── employer.html         # Employer Workspace (Overview, Postings, Applicants, Settings)
-│   │   ├── admin.html            # Admin Workspace (KPIs, Users, Provision Admin, Catalog, Settings)
-│   │   ├── search.html           # Unified Search (All, Courses, Internships, Organizations)
-│   │   ├── auth.html             # Sign In / Create Account / Demo Role Switcher
-│   │   └── onboarding.html       # Beginner & Experienced Student Onboarding
-│   ├── css/                      # style.css, landing.css, screens.css, workspace-dock.css, admin.css
-│   └── js/                       # shared-shell.js, workspace-dock.js, api.js, guard.js, catalog-store.js
-├── k8s/ & docker-compose.yml     # Containerized deployment & scheduled ingestion CronJobs
-├── scripts/ingestion/            # Multi-provider HTTP 200 / Soft-404 ingestion & logo fetcher
-├── tests/                        # Playwright E2E, Computed-Style QA & Backend API test suites
-└── .github/workflows/            # CI (5-stage), GitHub Pages deploy, & daily catalog sync
+│   ├── sql/                   the original 8 tables (001..005), still queried by the legacy routers
+│   ├── sql/core/              20 tables + the migrations 002..010 the app runs
+│   ├── registry/              provider, track and course registry the ingestion reads and writes
+│   └── nosql/                 the ingestion's own catalogue mirror
+├── scripts/
+│   ├── ingestion/             the two collectors and their README
+│   ├── ci/                    verify-data-counts.js, the gate before every deploy
+│   ├── dev-up.sh, self-test.js, wait-for.js, needs-seed.js, docker-entrypoint.sh
+│   └── sync-registry-data.js, build-master-registry.js, serve-frontend.js, generate-team-metrics.js
+├── tests/                     27 Node and Playwright suites
+├── docs/                      architecture, designs, requirements, UI/UX, deployment, project history
+├── k8s/                       manifests (not applied) + README
+├── .github/workflows/         ci.yml, deploy.yml, daily-catalog-sync.yml, team-metrics.yml, sprint-monitor.yml
+├── Dockerfile.app             the image docker compose runs
+├── docker-compose.yml         app + mysql + mongodb
+└── .env.example               every variable the code reads, with defaults
 ```
 
-### Technology Stack
-- **Frontend Core:** Semantic HTML5, CSS3 Custom Properties (Design Tokens), Modular ES6+ JavaScript, Cross-Document `@view-transition`, and HTML5 Canvas (`ocean-background.js` & `hunter-canvas.js`).
-- **Backend & Hybrid Database:** Modular Node.js REST API (`backend/`), **MySQL 8.0** (`mysql2` for users, RBAC, profiles, sessions, applications, verifications) + **MongoDB** (paginated courses/internships catalog & ATS keywords).
-- **Security & Testing:** `bcryptjs` password hashing, `.env` secret externalization, `gitleaks` secret scanning, Playwright E2E & computed-style visual audits (`npm test`, `tests/sprint9-workspaces-qa.spec.js`).
-- **CI/CD & Infrastructure:** Docker Compose, Kubernetes manifests (`k8s/`), and GitHub Actions for regression testing, daily catalog ingestion, and GitHub Pages deployment.
+## Documentation
 
----
+| Document | What is in it |
+| --- | --- |
+| [docs/README.md](docs/README.md) | index of everything under `docs/` |
+| [docs/architecture/README.md](docs/architecture/README.md) | components, deployment shapes, stores, the ingestion pipeline, the ERD, how to regenerate the diagrams |
+| [docs/designs/README.md](docs/designs/README.md) | use case, domain model and state diagrams |
+| [docs/requirements/REQUIREMENTS.md](docs/requirements/REQUIREMENTS.md) | functional and non-functional requirements with traceability |
+| [docs/ui-ux/UI_UX_DESIGN.md](docs/ui-ux/UI_UX_DESIGN.md) | design tokens, layout system, screens |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | environment variables and the container deployment |
+| [docs/run-locally.md](docs/run-locally.md) | running the API for free and pointing the site at it |
+| [scripts/ingestion/README.md](scripts/ingestion/README.md) | the collectors, their flags and their output |
+| [k8s/README.md](k8s/README.md) | the manifests and their apply order |
+| [docs/project/project-log.md](docs/project/project-log.md) | version log, one row per unit of work |
+| [docs/project/project-state.md](docs/project/project-state.md) | where the project stands |
+| [docs/project/concept-and-tools.md](docs/project/concept-and-tools.md) | problem, solution, personas, stack |
+| [docs/project/demo-script.md](docs/project/demo-script.md) | the three-account demo |
+| [docs/specs/navigation-map.md](docs/specs/navigation-map.md) | the page map |
+| [docs/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md](docs/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md) | the track hierarchy the roadmap pages read |
 
-## Local Development, Docker & Deployment
+## Tests
 
-### Prerequisites
-- [Node.js](https://nodejs.org/) (v20 or higher recommended).
-- Optional for full-stack DB mode: Docker & Docker Compose (see **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**).
+```bash
+npm test              # backend API, lite mode, roadmap, fallback, then the DB suites if a DB answers
+npm run test:lite     # no database needed
+npm run test:audit    # the 9-section end-to-end audit
+npm run test:backend  # the modular API only
+```
 
-### Quick Start
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/EngMohamedElabsy/HuntYourTrack.git
-   cd HuntYourTrack
-   ```
+`tests/` also holds the Playwright specs (`guards.spec.ts`, `navigation.spec.ts`,
+`responsive.spec.ts`, `security.spec.ts`, `motion.spec.ts`) and the sprint QA specs that shipped with
+each unit of work.
 
-2. **Start the application:**
-   ```bash
-   npm start
-   ```
-   Open `http://localhost:3000` in your browser. `npm start` serves the site and the API on the same port; it prints on its second line whether it is reading MySQL and MongoDB or the shipped dataset, with the host it reached:
+## Academic context
 
-   ```
-   [mode] full — MySQL + MongoDB, the shipped dataset is not served
-   [mode] mysql connected: 127.0.0.1:3306/huntyourtrack — 22 tables
-   ```
+Course project for the Software Engineering course, academic year 2025-2026, Faculty of Computers and
+Information, Damanhour University.
 
-   or, when neither database answers:
+- **Mohamed Yasser Elabsy** ([@EngMohamedElabsy](https://github.com/EngMohamedElabsy)), Computer Science, project lead and architect
+- **Hager Khaled** ([@hager678](https://github.com/hager678)), Information Systems, student experience and auth
+- **Abdulrahman Masoud** ([@abdulrhman-masoud](https://github.com/abdulrhman-masoud)), Information Technology, employer experience and opportunities
 
-   ```
-   [mode] lite — no MySQL, no MongoDB, no Docker needed
-   [mode] MySQL unreachable at 127.0.0.1:3306 (ECONNREFUSED)
-   ```
+Design files: [Figma UI](https://www.figma.com/design/1IRQUalpMLnDSrWdByB0uW) and
+[FigJam architecture board](https://www.figma.com/board/LZD5TcXR4hOkupzCyXfzoq). Technical Q&A lives in
+[Discussions](https://github.com/EngMohamedElabsy/HuntYourTrack/discussions).
 
-   To pin a layer instead of letting it choose: `npm run start:full` or `npm run start:lite`.
-
-3. **Run the full automated test suite:**
-   ```bash
-   npm test
-   node tests/sprint9-workspaces-qa.spec.js
-   ```
-   Executes backend/DB API tests, Playwright smoke tests, 9-section E2E audit, and computed-style workspace QA (1440px & 375px, Light & Dark modes).
-
-4. **Full-stack Docker / Production deployment:**
-   ```bash
-   cp .env.example .env
-   docker compose up -d --build
-   ```
-   Three services: `app` (this application image, `Dockerfile.app`), `mysql` (8.0.36) and `mongodb` (7.0.14). The app waits for both databases to report healthy, applies migrations, seeds on first boot and then serves on <http://localhost:3000>. `docs/DEPLOYMENT.md` covers the variables; the earlier five-service compose file (with the nginx frontend and the ingestion worker) is kept unchanged in `docker-compose.legacy.yml`.
-   A second `docker compose up` does not duplicate anything: the migrations in `database/sql/core` run once and the catalogue is seeded only when it is empty.
-
-5. **Without containers, or without a database at all:**
-   ```bash
-   npm run migrate && npm run seed   # MySQL and MongoDB installed on this machine
-   npm run start:lite                # the shipped dataset, no database needed
-   ```
-
-6. **Check the installation:**
-   ```bash
-   npm run self-test
-   ```
-   One line per check: whether MySQL answers and at which host, whether MongoDB answers, which migrations are applied, the row count in every table, whether sign-in works, whether a catalogue query returns rows, whether CV scoring returns a score, and whether all 18 `frontend/data/*.json` files come back identical from `/api/v1/data/<file>`. It ends with the three commands that start the stack.
-
-### Demo accounts
-`student@huntyourtrack.local` (named Mohamed Elabsy), `employer@huntyourtrack.local` and `admin@huntyourtrack.local`, all with the password `HuntYourTrack2026!`. Each one lands on its own dashboard: the student workspace, the employer workspace, the admin workspace. In lite mode they are created on the first run; in full mode `npm run seed` creates them. `npm run create-admin` still makes a real administrator under any address you choose.
-
----
-
-## Academic Affiliation & Course Context
-This project is an academic course project built for the **Software Engineering** course (Academic Year 2025–2026) at the **Faculty of Computers and Information, Damanhour University**, developed collaboratively by undergraduate students via GitHub to serve students and the academic community.
-
-### Student Engineering Contributors
-- **Mohamed Yasser Elabsy** ([@EngMohamedElabsy](https://github.com/EngMohamedElabsy)) – *Computer Science Department (CS) · Project Lead & Lead Architect*
-- **Hager Khaled** ([@hager678](https://github.com/hager678)) – *Information Systems Department (IS) · Student Experience & Auth*
-- **Abdulrahman Masoud** ([@abdulrhman-masoud](https://github.com/abdulrhman-masoud)) – *Information Technology Department (IT) · Employer Experience & Opportunities*
-
----
-
-## License & Academic Notice
-This project is developed for educational and academic evaluation purposes as part of the graduation requirements at Damanhour University.
+Developed for educational and academic evaluation.

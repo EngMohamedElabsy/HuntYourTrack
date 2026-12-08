@@ -6,7 +6,7 @@
 #
 # Everything it needs is in the package: Node 18 or newer. Lite mode needs nothing
 # else. Full mode needs a reachable MySQL 8 and MongoDB 7, configured with the
-# MYSQL_* and MONGO_URI environment variables (see .env.example and RUN-LOCALLY.md).
+# MYSQL_* and MONGO_URI environment variables (see .env.example and docs/run-locally.md).
 set -e
 cd "$(dirname "$0")/.."
 
