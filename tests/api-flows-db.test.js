@@ -631,7 +631,16 @@ test('connectors: one row per provider, the coverage split, and every board on a
   // being mapped away.
   const shipped = JSON.parse(fs.readFileSync(path.join(dataDir, 'provider-connectors.json'), 'utf8'));
   const shippedRows = shipped.rows || [];
-  assert.equal(shippedRows.length, rows.length, `the table holds ${rows.length} row(s), provider-connectors.json ships ${shippedRows.length}`);
+  // The table is the live projection of the inventory; the shipped file is a snapshot of it built
+  // by scripts/admin/build-provider-connectors.js. A scrape adds one board row per employer that
+  // posts a job and has no provider row, so after a run the table legitimately holds more rows than
+  // the file ships - which is why the rule here is not "the same count". It is: every row the file
+  // ships is in the table, and every row in the table the file does not ship is an ATS board for an
+  // employer with no provider row.
+  assert.ok(
+    shippedRows.length <= rows.length,
+    `provider-connectors.json ships ${shippedRows.length} row(s) and the table holds ${rows.length}: the file cannot ship a row the table does not hold`,
+  );
   const vocabulary = ['ats', 'platform-partner', 'site-crawl', 'unknown'];
   const typesIn = (list) => [...new Set(list.map((row) => String(row.connector_type || '').trim()))].sort();
   assert.deepEqual(typesIn(rows), vocabulary, `the table uses ${typesIn(rows).join(', ')}; the vocabulary is fixed at ${vocabulary.join(', ')}`);
@@ -639,6 +648,16 @@ test('connectors: one row per provider, the coverage split, and every board on a
   const configOf = (value) => (value == null ? {} : (typeof value === 'string' ? JSON.parse(value) : value));
   const keyOfRow = (row) => (row.provider_id !== null ? `slug:${normalise(row.slug)}` : `employer:${normalise(row.employer_name)}`);
   const rowByKey = new Map(rows.map((row) => [keyOfRow(row), row]));
+  const shippedKeys = new Set(shippedRows.map((row) => (row.provider_slug
+    ? `slug:${normalise(row.provider_slug)}`
+    : `employer:${normalise(row.provider)}`)));
+  const notShipped = rows.filter((row) => !shippedKeys.has(keyOfRow(row)));
+  const notBoards = notShipped.filter((row) => row.provider_id !== null || String(row.connector_type) !== 'ats');
+  assert.deepEqual(
+    notBoards.map((row) => row.employer_name || row.slug || row.provider_id),
+    [],
+    `${notShipped.length} row(s) in the table are not in the shipped file; every one of them has to be an ATS board for an employer with no provider row`,
+  );
   const disagreements = [];
   for (const shippedRow of shippedRows) {
     const key = shippedRow.provider_slug ? `slug:${normalise(shippedRow.provider_slug)}` : `employer:${normalise(shippedRow.provider)}`;
