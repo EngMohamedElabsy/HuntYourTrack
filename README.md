@@ -35,13 +35,13 @@ npm start                 # auto: MySQL when it answers, the shipped dataset whe
 
 ```
 [mode] full - MySQL + MongoDB, the shipped dataset is not served
-[mode] mysql connected: 127.0.0.1:3306/huntyourtrack - 34 tables
+[mode] mysql connected: 127.0.0.1:3306/huntyourtrack - 36 tables
 ```
 
 ```bash
 npm run start:lite        # the shipped dataset in frontend/data, no database, no Docker
 npm run start:full        # MySQL + MongoDB, fails loudly if either is missing
-npm run migrate && npm run seed   # create the 34 tables and load the catalogue into them
+npm run migrate && npm run seed   # create the 36 tables and load the catalogue into them
 npm run self-test         # one line per check: databases, migrations, row counts, sign-in, catalogue
 ```
 
