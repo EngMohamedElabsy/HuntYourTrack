@@ -2789,3 +2789,19 @@ body { overflow-x: clip; }
   .landing-nav .brand-title { display: inline-block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width .24s ease, opacity .2s ease; }
   .landing-nav .brand-wrapper:hover .brand-title, .landing-nav .brand-wrapper:focus-visible .brand-title { max-width: 240px; opacity: 1; }
 }
+
+/* --- richer cards: full detail set on the front face, roomier list rows --- */
+.hyt-card-skills { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .1rem; }
+.hyt-skill-chip { font-size: .66rem; font-weight: 650; padding: .2rem .55rem; border-radius: 999px; background: rgba(14,165,233,.10); color: #0369a1; border: 1px solid rgba(14,165,233,.20); white-space: nowrap; }
+[data-theme="dark"] .hyt-skill-chip { background: rgba(56,189,248,.14); color: #7dd3fc; border-color: rgba(56,189,248,.26); }
+.hyt-sched-row { flex-wrap: wrap; }
+.hyt-card-org-row--actions .hyt-flip-trigger { width: auto; padding: 0 .55rem; gap: .32rem; }
+.hyt-unified-grid.hyt-list-view .hyt-3d-front { min-height: 272px; }
+.hyt-unified-grid.hyt-list-view .hyt-card-media { width: 340px; min-width: 340px; }
+.hyt-unified-grid.hyt-list-view .hyt-card-body { padding: 1.05rem 1.25rem; gap: .6rem; }
+.hyt-unified-grid.hyt-list-view .hyt-card-title { font-size: 1.18rem; }
+@media (max-width: 768px) { .hyt-unified-grid.hyt-list-view .hyt-3d-front { min-height: 0; } }
+
+/* a real mark in the slot covers the initials instead of stacking on them */
+.hyt-clean-cover-badge .hyt-logo-box:has(> img), .hyt-card-org-row .hyt-logo-box:has(> img) { color: transparent; background: #fff; }
+.hyt-clean-cover-badge .hyt-logo-box > img, .hyt-card-org-row .hyt-logo-box > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 4px; background: #fff; border-radius: inherit; }

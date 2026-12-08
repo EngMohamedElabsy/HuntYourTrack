@@ -847,7 +847,7 @@
                 <div class="hyt-3d-face hyt-3d-front">
                     ${isBannerOrLogoThumb ? `
                     <div class="hyt-card-media hyt-card-clean-cover is-loaded">
-                        <div class="hyt-clean-cover-badge"><span class="hyt-logo-box hyt-cover-mono" aria-hidden="true">${getMonogramText(provider)}</span><span>${escapeHtml(provider)}</span></div>
+                        <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 34)}<span>${escapeHtml(provider)}</span></div>
                         <h3 class="hyt-clean-cover-title">${escapeHtml(title)}</h3>
                         <span class="hyt-clean-cover-track">${escapeHtml(trackLabel)}</span>
                     </div>` : `
@@ -879,8 +879,10 @@
                                     ? `${item.duration ? `<span><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}`
                                     : `${(item.term || item.termEn) ? `<span><strong>Term:</strong> ${escapeHtml(item.term || item.termEn)}</span>` : ''}${(item.location || item.locationEn) ? `<span><strong>Where:</strong> ${escapeHtml(item.location || item.locationEn)}</span>` : ''}`}
                             </div>
+                            ${(item.level && isCourse) ? `<div class="hyt-sched-row"><span><strong>Level:</strong> ${escapeHtml(item.level)}</span></div>` : ''}
                             ${count ? `<div class="hyt-sched-row"><span class="hyt-count-badge">${escapeHtml(countLabel)}</span></div>` : ''}
                         </div>
+                        <div class="hyt-card-skills">${skills.slice(0, 4).map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</div>
                         <div class="hyt-card-actions opp-footer-actions">
                             <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? 'Enroll Free →' : 'Apply Now →'}</a>
                             <a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details">${infoIconSvg}</a>
