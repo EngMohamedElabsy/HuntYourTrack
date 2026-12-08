@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-08 16:31:44 UTC`
+**Generated At:** `2026-12-08 16:38:01 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -29,6 +29,8 @@ Sprint Completion Velocity: [█████████████████
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#387** | The hero globe has no country geometry, and the home page repeats the wrong Arabic count | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
+| **#383** | The phone subtitle sits 1px above the filter card, and the Course chip squeezes the provider name | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#381** | The nightly sync throws its own work away because counts.json is never rebuilt | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#373** | The course card carries things that do not describe the course, and hides its own title | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#369** | Course descriptions are cut to 300 characters on the card and never restored on the detail page | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -43,8 +45,6 @@ Sprint Completion Velocity: [█████████████████
 | **#339** | Card chips fall back to the track name, so a PHP course wears FinTech skills | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#337** | Wire the ATS jobs generator, carry sourced ratings with a source URL, and keep them across a re-fetch | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#332** | Courses filters offer a start date the site no longer shows, and count empty language as English | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#326** | Providers page and admin page print catalogue figures that disagree with counts.json | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#322** | Course pages print a date, a level, an enrolment count and a countdown that the data does not hold | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
