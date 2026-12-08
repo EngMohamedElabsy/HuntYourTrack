@@ -643,7 +643,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-the-linux-essentials-yafiq",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/49/ae99cf666742b881e9b98c68e0aef0/Cover-Image.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you'll embark on a journey through the world of Linux,…",
+    "description": "In this course, you'll embark on a journey through the world of Linux, gaining foundational knowledge to navigate and manage Linux operating systems. From understanding the history and usage of Linux to mastering essential command-line operations, this course will provide you with a strong base to…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-the-linux-essentials-yafiq"
   },
@@ -1953,7 +1953,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-systems-acquisition-development-implementation-l8app",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/06/c2faed567e4844946b1280fe190d41/image3.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This comprehensive course is designed to equip…",
+    "description": "This comprehensive course is designed to equip you with the knowledge and skills necessary to effectively audit IT project governance and system development processes. It begins with an overview of project governance and management, emphasizing the roles and responsibilities of key stakeholders,…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-systems-acquisition-development-implementation-l8app"
   },
@@ -2156,7 +2156,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-mastering-microsoft-endpoint-manager-and-intune-sntyi",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/98/37e06f80d9418e83247b9076914e2b/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course provides an in-depth look at how to manage and secure…",
+    "description": "This course provides an in-depth look at how to manage and secure endpoints using Microsoft Endpoint Manager. You will gain a strong understanding of the key components, including Microsoft Endpoint Configuration Manager and Microsoft Intune, both of which are powerful tools for deploying,…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-mastering-microsoft-endpoint-manager-and-intune-sntyi"
   },
@@ -2665,7 +2665,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-advanced-security-and-troubleshooting-fndef",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/7a/6e060e5f9e472a98546ce56774eede/V22172.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Strengthen your expertise in network security…",
+    "description": "Strengthen your expertise in network security and troubleshooting with this advanced course. Delve into the latest techniques to secure networks, establish robust connections, and proactively address vulnerabilities. You’ll learn how to counter sophisticated cyber threats, optimize remote access,…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-advanced-security-and-troubleshooting-fndef"
   },
@@ -3622,7 +3622,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-palo-alto-networks-cybersecurity-fundamentals-pccsa-nxmaz",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/33/c02ac671e342b8a7eebe375d3656ff/V22302.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Cybersecurity is more critical than ever, and…",
+    "description": "Cybersecurity is more critical than ever, and this course provides a solid foundation in understanding cyber threats and protective measures. You’ll explore the evolving threat landscape, identify common cyberattack techniques, and learn about Wi-Fi vulnerabilities and Advanced Persistent Threats…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-palo-alto-networks-cybersecurity-fundamentals-pccsa-nxmaz"
   },
@@ -3728,7 +3728,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-specialized-rman-features-and-advanced-use-cases-f2n1f",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/2f/171bfeaea544b3a5b2d00773a2a7aa/V21869---Img.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Unlock the advanced capabilities of Oracle RMAN…",
+    "description": "Unlock the advanced capabilities of Oracle RMAN in this comprehensive course tailored for database administrators and IT professionals. This program equips you with the skills to efficiently manage Oracle databases through RMAN’s specialized features, covering database duplication, performance…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-specialized-rman-features-and-advanced-use-cases-f2n1f"
   },
@@ -4749,7 +4749,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-essential-concepts-of-vector-databases-zj8v3",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/08/4988fe316d412dbd7448f874560603/V31735.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this comprehensive course, you will gain a…",
+    "description": "In this comprehensive course, you will gain a deep understanding of vector databases, their structure, and how they differ from traditional databases. By exploring fundamental concepts, including their benefits and real-world applications, you will be equipped with the knowledge needed to leverage…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-essential-concepts-of-vector-databases-zj8v3"
   },
@@ -5004,7 +5004,7 @@
       "Kubernetes",
       "Azure"
     ],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Unlock the full potential of Microsoft Azure…",
+    "description": "Unlock the full potential of Microsoft Azure with this comprehensive course on storage, compute, containers, and automation. You’ll learn to manage complex cloud environments while building expertise in configuring and deploying Azure services. This course equips you with practical skills to…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-az-104-azure-storage-compute-containers-and-autoamtion-pps7c"
   },
@@ -5432,7 +5432,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-feedback-skills-zlnrj",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/a1/a4aeeb88d740a2bd955ecda8d3821a/V31674.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Master the art of effective communication with…",
+    "description": "Master the art of effective communication with this comprehensive course on Feedback Skills. Gain essential insights into giving and receiving feedback, ensuring your communication is constructive and impactful. By the end of this course, you’ll have the tools to deliver feedback that inspires…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-feedback-skills-zlnrj"
   },
@@ -6379,7 +6379,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/wiley-advanced-game-design-platforms-monetization",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/ec/f7397e9c364619b47bc9da0f25ad8d/9781807420611_3_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Explore advanced game design topics, including player engagement,…",
+    "description": "Explore advanced game design topics, including player engagement, multiplayer systems, VR/AR/XR, monetization strategies, and industry realities. This course equips you with the frameworks needed to create compelling, market-ready games. Learn to apply practical design strategies, integrating…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/wiley-advanced-game-design-platforms-monetization"
   },
@@ -6708,7 +6708,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-routing-network-devices-and-security-6cthe",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/04/6772f1f9c84e299f2d6469857bfe58/9781806104291.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you'll dive deep into the essential components of…",
+    "description": "In this course, you'll dive deep into the essential components of networking, routing, network devices, and securing TCP/IP systems. Starting with routing protocols such as NAT, OSPF, and BGP, you will learn to configure routers, understand static and dynamic routing, and explore concepts like port…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-routing-network-devices-and-security-6cthe"
   },
@@ -6882,7 +6882,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-unreal-engine-5-for-games-physics-gvj3x",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/77/4e72db24a347e4b3998966cd1d2e58/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Unreal Engine 5 is one of the most powerful game development tools…",
+    "description": "Unreal Engine 5 is one of the most powerful game development tools available today. This course offers a comprehensive guide to mastering Unreal Engine's physics system, providing you with the skills to create realistic, dynamic game environments. Throughout this course, you will learn how to…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-unreal-engine-5-for-games-physics-gvj3x"
   },
@@ -6935,7 +6935,7 @@
       "Machine Learning",
       "Deep Learning"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Explore the cutting-edge world of Deep Learning, Natural Language…",
+    "description": "Explore the cutting-edge world of Deep Learning, Natural Language Processing (NLP), and AI applications in this advanced course. You’ll gain hands-on experience with neural networks, CNNs, RNNs, transformers, and other state-of-the-art architectures. Learn to tackle real-world AI tasks such as…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-deep-learning-nlp-and-ai-applications-bdmof"
   },
@@ -7164,7 +7164,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-mcp-for-leaders-architecting-context-driven-ai-tgfj7",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/22/e5d3bbfba5480aaebdfd70d1d22a7b/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you will explore how Model Context Protocol (MCP) is…",
+    "description": "In this course, you will explore how Model Context Protocol (MCP) is revolutionizing AI by providing dynamic, context-aware decision-making frameworks. With a focus on both technical and business perspectives, you will gain a deeper understanding of MCP’s architecture, its real-world applications,…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-mcp-for-leaders-architecting-context-driven-ai-tgfj7"
   },
@@ -7519,7 +7519,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-cobit-2019-foundation-vjb8a",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/bc/4933871c0942289649076f7f300a92/V22510.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. The COBIT 2019 Foundation course is designed to…",
+    "description": "The COBIT 2019 Foundation course is designed to equip IT professionals with the knowledge and skills needed to implement effective governance practices. Beginning with an overview of COBIT 2019 and its role in aligning IT with business strategy, the course dives into key principles and the updated…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-cobit-2019-foundation-vjb8a"
   },
@@ -8096,7 +8096,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-troubleshooting-mobile-devices-and-professional-practices-ydhyq",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/99/9a6ffe66234082a789c407c19319a6/skill_image_square-10-.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Dive into a comprehensive journey covering mobile device security,…",
+    "description": "Dive into a comprehensive journey covering mobile device security, troubleshooting, and professional IT practices. You will learn to secure devices, manage networks, and identify common hardware and software issues while gaining confidence in practical problem-solving. The course combines hands-on…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-troubleshooting-mobile-devices-and-professional-practices-ydhyq"
   },
@@ -8299,7 +8299,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-sales-strategies-and-techniques-revk1",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/34/4e982cfd0646af8d7ab8b01e26fda4/V31687.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Unlock the secrets to successful selling with…",
+    "description": "Unlock the secrets to successful selling with Sales Strategies and Techniques. This course equips you with proven methods to close deals confidently, enhance customer relationships, and outshine the competition. By mastering these skills, you'll transform your sales approach and achieve measurable…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-sales-strategies-and-techniques-revk1"
   },
@@ -8535,7 +8535,7 @@
       "Data Science",
       "Algorithms"
     ],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Embark on a comprehensive learning journey…",
+    "description": "Embark on a comprehensive learning journey starting with fundamental Python programming, including installation, variable manipulation, and essential data structures like lists, tuples, and dictionaries. Gain proficiency in numerical computations with NumPy and data manipulation with Pandas.…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-prerequisites-and-advanced-machine-learning-for-nlp-xwtax"
   },
@@ -8763,7 +8763,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-advanced-uipath-orchestrator-and-mock-interviews-ax2ar",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/41/9496e29127496cae4a97a39268c932/V21844.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this advanced UiPath course, you will explore key aspects of UiPath…",
+    "description": "In this advanced UiPath course, you will explore key aspects of UiPath Orchestrator, learning how to effectively manage, monitor, and scale your robotic process automation (RPA) workflows. By the end of the course, you will have mastered Orchestrator features such as robots, environments, queues,…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-advanced-uipath-orchestrator-and-mock-interviews-ax2ar"
   },
@@ -9508,7 +9508,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-introduction-to-quickbooks-online-and-setting-up-your-business-h79xw",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/07/e96b5e42d641f18703e2007474f67c/V36883.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Master the core foundations of QuickBooks Online and gain the confidence…",
+    "description": "Master the core foundations of QuickBooks Online and gain the confidence to manage your business finances with clarity and control. In this course, you’ll learn how to navigate the interface, record daily transactions, manage customers and vendors, track inventory, and generate powerful financial…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-introduction-to-quickbooks-online-and-setting-up-your-business-h79xw"
   },
@@ -9711,7 +9711,7 @@
       "Cybersecurity",
       "IoT"
     ],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This comprehensive course equips you with the…",
+    "description": "This comprehensive course equips you with the knowledge and skills necessary to design, implement, and manage effective security architecture and operations within modern enterprises. You will gain an in-depth understanding of critical security concepts, from cloud-related considerations to network…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-security-architecture-operations-mxqe4"
   },
@@ -10013,7 +10013,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-lodash-essentials-practical-utility-library-guide-pruem",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/ab/34989c2a5944f6aca2c017a2696701/skill_image_square-5-.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This comprehensive course on Lodash Essentials 2026—Practical Utility…",
+    "description": "This comprehensive course on Lodash Essentials 2026—Practical Utility Library Guide will provide you with the tools to simplify JavaScript development using Lodash. By the end, you'll master key Lodash methods and advanced functions that optimize code efficiency and performance. You will work with…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-lodash-essentials-practical-utility-library-guide-pruem"
   },
@@ -10391,7 +10391,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-the-ciso-masterclass-ylnac",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/c4/09f97068cc4823b4bcc8153fa9bcf8/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. The CISO Masterclass is designed for aspiring CISOs, security leaders,…",
+    "description": "The CISO Masterclass is designed for aspiring CISOs, security leaders, and those interested in understanding the journey to the CISO role. By the end of the course, you will have a clear understanding of the essential personality traits of a CISO, be able to develop a comprehensive 90-day plan that…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-the-ciso-masterclass-ylnac"
   },
@@ -11563,7 +11563,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-a-complete-course-on-linux-bash-shell-scripting-with-real-life-examp-icxwt",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/92/144d1a4c714d84802389408a6e89b7/V15174.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Embark on a journey to master Linux Bash Shell…",
+    "description": "Embark on a journey to master Linux Bash Shell Scripting, starting with an insightful introduction to the course and a detailed overview of the syllabus. You'll set up your lab environment using Oracle Virtual Box and create your first virtual machine to run CentOS 7, providing a solid foundation…",
     "verifiedAt": ""
   },
   {
@@ -11969,7 +11969,7 @@
       "Docker",
       "AWS"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Unlock the power of Node.js in full-stack development with this in-depth…",
+    "description": "Unlock the power of Node.js in full-stack development with this in-depth course, designed for developers looking to master the MEAN or MERN stack. You will start by learning the fundamentals of Node.js, from understanding its architecture to installing essential tools like Visual Studio Code and…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-nodejs-made-easy-for-mean-or-mern-stack-jztwl"
   },
@@ -12219,7 +12219,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-core-apple-device-admin-ios-macos-mdm-essentials-cfg0f",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/b1/70e6740c5b432fbf7df94104c47bf6/V32631.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you'll gain comprehensive knowledge and hands-on…",
+    "description": "In this course, you'll gain comprehensive knowledge and hands-on experience in managing Apple devices. Whether you’re an IT professional or an organization looking to streamline device administration, you’ll learn how to configure, secure, and troubleshoot iOS and macOS devices. By exploring both…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-core-apple-device-admin-ios-macos-mdm-essentials-cfg0f"
   },
@@ -12522,7 +12522,7 @@
       "Finance",
       "Excel"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Unlock the full potential of Claude to streamline your work and automate…",
+    "description": "Unlock the full potential of Claude to streamline your work and automate complex tasks with ease. This course guides you through practical applications, from Excel and PowerPoint enhancements to AI-powered workflow automation, helping you achieve higher efficiency and smarter productivity. You'll…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-claude-for-professional-productivity-and-task-automation-jddr4"
   },
@@ -12572,7 +12572,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-9781835460429-wmez0",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/9c/fdffcb2c1943dcbb08a6e416abe79b/9781835460429.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This advanced course takes your 3D modeling and sculpting skills to the…",
+    "description": "This advanced course takes your 3D modeling and sculpting skills to the next level, focusing on techniques for game design. Learn how to integrate curves, sculpt intricate details, and master shader creation for enhanced realism. By the end of the course, you’ll be equipped with the skills to…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-9781835460429-wmez0"
   },
@@ -12675,7 +12675,7 @@
       "JavaScript",
       "Node.js"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Mastering design patterns in Node.js is an essential skill for developing…",
+    "description": "Mastering design patterns in Node.js is an essential skill for developing maintainable and scalable applications. This course will guide you through the core principles of design patterns, from creational and structural to behavioral and advanced patterns, using real-world Node.js examples. By…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-design-patterns-and-fundamentals-in-node-js-dww5l"
   },
@@ -12990,7 +12990,7 @@
       "Python",
       "Excel"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course is designed to elevate your Python skills by teaching you how…",
+    "description": "This course is designed to elevate your Python skills by teaching you how to leverage powerful libraries, tools, and practical projects. You will work with key Python libraries such as Pandas for data analysis, NumPy for scientific computing, and Bokeh for data visualization. Additionally, you will…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-intermediate-python-libraries-tools-and-practical-projects-0d9as"
   },
@@ -13470,7 +13470,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-handling-security-incidents-across-domains-2omvn",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/96/b32e3b9df54cc68c663c019741b7d1/V22336.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This comprehensive course equips participants…",
+    "description": "This comprehensive course equips participants with the knowledge and skills needed to effectively handle security incidents across various domains. Designed for incident handlers and responders (IH&R teams), it offers a structured approach to mastering digital evidence, malware handling, email…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-handling-security-incidents-across-domains-2omvn"
   },
@@ -13794,7 +13794,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-javascript-for-dynamic-web-development-wnupq",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/ec/1b0a2621b548cbacc64ec5d1edfddd/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course introduces you to JavaScript, the dynamic programming…",
+    "description": "This course introduces you to JavaScript, the dynamic programming language used for creating interactive, engaging web applications. You’ll start by learning the basics of JavaScript, such as variables, data types, loops, and conditional statements. From there, you’ll move on to more advanced…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-javascript-for-dynamic-web-development-wnupq"
   },
@@ -14153,7 +14153,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-grc-fundamentals-learn-governance-risk-and-compliance-mzusy",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/6a/e1b97e980545d989d23e80eca659c6/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you will explore the core principles of Governance, Risk,…",
+    "description": "In this course, you will explore the core principles of Governance, Risk, and Compliance (GRC) and learn how these concepts work together to improve organizational effectiveness. You will gain a comprehensive understanding of information security governance, risk management frameworks, and…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-grc-fundamentals-learn-governance-risk-and-compliance-mzusy"
   },
@@ -14382,7 +14382,7 @@
       "Excel",
       "Power BI"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this comprehensive course, you will gain a deep understanding of…",
+    "description": "In this comprehensive course, you will gain a deep understanding of Microsoft Power BI and how to effectively use it for data analysis and visualization. The course covers everything from basic business intelligence concepts to more advanced topics such as data modeling, DAX functions, and creating…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-master-in-microsoft-power-bi-desktop-and-service-erlds"
   },
@@ -14734,7 +14734,7 @@
       "Generative AI",
       "Excel"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Generative AI is rapidly reshaping how organizations grow, compete, and…",
+    "description": "Generative AI is rapidly reshaping how organizations grow, compete, and operate. This course equips business leaders and executives with a practical understanding of AI’s strategic value, helping them identify opportunities for revenue growth, operational efficiency, innovation, and competitive…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-generative-ai-for-business-leaders-and-executives-jfqaf"
   },
@@ -15131,7 +15131,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-learn-github-flavored-markdown-apxgp",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/07/870282aef54c0b9e7c1cb928ddd04f/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Master GitHub Flavored Markdown (GFM) and unlock the ability to create…",
+    "description": "Master GitHub Flavored Markdown (GFM) and unlock the ability to create well-structured, readable documents for the web. By the end of this course, you will have hands-on experience with all aspects of Markdown, from formatting text to embedding images, creating links, and organizing content into…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-learn-github-flavored-markdown-apxgp"
   },
@@ -15338,7 +15338,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-chatgpt-clone-using-react-js-feurm",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/0a/48731b004e4fa2be45ddd94dde380a/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this hands-on course, you will build a powerful AI chatbot application…",
+    "description": "In this hands-on course, you will build a powerful AI chatbot application using React.js. Starting with an introduction to the fundamentals of React, you'll explore components, props, and state management—essential skills for any web developer. As you progress, you'll dive into creating the chat…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-chatgpt-clone-using-react-js-feurm"
   },
@@ -15588,7 +15588,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-hashicorp-vault-foundations-and-secrets-management-hbxj3",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/bd/3296038d984946a9750d8f9b06dfca/9781805129738.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you will gain a deep…",
+    "description": "In this course, you will gain a deep understanding of HashiCorp Vault and how it helps manage secrets in an automated and secure way. You will learn about Vault’s various secrets engines, authentication methods, and security features. By the end, you’ll be proficient in setting up Vault in…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-hashicorp-vault-foundations-and-secrets-management-hbxj3"
   },
@@ -15969,7 +15969,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-aws-certified-sysops-administrator-associate-zyeij",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/ab/dd73b156884ff2bd8e8dd1ea4fdecd/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Prepare for the AWS Certified SysOps Administrator - Associate exam with…",
+    "description": "Prepare for the AWS Certified SysOps Administrator - Associate exam with hands-on experience in real-world scenarios. You'll master key AWS services such as EC2, IAM, VPC, and Route 53, focusing on configuration, performance monitoring, and cost management. This course dives into backup and…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-aws-certified-sysops-administrator-associate-zyeij"
   },
@@ -16683,7 +16683,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-swiftui-animations-ios-16-animate-anything-with-swiftui-qdesb",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/8e/7c40bf4e5b4b7ea3e3f0b717c3b099/V17264.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Create smooth and engaging animations with…",
+    "description": "Create smooth and engaging animations with SwiftUI through a fun course that caters to all skill levels, from easy to advanced, exploring various types of animations. With just a working knowledge of Swift, you can utilize Apple’s SwiftUI to create beautiful animations with less code. The course…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-swiftui-animations-ios-16-animate-anything-with-swiftui-qdesb"
   },
@@ -17793,7 +17793,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-data-visualization-in-stata-vp8xn",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/d9/58756ff67543c0b60d9f655864e94f/V18694.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Data visualization is a crucial skill in the…",
+    "description": "Data visualization is a crucial skill in the realm of data analysis, and this course is designed to elevate your proficiency with Stata, a powerful statistical software. Beginning with an introduction to continuous and discrete data, the course progresses through a series of detailed modules, each…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-data-visualization-in-stata-vp8xn"
   },
@@ -17843,7 +17843,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-intermediate-python-skills-for-devops-b304c",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/30/de454f93c344838ee34a0093ee4f57/V36584.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Take your Python skills to the next level with this course focused on…",
+    "description": "Take your Python skills to the next level with this course focused on advanced Python techniques for DevOps automation. You'll explore powerful concepts like generators, decorators, error handling, resource management, logging, and system automation. By the end of the course, you’ll be equipped to…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-intermediate-python-skills-for-devops-b304c"
   },
@@ -18566,7 +18566,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-managing-conflict-1q6mf",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/05/c0a5543f7347309c7684d762184d53/V31677.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Conflict is inevitable in any workplace, but…",
+    "description": "Conflict is inevitable in any workplace, but managing it effectively is a skill that can transform teams and organizations. In this course, you will learn practical techniques to identify, address, and resolve conflicts to create healthier and more productive work environments. You’ll develop key…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-managing-conflict-1q6mf"
   },
@@ -19556,7 +19556,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-incident-response-and-risk-management-ce9ny",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/43/7e1e22382e47a0aa5350b744a2fd9a/red-web.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this comprehensive course, you will delve…",
+    "description": "In this comprehensive course, you will delve into the key components of effective incident response and risk management. The journey begins with building a strong foundation in response planning, focusing on preparation, detection, analysis, containment, and recovery strategies. Through real-world…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-incident-response-and-risk-management-ce9ny"
   },
@@ -20131,7 +20131,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-selenium-webdriver-advanced-complete-framework-pio0y",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/4e/68b5b786be489aa0c38f44eee8807b/V19159.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Embark on an advanced journey in Selenium…",
+    "description": "Embark on an advanced journey in Selenium WebDriver with this detailed course, designed to transform your automation skills. Starting with a solid introduction to frameworks and the Page Object Model, you'll quickly progress to setting up your development environment using IntelliJ and Maven.…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-selenium-webdriver-advanced-complete-framework-pio0y"
   },
@@ -20610,7 +20610,7 @@
       "Docker",
       "Algorithms"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This comprehensive course introduces you to the YOLO-NAS + v8 model and…",
+    "description": "This comprehensive course introduces you to the YOLO-NAS + v8 model and its integration into real-world applications. You’ll gain hands-on experience in using YOLO-NAS + v8 for object detection, training custom models, and deploying solutions across different platforms, from cloud services to…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-yolo-nas-v8-full-stack-computer-vision-course-3r5ko"
   },
@@ -20635,7 +20635,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-in-depth-knowledge-areas-of-project-management-bwgvq",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/e9/187008237e4e1a8a6714c3a440d61c/V37016.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This comprehensive course provides an in-depth exploration of essential…",
+    "description": "This comprehensive course provides an in-depth exploration of essential project management knowledge areas, based on PMBOK standards. You will gain mastery in key project management processes such as integration, scope, time, cost, quality, resources, communications, risk, procurement, and…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-in-depth-knowledge-areas-of-project-management-bwgvq"
   },
@@ -22277,7 +22277,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-java-control-flow-ide-and-object-oriented-programming-tbejc",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/a0/ca0bc0dbdb44aa8ef24c49226ddd9f/9781837024896.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course offers an in-depth exploration of…",
+    "description": "This course offers an in-depth exploration of Java, starting from the fundamentals and advancing to more complex topics. Through hands-on exercises and examples, you will master Java programming, focusing on key elements like control structures, methods, and development environments. By the end,…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-java-control-flow-ide-and-object-oriented-programming-tbejc"
   },
@@ -22527,7 +22527,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-ai-security-architecture-controls-and-defensive-operations-h3clw",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/1d/3c33543198425590606ba55c63b1a9/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This comprehensive course equips learners with the knowledge and skills…",
+    "description": "This comprehensive course equips learners with the knowledge and skills to secure AI systems effectively, covering threat modeling, security controls, access management, data protection, monitoring, and attack mitigation. You’ll explore practical frameworks like OWASP ML Security Top 10, MITRE…",
     "verifiedAt": ""
   },
   {
@@ -23529,7 +23529,7 @@
       "SQL",
       "Docker"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you'll master the design and implementation of…",
+    "description": "In this course, you'll master the design and implementation of microservices using CQRS, DDD, and Marten as a document database. You'll build scalable APIs, handle CRUD operations, and integrate microservices with PostgreSQL and Redis. Learn how to optimize performance using Docker, implement…",
     "verifiedAt": ""
   },
   {
@@ -24563,7 +24563,7 @@
       "AWS",
       "Linux"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you will learn how to efficiently use Git and GitHub in a…",
+    "description": "In this course, you will learn how to efficiently use Git and GitHub in a DevOps environment. You’ll gain the skills to manage source code, collaborate with teams, and streamline the development process using version control and advanced Git features. By the end, you’ll be comfortable navigating…",
     "verifiedAt": ""
   },
   {
@@ -24683,7 +24683,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-foundations-of-it-and-core-hardware-components-gavrv",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/f1/5016b0b4924ee082ec3756ccc32766/V36610.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Embark on a comprehensive journey through the world of IT and core…",
+    "description": "Embark on a comprehensive journey through the world of IT and core hardware components in this foundational course. You will gain an in-depth understanding of key IT concepts and the critical hardware components that power modern computers. By the end of the course, you will be equipped with the…",
     "verifiedAt": ""
   },
   {
@@ -25123,7 +25123,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-getting-started-with-flutter-dart-ojprz",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/3d/4c5330e27e4d39bd6217a348da55c0/V31255.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Kickstart your journey in Flutter app…",
+    "description": "Kickstart your journey in Flutter app development with this hands-on course designed for beginners and aspiring developers. You’ll learn how to set up the Flutter development environment on Windows and macOS, install Visual Studio Code, and create your first Flutter application. By the end, you'll…",
     "verifiedAt": ""
   },
   {
@@ -25267,7 +25267,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-advanced-architectural-modeling-and-texturing-gxdqv",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/54/fcb58dbae2497c952e7dace6731684/skill_image_square.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course is designed to help you master…",
+    "description": "This course is designed to help you master advanced techniques in architectural modeling and texturing using Blender. You will learn to create detailed architectural elements like doorways, windows, and balconies, while also exploring the art of texturing to bring your models to life. By the end of…",
     "verifiedAt": ""
   },
   {
@@ -25421,7 +25421,7 @@
       "Cybersecurity",
       "IoT"
     ],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Dive into the critical world of secure software…",
+    "description": "Dive into the critical world of secure software development with Cyber Secure Coder (CSC-110). This course equips you with the knowledge and skills to identify vulnerabilities, mitigate risks, and build resilient applications. Learn to safeguard against exploits and develop a deep understanding of…",
     "verifiedAt": ""
   },
   {
@@ -25736,7 +25736,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-getting-started-with-cisco-packet-tracer-and-network-design",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/62/5730f386654111b83737d416dff980/V35784.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course offers a comprehensive introduction to Cisco Packet Tracer, a…",
+    "description": "This course offers a comprehensive introduction to Cisco Packet Tracer, a powerful tool used for network design and simulation. You'll learn how to set up systems, create redundant networks, and build a fully functional datacenter network. By engaging with step-by-step video lessons, you'll develop…",
     "verifiedAt": ""
   },
   {
@@ -26003,7 +26003,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-quickbooks-business-accounting-hyb9v",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/94/464fabffb4413592e3aa813f63b3b8/V36885.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you’ll master the tricky situations and nuances involved…",
+    "description": "In this course, you’ll master the tricky situations and nuances involved in using QuickBooks for business accounting. Learn how to manage car loans, lines of credit, vendor refunds, bounced checks, and more. You'll become proficient in solving common challenges that small businesses face when…",
     "verifiedAt": ""
   },
   {
@@ -26078,7 +26078,7 @@
       "Linux",
       "Excel"
     ],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Unlock the full potential of IT system…",
+    "description": "Unlock the full potential of IT system management and career readiness with this comprehensive course. You'll master advanced Linux tools, dive into disk management and system run levels, and develop expertise in boot processes and storage solutions. From optimizing system performance to enhancing…",
     "verifiedAt": ""
   },
   {
@@ -26273,7 +26273,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-advanced-swiftui-mvvm-and-app-design-patterns-anj2w",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/85/0b84bd1856408aba61c17ee02d5161/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you will delve into advanced SwiftUI techniques, focusing…",
+    "description": "In this course, you will delve into advanced SwiftUI techniques, focusing on app design patterns, UI customization, and the MVVM architecture. You'll master the art of stylizing text views, including using Markdown, string interpolation, and attributed strings. Further, you’ll explore creating…",
     "verifiedAt": ""
   },
   {
@@ -27492,7 +27492,7 @@
       "Python",
       "Linux"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course empowers you with advanced Linux skills, focusing on…",
+    "description": "This course empowers you with advanced Linux skills, focusing on security, automation, and troubleshooting. You’ll explore core security principles, authentication, authorization, OS hardening, firewall management, and remote access security. Hands-on demonstrations help you implement these…",
     "verifiedAt": ""
   },
   {
@@ -27956,7 +27956,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-solidity-in-depth-arrays-mappings-and-advanced-structures-innhr",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/32/b7062d46554f259dac962285cd2dd8/V19886.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Dive deep into Solidity's core data structures…",
+    "description": "Dive deep into Solidity's core data structures in this advanced course that builds on foundational knowledge of smart contract programming. Starting with constructors, you'll explore how to initialize smart contracts and manage state variables. The course transitions to mastering arrays in…",
     "verifiedAt": ""
   },
   {
@@ -28617,7 +28617,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-beginners-guide-to-business-presentations-and-powerpoint-v7417",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/6d/9878c1627a4dd8a8aa38011dfa6ffd/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course is designed to equip you with the essential skills to craft…",
+    "description": "This course is designed to equip you with the essential skills to craft and deliver effective business presentations using PowerPoint. You will learn how to structure your presentations with purpose, connect with your audience through storytelling, and use visuals strategically to enhance…",
     "verifiedAt": ""
   },
   {
@@ -28720,7 +28720,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-ubuntu-server-mastery-real-world-linux-admin-skills-mtfpp",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/49/af03ada7ce45a4b13e101f39bfb927/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course equips you with real-world skills in Ubuntu server…",
+    "description": "This course equips you with real-world skills in Ubuntu server administration. You’ll learn how to set up and manage Ubuntu servers, explore Linux principles, and handle server management tasks. From configuring networking, SSH, and firewalls to mastering file management and security, you’ll be…",
     "verifiedAt": ""
   },
   {
@@ -29138,7 +29138,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-system-design-masterclass-bniz4",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/a2/0fdc3642e44801b8582ff7c4e99678/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this masterclass, you'll learn how to design large-scale systems used…",
+    "description": "In this masterclass, you'll learn how to design large-scale systems used by top companies like Instagram, WhatsApp, and YouTube. You'll master system design principles, including defining requirements, estimating capacity, and creating scalable, reliable architectures. Through case studies and…",
     "verifiedAt": ""
   },
   {
@@ -29745,7 +29745,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-c-programming-bootcamp-the-complete-c-language-course-prddm",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/46/e21d1f965b4277ad26baffc9abcf88/V32984.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This comprehensive C programming bootcamp provides an in-depth…",
+    "description": "This comprehensive C programming bootcamp provides an in-depth exploration of the C language, from its fundamentals to more advanced topics. You'll learn how to write, compile, and execute C programs effectively while mastering essential concepts such as variables, operators, functions, loops, and…",
     "verifiedAt": ""
   },
   {
@@ -30214,7 +30214,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-linux-for-beginners-nvqnn",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/89/94c7b775cb4c60ba1b63190ac4f7ac/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This beginner-friendly course introduces you to the basics of Linux.…",
+    "description": "This beginner-friendly course introduces you to the basics of Linux. You'll gain knowledge on how Linux differs from other operating systems, how to choose the right distribution, and how to install essential software. The course begins with an overview of Linux, followed by a deep dive into what…",
     "verifiedAt": ""
   },
   {
@@ -30341,7 +30341,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-getting-started-with-go-uexnc",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/12/761f0b30b24a2597db1c25fb513b3e/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you'll dive into the basics of Go programming, starting…",
+    "description": "In this course, you'll dive into the basics of Go programming, starting with an overview of its key concepts. The course begins with installing Go, understanding commands, and setting up a development environment using Visual Studio Code. You'll get hands-on experience from the very start, allowing…",
     "verifiedAt": ""
   },
   {
@@ -30605,7 +30605,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-project-management-1cjzs",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/80/6b25f271e141f3a8ae826d33dfc747/9781836648857.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Unlock the essential skills needed to successfully manage and execute…",
+    "description": "Unlock the essential skills needed to successfully manage and execute projects from start to finish. This course provides a comprehensive approach to project management, covering everything from risk management to team building. You will gain practical knowledge in managing resources, estimating…",
     "verifiedAt": ""
   },
   {
@@ -30806,7 +30806,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-modern-cplusplus-features-concurrency-djj1a",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/fc/54aeb39e2b4377a212993b84c7a5c7/skill_image_square.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course delves into the latest features of…",
+    "description": "This course delves into the latest features of Modern C++, with a primary focus on concurrency, C++17 language updates, and powerful tools that enhance code performance and reliability. You will explore the capabilities of C++17, including the introduction of advanced concurrency techniques,…",
     "verifiedAt": ""
   },
   {
@@ -31037,7 +31037,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-9781837020478-rjxbe-p2",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/c4/c2dd7011c843e6bf86c7197f1a9752/V32576.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you will gain a deep understanding of modular asset…",
+    "description": "In this course, you will gain a deep understanding of modular asset creation in Blender and how to apply these assets programmatically in a maze-building context. You will start by creating modular maze pieces in Blender, learning important techniques such as planning, modeling, exporting, and…",
     "verifiedAt": ""
   },
   {
@@ -31510,7 +31510,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-create-elearning-courses-with-articulate-storyline-360-a0aoa",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/57/03ff566ef2432fa208b8613111ea4d/9781838984564.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This comprehensive course is designed to help you master the art of…",
+    "description": "This comprehensive course is designed to help you master the art of creating engaging eLearning courses using Articulate Storyline 360. Throughout the course, you will gain hands-on experience with Storyline's powerful tools, from basic page layouts and animations to complex interactions and…",
     "verifiedAt": ""
   },
   {
@@ -32285,7 +32285,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-blender-and-python-scripting-a-step-by-step-guide-for-beginners-alcw3",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/a2/27c2056eb04f3abd3111d46b5c6318/blend-skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you will learn Blender scripting with Python. You'll…",
+    "description": "In this course, you will learn Blender scripting with Python. You'll start by learning the basics of Python programming, setting up Blender, and understanding the Blender interface. Next, you’ll build your skills as you manipulate objects, create functions, and automate tasks using Python. As you…",
     "verifiedAt": ""
   },
   {
@@ -32768,7 +32768,7 @@
       "Excel",
       "Algorithms"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Mastering data structures and algorithms is essential for excelling in…",
+    "description": "Mastering data structures and algorithms is essential for excelling in technical interviews, and this course is your first step toward that goal. With detailed explanations and hands-on problem-solving, you’ll develop the skills to tackle common data structure challenges such as arrays, strings,…",
     "verifiedAt": ""
   },
   {
@@ -33333,7 +33333,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-concurrency-in-java-practical-multithreading-xihws",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/2a/29e8c7a6024357b50b45e66f72726f/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Learn how to build faster, safer, and more responsive Java applications…",
+    "description": "Learn how to build faster, safer, and more responsive Java applications by mastering practical multithreading concepts. You will understand how threads work, why concurrency matters, and how to prevent common issues such as race conditions, thread interference, and inconsistent shared data. The…",
     "verifiedAt": ""
   },
   {
@@ -33362,7 +33362,7 @@
       "Cybersecurity",
       "Linux"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Take your web application security skills to the next level by exploring…",
+    "description": "Take your web application security skills to the next level by exploring common vulnerabilities that affect modern websites and learning how security professionals assess them in controlled environments. Through practical demonstrations and hands-on labs, you'll develop the ability to identify,…",
     "verifiedAt": ""
   },
   {
@@ -33434,7 +33434,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-styling-javascript-essentials-ygtwk",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/ca/aa716a42b54234b84afc5b47d05c09/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Learn essential web development skills with Tailwind CSS and JavaScript.…",
+    "description": "Learn essential web development skills with Tailwind CSS and JavaScript. Start by mastering Tailwind CSS, a utility-first framework for building responsive designs. Explore layout techniques, customization, and responsive websites. Then, dive into JavaScript to understand key concepts like data…",
     "verifiedAt": ""
   },
   {
@@ -33482,7 +33482,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-ai-automation-and-agentic-ai-with-n8n-chatgpt-gen-ai-zowns",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/07/4e656220a346b39fd00445dab98e35/skill_image_square-1-.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you will learn to automate complex processes and enhance…",
+    "description": "In this course, you will learn to automate complex processes and enhance customer experiences by combining the power of n8n, ChatGPT, and Generative AI. Starting with the basics, you'll be guided through setting up your n8n account and understanding its interface. Then, you will dive deep into…",
     "verifiedAt": ""
   },
   {
@@ -33583,7 +33583,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-introduction-to-python-and-google-colab-fundamentals-xpohv",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/b6/7b2ef74b024ac0864991140da305dd/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Learn Python and master Google Colab through a hands-on, step-by-step…",
+    "description": "Learn Python and master Google Colab through a hands-on, step-by-step approach designed for beginners and those looking to refine their skills. This course begins by exploring the origins of Python and its evolution into one of the world’s most popular programming languages, before diving into why…",
     "verifiedAt": ""
   },
   {
@@ -33735,7 +33735,7 @@
       "Data Science",
       "Algorithms"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course offers a comprehensive foundation in machine learning, taking…",
+    "description": "This course offers a comprehensive foundation in machine learning, taking you through both the theoretical and practical aspects of this powerful field. By learning the fundamentals of algorithms, models, and techniques, you will gain the skills to design, implement, and assess machine learning…",
     "verifiedAt": ""
   },
   {
@@ -33837,7 +33837,7 @@
       "Machine Learning",
       "AWS"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Build the knowledge needed to govern AI systems responsibly, manage…",
+    "description": "Build the knowledge needed to govern AI systems responsibly, manage privacy risks, and prepare for AIGP certification. You will learn how AI systems work, why they create new accountability challenges, and how governance frameworks support trustworthy AI. The course begins with the AIGP exam…",
     "verifiedAt": ""
   },
   {
@@ -34832,7 +34832,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-learning-cloud-architecture-from-ideas-to-practical-design-bye3g",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/be/b573b8418e4a0bb1f3a88dc5713ab9/9781806672172.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course provides a comprehensive introduction to cloud architecture,…",
+    "description": "This course provides a comprehensive introduction to cloud architecture, focusing on translating concepts into practical, scalable designs. You will gain a deep understanding of foundational cloud design principles, from functional and non-functional requirements to estimation techniques.…",
     "verifiedAt": ""
   },
   {
@@ -34883,7 +34883,7 @@
       "Machine Learning",
       "Algorithms"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you will dive deep into machine learning product…",
+    "description": "In this course, you will dive deep into machine learning product management, gaining hands-on knowledge and insights into how machine learning is integrated into products. The course explores critical roles, skills, and real-world applications of ML, offering practical exercises that reinforce…",
     "verifiedAt": ""
   },
   {
@@ -35838,7 +35838,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-ux-visual-design-process-id45c",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/b6/1fbb2e46284168b447cf27c030891d/V31769.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you’ll dive deep into the fundamentals of visual design…",
+    "description": "In this course, you’ll dive deep into the fundamentals of visual design and explore the various aspects that make up exceptional user experiences. From the elements and principles of design to advanced prototyping techniques, you will learn how to apply these principles in real-world projects,…",
     "verifiedAt": ""
   },
   {
@@ -36129,7 +36129,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-aws-cloud-foundations-and-core-infrastructure-pdlq7",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/10/44e8db9358497287a8321ebba923b0/V15848.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Explore the foundations of AWS Cloud and core infrastructure in this…",
+    "description": "Explore the foundations of AWS Cloud and core infrastructure in this comprehensive course designed to set you on the path to AWS certification. You'll learn essential cloud concepts, AWS services like EC2, S3, and IAM, and how to manage security, networking, and compute resources effectively. The…",
     "verifiedAt": ""
   },
   {
@@ -36253,7 +36253,7 @@
       "Python",
       "Cybersecurity"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Explore advanced cybersecurity techniques, including privilege…",
+    "description": "Explore advanced cybersecurity techniques, including privilege escalation, scripting, and the OWASP Top 10 vulnerabilities. Through hands-on exercises, you will learn to create reliable Bash, PowerShell, and Python scripts, automate workflows, and analyze vulnerabilities in real scenarios. The…",
     "verifiedAt": ""
   },
   {
@@ -36328,7 +36328,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-next-level-time-management-focus-and-productivity",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/16/03779bcf764e67ad8cccca9baaf695/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Maximize your productivity and time management skills with proven…",
+    "description": "Maximize your productivity and time management skills with proven techniques like Timeslices and Pomodoros, creating an efficient workflow. You'll dive into advanced strategies to clean your workspace, implement task batching, set deadlines, and tackle digital distractions to streamline your daily…",
     "verifiedAt": ""
   },
   {
@@ -36557,7 +36557,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-test-driven-development-in-net-core-the-handbook-hljqf",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/72/cef50059e94c0cba90377462e15c83/V18342.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course is designed to take you on an…",
+    "description": "This course is designed to take you on an in-depth journey through Test-Driven Development (TDD) with .NET 6/7, emphasizing practical application and real-world scenarios. Starting with the fundamentals, you'll learn how to set up and use .NET 6/7, create test projects, and develop unit tests based…",
     "verifiedAt": ""
   },
   {
@@ -37146,7 +37146,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-data-analytics-in-excel-using-real-world-examples-slkgm",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/78/bd384e882b409ba319ea18fb4f6cb2/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you will gain practical skills in data analytics using…",
+    "description": "In this course, you will gain practical skills in data analytics using Excel. You’ll start by mastering basic functions like viewing, entering, and formatting data. From there, you'll explore powerful data management techniques including cleaning, sorting, filtering, and using pivot tables to…",
     "verifiedAt": ""
   },
   {
@@ -37779,7 +37779,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-cloud-deployment-ksjew",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/84/1e109c15dc40958b33b74598fda49c/V22136_Cover-Image.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Dive into the dynamic world of Cloud Deployment…",
+    "description": "Dive into the dynamic world of Cloud Deployment with this in-depth course designed to transform your understanding of cloud infrastructure and its deployment. Gain the expertise to identify cloud subscription services, provision resources, and configure advanced networking and compute solutions.…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-cloud-deployment-ksjew"
   },
@@ -39464,7 +39464,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-advanced-network-design-iot-and-small-business-solutions",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/68/195733522046e69e0e68fe1a0fba2a/V35784.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you'll gain a comprehensive understanding of designing…",
+    "description": "In this course, you'll gain a comprehensive understanding of designing and implementing networks for small offices and home offices (SOHO) with an emphasis on real-world Cisco devices and solutions. From configuring routers and switches to setting up wireless networks, you’ll learn how to optimize…",
     "verifiedAt": ""
   },
   {
@@ -39743,7 +39743,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-body-language-appear-confident-and-poised-when-you-speak-rmpkj",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/75/0c535f3c364d91be6e836798d3bd0d/V38017.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Mastering body language is key to appearing confident and poised when you…",
+    "description": "Mastering body language is key to appearing confident and poised when you speak. This course will help you understand the nuances of posture, gestures, facial expressions, and eye contact so you can communicate more effectively in front of any audience. You’ll gain the skills to project confidence,…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-body-language-appear-confident-and-poised-when-you-speak-rmpkj"
   },
@@ -39768,7 +39768,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-people-domain-in-project-management-hbdnk",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/39/eabaa06e394b79b2869e3e6f7a8dbc/image20.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course offers an in-depth exploration of…",
+    "description": "This course offers an in-depth exploration of the People Domain, a critical component for project managers aiming to succeed in both the PMP exam and real-world scenarios. You’ll start with fundamental skills such as building and managing effective project teams. Through practical episodes, you'll…",
     "verifiedAt": ""
   },
   {
@@ -40218,7 +40218,7 @@
       "Machine Learning",
       "Deep Learning"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Build a strong foundation in artificial intelligence while learning to…",
+    "description": "Build a strong foundation in artificial intelligence while learning to secure AI systems, aligned with the CompTIA SecAI+ certification. The course covers AI types, machine learning, statistical learning, transformers, deep learning, and their applications in AI security. Explore NLP, large and…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-ai-foundations-and-secure-ai-fundamentals-owjco"
   },
@@ -40475,7 +40475,7 @@
       "JavaScript",
       "React"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This comprehensive guide to React Native is perfect for anyone looking to…",
+    "description": "This comprehensive guide to React Native is perfect for anyone looking to master mobile development using this powerful framework. You will build everything from core components to advanced topics like Firebase CRUD operations, HTTP with Axios, and integrating Stripe for payments, while enhancing…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-react-native-complete-guide-e-commerce-interview-q-a-jomsq"
   },
@@ -41134,7 +41134,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-git-fundamentals-a-beginners-guide-to-managing-your-code-eydbw",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/08/cdb04b32b549f596b83e602a21339e/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this beginner-friendly course, you’ll learn Git essentials for…",
+    "description": "In this beginner-friendly course, you’ll learn Git essentials for managing code efficiently. You will start by setting up Git on your machine, understanding its purpose, and differentiating between Git and GitHub. Throughout the course, you’ll work with key Git concepts like cloning repositories,…",
     "verifiedAt": "",
     "source_url": "https://www.coursera.org/learn/packt-git-fundamentals-a-beginners-guide-to-managing-your-code-eydbw"
   },
@@ -42342,7 +42342,7 @@
       "Deep Learning",
       "PyTorch"
     ],
-    "description": "Updated in May 2025. This course now features Coursera Coach — your interactive learning companion that helps you test your knowledge, challenge assumptions, and deepen your understanding as you progress. Master the power of neural networks with this hands-on deep learning course built entirely in…",
+    "description": "Master the power of neural networks with this hands-on deep learning course built entirely in PyTorch. Designed for data scientists, AI practitioners, and developers, this course guides you step by step through building, training, and evaluating models for image, audio, and sequence-based tasks…",
     "verifiedAt": ""
   },
   {
@@ -42443,7 +42443,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-certified-mistake-proofing-poka-yoke-specialist-hgyf9",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/b5/c5196c758a415d8160d753069c7123/V36589.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Master the art of mistake-proofing (Poka-Yoke) with this comprehensive…",
+    "description": "Master the art of mistake-proofing (Poka-Yoke) with this comprehensive course, where you'll learn how to eliminate service errors and improve operational efficiency. Through engaging lessons, you’ll understand the significance of Poka-Yoke in the service industry, its origins in manufacturing, and…",
     "verifiedAt": ""
   },
   {
@@ -42566,7 +42566,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-intermediate-rust-programming-and-advanced-concepts-2ffa5",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/e1/781b6ddda84ddfbb3cab1d56c5c6b8/image23.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Advance your Rust programming journey with this…",
+    "description": "Advance your Rust programming journey with this in-depth course designed for developers seeking to master more complex concepts and real-world applications. Begin with an exploration of Rust modules and crates, learning how to create, manage, and publish packages. Dive into the essential Cargo…",
     "verifiedAt": ""
   },
   {
@@ -43306,7 +43306,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-the-ultimate-guide-for-product-management-essentials-uhivb",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/7e/41fc5f8b4f4e768314263581e96586/9781835467084.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this comprehensive course, you'll dive into all essential aspects of…",
+    "description": "In this comprehensive course, you'll dive into all essential aspects of product management, from the basics to advanced strategies. Whether you're a budding product manager or someone seeking to hone their skills, you'll discover the importance of product lifecycle management, from idea generation…",
     "verifiedAt": ""
   },
   {
@@ -43864,7 +43864,7 @@
       "Python",
       "Algorithms"
     ],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Quantum computing is revolutionizing the tech…",
+    "description": "Quantum computing is revolutionizing the tech world, and this course is designed to guide you through this emerging field. You’ll begin with foundational concepts, exploring classical and quantum gates, entanglement, and circuit creation using Qiskit. These hands-on exercises will give you the…",
     "verifiedAt": ""
   },
   {
@@ -44011,7 +44011,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-managing-hybrid-storage-file-services-and-network-9jlk4",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/86/1954c5362446d0a126fcf4424b27d9/V31348.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course focuses on managing hybrid network infrastructure and storage…",
+    "description": "This course focuses on managing hybrid network infrastructure and storage services in a hybrid environment. You will learn to integrate DNS with Active Directory Domain Services (AD DS), configure DNS zones and records, and manage DNSSEC and forwarding. The course also covers implementing DHCP, IP…",
     "verifiedAt": ""
   },
   {
@@ -44315,7 +44315,7 @@
       "Machine Learning",
       "Algorithms"
     ],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Master the art of unsupervised machine learning…",
+    "description": "Master the art of unsupervised machine learning with this in-depth course on clustering techniques. Begin by understanding the fundamental concepts of unsupervised learning and how clustering is applied in real-world scenarios. You'll gain insights into key algorithms such as K-Means, hierarchical…",
     "verifiedAt": ""
   },
   {
@@ -44681,7 +44681,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-foundations-of-azure-infrastructure-design-isoqd",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/6b/08408d9ec3456cb95bc020b6cc7337/V31351.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Unlock the power of Microsoft Azure with this…",
+    "description": "Unlock the power of Microsoft Azure with this comprehensive course on designing robust infrastructure solutions. You'll gain expertise in creating secure, scalable, and compliant Azure environments tailored to organizational needs. From logging and monitoring to governance and identity management,…",
     "verifiedAt": ""
   },
   {
@@ -44801,7 +44801,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-ethernet-switchinga-and-routing-opw3e",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/01/1e0963701f40239527fd715426f2d3/V31811.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course delves into the essential concepts…",
+    "description": "This course delves into the essential concepts of Ethernet switching and routing, providing a comprehensive understanding crucial for network management. It begins with an introduction to Ethernet switching, covering the fundamentals of Layer 2 and multilayer switches, MAC address tables, and…",
     "verifiedAt": ""
   },
   {
@@ -45278,7 +45278,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-ai-ethics-governance-and-risk-the-complete-guide-ixj2p",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/23/003ee9cedf46deb3bf4af6bcd4913b/skill_image_square-1-.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course empowers you to harness AI and modern tools for effective…",
+    "description": "This course empowers you to harness AI and modern tools for effective data modeling, improving your ability to design, analyze, and optimize databases and analytics systems. You'll gain practical experience using ChatGPT and GitHub Copilot to accelerate data model creation and documentation. The…",
     "verifiedAt": ""
   },
   {
@@ -45426,7 +45426,7 @@
       "TypeScript",
       "React"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course equips you with a strong foundation in React and modern…",
+    "description": "This course equips you with a strong foundation in React and modern frontend development, enabling you to build scalable, dynamic, and high-performance web applications. You will gain hands-on experience with core React concepts, component-driven architecture, and real-world project workflows,…",
     "verifiedAt": ""
   },
   {
@@ -45722,7 +45722,7 @@
       "Data Science",
       "Algorithms"
     ],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this comprehensive course, you will dive into the world of machine…",
+    "description": "In this comprehensive course, you will dive into the world of machine learning, exploring key concepts, algorithms, and implementation techniques. You'll start by mastering feature engineering, a crucial aspect of building effective machine learning models. By focusing on data scaling,…",
     "verifiedAt": ""
   },
   {
@@ -46253,7 +46253,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-chatgpt-101-supercharge-your-work-life-with-chatgpt-edeev",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/20/600d5b47034c79bcff5aa0c01e349f/V21212-skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you will explore the practical applications of ChatGPT in…",
+    "description": "In this course, you will explore the practical applications of ChatGPT in both your personal and professional life. You'll understand how to leverage ChatGPT's capabilities to enhance productivity, creativity, and decision-making. Through engaging lessons and exercises, you’ll learn how to…",
     "verifiedAt": ""
   },
   {
@@ -46445,7 +46445,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-azure-infrastructure-as-code-with-bicep",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/d4/44cad288a44b66855ded409d801bd6/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course is designed to help you master Azure Infrastructure as Code…",
+    "description": "This course is designed to help you master Azure Infrastructure as Code (IaC) using Bicep. You will learn to deploy and manage Azure resources effectively and efficiently, embracing automation and cloud-native practices. By the end of the course, you'll have hands-on experience with deploying…",
     "verifiedAt": ""
   },
   {
@@ -46618,7 +46618,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-python-foundations-for-data-handling-vgsii",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/3c/da01c60dd1458c9ceb2d25768cc403/V17282_skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you will explore the foundations of Python, focusing on…",
+    "description": "In this course, you will explore the foundations of Python, focusing on key data handling techniques essential for real-world applications. By learning how to work with Python’s powerful libraries, you will become proficient in handling, manipulating, and visualizing data. You will gain a deep…",
     "verifiedAt": ""
   },
   {
@@ -46695,7 +46695,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-learn-bash-shell-scripting-for-automation-s2ztr",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/1f/8d1e63292e48a6a8c204a87373c82d/V21589.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Dive into Bash shell scripting and unlock powerful automation skills to…",
+    "description": "Dive into Bash shell scripting and unlock powerful automation skills to streamline tasks on Linux and Windows environments. You’ll start by setting up your scripting environment using WSL and CentOS, then move through core scripting concepts such as variables, inputs/outputs, loops, conditionals,…",
     "verifiedAt": ""
   },
   {
@@ -46959,7 +46959,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-ux-research-process-j1tah",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/4b/c26930db3946bebf976a762f44efc4/V31767.jpg",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Embark on a transformative journey through the…",
+    "description": "Embark on a transformative journey through the world of UX design and research, where you'll master the skills to create user-centric solutions. This comprehensive course begins by introducing you to the principles of design thinking, guiding you through empathy mapping, journey mapping, and…",
     "verifiedAt": ""
   },
   {
@@ -47254,7 +47254,7 @@
       "Cybersecurity",
       "IoT"
     ],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. Unlock the intricacies of advanced network…",
+    "description": "Unlock the intricacies of advanced network attacks, web hacking, and cryptography in this comprehensive course designed for cybersecurity enthusiasts and professionals. You’ll gain expertise in identifying and mitigating session hijacking, evading firewalls and IDS, and exploiting web…",
     "verifiedAt": ""
   },
   {
@@ -48482,7 +48482,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-statistics-mathematics-for-data-science-data-analytics-4lkug",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/35/a99fbdb8434b7db07bb4a87799f641/V19593.png",
     "skills": [],
-    "description": "Updated in May 2025. This course now features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. This course equips you with essential…",
+    "description": "This course equips you with essential statistical and mathematical tools to become proficient in data science and analytics. You will learn key concepts in descriptive statistics, probability theory, regression analysis, hypothesis testing, and more. By the end of the course, you will have a deep…",
     "verifiedAt": ""
   },
   {
@@ -48674,7 +48674,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-salesforce-lightning-web-components-for-modern-ui-px2ak",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/c8/666792f5a840d7ae050d214420a9ff/skill_image_square.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this course, you will master Salesforce's Lightning Web Components…",
+    "description": "In this course, you will master Salesforce's Lightning Web Components (LWC), a modern framework that aligns with web standards. You’ll learn hands-on with real-world projects, transitioning from Aura Components to LWC. By the end, you’ll be capable of developing functional applications using LWC,…",
     "verifiedAt": ""
   },
   {
@@ -48773,7 +48773,7 @@
     "enrollmentUrl": "https://www.coursera.org/learn/packt-advanced-ai-techniques-and-behavior-in-unity-q6rqa",
     "thumbnail": "https://d3njjcbhbojbot.cloudfront.net/api/utilities/v1/imageproxy/https://coursera-course-photos.s3.amazonaws.com/cc/fbc4911d2f448e837bb57204d9014f/skill_image_square-AI.jpg",
     "skills": [],
-    "description": "This course features Coursera Coach! A smarter way to learn with interactive, real-time conversations that help you test your knowledge, challenge assumptions, and deepen your understanding as you progress through the course. In this advanced-level course, you will explore sophisticated AI…",
+    "description": "In this advanced-level course, you will explore sophisticated AI techniques for creating realistic, dynamic, and intelligent behaviors in Unity. Starting with crowd simulation, you will learn how to simulate large groups of agents moving as one, as well as how to implement flocking behavior for AI…",
     "verifiedAt": ""
   },
   {
@@ -233326,7 +233326,7 @@
     "language": "English",
     "enrollmentUrl": "https://www.edx.org/learn/entrepreneurship/rwth-aachen-university-entrepreneurship-101-getting-to-market-1",
     "skills": [],
-    "description": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+    "description": "",
     "region": "Germany",
     "startDate": "",
     "endDate": "",
@@ -233350,7 +233350,7 @@
     "language": "English",
     "enrollmentUrl": "https://www.edx.org/learn/entrepreneurship/rwth-aachen-university-entrepreneurship-101-getting-to-market-2",
     "skills": [],
-    "description": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+    "description": "",
     "region": "Germany",
     "startDate": "",
     "endDate": "",
@@ -233374,7 +233374,7 @@
     "language": "English",
     "enrollmentUrl": "https://www.edx.org/learn/entrepreneurship/rwth-aachen-university-entrepreneurship-101-start-up-cfo-1",
     "skills": [],
-    "description": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+    "description": "",
     "region": "Germany",
     "startDate": "",
     "endDate": "",
@@ -233398,7 +233398,7 @@
     "language": "English",
     "enrollmentUrl": "https://www.edx.org/learn/entrepreneurship/rwth-aachen-university-entrepreneurship-101-start-up-cfo-2",
     "skills": [],
-    "description": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+    "description": "",
     "region": "Germany",
     "startDate": "",
     "endDate": "",
@@ -233422,7 +233422,7 @@
     "language": "English",
     "enrollmentUrl": "https://www.edx.org/learn/entrepreneurship/rwth-aachen-university-entrepreneurship-101-thinking-acting-like-an-entrepreneur-1",
     "skills": [],
-    "description": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+    "description": "",
     "region": "Germany",
     "startDate": "",
     "endDate": "",
@@ -233446,7 +233446,7 @@
     "language": "English",
     "enrollmentUrl": "https://www.edx.org/learn/entrepreneurship/rwth-aachen-university-entrepreneurship-101-thinking-acting-like-an-entrepreneur-2",
     "skills": [],
-    "description": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+    "description": "",
     "region": "Germany",
     "startDate": "",
     "endDate": "",
@@ -233470,7 +233470,7 @@
     "language": "English",
     "enrollmentUrl": "https://www.edx.org/learn/entrepreneurship/rwth-aachen-university-entrepreneurship-101-thinking-acting-like-an-entrepreneur-3",
     "skills": [],
-    "description": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+    "description": "",
     "region": "Germany",
     "startDate": "",
     "endDate": "",
@@ -233494,7 +233494,7 @@
     "language": "English",
     "enrollmentUrl": "https://www.edx.org/learn/entrepreneurship/rwth-aachen-university-entrepreneurship-101-thinking-acting-like-an-entrepreneur-4",
     "skills": [],
-    "description": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+    "description": "",
     "region": "Germany",
     "startDate": "",
     "endDate": "",
@@ -233518,7 +233518,7 @@
     "language": "English",
     "enrollmentUrl": "https://www.edx.org/learn/entrepreneurship/rwth-aachen-university-entrepreneurship-101-venture-capital-1",
     "skills": [],
-    "description": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+    "description": "",
     "region": "Germany",
     "startDate": "",
     "endDate": "",
@@ -233542,7 +233542,7 @@
     "language": "English",
     "enrollmentUrl": "https://www.edx.org/learn/entrepreneurship/rwth-aachen-university-entrepreneurship-101-venture-capital-2",
     "skills": [],
-    "description": "MOOC about entrepreneurship, individual focus on fields in entrepreneurship",
+    "description": "",
     "region": "Germany",
     "startDate": "",
     "endDate": "",

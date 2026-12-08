@@ -499,6 +499,78 @@ for (const file of ['frontend/data/opportunities.json', 'database/nosql/opportun
   }
 }
 
+/*
+ * A description we composed is the same kind of fabrication as an invented rating: the card
+ * prints it as the employer's own words. The Greenhouse internship board used to compose
+ * "<company> university internship / early-career opening (<place>)." for every posting, and the
+ * card renderer had a fallback sentence for any record with no text at all.
+ *
+ * The rules: a description that matches a template we wrote is not a description, and a
+ * description shorter than a sentence is a stub. An empty description is allowed, because the
+ * card prints no description line at all when the record carries none; the point is that what IS
+ * printed came from the source.
+ */
+const CANNED_DESCRIPTION_PATTERNS = [
+  /^.+ university internship \/ early-career opening \(.+\)\.$/i,
+  /^verified opportunity with structured skills and career track alignment\.?$/i,
+];
+const MIN_DESCRIPTION_CHARS = 40;
+const DESCRIPTION_FIELDS = [
+  ['frontend/data/courses-catalog.json', 'description'],
+  ['database/registry/courses-catalog.json', 'description'],
+  ['database/nosql/courses-catalog.json', 'description'],
+  ['frontend/data/opportunities.json', 'desc'],
+  ['database/nosql/opportunities.json', 'desc'],
+  ['frontend/data/jobs-live.json', 'description'],
+];
+
+for (const [file, field] of DESCRIPTION_FIELDS) {
+  const rows = rowsOf(file);
+  const canned = [];
+  const stubs = [];
+  const shared = new Map();
+  for (const row of rows) {
+    const text = String((row && row[field]) || '').trim();
+    if (!text) continue;
+    if (CANNED_DESCRIPTION_PATTERNS.some((rx) => rx.test(text))) canned.push(row);
+    else if (text.length < MIN_DESCRIPTION_CHARS) stubs.push({ row, length: text.length });
+    shared.set(text, (shared.get(text) || 0) + 1);
+  }
+  if (canned.length) {
+    fabrications += 1;
+    const sample = canned.slice(0, 3).map((row) => row.id || row.title || '(no id)').join(', ');
+    console.error(`CANNED-DESCRIPTION: ${canned.length} row(s) in ${file} carry a sentence we wrote, not the source's (e.g. ${sample}).`);
+  }
+  if (stubs.length) {
+    fabrications += 1;
+    const sample = stubs.slice(0, 3).map((s) => `${s.row.id || s.row.title || '(no id)'} (${s.length} chars)`).join(', ');
+    console.error(`STUB-DESCRIPTION: ${stubs.length} row(s) in ${file} carry a description under ${MIN_DESCRIPTION_CHARS} characters (e.g. ${sample}).`);
+  }
+  const repeatedText = [...shared.entries()].filter(([, n]) => n > 1);
+  if (repeatedText.length) {
+    // Not fatal: two postings from one employer can legitimately say the same thing. It is
+    // printed so a template creeping back in is visible before it is a habit.
+    const worst = repeatedText.sort((a, b) => b[1] - a[1])[0];
+    console.warn(`SHARED-DESCRIPTION: ${repeatedText.length} description text(s) in ${file} appear on more than one row (worst: ${worst[1]} rows, ${String(worst[0]).slice(0, 60)}...)`);
+  }
+}
+
+/*
+ * The card must not supply a description the record does not have. This is a source check, not a
+ * data check: the fallback lived in the renderer, so the renderer is where it has to stay gone.
+ */
+const CARD_RENDERER = 'frontend/js/catalog-store.js';
+try {
+  const source = fs.readFileSync(path.join(root, CARD_RENDERER), 'utf-8');
+  if (/Verified opportunity with structured skills and career track alignment/i.test(source)) {
+    fabrications += 1;
+    console.error(`CARD-FALLBACK: ${CARD_RENDERER} still prints a description the record does not have.`);
+  }
+} catch (err) {
+  fabrications += 1;
+  console.error(`MISSING ${CARD_RENDERER}: ${err.message}`);
+}
+
 if (fabrications > 0) {
   console.error('');
   console.error(`${fabrications} fabricated-field check(s) failed. A value the source never stated would`);
@@ -570,3 +642,153 @@ if (collapses > 0) {
   process.exit(1);
 }
 console.log('data volumes hold against the floors and the last commit');
+
+/*
+ * A card whose description is the same as another card's description is not describing that
+ * course. The card prints the first 130 characters of the description (frontend/js/catalog-store.js),
+ * so that window is what a reader compares between two cards.
+ *
+ * Measured on the shipped data on 2026-12-08: 41 groups covering 222 rows. The two largest are a
+ * Coursera Coach announcement (78 rows) and the same announcement with an "Updated in May 2025"
+ * prefix (37 rows). The course's own text sits after the announcement, past the 130 characters the
+ * card shows, so those cards show no course content at all.
+ */
+const CARD_DESCRIPTION_CHARS = 130;
+const cardWindow = (row) => String((row && row.description) || '').replace(/\s+/g, ' ').trim().slice(0, CARD_DESCRIPTION_CHARS);
+/*
+ * A collection-level introduction is the provider's own text for every course in a collection
+ * ("one of 10 courses available in the Goldman Sachs 10,000 Women collection"). It is not a wrong
+ * description, and deleting real text to make a check green is backwards, so it is named here
+ * rather than covered by raising the threshold. Each entry is the exact opening of a collection
+ * whose rows were read; anything else that repeats still fails.
+ */
+const SHARED_OPENING_ALLOWLIST = [
+  /^Este curso online gratuito \u00e9 um dos 10 cursos dispon\u00edveis na cole\u00e7\u00e3o 10,000 Women/i,
+  /^This free online course is one of 10 courses available in the Goldman Sachs 10,000 Women/i,
+];
+
+const PLATFORM_BOILERPLATE = [
+  /features Coursera Coach!/i,
+  /This course now features Coursera Coach/i,
+];
+
+// Every copy the site and the mirrors carry is checked, not just the one the card reads. A mirror
+// that keeps an announcement while the frontend is clean is the failure nobody notices until the
+// API serves it, and the nosql mirror has already sat at the wrong row count once.
+const DESCRIPTION_COPIES = ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json', 'database/nosql/courses-catalog.json'];
+let catalogueRows = [];
+const sharedByCopy = [];
+for (const copy of DESCRIPTION_COPIES) {
+  const rows = rowsOf(copy);
+  if (!catalogueRows.length) catalogueRows = rows;
+  const cardGroups = new Map();
+  for (const row of rows) {
+    const key = cardWindow(row);
+    if (!key) continue;
+    if (!cardGroups.has(key)) cardGroups.set(key, []);
+    cardGroups.get(key).push(row);
+  }
+  for (const [text, groupRows] of cardGroups.entries()) {
+    const titles = new Set(groupRows.map((row) => row && row.title));
+    if (titles.size > 1) sharedByCopy.push({ copy, text, rows: groupRows, titles });
+  }
+}
+sharedByCopy.sort((a, b) => b.rows.length - a.rows.length);
+// A group of two to four is usually a series: each course has its own text after the shared
+// opening paragraph, so the card repeats itself without being wrong. Five or more is a block that
+// was written once for many courses, which is what a wrong or invented description looks like.
+const SHARED_CARD_FATAL_MIN = 5;
+const allowlistedCardGroups = sharedByCopy.filter((group) => SHARED_OPENING_ALLOWLIST.some((rx) => rx.test(group.text)));
+const countedCardGroups = sharedByCopy.filter((group) => !allowlistedCardGroups.includes(group));
+const fatalCardGroups = countedCardGroups.filter((group) => group.rows.length >= SHARED_CARD_FATAL_MIN);
+const seriesCardGroups = countedCardGroups.filter((group) => group.rows.length < SHARED_CARD_FATAL_MIN);
+
+if (allowlistedCardGroups.length) {
+  const involved = allowlistedCardGroups.reduce((total, group) => total + group.rows.length, 0);
+  console.warn(`SHARED-CARD-DESCRIPTION-ALLOWED: ${allowlistedCardGroups.length} opening(s) match a recorded collection introduction (${involved} rows). The provider wrote that paragraph for the whole collection, so it is not a wrong description.`);
+}
+
+for (const group of fatalCardGroups) {
+  const ids = group.rows.slice(0, 3).map((row) => row.id).join(', ');
+  console.error(`SHARED-CARD-DESCRIPTION: ${group.copy} x${group.rows.length} ${JSON.stringify(group.text.slice(0, 56))} -> ${ids}${group.rows.length > 3 ? ', ...' : ''}`);
+}
+if (fatalCardGroups.length) console.error('');
+if (seriesCardGroups.length) {
+  const involved = seriesCardGroups.reduce((total, group) => total + group.rows.length, 0);
+  console.warn(`SHARED-CARD-DESCRIPTION-SERIES: ${seriesCardGroups.length} opening(s) are shared by two to four titles (${involved} rows). Not fatal: a series shares its first paragraph. Printed so a real block cannot hide among them.`);
+  for (const group of seriesCardGroups.slice(0, 20)) {
+    const ids = group.rows.slice(0, 2).map((row) => row.id).join(', ');
+    console.warn(`  ${group.copy} x${group.rows.length} ${JSON.stringify(group.text.slice(0, 44))} -> ${ids}`);
+  }
+  if (seriesCardGroups.length > 20) console.warn(`  ... ${seriesCardGroups.length - 20} more`);
+}
+
+const boilerplateByCopy = new Map();
+for (const copy of DESCRIPTION_COPIES) {
+  const hits = rowsOf(copy).filter((row) => PLATFORM_BOILERPLATE.some((rx) => rx.test(String(row.description || ''))));
+  if (hits.length) boilerplateByCopy.set(copy, hits);
+}
+const boilerplateCount = [...boilerplateByCopy.values()].reduce((total, hits) => total + hits.length, 0);
+for (const [copy, hits] of boilerplateByCopy) {
+  const providers = [...new Set(hits.map((row) => row.provider).filter(Boolean))];
+  console.error(`PLATFORM-BOILERPLATE: ${hits.length} description(s) in ${copy} open with a platform announcement instead of course text (providers: ${providers.slice(0, 4).join(', ')}).`);
+}
+
+/*
+ * A description that names a different course's title is reported, not failed: a prerequisite
+ * sentence ("building on the SIR model"), a degree programme ("part of CU Boulder's Master of
+ * Science in Electrical Engineering degree") and a sibling course in a series all read the same
+ * way. On 2026-12-08 this printed 62 rows and every one read by hand was legitimate.
+ */
+const TITLE_SIGNATURE_CHARS = 25;
+const normaliseText = (value) => String(value || '')
+  .toLowerCase()
+  .replace(/&[a-z#0-9]+;/g, ' ')
+  .replace(/[^a-z0-9\u0600-\u06ff ]+/g, ' ')
+  .replace(/\s+/g, ' ')
+  .trim();
+const titleSignatures = new Map();
+for (const row of catalogueRows) {
+  const signature = normaliseText(row.title);
+  if (signature.length >= TITLE_SIGNATURE_CHARS && !titleSignatures.has(signature)) titleSignatures.set(signature, row);
+}
+const mentions = [];
+for (const row of catalogueRows) {
+  const own = normaliseText(row.title);
+  const words = normaliseText(row.description).split(' ').filter(Boolean);
+  if (words.length < 3) continue;
+  let named = null;
+  for (let start = 0; start < words.length && !named; start += 1) {
+    let phrase = words[start];
+    for (let end = start + 1; end < Math.min(words.length, start + 30); end += 1) {
+      phrase += ' ' + words[end];
+      if (phrase.length > 220) break;
+      const other = titleSignatures.get(phrase);
+      if (other && phrase !== own && other.id !== row.id && !own.includes(phrase)) { named = other.title; break; }
+    }
+  }
+  if (named) mentions.push({ id: row.id, title: row.title, names: named });
+}
+if (mentions.length) {
+  console.warn(`FOREIGN-TITLE-MENTION: ${mentions.length} description(s) name another course title of ${TITLE_SIGNATURE_CHARS} characters or more. Reported, not failed; read them before treating any as wrong text.`);
+  for (const mention of mentions) {
+    console.warn(`  ${mention.id} ${JSON.stringify(mention.title)} names ${JSON.stringify(mention.names)}`);
+  }
+}
+
+if (fatalCardGroups.length || boilerplateCount) {
+  if (fatalCardGroups.length) {
+    const involved = fatalCardGroups.reduce((total, group) => total + group.rows.length, 0);
+    console.error(`${fatalCardGroups.length} description block(s) are printed on ${involved} cards under more than one`);
+    console.error(`title, at least ${SHARED_CARD_FATAL_MIN} rows each. Fix the collector or the rows, not this check:`);
+    console.error('a card that repeats another card is showing text that belongs to a different course,');
+    console.error('or to no course at all.');
+  }
+  if (boilerplateCount) {
+    console.error(`${boilerplateCount} description(s) carry a platform announcement. The collector strips it as it`);
+    console.error('writes (scripts/ingestion/platform-announcements.js), so a row that still carries one means');
+    console.error('the collector regressed, or a new announcement shape was added and is not in the pattern list.');
+  }
+  process.exit(1);
+}
+console.log('no card repeats another card description, and no description carries a platform announcement');

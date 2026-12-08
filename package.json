@@ -30,7 +30,8 @@
     "start:lite": "DATABASE_MODE=lite node backend/server.js",
     "start:full": "DATABASE_MODE=full node backend/server.js",
     "self-test": "node scripts/self-test.js",
-    "wait-for": "node scripts/wait-for.js"
+    "wait-for": "node scripts/wait-for.js",
+    "report": "node scripts/ci/run-report.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
