@@ -1194,37 +1194,38 @@
             if (!activeCard) return;
             const dx = e.clientX - startX;
             const dy = e.clientY - startY;
-            if (!isDragging && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+            if (!isDragging && Math.abs(dx) > 8) {
                 isDragging = true;
+                window.HYT_CARD_DRAGGING = true;
                 activeCard.classList.add('is-dragging');
+                activeCard.classList.remove('is-returning');
             }
             if (isDragging) {
                 currentDx = dx;
-                const inner = activeCard.querySelector('.hyt-3d-inner');
-                if (inner) {
-                    const baseDeg = Number(activeCard.dataset.flipAngle || 0);
-                    const tiltDeg = Math.max(-40, Math.min(40, dx * 0.38));
-                    inner.style.transform = `rotateY(${baseDeg + tiltDeg}deg)`;
-                }
+                // one to one with the pointer: the card is translated by the distance the pointer
+                // has travelled, on every move event, with no interpolation of its own
+                activeCard.style.transform = `translate3d(${dx}px, ${Math.round(dy * 0.2)}px, 0)`;
             }
         }, { passive: true });
 
         const finishDrag = () => {
             if (!activeCard) return;
             const card = activeCard;
-            const baseDeg = Number(card.dataset.flipAngle || 0);
             card.classList.remove('is-dragging');
-            if (isDragging && Math.abs(currentDx) >= 48) {
-                const dir = currentDx > 0 ? 1 : -1;
-                setCardAngle(card, baseDeg + dir * 180);
+            if (isDragging) {
+                // the card goes back where it came from, and only now may it animate; a drag never
+                // flips the card, the Details and info controls are the only way to turn it over
+                card.classList.add('is-returning');
+                card.style.transform = '';
                 suppressClickUntil = Date.now() + 250;
-            } else if (isDragging) {
-                // only a real drag springs back; a tap must not undo a flip that just started
-                setCardAngle(card, baseDeg);
+                window.setTimeout(() => card.classList.remove('is-returning'), 340);
+            } else {
+                card.style.transform = '';
             }
             activeCard = null;
             isDragging = false;
             currentDx = 0;
+            window.HYT_CARD_DRAGGING = false;
         };
 
         document.addEventListener('pointerup', finishDrag, { passive: true });
