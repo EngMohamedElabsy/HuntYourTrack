@@ -67,36 +67,65 @@ async function getMysqlPool() {
     return mysqlPool;
 }
 
-async function seedMongoIfEmpty(db) {
-    const coursesCol = db.collection('courses');
-    await coursesCol.createIndex({ id: 1 }, { unique: true });
-    await coursesCol.createIndex({ track: 1, faculty: 1, level: 1 });
-    await coursesCol.createIndex({ title: 'text', description: 'text', provider: 'text', skills: 'text' });
+/* The shipped file is the truth; the collection is its mirror. Seeding only when the
+ * collection is empty is not enough: a collection seeded from an older copy of the
+ * file stays wrong for ever, and looks like data. So every startup compares the ids
+ * and re-seeds when they disagree, and says so in the log.
+ *
+ * The opportunity file holds 309 rows with 295 distinct ids (upstream ids repeat), and
+ * the collection has a unique index on id, so the comparison is on the distinct set. */
+function distinctIds(rows) {
+    return [...new Set(rows.map((row) => String(row.id)))].sort();
+}
 
-    if ((await coursesCol.countDocuments()) === 0) {
-        const coursesPath = path.resolve(__dirname, '..', '..', 'database', 'nosql', 'courses-catalog.json');
-        if (fs.existsSync(coursesPath)) {
-            const docs = JSON.parse(fs.readFileSync(coursesPath, 'utf-8'));
-            if (Array.isArray(docs) && docs.length > 0) {
-                await coursesCol.insertMany(docs, { ordered: false }).catch(() => {});
-            }
-        }
+async function reconcileCollection(collection, documents, label) {
+    const existing = await collection.find({}, { projection: { id: 1, _id: 0 } }).toArray();
+    const held = distinctIds(existing);
+    const shipped = distinctIds(documents);
+    const duplicates = documents.length - shipped.length;
+    if (held.length === shipped.length && held.every((id, i) => id === shipped[i])) {
+        return { changed: false, held: held.length, shipped: documents.length, inserted: 0, duplicates };
     }
+    await collection.deleteMany({});
+    // The unique index on id rejects the repeats the upstream export carries (14 rows in
+    // the opportunity file share an id), so insert one document per id, not per row.
+    const seen = new Set();
+    const unique = documents.filter((row) => {
+        const id = String(row.id);
+        if (seen.has(id)) return false;
+        seen.add(id);
+        return true;
+    });
+    const result = await collection.insertMany(unique, { ordered: false });
+    const inserted = result.insertedCount;
+    console.log(`[mongo] re-seeded ${label}: the collection held ${held.length} documents, the shipped file has ${shipped.length} distinct ids (${documents.length} rows, ${duplicates} repeated ids); ${inserted} documents inserted`);
+    return { changed: true, held: held.length, shipped: documents.length, inserted, duplicates };
+}
+
+async function reconcileMongoCatalogue(db) {
+    const seeded = { courses: { changed: false, inserted: 0 }, opportunities: { changed: false, inserted: 0 } };
+
+    // The catalogue documents live in course_details, written by backend/seed/seed.js.
+    // This file used to seed a second `courses` collection from database/nosql, which
+    // nothing read and which the legacy controller answered from instead of the seeded
+    // 8,805 documents. One collection, one shape.
 
     const oppsCol = db.collection('opportunities');
     await oppsCol.createIndex({ id: 1 }, { unique: true });
     await oppsCol.createIndex({ discipline: 1, type: 1, deadline: 1 });
-
-    if ((await oppsCol.countDocuments()) === 0) {
-        const oppsPath = path.resolve(__dirname, '..', '..', 'database', 'nosql', 'opportunities.json');
-        if (fs.existsSync(oppsPath)) {
-            const docs = JSON.parse(fs.readFileSync(oppsPath, 'utf-8'));
-            if (Array.isArray(docs) && docs.length > 0) {
-                await oppsCol.insertMany(docs, { ordered: false }).catch(() => {});
-            }
+    // database/nosql/opportunities.json is a mirror of the 309 opportunities the site
+    // ships in frontend/data. One list, one count, whichever store answers.
+    const oppsPath = path.resolve(__dirname, '..', '..', 'database', 'nosql', 'opportunities.json');
+    if (fs.existsSync(oppsPath)) {
+        const documents = JSON.parse(fs.readFileSync(oppsPath, 'utf-8'));
+        if (Array.isArray(documents) && documents.length > 0) {
+            seeded.opportunities = await reconcileCollection(oppsCol, documents, 'opportunities');
         }
     }
+    return seeded;
 }
+
+let connectPromise = null;
 
 async function getMongoDb() {
     if (!MongoClient || !process.env.MONGO_URI) {
@@ -111,23 +140,57 @@ async function getMongoDb() {
         return mongoDb;
     }
 
+    // One connect per process: a second caller while the first is still connecting
+    // waits for that same attempt instead of starting a second client and a second
+    // seed of the same documents.
+    if (connectPromise) return connectPromise;
+
     lastMongoCheck = now;
-    try {
-        mongoClient = new MongoClient(process.env.MONGO_URI, {
-            serverSelectionTimeoutMS: 2500,
-            connectTimeoutMS: 2500
-        });
-        await mongoClient.connect();
-        mongoDb = mongoClient.db(process.env.MONGO_DB_NAME || 'huntyourtrack_catalog');
-        await mongoDb.command({ ping: 1 });
-        await seedMongoIfEmpty(mongoDb);
-        mongoAvailable = true;
-        return mongoDb;
-    } catch {
-        mongoAvailable = false;
-        mongoDb = null;
-        return null;
+    connectPromise = (async () => {
+        try {
+            mongoClient = new MongoClient(process.env.MONGO_URI, {
+                serverSelectionTimeoutMS: 2500,
+                connectTimeoutMS: 2500
+            });
+            await mongoClient.connect();
+            const db = mongoClient.db(process.env.MONGO_DB_NAME || 'huntyourtrack_catalog');
+            await db.command({ ping: 1 });
+            const seeded = await reconcileMongoCatalogue(db);
+            mongoDb = db;
+            mongoAvailable = true;
+            if (seeded.courses.changed || seeded.opportunities.changed) {
+                console.log(`[mongo] connected to ${db.databaseName}; the mirror was behind and has been re-seeded (courses ${seeded.courses.inserted}, opportunities ${seeded.opportunities.inserted} inserted)`);
+            } else {
+                console.log(`[mongo] connected to ${db.databaseName}; the mirror matches the shipped files (${seeded.opportunities.held} opportunities)`);
+            }
+            return db;
+        } catch (err) {
+            // Said out loud, with the reason: a seed that throws used to look exactly
+            // like a machine with no MongoDB, and the API quietly served the smaller
+            // file instead of the list the site shows.
+            console.warn(`[mongo] not available, the API will serve the JSON in database/nosql: ${err && err.message ? err.message : err}`);
+            mongoAvailable = false;
+            mongoDb = null;
+            return null;
+        } finally {
+            connectPromise = null;
+        }
+    })();
+    return connectPromise;
+}
+
+// Called once at startup in full mode so the first visitor does not pay for the
+// first connect and the catalogue insert. Safe to call more than once.
+async function warmMongoCatalogue() {
+    const started = Date.now();
+    const db = await getMongoDb();
+    if (db) {
+        const opportunities = await db.collection('opportunities').countDocuments().catch(() => null);
+        console.log(`[mongo] catalogue ready in ${Date.now() - started}ms (${opportunities === null ? 'count unavailable' : opportunities + ' opportunity documents'})`);
+    } else {
+        console.warn(`[mongo] catalogue not warmed after ${Date.now() - started}ms; the API serves database/nosql/opportunities.json`);
     }
+    return db;
 }
 
 async function getDbHealth() {
@@ -141,5 +204,6 @@ async function getDbHealth() {
 module.exports = {
     getMysqlPool,
     getMongoDb,
+    warmMongoCatalogue,
     getDbHealth
 };
