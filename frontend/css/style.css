@@ -191,9 +191,9 @@ html[lang="ar"] body {
 }
 
 .brand-mark {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2539,3 +2539,22 @@ html.hyt-strip-paused .hyt-provider-strip-track { animation-play-state: paused; 
   background: transparent !important; border: 0 !important; padding: 0 !important;
 }
 .opp-brand-logo.opp-brand-logo--wordmark img { object-fit: contain; }
+
+/* The mark is the first thing in the header, so it has to read at a glance: the tile
+   grew to 46px and the glyph inside it to 32px, which is the size that survives a phone. */
+.brand-mark .brand-h-svg {
+    width: 32px;
+    height: 32px;
+    display: block;
+}
+
+@media (max-width: 600px) {
+    .brand-mark {
+        width: 42px;
+        height: 42px;
+    }
+    .brand-mark .brand-h-svg {
+        width: 29px;
+        height: 29px;
+    }
+}
