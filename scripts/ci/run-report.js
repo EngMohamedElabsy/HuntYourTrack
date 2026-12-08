@@ -414,6 +414,21 @@ function render(doc) {
         lines.push('');
     }
 
+    const blanked = readJson(path.join(ROOT, 'database', 'registry', 'blanked-descriptions.json'), null);
+    if (blanked && Array.isArray(blanked.rows) && blanked.rows.length) {
+        lines.push('### Descriptions blanked on purpose');
+        lines.push('');
+        lines.push(`${blanked.rows.length} row(s) carry no description because the text that was there named no`);
+        lines.push('course. The row is kept, and so is the text, in `database/registry/blanked-descriptions.json`.');
+        lines.push('');
+        lines.push(mdTable(['Course', 'Provider', 'Text that was there'], blanked.rows.slice(0, 50).map((row) => [
+            String(row.title || row.id),
+            String(row.provider || '-'),
+            String(row.text || '').slice(0, 80),
+        ])));
+        lines.push('');
+    }
+
     lines.push('## 3. What repeats');
     lines.push('');
     const dupRows = groups.map((group) => [

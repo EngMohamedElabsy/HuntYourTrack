@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const https = require('https');
+const { stripPlatformAnnouncements } = require('./platform-announcements');
 
 const { getMongoDb } = require('../../backend/config/db');
 
@@ -591,7 +592,7 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
                 enrollmentUrl: `https://www.coursera.org/learn/${item.slug}`,
                 thumbnail: item.photoUrl,
                 skills: inferSkills(item.name, item.description || '', track),
-                description: (item.description || '').replace(/\s+/g, ' ').trim()
+                description: stripPlatformAnnouncements(item.description || '')
             });
             stat.accepted += 1;
         }

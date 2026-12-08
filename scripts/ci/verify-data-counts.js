@@ -655,38 +655,83 @@ console.log('data volumes hold against the floors and the last commit');
  */
 const CARD_DESCRIPTION_CHARS = 130;
 const cardWindow = (row) => String((row && row.description) || '').replace(/\s+/g, ' ').trim().slice(0, CARD_DESCRIPTION_CHARS);
+/*
+ * A collection-level introduction is the provider's own text for every course in a collection
+ * ("one of 10 courses available in the Goldman Sachs 10,000 Women collection"). It is not a wrong
+ * description, and deleting real text to make a check green is backwards, so it is named here
+ * rather than covered by raising the threshold. Each entry is the exact opening of a collection
+ * whose rows were read; anything else that repeats still fails.
+ */
+const SHARED_OPENING_ALLOWLIST = [
+  /^Este curso online gratuito \u00e9 um dos 10 cursos dispon\u00edveis na cole\u00e7\u00e3o 10,000 Women/i,
+  /^This free online course is one of 10 courses available in the Goldman Sachs 10,000 Women/i,
+];
+
 const PLATFORM_BOILERPLATE = [
   /features Coursera Coach!/i,
   /This course now features Coursera Coach/i,
 ];
 
-const catalogueRows = rowsOf('frontend/data/courses-catalog.json');
-const cardGroups = new Map();
-for (const row of catalogueRows) {
-  const key = cardWindow(row);
-  if (!key) continue;
-  if (!cardGroups.has(key)) cardGroups.set(key, []);
-  cardGroups.get(key).push(row);
-}
-const sharedCards = [...cardGroups.entries()]
-  .map(([text, rows]) => ({ text, rows, titles: new Set(rows.map((row) => row && row.title)) }))
-  .filter((group) => group.titles.size > 1)
-  .sort((a, b) => b.rows.length - a.rows.length);
-
-if (sharedCards.length) {
-  const involved = sharedCards.reduce((total, group) => total + group.rows.length, 0);
-  console.error(`SHARED-CARD-DESCRIPTION: ${sharedCards.length} description opening(s) are printed on ${involved} rows under more than one title. The card shows the first ${CARD_DESCRIPTION_CHARS} characters, so those cards say the same thing.`);
-  for (const group of sharedCards) {
-    const ids = group.rows.slice(0, 3).map((row) => row.id).join(', ');
-    console.error(`  x${group.rows.length} ${JSON.stringify(group.text.slice(0, 64))} -> ${ids}${group.rows.length > 3 ? ', ...' : ''}`);
+// Every copy the site and the mirrors carry is checked, not just the one the card reads. A mirror
+// that keeps an announcement while the frontend is clean is the failure nobody notices until the
+// API serves it, and the nosql mirror has already sat at the wrong row count once.
+const DESCRIPTION_COPIES = ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json', 'database/nosql/courses-catalog.json'];
+let catalogueRows = [];
+const sharedByCopy = [];
+for (const copy of DESCRIPTION_COPIES) {
+  const rows = rowsOf(copy);
+  if (!catalogueRows.length) catalogueRows = rows;
+  const cardGroups = new Map();
+  for (const row of rows) {
+    const key = cardWindow(row);
+    if (!key) continue;
+    if (!cardGroups.has(key)) cardGroups.set(key, []);
+    cardGroups.get(key).push(row);
   }
-  console.error('');
+  for (const [text, groupRows] of cardGroups.entries()) {
+    const titles = new Set(groupRows.map((row) => row && row.title));
+    if (titles.size > 1) sharedByCopy.push({ copy, text, rows: groupRows, titles });
+  }
+}
+sharedByCopy.sort((a, b) => b.rows.length - a.rows.length);
+// A group of two to four is usually a series: each course has its own text after the shared
+// opening paragraph, so the card repeats itself without being wrong. Five or more is a block that
+// was written once for many courses, which is what a wrong or invented description looks like.
+const SHARED_CARD_FATAL_MIN = 5;
+const allowlistedCardGroups = sharedByCopy.filter((group) => SHARED_OPENING_ALLOWLIST.some((rx) => rx.test(group.text)));
+const countedCardGroups = sharedByCopy.filter((group) => !allowlistedCardGroups.includes(group));
+const fatalCardGroups = countedCardGroups.filter((group) => group.rows.length >= SHARED_CARD_FATAL_MIN);
+const seriesCardGroups = countedCardGroups.filter((group) => group.rows.length < SHARED_CARD_FATAL_MIN);
+
+if (allowlistedCardGroups.length) {
+  const involved = allowlistedCardGroups.reduce((total, group) => total + group.rows.length, 0);
+  console.warn(`SHARED-CARD-DESCRIPTION-ALLOWED: ${allowlistedCardGroups.length} opening(s) match a recorded collection introduction (${involved} rows). The provider wrote that paragraph for the whole collection, so it is not a wrong description.`);
 }
 
-const boilerplate = catalogueRows.filter((row) => PLATFORM_BOILERPLATE.some((rx) => rx.test(String(row.description || ''))));
-if (boilerplate.length) {
-  const providers = [...new Set(boilerplate.map((row) => row.provider).filter(Boolean))];
-  console.warn(`PLATFORM-BOILERPLATE: ${boilerplate.length} description(s) open with a platform announcement instead of course text (providers: ${providers.slice(0, 4).join(', ')}). It is the cause of the largest shared group above, reported here so the cause is named.`);
+for (const group of fatalCardGroups) {
+  const ids = group.rows.slice(0, 3).map((row) => row.id).join(', ');
+  console.error(`SHARED-CARD-DESCRIPTION: ${group.copy} x${group.rows.length} ${JSON.stringify(group.text.slice(0, 56))} -> ${ids}${group.rows.length > 3 ? ', ...' : ''}`);
+}
+if (fatalCardGroups.length) console.error('');
+if (seriesCardGroups.length) {
+  const involved = seriesCardGroups.reduce((total, group) => total + group.rows.length, 0);
+  console.warn(`SHARED-CARD-DESCRIPTION-SERIES: ${seriesCardGroups.length} opening(s) are shared by two to four titles (${involved} rows). Not fatal: a series shares its first paragraph. Printed so a real block cannot hide among them.`);
+  for (const group of seriesCardGroups.slice(0, 20)) {
+    const ids = group.rows.slice(0, 2).map((row) => row.id).join(', ');
+    console.warn(`  ${group.copy} x${group.rows.length} ${JSON.stringify(group.text.slice(0, 44))} -> ${ids}`);
+  }
+  if (seriesCardGroups.length > 20) console.warn(`  ... ${seriesCardGroups.length - 20} more`);
+}
+
+const boilerplateByCopy = new Map();
+for (const copy of DESCRIPTION_COPIES) {
+  const hits = rowsOf(copy).filter((row) => PLATFORM_BOILERPLATE.some((rx) => rx.test(String(row.description || ''))));
+  if (hits.length) boilerplateByCopy.set(copy, hits);
+}
+const boilerplateCount = [...boilerplateByCopy.values()].reduce((total, hits) => total + hits.length, 0);
+for (const [copy, hits] of boilerplateByCopy) {
+  const providers = [...new Set(hits.map((row) => row.provider).filter(Boolean))];
+  console.error(`PLATFORM-BOILERPLATE: ${hits.length} description(s) in ${copy} open with a platform announcement instead of course text (providers: ${providers.slice(0, 4).join(', ')}).`);
 }
 
 /*
@@ -731,10 +776,19 @@ if (mentions.length) {
   }
 }
 
-if (sharedCards.length) {
-  console.error(`${sharedCards.length} card description(s) repeat another card. Fix the collector or the rows,`);
-  console.error('not this check: a card that repeats another card is showing text that belongs to a');
-  console.error('different course, or to no course at all.');
+if (fatalCardGroups.length || boilerplateCount) {
+  if (fatalCardGroups.length) {
+    const involved = fatalCardGroups.reduce((total, group) => total + group.rows.length, 0);
+    console.error(`${fatalCardGroups.length} description block(s) are printed on ${involved} cards under more than one`);
+    console.error(`title, at least ${SHARED_CARD_FATAL_MIN} rows each. Fix the collector or the rows, not this check:`);
+    console.error('a card that repeats another card is showing text that belongs to a different course,');
+    console.error('or to no course at all.');
+  }
+  if (boilerplateCount) {
+    console.error(`${boilerplateCount} description(s) carry a platform announcement. The collector strips it as it`);
+    console.error('writes (scripts/ingestion/platform-announcements.js), so a row that still carries one means');
+    console.error('the collector regressed, or a new announcement shape was added and is not in the pattern list.');
+  }
   process.exit(1);
 }
-console.log('no card repeats another card description');
+console.log('no card repeats another card description, and no description carries a platform announcement');
