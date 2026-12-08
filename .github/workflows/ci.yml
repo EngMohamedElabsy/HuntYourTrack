@@ -117,14 +117,35 @@ jobs:
       # job the stage is named after.
       - name: Run the Playwright browser suite
         run: |
-          npx playwright test --reporter=line
+          set -o pipefail
+          npx playwright test --reporter=line 2>&1 | tee playwright-output.txt
+
+      # A red job that says only "Process completed with exit code 1" costs a turn to
+      # whoever has to find out why, and the job log is admin-only. The line reporter
+      # already prints the spec file, the test title, the assertion and the call log for
+      # every failure, so the summary reproduces that block rather than trying to parse
+      # it: a reader can ignore extra lines, but cannot recover a name that was dropped.
+      - name: Name the failing specs on the run page
+        if: failure()
+        run: |
+          {
+            echo '## Playwright failures'
+            echo ''
+            echo '```'
+            awk '/^[[:space:]]*[0-9]+\) /{p=1} p' playwright-output.txt || true
+            echo '```'
+            echo ''
+            echo 'Full run log is in the playwright-output.txt artifact.'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the browser suite's artifacts when it fails
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-results
-          path: test-results/
+          path: |
+            test-results/
+            playwright-output.txt
           retention-days: 7
 
   # Stage 4: Team Velocity & Sprint Deadline Monitor (Chained to 3)
