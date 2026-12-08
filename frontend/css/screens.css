@@ -3185,3 +3185,39 @@ body { overflow-x: clip; }
 [data-theme="dark"] .hyt-card-media.is-nocover {
   background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.6));
 }
+
+/* ── One chip for every mark on the provider band ─────────────────────────── */
+/* Every mark sits on the same chip: same width, height and radius, so the row reads as a rhythm
+   instead of a jumble of differently sized logos. The chip is white in both themes on purpose: a
+   dark chip would swallow the dark wordmarks that make up most of the band, and a white chip is
+   the one surface every mark in the catalogue can be read on. The only per-mark treatment is the
+   invert below, applied from the stored ink measurement, for a file whose own ink is near-white. */
+.hyt-provider-strip .hyt-provider-mark {
+  box-sizing: border-box;
+  width: 190px !important; min-width: 190px !important; flex: 0 0 190px !important;
+  height: 56px; padding: 0 12px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  gap: 9px; justify-content: center; overflow: hidden;
+}
+.hyt-provider-strip .hyt-provider-mark img {
+  height: auto !important; max-height: 30px !important; width: auto !important;
+  max-width: 150px !important; object-fit: contain !important;
+  filter: none !important; opacity: 1 !important;
+}
+.hyt-provider-strip .hyt-provider-mark.is-wordmark img { max-width: 46px !important; }
+.hyt-provider-strip .hyt-provider-mark .hyt-provider-wordmark {
+  display: none !important; color: #0F172A !important;
+  font-size: 10.5px; line-height: 1.15; font-weight: 700; letter-spacing: 0;
+  white-space: normal; text-align: left; max-width: 116px;
+}
+.hyt-provider-strip .hyt-provider-mark.is-wordmark .hyt-provider-wordmark {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+/* a transparent file whose own ink is near-white draws nothing on a white chip: it is inverted
+   once, from the stored measurement, so it draws dark like every other mark */
+.hyt-provider-strip .hyt-provider-mark[data-ink="light"] img { filter: invert(1) !important; }
+[data-theme="dark"] .hyt-provider-strip .hyt-provider-mark { background: #FFFFFF; border-color: rgba(148, 163, 184, 0.28); }
