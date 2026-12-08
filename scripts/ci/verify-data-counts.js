@@ -284,6 +284,47 @@ if (jobFailures > 0) {
 console.log(`ok jobs: ${jobRows.length} rows, ${jobIdSet.size} ids, a first reconcile adds 0`);
 
 /*
+ * A number the page prints must be the number the data holds.
+ *
+ * meta.with_skills said 271 postings carried skills while 61 rows did, and it shipped: the card was
+ * measured against the claim and the page could not back it. The count itself was computed the right
+ * way - rows whose skills array is not empty - so the defect was not the formula. Nothing compared
+ * the claim to the file it travels in, and a hand edit that cleared skill arrays (a85d570 did
+ * exactly that) left the number behind. The same edit left meta.total at 516 against 512 rows and
+ * the verification split two out of step.
+ *
+ * So every meta count is recomputed here from the rows in the same file. A label is never widened
+ * to cover a gap: if the rows do not carry skills, the number says how many do, and this fails.
+ */
+const jobDoc = readJson('frontend/data/jobs-live.json');
+const jobMeta = (jobDoc && jobDoc.meta) || {};
+const jobList = Array.isArray(jobDoc && jobDoc.jobs) ? jobDoc.jobs : [];
+const countryTally = {};
+for (const row of jobList) {
+  const key = row.country || 'Remote / global';
+  countryTally[key] = (countryTally[key] || 0) + 1;
+}
+const metaClaims = [
+  ['total', jobMeta.total, jobList.length],
+  ['with_skills', jobMeta.with_skills, jobList.filter((row) => Array.isArray(row.skills) && row.skills.length).length],
+  ['with_salary_stated', jobMeta.with_salary_stated, jobList.filter((row) => row.salary_range).length],
+  ['verified_by_page_load', jobMeta.verified_by_page_load, jobList.filter((row) => String(row.verification || '').startsWith('page loaded')).length],
+  ['verified_by_ats_api', jobMeta.verified_by_ats_api, jobList.filter((row) => row.verification && !String(row.verification || '').startsWith('page loaded')).length],
+  ['by_country', Object.values(jobMeta.by_country || {}).reduce((sum, n) => sum + Number(n || 0), 0), Object.values(countryTally).reduce((sum, n) => sum + n, 0)],
+];
+const metaDrift = metaClaims.filter(([, says, holds]) => Number(says || 0) !== Number(holds));
+if (metaDrift.length) {
+  for (const [field, says, holds] of metaDrift) {
+    console.error(`JOB-META-DRIFT meta.${field} claims ${says}, the rows hold ${holds}`);
+  }
+  console.error('');
+  console.error('A number on the page cannot be backed by the data beside it. Re-run the ingestion rather');
+  console.error('than editing the claim: every count is computed from the rows it ships with.');
+  process.exit(1);
+}
+console.log(`ok job meta: ${metaClaims.length} counts match the ${jobList.length} rows they ship with (${jobMeta.with_skills} of them carry skills)`);
+
+/*
  * Provider identity guard.
  *
  * A course's provider is a free string from the feed, and the site joins it to a provider record by
