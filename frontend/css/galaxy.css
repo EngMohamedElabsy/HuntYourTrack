@@ -85,3 +85,11 @@ html[data-theme="light"] .hyt-gx-lod { color: #2F76F0; background: rgba(47,118,2
 html[data-theme="light"] .hyt-gx-hint { color: #64748b; }
 html[data-theme="light"] .hyt-gx-hint b { color: #334155; }
 html[data-theme="light"] .hyt-gx-stage { border-color: rgba(15,23,42,.14); }
+
+/* ── on a phone the point he opens names itself inside the map, always on screen ── */
+@media (max-width: 760px) {
+  .hyt-gx-panel { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 46%; padding: 12px 14px; border-radius: 14px; }
+  .hyt-gx-panel h4 { font-size: 13.5px; }
+  .hyt-gx-panel p { font-size: 12px; }
+  .hyt-gx-panel button { min-height: 36px; }
+}
