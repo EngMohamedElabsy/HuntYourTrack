@@ -2564,6 +2564,9 @@ section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
 .hyt-provider-marquee .hyt-provider-strip-track {
   border-top: 0 !important; border-bottom: 0 !important;
   will-change: transform; backface-visibility: hidden; transform: translateZ(0);
+  /* the row is a track, not a wall: landing.css sets flex-wrap on the base selector, which
+     wrapped the marquee into two columns at 390 and showed only two marks per row */
+  flex-wrap: nowrap; width: max-content;
 }
 .hyt-provider-marquee { contain: paint; }
 
