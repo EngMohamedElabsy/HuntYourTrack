@@ -1,5 +1,60 @@
 # HuntYourTrack
 
+## Quick start
+
+### The full stack in containers (MySQL 8.0.36 + MongoDB 7.0.14 + the app on 3000)
+
+```bash
+cp .env.example .env          # once: set the three passwords
+docker compose up -d --build
+```
+
+Open <http://localhost:3000>. One process serves the site and the API together on port 3000, reading MySQL and MongoDB.
+
+Sign in as `student@huntyourtrack.local` with `HuntYourTrack2026!`. The employer and admin accounts use the same password.
+
+The first boot waits for both databases, applies every migration in `database/sql/core`, seeds the catalogue once, then starts. A second `docker compose up` does not duplicate anything.
+
+### Without containers (databases installed on this machine)
+
+```bash
+npm run migrate && npm run seed
+npm start
+```
+
+`npm start` prints which data layer it is serving on its second line, with the host it reached:
+
+```
+[mode] full — MySQL + MongoDB, the shipped dataset is not served
+[mode] mysql connected: 127.0.0.1:3306/huntyourtrack — 22 tables
+```
+
+or, when neither database answers:
+
+```
+[mode] lite — no MySQL, no MongoDB, no Docker needed
+[mode] MySQL unreachable at 127.0.0.1:3306 (ECONNREFUSED)
+```
+
+To pin a layer instead of letting it choose: `npm run start:full` or `npm run start:lite`.
+
+### Lite mode: the shipped dataset, no database at all
+
+```bash
+npm run start:lite
+```
+
+### Check the installation
+
+```bash
+npm run self-test
+```
+
+One line per check: whether MySQL answers and at which host, whether MongoDB answers, which migrations are applied, the row count in every table, whether sign-in works, whether a catalogue query returns rows, whether CV scoring returns a score, and whether all 18 `frontend/data/*.json` files come back identical from `/api/v1/data/<file>`. It ends with the three commands that start the stack.
+
+Demo accounts, the same in lite and full mode: `student@huntyourtrack.local` (named Mohamed Elabsy), `employer@huntyourtrack.local` and `admin@huntyourtrack.local`, all with the password `HuntYourTrack2026!`. Each one lands on its own dashboard: the student workspace, the employer workspace, the admin workspace. In lite mode they are created on the first run; in full mode `npm run seed` creates them. `npm run create-admin` still makes a real administrator under any address you choose.
+
+
 > **Career Roadmap & Verified Internship Matching Platform**  
 > Graduation Project 2026 · Faculty of Computers and Information, Damanhour University (Computer Science Department)
 
@@ -103,11 +158,11 @@ HuntYourTrack/
    cd HuntYourTrack
    ```
 
-2. **Launch the static preview server:**
+2. **Start the application:**
    ```bash
    npm start
    ```
-   Open `http://localhost:8080` in your browser.
+   Open `http://localhost:3000` in your browser. `npm start` serves the site and the API on the same port; it prints on its second line whether it is reading MySQL and MongoDB or the shipped dataset.
 
 3. **Run the full automated test suite:**
    ```bash
@@ -117,7 +172,11 @@ HuntYourTrack/
    Executes backend/DB API tests, Playwright smoke tests, 9-section E2E audit, and computed-style workspace QA (1440px & 375px, Light & Dark modes).
 
 4. **Full-stack Docker / Production deployment:**
-   Follow **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** to configure `.env` and start MySQL 8.0, MongoDB, the Node.js API, and ingestion workers via `docker compose up -d`.
+   ```bash
+   cp .env.example .env
+   docker compose up -d --build
+   ```
+   Three services: `app` (this application image, `Dockerfile.app`), `mysql` (8.0.36) and `mongodb` (7.0.14). The app waits for both databases to report healthy, applies migrations, seeds on first boot and then serves on <http://localhost:3000>. `docs/DEPLOYMENT.md` covers the variables; the earlier five-service compose file (with the nginx frontend and the ingestion worker) is kept unchanged in `docker-compose.legacy.yml`.
 
 ---
 

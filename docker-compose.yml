@@ -1,54 +1,74 @@
+# HuntYourTrack — the full stack in three services.
+#
+#   cp .env.example .env        # once, then edit the three passwords
+#   docker compose up -d --build
+#   open http://localhost:3000
+#
+# Pinned to the versions this application was proven against on the development
+# machine: MySQL 8.0.36, MongoDB 7.0.14, Node 20 (LTS) in the app image.
+#
+# The earlier five-service file (mysql, mongodb, backend, ingestion-worker and an
+# nginx frontend) is kept unchanged in docker-compose.legacy.yml. It is not used
+# by this stack: one app process serves both the API and the site on port 3000, so
+# there is no second web server and no proxy to configure.
+#
+# Every variable below is the name the code already reads (backend/config/env.js).
+# The host ports are published on 3307 / 27018 so a MySQL or MongoDB already
+# installed on the machine keeps 3306 / 27017.
+
 services:
-  # MySQL Relational Database (Users, RBAC, Sessions, Profiles, Applications)
   mysql:
-    image: mysql:8.0
+    image: mysql:8.0.36
     container_name: hyt-mysql
     restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD must be set in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
       MYSQL_DATABASE: ${MYSQL_DB:-huntyourtrack}
-      MYSQL_USER: ${MYSQL_USER:?MYSQL_USER must be set in .env}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD must be set in .env}
+      MYSQL_USER: ${MYSQL_USER:-hyt_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
     ports:
-      - "3306:3306"
+      - "${MYSQL_PORT_PUBLISHED:-3307}:3306"
     volumes:
       - mysql-data:/var/lib/mysql
-      - ./database/sql:/docker-entrypoint-initdb.d
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$$MYSQL_USER -p$$MYSQL_PASSWORD || exit 1"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 12
+      start_period: 40s
     networks:
-      - hyt-network
+      - hyt
 
-  # MongoDB NoSQL Database (Paginated Courses & Internships Catalog)
   mongodb:
-    image: mongo:6.0
+    image: mongo:7.0.14
     container_name: hyt-mongodb
     restart: unless-stopped
     environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:?MONGO_INITDB_ROOT_USERNAME must be set in .env}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?MONGO_INITDB_ROOT_PASSWORD must be set in .env}
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-hyt}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?set MONGO_INITDB_ROOT_PASSWORD in .env}
       MONGO_INITDB_DATABASE: ${MONGO_DB_NAME:-huntyourtrack_catalog}
     ports:
-      - "27017:27017"
+      - "${MONGO_PORT_PUBLISHED:-27018}:27017"
     volumes:
       - mongo-data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 12
+      start_period: 30s
     networks:
-      - hyt-network
+      - hyt
 
-  # Modular Backend REST API Service
-  backend:
+  app:
     build:
       context: .
-      dockerfile: backend/Dockerfile
-    container_name: hyt-backend
+      dockerfile: Dockerfile.app
+    image: huntyourtrack/app:2.0.0
+    container_name: hyt-app
     restart: unless-stopped
     depends_on:
       mysql:
@@ -56,61 +76,37 @@ services:
       mongodb:
         condition: service_healthy
     environment:
-      PORT: ${PORT:-3000}
       NODE_ENV: production
-      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      PORT: 3000
+      HOST: 0.0.0.0
+      # full: MySQL + MongoDB only. The shipped dataset is not served in this mode.
+      DATABASE_MODE: full
       MYSQL_HOST: mysql
       MYSQL_PORT: 3306
       MYSQL_DB: ${MYSQL_DB:-huntyourtrack}
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongodb:27017/${MONGO_DB_NAME:-huntyourtrack_catalog}?authSource=admin
+      MYSQL_USER: ${MYSQL_USER:-hyt_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-hyt}:${MONGO_INITDB_ROOT_PASSWORD}@mongodb:27017/${MONGO_DB_NAME:-huntyourtrack_catalog}?authSource=admin
       MONGO_DB_NAME: ${MONGO_DB_NAME:-huntyourtrack_catalog}
-      TOKEN_SECRET: ${TOKEN_SECRET:?TOKEN_SECRET must be set in .env}
-      TOKEN_TTL_SECONDS: ${TOKEN_TTL_SECONDS:-3600}
+      TOKEN_SECRET: ${TOKEN_SECRET:?set TOKEN_SECRET in .env}
+      TOKEN_TTL_SECONDS: ${TOKEN_TTL_SECONDS:-604800}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-HuntYourTrack2026!}
+      # first = seed only when the database is empty; always = re-seed on every boot
+      HYT_SEED_ON_BOOT: ${HYT_SEED_ON_BOOT:-first}
     ports:
       - "3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     networks:
-      - hyt-network
-
-  # Ingestion & Expiration Background Worker (Reverse API Pipelines)
-  ingestion-worker:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
-    container_name: hyt-ingestion-worker
-    restart: unless-stopped
-    depends_on:
-      backend:
-        condition: service_started
-      mongodb:
-        condition: service_healthy
-    command: ["node", "scripts/ingestion/reverse-api-ingestion.js", "--continuous"]
-    environment:
-      NODE_ENV: production
-      API_ENDPOINT: http://backend:3000/api/v1
-      MONGO_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongodb:27017/${MONGO_DB_NAME:-huntyourtrack_catalog}?authSource=admin
-      SYNC_INTERVAL_HOURS: 6
-      SYNC_QUEUE_DELAY_MS: 1500
-    networks:
-      - hyt-network
-
-  # Frontend Nginx Web Server
-  frontend:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: hyt-frontend
-    restart: unless-stopped
-    ports:
-      - "8080:80"
-    depends_on:
-      - backend
-    networks:
-      - hyt-network
+      - hyt
 
 networks:
-  hyt-network:
+  hyt:
     driver: bridge
 
 volumes:
