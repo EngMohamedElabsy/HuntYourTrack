@@ -10,7 +10,6 @@ schema_migrations table that migrate.js creates itself is added at the end.
     python3 docs/architecture/tools/make-erd.py            # writes erd.puml
     python3 docs/architecture/tools/make-erd.py --check     # fails if erd.puml is stale
 """
-import json
 import os
 import re
 import sys
