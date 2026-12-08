@@ -3,6 +3,8 @@
    directory carries: type, country, region, official website, and the courses his own
    catalogue holds for that provider. No logo placeholder is ever drawn. */
 (function () {
+/* data lives beside the page tree: pages/*.html sit one level down, root pages do not */
+var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? '../data/' : 'data/'; })();
   'use strict';
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]; }); }
@@ -27,9 +29,9 @@
     var id = params.get('id') || params.get('slug') || '';
 
     Promise.all([
-      fetch('../data/providers.json').then(function (r) { return r.json(); }),
-      fetch('../data/provider-courses.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
-      fetch('../data/provider-coverage.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+      fetch(HYT_DATA_BASE + 'providers.json').then(function (r) { return r.json(); }),
+      fetch(HYT_DATA_BASE + 'provider-courses.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+      fetch(HYT_DATA_BASE + 'provider-coverage.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
     ]).then(function (res) {
       var all = Array.isArray(res[0]) ? res[0] : (res[0].providers || []);
       var map = res[1] || {};
@@ -218,7 +220,7 @@
     var title = document.getElementById('hyt-provider-opps-title');
     var count = document.getElementById('hyt-provider-opps-count');
     if (!root) return;
-    fetch('../data/opportunities.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (opps) {
+    fetch(HYT_DATA_BASE + 'opportunities.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (opps) {
       var key = normName(provider.name);
       var mine = (opps || []).filter(function (o) {
         var org = normName(o.orgName || o.orgNameEn || o.org || o.company);
