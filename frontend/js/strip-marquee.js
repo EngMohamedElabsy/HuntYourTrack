@@ -39,4 +39,9 @@
     fill(host.querySelector('.hyt-provider-marquee--a'), entries.slice(0, half));
     fill(host.querySelector('.hyt-provider-marquee--b'), entries.slice(half));
   }).catch(function () {});
+
+  /* the strip costs nothing while the tab is hidden: the marquee pauses with the page */
+  document.addEventListener('visibilitychange', function () {
+    document.documentElement.classList.toggle('hyt-strip-paused', document.hidden);
+  });
 })();

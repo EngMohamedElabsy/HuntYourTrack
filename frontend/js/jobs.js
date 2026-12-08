@@ -3,6 +3,8 @@
    employer's own posting in a new tab. A row with no working URL never renders. The demo
    roles are gone from this page; the numbers on each card come only from the source row. */
 (function () {
+/* data lives beside the page tree: pages/*.html sit one level down, root pages do not */
+var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? '../data/' : 'data/'; })();
   'use strict';
   var ALL = [], VIEW = [], els = {}, page = 1, PAGE_SIZE = 12;
 
@@ -61,7 +63,7 @@
   function usable(j) { return typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url); }
 
   var COMPANY_LOGOS = {};
-  var logosReady = fetch('../data/company-logos.json').then(function (r) { return r.ok ? r.json() : {}; })
+  var logosReady = fetch(HYT_DATA_BASE + 'company-logos.json').then(function (r) { return r.ok ? r.json() : {}; })
     .then(function (m) { COMPANY_LOGOS = m || {}; })
     .catch(function () { COMPANY_LOGOS = {}; })
     .then(function () { try { render(); } catch (e) {} });
@@ -73,12 +75,9 @@
   function markOf(j, mono) {
     var local = COMPANY_LOGOS[normCompany(j.company)];
     var src = local || '';
-    if (!src) {
-      try {
-        var host = new URL(j.apply_url).hostname.replace(/^www\./, '');
-        if (host) src = 'https://icons.duckduckgo.com/ip3/' + host + '.ico';
-      } catch (e) { src = ''; }
-    }
+    /* no third-party favicon lookup: it 404s for some hosts, and one request per card
+       on a phone costs more than the mark is worth. A company without a local logo
+       shows its monogram instead. */
     var img = src
       ? '<img class="hyt-job-logo" src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove();">'
       : '';
@@ -279,7 +278,7 @@
     };
     if (!els.list) return;
     renderApprovedPosts();
-    fetch('../data/jobs-live.json').then(function (r) { return r.json(); }).then(function (data) {
+    fetch(HYT_DATA_BASE + 'jobs-live.json').then(function (r) { return r.json(); }).then(function (data) {
       ALL = (data.jobs || data || []).filter(usable);
       /* stable id per posting: the details page reads the same file in the same order */
       ALL.forEach(function (j, i) { j.__jid = 'job-' + i; });

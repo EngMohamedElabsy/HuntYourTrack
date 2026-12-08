@@ -4,6 +4,8 @@
    providers sit there. The landmask is Natural Earth 1:110m land (public domain), shipped as
    data/earth-landmask.json; the pins come from data/earth-pins.json. Stops for reduced motion. */
 (function () {
+/* data lives beside the page tree: pages/*.html sit one level down, root pages do not */
+var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? '../data/' : 'data/'; })();
   'use strict';
   var canvas = document.getElementById('hyt-hero-galaxy-canvas');
   if (!canvas || !canvas.getContext) return;
@@ -342,10 +344,10 @@
   function boot() {
     size();
     Promise.all([
-      fetch('../data/earth-landmask.json').then(function (r) { return r.json(); }),
-      fetch('../data/earth-pins.json').then(function (r) { return r.json(); }),
-      fetch('../data/counts.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-      fetch('../data/country-courses.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      fetch(HYT_DATA_BASE + 'earth-landmask.json').then(function (r) { return r.json(); }),
+      fetch(HYT_DATA_BASE + 'earth-pins.json').then(function (r) { return r.json(); }),
+      fetch(HYT_DATA_BASE + 'counts.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+      fetch(HYT_DATA_BASE + 'country-courses.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
     ]).then(function (res) {
       mask = res[0]; meta = res[1]; pins = (res[1] && res[1].pins) || [];
       window.HYT_COUNTRY_COURSES = res[3] || window.HYT_COUNTRY_COURSES || null;
@@ -354,7 +356,7 @@
         // Draw the sphere and the country rail now; the job rings arrive when the jobs file
         // does, so the first paint never waits on it.
         paintJobs({});
-        fetch('../data/jobs-live.json').then(function (r) { return r.ok ? r.json() : null; })
+        fetch(HYT_DATA_BASE + 'jobs-live.json').then(function (r) { return r.ok ? r.json() : null; })
           .then(function (j) { return (j && j.meta && j.meta.by_country) || {}; })
           .catch(function () { return {}; })
           .then(function (bc) { paintJobs(bc); });
