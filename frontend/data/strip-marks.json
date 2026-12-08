@@ -1,149 +1,216 @@
 {
  "generated": "2026-12-08",
+ "chip": "white",
  "rowA": [
   {
    "name": "EDUCBA",
    "file": "educba-official.png",
    "kind": "symbol",
-   "courses": 346
+   "courses": 346,
+   "ink": "dark"
   },
   {
-   "name": "Microsoft",
-   "file": "microsoft.png",
-   "kind": "wordmark",
-   "courses": 78
+   "name": "Delft University of Technology",
+   "file": "delft-university-of-technology.png",
+   "kind": "symbol",
+   "courses": 168,
+   "ink": "dark"
   },
   {
-   "name": "DeepLearning.AI",
-   "file": "deeplearning-ai-official.png",
+   "name": "Johns Hopkins University",
+   "file": "johns-hopkins-university.png",
+   "kind": "symbol",
+   "courses": 84,
+   "ink": "dark"
+  },
+  {
+   "name": "IBM",
+   "file": "ibm.png",
    "kind": "wordmark",
-   "courses": 43
+   "courses": 63,
+   "ink": "dark"
+  },
+  {
+   "name": "Duke University",
+   "file": "duke-university.png",
+   "kind": "symbol",
+   "courses": 50,
+   "ink": "dark"
+  },
+  {
+   "name": "Universidad Carlos III de Madrid",
+   "file": "universidad-carlos-iii-de-madrid.png",
+   "kind": "symbol",
+   "courses": 45,
+   "ink": "dark"
+  },
+  {
+   "name": "University of California, Davis",
+   "file": "university-of-california-davis.png",
+   "kind": "symbol",
+   "courses": 42,
+   "ink": "dark"
   },
   {
    "name": "Google",
    "file": "google.png",
    "kind": "wordmark",
-   "courses": 38
+   "courses": 38,
+   "ink": "dark"
+  },
+  {
+   "name": "Goldman Sachs",
+   "file": "goldman-sachs.png",
+   "kind": "symbol",
+   "courses": 34,
+   "ink": "dark"
   },
   {
    "name": "Davidson College",
    "file": "davidson-college-official.png",
    "kind": "symbol",
-   "courses": 30
+   "courses": 30,
+   "ink": "dark"
+  },
+  {
+   "name": "Scrimba",
+   "file": "scrimba-official.png",
+   "kind": "symbol",
+   "courses": 18,
+   "ink": "dark"
   },
   {
    "name": "University of Reading",
    "file": "university-of-reading.png",
    "kind": "symbol",
-   "courses": 16
+   "courses": 16,
+   "ink": "dark"
   },
   {
    "name": "Intel",
    "file": "intel.png",
    "kind": "wordmark",
-   "courses": 12
+   "courses": 12,
+   "ink": "dark"
   },
   {
    "name": "Oracle Corporation",
    "file": "oracle-corporation.png",
    "kind": "wordmark",
-   "courses": 10
+   "courses": 10,
+   "ink": "dark"
   },
   {
    "name": "Berklee College of Music",
    "file": "berklee-college-of-music.png",
    "kind": "wordmark",
-   "courses": 9
+   "courses": 9,
+   "ink": "dark"
   },
   {
    "name": "Copenhagen Business School",
    "file": "copenhagen-business-school-official.jpg",
    "kind": "symbol",
-   "courses": 8
+   "courses": 8,
+   "ink": "dark"
   },
   {
    "name": "University of Western Australia",
    "file": "university-of-western-australia.png",
    "kind": "symbol",
-   "courses": 6
+   "courses": 6,
+   "ink": "dark"
   },
   {
    "name": "Northwestern University",
    "file": "northwestern-university.png",
    "kind": "symbol",
-   "courses": 5
+   "courses": 5,
+   "ink": "dark"
   },
   {
    "name": "Yad Vashem",
    "file": "yad-vashem.png",
    "kind": "ambiguous",
-   "courses": 4
-  },
-  {
-   "name": "University of Surrey",
-   "file": "university-of-surrey.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "University of Molise",
-   "file": "university-of-molise.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "University of Cyberjaya",
-   "file": "university-of-cyberjaya-official.png",
-   "kind": "symbol",
-   "courses": 4
+   "courses": 4,
+   "ink": "dark"
   },
   {
    "name": "The Knowledge Hub Universities",
    "file": "the-knowledge-hub-universities-official.png",
    "kind": "wordmark",
-   "courses": 4
-  },
-  {
-   "name": "SUPTECH University",
-   "file": "suptech-university-official.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "Open University of Sri Lanka",
-   "file": "open-university-of-sri-lanka.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "MathWorks",
-   "file": "mathworks.png",
-   "kind": "symbol",
-   "courses": 4
+   "courses": 4,
+   "ink": "dark"
   },
   {
    "name": "IFP School",
    "file": "ifp-school.png",
    "kind": "wordmark",
-   "courses": 4
+   "courses": 4,
+   "ink": "dark"
+  },
+  {
+   "name": "Universit\u00e9 de Nzerekore",
+   "file": "universit-de-nzerekore-official.png",
+   "kind": "symbol",
+   "courses": 4,
+   "ink": "dark"
+  },
+  {
+   "name": "Technical University of Mombasa",
+   "file": "technical-university-of-mombasa-official.png",
+   "kind": "symbol",
+   "courses": 4,
+   "ink": "dark"
+  },
+  {
+   "name": "Fleming College",
+   "file": "fleming-college-official.png",
+   "kind": "symbol",
+   "courses": 4,
+   "ink": "dark"
+  },
+  {
+   "name": "University of Surrey",
+   "file": "university-of-surrey.png",
+   "kind": "symbol",
+   "courses": 4,
+   "ink": "dark"
+  },
+  {
+   "name": "SUPTECH University",
+   "file": "suptech-university-official.png",
+   "kind": "symbol",
+   "courses": 4,
+   "ink": "dark"
   },
   {
    "name": "Emirates Aviation University",
    "file": "emirates-aviation-university.png",
    "kind": "symbol",
-   "courses": 4
+   "courses": 4,
+   "ink": "dark"
   },
   {
-   "name": "Eduardo Mondlane University",
-   "file": "eduardo-mondlane-university.png",
-   "kind": "symbol",
-   "courses": 4
+   "name": "University of Seville",
+   "file": "university-of-seville-official.png",
+   "kind": "wordmark",
+   "courses": 4,
+   "ink": "dark"
   },
   {
-   "name": "Chuka University",
-   "file": "chuka-university.png",
+   "name": "Red Hat",
+   "file": "red-hat.png",
    "kind": "symbol",
-   "courses": 4
+   "courses": 4,
+   "ink": "dark"
+  },
+  {
+   "name": "Educative",
+   "file": "educative-official.png",
+   "kind": "symbol",
+   "courses": 4,
+   "ink": "dark"
   }
  ],
  "rowB": [
@@ -151,145 +218,211 @@
    "name": "Coursera",
    "file": "coursera.png",
    "kind": "wordmark",
-   "courses": 340
+   "courses": 340,
+   "ink": "dark"
   },
   {
-   "name": "IBM",
-   "file": "ibm.png",
+   "name": "University of Colorado Boulder",
+   "file": "university-of-colorado-boulder.png",
    "kind": "wordmark",
-   "courses": 63
+   "courses": 84,
+   "ink": "dark"
+  },
+  {
+   "name": "Microsoft",
+   "file": "microsoft.png",
+   "kind": "wordmark",
+   "courses": 78,
+   "ink": "dark"
+  },
+  {
+   "name": "Inter-American Development Bank",
+   "file": "inter-american-development-bank.png",
+   "kind": "wordmark",
+   "courses": 63,
+   "ink": "dark"
+  },
+  {
+   "name": "Arizona State University",
+   "file": "arizona-state-university.png",
+   "kind": "wordmark",
+   "courses": 46,
+   "ink": "dark"
+  },
+  {
+   "name": "DeepLearning.AI",
+   "file": "deeplearning-ai-official.png",
+   "kind": "wordmark",
+   "courses": 43,
+   "ink": "dark"
   },
   {
    "name": "LearnKartS",
    "file": "learnkarts-official.png",
    "kind": "symbol",
-   "courses": 40
+   "courses": 40,
+   "ink": "dark"
   },
   {
    "name": "University of California, Irvine",
    "file": "university-of-california-irvine.png",
    "kind": "wordmark",
-   "courses": 37
+   "courses": 37,
+   "ink": "dark"
   },
   {
-   "name": "Scrimba",
-   "file": "scrimba-official.png",
+   "name": "Codio",
+   "file": "codio-official.png",
+   "kind": "wordmark",
+   "courses": 33,
+   "ink": "light"
+  },
+  {
+   "name": "Rice University",
+   "file": "rice-university.png",
+   "kind": "wordmark",
+   "courses": 23,
+   "ink": "dark"
+  },
+  {
+   "name": "Chalmers University of Technology",
+   "file": "chalmers-university-of-technology.jpg",
    "kind": "symbol",
-   "courses": 18
+   "courses": 17,
+   "ink": "dark"
   },
   {
    "name": "University of Geneva",
    "file": "university-of-geneva.png",
    "kind": "wordmark",
-   "courses": 12
+   "courses": 12,
+   "ink": "dark"
   },
   {
    "name": "Corporate Finance Institute",
    "file": "corporate-finance-institute-official.png",
    "kind": "wordmark",
-   "courses": 12
+   "courses": 12,
+   "ink": "dark"
   },
   {
    "name": "IESE Business School",
    "file": "iese-business-school.png",
    "kind": "wordmark",
-   "courses": 10
+   "courses": 10,
+   "ink": "dark"
   },
   {
    "name": "Adobe",
    "file": "adobe.png",
    "kind": "wordmark",
-   "courses": 9
+   "courses": 9,
+   "ink": "dark"
   },
   {
    "name": "Siemens",
    "file": "siemens.png",
    "kind": "wordmark",
-   "courses": 7
+   "courses": 7,
+   "ink": "dark"
   },
   {
    "name": "Sungkyunkwan University",
    "file": "sungkyunkwan-university.png",
    "kind": "wordmark",
-   "courses": 6
+   "courses": 6,
+   "ink": "dark"
   },
   {
    "name": "American Council on Exercise",
    "file": "american-council-on-exercise.png",
    "kind": "symbol",
-   "courses": 5
+   "courses": 5,
+   "ink": "dark"
   },
   {
-   "name": "Université de Nzerekore",
-   "file": "universit-de-nzerekore-official.png",
+   "name": "University of Molise",
+   "file": "university-of-molise.png",
    "kind": "symbol",
-   "courses": 4
+   "courses": 4,
+   "ink": "dark"
   },
   {
-   "name": "University of Seville",
-   "file": "university-of-seville-official.png",
-   "kind": "wordmark",
-   "courses": 4
+   "name": "Open University of Sri Lanka",
+   "file": "open-university-of-sri-lanka.png",
+   "kind": "symbol",
+   "courses": 4,
+   "ink": "dark"
+  },
+  {
+   "name": "Eduardo Mondlane University",
+   "file": "eduardo-mondlane-university.png",
+   "kind": "symbol",
+   "courses": 4,
+   "ink": "dark"
   },
   {
    "name": "University of Fiji",
    "file": "university-of-fiji.png",
    "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "United Arab Emirates University",
-   "file": "united-arab-emirates-university.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "Technical University of Mombasa",
-   "file": "technical-university-of-mombasa-official.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "Red Hat",
-   "file": "red-hat.png",
-   "kind": "symbol",
-   "courses": 4
+   "courses": 4,
+   "ink": "dark"
   },
   {
    "name": "Nanyang Technological University",
    "file": "nanyang-technological-university-official.png",
    "kind": "wordmark",
-   "courses": 4
-  },
-  {
-   "name": "Leinster School of Music & Drama",
-   "file": "leinster-school-of-music-and-drama-official.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "Fleming College",
-   "file": "fleming-college-official.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "Educative",
-   "file": "educative-official.png",
-   "kind": "symbol",
-   "courses": 4
+   "courses": 4,
+   "ink": "dark"
   },
   {
    "name": "EUCLID",
    "file": "euclid.png",
    "kind": "symbol",
-   "courses": 4
+   "courses": 4,
+   "ink": "dark"
+  },
+  {
+   "name": "University of Cyberjaya",
+   "file": "university-of-cyberjaya-official.png",
+   "kind": "symbol",
+   "courses": 4,
+   "ink": "dark"
+  },
+  {
+   "name": "MathWorks",
+   "file": "mathworks.png",
+   "kind": "symbol",
+   "courses": 4,
+   "ink": "dark"
+  },
+  {
+   "name": "Chuka University",
+   "file": "chuka-university.png",
+   "kind": "symbol",
+   "courses": 4,
+   "ink": "dark"
+  },
+  {
+   "name": "United Arab Emirates University",
+   "file": "united-arab-emirates-university.png",
+   "kind": "symbol",
+   "courses": 4,
+   "ink": "dark"
+  },
+  {
+   "name": "Leinster School of Music & Drama",
+   "file": "leinster-school-of-music-and-drama-official.png",
+   "kind": "symbol",
+   "courses": 4,
+   "ink": "dark"
   },
   {
    "name": "Asia Pacific College",
    "file": "asia-pacific-college-official.png",
    "kind": "symbol",
-   "courses": 4
+   "courses": 4,
+   "ink": "dark"
   }
  ]
 }
