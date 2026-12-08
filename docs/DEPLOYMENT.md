@@ -7,9 +7,9 @@
 - **API (`backend/server.js`).** One Node process that serves the site and `/api/v1` on the same port.
   It carries `bcryptjs` password hashing, role-based access (`student`, `employer`, `admin`), CORS, rate
   limiting, the catalogue endpoints, the CV endpoints and the social, messaging and trust endpoints.
-- **MySQL 8.0.** 33 tables: 8 first-generation tables from `database/sql/001..005`, 20 from
+- **MySQL 8.0.** 34 tables: 8 first-generation tables from `database/sql/001..005`, 20 from
   `database/sql/core/001_schema.sql`, two added by `007` and `010`, two by `011` (the connector
-  registry), and `schema_migrations`, which the
+  registry), one by `012` (the sources and their terms), and `schema_migrations`, which the
   migrator writes itself. The first-generation routers still query the first eight, so a full install
   needs all of them. See [architecture/README.md](architecture/README.md#data-stores).
 - **MongoDB 7.0.** Course detail documents, localisations, message threads, the event log, saved
