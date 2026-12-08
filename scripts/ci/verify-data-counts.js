@@ -499,6 +499,78 @@ for (const file of ['frontend/data/opportunities.json', 'database/nosql/opportun
   }
 }
 
+/*
+ * A description we composed is the same kind of fabrication as an invented rating: the card
+ * prints it as the employer's own words. The Greenhouse internship board used to compose
+ * "<company> university internship / early-career opening (<place>)." for every posting, and the
+ * card renderer had a fallback sentence for any record with no text at all.
+ *
+ * The rules: a description that matches a template we wrote is not a description, and a
+ * description shorter than a sentence is a stub. An empty description is allowed, because the
+ * card prints no description line at all when the record carries none; the point is that what IS
+ * printed came from the source.
+ */
+const CANNED_DESCRIPTION_PATTERNS = [
+  /^.+ university internship \/ early-career opening \(.+\)\.$/i,
+  /^verified opportunity with structured skills and career track alignment\.?$/i,
+];
+const MIN_DESCRIPTION_CHARS = 40;
+const DESCRIPTION_FIELDS = [
+  ['frontend/data/courses-catalog.json', 'description'],
+  ['database/registry/courses-catalog.json', 'description'],
+  ['database/nosql/courses-catalog.json', 'description'],
+  ['frontend/data/opportunities.json', 'desc'],
+  ['database/nosql/opportunities.json', 'desc'],
+  ['frontend/data/jobs-live.json', 'description'],
+];
+
+for (const [file, field] of DESCRIPTION_FIELDS) {
+  const rows = rowsOf(file);
+  const canned = [];
+  const stubs = [];
+  const shared = new Map();
+  for (const row of rows) {
+    const text = String((row && row[field]) || '').trim();
+    if (!text) continue;
+    if (CANNED_DESCRIPTION_PATTERNS.some((rx) => rx.test(text))) canned.push(row);
+    else if (text.length < MIN_DESCRIPTION_CHARS) stubs.push({ row, length: text.length });
+    shared.set(text, (shared.get(text) || 0) + 1);
+  }
+  if (canned.length) {
+    fabrications += 1;
+    const sample = canned.slice(0, 3).map((row) => row.id || row.title || '(no id)').join(', ');
+    console.error(`CANNED-DESCRIPTION: ${canned.length} row(s) in ${file} carry a sentence we wrote, not the source's (e.g. ${sample}).`);
+  }
+  if (stubs.length) {
+    fabrications += 1;
+    const sample = stubs.slice(0, 3).map((s) => `${s.row.id || s.row.title || '(no id)'} (${s.length} chars)`).join(', ');
+    console.error(`STUB-DESCRIPTION: ${stubs.length} row(s) in ${file} carry a description under ${MIN_DESCRIPTION_CHARS} characters (e.g. ${sample}).`);
+  }
+  const repeatedText = [...shared.entries()].filter(([, n]) => n > 1);
+  if (repeatedText.length) {
+    // Not fatal: two postings from one employer can legitimately say the same thing. It is
+    // printed so a template creeping back in is visible before it is a habit.
+    const worst = repeatedText.sort((a, b) => b[1] - a[1])[0];
+    console.warn(`SHARED-DESCRIPTION: ${repeatedText.length} description text(s) in ${file} appear on more than one row (worst: ${worst[1]} rows, ${String(worst[0]).slice(0, 60)}...)`);
+  }
+}
+
+/*
+ * The card must not supply a description the record does not have. This is a source check, not a
+ * data check: the fallback lived in the renderer, so the renderer is where it has to stay gone.
+ */
+const CARD_RENDERER = 'frontend/js/catalog-store.js';
+try {
+  const source = fs.readFileSync(path.join(root, CARD_RENDERER), 'utf-8');
+  if (/Verified opportunity with structured skills and career track alignment/i.test(source)) {
+    fabrications += 1;
+    console.error(`CARD-FALLBACK: ${CARD_RENDERER} still prints a description the record does not have.`);
+  }
+} catch (err) {
+  fabrications += 1;
+  console.error(`MISSING ${CARD_RENDERER}: ${err.message}`);
+}
+
 if (fabrications > 0) {
   console.error('');
   console.error(`${fabrications} fabricated-field check(s) failed. A value the source never stated would`);
