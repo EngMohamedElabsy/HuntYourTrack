@@ -19,6 +19,21 @@ const env = require('../config/env');
 const SQL_ROOT = path.join(__dirname, '..', '..', 'database', 'sql');
 const SQL_DIR = path.join(SQL_ROOT, 'core');
 
+/**
+ * The two kinds of object a reset has to remove, separated, because they are not removed the same
+ * way: a view has to go before the table it reads, and DROP TABLE on a view is an error.
+ */
+function splitSchemaObjects(rows) {
+  const views = [];
+  const tables = [];
+  for (const row of rows || []) {
+    const kind = String((row && (row.kind || row.table_type)) || '').toUpperCase();
+    if (kind === 'VIEW') views.push(row);
+    else tables.push(row);
+  }
+  return { views, tables };
+}
+
 async function main() {
   const drop = process.argv.includes('--drop');
   const conn = await mysql.createConnection({
@@ -35,13 +50,20 @@ async function main() {
   });
 
   if (drop) {
-    const [tables] = await conn.query(
-      'SELECT table_name AS t FROM information_schema.tables WHERE table_schema = DATABASE()'
+    // information_schema.tables holds views and tables together, and MySQL will not DROP TABLE a
+    // view: it answers "Failed to open the referenced table 'users'" and stops the run half way,
+    // leaving roles, schema_migrations and the users views behind with schema_migrations still
+    // populated. The first reset after the accounts chain landed worked because that schema had no
+    // views; the second one is where it bites, and it bites every time after that.
+    const [objects] = await conn.query(
+      'SELECT table_name AS t, table_type AS kind FROM information_schema.tables WHERE table_schema = DATABASE()'
     );
+    const { views, tables } = splitSchemaObjects(objects);
     await conn.query('SET FOREIGN_KEY_CHECKS = 0');
+    for (const row of views) await conn.query(`DROP VIEW IF EXISTS \`${row.t}\``);
     for (const row of tables) await conn.query(`DROP TABLE IF EXISTS \`${row.t}\``);
     await conn.query('SET FOREIGN_KEY_CHECKS = 1');
-    console.log(`[migrate] dropped ${tables.length} tables`);
+    console.log(`[migrate] dropped ${tables.length} table(s) and ${views.length} view(s)`);
   }
 
   await conn.query(
@@ -77,7 +99,11 @@ async function main() {
   await conn.end();
 }
 
-main().catch((err) => {
-  console.error('[migrate] failed:', err.message);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((err) => {
+    console.error('[migrate] failed:', err.message);
+    process.exit(1);
+  });
+}
+
+module.exports = { splitSchemaObjects };
