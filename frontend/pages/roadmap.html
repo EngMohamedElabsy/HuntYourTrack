@@ -108,8 +108,11 @@
             .hyt-save-state { margin-left: 0; }
         }
     </style>
+  <script src="../js/api-config.js"></script>
 </head>
 <body class="gd-mesh-bg">
+ <script src="../js/api-required.js"></script>
+ <script>window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.notice('Saving your roadmap to your account');</script>
     <nav class="landing-nav" id="main-nav">
         <div class="nav-container">
             <a href="../index.html" class="brand-wrapper" aria-label="HuntYourTrack Home">
@@ -217,9 +220,9 @@
 
     </main>
 
-    <script src="../js/api-config.js"></script>
     <script src="../js/api-data.js"></script>
     <script src="../js/api.js"></script>
+    <script src="../js/server-mode.js"></script>
     <script src="../js/logo-form.js"></script>
     <script src="../js/i18n.js"></script>
     <script src="../js/logo-kind.js"></script>

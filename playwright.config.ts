@@ -6,6 +6,12 @@ import { defineConfig } from '@playwright/test';
 // 8 failed for a reason that had nothing to do with the site.
 const PORT = 4321;
 
+// The real flow runs against the same Express app the site ships with, in lite
+// mode (no database, no MySQL, no MongoDB). The static suite never calls it; the
+// on-path spec opens the site from this origin with ?api=, which is how a page
+// turns the API on (frontend/js/api-config.js).
+const LITE_PORT = 4322;
+
 export default defineConfig({
   testDir: './tests',
   testMatch: '**/*.spec.ts',
@@ -13,12 +19,21 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: 'on-first-retry',
   },
-  webServer: {
-    command: `python3 -m http.server ${PORT} --directory frontend`,
-    port: PORT,
-    reuseExistingServer: false,
-    timeout: 10000,
-  },
+  webServer: [
+    {
+      command: `python3 -m http.server ${PORT} --directory frontend`,
+      port: PORT,
+      reuseExistingServer: false,
+      timeout: 10000,
+    },
+    {
+      command: `node backend/server.js`,
+      url: `http://127.0.0.1:${LITE_PORT}/api/v1/health`,
+      reuseExistingServer: false,
+      timeout: 60000,
+      env: { DATABASE_MODE: 'lite', PORT: String(LITE_PORT) },
+    },
+  ],
   projects: [
     { name: 'mobile',  use: { viewport: { width: 375,  height: 812 } } },
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },

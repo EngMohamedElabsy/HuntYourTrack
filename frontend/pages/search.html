@@ -10,8 +10,11 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/landing.css">
     <link rel="stylesheet" href="../css/screens.css">
+  <script src="../js/api-config.js"></script>
 </head>
 <body class="gd-mesh-bg">
+ <script src="../js/api-required.js"></script>
+ <script>window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.notice('Saving a course or an internship');</script>
     <nav class="landing-nav" id="main-nav">
         <div class="nav-container">
             <a href="../index.html" class="brand-wrapper" aria-label="HuntYourTrack Home">
@@ -96,9 +99,9 @@
         <section id="search-results-root" aria-live="polite"></section>
     </main>
 
-    <script src="../js/api-config.js"></script>
     <script src="../js/api-data.js"></script>
     <script src="../js/api.js"></script>
+    <script src="../js/server-mode.js"></script>
     <script src="../js/logo-form.js"></script>
     <script src="../js/i18n.js"></script>
     <script src="../js/opportunities.js"></script>
@@ -150,13 +153,9 @@
             // results each contributes. An organisation whose own name matches the query is kept
             // as well, even when it contributes no rows, so a search for "harvard" or "@coursera"
             // still surfaces the organisation itself. The two sets are one list and one count.
-            if (window.HYT_API && typeof window.HYT_API.getDirectoryProfiles === 'function') {
-                window.HYT_API.getDirectoryProfiles().forEach(u => {
-                    if (u.role !== 'employer') return;
-                    if (q && !String(u.name || '').toLowerCase().includes(q)) return;
-                    addOrg(u.name, 'internship', u.faculty || 'Global');
-                });
-            }
+            // The tab lists the organisations behind the rows above. Registered accounts
+            // used to be folded in from this browser; there is no account list here any
+            // more, and an organisation is listed because the catalogue has its rows.
 
             const list = Array.from(map.values());
             list.sort((a, b) => (b.courses + b.internships) - (a.courses + a.internships));

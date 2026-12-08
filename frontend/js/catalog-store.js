@@ -573,6 +573,11 @@
         },
 
         getFavorites() {
+            // Saves are account state. With no API there is no account, so there is
+            // nothing saved to show: a list left in this browser is not a save.
+            if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.off()) {
+                return { courses: [], opportunities: [] };
+            }
             const data = safeReadJson(getUserScopedKey(FAVORITES_KEY), { courses: [], opportunities: [] });
             const legacyBookmarks = safeReadJson('hyt_saved_bookmarks', []);
             const currentOpps = Array.isArray(data.opportunities) ? data.opportunities : [];
@@ -590,6 +595,12 @@
         },
 
         toggleFavorite(type, id) {
+            // Returns null when the API is off: nothing was saved, so no caller may
+            // show a saved state or a success message for it.
+            if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.off()) {
+                window.HYT_API_REQUIRED.say(type === 'course' ? 'Saving a course' : 'Saving an internship');
+                return null;
+            }
             const favs = this.getFavorites();
             const isOpp = type === 'internship' || type === 'opportunity';
             const list = isOpp ? favs.opportunities : favs.courses;
@@ -1586,7 +1597,7 @@
                     } else {
                         dropdown.innerHTML = `
                             <div class="hyt-sd-header">
-                                <span>Recent Searches</span>
+                                <span>Recent searches on this device</span>
                                 <button type="button" class="hyt-sd-clear-btn" data-sd-clear="1">Clear all</button>
                             </div>
                             ${recents.map(term => `
@@ -1808,6 +1819,8 @@
         },
         handleFavToggle(type, id, btn) {
             const added = CatalogStore.toggleFavorite(type, id);
+            // null: the API is off, the helper already said so, and nothing was saved
+            if (added === null) return;
             const card = btn && btn.closest('.hyt-3d-card');
             const scope = card || document;
             const safeId = (window.CSS && typeof window.CSS.escape === 'function') ? window.CSS.escape(id) : String(id).replace(/"/g, '\\"');
@@ -1840,6 +1853,8 @@
             return safeReadJson(FOLLOWS_KEY, []);
         },
         isFollowing(targetName) {
+            // Following is account state: with no API there is no account to follow from.
+            if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.off()) return false;
             const t = String(targetName || '').trim().toLowerCase();
             if (!t) return false;
             const user = getCurrentUser();
@@ -1852,6 +1867,10 @@
             return this.getAll().filter(f => f.target.toLowerCase() === t).length;
         },
         toggle(targetName, targetType = 'provider', btn) {
+            if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.off()) {
+                window.HYT_API_REQUIRED.say('Following a provider');
+                return false;
+            }
             const user = getCurrentUser();
             const email = (user && user.email ? user.email : 'guest').toLowerCase();
             const userName = (user && user.name) || 'Student Explorer';

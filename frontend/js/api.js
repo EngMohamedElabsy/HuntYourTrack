@@ -1,8 +1,16 @@
 /**
  * HuntYourTrack — Client API Layer (v2.1 Modular Architecture)
  * Provides unified interface for authentication, courses, roadmaps, opportunities, and CV keyword parsing.
- * Works seamlessly with modular backend server (`http://localhost:3000`) and falls back gracefully
- * to local catalog data for GitHub Pages / offline usage.
+ *
+ * The account side of this file has no offline mode. Unless api-config.js turned the API on
+ * (HYT_API_CONFIG.useServer, which needs ?api=... or a stored hytApiBase), signing in, creating
+ * an account, reading the session, saving a profile and provisioning an admin all fail with the
+ * one sentence in api-required.js. Nothing here mints a token the server never issued, and
+ * nothing writes a local success.
+ *
+ * The catalogue reads below (courses, opportunities) still fall back to the shipped JSON, and the
+ * CV helpers (parseCvKeywords, generateDynamicCv) still work with no server: they are analysis on
+ * this device, and they say so where the page shows their result.
  */
 
 (function (window) {
@@ -63,24 +71,13 @@
         }
     }
 
-    function hashLocalPassword(raw) {
-        const str = String(raw || '');
-        let h1 = 0x811c9dc5;
-        let h2 = 0x9e3779b9;
-        for (let i = 0; i < str.length; i++) {
-            const ch = str.charCodeAt(i);
-            h1 = Math.imul(h1 ^ ch, 0x01000193);
-            h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b);
-        }
-        return 'hyt1$' + (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
-    }
-
     async function apiRequest(path, options) {
         // One switch for the whole page: unless the page was pointed at a server
         // (HYT_API_CONFIG.useServer), no call leaves the browser, so a page can
         // never half-use a server that happens to answer on this origin.
         if (window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer === false) {
-            const off = new Error('Server mode is off: this page is using the shipped data.');
+            const off = new Error('This page is the static preview, so the API is not available here.');
+            off.code = 'api-required';
             off.status = 0;
             throw off;
         }
@@ -127,55 +124,24 @@
         return data;
     }
 
-    function getLocalRegisteredUsers() {
-        try {
-            const raw = localStorage.getItem('hyt_registered_users');
-            return raw ? JSON.parse(raw) : {};
-        } catch (e) {
-            return {};
+    /* One error for every surface that cannot run without the API. It carries the
+       sentence the page shows, so the message never drifts from the rule. */
+    function apiRequired(what) {
+        const err = new Error(
+            (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.message === 'function')
+                ? window.HYT_API_REQUIRED.message(what)
+                : what + ' needs the API: this is the static preview, with no server behind it.'
+        );
+        err.code = 'api-required';
+        err.status = 0;
+        return err;
+    }
+
+    function serverIsOff() {
+        if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.off === 'function') {
+            return window.HYT_API_REQUIRED.off();
         }
-    }
-
-    function saveLocalRegisteredUser(user) {
-        if (!user || !user.email) return;
-        try {
-            const users = getLocalRegisteredUsers();
-            users[user.email.toLowerCase()] = user;
-            localStorage.setItem('hyt_registered_users', JSON.stringify(users));
-        } catch (e) {}
-    }
-
-    const PROFILES_STORE_KEY = 'hyt_user_profiles_v1';
-
-    function getStoredProfiles() {
-        try {
-            const raw = localStorage.getItem(PROFILES_STORE_KEY);
-            return raw ? JSON.parse(raw) : {};
-        } catch (e) {
-            return {};
-        }
-    }
-
-    function saveStoredProfile(email, updates) {
-        const cleanEmail = String(email || '').trim().toLowerCase();
-        if (!cleanEmail) return {};
-        try {
-            const all = getStoredProfiles();
-            const merged = { ...(all[cleanEmail] || {}), ...(updates || {}), email: cleanEmail, updatedAt: new Date().toISOString() };
-            all[cleanEmail] = merged;
-            localStorage.setItem(PROFILES_STORE_KEY, JSON.stringify(all));
-            return merged;
-        } catch (e) {
-            return updates || {};
-        }
-    }
-
-    function mergeStoredProfile(user) {
-        if (!user || !user.email) return user;
-        const all = getStoredProfiles();
-        const saved = all[String(user.email).trim().toLowerCase()];
-        if (!saved) return user;
-        return { ...user, ...saved, role: user.role, id: user.id, email: user.email };
+        return !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer === false);
     }
 
     // Offline fallback catalog (verified courses from the major platforms)
@@ -297,52 +263,18 @@
          * @returns {Promise<Object>} user (id, email, name, role)
          */
         async login(email, password) {
+            if (serverIsOff()) throw apiRequired('Signing in');
             const cleanEmail = (email || '').trim().toLowerCase();
-
-            try {
-                const data = await apiRequest('/auth/login', {
-                    method: 'POST',
-                    body: { email: cleanEmail, password }
-                });
-                if (data && data.token && data.user) {
-                    const hydrated = mergeStoredProfile(data.user);
-                    setToken(data.token);
-                    setSessionUser(hydrated);
-                    saveLocalRegisteredUser({ ...hydrated, passwordHash: hashLocalPassword(password) });
-                    return hydrated;
-                }
-            } catch (err) {
-                // If it's a 401 invalid credentials error from a reachable server, rethrow it
-                if (err && err.status === 401) {
-                    throw err;
-                }
-                // Server is unreachable (offline / GitHub Pages) - activate seamless local simulation
+            const data = await apiRequest('/auth/login', {
+                method: 'POST',
+                body: { email: cleanEmail, password }
+            });
+            if (!data || !data.token || !data.user) {
+                throw new Error('The server did not return a session. Please try again.');
             }
-
-            // Offline Resilience Fallback — verify against hashed locally registered users
-            const localUsers = getLocalRegisteredUsers();
-            const found = localUsers[cleanEmail];
-            let user = null;
-            if (found) {
-                if (found.passwordHash && hashLocalPassword(password) !== found.passwordHash) {
-                    throw new Error('Invalid email or password. Please try again.');
-                }
-                if (!found.passwordHash && found.password && password !== found.password) {
-                    throw new Error('Invalid email or password. Please try again.');
-                }
-                const { password: _pwd, passwordHash: _hash, ...safeFound } = found;
-                user = safeFound;
-            }
-
-            if (!user) {
-                throw new Error('Invalid email or account not found locally. Please sign up to create your account.');
-            }
-
-            const simulatedToken = 'simulated-token-' + user.role + '-' + btoa(unescape(encodeURIComponent(JSON.stringify(user))));
-            const hydratedUser = mergeStoredProfile(user);
-            setToken(simulatedToken);
-            setSessionUser(hydratedUser);
-            return hydratedUser;
+            setToken(data.token);
+            setSessionUser(data.user);
+            return data.user;
         },
 
         /**
@@ -351,47 +283,18 @@
          * @returns {Promise<Object>} user (id, email, name, role)
          */
         async register(payload) {
+            if (serverIsOff()) throw apiRequired('Creating an account');
             const cleanEmail = (payload.email || '').trim().toLowerCase();
-
-            try {
-                const data = await apiRequest('/auth/register', {
-                    method: 'POST',
-                    body: { ...payload, email: cleanEmail }
-                });
-                if (data && data.token && data.user) {
-                    setToken(data.token);
-                    setSessionUser(data.user);
-                    saveLocalRegisteredUser({ ...data.user, passwordHash: hashLocalPassword(payload.password) });
-                    return data.user;
-                }
-            } catch (err) {
-                // Server is unreachable (offline / GitHub Pages) - activate seamless local simulation
-                if (err && (err.status === 400 || err.status === 409)) {
-                    throw err;
-                }
+            const data = await apiRequest('/auth/register', {
+                method: 'POST',
+                body: { ...payload, email: cleanEmail }
+            });
+            if (!data || !data.token || !data.user) {
+                throw new Error('The server did not return a session. Please try again.');
             }
-
-            // Offline fallback registration (never stores plaintext password)
-            const existingUsers = getLocalRegisteredUsers();
-            if (existingUsers[cleanEmail]) {
-                throw new Error('An account with this email already exists locally. Please sign in.');
-            }
-            const simulatedUser = {
-                id: 'sim-' + Date.now(),
-                email: cleanEmail,
-                passwordHash: hashLocalPassword(payload.password),
-                name: payload.name || cleanEmail.split('@')[0],
-                role: payload.role || 'student',
-                faculty: payload.faculty || 'computers',
-                department: payload.department || 'cs'
-            };
-            saveLocalRegisteredUser(simulatedUser);
-
-            const { passwordHash: _hash, ...safeUser } = simulatedUser;
-            const simulatedToken = 'simulated-token-' + safeUser.role + '-' + btoa(JSON.stringify(safeUser));
-            setToken(simulatedToken);
-            setSessionUser(safeUser);
-            return safeUser;
+            setToken(data.token);
+            setSessionUser(data.user);
+            return data.user;
         },
 
         /**
@@ -411,167 +314,53 @@
 
         async me() {
             const token = getToken();
-            if (!token) {
+            // A token the server never issued is not a session: drop it instead of
+            // reading a role out of it. The server issues JWTs, so anything that is not
+            // three base64url parts was written by something else.
+            if (token && !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token)) clearToken();
+            if (!getToken()) {
                 const authError = new Error('Authentication required.');
                 authError.status = 401;
                 throw authError;
             }
-
-            if (!token.startsWith('simulated-token-')) {
-                try {
-                    const data = await apiRequest('/auth/me', { auth: true });
-                    if (data && data.user) {
-                        setSessionUser(data.user);
-                        return data.user;
-                    }
-                } catch (err) {
-                    if (err && err.status === 401) {
-                        clearToken();
-                        throw err;
-                    }
-                    // Server unreachable: inspect local session storage
-                }
+            const data = await apiRequest('/auth/me', { auth: true });
+            if (!data || !data.user) {
+                const authError = new Error('Authentication required.');
+                authError.status = 401;
+                throw authError;
             }
-
-            const storedUser = getSessionUser();
-            if (storedUser) {
-                return mergeStoredProfile(storedUser);
-            }
-            try {
-                if (token.startsWith('simulated-token-')) {
-                    const parts = token.split('-');
-                    const b64 = parts.slice(3).join('-');
-                    if (b64) return mergeStoredProfile(JSON.parse(decodeURIComponent(escape(atob(b64)))));
-                }
-            } catch (e) {}
-
-            // Fallback default student if token exists
-            return {
-                id: 'session-user',
-                email: 'explorer@example.com',
-                name: 'Student Explorer',
-                role: 'student',
-                faculty: 'computers',
-                department: 'ai'
-            };
-        },
-
-        /**
-         * Static-mode demo session launcher. The demo accounts are the same three in both
-         * modes: student@huntyourtrack.local, employer@huntyourtrack.local and
-         * admin@huntyourtrack.local. With no API there is nothing to check a password
-         * against, so the button opens that account locally.
-         * @param {string} role 'student' | 'employer' | 'admin'
-         * @returns {Object} demo user session
-         */
-        startDemoSession(role = 'student') {
-            const safeRole = ['student', 'employer', 'admin'].includes(role) ? role : 'student';
-            const label = safeRole.charAt(0).toUpperCase() + safeRole.slice(1);
-            const DEMO_NAMES = { student: 'Mohamed Elabsy', employer: 'Hiring Team', admin: 'Platform Admin' };
-            const demoUser = {
-                id: `demo-${safeRole}`,
-                email: `${safeRole}@huntyourtrack.local`,
-                name: DEMO_NAMES[safeRole] || label,
-                role: safeRole,
-                faculty: 'computers',
-                department: 'ai'
-            };
-            const simulatedToken = `simulated-token-${safeRole}-${btoa(unescape(encodeURIComponent(JSON.stringify(demoUser))))}`;
-            const hydratedDemo = mergeStoredProfile(demoUser);
-            setToken(simulatedToken);
-            setSessionUser(hydratedDemo);
-            return hydratedDemo;
+            setSessionUser(data.user);
+            return data.user;
         },
 
         /**
          * Persist profile & avatar edits to Backend + permanent per-email localStorage store
          */
         async updateProfile(updates = {}) {
-            const current = getSessionUser() || await this.me().catch(() => null);
-            if (!current || !current.email) throw new Error('Authentication required.');
-            const saved = saveStoredProfile(current.email, { ...updates, role: current.role });
-            let nextUser = { ...current, ...saved };
-
-            const token = getToken();
-            if (token && !token.startsWith('simulated-token-')) {
-                try {
-                    const res = await apiRequest('/auth/profile', { method: 'PATCH', auth: true, body: updates });
-                    if (res && res.user) {
-                        nextUser = { ...nextUser, ...res.user };
-                    }
-                } catch (err) {
-                    // Keep permanent local profile synced even if backend is offline
-                }
-            }
-
-            // Also sync display name into hyt_registered_users
-            const regUsers = getLocalRegisteredUsers();
-            const key = current.email.toLowerCase();
-            if (regUsers[key]) {
-                regUsers[key] = { ...regUsers[key], name: nextUser.name, faculty: nextUser.faculty, department: nextUser.department };
-                try { localStorage.setItem('hyt_registered_users', JSON.stringify(regUsers)); } catch (e) {}
-            }
-
-            setSessionUser(nextUser);
-            return nextUser;
+            if (serverIsOff()) throw apiRequired('Saving profile changes');
+            const res = await apiRequest('/auth/profile', { method: 'PATCH', auth: true, body: updates });
+            if (!res || !res.user) throw new Error('The server did not return the updated profile.');
+            setSessionUser(res.user);
+            return res.user;
         },
 
         /**
          * Provision a new Admin account (strict RBAC: only existing Admins may call)
          */
         async provisionAdmin(payload = {}) {
-            const current = getSessionUser() || await this.me().catch(() => null);
-            if (!current || current.role !== 'admin') {
-                throw new Error('Only existing administrators can provision new admin accounts.');
-            }
+            if (serverIsOff()) throw apiRequired('Provisioning an admin account');
             const cleanEmail = String(payload.email || '').trim().toLowerCase();
             if (!cleanEmail || !payload.name || !payload.password || payload.password.length < 8) {
                 throw new Error('Valid name, email, and password (8+ characters) are required.');
             }
-
-            const token = getToken();
-            if (token && !token.startsWith('simulated-token-')) {
-                const res = await apiRequest('/auth/admin/provision', {
-                    method: 'POST',
-                    auth: true,
-                    body: { name: payload.name.trim(), email: cleanEmail, password: payload.password }
-                });
-                if (res && res.user) return res.user;
-            }
-
-            const existing = getLocalRegisteredUsers();
-            if (existing[cleanEmail]) {
-                throw new Error('An account with this email already exists.');
-            }
-            const newAdmin = {
-                id: 'adm-' + Date.now(),
-                email: cleanEmail,
-                passwordHash: hashLocalPassword(payload.password),
-                name: payload.name.trim(),
-                role: 'admin',
-                faculty: 'administration',
-                department: 'platform-ops'
-            };
-            saveLocalRegisteredUser(newAdmin);
-            saveStoredProfile(cleanEmail, { name: newAdmin.name, role: 'admin', faculty: 'administration' });
-            const { passwordHash: _h, ...safeAdmin } = newAdmin;
-            return safeAdmin;
-        },
-
-        /**
-         * Return public-safe Student & Organization profiles for Unified Search
-         */
-        getDirectoryProfiles() {
-            const profiles = getStoredProfiles();
-            const reg = getLocalRegisteredUsers();
-            const merged = {};
-            for (const [email, u] of Object.entries(reg)) {
-                merged[email] = { email, name: u.name, role: u.role || 'student', faculty: u.faculty || '', bio: '', industry: '', avatarUrl: '' };
-            }
-            for (const [email, p] of Object.entries(profiles)) {
-                merged[email] = { ...(merged[email] || { email }), ...p };
-            }
-            return Object.values(merged).filter(u => u.role === 'student' || u.role === 'employer');
+            const res = await apiRequest('/auth/admin/provision', {
+                method: 'POST',
+                auth: true,
+                body: { name: payload.name.trim(), email: cleanEmail, password: payload.password }
+            });
+            if (res && res.user) return res.user;
+            if (res && res.account) return res.account;
+            throw new Error('The server did not return the new account.');
         },
 
         /**

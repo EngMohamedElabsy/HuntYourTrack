@@ -1,0 +1,183 @@
+import { test, expect } from '@playwright/test';
+
+/* The static preview: every server-backed surface says what it needs, and no path
+   mints a session, saves, applies or decides anything locally.
+ *
+ * The sentence is the one in frontend/js/api-required.js, written out here in full so
+ * a change to the wording has to be a deliberate change in both places. */
+
+const DOC = 'docs/run-locally.md';
+const COMMAND = 'PORT=3000 npm start';
+const API_FORM = '?api=http://localhost:3000';
+
+function message(what: string): string {
+  return `${what} needs the API: this is the static preview, with no server behind it,`
+    + ` so nothing was sent or saved. To use it, run the backend locally (${DOC}: ${COMMAND})`
+    + ` and open this page with ${API_FORM}.`;
+}
+
+const GATED = [
+  { path: '/pages/auth.html', surface: 'Signing in' },
+  { path: '/pages/student.html', surface: 'The student dashboard' },
+  { path: '/pages/employer.html', surface: 'The employer workspace' },
+  { path: '/pages/admin.html', surface: 'The admin console' },
+];
+
+test('no code path mints a session when the API is off', async ({ page }) => {
+  await page.goto('/index.html');
+  expect(await page.evaluate(() => (window as any).HYT_API_CONFIG.useServer)).toBe(false);
+
+  const result = await page.evaluate(async () => {
+    const out: Record<string, unknown> = {};
+    const attempt = async (name: string, fn: () => Promise<unknown>) => {
+      try {
+        await fn();
+        out[name] = 'resolved';
+      } catch (e: any) {
+        out[name] = (e && e.code) || ('status-' + (e && e.status));
+      }
+    };
+    const api = (window as any).HYT_API;
+    await attempt('login', () => api.login('student@huntyourtrack.local', 'HuntYourTrack2026!'));
+    await attempt('register', () => api.register({
+      name: 'Test Person', email: 'test.person@example.com', password: 'HuntYourTrack2026!', role: 'student',
+    }));
+    await attempt('me', () => api.me());
+    await attempt('updateProfile', () => api.updateProfile({ name: 'Test Person' }));
+    await attempt('provisionAdmin', () => api.provisionAdmin({
+      name: 'Test Admin', email: 'test.admin@example.com', password: 'HuntYourTrack2026!',
+    }));
+    out.demoSession = typeof api.startDemoSession;
+    out.token = sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token');
+    out.user = sessionStorage.getItem('hyt_mock_user') || localStorage.getItem('hyt_mock_user');
+    const dump = (s: Storage) => Object.keys(s).map((k) => k + '=' + String(s.getItem(k)));
+    out.storage = [...dump(localStorage), ...dump(sessionStorage)]
+      .filter((row) => /simulated-token|"role"\s*:\s*"(student|employer|admin)"/i.test(row));
+    return out;
+  });
+
+  for (const name of ['login', 'register', 'updateProfile', 'provisionAdmin']) {
+    expect(result[name], `${name} must refuse with the API off`).toBe('api-required');
+  }
+  // No token is no session, and that is a 401 rather than a made-up user.
+  expect(result.me, 'me must not resolve a user with the API off').toBe('status-401');
+  expect(result.demoSession, 'the demo session launcher is gone').toBe('undefined');
+  expect(result.token).toBeNull();
+  expect(result.user).toBeNull();
+  expect(result.storage, 'nothing in storage describes a session').toEqual([]);
+});
+
+test('no shipped script contains a fabricated session', async ({ page }) => {
+  const scripts = [
+    '/js/api.js', '/js/auth.js', '/js/api-required.js', '/js/guard.js', '/js/server-mode.js',
+    '/js/catalog-store.js', '/js/components.js', '/js/jobs.js', '/js/hunter-canvas.js',
+  ];
+  for (const src of scripts) {
+    const response = await page.request.get(src);
+    expect(response.ok(), src).toBe(true);
+    const body = await response.text();
+    expect(body, src).not.toContain('simulated-token');
+    expect(body, src).not.toContain('startDemoSession');
+  }
+});
+
+for (const target of GATED) {
+  test(`${target.path} shows what it needs instead of a portal`, async ({ page }) => {
+    await page.goto(target.path);
+
+    const gate = page.locator('#hyt-api-gate');
+    await expect(gate).toBeVisible();
+    await expect(gate.locator('.hyt-api-gate-tag')).toHaveText('Static preview');
+    await expect(gate.locator('.hyt-api-gate-title')).toHaveText(target.surface);
+    await expect(gate.locator('.hyt-api-gate-text')).toHaveText(message(target.surface));
+
+    // The portal itself is not on screen: no sign-in form, no dashboard shell.
+    await expect(page.locator('#login-form')).toBeHidden();
+    await expect(page.locator('#student-settings-form')).toBeHidden();
+    await expect(page.locator('#emp-post-form')).toBeHidden();
+
+    // And nothing was stored to make the page look signed in.
+    const stored = await page.evaluate(() => sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token'));
+    expect(stored).toBeNull();
+  });
+}
+
+test('the route to the real thing is in the message', async ({ page }) => {
+  await page.goto('/pages/auth.html');
+  const text = await page.locator('#hyt-api-gate .hyt-api-gate-text').innerText();
+  expect(text).toContain('?api=http://localhost:3000');
+  expect(text).toContain('PORT=3000 npm start');
+  expect(text).toContain('docs/run-locally.md');
+});
+
+test('a browsable page carries the notice and still works', async ({ page }) => {
+  await page.goto('/pages/courses.html');
+
+  const notice = page.locator('#hyt-api-notice');
+  await expect(notice).toBeVisible();
+  await expect(notice.locator('.hyt-api-notice-tag')).toHaveText('Static preview');
+  await expect(notice.locator('.hyt-api-notice-text')).toHaveText(message('Saving a course'));
+
+  // The catalogue is still the catalogue.
+  await expect(page.locator('#courses-results-grid .hyt-card-title').first()).toBeVisible();
+  await expect(page.locator('#hyt-api-gate')).toHaveCount(0);
+});
+
+test('the notice is dismissible for the session and comes back next session', async ({ page }) => {
+  await page.goto('/pages/courses.html');
+  await expect(page.locator('#hyt-api-notice')).toBeVisible();
+  await page.locator('#hyt-api-notice .hyt-api-notice-close').click();
+  await expect(page.locator('#hyt-api-notice')).toHaveCount(0);
+
+  await page.goto('/pages/internships.html');
+  await expect(page.locator('#hyt-api-notice')).toHaveCount(0);
+
+  // A new session is a new visitor.
+  await page.context().clearCookies();
+  await page.evaluate(() => sessionStorage.clear());
+  await page.goto('/pages/internships.html');
+  await expect(page.locator('#hyt-api-notice')).toBeVisible();
+});
+
+test('saving a course says what it needs and saves nothing', async ({ page }) => {
+  await page.goto('/pages/courses.html');
+  const save = page.locator('#courses-results-grid .hyt-fav-toggle').first();
+  await expect(save).toBeVisible();
+  await save.click();
+
+  await expect(page.locator('#hyt-api-say')).toHaveText(message('Saving a course'));
+  await expect(save).not.toHaveClass(/active/);
+  const stored = await page.evaluate(() => {
+    const keys = Object.keys(localStorage).filter((k) => /favou?rite|bookmark|hyt_saved/i.test(k));
+    return keys.map((k) => k + '=' + String(localStorage.getItem(k)));
+  });
+  expect(stored).toEqual([]);
+});
+
+test('applying to an internship says what it needs and records nothing', async ({ page }) => {
+  await page.goto('/pages/internships.html');
+  await page.waitForFunction(() => !!(window as any).HYT_CATALOG && (window as any).HYT_CATALOG.getAllOpportunities().length > 0);
+
+  const oppId = await page.evaluate(() => (window as any).HYT_CATALOG.getAllOpportunities()[0].id);
+  await page.evaluate((id) => (window as any).openOpportunityApply(id), oppId);
+
+  const off = page.locator('#apply-step-off');
+  await expect(off).toBeVisible();
+  await expect(off.locator('#apply-off-copy')).toHaveText(message('Applying to an opportunity'));
+  await expect(page.locator('#apply-step-form')).toBeHidden();
+  await expect(page.locator('#apply-step-success')).toBeHidden();
+
+  const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => /application/i.test(k)));
+  expect(stored).toEqual([]);
+});
+
+test('the account surfaces are the only thing that closes: browsing still works', async ({ page }) => {
+  for (const path of ['/index.html', '/pages/courses.html', '/pages/internships.html', '/pages/jobs.html', '/pages/providers.html', '/pages/search.html']) {
+    await page.goto(path);
+    await expect(page.locator('#hyt-api-gate')).toHaveCount(0);
+    const hasHorizontalOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > (document.documentElement.clientWidth + 2)
+    );
+    expect(hasHorizontalOverflow, path).toBe(false);
+  }
+});
