@@ -34,7 +34,9 @@
     "wait-for": "node scripts/wait-for.js",
     "report": "node scripts/ci/run-report.js",
     "test:manual": "node --test tests/manual-postings.test.js",
-    "verify:records": "node scripts/verify/records.js"
+    "verify:records": "node scripts/verify/records.js",
+    "data:export": "node scripts/export/frontend-data.js",
+    "data:check": "node scripts/export/frontend-data.js --check"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
