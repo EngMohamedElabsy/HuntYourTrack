@@ -820,7 +820,9 @@
         }
         // the home grid shows one cover treatment for every card: the designed logo cover.
         // Inner pages keep the course photograph where the provider publishes one.
-        const isBannerOrLogoThumb = !thumb || !opts.inPages || (/assets\/logos\/|favicons|logo|og-image|mlhcomsocialog/i.test(thumb));
+        // a row that mixes cards has to read as one row: opts.coverOnly pins every card in it
+        // to the designed cover instead of one card opening on a photograph
+        const isBannerOrLogoThumb = opts.coverOnly === true || !thumb || !opts.inPages || (/assets\/logos\/|favicons|logo|og-image|mlhcomsocialog/i.test(thumb));
         const { startDate, endDate, count } = computeDatesAndCount(item, normalizedKind);
         const countLabel = count ? (isCourse ? `${count.toLocaleString()} enrolled` : `${count.toLocaleString()} applicants`) : '';
         const isFav = CatalogStore.isFavorite(normalizedKind, item.id);

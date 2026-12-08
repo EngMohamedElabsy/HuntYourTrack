@@ -162,9 +162,9 @@ function createUser({ email, password, name, role = 'student', faculty = null, d
 // README.
 const DEMO_PASSWORD = String(process.env.LITE_DEMO_PASSWORD || 'HuntYourTrack2026!');
 const DEMO_ACCOUNTS = [
-  { email: 'student@huntyourtrack.local', full_name: 'Mohamed Elabsy', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' },
-  { email: 'employer@huntyourtrack.local', full_name: 'Nadia Fahmy', role: 'employer', faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' },
-  { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
+  { email: 'student@huntyourtrack.local', full_name: 'Mohamed Elabsy', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' , bio: 'Third-year Computer Science student at Damanhour University. Backend and cloud focus, currently working through Docker and Kubernetes.'},
+  { email: 'employer@huntyourtrack.local', full_name: 'Nadia Fahmy', role: 'employer', faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' , bio: 'Talent acquisition lead hiring for data and backend roles across the region.'},
+  { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' , bio: 'Platform operations and account provisioning for HuntYourTrack.'},
 ];
 
 function ensureDemoAccounts() {

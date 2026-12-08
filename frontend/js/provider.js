@@ -78,7 +78,7 @@
 
       document.getElementById('hyt-provider-actions').innerHTML =
         (p.site_reachable === false || !p.website ? '' : '<a class="btn btn-primary" href="' + esc(p.website) + '" target="_blank" rel="noopener noreferrer">Open the official website ↗</a>') +
-        '<a class="btn btn-secondary" href="providers.html">← All providers</a>' +
+
         '<a class="btn btn-secondary" id="hyt-provider-catalog-link" href="courses.html?q=' + encodeURIComponent(p.name) + '">Search the catalogue for this provider</a>';
 
       (function addFollowButton() {
