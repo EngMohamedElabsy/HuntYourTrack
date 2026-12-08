@@ -125,6 +125,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US97 | The home course and internship rows are one horizontal track each: one card in view on a phone, three on a laptop, arrows at both ends that disable themselves, and a See all control to the right page | `feat/us97-home-rows` | 2026-12-08 15:25 |
 | US98 | The provider band is two rows travelling in opposite directions at one constant speed, the marks split across them, each loop seamless and both slowed rather than frozen under reduced motion | `feat/us98-strip-two-rows` | 2026-12-08 15:30 |
 | US99 | The invented countdown chips leave every card surface and nothing replaces them, and the show-more buttons say what they do while the See all controls carry the totals | `feat/us99-honest-cards` | 2026-12-08 15:34 |
+| US100 | Every provider row carries the whole set of distinct marks and repeats it once for the seam, so no mark appears twice in view and no row runs out before the widest viewport, and the marks whose shape cannot be read at size now carry the provider name beside them | `feat/us100-strip-distinct` | 2026-12-08 15:40 |
 
 ## How it is served
 
