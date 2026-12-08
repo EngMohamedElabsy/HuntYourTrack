@@ -2615,6 +2615,9 @@ section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
    exact size of the card. The gloss and the shadow now ride on the two faces, which turn with the
    card, so the resting card looks the same and nothing is left behind the turn. */
 .hyt-3d-card { background-image: none !important; box-shadow: none !important; }
+/* Letting go partway through a turn is the only move that animates: the card travels the last
+   stretch to the side it was heading for, in a short settle rather than the full turn. */
+.hyt-3d-card.is-settling .hyt-3d-inner { transition: transform .26s cubic-bezier(.22, 1, .36, 1); }
 .hyt-3d-face {
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 55%);
   box-shadow: var(--depth-shadow-sm), var(--depth-shadow-md);
