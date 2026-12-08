@@ -955,3 +955,56 @@ test('verification: a record is verified against its own page, and the source re
   const anonymous = await api('/admin/verifications');
   assert.equal(anonymous.status, 401, 'an anonymous caller cannot read the verification runs');
 });
+
+test('service controls: a ping measures, a service the server did not start is refused and the refusal is recorded', async () => {
+  const admin = await makeUser('admin');
+  const auth = { Authorization: `Bearer ${admin.token}` };
+
+  const list = await api('/admin/services', { headers: auth });
+  assert.equal(list.status, 200, JSON.stringify(list.body));
+  const services = list.body.services || [];
+  assert.equal(services.length, 3, 'the three cards the page draws');
+  for (const service of services) {
+    assert.ok(['api', 'mysql', 'mongodb'].includes(service.service));
+    assert.equal(typeof service.connected, 'boolean', 'a card says whether it answered');
+    assert.equal(typeof service.managed, 'boolean', 'a card says whether this server may control it');
+    assert.ok(service.managedReason, 'a card says why, either way');
+  }
+
+  // Ping is the existing probe: it reports a measured latency, not a boolean alone
+  const ping = await api('/admin/services/mysql/ping', { method: 'POST', headers: auth });
+  assert.equal(ping.status, 200, JSON.stringify(ping.body));
+  assert.equal(ping.body.connected, true);
+  assert.equal(typeof ping.body.latencyMs, 'number', 'the ping reports the latency it measured');
+  const pingRow = await queryAll(
+    "SELECT outcome, probe_ok, probe_latency_ms FROM service_actions WHERE service = 'mysql' AND action = 'ping' ORDER BY id DESC LIMIT 1"
+  );
+  assert.equal(pingRow.length, 1, 'the ping is written down');
+  assert.equal(pingRow[0].outcome, 'ok');
+  assert.equal(Number(pingRow[0].probe_ok), 1);
+
+  // MySQL was started outside this process in a test run, so the control must refuse - and say so
+  const refused = await api('/admin/services/mysql/restart', { method: 'POST', headers: auth });
+  assert.equal(refused.status, 409, JSON.stringify(refused.body));
+  assert.ok(/did not start mysql/.test(refused.body.error || ''), refused.body.error);
+  const refusedRow = await queryAll(
+    "SELECT outcome, detail FROM service_actions WHERE service = 'mysql' AND action = 'restart' ORDER BY id DESC LIMIT 1"
+  );
+  assert.equal(refusedRow[0].outcome, 'refused', 'a refusal is recorded, not just returned');
+  assert.ok(/did not start mysql/.test(refusedRow[0].detail || ''), refusedRow[0].detail);
+
+  // the API cannot restart itself, and says why rather than pretending
+  const self = await api('/admin/services/api/restart', { method: 'POST', headers: auth });
+  assert.equal(self.status, 409, JSON.stringify(self.body));
+  assert.ok(/cannot restart itself/.test(self.body.error || ''), self.body.error);
+
+  const student = await makeUser('student');
+  const studentList = await api('/admin/services', { headers: { Authorization: `Bearer ${student.token}` } });
+  assert.equal(studentList.status, 403, 'a student cannot read the service controls');
+  const studentPing = await api('/admin/services/mysql/ping', { method: 'POST', headers: { Authorization: `Bearer ${student.token}` } });
+  assert.equal(studentPing.status, 403, 'a student cannot ping a service');
+  const anonymous = await api('/admin/services');
+  assert.equal(anonymous.status, 401, 'an anonymous caller cannot read the service controls');
+  const anonymousStop = await api('/admin/services/mysql/stop', { method: 'POST' });
+  assert.equal(anonymousStop.status, 401, 'an anonymous caller cannot stop a service');
+});
