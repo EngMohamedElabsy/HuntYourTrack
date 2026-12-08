@@ -987,6 +987,7 @@ async function main() {
  */
 module.exports = {
     BOARDS,
+    FETCHERS,
     makeRow,
     TO_ROW,
     joinSections,
