@@ -2824,3 +2824,22 @@ body { overflow-x: clip; }
 .hyt-card-schedule:not(:has(span)) { display: none; }
 /* a sparse cover should not read as an empty box: centre its content */
 .hyt-card-media.hyt-card-clean-cover { justify-content: center; }
+
+/* the provider used to live only inside the cover badge, which a real thumbnail hides, so a
+   card with a photo had no company name on it at all */
+.hyt-card-prov {
+    display: flex;
+    align-items: center;
+    gap: .42rem;
+    margin: .1rem 0 .3rem;
+    font-size: .78rem;
+    font-weight: 650;
+    letter-spacing: .01em;
+    color: var(--color-muted-foreground, #64748B);
+    min-width: 0;
+}
+.hyt-card-prov > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
