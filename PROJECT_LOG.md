@@ -163,6 +163,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US138 | three titles that the US137 strips had left too thin keep their provider name and lose only the separator: HMDK Stuttgart Bachelor, UC Davis Undeclared and CBS Masteruddannelser; the rule now applies wherever a strip would leave only a degree level or a single generic word | `data/us138-thin-titles` | 2026-12-08 17:54 |
 | US139 | the free framing comes out of the copy: the catalogue title, eyebrow and heading, the search and quick-search headings, the splash, auth, onboarding, profile, explore and admin strings stop claiming free courses, and the details page stops saying "Enroll free on" for paid rows; a free-to-audit filter is proposed to the owner rather than invented | `copy/us139-free-claims` | 2026-12-08 17:55 |
 | US140 | the course card button stops saying "Enroll Free" on all 8,805 rows and reads "View course" on both card faces; the label is a literal, the isFree logic is untouched | `copy/us140-card-cta` | 2026-12-08 17:56 |
+| US127 | A card and its rail stop asserting a price the record does not carry: "Enroll Free" appears only where the row says isFree true, every other course reads "View course", the rail prints no price line where the field is empty instead of "Paid", the Pricing tile exists only with a value, and an internship with no stipend prints no stipend row | `fix/us127-catalogue-free` | 2026-12-08 17:57 |
 
 
 ## How it is served
