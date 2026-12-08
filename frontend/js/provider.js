@@ -52,7 +52,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var mark = document.getElementById('hyt-provider-mark');
       var localFile = (window.HYT_LOGO_FILES && window.HYT_LOGO_FILES.bySlug && window.HYT_LOGO_FILES.bySlug[p.slug]) || '';
       var markSrc = localFile ? ('../assets/logos/' + localFile) : (p.logo_url || '');
-      if (markSrc) {
+      var markKind = window.hytLogoKind ? window.hytLogoKind(markSrc) : null;
+      // a wordmark already spells the name the h1 shows, and at 28px it is not legible anyway,
+      // so the row keeps the name alone; a symbol has no name of its own and sits beside it
+      if (markSrc && markKind !== 'wordmark' && markKind !== 'ambiguous') {
         mark.innerHTML = '<img src="' + esc(markSrc) + '" alt="" referrerpolicy="no-referrer" onerror="this.parentElement.remove()">';
       } else {
         mark.remove();
