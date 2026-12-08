@@ -7,6 +7,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { getMongoDb, getMysqlPool } = require('../config/db');
+const env = require('../config/env');
+const { resolveUser } = require('../middleware/auth');
+const verification = require('../lib/completion-verification');
 const { sendJSON, handleError, handleNotFound, handleBadRequest } = require('../middleware/error.middleware');
 
 const CATALOG_PATH = path.join(__dirname, '..', '..', 'database', 'nosql', 'courses-catalog.json');
@@ -173,82 +176,211 @@ const CERTIFICATE_PATTERNS = [
 
 const GITHUB_REPO_PATTERN = /^https:\/\/(www\.)?github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/i;
 
-async function verifyCourseCompletion(req, res, courseId, body) {
-    try {
-        const payload = JSON.parse(body || '{}');
-        const type = String(payload.verificationType || '').trim().toLowerCase();
-        const evidenceUrl = String(payload.evidenceUrl || '').trim();
-        const quizAnswers = Array.isArray(payload.quizAnswers) ? payload.quizAnswers : [];
-        const userEmail = String(payload.email || '').trim().toLowerCase();
+/**
+ * Resolve the course a verification is about, by external id or numeric id, and
+ * hand back the id every mode stores and binds a quiz to.
+ */
+async function resolveCourse(pool, courseId) {
+    const numeric = /^\d+$/.test(String(courseId)) ? Number(courseId) : -1;
+    const [rows] = await pool.execute(
+        'SELECT id, external_id, title, provider_name, level FROM courses WHERE external_id = ? OR id = ? LIMIT 1',
+        [String(courseId), numeric]
+    );
+    if (!rows.length) return null;
+    const row = rows[0];
+    return { ...row, canonicalId: String(row.external_id || row.id) };
+}
 
-        if (!courseId) {
-            return handleBadRequest(res, 'Course ID is required.');
-        }
-
-        let verified = false;
-        let score = null;
-        let message = '';
-
-        if (type === 'certificate_url') {
-            verified = CERTIFICATE_PATTERNS.some(rx => rx.test(evidenceUrl));
-            message = verified
-                ? 'Certificate URL matched a verified provider pattern.'
-                : 'Certificate URL did not match a recognized verification format (e.g. coursera.org/verify/...).';
-        } else if (type === 'github_project') {
-            verified = GITHUB_REPO_PATTERN.test(evidenceUrl);
-            message = verified
-                ? 'GitHub project repository URL verified.'
-                : 'Please provide a valid public GitHub repository URL (https://github.com/user/repo).';
-        } else if (type === 'quiz') {
-            const correctCount = quizAnswers.filter(a => Boolean(a && a.correct)).length;
-            const total = Math.max(1, quizAnswers.length);
-            score = Math.round((correctCount / total) * 100);
-            verified = quizAnswers.length >= 2 && score >= 67;
-            message = verified
-                ? `Assessment passed (${score}%).`
-                : `Assessment score (${score}%) did not meet the 67% passing threshold.`;
-        } else {
-            return handleBadRequest(res, 'verificationType must be certificate_url, github_project, or quiz.');
-        }
-
-        const status = verified ? 'verified' : 'rejected';
-        const verificationId = `ver_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
-
-        const pool = await getMysqlPool();
-        if (pool && userEmail) {
-            const [users] = await pool.execute('SELECT id FROM users WHERE email = ? LIMIT 1', [userEmail]);
-            if (users.length > 0) {
-                await pool.execute(
-                    `INSERT INTO completion_verifications (id, user_id, course_id, verification_type, evidence_url, score, verified_status, verified_at)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                     ON DUPLICATE KEY UPDATE verification_type = VALUES(verification_type), evidence_url = VALUES(evidence_url), score = VALUES(score), verified_status = VALUES(verified_status), verified_at = VALUES(verified_at)`,
-                    [verificationId, users[0].id, courseId, type, evidenceUrl || null, score, status, verified ? new Date() : null]
-                ).catch(() => {});
-            }
-        }
-
-        return sendJSON(res, verified ? 200 : 422, {
-            success: verified,
-            verified,
-            message,
-            verification: {
-                id: verificationId,
-                courseId,
-                verificationType: type,
-                evidenceUrl: evidenceUrl || null,
-                score,
-                status,
-                verifiedAt: verified ? new Date().toISOString() : null
-            }
+/**
+ * GET /api/v1/courses/:id/quiz
+ *
+ * The quiz is built from the stored course row, so its answer key exists only
+ * on the server, inside the signed quizId. A client sends back option indexes
+ * and nothing else.
+ */
+async function getCourseQuiz(req, res, courseId) {
+    const user = await resolveUser(req).catch(() => null);
+    if (!user) {
+        return sendJSON(res, 401, {
+            success: false,
+            error: 'Authentication required.',
+            message: 'Sign in to take a course assessment.'
         });
+    }
+
+    const pool = await getMysqlPool();
+    if (!pool) {
+        return sendJSON(res, 503, {
+            success: false,
+            error: 'A database is required to build a quiz.',
+            message: 'Assessments are built from the stored catalogue, so they are not available in lite mode.'
+        });
+    }
+
+    let course;
+    let skills;
+    let providers;
+    let skillPool;
+    try {
+        course = await resolveCourse(pool, courseId);
+        if (!course) return handleNotFound(res, 'Course');
+        const [skillRows] = await pool.execute('SELECT skill FROM course_skills WHERE course_id = ?', [course.id]);
+        skills = skillRows.map((r) => r.skill);
+        const [providerRows] = await pool.execute('SELECT DISTINCT provider_name FROM courses ORDER BY RAND() LIMIT 12');
+        providers = providerRows.map((r) => r.provider_name);
+        const [skillPoolRows] = await pool.execute('SELECT DISTINCT skill FROM course_skills ORDER BY RAND() LIMIT 40');
+        skillPool = skillPoolRows.map((r) => r.skill);
+    } catch (err) {
+        console.error('[quiz] could not read the catalogue:', err && (err.code || err.message));
+        return sendJSON(res, 500, {
+            success: false,
+            error: 'The assessment could not be built.',
+            message: 'The catalogue could not be read. Try again.'
+        });
+    }
+
+    let quiz;
+    try {
+        quiz = verification.issueQuiz({
+            course: { ...course, id: course.canonicalId, skills },
+            providers,
+            skills: skillPool,
+            userId: user.id,
+            secret: env.auth.secret
+        });
+    } catch (err) {
+        return sendJSON(res, err.status || 400, { success: false, error: err.message, message: err.message });
+    }
+
+    return sendJSON(res, 200, {
+        success: true,
+        courseId: course.canonicalId,
+        quizId: quiz.quizId,
+        expiresAt: quiz.expiresAt,
+        questions: quiz.questions
+    });
+}
+
+/**
+ * POST /api/v1/courses/:id/verify
+ *
+ * Who you are comes from the session; whether you passed is decided by
+ * backend/lib/completion-verification.js. The request body can carry
+ * verificationType, evidenceUrl, quizId and answers, and nothing else that
+ * matters: an email, a user id or a score in the body is ignored.
+ */
+async function verifyCourseCompletion(req, res, courseId, body) {
+    const user = await resolveUser(req).catch(() => null);
+    if (!user) {
+        return sendJSON(res, 401, {
+            success: false,
+            verified: false,
+            error: 'Authentication required.',
+            message: 'Sign in to record a course completion.'
+        });
+    }
+
+    let payload;
+    try {
+        payload = JSON.parse(body || '{}');
     } catch {
         return handleBadRequest(res, 'Invalid JSON payload for course verification.');
     }
+
+    let type;
+    try {
+        type = verification.normalizeType(payload.verificationType);
+    } catch (err) {
+        return sendJSON(res, err.status || 400, { success: false, verified: false, error: err.message, message: err.message });
+    }
+
+    const pool = await getMysqlPool();
+    if (!pool) {
+        return sendJSON(res, 503, {
+            success: false,
+            verified: false,
+            error: 'A database is required to record a verification.',
+            message: 'Completion verification is stored in MySQL, so it is not available in lite mode.'
+        });
+    }
+
+    let course;
+    try {
+        course = await resolveCourse(pool, courseId);
+    } catch (err) {
+        console.error('[verify] could not read the course:', err && (err.code || err.message));
+        return sendJSON(res, 500, {
+            success: false,
+            verified: false,
+            error: 'The verification could not be recorded.',
+            message: 'The catalogue could not be read. Try again.'
+        });
+    }
+    // A certificate or a repository URL does not need a catalogue row to be
+    // checked, and this endpoint answered for ids the catalogue does not hold
+    // before the change; a quiz does, because its questions come from the row.
+    if (!course && type === 'quiz') return handleNotFound(res, 'Course');
+    const courseKey = course ? course.canonicalId : String(courseId);
+
+    let verdict;
+    try {
+        verdict = type === 'quiz'
+            ? verification.gradeQuiz({
+                quizId: payload.quizId,
+                answers: payload.answers,
+                courseId: courseKey,
+                userId: user.id,
+                secret: env.auth.secret
+            })
+            : verification.evidenceVerdict(type, payload.evidenceUrl);
+    } catch (err) {
+        return sendJSON(res, err.status || 400, { success: false, verified: false, error: err.message, message: err.message });
+    }
+
+    const evidenceUrl = type === 'quiz' ? null : (String(payload.evidenceUrl || '').trim() || null);
+    const status = verdict.verified ? 'verified' : 'rejected';
+    const verificationId = `ver_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+    const score = verdict.score === undefined ? null : verdict.score;
+
+    // No .catch on the write on purpose: a result the caller cannot see stored
+    // is not a verification, so a failed write answers 500 instead of success.
+    try {
+        await pool.execute(
+            `INSERT INTO completion_verifications (id, user_id, course_id, verification_type, evidence_url, score, verified_status, verified_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE verification_type = VALUES(verification_type), evidence_url = VALUES(evidence_url), score = VALUES(score), verified_status = VALUES(verified_status), verified_at = VALUES(verified_at)`,
+            [verificationId, user.id, courseKey, type, evidenceUrl, score, status, verdict.verified ? new Date() : null]
+        );
+    } catch (err) {
+        console.error('[verify] could not record the verification:', err && (err.code || err.message));
+        return sendJSON(res, 500, {
+            success: false,
+            verified: false,
+            error: 'The verification could not be recorded.',
+            message: 'Your evidence was checked but the result could not be saved. Try again.'
+        });
+    }
+
+    return sendJSON(res, verdict.verified ? 200 : 422, {
+        success: verdict.verified,
+        verified: verdict.verified,
+        message: verdict.message,
+        verification: {
+            id: verificationId,
+            courseId: courseKey,
+            verificationType: type,
+            evidenceUrl,
+            score,
+            status,
+            verifiedAt: verdict.verified ? new Date().toISOString() : null
+        }
+    });
 }
 
 module.exports = {
     getCoursesList,
     getCourseById,
     getRoadmapTree,
+    getCourseQuiz,
     verifyCourseCompletion
 };

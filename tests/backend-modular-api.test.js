@@ -174,14 +174,24 @@ async function runTestSuite() {
 
         // [9/10] Course Completion Verification & Dynamic CV Builder
         console.log('--- [9/10] Testing Course Verification & Dynamic CV Generation ---');
-        const certRes = await makeRequest('POST', '/api/v1/courses/course-ai-02/verify', {}, {
+        const authHeaders = { 'Authorization': `Bearer ${regRes.data.token}` };
+
+        // A verification is recorded against the session that asks for it, so an
+        // anonymous call is refused instead of graded.
+        const anonRes = await makeRequest('POST', '/api/v1/courses/course-ai-02/verify', {}, {
+            verificationType: 'certificate_url',
+            evidenceUrl: 'https://www.coursera.org/verify/ABC123XYZ9'
+        });
+        assert.strictEqual(anonRes.status, 401);
+
+        const certRes = await makeRequest('POST', '/api/v1/courses/course-ai-02/verify', authHeaders, {
             verificationType: 'certificate_url',
             evidenceUrl: 'https://www.coursera.org/verify/ABC123XYZ9'
         });
         assert.strictEqual(certRes.status, 200);
         assert.strictEqual(certRes.data.verified, true);
 
-        const ghRes = await makeRequest('POST', '/api/v1/courses/course-web-02/verify', {}, {
+        const ghRes = await makeRequest('POST', '/api/v1/courses/course-web-02/verify', authHeaders, {
             verificationType: 'github_project',
             evidenceUrl: 'https://github.com/EngMohamedElabsy/HuntYourTrack'
         });
