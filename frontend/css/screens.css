@@ -429,6 +429,22 @@
   padding: 1.5rem;
 }
 
+/* a link inside body copy takes the theme's link colour, not the browser's default blue, which
+   is 1.8:1 on a dark card; a long address wraps instead of running past the card edge */
+.details-section-card p a,
+.details-section-card li a {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+[data-theme="dark"] .details-section-card p a,
+[data-theme="dark"] .details-section-card li a,
+[data-theme="abyss"] .details-section-card p a,
+[data-theme="abyss"] .details-section-card li a {
+  color: var(--color-primary);
+}
+
 .details-sticky-card {
   position: sticky;
   top: 84px;
