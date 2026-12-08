@@ -190,6 +190,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US154 | internship cards open on the same designed cover a course card takes: the logo-file pattern now catches fav-icon as well as favicons, so the Microsoft card stops painting its own mark as a photograph with the wordmark clipped, and the cover second line names what an internship is where a course names its track | `fix/us139-intern-cover` | 2026-12-08 18:53 |
 | US153 | the course facts tiles stop announcing missing values, and a facts block that has nothing to say is not printed at all, heading included, so the Microsoft internship no longer opens on an empty "At a Glance" card; the quick-facts list follows the same rule | `copy/us153-empty-blocks` | 2026-12-08 18:46 |
 | US154 | the job facts tiles stop announcing a missing employment type and stop defaulting the workplace to "On site" when the row states none, which completes the missing-fact rule across all three kinds | `copy/us154-job-tiles` | 2026-12-08 18:54 |
+| US155 | the job details panel stops opening on a "Salary not stated" heading: when the posting carries no figure the heading and the subline under it are not printed, so the Apply button is the first thing in the panel, and a posting with a salary is unchanged; every one of the 512 live postings is in the no-figure state today | `copy/us155-job-salary-block` | 2026-12-08 19:00 |
 
 
 ## How it is served
