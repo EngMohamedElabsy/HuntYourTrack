@@ -194,7 +194,16 @@ router.get('/admin/connectors', ...adminOnly, asyncHandler(async (req, res) => {
     where.push('(p.name LIKE ? OR p.slug LIKE ? OR c.employer_name LIKE ? OR c.board_ref LIKE ?)');
     params.push(like, like, like, like);
   }
-  if (req.query.type && req.query.type !== 'all') { where.push('c.connector_type = ?'); params.push(req.query.type); }
+  if (req.query.type && req.query.type !== 'all') {
+    if (req.query.type === 'both') {
+      // not a stored type: a provider read both through a platform catalogue and from its own
+      // site is typed platform-partner, and the second route lives in config.also_reachable_via
+      where.push("(c.connector_type = 'platform-partner' AND JSON_UNQUOTE(JSON_EXTRACT(c.config, '$.also_reachable_via')) LIKE '%site-crawl%')");
+    } else {
+      where.push('c.connector_type = ?');
+      params.push(req.query.type);
+    }
+  }
   if (req.query.status === 'failing') where.push('c.consecutive_failures > 0');
   else if (req.query.status === 'unchecked') where.push('c.last_checked_at IS NULL');
   else if (req.query.status && req.query.status !== 'all') { where.push('c.last_status = ?'); params.push(req.query.status); }
