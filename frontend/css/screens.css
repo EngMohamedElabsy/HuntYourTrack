@@ -822,13 +822,19 @@
 }
 
 .hyt-logo-monogram {
-  background: rgba(14, 165, 233, 0.12);
-  color: #0369a1;
-  border-color: rgba(14, 165, 233, 0.28);
+  background: hsl(var(--mono-h, 199) 85% 94%);
+  color: hsl(var(--mono-h, 199) 72% 32%);
+  border-color: hsl(var(--mono-h, 199) 65% 80%);
+  letter-spacing: 0;
+  line-height: 1;
+  font-weight: 800;
+  text-transform: uppercase;
 }
 
 [data-theme="dark"] .hyt-logo-monogram {
-  color: #38bdf8;
+  background: hsl(var(--mono-h, 199) 45% 18%);
+  color: hsl(var(--mono-h, 199) 85% 78%);
+  border-color: hsl(var(--mono-h, 199) 50% 32%);
 }
 
 .hyt-card-org-name {
@@ -2610,8 +2616,8 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 /* ── Flip affordance says what it does; the logo slot always holds something ── */
 .hyt-flip-trigger { display: inline-flex; align-items: center; gap: .3rem; padding: .28rem .5rem; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-muted-foreground); font-size: .72rem; font-weight: 600; cursor: pointer; }
 .hyt-flip-trigger:hover { color: var(--color-foreground); border-color: var(--color-foreground); }
-.hyt-flip-label { display: none; }
-@media (min-width: 1000px) { .hyt-flip-label { display: inline; } }
+/* the flip control says what it does on every screen: a bare circle reads as debris */
+.hyt-flip-label { display: inline; }
 .hyt-logo-box { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; font-weight: 800; font-size: .62rem; letter-spacing: .02em; color: var(--color-muted-foreground); background: var(--color-muted); border-radius: 6px; overflow: hidden; }
 .hyt-logo-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: transparent; }
 
@@ -2716,7 +2722,7 @@ body { overflow-x: clip; }
 }
 
 /* ── Catalogue: filters move to a right-hand rail, results take the left ──── */
-@media (min-width: 1500px) {
+@media (min-width: 1100px) {
   main.explore-shell:has(> .hyt-filter-toolbar) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 300px;
@@ -2756,7 +2762,7 @@ body { overflow-x: clip; }
   main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-item select,
   main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-item input { width: 100%; }
 }
-@media (min-width: 1500px) {
+@media (min-width: 1100px) {
   main.explore-shell:has(> .hyt-filter-toolbar) > .hyt-filter-toolbar,
   main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-rest {
     justify-content: flex-start;
@@ -2933,3 +2939,94 @@ body { overflow-x: clip; }
 .hyt-card-prov { display: flex; align-items: center; gap: .45rem; min-width: 0; }
 .hyt-card-prov .hyt-logo-box { flex: 0 0 auto; }
 .hyt-card-prov strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* the card head: logo, organisation name, and a chip that says what the card is */
+.hyt-card-prov { display: flex; align-items: center; gap: .45rem; min-width: 0; margin: .1rem 0 .35rem; }
+.hyt-card-prov .hyt-logo-box { line-height: 1; }
+.hyt-card-prov strong { font-size: .92rem; font-weight: 800; color: var(--color-foreground, #0F172A); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hyt-kind-chip {
+    margin-left: auto; flex: 0 0 auto;
+    font-size: .64rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+    padding: .14rem .48rem; border-radius: 999px;
+    color: #1D4ED8; background: #E6EFFE; border: 1px solid #CFE0FC;
+}
+.hyt-timer-open { background: #ECFDF5; color: #0E9F6E; border-color: #BBF7D0; }
+
+/* one fixed place for the mark on every card: logo at the left of the head row and Follow at
+   the right, whatever the cover is doing */
+.hyt-card-prov .hyt-kind-chip { margin-left: .1rem; }
+.hyt-follow-btn--head { margin-left: auto; flex: 0 0 auto; }
+.hyt-card-org-row--actions { justify-content: flex-end; }
+
+/* ── Dec 8, 11:57: he wants three cards per row, not four squeezed or two wide.
+   The rail shrinks a little and the shell gets the wide-screen room it was leaving unused,
+   so the results column reaches ~990-1070px and three ~320px cards fit properly. ──────── */
+.hyt-unified-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+
+@media (min-width: 1100px) {
+  main.explore-shell:has(> .hyt-filter-toolbar) {
+    max-width: 1400px;
+    grid-template-columns: minmax(0, 1fr) 268px;
+    column-gap: 22px;
+  }
+  main.explore-shell:has(> .hyt-filter-toolbar) > .hyt-filter-toolbar { padding: 0.95rem 0.85rem 1.05rem; }
+}
+/* three-up: the head row is tighter, so an organisation name may take two lines
+   instead of being cut to "Howard U..." - the name is the one thing that must read. */
+.hyt-card-prov strong {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.15;
+}
+/* back face: the facts that answer "is this for me, when, how long" read as a list,
+   and a record with no dates says so instead of printing a bare arrow. */
+.hyt-back-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .4rem .9rem;
+  padding: .6rem .7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: rgba(148, 163, 184, 0.12);
+}
+.hyt-back-fact { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.hyt-back-fact em { font-style: normal; font-size: .62rem; letter-spacing: .05em; text-transform: uppercase; color: var(--color-muted-foreground); font-weight: 700; }
+.hyt-back-fact b { font-size: .78rem; font-weight: 700; color: var(--color-foreground); line-height: 1.25; }
+.hyt-back-block > strong { font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted-foreground); }
+/* ── Dec 8, 12:00: he caught two things on the internship cards.
+   1. A logo that already spells the company name was squeezed into a 26px square and the
+      name was printed again next to it. A wide mark now gets a wide slot and stands alone.
+   2. The INTERNSHIP chip sat right on the company name. The name clamps inside its own
+      box and the row keeps a real gap, so nothing overlaps. ─────────────────────────── */
+.hyt-logo-box[data-shape="wide"] {
+  width: 74px !important;
+  height: 24px !important;
+  padding: 1px 3px !important;
+  background: transparent;
+  border-color: transparent;
+}
+.hyt-logo-box[data-shape="wide"] img { padding: 0; background: transparent; }
+.hyt-card-prov:has(.hyt-logo-box[data-shape="wide"]) > strong,
+.hyt-card-org-row:has(.hyt-logo-box[data-shape="wide"]) .hyt-card-org-name { display: none; }
+.hyt-card-prov { gap: .5rem; }
+.hyt-card-prov .hyt-kind-chip { margin-left: .15rem; flex: 0 0 auto; }
+.hyt-card-prov strong { overflow: hidden; text-overflow: clip; }
+.hyt-card-org-row .hyt-logo-box[data-shape="wide"] { width: 64px !important; height: 20px !important; }
+/* ── Job cards flip like the course and internship cards ──────────────────── */
+.hyt-job-card.hyt-job-flip { perspective: 1800px; background: transparent; border: 0; padding: 0; box-shadow: none; }
+.hyt-job-flip-inner { position: relative; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.4,0,.2,1); height: 100%; }
+.hyt-job-card.is-flipped .hyt-job-flip-inner { transform: rotateY(180deg); }
+.hyt-job-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-card); height: 100%; }
+.hyt-job-face--front { display: flex; flex-direction: column; }
+.hyt-job-face--back { position: absolute; inset: 0; transform: rotateY(180deg); display: flex; flex-direction: column; gap: .5rem; padding: .85rem 1rem 1rem; overflow-y: auto; }
+.hyt-job-flip-row { display: flex; justify-content: flex-start; margin-top: .55rem; }
+.hyt-job-back-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.hyt-job-back-head .hyt-flip-trigger { margin-left: auto; }
+.hyt-job-face--back .hyt-job-actions { margin-top: auto; padding-top: .5rem; }
+.hyt-job-face--back .hyt-back-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hyt-job-face--back .hyt-job-title { font-size: .98rem; margin: 0; }
+.hyt-back-outcome { font-size: .78rem; line-height: 1.35; color: var(--color-foreground); }
