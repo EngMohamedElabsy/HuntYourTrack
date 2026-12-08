@@ -2868,6 +2868,8 @@ body { overflow-x: clip; }
 
 /* a real mark in the slot covers the initials instead of stacking on them */
 .hyt-clean-cover-badge .hyt-logo-box:has(> img), .hyt-card-org-row .hyt-logo-box:has(> img) { color: transparent; background: #fff; }
+/* a mark that is actually there never shows its initials underneath it, in any slot */
+.hyt-logo-box:has(> img) { color: transparent !important; font-size: 0 !important; }
 .hyt-clean-cover-badge .hyt-logo-box > img, .hyt-card-org-row .hyt-logo-box > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 4px; background: #fff; border-radius: inherit; }
 
 /* the front face has to explain the course, name its audience and show the time left */
