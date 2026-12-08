@@ -367,6 +367,9 @@ package "Opportunities" {
       created_at : datetime
       dataset_position : int
       description_shard : varchar(160)
+      department : varchar(160)
+      industry : varchar(120)
+      experience_level : varchar(60)
   }
   entity "job_skills" as job_skills {
     * job_id : bigint
