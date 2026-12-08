@@ -238,9 +238,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var text = cleanDesc(j.description);
     if (!text) return '';
     if (text.length <= 240) return text;
-    var cut = text.slice(0, 240);
-    var space = cut.lastIndexOf(' ');
-    return (space > 180 ? cut.slice(0, space) : cut) + '\u2026';
+    var clip = (window.HYT_CATALOG && typeof window.HYT_CATALOG.clipText === 'function')
+      ? window.HYT_CATALOG.clipText(text, 240)
+      : text.slice(0, 240);
+    return clip + '\u2026';
   }
 
   // the same shape a course card opens with: the employer's own mark on a cover, then the role,
@@ -362,7 +363,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         + '<div class="hyt-job-top"><span class="hyt-job-field">' + esc(p.faculty || 'Partner post') + '</span><span class="hyt-job-approved-tag">' + esc(pill) + '</span></div>'
         + '<h3 class="hyt-job-title">' + esc(p.title || 'Untitled post') + '</h3>'
         + '<span class="hyt-job-co">' + esc(p.org || 'Partner organization') + ' · ' + esc(p.location || 'Location not set') + '</span>'
-        + (cleanDesc(p.description) ? '<p class="hyt-job-sum">' + esc(cleanDesc(p.description).slice(0, 180)) + '</p>' : '')
+        + (cleanDesc(p.description) ? '<p class="hyt-job-sum">' + (window.HYT_CATALOG && typeof window.HYT_CATALOG.clipText === 'function' ? window.HYT_CATALOG.clipText(cleanDesc(p.description), 180) : cleanDesc(p.description).slice(0, 180)) + '</p>' : '')
         + '<dl class="hyt-job-facts">'
         + '<div><dt>Type</dt><dd>' + esc(p.kind || 'internship') + '</dd></div>'
         + '<div><dt>Deadline</dt><dd>' + esc(p.deadline || 'not set') + '</dd></div>'
