@@ -296,7 +296,7 @@ function remoteFromFeed(value, locationText) {
 }
 
 function makeRow(fields) {
-    const description = stripHtml(fields.description || '').slice(0, 320);
+    const description = stripHtml(fields.description || '').trim();
     const skills = Array.isArray(fields.tags) && fields.tags.length
         ? fields.tags.filter(Boolean).slice(0, 8).map(displaySkill)
         : skillsFromText(`${fields.title || ''} ${description}`);
