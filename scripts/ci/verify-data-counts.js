@@ -948,56 +948,49 @@ const actualCourses = lengthOf(readJson('frontend/data/courses-catalog.json'));
 const actualInternships = lengthOf(readJson('frontend/data/opportunities.json'));
 const actualProviders = lengthOf(readJson('frontend/data/providers.json'));
 
-const FLOORS = [
-  ['courses', actualCourses, 8500],
-  ['internships', actualInternships, 280],
-  ['providers', actualProviders, 5200],
-];
-let collapses = 0;
-for (const [name, actual, floor] of FLOORS) {
-  if (actual < floor) {
-    collapses += 1;
-    console.error(`FLOOR ${name}: ${actual} is below the floor of ${floor}. A run that fetches less than this has lost data, not found it.`);
-  } else {
-    console.log(`ok floor ${name}: ${actual} >= ${floor}`);
-  }
-}
-
-let previous = null;
+/*
+ * The floors and the ratchet live in database/registry/data-floor.json and scripts/ci/data-floor.js,
+ * so there is one place a count is lowered and one place a run is stopped. This block used to keep a
+ * second copy: three absolute floors about 17% below the real catalogue, and a no-regression test
+ * against the counts.json at git HEAD. HEAD is whatever last night's run committed, so a night that
+ * passed at a 1% drop became the baseline for the next one. It now reads the floor file, which a
+ * green run raises and only a person lowers.
+ */
+let floorDoc = null;
 try {
-  const { execSync } = require('child_process');
-  previous = JSON.parse(execSync('git show HEAD:frontend/data/counts.json', { cwd: root, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] }));
-} catch (e) {
-  console.log('note: no committed counts.json to compare against (fresh tree or shallow clone)');
+  floorDoc = readJson('database/registry/data-floor.json');
+} catch (err) {
+  floorDoc = null;
 }
-if (previous) {
-  const now = {
-    courses: actualCourses,
-    internships: actualInternships,
-    providers: actualProviders,
-    jobs: jobRows.length,
-  };
-  for (const key of ['courses', 'internships', 'providers', 'jobs']) {
-    const old = Number(previous[key]);
-    const next = Number(now[key]);
-    if (!Number.isFinite(old) || old <= 0) continue;
-    const drop = (old - next) / old;
-    if (drop > 0.01) {
+let collapses = 0;
+if (floorDoc && floorDoc.counts) {
+  const measured = { courses: actualCourses, internships: actualInternships, providers: actualProviders };
+  for (const [name, actual] of Object.entries(measured)) {
+    const entry = floorDoc.counts[name];
+    if (!entry || !Number.isFinite(Number(entry.floor))) {
       collapses += 1;
-      console.error(`REGRESSION ${key}: ${old} -> ${next}, ${(drop * 100).toFixed(1)}% in one run. Old, new and the percentage, so the cause can be found rather than guessed.`);
+      console.error(`FLOOR ${name}: no floor recorded in database/registry/data-floor.json, so a run that lost it would pass`);
+      continue;
+    }
+    const lowest = Math.ceil(Number(entry.floor) * (1 - Number(entry.tolerance || 0) / 100));
+    if (actual < lowest) {
+      collapses += 1;
+      console.error(`FLOOR ${name}: ${actual} is below ${lowest} (${entry.floor} less ${entry.tolerance}% churn). A run that fetches less than this has lost data, not found it.`);
     } else {
-      console.log(`ok regression ${key}: ${old} -> ${next}`);
+      console.log(`ok floor ${name}: ${actual} >= ${lowest}`);
     }
   }
+} else {
+  collapses += 1;
+  console.error('FLOOR none: database/registry/data-floor.json is missing or unreadable, so no volume can be checked');
 }
-
 if (collapses > 0) {
   console.error('');
-  console.error(`${collapses} data-collapse check(s) failed. These numbers are compared against floors`);
-  console.error('and against the last commit, not against a counts file this run regenerated itself.');
+  console.error(`${collapses} data-collapse check(s) failed. The floors are a record in`);
+  console.error('database/registry/data-floor.json, not a number this run can move.');
   process.exit(1);
 }
-console.log('data volumes hold against the floors and the last commit');
+console.log('data volumes hold against database/registry/data-floor.json');
 
 /*
  * A card whose description is the same as another card's description is not describing that
