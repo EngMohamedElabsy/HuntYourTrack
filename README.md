@@ -19,8 +19,9 @@ The same API answers from MySQL and MongoDB, or from the shipped dataset with no
 | MySQL tables | 33 |
 | Pages in `frontend/pages` | 17 |
 
-Counts come from `frontend/data/counts.json`, which is rebuilt from the data files by
-`frontend/tools/build-counts.js` and checked against them before every deploy.
+Counts come from `frontend/data/counts.json`, which the export writes from the database like
+`courses-catalog.json` itself (`npm run data:export`), and `npm run data:check` verifies against the
+database before every deploy.
 
 ## Run it
 
@@ -156,7 +157,7 @@ HuntYourTrack/
 │   ├── js/                    45 modules: shell, guards, API client, canvas engines
 │   ├── css/                   9 stylesheets (design tokens in style.css)
 │   ├── data/                  the shipped dataset the site and the API both read
-│   ├── tools/                 build-counts.js, build-logo-order.js, build-skill-courses.js
+│   ├── tools/                 build-logo-order.js, build-skill-courses.js
 │   └── assets/                logos, images, fonts, favicon
 ├── backend/                   one Node process: site + /api/v1
 │   ├── server.js, app.js      Express app, CORS, static files, 404, error handler
@@ -190,12 +191,12 @@ HuntYourTrack/
 ### Tools that regenerate data
 
 Each of these rewrites a file the site or the API reads. They are run by hand when the thing behind
-them changes, which is why they are not npm scripts: the nightly workflow runs `build-counts.js` for
-you and `verify-data-counts.js` checks the result before anything is committed.
+them changes, which is why they are not npm scripts. `counts.json` used to be one of them; it is
+written by the export from the database now, because a counts file built from the same fetch that
+filled the catalogue can only ever agree with it.
 
 | Tool | What it rewrites | When to run it |
 | --- | --- | --- |
-| `frontend/tools/build-counts.js` | `frontend/data/counts.json`, the figures the home band prints | after any data drop (the nightly sync already does) |
 | `frontend/tools/build-logo-order.js` | `frontend/data/provider-logo-order.json`, the ordered list the home provider strip reads | after a catalogue harvest, when logos are added or reordered |
 | `frontend/tools/build-skill-courses.js` | `frontend/data/skill-courses.json`, the best course per skill, read by the CV page | when the skill vocabulary or the catalogue changes |
 | `scripts/build-master-registry.js` | `database/registry/` (providers, tracks, courses, internships) from `providers_1000.txt` and `tracks_master.txt` | when either source list changes. It is the only record of where that registry came from, so it stays even though nothing wires it up. |
