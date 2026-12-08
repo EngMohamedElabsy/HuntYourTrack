@@ -235,6 +235,45 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US198 | the dead CORS middleware, which app.js never used because CORS is configured inline there, and an unused import in the ERD generator are gone | `chore/quality-leftovers` | 2026-12-08 22:26 |
 | US199 | a card turns when it is dragged from anywhere on it, including its title and its buttons, and on a phone a short hold lets a finger turn it, while a plain horizontal drag still scrolls the row and a plain tap still opens the details page | `fix/card-drag-flip` | 2026-12-08 22:28 |
 | US200 | a job card opens like a post: the employer's own mark beside the company name, one line of location, work type and workplace, the source's own description cut at a word boundary, and six skills instead of four | `fix/job-card-as-post` | 2026-12-08 22:30 |
+| pending | the ATS job series: real posting text and skills from every board field, a schema and connector fix, SmartRecruiters country names, description shards, stale marking, board slugs in place of display names, a seed that reconciles, one vocabulary for a board's answer, the verdict carried onto the connector row, and a read-only verifier; eleven patches that apply in order and not one at a time | `feat/job-descriptions` | not merged |
+
+
+### The ATS job series (pending US number)
+
+Eleven patches on `feat/job-descriptions`, all cut from `06ca26e`. They are a series: apply 0001 to
+0011 in order. Nine of the eleven do not apply on their own, measured with `git apply --check`
+against a clean worktree at `06ca26e`:
+
+| patch | alone | what it needs first |
+| --- | --- | --- |
+| 0001 | yes | — |
+| 0002 | no | 0001's rewrite of `scripts/ingestion/ats-jobs-ingestion.js` |
+| 0003 | no | 0001's regenerated `frontend/data/jobs-live.json` |
+| 0004 | no | `database/sql/core/014_widen_job_location.sql`, added by 0002 |
+| 0005 | no | 0001's ingestion script |
+| 0006 | no | the test-script line 0004 edits in `package.json` |
+| 0007 | no | `backend/seed/board-ref.js`, added by 0006 |
+| 0008 | no | `backend/lib/board-probe.js`, added by 0007 |
+| 0009 | no | `backend/seed/board-ref.js`, added by 0006 |
+| 0010 | no | the same `package.json` line as 0006 |
+| 0011 | yes | — |
+
+Applying 0006 onward to a bare `main` is how a lane ended up hand-adding the `FETCHERS` export that
+0010 writes; the fix is the order, not a hand edit. 0011 applies alone and still cannot land before
+0001: it compares every count in `jobs-live.json` meta to the rows that ship beside it, and the file
+on `main` claims 271 postings with skills where 61 rows carry any, 516 rows where there are 512, and
+two verification counts that are each two out.
+
+What the series does, in order: read the posting text from every field each board publishes and take
+skills where a board publishes them (0001); fit a scraped jobs file to the schema and assert the
+connector rule instead of a snapshot (0002); print the SmartRecruiters country as a name (0003);
+shard the posting text so the jobs page loads 492 KB instead of 2.5 MB (0004); mark a posting stale
+only when the feed did not return it and its own page answered 404 or 410 (0005); store the board
+slug in `board_ref` instead of the employer's display name (0006); make the seed a reconcile and give
+a board's answer one vocabulary (0007); carry the verdict's sentence and its moment onto the
+connector row (0008); write no verdict at all when the file carries no date (0009); print the board
+evidence in one read-only command (0010); and fail the build when a count on the page cannot be
+backed by the data beside it (0011).
 
 
 ## How it is served
@@ -305,7 +344,7 @@ stored escaped HTML in `desc`, so a stored title prints as a title.
 ## Data notes
 
 - 8,805 courses, 6,473 with a cover image; 2,887 provider logos; 309 internships, 134 with an image.
-- 516 job postings, no image field on those records.
+- 512 job postings, each with a 240-character excerpt and its full text in `data/job-descriptions/`, 304 with skills, no image field on those records.
 - 1,757 Arabic records, 1,454 with a cover, held behind the language switch.
 - Covers are hotlinked to the provider's own published URL, with `data/covers-manifest.json`
   mapping id to source URL to local file. Copyright of those images is the owner's decision.
