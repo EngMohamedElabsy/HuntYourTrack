@@ -19,6 +19,8 @@
  * the second import replaces the first and keeps the original author and date.
  */
 
+const fs = require('fs');
+const path = require('path');
 const manual = require('./manual-postings');
 
 // Column names as they arrive, mapped to the fields the validator already knows. A file may name
@@ -100,6 +102,32 @@ function inVocabulary(value, allowed) {
     return hit || text;
 }
 
+// A subject column that carries an audience, a programme's own name or a department is not a
+// subject. The card prints what the provider labels as a category; anything else is blanked, and
+// what was blanked is kept in the row's provenance so nothing disappears silently.
+const AUDIENCE = /^(post[\s-]?graduates?|graduates?|undergraduates?|students?|faculty( members)?|professionals?|employees|teachers?|kids|children|school students)$/i;
+const PROGRAMME_WORDS = /\b(programme|program|initiative|ambassador|academy|scholarship|diploma|grant|bootcamp|camp)\b/i;
+// "Embedded Systems" is a subject, not a department: the split rule is about a subject cell that
+// holds a faculty name or two labels joined by a slash, not about a field of study.
+const DEPARTMENT_SPLIT = /\s\/\s|\b(department|faculty:)\b/i;
+
+function subjectProblem(subject) {
+    const text = String(subject || '').trim();
+    if (!text) return '';
+    if (AUDIENCE.test(text)) return 'it names an audience, not a subject';
+    if (PROGRAMME_WORDS.test(text)) return 'it names a programme, not a subject';
+    if (DEPARTMENT_SPLIT.test(text)) return 'it names a department or a programme track, not a subject';
+    return '';
+}
+
+function hostOfUrl(url) {
+    try {
+        return new URL(String(url)).host.toLowerCase().replace(/^www\./, '');
+    } catch (err) {
+        return '';
+    }
+}
+
 function words(text) {
     // "Mahara-Tech" and "MaharaTech" are the same name, so a hyphen is not a difference: the
     // words are compared on letters and digits alone.
@@ -141,12 +169,59 @@ async function mapLimit(items, limit, worker) {
 }
 
 /**
+ * The provider names the site already knows: the shipped registry plus any manual provider row.
+ * A course row is refused when its provider is in neither, because inventing a provider per row is
+ * how a catalogue fills with near-duplicates of organisations it already holds under another name.
+ */
+function knownProviders(root) {
+    const names = new Set();
+    try {
+        const registry = JSON.parse(fs.readFileSync(path.join(root, 'frontend', 'data', 'providers.json'), 'utf-8'));
+        const rows = Array.isArray(registry) ? registry : (registry.providers || []);
+        for (const row of rows) {
+            const name = String((row && row.name) || '').trim().toLowerCase();
+            if (name) names.add(name);
+        }
+    } catch (err) {
+        /* no registry in this checkout: only manual providers count */
+    }
+    try {
+        const doc = manual.readDoc(root);
+        for (const row of doc.rows || []) {
+            if (row && row.kind === 'provider') {
+                const name = String(row.name || '').trim().toLowerCase();
+                if (name) names.add(name);
+            }
+        }
+    } catch (err) {
+        /* an unreadable manual file is reported by the write step, not here */
+    }
+    return names;
+}
+
+/**
  * Read a CSV and import it.
  *
  * options: { csv, filename, actor, kind, now, dryRun, concurrency, check }
  * Returns { ok, errors, results, added, updated, written, filename } where results is one entry per
  * input row: { line, url, ok, id?, errors? }.
  */
+/** The manual file with these rows merged in, without touching the disk. */
+function mergeInto(doc, built, actor, now) {
+    const byId = new Map((doc.rows || []).map((row) => [row.id, row]));
+    for (const { row } of built) {
+        const existing = byId.get(row.id);
+        if (existing) {
+            row.manual.addedBy = (existing.manual && existing.manual.addedBy) || actor;
+            row.manual.addedAt = (existing.manual && existing.manual.addedAt) || row.manual.addedAt;
+            row.manual.editedBy = actor;
+            row.manual.editedAt = new Date(now).toISOString();
+        }
+        byId.set(row.id, row);
+    }
+    return { generated: doc.generated, note: doc.note, rows: [...byId.values()] };
+}
+
 async function importCsv(root, options = {}) {
     const actor = String(options.actor || '').trim();
     const filename = String(options.filename || 'import.csv');
@@ -171,14 +246,23 @@ async function importCsv(root, options = {}) {
         };
     }
 
+    const providerMap = options.providerMap || {};
+    const mapped = new Map();
+    for (const [from, to] of Object.entries(providerMap)) mapped.set(String(from).trim().toLowerCase(), String(to).trim());
+    const known = options.requireKnownProvider === false ? null : knownProviders(root);
+
     const prepared = rows.map((cells, index) => {
         const get = (field) => (map[field] === undefined ? '' : String(cells[map[field]] === undefined ? '' : cells[map[field]]).trim());
+        const rawProvider = get('provider');
+        const target = mapped.get(rawProvider.toLowerCase()) || rawProvider;
         return {
+            providerLabel: rawProvider,
+            providerMappedTo: target === rawProvider ? '' : target,
             line: index + 2, // the header is line 1, as a spreadsheet counts
             entry: {
                 kind: inVocabulary(get('kind') || defaultKind, manual.KINDS).toLowerCase(),
                 title: get('title'),
-                provider: get('provider'),
+                provider: target,
                 url: get('url'),
                 track: get('track'),
                 language: get('language'),
@@ -193,9 +277,33 @@ async function importCsv(root, options = {}) {
     });
 
     const batch = `import-${new Date(now).toISOString().slice(0, 10)}-${filename.replace(/[^a-z0-9]+/gi, '-').slice(0, 40)}`;
+    const handChecked = {};
+    for (const [host, note] of Object.entries(options.handChecked || {})) {
+        handChecked[String(host).toLowerCase().replace(/^www\./, '')] = String(note);
+    }
+
     const built = [];
     const results = await mapLimit(prepared, Math.max(1, Number(options.concurrency) || 8), async (item) => {
-        const { line, entry } = item;
+        const { line, entry, providerLabel, providerMappedTo } = item;
+        const blanked = {};
+        if (entry.level && !manual.LEVELS.includes(entry.level)) {
+            blanked.level = entry.level;
+            entry.level = '';
+        }
+        const subjectWhy = subjectProblem(entry.track);
+        if (subjectWhy) {
+            blanked.subject = entry.track;
+            blanked.subjectWhy = subjectWhy;
+            entry.track = '';
+        }
+        if (known && entry.kind !== 'provider' && !known.has(String(entry.provider || '').trim().toLowerCase())) {
+            return {
+                line,
+                url: entry.url,
+                ok: false,
+                errors: [`no provider record named "${providerLabel}". Add the provider first, or map the label to the registry name`],
+            };
+        }
         const normalised = manual.normaliseEntry(entry);
         if (!normalised.ok) return { line, url: entry.url, ok: false, errors: normalised.errors };
 
@@ -205,8 +313,16 @@ async function importCsv(root, options = {}) {
         } catch (err) {
             checked = { ok: false, reason: err.message };
         }
+        let handCheckNote = '';
         if (!checked || !checked.ok) {
-            return { line, url: entry.url, ok: false, errors: [`the URL does not resolve: ${(checked && checked.reason) || 'no answer'}`] };
+            // A site can refuse this tool and still serve a person. When the operator has checked it
+            // by hand and said so, the row lands carrying that evidence rather than an assumption,
+            // and only for the host named. Every other site keeps the plain link check.
+            handCheckNote = handChecked[hostOfUrl(entry.url)] || '';
+            if (!handCheckNote) {
+                return { line, url: entry.url, ok: false, errors: [`the URL does not resolve: ${(checked && checked.reason) || 'no answer'}`] };
+            }
+            checked = { ok: true, checkedAt: new Date(now).toISOString().slice(0, 10), status: 0, finalUrl: entry.url, pageTitle: '', handChecked: true };
         }
 
         // The link answering does not prove the title in the file is the page's title, and a card
@@ -217,13 +333,23 @@ async function importCsv(root, options = {}) {
         // failed. A mismatch on the same page blocks the row; a mismatch across a redirect marks
         // the row unverifiable and says where it landed; an explicit acceptance, line by line,
         // lets a human who has looked at it carry the row and records who accepted it.
-        let unverifiable = null;
-        const titleProblem = titleMismatch(normalised.entry.title, checked.pageTitle, normalised.entry.kind);
+        let unverifiable = handCheckNote
+            ? { pageTitle: '', finalUrl: entry.url, why: `the tool could not reach it; hand checked: ${handCheckNote}` }
+            : null;
+        const titleProblem = !handCheckNote && titleMismatch(normalised.entry.title, checked.pageTitle, normalised.entry.kind);
         if (titleProblem) {
             const redirected = sameUrl(checked.finalUrl, normalised.entry.url) === false;
+            // A category or programme listing is the provider's own page: its title names the
+            // institution, not the course, so it cannot confirm the title and cannot contradict it.
+            // The page may name the provider by the label the file used rather than the registry's
+            // full name ("ITIDA" against "Information Technology Industry Development Agency").
+            const providerWords = words(normalised.entry.provider).concat(words(providerLabel));
+            const pageNamesProvider = words(checked.pageTitle).some((word) => providerWords.includes(word));
             const accepted = new Set((options.accept || []).map((line) => Number(line)));
             if (redirected) {
                 unverifiable = { pageTitle: checked.pageTitle, finalUrl: checked.finalUrl, why: 'the site redirected, so the page could not be checked against the title' };
+            } else if (pageNamesProvider) {
+                unverifiable = { pageTitle: checked.pageTitle, finalUrl: checked.finalUrl, why: 'the page is the provider own listing, so it names the institution rather than this item' };
             } else if (!accepted.has(item.line)) {
                 return {
                     line,
@@ -243,11 +369,20 @@ async function importCsv(root, options = {}) {
             note: normalised.entry.note,
             importedFrom: filename,
             importBatch: batch,
+            providerLabel: providerMappedTo ? providerLabel : '',
+            providerMappedTo: providerMappedTo || '',
+            handChecked: handCheckNote,
+            blanked: Object.keys(blanked).length ? blanked : '',
             titleUnverified: unverifiable ? unverifiable : '',
             editedBy: '',
             editedAt: '',
         };
-        const verification = { checkedAt: checked.checkedAt, status: checked.status, finalUrl: checked.finalUrl, note: checked.note };
+        const verification = {
+            checkedAt: checked.checkedAt,
+            status: checked.status,
+            finalUrl: checked.finalUrl,
+            note: checked.handChecked ? `hand checked: ${handCheckNote}` : checked.note,
+        };
         const row = manual.buildRow(normalised.entry, { manual: meta, verification, finalUrl: checked.finalUrl });
         const errors = manual.validateRow(row);
         if (errors.length) return { line, url: entry.url, ok: false, errors };
@@ -266,7 +401,20 @@ async function importCsv(root, options = {}) {
         };
     }
     if (options.dryRun) {
-        return { ok: true, dryRun: true, results, written: 0, wouldWrite: built.length, filename };
+        // A dry run that skipped the guard would promise a write the guard then refuses. So the
+        // merged document is built in memory and guarded, and a collision with a collected row is
+        // reported here, before anything is written.
+        const preview = mergeInto(manual.readDoc(root), built, actor, now);
+        const guarded = manual.guardDoc(preview, root);
+        return {
+            ok: guarded.failures.length === 0,
+            dryRun: true,
+            errors: guarded.failures,
+            results,
+            written: 0,
+            wouldWrite: guarded.failures.length ? 0 : built.length,
+            filename,
+        };
     }
 
     const doc = manual.readDoc(root);
