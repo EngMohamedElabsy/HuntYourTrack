@@ -2707,3 +2707,10 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 }
 /* decorative bleeds (aurora, glows) must never create sideways page scroll */
 body { overflow-x: clip; }
+/* dashboard shell: below 1024px the topbar search is dropped so the section
+   nav and the user cluster keep their room instead of being clipped */
+@media (max-width: 1023px) {
+  .hyt-ws-topbar-inner .hyt-ws-search-form { display: none; }
+  .hyt-ws-topbar-inner .hyt-ws-nav-links { overflow-x: auto; flex-wrap: nowrap; min-width: 0; scrollbar-width: none; }
+  .hyt-ws-topbar-inner .hyt-ws-nav-links::-webkit-scrollbar { display: none; }
+}
