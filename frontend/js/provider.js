@@ -60,7 +60,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       // a wordmark already spells the name the h1 shows, and at 28px it is not legible anyway,
       // so the row keeps the name alone; a symbol has no name of its own and sits beside it
       if (markSrc && markKind !== 'wordmark' && markKind !== 'ambiguous') {
-        mark.innerHTML = '<img src="' + esc(markSrc) + '" alt="" referrerpolicy="no-referrer" onerror="this.parentElement.remove()">';
+        mark.innerHTML = '<img src="' + esc(markSrc) + '" alt="" referrerpolicy="no-referrer" onerror="var p=this.parentElement;if(p)p.remove();">';
       } else {
         mark.remove();
       }

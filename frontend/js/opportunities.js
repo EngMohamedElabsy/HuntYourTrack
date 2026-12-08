@@ -569,7 +569,7 @@ class OpportunitiesManager {
 
                 const thumbnailHtml = opp.imageUrl ? `
                     <div class="opp-card-thumbnail" style="width: 100%; height: 130px; border-radius: 12px; overflow: hidden; margin-bottom: 0.9rem; background: var(--color-muted); border: 1px solid var(--color-border);">
-                        <img src="${opp.imageUrl}" alt="${title}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="this.parentElement.style.display='none';" />
+                        <img src="${opp.imageUrl}" alt="${title}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;" onerror="var p=this.parentElement;if(p)p.style.display='none';" />
                     </div>` : '';
 
                 const isFav = window.HYT_CATALOG ? window.HYT_CATALOG.isFavorite('internship', opp.id) : false;
