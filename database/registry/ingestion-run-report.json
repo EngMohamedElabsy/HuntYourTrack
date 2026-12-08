@@ -1,44 +1,46 @@
 {
-  "generatedAt": "2026-12-08T17:22:34.270Z",
+  "generatedAt": "2026-12-08T17:37:58.947Z",
   "catalogue": {
-    "before": 8789,
-    "after": 9353,
-    "added": 564,
-    "updated": 2023,
+    "before": 9353,
+    "after": 10289,
+    "added": 936,
+    "updated": 0,
     "shards": 256
   },
   "providers": [
     {
-      "provider": "mit-learn",
-      "platform": "MIT OpenCourseWare",
+      "provider": "openlearn-dataset",
+      "platform": "OpenLearn",
       "status": "ok",
       "terms": {
         "reuse": "permitted",
-        "licence": "CC BY-NC-SA 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-        "source": "https://ocw.mit.edu/terms/",
-        "api": "https://api.learn.mit.edu/api/v1/courses/",
+        "licence": "CC BY 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "source": "https://data.open.ac.uk/datasets",
+        "endpoint": "https://data.open.ac.uk/sparql",
+        "graph": "http://data.open.ac.uk/context/openlearn2",
+        "scope": "dataset metadata",
         "checkedAt": "2026-12-08",
-        "note": "CC BY-NC-SA 4.0: reuse with attribution, non-commercial, share-alike. Attribution is printed on the card and the details page."
+        "note": "CC BY 3.0 on the OpenLearn dataset graph covers the records, commercial reuse included, with credit, a licence link and an indication of changes. It does not cover the course material on open.edu/openlearn, so this connector stores metadata only and never a description or an image."
       },
-      "discovered": 2587,
-      "fetched": 2587,
+      "discovered": 936,
+      "fetched": 936,
       "notModified": 0,
-      "accepted": 2587,
+      "accepted": 936,
       "rejected": 0,
       "errors": 0,
       "retries": 0,
       "reasons": {},
-      "durationMs": 3119,
-      "added": 564,
-      "updated": 2023
+      "durationMs": 942,
+      "added": 936,
+      "updated": 0
     }
   ],
   "providerIndex": [
     {
-      "provider": "Massachusetts Institute of Technology",
-      "slug": "massachusetts-institute-of-technology",
-      "courses": 2587
+      "provider": "The Open University",
+      "slug": "the-open-university",
+      "courses": 937
     }
   ]
 }

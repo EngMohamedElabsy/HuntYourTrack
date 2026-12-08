@@ -18,6 +18,7 @@
 
 const providers = [
     require('./mit-learn'),
+    require('./openlearn-dataset'),
 ];
 
 const disabled = [

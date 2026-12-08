@@ -1,0 +1,1359 @@
+{
+ "head": {
+  "vars": [
+   "s",
+   "type",
+   "title",
+   "url",
+   "primaryTerm",
+   "created",
+   "modified",
+   "tags"
+  ]
+ },
+ "results": {
+  "bindings": [
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/science-maths-technology/mathematics-and-statistics/mathematics-education/using-vectors-model/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Using vectors to model"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/science-maths-technology/mathematics-and-statistics/mathematics-education/using-vectors-model/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Mathematics Education"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 01 Apr 2011 11:23:00 +0100"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Tue, 23 Feb 2016 10:27:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "skills for study: maths and data|MST209_3"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/science-maths-technology/mathematics-and-statistics/mathematics-education/working-on-your-own-mathematics/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Working on your own mathematics"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/science-maths-technology/mathematics-and-statistics/mathematics-education/working-on-your-own-mathematics/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Mathematics Education"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 01 Apr 2011 15:10:00 +0100"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Mon, 22 Feb 2016 16:21:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "teaching|skills for study: maths and data|ME825_1"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/education/educational-technology-and-practice/educational-practice/what-children-and-young-people-say/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "What children and young people say"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/education/educational-technology-and-practice/educational-practice/what-children-and-young-people-say/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Educational Practice"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 01 Apr 2011 16:30:00 +0100"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Tue, 16 Feb 2016 13:44:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "E214_1|equality"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/science-maths-technology/computing-and-ict/information-and-communication-technologies/safari-skills-accessing-finding-and-reviewing-information/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Safari - skills accessing, finding and reviewing information"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/science-maths-technology/computing-and-ict/information-and-communication-technologies/safari-skills-accessing-finding-and-reviewing-information/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Information and Communication Technologies"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 01 Apr 2016 10:06:00 +0100"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 01 Apr 2016 10:06:00 +0100"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "skills for study: reading and finding information|skills for study: organisation skills|skills|LDT_6"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/science-maths-technology/mathematics-and-statistics/mathematics-education/geometry/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Geometry"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/science-maths-technology/mathematics-and-statistics/mathematics-education/geometry/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Mathematics Education"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 01 Apr 2016 11:06:00 +0100"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 01 Apr 2016 11:06:00 +0100"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "volume|skills for study: maths and data|MU120_4M7|geometry"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/education/revision-and-examinations/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Revision and examinations"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/education/revision-and-examinations/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Education"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 01 Apr 2016 12:56:00 +0100"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 01 Apr 2016 12:56:00 +0100"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "skills for study: organisation skills|skills|LDT101_1|examinations"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/education/creating-open-educational-resources/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Creating open educational resources"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/education/creating-open-educational-resources/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Education"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 01 Apr 2016 14:45:00 +0100"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 01 Apr 2016 14:45:00 +0100"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "OER_1"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/money-management/management/leadership-and-management/managing/managing-the-software-enterprise-the-organisational-and-business-context/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Managing the software enterprise: The organisational and business context"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/money-management/management/leadership-and-management/managing/managing-the-software-enterprise-the-organisational-and-business-context/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Managing"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 01 Apr 2016 14:51:00 +0100"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 01 Apr 2016 14:51:00 +0100"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "software|digital|Ganymede|Luna 3|M882_1|physics|rotation|science|The Rotating Moon"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/the-law/europe-and-the-law/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Europe and the law"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/people-politics-law/the-law/europe-and-the-law/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "The Law"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 01 Apr 2016 15:05:00 +0100"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 01 Apr 2016 15:05:00 +0100"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "legislation"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/the-law/privacy-rights-and-the-law/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Privacy rights and the law"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/people-politics-law/the-law/privacy-rights-and-the-law/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "The Law"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 01 Apr 2016 15:17:00 +0100"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 01 Apr 2016 15:17:00 +0100"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "W100_6|human rights"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/science-maths-technology/mathematics-and-statistics/mathematics-education/experiences-learning-mathematics/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Experiences of learning mathematics"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/science-maths-technology/mathematics-and-statistics/mathematics-education/experiences-learning-mathematics/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Mathematics Education"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 01 Aug 2008 09:43:00 +0100"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Mon, 22 Feb 2016 16:21:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "skills for study: maths and data|ME624_1"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/science-maths-technology/engineering-and-technology/technology/creating-musical-sounds/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Creating musical sounds"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/science-maths-technology/engineering-and-technology/technology/creating-musical-sounds/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Technology"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 01 Jul 2011 10:40:00 +0100"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Wed, 24 Aug 2016 16:05:00 +0100"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "frequency"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/nature-environment/the-environment/environmental-science/global-warming/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Global warming"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/nature-environment/the-environment/environmental-science/global-warming/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Environmental Science"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 01 Jul 2011 17:47:00 +0100"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 12 Aug 2016 15:58:00 +0100"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "temperature|global warming|fossils"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/health-sports-psychology/health/sport-and-fitness/the-ancient-olympics-bridging-past-and-present/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "The Ancient Olympics: Bridging past and present"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/health-sports-psychology/health/sport-and-fitness/the-ancient-olympics-bridging-past-and-present/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Sport and Fitness"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 01 Jul 2016 08:44:00 +0100"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 01 Jul 2016 08:44:00 +0100"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "Olympics_1"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/money-management/fundamentals-accounting/content-section-overview"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourse"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Fundamentals of accounting"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/money-management/fundamentals-accounting/content-section-overview"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Money & Business"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 03 Feb 2017 11:00:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 03 Feb 2017 11:00:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "Skills for study: Maths and data|Double-entry bookkeeping|bookkeeping|B124_1|accounting|Skills for work: Career|Skills for work: Money and finance"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/science-maths-technology/science/chemistry/the-molecular-world/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "The molecular world"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/science-maths-technology/science/chemistry/the-molecular-world/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Chemistry"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 03 Jun 2011 13:24:00 +0100"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Tue, 22 Mar 2016 13:20:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "metals|nucleus|periodic table|proton|S205_2"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/science-maths-technology/science/chemistry/the-molecular-world/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "The molecular world"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/science-maths-technology/science/chemistry/the-molecular-world/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Chemistry"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 03 Jun 2011 13:24:00 +0100"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Wed, 14 Oct 2015 09:02:00 +0100"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "S205_2|metals|nucleus|periodic table|proton"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/health-sports-psychology/social-care/understanding-the-past/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Understanding the past"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/health-sports-psychology/social-care/understanding-the-past/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Social Care"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 04 Mar 2016 09:50:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 04 Mar 2016 09:50:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "Understanding the past|lennox castle hospital|K101_1|care"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/race-ethnicity-and-crime/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Race, ethnicity and crime"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/people-politics-law/race-ethnicity-and-crime/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "People, Politics & Law"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 04 Mar 2016 10:08:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 04 Mar 2016 10:08:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "criminalisation|D867_2|racialization"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/politics-policy-people/sociology/social-construction-and-social-constructionism/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Social construction and social constructionism"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/people-politics-law/politics-policy-people/sociology/social-construction-and-social-constructionism/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Sociology"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 04 Mar 2016 10:43:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 04 Mar 2016 10:43:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "social policy|D218_3|audio"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/nature-environment/natural-history/studying-darwin/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Studying Darwin"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/nature-environment/natural-history/studying-darwin/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Natural History"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 04 Mar 2016 10:48:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 04 Mar 2016 10:48:00 +0000"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/politics-policy-people/sociology/reading-evidence/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Reading evidence"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/people-politics-law/politics-policy-people/sociology/reading-evidence/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Sociology"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 04 Mar 2016 11:23:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 04 Mar 2016 11:23:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "thinking|studying|skills for study: reading and finding information|skills for study: organisation skills|skills|evidence|DD100_8"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/politics-policy-people/sociology/reading-visual-images/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Reading visual images"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/people-politics-law/politics-policy-people/sociology/reading-visual-images/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Sociology"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 04 Mar 2016 11:23:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 04 Mar 2016 11:23:00 +0000"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/politics-policy-people/sociology/identity-question/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Identity in question"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/people-politics-law/politics-policy-people/sociology/identity-question/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Sociology"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 04 Mar 2016 12:07:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 04 Mar 2016 12:07:00 +0000"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/politics-policy-people/sociology/living-and-working-the-new-economy/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Living and working in the new economy"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/people-politics-law/politics-policy-people/sociology/living-and-working-the-new-economy/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Sociology"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 04 Mar 2016 14:02:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 04 Mar 2016 14:02:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "internet|DD202_1|economy|employment|globalisation"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/education/educational-technology-and-practice/educational-practice/engaging-educational-research/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Engaging with educational research"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/education/educational-technology-and-practice/educational-practice/engaging-educational-research/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Educational Practice"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 04 Mar 2016 14:29:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 04 Mar 2016 14:29:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "E891_1"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/languages/teaching-spanish-pronunciation/content-section-overview"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourse"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Teaching Spanish pronunciation"
+    },
+    "url": {
+     "type": "uri",
+     "value": "https://www.open.edu/openlearn/languages/teaching-spanish-pronunciation/content-section-overview"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Languages"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 04 Sep 2020 09:03:00 +0100"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 04 Sep 2020 09:03:00 +0100"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "Language|vowels|TSP_1|Pronunciation|intonation|consonants|rhythm|Spanish"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/science-maths-technology/science/biology/gene-testing/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Gene testing"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/science-maths-technology/science/biology/gene-testing/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Biology"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 05 Aug 2016 15:17:00 +0100"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 05 Aug 2016 15:17:00 +0100"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "SK195_4|1910s|1900s|health|genetics|child development"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/politics-policy-people/sociology/developing-reading-skills-relation-the-social-sciences/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Developing reading skills in relation to the Social Sciences"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/people-politics-law/politics-policy-people/sociology/developing-reading-skills-relation-the-social-sciences/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Sociology"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 10:09:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 10:09:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "skills for study: reading and finding information|D218_7"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/politics-policy-people/politics/welfare-reconstruction/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Welfare reconstruction"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/people-politics-law/politics-policy-people/politics/welfare-reconstruction/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Politics"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 10:11:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 10:11:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "Labour Party|audio|D218_8|New Labour"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/politics-policy-people/sociology/what-do-we-mean-family/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "What do we mean by &#039;family&#039;?"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/people-politics-law/politics-policy-people/sociology/what-do-we-mean-family/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Sociology"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 10:17:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 10:17:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "D270_1|family|relationships"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/politics-policy-people/sociology/the-technology-crime-control/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "The technology of crime control"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/people-politics-law/politics-policy-people/sociology/the-technology-crime-control/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Sociology"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 10:41:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 10:41:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "CCTV|audio"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/politics-policy-people/sociology/does-prison-work/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Does prison work?"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/people-politics-law/politics-policy-people/sociology/does-prison-work/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Sociology"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 10:45:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 10:45:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "audio|psychology"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/politics-policy-people/sociology/the-politics-racial-violence-britain/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "The politics of racial violence in Britain"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/people-politics-law/politics-policy-people/sociology/the-politics-racial-violence-britain/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Sociology"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 10:48:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 10:48:00 +0000"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/politics-policy-people/sociology/racial-violence-european-perspectives/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Racial violence: European perspectives"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/people-politics-law/politics-policy-people/sociology/racial-violence-european-perspectives/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Sociology"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 10:54:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 10:54:00 +0000"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/politics-policy-people/economics/economics-explains-discrimination-the-labour-market/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Economics explains discrimination in the labour market"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/people-politics-law/politics-policy-people/economics/economics-explains-discrimination-the-labour-market/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Economics"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 11:08:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 11:08:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "discrimination"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/politics-policy-people/economics/economics-explains-discrimination-the-labour-market/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Economics explains discrimination in the labour market"
+    },
+    "url": {
+     "type": "uri",
+     "value": "https://www.open.edu/openlearn/people-politics-law/politics-policy-people/economics/economics-explains-discrimination-the-labour-market/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Economics"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 11:08:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 11:08:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "discrimination"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/politics-policy-people/economics/economics-explains-discrimination-the-labour-market/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Economics explains discrimination in the labour market"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/people-politics-law/politics-policy-people/economics/economics-explains-discrimination-the-labour-market/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Economics"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 11:08:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Mon, 05 Mar 2018 23:08:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "discrimination"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/politics-policy-people/economics/economics-explains-discrimination-the-labour-market/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "Economics explains discrimination in the labour market"
+    },
+    "url": {
+     "type": "uri",
+     "value": "https://www.open.edu/openlearn/people-politics-law/politics-policy-people/economics/economics-explains-discrimination-the-labour-market/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Economics"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 11:08:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Mon, 05 Mar 2018 23:08:00 +0000"
+    },
+    "tags": {
+     "type": "literal",
+     "value": "discrimination"
+    }
+   },
+   {
+    "s": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/people-politics-law/politics-policy-people/sociology/the-social-social-science/content-section-0"
+    },
+    "type": {
+     "type": "uri",
+     "value": "http://data.open.ac.uk/openlearn/ontology/OpenCourseware"
+    },
+    "title": {
+     "type": "literal",
+     "value": "The social in social science"
+    },
+    "url": {
+     "type": "uri",
+     "value": "http://www.open.edu/openlearn/people-politics-law/politics-policy-people/sociology/the-social-social-science/content-section-0"
+    },
+    "primaryTerm": {
+     "type": "literal",
+     "value": "Sociology"
+    },
+    "created": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 11:13:00 +0000"
+    },
+    "modified": {
+     "type": "literal",
+     "value": "Fri, 05 Feb 2016 11:13:00 +0000"
+    }
+   }
+  ]
+ },
+ "meta": {
+  "query-time-ms": 67,
+  "result-size-total": 1017
+ },
+ "_note": "Extract of one recorded live response from https://data.open.ac.uk/sparql (POST, graph http://data.open.ac.uk/context/openlearn2), fetched 2026-12-08 19:36 UTC. First 40 bindings of 1,017 kept; nothing edited."
+}

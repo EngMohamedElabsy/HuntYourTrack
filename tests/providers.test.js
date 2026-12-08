@@ -275,3 +275,59 @@ test('every enabled provider declares its terms, required fields and the four ve
         }
     }
 });
+
+// --- OpenLearn dataset (metadata only, CC BY 3.0) ------------------------------------------------
+
+const openlearnDataset = require('../scripts/ingestion/providers/openlearn-dataset');
+
+function openlearnDatasetBinding(index) {
+    const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'providers', 'openlearn-dataset.json'), 'utf8'));
+    return fixture.results.bindings[index || 0];
+}
+
+test('openlearn-dataset: one recorded SPARQL binding becomes a metadata row under CC BY 3.0', () => {
+    const row = openlearnDataset.transform({ record: openlearnDatasetBinding(0) }, { providerRecord: { country: 'United Kingdom' } });
+    assert.ok(row.title.length > 3, row.title);
+    assert.strictEqual(row.provider, 'The Open University');
+    assert.strictEqual(row.platform, 'OpenLearn');
+    assert.match(row.enrollmentUrl, /^https:\/\/www\.open\.edu\/openlearn\//);
+    assert.match(row.source_url, /^http:\/\/data\.open\.ac\.uk\/openlearn\//);
+    assert.strictEqual(row.license, 'CC BY 3.0');
+    assert.strictEqual(row.licenseUrl, 'https://creativecommons.org/licenses/by/3.0/');
+    assert.strictEqual(row.licenseSource, 'https://data.open.ac.uk/datasets');
+    assert.strictEqual(row.licenseScope, 'dataset metadata');
+    assert.strictEqual(row.attribution, 'Metadata from the OpenLearn dataset, The Open University, CC BY 3.0');
+    assert.match(row.attributionChanges, /normalised/);
+    assert.strictEqual(row.description, '', 'no description field, ever');
+    assert.ok(!row.language && !row.level && !row.duration, 'the records state none of these, so the row states none');
+    assert.ok(!row.thumbnail, 'no image lifted from the site');
+    assert.deepStrictEqual(inventedFields(row), []);
+    assert.deepStrictEqual(validateRecord(row, openlearnDataset.requiredFields), { ok: true, missing: [] });
+});
+
+test('openlearn-dataset: a description in the record is dropped rather than trimmed', () => {
+    const binding = Object.assign({}, openlearnDatasetBinding(1), {
+        description: { type: 'literal', value: 'A description the site printed.' },
+    });
+    const row = openlearnDataset.transform({ record: binding });
+    assert.strictEqual(row.description, '');
+    assert.ok(openlearnDataset.spec().omits.includes('description'));
+});
+
+test('openlearn-dataset: the query asks only for the metadata the licence covers', () => {
+    const query = openlearnDataset.parse.QUERY;
+    assert.match(query, /context\/openlearn2/);
+    assert.ok(!/description/i.test(query), 'the query never reads the description predicate');
+    assert.ok(!/imageLarge|imageSmall/i.test(query), 'the query never reads an image predicate');
+});
+
+test('openlearn-dataset: internal course codes are not published as subject terms', () => {
+    const tags = openlearnDataset.parse.tagsOf({ tags: { type: 'literal', value: 'teaching|E232_1|social justice|teaching' } });
+    assert.deepStrictEqual(tags, ['teaching', 'social justice']);
+});
+
+test('openlearn-dataset: enabled in the registry, the course scraper still disabled', () => {
+    assert.ok(registry.some((provider) => provider.name === 'openlearn-dataset'), 'the dataset adapter runs');
+    assert.ok(!registry.some((provider) => provider.name === 'openlearn'), 'the course scraper does not');
+    assert.ok(registry.disabled.some((provider) => provider.name === 'openlearn'));
+});
