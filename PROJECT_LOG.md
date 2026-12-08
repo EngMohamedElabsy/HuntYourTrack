@@ -132,6 +132,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US104 | The provider band draws from sixty providers with a real logo file and a real course count, split into two disjoint sets of twenty-four so no name appears in both rows and each row fills the widest viewport on its own | `feat/us104-strip-two-sets` | 2026-12-08 16:01 |
 | US105 | Every mark on the provider band is measured for ink luminance and saturation before it may enter it, so no mark is invisible in the light or the dark theme, and the two rows keep their own disjoint sets | `feat/us105-visible-marks` | 2026-12-08 16:06 |
 | US106 | A dragged card follows the pointer one to one, the hover tilt stands down while it is in the hand, nothing changes its opacity or turns it, and flip stays on the Details and info controls | `feat/us106-card-drag` | 2026-12-08 16:16 |
+| US107 | Every mark on the band is measured against the band background in both themes and needs 3:1 over at least half its ink in each, photographs are rejected outright, and the two rows keep their own disjoint sets | `feat/us107-band-contrast` | 2026-12-08 16:20 |
 
 ## How it is served
 
