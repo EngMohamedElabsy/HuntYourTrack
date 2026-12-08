@@ -320,6 +320,30 @@
                 <p class="text-muted" id="admin-connectors-tally" style="margin:0;font-size:0.84rem;">Reading the connector file…</p>
             </div>
 
+            <div class="panel-card" id="admin-catalog-subpanel-connectors" style="margin-top:1rem;">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.85rem;flex-wrap:wrap;">
+                    <h3 style="margin:0;font-size:1.02rem;">Data sources (live registry)</h3>
+                    <span style="display:flex;align-items:center;gap:.75rem;">
+                        <select id="admin-connector-type" class="form-control" style="min-width:210px;max-width:240px;" onchange="renderAdminConnectors()">
+                            <option value="all">All sources</option>
+                            <option value="platform-partner">Platform partner</option>
+                            <option value="site-crawl">Their own site</option>
+                            <option value="both">Both</option>
+                            <option value="ats">ATS board only</option>
+                            <option value="unknown">Unknown</option>
+                        </select>
+                        <label class="text-muted" style="font-size:.84rem;display:flex;align-items:center;gap:.35rem;white-space:nowrap;">
+                            <input type="checkbox" id="admin-connector-boards" onchange="renderAdminConnectors()"> boards only
+                        </label>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="renderAdminConnectors()">Refresh</button>
+                    </span>
+                </div>
+                <p class="text-muted" style="margin:0 0 .75rem;font-size:.86rem;">How each provider's data can be read, and whether the last check worked, read live from the <code>provider_connectors</code> table rather than from the shipped file above. One row per provider, with the ATS board it also runs on that row. A connector holds the <em>name</em> of a secret, never the key: no credential is stored in the database.</p>
+                <div id="admin-connector-summary" class="text-muted" style="font-size:.86rem;margin-bottom:.6rem;">Loading…</div>
+                <div id="admin-connector-rows" style="overflow:auto;max-height:62vh;"></div>
+                <div id="admin-connector-pagination" class="hyt-pagination-bar"></div>
+            </div>
+
             <div class="panel-card" id="admin-catalog-subpanel-health" style="margin-top:1rem;">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
                     <div>
@@ -1141,12 +1165,83 @@
 
         // one catalog-and-providers page: both blocks and the sync health sit together, nothing hides
         function switchAdminCatalogSubtab() {
-            ['admin-catalog-subpanel-items', 'admin-catalog-subpanel-providers', 'admin-catalog-subpanel-health'].forEach((id) => {
+            ['admin-catalog-subpanel-items', 'admin-catalog-subpanel-providers', 'admin-catalog-subpanel-connectors', 'admin-catalog-subpanel-health'].forEach((id) => {
                 const el = document.getElementById(id);
                 if (el) el.style.display = 'block';
             });
             renderAdminCatalogTable();
             renderAdminProviderDirectory();
+            renderAdminConnectors();
+        }
+
+        // Data sources: one row per provider, with the board it runs and the last check.
+        // Reads /api/v1/admin/connectors; an empty registry renders an empty list rather than an error.
+        let _connectorPage = 1;
+        function setConnectorPage(page) { _connectorPage = page; renderAdminConnectors(); }
+
+        function renderAdminConnectors() {
+            const summaryEl = document.getElementById('admin-connector-summary');
+            const rowsEl = document.getElementById('admin-connector-rows');
+            const pagerEl = document.getElementById('admin-connector-pagination');
+            if (!summaryEl || !rowsEl) return;
+            const esc = (v) => String(v === null || v === undefined ? '' : v)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const type = (document.getElementById('admin-connector-type') || {}).value || 'all';
+            const boardsOnly = Boolean((document.getElementById('admin-connector-boards') || {}).checked);
+            const base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
+            const token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+            const headers = token ? { Authorization: 'Bearer ' + token } : {};
+            const query = '?limit=50&page=' + _connectorPage + '&type=' + encodeURIComponent(type) + (boardsOnly ? '&boards=1' : '');
+            summaryEl.textContent = 'Loading…';
+            fetch(base + '/admin/connectors' + query, { headers })
+                .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+                .then((data) => {
+                    const s = data.summary || {};
+                    // the summary describes the whole registry, not the filtered page, so it says so
+                    summaryEl.textContent = 'Registry: ' + (s.connectors || 0) + ' connector(s) — ' +
+                        (s.platformPartner || 0) + ' read through a platform, ' + (s.ownCoursePages || 0) + ' with their own course pages, ' +
+                        (s.boards || 0) + ' ATS board(s) over ' + (s.systems || 0) + ' system(s), ' +
+                        (s.unknown || 0) + ' with no source; ' + (s.unchecked || 0) + ' never checked, ' + (s.failing || 0) + ' failing.';
+                    const rows = data.connectors || [];
+                    if (!rows.length) {
+                        rowsEl.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">No connectors match this filter. An empty registry means the seed has not run.</p>';
+                        if (pagerEl) pagerEl.innerHTML = '';
+                        return;
+                    }
+                    const head = ['Provider', 'Source', 'Board', 'Secret ref', 'Enabled', 'Last check', 'Status', 'Failures', 'Why there is no source'];
+                    const body = rows.map((c) => {
+                        const who = c.provider ? esc(c.provider.name || c.provider.slug) : esc(c.employerName) + ' <span class="text-muted">(employer, no provider row)</span>';
+                        const board = c.atsName ? c.atsName + (c.boardRef ? ' / ' + c.boardRef : '') : '';
+                        const status = c.lastStatus ? c.lastStatus : 'never checked';
+                        return '<tr>' +
+                            '<td style="padding:.4rem .6rem;border-bottom:1px solid var(--color-border);">' + who + '</td>' +
+                            '<td style="padding:.4rem .6rem;border-bottom:1px solid var(--color-border);">' + esc(c.connectorType) + '</td>' +
+                            '<td style="padding:.4rem .6rem;border-bottom:1px solid var(--color-border);">' + esc(board) + '</td>' +
+                            '<td style="padding:.4rem .6rem;border-bottom:1px solid var(--color-border);">' + esc(c.secretRef || '') + '</td>' +
+                            '<td style="padding:.4rem .6rem;border-bottom:1px solid var(--color-border);">' + (c.enabled ? 'yes' : 'no') + '</td>' +
+                            '<td style="padding:.4rem .6rem;border-bottom:1px solid var(--color-border);">' + esc(c.lastCheckedAt || '') + '</td>' +
+                            '<td style="padding:.4rem .6rem;border-bottom:1px solid var(--color-border);">' + esc(status) + '</td>' +
+                            '<td style="padding:.4rem .6rem;border-bottom:1px solid var(--color-border);">' + esc(c.consecutiveFailures) + '</td>' +
+                            '<td style="padding:.4rem .6rem;border-bottom:1px solid var(--color-border);font-size:.84rem;" class="text-muted">' + esc(c.unknownReason || c.lastError || '') + '</td>' +
+                            '</tr>';
+                    }).join('');
+                    rowsEl.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:.88rem;"><thead><tr>' +
+                        head.map((h) => '<th style="text-align:left;padding:.4rem .6rem;border-bottom:1px solid var(--color-border);white-space:nowrap;">' + h + '</th>').join('') +
+                        '</tr></thead><tbody>' + body + '</tbody></table>';
+                    const total = Number(data.total || rows.length);
+                    const pages = Math.max(1, Math.ceil(total / 50));
+                    if (pagerEl) {
+                        pagerEl.innerHTML = pages > 1
+                            ? '<button type="button" class="btn btn-secondary btn-sm" onclick="setConnectorPage(' + Math.max(1, _connectorPage - 1) + ')"' + (_connectorPage <= 1 ? ' disabled' : '') + '>Previous</button>' +
+                              '<span class="text-muted" style="font-size:.82rem;padding:0 .6rem;">page ' + _connectorPage + ' of ' + pages + ' (' + total + ')</span>' +
+                              '<button type="button" class="btn btn-secondary btn-sm" onclick="setConnectorPage(' + Math.min(pages, _connectorPage + 1) + ')"' + (_connectorPage >= pages ? ' disabled' : '') + '>Next</button>'
+                            : '<span class="text-muted" style="font-size:.82rem;">' + total + ' row(s)</span>';
+                    }
+                })
+                .catch((err) => {
+                    summaryEl.textContent = 'The connector list could not be read (' + err.message + ').';
+                    rowsEl.innerHTML = '';
+                });
         }
 
         function exportAdminProviders() {
