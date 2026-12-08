@@ -709,3 +709,70 @@ test('connectors: one row per provider, the coverage split, and every board on a
   const anonymous = await api('/admin/connectors');
   assert.equal(anonymous.status, 401, 'an anonymous caller cannot read the connector list');
 });
+
+test('sources: every source carries a licence flag, and a licence never arrives without its terms', async () => {
+  const registry = require('../scripts/ingestion/providers');
+  const { BOARDS } = require('../scripts/ingestion/ats-jobs-ingestion');
+  const rows = await queryAll(
+    `SELECT source_key, label, kind, licence_status, licence_name, licence_url, terms_display,
+            terms_url, DATE_FORMAT(terms_checked_at, '%Y-%m-%d') AS terms_checked_at,
+            records_pulled, last_check_status, unknown_reason
+       FROM connector_sources ORDER BY source_key`
+  );
+  assert.ok(rows.length > 0, 'the source table is empty: the seed did not build it');
+  assert.equal(new Set(rows.map((row) => row.source_key)).size, rows.length, 'a source is listed twice');
+  const byKey = new Map(rows.map((row) => [row.source_key, row]));
+
+  const statusOf = (reuse) => {
+    if (reuse === 'permitted' || reuse === 'permitted-with-conditions') return 'licensed';
+    if (reuse === 'not-permitted' || reuse === 'prohibited') return 'unlicensed';
+    return 'unknown';
+  };
+
+  // a connector's licence is what its own spec states, not a value retyped into the seed
+  for (const mod of registry.concat(registry.disabled || [])) {
+    const spec = mod.spec();
+    const terms = spec.terms || {};
+    const row = byKey.get(spec.name);
+    assert.ok(row, `${spec.name} has no source row`);
+    assert.equal(row.licence_status, statusOf(String(terms.reuse || '').trim().toLowerCase()),
+      `${spec.name}: its spec says reuse "${terms.reuse}" and its row says ${row.licence_status}`);
+    assert.equal(row.licence_name, terms.licence || null, `${spec.name}: the licence name must be the one the spec states`);
+    assert.equal(row.terms_checked_at, terms.checkedAt || null, `${spec.name}: the terms date must be the one the spec states`);
+    if (row.licence_status === 'licensed') {
+      assert.ok(String(row.terms_display || '').trim(), `${spec.name} is licensed with no terms to show a reader`);
+      assert.ok(String(row.terms_url || '').trim(), `${spec.name} is licensed with no terms URL`);
+    }
+  }
+
+  // every ATS board is a source in its own right, and none of them has terms on file: unknown is
+  // the honest answer, not a quiet licensed
+  for (const source of [...new Set(BOARDS.map((board) => board.source))]) {
+    const row = byKey.get(source);
+    assert.ok(row, `${source} has no source row`);
+    assert.equal(row.kind, 'ats', `${source} is not recorded as a board source`);
+    assert.equal(row.licence_status, 'unknown', `${source} claims a licence status this repository cannot support`);
+    assert.ok(String(row.unknown_reason || '').trim(), `${source} says nothing about why its licence is unknown`);
+  }
+
+  // the rule that keeps a licence honest in both directions
+  for (const row of rows) {
+    if (row.licence_status === 'licensed') continue;
+    assert.equal(row.licence_name, null, `${row.source_key} is ${row.licence_status} but names a licence`);
+  }
+
+  const admin = await makeUser('admin');
+  const list = await api('/admin/sources', { headers: { Authorization: `Bearer ${admin.token}` } });
+  assert.equal(list.status, 200, JSON.stringify(list.body));
+  assert.equal(list.body.sources.length, rows.length, 'the endpoint returns every source');
+  assert.equal(list.body.summary.licensed, rows.filter((row) => row.licence_status === 'licensed').length, 'the summary counts the licensed sources');
+  assert.equal(list.body.summary.unknown, rows.filter((row) => row.licence_status === 'unknown').length, 'the summary counts the unknown sources');
+  const licensedRow = list.body.sources.find((row) => row.licence_status === 'licensed');
+  assert.ok(licensedRow && licensedRow.terms_display && licensedRow.licence_url, 'a licensed source reaches the admin without its terms');
+
+  const student = await makeUser('student');
+  const refused = await api('/admin/sources', { headers: { Authorization: `Bearer ${student.token}` } });
+  assert.equal(refused.status, 403, 'a student cannot read the licence table');
+  const anonymous = await api('/admin/sources');
+  assert.equal(anonymous.status, 401, 'an anonymous caller cannot read the licence table');
+});
