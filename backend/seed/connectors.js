@@ -37,7 +37,6 @@
  * last_error, consecutive_failures, next_check_at): re-seeding the catalogue must not erase what
  * the nightly check learned.
  */
-const fs = require('fs');
 const path = require('path');
 const { buildBoardIndex, slugForBoard, uniqueBoardRows, reconcileBoards, verdictFields, readBoardVerdicts } = require('./board-ref');
 const env = require('../config/env');
@@ -64,10 +63,12 @@ const BOARD_SOURCES = ATS_SYSTEMS.filter((system) => !system.searchFeed).map((sy
 /** provider names and ATS company names disagree on spacing and case, nothing more */
 const normalise = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
+const inputs = require('../lib/data-inputs');
+
 function readCoverage() {
-  const file = path.join(env.dataDir, 'provider-coverage.json');
-  if (!fs.existsSync(file)) return {};
-  const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+  // The coverage record is what every row's source is built from: an absent file used to leave the
+  // whole inventory without a verdict and still print a row count.
+  const doc = inputs.readData('provider-coverage.json');
   return doc.providers || {};
 }
 
