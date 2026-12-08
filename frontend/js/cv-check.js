@@ -1,8 +1,9 @@
 /**
  * HuntYourTrack — CV check.
  *
- * Reads a CV through the matching service (POST /api/v1/cv/analyze, multipart
- * field "file"), then shows the skills it found, the postings it scores best,
+ * Reads the text out of a CV in the browser (js/cv-text.js), sends that text to the
+ * matching service (POST /api/v1/cv/analyze, JSON {"text": ...}), then shows the
+ * skills it found, the postings it scores best,
  * and a course for each missing skill.
  *
  * Rules this file keeps:
@@ -125,6 +126,34 @@
         el.progress.hidden = true;
         el.results.hidden = true;
         if (el.error && el.error.scrollIntoView) el.error.scrollIntoView({ block: 'nearest' });
+    }
+
+    // A document may only be called a scan when the service says it found no text in it.
+    function textSeen(payload) {
+        if (!payload || typeof payload !== 'object') return null;
+        var keys = ['textChars', 'characters', 'chars', 'textLength', 'extractedChars', 'textSize'];
+        for (var i = 0; i < keys.length; i++) {
+            if (typeof payload[keys[i]] === 'number') return payload[keys[i]];
+        }
+        if (typeof payload.text === 'string') return payload.text.trim().length;
+        if (typeof payload.extractedText === 'string') return payload.extractedText.trim().length;
+        if (payload.extraction && typeof payload.extraction === 'object') {
+            var e = payload.extraction;
+            if (typeof e.chars === 'number') return e.chars;
+            if (typeof e.text === 'string') return e.text.trim().length;
+        }
+        return null;
+    }
+
+    function noSkillsBody(payload) {
+        var chars = textSeen(payload);
+        if (chars === 0) return 'The service found no text in this document, so there was nothing to score. A scan or a photo needs a text layer: export a text-based PDF (or a DOCX) and try again.';
+        if (typeof chars === 'number' && chars > 0) return 'The service read ' + num(chars) + ' characters of this document and recognised none of the skills it looks for. Nothing is shown rather than a made-up score.';
+        return 'The service read this document but recognised none of the skills it looks for. Nothing is shown rather than a made-up score.';
+    }
+
+    function serviceWhere() {
+        return API.indexOf('http') === 0 ? API : location.origin + API;
     }
 
     function serverMessage(payload, fallback) {
@@ -345,57 +374,62 @@
     }
 
     // ---- the request -------------------------------------------------------
+    // The matching service takes text (POST /cv/analyze, JSON {"text": "..."}), so the
+    // text is read out of the file here first and only the text is sent. A file that carries
+    // no text is the only case that may be called a scan.
     function analyze(file, label, isSample) {
         if (controller) controller.abort();
         controller = new AbortController();
-        current = { file: file, label: label };
+        var run = (current = { file: file, label: label });
         startProgress();
-        var body = new FormData();
-        body.append('file', file, label);
+        el.progressLine.textContent = 'Reading the text out of ' + label + '\u2026';
 
-        var started = Date.now();
-        fetch(API + '/cv/analyze', { method: 'POST', body: body, signal: controller.signal })
-            .then(function (res) {
-                return res.text().then(function (text) {
-                    var payload = null;
-                    try { payload = text ? JSON.parse(text) : null; } catch (e) { payload = null; }
-                    return { ok: res.ok, status: res.status, payload: payload, text: text };
-                });
-            })
-            .then(function (r) {
-                if (r.ok) {
-                    var result = normalize(r.payload);
-                    if (!result.skills.length) {
-                        var msg = serverMessage(r.payload, '');
-                        fail('No skills we recognise',
-                            (msg ? msg + ' ' : '') + 'We could not find skills we recognise in this document. If it is a scan, the text layer is missing: export a text-based PDF (or a DOCX) and try again.',
-                            { noSample: false });
-                        return;
-                    }
-                    render(result, label);
+        var reader = window.hytCvText;
+        if (!reader) {
+            fail('This page did not load its reader',
+                'Nothing has been scored: the page could not load the code that reads a CV, so ' + label + ' was not read.');
+            return;
+        }
+
+        reader.fromFile(file).then(function (read) {
+            if (current !== run) return;
+            if (!read.text) {
+                if (read.reason === 'type') {
+                    fail('That file type is not read', 'This is a .' + (read.kind || '') + ' file. The check reads PDF, DOCX and TXT, so export the CV to one of those and try again.');
                     return;
                 }
-                if (r.status === 413) {
-                    fail('That file is too big', serverMessage(r.payload, 'The service refused the upload because the file is over the 5 MB limit. Compress it or upload a shorter version.'));
+                fail('No text in this document',
+                    'Nothing has been scored. The file was read but carried no text in it, which is what a scan or a photo of a CV looks like. Export a text-based PDF (or a DOCX) and try again.');
+                return;
+            }
+            el.progressLine.textContent = 'Scoring ' + num(read.text.length) + ' characters against the postings\u2026';
+            return reader.score(read.text).then(function (payload) {
+                if (current !== run) return;
+                var result = normalize(payload);
+                if (!result.skills.length) {
+                    var msg = serverMessage(payload, '');
+                    fail('No skills we recognise',
+                        (msg ? msg + ' ' : '') + 'The CV was read (' + num(read.text.length) + ' characters) and the service recognised none of the skills it looks for. Nothing is shown rather than a made-up score.',
+                        { noSample: false });
                     return;
                 }
-                if (r.status === 415) {
-                    fail('That file type is not read', serverMessage(r.payload, 'The service only reads PDF, DOCX and TXT.'));
+                render(result, label);
+            }, function (err) {
+                if (current !== run) return;
+                if (err && err.kind === 'service') {
+                    fail('The matching service is not running here',
+                        'Nothing has been scored. The CV text was read on this page, but the request to ' + serviceWhere() + '/cv/analyze came back as a web page instead of a result, so no matching service is behind it. Every other page of the site works without it.');
                     return;
                 }
-                if (r.status === 422) {
-                    fail('The service could not read this CV', serverMessage(r.payload, 'The service could not read the document. A scanned PDF with no text layer is the usual cause.'));
+                if (err && err.kind === 'status') {
+                    fail('The service answered ' + err.status,
+                        serverMessage(err.payload, 'Nothing has been scored for this CV. The service returned status ' + err.status + ' and no message.'));
                     return;
                 }
-                fail('The service answered ' + r.status,
-                    serverMessage(r.payload, 'Nothing has been scored for this CV. The service returned status ' + r.status + ' and no message.'));
-            })
-            .catch(function (err) {
-                if (err && err.name === 'AbortError') return;
-                var where = API.indexOf('http') === 0 ? API : location.origin + API;
                 fail('The matching service did not answer',
-                    'Nothing has been scored. This page could not reach ' + where + ', so there is no result to show. Every other page of the site works without it.');
+                    'Nothing has been scored. The CV text was read on this page, but the request to ' + serviceWhere() + '/cv/analyze did not come back.');
             });
+        });
     }
 
     function handleFile(file) {
@@ -430,9 +464,11 @@
                 if (ct.indexOf('json') >= 0) {
                     return res.json().then(function (j) {
                         if (j && (j.skills || j.matches || j.topMatches)) return { result: j, label: (j.fileName || 'Sample CV') };
-                        var text = j && (j.text || j.cv || j.content);
+                        var inner = j && j.sample && typeof j.sample === 'object' ? j.sample : null;
+                        var text = j && (j.text || j.cv || j.content) || (inner && (inner.text || inner.content)) || '';
                         if (!text) throw new Error('sample:shape');
-                        return { file: new Blob([text], { type: 'text/plain' }), label: (j.fileName || 'Sample CV.txt') };
+                        var sampleName = (j && j.fileName) || (inner && inner.filename) || 'Sample CV.txt';
+                        return { file: new File([text], sampleName, { type: 'text/plain' }), label: sampleName };
                     });
                 }
                 return res.blob().then(function (b) {
@@ -441,7 +477,14 @@
                     var m = /filename="?([^";]+)"?/i.exec(cd);
                     if (m) name = m[1];
                     if (!/\.[a-z0-9]+$/i.test(name)) name += ct.indexOf('pdf') >= 0 ? '.pdf' : '.txt';
-                    return { file: b, label: name };
+                    // a web page where a CV belongs means the service is not behind this URL:
+                    // running it as a CV would blame the document for our own gap
+                    if (ct.indexOf('html') >= 0) throw new Error('sample:html');
+                    return b.slice(0, 8).arrayBuffer().then(function (buf) {
+                        var head = new Uint8Array(buf);
+                        if (String.fromCharCode(head[0] || 0) === '<') throw new Error('sample:html');
+                        return { file: new File([b], name, { type: ct || 'application/octet-stream' }), label: name };
+                    });
                 });
             })
             .then(function (r) {
@@ -451,7 +494,10 @@
             .catch(function (err) {
                 if (err && err.name === 'AbortError') return;
                 var m = String(err && err.message || '');
-                if (m.indexOf('sample:404') === 0 || m.indexOf('sample:501') === 0) {
+                if (m.indexOf('sample:html') === 0) {
+                    fail('The sample needs the matching service',
+                        'Nothing has been scored. This build answered the sample request with a web page instead of a CV, so the sample cannot run here. Your own CV still works when the service is running.');
+                } else if (m.indexOf('sample:404') === 0 || m.indexOf('sample:501') === 0) {
                     fail('The sample is not available from this service',
                         'The service does not offer a sample CV yet, so there is nothing to run. Your own CV still works.');
                 } else if (m.indexOf('sample:shape') === 0) {

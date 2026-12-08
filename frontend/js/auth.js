@@ -92,10 +92,16 @@ function updateDepartmentOptions(facultyKey) {
     const deptSelect = document.getElementById('signup-dept');
     if (!deptSelect) return;
 
-    const list = DEPARTMENT_MAP[facultyKey] || DEPARTMENT_MAP.computers;
-    
+    // no faculty chosen is a real answer: the department waits, it is not invented
+    if (!facultyKey) {
+        deptSelect.innerHTML = '<option value="">Not now</option>';
+        deptSelect.value = '';
+        return;
+    }
 
-    deptSelect.innerHTML = list.map(item => {
+    const list = DEPARTMENT_MAP[facultyKey] || DEPARTMENT_MAP.computers;
+
+    deptSelect.innerHTML = '<option value="">Not now</option>' + list.map(item => {
         return `<option value="${item.val}">${item.label}</option>`;
     }).join('');
 }
@@ -132,7 +138,7 @@ function switchAuthTab(mode) {
         btnSignup.setAttribute('aria-selected', 'true');
 
         if (title) title.textContent = "Create Account";
-        if (subtitle) subtitle.textContent = "Choose your faculty and track to start your journey.";
+        if (subtitle) subtitle.textContent = "Name, email and password. Faculty and department are optional, and you can add them later.";
     }
 }
 window.switchAuthTab = switchAuthTab;
@@ -311,7 +317,7 @@ async function handleSignupSubmit(e) {
     const name = (nameInput ? nameInput.value : '').trim();
     const email = (emailInput ? emailInput.value : '').trim().toLowerCase();
     const password = passwordInput ? passwordInput.value : '';
-    const faculty = facultySelect ? facultySelect.value : 'computers';
+    const faculty = facultySelect ? facultySelect.value : '';
     const department = deptSelect ? deptSelect.value : '';
     const role = roleSelect ? roleSelect.value : 'student';
 
