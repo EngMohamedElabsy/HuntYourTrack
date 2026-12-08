@@ -100,6 +100,12 @@ function createApp(options = {}) {
 
   app.use((req, res, next) => {
     if (req.path.startsWith('/api')) return next(new ApiError(404, `No route for ${req.method} ${req.path}`));
+    /* A mistyped page address gets the site's own not-found page rather than raw JSON. */
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      return res.status(404).sendFile(path.join(env.frontendDir, '404.html'), (err) => {
+        if (err) next(new ApiError(404, 'Not found'));
+      });
+    }
     next(new ApiError(404, 'Not found'));
   });
 
