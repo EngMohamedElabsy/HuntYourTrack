@@ -350,7 +350,8 @@
                 <button type="button" class="courses-track-btn" data-track-dir="1" onclick="hytCourseTrackScroll(1)" aria-label="Next courses">&rarr;</button>
             </div>
             <div id="home-courses-actions" style="display: flex; justify-content: center; gap: 0.85rem; margin-top: 1.5rem; flex-wrap: wrap;">
-                <a href="pages/courses.html" class="btn btn-primary" style="padding: 0.7rem 1.4rem;">Browse All Free Courses &amp; Filters →</a>
+                <button type="button" id="home-show-more-btn" class="btn btn-secondary" style="padding: 0.7rem 1.4rem; display: none;" onclick="loadMoreHomeCourses()">Show more courses</button>
+                <a href="pages/courses.html" class="btn btn-primary" style="padding: 0.7rem 1.4rem;">See all courses →</a>
             </div>
         </section>
 
@@ -369,8 +370,12 @@
                 </div>
             </div>
 
-            <!-- Opportunities Grid Container -->
+            <!-- Opportunities Grid Container: one horizontal row, same as the course row -->
             <div class="opportunities-grid" id="opportunities-catalog-container"></div>
+            <div class="courses-track-nav" id="opps-track-nav" hidden>
+                <button type="button" class="courses-track-btn" data-opp-dir="-1" onclick="hytOppTrackScroll(-1)" aria-label="Previous internships">&larr;</button>
+                <button type="button" class="courses-track-btn" data-opp-dir="1" onclick="hytOppTrackScroll(1)" aria-label="Next internships">&rarr;</button>
+            </div>
         </section>
 
         <!-- Career Tracks Pathways (Across Multi-Faculties) -->
@@ -816,11 +821,13 @@
             }
 
             if (showMoreBtn) {
-                if (homeCoursesLimit >= homeCoursesList.length) {
+                // ten is the end of the row: past that the row hands over to the catalogue page
+                const ceiling = Math.min(10, homeCoursesList.length);
+                if (homeCoursesLimit >= ceiling) {
                     showMoreBtn.style.display = 'none';
                 } else {
                     showMoreBtn.style.display = 'inline-flex';
-                    showMoreBtn.textContent = `Show More Courses (${homeCoursesList.length - homeCoursesLimit} more) ↓`;
+                    showMoreBtn.textContent = `Show more courses (${homeCoursesList.length - homeCoursesLimit} more) ↓`;
                 }
             }
 
@@ -859,9 +866,46 @@
         })();
 
         function loadMoreHomeCourses() {
-            homeCoursesLimit += 8;
+            homeCoursesLimit = Math.min(10, homeCoursesLimit + 3);
             renderHomeCoursesSlice();
         }
+
+        /* the internship row moves the same way the course row does */
+        function hytOppTrackScroll(dir) {
+            const grid = document.getElementById('opportunities-catalog-container');
+            if (!grid) return;
+            const gap = parseFloat(getComputedStyle(grid).columnGap || '16') || 16;
+            const card = grid.firstElementChild;
+            const step = card ? card.getBoundingClientRect().width + gap : grid.clientWidth;
+            grid.scrollBy({ left: dir * step, behavior: 'smooth' });
+        }
+
+        function hytOppTrackSync() {
+            const grid = document.getElementById('opportunities-catalog-container');
+            const nav = document.getElementById('opps-track-nav');
+            if (!grid || !nav) return;
+            nav.hidden = grid.scrollWidth <= grid.clientWidth + 4;
+            const prev = nav.querySelector('[data-opp-dir="-1"]');
+            const next = nav.querySelector('[data-opp-dir="1"]');
+            if (prev) prev.disabled = grid.scrollLeft < 8;
+            if (next) next.disabled = grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 8;
+        }
+
+        function loadMoreHomeOpps() {
+            if (!window.hytOpportunities) return;
+            window.hytOpportunities.homeLimit = Math.min(10, (window.hytOpportunities.homeLimit || 3) + 3);
+            window.hytOpportunities.renderCatalog('opportunities-catalog-container');
+        }
+        window.hytOppTrackScroll = hytOppTrackScroll;
+        window.hytOppTrackSync = hytOppTrackSync;
+        window.hytHomeMoreOpps = loadMoreHomeOpps;
+
+        (function () {
+            const grid = document.getElementById('opportunities-catalog-container');
+            if (grid) grid.addEventListener('scroll', function () { window.hytOppTrackSync(); }, { passive: true });
+            window.addEventListener('resize', function () { window.hytOppTrackSync(); });
+            window.addEventListener('hyt:opportunitiesUpdated', function () { setTimeout(function () { window.hytOppTrackSync(); }, 60); });
+        })();
 
         function toggleCourseFavorite(courseId, btn) {
             if (!window.HYT_CATALOG) return;
