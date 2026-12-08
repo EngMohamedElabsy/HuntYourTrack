@@ -540,6 +540,9 @@ function init3DTiltCards() {
             // a card in the hand is being translated by the drag; the tilt must not write over it,
             // or the card stops following the pointer and turns in 3D instead
             if (window.HYT_CARD_DRAGGING || card.classList.contains('is-dragging')) return;
+            // a flipped card is being read, not aimed at: rotating the face the student is reading
+            // also changed the card's box at the moment it turned over (4.1x2.5px at 390)
+            if (card.classList.contains('is-flipped')) return;
             if (!bounds) bounds = card.getBoundingClientRect();
             const mouseX = e.clientX - bounds.left;
             const mouseY = e.clientY - bounds.top;
