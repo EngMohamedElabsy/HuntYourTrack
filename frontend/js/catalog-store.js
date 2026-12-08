@@ -895,6 +895,7 @@
                             <span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>
                             <span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>
                         </div>
+                        <div class="hyt-card-prov">by <span>${escapeHtml(provider)}</span></div>
                         <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
                         <p class="hyt-card-desc">${escapeHtml(desc)}${fullDesc.length > 130 ? '…' : ''}</p>
                         <div class="hyt-card-for"><strong>For:</strong> ${escapeHtml(audienceLabel)}</div>
