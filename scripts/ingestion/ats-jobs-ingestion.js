@@ -300,6 +300,21 @@ function displaySkill(keyword) {
     return SKILL_CASING[String(keyword).toLowerCase()] || keyword;
 }
 
+/*
+ * A tag that names a term this project knows, in the vocabulary's own casing, or nothing.
+ *
+ * A board's tags are not a skill list: Recruitee's carry "Hybrid", a workplace word, and a tag
+ * printed as a chip tells a reader something about the job that is not about skill at all. The
+ * vocabulary is the only list this project has of what a skill is, so a tag outside it is a word the
+ * board chose for something else, and the row falls back to reading the posting's own text.
+ */
+function knownSkill(tag) {
+    const text = String(tag || '').trim().toLowerCase();
+    if (!text) return '';
+    const hit = KEYWORDS.find((keyword) => keyword.toLowerCase() === text);
+    return hit ? displaySkill(hit) : '';
+}
+
 let KEYWORDS = [];
 function loadKeywords() {
     const byTrack = JSON.parse(fs.readFileSync(KEYWORD_FILE, 'utf-8'));
@@ -491,8 +506,9 @@ function makeRow(fields) {
         ? joinSections(fields.descriptionParts)
         : stripHtml(fields.description || '').trim();
     const description = stripped.length >= MIN_DESCRIPTION_CHARS ? stripped : '';
-    const skills = Array.isArray(fields.tags) && fields.tags.length
-        ? fields.tags.filter(Boolean).slice(0, 8).map(displaySkill)
+    const tagSkills = (Array.isArray(fields.tags) ? fields.tags : []).map(knownSkill).filter(Boolean);
+    const skills = tagSkills.length
+        ? [...new Set(tagSkills)].slice(0, 8)
         : skillsFromText(`${fields.title || ''} ${description}`);
     const country = fields.country || countryFromText(fields.location || '');
     return {
@@ -657,6 +673,11 @@ const TO_ROW = {
             location: [job.city, job.country].filter(Boolean).join(', '),
             employment_type: job.employment_type_code || job.employment_type,
             descriptionParts: [job.description, job.requirements, english.description],
+            // Recruitee is the one board that publishes tags, and they are not a skill list: they
+            // carry "Hybrid" and the like. They are handed over here so makeRow can keep only the
+            // ones the vocabulary knows; dropping them on the floor was the other way to be safe,
+            // and it also threw away a real skill when a board tagged one.
+            tags: job.tags,
             salary_range: job.salary && (job.salary.min || job.salary.max)
                 ? `${job.salary.currency || ''} ${job.salary.min || ''} - ${job.salary.max || ''}`.trim()
                 : '',
@@ -1063,6 +1084,7 @@ module.exports = {
     isoDate,
     stripHtml,
     displaySkill,
+    knownSkill,
     categoryLabel,
     loadKeywords,
     buildMeta,

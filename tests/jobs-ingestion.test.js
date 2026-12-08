@@ -171,6 +171,22 @@ test('recruitee: description and requirements both reach the row, once', () => {
     remote: false,
     country_code: 'EG',
   });
+  // a tag is a chip only when it names a term the vocabulary knows
+  const tagged = TO_ROW.recruitee(board, {
+    title: 'Engineer',
+    careers_url: 'https://example.recruitee.com/o/tagged',
+    tags: ['Hybrid'],
+    description: '<p>We use Python and PostgreSQL across a platform that serves millions of requests every day.</p>',
+  });
+  assert.ok(!tagged.skills.includes('Hybrid'), 'a workplace tag is not a skill');
+  assert.ok(tagged.skills.includes('Python'), 'the posting text still supplies the skills');
+  const knownTag = TO_ROW.recruitee(board, {
+    title: 'Engineer',
+    careers_url: 'https://example.recruitee.com/o/known',
+    tags: ['Kubernetes', 'Hybrid'],
+  });
+  assert.deepStrictEqual(knownTag.skills, ['Kubernetes'], 'a known tag survives and an unknown one does not');
+
   assert.match(row.description, /Core Reconciliations/);
   assert.strictEqual(row.description.split('Our success relies on the accuracy of our records.').length - 1, 1);
   assert.strictEqual(row.country, 'Egypt');
