@@ -1456,11 +1456,11 @@
             const totals = rows.reduce((t, r) => ({ total: t.total + r.total, live: t.live + r.live, waiting: t.waiting + r.waiting, revoked: t.revoked + r.revoked }), { total: 0, live: 0, waiting: 0, revoked: 0 });
             const seatWord = rows.length === 1 ? 'seat' : 'seats';
             root.innerHTML = `<div class="hyt-stat-strip">
-                <div><span>Seats posting</span><strong>${rows.length}</strong></div>
-                <div><span>Posts</span><strong>${totals.total}</strong></div>
-                <div><span>Live</span><strong>${totals.live}</strong></div>
-                <div><span>Waiting for review</span><strong>${totals.waiting}</strong></div>
-                <div><span>Revoked</span><strong>${totals.revoked}</strong></div>
+                <div><span>Seats posting</span> <strong>${rows.length} ${seatWord}</strong></div>
+                <div><span>Posts</span> <strong>${totals.total} ${totals.total === 1 ? 'post' : 'posts'}</strong></div>
+                <div><span>Live</span> <strong>${totals.live} live</strong></div>
+                <div><span>Waiting for review</span> <strong>${totals.waiting} waiting</strong></div>
+                <div><span>Revoked</span> <strong>${totals.revoked} revoked</strong></div>
             </div>
             <p class="text-muted" style="margin:.85rem 0 .75rem;font-size:.84rem;">${rows.length} ${seatWord} with at least one post, counted from the posts stored on this device.</p>
             <div class="hyt-table-wrap"><table class="hyt-table">
