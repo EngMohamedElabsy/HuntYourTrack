@@ -321,6 +321,89 @@ if (providerFailures > 0) {
 console.log(`ok providers: every catalogue provider string resolves to a record (${providerNames.size} records, ${compositeMap.size} partnerships)`);
 
 /*
+ * Course link guard.
+ *
+ * On Dec 8 every Coursera enrollment URL was checked once: 4,224 of them, HEAD only, redirects
+ * followed. 46 were 404 and genuinely gone, and 161 redirected to /projects/<slug>, which is how
+ * Coursera marks a Guided Project rather than a course. Both facts are recorded in
+ * database/checks/coursera-linkcheck-2026-12-08.csv, which stays in the repo as the evidence.
+ *
+ * A dead row is a card that 404s, and a Guided Project presented as a course is a false label, so
+ * the catalogue must keep up with the file: no dead URL may come back through a feed, and a row the
+ * file records as a project must say so. The CSV is read here rather than a list copied into this
+ * guard, so the evidence and the check cannot drift apart.
+ */
+let courseFailures = 0;
+const linkCheckFile = 'database/checks/coursera-linkcheck-2026-12-08.csv';
+const linkCheck = (() => {
+  let text;
+  try {
+    text = fs.readFileSync(path.join(root, linkCheckFile), 'utf-8');
+  } catch (err) {
+    courseFailures += 1;
+    console.error(`COURSE-LINKCHECK: ${linkCheckFile} is missing (${err.message}). The evidence for the removals and the project labels must stay in the repo.`);
+    return null;
+  }
+  const lines = text.split(/\r?\n/).filter(Boolean);
+  const header = lines.shift().split(',');
+  const col = (name) => header.indexOf(name);
+  const urlAt = col('enrollment_url'), codeAt = col('http_code'), finalAt = col('final_url');
+  const normUrl = (u) => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
+  const dead = new Set();
+  const projects = new Set();
+  for (const line of lines) {
+    // the url column carries no comma; the title column does, and it is quoted, so split on the
+    // four known leading fields and read the trailing ones from the end
+    const cells = line.match(/^("[^"]*"|[^,]*),("[^"]*"|[^,]*),("[^"]*"|[^,]*),(\d+),/);
+    if (!cells) continue;
+    const url = normUrl(cells[1]);
+    const code = cells[4];
+    if (code === '404') dead.add(url);
+    const tail = line.slice(cells[0].length);
+    if (/\/projects\//.test(tail)) projects.add(url);
+  }
+  return { dead, projects };
+})();
+
+if (linkCheck) {
+  for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json', 'database/nosql/courses-catalog.json']) {
+    const normUrl = (u) => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
+    const rows = rowsOf(file);
+    const dead = rows.filter((row) => linkCheck.dead.has(normUrl(row && row.enrollmentUrl)));
+    if (dead.length) {
+      courseFailures += 1;
+      const sample = dead.slice(0, 2).map((row) => row.id).join(', ');
+      console.error(`COURSE-DEAD ${file}: ${dead.length} row(s) point at a URL the link check recorded as 404 (e.g. ${sample})`);
+    }
+    const unlabelled = rows.filter((row) => linkCheck.projects.has(normUrl(row && row.enrollmentUrl)) && String((row && row.type) || '') !== 'Guided Project');
+    if (unlabelled.length) {
+      courseFailures += 1;
+      const sample = unlabelled.slice(0, 2).map((row) => row.id).join(', ');
+      console.error(`COURSE-TYPE ${file}: ${unlabelled.length} row(s) the link check saw redirect to /projects/ still present themselves as courses (e.g. ${sample})`);
+    }
+    const invented = rows.filter((row) => row && row.type && String(row.type) !== 'Guided Project');
+    if (invented.length) {
+      courseFailures += 1;
+      console.error(`COURSE-TYPE ${file}: ${invented.length} row(s) carry a type this guard cannot source (e.g. "${invented[0].type}")`);
+    }
+  }
+  const typed = rowsOf('frontend/data/courses-catalog.json').filter((row) => row && row.type === 'Guided Project').length;
+  if (counts.guidedProjects !== typed) {
+    courseFailures += 1;
+    console.error(`COURSE-COUNT: counts.json says ${counts.guidedProjects} guided project(s), the catalogue holds ${typed}`);
+  }
+}
+
+if (courseFailures > 0) {
+  console.error('');
+  console.error(`${courseFailures} course link check(s) failed. A card that 404s, or a Guided Project labelled as a`);
+  console.error('course, is a claim the site cannot stand behind. Fix the data before this ships.');
+  process.exit(1);
+}
+
+if (linkCheck) console.log(`ok links: ${linkCheck.dead.size} dead url(s) absent from all three copies, ${linkCheck.projects.size} guided project(s) labelled`);
+
+/*
  * Fabricated-field guard.
  *
  * The ingestion used to mint values the source never stated: a start and end date hashed from the
