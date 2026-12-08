@@ -88,12 +88,12 @@
             <!-- Step 2: Career Goal -->
             <section id="step-2" class="onboarding-step" style="display: none;">
                 <h1 style="font-size: 1.65rem; margin: 0 0 0.5rem;">What is your primary goal right now?</h1>
-                <p style="color: var(--color-muted-foreground); margin: 0;">HuntYourTrack pairs free, verified courses with real internship pipelines.</p>
+                <p style="color: var(--color-muted-foreground); margin: 0;">HuntYourTrack pairs verified courses with real internship pipelines.</p>
 
                 <div class="choice-grid" id="goal-choices">
                     <button type="button" class="choice-card selected" data-value="Free MOOCs & Certificates" onclick="selectGoal(this)">
-                        <strong>Learn for Free (MOOCs)</strong>
-                        <small style="color: var(--color-muted-foreground);">Discover top free courses from Harvard, Stanford &amp; Google</small>
+                        <strong>Learn with MOOCs</strong>
+                        <small style="color: var(--color-muted-foreground);">Discover courses from Harvard, Stanford &amp; Google</small>
                     </button>
                     <button type="button" class="choice-card" data-value="Summer Internships" onclick="selectGoal(this)">
                         <strong>Land an Internship</strong>
@@ -141,7 +141,7 @@
                     <button type="button" class="btn btn-secondary" onclick="goStep(2)">← Back</button>
                     <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
                         <button type="button" class="btn btn-secondary" onclick="finishOnboarding('auth')">Sign In / Create Account</button>
-                        <button type="button" class="btn btn-primary" id="onboarding-finish-btn" onclick="finishOnboarding('explore')">Explore Free Courses &amp; Internships →</button>
+                        <button type="button" class="btn btn-primary" id="onboarding-finish-btn" onclick="finishOnboarding('explore')">Explore Courses &amp; Internships →</button>
                     </div>
                 </div>
             </section>
