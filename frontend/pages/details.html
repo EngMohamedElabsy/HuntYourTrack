@@ -547,11 +547,19 @@
                         });
                     }
                 } catch {}
-                try {
-                    await fetch('/api/v1/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report) });
-                } catch {}
+                const sent = await window.HYT_API.reportContent({
+                    entityType: 'course',
+                    entityId: id,
+                    reason,
+                    details: message
+                });
                 const st = document.getElementById('hyt-report-status');
-                if (st) st.textContent = 'Report submitted! Support thread opened with Admin.';
+                if (st) {
+                    st.textContent = sent.ok
+                        ? 'Report submitted! Support thread opened with Admin.'
+                        : (sent.message || 'The report could not be sent to the server.');
+                    st.style.color = sent.ok ? '#10b981' : '#DC2626';
+                }
                 setTimeout(() => dlg.close(), 700);
             });
         }
