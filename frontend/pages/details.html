@@ -335,7 +335,7 @@
                     ${(() => {
                         // only a captured value may be printed as a price: an empty field says nothing
                         const priceLine = isJob
-                            ? (item.salary || 'Salary not stated')
+                            ? String(item.salary || '').trim()
                             : (isCourse
                                 ? (item.isFree === true ? 'Free to audit' : (item.isFree === false ? 'Paid' : ''))
                                 : (item.stipendEn || item.stipend || ''));
@@ -343,9 +343,9 @@
                             ? `<div style="font-size: 1.35rem; font-weight: 800; color: var(--color-accent); margin-bottom: 0.35rem;">${priceLine}</div>`
                             : '';
                     })()}
-                    <p style="font-size: 0.84rem; color: var(--color-muted-foreground); margin: 0 0 1.15rem;">
+                    ${(isJob ? String(item.salary || '').trim() : true) ? `<p style="font-size: 0.84rem; color: var(--color-muted-foreground); margin: 0 0 1.15rem;">
                         ${isJob ? 'Live posting from ' + provider + "'s own job board" : (isCourse ? 'Course details from ' + (item.platform || provider) : 'Verified opportunity')}
-                    </p>
+                    </p>` : ''}
 
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                         <a href="${actionUrl || '#'}" target="_blank" rel="noopener noreferrer" id="details-primary-cta" class="btn btn-primary" style="text-align: center; padding: 0.8rem 1rem;" onclick="handlePrimaryAction('${type}', '${item.id}')">
