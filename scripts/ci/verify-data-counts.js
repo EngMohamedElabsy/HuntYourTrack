@@ -163,6 +163,12 @@ const DEFAULT_SKILL_SETS = [
   'Data Analysis|Life Sciences|Research',
   'Digital Policy|Compliance|Legal Frameworks',
   'Career Skills|Industry Foundations',
+  // the jobs board's rotating template, which ended every posting's skill list the same way
+  'Python|GCP|Terraform|Linux|REST APIs|UX Design|UI Design|R',
+  'LLMs|Rust|RAG|UI Design|R',
+  'Excel|RAG|UI Design|R',
+  'Node.js|Excel|Kotlin|UX Design|UI Design|R',
+  'LLMs|Git|Prompt Engineering|UI Design|R',
 ].map((s) => s.toLowerCase());
 
 for (const file of ['frontend/data/courses-catalog.json', 'database/nosql/courses-catalog.json', 'frontend/data/opportunities.json', 'database/nosql/opportunities.json', 'frontend/data/jobs-live.json']) {
