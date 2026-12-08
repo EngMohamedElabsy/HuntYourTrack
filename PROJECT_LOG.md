@@ -123,6 +123,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US95 | Every opportunity filter option is built from the rows it filters, so Type, Discipline and Region each return what their counts promise, the 5 training records have a home and a card says Training | `feat/us95-opportunity-filters` | 2026-12-08 15:14 |
 | US96 | The provider band is one flex track moved by a single transform at a constant 30 px/s, its gap read from the widest mark, its loop seamless and its marks reserved and preloaded | `feat/us96-provider-strip` | 2026-12-08 15:20 |
 | US97 | The home course and internship rows are one horizontal track each: one card in view on a phone, three on a laptop, arrows at both ends that disable themselves, and a See all control to the right page | `feat/us97-home-rows` | 2026-12-08 15:25 |
+| US98 | The provider band is two rows travelling in opposite directions at one constant speed, the marks split across them, each loop seamless and both slowed rather than frozen under reduced motion | `feat/us98-strip-two-rows` | 2026-12-08 15:30 |
 
 ## How it is served
 
