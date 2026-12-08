@@ -1,0 +1,237 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * Writes frontend/data from the database.
+ *
+ * The site is static: GitHub Pages has no server, so a page cannot query MySQL at
+ * request time. That is why the JSON files exist. It is not a reason for them to be
+ * the place the data lives. This script is the only thing that writes them:
+ *
+ *   npm run data:export     write the files
+ *   npm run data:check      compare, exit 1 if a file on disk is not what the
+ *                           database would produce (CI runs this after migrate+seed)
+ *
+ * The builders live in backend/lib/dataset-files.js, the same ones
+ * /api/v1/data/<file> serves, so the files and the API cannot drift apart.
+ *
+ * Files that are not written here are listed in NOT_EXPORTED with the reason. They
+ * are authored content, geometry, or the harvest's own bookkeeping documents, and
+ * none of them has a table behind it.
+ */
+const fs = require('fs');
+const path = require('path');
+const env = require('../../backend/config/env');
+const files = require('../../backend/lib/dataset-files');
+const { pool } = require('../../backend/db/mysql');
+const mongo = require('../../backend/db/mongo');
+
+const OUT_DIR = env.dataDir;
+const SHARDS_DIR = path.join(OUT_DIR, 'descriptions');
+
+/**
+ * Each file keeps the shape it already ships in, because the export's job is to
+ * replace the writer without changing the artefact: two files are compact (a page
+ * fetches them and parses them), two are one-space indented, the rest are two-space
+ * indented. Anything else would be a 29 MB formatting diff hiding the real one.
+ */
+const pretty = (value) => `${JSON.stringify(value, null, 2)}\n`;          // the catalogue and the files beside it
+const prettyOne = (value) => `${JSON.stringify(value, null, 1)}\n`;       // counts.json
+const prettyOneNoNewline = (value) => JSON.stringify(value, null, 1);      // provider-logos.json
+const compactJs = (value) => JSON.stringify(value);                        // skill-courses, tracks-hierarchy
+/** the description shards are written compact: a page fetches one and reads all of it */
+const compact = (value) => JSON.stringify(value);
+// 26 of the 256 shards were rewritten pretty by a later cleanup script; the export
+// writes every shard compact, which is what the other 230 already are
+/**
+ * courses-arabic.json was written by a Python harvest (json.dumps with its default
+ * ", " and ": " separators, ensure_ascii=False). It is still one array of records,
+ * and it is still written the same way, so the file does not churn.
+ */
+function pythonJson(value) {
+  if (value === null || value === undefined) return 'null';
+  if (typeof value === 'boolean') return value ? 'true' : 'false';
+  if (typeof value === 'number') return JSON.stringify(value);
+  if (typeof value === 'string') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(pythonJson).join(', ')}]`;
+  return `{${Object.entries(value).map(([k, v]) => `${JSON.stringify(k)}: ${pythonJson(v)}`).join(', ')}}`;
+}
+
+const FILES = [
+  { name: 'courses-catalog.json', build: files.buildCourses, write: pretty },
+  // compact on purpose: this file exists to be small enough that the first card does
+  // not wait for the catalogue
+  { name: 'card-index.json', build: files.buildCardIndex, write: compactJs },
+  { name: 'providers.json', build: files.buildProviders, write: pretty },
+  { name: 'providers-first.json', build: files.buildProvidersFirst, write: pretty },
+  { name: 'provider-courses.json', build: files.buildProviderCourses, write: pretty },
+  { name: 'opportunities.json', build: files.buildOpportunities, write: pretty },
+  { name: 'jobs-live.json', build: files.buildJobs, write: pretty },
+  { name: 'courses-arabic.json', build: files.buildArabicCourses, write: pythonJson },
+  { name: 'counts.json', build: files.buildCounts, write: prettyOne },
+  // the 80-skill list was imported once (015_skill_index.sql) and is now written from
+  // the database like the rest
+  { name: 'skill-courses.json', build: files.buildSkillCourses, write: compactJs },
+  { name: 'country-courses.json', build: files.buildCountryCourses, write: pretty },
+  { name: 'tracks-hierarchy.json', build: files.buildTracksHierarchy, write: compactJs },
+  { name: 'provider-logos.json', build: files.buildProviderLogos, write: prettyOneNoNewline },
+];
+
+/**
+ * Not written from the database, and why. Every one of these is either authored
+ * content that no table holds or a document about the harvest itself.
+ */
+const NOT_EXPORTED = {
+  // the shipped file holds 80 skills and the catalogue holds 26: the 80 were written
+  // by a list that is not in the database yet, so the file is still the only record
+  // of it (saved at database/registry/skill-list.json). Exporting here would replace
+  // 80 skills with 26 and lose the list, so it waits for the import.
+  'world-countries-110m.json': 'authored geometry: the world outline the globe draws',
+  'earth-landmask.json': 'authored geometry: the land mask behind the earth pins',
+  'earth-pins.json': 'authored content: the map pins on the landing page',
+  'strip-marks.json': 'authored content: the marks on the home page strip',
+  'constellation.json': 'authored content: the constellation graphic on the landing page',
+  'track-ladders.json': 'authored content: the career ladder copy the roadmap page shows',
+  'providers-registry.json': 'the harvest registry, larger than the provider directory and not served as data',
+  'provider-coverage.json': 'the coverage reference document the connector inventory is built from',
+  'provider-identity.json': 'the harvest identity map (aliases and canonical names)',
+  'provider-logo-order.json': 'the logo strip order, an editorial choice rather than a fact',
+  'provider-connectors.json': 'the connector inventory, rebuilt by scripts/admin/build-provider-connectors.js',
+  'provider-connectors.csv': 'the same inventory as a CSV for the admin spreadsheet',
+  'manual-postings.json': 'the manual posting queue an admin edits by hand (employer_postings is the table, and it is written by the admin tool)',
+  'jobs-demo.json': 'a demo fixture for the jobs page',
+  'company-logos.json': 'a build artefact of the logo pipeline',
+  'covers-manifest.json': 'a build artefact of the cover pipeline',
+  'sync-diff.json': 'the output of the sync comparison, not data',
+};
+
+async function buildAll() {
+  const out = new Map();
+  for (const file of FILES) {
+    // the list of what is written and the list of what is not must never overlap:
+    // a file that is the only record of something must not be one edit away from
+    // being overwritten, so a contradiction here is a build failure, not a skip
+    if (Object.prototype.hasOwnProperty.call(NOT_EXPORTED, file.name)) {
+      throw new Error(`[data:export] ${file.name} is both exported and listed as not exported; fix the list before building`);
+    }
+    // eslint-disable-next-line no-await-in-loop
+    const value = await file.build();
+    out.set(file.name, file.write(value));
+  }
+  const shards = await files.buildCourseDescriptionShards();
+  out.set('descriptions', new Map([...shards].map(([name, entries]) => [`${name}.json`, compact(entries)])));
+  return out;
+}
+
+function readIfPresent(file) {
+  try {
+    return fs.readFileSync(file, 'utf8');
+  } catch (err) {
+    return null;
+  }
+}
+
+/** where two JSON documents first differ, in terms a person can act on */
+function explain(expected, actual) {
+  if (expected === actual) return null;
+  let want;
+  let have;
+  try {
+    want = JSON.parse(expected);
+    have = JSON.parse(actual);
+  } catch (err) {
+    return `not valid JSON on disk (${err.message})`;
+  }
+  const lines = [];
+  if (Array.isArray(want) && Array.isArray(have)) {
+    if (want.length !== have.length) lines.push(`rows: database ${want.length}, file ${have.length}`);
+    const limit = Math.min(want.length, have.length);
+    for (let i = 0; i < limit; i += 1) {
+      if (JSON.stringify(want[i]) === JSON.stringify(have[i])) continue;
+      const keys = new Set([...Object.keys(want[i] || {}), ...Object.keys(have[i] || {})]);
+      const differing = [...keys].filter((k) => JSON.stringify(want[i] && want[i][k]) !== JSON.stringify(have[i] && have[i][k]));
+      lines.push(`row ${i}: ${differing.slice(0, 6).join(', ')}${differing.length > 6 ? ', ...' : ''}`);
+      break;
+    }
+  } else if (want && have && typeof want === 'object' && typeof have === 'object') {
+    const keys = new Set([...Object.keys(want), ...Object.keys(have)]);
+    const differing = [...keys].filter((k) => JSON.stringify(want[k]) !== JSON.stringify(have[k]));
+    lines.push(`keys: ${differing.slice(0, 8).join(', ')}${differing.length > 8 ? ', ...' : ''}`);
+  } else {
+    lines.push('the document shape itself differs');
+  }
+  return lines.join('; ');
+}
+
+async function main() {
+  const check = process.argv.includes('--check');
+  // the document store is part of the database: the jobs meta block, the provider
+  // listing order and the two taxonomies are documents, not tables
+  await mongo.connect();
+  const only = process.argv.find((a) => a.startsWith('--file='));
+  const built = await buildAll();
+
+  let failures = 0;
+  for (const [name, text] of built) {
+    // nothing is written that the allow-list did not name
+    if (Object.prototype.hasOwnProperty.call(NOT_EXPORTED, name)) {
+      throw new Error(`[data:export] refusing to write ${name}: it is listed as not exported`);
+    }
+    if (only && name !== only.slice('--file='.length) && !(name === 'descriptions' && only.includes('descriptions'))) continue;
+    if (name === 'descriptions') {
+      fs.mkdirSync(SHARDS_DIR, { recursive: true });
+      const existing = fs.existsSync(SHARDS_DIR) ? fs.readdirSync(SHARDS_DIR).filter((f) => f.endsWith('.json')) : [];
+      for (const file of existing) {
+        if (text.has(file)) continue;
+        failures += check ? 1 : 0;
+        if (check) console.error(`DRIFT descriptions/${file}: the database has no shard for it`);
+        else fs.unlinkSync(path.join(SHARDS_DIR, file));
+      }
+      let written = 0;
+      for (const [file, body] of text) {
+        const target = path.join(SHARDS_DIR, file);
+        const current = readIfPresent(target);
+        if (current === body) continue;
+        if (check) {
+          failures += 1;
+          console.error(`DRIFT descriptions/${file}: ${explain(body, current || '')}`);
+        } else {
+          fs.writeFileSync(target, body);
+          written += 1;
+        }
+      }
+      if (!check) console.log(`descriptions: ${text.size} shard(s), ${written} rewritten`);
+      continue;
+    }
+    const target = path.join(OUT_DIR, name);
+    const current = readIfPresent(target);
+    if (current === text) {
+      if (!check) console.log(`ok ${name} (unchanged)`);
+      continue;
+    }
+    if (check) {
+      failures += 1;
+      console.error(`DRIFT ${name}: ${explain(text, current || '')}`);
+    } else {
+      fs.writeFileSync(target, text);
+      console.log(`wrote ${name} (${Buffer.byteLength(text)} bytes)`);
+    }
+  }
+
+  if (!check) {
+    console.log(`\n${Object.keys(NOT_EXPORTED).length} file(s) are not written from the database:`);
+    for (const [name, reason] of Object.entries(NOT_EXPORTED)) console.log(`  ${name}: ${reason}`);
+  }
+  await pool.end();
+  await mongo.close();
+  if (failures) {
+    console.error(`\n${failures} file(s) differ from what the database holds. Run: npm run data:export`);
+    process.exit(1);
+  }
+  if (check) console.log('frontend/data matches the database');
+}
+
+main().catch(async (err) => {
+  console.error('[data:export] failed:', err.message);
+  try { await pool.end(); await mongo.close(); } catch (e) { /* closing twice is fine */ }
+  process.exit(1);
+});
