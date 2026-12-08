@@ -60,14 +60,75 @@ const CATALOGUE_COPIES = [
   'database/registry/courses-catalog.json',
 ];
 const idsOf = (rows) => new Set(rows.map((row) => row && row.id).filter(Boolean));
+// The two copies deliberately differ in one field: frontend/data carries a 300 character excerpt
+// because the card never shows more, and the registry carries the full text. Everything else has
+// to match, so the comparison drops description and keeps the rest.
+const byId = (rows) => new Map(rows.filter((row) => row && row.id).map((row) => {
+  const body = Object.assign({}, row);
+  delete body.description;
+  return [row.id, JSON.stringify(body)];
+}));
 const frontendIds = idsOf(rowsOf(CATALOGUE_COPIES[0]));
+const frontendRows = byId(rowsOf(CATALOGUE_COPIES[0]));
 for (const file of CATALOGUE_COPIES.slice(1)) {
-  const ids = idsOf(rowsOf(file));
+  const rows = rowsOf(file);
+  const ids = idsOf(rows);
   const missing = [...frontendIds].filter((id) => !ids.has(id));
   const extra = [...ids].filter((id) => !frontendIds.has(id));
-  if (missing.length === 0 && extra.length === 0) continue;
+  const differing = [...byId(rows).entries()].filter(([id, body]) => frontendRows.has(id) && frontendRows.get(id) !== body).map(([id]) => id);
+  if (missing.length === 0 && extra.length === 0 && differing.length === 0) continue;
   failures += 1;
-  console.error(`COPY-DRIFT ${file}: ${missing.length} course(s) missing that frontend/data holds, ${extra.length} it does not (e.g. ${missing[0] || extra[0] || ''})`);
+  console.error(`COPY-DRIFT ${file}: ${missing.length} course(s) missing that frontend/data holds, ${extra.length} it does not, ${differing.length} that differ in content (e.g. ${missing[0] || extra[0] || differing[0] || ''})`);
+}
+
+/*
+ * Descriptions ship twice: frontend/data holds a 300 character excerpt because the card never shows
+ * more, and the full text lives in frontend/data/descriptions/<shard>.json, keyed by a hash of the
+ * course id so a detail page fetches one small file instead of the whole catalogue. An excerpt that
+ * ends in an ellipsis must have its full text in the shard that page will ask for, or a visitor
+ * reads a sentence that stops mid-thought.
+ */
+function shardOf(id) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < id.length; i += 1) {
+    h ^= id.charCodeAt(i) & 0xffff;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return ('0' + (h % 256).toString(16)).slice(-2);
+}
+const SHARD_CACHE = new Map();
+function shardFor(name) {
+  if (!SHARD_CACHE.has(name)) {
+    let doc = null;
+    try {
+      doc = JSON.parse(fs.readFileSync(path.join(root, 'frontend', 'data', 'descriptions', name + '.json'), 'utf-8'));
+    } catch (err) {
+      doc = null;
+    }
+    SHARD_CACHE.set(name, doc);
+  }
+  return SHARD_CACHE.get(name);
+}
+let shardMissing = 0;
+let shardMismatch = 0;
+for (const row of rowsOf('frontend/data/courses-catalog.json')) {
+  if (!row || typeof row.description !== 'string' || !row.description.endsWith('\u2026')) continue;
+  const shard = shardFor(shardOf(row.id));
+  const full = shard && shard[row.id];
+  if (!full) {
+    shardMissing += 1;
+    if (shardMissing <= 3) console.error(`SHARD-MISSING ${row.id}: ${shardOf(row.id)}.json holds no full text for it`);
+    continue;
+  }
+  const head = row.description.slice(0, -1).trim().slice(0, 60);
+  if (!full.startsWith(head)) {
+    shardMismatch += 1;
+    if (shardMismatch <= 3) console.error(`SHARD-MISMATCH ${row.id}: the shard text does not continue its excerpt`);
+  }
+}
+if (shardMissing || shardMismatch) {
+  failures += 1;
+  console.error(`SHARDS: ${shardMissing} excerpt(s) with no full text in their shard, ${shardMismatch} whose shard text does not continue the excerpt.`);
 }
 
 if (failures > 0) {
