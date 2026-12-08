@@ -827,6 +827,9 @@
             text = next;
         }
         text = text.replace(/<[^>]*>/g, ' ');
+        // a few source rows carry a broken tag with no closing bracket ("<strong&gt"), which the
+        // rule above cannot match; nothing that starts with a tag name survives as words
+        text = text.replace(/<\/?[a-z][a-z0-9]*[^\s>]*/gi, ' ');
         return text.replace(/\s+/g, ' ').trim();
     }
 
