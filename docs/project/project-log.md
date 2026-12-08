@@ -317,3 +317,4 @@ stored escaped HTML in `desc`, so a stored title prints as a title.
 - The language switch, and the 303 Arabic records that have no image on their own page.
 | US201 | the dashboard card rows move sideways on a phone instead of stacking one per screen, with the next card peeking past the right edge and the row snapping to a card start | `fix/dashboard-card-rows` | 2026-12-08 22:36 |
 | US202 | a phone card turns over onto a readable back face: the rule that hid the back below 700px is gone, the title keeps three lines there, the blocks no longer shrink inside the centred column, the chips step aside and a long back panel scrolls | `fix/phone-back-face` | 2026-12-08 22:40 |
+| US203 | a course completion is decided on the server from the submitted answers for the account that earned it, and the verification row lands against `app_users` instead of the legacy `users` table | `feat/course-completion-server` | 2026-12-08 22:46 |
