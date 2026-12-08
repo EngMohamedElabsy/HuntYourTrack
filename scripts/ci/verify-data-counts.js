@@ -60,18 +60,46 @@ const CATALOGUE_COPIES = [
   'database/registry/courses-catalog.json',
 ];
 const idsOf = (rows) => new Set(rows.map((row) => row && row.id).filter(Boolean));
-// The two copies deliberately differ in one field: frontend/data carries a 300 character excerpt
-// because the card never shows more, and the registry carries the full text. Everything else has
-// to match, so the comparison drops description and keeps the rest.
+/*
+ * The shipped copy is the registry copy with two documents applied to it, and the comparison has
+ * to read them or it reports the corrections themselves as drift:
+ *
+ *   course-corrections.json  five rows whose facts a page check corrected, and two rows that are
+ *                            not courses at all. The registry keeps all seven, because it is the
+ *                            harvest's own record and nothing is deleted from it.
+ *   descriptionSource        a field only the shipped copy carries: how the excerpt was measured.
+ *                            The harvest has nothing to say about it, and neither has description,
+ *                            which is an excerpt here and the full text there.
+ *
+ * A correction overwrites only fields the registry row already has, so a note kept for a person
+ * reading the file (the evidence line, the removal reason) can never reach the comparison.
+ */
+const correctionsDoc = readJson('database/registry/course-corrections.json');
+const CORRECTIONS = new Map(((correctionsDoc && correctionsDoc.corrections) || []).map((row) => [String(row.id), row]));
+const REMOVED = new Set(((correctionsDoc && correctionsDoc.removed) || []).map((row) => String(row.id)));
+const SHIPPED_ONLY = ['description', 'descriptionSource'];
+const applyCorrections = (rows) => rows
+  .filter((row) => row && !REMOVED.has(String(row.id)))
+  .map((row) => {
+    const fix = CORRECTIONS.get(String(row.id));
+    if (!fix) return row;
+    const out = Object.assign({}, row);
+    for (const [field, value] of Object.entries(fix)) {
+      if (field in out) out[field] = value;
+    }
+    return out;
+  });
+// Everything else has to match, so the comparison drops the fields the two copies carry for
+// different reasons and keeps the rest.
 const byId = (rows) => new Map(rows.filter((row) => row && row.id).map((row) => {
   const body = Object.assign({}, row);
-  delete body.description;
+  for (const field of SHIPPED_ONLY) delete body[field];
   return [row.id, JSON.stringify(body)];
 }));
 const frontendIds = idsOf(rowsOf(CATALOGUE_COPIES[0]));
 const frontendRows = byId(rowsOf(CATALOGUE_COPIES[0]));
 for (const file of CATALOGUE_COPIES.slice(1)) {
-  const rows = rowsOf(file);
+  const rows = applyCorrections(rowsOf(file));
   const ids = idsOf(rows);
   const missing = [...frontendIds].filter((id) => !ids.has(id));
   const extra = [...ids].filter((id) => !frontendIds.has(id));

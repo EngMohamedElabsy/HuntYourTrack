@@ -58,9 +58,6 @@ function pythonJson(value) {
 
 const FILES = [
   { name: 'courses-catalog.json', build: files.buildCourses, write: pretty },
-  // compact on purpose: this file exists to be small enough that the first card does
-  // not wait for the catalogue
-  { name: 'card-index.json', build: files.buildCardIndex, write: compactJs },
   { name: 'providers.json', build: files.buildProviders, write: pretty },
   { name: 'providers-first.json', build: files.buildProvidersFirst, write: pretty },
   { name: 'provider-courses.json', build: files.buildProviderCourses, write: pretty },
@@ -81,10 +78,10 @@ const FILES = [
  * content that no table holds or a document about the harvest itself.
  */
 const NOT_EXPORTED = {
-  // the shipped file holds 80 skills and the catalogue holds 26: the 80 were written
-  // by a list that is not in the database yet, so the file is still the only record
-  // of it (saved at database/registry/skill-list.json). Exporting here would replace
-  // 80 skills with 26 and lose the list, so it waits for the import.
+  // Built from the database (backend/lib/dataset-files.js buildCardIndex) but not written yet:
+  // no page loads it, and a 5.3 MB artefact nothing reads is not a shipped file. It joins this
+  // list the moment a page reads it, in the same patch, so the check and the file arrive together.
+  'card-index.json': 'built from the database, but nothing reads it yet: it ships in the patch that makes a page load it',
   'world-countries-110m.json': 'authored geometry: the world outline the globe draws',
   'earth-landmask.json': 'authored geometry: the land mask behind the earth pins',
   'earth-pins.json': 'authored content: the map pins on the landing page',
@@ -103,6 +100,77 @@ const NOT_EXPORTED = {
   'covers-manifest.json': 'a build artefact of the cover pipeline',
   'sync-diff.json': 'the output of the sync comparison, not data',
 };
+
+/**
+ * The floor every shipped file has to clear before it may be compared or written.
+ *
+ * The numbers are what the database held on 2026-12-08, measured after the seed this export was
+ * verified against: 10,241 courses, 5,304 providers, 10,180 provider listing entries, 80 skills,
+ * 256 description shards, 2,536 tracks, 2,017 logos.
+ *
+ * A floor is not a target. It exists because an empty database compares equal to a file that is
+ * empty for the same reason, which is how a comparison can pass while a page ships blank. When
+ * rows are legitimately removed, lower the number in the same commit that removes them and say
+ * why in the message. A file in FILES with no floor here is itself a failure.
+ */
+const FLOORS = [
+  { name: 'courses-catalog.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 10241 },
+  { name: 'providers.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 5304 },
+  { name: 'providers-first.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 24 },
+  { name: 'provider-courses.json', rows: (v) => Object.values(v || {}).reduce((n, x) => n + (Array.isArray(x) ? x.length : 0), 0), floor: 10180 },
+  { name: 'opportunities.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 309 },
+  { name: 'jobs-live.json', rows: (v) => (v && Array.isArray(v.jobs) ? v.jobs.length : 0), floor: 512 },
+  { name: 'courses-arabic.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 1757 },
+  { name: 'counts.json', rows: (v) => Number((v && v.courses) || 0), floor: 10241 },
+  { name: 'skill-courses.json', rows: (v) => Object.keys((v && v.skills) || {}).length, floor: 80 },
+  { name: 'country-courses.json', rows: (v) => Object.keys(v || {}).length, floor: 137 },
+  { name: 'tracks-hierarchy.json', rows: (v) => (v && Array.isArray(v.trackTitles) ? v.trackTitles.length : 0), floor: 2536 },
+  { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 2017 },
+];
+
+/** the description shards are the one output that is a directory, so they are counted both ways */
+const DESCRIPTIONS_FLOOR = { shards: 256, entries: 10241 };
+
+/** every reason the database is too thin to be compared against the files, one line each */
+function floorFailures(built, names) {
+  const covered = new Set(FLOORS.map((entry) => entry.name));
+  const out = [];
+  for (const name of names || FILES.map((file) => file.name)) {
+    if (!covered.has(name)) out.push(`${name}: no floor recorded, so an empty database could pass as matching an empty file`);
+  }
+  for (const entry of FLOORS) {
+    const text = built.get(entry.name);
+    if (text === undefined) {
+      out.push(`${entry.name}: the database produced nothing for it`);
+      continue;
+    }
+    let value;
+    try {
+      value = JSON.parse(text);
+    } catch (err) {
+      out.push(`${entry.name}: the database produced invalid JSON (${err.message})`);
+      continue;
+    }
+    const rows = entry.rows(value);
+    if (!(rows >= entry.floor)) out.push(`${entry.name}: the database holds ${rows} row(s), below the floor of ${entry.floor}`);
+  }
+  const shards = built.get('descriptions');
+  if (!(shards instanceof Map)) {
+    out.push('descriptions: the database produced no shards');
+  } else {
+    let entries = 0;
+    for (const body of shards.values()) {
+      try {
+        entries += JSON.parse(body).length;
+      } catch (err) {
+        entries += 0;
+      }
+    }
+    if (shards.size < DESCRIPTIONS_FLOOR.shards) out.push(`descriptions: ${shards.size} shard(s), below the floor of ${DESCRIPTIONS_FLOOR.shards}`);
+    if (entries < DESCRIPTIONS_FLOOR.entries) out.push(`descriptions: ${entries} entry(ies) across the shards, below the floor of ${DESCRIPTIONS_FLOOR.entries}`);
+  }
+  return out;
+}
 
 async function buildAll() {
   const out = new Map();
@@ -170,6 +238,17 @@ async function main() {
   const only = process.argv.find((a) => a.startsWith('--file='));
   const built = await buildAll();
 
+  // The floor comes first: an empty or collapsed database must fail here, not compare equal to a
+  // file that is empty for the same reason. Nothing is written when a floor is missed.
+  const below = floorFailures(built);
+  if (below.length) {
+    for (const line of below) console.error(`FLOOR ${line}`);
+    console.error(`\n${below.length} shipped output(s) are below the row count they must hold; nothing was written.`);
+    await pool.end();
+    await mongo.close();
+    process.exit(1);
+  }
+
   let failures = 0;
   for (const [name, text] of built) {
     // nothing is written that the allow-list did not name
@@ -230,8 +309,12 @@ async function main() {
   if (check) console.log('frontend/data matches the database');
 }
 
-main().catch(async (err) => {
-  console.error('[data:export] failed:', err.message);
-  try { await pool.end(); await mongo.close(); } catch (e) { /* closing twice is fine */ }
-  process.exit(1);
-});
+module.exports = { FLOORS, DESCRIPTIONS_FLOOR, floorFailures, EXPORTED_FILES: FILES.map((file) => file.name) };
+
+if (require.main === module) {
+  main().catch(async (err) => {
+    console.error('[data:export] failed:', err.message);
+    try { await pool.end(); await mongo.close(); } catch (e) { /* closing twice is fine */ }
+    process.exit(1);
+  });
+}

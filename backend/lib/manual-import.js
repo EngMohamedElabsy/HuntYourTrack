@@ -175,15 +175,20 @@ async function mapLimit(items, limit, worker) {
  */
 function knownProviders(root) {
     const names = new Set();
+    // The registry is what keeps a row from inventing a provider per line. Without it every row is
+    // either refused as unknown or lands under a near-duplicate name, so its absence fails here.
+    const file = path.join(root, 'frontend', 'data', 'providers.json');
+    let registry;
     try {
-        const registry = JSON.parse(fs.readFileSync(path.join(root, 'frontend', 'data', 'providers.json'), 'utf-8'));
-        const rows = Array.isArray(registry) ? registry : (registry.providers || []);
-        for (const row of rows) {
-            const name = String((row && row.name) || '').trim().toLowerCase();
-            if (name) names.add(name);
-        }
+        registry = JSON.parse(fs.readFileSync(file, 'utf-8'));
     } catch (err) {
-        /* no registry in this checkout: only manual providers count */
+        const why = err.code === 'ENOENT' ? 'the provider registry is not there' : `the provider registry could not be read (${err.code || err.message})`;
+        throw new Error(`[manual-import] ${why}: ${file}`);
+    }
+    const rows = Array.isArray(registry) ? registry : (registry.providers || []);
+    for (const row of rows) {
+        const name = String((row && row.name) || '').trim().toLowerCase();
+        if (name) names.add(name);
     }
     try {
         const doc = manual.readDoc(root);
