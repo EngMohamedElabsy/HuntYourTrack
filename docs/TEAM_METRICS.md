@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-08 11:53:11 UTC`
+**Generated At:** `2026-12-08 11:56:42 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -29,6 +29,7 @@ Sprint Completion Velocity: [█████████████████
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#232** | US91: The provider row stays one row | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#230** | US90: Fresh assets on every deploy | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#192** | US-73: Sprint 14 — Clean Galaxy Drill-Down, Executive Admin/Users UI, Liquid Glass Dock Settings, Pagination/Sorting & Card Polish | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#190** | US-72: Sprint 13 — True Obsidian Galaxy, Unified Catalog+Providers & K8s Health, Executive Dashboard, Follow System & Notifications | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -42,7 +43,6 @@ Sprint Completion Velocity: [█████████████████
 | **#178** | US-61: CI Dependency Fix & Deep Algorithm / Security Audit | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#173** | US-65: Sprint 9 — End-to-End Workspace HCI Architecture, Floating Icon Dock, Persistent Settings & Catalog Expansion | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#170** | US-63: Sprint 8 — Home Internships Fix, Full-Results Search, Strict Dedup & Egypt Ecosystem | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#168** | US-62: Sprint 7 — UX/UI Polish, Directional 3D Cards, Word-Boundary Search & Real Internship Expansion | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
