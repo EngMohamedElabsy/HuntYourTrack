@@ -770,7 +770,7 @@ const VERIFIED_INTERNSHIP_SOURCES = [
         type: 'training',
         desc: 'Free certified Egyptian national training in 5G Telecom, Embedded Systems, Cybersecurity, Cloud, and Digital Design with industry stipends.',
         deadline: '2027-06-15',
-        applyUrl: 'https://www.nti.sci.eg/',
+        applyUrl: 'https://www.nti.sci.eg/summertraining/',
         localFallbackThumbnail: 'assets/logos/nti logo.jpg',
     },
     {
