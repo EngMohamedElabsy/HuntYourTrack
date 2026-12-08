@@ -95,12 +95,44 @@
   }
   window.HYT_JOBS_TOGGLE_SAVE = toggleSave;
 
+  /* A job card answers the same questions as a course card, so it flips the same way:
+     the front says what it is, the back carries the facts, the work and the skills. */
+  function jobBack(j) {
+    var facts = [
+      ['Type', titleCase(j.employment_type)],
+      ['Workplace', workplaceOf(j)],
+      ['Salary', j.salary_range || 'Not stated'],
+      ['Posted', j.posted_date ? postedOf(j) : 'Not stated'],
+      ['Location', j.location || 'Not stated'],
+      ['Country', countryOf(j)]
+    ].filter(function (f) { return f[1]; });
+    var factHtml = facts.map(function (f) {
+      return '<span class="hyt-back-fact"><em>' + esc(f[0]) + '</em><b>' + esc(f[1]) + '</b></span>';
+    }).join('');
+    var lines = String(cleanDesc(j.description) || '').split(/(?<=[.!?])\s+/).filter(function (x) { return x.trim().length > 12; }).slice(0, 3);
+    var skills = (j.skills || []).slice(0, 6).map(function (x) { return '<span class="hyt-job-chip">' + esc(x) + '</span>'; }).join('');
+    return '<div class="hyt-job-face hyt-job-face--back">'
+      + '<div class="hyt-job-back-head"><span class="hyt-job-co"><strong>' + esc(j.company) + '</strong></span>'
+      + '<button type="button" class="hyt-flip-trigger" title="Flip back" aria-label="Flip back" onclick="window.HYT_JOB_FLIP(this)">'
+      + '<span class="hyt-flip-label">Back</span>'
+      + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg></button></div>'
+      + '<h3 class="hyt-job-title">' + esc(j.title) + '</h3>'
+      + '<div class="hyt-back-facts">' + factHtml + '</div>'
+      + (lines.length ? '<div class="hyt-back-block"><strong>What you would do</strong><ul class="hyt-back-bullets">'
+          + lines.map(function (l) { return '<li>' + esc(l.trim()) + '</li>'; }).join('') + '</ul></div>' : '')
+      + (skills ? '<div class="hyt-back-block"><strong>Skills on this posting</strong><span class="hyt-back-chips">' + skills + '</span></div>' : '')
+      + '<div class="hyt-job-actions">'
+      + '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer">Apply on ' + esc(j.company) + ' ↗</a>'
+      + '<a class="hyt-icon-sq-btn hyt-job-details" title="View details" aria-label="View details" href="details.html?type=job&id=' + esc(j.__jid || '') + '">'
+      + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></a>'
+      + '</div></div>';
+  }
+
   function card(j) {
     var skills = (j.skills || []).slice(0, 4).map(function (s) { return '<span class="hyt-job-chip">' + esc(s) + '</span>'; }).join('');
     var jid = String(j.__jid || '');
     var isSaved = savedJobs().has(jid);
-    return '<article class="hyt-job-card is-live">'
-      + '<div class="hyt-job-card-body">'
+    var front = '<div class="hyt-job-face hyt-job-face--front"><div class="hyt-job-card-body">'
       + '<div class="hyt-job-head">' + markOf(j, monogramOf(j))
       + '<div class="hyt-job-head-text"><span class="hyt-job-field">' + esc(countryOf(j)) + '</span><span class="hyt-job-live-tag">Live posting</span></div></div>'
       + '<h3 class="hyt-job-title"><a href="details.html?type=job&id=' + esc(j.__jid || '') + '">' + esc(j.title) + '</a></h3>'
@@ -120,8 +152,22 @@
       + '<button type="button" class="hyt-icon-sq-btn hyt-job-save' + (isSaved ? ' is-active' : '') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this, \'' + esc(jid) + '\')">'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></button>'
       + '</div>'
-      + '</div></article>';
+      + '<div class="hyt-job-flip-row"><button type="button" class="hyt-flip-trigger" title="Flip the card for the details" aria-label="Flip the card for the details" onclick="window.HYT_JOB_FLIP(this)">'
+      + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>'
+      + '<span class="hyt-flip-label">Details</span></button></div>'
+      + '</div></div>';
+    return '<article class="hyt-job-card is-live hyt-job-flip" data-jid="' + esc(jid) + '">'
+      + '<div class="hyt-job-flip-inner">' + front + jobBack(j) + '</div></article>';
   }
+
+  window.HYT_JOB_FLIP = function (btn) {
+    var card = btn && btn.closest ? btn.closest('.hyt-job-card') : null;
+    if (!card) return;
+    card.classList.toggle('is-flipped');
+    var back = card.querySelector('.hyt-job-face--back');
+    var front = card.querySelector('.hyt-job-face--front');
+    if (back && front) { back.inert = !card.classList.contains('is-flipped'); front.inert = card.classList.contains('is-flipped'); }
+  };
 
   function filters() {
     var q = (els.q.value || '').trim().toLowerCase();
