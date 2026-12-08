@@ -1282,6 +1282,51 @@
     function fitAllBackPanels() {
         document.querySelectorAll('.hyt-3d-card').forEach(fitBackPanel);
     }
+
+    /* Every card in a row takes the tallest back in that row, so a row stays level, the back has
+       room for what it carries, and turning a card over does not change its box. Rows are found by
+       the cards' own tops rather than by trusting a grid's row model, because the same markup is
+       used as a grid on one page and a peeking rail on another. */
+    function sizeCardsToBacks() {
+        const grids = document.querySelectorAll('.hyt-unified-grid, .hyt-cards-grid, .courses-grid, .opportunities-grid');
+        grids.forEach(grid => {
+            const cards = Array.from(grid.querySelectorAll(':scope > .hyt-3d-card'));
+            if (!cards.length) return;
+            cards.forEach(c => { c.style.minHeight = ''; });
+            const rows = new Map();
+            cards.forEach(c => {
+                const top = Math.round(c.getBoundingClientRect().top);
+                let key = null;
+                for (const k of rows.keys()) if (Math.abs(k - top) <= 6) { key = k; break; }
+                if (key === null) { key = top; rows.set(key, []); }
+                rows.get(key).push(c);
+            });
+            rows.forEach(group => {
+                let tallest = 0;
+                group.forEach(c => {
+                    const panel = c.querySelector('.hyt-back-details-panel');
+                    if (!panel) return;
+                    /* The back's natural height is measured once and cached: measuring it again while
+                       the card is turned over reads a different box and would resize the card mid-flip. */
+                    let natural = Number(c.dataset.backNatural || 0);
+                    if (!natural || !c.dataset.flipAngle) {
+                        const blocks = Array.from(panel.querySelectorAll('.hyt-back-block'));
+                        const was = blocks.map(b => b.hidden);
+                        blocks.forEach(b => { b.hidden = false; });
+                        const h = panel.scrollHeight;
+                        blocks.forEach((b, i) => { b.hidden = was[i]; });
+                        const chrome = c.getBoundingClientRect().height - panel.getBoundingClientRect().height;
+                        natural = Math.round(h + chrome);
+                        c.dataset.backNatural = String(natural);
+                    }
+                    tallest = Math.max(tallest, natural);
+                });
+                if (tallest) group.forEach(c => { c.style.minHeight = `${tallest}px`; });
+            });
+        });
+        document.querySelectorAll('.hyt-3d-card').forEach(fitBackPanel);
+    }
+    if (typeof window !== 'undefined') window.hytSizeCardsToBacks = sizeCardsToBacks;
     if (typeof window !== 'undefined') window.hytFitBackPanels = fitAllBackPanels;
     if (typeof window !== 'undefined') window.hytSyncCardFaces = syncAllCardFaces;
     if (typeof document !== 'undefined' && window.MutationObserver) {
@@ -1289,7 +1334,7 @@
         new MutationObserver(() => {
             if (queued) return;
             queued = true;
-            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); fitAllBackPanels(); });
+            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); });
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
 
@@ -1297,12 +1342,12 @@
         window.hytSyncLogoShapes = syncLogoShapes;
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => syncLogoShapes());
         else syncLogoShapes();
-        window.addEventListener('load', () => { syncLogoShapes(); fitAllBackPanels(); });
+        window.addEventListener('load', () => { syncLogoShapes(); sizeCardsToBacks(); });
         setInterval(() => syncLogoShapes(), 1200);
         let fitTimer = null;
         window.addEventListener('resize', () => {
             clearTimeout(fitTimer);
-            fitTimer = setTimeout(fitAllBackPanels, 150);
+            fitTimer = setTimeout(sizeCardsToBacks, 150);
         });
     }
 
