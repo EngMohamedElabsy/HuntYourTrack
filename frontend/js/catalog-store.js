@@ -192,19 +192,33 @@
 
     function getMonogramText(name) {
         const words = String(name || 'HYT').replace(/[^a-zA-Z0-9\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+        // Two letters only: a 26px slot clips a third letter, and a clipped mark reads as a bug.
         if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
-        return (words[0] || 'HYT').slice(0, 3).toUpperCase();
+        return (words[0] || 'HYT').slice(0, 2).toUpperCase();
+    }
+
+    // Deterministic hue per organisation so a logo-less mark looks deliberate and stays
+    // recognisable between visits instead of reading as a grey placeholder.
+    function getMonogramHue(name) {
+        const text = String(name || 'HYT');
+        let hash = 0;
+        for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) % 360;
+        return hash;
     }
 
     function renderLogoBox(provider, platform, size = 24) {
+        const name = String(provider || platform || 'Partner');
         const logoSrc = getLogoForProvider(provider, platform);
         const mono = getMonogramText(provider || platform);
+        const safeName = name.replace(/"/g, '&quot;');
+        const hue = getMonogramHue(name);
+        const fontPx = Math.max(8, Math.round(size * 0.34));
         if (logoSrc) {
             // The initials are always in the slot; a mark that loads covers them. A missing or
             // broken file therefore leaves initials, never an empty box.
-            return `<span class="hyt-logo-box" data-logo-name="${String(provider || platform || '').replace(/"/g, '&quot;')}" style="width:${size}px;height:${size}px;">${mono}<img src="${logoSrc}" alt="${String(provider || platform || 'Partner').replace(/"/g, '&quot;')}" onerror="this.remove();" /></span>`;
+            return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" onerror="this.remove();" /></span>`;
         }
-        return `<span class="hyt-logo-box hyt-logo-monogram" style="width:${size}px;height:${size}px;">${mono}</span>`;
+        return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
     }
 
     function formatAttribution(course) {
@@ -884,7 +898,7 @@
                         <img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" onload="this.parentElement.classList.add('is-loaded');" onerror="this.remove();" />
                     </div>`}
                     <div class="hyt-card-body">
-                        <div class="hyt-card-prov">${renderLogoBox(provider, '', 26)}<strong>${escapeHtml(provider)}</strong><span class="hyt-kind-chip">${isCourse ? 'Course' : 'Internship'}</span><button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button></div>
+                        <div class="hyt-card-prov">${renderLogoBox(provider, '', 26)}<strong title="${escapeHtml(provider)}">${escapeHtml(provider)}</strong><span class="hyt-kind-chip">${isCourse ? 'Course' : 'Internship'}</span><button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button></div>
                         <div class="hyt-card-tags">
                             <span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>
                             <span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>
