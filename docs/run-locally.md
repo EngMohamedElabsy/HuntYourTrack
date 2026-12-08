@@ -69,9 +69,15 @@ Then:
 | `http://127.0.0.1:3000/api/v1/stats` | the public totals, counted from the data on every request |
 | `http://127.0.0.1:3000/api/v1/data/counts.json` | any of the eighteen dataset files, served by the API |
 
-Demo accounts (testing only): `student@huntyourtrack.local`,
-`employer@huntyourtrack.local`, `admin@huntyourtrack.local`, password
-`HuntYourTrack2026!`.
+Demo accounts (testing only, known password, not real users):
+`student@huntyourtrack.local` and `employer@huntyourtrack.local`, password
+`HuntYourTrack2026!` (override with `DEMO_PASSWORD`).
+
+No administrator is created by default. To seed one, set `SEED_DEMO_ADMIN=true` and
+`ADMIN_PASSWORD` with at least 8 characters; lite mode and the seed both refuse to
+create an admin without it, so no privileged account ever gets the password
+published in this repository. `npm run create-admin` provisions a real
+administrator with a password you choose.
 
 Check it in one command:
 
@@ -203,8 +209,11 @@ site will always need a backend somewhere else, or the shipped JSON.
 ## Credentials
 
 - The only password in the repository is the demo one,
-  `HuntYourTrack2026!`. It is the seed default and can be overridden with
-  `DEMO_PASSWORD`.
+  `HuntYourTrack2026!`, and it belongs only to the student and employer demo
+  accounts. It can be overridden with `DEMO_PASSWORD`.
+- No administrator is ever created with a password from this repository: seeding
+  one needs `SEED_DEMO_ADMIN=true` and `ADMIN_PASSWORD`, and both lite mode and the
+  seed refuse otherwise.
 - No real secret is committed: `.env.example` lists variable names with no values,
   and the Kubernetes Secret is a template with placeholders.
 - The demo accounts and the admin button exist for testing. The project is not
