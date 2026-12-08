@@ -341,6 +341,9 @@
                 <p class="text-muted" style="margin:0 0 .75rem;font-size:.86rem;">How each provider's data can be read, and whether the last check worked, read live from the <code>provider_connectors</code> table rather than from the shipped file above. One row per provider, with the ATS board it also runs on that row. A connector holds the <em>name</em> of a secret, never the key: no credential is stored in the database.</p>
                 <div id="admin-connector-summary" class="text-muted" style="font-size:.86rem;margin-bottom:.6rem;">Loading…</div>
                 <div id="admin-source-licences" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:12px;background:var(--color-background);"></div>
+                <div id="admin-verification-block" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:12px;background:var(--color-background);">
+                    <p class="text-muted" style="margin:0;font-size:.86rem;">Reading the last check…</p>
+                </div>
                 <div id="admin-connector-rows" style="overflow:auto;max-height:62vh;"></div>
                 <div id="admin-connector-pagination" class="hyt-pagination-bar"></div>
             </div>
@@ -1232,12 +1235,62 @@
                 });
         }
 
+        // The last check, and what it found. A record is verified only against its own page, so the
+        // block reports what was fetched and what did not match rather than a single tick.
+        function renderAdminVerifications() {
+            const el = document.getElementById('admin-verification-block');
+            if (!el) return;
+            const esc = (v) => String(v === null || v === undefined ? '' : v)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
+            const token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+            const headers = token ? { Authorization: 'Bearer ' + token } : {};
+            fetch(base + '/admin/verifications', { headers })
+                .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+                .then((data) => {
+                    const latest = data.latest;
+                    const sources = data.sources || [];
+                    const checked = sources.filter((row) => row.last_check_at).length;
+                    const failures = data.failures || [];
+                    let html = '<p style="margin:0 0 .5rem;font-size:.9rem;font-weight:600;">Checks</p>';
+                    if (!latest) {
+                        html += '<p class="text-muted" style="margin:0;font-size:.86rem;">No record has been checked yet. A verification run leaves its result here, and a source that was looked at keeps the time it was looked at even when the answer was bad.</p>';
+                    } else {
+                        const when = String(latest.finished_at || latest.started_at || '').slice(0, 16).replace('T', ' ');
+                        html += '<p class="text-muted" style="margin:0 0 .5rem;font-size:.86rem;">Last check ' + esc(when) + ': ' +
+                            (latest.checked || 0) + ' record(s) checked of ' + (latest.records_total || 0) + ' — ok ' + (latest.ok_count || 0) +
+                            ', mismatch ' + (latest.mismatch_count || 0) + ', missing ' + (latest.missing_count || 0) + ', error ' + (latest.error_count || 0) +
+                            ' (' + esc(latest.status) + '). Sources checked at least once: ' + checked + ' of ' + sources.length + '.' +
+                            (latest.note ? ' ' + esc(latest.note) : '') + '</p>';
+                        if (failures.length) {
+                            const head = ['Record', 'Source', 'Status', 'HTTP', 'Page'];
+                            html += '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.84rem;"><thead><tr>' +
+                                head.map((label) => '<th style="text-align:left;padding:.3rem .6rem;border-bottom:1px solid var(--color-border);white-space:nowrap;">' + label + '</th>').join('') +
+                                '</tr></thead><tbody>' +
+                                failures.slice(0, 10).map((row) => '<tr>' +
+                                    '<td style="padding:.3rem .6rem;border-bottom:1px solid var(--color-border);white-space:nowrap;">' + esc(row.record_kind) + ' ' + esc(row.record_id) + '</td>' +
+                                    '<td style="padding:.3rem .6rem;border-bottom:1px solid var(--color-border);">' + esc(row.source_key) + '</td>' +
+                                    '<td style="padding:.3rem .6rem;border-bottom:1px solid var(--color-border);">' + esc(row.status) + '</td>' +
+                                    '<td style="padding:.3rem .6rem;border-bottom:1px solid var(--color-border);">' + esc(row.http_status === null ? '—' : row.http_status) + '</td>' +
+                                    '<td style="padding:.3rem .6rem;border-bottom:1px solid var(--color-border);font-size:.8rem;word-break:break-all;">' + esc(row.url) + '</td>' +
+                                    '</tr>').join('') + '</tbody></table></div>' +
+                                (failures.length > 10 ? '<p class="text-muted" style="margin:.4rem 0 0;font-size:.82rem;">' + (failures.length - 10) + ' more in this run.</p>' : '');
+                        }
+                    }
+                    el.innerHTML = html;
+                })
+                .catch((err) => {
+                    el.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">The last check could not be read: ' + esc(err.message) + '</p>';
+                });
+        }
+
         function renderAdminConnectors() {
             const summaryEl = document.getElementById('admin-connector-summary');
             const rowsEl = document.getElementById('admin-connector-rows');
             const pagerEl = document.getElementById('admin-connector-pagination');
             if (!summaryEl || !rowsEl) return;
             renderAdminSources();
+            renderAdminVerifications();
             const esc = (v) => String(v === null || v === undefined ? '' : v)
                 .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             const type = (document.getElementById('admin-connector-type') || {}).value || 'all';
