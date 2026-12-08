@@ -108,6 +108,20 @@ async function buildInventory() {
     if (!providerByName.has(key)) providerByName.set(key, provider);
   }
 
+  // The jobs table stores a board's slug (Acutechgroupinc); the file the admin page ships shows
+  // the employer's display name (Acutech Group), and that label is read by people. The ingest's
+  // own board list is where both spellings live, so the table takes the label from there.
+  const boardDisplay = new Map();
+  try {
+    const { BOARDS } = require(path.join(__dirname, '..', '..', 'scripts', 'ingestion', 'ats-jobs-ingestion.js'));
+    for (const board of BOARDS) {
+      boardDisplay.set(`${board.source}|${normalise(board.slug || board.company)}`, String(board.company || '').trim());
+    }
+  } catch (err) {
+    // the board list is a label source only: without it the row keeps the slug it came with
+  }
+  const displayNameOf = (board) => boardDisplay.get(`${board.source}|${normalise(board.company)}`) || board.company;
+
   const boardByProvider = new Map();
   const employerBoards = [];
   for (const board of boardRows) {
@@ -154,18 +168,44 @@ async function buildInventory() {
     // cannot describe different pictures.
     const coverageType = connectorTypeOf(entry);
     let type = board ? 'ats' : coverageType;
+    // one vocabulary with the file the admin page ships: a provider read both through a platform
+    // and from its own site is typed platform-partner, and the second route is the fact that says
+    // so. The stored type never carries a value the file does not have.
+    if (type === 'both') type = 'platform-partner';
     if (!type) type = 'unknown';
+
+    // A row keeps everything it knows: the board it runs and the coverage verdict, never one
+    // instead of the other. Thndr is the case that matters: it runs an Ashby board and publishes
+    // its own course pages, and dropping either fact leaves the table unable to answer a question
+    // the shipped file answers.
+    const config = {};
+    if (board) {
+      config.board = board.company;
+      config.postings = board.postings;
+    }
+    if (entry) {
+      config.coverage = entry.source || null; // the coverage file's own word: provider-site
+      config.courses = Number(entry.courses || 0);
+      config.note = entry.note || '';
+    }
+    // The second route, in the shipped file's vocabulary and without the type the row already
+    // carries: the rule build-provider-connectors.js applies. Both spellings live on the row, so
+    // a query can use either and nobody has to guess which one the seed chose.
+    const alsoReachable = [];
+    if (coverageType === 'both') alsoReachable.push('platform-partner', 'site-crawl');
+    else if (coverageType === 'platform-partner') alsoReachable.push('platform-partner');
+    else if (coverageType === 'site-crawl') alsoReachable.push('site-crawl');
+    const alsoVia = alsoReachable.filter((route) => route !== type).join(';');
+    if (alsoVia) config.also_reachable_via = alsoVia;
 
     rows.push({
       provider_id: provider.id,
       connector_type: type,
-      employer_name: board ? board.company : provider.name,
+      employer_name: provider.name,
       ats_name: board ? board.source : null,
       board_ref: board ? board.company : null,
       secret_ref: null,
-      config: entry
-        ? { coverage: entry.source || null, courses: Number(entry.courses || 0), note: entry.note || '' }
-        : (board ? { board: board.company, postings: board.postings } : null),
+      config: Object.keys(config).length ? config : null,
       unknown_reason: type === 'unknown' ? unknownReason(provider, Boolean(entry)) : null,
     });
 
@@ -191,7 +231,7 @@ async function buildInventory() {
     rows.push({
       provider_id: null,
       connector_type: 'ats',
-      employer_name: board.company,
+      employer_name: displayNameOf(board),
       ats_name: board.source,
       board_ref: board.company,
       secret_ref: null,
