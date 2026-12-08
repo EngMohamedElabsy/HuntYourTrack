@@ -1818,7 +1818,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         if (Array.isArray(direct) && direct.length) return Promise.resolve(direct);
       } catch (e) { /* fall through to the file */ }
     }
-    return window.fetch(HYT_DATA_BASE + 'courses-catalog.json').then(function (r) { return r.json(); }).then(function (data) {
+    const catalogueFetch = window.HYT_FETCH_JSON
+      ? window.HYT_FETCH_JSON(HYT_DATA_BASE + 'courses-catalog.json')
+      : window.fetch(HYT_DATA_BASE + 'courses-catalog.json').then(function (r) { return r.json(); });
+    return catalogueFetch.then(function (data) {
       return Array.isArray(data) ? data : (data.courses || []);
     });
   }

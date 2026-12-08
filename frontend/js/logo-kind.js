@@ -37,7 +37,7 @@
   }
 
   if (window.HYT_LOGO_KIND.ready) return;
-  fetch(base + 'data/provider-logos.json')
+  (window.HYT_FETCH_RESP ? window.HYT_FETCH_RESP : fetch)(base + 'data/provider-logos.json')
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(apply)
     .catch(function () {});

@@ -646,7 +646,7 @@
       fetch(HYT_DATA_BASE + 'world-countries-110m.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
       fetch(HYT_DATA_BASE + 'earth-pins.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
       fetch(HYT_DATA_BASE + 'country-courses.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-      fetch(HYT_DATA_BASE + 'counts.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      (window.HYT_FETCH_RESP ? window.HYT_FETCH_RESP : fetch)(HYT_DATA_BASE + 'counts.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
     ];
     Promise.all(jobs).then(function (res) {
       world = res[0];

@@ -49,7 +49,7 @@
     window.HYT_LOGO_FILES = window.HYT_LOGO_FILES || { byName: {}, bySlug: {}, ready: false };
     (function loadLogoManifest() {
         const url = `${getAssetPrefix()}data/provider-logos.json`;
-        fetch(url).then((r) => (r.ok ? r.json() : null)).then((data) => {
+        (window.HYT_FETCH_RESP || fetch)(url).then((r) => (r.ok ? r.json() : null)).then((data) => {
             if (!data) return;
             window.HYT_LOGO_FILES.byName = data.byName || {};
             window.HYT_LOGO_FILES.bySlug = data.bySlug || {};
@@ -457,7 +457,7 @@
         if (_syncPromise) return _syncPromise;
         _syncPromise = (async () => {
             // Hydrate the master track vocabulary in parallel (non-blocking)
-            fetch(`${getAssetPrefix()}data/tracks-hierarchy.json`)
+            (window.HYT_FETCH_RESP || fetch)(`${getAssetPrefix()}data/tracks-hierarchy.json`)
                 .then(r => (r.ok ? r.json() : null))
                 .then(th => {
                     if (th && Array.isArray(th.trackTitles)) {
@@ -482,11 +482,8 @@
             const dataUrl = `${getAssetPrefix()}data/courses-catalog.json`;
             let baseCourses = null;
             try {
-                const resp = await fetch(dataUrl);
-                if (resp.ok) {
-                    const data = await resp.json();
-                    if (Array.isArray(data) && data.length > 0) baseCourses = data;
-                }
+                const data = await window.HYT_FETCH_JSON(dataUrl);
+                if (Array.isArray(data) && data.length > 0) baseCourses = data;
             } catch (e) {}
             if (baseCourses) {
                 // Arabic-language courses ship as a compact card variant: the source only
@@ -2252,7 +2249,11 @@
             const follows = window.HYT_FOLLOWS.getAll().filter(f => f.userEmail === email);
             if (!follows.length) return;
             const base = followDataBase();
-            const load = (file) => fetch(base + file).then(r => (r.ok ? r.json() : null)).catch(() => null);
+            // through the shared cache: this path asks for the same catalogue the card
+            // path already asked for, and it must not parse it a second time
+            const load = (file) => (window.HYT_FETCH_JSON
+                ? window.HYT_FETCH_JSON(base + file)
+                : fetch(base + file).then(r => (r.ok ? r.json() : null))).catch(() => null);
             const [provs, pcourses, opps, catalog] = await Promise.all([
                 load('providers.json'), load('provider-courses.json'), load('opportunities.json'), load('courses-catalog.json')
             ]);
