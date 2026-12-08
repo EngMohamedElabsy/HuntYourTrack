@@ -3063,7 +3063,7 @@ body { overflow-x: clip; }
       name was printed again next to it. A wide mark now gets a wide slot and stands alone.
    2. The INTERNSHIP chip sat right on the company name. The name clamps inside its own
       box and the row keeps a real gap, so nothing overlaps. ─────────────────────────── */
-.hyt-logo-box[data-shape="wide"] {
+.hyt-logo-box[data-shape="wide"]:has(> img) {
   width: 74px !important;
   height: 24px !important;
   padding: 1px 3px !important;
@@ -3071,8 +3071,11 @@ body { overflow-x: clip; }
   border-color: transparent;
 }
 .hyt-logo-box[data-shape="wide"] img { padding: 0; background: transparent; }
-.hyt-card-prov:has(.hyt-logo-box[data-shape="wide"]) > strong,
-.hyt-card-org-row:has(.hyt-logo-box[data-shape="wide"]) .hyt-card-org-name { display: none; }
+/* a wordmark carries its own name, so the printed name steps aside - but only while the mark is
+   actually there. With the image missing or removed the slot keeps its initials, and the printed
+   name has to come back or the card reads as a stray word under the logo. */
+.hyt-card-prov:has(.hyt-logo-box[data-shape="wide"]:has(> img)) > strong,
+.hyt-card-org-row:has(.hyt-logo-box[data-shape="wide"]:has(> img)) .hyt-card-org-name { display: none; }
 .hyt-card-prov { gap: .5rem; }
 .hyt-card-prov .hyt-kind-chip { margin-left: .15rem; flex: 0 0 auto; }
 .hyt-card-prov strong { overflow: hidden; text-overflow: clip; }
