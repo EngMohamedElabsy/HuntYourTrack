@@ -113,6 +113,12 @@ node scripts/ingestion/ats-jobs-ingestion.js                                    
 node scripts/ingestion/ats-jobs-ingestion.js --refresh-only --max-per-board=5000
 ```
 
+The posting's own words live outside the jobs file, the way the course catalogue keeps its full
+text in `frontend/data/descriptions/`. `frontend/data/jobs-live.json` carries a 240-character
+excerpt per posting plus `description_shard`, the shard file that holds the rest; the details page
+fetches the one shard it needs. The shard is chosen from the posting's `apply_url`, its stable key,
+so a row keeps its shard across runs.
+
 `--max-per-board` caps how many postings of each board become rows, and the cap is applied before a
 row is built: a board with 4,500 postings must not build 4,500 rows to keep 25. `--refresh-only`
 re-reads the postings the file already holds and adds none, so a run that exists to fill in a field

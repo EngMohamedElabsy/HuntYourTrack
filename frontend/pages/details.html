@@ -183,6 +183,16 @@
                             })(j.source),
                             landedUrl: j.landed_url || ''
                         };
+                        /* the jobs file carries a 240-character excerpt; the posting's own shard
+                           carries the rest, and only the posting being read is fetched */
+                        if (j.description_shard) {
+                            try {
+                                const shardRes = await fetch('../data/' + j.description_shard);
+                                const shard = await shardRes.json();
+                                const full = shard[j.apply_url];
+                                if (typeof full === 'string' && full.length > item.description.length) item.description = full;
+                            } catch (e) { /* the excerpt still reads on its own */ }
+                        }
                     }
                 } catch (e) {}
             }
