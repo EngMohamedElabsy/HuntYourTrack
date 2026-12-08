@@ -16,6 +16,10 @@ const path = require('node:path');
 
 process.env.DATABASE_MODE = 'lite';
 process.env.LITE_STATE_FILE = path.join(os.tmpdir(), `hyt-lite-test-${process.pid}.json`);
+// The demo admin is seeded only when a run asks for one (backend/lite/routes.js), and this suite
+// exercises the admin flows, so it asks. The password is a test constant, not a deployment one.
+process.env.SEED_DEMO_ADMIN = 'true';
+process.env.LITE_ADMIN_PASSWORD = 'HuntYourTrack2026!';
 
 const { createApp } = require('../backend/app');
 

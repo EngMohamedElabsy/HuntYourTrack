@@ -631,7 +631,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var hp = document.getElementById('hooked-track-panel');
     if (hp && !hp.children.length) { hp.classList.remove('active'); hp.style.display = 'none'; }
     fetch(HYT_DATA_BASE + 'constellation.json').then(function (r) { return r.json(); }).then(function (d) { data = d; build(); draw(0); }).catch(function () {});
-    fetch(HYT_DATA_BASE + 'tracks-hierarchy.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { HIER = d; }).catch(function () {});
+    (window.HYT_FETCH_RESP ? window.HYT_FETCH_RESP : fetch)(HYT_DATA_BASE + 'tracks-hierarchy.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { HIER = d; }).catch(function () {});
     canvas.addEventListener('mousemove', function (e) { hover = hitTest(e) || null; canvas.style.cursor = hover ? 'pointer' : 'default'; if (reduce) draw(0); });
     canvas.addEventListener('mouseleave', function () { hover = null; if (reduce) draw(0); });
 

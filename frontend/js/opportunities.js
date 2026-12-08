@@ -280,9 +280,9 @@ class OpportunitiesManager {
         const prefix = window.location.pathname.includes("/pages/") ? "../" : "";
         let incoming = [];
         try {
-            const resp = await fetch(`${prefix}data/opportunities.json`);
-            if (resp.ok) {
-                const json = await resp.json();
+            const json = await (window.HYT_FETCH_JSON ? window.HYT_FETCH_JSON(`${prefix}data/opportunities.json`) : fetch(`${prefix}data/opportunities.json`).then((r) => r.json()));
+            if (Array.isArray(json) || (json && json.length)) {
+                const resp = { ok: true };
                 if (Array.isArray(json) && json.length > 0) incoming = json;
             }
         } catch (e) {}
@@ -366,7 +366,7 @@ class OpportunitiesManager {
         const prefix = window.location.pathname.includes("/pages/") ? "../" : "";
         let incoming = [];
         try {
-            const resp = await fetch(`${prefix}data/opportunities.json`);
+            const resp = await (window.HYT_FETCH_RESP || fetch)(`${prefix}data/opportunities.json`);
             if (resp.ok) {
                 const json = await resp.json();
                 if (Array.isArray(json) && json.length > 0) incoming = json;

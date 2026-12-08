@@ -142,7 +142,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function usable(j) { return typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url) && !j.stale; }
 
   var COMPANY_LOGOS = {};
-  var logosReady = fetch(HYT_DATA_BASE + 'company-logos.json').then(function (r) { return r.ok ? r.json() : {}; })
+  var logosReady = (window.HYT_FETCH_RESP ? window.HYT_FETCH_RESP : fetch)(HYT_DATA_BASE + 'company-logos.json').then(function (r) { return r.ok ? r.json() : {}; })
     .then(function (m) { COMPANY_LOGOS = m || {}; })
     .catch(function () { COMPANY_LOGOS = {}; })
     .then(function () { try { render(); } catch (e) {} });
@@ -398,7 +398,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     renderApprovedPosts();
     /* The collected file and the hand-added rows are read together. A posting an administrator
        typed in is listed with the rest, marked on its card, and never counted as collected. */
-    var collectedFile = fetch(HYT_DATA_BASE + 'jobs-live.json').then(function (r) { return r.json(); });
+    var collectedFile = (window.HYT_FETCH_RESP ? window.HYT_FETCH_RESP : fetch)(HYT_DATA_BASE + 'jobs-live.json').then(function (r) { return r.json(); });
     var handAddedRows = (window.HYT_MANUAL ? window.HYT_MANUAL.forKind('job') : Promise.resolve([]));
     Promise.all([collectedFile, handAddedRows]).then(function (both) {
       var data = both[0] || {};

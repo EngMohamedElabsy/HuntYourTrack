@@ -35,6 +35,9 @@ const env = {
   databaseMode: String(process.env.DATABASE_MODE || 'auto').trim().toLowerCase(),
   liteStateFile: process.env.LITE_STATE_FILE || path.join(__dirname, '..', '..', '.data', 'lite-state.json'),
   dataDir: process.env.DATA_DIR || path.join(__dirname, '..', '..', 'frontend', 'data'),
+  // the harvest registry: the only record of the full description text, the page-checked
+  // corrections and the 80-skill list. Overridable so a test can point the seed at a tree it owns.
+  registryDir: process.env.REGISTRY_DIR || path.join(__dirname, '..', '..', 'database', 'registry'),
   frontendDir: path.join(__dirname, '..', '..', 'frontend'),
 };
 

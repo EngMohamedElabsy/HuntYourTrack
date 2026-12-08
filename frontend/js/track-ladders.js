@@ -234,7 +234,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!document.getElementById('hyt-ladder')) return;
     Promise.all([
       fetch(HYT_DATA_BASE + 'track-ladders.json').then(function (r) { return r.json(); }),
-      fetch(HYT_DATA_BASE + 'courses-catalog.json').then(function (r) { return r.json(); }),
+      (window.HYT_FETCH_JSON ? window.HYT_FETCH_JSON(HYT_DATA_BASE + 'courses-catalog.json') : fetch(HYT_DATA_BASE + 'courses-catalog.json').then(function (r) { return r.json(); })),
       fetch(HYT_DATA_BASE + 'provider-logos.json').then(function (r) { return r.json(); }).catch(function () { return { byName: {} }; })
     ]).then(function (res) {
       state.data = res[0];
