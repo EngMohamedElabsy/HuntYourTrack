@@ -183,6 +183,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US147 | the provider list is built from the matching rows, not the whole catalogue: with the name filter gone, passing every course had listed all 1,242 providers for a search for "python" | `copy/us147-providers-matched-rows` | 2026-12-08 18:35 |
 | US148 | the internships page calls the bucket what the rest of the site calls it: the filter reads Provider and All Providers, the counter and the empty state read programmes, and the For You facet matches | `copy/us148-internships-wording` | 2026-12-08 18:38 |
 | US149 | the internships page eyebrow reads "Internships & programmes" instead of "Live opportunities", so the eyebrow covers the whole page, the h1 names what the page mostly is and the type filter splits it | `copy/us149-internships-eyebrow` | 2026-12-08 18:39 |
+| US150 | two card-back frames stop promising something the content does not deliver: "Who it's for" becomes "Field" because the chips are the record discipline, and "What you will learn" becomes "About this course" or "About this role" because the block holds the record own description and its core skills, not learning outcomes | `copy/us150-cardback-frames` | 2026-12-08 18:41 |
 
 
 ## How it is served
