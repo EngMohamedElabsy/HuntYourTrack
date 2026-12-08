@@ -237,10 +237,44 @@
             // extractor keeps its breaks. Printing it in one <p> collapses them back into the wall of
             // text the extraction fixed, so each block prints as its own paragraph and the lines
             // inside a block keep their breaks. Courses keep the single paragraph they always had.
+            //
+            // A list keeps a marker on every one of its lines, because that is how a list survives in
+            // plain text, and a run of marked lines is a list: printed as <br> they read as dashed
+            // prose, which is what a reader sees as a text file rather than a posting. The stored text
+            // is not touched here. The renderer is the layer that understands the markers.
+            const BULLET = /^[-*\u2022]\s+/;
+            const NUMBERED = /^\d+[.)]\s+/;
+            const renderBlock = (block) => {
+                const lines = block.split('\n').map((line) => line.trim()).filter(Boolean);
+                const html = [];
+                let prose = [];
+                let list = null;
+                const flushProse = () => {
+                    if (prose.length) { html.push(`<p style="margin: 0 0 0.9rem;">${prose.join('<br>')}</p>`); prose = []; }
+                };
+                const flushList = () => {
+                    if (list) {
+                        const items = list.items.map((item) => `<li>${item}</li>`).join('');
+                        html.push(`<${list.kind} style="margin: 0 0 0.9rem; padding-left: 1.2rem;">${items}</${list.kind}>`);
+                        list = null;
+                    }
+                };
+                for (const line of lines) {
+                    const bullet = BULLET.exec(line);
+                    const numbered = bullet ? null : NUMBERED.exec(line);
+                    if (!bullet && !numbered) { flushList(); prose.push(line); continue; }
+                    flushProse();
+                    const kind = bullet ? 'ul' : 'ol';
+                    if (!list || list.kind !== kind) { flushList(); list = { kind, items: [] }; }
+                    list.items.push(line.slice((bullet || numbered)[0].length));
+                }
+                flushProse();
+                flushList();
+                return html.join('');
+            };
             const descHtml = String(desc || '').split(/\n{2,}/)
-                .map((block) => block.split('\n').map((line) => line.trim()).filter(Boolean).join('<br>'))
                 .filter(Boolean)
-                .map((block) => `<p style="margin: 0 0 0.9rem;">${block}</p>`)
+                .map(renderBlock)
                 .join('');
             const thumb = isJob ? '' : (isCourse ? item.thumbnail : item.imageUrl);
             const actionUrl = isJob ? item.applyUrl : (isCourse ? item.enrollmentUrl : item.applyUrl);
