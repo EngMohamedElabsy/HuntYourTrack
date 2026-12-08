@@ -13,6 +13,8 @@
  *  - the page never scores anything locally, so "no API" means "not scored".
  */
 (function () {
+/* data lives beside the page tree: pages/*.html sit one level down, root pages do not */
+var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? '../data/' : 'data/'; })();
     'use strict';
 
     var API = (function () {
@@ -55,7 +57,7 @@
 
     function loadCounts() {
         if (counts) return Promise.resolve(counts);
-        return fetch('../data/counts.json')
+        return fetch(HYT_DATA_BASE + 'counts.json')
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (j) { counts = j || {}; return counts; })
             .catch(function () { counts = {}; return counts; });
@@ -63,7 +65,7 @@
 
     function loadSkillCourses() {
         if (skillCourses) return Promise.resolve(skillCourses);
-        return fetch('../data/skill-courses.json')
+        return fetch(HYT_DATA_BASE + 'skill-courses.json')
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (j) { skillCourses = (j && j.skills) || {}; return skillCourses; })
             .catch(function () { skillCourses = {}; return skillCourses; });
