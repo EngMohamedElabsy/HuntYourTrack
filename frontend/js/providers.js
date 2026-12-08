@@ -72,7 +72,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     els.more.textContent = 'Load more (' + Math.max(0, filtered.length - shown) + ' left)';
     els.count.textContent = filtered.length.toLocaleString() + ' provider' + (filtered.length === 1 ? '' : 's') +
       (filtered.length === ALL.length ? '' : ' of ' + ALL.length.toLocaleString()) +
-      ' · showing ' + shown.toLocaleString() + ' of ' + ((SITE_COUNTS && SITE_COUNTS.providers) || ALL.length).toLocaleString();
+      ' · showing ' + shown.toLocaleString() + ' of ' + filtered.length.toLocaleString();
   }
 
   function apply() {
@@ -83,8 +83,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (t && p.type !== t) return false;
       if (r && p.region !== r) return false;
       if (c && p.country !== c) return false;
-      if (has === 'yes' && !(COURSE_COUNTS[p.slug] > 0)) return false;
-      if (has === 'no' && COURSE_COUNTS[p.slug] > 0) return false;
+      // the record's own fields decide this filter: a computed course map keyed by slug is a
+      // different source of truth and can disagree with the record it is filtering
+      var hasCourses = p.has_courses === true || (Number(p.course_count) || 0) > 0;
+      if (has === 'yes' && !hasCourses) return false;
+      if (has === 'no' && hasCourses) return false;
       return true;
     });
     paint(true);
