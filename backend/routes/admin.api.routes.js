@@ -237,6 +237,7 @@ router.get('/admin/connectors', ...adminOnly, asyncHandler(async (req, res) => {
     `SELECT COUNT(*) AS connectors,
             COUNT(DISTINCT provider_id) AS providers,
             SUM(board_ref IS NOT NULL) AS boards,
+            SUM(feed_kind = 'search_feed') AS searchFeeds,
             COUNT(DISTINCT ats_name) AS systems,
             SUM(secret_ref IS NOT NULL) AS secretRefs,
             SUM(provider_id IS NOT NULL AND JSON_UNQUOTE(JSON_EXTRACT(config, '$.coverage')) IN ('platform-partner','both')) AS viaPlatformPartner,
@@ -253,6 +254,9 @@ router.get('/admin/connectors', ...adminOnly, asyncHandler(async (req, res) => {
       connectors: Number(totals.connectors || 0),
       providers: Number(totals.providers || 0),
       boards: Number(totals.boards || 0),
+      // a search feed is a jobs source with no employer board behind it, so it is counted apart
+      // from the boards rather than as one of them
+      searchFeeds: Number(totals.searchFeeds || 0),
       systems: Number(totals.systems || 0),
       // the coverage record's two answers, each counting the providers covered by both
       platformPartner: Number(totals.viaPlatformPartner || 0),

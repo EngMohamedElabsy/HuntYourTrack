@@ -573,7 +573,8 @@ test('connectors: one row per provider, the coverage split, and every board on a
 
   const providers = await queryAll('SELECT id, slug, name FROM providers');
   const rows = await queryAll(
-    `SELECT c.provider_id, c.connector_type, c.employer_name, c.ats_name, c.board_ref, c.secret_ref,
+    `SELECT c.provider_id, c.connector_type, c.employer_name, c.ats_name, c.feed_kind, c.board_ref, c.feed_ref,
+            c.secret_ref,
             c.unknown_reason, c.config, p.slug
        FROM provider_connectors c LEFT JOIN providers p ON p.id = c.provider_id`
   );
@@ -599,6 +600,28 @@ test('connectors: one row per provider, the coverage split, and every board on a
     const [source, company] = key.split('|');
     boardByCompany.set(normalise(company), source);
   }
+  // Which sources are boards and which are feeds is the ingestion's own classification, so the
+  // test reads it rather than guessing it from the URLs - and then checks the classification
+  // against the data: a source recorded as a search feed must have no board id anywhere in its
+  // postings' URLs, which is exactly what a board has.
+  const { BOARD_SOURCES, SEARCH_SOURCES } = require('../backend/seed/connectors');
+  const boardSources = new Set(BOARD_SOURCES);
+  const feedSources = new Set(SEARCH_SOURCES);
+  for (const source of feedSources) {
+    const ids = postings
+      .filter((job) => job.source === source)
+      .map((job) => boardIdFromUrl(source, job.apply_url))
+      .filter(Boolean);
+    assert.deepEqual([...new Set(ids)], [], `${source} is recorded as a search feed, but its postings' URLs carry a board id`);
+  }
+  for (const source of boardSources) {
+    const ids = postings
+      .filter((job) => job.source === source)
+      .map((job) => boardIdFromUrl(source, job.apply_url))
+      .filter(Boolean);
+    if (source === 'workable') continue; // its URLs carry a per-posting short code, checked by count below
+    assert.ok(ids.length > 0, `${source} is recorded as a board, but no posting URL carries a board id`);
+  }
   const providerByName = new Map(providers.map((provider) => [normalise(provider.name), provider]));
 
   const expected = { 'platform-partner': 0, 'site-crawl': 0, both: 0, ats: 0, unknown: 0 };
@@ -608,23 +631,44 @@ test('connectors: one row per provider, the coverage split, and every board on a
     const row = byProvider.get(provider.id);
     assert.ok(row, `${provider.slug} has no connector row`);
     const board = boardByCompany.get(normalise(provider.name)) || null;
+    const boardSource = board && boardSources.has(board) ? board : null;
+    const feedSource = board && feedSources.has(board) ? board : null;
     // a board is the most specific route, so it wins over the coverage verdict, exactly as
     // frontend/data/provider-connectors.json decides it
-    const type = board ? 'ats'
+    const type = boardSource ? 'ats'
       : source === 'platform-partner' ? 'platform-partner'
         : source === 'provider-site' ? 'site-crawl'
           : source === 'both' ? 'platform-partner'
             : 'unknown';
     expected[type] += 1;
     assert.equal(row.connector_type, type, `${provider.slug} is '${source || 'no source'}' and its row says ${row.connector_type}`);
-    if (board) {
-      assert.equal(row.ats_name, board, `${provider.slug} runs a ${board} board but its row says ${row.ats_name}`);
+    // Every provider that ships postings says which kind of source they come from, and a provider
+    // nothing ships postings from says so with NULL. A row cannot claim both a board and a feed.
+    assert.equal(
+      row.feed_kind,
+      boardSource ? 'board' : feedSource ? 'search_feed' : null,
+      `${provider.slug}: its postings come from ${board || 'nothing'} and its row says ${row.feed_kind}`
+    );
+    if (row.feed_kind === 'board') {
+      assert.equal(row.feed_ref, null, `${provider.slug}: a board row must not carry a search feed's identity`);
+    }
+    if (row.feed_kind === 'search_feed') {
+      assert.equal(row.board_ref, null, `${provider.slug}: a search feed row must not claim a board`);
+      assert.equal(row.ats_name, feedSource, `${provider.slug}: the row names ${row.ats_name} as the source, the postings come from ${feedSource}`);
+      assert.equal(
+        String(row.feed_ref || '').trim(),
+        feedSource,
+        `${provider.slug}: the row says the feed is ${JSON.stringify(row.feed_ref)}, the postings come from ${feedSource}`
+      );
+    }
+    if (boardSource) {
+      assert.equal(row.ats_name, boardSource, `${provider.slug} runs a ${boardSource} board but its row says ${row.ats_name}`);
       // The board reference is the id the feed answers on, never the display name - AECOM's
       // SmartRecruiters board is aecom2 - so check it against the URLs its postings were fetched
       // from rather than against the provider's name.
       const boardIds = [...new Set(postings
-        .filter((job) => job.source === board && normalise(job.company) === normalise(provider.name))
-        .map((job) => boardIdFromUrl(board, job.apply_url))
+        .filter((job) => job.source === boardSource && normalise(job.company) === normalise(provider.name))
+        .map((job) => boardIdFromUrl(boardSource, job.apply_url))
         .filter(Boolean))];
       if (boardIds.length) {
         assert.equal(boardIds.length, 1, `${provider.slug}: its postings sit under ${boardIds.length} board ids (${boardIds.join(', ')})`);
@@ -762,6 +806,22 @@ test('connectors: one row per provider, the coverage split, and every board on a
     assert.equal(Boolean(String(row.employer_name || '').trim()), true, 'an employer-only row names the employer');
   }
 
+  // the two kinds of jobs source, counted: every row that records one says which kind it is, and
+  // the board count is not inflated by the feed that has no board
+  const kindRows = await queryAll('SELECT feed_kind, COUNT(*) AS n FROM provider_connectors GROUP BY feed_kind');
+  const byKind = {};
+  for (const row of kindRows) byKind[row.feed_kind === null ? 'none' : String(row.feed_kind)] = Number(row.n);
+  assert.equal(byKind.board, 56, `board rows: ${byKind.board}`);
+  assert.equal(byKind.search_feed, 1, `search feed rows: ${byKind.search_feed}`);
+  assert.equal(byKind.none, rows.length - 57, `rows with no jobs source: ${byKind.none}, rows ${rows.length} less the 57 that have one`);
+  const feedRows = rows.filter((row) => row.feed_kind === 'search_feed');
+  assert.deepEqual(feedRows.map((row) => row.ats_name), ['amazon'], 'the only search feed is amazon.jobs');
+  assert.equal(
+    feedRows.filter((row) => row.provider_id !== null).length,
+    1,
+    'the search feed sits on the provider row it belongs to, not on a row of its own'
+  );
+
   // a secret reference is the name of a secret, never the secret: no key material here
   for (const row of rows) {
     if (row.secret_ref === null) continue;
@@ -776,6 +836,7 @@ test('connectors: one row per provider, the coverage split, and every board on a
   assert.equal(list.body.summary.platformPartner, 246, 'the summary prints the platform-partner split');
   assert.equal(list.body.summary.ownCoursePages, 904, 'the summary prints the own-course-pages split');
   assert.equal(list.body.summary.boards, 56, 'the summary counts the boards');
+  assert.equal(list.body.summary.searchFeeds, 1, 'the summary counts the search feeds apart from the boards');
   assert.equal(list.body.count, 5);
 
   // 'both' is not a stored type any more, so the filter answers the second route instead: the
