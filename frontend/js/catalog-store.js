@@ -989,7 +989,7 @@
                             ${(item.level && isCourse) ? `<div class="hyt-sched-row"><span><strong>Level:</strong> ${escapeHtml(item.level)}</span></div>` : ''}
                             ${count ? `<div class="hyt-sched-row"><span class="hyt-count-badge">${escapeHtml(countLabel)}</span></div>` : ''}
                             ${timerEndMs
-                                ? `<div class="hyt-sched-row"><span class="hyt-timer-chip" data-countdown="${timerEndMs}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg><span class="hyt-timer-text">${escapeHtml(hytCountdown(timerEndMs))}</span></span></div>`
+                                ? ''
                                 : `<div class="hyt-sched-row"><span class="hyt-timer-chip hyt-timer-open" title="No closing date: you can start any time"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="hyt-timer-text">Open</span></span></div>`}
                         </div>
                         <div class="hyt-card-skills">${skills.slice(0, 4).map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</div>
