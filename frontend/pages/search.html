@@ -84,7 +84,7 @@
                 <button type="button" class="opp-filter-chip active" data-search-tab="all" onclick="setSearchTab('all', this)">All (<span id="tab-count-all">0</span>)</button>
                 <button type="button" class="opp-filter-chip" data-search-tab="courses" onclick="setSearchTab('courses', this)">Courses (<span id="tab-count-courses">0</span>)</button>
                 <button type="button" class="opp-filter-chip" data-search-tab="internships" onclick="setSearchTab('internships', this)">Internships (<span id="tab-count-internships">0</span>)</button>
-                <button type="button" class="opp-filter-chip" data-search-tab="orgs" onclick="setSearchTab('orgs', this)">Organizations &amp; People (<span id="tab-count-orgs">0</span>)</button>
+                <button type="button" class="opp-filter-chip" data-search-tab="orgs" onclick="setSearchTab('orgs', this)">Organizations (<span id="tab-count-orgs">0</span>)</button>
             </div>
 
             <div class="hyt-view-toggle" role="group" aria-label="Layout View Switcher">
@@ -187,14 +187,14 @@
             const alternatives = Array.from(new Set([...(courseRes.alternatives || []), ...(oppRes.alternatives || [])])).slice(0, 3);
             const matchedOrgs = buildOrgDirectory(allCourses, allOpps, typoSuggestion || rawInput);
 
-            document.getElementById('tab-count-all').textContent = matchedCourses.length + matchedOpps.length + matchedOrgs.length;
-            document.getElementById('tab-count-courses').textContent = matchedCourses.length;
-            document.getElementById('tab-count-internships').textContent = matchedOpps.length;
-            document.getElementById('tab-count-orgs').textContent = matchedOrgs.length;
+            document.getElementById('tab-count-all').textContent = (matchedCourses.length + matchedOpps.length + matchedOrgs.length).toLocaleString('en-US');
+            document.getElementById('tab-count-courses').textContent = matchedCourses.length.toLocaleString('en-US');
+            document.getElementById('tab-count-internships').textContent = matchedOpps.length.toLocaleString('en-US');
+            document.getElementById('tab-count-orgs').textContent = matchedOrgs.length.toLocaleString('en-US');
 
             const titleEl = document.getElementById('search-page-title');
             if (titleEl) {
-                titleEl.textContent = rawInput ? `Results for "${rawInput}"` : 'Unified Platform Search';
+                titleEl.textContent = rawInput ? `Results for "${rawInput}"` : 'Unified Search';
             }
 
             const root = document.getElementById('search-results-root');
@@ -215,14 +215,14 @@
                 if (orgSlice.length > 0) {
                     html += `
                         <div style="margin-bottom: 2rem;">
-                            <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0 0 0.85rem;">Organizations &amp; Instructors (${matchedOrgs.length})</h2>
+                            <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0 0 0.85rem;">Organizations (${matchedOrgs.length.toLocaleString('en-US')})</h2>
                             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.9rem;">
                                 ${orgSlice.map(org => `
                                     <div class="panel" style="padding: 1rem; display: flex; align-items: center; gap: 0.75rem; cursor: pointer;" onclick="document.getElementById('unified-search-input').value='${org.name.replace(/'/g, '')}'; setSearchTab('courses', document.querySelector('[data-search-tab=courses]'));">
                                         ${window.HYT_LOGOS ? window.HYT_LOGOS.renderLogoBox(org.name, '', 36) : ''}
                                         <div style="min-width: 0;">
                                             <div style="font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${org.name}</div>
-                                            <div style="font-size: 0.78rem; color: var(--color-muted-foreground);">${org.courses} courses · ${org.internships} internships</div>
+                                            <div style="font-size: 0.78rem; color: var(--color-muted-foreground);">${org.courses} ${org.courses === 1 ? 'course' : 'courses'}${org.internships ? ` · ${org.internships} ${org.internships === 1 ? 'internship' : 'internships'}` : ''}</div>
                                         </div>
                                     </div>
                                 `).join('')}
