@@ -908,6 +908,11 @@
         // to the designed cover instead of one card opening on a photograph
         const isBannerOrLogoThumb = opts.coverOnly === true || !thumb || !opts.inPages || (/assets\/logos\/|favicons|logo|og-image|mlhcomsocialog/i.test(thumb));
         const { startDate, endDate, count } = computeDatesAndCount(item, normalizedKind);
+        // an opportunity that is a training programme or a fellowship says so on the chip; a row
+        // with no type reads as an internship rather than an empty chip
+        const oppChip = (raw) => (window.HYT_OPP_TYPE && typeof window.HYT_OPP_TYPE.chip === 'function')
+            ? window.HYT_OPP_TYPE.chip(raw)
+            : (String(raw == null ? '' : raw).toLowerCase().indexOf('train') >= 0 ? 'Training' : 'Internship');
         const countLabel = count ? (isCourse ? `${count.toLocaleString()} enrolled` : `${count.toLocaleString()} applicants`) : '';
         const isFav = CatalogStore.isFavorite(normalizedKind, item.id);
         // a card has to say what the course is, who it is for and how long is left
@@ -966,7 +971,7 @@
                         ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" onload="this.parentElement.classList.add('is-loaded');" onerror="this.remove(); this.parentElement.classList.add('is-nocover');" />` : ''}
                     </div>`}
                     <div class="hyt-card-body">
-                        <div class="hyt-card-prov">${renderLogoBox(provider, '', 26)}<strong title="${escapeHtml(provider)}">${escapeHtml(provider)}</strong><span class="hyt-kind-chip">${isCourse ? 'Course' : 'Internship'}</span><button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button></div>
+                        <div class="hyt-card-prov">${renderLogoBox(provider, '', 26)}<strong title="${escapeHtml(provider)}">${escapeHtml(provider)}</strong><span class="hyt-kind-chip">${isCourse ? 'Course' : oppChip(item.type)}</span><button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button></div>
                         <div class="hyt-card-tags">
                             ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}
                             ${langLabel ? `<span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>` : ''}
