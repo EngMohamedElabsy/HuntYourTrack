@@ -26,7 +26,7 @@ GROUPS = [
     ('Identity and access', ['app_users', 'admin_scopes', 'app_sessions', 'roles', 'users',
                              'student_profiles', 'sessions', 'schema_migrations']),
     ('Catalogue', ['providers', 'provider_connectors', 'provider_connector_runs',
-                   'courses', 'course_skills', 'course_completions',
+                   'courses', 'course_skills', 'skill_index', 'course_completions',
                    'courses_catalog', 'student_course_enrollments', 'completion_verifications']),
     ('Opportunities', ['internships', 'internship_skills', 'jobs', 'job_skills',
                        'employer_postings', 'opportunity_applications']),
