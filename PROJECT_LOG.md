@@ -150,6 +150,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US131 | The roadmap page says what it is for in a student's words instead of naming the controls, the keyboard help moves off the canvas and into the help button beside the save state, and that button carries a question-mark icon where a bare "?" was printing | `fix/us121-roadmap-copy` | 2026-12-08 17:33 |
 | US121 | The course rail and the card stop printing facts the data does not hold: no start date, no level, no enrolled or applicant count, no countdown chip and no "For:" label with nothing behind it, on the rail, the card and the back face; and the card turn now completes past 30 percent of its width instead of half, so a real drag finishes the flip while the turn itself is unchanged | `fix/us121-dates` | 2026-12-08 17:33 |
 | US132 | The six UI mockups in the design doc render at 880px inside the doc instead of being only a link to a 2880px-wide file, with the full-size link kept in the table | `docs/us132-mockup-width` | 2026-12-08 17:36 |
+| US122 | The providers page and the admin page read their catalogue figures from counts.json instead of recomputing them, so the directory leads with 5,304 providers and 1,175 with courses and its footer states the total it is paging through, and the admin track tile reads the same 19 tracks home prints | `fix/us122-counts-refs` | 2026-12-08 17:35 |
 
 
 ## How it is served
