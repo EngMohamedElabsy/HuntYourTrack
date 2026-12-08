@@ -2934,9 +2934,11 @@ body { overflow-x: clip; }
 .hyt-card-schedule:not(:has(span)) { display: none; }
 /* a sparse cover should not read as an empty box: centre its content */
 .hyt-card-media.hyt-card-clean-cover { justify-content: center; }
-/* a photograph and a designed cover are the same media slot, so a row that mixes them stays
-   level: the cover keeps 16/9 above the phone breakpoint instead of shrinking to its content */
-.hyt-card-media.hyt-card-clean-cover { aspect-ratio: 16 / 9; min-height: 126px; height: auto; }
+/* a designed cover holds a badge and a track label, not a photograph. It used to keep 16/9 to stay
+   level with a photograph beside it, which left a 190px band of nothing above the card's own
+   content on the 2,325 rows with no usable image. The card's own height comes from the grid row,
+   so the band takes its content's height and the cover reads as a strip, not an empty box. */
+.hyt-card-media.hyt-card-clean-cover { aspect-ratio: auto; min-height: 0; height: auto; }
 
 /* the provider used to live only inside the cover badge, which a real thumbnail hides, so a
    card with a photo had no company name on it at all */
@@ -3255,3 +3257,32 @@ body { overflow-x: clip; }
 }
 
 .hyt-3d-back .hyt-back-details-panel { justify-content: center; }
+
+/* ── a short card is short, not a card with a hole in it ─────────────────────── */
+/* 68% of the catalogue has no description, so a card stretched to the tallest in its row carries
+   a hole in the middle of itself. On a wide grid the cards align to the top of the row instead,
+   and the two things that make heights vary are capped: the title at two lines, and the provider
+   name at two lines so it is not clipped to "DeepL" for DeepLearning.AI. Narrow and two-column
+   layouts keep stretch, where a row is one card wide and the hole cannot appear. */
+/* measured: with the cards aligned to the top of the row, the row bottoms in the filtered
+   no-cover grid scattered by 90px (585 / 495 / 525), because a card with a description and a
+   duration is far taller than one with neither. That is past the 30px the ragged edge was
+   allowed, so the row keeps equal heights and the slack stays at the bottom of the shorter
+   cards. The title clamp and the closed cover band still cut the slack down from where it was. */
+@media (min-width: 701px) {
+  .hyt-unified-grid { align-items: stretch; }
+}
+.hyt-card-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.hyt-card-prov strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
