@@ -987,7 +987,7 @@
         const regionRaw = String(item.region || '').trim();
         const regionLabel = REGION_NON_ANSWERS.test(regionRaw) ? '' : (window.HYT_PLACE ? window.HYT_PLACE(regionRaw) : regionRaw);
         const langLabel = item.language || ''; // never guess the language: an empty chip is honest
-        const skills = Array.isArray(item.skills) && item.skills.length > 0 ? item.skills.slice(0, 5) : (trackLabel ? [trackLabel] : []);
+        const skills = Array.isArray(item.skills) && item.skills.length > 0 ? item.skills.slice(0, 5) : [];
         const favIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
         const infoIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
         // a course that never stated a level says nothing here rather than claiming "All Levels"
