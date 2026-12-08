@@ -121,8 +121,22 @@
       /* the header search box is on every page; this is the pages that carry it without a
          filter of their own, so Enter or a suggestion opens the unified search page */
       document.addEventListener('DOMContentLoaded', function () {
+        /* The header box searches what the page shows, as on courses, internships and jobs.
+           Mounted bare, Enter left for the unified search page and the query was dropped, even
+           though this page has its own provider filter (#hyt-prov-q). */
         if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
-          window.HYT_TOPBAR_SEARCH.mount({ inputId: 'hyt-topbar-search-input', dropdownId: 'hyt-topbar-search-dropdown' });
+          var pageQuery = document.getElementById('hyt-prov-q');
+          var apply = function (value) {
+            if (!pageQuery || pageQuery.value === value) return;
+            pageQuery.value = value;
+            pageQuery.dispatchEvent(new Event('input', { bubbles: true }));
+          };
+          window.HYT_TOPBAR_SEARCH.mount({
+            inputId: 'hyt-topbar-search-input',
+            dropdownId: 'hyt-topbar-search-dropdown',
+            onInput: apply,
+            onSubmit: apply
+          });
         }
       });
     </script>
