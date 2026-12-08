@@ -60,18 +60,46 @@ const CATALOGUE_COPIES = [
   'database/registry/courses-catalog.json',
 ];
 const idsOf = (rows) => new Set(rows.map((row) => row && row.id).filter(Boolean));
-// The two copies deliberately differ in one field: frontend/data carries a 300 character excerpt
-// because the card never shows more, and the registry carries the full text. Everything else has
-// to match, so the comparison drops description and keeps the rest.
+/*
+ * The shipped copy is the registry copy with two documents applied to it, and the comparison has
+ * to read them or it reports the corrections themselves as drift:
+ *
+ *   course-corrections.json  five rows whose facts a page check corrected, and two rows that are
+ *                            not courses at all. The registry keeps all seven, because it is the
+ *                            harvest's own record and nothing is deleted from it.
+ *   descriptionSource        a field only the shipped copy carries: how the excerpt was measured.
+ *                            The harvest has nothing to say about it, and neither has description,
+ *                            which is an excerpt here and the full text there.
+ *
+ * A correction overwrites only fields the registry row already has, so a note kept for a person
+ * reading the file (the evidence line, the removal reason) can never reach the comparison.
+ */
+const correctionsDoc = readJson('database/registry/course-corrections.json');
+const CORRECTIONS = new Map(((correctionsDoc && correctionsDoc.corrections) || []).map((row) => [String(row.id), row]));
+const REMOVED = new Set(((correctionsDoc && correctionsDoc.removed) || []).map((row) => String(row.id)));
+const SHIPPED_ONLY = ['description', 'descriptionSource'];
+const applyCorrections = (rows) => rows
+  .filter((row) => row && !REMOVED.has(String(row.id)))
+  .map((row) => {
+    const fix = CORRECTIONS.get(String(row.id));
+    if (!fix) return row;
+    const out = Object.assign({}, row);
+    for (const [field, value] of Object.entries(fix)) {
+      if (field in out) out[field] = value;
+    }
+    return out;
+  });
+// Everything else has to match, so the comparison drops the fields the two copies carry for
+// different reasons and keeps the rest.
 const byId = (rows) => new Map(rows.filter((row) => row && row.id).map((row) => {
   const body = Object.assign({}, row);
-  delete body.description;
+  for (const field of SHIPPED_ONLY) delete body[field];
   return [row.id, JSON.stringify(body)];
 }));
 const frontendIds = idsOf(rowsOf(CATALOGUE_COPIES[0]));
 const frontendRows = byId(rowsOf(CATALOGUE_COPIES[0]));
 for (const file of CATALOGUE_COPIES.slice(1)) {
-  const rows = rowsOf(file);
+  const rows = applyCorrections(rowsOf(file));
   const ids = idsOf(rows);
   const missing = [...frontendIds].filter((id) => !ids.has(id));
   const extra = [...ids].filter((id) => !frontendIds.has(id));
@@ -920,56 +948,49 @@ const actualCourses = lengthOf(readJson('frontend/data/courses-catalog.json'));
 const actualInternships = lengthOf(readJson('frontend/data/opportunities.json'));
 const actualProviders = lengthOf(readJson('frontend/data/providers.json'));
 
-const FLOORS = [
-  ['courses', actualCourses, 8500],
-  ['internships', actualInternships, 280],
-  ['providers', actualProviders, 5200],
-];
-let collapses = 0;
-for (const [name, actual, floor] of FLOORS) {
-  if (actual < floor) {
-    collapses += 1;
-    console.error(`FLOOR ${name}: ${actual} is below the floor of ${floor}. A run that fetches less than this has lost data, not found it.`);
-  } else {
-    console.log(`ok floor ${name}: ${actual} >= ${floor}`);
-  }
-}
-
-let previous = null;
+/*
+ * The floors and the ratchet live in database/registry/data-floor.json and scripts/ci/data-floor.js,
+ * so there is one place a count is lowered and one place a run is stopped. This block used to keep a
+ * second copy: three absolute floors about 17% below the real catalogue, and a no-regression test
+ * against the counts.json at git HEAD. HEAD is whatever last night's run committed, so a night that
+ * passed at a 1% drop became the baseline for the next one. It now reads the floor file, which a
+ * green run raises and only a person lowers.
+ */
+let floorDoc = null;
 try {
-  const { execSync } = require('child_process');
-  previous = JSON.parse(execSync('git show HEAD:frontend/data/counts.json', { cwd: root, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] }));
-} catch (e) {
-  console.log('note: no committed counts.json to compare against (fresh tree or shallow clone)');
+  floorDoc = readJson('database/registry/data-floor.json');
+} catch (err) {
+  floorDoc = null;
 }
-if (previous) {
-  const now = {
-    courses: actualCourses,
-    internships: actualInternships,
-    providers: actualProviders,
-    jobs: jobRows.length,
-  };
-  for (const key of ['courses', 'internships', 'providers', 'jobs']) {
-    const old = Number(previous[key]);
-    const next = Number(now[key]);
-    if (!Number.isFinite(old) || old <= 0) continue;
-    const drop = (old - next) / old;
-    if (drop > 0.01) {
+let collapses = 0;
+if (floorDoc && floorDoc.counts) {
+  const measured = { courses: actualCourses, internships: actualInternships, providers: actualProviders };
+  for (const [name, actual] of Object.entries(measured)) {
+    const entry = floorDoc.counts[name];
+    if (!entry || !Number.isFinite(Number(entry.floor))) {
       collapses += 1;
-      console.error(`REGRESSION ${key}: ${old} -> ${next}, ${(drop * 100).toFixed(1)}% in one run. Old, new and the percentage, so the cause can be found rather than guessed.`);
+      console.error(`FLOOR ${name}: no floor recorded in database/registry/data-floor.json, so a run that lost it would pass`);
+      continue;
+    }
+    const lowest = Math.ceil(Number(entry.floor) * (1 - Number(entry.tolerance || 0) / 100));
+    if (actual < lowest) {
+      collapses += 1;
+      console.error(`FLOOR ${name}: ${actual} is below ${lowest} (${entry.floor} less ${entry.tolerance}% churn). A run that fetches less than this has lost data, not found it.`);
     } else {
-      console.log(`ok regression ${key}: ${old} -> ${next}`);
+      console.log(`ok floor ${name}: ${actual} >= ${lowest}`);
     }
   }
+} else {
+  collapses += 1;
+  console.error('FLOOR none: database/registry/data-floor.json is missing or unreadable, so no volume can be checked');
 }
-
 if (collapses > 0) {
   console.error('');
-  console.error(`${collapses} data-collapse check(s) failed. These numbers are compared against floors`);
-  console.error('and against the last commit, not against a counts file this run regenerated itself.');
+  console.error(`${collapses} data-collapse check(s) failed. The floors are a record in`);
+  console.error('database/registry/data-floor.json, not a number this run can move.');
   process.exit(1);
 }
-console.log('data volumes hold against the floors and the last commit');
+console.log('data volumes hold against database/registry/data-floor.json');
 
 /*
  * A card whose description is the same as another card's description is not describing that

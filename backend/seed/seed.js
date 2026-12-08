@@ -18,12 +18,12 @@ const { excerptOf, sourceAttributes } = require('../lib/course-text');
 const { seedProviderConnectors, projectConnectorHealth } = require('./connectors');
 const { uniqueUsername } = require('../lib/accounts');
 const { seedConnectorSources } = require('./connector-sources');
+const inputs = require('../lib/data-inputs');
 
 /** ISO string -> the UTC wall clock a DATETIME(3) column stores, milliseconds kept */
 const dbStamp = (value) => (value ? new Date(value).toISOString().slice(0, 23).replace('T', ' ') : null);
 
-const DATA = env.dataDir;
-const readJson = (file) => JSON.parse(fs.readFileSync(path.join(DATA, file), 'utf8'));
+const readJson = (file) => inputs.readData(file);
 
 const PROVIDER_TYPES = new Set(['university', 'company', 'individual_publisher', 'bootcamp', 'government', 'ngo', 'other']);
 
@@ -142,17 +142,20 @@ async function seedProviders() {
  * frontend/data can be written from here instead of the other way round.
  */
 function readCatalogue() {
-  const registry = path.join(__dirname, '..', '..', 'database', 'registry', 'courses-catalog.json');
-  const file = fs.existsSync(registry) ? registry : path.join(DATA, 'courses-catalog.json');
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
+  // The registry copy carries every course's full description and the shipped copy carries the
+  // 300 character excerpt a card shows. Falling back to the excerpt would seed description_full
+  // with truncated text and then export it over the file that held the full text, so an absent
+  // registry copy is a broken checkout, not a case to handle quietly.
+  return inputs.readRegistry('courses-catalog.json');
 }
 
 /** the published form of a value: null when the source published no key, "" when it published "" */
 /** corrections that came out of a page check, applied before anything is stored */
 function readCorrections() {
-  const file = path.join(__dirname, '..', '..', 'database', 'registry', 'course-corrections.json');
-  if (!fs.existsSync(file)) return { map: new Map(), removed: new Set() };
-  const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+  // An absent corrections document used to return an empty map, which put the rows a page check
+  // had removed back into the catalogue and dropped five corrections, with the seed still
+  // reporting success. It is an input, so it fails like one.
+  const doc = inputs.readRegistry('course-corrections.json');
   return {
     map: new Map((doc.corrections || []).map((c) => [String(c.id), c])),
     // rows a page check showed are not courses at all: kept in the file with the
@@ -192,9 +195,9 @@ const COURSE_COLUMNS = [
  * After this the file is an output: see database/sql/core/015_skill_index.sql.
  */
 async function seedSkillIndex() {
-  const file = path.join(__dirname, '..', '..', 'database', 'registry', 'skill-list.json');
-  if (!fs.existsSync(file)) return { count: 0 };
-  const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+  // The only record of the 80 skills. Without it skill_index stays empty and skill-courses.json
+  // exports empty, which a comparison against an empty database would call a match.
+  const doc = inputs.readRegistry('skill-list.json');
   const skills = doc.skills && typeof doc.skills === 'object' ? doc.skills : {};
   const rows = Object.entries(skills).map(([skill, entry], position) => [
     String(skill),
@@ -473,13 +476,16 @@ async function seedJobs(providerMap) {
       text(j.landed_url),
       text(j.verification),
       rows.length,
+      text(j.description_shard),
+      j.stale ? 1 : 0,
+      j.stale_since ? dateOnly(j.stale_since) : null,
     ]);
   });
   await upsertMany(
     'jobs',
-    ['external_id', 'title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification', 'dataset_position'],
+    ['external_id', 'title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification', 'dataset_position', 'description_shard', 'stale', 'stale_since'],
     rows,
-    ['title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification', 'dataset_position']
+    ['title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification', 'dataset_position', 'description_shard', 'stale', 'stale_since']
   );
   const idRows = await queryAll('SELECT id, external_id FROM jobs');
   const idMap = new Map(idRows.map((r) => [r.external_id, r.id]));
@@ -754,7 +760,10 @@ async function mysqlCounts() {
 
 async function main() {
   const started = Date.now();
-  console.log('[seed] reading', DATA);
+  // Every file this seed needs is present and parses before the first write. A missing input used
+  // to leave an empty table behind and print success.
+  const ready = inputs.preflight();
+  console.log(`[seed] reading ${ready.dataDir} and ${ready.registryDir} (${ready.files} required file(s))`);
   const providers = await seedProviders();
   console.log(`[seed] providers upserted: ${providers.count} (pruned: ${providers.pruned})`);
   const skills = await seedSkillIndex();

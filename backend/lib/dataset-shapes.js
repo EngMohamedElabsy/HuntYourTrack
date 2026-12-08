@@ -2,17 +2,20 @@
 /**
  * The shipped dataset's own record shape.
  *
- * GET /api/v1/data/<file> has to answer with what frontend/data/<file> holds, so
- * the site can read either one. That means more than the same field names:
+ * GET /api/v1/data/<file> has to answer with what frontend/data/<file> holds, and
+ * scripts/export/frontend-data.js has to write that file byte for byte from the
+ * same rows. That means more than the same field names:
  *
- *   - an absent text value is "" in the dataset, not null (and null where the
- *     dataset itself says null: website, logo_url, rating, isFree, site_reachable)
- *   - timestamps are ISO strings with milliseconds ("2026-12-07T14:47:10.445Z")
+ *   - a key the source published is in the record, and a key it did not publish is
+ *     not: the seed stores the source row's own key list in field_order, and that
+ *     list is what decides (4,942 of 10,243 courses carry source-only keys, 1,500
+ *     carry no rating at all, 14 opportunities carry no `verified`)
+ *   - null, "" and a value are three different answers, not one: null stays null
+ *     (isFree, website, logo_url, site_reachable), "" stays "", and a number stays
+ *     a number
+ *   - timestamps are the string the dataset published, kept verbatim in
+ *     verified_at_text ("2026-12-08", not "2026-12-08T00:00:00.000Z")
  *   - skills keep the order the dataset lists them in
- *   - a record's keys appear in the order that record had in the file, which is
- *     not the same for every harvest pass (stored in field_order at seed time)
- *   - optional keys (_vcode, track, localFallbackThumbnail, coverage_source)
- *     appear only on the records that carry them
  *
  * Nothing here is used by the API's own endpoints; they keep their documented
  * shapes in lib/shapes.js.
@@ -48,8 +51,33 @@ function stamp(value) {
 }
 
 /**
- * Emit the record's own key order when the seed stored it, then any known key
- * the order does not mention (a dataset change should never lose a field).
+ * A number the source published, in the form it published it. The *_text column
+ * holds that form ("4.8", "", or null when the source said nothing); the numeric
+ * column is the projection the API filters on and the fallback for rows seeded
+ * before the column existed.
+ */
+function publishedNumber(publishedJson, numericValue) {
+  if (publishedJson !== null && publishedJson !== undefined && publishedJson !== '') {
+    // the column holds the JSON token the file carries: "\"\"", "0", "10", "4.8"
+    try {
+      return JSON.parse(publishedJson);
+    } catch (err) {
+      return publishedJson;
+    }
+  }
+  if (numericValue === null || numericValue === undefined) return null;
+  return Number(numericValue);
+}
+
+/** A value the source published as text, falling back to a derived form. */
+function publishedText(publishedText, fallback) {
+  if (publishedText !== null && publishedText !== undefined) return publishedText;
+  return fallback === undefined ? null : fallback;
+}
+
+/**
+ * Emit the record's own key order when the seed stored it, then any known key the
+ * order does not mention (a dataset change should never lose a field).
  */
 function ordered(record, values, fallbackOrder) {
   const out = {};
@@ -57,14 +85,22 @@ function ordered(record, values, fallbackOrder) {
   for (const key of order) {
     if (Object.prototype.hasOwnProperty.call(values, key)) out[key] = values[key];
   }
-  for (const key of fallbackOrder) {
-    if (!Object.prototype.hasOwnProperty.call(out, key) && Object.prototype.hasOwnProperty.call(values, key)) {
-      out[key] = values[key];
+  // when the record carries its own key list, that list is the whole row: the file
+  // it came from does not publish a key it never had (the mit-learn rows ship no
+  // duration, rating or language at all, and a null there is a different answer)
+  if (!record.field_order) {
+    for (const key of fallbackOrder) {
+      if (!Object.prototype.hasOwnProperty.call(out, key) && Object.prototype.hasOwnProperty.call(values, key)) {
+        out[key] = values[key];
+      }
     }
   }
-  // an optional key the order does not mention (coverage_source) still ships, last
-  for (const key of Object.keys(values)) {
-    if (!Object.prototype.hasOwnProperty.call(out, key)) out[key] = values[key];
+  // an optional key the order does not mention (coverage_source) still ships, last,
+  // but only when the record published no order of its own to follow
+  if (!record.field_order) {
+    for (const key of Object.keys(values)) {
+      if (!Object.prototype.hasOwnProperty.call(out, key)) out[key] = values[key];
+    }
   }
   return out;
 }
@@ -75,34 +111,67 @@ const COURSE_ORDER = [
   'region', 'startDate', 'endDate', 'enrolledCount', 'thumbnail', 'verifiedAt',
 ];
 
-function datasetCourse(row, skills = []) {
+/**
+ * A catalogue row. `attributes` holds the source's own keys (topics, courseNumber,
+ * asTaughtIn, license, ...) that no column names, keyed by name.
+ */
+function datasetCourse(row, skills = [], attributes = {}) {
   const values = {
-    id: row.external_id,
+    // the id the dataset publishes: 932 catalogue rows repeat one, so the unique
+    // external_id and the published id are not the same value
+    id: row.dataset_id || row.external_id,
     title: row.title,
     provider: row.provider_name,
     platform: text(row.platform),
     track: text(row.track),
     faculty: text(row.faculty),
-    duration: textOrEmpty(row.duration),
-    level: textOrEmpty(row.level),
+    duration: text(row.duration),
+    level: text(row.level),
     isFree: boolOrNull(row.is_free),
-    certificate: textOrEmpty(row.certificate),
-    rating: row.rating === null || row.rating === undefined ? null : Number(row.rating),
-    reviewsCount: Number(row.reviews_count || 0),
+    certificate: text(row.certificate),
+    rating: publishedNumber(row.rating_json, row.rating),
+    reviewsCount: publishedNumber(row.reviews_count_json, row.reviews_count),
     language: text(row.language),
     enrollmentUrl: text(row.enrollment_url),
     skills,
-    description: textOrEmpty(row.description),
-    region: textOrEmpty(row.region),
-    startDate: row.start_date ? dateOnly(row.start_date) : '',
-    endDate: row.end_date ? dateOnly(row.end_date) : '',
-    enrolledCount: Number(row.enrolled_count || 0),
-    thumbnail: textOrEmpty(row.thumbnail_url),
-    verifiedAt: row.verified_at_text !== null && row.verified_at_text !== undefined
-      ? row.verified_at_text
-      : stamp(row.verified_at),
+    description: text(row.description),
+    region: text(row.region),
+    startDate: publishedText(row.start_date_text, row.start_date ? dateOnly(row.start_date) : ''),
+    endDate: publishedText(row.end_date_text, row.end_date ? dateOnly(row.end_date) : ''),
+    enrolledCount: publishedNumber(row.enrolled_count_json, row.enrolled_count),
+    thumbnail: text(row.thumbnail_url),
+    verifiedAt: publishedText(row.verified_at_text, stamp(row.verified_at)),
   };
-  return ordered(row, values, COURSE_ORDER);
+  // published only on the rows that carry them: 5,395 courses have no source_url key
+  if (row.source_url !== null && row.source_url !== undefined) values.source_url = row.source_url;
+  if (row.free_checked_at_text !== null && row.free_checked_at_text !== undefined) values.freeCheckedAt = row.free_checked_at_text;
+  const out = withAttributes(ordered(row, values, COURSE_ORDER), attributes, row.field_order);
+  // provenance the site can act on. Absent means unknown, which is not the same as
+  // 'page': only a row that proves its text came from the page carries the key.
+  if (row.description_source) out.descriptionSource = row.description_source;
+  return out;
+}
+
+/**
+ * Keys the record's own order did not name still ship, last: a source that starts
+ * publishing a new key must not lose it because nobody added a column yet.
+ */
+function withAttributes(record, attributes, fieldOrder) {
+  const merged = Object.assign({}, record);
+  for (const [key, value] of Object.entries(attributes || {})) {
+    if (!Object.prototype.hasOwnProperty.call(merged, key)) merged[key] = value;
+  }
+  if (!fieldOrder) return merged;
+  // the order is the source's; a key it did not name does not ship, and a key it
+  // named comes back even when its value is null (isFree is null on 4,764 rows)
+  const out = {};
+  for (const key of String(fieldOrder).split(',')) {
+    if (Object.prototype.hasOwnProperty.call(merged, key)) out[key] = merged[key];
+  }
+  for (const key of Object.keys(merged)) {
+    if (!Object.prototype.hasOwnProperty.call(out, key)) out[key] = merged[key];
+  }
+  return out;
 }
 
 const PROVIDER_ORDER = [
@@ -123,7 +192,10 @@ function datasetProvider(row) {
     course_count: Number(row.course_count || 0),
     site_reachable: boolOrNull(row.site_reachable),
   };
-  // 45 providers state where their courses came from; the other 5,255 have no key
+  // 2,017 providers carry a logo file and its kind; the other 3,287 carry neither key
+  if (row.logo_kind !== null && row.logo_kind !== undefined) values.logo_kind = row.logo_kind;
+  if (row.local_logo !== null && row.local_logo !== undefined) values.logo_file = row.local_logo;
+  // 45 providers state where their courses came from; the other 5,259 have no key
   if (row.coverage_source !== null && row.coverage_source !== undefined) {
     values.coverage_source = row.coverage_source;
   }
@@ -153,18 +225,17 @@ function datasetOpportunity(row, skills = []) {
     term: textOrEmpty(row.term),
     location: text(row.location),
     skills,
-    verified: Boolean(row.verified),
     region: textOrEmpty(row.region),
     language: text(row.language),
     startDate: row.start_date ? dateOnly(row.start_date) : '',
     endDate: row.end_date ? dateOnly(row.end_date) : '',
-    applicantsCount: Number(row.applicants_count || 0),
+    applicantsCount: publishedNumber(row.applicants_count_json, row.applicants_count),
     imageUrl: textOrEmpty(row.image_url),
-    thumbnail: textOrEmpty(row.image_url),
-    verifiedAt: row.verified_at_text !== null && row.verified_at_text !== undefined
-      ? row.verified_at_text
-      : stamp(row.verified_at),
+    thumbnail: textOrEmpty(row.thumbnail === undefined || row.thumbnail === null ? row.image_url : row.thumbnail),
+    verifiedAt: publishedText(row.verified_at_text, ''),
   };
+  // 14 of the 309 rows publish no `verified` at all; 295 publish true
+  if (row.verified !== null && row.verified !== undefined) values.verified = Boolean(row.verified);
   // three optional keys, present on 269 of the 309 rows in three different places
   if (row.vcode !== null && row.vcode !== undefined) values._vcode = row.vcode;
   if (row.harvest_track !== null && row.harvest_track !== undefined) values.track = row.harvest_track;
@@ -177,6 +248,7 @@ function datasetOpportunity(row, skills = []) {
 const JOB_ORDER = [
   'title', 'company', 'location', 'employment_type', 'salary_range', 'posted_date',
   'description', 'skills', 'apply_url', 'source', 'country', 'remote', 'landed_url', 'verification',
+  'description_shard', 'stale', 'stale_since',
 ];
 
 function datasetJob(row, skills = []) {
@@ -196,6 +268,13 @@ function datasetJob(row, skills = []) {
     landed_url: text(row.landed_url),
     verification: text(row.verification),
   };
+  // the shard pointer and the stale mark are published only by the rows that have them: a
+  // posting with no shard and an open posting say nothing, and a null there would be a claim
+  if (row.description_shard) values.description_shard = text(row.description_shard);
+  if (row.stale) {
+    values.stale = true;
+    if (row.stale_since) values.stale_since = dateOnly(row.stale_since);
+  }
   return ordered(row, values, JOB_ORDER);
 }
 
@@ -204,6 +283,8 @@ module.exports = {
   textOrEmpty,
   boolOrNull,
   stamp,
+  publishedNumber,
+  publishedText,
   ordered,
   datasetCourse,
   datasetProvider,
