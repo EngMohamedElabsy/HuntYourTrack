@@ -2923,3 +2923,8 @@ body { overflow-x: clip; }
 .hyt-job-co strong { font-size: .9rem; font-weight: 800; color: var(--color-foreground, #0F172A); }
 .hyt-job-co span { font-size: .78rem; color: var(--color-muted-foreground, #64748B); }
 .hyt-job-co span::before { content: '· '; }
+
+/* every card in every section names its provider or employer in the body, in the same weight
+   the job cards use, so the name is never only inside the cover badge */
+.hyt-card-prov { font-size: .82rem; color: var(--color-muted-foreground, #64748B); }
+.hyt-card-prov strong { font-size: .9rem; font-weight: 800; color: var(--color-foreground, #0F172A); }
