@@ -104,5 +104,13 @@
     <script src="../js/provider.js"></script>
     
     <script src="../js/mobile-nav.js"></script>
+  <script>
+    // keep the header in step with the signed-in session on this page too
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.HYT_CATALOG && window.HYT_CATALOG.renderHeaderAuth) {
+        window.HYT_CATALOG.renderHeaderAuth('subpage-auth-actions');
+      }
+    });
+  </script>
 </body>
 </html>

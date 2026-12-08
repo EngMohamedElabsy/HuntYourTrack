@@ -401,9 +401,15 @@
         : (jobPins.filter(function (j) { return j.country === h.country; }).length ? h.country : '');
       if (country) location.href = 'pages/jobs.html?country=' + encodeURIComponent(country);
     });
+    // the reset chip exists for the moment the globe is not at rest
+    function syncResetChip() {
+      var chip = document.getElementById('hyt-hero-reset');
+      if (chip) chip.classList.toggle('is-on', Math.abs(zoom - 1) > 0.001);
+    }
     canvas.addEventListener('wheel', function (e) {
       e.preventDefault();
       zoom = Math.max(0.8, Math.min(1.12, zoom * (e.deltaY > 0 ? 0.94 : 1.06)));
+      syncResetChip();
       if (reduce) draw(0);
     }, { passive: false });
     canvas.addEventListener('touchmove', function (e) {
@@ -412,6 +418,7 @@
       var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
       if (pinchDist) zoom = Math.max(0.8, Math.min(1.12, zoom * (d / pinchDist)));
       pinchDist = d;
+      syncResetChip();
       if (reduce) draw(0);
     }, { passive: false });
     canvas.addEventListener('touchend', function () { pinchDist = 0; });
@@ -429,7 +436,7 @@
       var px = G.cx + (v.x * c + v.z * s) * G.R, py = G.cy - v.y * G.R;
       return { x: rect.left + px * (rect.width / W), y: rect.top + py * (rect.height / H), front: z > 0.02 };
     };
-    window.hytHeroReset = function () { zoom = 1; pointerTarget = 0; pointerSpin = 0; if (reduce) draw(0); };
+    window.hytHeroReset = function () { zoom = 1; pointerTarget = 0; pointerSpin = 0; syncResetChip(); if (reduce) draw(0); };
     window.addEventListener('resize', function () { size(); if (reduce) draw(0); });
   }
   (function start() {
