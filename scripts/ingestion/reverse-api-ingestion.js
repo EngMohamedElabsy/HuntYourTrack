@@ -531,7 +531,7 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
                 enrollmentUrl: `https://www.coursera.org/learn/${item.slug}`,
                 thumbnail: item.photoUrl,
                 skills: inferSkills(item.name, item.description || '', track),
-                description: (item.description || '').replace(/\s+/g, ' ').trim().slice(0, 320)
+                description: (item.description || '').replace(/\s+/g, ' ').trim()
             });
         }
 
@@ -817,7 +817,7 @@ async function ingestLiveBoardInternships(maxItems = 55) {
             facultyTrack: faculty,
             track,
             targetFaculty: faculty.replace(/-/g, ' '),
-            desc: (description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 260),
+            desc: (description || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
             applyUrl: pageRes.finalUrl || url,
             stipend: '',
             term: '',
