@@ -17,7 +17,7 @@ Nothing here costs money, needs an account, or depends on a tunnel staying up.
 | `backend/lite/` | the file-backed layer: the same API without any database |
 | `backend/seed/` | loads `frontend/data/*.json` into MySQL and MongoDB |
 | `database/sql/` | the original five DDL files (users, roles, opportunity_applications, sessions, profiles, catalogue) |
-| `database/sql/core/` | ten migrations on top of them, 30 tables in total |
+| `database/sql/core/` | eleven migrations on top of them, 33 tables in total |
 | `database/registry/`, `database/nosql/`, `frontend/data/` | the dataset the seed reads and the site ships |
 
 Requirements: Node 18 or newer (tested on 22.23.5). Full mode also needs MySQL 8
@@ -31,7 +31,7 @@ Verified today by running it:
   internships, 512 jobs and 1,757 Arabic editions from the shipped JSON in about
   150 ms, answers `/api/v1/health` with `"status":"ok"`, `/api/v1/stats` with
   `courses.total 8805`, and returns a real token from `/api/v1/auth/login`.
-- full mode: MySQL 8.0.36 + MongoDB 7.0.14, 30 tables, seeded from the same JSON,
+- full mode: MySQL 8.0.36 + MongoDB 7.0.14, 33 tables, seeded from the same JSON,
   18 of 18 `/api/v1/data` files identical to the shipped files, `npm run self-test`
   PASS, `npm test` 24 of 24.
 - the Cloudflare tunnel in `frontend/js/api-config.js` is dead: it answers nothing
@@ -101,7 +101,7 @@ export MYSQL_USER=hyt_app MYSQL_PASSWORD='<the password you set>'
 export MONGO_URI='mongodb://127.0.0.1:27017' MONGO_DB_NAME=huntyourtrack_catalog
 export TOKEN_SECRET='<any long random string>'
 
-npm run migrate    # 30 tables: the original five DDL files, then the ten migrations
+npm run migrate    # 33 tables: the original five DDL files, then the eleven migrations
 npm run seed       # 8,805 courses, 5,300 providers, 309 internships, 512 jobs
 npm start
 ```

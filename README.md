@@ -11,12 +11,12 @@ The same API answers from MySQL and MongoDB, or from the shipped dataset with no
 
 | What ships today | Count |
 | --- | --- |
-| Courses (free and paid, 21 tracks) | 8,789 |
+| Courses (free and paid, 21 tracks) | 10,243 (161 guided projects) |
 | Providers | 5,304 |
 | Internships and opportunities | 309 |
 | Live job postings from employers' own ATS feeds | 512 |
 | Provider logos | 2,017 |
-| MySQL tables | 31 |
+| MySQL tables | 33 |
 | Pages in `frontend/pages` | 17 |
 
 Counts come from `frontend/data/counts.json`, which is rebuilt from the data files by
@@ -35,13 +35,13 @@ npm start                 # auto: MySQL when it answers, the shipped dataset whe
 
 ```
 [mode] full - MySQL + MongoDB, the shipped dataset is not served
-[mode] mysql connected: 127.0.0.1:3306/huntyourtrack - 31 tables
+[mode] mysql connected: 127.0.0.1:3306/huntyourtrack - 33 tables
 ```
 
 ```bash
 npm run start:lite        # the shipped dataset in frontend/data, no database, no Docker
 npm run start:full        # MySQL + MongoDB, fails loudly if either is missing
-npm run migrate && npm run seed   # create the 31 tables and load the catalogue into them
+npm run migrate && npm run seed   # create the 33 tables and load the catalogue into them
 npm run self-test         # one line per check: databases, migrations, row counts, sign-in, catalogue
 ```
 
@@ -51,6 +51,13 @@ The full stack in containers (this is the supported deployment):
 cp .env.example .env      # set MYSQL_ROOT_PASSWORD, MYSQL_PASSWORD, MONGO_INITDB_ROOT_PASSWORD, TOKEN_SECRET
 docker compose up -d --build
 ```
+
+`.github/workflows/stack-smoke.yml` runs the same checks on GitHub's runners: it builds the image,
+brings the stack up with `docker compose up -d --build --wait`, and fails unless `/api/v1/health`
+reports both databases connected and `/api/v1/stats` and the two databases answer the seeded counts
+(10,243 courses, 5,304 providers of which 1,165 have courses, 309 internships, 512 jobs, 1,757
+localisations), the connector registry holds its 56 boards, and `/api/v1/admin/connectors` answers 401
+to an anonymous caller.
 
 Three services: `app` (`Dockerfile.app`, Node 20, port 3000), `mysql` (8.0.36, published on 3307) and
 `mongodb` (7.0.14, published on 27018). The app waits for both health checks, applies migrations, seeds
@@ -95,6 +102,16 @@ orchestrator service and no model call anywhere in this path.
    other, checks the description shards, checks one id per posting, refuses fabricated fields, and
    fails the run on a floor breach (8,500 courses / 280 internships / 5,200 providers) or a drop over
    1% against the last commit. A failed run commits nothing, so the site keeps the last good data.
+
+The connector registry (`backend/seed/connectors.js`, tables `provider_connectors` and
+`provider_connector_runs`) records, for every provider, how its data can be read, or why it cannot: one
+row per provider, classified from `frontend/data/provider-coverage.json` as platform-partner,
+provider-site, both, or unknown with the reason. The ATS board a provider also runs sits on that row
+(`ats_name`, `board_ref`), and a board whose employer never published a course gets a row of its own.
+On today's data that is 246 providers read through a platform, 904 with course pages of their own, and
+56 boards over 6 ATS systems. `secret_ref` holds the name of a secret, never the secret: every feed
+behind these connectors is public, so it is empty today. `GET /api/v1/admin/connectors` lists them and
+is admin-only.
 
 In full mode `npm run sync` additionally reconciles MySQL: new rows are inserted, changed rows updated,
 and rows that vanished from the dataset are marked `stale = 1` rather than deleted. Each run writes one
@@ -148,11 +165,11 @@ HuntYourTrack/
 │   ├── controllers/, middleware/, lib/, cv/
 │   ├── db/                    mysql.js, mongo.js, migrate.js
 │   ├── lite/                  the file-backed layer (store, routes, state)
-│   ├── seed/                  seed.js, create-admin.js
+│   ├── seed/                  seed.js, connectors.js, create-admin.js
 │   └── sync/                  run.js, live.js, reconcile.js, datasets.js, log.js
 ├── database/
 │   ├── sql/                   the original 8 tables (001..005), still queried by the legacy routers
-│   ├── sql/core/              20 tables + the migrations 002..010 the app runs
+│   ├── sql/core/              25 tables + the migrations 002..011 the app runs
 │   ├── registry/              provider, track and course registry the ingestion reads and writes
 │   └── nosql/                 the ingestion's own catalogue mirror
 ├── scripts/
@@ -163,7 +180,8 @@ HuntYourTrack/
 ├── tests/                     27 Node and Playwright suites
 ├── docs/                      architecture, designs, requirements, UI/UX, deployment, project history
 ├── k8s/                       manifests (not applied) + README
-├── .github/workflows/         ci.yml, deploy.yml, daily-catalog-sync.yml, team-metrics.yml, sprint-monitor.yml
+├── .github/workflows/         ci.yml, stack-smoke.yml, deploy.yml, daily-catalog-sync.yml,
+│                              team-metrics.yml, sprint-monitor.yml
 ├── Dockerfile.app             the image docker compose runs
 ├── docker-compose.yml         app + mysql + mongodb
 └── .env.example               every variable the code reads, with defaults

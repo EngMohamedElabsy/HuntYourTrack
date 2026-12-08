@@ -14,6 +14,7 @@ const { queryAll, one, pool } = require('../db/mysql');
 const mongo = require('../db/mongo');
 const { slugify, dateOnly } = require('../lib/shapes');
 const { text } = require('../lib/dataset-shapes');
+const { seedProviderConnectors, projectConnectorHealth } = require('./connectors');
 
 /** ISO string -> the UTC wall clock a DATETIME(3) column stores, milliseconds kept */
 const dbStamp = (value) => (value ? new Date(value).toISOString().slice(0, 23).replace('T', ' ') : null);
@@ -537,7 +538,7 @@ async function seedDemoAccounts() {
 }
 
 async function mysqlCounts() {
-  const tables = ['app_users', 'app_sessions', 'providers', 'courses', 'course_skills', 'internships', 'internship_skills', 'jobs', 'job_skills', 'applications', 'follows', 'saved_items', 'message_threads', 'messages', 'reports', 'moderation_queue', 'admin_scopes', 'notifications', 'course_completions'];
+  const tables = ['app_users', 'app_sessions', 'providers', 'courses', 'course_skills', 'internships', 'internship_skills', 'jobs', 'job_skills', 'applications', 'follows', 'saved_items', 'message_threads', 'messages', 'reports', 'moderation_queue', 'admin_scopes', 'notifications', 'course_completions', 'provider_connectors', 'provider_connector_runs'];
   const out = {};
   for (const t of tables) {
     const row = await one(`SELECT COUNT(*) AS c FROM ${t}`);
@@ -557,6 +558,22 @@ async function main() {
   console.log(`[seed] internships upserted: ${internships.count} (skills: ${internships.skills}, pruned: ${internships.pruned})`);
   const jobs = await seedJobs(providers.map);
   console.log(`[seed] jobs upserted: ${jobs.count} (skills: ${jobs.skills}, pruned: ${jobs.pruned})`);
+  // The connector inventory says how each provider's data can be read. It is rebuilt every seed
+  // because the coverage record is what it is built from, and it is allowed to fail without
+  // stopping the seed: an empty or stale registry must not block the nightly run.
+  try {
+    const connectors = await seedProviderConnectors();
+    const projected = await projectConnectorHealth();
+    console.log(`[seed] connectors: ${connectors.rows} row(s) for ${connectors.providers} provider(s) ` +
+      `(platform-partner ${connectors.platformPartner}, site-crawl ${connectors.siteCrawl}, both ${connectors.both}, ` +
+      `ats ${connectors.ats}, unknown ${connectors.unknown}); ` +
+      `${connectors.viaPlatformPartner} via a platform, ${connectors.withOwnCoursePages} with their own course pages; ` +
+      `${connectors.boards} board(s) over ${connectors.systems} ATS system(s) ` +
+      `(${connectors.boardsOnProviderRows} on a provider's row, ${connectors.boardsWithoutProvider} employer(s) with no provider row); ` +
+      `site_reachable projected for ${projected.projected}`);
+  } catch (err) {
+    console.warn(`[seed] connector inventory skipped: ${err.code || err.message}`);
+  }
   const mongoStats = await seedMongo(courses.idMap, jobs.meta);
   console.log(`[seed] mongo course_details: ${mongoStats.counts.course_details}, localizations: ${mongoStats.counts.course_localizations}`);
   const demo = await seedDemoAccounts();

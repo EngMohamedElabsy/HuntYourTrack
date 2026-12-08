@@ -72,8 +72,8 @@ async function getMysqlPool() {
  * file stays wrong for ever, and looks like data. So every startup compares the ids
  * and re-seeds when they disagree, and says so in the log.
  *
- * The opportunity file holds 309 rows with 295 distinct ids (upstream ids repeat), and
- * the collection has a unique index on id, so the comparison is on the distinct set. */
+ * The opportunity file holds 309 rows with 309 distinct ids, one posting per id, and the
+ * collection has a unique index on id, so the comparison is on the distinct set. */
 function distinctIds(rows) {
     return [...new Set(rows.map((row) => String(row.id)))].sort();
 }
@@ -87,8 +87,8 @@ async function reconcileCollection(collection, documents, label) {
         return { changed: false, held: held.length, shipped: documents.length, inserted: 0, duplicates };
     }
     await collection.deleteMany({});
-    // The unique index on id rejects the repeats the upstream export carries (14 rows in
-    // the opportunity file share an id), so insert one document per id, not per row.
+    // The unique index on id would reject a repeat, and an ordered insert stops at the
+    // first one, so insert one document per id rather than per row.
     const seen = new Set();
     const unique = documents.filter((row) => {
         const id = String(row.id);
