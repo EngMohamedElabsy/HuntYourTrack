@@ -2714,3 +2714,78 @@ body { overflow-x: clip; }
   .hyt-ws-topbar-inner .hyt-ws-nav-links { overflow-x: auto; flex-wrap: nowrap; min-width: 0; scrollbar-width: none; }
   .hyt-ws-topbar-inner .hyt-ws-nav-links::-webkit-scrollbar { display: none; }
 }
+
+/* ── Catalogue: filters move to a right-hand rail, results take the left ──── */
+@media (min-width: 1100px) {
+  main.explore-shell:has(> .hyt-filter-toolbar) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-areas: "head head" "tabs tabs" "results filters";
+    column-gap: 26px;
+    align-items: start;
+  }
+  main.explore-shell:has(> .hyt-filter-toolbar) > .explore-header { grid-area: head; }
+  main.explore-shell:has(> .hyt-filter-toolbar) > .hyt-cat-tabs { grid-area: tabs; }
+  main.explore-shell:has(> .hyt-filter-toolbar) > section:last-of-type { grid-area: results; min-width: 0; }
+  main.explore-shell:has(> .hyt-filter-toolbar) > .hyt-filter-toolbar {
+    grid-area: filters;
+    position: sticky;
+    top: 88px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+    margin: 0;
+    padding: 1.05rem 1rem 1.15rem;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background: var(--color-card);
+    max-height: calc(100vh - 116px);
+    overflow-y: auto;
+  }
+  main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-toggle { display: none; }
+  main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-rest { display: flex; flex-direction: column; gap: 0.85rem; }
+  main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-item { display: flex; flex-direction: column; gap: 0.3rem; }
+  main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-item label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+  }
+  main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-item select,
+  main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-item input { width: 100%; }
+}
+@media (min-width: 1100px) {
+  main.explore-shell:has(> .hyt-filter-toolbar) > .hyt-filter-toolbar,
+  main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-rest {
+    justify-content: flex-start;
+    align-content: flex-start;
+  }
+  main.explore-shell:has(> .hyt-filter-toolbar) .hyt-filter-item { flex: 0 0 auto; }
+}
+/* nav icons */
+.nav-link { display: inline-flex; align-items: center; gap: 0.4rem; }
+.nav-link .nav-ico { flex: 0 0 auto; opacity: 0.7; }
+.nav-link:hover .nav-ico, .nav-link.active .nav-ico { opacity: 1; }
+@media (min-width: 1200px) and (max-width: 1499px) {
+  .landing-nav .nav-menu { gap: 0.1rem; }
+  .landing-nav .nav-link { padding: 0.35rem 0.42rem; font-size: 0.89rem; }
+  .landing-nav .nav-link .nav-ico { width: 14px; height: 14px; }
+}
+@media (min-width: 1200px) and (max-width: 1499px) {
+  .landing-nav .brand-title { font-size: 1.1rem; }
+  .landing-nav .nav-link { padding: 0.3rem 0.36rem; font-size: 0.85rem; gap: 0.32rem; }
+  .landing-nav .nav-cta-group { gap: 0.5rem; }
+}
+.hyt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hyt-view-toggle .hyt-view-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 34px; padding: 0; }
+.hyt-view-toggle .hyt-view-btn svg { display: block; }
+@media (min-width: 900px) {
+  .landing-nav .nav-txt { display: inline-block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width .2s ease, opacity .16s ease; }
+  .landing-nav .nav-link:hover .nav-txt, .landing-nav .nav-link:focus-visible .nav-txt { max-width: 150px; opacity: 1; }
+  .landing-nav .nav-link { gap: 0; }
+  .landing-nav .nav-link:hover, .landing-nav .nav-link:focus-visible { gap: 0.4rem; }
+  .landing-nav .brand-title { display: inline-block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width .24s ease, opacity .2s ease; }
+  .landing-nav .brand-wrapper:hover .brand-title, .landing-nav .brand-wrapper:focus-visible .brand-title { max-width: 240px; opacity: 1; }
+}
