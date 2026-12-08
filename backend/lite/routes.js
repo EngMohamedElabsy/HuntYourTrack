@@ -744,22 +744,39 @@ router.post('/notifications/read-all', requireAuth, (req, res) => {
 
 router.get('/saved-searches', requireAuth, (req, res) => res.json({ success: true, count: 0, savedSearches: [] }));
 
-router.post('/reports', requireAuth, (req, res) => {
+// Same body and the same answer as the MySQL router: entityType, entityId,
+// reason, details. The page used to post its own shape (itemType, courseId) and
+// neither mode accepted it.
+const REPORT_ENTITY_TYPES = ['course', 'provider', 'internship', 'job', 'message', 'user'];
+
+router.post('/reports', requireAuth, (req, res, next) => {
   const body = req.body || {};
+  const entityType = String(body.entityType || body.type || body.itemType || '').toLowerCase();
+  const entityId = String(body.entityId || body.targetId || body.courseId || body.id || '').trim();
+  const reason = String(body.reason || '').trim() || 'other';
+  if (!REPORT_ENTITY_TYPES.includes(entityType)) {
+    return next(new ApiError(400, `entityType must be one of ${REPORT_ENTITY_TYPES.join(', ')}`));
+  }
+  if (!entityId) return next(new ApiError(400, 'entityId is required.'));
+
   loadState();
   const report = {
     id: nextId(),
     userId: req.user.id,
-    targetType: body.targetType || body.type || 'course',
-    targetId: String(body.targetId || body.id || ''),
-    reason: body.reason || null,
+    targetType: entityType,
+    targetId: entityId.slice(0, 140),
+    reason: reason.slice(0, 120),
     details: body.details || body.message || null,
     status: 'open',
     createdAt: new Date().toISOString(),
   };
   loadState().reports.push(report);
   saveState();
-  res.status(201).json({ success: true, report });
+  res.status(201).json({
+    success: true,
+    mode: 'lite',
+    report: { id: report.id, entityType, entityId: report.targetId, reason: report.reason, status: report.status },
+  });
 });
 
 router.get('/threads', requireAuth, (req, res) => {
