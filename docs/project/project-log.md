@@ -222,6 +222,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US185 | a link inside the body copy of a details card takes the theme's link colour instead of the browser's default blue, which was 1.83:1 against the dark card, and is underlined and wraps so a long deed address no longer runs past the card edge at 390 wide | `fix/body-link-colour` | 2026-12-08 20:50 |
 | US186 | the header search dropdown's empty state now names skills, so it says the same thing the placeholder promises and lists everything the box finds | `fix/search-empty-state` | 2026-12-08 20:55 |
 | US187 | the primary button gradient is darker so its white label clears 4.5:1 at every stop, and dark mode keeps the gradient instead of a flat fill that measured 2.77:1 | `fix/primary-button-contrast` | 2026-12-08 20:56 |
+| US188 | the same button in its hover state and on the pages that use the flat fill rather than the gradient; both were still under 4.5:1 against the white label and now share the darker blue-to-teal | `fix/primary-button-hover-and-flat` | 2026-12-08 20:58 |
 
 
 ## How it is served
