@@ -407,6 +407,15 @@
     var ctx = canvas.getContext('2d');
     var tip = root.querySelector('[data-gx-tip]');
     var panel = root.querySelector('[data-gx-panel]');
+
+    /* the map stops drawing when it cannot be seen */
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        if (visible) draw(true);
+      }, { rootMargin: '140px' }).observe(root);
+    }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) draw(true); });
     var crumbs = root.querySelector('[data-gx-crumbs]');
     var stats = root.querySelector('[data-gx-stats]');
     var lodEl = root.querySelector('[data-gx-lod]');
@@ -415,6 +424,8 @@
     var calm = !!(reduceQuery && reduceQuery.matches);
 
     var graph = null, W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var sxArr = null, syArr = null;   // screen positions computed once per frame, reused by hit testing
+    var visible = true;               // nothing draws while the map is off screen
     var st = {
       zoom: 0.92, tzoom: 0.92, x: 0, y: 0, tx: 0, ty: 0, animate: false,
       dragging: false, moved: false, px: 0, py: 0, hover: -1, sel: -1, lod: '',
@@ -555,12 +566,46 @@
       var order = ['track', 'course', 'opp', 'subtrack', 'field'];
       var grow = Math.min(1.7, Math.max(0.8, kk * 1.05));
       var nodes = graph.nodes;
+      if (!sxArr || sxArr.length !== nodes.length) { sxArr = new Float32Array(nodes.length); syArr = new Float32Array(nodes.length); }
       for (var oi = 0; oi < order.length; oi++) {
         var kind = order[oi];
+        // the thousands of course and internship dots go down as one path per alpha step:
+        // ten thousand beginPath/fill pairs per frame was the single most expensive thing here
+        if (kind === 'course' || kind === 'opp') {
+          var groups = {}, gkeys = [];
+          var rr0 = Math.max(0.55, (kind === 'opp' ? 1.7 : 1.05) * grow);
+          for (var ci = 0; ci < nodes.length; ci++) {
+            var cn = nodes[ci];
+            if (cn.kind !== kind) continue;
+            var cp = place(cn);
+            sxArr[ci] = cp.x; syArr[ci] = cp.y;
+            if (cp.x < -20 || cp.y < -20 || cp.x > W + 20 || cp.y > H + 20) continue;
+            var cdim = selNode ? (cn.field === selNode.field ? 1 : 0.26) : 1;
+            if (st.faculty && cn.__fac && !cn.__fac[st.faculty]) cdim = Math.min(cdim, 0.2);
+            var ckey = cdim.toFixed(2);
+            if (!groups[ckey]) { groups[ckey] = []; gkeys.push(ckey); }
+            groups[ckey].push(ci);
+          }
+          for (var gk = 0; gk < gkeys.length; gk++) {
+            var gkey = gkeys[gk], glist = groups[gkey];
+            ctx.globalAlpha = parseFloat(gkey) * (kind === 'course' ? 0.92 : 1);
+            ctx.fillStyle = COLORS[kind];
+            ctx.beginPath();
+            for (var gi = 0; gi < glist.length; gi++) {
+              var gx = sxArr[glist[gi]], gy = syArr[glist[gi]];
+              ctx.moveTo(gx + rr0, gy);
+              ctx.arc(gx, gy, rr0, 0, Math.PI * 2);
+            }
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          continue;
+        }
         for (var i = 0; i < nodes.length; i++) {
           var n = nodes[i];
           if (n.kind !== kind) continue;
           var pn = place(n);
+          sxArr[i] = pn.x; syArr[i] = pn.y;
           if (pn.x < -20 || pn.y < -20 || pn.x > W + 20 || pn.y > H + 20) continue;
           var dim = selNode ? (n.field === selNode.field ? 1 : 0.26) : 1;
           if (st.faculty && n.__fac && !n.__fac[st.faculty]) dim = Math.min(dim, 0.2);
@@ -688,18 +733,19 @@
           });
       }
 
-      if (moving || force) requestAnimationFrame(function () { draw(false); });
-      else requestAnimationFrame(function () { draw(false); });
+      // draw on demand: a gesture or an eased camera keeps the loop alive, then it stops.
+      // nothing is scheduled while the map is off screen or the tab is in the background.
+      if (moving && visible && !document.hidden) requestAnimationFrame(function () { draw(false); });
     }
 
     /* ---------- hit test ---------- */
 
     function hit(mx, my) {
       var nodes = graph.nodes, best = -1, bd = 24;
+      var cached = sxArr && sxArr.length === nodes.length;
       for (var i = 0; i < nodes.length; i++) {
         var n = nodes[i];
-        var p = toScreen(n.x, n.y);
-        var d = Math.hypot(p.x - mx, p.y - my);
+        var d = cached ? Math.hypot(sxArr[i] - mx, syArr[i] - my) : (function () { var p = toScreen(n.x, n.y); return Math.hypot(p.x - mx, p.y - my); })();
         var boost = n.kind === 'field' ? 8 : n.kind === 'subtrack' ? 5 : n.kind === 'track' ? 2 : 0;
         if (d - boost < bd) { bd = d - boost; best = i; }
       }
@@ -1039,16 +1085,18 @@
           '<span>' + num(c.fields) + ' fields</span>' +
           '<span>' + num(c.families) + ' tracks</span>' +
           (c.subTracks ? '<span>' + num(c.subTracks) + ' sub-tracks</span>' : '') +
-          '<span>' + num(c.entries) + ' course entries</span>' +
-          '<span>' + num(c.providers) + ' providers</span>' +
+          '<span>' + num(c.courses) + ' courses</span>' +
+          '<span>' + num(c.providers) + ' providers tracked</span>' +
           '<span>' + num(c.opps) + ' internships</span>';
       }
       var hint = root.querySelector('[data-gx-hint]');
       if (hint) {
         var cc = model.counts;
-        hint.innerHTML = 'Every point is a catalogue entry: <b>' + num(cc.entries) +
-          '</b> course entries, including <b>' + num(cc.localisations) +
-          '</b> Arabic-language editions, and <b>' + num(cc.opps) + '</b> internships.';
+        hint.innerHTML = 'Every point is a catalogue entry: <b>' + num(cc.courses) +
+          '</b> courses, <b>' + num(cc.localisations) + '</b> of them also in Arabic, and <b>' +
+          num(cc.opps) + '</b> internships.' + (cc.providersWithCourses
+            ? ' <b>' + num(cc.providersWithCourses) + '</b> of the <b>' + num(cc.providers) + '</b> providers tracked have courses.'
+            : '');
         if (window.console && console.info) {
           console.info('[galaxy] ' + cc.courses + ' catalogue courses + ' + cc.localisations +
             ' Arabic-language editions (' + cc.locMatched + ' hung on their course, ' + cc.locUnmatched +
