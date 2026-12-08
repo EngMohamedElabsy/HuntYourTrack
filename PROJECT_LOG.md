@@ -141,6 +141,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US113 | Every provider mark sits on one chip, same width, height and radius, white in both themes; the blanket dark-theme invert is gone and the only per-mark treatment is one measured rule that inverts a transparent mark whose own ink is near-white, and the marks dropped only for contrast are back while the photographs stay out | `feat/us113-band-chips` | 2026-12-08 17:06 |
 | US114 | The Boulder mark is the university's own lockup at 500x76 instead of a 96x14 thumbnail, and the provider band no longer runs an edge fade, so a chip at either edge is painted in full or already past the frame rather than tinted into a grey gradient | `feat/us114-band-fixes` | 2026-12-08 17:15 |
 | US115 | The deployed catalogue and opportunities match counts.json again (8,805 / 309 / 5,300): the nightly ingestion merges by key instead of writing only what it fetched that night, and scripts/ci/verify-data-counts.js fails the deploy and the nightly commit when any of the three data files disagrees with counts.json | `fix/us115-data-counts` | 2026-12-08 17:20 |
+| US116 | The 404 page carries the same nav as every other page, Providers included, with the search box, the saved and theme controls and the account chip; every asset, link and script on it now resolves on the project site, where the old page pointed at the domain root and came up unstyled with dead links | `fix/us116-404-nav` | 2026-12-08 17:26 |
 
 ## How it is served
 
