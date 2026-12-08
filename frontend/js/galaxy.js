@@ -275,7 +275,7 @@
       var c = core[f.id];
       nodes.push({
         id: 'f' + fi, kind: 'field', name: f.name, sub: f.subtitle,
-        extra: num(f.courses) + ' courses · ' + num(f.tracks) + ' tracks',
+        extra: num(f.courses) + ' courses · ' + num(f.tracks) + ' sub-tracks',
         x: c.x, y: c.y, r: 4.4, field: fi, ref: f, empty: (f.courses === 0 && f.opps === 0)
       });
 
@@ -499,7 +499,7 @@
         if (Math.abs(st.tx - st.x) < 0.5 && Math.abs(st.ty - st.y) < 0.5) { st.x = st.tx; st.y = st.ty; st.animate = false; }
       }
 
-      var lod = st.zoom > 4 ? 'Courses & tracks' : st.zoom > 1.7 ? 'Sub-tracks' : 'Fields';
+      var lod = st.zoom > 4 ? 'Courses & sub-tracks' : st.zoom > 1.7 ? 'Sub-tracks' : 'Disciplines';
       if (lod !== st.lod) { st.lod = lod; if (lodEl) lodEl.textContent = lod; }
 
       var kk = k();
@@ -783,7 +783,7 @@
     function enrolOf(fam) { return (fam.items || []).reduce(function (a, c) { return a + enrol(c); }, 0); }
     function byEnrol(arr, f) { return arr.slice().sort(function (a, b) { return f(b) - f(a); }); }
 
-    var KIND_LABEL = { field: 'Field', subtrack: 'Sub-track', track: 'Track', course: 'Course', opp: 'Internship' };
+    var KIND_LABEL = { field: 'Discipline', subtrack: 'Sub-track', track: 'Sub-track', course: 'Course', opp: 'Internship' };
 
     function panelFor(n) {
       var rows = [];
@@ -802,7 +802,7 @@
         if (subs.length) rows = subs;
         else rows = fams;
         var isGeneral = f.id === '__general';
-        var sub = num(f.courses) + ' courses in ' + num(f.families.length) + ' tracks';
+        var sub = num(f.courses) + ' courses in ' + num(f.families.length) + ' sub-tracks';
         if (isGeneral) {
           sub = num(f.courses) + ' courses whose faculty is "general" · ' + num(f.locs) +
             ' Arabic localisations that match no catalogue course';
@@ -810,14 +810,14 @@
           sub = 'No courses in the catalogue yet';
         }
         return {
-          kind: 'field', kindLabel: isGeneral ? 'Faculty value' : 'Field',
+          kind: 'field', kindLabel: isGeneral ? 'Faculty value' : 'Discipline',
           title: f.name, sub: sub, list: rows,
-          listLabel: subs.length ? 'Sub-tracks in this field' : 'Tracks in this field',
+          listLabel: 'Sub-tracks in this discipline',
           note: isGeneral
             ? 'The catalogue carries this as a faculty value. It is not one of the 16 disciplines, and nothing here claims it is.'
-            : ('tracks-hierarchy.json lists ' + num(f.tracks) + ' tracks for this field. The catalogue carries ' +
-               num(f.families.length) + ' track ' + (f.families.length === 1 ? 'family' : 'families') + ' here.' +
-               (subs.length ? ' Sub-tracks are the hierarchy\'s own groups.' : '')),
+            : ('tracks-hierarchy.json lists ' + num(f.tracks) + ' sub-tracks for this discipline. The catalogue carries ' +
+               num(f.families.length) + ' group' + (f.families.length === 1 ? '' : 's') + ' of its own here.' +
+               (subs.length ? ' The sub-tracks listed are the hierarchy\'s own grouping.' : '')),
           zoomable: true
         };
       }
@@ -827,9 +827,9 @@
         var cnt = inSub.reduce(function (a, fam) { return a + fam.courses; }, 0);
         return {
           kind: 'subtrack', title: st.name,
-          sub: pf.name + ' · ' + num(cnt) + ' courses in ' + num(inSub.length) + ' tracks',
+          sub: pf.name + ' · ' + num(cnt) + ' courses in ' + num(inSub.length) + ' sub-tracks',
           list: capped(byEnrol(inSub, enrolOf).map(function (fam) { return fam.label + ' · ' + num(fam.courses); }), 6),
-          listLabel: 'Tracks in this sub-track', note: '', zoomable: true
+          listLabel: 'Groups in this sub-track', note: '', zoomable: true
         };
       }
       if (n.kind === 'track') {
@@ -838,7 +838,7 @@
           kind: 'track', title: fam.label,
           sub: ff.name + ' · ' + num(fam.courses) + ' courses',
           list: capped(byEnrol(fam.items, enrol).map(function (c) { return c.title; }), 6),
-          listLabel: 'Courses in this track',
+          listLabel: 'Courses in this sub-track',
           note: 'catalogue key: ' + fam.slug, zoomable: true
         };
       }
@@ -1106,17 +1106,17 @@
       if (stats) {
         var c = model.counts;
         stats.innerHTML =
-          '<span>' + num(c.fields) + ' fields</span>' +
-          '<span>' + num(c.families) + ' tracks</span>' +
+          '<span>' + num(c.fields) + ' disciplines</span>' +
+          '<span>' + num(c.families) + ' sub-tracks</span>' +
           '<span>' + num(c.courses) + ' courses</span>' +
-          '<span>' + num(c.providers) + ' providers tracked</span>' +
+          '<span>' + num(c.providers) + ' providers</span>' +
           '<span>' + num(c.opps) + ' internships</span>';
       }
       var hint = root.querySelector('[data-gx-hint]');
       if (hint) {
         var cc = model.counts;
         hint.innerHTML = 'Every point is a catalogue entry: <b>' + num(cc.courses) +
-          '</b> courses, <b>' + num(cc.localisations) + '</b> of them also in Arabic, and <b>' +
+          '</b> courses, plus <b>' + num(cc.localisations) + '</b> Arabic editions, and <b>' +
           num(cc.opps) + '</b> internships.' + (cc.providersWithCourses
             ? ' <b>' + num(cc.providersWithCourses) + '</b> of the <b>' + num(cc.providers) + '</b> providers tracked have courses.'
             : '');
@@ -1127,7 +1127,7 @@
         }
       }
       canvas.setAttribute('aria-label',
-        'Field map: ' + model.counts.fields + ' fields, ' + model.counts.families + ' tracks, ' +
+        'Discipline map: ' + model.counts.fields + ' disciplines, ' + model.counts.families + ' sub-tracks, ' +
         model.counts.courses + ' courses and ' + model.counts.opps + ' internships. Press a point to name it.');
       resize();
       draw(true);
