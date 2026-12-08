@@ -39,6 +39,14 @@ const SOURCE_LABELS = {
 
 // The boards the file already covers. A slug is the employer's own board identifier in the feed;
 // adding a board here is the only way a new company appears.
+/*
+ * What a board's answer means, in the vocabulary the connector check uses too. A status alone
+ * certifies a board that reads nothing: SmartRecruiters answers 200 with an empty list for a
+ * display name and 200 with postings for the real slug. The rule lives in one module so the two
+ * sides cannot drift apart on what "empty" means.
+ */
+const { classifyBoard, statusFromError } = require(path.join(__dirname, '..', '..', 'backend', 'lib', 'board-probe'));
+
 const BOARDS = [
     { source: 'greenhouse', company: 'Acutech Group', slug: 'acutechgroupinc' },
     { source: 'greenhouse', company: 'Anduril Industries', slug: 'andurilindustries' },
@@ -855,24 +863,51 @@ async function main() {
     // so a run that exists to fill in a field must not change it as a side effect.
     const existing = readExisting();
     const known = new Set(existing.map((row) => keyOf(row)));
+    // what each board put in the file on an earlier run: an empty answer from a board that offered
+    // postings before is a ref to check, not a board that closed
+    const previousByBoard = new Map();
+    for (const row of existing) {
+        if (!row || !row.source) continue;
+        const key = `${row.source}|${String(row.company || '').trim()}`;
+        previousByBoard.set(key, (previousByBoard.get(key) || 0) + 1);
+    }
 
     const perBoard = await mapWithConcurrency(BOARDS, args.concurrency, async (board) => {
         const fetcher = FETCHERS[board.source];
         if (!fetcher) return { board, rows: [], error: 'no fetcher' };
         const result = await fetcher(board, { limit: args.maxPerBoard, known: args.refreshOnly ? known : null });
         const rows = result.rows;
-        console.log(`[${board.source}] ${board.company || board.slug}: ${rows.length} of ${result.raw || rows.length} posting(s)${result.error ? ` (${result.error})` : ''}`);
+        const offered = result.error ? null : (typeof result.raw === 'number' ? result.raw : rows.length);
+        const state = classifyBoard({
+            status: statusFromError(result.error),
+            postings: offered,
+            previousPostings: previousByBoard.get(`${board.source}|${String(board.company || '').trim()}`) || 0,
+            // this run fetched the board list's own slug, so the ref is a board the ingest reads
+            refKnown: true,
+        });
+        const counted = offered === null ? rows.length : offered;
+        console.log(`[${board.source}] ${board.company || board.slug}: ${rows.length} of ${counted} posting(s) — ${state.state}${state.reason ? ` (${state.reason})` : ''}`);
         return {
             board,
             rows,
             returned: rows.length,
-            raw: result.raw || rows.length,
+            raw: counted,
             capped: result.capped || 0,
             error: result.error,
+            state: state.state,
+            stateReason: state.reason,
         };
     });
 
     const failures = perBoard.filter((r) => r.error);
+    const suspectRefs = perBoard.filter((r) => r.state === 'suspect-ref');
+    if (suspectRefs.length) {
+        console.warn(`[Jobs] ${suspectRefs.length} board(s) answered 200 with an empty list after offering postings on an earlier run, so the board ref is worth checking before believing they are empty: ${suspectRefs.map((r) => `${r.board.source}:${r.board.slug}`).join(', ')}`);
+    }
+    const emptyBoards = perBoard.filter((r) => r.state === 'empty');
+    if (emptyBoards.length) {
+        console.log(`[Jobs] ${emptyBoards.length} board(s) are genuinely empty (200, no postings, never offered any): ${emptyBoards.map((r) => `${r.board.source}:${r.board.slug}`).join(', ')}`);
+    }
     let incoming = [];
     const seen = new Set();
     let duplicateKeys = 0;
@@ -910,6 +945,9 @@ async function main() {
         dropped: Math.max(0, (r.raw || 0) - (r.returned || 0) - (r.capped || 0)),
         truncated: r.capped || 0,
         error: r.error,
+        // the ingest's own verdict on the board, so the registry can carry it instead of a check
+        // guessing from a status: ok, empty, suspect-ref, gone or error
+        state: r.state || '',
     }));
 
     // The rows this run did not see from their feed, checked against their own page. The cap keeps

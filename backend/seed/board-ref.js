@@ -41,4 +41,84 @@ function isSlugShaped(ref) {
   return typeof ref === 'string' && ref.length > 0 && !/\s/.test(ref);
 }
 
-module.exports = { buildBoardIndex, slugForBoard, isSlugShaped, normalise };
+/**
+ * One row per employer's board. Two rows with the same (ats_name, employer_name) are the same
+ * board, and the table's unique key says so, so the seed drops the second instead of letting the
+ * upsert overwrite the first silently. Non-board rows (no ats_name) are left alone: their identity
+ * is the provider, which uq_provider_connector already enforces.
+ */
+function uniqueBoardRows(rows) {
+  const seen = new Set();
+  const kept = [];
+  const duplicates = [];
+  for (const row of rows || []) {
+    if (!row || !row.ats_name) { kept.push(row); continue; }
+    const key = `${row.ats_name}|${String(row.employer_name || '').trim().toLowerCase()}`;
+    if (seen.has(key)) { duplicates.push(row); continue; }
+    seen.add(key);
+    kept.push(row);
+  }
+  return { rows: kept, duplicates };
+}
+
+/**
+ * The rows a run no longer produces.
+ *
+ * The seed is a reconcile, not just an upsert: what it builds for a run is the set, and a row for
+ * that source which is not in the set is not the board inventory any more. This matters beyond
+ * tidiness - the table is unique on (ats_name, board_ref) and MySQL does not compare NULLs, so a
+ * board whose label resolved to nothing would add a fresh copy of itself on every seed and never
+ * be updated again.
+ *
+ * A row with recorded runs is retired instead of deleted: provider_connector_runs cascades from
+ * this table, so a delete throws away the board's check history. Disabling it keeps the history and
+ * still takes it out of the probe rotation, and the seed reports both counts so a removal is
+ * visible rather than silent.
+ */
+function reconcileBoards(existing, producedRows) {
+  const identity = (row) => `${row.ats_name}|${String(row.employer_name || '').trim().toLowerCase()}`;
+  const wanted = new Map();
+  for (const row of producedRows || []) {
+    if (row && row.ats_name) wanted.set(identity(row), row.board_ref === null || row.board_ref === undefined ? null : row.board_ref);
+  }
+  const produced = new Set(wanted.keys());
+
+  // one row per employer's board, whichever rows the old key left behind: the survivor is the one
+  // that has been checked, because that is the row whose history is worth keeping
+  const byIdentity = new Map();
+  for (const row of existing || []) {
+    if (!row || !row.ats_name) continue;
+    const key = identity(row);
+    if (!byIdentity.has(key)) byIdentity.set(key, []);
+    byIdentity.get(key).push(row);
+  }
+
+  const remove = [];
+  const retire = [];
+  const keep = [];
+  for (const [key, group] of byIdentity) {
+    // A checked row survives first, whatever its board_ref says: the upsert has already corrected
+    // the ref on the row it matched, so a stale ref on a surplus row is not a reason to throw away
+    // check history. Among rows nobody has checked, the one that agrees with the inventory wins -
+    // on a database seeded before the rekey the name-keyed copy is usually the older one, so
+    // "keep the oldest row" would keep the display name forever.
+    const agrees = (row) => (wanted.has(key) && wanted.get(key) !== null && row.board_ref === wanted.get(key) ? 1 : 0);
+    const ranked = [...group].sort((a, b) => (
+      (Number(b.runs || 0) - Number(a.runs || 0))
+      || (agrees(b) - agrees(a))
+      || ((b.last_checked_at ? 1 : 0) - (a.last_checked_at ? 1 : 0))
+      || (Number(a.id) - Number(b.id))
+    ));
+    const survivor = ranked[0];
+    const surplus = ranked.slice(1);
+    if (produced.has(key)) keep.push(survivor);
+    // the survivor of a board that is gone is surplus too, so it goes through the same rule
+    for (const row of produced.has(key) ? surplus : ranked) {
+      if (Number(row.runs || 0) > 0) retire.push(row);
+      else remove.push(row);
+    }
+  }
+  return { remove, retire, keep };
+}
+
+module.exports = { buildBoardIndex, slugForBoard, isSlugShaped, normalise, uniqueBoardRows, reconcileBoards };
