@@ -193,6 +193,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US157 | the job details panel stops opening on a "Salary not stated" heading: when the posting carries no figure the heading and the subline under it are not printed, so the Apply button is the first thing in the panel, and a posting with a salary is unchanged; every one of the 512 live postings is in the no-figure state today | `copy/us155-job-salary-block` | 2026-12-08 18:57 |
 | US158 | the header mark is 46px with a 32px glyph on desktop and 42/29 on phones, in the landing header, the app header and the workspace topbar alike; the glyph had been 24px inside a 38px tile, which is why it kept reading small after the earlier attempt | `design/us-icon-size` | 2026-12-08 19:20 |
 | US159 | the globe dots every country that has catalogue rows instead of reading the eleven-label jobs table, so the disc goes from nine dots to 195 and the United States finally carries one; a country with rows and no polygon is reported as unplaced instead of being dropped, and the geometry grows from 177 to 204 countries | `fix/dots-unit` | 2026-12-08 19:21 |
+| US161 | the header brand keeps the wordmark beside the mark at every width above 900px instead of collapsing it to zero until hover, because a lone tile in an empty header has no scale to read against; the tile stays at 46px | `design/us161-brand-lockup` | 2026-12-08 19:30 |
 
 
 ## How it is served
