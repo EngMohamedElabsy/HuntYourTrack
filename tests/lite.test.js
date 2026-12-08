@@ -349,6 +349,36 @@ test('the original modular backend answers what lite mode used to refuse', async
 /* ── The three server-side flows, in the order a person meets them ─────────────
    An employer posts, the posting is invisible until an admin approves it, and the
    student's save and application carry the same posting id back. */
+test('a report needs a session, and the two modes take the same body', async () => {
+  const post = (body, token) => ({
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+  const payload = { entityType: 'course', entityId: 'coursera-demo-1', reason: 'fraud', details: 'wrong provider' };
+
+  const anon = await json('/api/v1/reports', post(payload));
+  assert.equal(anon.status, 401, 'a report without a session is refused');
+
+  const signup = await json('/api/v1/auth/register', post({
+    email: `reporter.${Date.now()}@university.edu.eg`,
+    password: 'Passw0rd!2345',
+    name: 'Report Lane',
+  }));
+  assert.equal(signup.status, 201);
+
+  const filed = await json('/api/v1/reports', post(payload, signup.body.token));
+  assert.equal(filed.status, 201, JSON.stringify(filed.body));
+  assert.equal(filed.body.report.entityType, 'course');
+  assert.equal(filed.body.report.entityId, 'coursera-demo-1');
+
+  const bad = await json('/api/v1/reports', post({ entityType: 'nonsense', entityId: 'x' }, signup.body.token));
+  assert.equal(bad.status, 400);
+});
+
 test('a posting is invisible until an admin approves it, then reachable by the student', async () => {
   const login = async (email) => {
     const res = await json('/api/v1/auth/login', {

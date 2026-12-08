@@ -266,9 +266,18 @@ test('reports create a moderation item, and a decision changes catalogue visibil
   const courseId = course.body.courses[0].id;
   const before = course.body.total;
 
-  const report = await api('/reports', {
+  // A report belongs to the account that files it, so the call needs a session.
+  const reporter = await makeUser('student');
+  const anonymous = await api('/reports', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ entityType: 'course', entityId: courseId, reason: 'fraud', details: 'flow test report' }),
+  });
+  assert.equal(anonymous.status, 401, 'a report without a session is refused');
+
+  const report = await api('/reports', {
+    method: 'POST',
+    headers: authHeaders(reporter),
     body: JSON.stringify({ entityType: 'course', entityId: courseId, reason: 'fraud', details: 'flow test report' }),
   });
   assert.equal(report.status, 201, JSON.stringify(report.body));
