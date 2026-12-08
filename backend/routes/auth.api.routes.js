@@ -9,6 +9,7 @@ const { asyncHandler, ApiError } = require('../lib/http');
 const { userOut } = require('../lib/shapes');
 const { requireAuth, requireRole, sha256 } = require('../middleware/auth');
 const mongo = require('../db/mongo');
+const { uniqueUsername } = require('../lib/accounts');
 
 const router = express.Router();
 
@@ -51,10 +52,14 @@ router.post('/register', asyncHandler(async (req, res) => {
   if (existing) throw new ApiError(409, 'An account with this email already exists.');
 
   const hash = await bcrypt.hash(password, env.auth.bcryptRounds);
+  // accounts.username is NOT NULL with no default, and app_users is a view over accounts: an
+  // insert that leaves it out fails the row, which is how registration returned 500 on a fresh
+  // database. The username is derived from the address, and uniqued against the accounts table.
+  const username = await uniqueUsername(email);
   const result = await queryAll(
-    `INSERT INTO app_users (uuid, email, password_hash, full_name, role, faculty, department, country)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [crypto.randomUUID(), email, hash, name, role, body.faculty || null, body.department || null, body.country || null]
+    `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, country)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [crypto.randomUUID(), username, email, hash, name, role, body.faculty || null, body.department || null, body.country || null]
   );
   const userId = result.insertId;
   const user = await userWithScopes(userId);
@@ -141,9 +146,9 @@ router.post('/admin/provision', requireAuth, requireRole('admin'), asyncHandler(
   }
   const hash = await bcrypt.hash(password, env.auth.bcryptRounds);
   const result = await queryAll(
-    `INSERT INTO app_users (uuid, email, password_hash, full_name, role, faculty, department, email_verified)
-     VALUES (?, ?, ?, ?, 'admin', 'administration', 'platform-ops', 1)`,
-    [crypto.randomUUID(), email, hash, name]
+    `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, email_verified)
+     VALUES (?, ?, ?, ?, ?, 'admin', 'administration', 'platform-ops', 1)`,
+    [crypto.randomUUID(), await uniqueUsername(email), email, hash, name]
   );
   const scopes = Array.isArray(body.scopes) && body.scopes.length ? body.scopes : ['moderation', 'catalogue', 'users'];
   await transaction(async (conn) => {
