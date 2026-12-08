@@ -374,8 +374,45 @@
         }
     ];
 
+    // A posting's identity comes from its landing URL, not from its position in a filtered
+    // array. Two consumers that filter the same file differently must still name the same
+    // posting the same way, and "job-199" named two different postings depending on who was
+    // counting. Every row in data/jobs-live.json carries a unique landed_url (512 rows, 512
+    // distinct when this was written), so the URL is the identity; the slug keeps it readable
+    // in a log or a bug report, and a short hash is appended only if two rows ever share a URL.
+    function shortHash(text) {
+        let h = 5381;
+        for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+        return h.toString(36).slice(0, 6);
+    }
+
+    // the rule the jobs page applies: a link a visitor can open, and nothing the collector
+    // marked stale because its own page answered 404 or 410
+    function usableJob(j) {
+        return !!(j && typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url) && !j.stale);
+    }
+
+    function jobIdentity(j, taken) {
+        const url = String((j && (j.landed_url || j.apply_url)) || '');
+        let slug = url.replace(/^https?:\/\//i, '').toLowerCase()
+            .replace(/^www\./, '')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 60)
+            .replace(/-+$/, '');
+        if (!slug) slug = 'posting';
+        let id = `job-${slug}`;
+        if (taken) {
+            if (taken.has(id)) id = `${id}-${shortHash(url)}`;
+            taken.add(id);
+        }
+        return id;
+    }
+
     let _coursesCache = VERIFIED_CORE_SEED.slice();
     let _tracksCache = [];
+    let _jobsCache = null;
+    let _jobsPromise = null;
     let _syncPromise = null;
 
     function getCurrentUser() {
@@ -553,6 +590,25 @@
 
         getCourseById(id) {
             return _coursesCache.find(c => c.id === id) || null;
+        },
+
+        // The live postings the jobs page shows, filtered and named by the shared rules above.
+        getAllJobs() {
+            return _jobsCache ? _jobsCache.slice() : [];
+        },
+
+        loadJobs() {
+            if (_jobsPromise) return _jobsPromise;
+            _jobsPromise = fetch(`${getAssetPrefix()}data/jobs-live.json`)
+                .then((r) => (r.ok ? r.json() : null))
+                .then((file) => {
+                    const raw = (file && Array.isArray(file.jobs)) ? file.jobs : (Array.isArray(file) ? file : []);
+                    const taken = new Set();
+                    _jobsCache = raw.filter(usableJob).map((j) => { j.__jid = jobIdentity(j, taken); return j; });
+                    return _jobsCache;
+                })
+                .catch(() => { _jobsCache = []; return _jobsCache; });
+            return _jobsPromise;
         },
 
         getAllOpportunities() {
@@ -1998,6 +2054,8 @@
         formatCountdown,
         startLiveTimers,
         renderUnifiedCard,
+        jobIdentity,
+        usableJob,
         // the job card opens on the employer's mark too, so the mark builder is shared
         renderLogoBox,
         bind3DInteractions,
@@ -2230,6 +2288,8 @@
     };
 
     window.HYT_CATALOG = CatalogStore;
+    window.HYT_CATALOG.jobIdentity = jobIdentity;
+    window.HYT_CATALOG.usableJob = usableJob;
     if (typeof window.fetch === 'function') {
         hydrateCatalogFromApiOrJson();
     }
