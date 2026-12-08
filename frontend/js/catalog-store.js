@@ -249,6 +249,13 @@
     function applyOrgNameRule(root) {
         if (!window.HYT_LOGO_KIND || !window.HYT_LOGO_KIND.ready || !window.hytLogoKind) return;
         const scope = root && root.querySelectorAll ? root : document;
+        // the front of the card prints the provider in a <strong> beside the mark, the back in the
+        // org row; both step aside when the mark beside them already spells the name
+        scope.querySelectorAll('.hyt-card-prov > .hyt-logo-box img').forEach((img) => {
+            if (window.hytLogoKind(img.getAttribute('src') || '') !== 'wordmark') return;
+            const nameEl = img.parentElement.parentElement.querySelector(':scope > strong');
+            if (nameEl) { nameEl.hidden = true; nameEl.style.display = 'none'; }
+        });
         scope.querySelectorAll('.hyt-card-org-row .hyt-logo-box img').forEach((img) => {
             const row = img.closest('.hyt-card-org-row');
             const nameEl = row && row.querySelector('.hyt-card-org-name');
