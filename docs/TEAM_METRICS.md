@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-07 16:30:06 UTC`
+**Generated At:** `2026-12-08 11:32:40 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -23,8 +23,8 @@ Sprint Completion Velocity: [█████████████████
 
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
-- **Assigned Stories:** **29** Issues
-- **Completion Status:** 🟢 **29 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
+- **Assigned Stories:** **15** Issues
+- **Completion Status:** 🟢 **15 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
 - **Engineering Badge:** 🌟 Early Completion Champion (100%)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
@@ -44,30 +44,15 @@ Sprint Completion Velocity: [█████████████████
 | **#168** | US-62: Sprint 7 — UX/UI Polish, Directional 3D Cards, Word-Boundary Search & Real Internship Expansion | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#165** | US-60: Sprint 6 — 3D Interactive Unified Cards & Full-Platform QA Testing | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#163** | US-59: Sprint 5 — Critical Bug Fixes, Unified Card UX, Global Disciplines & Unlimited Internship Automation | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#161** | US-58: Sprint 4 — Student Onboarding Flows, Certificate Verification, Role Polish & Production Deployment | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#159** | US-57: Sprint 3 — Unlimited Multi-Provider Real Ingestion, og:image Verification & Expiration Automation | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#157** | US-56: Sprint 2 — Hybrid MySQL 8.0 & MongoDB Integration, Secret Externalization & Paginated Auth APIs | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#155** | US-55: Sprint 1 — UI/UX Cleanup, Kebab-Case Logos, Tooltip Fix & Legacy Page Removal | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#153** | US54: UI Polish, Favorites Full-Card, Layout Switcher & K8s Architecture Setup | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#151** | US53: Explore Pagination, Branded Arrow Preloader, CI Fix & Story Realism | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#145** | US51: Assets/Logos Company Directory, Auto-Pruning Expired Deadlines & 250+ Unified Catalog | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#144** | US50: Course Cards (i) Info & Bookmark Icons with Seamless Guest Favorites | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#143** | US49: Student Compact Icon Sidebar, Topbar Avatar & Real CV File Upload | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#142** | US48: Realistic Desk-Sitting, Two-Handed Bow & Target-Stuck Arrow Animation | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#140** | US47: Realistic Bow/Desk Storytelling, Strict Password Verification, Student Sidebar & Local Credentials | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#138** | US46: Exact H+Arrow Logo, Realistic Bow Animation, Admin Dark Contrast, DB Sync & Mobile Polish | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#136** | US45: 3-Color Contrast System, Concise Navbar, AI Search Enter-Key, Auth-Gated Saves & Role Workspaces | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#130** | US44: 9-Screen Desktop & Mobile Playwright E2E Verification & Docs Sync | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
-- **Assigned Stories:** **1** Issues
-- **Completion Status:** 🟢 **1 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
-- **Engineering Badge:** 🌟 Early Completion Champion (100%)
+- **Assigned Stories:** **0** Issues
+- **Completion Status:** 🟢 **0 Done** (0%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
+- **Engineering Badge:** ⏳ In Progress
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
-| **#150** | US52: Company Logos Asset Sourcing & Directory Curation | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Abdulrahman Masoud (@abdulrhman-masoud)
 - **Role:** `Employer Portal & Reviews`
