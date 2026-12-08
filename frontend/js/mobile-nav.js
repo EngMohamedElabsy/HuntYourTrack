@@ -7,8 +7,15 @@
   if (document.querySelector('.mobile-menu-btn')) return;
 
   var inPages = /\/pages\//.test(location.pathname);
-  var base = inPages ? '../' : '';
   var here = location.pathname.split('/').pop() || 'index.html';
+
+  /* A page under /pages/ reaches its siblings by file name and the home page by ../index.html.
+     Prefixing every entry with ../ turned pages/courses.html into ../courses.html, which from
+     /pages/ resolves to the site root and 404s: every tab in the bottom bar and the drawer. */
+  function linkTarget(entry) {
+    if (inPages) return entry.indexOf('pages/') === 0 ? entry.slice(6) : '../' + entry;
+    return entry;
+  }
 
   var links = [
     ['index.html', 'Home'],
@@ -38,14 +45,14 @@
     drawer.className = 'mobile-drawer';
     drawer.id = 'hyt-mobile-drawer';
     drawer.innerHTML = links.map(function (l) {
-      var target = l[0].indexOf('pages/') === 0 ? base + l[0].slice(6) : base + l[0];
+      var target = linkTarget(l[0]);
       var current = (l[0].indexOf('pages/') === 0 ? l[0].slice(6) : l[0]) === here;
       return '<a class="nav-link' + (current ? ' active' : '') + '" href="' + target + '"' + (current ? ' aria-current="page"' : '') + '>' + l[1] + '</a>';
     }).join('') +
       '<div style="display:flex;gap:.5rem;margin:1rem 0;">' +
       '<button type="button" class="btn btn-secondary" id="hyt-mobile-theme" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;">Appearance</button></div>' +
       '<div class="nav-cta-group" style="display:flex;flex-direction:column;gap:.5rem;">' +
-      '<a class="btn btn-primary" style="width:100%;" href="' + base + 'pages/auth.html">Sign In</a></div>';
+      '<a class="btn btn-primary" style="width:100%;" href="' + linkTarget('pages/auth.html') + '">Sign In</a></div>';
     nav.appendChild(drawer);
 
     function close() { drawer.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
@@ -90,7 +97,7 @@
     nav.className = 'mobile-bottom-nav';
     nav.setAttribute('aria-label', 'Mobile App Navigation');
     nav.innerHTML = items.map(function (it) {
-      var target = it[0].indexOf('pages/') === 0 ? base + it[0].slice(6) : base + it[0];
+      var target = linkTarget(it[0]);
       var file = it[0].indexOf('pages/') === 0 ? it[0].slice(6) : it[0];
       var cur = file === here;
       return '<a href="' + target + '" class="mobile-bottom-link' + (cur ? ' active' : '') + '"' +

@@ -193,6 +193,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US157 | the job details panel stops opening on a "Salary not stated" heading: when the posting carries no figure the heading and the subline under it are not printed, so the Apply button is the first thing in the panel, and a posting with a salary is unchanged; every one of the 512 live postings is in the no-figure state today | `copy/us155-job-salary-block` | 2026-12-08 18:57 |
 | US158 | the header mark is 46px with a 32px glyph on desktop and 42/29 on phones, in the landing header, the app header and the workspace topbar alike; the glyph had been 24px inside a 38px tile, which is why it kept reading small after the earlier attempt | `design/us-icon-size` | 2026-12-08 19:20 |
 | US159 | the header brand shows the wordmark beside the mark at every width above 900px instead of collapsing it to nothing on hover, because a lone tile in an empty header has no scale to read against; the tile stays at 46px | `design/us159-brand-lockup` | 2026-12-08 19:24 |
+| US160 | the phone tab bar and the drawer build their links from the page's own folder, so a page under /pages/ reaches its siblings by file name and the home page by ../index.html; before this, every tab on a /pages/ screen pointed at ../courses.html and friends, which resolve to the site root and 404 | `fix/us160-mobile-tab-links` | 2026-12-08 19:26 |
 
 
 ## How it is served
