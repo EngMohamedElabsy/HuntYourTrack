@@ -241,7 +241,7 @@
                 : isCourse
                 ? [
                     item.platform ? `Platform: ${item.platform}` : '',
-                    item.isFree ? 'Cost: free to audit' : '',
+                    item.isFree === true ? 'Cost: free to audit' : '',
                     item.certificate ? `Certificate: ${item.certificate}` : ''
                 ]
                 : [
@@ -323,16 +323,24 @@
 
                     <div style="display:flex;flex-wrap:wrap;gap:.35rem .9rem;font-size:.82rem;color:var(--color-muted-foreground);margin:0 0 .7rem;">
                     </div>
-                    <div style="font-size: 1.35rem; font-weight: 800; color: var(--color-accent); margin-bottom: 0.35rem;">
-                        ${isJob ? (item.salary || 'Salary not stated') : (isCourse ? (item.isFree ? 'Free to audit' : 'Paid') : (item.stipendEn || item.stipend || 'Stipend not stated'))}
-                    </div>
+                    ${(() => {
+                        // only a captured value may be printed as a price: an empty field says nothing
+                        const priceLine = isJob
+                            ? (item.salary || 'Salary not stated')
+                            : (isCourse
+                                ? (item.isFree === true ? 'Free to audit' : (item.isFree === false ? 'Paid' : ''))
+                                : (item.stipendEn || item.stipend || ''));
+                        return priceLine
+                            ? `<div style="font-size: 1.35rem; font-weight: 800; color: var(--color-accent); margin-bottom: 0.35rem;">${priceLine}</div>`
+                            : '';
+                    })()}
                     <p style="font-size: 0.84rem; color: var(--color-muted-foreground); margin: 0 0 1.15rem;">
                         ${isJob ? 'Live posting from ' + provider + "'s own job board" : (isCourse ? 'Course details from ' + (item.platform || provider) : 'Verified opportunity')}
                     </p>
 
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                         <a href="${actionUrl || '#'}" target="_blank" rel="noopener noreferrer" id="details-primary-cta" class="btn btn-primary" style="text-align: center; padding: 0.8rem 1rem;" onclick="handlePrimaryAction('${type}', '${item.id}')">
-                            ${isJob ? `Apply on ${provider} ↗` : (isCourse ? `View course on ${provider} →` : 'Apply on partner site →')}
+                            ${isJob ? `Apply on ${provider} ↗` : (isCourse ? `${item.isFree === true ? 'Enroll free on' : 'View course on'} ${provider} →` : 'Apply on partner site →')}
                         </a>
 
                         <button type="button" id="details-fav-btn" class="btn ${isFav ? 'btn-accent' : 'btn-secondary'}" style="padding: 0.7rem 1rem;" onclick="handleDetailsFav('${type}', '${item.id}', this)">
@@ -375,12 +383,14 @@
                 return t;
             }
             if (kind === 'course') {
-                return [
-                    ['Pricing', item.isFree ? 'Free to audit' : 'Paid'],
-                    ['Language', item.language || 'Not stated'],
-                    ['Duration', item.duration || 'Not stated'],
-                    ['Credential', item.certificate || 'Not stated']
-                ];
+                const t = [];
+                // a pricing tile exists only when the record states one; an empty field is not "Paid"
+                if (item.isFree === true) t.push(['Pricing', 'Free to audit']);
+                else if (item.isFree === false) t.push(['Pricing', 'Paid']);
+                t.push(['Language', item.language || 'Not stated']);
+                t.push(['Duration', item.duration || 'Not stated']);
+                t.push(['Credential', item.certificate || 'Not stated']);
+                return t;
             }
             return [
                 ['Stipend', item.stipendEn || item.stipend || 'Not stated'],
