@@ -39,13 +39,20 @@ Copy `.env.example` to `.env` and change the secrets. Every name below is read b
 | `MONGO_URI`, `MONGO_DB_NAME` | MongoDB connection and database. Default database name `huntyourtrack_catalog`. |
 | `MONGO_INITDB_ROOT_USERNAME`, `MONGO_INITDB_ROOT_PASSWORD`, `MONGO_PORT_PUBLISHED` | The root user the container creates, and its host port (default `27018`). |
 | `TOKEN_SECRET`, `TOKEN_TTL_SECONDS`, `BCRYPT_ROUNDS` | Bearer-token signing secret and session lifetime (default 7 days). The session row in MySQL is what actually authenticates. |
-| `DEMO_PASSWORD` | Password given to the three seeded demo accounts. |
+| `DEMO_PASSWORD` | Password given to the two seeded demo accounts, student and employer. The administrator is seeded only when `SEED_DEMO_ADMIN=true` and `ADMIN_PASSWORD` are set. |
 | `ALLOWED_ORIGINS` | Comma-separated origins allowed to call the API. `*` reflects any origin. |
 | `HYT_SEED_ON_BOOT` | `first` seeds only when the database is empty, `always` reseeds every boot. |
 | `LITE_STATE_FILE`, `DATA_DIR` | Optional overrides for the lite state file and the dataset directory. |
 | `GEMINI_API_KEY` | Optional. Used by `POST /api/v1/cv/generate` for a generated CV summary; without it the endpoint falls back to the deterministic template. Nothing in the nightly pipeline uses it. |
 | `SYNC_API_BASE`, `SYNC_PAGES`, `SYNC_MAX_NEW`, `SYNC_TIMEOUT_MS` | Optional overrides for `npm run sync`. |
 | `INGEST_MAX_PAGES`, `SYNC_QUEUE_DELAY_MS`, `SYNC_INTERVAL_HOURS` | Optional overrides for the collector, including its `--daemon` interval. |
+
+**No deployment shape creates an administrator.** `docker compose up` and the Kubernetes templates set
+`DEMO_PASSWORD` for the student and employer demo accounts and never set `SEED_DEMO_ADMIN`, so a fresh
+deployment comes up with no admin account at all. Create one with
+`npm run create-admin -- --email you@example.com`, or set `SEED_DEMO_ADMIN=true` and `ADMIN_PASSWORD`
+before the seed runs. An installation that already has the demo admin keeps it: nothing deletes an
+account.
 
 ## 3. Deployment shapes
 
