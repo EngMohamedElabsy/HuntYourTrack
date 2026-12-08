@@ -509,3 +509,64 @@ test('logout answers GET as well as POST, and the session stops working', async 
   assert.equal((await json('/api/v1/auth/me', { headers: auth })).status, 401, 'the token is dead after logout');
   assert.equal((await json('/api/v1/auth/logout', { method: 'GET' })).status, 401, 'no session, no logout');
 });
+
+/* The administrator is the one privileged account lite mode creates, and the demo
+ * password is published in this repository. A run that does not ask for an admin
+ * must leave no admin row at all: a row that exists but cannot log in is still a
+ * privileged account with a known password sitting in a state file someone may
+ * copy. Each case runs in its own process, because backend/lite/routes.js creates
+ * the accounts at load time from the environment it was started with. */
+const { spawnSync } = require('node:child_process');
+const bcrypt = require('bcryptjs');
+const LITE_ROUTES = path.join(__dirname, '..', 'backend', 'lite', 'routes.js');
+
+function startLiteForSeed(env) {
+  const stateFile = path.join(os.tmpdir(), `hyt-lite-gate-${process.pid}-${Math.random().toString(36).slice(2, 8)}.json`);
+  const childEnv = { ...process.env, DATABASE_MODE: 'lite', LITE_STATE_FILE: stateFile };
+  for (const key of ['SEED_DEMO_ADMIN', 'LITE_ADMIN_PASSWORD', 'ADMIN_PASSWORD', 'LITE_ADMIN_EMAIL', 'LITE_DEMO_PASSWORD']) {
+    delete childEnv[key];
+  }
+  Object.assign(childEnv, env);
+  const run = spawnSync(process.execPath, ['-e', `require(${JSON.stringify(LITE_ROUTES)})`], {
+    env: childEnv,
+    encoding: 'utf8',
+    timeout: 60000,
+  });
+  const state = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, 'utf8')) : null;
+  return { run, state };
+}
+
+test('lite creates no administrator unless the run asks for one', () => {
+  const { run, state } = startLiteForSeed({});
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(state, 'the state file holds the accounts it created');
+  assert.deepEqual(
+    state.users.map((u) => u.email).sort(),
+    ['employer@huntyourtrack.local', 'student@huntyourtrack.local']
+  );
+  assert.equal(state.users.filter((u) => u.role === 'admin').length, 0, 'no admin row exists at all');
+});
+
+test('lite refuses to start when asked for an admin and given no password', () => {
+  const { run, state } = startLiteForSeed({ SEED_DEMO_ADMIN: 'true' });
+  assert.notEqual(run.status, 0, 'the process must fail rather than fall back to the demo password');
+  assert.match(run.stderr, /LITE_ADMIN_PASSWORD/);
+  assert.equal(state, null, 'nothing is written when the run refuses');
+});
+
+test('lite refuses an admin password under eight characters', () => {
+  const { run } = startLiteForSeed({ SEED_DEMO_ADMIN: 'true', LITE_ADMIN_PASSWORD: 'short' });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /at least 8 characters/);
+});
+
+test('the administrator lite creates uses the supplied password, not the demo one', () => {
+  const { run, state } = startLiteForSeed({ SEED_DEMO_ADMIN: 'true', LITE_ADMIN_PASSWORD: 'LiteGatePass123!' });
+  assert.equal(run.status, 0, run.stderr);
+  const admin = state.users.find((u) => u.role === 'admin');
+  assert.ok(admin, 'the run asked for an admin, so one exists');
+  assert.equal(bcrypt.compareSync('LiteGatePass123!', admin.password_hash), true);
+  assert.equal(bcrypt.compareSync('HuntYourTrack2026!', admin.password_hash), false, 'the demo password must not open the admin');
+  const student = state.users.find((u) => u.email === 'student@huntyourtrack.local');
+  assert.equal(bcrypt.compareSync('HuntYourTrack2026!', student.password_hash), true, 'the student demo account keeps the demo password');
+});
