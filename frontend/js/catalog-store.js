@@ -1604,7 +1604,7 @@
                     b.textContent = following ? 'Following ✓' : '+ Follow';
                 }
             });
-            fetch('http://localhost:3000/api/v1/follows', {
+            fetch((window.HYT_API_BASE || '/api/v1') + '/follows', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ userEmail: email, userName, target: clean, targetType })
@@ -1647,7 +1647,7 @@
             });
             safeWriteJson(NOTIFS_KEY, list);
             this.refreshBadges();
-            fetch('http://localhost:3000/api/v1/notifications/read-all', {
+            fetch((window.HYT_API_BASE || '/api/v1') + '/notifications/read-all', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ role })
