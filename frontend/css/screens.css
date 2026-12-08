@@ -3257,3 +3257,27 @@ body { overflow-x: clip; }
 }
 
 .hyt-3d-back .hyt-back-details-panel { justify-content: center; }
+
+/* ── a short card is short, not a card with a hole in it ─────────────────────── */
+/* 68% of the catalogue has no description, so a card stretched to the tallest in its row carries
+   a hole in the middle of itself. On a wide grid the cards align to the top of the row instead,
+   and the two things that make heights vary are capped: the title at two lines, and the provider
+   name at two lines so it is not clipped to "DeepL" for DeepLearning.AI. Narrow and two-column
+   layouts keep stretch, where a row is one card wide and the hole cannot appear. */
+@media (min-width: 701px) {
+  .hyt-unified-grid { align-items: start; }
+}
+.hyt-card-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.hyt-card-prov strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
