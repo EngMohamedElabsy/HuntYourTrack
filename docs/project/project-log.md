@@ -325,3 +325,4 @@ stored escaped HTML in `desc`, so a stored title prints as a title.
 | US208 | the duplicated `<script` token in front of the logo-kind script is gone from fourteen pages, each now one well-formed tag loading the same file | `chore/index-stray-tag` | 2026-12-08 22:53 |
 | US209 | the verification test polls for the row it expects instead of reading the lite state file once, because lite writes that file on a 50ms timer | `fix/flaky-verify-row-read` | 2026-12-08 22:54 |
 | US210 | lite mode writes its state file before it answers instead of 50ms later, so a 200 means the change is on disk | `fix/lite-durable-writes` | 2026-12-08 22:56 |
+| US211 | a details page that does not resolve hoists the askedId declaration so both empty states set the page title instead of throwing | `fix/details-not-found-scope` | 2026-12-08 23:02 |
