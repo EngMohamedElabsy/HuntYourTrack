@@ -524,9 +524,9 @@ class OpportunitiesManager {
                 // a few more at a time up to ten, then the row hands over to the full directory
                 const left = filtered.length - visibleList.length;
                 moreBtn.innerHTML = (left > 0 && homeLimit < 10)
-                    ? `<button type="button" class="btn btn-secondary" style="padding: 0.7rem 1.5rem; font-weight: 700;" onclick="window.hytHomeMoreOpps()">Show more internships (${left} more) ↓</button>`
-                      + `<a href="pages/internships.html" class="btn btn-primary" style="padding: 0.7rem 1.5rem; font-weight: 700;">See all internships →</a>`
-                    : `<a href="pages/internships.html" class="btn btn-secondary" style="padding: 0.7rem 1.75rem; font-weight: 700;">See all internships →</a>`;
+                    ? `<button type="button" class="btn btn-secondary" style="padding: 0.7rem 1.5rem; font-weight: 700;" onclick="window.hytHomeMoreOpps()">Show more internships ↓</button>`
+                      + `<a href="pages/internships.html" class="btn btn-primary" style="padding: 0.7rem 1.5rem; font-weight: 700;">See all ${filtered.length} internships →</a>`
+                    : `<a href="pages/internships.html" class="btn btn-secondary" style="padding: 0.7rem 1.75rem; font-weight: 700;">See all ${filtered.length} internships →</a>`;
             }
         } else {
             gridHtml = filtered.map(opp => {

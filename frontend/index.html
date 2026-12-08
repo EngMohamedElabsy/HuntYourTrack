@@ -351,7 +351,7 @@
             </div>
             <div id="home-courses-actions" style="display: flex; justify-content: center; gap: 0.85rem; margin-top: 1.5rem; flex-wrap: wrap;">
                 <button type="button" id="home-show-more-btn" class="btn btn-secondary" style="padding: 0.7rem 1.4rem; display: none;" onclick="loadMoreHomeCourses()">Show more courses</button>
-                <a href="pages/courses.html" class="btn btn-primary" style="padding: 0.7rem 1.4rem;">See all courses →</a>
+                <a href="pages/courses.html" id="home-see-all-courses" class="btn btn-primary" style="padding: 0.7rem 1.4rem;">See all courses →</a>
             </div>
         </section>
 
@@ -820,6 +820,9 @@
                 container.innerHTML = '';
             }
 
+            const seeAllCourses = document.getElementById('home-see-all-courses');
+            if (seeAllCourses) seeAllCourses.textContent = 'See all ' + homeCoursesList.length.toLocaleString() + ' courses →';
+
             if (showMoreBtn) {
                 // ten is the end of the row: past that the row hands over to the catalogue page
                 const ceiling = Math.min(10, homeCoursesList.length);
@@ -827,7 +830,7 @@
                     showMoreBtn.style.display = 'none';
                 } else {
                     showMoreBtn.style.display = 'inline-flex';
-                    showMoreBtn.textContent = `Show more courses (${homeCoursesList.length - homeCoursesLimit} more) ↓`;
+                    showMoreBtn.textContent = 'Show more courses ↓';
                 }
             }
 
