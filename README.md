@@ -113,6 +113,7 @@ HuntYourTrack/
 │   ├── js/                    45 modules: shell, guards, API client, canvas engines
 │   ├── css/                   9 stylesheets (design tokens in style.css)
 │   ├── data/                  the shipped dataset the site and the API both read
+│   ├── tools/                 build-counts.js, build-logo-order.js, build-skill-courses.js
 │   └── assets/                logos, images, fonts, favicon
 ├── backend/                   one Node process: site + /api/v1
 │   ├── server.js, app.js      Express app, CORS, static files, 404, error handler
@@ -141,6 +142,21 @@ HuntYourTrack/
 ├── docker-compose.yml         app + mysql + mongodb
 └── .env.example               every variable the code reads, with defaults
 ```
+
+### Tools that regenerate data
+
+Each of these rewrites a file the site or the API reads. They are run by hand when the thing behind
+them changes, which is why they are not npm scripts: the nightly workflow runs `build-counts.js` for
+you and `verify-data-counts.js` checks the result before anything is committed.
+
+| Tool | What it rewrites | When to run it |
+| --- | --- | --- |
+| `frontend/tools/build-counts.js` | `frontend/data/counts.json`, the figures the home band prints | after any data drop (the nightly sync already does) |
+| `frontend/tools/build-logo-order.js` | `frontend/data/provider-logo-order.json`, the ordered list the home provider strip reads | after a catalogue harvest, when logos are added or reordered |
+| `frontend/tools/build-skill-courses.js` | `frontend/data/skill-courses.json`, the best course per skill, read by the CV page | when the skill vocabulary or the catalogue changes |
+| `scripts/build-master-registry.js` | `database/registry/` (providers, tracks, courses, internships) from `providers_1000.txt` and `tracks_master.txt` | when either source list changes. It is the only record of where that registry came from, so it stays even though nothing wires it up. |
+| `scripts/sync-registry-data.js` (`npm run data:sync`) | the registry copy of the catalogue | when the registry copy has to be rebuilt from the dataset |
+| `scripts/ci/verify-data-counts.js` | nothing; it fails the build | before every deploy, and the nightly sync runs it before it commits |
 
 ## Documentation
 
