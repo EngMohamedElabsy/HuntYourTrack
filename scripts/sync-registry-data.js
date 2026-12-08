@@ -6,6 +6,12 @@
  *   npm run data:sync
  *
  * Run it after replacing a registry file so the two copies cannot drift.
+ *
+ * courses-catalog.json is deliberately not in this list. The ingestion writes the catalogue to
+ * frontend/data, database/registry and database/nosql in the same run, so copying the registry
+ * copy forward here would only be able to overwrite a fresher catalogue with an older one: on
+ * Dec 8 the registry copy still held enrolledCount and hashed dates from before the generator fix.
+ * scripts/ci/verify-data-counts.js fails the build if the copies disagree.
  */
 const fs = require('fs');
 const path = require('path');
@@ -16,7 +22,6 @@ const DATA = path.join(ROOT, 'frontend', 'data');
 
 const FILES = [
   'providers.json',
-  'courses-catalog.json',
   'provider-courses.json',
   'provider-coverage.json',
   'sync-diff.json',

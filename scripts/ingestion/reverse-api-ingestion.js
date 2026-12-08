@@ -20,6 +20,7 @@ const { getMongoDb } = require('../../backend/config/db');
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
 const CATALOG_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'courses-catalog.json');
 const FRONTEND_CATALOG_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'courses-catalog.json');
+const REGISTRY_CATALOG_FILE = path.join(ROOT_DIR, 'database', 'registry', 'courses-catalog.json');
 const OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'opportunities.json');
 const FRONTEND_OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'opportunities.json');
 
@@ -1172,8 +1173,13 @@ async function runIngestionPipeline(options = {}) {
         }
         const keptCourses = mergeRecords(existingCatalogue, merged, (c) => c.enrollmentUrl || c.id);
         const serialized = JSON.stringify(keptCourses, null, 2) + '\n';
+        // All three copies are written here, in one run, so none of them can lag the others. The
+        // registry copy was declared canonical by scripts/sync-registry-data.js and written by
+        // nobody, which is how it came to hold enrolledCount and hashed start dates long after the
+        // generator stopped producing them.
         fs.writeFileSync(CATALOG_FILE, serialized, 'utf-8');
         fs.writeFileSync(FRONTEND_CATALOG_FILE, serialized, 'utf-8');
+        fs.writeFileSync(REGISTRY_CATALOG_FILE, JSON.stringify(keptCourses), 'utf-8');
         console.log(`[Catalog] ${merged.length} fetched this run, ${keptCourses.length} in the catalogue after merge.`);
     } else {
         console.warn('[Catalog] No new courses fetched (offline?); preserving existing verified catalog.');
