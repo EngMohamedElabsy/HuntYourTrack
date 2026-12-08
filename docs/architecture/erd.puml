@@ -351,7 +351,7 @@ package "Opportunities" {
       title : varchar(400)
       company : varchar(200)
     + provider_id : bigint
-      location : varchar(300)
+      location : varchar(1000)
       country : varchar(80)
       remote : tinyint(1)
       employment_type : varchar(40)
