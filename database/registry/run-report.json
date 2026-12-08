@@ -1,0 +1,103 @@
+{
+ "generatedAt": "2026-12-08T17:33:09.533Z",
+ "probeCursor": 320,
+ "groups": {
+  "courses": {
+   "count": 9353,
+   "empty": {
+    "title": 0,
+    "provider": 0,
+    "platform": 0,
+    "description": 2815,
+    "thumbnail": 1463,
+    "language": 617,
+    "region": 1990,
+    "skills": 9095,
+    "rating": 8648,
+    "level": 5557,
+    "duration": 7316,
+    "certificate": 7383,
+    "isFree": 4790
+   }
+  },
+  "internships": {
+   "count": 309,
+   "empty": {
+    "title": 0,
+    "orgName": 0,
+    "desc": 46,
+    "imageUrl": 175,
+    "location": 23,
+    "deadline": 287,
+    "skills": 239,
+    "region": 250,
+    "language": 0,
+    "type": 0
+   }
+  },
+  "jobs": {
+   "count": 512,
+   "empty": {
+    "title": 0,
+    "company": 0,
+    "location": 0,
+    "country": 216,
+    "employment_type": 227,
+    "salary_range": 512,
+    "posted_date": 0,
+    "description": 103,
+    "skills": 451
+   }
+  },
+  "localisations": {
+   "count": 1757,
+   "empty": {
+    "title": 0,
+    "provider": 0,
+    "platform": 0,
+    "thumbnail": 303,
+    "source": 0
+   }
+  }
+ },
+ "checks": [
+  {
+   "state": "PASS",
+   "name": "Printed counts match the data files"
+  },
+  {
+   "state": "WARN",
+   "name": "Every source that was called returned something we could keep"
+  },
+  {
+   "state": "WARN",
+   "name": "Hand-written source links still resolve"
+  },
+  {
+   "state": "WARN",
+   "name": "Coursera rows carry language and duration"
+  },
+  {
+   "state": "WARN",
+   "name": "Every track is one the current code can produce"
+  },
+  {
+   "state": "WARN",
+   "name": "The platform field names a platform"
+  },
+  {
+   "state": "WARN",
+   "name": "Jobs carry the fields the card shows"
+  },
+  {
+   "state": "WARN",
+   "name": "No record appears twice under two identities"
+  },
+  {
+   "state": "PASS",
+   "name": "No source failed while the run reported success"
+  }
+ ],
+ "deadLinks": 0,
+ "blockedLinks": 0
+}
