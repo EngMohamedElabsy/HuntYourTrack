@@ -8,6 +8,7 @@
  */
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
+const { uniqueUsername } = require('../lib/accounts');
 const env = require('../config/env');
 const { one, queryAll, transaction, pool } = require('../db/mysql');
 const mongo = require('../db/mongo');
@@ -41,9 +42,9 @@ async function main() {
     await queryAll("UPDATE app_users SET role = 'admin', password_hash = ?, full_name = ? WHERE id = ?", [hash, name, userId]);
   } else {
     const result = await queryAll(
-      `INSERT INTO app_users (uuid, email, password_hash, full_name, role, faculty, department, email_verified)
-       VALUES (?, ?, ?, ?, 'admin', 'administration', 'platform-ops', 1)`,
-      [crypto.randomUUID(), email, hash, name]
+      `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, email_verified)
+       VALUES (?, ?, ?, ?, ?, 'admin', 'administration', 'platform-ops', 1)`,
+      [crypto.randomUUID(), await uniqueUsername(email), email, hash, name]
     );
     userId = result.insertId;
   }
