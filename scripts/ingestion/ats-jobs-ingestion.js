@@ -25,6 +25,10 @@ const { toPlainText, toPlainTextBlocks } = require('../../backend/lib/display-te
 
 const ROOT_DIR = path.join(__dirname, '..', '..');
 const OUT_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'jobs-live.json');
+// the same document, written where the seed reads it. frontend/data is what the site serves and
+// database/registry is what the seed loads, so one producer feeds both and a reseed rebuilds the
+// rows the site ships. The courses ingest keeps its registry copy the same way.
+const REGISTRY_FILE = path.join(ROOT_DIR, 'database', 'registry', 'jobs-live.json');
 const KEYWORD_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'ats_keywords.json');
 /*
  * Terms measured against the postings themselves, in a file of their own.
@@ -457,6 +461,23 @@ function shardKey(url) {
         hash = Math.imul(hash, 0x01000193) >>> 0;
     }
     return (hash % SHARD_COUNT).toString(16).padStart(2, '0');
+}
+
+/**
+ * Writes the document twice, once where the site serves it from and once where the seed reads it.
+ * The seed's input used to be the shipped file, which meant the export's output and the seed's
+ * source were the same path: the round trip could be checked but the file still came from the
+ * ingestion. Two paths let the seed read the registry copy while the export owns frontend/data.
+ */
+function writeDataset(output, options = {}) {
+    const shipped = options.shipped || OUT_FILE;
+    const registry = options.registry || REGISTRY_FILE;
+    const text = `${JSON.stringify(output, null, 2)}\n`;
+    for (const file of [shipped, registry]) {
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, text, 'utf-8');
+    }
+    return { shipped, registry, bytes: text.length };
 }
 
 function readShards() {
@@ -1264,9 +1285,8 @@ async function main() {
     // The file the jobs page loads carries an excerpt per posting; the full text goes to its shard.
     const sharded = shardDescriptions(rows);
     const output = { meta: buildMeta(sharded.rows, boardStats, { duplicateKeys, overTotalCap, fetchedThisRun: incoming.length }), jobs: sharded.rows };
-    fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
     writeShards(sharded.shards);
-    fs.writeFileSync(OUT_FILE, `${JSON.stringify(output, null, 2)}\n`, 'utf-8');
+    writeDataset(output);
     console.log(`[Jobs] ${incoming.length} fetched this run (${added} new, ${updated} updated), ${rows.length} in the file after merge.`);
     if (failures.length) {
         console.warn(`[Jobs] ${failures.length} board(s) failed and kept their previous rows: ${failures.map((f) => `${f.board.source}:${f.board.slug} (${f.error})`).join(', ')}`);
@@ -1308,6 +1328,7 @@ module.exports = {
     loadKeywords,
     buildMeta,
     mergeRows,
+    writeDataset,
 };
 
 if (require.main === module) {
