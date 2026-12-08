@@ -16,6 +16,8 @@
  * A name that matches no board resolves to null rather than to itself. A display name in board_ref
  * is a URL that cannot work, and a null says "no board known" instead of pretending.
  */
+const fs = require('fs');
+
 const normalise = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /** indexes the ingest's board list by both spellings, keyed per ATS system */
@@ -141,4 +143,28 @@ function verdictFields(verdict, generated) {
   return fields;
 }
 
-module.exports = { buildBoardIndex, slugForBoard, isSlugShaped, normalise, uniqueBoardRows, reconcileBoards, verdictFields };
+/**
+ * The verdicts a jobs file carries, keyed by "source|company", with the moment they were made.
+ *
+ * Takes the path rather than reading the environment, so the round trip - what the ingest writes,
+ * what the seed reads back - can be tested without a database or a shipped file.
+ */
+function readBoardVerdicts(file) {
+  const verdicts = new Map();
+  let generated = '';
+  let doc = null;
+  try {
+    doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    return { verdicts, generated };
+  }
+  const meta = (doc && doc.meta) || {};
+  generated = String(meta.generated || '');
+  for (const board of Array.isArray(meta.boards) ? meta.boards : []) {
+    if (!board || !board.source || !board.state) continue;
+    verdicts.set(`${board.source}|${String(board.company || '').trim()}`, { state: board.state, reason: board.state_reason || '' });
+  }
+  return { verdicts, generated };
+}
+
+module.exports = { buildBoardIndex, slugForBoard, isSlugShaped, normalise, uniqueBoardRows, reconcileBoards, verdictFields, readBoardVerdicts };
