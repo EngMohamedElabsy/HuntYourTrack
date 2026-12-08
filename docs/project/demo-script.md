@@ -6,7 +6,21 @@ Sign in at `pages/auth.html` with the demo buttons, or manually:
 | --- | --- | --- |
 | Student | student@huntyourtrack.local | HuntYourTrack2026! |
 | Employer | employer@huntyourtrack.local | HuntYourTrack2026! |
-| Admin | not created by default | set `SEED_DEMO_ADMIN=true` and `ADMIN_PASSWORD`, or run `npm run create-admin` |
+| Admin | admin@huntyourtrack.local | not created by default - run `npm run demo:admin` before the demo, see below |
+
+## Before you demo: create the admin
+
+```
+npm run demo:admin
+```
+
+It generates a password on the machine you run it on, creates `admin@huntyourtrack.local` with that
+password, signs in once to prove it works, and prints the address, the email and the password.
+Nothing is stored in the repository, so the demo works on a fresh clone without a login that
+everyone already knows.
+
+An administrator that already exists keeps its password: the script says so instead of changing it.
+Run it once per machine, before you open the browser.
 
 ## 1. Student (Mohamed Elabsy)
 1. `auth.html` -> button **Mohamed Elabsy** -> lands on `student.html`, "Welcome back".
