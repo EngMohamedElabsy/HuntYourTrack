@@ -8,7 +8,10 @@
 (function (window) {
     'use strict';
 
-    const API_BASE = (window.HYT_API_BASE || 'http://localhost:3000/api/v1').replace(/\/+$/, '');
+    /* Same origin first: the site is served by the same Express app that answers /api/v1, so a
+       relative base follows whatever port or hostname it is running on. The old hardcoded
+       localhost:3000 sent every call to a different server whenever the port differed. */
+    const API_BASE = (window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
     const TOKEN_KEY = 'hyt_token';
 
     function getToken() {
