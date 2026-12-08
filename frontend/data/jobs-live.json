@@ -3,22 +3,22 @@
   "generated": "2026-12-08",
   "total": 516,
   "by_country": {
-   "Egypt": 64,
+   "Remote / global": 216,
    "United Arab Emirates": 122,
    "Saudi Arabia": 76,
+   "Egypt": 64,
+   "Oman": 16,
    "Qatar": 9,
    "Kuwait": 8,
    "Jordan": 2,
    "Bahrain": 1,
    "Morocco": 1,
-   "Oman": 16,
-   "Lebanon": 1,
-   "Remote / global": 216
+   "Lebanon": 1
   },
   "verified_by_page_load": 332,
   "verified_by_ats_api": 184,
   "with_salary_stated": 0,
-  "with_skills": 481,
+  "with_skills": 271,
   "sources": [
    "Greenhouse public job board API",
    "Lever public postings API",
@@ -39,11 +39,7 @@
    "salary_range": "",
    "posted_date": "2026-11-24",
    "description": "Are you ready to join our digital revolution journey?",
-   "skills": [
-    "Git",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/aleph/31b6870f-ae1a-4052-9a0d-f7f1f41e4e49",
    "source": "lever",
    "country": "Egypt",
@@ -78,7 +74,7 @@
   {
    "title": "Cost Control Engineer",
    "company": "Archirodon",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-17",
@@ -94,14 +90,12 @@
   {
    "title": "E&I QC Engineer",
    "company": "Archirodon",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-09-02",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/archirodongroup/744000147002220",
    "source": "smartrecruiters",
    "country": "Egypt",
@@ -112,7 +106,7 @@
   {
    "title": "Contracts Engineer",
    "company": "Archirodon",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-06-23",
@@ -128,7 +122,7 @@
   {
    "title": "Cost Control Engineer",
    "company": "Archirodon",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-01-18",
@@ -190,14 +184,12 @@
   {
    "title": ".NET Developer - Fresh",
    "company": "Ghobash Group",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-08-11",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/ghobashgroup/744000142942209",
    "source": "smartrecruiters",
    "country": "Egypt",
@@ -208,7 +200,7 @@
   {
    "title": "Full Stack Developer",
    "company": "Ghobash Group",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2025-06-17",
@@ -224,14 +216,12 @@
   {
    "title": "Senior PHP developer",
    "company": "Hive",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2016-12-13",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/hive1/103860159",
    "source": "smartrecruiters",
    "country": "Egypt",
@@ -242,14 +232,12 @@
   {
    "title": "Senior game developer",
    "company": "Hive",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2016-12-13",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/hive1/103860062",
    "source": "smartrecruiters",
    "country": "Egypt",
@@ -260,7 +248,7 @@
   {
    "title": "Frontend developer",
    "company": "Hive",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2016-12-13",
@@ -281,10 +269,7 @@
    "salary_range": "",
    "posted_date": "2026-07-05",
    "description": "We are looking for Senior Data Analyst who has deep technical analytics with business partnership.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/klivvr/61360669-cdb1-441b-9a09-afbc792dcca1",
    "source": "lever",
    "country": "Egypt",
@@ -300,9 +285,7 @@
    "salary_range": "",
    "posted_date": "2026-06-08",
    "description": "We are hiring a Senior Data Scientist to join our team at Klivvr.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/klivvr/d8f1a552-acfc-4627-9a38-0cdec091d8ad",
    "source": "lever",
    "country": "Egypt",
@@ -318,9 +301,7 @@
    "salary_range": "",
    "posted_date": "2026-09-13",
    "description": "We’re looking for a Senior Product Manager to own a product vertical end-to-end and turn customer needs, data, and business opportunities into products and experiences that make a real impact.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/klivvr/6158bf6f-ed31-4a3c-af6b-09a21cb11c04",
    "source": "lever",
    "country": "Egypt",
@@ -331,14 +312,12 @@
   {
    "title": "Maintenance Engineer Trainee (Full-time annual contract)",
    "company": "LEONI",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-30",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/leoni1/744000164303859",
    "source": "smartrecruiters",
    "country": "Egypt",
@@ -349,14 +328,12 @@
   {
    "title": "Process Engineering Team Leader",
    "company": "LEONI",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-25",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/leoni1/744000163702649",
    "source": "smartrecruiters",
    "country": "Egypt",
@@ -367,14 +344,12 @@
   {
    "title": "Quality Projects Senior Engineer",
    "company": "LEONI",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-19",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/leoni1/744000162454186",
    "source": "smartrecruiters",
    "country": "Egypt",
@@ -385,7 +360,7 @@
   {
    "title": "Production Engineer",
    "company": "LEONI",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-17",
@@ -401,7 +376,7 @@
   {
    "title": "Operations Quality Engineer",
    "company": "LEONI",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-10-27",
@@ -417,14 +392,12 @@
   {
    "title": "Senior AI Software Engineer",
    "company": "LEONI",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-10-10",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/leoni1/744000154828619",
    "source": "smartrecruiters",
    "country": "Egypt",
@@ -435,7 +408,7 @@
   {
    "title": "Team Lead AI, RPA & Citizen development",
    "company": "LEONI",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-10-06",
@@ -451,15 +424,12 @@
   {
    "title": "RPA Developer – UiPath & Power Automate",
    "company": "LEONI",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-10-06",
    "description": "",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/leoni1/744000153803044",
    "source": "smartrecruiters",
    "country": "Egypt",
@@ -572,9 +542,7 @@
    "salary_range": "",
    "posted_date": "2026-11-05",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/sanacommerce/744000159845559",
    "source": "smartrecruiters",
    "country": "Egypt",
@@ -590,9 +558,7 @@
    "salary_range": "",
    "posted_date": "2026-10-21",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/sanacommerce/744000156761924",
    "source": "smartrecruiters",
    "country": "Egypt",
@@ -608,9 +574,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/sanacommerce/744000151388434",
    "source": "smartrecruiters",
    "country": "Egypt",
@@ -647,11 +611,7 @@
    "salary_range": "",
    "posted_date": "2026-08-16",
    "description": "About Us Soum is on a mission to revolutionize e-commerce in the MENA region and beyond by building the most convenient and trustworthy re-commerce marketplace in the region.",
-   "skills": [
-    "Rust",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/soum/609de7b6-2c11-4280-8c4c-d448f6d53f92",
    "source": "lever",
    "country": "Egypt",
@@ -711,9 +671,7 @@
    "salary_range": "",
    "posted_date": "2026-11-20",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/sutherland/744000162700068",
    "source": "smartrecruiters",
    "country": "Egypt",
@@ -724,14 +682,12 @@
   {
    "title": "Call Center Representative - Technical Support Expert",
    "company": "Sutherland",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-09",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/sutherland/744000160592139",
    "source": "smartrecruiters",
    "country": "Egypt",
@@ -742,14 +698,12 @@
   {
    "title": "Quality Analysts | Cairo | German or Spanish-speaking | Telecom!!",
    "company": "Sutherland",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-10-08",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/sutherland/744000154416698",
    "source": "smartrecruiters",
    "country": "Egypt",
@@ -760,14 +714,12 @@
   {
    "title": "Quality Analysts | Cairo | 1 French, 1 German or Spanish-speaking | Telecom!!",
    "company": "Sutherland",
-   "location": "Cairo, eg",
+   "location": "Cairo, Egypt",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-10-05",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/sutherland/744000153593138",
    "source": "smartrecruiters",
    "country": "Egypt",
@@ -799,9 +751,7 @@
    "salary_range": "",
    "posted_date": "2026-09-21",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/sutherland/744000150671943",
    "source": "smartrecruiters",
    "country": "Egypt",
@@ -817,9 +767,7 @@
    "salary_range": "",
    "posted_date": "2026-09-21",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/sutherland/744000150673708",
    "source": "smartrecruiters",
    "country": "Egypt",
@@ -830,7 +778,7 @@
   {
    "title": "Backend Engineer II (Azka Vision)",
    "company": "Synapse Analytics",
-   "location": "Maadi, Al Qāhirah, Egypt",
+   "location": "Cairo, Egypt",
    "employment_type": "fulltime_permanent",
    "salary_range": "",
    "posted_date": "2026-11-18",
@@ -854,7 +802,7 @@
   {
    "title": "Senior DevOps Engineer",
    "company": "Synapse Analytics",
-   "location": "Maadi, Al Qāhirah, Egypt",
+   "location": "Cairo, Egypt",
    "employment_type": "fulltime_permanent",
    "salary_range": "",
    "posted_date": "2026-11-12",
@@ -873,7 +821,7 @@
   {
    "title": "Senior Forward Deployed Engineer",
    "company": "Synapse Analytics",
-   "location": "Maadi, Al Qāhirah, Egypt",
+   "location": "Cairo, Egypt",
    "employment_type": "fulltime_permanent",
    "salary_range": "",
    "posted_date": "2026-09-20",
@@ -900,7 +848,7 @@
   {
    "title": "QA Engineer II (Doxter)",
    "company": "Synapse Analytics",
-   "location": "Maadi, Al Qāhirah, Egypt",
+   "location": "Cairo, Egypt",
    "employment_type": "fulltime_permanent",
    "salary_range": "",
    "posted_date": "2026-11-18",
@@ -922,16 +870,12 @@
   {
    "title": "Technical Project Manager (Konan & Doxter)",
    "company": "Synapse Analytics",
-   "location": "Maadi, Al Qāhirah, Egypt",
+   "location": "Cairo, Egypt",
    "employment_type": "fulltime_fixed_term",
    "salary_range": "",
    "posted_date": "2026-10-12",
    "description": "About Synapse Analytics Synapse Analytics builds AI-powered platforms that help financial institutions make faster, better, more transparent decisions.",
-   "skills": [
-    "Git",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://synapseanalytics.recruitee.com/o/technical-project-manager-konan-doxter",
    "source": "recruitee",
    "country": "Egypt",
@@ -942,7 +886,7 @@
   {
    "title": "Forward Deployed Engineer II",
    "company": "Synapse Analytics",
-   "location": "Maadi, Al Qāhirah, Egypt",
+   "location": "Cairo, Egypt",
    "employment_type": "fulltime_permanent",
    "salary_range": "",
    "posted_date": "2026-02-16",
@@ -968,7 +912,7 @@
   {
    "title": "Backend Engineer II (Konan)",
    "company": "Synapse Analytics",
-   "location": "Maadi, Al Qāhirah, Egypt",
+   "location": "Cairo, Egypt",
    "employment_type": "fulltime_permanent",
    "salary_range": "",
    "posted_date": "2026-02-16",
@@ -992,7 +936,7 @@
   {
    "title": "DevOps Engineer II",
    "company": "Synapse Analytics",
-   "location": "Maadi, Al Qāhirah, Egypt",
+   "location": "Cairo, Egypt",
    "employment_type": "fulltime_permanent",
    "salary_range": "",
    "posted_date": "2026-11-10",
@@ -1017,9 +961,7 @@
    "salary_range": "",
    "posted_date": "2024-05-14",
    "description": "Project Objective This project aims to test and evaluate one AI agent in the development stage.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/656b4af1-e142-4eb1-98fd-da5e1bff0459",
    "source": "lever",
    "country": "Egypt",
@@ -1310,10 +1252,7 @@
    "salary_range": "",
    "posted_date": "2026-11-03",
    "description": "Join a short, paid project that tests whether AI coding agents work as well on instructions written in the target language as they do in English.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/weloglobal/ce88bfaf-f0d4-4f41-a2b4-351920f841b7",
    "source": "lever",
    "country": "Egypt",
@@ -1329,9 +1268,7 @@
    "salary_range": "",
    "posted_date": "2026-08-20",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/econstruct/27ceb774-43e9-4063-ae1e-ac5c25c86b4e",
    "source": "lever",
    "country": "Egypt",
@@ -1342,14 +1279,12 @@
   {
    "title": "Structural Engineer",
    "company": "AECOM",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "contract",
    "salary_range": "",
    "posted_date": "2026-12-07",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/aecom2/744000165750167",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -1360,7 +1295,7 @@
   {
    "title": "Resident Engineer",
    "company": "AECOM",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "contract",
    "salary_range": "",
    "posted_date": "2026-12-07",
@@ -1376,7 +1311,7 @@
   {
    "title": "Planning Engineer",
    "company": "AECOM",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "contract",
    "salary_range": "",
    "posted_date": "2026-12-07",
@@ -1392,14 +1327,12 @@
   {
    "title": "Traffic Safety Engineer – Work Zone Traffic Management",
    "company": "AECOM",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "contract",
    "salary_range": "",
    "posted_date": "2026-12-07",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/aecom2/744000165743049",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -1410,14 +1343,12 @@
   {
    "title": "Engineer - Utilities",
    "company": "AECOM",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-12-07",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/aecom2/744000165740611",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -1428,7 +1359,7 @@
   {
    "title": "Senior Associate - Landscape Architecture",
    "company": "AECOM",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "contract",
    "salary_range": "",
    "posted_date": "2026-12-07",
@@ -1447,15 +1378,12 @@
   {
    "title": "Project Manager – Building Design, Strategy & Growth",
    "company": "AECOM",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "contract",
    "salary_range": "",
    "posted_date": "2026-12-07",
    "description": "",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/aecom2/744000165735474",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -1466,15 +1394,12 @@
   {
    "title": "Project Director - Buildings Design",
    "company": "AECOM",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "contract",
    "salary_range": "",
    "posted_date": "2026-12-07",
    "description": "",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/aecom2/744000165735469",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -1485,7 +1410,7 @@
   {
    "title": "Associate Director - Advisory (Infrastructure + Masterplanning)",
    "company": "AECOM",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "contract",
    "salary_range": "",
    "posted_date": "2026-12-07",
@@ -1504,14 +1429,12 @@
   {
    "title": "Senior Wayfinding Technical Designer",
    "company": "AECOM",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-12-07",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/aecom2/744000165720262",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -1522,7 +1445,7 @@
   {
    "title": "Associate Architect - Rail Underground Stations",
    "company": "AECOM",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "contract",
    "salary_range": "",
    "posted_date": "2026-12-04",
@@ -1604,15 +1527,12 @@
   {
    "title": "Financial Analyst",
    "company": "Ajax",
-   "location": "Dubai",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-10-02",
    "description": "Ajax Systems is an international tech company and the largest manufacturer of security systems in Europe, with over 4.5 million end users and 330K PRO users in more than 180 countries worldwide.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/ajax/650d7134-3ae0-4149-9698-da60cb9ebfab",
    "source": "lever",
    "country": "United Arab Emirates",
@@ -1628,11 +1548,7 @@
    "salary_range": "",
    "posted_date": "2026-12-03",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Anduril Industries is a defense technology company with a mission to transform U.S.",
-   "skills": [
-    "RAG",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://boards.greenhouse.io/andurilindustries/jobs/5307912007?gh_jid=5307912007",
    "source": "greenhouse",
    "country": "United Arab Emirates",
@@ -1648,12 +1564,7 @@
    "salary_range": "",
    "posted_date": "2026-12-07",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Anduril Industries is a defense technology company with a mission to transform U.S.",
-   "skills": [
-    "REST APIs",
-    "RAG",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://boards.greenhouse.io/andurilindustries/jobs/5308294007?gh_jid=5308294007",
    "source": "greenhouse",
    "country": "United Arab Emirates",
@@ -1764,12 +1675,7 @@
    "salary_range": "",
    "posted_date": "2026-12-03",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Anduril Industries is a defense technology company with a mission to transform U.S.",
-   "skills": [
-    "REST APIs",
-    "RAG",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://boards.greenhouse.io/andurilindustries/jobs/5307815007?gh_jid=5307815007",
    "source": "greenhouse",
    "country": "United Arab Emirates",
@@ -1780,14 +1686,12 @@
   {
    "title": "QA Engineer",
    "company": "Archirodon",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-12-07",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/archirodongroup/744000165725509",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -1798,14 +1702,12 @@
   {
    "title": "Senior Discipline Engineer (Material & Corrosion)",
    "company": "Archirodon",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-30",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/archirodongroup/744000164238029",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -1816,14 +1718,12 @@
   {
    "title": "Commissioning Engineer (Cathodic Protection)",
    "company": "Archirodon",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-18",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/archirodongroup/744000162259329",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -1834,14 +1734,12 @@
   {
    "title": "Commissioning Engineer (Instrumentation)",
    "company": "Archirodon",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-10-21",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/archirodongroup/744000156747279",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -1868,14 +1766,12 @@
   {
    "title": "Materials Engineer",
    "company": "Archirodon",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-09-16",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/archirodongroup/744000149809157",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -1886,7 +1782,7 @@
   {
    "title": "Welding QC Engineer",
    "company": "Archirodon",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-09-16",
@@ -1902,14 +1798,12 @@
   {
    "title": "Piping Engineer ( Fabrication)",
    "company": "Archirodon",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-09-15",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/archirodongroup/744000149643843",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -1920,7 +1814,7 @@
   {
    "title": "Technical Office Manager",
    "company": "Archirodon",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-09-15",
@@ -1936,14 +1830,12 @@
   {
    "title": "Technical Office Engineer (Structural)",
    "company": "Archirodon",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-09-04",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/archirodongroup/744000147418509",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -1954,14 +1846,12 @@
   {
    "title": "Technical Office Engineer (Piping)",
    "company": "Archirodon",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-09-04",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/archirodongroup/744000147414429",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -1972,14 +1862,12 @@
   {
    "title": "Senior Technical Office Engineer (E&I)",
    "company": "Archirodon",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-08-03",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/archirodongroup/744000141178399",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -1990,14 +1878,12 @@
   {
    "title": "Technical Office Engineer (E&I)",
    "company": "Archirodon",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-07-31",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/archirodongroup/744000140842138",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2008,7 +1894,7 @@
   {
    "title": "E and I QC Engineer",
    "company": "Archirodon",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-07-08",
@@ -2024,7 +1910,7 @@
   {
    "title": "Welding QC Engineer",
    "company": "Archirodon",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-05-14",
@@ -2040,14 +1926,12 @@
   {
    "title": "Senior Discipline Engineer - SP3D",
    "company": "Archirodon",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-04-03",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/archirodongroup/744000118545177",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2058,14 +1942,12 @@
   {
    "title": "Senior Discipline Engineer - Piping Layout",
    "company": "Archirodon",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-02-25",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/archirodongroup/744000111322665",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2076,14 +1958,12 @@
   {
    "title": "Senior Discipline Engineer - Static",
    "company": "Archirodon",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-02-09",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/archirodongroup/744000108187970",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2094,14 +1974,12 @@
   {
    "title": "Lead Design Engineer (Material & Corrosion)",
    "company": "Archirodon",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-01-26",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/archirodongroup/744000105617942",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2112,7 +1990,7 @@
   {
    "title": "Cost Control Engineer",
    "company": "Archirodon",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-01-20",
@@ -2128,14 +2006,12 @@
   {
    "title": "Telecom (Lead Design Engineer / Senior Telecom Engineer / Telecom Engineer )",
    "company": "Archirodon",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2025-10-02",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/archirodongroup/744000085361192",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2146,7 +2022,7 @@
   {
    "title": "Bid Manager, Infrastructure & Marine",
    "company": "BESIX",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-10-19",
@@ -2178,15 +2054,12 @@
   {
    "title": "Building Management System Operator",
    "company": "BESIX",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-09-08",
    "description": "",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/besix/744000148142109",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2197,14 +2070,12 @@
   {
    "title": "Project Controls Engineer (UAE National only)",
    "company": "BESIX",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-06-16",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/besix/744000132336269",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2215,14 +2086,12 @@
   {
    "title": "Junior Structural Engineer (UAE National Only)",
    "company": "BESIX",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "part-time",
    "salary_range": "",
    "posted_date": "2026-06-09",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/besix/744000131044019",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2233,14 +2102,12 @@
   {
    "title": "Contract Engineer (UAE National Only)",
    "company": "BESIX",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-05-17",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/besix/744000126853109",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2301,13 +2168,7 @@
    "salary_range": "",
    "posted_date": "2026-12-02",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Binance is a leading global blockchain ecosystem behind the world’s largest cryptocurrency exchange by trading volume and registered users.",
-   "skills": [
-    "Excel",
-    "Git",
-    "Rust",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.eu.greenhouse.io/binance/jobs/5029235101",
    "source": "greenhouse",
    "country": "United Arab Emirates",
@@ -2350,12 +2211,7 @@
    "salary_range": "",
    "posted_date": "2026-12-02",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Binance is a leading global blockchain ecosystem behind the world’s largest cryptocurrency exchange by trading volume and registered users.",
-   "skills": [
-    "Git",
-    "Rust",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.eu.greenhouse.io/binance/jobs/5013821101",
    "source": "greenhouse",
    "country": "United Arab Emirates",
@@ -2396,13 +2252,7 @@
    "salary_range": "",
    "posted_date": "2026-12-02",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Binance is a leading global blockchain ecosystem behind the world’s largest cryptocurrency exchange by trading volume and registered users.",
-   "skills": [
-    "Excel",
-    "Git",
-    "Rust",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.eu.greenhouse.io/binance/jobs/5002431101",
    "source": "greenhouse",
    "country": "United Arab Emirates",
@@ -2444,12 +2294,7 @@
    "salary_range": "",
    "posted_date": "2026-12-02",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Binance is a leading global blockchain ecosystem behind the world’s largest cryptocurrency exchange by trading volume and registered users.",
-   "skills": [
-    "Git",
-    "Rust",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.eu.greenhouse.io/binance/jobs/5017478101",
    "source": "greenhouse",
    "country": "United Arab Emirates",
@@ -2482,7 +2327,7 @@
   {
    "title": "Forward Deployed Engineer - Dubai",
    "company": "Cognition",
-   "location": "Dubai",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "fulltime",
    "salary_range": "",
    "posted_date": "2026-11-25",
@@ -2533,12 +2378,7 @@
    "salary_range": "",
    "posted_date": "2026-11-29",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Decima International is a professional services company, providing project management and controls services to clients in the United States and the Middle East.",
-   "skills": [
-    "Excel",
-    "SOC",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.greenhouse.io/decimainternational/jobs/4732441006",
    "source": "greenhouse",
    "country": "United Arab Emirates",
@@ -2554,11 +2394,7 @@
    "salary_range": "",
    "posted_date": "2026-11-24",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Decima International is a professional services company, providing project management and controls services to clients in the United States and the Middle East.",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.greenhouse.io/decimainternational/jobs/4729667006",
    "source": "greenhouse",
    "country": "United Arab Emirates",
@@ -2574,11 +2410,7 @@
    "salary_range": "",
    "posted_date": "2026-11-24",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Decima International is a professional services company, providing project management and controls services to clients in the United States and the Middle East.",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.greenhouse.io/decimainternational/jobs/4673506006",
    "source": "greenhouse",
    "country": "United Arab Emirates",
@@ -2589,7 +2421,7 @@
   {
    "title": "Testing & Commissioning Engineer",
    "company": "Ghobash Group",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-12-07",
@@ -2605,14 +2437,12 @@
   {
    "title": "Senior Estimation Engineer, ELV & Telecom",
    "company": "Ghobash Group",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-30",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/ghobashgroup/744000164244689",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2623,7 +2453,7 @@
   {
    "title": "Dynatrace engineer",
    "company": "Ghobash Group",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-24",
@@ -2639,14 +2469,12 @@
   {
    "title": "Senior QAQC Engineer",
    "company": "Ghobash Group",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-20",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/ghobashgroup/744000162709393",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2657,14 +2485,12 @@
   {
    "title": "Service Engineer",
    "company": "Ghobash Group",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-19",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/ghobashgroup/744000162441174",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2675,7 +2501,7 @@
   {
    "title": "OT Security Engineer",
    "company": "Ghobash Group",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-10",
@@ -2691,7 +2517,7 @@
   {
    "title": "Field Engineer",
    "company": "Ghobash Group",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-03",
@@ -2707,14 +2533,12 @@
   {
    "title": "Senior Engineer AV",
    "company": "Ghobash Group",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-10-26",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/ghobashgroup/744000157790859",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2725,14 +2549,12 @@
   {
    "title": "Senior Project Engineer, E&I",
    "company": "Ghobash Group",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-10-20",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/ghobashgroup/744000156530189",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2743,14 +2565,12 @@
   {
    "title": "Senior Estimation Engineer, ELV & Telecom",
    "company": "Ghobash Group",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-10-19",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/ghobashgroup/744000156286109",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2761,14 +2581,12 @@
   {
    "title": "Senior Manager Data & AI",
    "company": "Ghobash Group",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-10-13",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/ghobashgroup/744000155206170",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2779,14 +2597,12 @@
   {
    "title": "Senior Network and Security Engineer",
    "company": "Ghobash Group",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-10-13",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/ghobashgroup/744000155180720",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2797,14 +2613,12 @@
   {
    "title": "Senior Network and Security Engineer",
    "company": "Ghobash Group",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-10-13",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/ghobashgroup/744000155180900",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2815,14 +2629,12 @@
   {
    "title": "Software Engineer - Emirati Talent",
    "company": "Ghobash Group",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-10-12",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/ghobashgroup/744000154981889",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2833,7 +2645,7 @@
   {
    "title": "Project Manager, Industrial Automation Projects",
    "company": "Ghobash Group",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-10-05",
@@ -2849,7 +2661,7 @@
   {
    "title": "Professional Services Engineer",
    "company": "Ghobash Group",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-09-15",
@@ -2865,7 +2677,7 @@
   {
    "title": "Senior Associate - MENA Equities - Arabic speaker",
    "company": "Ghobash Group",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-09-03",
@@ -2885,7 +2697,7 @@
   {
    "title": "QA/QC Inspector, Welding",
    "company": "Ghobash Group",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-08-24",
@@ -2901,7 +2713,7 @@
   {
    "title": "Structural Engineer",
    "company": "Ghobash Group",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-08-04",
@@ -2917,7 +2729,7 @@
   {
    "title": "Azure Data Engineer",
    "company": "Ghobash Group",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-08-03",
@@ -2935,14 +2747,12 @@
   {
    "title": "Lead Testing & Commissioning Engineer [Offshore Platform]",
    "company": "Ghobash Group",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "contract",
    "salary_range": "",
    "posted_date": "2026-07-17",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/ghobashgroup/744000138239859",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2953,14 +2763,12 @@
   {
    "title": "Lead Piping Engineer [Offshore Project]",
    "company": "Ghobash Group",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-06-22",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/ghobashgroup/744000133268639",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -2971,7 +2779,7 @@
   {
    "title": "Project Engineer, Automation (Emirati Talent)",
    "company": "Ghobash Group",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-04-01",
@@ -2987,7 +2795,7 @@
   {
    "title": "Structural Engineer",
    "company": "Ghobash Group",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2025-04-17",
@@ -3008,13 +2816,7 @@
    "salary_range": "",
    "posted_date": "2026-10-30",
    "description": "&lt;p&gt;&amp;nbsp;&lt;/p&gt; &lt;p&gt;&amp;nbsp;&lt;/p&gt; &lt;p&gt;&lt;strong&gt;Company Overview&lt;/strong&gt;&lt;/p&gt; &lt;p&gt;Throughout our worldwide network of experts, clients and communities, we are renowned ",
-   "skills": [
-    "Excel",
-    "Git",
-    "Rust",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.greenhouse.io/jensenhughes/jobs/4135955008",
    "source": "greenhouse",
    "country": "United Arab Emirates",
@@ -3030,13 +2832,7 @@
    "salary_range": "",
    "posted_date": "2026-10-30",
    "description": "&lt;p&gt;&lt;strong&gt;Company Overview&lt;/strong&gt;&lt;/p&gt; &lt;p&gt;Throughout our worldwide network of experts, clients and communities, we are renowned for our leadership in fire protection engineering – a legacy",
-   "skills": [
-    "Excel",
-    "Git",
-    "Rust",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.greenhouse.io/jensenhughes/jobs/5385738008",
    "source": "greenhouse",
    "country": "United Arab Emirates",
@@ -3052,12 +2848,7 @@
    "salary_range": "",
    "posted_date": "2026-11-27",
    "description": "&lt;p&gt;&lt;strong&gt;Company Overview&lt;/strong&gt;&lt;/p&gt; &lt;p&gt;Throughout our worldwide network of experts, clients and communities, we are renowned for our leadership in fire protection engineering – a legacy",
-   "skills": [
-    "Git",
-    "Rust",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.greenhouse.io/jensenhughes/jobs/5495422008",
    "source": "greenhouse",
    "country": "United Arab Emirates",
@@ -3165,14 +2956,12 @@
   {
    "title": "Relationship Manager (Business Developer) - EAM",
    "company": "Mirabaud",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-20",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/mirabaudciesa/744000162682411",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -3261,11 +3050,7 @@
    "salary_range": "",
    "posted_date": "2026-07-29",
    "description": "A World-Changing Company Palantir builds the world’s leading software for data-driven decisions and operations.",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/palantir/e6be4159-c8d1-481d-ad15-13274861b795",
    "source": "lever",
    "country": "United Arab Emirates",
@@ -3303,7 +3088,7 @@
   {
    "title": "Research and Design Team Lead (Agentic AI)",
    "company": "Sana Commerce",
-   "location": "Dubai, ae",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-09",
@@ -3348,11 +3133,7 @@
    "salary_range": "",
    "posted_date": "2026-11-25",
    "description": "&lt;p&gt;Do you thrive in the ambiguity and possibility of early stage product design?",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.greenhouse.io/scaleai/jobs/4565768005",
    "source": "greenhouse",
    "country": "United Arab Emirates",
@@ -3363,15 +3144,12 @@
   {
    "title": "Corporate Trainer (Android products and services)",
    "company": "TSMG",
-   "location": "Dubai",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "contract full time",
    "salary_range": "",
    "posted_date": "2025-09-23",
    "description": "We are seeking an experienced and knowledgeable Corporate Trainer to join our team and lead training sessions on Android products and services.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/a9e4d930-9a6c-443b-9a70-7b94a222bc32",
    "source": "lever",
    "country": "United Arab Emirates",
@@ -3450,7 +3228,7 @@
   {
    "title": "Data Analyst (Arabic fluency is required)",
    "company": "Virtua Advanced Solution",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-10",
@@ -3468,15 +3246,12 @@
   {
    "title": "Project Manager (Arabic fluency required)",
    "company": "Virtua Advanced Solution",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-10",
    "description": "",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/virtuaadvancedsolution/744000160817309",
    "source": "smartrecruiters",
    "country": "United Arab Emirates",
@@ -3487,7 +3262,7 @@
   {
    "title": "Compliance Specialist (Arabic fluency required)",
    "company": "Virtua Advanced Solution",
-   "location": "Abu Dhabi, ae",
+   "location": "Abu Dhabi, United Arab Emirates",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-10",
@@ -3544,7 +3319,7 @@
   {
    "title": "Backend Engineer, Payments Platform",
    "company": "Ziina",
-   "location": "Dubai",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "fulltime",
    "salary_range": "",
    "posted_date": "2026-08-12",
@@ -3571,7 +3346,7 @@
   {
    "title": "Senior Full-Stack Engineer (Web)",
    "company": "Ziina",
-   "location": "Dubai",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "fulltime",
    "salary_range": "",
    "posted_date": "2025-10-28",
@@ -3598,7 +3373,7 @@
   {
    "title": "Senior Platform Engineer (Infrastructure)",
    "company": "Ziina",
-   "location": "Dubai",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "fulltime",
    "salary_range": "",
    "posted_date": "2026-04-21",
@@ -3625,7 +3400,7 @@
   {
    "title": "Platform Engineer (Developer Enablement)",
    "company": "Ziina",
-   "location": "Dubai",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "fulltime",
    "salary_range": "",
    "posted_date": "2026-04-21",
@@ -3652,7 +3427,7 @@
   {
    "title": "Full-Stack Engineer (Internal Tools)",
    "company": "Ziina",
-   "location": "Dubai",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "fulltime",
    "salary_range": "",
    "posted_date": "2026-08-11",
@@ -3679,7 +3454,7 @@
   {
    "title": "Product Designer",
    "company": "Ziina",
-   "location": "Dubai",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "fulltime",
    "salary_range": "",
    "posted_date": "2026-06-12",
@@ -3701,7 +3476,7 @@
   {
    "title": "Senior Backend Engineer, Payments Experience",
    "company": "Ziina",
-   "location": "Dubai",
+   "location": "Dubai, United Arab Emirates",
    "employment_type": "fulltime",
    "salary_range": "",
    "posted_date": "2026-08-12",
@@ -3805,12 +3580,7 @@
    "salary_range": "",
    "posted_date": "2025-12-05",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;&lt;strong&gt;Who We Are:&lt;/strong&gt;&lt;/p&gt; &lt;p&gt;AcuTech Group, Inc.",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "AutoCAD",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.greenhouse.io/acutechgroupinc/jobs/4581851006",
    "source": "greenhouse",
    "country": "Saudi Arabia",
@@ -3868,7 +3638,7 @@
   {
    "title": "Founding Software Integration Engineer - Middle East",
    "company": "Applied",
-   "location": "Riyadh",
+   "location": "Riyadh, Saudi Arabia",
    "employment_type": "fulltime",
    "salary_range": "",
    "posted_date": "2026-10-27",
@@ -3895,7 +3665,7 @@
   {
    "title": "Founding Developer Tooling Engineer - Middle East",
    "company": "Applied",
-   "location": "Riyadh",
+   "location": "Riyadh, Saudi Arabia",
    "employment_type": "fulltime",
    "salary_range": "",
    "posted_date": "2026-10-27",
@@ -3922,7 +3692,7 @@
   {
    "title": "Founding Fleet Reliability Engineer - Middle East",
    "company": "Applied",
-   "location": "Riyadh",
+   "location": "Riyadh, Saudi Arabia",
    "employment_type": "fulltime",
    "salary_range": "",
    "posted_date": "2026-11-10",
@@ -3947,7 +3717,7 @@
   {
    "title": "Forward Deployed Engineer - MENA",
    "company": "Cognition",
-   "location": "Riyadh",
+   "location": "Riyadh, Saudi Arabia",
    "employment_type": "fulltime",
    "salary_range": "",
    "posted_date": "2026-11-25",
@@ -4023,11 +3793,7 @@
    "salary_range": "",
    "posted_date": "2026-11-24",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Decima International is a professional services company, providing project management and controls services to clients in the United States and the Middle East.",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.greenhouse.io/decimainternational/jobs/4717831006",
    "source": "greenhouse",
    "country": "Saudi Arabia",
@@ -4043,13 +3809,7 @@
    "salary_range": "",
    "posted_date": "2026-11-29",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Decima International is a professional services company, providing project management and controls services to clients in the United States and the Middle East.",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "AutoCAD",
-    "Revit",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.greenhouse.io/decimainternational/jobs/4729116006",
    "source": "greenhouse",
    "country": "Saudi Arabia",
@@ -4087,10 +3847,7 @@
    "salary_range": "",
    "posted_date": "2025-05-19",
    "description": "About the Company At Flow, we’re reimagining what it means to live, work, and connect.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/flowlife/4ead31c0-91fb-493f-b7d1-7e4a8df744f1",
    "source": "lever",
    "country": "Saudi Arabia",
@@ -4106,9 +3863,7 @@
    "salary_range": "",
    "posted_date": "2026-04-14",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.smartrecruiters.com/ghobashgroup/744000120807227",
    "source": "smartrecruiters",
    "country": "Saudi Arabia",
@@ -4124,10 +3879,7 @@
    "salary_range": "",
    "posted_date": "2026-10-04",
    "description": "JASARA PMC is seeking a highly skilled and motivated Design &amp; Engineering Inspections Manager to join our esteemed team.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/EF44141D11",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4143,10 +3895,7 @@
    "salary_range": "",
    "posted_date": "2026-12-06",
    "description": "JASARA PMC is seeking a highly skilled and motivated Design &amp; Engineering Inspections Manager to join our esteemed team.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/0B2CF11B66",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4162,10 +3911,7 @@
    "salary_range": "",
    "posted_date": "2026-11-03",
    "description": "JASARA PMC delivers high-profile infrastructure projects in Saudi Arabia, supporting Vision 2030 through multidisciplinary project management and delivery expertise.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/9D83A1B7F0",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4181,10 +3927,7 @@
    "salary_range": "",
    "posted_date": "2026-09-10",
    "description": "Jasara PMC works in civil engineering with a focus on fire and life safety engineering for the built environment.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/B0A8A6A809",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4200,12 +3943,7 @@
    "salary_range": "",
    "posted_date": "2026-08-26",
    "description": "JASARA PMC is seeking a skilled Infrastructure Engineer to join our dynamic team.",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "AutoCAD",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/E0A78A414A",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4243,11 +3981,7 @@
    "salary_range": "",
    "posted_date": "2025-12-25",
    "description": "JASARA PMC is seeking a qualified and detail-oriented Inspector - Architectural to join our dedicated team.",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/8CDB1CFC24",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4263,12 +3997,7 @@
    "salary_range": "",
    "posted_date": "2025-03-06",
    "description": "JASARA PMC is seeking a dedicated and detail-oriented Planning Engineer to join our team.",
-   "skills": [
-    "Excel",
-    "SOC",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/57CE450038",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4284,11 +4013,7 @@
    "salary_range": "",
    "posted_date": "2025-10-01",
    "description": "JASARA PMC is seeking a talented and motivated Project Controls Engineer to join our dynamic team.",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/15B3258090",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4325,10 +4050,7 @@
    "salary_range": "",
    "posted_date": "2026-08-17",
    "description": "Job Summary The Road Network Engineer is responsible for the planning, design, operation, and maintenance assessment of road networks within urban developments, communities, cities, and large-scale infrastructure project",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/14C659AC2C",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4386,13 +4108,7 @@
    "salary_range": "",
    "posted_date": "2026-05-18",
    "description": "The Senior Design Manager – Architecture oversees consultant‑led architectural design across all project stages, ensuring compliance with QIC requirements, approved design briefs, Scopes of Work, and applicable technical",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "AutoCAD",
-    "Revit",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/9E5D3BAF29",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4430,10 +4146,7 @@
    "salary_range": "",
    "posted_date": "2026-07-14",
    "description": "Jasara is a project management consultancy focused on the delivery of construction projects across complex Mechanical, Electrical, and Plumbing scopes.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/FDE450BD7F",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4449,10 +4162,7 @@
    "salary_range": "",
    "posted_date": "2026-10-19",
    "description": "Jasara PMC works at the intersection of civil engineering and facility management, supporting the development of policies, standards, and guidelines that strengthen operational consistency and governance.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/95534B2006",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4468,11 +4178,7 @@
    "salary_range": "",
    "posted_date": "2025-10-14",
    "description": "JASARA PMC is excited to announce an opportunity for a Senior Interface Coordinator to join our dynamic team.",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/4B7A62BD41",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4488,11 +4194,7 @@
    "salary_range": "",
    "posted_date": "2025-02-26",
    "description": "JASARA PMC is currently looking for a highly skilled and experienced Senior MEP Testing &amp; Commission Officer to join our team.",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/6604C99147",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4528,11 +4230,7 @@
    "salary_range": "",
    "posted_date": "2026-03-17",
    "description": "JASARA PMC is seeking a dedicated and experienced Project Controls Specialist to enhance our project management capabilities.",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/93B3241561",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4548,11 +4246,7 @@
    "salary_range": "",
    "posted_date": "2025-11-04",
    "description": "JASARA PMC is actively recruiting a Senior Planning Engineer to join our dynamic team.",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/22506C2586",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4568,11 +4262,7 @@
    "salary_range": "",
    "posted_date": "2025-10-20",
    "description": "JASARA PMC is seeking an experienced and proactive Senior Project Control Engineer to join our dynamic team.",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/7743F32CA7",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4588,11 +4278,7 @@
    "salary_range": "",
    "posted_date": "2025-10-20",
    "description": "JASARA PMC is seeking a Senior Quality Engineer to join our esteemed team dedicated to delivering high-quality infrastructure projects in Saudi Arabia.",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/4746159849",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4608,13 +4294,7 @@
    "salary_range": "",
    "posted_date": "2026-12-03",
    "description": "Experience: 15+ Years Industry: Architecture / Engineering / Urban Development / Infrastructure Project Experience: Buildings, Mixed-Use Developments, Master Planning &amp; Urban Development Preferred Background: PMC / D",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "AutoCAD",
-    "Revit",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/391AE0456D",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4630,10 +4310,7 @@
    "salary_range": "",
    "posted_date": "2026-11-30",
    "description": "Job Summary The Senior Water Engineering Manager will lead and oversee water engineering activities across major infrastructure projects, ensuring the successful planning, design, delivery, and implementation of water an",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/F3BE5D64AB",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4670,11 +4347,7 @@
    "salary_range": "",
    "posted_date": "2026-10-21",
    "description": "Support Jasara’s growth objectives by identifying, pursuing, and securing new business opportunities, while leading bid preparation and proposal management to strengthen the company’s market presence and revenue generati",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/0BA091B75F",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4690,10 +4363,7 @@
    "salary_range": "",
    "posted_date": "2026-07-21",
    "description": "Jasara is a program management company focused on driving sustainable development and innovation in Saudi Arabia.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/F92412E936",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4709,12 +4379,7 @@
    "salary_range": "",
    "posted_date": "2026-03-03",
    "description": "JASARA PMC seeks a talented Survey Engineer to join our expanding team of professionals.",
-   "skills": [
-    "Excel",
-    "SOC",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/21506DCA0E",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4750,12 +4415,7 @@
    "salary_range": "",
    "posted_date": "2024-06-25",
    "description": "JASARA PMC, a leading provider of social infrastructure programs in Saudi Arabia, is currently hiring a Surveying Engineer for our civil engineering projects.",
-   "skills": [
-    "Excel",
-    "SOC",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/C7EA2A3478",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4771,11 +4431,7 @@
    "salary_range": "",
    "posted_date": "2026-12-06",
    "description": "JASARA PMC is seeking a highly motivated Sustainability &amp; Environmental Engineer to join our team.",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/3364C63A5A",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4791,12 +4447,7 @@
    "salary_range": "",
    "posted_date": "2025-12-09",
    "description": "JASARA PMC is excited to announce an opening for a Technical Engineer - Infrastructure to enhance our project delivery team.",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "AutoCAD",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://apply.workable.com/j/41B7908C13",
    "source": "workable",
    "country": "Saudi Arabia",
@@ -4920,7 +4571,7 @@
   {
    "title": "AI Conversation Specialist - (Jizan) Saudi Arabic",
    "company": "RWS",
-   "location": "Riyadh",
+   "location": "Riyadh, Saudi Arabia",
    "employment_type": "temporary/contract",
    "salary_range": "",
    "posted_date": "2026-09-14",
@@ -4940,7 +4591,7 @@
   {
    "title": "AI Conversation Specialist - (Najran) Saudi Arabic",
    "company": "RWS",
-   "location": "Riyadh",
+   "location": "Riyadh, Saudi Arabia",
    "employment_type": "temporary/contract",
    "salary_range": "",
    "posted_date": "2026-09-21",
@@ -5013,11 +4664,7 @@
    "salary_range": "",
    "posted_date": "2026-10-26",
    "description": "ABOUT US Built in KSA and leveraging Silicon Valley expertise, we're building innovative solutions in the realm of Voice AI and AI agents.",
-   "skills": [
-    "RAG",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.ashbyhq.com/sarjai/3c528d4d-d293-4841-a49a-f9a09d87dce5",
    "source": "ashby",
    "country": "Saudi Arabia",
@@ -5077,16 +4724,12 @@
   {
    "title": "Consumer Product Manager",
    "company": "Soum",
-   "location": "Riyadh",
+   "location": "Riyadh, Saudi Arabia",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-10-14",
    "description": "About Soum Soum is a fast-growing B2C marketplace based in Riyadh, connecting buyers and sellers of used electronics and used cars across Saudi Arabia through our website and mobile app.",
-   "skills": [
-    "Rust",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/soum/833e0d2e-741b-4717-bca4-fb7ba7f5152d",
    "source": "lever",
    "country": "Saudi Arabia",
@@ -5097,7 +4740,7 @@
   {
    "title": "DevOps Engineer",
    "company": "Soum",
-   "location": "Riyadh",
+   "location": "Riyadh, Saudi Arabia",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2026-11-16",
@@ -5113,17 +4756,12 @@
   {
    "title": "Growth Intern (Supply & Category Building)",
    "company": "Soum",
-   "location": "Riyadh",
+   "location": "Riyadh, Saudi Arabia",
    "employment_type": "intern",
    "salary_range": "",
    "posted_date": "2026-12-01",
    "description": "About Soum Soum is Saudi Arabia's leading B2C marketplace for used electronics and used cars.",
-   "skills": [
-    "Rust",
-    "RAG",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/soum/8fd7966d-0e7b-4d0b-a587-ba3dd7221a52",
    "source": "lever",
    "country": "Saudi Arabia",
@@ -5134,17 +4772,12 @@
   {
    "title": "Information Security Officer",
    "company": "Soum",
-   "location": "Riyadh",
+   "location": "Riyadh, Saudi Arabia",
    "employment_type": "full-time",
    "salary_range": "",
    "posted_date": "2025-07-20",
    "description": "Work Week: Sunday - Thursday Work Timings: 9 AM - 6 PM (Saudi Arabian Time Zone) About Us: Soum is on a mission to revolutionize e-commerce in the MENA region and beyond by building the most convenient and trustworthy re",
-   "skills": [
-    "Rust",
-    "Cybersecurity",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/soum/c10a07f5-dac9-441d-8e23-2baae0b3f858",
    "source": "lever",
    "country": "Saudi Arabia",
@@ -5155,15 +4788,12 @@
   {
    "title": "Corporate Trainer (Android products and services)",
    "company": "TSMG",
-   "location": "Riyadh",
+   "location": "Riyadh, Saudi Arabia",
    "employment_type": "contract full time",
    "salary_range": "",
    "posted_date": "2025-09-23",
    "description": "We are seeking an experienced and knowledgeable Corporate Trainer to join our team and lead training sessions on Android products and services.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/d7d956bf-70a5-44f4-aa86-49ba84e5cf2b",
    "source": "lever",
    "country": "Saudi Arabia",
@@ -5179,12 +4809,7 @@
    "salary_range": "",
    "posted_date": "2026-11-30",
    "description": "&lt;div data-main-rotation=&quot;0&quot;&gt; &lt;p&gt;&lt;strong&gt;About us&lt;/strong&gt;&lt;/p&gt; &lt;p&gt;Tamara is a leading fintech platform in Saudi Arabia and the GCC region with a mission to help people own the",
-   "skills": [
-    "Rust",
-    "RAG",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.eu.greenhouse.io/tamara/jobs/4923367101",
    "source": "greenhouse",
    "country": "Saudi Arabia",
@@ -5200,11 +4825,7 @@
    "salary_range": "",
    "posted_date": "2026-12-07",
    "description": "&lt;p&gt;&amp;nbsp;&lt;/p&gt; &lt;p&gt;&lt;strong&gt;About us&lt;/strong&gt;&lt;/p&gt; &lt;p&gt;Tamara is the leading fintech platform in Saudi Arabia and the wider GCC region with a mission to help people make their dre",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.eu.greenhouse.io/tamara/jobs/4999809101",
    "source": "greenhouse",
    "country": "Saudi Arabia",
@@ -5352,10 +4973,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/78590a38-2891-454e-b6f4-b2f1b8bf1f5b",
    "source": "lever",
    "country": "Saudi Arabia",
@@ -5371,10 +4989,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/78590a38-2891-454e-b6f4-b2f1b8bf1f5b",
    "source": "lever",
    "country": "Saudi Arabia",
@@ -5390,11 +5005,7 @@
    "salary_range": "",
    "posted_date": "2025-12-30",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;&lt;strong&gt;Who We Are:&lt;/strong&gt;&lt;/p&gt; &lt;p&gt;AcuTech Group, Inc.",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.greenhouse.io/acutechgroupinc/jobs/4628807006",
    "source": "greenhouse",
    "country": "Qatar",
@@ -5553,9 +5164,7 @@
    "salary_range": "",
    "posted_date": "2024-09-27",
    "description": "We are looking for a highly skilled and detail-oriented B2 Licensed Aircraft Engineer to join our maintenance team.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/64ab430d-afe2-4908-a6e9-65b3aacc783a",
    "source": "lever",
    "country": "Qatar",
@@ -5953,10 +5562,7 @@
    "salary_range": "",
    "posted_date": "2026-10-20",
    "description": "Summary The Data Annotator is responsible for reviewing collected data to confirm integrity, organization, and alignment with program requirements.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/1100c1e7-024c-450d-8210-48a0d0779684",
    "source": "lever",
    "country": "Oman",
@@ -6147,11 +5753,7 @@
    "salary_range": "",
    "posted_date": "2025-03-19",
    "description": "Job Reference: #LI-JG1 OVERVIEW Are you tech-savvy?",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/weloglobal/5772179f-a6b7-425a-96bf-f94bb0c84004",
    "source": "lever",
    "country": "Oman",
@@ -6256,12 +5858,7 @@
    "salary_range": "",
    "posted_date": "2026-02-10",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;&lt;strong&gt;Who We Are:&lt;/strong&gt;&lt;/p&gt; &lt;p&gt;AcuTech Group, Inc.",
-   "skills": [
-    "Excel",
-    "SOC",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.greenhouse.io/acutechgroupinc/jobs/4546927006",
    "source": "greenhouse",
    "country": "",
@@ -6413,11 +6010,7 @@
    "salary_range": "",
    "posted_date": "2026-12-03",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Anduril Industries is a defense technology company with a mission to transform U.S.",
-   "skills": [
-    "Excel",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://boards.greenhouse.io/andurilindustries/jobs/5254411007?gh_jid=5254411007",
    "source": "greenhouse",
    "country": "",
@@ -6454,11 +6047,7 @@
    "salary_range": "",
    "posted_date": "2026-12-03",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Anduril Industries is a defense technology company with a mission to transform U.S.",
-   "skills": [
-    "Rust",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://boards.greenhouse.io/andurilindustries/jobs/5275748007?gh_jid=5275748007",
    "source": "greenhouse",
    "country": "",
@@ -6495,12 +6084,7 @@
    "salary_range": "",
    "posted_date": "2026-12-03",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Anduril Industries is a defense technology company with a mission to transform U.S.",
-   "skills": [
-    "Rust",
-    "Cybersecurity",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://boards.greenhouse.io/andurilindustries/jobs/5298294007?gh_jid=5298294007",
    "source": "greenhouse",
    "country": "",
@@ -6536,12 +6120,7 @@
    "salary_range": "",
    "posted_date": "2025-03-11",
    "description": "About the Company Founded in 2018 by professors of Yale University and Columbia University, CertiK is a pioneer in blockchain security, utilizing best-in-class AI technology to secure and monitor blockchain protocols and",
-   "skills": [
-    "Rust",
-    "Cybersecurity",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/certik/c4ddca58-1476-438a-8eb3-8d3e05eae19a",
    "source": "lever",
    "country": "",
@@ -6620,11 +6199,7 @@
    "salary_range": "",
    "posted_date": "2026-10-06",
    "description": "About the Company Born from groundbreaking research at Columbia University and Yale University, CertiK is a leading Web3 security company focused on securing blockchain protocols, smart contracts, and decentralized appli",
-   "skills": [
-    "Git",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/certik/996147dd-dffe-4008-8b7d-41b94e062ae6",
    "source": "lever",
    "country": "",
@@ -6736,7 +6311,7 @@
   {
    "title": "Forward Deployed Engineer, Professional Services",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
@@ -6758,17 +6333,12 @@
   {
    "title": "Head of Developer GTM",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;h3&gt;About Us&lt;/h3&gt; &lt;p&gt;At Cloudflare, we are on a mission to help build a better Internet.",
-   "skills": [
-    "REST APIs",
-    "RAG",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://boards.greenhouse.io/cloudflare/jobs/8415925?gh_jid=8415925",
    "source": "greenhouse",
    "country": "",
@@ -6779,17 +6349,12 @@
   {
    "title": "Partner Engineer, Spain",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;h3&gt;About Us&lt;/h3&gt; &lt;p&gt;At Cloudflare, we are on a mission to help build a better Internet.",
-   "skills": [
-    "Rust",
-    "RAG",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://boards.greenhouse.io/cloudflare/jobs/8185854?gh_jid=8185854",
    "source": "greenhouse",
    "country": "",
@@ -6800,17 +6365,12 @@
   {
    "title": "Partner Solutions Architect- Service Providers  Location New York/ New Jersey, Dallas, Denver or Seattle.",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;h3&gt;About Us&lt;/h3&gt; &lt;p&gt;At Cloudflare, we are on a mission to help build a better Internet.",
-   "skills": [
-    "Rust",
-    "RAG",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://boards.greenhouse.io/cloudflare/jobs/8049820?gh_jid=8049820",
    "source": "greenhouse",
    "country": "",
@@ -6821,7 +6381,7 @@
   {
    "title": "Principal Customer Engineer, Majors",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
@@ -6843,7 +6403,7 @@
   {
    "title": "Principal, GTM Automation, RevOps.",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
@@ -6895,7 +6455,7 @@
   {
    "title": "Senior Customer Engineer - Brazil (US based)",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
@@ -6922,17 +6482,12 @@
   {
    "title": "Senior Customer Engineer - Calgary, AB",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;h3&gt;About Us&lt;/h3&gt; &lt;p&gt;At Cloudflare, we are on a mission to help build a better Internet.",
-   "skills": [
-    "Rust",
-    "RAG",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://boards.greenhouse.io/cloudflare/jobs/7778747?gh_jid=7778747",
    "source": "greenhouse",
    "country": "",
@@ -6943,17 +6498,12 @@
   {
    "title": "Senior Customer Engineer, Denver/Las Vegas/Utah",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;h3&gt;About Us&lt;/h3&gt; &lt;p&gt;At Cloudflare, we are on a mission to help build a better Internet.",
-   "skills": [
-    "Rust",
-    "RAG",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://boards.greenhouse.io/cloudflare/jobs/8446858?gh_jid=8446858",
    "source": "greenhouse",
    "country": "",
@@ -6964,7 +6514,7 @@
   {
    "title": "Senior Customer Engineer, Digital Natives",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
@@ -6987,7 +6537,7 @@
   {
    "title": "Senior Customer Engineer, Majors, Raleigh, NC",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
@@ -7009,7 +6559,7 @@
   {
    "title": "Senior Customer Engineer, Majors - Southwest",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
@@ -7031,17 +6581,12 @@
   {
    "title": "Senior Customer Engineer - Montreal, QC",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;h3&gt;About Us&lt;/h3&gt; &lt;p&gt;At Cloudflare, we are on a mission to help build a better Internet.",
-   "skills": [
-    "Rust",
-    "RAG",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://boards.greenhouse.io/cloudflare/jobs/8335624?gh_jid=8335624",
    "source": "greenhouse",
    "country": "",
@@ -7052,7 +6597,7 @@
   {
    "title": "Senior Customer Engineer, Named - Cincinnati, OH",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
@@ -7096,7 +6641,7 @@
   {
    "title": "Senior Customer Engineer, Named - Seattle",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
@@ -7118,17 +6663,12 @@
   {
    "title": "Senior Customer Engineer - Saskatchewan / Manitoba",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;h3&gt;About Us&lt;/h3&gt; &lt;p&gt;At Cloudflare, we are on a mission to help build a better Internet.",
-   "skills": [
-    "Rust",
-    "RAG",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://boards.greenhouse.io/cloudflare/jobs/8327965?gh_jid=8327965",
    "source": "greenhouse",
    "country": "",
@@ -7139,7 +6679,7 @@
   {
    "title": "Senior Customer Engineer, Start Up AI",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
@@ -7161,7 +6701,7 @@
   {
    "title": "Senior Customer Engineer, Strategic - Seattle, WA",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
@@ -7183,7 +6723,7 @@
   {
    "title": "Senior Named Account Executive (AI & Digital Natives)",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
@@ -7206,16 +6746,12 @@
   {
    "title": "Senior Product Manager - Zero-Day Protection",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;h3&gt;About Us&lt;/h3&gt; &lt;p&gt;At Cloudflare, we are on a mission to help build a better Internet.",
-   "skills": [
-    "RAG",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://boards.greenhouse.io/cloudflare/jobs/8346327?gh_jid=8346327",
    "source": "greenhouse",
    "country": "",
@@ -7253,7 +6789,7 @@
   {
    "title": "Senior Software Engineer - Security Platform",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
@@ -7278,17 +6814,12 @@
   {
    "title": "Senior Solutions Engineer, Cloudflare One (SASE/SSE) - Brazil",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;h3&gt;About Us&lt;/h3&gt; &lt;p&gt;At Cloudflare, we are on a mission to help build a better Internet.",
-   "skills": [
-    "Rust",
-    "RAG",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://boards.greenhouse.io/cloudflare/jobs/8415399?gh_jid=8415399",
    "source": "greenhouse",
    "country": "",
@@ -7299,17 +6830,12 @@
   {
    "title": "Senior Specialist Solutions Engineer, Cloudflare One - Russian or Hebrew speaking",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
    "description": "&lt;div class=&quot;content-intro&quot;&gt;&lt;h3&gt;About Us&lt;/h3&gt; &lt;p&gt;At Cloudflare, we are on a mission to help build a better Internet.",
-   "skills": [
-    "Rust",
-    "RAG",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://boards.greenhouse.io/cloudflare/jobs/8264043?gh_jid=8264043",
    "source": "greenhouse",
    "country": "",
@@ -7320,7 +6846,7 @@
   {
    "title": "Territory Account Executive (AI & Digital Natives)",
    "company": "Cloudflare",
-   "location": "Distributed",
+   "location": "Remote",
    "employment_type": "",
    "salary_range": "",
    "posted_date": "2026-12-04",
@@ -7392,12 +6918,7 @@
    "salary_range": "",
    "posted_date": "2026-10-30",
    "description": "&lt;p&gt;&lt;/p&gt; &lt;p&gt;&lt;strong&gt;Company Overview&lt;/strong&gt;&lt;/p&gt; &lt;p&gt;Throughout our worldwide network of experts, clients and communities, we are renowned for our leadership in fire protection en",
-   "skills": [
-    "Git",
-    "Rust",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.greenhouse.io/jensenhughes/jobs/4941748008",
    "source": "greenhouse",
    "country": "",
@@ -7436,13 +6957,7 @@
    "salary_range": "",
    "posted_date": "2026-10-30",
    "description": "&lt;p&gt;&lt;strong&gt;Company Overview&lt;/strong&gt;&lt;/p&gt; &lt;p&gt;Throughout our worldwide network of experts, clients and communities, we are renowned for our leadership in fire protection engineering – a legacy",
-   "skills": [
-    "Excel",
-    "Git",
-    "Rust",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.greenhouse.io/jensenhughes/jobs/5290550008",
    "source": "greenhouse",
    "country": "",
@@ -7529,11 +7044,7 @@
    "salary_range": "",
    "posted_date": "2026-10-05",
    "description": "&lt;div class=&quot;ace-line ace-line old-record-id-doxuseysYUio6Qia64JLLAwE7dh&quot;&gt; &lt;div data-page-id=&quot;doxusokjWsaOkSCIjzixAfRM3sd&quot; data-docx-has-block-data=&quot;false&quot;&gt; &lt;div class=&quot;ac",
-   "skills": [
-    "Rust",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.greenhouse.io/okx/jobs/8012599003",
    "source": "greenhouse",
    "country": "",
@@ -7549,11 +7060,7 @@
    "salary_range": "",
    "posted_date": "2026-10-07",
    "description": "&lt;div class=&quot;ace-line ace-line old-record-id-doxuseysYUio6Qia64JLLAwE7dh&quot;&gt; &lt;div data-page-id=&quot;doxusokjWsaOkSCIjzixAfRM3sd&quot; data-docx-has-block-data=&quot;false&quot;&gt; &lt;div class=&quot;ac",
-   "skills": [
-    "Rust",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.greenhouse.io/okx/jobs/8004117003",
    "source": "greenhouse",
    "country": "",
@@ -7569,11 +7076,7 @@
    "salary_range": "",
    "posted_date": "2026-10-07",
    "description": "&lt;div class=&quot;ace-line ace-line old-record-id-doxuseysYUio6Qia64JLLAwE7dh&quot;&gt; &lt;div data-page-id=&quot;doxusokjWsaOkSCIjzixAfRM3sd&quot; data-docx-has-block-data=&quot;false&quot;&gt; &lt;div class=&quot;ac",
-   "skills": [
-    "Rust",
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://job-boards.greenhouse.io/okx/jobs/8010187003",
    "source": "greenhouse",
    "country": "",
@@ -7672,9 +7175,7 @@
    "salary_range": "",
    "posted_date": "2026-10-14",
    "description": "",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/soum/fd9b154f-0871-4881-b3af-746dc92b3c3c",
    "source": "lever",
    "country": "",
@@ -9761,10 +9262,7 @@
    "salary_range": "",
    "posted_date": "2026-08-20",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/7e22ed69-a0df-4658-8a77-24cb5c1c74c0",
    "source": "lever",
    "country": "Oman",
@@ -9780,10 +9278,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/8bf046d6-4139-463c-892f-ac3f7f60b963",
    "source": "lever",
    "country": "Oman",
@@ -9799,9 +9294,7 @@
    "salary_range": "",
    "posted_date": "2026-07-17",
    "description": "About the Project TSMG is looking for contributors to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/b7994b19-2f2c-48b8-80ff-f6b83f91c684",
    "source": "lever",
    "country": "",
@@ -9817,9 +9310,7 @@
    "salary_range": "",
    "posted_date": "2026-07-23",
    "description": "About the Project TSMG is looking for contributors to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/d75f0a3e-fb0c-4b5b-8c55-f64947ffdb89",
    "source": "lever",
    "country": "",
@@ -9835,9 +9326,7 @@
    "salary_range": "",
    "posted_date": "2026-07-17",
    "description": "About the Project TSMG is looking for contributors to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/eecc0755-fc7b-499d-bf35-ad00439622ad",
    "source": "lever",
    "country": "",
@@ -9853,9 +9342,7 @@
    "salary_range": "",
    "posted_date": "2026-07-17",
    "description": "About the Project TSMG is looking for contributors to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/b3170eb6-b387-46a2-a309-857d8d4edf65",
    "source": "lever",
    "country": "",
@@ -9871,9 +9358,7 @@
    "salary_range": "",
    "posted_date": "2026-07-17",
    "description": "About the Project TSMG is looking for contributors to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/c6a32e59-227d-4f0e-831f-61bb9b4cf9e2",
    "source": "lever",
    "country": "",
@@ -9889,9 +9374,7 @@
    "salary_range": "",
    "posted_date": "2026-07-17",
    "description": "About the Project TSMG is looking for contributors to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/bc0aec33-0c54-4c9e-8c9d-f7f162bb854b",
    "source": "lever",
    "country": "",
@@ -9907,9 +9390,7 @@
    "salary_range": "",
    "posted_date": "2026-08-21",
    "description": "About the Project TSMG is looking for contributors to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/0315a3ac-9eea-42c2-b2bd-6b08d9cbb45f",
    "source": "lever",
    "country": "",
@@ -9925,9 +9406,7 @@
    "salary_range": "",
    "posted_date": "2026-08-21",
    "description": "About the Project TSMG is looking for contributors to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/a7df315d-f240-41bc-8953-072ed7e664f8",
    "source": "lever",
    "country": "",
@@ -9943,9 +9422,7 @@
    "salary_range": "",
    "posted_date": "2026-07-17",
    "description": "About the Project TSMG is looking for contributors to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/36445b51-f38e-4de1-b72e-999c6cf6f019",
    "source": "lever",
    "country": "",
@@ -9961,9 +9438,7 @@
    "salary_range": "",
    "posted_date": "2026-07-17",
    "description": "About the Project TSMG is looking for contributors to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/d2719be6-0d8e-4b09-b07e-367a595fb1e7",
    "source": "lever",
    "country": "",
@@ -9979,9 +9454,7 @@
    "salary_range": "",
    "posted_date": "2026-07-17",
    "description": "About the Project TSMG is looking for contributors to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/675c2d84-e0cb-4c3c-953f-890c3df78a98",
    "source": "lever",
    "country": "",
@@ -9997,9 +9470,7 @@
    "salary_range": "",
    "posted_date": "2026-07-17",
    "description": "About the Project TSMG is looking for contributors to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/1bad9348-27b4-4708-a4d8-74efdf4e833c",
    "source": "lever",
    "country": "",
@@ -10015,9 +9486,7 @@
    "salary_range": "",
    "posted_date": "2026-09-03",
    "description": "About the Project TSMG is looking for contributors to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/9f2b1391-f02e-4768-9450-6d8b7d7212d0",
    "source": "lever",
    "country": "",
@@ -10033,9 +9502,7 @@
    "salary_range": "",
    "posted_date": "2026-07-17",
    "description": "About the Project TSMG is looking for contributors to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/295276e3-18e9-403b-af52-5288e9e61cc2",
    "source": "lever",
    "country": "",
@@ -10051,9 +9518,7 @@
    "salary_range": "",
    "posted_date": "2026-08-21",
    "description": "About the Project TSMG is looking for contributors to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/016364cc-472d-49c4-9c8b-b05c2a3bb1e2",
    "source": "lever",
    "country": "",
@@ -10069,9 +9534,7 @@
    "salary_range": "",
    "posted_date": "2026-08-21",
    "description": "About the Project TSMG is looking for contributors to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/92f235bd-9bb9-4270-a2b1-e3838b2fda45",
    "source": "lever",
    "country": "",
@@ -10087,9 +9550,7 @@
    "salary_range": "",
    "posted_date": "2026-09-03",
    "description": "About the Project TSMG is looking for contributors to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/e7a0995f-b685-4fa6-8eed-b782a7db63eb",
    "source": "lever",
    "country": "",
@@ -10105,9 +9566,7 @@
    "salary_range": "",
    "posted_date": "2026-09-03",
    "description": "About the Project TSMG is looking for contributors to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/1a81c026-6fb0-4bd2-9f74-dcd560a9beb8",
    "source": "lever",
    "country": "",
@@ -10123,10 +9582,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/c9382685-c830-4b80-9541-3f7ee4f45f61",
    "source": "lever",
    "country": "",
@@ -10142,10 +9598,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/92576236-c919-44b9-9fb7-0f59f718c5c2",
    "source": "lever",
    "country": "",
@@ -10161,10 +9614,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/2851efa3-bfa6-4634-ba81-4e6c22860d6e",
    "source": "lever",
    "country": "",
@@ -10180,10 +9630,7 @@
    "salary_range": "",
    "posted_date": "2026-08-20",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/09c65a75-4c7f-42ba-b441-14917e5afd19",
    "source": "lever",
    "country": "",
@@ -10199,10 +9646,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/4c7a7901-9be0-4dcf-a26a-34454df5f93f",
    "source": "lever",
    "country": "",
@@ -10218,10 +9662,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/aa9cf247-5bd7-49dc-a797-0f01c74be617",
    "source": "lever",
    "country": "",
@@ -10237,10 +9678,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/9d8fe73c-9431-48cc-b995-226c32806906",
    "source": "lever",
    "country": "",
@@ -10256,10 +9694,7 @@
    "salary_range": "",
    "posted_date": "2026-08-20",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/66f19c6a-9533-4adf-ab67-a3eccfd812f9",
    "source": "lever",
    "country": "",
@@ -10275,10 +9710,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/655e7ac8-8d70-4016-9dc1-86f79a243c18",
    "source": "lever",
    "country": "",
@@ -10294,10 +9726,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/a938d473-89a7-4069-b034-5e5e051ddcf2",
    "source": "lever",
    "country": "",
@@ -10313,10 +9742,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/5f95e2e2-292b-4672-af81-7dbd8c3c0960",
    "source": "lever",
    "country": "",
@@ -10332,10 +9758,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/ac346c6a-d64a-46a4-8d35-ec8d918901fc",
    "source": "lever",
    "country": "",
@@ -10351,10 +9774,7 @@
    "salary_range": "",
    "posted_date": "2026-08-20",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/fb2940df-16fa-4bbf-995f-80992c6253d6",
    "source": "lever",
    "country": "",
@@ -10370,10 +9790,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/99b9a6eb-0776-4e23-a689-44942747b6d4",
    "source": "lever",
    "country": "",
@@ -10389,10 +9806,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/8c4e74fa-da35-4e87-9e5d-63718ae2e5e7",
    "source": "lever",
    "country": "",
@@ -10408,10 +9822,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/1aa40dea-e8d9-46fe-8a3f-dc4afc1a8c9d",
    "source": "lever",
    "country": "",
@@ -10427,10 +9838,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/47560314-a1f3-4c3d-b52f-d514126d2e7b",
    "source": "lever",
    "country": "",
@@ -10446,10 +9854,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/c4edd822-bcd8-4e06-939b-a85ba4867707",
    "source": "lever",
    "country": "",
@@ -10465,10 +9870,7 @@
    "salary_range": "",
    "posted_date": "2026-08-20",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/93b69574-d42e-4830-8560-d8a0394035a6",
    "source": "lever",
    "country": "",
@@ -10484,10 +9886,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/0ed339b2-d018-4b59-a70e-ba60098fd53a",
    "source": "lever",
    "country": "",
@@ -10503,10 +9902,7 @@
    "salary_range": "",
    "posted_date": "2026-08-20",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/3f29d623-5456-44c9-8cd4-a95468e0630c",
    "source": "lever",
    "country": "",
@@ -10522,10 +9918,7 @@
    "salary_range": "",
    "posted_date": "2026-10-13",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/36d39099-b627-438c-9008-652a4681e80f",
    "source": "lever",
    "country": "",
@@ -10541,10 +9934,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/6307ed87-6aaa-41c8-9945-8e735cf5473a",
    "source": "lever",
    "country": "",
@@ -10560,10 +9950,7 @@
    "salary_range": "",
    "posted_date": "2026-08-20",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/7e22ed69-a0df-4658-8a77-24cb5c1c74c0",
    "source": "lever",
    "country": "Oman",
@@ -10579,10 +9966,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/66ae1f90-245c-4246-ad7f-0fed7974a3b1",
    "source": "lever",
    "country": "",
@@ -10598,10 +9982,7 @@
    "salary_range": "",
    "posted_date": "2026-09-07",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/d2d42484-6cb6-496f-807e-909a2beeee6e",
    "source": "lever",
    "country": "",
@@ -10617,10 +9998,7 @@
    "salary_range": "",
    "posted_date": "2026-10-28",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/db4e27e4-d6e9-4382-bca9-77635d9134ac",
    "source": "lever",
    "country": "",
@@ -10636,10 +10014,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/1aa52be6-0fd5-4038-86bd-420c5bd6db7f",
    "source": "lever",
    "country": "",
@@ -10655,10 +10030,7 @@
    "salary_range": "",
    "posted_date": "2026-08-20",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/7ddf5e1c-fd94-48c2-acc2-634ddaef3a95",
    "source": "lever",
    "country": "",
@@ -10674,10 +10046,7 @@
    "salary_range": "",
    "posted_date": "2026-08-20",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/b19aa6f1-676c-4b04-8d86-ab13d066edea",
    "source": "lever",
    "country": "",
@@ -10693,10 +10062,7 @@
    "salary_range": "",
    "posted_date": "2026-08-20",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/8692b664-026c-486a-8cdb-c5a44b3ef18b",
    "source": "lever",
    "country": "",
@@ -10712,10 +10078,7 @@
    "salary_range": "",
    "posted_date": "2026-08-20",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/72ac707f-c080-49f7-9691-be710a788961",
    "source": "lever",
    "country": "",
@@ -10731,10 +10094,7 @@
    "salary_range": "",
    "posted_date": "2026-09-07",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/50c92f8d-c6df-4c41-be54-7394130cee07",
    "source": "lever",
    "country": "",
@@ -10750,10 +10110,7 @@
    "salary_range": "",
    "posted_date": "2026-10-13",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/2e50a6c8-d01d-4ede-b3bd-fd3de590ca90",
    "source": "lever",
    "country": "",
@@ -10769,10 +10126,7 @@
    "salary_range": "",
    "posted_date": "2026-09-23",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/4811acc4-72aa-4a3f-b0b5-6341ecd20992",
    "source": "lever",
    "country": "",
@@ -10788,10 +10142,7 @@
    "salary_range": "",
    "posted_date": "2026-11-13",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/c1f751c5-3742-43e7-bc98-8789eba3d640",
    "source": "lever",
    "country": "",
@@ -10807,10 +10158,7 @@
    "salary_range": "",
    "posted_date": "2026-11-13",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/a895f97e-1284-4539-bb34-766b80b0bdc6",
    "source": "lever",
    "country": "",
@@ -10826,10 +10174,7 @@
    "salary_range": "",
    "posted_date": "2026-11-13",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/49a48564-8eed-4a2c-9ee7-003f7b14d77a",
    "source": "lever",
    "country": "",
@@ -10845,10 +10190,7 @@
    "salary_range": "",
    "posted_date": "2026-11-13",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/95745652-b9c5-4a9e-be2a-0902cce07c93",
    "source": "lever",
    "country": "",
@@ -10864,10 +10206,7 @@
    "salary_range": "",
    "posted_date": "2026-11-13",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/233c0518-1b02-427c-84db-feb6e356c4b1",
    "source": "lever",
    "country": "",
@@ -10883,10 +10222,7 @@
    "salary_range": "",
    "posted_date": "2026-11-13",
    "description": "About the Project TSMG is looking for Quality control specialists to support an AI language project focused on improving speech recognition systems.",
-   "skills": [
-    "UI Design",
-    "R"
-   ],
+   "skills": [],
    "apply_url": "https://jobs.lever.co/tsmg/f30c202f-2872-4599-92d8-b47ac4efd422",
    "source": "lever",
    "country": "",
