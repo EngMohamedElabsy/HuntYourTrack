@@ -73,11 +73,6 @@
                 </p>
             </div>
         </header>
-        <nav class="hyt-cat-tabs" aria-label="Catalogue sections">
-            <a href="courses.html" class="hyt-cat-tab is-active" aria-current="page">Courses</a>
-            <a href="internships.html" class="hyt-cat-tab">Internships</a>
-            <a href="jobs.html" class="hyt-cat-tab">Jobs</a>
-        </nav>
 
 
         <section class="hyt-filter-toolbar" aria-label="Course Filters">
@@ -171,9 +166,11 @@
             <div class="hyt-filter-item">
                 <label for="filter-sort"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12M4 12h8M4 17h5"/><path d="M18 9v9M18 18l3-3M18 18l-3-3"/></svg>Sort By</label>
                 <select id="filter-sort" onchange="applyCoursesFilters(1)">
-                    <option value="newest">Newest / Default</option>
+                    <option value="newest">Mixed / Default</option>
                     <option value="az">Alphabetical A–Z</option>
                     <option value="track">Track / Department</option>
+                    <option value="start-asc">Starting soonest</option>
+                    <option value="start-desc">Starting latest</option>
                 </select>
             </div>
 
@@ -281,6 +278,32 @@
             const sortBy = document.getElementById('filter-sort')?.value || 'newest';
             if (sortBy === 'az') list = [...list].sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
             else if (sortBy === 'track') list = [...list].sort((a, b) => String(a.track || a.faculty || '').localeCompare(String(b.track || b.faculty || '')));
+            else if (sortBy === 'start-asc') list = [...list].sort((a, b) => String(a.startDate || '9999-99').localeCompare(String(b.startDate || '9999-99')));
+            else if (sortBy === 'start-desc') list = [...list].sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')));
+            else {
+                // the default view opens on a different slice of the catalogue each visit instead of
+                // always the same first records; the seed is kept for the session so paging stays stable
+                let seed = 0;
+                try { seed = Number(sessionStorage.getItem('hyt-catalog-seed')) || 0; } catch (e) { seed = 0; }
+                if (!seed) {
+                    seed = Math.floor(Math.random() * 1e9) + 1;
+                    try { sessionStorage.setItem('hyt-catalog-seed', String(seed)); } catch (e) {}
+                }
+                let st = seed;
+                const rnd = () => { st = (st * 1103515245 + 12345) & 0x7fffffff; return st / 0x7fffffff; };
+                const shuffle = (arr) => {
+                    const out = arr.slice();
+                    for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const tmp = out[i]; out[i] = out[j]; out[j] = tmp; }
+                    return out;
+                };
+                // records that carry a description and a duration make a full card, so they open the
+                // page; thin records still appear, just after them
+                const full = [], thin = [];
+                list.forEach(function (c) {
+                    if ((c.description || c.desc || c.descEn) && (c.duration || c.level)) full.push(c); else thin.push(c);
+                });
+                list = shuffle(full).concat(shuffle(thin));
+            }
 
             filteredCourses = list;
             currentCoursesPage = page;
