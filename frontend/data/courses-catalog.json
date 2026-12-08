@@ -121,7 +121,7 @@
  },
  {
   "id": "course-mslearn-ai-01",
-  "title": "Microsoft Learn: Azure AI & Generative AI Fundamentals",
+  "title": "Azure AI & Generative AI Fundamentals",
   "provider": "Microsoft Learn",
   "platform": "Microsoft Learn",
   "track": "ai-deeplearning",
@@ -145,7 +145,7 @@
  },
  {
   "id": "course-google-grow-01",
-  "title": "Grow with Google: Digital Marketing & E-Commerce Foundations",
+  "title": "Digital Marketing & E-Commerce Foundations",
   "provider": "Google",
   "platform": "Grow with Google",
   "track": "digital-marketing",
@@ -169,7 +169,7 @@
  },
  {
   "id": "course-eg-edraak-01",
-  "title": "Edraak: Business Skills, Entrepreneurship & Career Readiness",
+  "title": "Business Skills, Entrepreneurship & Career Readiness",
   "provider": "Edraak",
   "platform": "Edraak",
   "track": "entrepreneurship",
@@ -193,7 +193,7 @@
  },
  {
   "id": "course-eng-civil-01",
-  "title": "MIT OpenCourseWare: Mechanics & Civil Structural Engineering",
+  "title": "Mechanics & Civil Structural Engineering",
   "provider": "Massachusetts Institute of Technology",
   "platform": "MIT OpenCourseWare",
   "track": "civil-engineering",
@@ -370,7 +370,7 @@
  },
  {
   "id": "coursera-ecoAPNowEe22LAo38arT7w",
-  "title": "Overcoming  Challenges in Self and Society",
+  "title": "Overcoming Challenges in Self and Society",
   "provider": "University of Colorado System",
   "platform": "Coursera",
   "track": "medicine-healthcare",
@@ -2011,7 +2011,7 @@
  },
  {
   "id": "coursera-rAlpSmWgEeenbhIEmtW1dA",
-  "title": "Modern Robotics, Course 1:  Foundations of Robot Motion",
+  "title": "Modern Robotics, Course 1: Foundations of Robot Motion",
   "provider": "Northwestern University",
   "platform": "Coursera",
   "track": "civil-engineering",
@@ -3629,7 +3629,7 @@
  },
  {
   "id": "coursera-dXCvfA75EfC_-w572D3gsw",
-  "title": "Financing  Biotech Innovation",
+  "title": "Financing Biotech Innovation",
   "provider": "Technical University of Munich (TUM)",
   "platform": "Coursera",
   "track": "corporate-law",
@@ -6105,7 +6105,7 @@
  },
  {
   "id": "coursera-8oNrB55yEem3chLmUHVycA",
-  "title": "Inclusión social de personas con discapacidad desde un enfoque de derechos.",
+  "title": "Inclusión social de personas con discapacidad desde un enfoque de derechos",
   "provider": "Universidad de Chile",
   "platform": "Coursera",
   "track": "medicine-healthcare",
@@ -7422,7 +7422,7 @@
  },
  {
   "id": "coursera-xaYbkyBTEeWibgoGfGzczQ",
-  "title": "4.- El Cálculo - Otros Modelos",
+  "title": "El Cálculo - Otros Modelos",
   "provider": "Tecnológico de Monterrey",
   "platform": "Coursera",
   "track": "mechanical-engineering",
@@ -8386,7 +8386,7 @@
  },
  {
   "id": "coursera-Rdn9ByChEey1uRLrSkRGzw",
-  "title": "Explorer la transformation des données avec Google Cloud",
+  "title": "Explorer la transformation des données avec Google Cloud",
   "provider": "Google Cloud",
   "platform": "Coursera",
   "track": "cybersecurity",
@@ -8819,7 +8819,7 @@
  },
  {
   "id": "coursera-eZ6q1UIPEfGz9w42jcKzgw",
-  "title": "Infrastructure d'IA : types de déploiements",
+  "title": "Infrastructure d'IA : types de déploiements",
   "provider": "Google Cloud",
   "platform": "Coursera",
   "track": "cloud-devops",
@@ -12757,7 +12757,7 @@
  },
  {
   "id": "coursera-sivDp5AYEeyYbAqQh-YaNw",
-  "title": "3. 探索用データを準備する",
+  "title": "探索用データを準備する",
   "provider": "Google",
   "platform": "Coursera",
   "track": "ai-deeplearning",
@@ -14438,7 +14438,7 @@
  },
  {
   "id": "coursera-5dg1tMuvEeyv-RJie8hErw",
-  "title": "Player  Evaluation, Team Performance and Roster Management",
+  "title": "Player Evaluation, Team Performance and Roster Management",
   "provider": "The State University of New York",
   "platform": "Coursera",
   "track": "corporate-law",
@@ -21881,7 +21881,7 @@
  },
  {
   "id": "coursera-jmxJ4tXwEeqsTwpM1jVyqw",
-  "title": "Product  and Service Development: Empathy  Mapping with Miro",
+  "title": "Product and Service Development: Empathy Mapping with Miro",
   "provider": "Coursera",
   "platform": "Coursera",
   "track": "fintech",
@@ -22504,7 +22504,7 @@
  },
  {
   "id": "coursera-Ad7OaubIEe2nnBJXwaSqgQ",
-  "title": "Preparing  Data for Analysis with Microsoft Excel",
+  "title": "Preparing Data for Analysis with Microsoft Excel",
   "provider": "Microsoft",
   "platform": "Coursera",
   "track": "ai-deeplearning",
@@ -22802,7 +22802,7 @@
  },
  {
   "id": "coursera-7IaiuEs9EfCXGQ7_O0Gvvw",
-  "title": "Supply Chain Planning",
+  "title": "Supply Chain Planning",
   "provider": "S.P. Jain Institute of Management and Research",
   "platform": "Coursera",
   "track": "fintech",
@@ -32063,7 +32063,7 @@
  },
  {
   "id": "coursera-HODOUXrLEfC7OQr_zJGmPw",
-  "title": "Certified Kubernetes Security Specialist (CKS): Unit 6",
+  "title": "Certified Kubernetes Security Specialist (CKS)",
   "provider": "Pearson",
   "platform": "Coursera",
   "track": "fintech",
@@ -43974,7 +43974,7 @@
  },
  {
   "id": "coursera-l-vtvtowEe2K0A4387ljAQ",
-  "title": "4. ツールを使いこなす：Linux と SQL",
+  "title": "ツールを使いこなす：Linux と SQL",
   "provider": "Google",
   "platform": "Coursera",
   "track": "cybersecurity",
@@ -46483,7 +46483,7 @@
  },
  {
   "id": "coursera-i_nnquSEEe2nnBJXwaSqgQ",
-  "title": "6. 警告を発する： 検知と対応",
+  "title": "警告を発する： 検知と対応",
   "provider": "Google",
   "platform": "Coursera",
   "track": "cybersecurity",
@@ -46632,7 +46632,7 @@
  },
  {
   "id": "coursera-iGREhZAYEeyYbAqQh-YaNw",
-  "title": "1. 基礎知識：データはあらゆるところにある",
+  "title": "基礎知識：データはあらゆるところにある",
   "provider": "Google",
   "platform": "Coursera",
   "track": "ai-deeplearning",
@@ -50665,7 +50665,7 @@
  },
  {
   "id": "course-syracuse-university-f278ae",
-  "title": "Accounting B.S.",
+  "title": "Accounting B.S",
   "provider": "Syracuse University",
   "platform": "Syracuse University",
   "track": "business",
@@ -50689,7 +50689,7 @@
  },
  {
   "id": "course-masaryk-university-c9aa9d",
-  "title": "City with a student soul | Masaryk University",
+  "title": "City with a student soul",
   "provider": "Masaryk University",
   "platform": "Masaryk University",
   "track": "general",
@@ -50713,7 +50713,7 @@
  },
  {
   "id": "course-masaryk-university-2dc273",
-  "title": "Rich extracurricular activities | Masaryk University",
+  "title": "Rich extracurricular activities",
   "provider": "Masaryk University",
   "platform": "Masaryk University",
   "track": "general",
@@ -50737,7 +50737,7 @@
  },
  {
   "id": "course-masaryk-university-174e58",
-  "title": "10 reasons to study at MUNI | Masaryk University",
+  "title": "10 reasons to study at MUNI",
   "provider": "Masaryk University",
   "platform": "Masaryk University",
   "track": "general",
@@ -50761,7 +50761,7 @@
  },
  {
   "id": "course-masaryk-university-220b9b",
-  "title": "A University at the heart of Europe | Masaryk University",
+  "title": "A University at the heart of Europe",
   "provider": "Masaryk University",
   "platform": "Masaryk University",
   "track": "general",
@@ -51313,7 +51313,7 @@
  },
  {
   "id": "course-university-of-lausanne-a3dc23",
-  "title": "Bachelors 15 Bachelors (sur 3 ans) avec la possibilité de les réaliser à temps partiel.",
+  "title": "Bachelors 15 Bachelors (sur 3 ans) avec la possibilité de les réaliser à temps partiel",
   "provider": "University of Lausanne",
   "platform": "University of Lausanne",
   "track": "general",
@@ -53857,7 +53857,7 @@
  },
  {
   "id": "course-university-of-copenhagen-ec83c4",
-  "title": "Tilmelding: IceCube MasterClass 2026  Niels Bohr Institute",
+  "title": "Tilmelding: IceCube MasterClass 2026 Niels Bohr Institute",
   "provider": "University of Copenhagen Niels Bohr Institute",
   "platform": "University of Copenhagen Niels Bohr Institute",
   "track": "general",
@@ -55033,7 +55033,7 @@
  },
  {
   "id": "course-suffolk-university-07d1dd",
-  "title": "Three Year Applied Bachelors | Suffolk University",
+  "title": "Three Year Applied Bachelors",
   "provider": "Suffolk University",
   "platform": "Suffolk University",
   "track": "general",
@@ -55969,7 +55969,7 @@
  },
  {
   "id": "course-university-of-vaasa-114b50",
-  "title": "Kurssi opetti startupien arviointia ja roustausta  lupaavien yritysten lista julki EnergyVaasa-webinaarissa",
+  "title": "Kurssi opetti startupien arviointia ja roustausta lupaavien yritysten lista julki EnergyVaasa-webinaarissa",
   "provider": "University of Vaasa",
   "platform": "University of Vaasa",
   "track": "web-development",
@@ -56713,7 +56713,7 @@
  },
  {
   "id": "course-california-state-univers-12dfbe",
-  "title": "CSU Learn  Training Management",
+  "title": "CSU Learn Training Management",
   "provider": "California State University, Chico",
   "platform": "California State University, Chico",
   "track": "business",
@@ -56737,7 +56737,7 @@
  },
  {
   "id": "course-california-state-univers-e5c2db",
-  "title": "2019 Enterprise Training Collaborative Meetings  Training Management",
+  "title": "2019 Enterprise Training Collaborative Meetings Training Management",
   "provider": "California State University, Chico",
   "platform": "California State University, Chico",
   "track": "business",
@@ -56761,7 +56761,7 @@
  },
  {
   "id": "course-california-state-univers-1e2951",
-  "title": "2020 Enterprise Training Collaborative Meetings  Training Management",
+  "title": "2020 Enterprise Training Collaborative Meetings Training Management",
   "provider": "California State University, Chico",
   "platform": "California State University, Chico",
   "track": "business",
@@ -56785,7 +56785,7 @@
  },
  {
   "id": "course-california-state-univers-2a07d7",
-  "title": "Training Management Service Interruptions  Training Management",
+  "title": "Training Management Service Interruptions Training Management",
   "provider": "California State University, Chico",
   "platform": "California State University, Chico",
   "track": "business",
@@ -57673,7 +57673,7 @@
  },
  {
   "id": "course-q1784748-a61089",
-  "title": "Higher Education Master's of Education | M.Ed.",
+  "title": "Higher Education Master's of Education | M.Ed",
   "provider": "Q1784748",
   "platform": "Q1784748",
   "track": "general",
@@ -58321,7 +58321,7 @@
  },
  {
   "id": "course-mount-allison-university-780bd5",
-  "title": "MasterChef  Allisonian Style",
+  "title": "MasterChef Allisonian Style",
   "provider": "Mount Allison University",
   "platform": "Mount Allison University",
   "track": "general",
@@ -58393,7 +58393,7 @@
  },
  {
   "id": "course-amrita-vishwa-vidyapeeth-0b034e",
-  "title": "M.Tech in AI and Data Science  Apply Now",
+  "title": "M.Tech in AI and Data Science Apply Now",
   "provider": "Amrita Vishwa Vidyapeetham",
   "platform": "Amrita Vishwa Vidyapeetham",
   "track": "ai-deeplearning",
@@ -58489,7 +58489,7 @@
  },
  {
   "id": "course-jacksonville-state-unive-d3434d",
-  "title": "Online Degrees and Programs -",
+  "title": "Online Degrees and Programs",
   "provider": "Jacksonville State University",
   "platform": "Jacksonville State University",
   "track": "general",
@@ -59353,7 +59353,7 @@
  },
  {
   "id": "course-fulda-university-of-appl-9fb02e",
-  "title": "Kurse in den Semesterferien – Hochschule Fulda",
+  "title": "Kurse in den Semesterferien – Hochschule Fulda",
   "provider": "Fulda University of Applied Sciences",
   "platform": "Fulda University of Applied Sciences",
   "track": "general",
@@ -59377,7 +59377,7 @@
  },
  {
   "id": "course-fulda-university-of-appl-0fc82e",
-  "title": "Onlinekurse und Onlinetests – Hochschule Fulda",
+  "title": "Onlinekurse und Onlinetests – Hochschule Fulda",
   "provider": "Fulda University of Applied Sciences",
   "platform": "Fulda University of Applied Sciences",
   "track": "general",
@@ -59545,7 +59545,7 @@
  },
  {
   "id": "course-mahamakut-buddhist-unive-3ffbef",
-  "title": "..  ( 4 ) ( .. 2562) –",
+  "title": ".. ( 4 ) ( .. 2562)",
   "provider": "Mahamakut Buddhist University",
   "platform": "Mahamakut Buddhist University",
   "track": "general",
@@ -60505,7 +60505,7 @@
  },
  {
   "id": "course-dobrolyubov-linguistics--1d5525",
-  "title": "\" \",  !",
+  "title": "\" \", !",
   "provider": "Dobrolyubov Linguistics University of Nizhny Novgorod",
   "platform": "Dobrolyubov Linguistics University of Nizhny Novgorod",
   "track": "general",
@@ -61297,7 +61297,7 @@
  },
  {
   "id": "course-goa-university-e08ce0",
-  "title": "Goa University: Certificate Course in Konkani Proficiency Module 2",
+  "title": "Certificate Course in Konkani Proficiency Module 2",
   "provider": "Goa University",
   "platform": "Goa University",
   "track": "general",
@@ -61321,7 +61321,7 @@
  },
  {
   "id": "course-goa-university-166da4",
-  "title": "Goa University: Certificate Course in Konkani Proficiency",
+  "title": "Certificate Course in Konkani Proficiency",
   "provider": "Goa University",
   "platform": "Goa University",
   "track": "general",
@@ -61657,7 +61657,7 @@
  },
  {
   "id": "course-sri-venkateswara-univers-16a305",
-  "title": "FRAME & GUIDELINES 2021",
+  "title": "Frame & Guidelines 2021",
   "provider": "Sri Venkateswara University",
   "platform": "Sri Venkateswara University",
   "track": "design",
@@ -61825,7 +61825,7 @@
  },
  {
   "id": "course-university-of-la-sabana-92f4ce",
-  "title": "Taller de creación, audiencias y monetización de medios digitales.",
+  "title": "Taller de creación, audiencias y monetización de medios digitales",
   "provider": "University of La Sabana",
   "platform": "University of La Sabana",
   "track": "mobile-development",
@@ -61945,7 +61945,7 @@
  },
  {
   "id": "course-university-of-technology-60bfe1",
-  "title": "Kursy i szkolenia  Politechnika Bydgoska",
+  "title": "Kursy i szkolenia Politechnika Bydgoska",
   "provider": "University of Technology and Life Sciences in Bydgoszcz",
   "platform": "University of Technology and Life Sciences in Bydgoszcz",
   "track": "general",
@@ -63337,7 +63337,7 @@
  },
  {
   "id": "course-federal-college-of-educa-989e89",
-  "title": "2012  2015: KEY FACTORS FOR EFFEC – Federal College of education, Katsina",
+  "title": "2012 2015: KEY FACTORS FOR EFFEC – Federal College of education, Katsina",
   "provider": "Federal College of Education, Katsina",
   "platform": "Federal College of Education, Katsina",
   "track": "general",
@@ -64705,7 +64705,7 @@
  },
  {
   "id": "course-universit-de-maroua-ccf195",
-  "title": "University certificates  Higher Teacher Training College",
+  "title": "University certificates Higher Teacher Training College",
   "provider": "Université de Maroua",
   "platform": "Université de Maroua",
   "track": "general",
@@ -64729,7 +64729,7 @@
  },
  {
   "id": "course-universit-de-maroua-5e3bba",
-  "title": "DIPCO  Guidance counsellor",
+  "title": "DIPCO Guidance counsellor",
   "provider": "Université de Maroua",
   "platform": "Université de Maroua",
   "track": "design",
@@ -65281,7 +65281,7 @@
  },
  {
   "id": "course-emirates-aviation-univer-d333d5",
-  "title": "Aviation Management PhD.",
+  "title": "Aviation Management PhD",
   "provider": "Emirates Aviation University",
   "platform": "Emirates Aviation University",
   "track": "business",
@@ -65929,7 +65929,7 @@
  },
  {
   "id": "course-design-school-kolding-6d4f39",
-  "title": "Child-Centred Design Research Methods -",
+  "title": "Child-Centred Design Research Methods",
   "provider": "Design School Kolding",
   "platform": "Design School Kolding",
   "track": "design",
@@ -66793,7 +66793,7 @@
  },
  {
   "id": "course-shahed-university-81cd75",
-  "title": "Free Discussion –",
+  "title": "Free Discussion",
   "provider": "Shahed University",
   "platform": "Shahed University",
   "track": "general",
@@ -71641,7 +71641,7 @@
  },
  {
   "id": "course-muranga-university-of-te-649c2d",
-  "title": "DIPLOMA IN BUILDING ENGINEERING TECHNOLOGY",
+  "title": "Diploma in Building Engineering Technology",
   "provider": "Murang'a University of Technology",
   "platform": "Murang'a University of Technology",
   "track": "design",
@@ -71665,7 +71665,7 @@
  },
  {
   "id": "course-muranga-university-of-te-7df71f",
-  "title": "BACHELOR OF BUSINESS INFORMATION TECHNOLOGY.",
+  "title": "Bachelor of Business Information Technology.",
   "provider": "Murang'a University of Technology",
   "platform": "Murang'a University of Technology",
   "track": "business",
@@ -73969,7 +73969,7 @@
  },
  {
   "id": "course-universidad-cient-fica-d-8a6f6c",
-  "title": "dfhgfdh archivos -",
+  "title": "dfhgfdh archivos",
   "provider": "Universidad Científica del Perú",
   "platform": "Universidad Científica del Perú",
   "track": "general",
@@ -78121,7 +78121,7 @@
  },
  {
   "id": "course-masaryk-university-f83872",
-  "title": "Low cost of living | Masaryk University",
+  "title": "Low cost of living",
   "provider": "Masaryk University",
   "platform": "Masaryk University",
   "track": "general",
@@ -78865,7 +78865,7 @@
  },
  {
   "id": "course-universidad-externado-de-18d4fd",
-  "title": "Diplomado Oficial de Cumplimiento: SARLAFT  SAGRILAFT",
+  "title": "Diplomado Oficial de Cumplimiento: SARLAFT SAGRILAFT",
   "provider": "Universidad Externado de Colombia",
   "platform": "Universidad Externado de Colombia",
   "track": "general",
@@ -78913,7 +78913,7 @@
  },
  {
   "id": "course-universit-de-maroua-dbe910",
-  "title": "DIPEN I et II  Professeur de l'enseignement normal",
+  "title": "DIPEN I et II Professeur de l'enseignement normal",
   "provider": "Université de Maroua",
   "platform": "Université de Maroua",
   "track": "general",
@@ -79705,7 +79705,7 @@
  },
  {
   "id": "course-hanken-school-of-economi-3a2147",
-  "title": "Open University  an opportunity for everybody",
+  "title": "Open University an opportunity for everybody",
   "provider": "Hanken School of Economics",
   "platform": "Hanken School of Economics",
   "track": "general",
@@ -83233,7 +83233,7 @@
  },
  {
   "id": "course-quinnipiac-university-5f2880",
-  "title": "Medicine Programs Opens in a new tab or window.",
+  "title": "Medicine Programs Opens in a new tab or window",
   "provider": "Quinnipiac University",
   "platform": "Quinnipiac University",
   "track": "general",
@@ -83257,7 +83257,7 @@
  },
  {
   "id": "course-quinnipiac-university-8ce3e2",
-  "title": "Residency Match Opens in a new tab or window.",
+  "title": "Residency Match Opens in a new tab or window",
   "provider": "Quinnipiac University",
   "platform": "Quinnipiac University",
   "track": "general",
@@ -83617,7 +83617,7 @@
  },
  {
   "id": "course-tokyo-metropolitan-unive-bed8e2",
-  "title": "Dec19   20261219() 15:0016:30",
+  "title": "Dec19 20261219() 15:0016:30",
   "provider": "Tokyo Metropolitan University",
   "platform": "Tokyo Metropolitan University",
   "track": "general",
@@ -83641,7 +83641,7 @@
  },
  {
   "id": "course-tokyo-metropolitan-unive-37bbaa",
-  "title": "Dec9  202612912161223() 18:3020:00",
+  "title": "Dec9 202612912161223() 18:3020:00",
   "provider": "Tokyo Metropolitan University",
   "platform": "Tokyo Metropolitan University",
   "track": "general",
@@ -83665,7 +83665,7 @@
  },
  {
   "id": "course-canisius-university-925519",
-  "title": "4 + 1 Degree  BA or BS and MSED in Adolescence Education: Students With Disabilities",
+  "title": "4 + 1 Degree BA or BS and MSED in Adolescence Education: Students With Disabilities",
   "provider": "Canisius University",
   "platform": "Canisius University",
   "track": "general",
@@ -84241,7 +84241,7 @@
  },
  {
   "id": "course-sokoine-university-of-ag-8a575f",
-  "title": "DEGREE SELECTION WITH MULTIPLE THIRD ROUND 2026/2027",
+  "title": "Degree Selection with Multiple Third Round 2026/2027",
   "provider": "Sokoine University of Agriculture",
   "platform": "Sokoine University of Agriculture",
   "track": "general",
@@ -85729,7 +85729,7 @@
  },
  {
   "id": "course-manipur-university-ac26fe",
-  "title": "CLICK HERE TO REGISTER YOUR COMPANY",
+  "title": "Click Here to Register Your Company",
   "provider": "Manipur University",
   "platform": "Manipur University",
   "track": "general",
@@ -86809,7 +86809,7 @@
  },
  {
   "id": "course-united-nations-system-st-9c0b58",
-  "title": "online 12 Aug 2025 - 31 Dec 2026 ,    (YPS)  Youth ONLINE",
+  "title": "online 12 Aug 2025 - 31 Dec 2026 , (YPS) Youth ONLINE",
   "provider": "United Nations System Staff College",
   "platform": "United Nations System Staff College",
   "track": "general",
@@ -87457,7 +87457,7 @@
  },
  {
   "id": "course-national-university-of-m-9a83eb",
-  "title": "Doctoralprograms Drive innovation through research-intensive programs tailored for academic and industry experts.",
+  "title": "Doctoralprograms Drive innovation through research-intensive programs tailored for academic and industry experts",
   "provider": "National University of Modern Languages",
   "platform": "National University of Modern Languages",
   "track": "general",
@@ -87481,7 +87481,7 @@
  },
  {
   "id": "course-national-university-of-m-141517",
-  "title": "LanguageCourses Enhance your global communication skills with our professional language learning curriculum.",
+  "title": "LanguageCourses Enhance your global communication skills with our professional language learning curriculum",
   "provider": "National University of Modern Languages",
   "platform": "National University of Modern Languages",
   "track": "general",
@@ -88681,7 +88681,7 @@
  },
  {
   "id": "course-university-of-pamplona-5689c0",
-  "title": "EDUCACIÓN CONTINUA",
+  "title": "Educación Continua",
   "provider": "University of Pamplona",
   "platform": "University of Pamplona",
   "track": "general",
@@ -89401,7 +89401,7 @@
  },
  {
   "id": "course-universidad-aut-noma-del-b9387f",
-  "title": "DIPLOMADO COSMETOLOGÍA, MASAJE ESTÉTICO Y CORPORAL",
+  "title": "Diplomado Cosmetología, Masaje Estético y Corporal",
   "provider": "Universidad Autónoma del Estado de Morelos",
   "platform": "Universidad Autónoma del Estado de Morelos",
   "track": "general",
@@ -90361,7 +90361,7 @@
  },
  {
   "id": "course-lumbini-technological-un-d5f337",
-  "title": "COURSE DETAIL",
+  "title": "Course Detail",
   "provider": "Lumbini Technological University",
   "platform": "Lumbini Technological University",
   "track": "general",
@@ -90457,7 +90457,7 @@
  },
  {
   "id": "course-machakos-institute-of-te-498eac",
-  "title": "SCHOOL OF ACCOUNTS AND FINANCE (KASNEB)",
+  "title": "School of Accounts and Finance (KASNEB)",
   "provider": "Machakos Institute of Technology",
   "platform": "Machakos Institute of Technology",
   "track": "business",
@@ -90481,7 +90481,7 @@
  },
  {
   "id": "course-machakos-institute-of-te-9a515a",
-  "title": "SCHOOL OF HAIRDRESSING AND BEAUTY (NITA)",
+  "title": "School of Hairdressing and Beauty (NITA)",
   "provider": "Machakos Institute of Technology",
   "platform": "Machakos Institute of Technology",
   "track": "general",
@@ -91177,7 +91177,7 @@
  },
  {
   "id": "course-degreed-ff1b31",
-  "title": "Degreed Learning (LXP)Empower your workforce with learning that keeps them upskilled and ready for anything.",
+  "title": "Degreed Learning (LXP)Empower your workforce with learning that keeps them upskilled and ready for anything",
   "provider": "Degreed",
   "platform": "Degreed",
   "track": "general",
@@ -91201,7 +91201,7 @@
  },
  {
   "id": "course-degreed-5a44cd",
-  "title": "Degreed Skills+Make your most important business decisions with comprehensive skill data.",
+  "title": "Degreed Skills+Make your most important business decisions with comprehensive skill data",
   "provider": "Degreed",
   "platform": "Degreed",
   "track": "business",
@@ -93385,7 +93385,7 @@
  },
  {
   "id": "course-universiteit-leiden-528a0f",
-  "title": "Anatomy of the Abdomen and Pelvis; a journey from basis to clinic.",
+  "title": "Anatomy of the Abdomen and Pelvis; a journey from basis to clinic",
   "provider": "Universiteit Leiden",
   "platform": "Coursera",
   "track": "general",
@@ -103633,7 +103633,7 @@
  },
  {
   "id": "course-universidad-de-chile-0bf658",
-  "title": "América Latina en los cambios internacionales: amenazas y oportunidades.",
+  "title": "América Latina en los cambios internacionales: amenazas y oportunidades",
   "provider": "Universidad de Chile",
   "platform": "Coursera",
   "track": "mobile-development",
@@ -112849,7 +112849,7 @@
  },
  {
   "id": "course-amazon-web-services-a730a9",
-  "title": "AWS Security  Encryption Fundamentals",
+  "title": "AWS Security Encryption Fundamentals",
   "provider": "Amazon Web Services",
   "platform": "Coursera",
   "track": "cybersecurity",
@@ -117649,7 +117649,7 @@
  },
  {
   "id": "course-peking-university-c61f4b",
-  "title": "Bioinformatics: Introduction and Methods :",
+  "title": "Bioinformatics: Introduction and Methods",
   "provider": "Peking University",
   "platform": "Coursera",
   "track": "software-engineering",
@@ -117913,7 +117913,7 @@
  },
  {
   "id": "course-technical-university-of--a30b9e",
-  "title": "Biotech  From Science to Business",
+  "title": "Biotech From Science to Business",
   "provider": "Technical University of Munich (TUM)",
   "platform": "Coursera",
   "track": "business",
@@ -119487,7 +119487,7 @@
  },
  {
   "id": "course-university-of-colorado-b-129359",
-  "title": "Bring Your Story to Life  Video Post-Production",
+  "title": "Bring Your Story to Life Video Post-Production",
   "provider": "University of Colorado Boulder",
   "platform": "Coursera",
   "track": "general",
@@ -119836,7 +119836,7 @@
  },
  {
   "id": "course-vanderbilt-university-ffb5ab",
-  "title": "Build Anything with AI  No Code Required",
+  "title": "Build Anything with AI No Code Required",
   "provider": "Vanderbilt University",
   "platform": "Coursera",
   "track": "ai-deeplearning",
@@ -119986,7 +119986,7 @@
  },
  {
   "id": "course-vanderbilt-university-3ebf2b",
-  "title": "Build Apps with AI  From Idea to Working Product",
+  "title": "Build Apps with AI From Idea to Working Product",
   "provider": "Vanderbilt University",
   "platform": "Coursera",
   "track": "ai-deeplearning",
@@ -123635,7 +123635,7 @@
  },
  {
   "id": "course-tecnologico-de-monterrey-79da92",
-  "title": "2.- El Cálculo - Modelo Cuadrático",
+  "title": "El Cálculo - Modelo Cuadrático",
   "provider": "Tecnológico de Monterrey",
   "platform": "Coursera",
   "track": "general",
@@ -123760,7 +123760,7 @@
  },
  {
   "id": "course-tecnologico-de-monterrey-5cdda9",
-  "title": "1.- El Cálculo - Modelo Lineal",
+  "title": "El Cálculo - Modelo Lineal",
   "provider": "Tecnológico de Monterrey",
   "platform": "Coursera",
   "track": "general",
@@ -124135,7 +124135,7 @@
  },
  {
   "id": "course-tecnologico-de-monterrey-cc5ea2",
-  "title": "3.- El Cálculo - Modelo Cúbico",
+  "title": "El Cálculo - Modelo Cúbico",
   "provider": "Tecnológico de Monterrey",
   "platform": "Coursera",
   "track": "general",
@@ -126185,7 +126185,7 @@
  },
  {
   "id": "course-university-of-california-a0c292",
-  "title": "Chemerinsky on Constitutional Law  Individual Rights and Liberties",
+  "title": "Chemerinsky on Constitutional Law Individual Rights and Liberties",
   "provider": "University of California, Irvine",
   "platform": "Coursera",
   "track": "general",
@@ -126535,7 +126535,7 @@
  },
  {
   "id": "course-hong-kong-university-of--ef8338",
-  "title": "Chinese Politics Part 2  China and the World",
+  "title": "Chinese Politics Part 2 China and the World",
   "provider": "Hong Kong University of Science and Technology",
   "platform": "Coursera",
   "track": "general",
@@ -126735,7 +126735,7 @@
  },
  {
   "id": "course-hong-kong-university-of--82f1ac",
-  "title": "Chinese Politics Part 1  China and Political Science",
+  "title": "Chinese Politics Part 1 China and Political Science",
   "provider": "Hong Kong University of Science and Technology",
   "platform": "Coursera",
   "track": "general",
@@ -132095,7 +132095,7 @@
  },
  {
   "id": "course-universidad-de-chile-5c1daa",
-  "title": "Competencias Laborales: Perfiles, Evaluación y Capacitación.",
+  "title": "Competencias Laborales: Perfiles, Evaluación y Capacitación",
   "provider": "Universidad de Chile",
   "platform": "Coursera",
   "track": "general",
@@ -134327,7 +134327,7 @@
  },
  {
   "id": "course-universidad-austral-628260",
-  "title": "Introducción a la contabilidad: comienza tu emprendimiento.",
+  "title": "Introducción a la contabilidad: comienza tu emprendimiento",
   "provider": "Universidad Austral",
   "platform": "Coursera",
   "track": "general",
@@ -136175,7 +136175,7 @@
  },
  {
   "id": "course-university-of-california-1b902a",
-  "title": "Hacking COVID-19  Course 2: Decoding SARS-CoV-2's Secrets",
+  "title": "Hacking COVID-19 Course 2: Decoding SARS-CoV-2's Secrets",
   "provider": "University of California, San Diego",
   "platform": "Coursera",
   "track": "general",
@@ -136271,7 +136271,7 @@
  },
  {
   "id": "course-university-of-california-f4698a",
-  "title": "Hacking COVID-19  Course 1: Identifying a Deadly Pathogen",
+  "title": "Hacking COVID-19 Course 1: Identifying a Deadly Pathogen",
   "provider": "University of California, San Diego",
   "platform": "Coursera",
   "track": "general",
@@ -139343,7 +139343,7 @@
  },
  {
   "id": "course-university-of-copenhagen-dd5f34",
-  "title": "Diabetes  the Essential Facts",
+  "title": "Diabetes the Essential Facts",
   "provider": "University of Copenhagen",
   "platform": "Coursera",
   "track": "general",
@@ -139559,7 +139559,7 @@
  },
  {
   "id": "course-kennesaw-state-universit-07ee77",
-  "title": "DFSS for the 6  Black Belt",
+  "title": "DFSS for the 6 Black Belt",
   "provider": "Kennesaw State University",
   "platform": "Coursera",
   "track": "general",
@@ -142247,7 +142247,7 @@
  },
  {
   "id": "course-universidad-de-chile-396176",
-  "title": "Docencia para la capacitación laboral y el aprendizaje a lo largo de la vida.",
+  "title": "Docencia para la capacitación laboral y el aprendizaje a lo largo de la vida",
   "provider": "Universidad de Chile",
   "platform": "Coursera",
   "track": "general",
@@ -155255,7 +155255,7 @@
  },
  {
   "id": "course-massachusetts-institute--03c858",
-  "title": "Advanced Research Seminar in System Dynamics:",
+  "title": "Advanced Research Seminar in System Dynamics",
   "provider": "Massachusetts Institute of Technology",
   "platform": "MIT OpenCourseWare",
   "track": "general",
@@ -173879,7 +173879,7 @@
  },
  {
   "id": "course-massachusetts-institute--e882f4",
-  "title": "Theater and Cultural Diversity in the U.S.",
+  "title": "Theater and Cultural Diversity in the U.S",
   "provider": "Massachusetts Institute of Technology",
   "platform": "MIT OpenCourseWare",
   "track": "general",
@@ -192311,7 +192311,7 @@
  },
  {
   "id": "coursera-f9AbB63UEe2udBJHHBiBTw",
-  "title": "Intel®  AI Win Recipes",
+  "title": "Intel® AI Win Recipes",
   "provider": "Intel",
   "platform": "Coursera",
   "track": "",
@@ -197231,7 +197231,7 @@
  },
  {
   "id": "edx-universidad-galileo-la-importancia-de-la-etica-en-tiempos-de-inteligencia-artificial",
-  "title": "La importancia de la Ética en tiempos de Inteligencia Artificial.",
+  "title": "La importancia de la Ética en tiempos de Inteligencia Artificial",
   "provider": "Galileo University",
   "platform": "edX",
   "track": "",
@@ -206183,7 +206183,7 @@
  },
  {
   "id": "edx-inter-american-development-bank-natural-capital-for-development-valuation-investment-and-policy",
-  "title": "Natural Capital for Development: Valuation, Investment and Policy.",
+  "title": "Natural Capital for Development: Valuation, Investment and Policy",
   "provider": "Inter-American Development Bank",
   "platform": "edX",
   "track": "",
@@ -206231,7 +206231,7 @@
  },
  {
   "id": "edx-inter-american-development-bank-parcerias-publico-privadas-para-o-desenvolvimento-implementando-solucoes-no-brasil",
-  "title": "Parcerias Público Privadas para o Desenvolvimento: Implementando Soluções no Brasil.",
+  "title": "Parcerias Público Privadas para o Desenvolvimento: Implementando Soluções no Brasil",
   "provider": "Inter-American Development Bank",
   "platform": "edX",
   "track": "",
@@ -208655,7 +208655,7 @@
  },
  {
   "id": "edx-universidad-carlos-iii-de-madrid-caer-o-no-caer-el-secreto-de-las-estructuras",
-  "title": "Caer o No caer. El Secreto de las Estructuras.",
+  "title": "Caer o No caer. El Secreto de las Estructuras",
   "provider": "Universidad Carlos III de Madrid",
   "platform": "edX",
   "track": "",
@@ -209303,7 +209303,7 @@
  },
  {
   "id": "edx-universidad-carlos-iii-de-madrid-introduccion-a-la-vision-por-computador-desarrollo-de-aplicaciones-con-opencv",
-  "title": "Introducción a la visión por computador: desarrollo de aplicaciones con OpenCV.",
+  "title": "Introducción a la visión por computador: desarrollo de aplicaciones con OpenCV",
   "provider": "Universidad Carlos III de Madrid",
   "platform": "edX",
   "track": "",
@@ -209567,7 +209567,7 @@
  },
  {
   "id": "edx-universidad-carlos-iii-de-madrid-ods-avanzando-hacia-un-trabajo-sostenible",
-  "title": "ODS: Avanzando hacia un trabajo sostenible.",
+  "title": "ODS: Avanzando hacia un trabajo sostenible",
   "provider": "Universidad Carlos III de Madrid",
   "platform": "edX",
   "track": "",
@@ -210719,7 +210719,7 @@
  },
  {
   "id": "edx-university-of-oxford-venture-finance-foundations",
-  "title": "Venture Finance Foundations.",
+  "title": "Venture Finance Foundations",
   "provider": "University of Oxford",
   "platform": "edX",
   "track": "",
@@ -210839,7 +210839,7 @@
  },
  {
   "id": "edx-zhaw-zurich-university-of-applied-sciences-angewandte-linguistik-fur-sprachberufe",
-  "title": "Angewandte Linguistik für Sprachberufe:",
+  "title": "Angewandte Linguistik für Sprachberufe",
   "provider": "ZHAW Zurich University of Applied Sciences",
   "platform": "edX",
   "track": "",
