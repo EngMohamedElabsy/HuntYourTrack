@@ -86,12 +86,12 @@ jobs:
           echo "$body" | jq -e '.status == "ok"' >/dev/null
           echo "$body" | jq -e '.db.mysql.connected == true' >/dev/null
           echo "$body" | jq -e '.db.mongodb.connected == true' >/dev/null
-          # 31 tables before the connector registry, 33 with it
-          echo "$body" | jq -e '.db.mysql.tables == 33' >/dev/null
+          # 31 tables before the connector registry, 33 with it, 34 with the source licences
+          echo "$body" | jq -e '.db.mysql.tables == 34' >/dev/null
           echo "$body" | jq -e '.db.mongodb.collections.course_details == 10243' >/dev/null
           echo "$body" | jq -e '.db.mongodb.collections.course_localizations == 1757' >/dev/null
           echo "$body" | jq -e '.db.mongodb.collections.opportunities == 309' >/dev/null
-          echo "health ok: mysql and mongodb both connected, 33 tables, mongodb collections seeded"
+          echo "health ok: mysql and mongodb both connected, 34 tables, mongodb collections seeded"
 
       - name: The seeded counts through the API
         run: |
