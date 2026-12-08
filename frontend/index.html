@@ -1578,7 +1578,7 @@
             setCount('providers', providers.length);
             setCount('internships', opps.length);
             setCount('arabic', arabic.length);
-            setCount('courses-with-arabic', courses + arabic.length);
+            setCount('courses-with-arabic', courses);   // localisations are not extra courses
             setCount('tracks', Object.keys(tracks).length);
             var freeRated = base.filter(function (c) {
                 return c && c.isFree === true && c.rating !== null && c.rating !== '' && c.rating !== 0 && c.rating !== undefined;
