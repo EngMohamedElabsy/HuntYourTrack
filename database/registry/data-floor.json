@@ -14,7 +14,7 @@
       "why": "providers arrive in batches and a provider that vanishes takes its courses with it, so a little more room than courses"
     },
     "jobs": {
-      "floor": 512,
+      "floor": 1460,
       "tolerance": 10,
       "why": "employer boards genuinely open and close, so a quiet week is not a loss"
     },
@@ -34,7 +34,7 @@
       "why": "the full text behind a truncated card: losing one is a detail page that stops mid-sentence"
     },
     "jobDescriptions": {
-      "floor": 509,
+      "floor": 1457,
       "tolerance": 5,
       "why": "the full text behind every posting: a shard that halves is a broken export, and a row pointing at a shard that is not there is a job page with no description"
     },
