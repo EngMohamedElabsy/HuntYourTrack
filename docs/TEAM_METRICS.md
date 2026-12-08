@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-08 15:35:19 UTC`
+**Generated At:** `2026-12-08 15:36:23 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **30** | 🔵 **0** | ⚪ **0** | **100%** |
+| **30** | 🟢 **29** | 🔵 **0** | ⚪ **1** | **97%** |
 
 ```
-Sprint Completion Velocity: [████████████████████] 100%
+Sprint Completion Velocity: [███████████████████░] 97%
 ```
 
 ---
@@ -23,12 +23,13 @@ Sprint Completion Velocity: [█████████████████
 
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
-- **Assigned Stories:** **25** Issues
-- **Completion Status:** 🟢 **25 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
+- **Assigned Stories:** **24** Issues
+- **Completion Status:** 🟢 **24 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
 - **Engineering Badge:** 🌟 Early Completion Champion (100%)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#326** | Providers page and admin page print catalogue figures that disagree with counts.json | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#322** | Course pages print a date, a level, an enrolment count and a countdown that the data does not hold | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#318** | 245 live job postings print default skills that were never in the posting | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#314** | 100 catalogue provider strings resolve to nothing and four course providers have no record | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -52,8 +53,6 @@ Sprint Completion Velocity: [█████████████████
 | **#257** | US99: No invented countdown, and buttons that say what they do | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#254** | US98: The provider band is two rows travelling opposite ways | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#251** | US97: Home course and internship rows move as one row | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#248** | US96: The provider strip moves as one track at one speed | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#245** | US95: Every opportunity filter option lists the rows it counts | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
