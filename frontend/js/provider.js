@@ -15,10 +15,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   function notFound(id) {
-    document.title = 'Provider not found · HuntYourTrack';
+    document.title = (id ? 'Provider not found' : 'No provider open') + ' · HuntYourTrack';
+    var head = id ? 'That provider is not in the directory' : 'No provider is open';
+    var sub = id
+      ? 'Nothing matches <code>' + esc(id) + '</code>. The link may be mistyped, or the provider may have been removed from the directory.'
+      : 'This page shows one provider. Pick one from the directory and its page will appear here.';
     document.getElementById('hyt-provider-hero').innerHTML =
-      '<div class="hyt-prov-hero-head"><div><h1>That provider is not in the directory</h1>' +
-      '<p class="hyt-prov-hero-sub">Nothing matches <code>' + esc(id) + '</code>. The link may be mistyped, or the provider may have been removed from the directory.</p></div></div>' +
+      '<div class="hyt-prov-hero-head"><div><h1>' + head + '</h1>' +
+      '<p class="hyt-prov-hero-sub">' + sub + '</p></div></div>' +
       '<div class="hyt-prov-hero-actions"><a class="btn btn-primary" href="providers.html">Browse the directory</a></div>';
     document.getElementById('hyt-provider-courses-title').textContent = '';
     document.getElementById('hyt-provider-courses').innerHTML = '';
