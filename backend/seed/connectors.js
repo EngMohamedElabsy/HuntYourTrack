@@ -39,6 +39,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { buildBoardIndex, slugForBoard, uniqueBoardRows, reconcileBoards, verdictFields, readBoardVerdicts } = require('./board-ref');
 const env = require('../config/env');
 const { queryAll } = require('../db/mysql');
 
@@ -70,6 +71,15 @@ function readCoverage() {
   return doc.providers || {};
 }
 
+/**
+ * The ingest's own verdict per board, from the file it writes (jobs-live.json meta.boards): ok,
+ * empty, suspect-ref, gone or error. The registry carries it rather than guessing from a status,
+ * so a board that reads nothing and a ref that is wrong stay different facts in the table.
+ */
+function readBoardStates() {
+  return readBoardVerdicts(path.join(env.dataDir, 'jobs-live.json'));
+}
+
 /** the coverage verdict, mapped onto the table's vocabulary; null when there is no entry */
 function connectorTypeOf(entry) {
   if (!entry || !entry.source) return null;
@@ -94,6 +104,7 @@ function unknownReason(provider, hasCoverageEntry) {
 async function buildInventory() {
   const providers = await queryAll('SELECT id, slug, name, has_courses, site_reachable FROM providers ORDER BY id');
   const coverage = readCoverage();
+  const { verdicts: boardStates, generated: boardStatesAt } = readBoardStates();
   const boardRows = await queryAll(
     `SELECT source, company, COUNT(*) AS postings FROM jobs
       WHERE source IN (${BOARD_SOURCES.map(() => '?').join(',')}) AND company IS NOT NULL AND company <> ''
@@ -108,24 +119,38 @@ async function buildInventory() {
     if (!providerByName.has(key)) providerByName.set(key, provider);
   }
 
-  // The jobs table stores a board's slug (Acutechgroupinc); the file the admin page ships shows
-  // the employer's display name (Acutech Group), and that label is read by people. The ingest's
-  // own board list is where both spellings live, so the table takes the label from there.
+  // The jobs table stores the employer's display name (Acutech Group), because that is what the
+  // feed calls the employer and what a person reads. board_ref cannot be that name: it is the
+  // thing a check puts in a URL, and api.lever.co/v0/postings/Welo Global answers 404 where
+  // .../weloglobal answers 459 postings. The ingest's own board list holds both spellings, so the
+  // slug is resolved from it and the label stays on employer_name. Measured 2026-12-08: all 57
+  // employer boards spell the two differently, so this is every board row, not a handful.
   const boardDisplay = new Map();
+  const boardsList = [];
   try {
     const { BOARDS } = require(path.join(__dirname, '..', '..', 'scripts', 'ingestion', 'ats-jobs-ingestion.js'));
     for (const board of BOARDS) {
+      boardsList.push(board);
       boardDisplay.set(`${board.source}|${normalise(board.slug || board.company)}`, String(board.company || '').trim());
     }
   } catch (err) {
-    // the board list is a label source only: without it the row keeps the slug it came with
+    // without the board list a row has no slug to resolve, so board_ref stays null rather than
+    // falling back to the display name: a name in a URL is a check that can only fail
   }
+  const boardSlugIndex = buildBoardIndex(boardsList);
   const displayNameOf = (board) => boardDisplay.get(`${board.source}|${normalise(board.company)}`) || board.company;
+  const slugOf = (board) => slugForBoard(boardSlugIndex, board.source, board.company)
+    || slugForBoard(boardSlugIndex, board.source, board.slug);
 
   const boardByProvider = new Map();
   const employerBoards = [];
   for (const board of boardRows) {
-    const entry = { source: board.source, company: board.company, postings: Number(board.postings) };
+    const entry = {
+      source: board.source,
+      company: board.company,
+      slug: slugOf(board),
+      postings: Number(board.postings),
+    };
     const provider = providerByName.get(normalise(board.company));
     if (!provider) {
       employerBoards.push(entry);
@@ -180,8 +205,11 @@ async function buildInventory() {
     // the shipped file answers.
     const config = {};
     if (board) {
-      config.board = board.company;
+      // board is the slug a check can call; board_label is the name a person reads
+      config.board = board.slug;
+      config.board_label = board.company;
       config.postings = board.postings;
+      Object.assign(config, verdictFields(boardStates.get(`${board.source}|${String(board.company || '').trim()}`), boardStatesAt));
     }
     if (entry) {
       config.coverage = entry.source || null; // the coverage file's own word: provider-site
@@ -203,7 +231,7 @@ async function buildInventory() {
       connector_type: type,
       employer_name: provider.name,
       ats_name: board ? board.source : null,
-      board_ref: board ? board.company : null,
+      board_ref: board ? board.slug : null,
       secret_ref: null,
       config: Object.keys(config).length ? config : null,
       unknown_reason: type === 'unknown' ? unknownReason(provider, Boolean(entry)) : null,
@@ -233,15 +261,21 @@ async function buildInventory() {
       connector_type: 'ats',
       employer_name: displayNameOf(board),
       ats_name: board.source,
-      board_ref: board.company,
+      board_ref: board.slug,
       secret_ref: null,
-      config: { board: board.company, postings: board.postings },
+      config: {
+        board: board.slug,
+        board_label: board.company,
+        postings: board.postings,
+        ...verdictFields(boardStates.get(`${board.source}|${String(board.company || '').trim()}`), boardStatesAt),
+      },
       unknown_reason: null,
     });
     summary.boards += 1;
     summary.boardsWithoutProvider += 1;
   }
 
+  summary.boardsWithoutSlug = rows.filter((row) => row.ats_name && !row.board_ref).length;
   summary.systems = new Set(rows.filter((row) => row.ats_name).map((row) => row.ats_name)).size;
   summary.secretRefs = rows.filter((row) => row.secret_ref !== null).length;
   summary.rows = rows.length;
@@ -254,14 +288,22 @@ async function buildInventory() {
 }
 
 async function seedProviderConnectors() {
-  const { rows, summary } = await buildInventory();
+  const inventory = await buildInventory();
+  // A board is identified by its employer, not by the address it answers on: the unique key is
+  // (ats_name, employer_name) since 020_connector_board_identity.sql, so a slug change updates the
+  // row it belongs to instead of creating a second one for the same board.
+  const { rows, duplicates } = uniqueBoardRows(inventory.rows);
+  const summary = { ...inventory.summary, boardsDuplicateIdentity: duplicates.length };
   if (!rows.length) return summary;
 
   const columns = ['provider_id', 'connector_type', 'employer_name', 'ats_name', 'board_ref', 'secret_ref', 'config', 'unknown_reason'];
   const placeholders = `(${columns.map(() => '?').join(',')})`;
   // enabled and the health columns are deliberately absent from the update list: the inventory
   // refresh describes the source, it does not overwrite what a check found
-  const updates = ['connector_type=VALUES(connector_type)', 'employer_name=VALUES(employer_name)',
+  // provider_id is in the update list because it is part of the inventory's answer, not a health
+  // column: a board whose employer becomes a provider (or stops being one) must follow, and the
+  // row is the same board either way now that the employer is its identity.
+  const updates = ['provider_id=VALUES(provider_id)', 'connector_type=VALUES(connector_type)', 'employer_name=VALUES(employer_name)',
     'ats_name=VALUES(ats_name)', 'board_ref=VALUES(board_ref)', 'secret_ref=VALUES(secret_ref)',
     'config=VALUES(config)', 'unknown_reason=VALUES(unknown_reason)'].join(',');
   const CHUNK = 400;
@@ -278,6 +320,29 @@ async function seedProviderConnectors() {
       row.config === null ? null : JSON.stringify(row.config),
       row.unknown_reason,
     ]));
+  }
+
+  // The reconcile: what this run produced is the set, and a board row for one of these sources that
+  // is not in it is gone from the inventory. Scoped to the sources this run read, so a hand-added
+  // row or a source the run did not cover is not the seed's to remove. A row with recorded runs is
+  // retired (enabled = 0) rather than deleted, because provider_connector_runs cascades and the
+  // board's check history is worth more than the row count.
+  const sources = [...new Set(rows.filter((row) => row.ats_name).map((row) => row.ats_name))];
+  if (sources.length) {
+    const held = await queryAll(
+      `SELECT c.id, c.ats_name, c.employer_name, c.board_ref, c.enabled, c.last_checked_at,
+              (SELECT COUNT(*) FROM provider_connector_runs r WHERE r.connector_id = c.id) AS runs
+         FROM provider_connectors c
+        WHERE c.ats_name IN (${sources.map(() => '?').join(',')})`,
+      sources
+    );
+    const { remove, retire } = reconcileBoards(held, rows);
+    for (const row of remove) await queryAll('DELETE FROM provider_connectors WHERE id = ?', [row.id]);
+    for (const row of retire) await queryAll('UPDATE provider_connectors SET enabled = 0 WHERE id = ?', [row.id]);
+    summary.connectorsRemoved = remove.length;
+    summary.connectorsRetired = retire.length;
+    summary.connectorsRemovedRows = remove.map((row) => `${row.ats_name}:${row.employer_name} (${row.board_ref})`);
+    summary.connectorsRetiredRows = retire.map((row) => `${row.ats_name}:${row.employer_name} (${row.board_ref})`);
   }
   return summary;
 }
