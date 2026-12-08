@@ -44,28 +44,28 @@
    "courses": 12
   },
   {
-   "name": "Cornell University",
-   "file": "cornell-university.jpg",
-   "kind": "symbol",
-   "courses": 12
-  },
-  {
-   "name": "IESE Business School",
-   "file": "iese-business-school.png",
+   "name": "Oracle Corporation",
+   "file": "oracle-corporation.png",
    "kind": "wordmark",
    "courses": 10
   },
   {
-   "name": "Adobe",
-   "file": "adobe.png",
+   "name": "Berklee College of Music",
+   "file": "berklee-college-of-music.png",
    "kind": "wordmark",
    "courses": 9
   },
   {
-   "name": "Siemens",
-   "file": "siemens.png",
-   "kind": "wordmark",
-   "courses": 7
+   "name": "Copenhagen Business School",
+   "file": "copenhagen-business-school-official.jpg",
+   "kind": "symbol",
+   "courses": 8
+  },
+  {
+   "name": "University of Western Australia",
+   "file": "university-of-western-australia.png",
+   "kind": "symbol",
+   "courses": 6
   },
   {
    "name": "Sungkyunkwan University",
@@ -190,27 +190,27 @@
    "courses": 12
   },
   {
-   "name": "Oracle Corporation",
-   "file": "oracle-corporation.png",
+   "name": "IESE Business School",
+   "file": "iese-business-school.png",
    "kind": "wordmark",
    "courses": 10
   },
   {
-   "name": "Berklee College of Music",
-   "file": "berklee-college-of-music.png",
+   "name": "Adobe",
+   "file": "adobe.png",
    "kind": "wordmark",
    "courses": 9
   },
   {
-   "name": "Copenhagen Business School",
-   "file": "copenhagen-business-school-official.jpg",
-   "kind": "symbol",
-   "courses": 8
+   "name": "Siemens",
+   "file": "siemens.png",
+   "kind": "wordmark",
+   "courses": 7
   },
   {
-   "name": "University of Western Australia",
-   "file": "university-of-western-australia.png",
-   "kind": "symbol",
+   "name": "University of Denver",
+   "file": "university-of-denver-official.jpg",
+   "kind": "wordmark",
    "courses": 6
   },
   {
