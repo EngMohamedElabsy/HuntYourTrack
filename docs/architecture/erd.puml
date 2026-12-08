@@ -149,6 +149,8 @@ package "Catalogue" {
       unknown_reason : varchar(200)
       created_at : datetime
       updated_at : datetime
+      feed_kind : enum('board','search_feed')
+      feed_ref : varchar(160)
   }
   entity "provider_connector_runs" as provider_connector_runs {
     * id : bigint
@@ -556,6 +558,8 @@ package "Provider connectors" {
       unknown_reason : varchar(200)
       created_at : datetime
       updated_at : datetime
+      feed_kind : enum('board','search_feed')
+      feed_ref : varchar(160)
   }
   entity "provider_connector_runs" as provider_connector_runs {
     * id : bigint
