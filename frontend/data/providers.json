@@ -5105,8 +5105,8 @@
   "region": "Europe",
   "website": "https://www.sorbonne-universite.fr",
   "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Upmc_logo.gif/500px-Upmc_logo.gif",
-  "has_courses": true,
-  "course_count": 2,
+  "has_courses": false,
+  "course_count": 0,
   "site_reachable": true,
   "logo_kind": "wordmark",
   "logo_file": "pierre-and-marie-curie-university.png"
@@ -5422,7 +5422,7 @@
   "website": "https://www.muni.cz",
   "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/LogoMUNI-2018.png/500px-LogoMUNI-2018.png",
   "has_courses": true,
-  "course_count": 5,
+  "course_count": 3,
   "site_reachable": true,
   "logo_kind": "wordmark",
   "logo_file": "masaryk-university.png"
@@ -8160,7 +8160,7 @@
   "website": "https://www.unifr.ch",
   "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Universit%C3%A4t_Freiburg_%28Schweiz%29_logo.svg/500px-Universit%C3%A4t_Freiburg_%28Schweiz%29_logo.svg.png",
   "has_courses": true,
-  "course_count": 4,
+  "course_count": 3,
   "site_reachable": true
  },
  {
@@ -15300,7 +15300,7 @@
   "website": "https://www.u-picardie.fr",
   "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Logoupjv-bleu.png/500px-Logoupjv-bleu.png",
   "has_courses": true,
-  "course_count": 3,
+  "course_count": 2,
   "site_reachable": true
  },
  {
@@ -21655,8 +21655,8 @@
   "region": "North America",
   "website": "http://www.jsu.edu/",
   "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Jacksonville_State_University_2023.png/500px-Jacksonville_State_University_2023.png",
-  "has_courses": true,
-  "course_count": 1,
+  "has_courses": false,
+  "course_count": 0,
   "site_reachable": true
  },
  {
@@ -22201,8 +22201,8 @@
   "region": "Sub-Saharan Africa",
   "website": "http://www.sua.ac.tz",
   "logo_url": null,
-  "has_courses": true,
-  "course_count": 1,
+  "has_courses": false,
+  "course_count": 0,
   "site_reachable": true
  },
  {
@@ -32393,8 +32393,8 @@
   "region": "South Asia",
   "website": "http://www.manipuruniv.ac.in",
   "logo_url": null,
-  "has_courses": true,
-  "course_count": 1,
+  "has_courses": false,
+  "course_count": 0,
   "site_reachable": true
  },
  {
@@ -33205,8 +33205,8 @@
   "region": "South Asia",
   "website": "http://www.svuniversity.edu.in",
   "logo_url": "https://svuniversity.edu.in/wp-content/uploads/2021/12/output-onlinepngtools-49-135x150.png",
-  "has_courses": true,
-  "course_count": 1,
+  "has_courses": false,
+  "course_count": 0,
   "site_reachable": true,
   "logo_kind": "symbol",
   "logo_file": "sri-venkateswara-university.png"
@@ -49515,8 +49515,8 @@
   "region": "North America",
   "website": "http://www.hollandcollege.com",
   "logo_url": null,
-  "has_courses": true,
-  "course_count": 1,
+  "has_courses": false,
+  "course_count": 0,
   "site_reachable": true
  },
  {
@@ -60349,8 +60349,8 @@
   "region": "South Asia",
   "website": "https://ltu.edu.np/",
   "logo_url": null,
-  "has_courses": true,
-  "course_count": 1,
+  "has_courses": false,
+  "course_count": 0,
   "site_reachable": true
  },
  {
@@ -63262,7 +63262,7 @@
   "website": "https://www.kajabi.com/",
   "logo_url": "../assets/logos/kajabi-official.png",
   "has_courses": true,
-  "course_count": 2,
+  "course_count": 1,
   "site_reachable": true,
   "logo_kind": "symbol",
   "logo_file": "kajabi-official.png"
@@ -66740,7 +66740,7 @@
   "website": "https://aapace.org",
   "logo_url": "../assets/logos/aapace-official.png",
   "has_courses": true,
-  "course_count": 4,
+  "course_count": 3,
   "site_reachable": true,
   "logo_kind": "symbol",
   "logo_file": "aapace-official.png"
@@ -67687,7 +67687,7 @@
   "website": "https://www.packtpub.com",
   "logo_url": "",
   "has_courses": true,
-  "course_count": 206,
+  "course_count": 204,
   "site_reachable": true
  },
  {
