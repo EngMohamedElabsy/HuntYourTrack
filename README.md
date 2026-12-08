@@ -100,6 +100,11 @@ orchestrator service and no model call anywhere in this path.
    replaces its previous copy; a row not fetched tonight keeps the copy it had, so a thin night cannot
    shrink the catalogue. Output goes to `frontend/data/`, `database/nosql/` and `database/registry/`
    in one run, plus `frontend/assets/logos/`.
+   The jobs document goes to both `frontend/data/jobs-live.json`, which the site serves, and
+   `database/registry/jobs-live.json`, which the seed reads: one `writeDataset()` call in
+   `scripts/ingestion/ats-jobs-ingestion.js` writes the same bytes to both. The registry copy is
+   tracked so a fresh clone can seed before any ingest has run, and neither copy is hand-edited.
+
 6. **Report.** Per-source run stats (`returned`, `included`, `outcome`) land in the `meta` block of
    `jobs-live.json`, in the console, and in MongoDB (`ingestion_logs`, `sync_log`).
 7. **Guard.** `scripts/ci/verify-data-counts.js` compares the files with `counts.json` and with each
