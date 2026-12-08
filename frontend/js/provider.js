@@ -78,8 +78,23 @@
 
       document.getElementById('hyt-provider-actions').innerHTML =
         (p.site_reachable === false || !p.website ? '' : '<a class="btn btn-primary" href="' + esc(p.website) + '" target="_blank" rel="noopener noreferrer">Open the official website ↗</a>') +
-        '<a class="btn btn-secondary" href="providers.html">← All providers</a>' +
+
         '<a class="btn btn-secondary" id="hyt-provider-catalog-link" href="courses.html?q=' + encodeURIComponent(p.name) + '">Search the catalogue for this provider</a>';
+
+      (function addFollowButton() {
+        var acts = document.getElementById('hyt-provider-actions');
+        if (!acts) return;
+        var following = !!(window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(p.name));
+        var fb = document.createElement('button');
+        fb.type = 'button';
+        fb.className = 'hyt-follow-btn' + (following ? ' is-following' : '');
+        fb.setAttribute('data-follow-target', p.name);
+        fb.textContent = following ? 'Following \u2713' : '+ Follow';
+        fb.addEventListener('click', function () {
+          if (window.HYT_FOLLOWS) window.HYT_FOLLOWS.toggle(p.name, 'provider', fb);
+        });
+        acts.insertBefore(fb, acts.firstChild);
+      })();
 
       var titleEl = document.getElementById('hyt-provider-courses-title');
       var countEl = document.getElementById('hyt-provider-courses-count');

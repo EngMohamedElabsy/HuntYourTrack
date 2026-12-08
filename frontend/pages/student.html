@@ -186,7 +186,7 @@
       <div class="hyt-section-head">
         <div>
           <h1 id="student-welcome-heading">Welcome back</h1>
-          <p class="text-muted" id="student-welcome-sub">Your personalized academic track, saved opportunities, and curated courses.</p>
+          
         </div>
         <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
           <button type="button" class="btn btn-outline" id="overview-cv-btn">Upload your CV</button>
@@ -315,7 +315,8 @@
               <div id="cv-ats-score-big" style="font-size:2rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;"></div>
               <div id="cv-ats-basis" style="font-size:.78rem;opacity:.75;margin-top:.25rem;"></div>
             </div>
-            <div style="font-weight:700;margin-bottom:0.4rem;">Skills found <span id="ats-score-label" class="text-muted" style="font-weight:500;">(nothing read yet)</span></div>
+            <div style="font-weight:700;margin-bottom:0.2rem;">Skills found</div>
+            <div id="ats-score-label" class="text-muted" style="font-size:0.8rem;margin-bottom:0.4rem;">Nothing has been checked yet</div>
             <div id="ats-keywords-list" class="text-muted" style="font-size:0.85rem;">Nothing has been analysed on this device yet. The CV check reads the document, scores it against the catalogue and shows the matches.</div>
           </div>
         </div>
@@ -490,6 +491,7 @@
   <script src="../js/shared-shell.js"></script>
   <script src="../js/messages.js"></script>
   <script src="../js/components.js"></script>
+  <script src="../js/cv-text.js"></script>
   <script>
     (function () {
       const ROADMAPS = {
@@ -604,8 +606,8 @@
         const courses = (window.HYT_CATALOG.getAllCourses() || []).slice(0, 4);
         const opps = (window.HYT_CATALOG.getAllOpportunities() || []).slice(0, 2);
         const cards = [
-          ...courses.map((c) => window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true })),
-          ...opps.map((o) => window.HYT_CARDS.renderUnifiedCard(o, 'opportunity', { inPages: true }))
+          ...courses.map((c) => window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true, coverOnly: true })),
+          ...opps.map((o) => window.HYT_CARDS.renderUnifiedCard(o, 'opportunity', { inPages: true, coverOnly: true }))
         ];
         grid.innerHTML = cards.join('') || '<p class="text-muted">Catalog is loading...</p>';
         if (window.HYT_CARDS.startLiveTimers) window.HYT_CARDS.startLiveTimers();
@@ -668,15 +670,35 @@
         })();
       }
 
+      function setFacultySelect(id, value) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const raw = String(value || '').trim();
+        const low = raw.toLowerCase();
+        const alias = {
+          'computers-ai': 'computers',
+          'computers & ai': 'computers',
+          'computers and ai': 'computers',
+          'ai': 'computers',
+          'business': 'commerce',
+          'administration': 'commerce'
+        };
+        const want = alias[low] || low;
+        const match = Array.from(el.options).find(
+          (o) => o.value.toLowerCase() === want || o.textContent.trim().toLowerCase() === low
+        );
+        el.value = match ? match.value : 'computers';
+      }
+
       function syncSettingsForm(user) {
         if (!user) return;
         document.getElementById('student-welcome-heading').textContent = `Welcome back, ${user.name || 'Student'}`;
         document.getElementById('settings-name').value = user.name || '';
         document.getElementById('settings-email').value = user.email || '';
-        document.getElementById('settings-faculty').value = user.faculty || 'computers';
+        setFacultySelect('settings-faculty', user.faculty);
         document.getElementById('settings-department').value = user.department || '';
         document.getElementById('settings-bio').value = user.bio || '';
-        document.getElementById('student-faculty-select').value = user.faculty || 'computers';
+        setFacultySelect('student-faculty-select', user.faculty);
         document.getElementById('student-dept-input').value = user.department || '';
         pendingAvatarUrl = user.avatarUrl || '';
 
@@ -812,26 +834,34 @@
         async function checkChosenCv(file) {
           var label = document.getElementById('ats-score-label');
           var list = document.getElementById('ats-keywords-list');
-          if (label) label.textContent = '(reading…)';
-          if (list) list.textContent = 'Reading ' + file.name + ' against the catalogue…';
-          var cfg = window.HYT_API_CONFIG || {};
-          if (cfg.useServer === false) {
+          if (label) label.textContent = '(reading\u2026)';
+          if (list) list.textContent = 'Reading the text out of ' + file.name + '\u2026';
+          var reader = window.hytCvText;
+          if (!reader) {
             if (label) label.textContent = '(not read)';
-            if (list) list.textContent = file.name + ' was not read. No CV service answered, so nothing was scored. ' +
-              'The file stayed on your device.';
+            if (list) list.textContent = 'This page did not load its CV reader, so ' + file.name + ' was not read.';
             return;
           }
+          // the text is read here, on this machine, and only the text is sent
+          var read = await reader.fromFile(file);
+          if (!read.text) {
+            if (label) label.textContent = '(not read)';
+            if (list) list.textContent = read.reason === 'type'
+              ? file.name + ' is a .' + (read.kind || '') + ' file. The check reads PDF, DOCX and TXT, so export the CV to one of those and try again.'
+              : file.name + ' was read but carried no text, which is what a scan or a photo of a CV looks like. Export a text-based PDF (or a DOCX) and try again.';
+            return;
+          }
+          if (list) list.textContent = 'Scoring ' + read.text.length.toLocaleString() + ' characters against the catalogue\u2026';
           try {
-            var fd = new FormData();
-            fd.append('file', file);
-            var res = await fetch(cvApiBase() + '/cv/analyze', { method: 'POST', body: fd });
-            if (!res.ok) throw new Error('no answer');
-            var data = await res.json().catch(function () { throw new Error('no answer'); });
-            var skills = data.skills || data.keywords || [];
-            var matches = data.matches || data.postings || [];
-            if (label) label.textContent = data.atsScore !== undefined && data.atsScore !== null
-              ? '(' + data.atsScore + (data.atsScoreMax ? ' / ' + data.atsScoreMax : '') + ')'
-              : '(read, not scored)';
+            var data = await reader.score(read.text);
+            var skills = data.skills || data.keywords || (data.cv && data.cv.skills) || [];
+            var matches = data.matches || data.postings || data.topMatches || [];
+            var ats = data.atsScore !== undefined && data.atsScore !== null ? data.atsScore
+              : (data.score !== undefined && data.score !== null ? data.score
+              : (data.cv && data.cv.atsScore !== undefined ? data.cv.atsScore : null));
+            if (label) label.textContent = ats !== null
+              ? 'Checked against the catalogue'
+              : 'Read, but not scored';
             if (list) {
               list.innerHTML = '';
               if (skills.length) {
@@ -849,7 +879,7 @@
               line.style.fontSize = '0.85rem';
               line.textContent = skills.length
                 ? skills.length + ' skills found' + (matches.length ? ', ' + matches.length + ' postings scored against them.' : '.')
-                : 'The service returned no skills for this file.';
+                : 'The CV was read (' + read.text.length.toLocaleString() + ' characters) and the service recognised none of the skills it looks for.';
               list.appendChild(line);
               // the headline figure goes at the top of the card with the sentence that says what
               // it is the average of, so the number is never bare
@@ -857,19 +887,20 @@
               var big = document.getElementById('cv-ats-score-big');
               var basisEl = document.getElementById('cv-ats-basis');
               if (head) head.style.display = 'block';
-              if (big) big.textContent = data.atsScore !== undefined && data.atsScore !== null
-                ? String(data.atsScore) + (data.atsScoreMax ? ' / ' + data.atsScoreMax : '')
+              if (big) big.textContent = ats !== null
+                ? String(ats) + (data.atsScoreMax ? ' / ' + data.atsScoreMax : '')
                 : '';
-              if (basisEl) basisEl.textContent = data.atsScoreBasis || (data.atsScore === null || data.atsScore === undefined
+              if (basisEl) basisEl.textContent = data.atsScoreBasis || (ats === null
                 ? 'No headline figure: the service returned no average for these postings.'
                 : 'Average fit of the postings shown beside it.');
             }
             var kpi = document.getElementById('kpi-ats-score');
-            if (kpi && data.atsScore !== undefined && data.atsScore !== null) kpi.textContent = String(data.atsScore);
+            if (kpi && ats !== null) kpi.textContent = String(ats);
           } catch (err) {
-            if (label) label.textContent = '(not read)';
-            if (list) list.textContent = file.name + ' was not read. No CV service answered, so nothing was scored. ' +
-              'The file stayed on your device.';
+            if (label) label.textContent = '(not scored)';
+            if (list) list.textContent = err && err.kind === 'status'
+              ? file.name + ' was read (' + read.text.length.toLocaleString() + ' characters), but the service answered ' + err.status + ', so nothing was scored.'
+              : file.name + ' was read (' + read.text.length.toLocaleString() + ' characters), but the scoring service did not answer, so nothing was scored. The file stayed on your device.';
           }
         }
 

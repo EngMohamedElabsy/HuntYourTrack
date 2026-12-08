@@ -100,6 +100,43 @@
     save(list);
     return thread;
   }
+  /* An employer opening a thread with a candidate. The thread belongs to the candidate, so
+     it shows in their workspace, and it stays in the employer's panel through the org. */
+  function startWith(p) {
+    var list = all();
+    var now = new Date().toISOString();
+    var email = String(p.email || '').toLowerCase();
+    var existing = null;
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      if (email && String(t.email || '').toLowerCase() === email) { existing = t; break; }
+      if (!email && t.name === p.name && String(t.org || '') === String(p.org || '')) { existing = t; break; }
+    }
+    if (existing) {
+      return reply(existing.id, { from: 'user', name: p.fromName || p.org || 'Employer', text: p.body });
+    }
+    var thread = {
+      id: id('thr'),
+      subject: String(p.subject || '').trim().slice(0, 120) || ('Message to ' + (p.name || 'a candidate')),
+      role: 'student',
+      name: p.name || 'Candidate',
+      email: p.email || '',
+      org: p.org || '',
+      courseTitle: '',
+      createdAt: now,
+      updatedAt: now,
+      readByAdmin: false,
+      readByUser: false,
+      messages: [{
+        id: id('msg'), from: 'user', name: p.fromName || p.org || 'Employer', role: 'employer',
+        text: String(p.body || '').trim(), at: now
+      }]
+    };
+    list.unshift(thread);
+    save(list);
+    return thread;
+  }
+
   function reply(threadId, p) {
     var list = all();
     for (var i = 0; i < list.length; i++) {
@@ -239,7 +276,7 @@
   }
 
   window.HYT_MESSAGES = {
-    KEY: KEY, all: all, mine: mine, create: create, reply: reply, mount: mount,
+    KEY: KEY, all: all, mine: mine, create: create, reply: reply, startWith: startWith, mount: mount,
     unreadFor: unreadFor, unreadForAdmin: unreadForAdmin, markRead: markRead, when: when, roles: ROLES
   };
 })();
