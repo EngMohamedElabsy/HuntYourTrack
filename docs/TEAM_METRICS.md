@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-08 17:40:32 UTC`
+**Generated At:** `2026-12-08 17:46:13 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -23,12 +23,13 @@ Sprint Completion Velocity: [█████████████████
 
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
-- **Assigned Stories:** **10** Issues
-- **Completion Status:** 🟢 **10 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
+- **Assigned Stories:** **11** Issues
+- **Completion Status:** 🟢 **11 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
 - **Engineering Badge:** 🌟 Early Completion Champion (100%)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#439** | 161 guided projects are still called courses on the card, the details page and the home count | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#437** | The course link guard never landed, so a dead link or a mislabelled project ships silently | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#435** | 46 course links answer 404 and 161 rows are guided projects the site calls courses | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#433** | 116 cards open with a Coursera Coach advert instead of the course, and ten rows carry a placeholder | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
