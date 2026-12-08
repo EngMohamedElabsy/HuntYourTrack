@@ -1,0 +1,173 @@
+'use strict';
+/**
+ * Internships, jobs and applications. All of it lives in MySQL.
+ */
+const express = require('express');
+const { queryAll, one } = require('../db/mysql');
+const { asyncHandler, pagination, paged, likeTerm, ApiError } = require('../lib/http');
+const { internshipOut, jobOut } = require('../lib/shapes');
+const { requireAuth } = require('../middleware/auth');
+const mongo = require('../db/mongo');
+
+const router = express.Router();
+
+async function skillsMap(table, column, ids) {
+  if (!ids.length) return new Map();
+  const rows = await queryAll(
+    `SELECT ${column} AS id, skill FROM ${table} WHERE ${column} IN (${ids.map(() => '?').join(',')}) ORDER BY skill`,
+    ids
+  );
+  const map = new Map();
+  for (const row of rows) {
+    if (!map.has(row.id)) map.set(row.id, []);
+    map.get(row.id).push(row.skill);
+  }
+  return map;
+}
+
+router.get('/internships', asyncHandler(async (req, res) => {
+  const { page, limit, offset } = pagination(req.query);
+  const where = ['i.stale = 0'];
+  const params = [];
+  if (req.query.q) {
+    const like = likeTerm(req.query.q);
+    where.push('(i.title LIKE ? OR i.org_name LIKE ? OR i.description LIKE ?)');
+    params.push(like, like, like);
+  }
+  if (req.query.discipline && req.query.discipline !== 'all') { where.push('i.discipline = ?'); params.push(req.query.discipline); }
+  if (req.query.type && req.query.type !== 'all') { where.push('i.type = ?'); params.push(req.query.type); }
+  if (req.query.region && req.query.region !== 'all') { where.push('i.region = ?'); params.push(req.query.region); }
+  if (req.query.faculty && req.query.faculty !== 'all') { where.push('i.faculty_track = ?'); params.push(req.query.faculty); }
+  if (req.query.verified === 'true') where.push('i.verified = 1');
+  const whereSql = where.join(' AND ');
+  const sort = req.query.sort === 'newest' ? 'i.created_at DESC' : 'i.deadline ASC';
+  const countRow = await one(`SELECT COUNT(*) AS total FROM internships i WHERE ${whereSql}`, params);
+  const rows = await queryAll(
+    `SELECT i.*, p.slug AS provider_slug FROM internships i LEFT JOIN providers p ON p.id = i.provider_id
+      WHERE ${whereSql} ORDER BY ${sort} LIMIT ${limit} OFFSET ${offset}`,
+    params
+  );
+  const skills = await skillsMap('internship_skills', 'internship_id', rows.map((r) => r.id));
+  res.json(paged(rows.map((r) => internshipOut(r, skills.get(r.id) || [])), countRow.total, page, limit, 'opportunities'));
+}));
+
+router.get('/internships/:id', asyncHandler(async (req, res) => {
+  const key = req.params.id;
+  const row = /^\d+$/.test(key)
+    ? await one('SELECT i.*, p.slug AS provider_slug FROM internships i LEFT JOIN providers p ON p.id = i.provider_id WHERE i.id = ?', [Number(key)])
+    : await one('SELECT i.*, p.slug AS provider_slug FROM internships i LEFT JOIN providers p ON p.id = i.provider_id WHERE i.external_id = ?', [key]);
+  if (!row) throw new ApiError(404, 'Internship not found.');
+  const skills = await skillsMap('internship_skills', 'internship_id', [row.id]);
+  const similar = await queryAll(
+    'SELECT external_id, title, org_name, deadline, location FROM internships WHERE discipline = ? AND id <> ? ORDER BY deadline ASC LIMIT 5',
+    [row.discipline, row.id]
+  );
+  res.json({ success: true, opportunity: internshipOut(row, skills.get(row.id) || []), similar });
+}));
+
+router.get('/jobs', asyncHandler(async (req, res) => {
+  const { page, limit, offset } = pagination(req.query);
+  const where = ['j.stale = 0'];
+  const params = [];
+  if (req.query.q) {
+    const like = likeTerm(req.query.q);
+    where.push('(j.title LIKE ? OR j.company LIKE ? OR j.description LIKE ?)');
+    params.push(like, like, like);
+  }
+  if (req.query.country && req.query.country !== 'all') { where.push('j.country = ?'); params.push(req.query.country); }
+  if (req.query.company) { where.push('j.company = ?'); params.push(req.query.company); }
+  if (req.query.employmentType && req.query.employmentType !== 'all') { where.push('j.employment_type = ?'); params.push(req.query.employmentType); }
+  if (req.query.remote === 'true') where.push('j.remote = 1');
+  if (req.query.remote === 'false') where.push('j.remote = 0');
+  const whereSql = where.join(' AND ');
+  const sort = req.query.sort === 'title' ? 'j.title ASC' : 'j.posted_date DESC';
+  const countRow = await one(`SELECT COUNT(*) AS total FROM jobs j WHERE ${whereSql}`, params);
+  const rows = await queryAll(
+    `SELECT j.*, p.slug AS provider_slug FROM jobs j LEFT JOIN providers p ON p.id = j.provider_id
+      WHERE ${whereSql} ORDER BY ${sort} LIMIT ${limit} OFFSET ${offset}`,
+    params
+  );
+  const skills = await skillsMap('job_skills', 'job_id', rows.map((r) => r.id));
+  res.json(paged(rows.map((r) => jobOut(r, skills.get(r.id) || [])), countRow.total, page, limit, 'jobs'));
+}));
+
+router.get('/jobs/:id', asyncHandler(async (req, res) => {
+  const key = req.params.id;
+  const row = /^\d+$/.test(key)
+    ? await one('SELECT j.*, p.slug AS provider_slug FROM jobs j LEFT JOIN providers p ON p.id = j.provider_id WHERE j.id = ?', [Number(key)])
+    : await one('SELECT j.*, p.slug AS provider_slug FROM jobs j LEFT JOIN providers p ON p.id = j.provider_id WHERE j.external_id = ?', [key]);
+  if (!row) throw new ApiError(404, 'Job not found.');
+  const skills = await skillsMap('job_skills', 'job_id', [row.id]);
+  res.json({ success: true, job: jobOut(row, skills.get(row.id) || []) });
+}));
+
+async function resolveTarget(targetType, id) {
+  if (targetType === 'course') {
+    const row = /^\d+$/.test(String(id))
+      ? await one('SELECT id FROM courses WHERE id = ?', [Number(id)])
+      : await one('SELECT id FROM courses WHERE external_id = ?', [String(id)]);
+    if (!row) throw new ApiError(404, 'Course not found.');
+    return { column: 'course_id', value: row.id };
+  }
+  if (targetType === 'internship') {
+    const row = /^\d+$/.test(String(id))
+      ? await one('SELECT id FROM internships WHERE id = ?', [Number(id)])
+      : await one('SELECT id FROM internships WHERE external_id = ?', [String(id)]);
+    if (!row) throw new ApiError(404, 'Internship not found.');
+    return { column: 'internship_id', value: row.id };
+  }
+  if (targetType === 'job') {
+    const row = /^\d+$/.test(String(id))
+      ? await one('SELECT id FROM jobs WHERE id = ?', [Number(id)])
+      : await one('SELECT id FROM jobs WHERE external_id = ?', [String(id)]);
+    if (!row) throw new ApiError(404, 'Job not found.');
+    return { column: 'job_id', value: row.id };
+  }
+  throw new ApiError(400, 'targetType must be course, internship or job.');
+}
+
+router.post('/applications', requireAuth, asyncHandler(async (req, res) => {
+  const body = req.body || {};
+  const targetType = String(body.targetType || '').toLowerCase();
+  const target = await resolveTarget(targetType, body.id || body.targetId || body.courseId || body.internshipId || body.jobId);
+  const result = await queryAll(
+    `INSERT INTO applications (user_id, target_type, ${target.column}, status, cover_note)
+     VALUES (?, ?, ?, 'submitted', ?)`,
+    [req.user.id, targetType, target.value, body.coverNote || null]
+  );
+  await mongo.logEvent('application.create', { actorId: req.user.id, targetType, targetId: target.value, applicationId: result.insertId });
+  res.status(201).json({
+    success: true,
+    application: { id: result.insertId, targetType, targetId: body.id || null, status: 'submitted' },
+  });
+}));
+
+router.get('/applications', requireAuth, asyncHandler(async (req, res) => {
+  const rows = await queryAll(
+    `SELECT a.*, c.external_id AS course_external, c.title AS course_title,
+            i.external_id AS internship_external, i.title AS internship_title,
+            j.external_id AS job_external, j.title AS job_title
+       FROM applications a
+       LEFT JOIN courses c ON c.id = a.course_id
+       LEFT JOIN internships i ON i.id = a.internship_id
+       LEFT JOIN jobs j ON j.id = a.job_id
+      WHERE a.user_id = ?
+      ORDER BY a.submitted_at DESC`,
+    [req.user.id]
+  );
+  res.json({ success: true, count: rows.length, applications: rows });
+}));
+
+router.patch('/applications/:id/status', requireAuth, asyncHandler(async (req, res) => {
+  const status = String((req.body || {}).status || '');
+  const allowed = ['draft', 'submitted', 'in_review', 'accepted', 'rejected', 'withdrawn'];
+  if (!allowed.includes(status)) throw new ApiError(400, `status must be one of ${allowed.join(', ')}`);
+  const row = await one('SELECT * FROM applications WHERE id = ?', [Number(req.params.id)]);
+  if (!row) throw new ApiError(404, 'Application not found.');
+  if (req.user.role !== 'admin' && row.user_id !== req.user.id) throw new ApiError(403, 'Not your application.');
+  await queryAll('UPDATE applications SET status = ? WHERE id = ?', [status, row.id]);
+  await mongo.logEvent('application.status', { actorId: req.user.id, applicationId: row.id, status });
+  res.json({ success: true, id: row.id, status });
+}));
+
+module.exports = router;

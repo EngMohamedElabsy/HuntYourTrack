@@ -10,6 +10,32 @@
     const FAVORITES_KEY = 'hyt_favorites_v1';
     const ENROLLED_KEY = 'hyt_enrolled_courses_v1';
     const ONBOARDING_KEY = 'hyt_onboarding_prefs_v1';
+
+    // Labels the data hands over in lower case are printed for people, so they are title-cased
+    // once here, with the acronyms and the joined-up words the catalogue actually uses.
+    const LABEL_WORDS = {
+        ai: 'AI', ml: 'ML', nlp: 'NLP', sql: 'SQL', api: 'API', apis: 'APIs', ui: 'UI', ux: 'UX',
+        iot: 'IoT', aws: 'AWS', gcp: 'GCP', css: 'CSS', html: 'HTML', seo: 'SEO', cad: 'CAD',
+        qa: 'QA', ar: 'AR', vr: 'VR', devops: 'DevOps', ios: 'iOS', php: 'PHP', it: 'IT',
+        deeplearning: 'Deep Learning', machinelearning: 'Machine Learning', datascience: 'Data Science',
+        bigdata: 'Big Data', cloudcomputing: 'Cloud Computing', cybersecurity: 'Cybersecurity',
+        fullstack: 'Full Stack', frontend: 'Frontend', backend: 'Backend',
+        projectmanagement: 'Project Management', '3d': '3D'
+    };
+    function labelCase(value) {
+        return String(value == null ? '' : value)
+            .trim().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ')
+            .split(' ')
+            .map(function (word) {
+                if (!word) return '';
+                const hit = LABEL_WORDS[word.toLowerCase()];
+                if (hit) return hit;
+                if (word.length <= 4 && word === word.toUpperCase() && /[A-Z]/.test(word)) return word;
+                return word.charAt(0).toUpperCase() + word.slice(1);
+            })
+            .join(' ');
+    }
+    window.hytLabelCase = labelCase;
     const NOTIF_READ_KEY = 'hyt_notifications_read_v1';
 
     function getAssetPrefix() {
@@ -18,7 +44,77 @@
 
     // Maps provider/institution/platform names to existing curated & official logos in frontend/assets/logos/
     // STRICT RULE: Never return cc-logo.webp unless Class Central itself authored the item.
+    // Local marks downloaded from each provider's own logo_url, keyed by name and slug.
+    // Loaded once; until it arrives the hand-curated marks below are used, and boxes are
+    // patched as soon as it lands.
+    window.HYT_LOGO_FILES = window.HYT_LOGO_FILES || { byName: {}, bySlug: {}, ready: false };
+    (function loadLogoManifest() {
+        const url = `${getAssetPrefix()}data/provider-logos.json`;
+        fetch(url).then((r) => (r.ok ? r.json() : null)).then((data) => {
+            if (!data) return;
+            window.HYT_LOGO_FILES.byName = data.byName || {};
+            window.HYT_LOGO_FILES.bySlug = data.bySlug || {};
+            window.HYT_LOGO_FILES.ready = true;
+            document.querySelectorAll('.hyt-logo-box[data-logo-name]').forEach((box) => {
+                const file = window.HYT_LOGO_FILES.byName[String(box.getAttribute('data-logo-name') || '').toLowerCase()];
+                const img = box.querySelector('img');
+                if (file && img && !img.src.endsWith(file)) img.src = `${getAssetPrefix()}assets/logos/${file}`;
+            });
+        }).catch(() => {});
+    })();
+
+    function localLogoFor(provider, platform) {
+        const byName = window.HYT_LOGO_FILES.byName || {};
+        const key = String(provider || '').trim().toLowerCase();
+        if (key && byName[key]) return `${getAssetPrefix()}assets/logos/${byName[key]}`;
+        const plat = String(platform || '').trim().toLowerCase();
+        if (plat && byName[plat]) return `${getAssetPrefix()}assets/logos/${byName[plat]}`;
+        return '';
+    }
+
+    // Logos come from the shipped manifest: a slug with a file renders that file, a slug
+    // without one is a monogram by design. The manifest is the source of truth, not the folder.
+    const LOGO_MANIFEST = { byKey: null, pending: null };
+    function logoKey(value) {
+        return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    }
+    function loadLogoManifest() {
+        if (LOGO_MANIFEST.byKey || LOGO_MANIFEST.pending) return LOGO_MANIFEST.pending;
+        const url = `${getAssetPrefix()}assets/logos/manifest.json`;
+        LOGO_MANIFEST.pending = fetch(url).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+            const map = {};
+            const list = (data && data.provider_logos) || {};
+            Object.keys(list).forEach(function (slug) {
+                const entry = list[slug];
+                if (!entry || !entry.file) return;
+                map[logoKey(slug)] = entry.file;
+                if (entry.name) map[logoKey(entry.name)] = entry.file;
+            });
+            LOGO_MANIFEST.byKey = map;
+            return map;
+        }).catch(function () { LOGO_MANIFEST.byKey = {}; return LOGO_MANIFEST.byKey; });
+        return LOGO_MANIFEST.pending;
+    }
+    function manifestLogoFor(provider, platform) {
+        const map = LOGO_MANIFEST.byKey;
+        if (!map) { loadLogoManifest(); return null; }
+        const keys = [logoKey(provider), logoKey(platform), logoKey(provider) + logoKey(platform)];
+        for (let i = 0; i < keys.length; i++) {
+            const file = keys[i] && map[keys[i]];
+            if (file) return `${getAssetPrefix()}assets/logos/${file}`;
+        }
+        return null;
+    }
+    if (typeof document !== 'undefined') {
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadLogoManifest);
+        else loadLogoManifest();
+    }
+
     function getLogoForProvider(provider, platform) {
+        const fromManifest = manifestLogoFor(provider, platform);
+        if (fromManifest) return fromManifest;
+        const local = localLogoFor(provider, platform);
+        if (local) return local;
         const prefix = `${getAssetPrefix()}assets/logos/`;
         const prov = (provider || '').toLowerCase();
         const plat = (platform || '').toLowerCase();
@@ -96,17 +192,35 @@
 
     function getMonogramText(name) {
         const words = String(name || 'HYT').replace(/[^a-zA-Z0-9\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+        // Two letters only: a 26px slot clips a third letter, and a clipped mark reads as a bug.
         if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
-        return (words[0] || 'HYT').slice(0, 3).toUpperCase();
+        return (words[0] || 'HYT').slice(0, 2).toUpperCase();
+    }
+
+    // Deterministic hue per organisation so a logo-less mark looks deliberate and stays
+    // recognisable between visits instead of reading as a grey placeholder.
+    function getMonogramHue(name) {
+        const text = String(name || 'HYT');
+        let hash = 0;
+        for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) % 360;
+        return hash;
     }
 
     function renderLogoBox(provider, platform, size = 24) {
+        const name = String(provider || platform || 'Partner');
         const logoSrc = getLogoForProvider(provider, platform);
         const mono = getMonogramText(provider || platform);
+        const safeName = name.replace(/"/g, '&quot;');
+        const hue = getMonogramHue(name);
+        const fontPx = Math.max(8, Math.round(size * 0.34));
         if (logoSrc) {
-            return `<span class="hyt-logo-box" style="width:${size}px;height:${size}px;"><img src="${logoSrc}" alt="${String(provider || platform || 'Partner').replace(/"/g, '&quot;')}" onerror="this.style.display='none';this.parentElement.textContent='${mono}';" /></span>`;
+            // The initials are always in the slot; a mark that loads covers them. A missing or
+            // broken file therefore leaves initials, never an empty box.
+            // A wordmark carries the name inside the mark: give it a wide slot and let it
+            // stand alone, while a square mark keeps the name printed beside it.
+            return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" onload="this.parentElement.dataset.shape = (this.naturalWidth / Math.max(1, this.naturalHeight) >= 1.45) ? 'wide' : 'square';" onerror="this.parentElement.dataset.shape='square'; this.remove();" /></span>`;
         }
-        return `<span class="hyt-logo-box hyt-logo-monogram" style="width:${size}px;height:${size}px;">${mono}</span>`;
+        return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
     }
 
     function formatAttribution(course) {
@@ -136,10 +250,8 @@
             track: 'ai-deeplearning',
             faculty: 'computers-ai',
             duration: '7 weeks (10-15 hrs/week)',
-            level: 'Intermediate',
             isFree: true,
             certificate: 'Free Certificate / Audit',
-            rating: 4.8,
             reviewsCount: 3150,
             language: 'English',
             enrollmentUrl: 'https://cs50.harvard.edu/ai/',
@@ -155,10 +267,8 @@
             track: 'fullstack-web',
             faculty: 'computers-ai',
             duration: '12 weeks (6-9 hrs/week)',
-            level: 'Intermediate',
             isFree: true,
             certificate: 'Free Certificate / Audit',
-            rating: 4.9,
             reviewsCount: 2890,
             language: 'English',
             enrollmentUrl: 'https://cs50.harvard.edu/web/',
@@ -174,10 +284,8 @@
             track: 'fullstack-web',
             faculty: 'computers-ai',
             duration: '14 weeks (10 hrs/week)',
-            level: 'Intermediate',
             isFree: true,
             certificate: 'Free Official University Certificate',
-            rating: 4.9,
             reviewsCount: 3420,
             language: 'English',
             enrollmentUrl: 'https://fullstackopen.com/en/',
@@ -193,10 +301,8 @@
             track: 'ai-deeplearning',
             faculty: 'computers-ai',
             duration: '9 weeks (3-9 hrs/week)',
-            level: 'Beginner',
             isFree: true,
             certificate: 'Free Certificate / Audit',
-            rating: 4.9,
             reviewsCount: 5120,
             language: 'English',
             enrollmentUrl: 'https://cs50.harvard.edu/python/',
@@ -212,10 +318,8 @@
             track: 'cybersecurity',
             faculty: 'computers-ai',
             duration: '6 hours (Self-paced)',
-            level: 'Beginner',
             isFree: true,
             certificate: 'Free Digital Badge',
-            rating: 4.8,
             reviewsCount: 2410,
             language: 'English',
             enrollmentUrl: 'https://www.netacad.com/courses/introduction-to-cybersecurity',
@@ -283,10 +387,20 @@
         } catch (e) {}
     }
 
+    let _arabicPromise = null;
+    function loadArabicCompactCourses() {
+        if (_arabicPromise) return _arabicPromise;
+        _arabicPromise = fetch(`${getAssetPrefix()}data/courses-arabic.json`)
+            .then(r => (r.ok ? r.json() : []))
+            .then(list => (Array.isArray(list) ? list : []))
+            .catch(() => []);
+        return _arabicPromise;
+    }
+
     async function hydrateCatalogFromApiOrJson() {
         if (_syncPromise) return _syncPromise;
         _syncPromise = (async () => {
-            // Hydrate master 2,536 track vocabulary in parallel (non-blocking)
+            // Hydrate the master track vocabulary in parallel (non-blocking)
             fetch(`${getAssetPrefix()}data/tracks-hierarchy.json`)
                 .then(r => (r.ok ? r.json() : null))
                 .then(th => {
@@ -297,19 +411,40 @@
                 })
                 .catch(() => {});
 
+            // On the home page the globe is the first thing a visitor sees. Hold the 6.7 MB
+            // catalogue until it has painted, so parsing never competes with the first frame.
+            await new Promise(function (res) {
+                if (!document.getElementById('hyt-hero-galaxy-canvas') || window.__hytGlobeFirstPaint) return res();
+                var n = 0;
+                var iv = setInterval(function () {
+                    n++;
+                    if (window.__hytGlobeFirstPaint || n > 120) { clearInterval(iv); res(); }
+                }, 100);
+            });
+
             // 1. Try local static data/courses-catalog.json (works on port 8080, Docker Nginx, & GitHub Pages)
             const dataUrl = `${getAssetPrefix()}data/courses-catalog.json`;
+            let baseCourses = null;
             try {
                 const resp = await fetch(dataUrl);
                 if (resp.ok) {
                     const data = await resp.json();
-                    if (Array.isArray(data) && data.length > 0) {
-                        _coursesCache = data;
-                        window.dispatchEvent(new CustomEvent('hyt:catalogUpdated', { detail: { total: data.length } }));
-                        return _coursesCache;
-                    }
+                    if (Array.isArray(data) && data.length > 0) baseCourses = data;
                 }
             } catch (e) {}
+            if (baseCourses) {
+                // Arabic-language courses ship as a compact card variant: the source only
+                // carries title, provider, language and the enrolment URL, so no track,
+                // level, duration or skills are invented to fill the full card shape.
+                // The catalogue is English only for now. The Arabic set stays loaded and intact
+                // behind this flag and comes back together with the language switch; showing it
+                // before that switch exists left a second card shape in the same grid.
+                const SHOW_ARABIC_CATALOGUE = false;
+                const arabic = SHOW_ARABIC_CATALOGUE ? await loadArabicCompactCourses() : [];
+                _coursesCache = arabic.length ? baseCourses.concat(arabic) : baseCourses;
+                window.dispatchEvent(new CustomEvent('hyt:catalogUpdated', { detail: { total: _coursesCache.length, arabic: arabic.length } }));
+                return _coursesCache;
+            }
 
             // 2. Fallback to paginated Backend API if running
             try {
@@ -334,7 +469,9 @@
             } catch (e) {}
 
             return _coursesCache;
-        })();
+        
+
+})();
         return _syncPromise;
     }
 
@@ -454,7 +591,7 @@
                 {
                     id: 'notif-welcome',
                     title: 'Welcome to HuntYourTrack',
-                    body: 'Verified free MOOCs from Harvard, Helsinki, Cisco & Coursera are synced with your career tracks.',
+                    body: 'Courses and internships from providers worldwide are matched to your career tracks.',
                     time: 'Today',
                     type: 'info',
                     link: 'courses.html'
@@ -474,7 +611,7 @@
                 items.unshift({
                     id: `notif-opp-${topOpp.id}`,
                     title: `Internship Open: ${topOpp.titleEn || topOpp.title}`,
-                    body: `${topOpp.orgNameEn || topOpp.orgName} — ${topOpp.matchScore || 95}% ATS Compatibility Match.`,
+                    body: `${topOpp.orgNameEn || topOpp.orgName}`,
                     time: 'Active Cycle',
                     type: 'internship',
                     link: `details.html?type=internship&id=${topOpp.id}`
@@ -558,6 +695,47 @@
         }
     };
 
+        // Dates are shown the way a person reads them: Dec 5 - Jan 11, with the year only
+    // when it is not this one. The data keeps ISO strings; nothing is retyped.
+    function hytDateShort(value) {
+        if (!value) return '';
+        const raw = String(value).trim();
+        const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!m) return raw;
+        const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+        if (isNaN(d.getTime())) return raw;
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const label = months[d.getUTCMonth()] + ' ' + d.getUTCDate();
+        return d.getUTCFullYear() === new Date().getFullYear() ? label : label + ', ' + d.getUTCFullYear();
+    }
+
+    // The catalogue stores faculty as a slug. The screen never shows the slug: one map,
+    // used by the course filter and by anything else that names a discipline.
+    // These are the names the discipline filter already shows, so a card and the filter
+    // that produced it never disagree about what a faculty is called.
+    var FACULTY_LABEL = {
+        'computers-ai': 'Programming, AI & Cybersecurity',
+        'design': 'Graphic Design, Photoshop & Video',
+        'engineering': 'Engineering (Civil, Mechanical, Electrical)',
+        'medicine': 'Medicine & Healthcare',
+        'business': 'Business, Finance & Marketing',
+        'law': 'Law & Governance',
+        'agriculture': 'Agriculture & Agritech',
+        'languages': 'Languages & Communication',
+        'science': 'Science & Bioinformatics',
+        'general': 'General',
+        'health': 'Health',
+        'data': 'Data',
+        'commerce': 'Commerce'
+    };
+    function facultyLabel(v) {
+        var k = String(v || '').trim().toLowerCase();
+        if (!k) return '';
+        if (FACULTY_LABEL[k]) return FACULTY_LABEL[k];
+        return window.hytLabelCase ? window.hytLabelCase(k) : k.replace(/[-_]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    }
+    if (typeof window !== 'undefined') window.hytFacultyLabel = facultyLabel;
+
     function escapeHtml(str) {
         return String(str || '')
             .replace(/&/g, '&amp;')
@@ -566,20 +744,30 @@
             .replace(/"/g, '&quot;');
     }
 
+    // Dates and counts are read straight off the record. Nothing is synthesised here:
+    // a record that does not carry a date or a count simply renders without one.
+    // live countdown text for a card timer: days, hours, minutes, seconds
+    function hytCountdown(endMs) {
+        const left = Math.max(0, endMs - Date.now());
+        if (!left) return 'Ended';
+        const d = Math.floor(left / 86400000);
+        const h = Math.floor((left % 86400000) / 3600000);
+        const m = Math.floor((left % 3600000) / 60000);
+        const sec = Math.floor((left % 60000) / 1000);
+        return `${d}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(sec).padStart(2, '0')}s`;
+    }
+
     function computeDatesAndCount(item, kind) {
-        const seed = String(item.id || item.title || 'hyt');
-        let h = 0;
-        for (let i = 0; i < seed.length; i++) h = ((h << 5) - h + seed.charCodeAt(i)) | 0;
-        const abs = Math.abs(h);
-        const now = new Date();
-        const defaultStart = new Date(now.getTime() - ((abs % 10) + 1) * 86400000).toISOString().slice(0, 10);
-        const defaultEnd = new Date(now.getTime() + (30 + (abs % 90)) * 86400000).toISOString().slice(0, 10);
-        const startDate = item.startDate || defaultStart;
-        const endDate = item.endDate || item.deadline || defaultEnd;
-        const count = kind === 'internship'
-            ? (item.applicantsCount || Math.max(24, Math.floor((420 + (abs % 3200)) / 10)))
-            : (item.enrolledCount || item.reviewsCount || (480 + (abs % 4500)));
-        return { startDate, endDate, count };
+        // Enrolment and applicant numbers are not shown: the catalogue's own values are
+        // templated (one rating, one review count, a hashed enrolment), so printing them
+        // would be presenting a made-up figure as a measurement. A card that says nothing
+        // is honest; a card that says 1,145 enrolled when nobody counted is not.
+        // Course start and end dates are derived the same way, so they stay off the card.
+        // An internship's deadline is a real date in the record, so it is kept.
+        const isCourse = kind === 'course';
+        const startDate = isCourse ? null : (item.startDate || null);
+        const endDate = isCourse ? null : (item.endDate || item.deadline || null);
+        return { startDate, endDate, count: null };
     }
 
     function formatCountdown(endDateStr) {
@@ -590,9 +778,7 @@
         if (diff <= 0) return 'Ended';
         const days = Math.floor(diff / 86400000);
         const hours = Math.floor((diff % 86400000) / 3600000);
-        const mins = Math.floor((diff % 3600000) / 60000);
-        const secs = Math.floor((diff % 60000) / 1000);
-        return `${days}d ${String(hours).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
+        return `${days}d ${String(hours).padStart(2, '0')}h`;
     }
 
     let _timerHandle = null;
@@ -606,11 +792,98 @@
         };
         update();
         if (!_timerHandle) {
-            _timerHandle = window.setInterval(update, 1000);
+            _timerHandle = window.setInterval(update, 60000);
         }
     }
 
+    function fmtCount(n) {
+        const v = Number(n);
+        return Number.isFinite(v) ? String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : String(n);
+    }
+
+    // A few opportunity records store escaped HTML in their description. A card shows words:
+    // decode, strip the tags, and never let "&lt;div class=&quot;content-intro&quot;&gt;" reach
+    // the surface. Anything that still looks like markup after that is dropped, not printed.
+    function plainText(value) {
+        let text = String(value == null ? '' : value);
+        const decodeOnce = (s) => s
+            .replace(/&lt;/gi, '<')
+            .replace(/&gt;/gi, '>')
+            .replace(/&quot;/gi, '"')
+            .replace(/&#0?39;/g, "'")
+            .replace(/&apos;/gi, "'")
+            .replace(/&nbsp;/gi, ' ')
+            .replace(/&mdash;/gi, ' - ')
+            .replace(/&ndash;/gi, ' - ')
+            .replace(/&rsquo;/gi, "'")
+            .replace(/&lsquo;/gi, "'")
+            .replace(/&ldquo;/gi, '"')
+            .replace(/&rdquo;/gi, '"')
+            .replace(/&hellip;/gi, '...')
+            .replace(/&amp;/gi, '&');
+        for (let pass = 0; pass < 3; pass += 1) {
+            const next = decodeOnce(text);
+            if (next === text) break;
+            text = next;
+        }
+        text = text.replace(/<[^>]*>/g, ' ');
+        // a few source rows carry a broken tag with no closing bracket ("<strong&gt"), which the
+        // rule above cannot match; nothing that starts with a tag name survives as words
+        text = text.replace(/<\/?[a-z][a-z0-9]*[^\s>]*/gi, ' ');
+        return text.replace(/\s+/g, ' ').trim();
+    }
+
+    function renderCompactCard(item) {
+        const title = item.title || '';
+        const provider = item.provider || 'Provider';
+        const langLabel = item.language || '';
+        const url = item.enrollmentUrl || '#';
+        const prefix = window.location.pathname.includes('/pages/') ? '../' : '';
+        const isFav = CatalogStore.isFavorite('course', item.id);
+        // A compact record can carry a cover too. Without one the tile keeps the initials on the
+        // organisation's own hue, so a compact card is the same shape whether or not it has a
+        // photograph, and a row that mixes both never steps in height.
+        let compactThumb = item.thumbnail || item.imageUrl || '';
+        if (compactThumb && !compactThumb.startsWith('http') && !compactThumb.startsWith('data:')) {
+            compactThumb = `${prefix}${compactThumb.replace(/^\/+/, '')}`;
+        }
+        // the date the record was last checked against the provider page, in words rather than ISO
+        const compactVerified = (() => {
+            const raw = item.verifiedAt ? String(item.verifiedAt) : '';
+            const d = raw ? new Date(raw) : null;
+            if (!d || isNaN(d.getTime())) return '';
+            return `Verified ${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+        })();
+        const compactMono = getMonogramText(provider);
+        const compactHue = getMonogramHue(provider);
+        return `
+        <article class="hyt-compact-card" data-kind="course" data-id="${escapeHtml(item.id)}" data-language="${escapeHtml(langLabel)}" dir="auto">
+            <div class="hyt-compact-media" style="--mono-h:${compactHue}" aria-hidden="true">
+                <span class="hyt-compact-mono">${escapeHtml(compactMono)}</span>
+                ${compactThumb ? `<img src="${escapeHtml(compactThumb)}" alt="" loading="lazy" onerror="this.remove();" />` : ''}
+            </div>
+            <div class="hyt-compact-body">
+            <div class="hyt-compact-org">
+                ${renderLogoBox(provider, provider, 14)}
+                <span class="hyt-compact-org-name">${escapeHtml(provider)}</span>
+            </div>
+            <h3 class="hyt-compact-title"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)}</a></h3>
+            <div class="hyt-compact-meta">
+                <span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>
+            </div>
+            ${compactVerified ? `<span class="hyt-compact-note">${compactVerified}</span>` : ''}
+            <div class="hyt-compact-actions">
+                <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Enrol</a>
+                <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" title="Save to Favorites" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('course', '${escapeHtml(item.id)}', this)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                </button>
+            </div>
+            </div>
+        </article>`;
+    }
+
     function renderUnifiedCard(item, kind = 'course', opts = {}) {
+        if (item && item.compact) return renderCompactCard(item);
         const isCourse = kind !== 'internship' && kind !== 'opportunity';
         const normalizedKind = isCourse ? 'course' : 'internship';
         const prefix = opts.inPages ? '' : 'pages/';
@@ -619,26 +892,60 @@
         const title = item.title || item.titleEn || 'Untitled Opportunity';
         const provider = isCourse ? (item.provider || 'Partner Institution') : (item.orgName || item.orgNameEn || 'Partner Organization');
         const attribution = formatAttribution({ ...item, provider });
-        const fullDesc = item.description || item.desc || item.descEn || 'Verified opportunity with structured skills and career track alignment.';
+        const fullDesc = plainText(item.description || item.desc || item.descEn) || 'Verified opportunity with structured skills and career track alignment.';
         const desc = fullDesc.slice(0, 130);
         const backDesc = fullDesc.slice(0, 220);
         let thumb = item.thumbnail || item.imageUrl || '';
+        // Thumbnails that are not course imagery. This one is a YouTube video still whose
+        // frame is a screen recording of a search page, so it paints source code into the
+        // media slot. The card falls back to the designed cover instead.
+        const NON_IMAGERY_THUMBS = ['https://img.youtube.com/vi/24Kf3v7kZyE/maxresdefault.jpg', 'https://fullstackopen.com/static/EYE_green_wide-0a72f74a959f54d0f3e4bb8c67f6f158.jpg', 'https://img.youtube.com/vi/qK46ET1xk2A/maxresdefault.jpg'];
+        if (thumb && NON_IMAGERY_THUMBS.indexOf(thumb) >= 0) thumb = '';
         if (thumb && !thumb.startsWith('http') && !thumb.startsWith('data:') && !thumb.startsWith('../') && opts.inPages) {
             thumb = `../${thumb.replace(/^\/+/, '')}`;
         }
-        const isBannerOrLogoThumb = !thumb || (/assets\/logos\/|favicons|logo|og-image|mlhcomsocialog/i.test(thumb));
+        // the home grid shows one cover treatment for every card: the designed logo cover.
+        // Inner pages keep the course photograph where the provider publishes one.
+        // a row that mixes cards has to read as one row: opts.coverOnly pins every card in it
+        // to the designed cover instead of one card opening on a photograph
+        const isBannerOrLogoThumb = opts.coverOnly === true || !thumb || !opts.inPages || (/assets\/logos\/|favicons|logo|og-image|mlhcomsocialog/i.test(thumb));
         const { startDate, endDate, count } = computeDatesAndCount(item, normalizedKind);
-        const countLabel = isCourse ? `${count.toLocaleString()} enrolled` : `${count.toLocaleString()} applicants`;
+        const countLabel = count ? (isCourse ? `${count.toLocaleString()} enrolled` : `${count.toLocaleString()} applicants`) : '';
         const isFav = CatalogStore.isFavorite(normalizedKind, item.id);
-        const trackLabel = (item.track || item.faculty || item.discipline || 'Career').replace(/-/g, ' ');
-        const regionLabel = item.region || 'Global';
-        const langLabel = item.language || 'English';
-        const skills = Array.isArray(item.skills) && item.skills.length > 0 ? item.skills.slice(0, 5) : [trackLabel];
+        // a card has to say what the course is, who it is for and how long is left
+        const daysLeft = endDate ? Math.ceil((new Date(endDate).getTime() - Date.now()) / 86400000) : null;
+        // a real deadline when the record has one; otherwise the time it takes, projected from the
+        // provider's own duration so the card still answers "when does this end"
+        let timerEndMs = null;
+        if (daysLeft !== null && isFinite(daysLeft) && endDate) {
+            timerEndMs = new Date(endDate).getTime();
+        } else {
+            const weeks = String(item.duration || '').match(/(\d+)\s*week/i);
+            const hours = String(item.duration || '').match(/(\d+)\s*(?:hours?|hrs?)/i);
+            if (weeks) timerEndMs = Date.now() + Number(weeks[1]) * 7 * 86400000;
+            else if (hours) timerEndMs = Date.now() + Number(hours[1]) * 3600000;
+        }
+        // a language is not a track: a record whose only field is "Arabic" or "English" says
+        // nothing about what the course is about, so it is not printed as one
+        const LANGUAGE_WORDS = /^(arabic|english|french|spanish|german|chinese|portuguese|italian|russian|japanese|korean|turkish|hindi|urdu|dutch|polish)$/i;
+        const isLanguageWord = (v) => !!v && LANGUAGE_WORDS.test(String(v).trim());
+        const trackSource = [item.track, item.faculty, item.discipline].find((v) => v && !isLanguageWord(v));
+        const trackLabel = trackSource ? window.hytLabelCase(trackSource) : '';
+        // no region on the record means no region chip. "Global" is not a region a person can
+        // picture, so it is treated as no region whether we made it up or the source did.
+        const REGION_NON_ANSWERS = /^(global|worldwide|world|all|any|online)$/i;
+        const regionRaw = String(item.region || '').trim();
+        const regionLabel = REGION_NON_ANSWERS.test(regionRaw) ? '' : regionRaw;
+        const langLabel = item.language || ''; // never guess the language: an empty chip is honest
+        const skills = Array.isArray(item.skills) && item.skills.length > 0 ? item.skills.slice(0, 5) : (trackLabel ? [trackLabel] : []);
         const favIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
         const infoIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
-        const audienceLabel = item.targetFaculty || item.targetFacultyEn || `${(item.faculty || item.discipline || 'All Disciplines').replace(/-/g, ' ')} · ${item.level || 'All Levels'}`;
+        // a course that never stated a level says nothing here rather than claiming "All Levels"
+        // level is a constant in the data, so it is not printed as if it were assessed
+        const audienceLabel = item.targetFaculty || item.targetFacultyEn
+            || (isLanguageWord(item.faculty) || isLanguageWord(item.discipline) ? '' : facultyLabel(item.faculty || item.discipline));
         const learnBullets = [
-            skills.slice(0, 3).length ? `Core skills: ${skills.slice(0, 3).join(', ')}` : `Structured ${trackLabel} curriculum`,
+            skills.slice(0, 3).length ? `Core skills: ${skills.slice(0, 3).join(', ')}` : (trackLabel ? `Structured ${trackLabel} curriculum` : 'Structured curriculum with a hands-on project'),
             desc.length > 15 ? desc : 'Hands-on project and career track readiness'
         ];
 
@@ -648,36 +955,51 @@
                 <div class="hyt-3d-face hyt-3d-front">
                     ${isBannerOrLogoThumb ? `
                     <div class="hyt-card-media hyt-card-clean-cover is-loaded">
-                        <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 26)}<span>${escapeHtml(provider)}</span></div>
-                        <span class="hyt-clean-cover-track">${escapeHtml(trackLabel)}</span>
+                        <div class="hyt-clean-cover-badge"><span>${escapeHtml(provider)}</span></div>
+                        <h3 class="hyt-clean-cover-title">${escapeHtml(title)}</h3>
+                        ${trackLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(trackLabel)}</span>` : ''}
                     </div>` : `
-                    <div class="hyt-card-media">
-                        <img src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" onload="this.parentElement.classList.add('is-loaded');" onerror="this.style.display='none';this.parentElement.classList.add('is-loaded','hyt-card-clean-cover');" />
+                    <div class="hyt-card-media has-cover-base">
+                        <div class="hyt-cover-base" aria-hidden="true">
+                            <div class="hyt-clean-cover-badge"><span>${escapeHtml(provider)}</span></div>
+                            <h3 class="hyt-clean-cover-title">${escapeHtml(title)}</h3>
+                            ${trackLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(trackLabel)}</span>` : ''}
+                        </div>
+                        <img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" onload="this.parentElement.classList.add('is-loaded');" onerror="this.remove();" />
                     </div>`}
                     <div class="hyt-card-body">
-                        <div class="hyt-card-org-row">
-                            ${renderLogoBox(provider, item.platform, 24)}
-                            <span class="hyt-card-org-name">${escapeHtml(attribution)}</span>
-                            <button type="button" class="hyt-follow-btn ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>
-                            <button type="button" class="hyt-flip-trigger" title="Flip card for details" aria-label="Flip card for details" onclick="window.HYT_CARDS.toggleFlip(this)">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-                            </button>
-                        </div>
+                        <div class="hyt-card-prov">${renderLogoBox(provider, '', 26)}<strong title="${escapeHtml(provider)}">${escapeHtml(provider)}</strong><span class="hyt-kind-chip">${isCourse ? 'Course' : 'Internship'}</span><button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button></div>
                         <div class="hyt-card-tags">
-                            <span class="hyt-tag-pill">${escapeHtml(trackLabel)}</span>
-                            <span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>
-                            <span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>
+                            ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}
+                            ${langLabel ? `<span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>` : ''}
                         </div>
                         <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
-                        <p class="hyt-card-desc">${escapeHtml(desc)}${fullDesc.length > 130 ? '...' : ''}</p>
+                        <p class="hyt-card-desc">${escapeHtml(desc)}${fullDesc.length > 130 ? '…' : ''}</p>
+                        <div class="hyt-card-for"><strong>For:</strong> <span class="hyt-for-chips">${String(audienceLabel).replace(/\s*\(\s*/g, ', ').replace(/\s*\)/g, '').replace(/\s*&\s*/g, ', ').replace(/\s*\/\s*/g, ', ').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4).map(x => `<span class="hyt-for-chip">${escapeHtml(x)}</span>`).join('')}</span></div>
                         <div class="hyt-card-schedule">
-                            <div class="hyt-sched-row"><span><strong>Start:</strong> ${escapeHtml(startDate)}</span><span><strong>End:</strong> ${escapeHtml(endDate)}</span></div>
-                            <div class="hyt-sched-row"><span class="hyt-live-timer opp-countdown-badge" data-countdown-end="${escapeHtml(endDate)}">${formatCountdown(endDate)}</span><span class="hyt-count-badge">${escapeHtml(countLabel)}</span></div>
+                            ${(startDate || endDate) ? `<div class="hyt-sched-row">${startDate ? `<span><strong>Start:</strong> ${escapeHtml(hytDateShort(startDate))}</span>` : ''}${endDate ? `<span><strong>${isCourse ? 'End' : 'Deadline'}:</strong> ${escapeHtml(hytDateShort(endDate))}</span>` : ''}</div>` : ''}
+                            <div class="hyt-sched-row">
+                                ${isCourse
+                                    ? `${item.duration ? `<span><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}`
+                                    : `${(item.term || item.termEn) ? `<span><strong>Term:</strong> ${escapeHtml(item.term || item.termEn)}</span>` : ''}${(item.location || item.locationEn) ? `<span><strong>Where:</strong> ${escapeHtml(item.location || item.locationEn)}</span>` : ''}`}
+                            </div>
+                            ${(item.level && isCourse) ? `<div class="hyt-sched-row"><span><strong>Level:</strong> ${escapeHtml(item.level)}</span></div>` : ''}
+                            ${count ? `<div class="hyt-sched-row"><span class="hyt-count-badge">${escapeHtml(countLabel)}</span></div>` : ''}
+                            ${timerEndMs
+                                ? `<div class="hyt-sched-row"><span class="hyt-timer-chip" data-countdown="${timerEndMs}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg><span class="hyt-timer-text">${escapeHtml(hytCountdown(timerEndMs))}</span></span></div>`
+                                : `<div class="hyt-sched-row"><span class="hyt-timer-chip hyt-timer-open" title="No closing date: you can start any time"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="hyt-timer-text">Open</span></span></div>`}
                         </div>
+                        <div class="hyt-card-skills">${skills.slice(0, 4).map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</div>
                         <div class="hyt-card-actions opp-footer-actions">
                             <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? 'Enroll Free →' : 'Apply Now →'}</a>
                             <a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details">${infoIconSvg}</a>
                             <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
+                        </div>
+                        <div class="hyt-card-org-row hyt-card-org-row--actions">
+                            <button type="button" class="hyt-flip-trigger" title="Flip the card for the details" aria-label="Flip the card for the details" onclick="window.HYT_CARDS.toggleFlip(this)">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>
+                                <span class="hyt-flip-label">Details</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -693,16 +1015,27 @@
                         <div class="hyt-card-org-row">
                             ${renderLogoBox(provider, item.platform, 24)}
                             <span class="hyt-card-org-name">${escapeHtml(attribution)}</span>
-                            <button type="button" class="hyt-flip-trigger" title="Flip back" aria-label="Flip back" onclick="window.HYT_CARDS.toggleFlip(this)">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+                            <button type="button" class="hyt-flip-trigger" title="Flip back to the front" aria-label="Flip back to the front" onclick="window.HYT_CARDS.toggleFlip(this)">
+                                <span class="hyt-flip-label">Back</span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>
                             </button>
                         </div>
                         <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
                         <div class="hyt-back-blocks">
-                            <div class="hyt-back-block">
-                                <strong>Who it's for</strong>
-                                <span>${escapeHtml(audienceLabel)}</span>
+                            <div class="hyt-back-facts">
+                                ${isCourse && item.duration ? `<span class="hyt-back-fact"><em>Duration</em><b>${escapeHtml(item.duration)}</b></span>` : ''}
+                                ${isCourse && item.level ? `<span class="hyt-back-fact"><em>Level</em><b>${escapeHtml(item.level)}</b></span>` : ''}
+                                ${!isCourse && (item.term || item.termEn) ? `<span class="hyt-back-fact"><em>Term</em><b>${escapeHtml(item.term || item.termEn)}</b></span>` : ''}
+                                ${!isCourse && (item.location || item.locationEn) ? `<span class="hyt-back-fact"><em>Where</em><b>${escapeHtml(item.location || item.locationEn)}</b></span>` : ''}
+                                <span class="hyt-back-fact"><em>Dates</em><b>${(startDate || endDate) ? escapeHtml([startDate ? hytDateShort(startDate) : '', endDate ? hytDateShort(endDate) : ''].filter(Boolean).join(' \u2192 ')) : (isCourse ? 'Self-paced, no closing date' : 'No deadline posted')}</b></span>
+                                ${isCourse ? `<span class="hyt-back-fact"><em>Cost</em><b>${item.isFree ? (item.certificate ? 'Free, certificate included' : 'Free') : (item.certificate ? escapeHtml(item.certificate) : 'Paid')}</b></span>` : ''}
+                                ${langLabel ? `<span class="hyt-back-fact"><em>Language</em><b>${escapeHtml(langLabel)}</b></span>` : ''}
+                                ${regionLabel ? `<span class="hyt-back-fact"><em>Region</em><b>${escapeHtml(regionLabel)}</b></span>` : ''}
                             </div>
+                            ${String(audienceLabel || '').trim() ? `<div class="hyt-back-block">
+                                <strong>Who it's for</strong>
+                                <span class="hyt-back-chips">${String(audienceLabel).replace(/\s*\(\s*/g, ', ').replace(/\s*\)/g, '').replace(/\s*&\s*/g, ', ').replace(/\s*\/\s*/g, ', ').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4).map(x => `<span class="hyt-skill-chip">${escapeHtml(x)}</span>`).join('')}</span>
+                            </div>` : ''}
                             <div class="hyt-back-block">
                                 <strong>What you'll learn</strong>
                                 <ul class="hyt-back-bullets">
@@ -710,9 +1043,8 @@
                                 </ul>
                             </div>
                             <div class="hyt-back-block">
-                                <strong>How it works</strong>
-                                <span>${escapeHtml(item.level || 'All Levels')} · ${escapeHtml(regionLabel)} · ${escapeHtml(langLabel)} · ${isCourse ? 'Free & Certified' : 'Verified Application'}</span>
-                                <span style="display:block;margin-top:0.2rem;font-size:0.75rem;opacity:0.8;">${escapeHtml(startDate)} → ${escapeHtml(endDate)}</span>
+                                <strong>${isCourse ? 'After this, you can' : 'What this gets you'}</strong>
+                                <span class="hyt-back-outcome">${escapeHtml(skills.slice(0, 3).join(', '))}${trackLabel ? escapeHtml(`, worked through the ${trackLabel} track`) : ''}.</span>
                             </div>
                         </div>
                         <div class="hyt-back-actions">
@@ -733,6 +1065,52 @@
         if (inner) inner.style.transform = `rotateY(${angle}deg)`;
         const showingBack = Math.abs(Math.round(angle / 180)) % 2 === 1;
         card.classList.toggle('is-flipped', showingBack);
+        syncCardFaces(card);
+    }
+
+    /* Both faces are in the markup, so a card carries two Enroll buttons, two View Details,
+       two Save and two flip triggers. Only the face you can see may be reachable by keyboard
+       or a screen reader; the other is inert until the card turns. */
+    function syncCardFaces(card) {
+        if (!card || !card.querySelector) return;
+        const flipped = card.classList.contains('is-flipped');
+        const front = card.querySelector('.hyt-3d-front');
+        const back = card.querySelector('.hyt-3d-back');
+        if (front) front.inert = flipped;
+        if (back) back.inert = !flipped;
+    }
+    // Cached images never fire their inline onload, so the wide/skinny decision is made
+    // again here for anything that is already decoded when the card hits the page.
+    function syncLogoShapes(root) {
+        const scope = root && root.querySelectorAll ? root : document;
+        scope.querySelectorAll('.hyt-logo-box img').forEach((img) => {
+            const box = img.parentElement;
+            if (!box || box.dataset.shape) return;
+            const w = img.naturalWidth || 0;
+            const h = img.naturalHeight || 0;
+            if (w && h) box.dataset.shape = (w / h >= 1.45) ? 'wide' : 'square';
+        });
+    }
+
+    function syncAllCardFaces() {
+        document.querySelectorAll('.hyt-3d-card').forEach(syncCardFaces);
+    }
+    if (typeof window !== 'undefined') window.hytSyncCardFaces = syncAllCardFaces;
+    if (typeof document !== 'undefined' && window.MutationObserver) {
+        let queued = false;
+        new MutationObserver(() => {
+            if (queued) return;
+            queued = true;
+            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); });
+        }).observe(document.documentElement, { childList: true, subtree: true });
+    }
+
+    if (typeof window !== 'undefined') {
+        window.hytSyncLogoShapes = syncLogoShapes;
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => syncLogoShapes());
+        else syncLogoShapes();
+        window.addEventListener('load', () => syncLogoShapes());
+        setInterval(() => syncLogoShapes(), 1200);
     }
 
     let _dragBound = false;
@@ -786,7 +1164,8 @@
                 const dir = currentDx > 0 ? 1 : -1;
                 setCardAngle(card, baseDeg + dir * 180);
                 suppressClickUntil = Date.now() + 250;
-            } else {
+            } else if (isDragging) {
+                // only a real drag springs back; a tap must not undo a flip that just started
                 setCardAngle(card, baseDeg);
             }
             activeCard = null;
@@ -1261,7 +1640,7 @@
             const end = Math.min(total, currentPage * pageSize);
             pagEl.innerHTML = `
                 <div class="hyt-pagination-bar" style="width:100%;">
-                    <span class="hyt-page-info">Showing ${start}–${end} of ${total.toLocaleString()}</span>
+                    <span class="hyt-page-info">Showing ${start}–${end} of ${fmtCount(total)} records</span>
                     <div class="hyt-page-btns">
                         <button type="button" class="hyt-page-btn" ${currentPage <= 1 ? 'disabled' : ''} onclick="${onPageFnName}(${currentPage - 1}); window.scrollTo({top:0,behavior:'smooth'})">&lt;</button>
                         ${pages.map(p => p === '...'
@@ -1275,10 +1654,11 @@
         },
         toggleFlip(el) {
             const card = el && el.closest('.hyt-3d-card');
-            if (card && !card.classList.contains('is-gold-celebration')) {
-                const current = Number(card.dataset.flipAngle || 0);
-                setCardAngle(card, current + 180);
-            }
+            if (!card || card.classList.contains('is-gold-celebration')) return;
+            // The class is the truth, not the stored angle: if the two ever drifted apart the
+            // card would spin a half turn and settle back, which is what a stuck flip looks like.
+            const turned = card.classList.contains('is-flipped');
+            setCardAngle(card, turned ? 0 : 180);
         },
         handleFavToggle(type, id, btn) {
             const added = CatalogStore.toggleFavorite(type, id);
@@ -1356,13 +1736,16 @@
                 }
             }
             safeWriteJson(FOLLOWS_KEY, list);
+            if (window.HYT_FOLLOW_FEED && typeof window.HYT_FOLLOW_FEED.sync === 'function') {
+                window.setTimeout(() => { try { window.HYT_FOLLOW_FEED.sync(); } catch (e) {} }, 0);
+            }
             document.querySelectorAll('.hyt-follow-btn').forEach(b => {
                 if ((b.getAttribute('data-follow-target') || '').toLowerCase() === clean.toLowerCase()) {
                     b.classList.toggle('is-following', following);
                     b.textContent = following ? 'Following ✓' : '+ Follow';
                 }
             });
-            fetch('http://localhost:3000/api/v1/follows', {
+            fetch((window.HYT_API_BASE || '/api/v1') + '/follows', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ userEmail: email, userName, target: clean, targetType })
@@ -1405,7 +1788,7 @@
             });
             safeWriteJson(NOTIFS_KEY, list);
             this.refreshBadges();
-            fetch('http://localhost:3000/api/v1/notifications/read-all', {
+            fetch((window.HYT_API_BASE || '/api/v1') + '/notifications/read-all', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ role })
@@ -1468,4 +1851,270 @@
     if (typeof window.fetch === 'function') {
         hydrateCatalogFromApiOrJson();
     }
+    // ── Follow-driven bell ────────────────────────────────────────────────────
+    // A followed provider or company produces real notifications built from the shipped
+    // data files: how many catalogue courses that provider carries, or which openings a
+    // company has. Nothing is seeded, so the bell is empty until something is followed.
+    const FOLLOW_FEED_KEY = 'hyt_follow_feed_v1';
+    function followDataBase() {
+        return location.pathname.indexOf('/pages/') >= 0 ? '../data/' : 'data/';
+    }
+    window.HYT_FOLLOW_FEED = {
+        async sync() {
+            const user = getCurrentUser();
+            if (!user || !user.email) return;
+            const email = String(user.email).toLowerCase();
+            const follows = window.HYT_FOLLOWS.getAll().filter(f => f.userEmail === email);
+            if (!follows.length) return;
+            const base = followDataBase();
+            const load = (file) => fetch(base + file).then(r => (r.ok ? r.json() : null)).catch(() => null);
+            const [provs, pcourses, opps, catalog] = await Promise.all([
+                load('providers.json'), load('provider-courses.json'), load('opportunities.json'), load('courses-catalog.json')
+            ]);
+            const seen = safeReadJson(FOLLOW_FEED_KEY, {});
+            const titleById = new Map();
+            (catalog || []).forEach(c => titleById.set(c.id, c.title));
+            const byName = new Map();
+            (provs || []).forEach(p => byName.set(String(p.name || '').toLowerCase(), p));
+            let changed = false;
+            for (const f of follows) {
+                const key = String(f.target || '').toLowerCase();
+                let count = 0;
+                let body = '';
+                const prov = byName.get(key);
+                if (prov && prov.slug && pcourses && Array.isArray(pcourses[prov.slug])) {
+                    const ids = pcourses[prov.slug];
+                    count = ids.length;
+                    const names = ids.slice(0, 3).map(id => titleById.get(id)).filter(Boolean);
+                    if (count) body = count + (count === 1 ? ' course' : ' courses') + ' in the catalogue' + (names.length ? ': ' + names.join(', ') : '') + '.';
+                }
+                if (!count) {
+                    const mine = (opps || []).filter(o => String(o.orgName || '').toLowerCase() === key);
+                    if (mine.length) {
+                        count = mine.length;
+                        body = count + ' open ' + (count === 1 ? 'opportunity' : 'opportunities') + ': ' + mine.slice(0, 3).map(o => o.title).join(', ') + '.';
+                    }
+                }
+                if (!count) continue;
+                const stamp = key + ':' + count;
+                if (seen[f.target] === stamp) continue;
+                seen[f.target] = stamp;
+                changed = true;
+                window.HYT_NOTIFICATIONS.push({
+                    targetRole: 'student',
+                    targetEmail: email,
+                    title: f.target + ' · ' + count + ' ' + (f.targetType === 'employer' ? 'opening' : 'course') + (count === 1 ? '' : 's'),
+                    body: body
+                });
+            }
+            if (changed) safeWriteJson(FOLLOW_FEED_KEY, seen);
+            window.HYT_NOTIFICATIONS.refreshBadges();
+        }
+    };
+    const bootFollowFeed = () => { try { window.HYT_FOLLOW_FEED.sync(); } catch (e) {} };
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        window.setTimeout(bootFollowFeed, 900);
+    } else {
+        window.addEventListener('DOMContentLoaded', () => window.setTimeout(bootFollowFeed, 900));
+    }
+
+
+    // ── Card media hardening ─────────────────────────────────────────────────
+    // A thumbnail that fails, or answers with something that is not an image, is
+    // replaced by the designed cover for that card. Nothing half-painted is left in
+    // the media slot: no broken icon, no alt text, no markup coming back as pixels.
+    function cardCover(media) {
+        const card = media.closest('.hyt-unified-card');
+        const providerEl = card && card.querySelector('.hyt-card-org-name');
+        const trackEl = card && card.querySelector('.hyt-card-tags .hyt-tag-pill');
+        const logo = card && card.querySelector('.hyt-card-org-row .hyt-logo-box');
+        const provider = (providerEl ? providerEl.textContent.trim() : 'Partner').replace(/\s+/g, ' ');
+        let track = trackEl ? trackEl.textContent.trim() : '';
+        // never print the same words twice on one cover
+        if (track && provider.toLowerCase().indexOf(track.toLowerCase()) >= 0) track = '';
+        if (track && track.toLowerCase() === provider.toLowerCase()) track = '';
+        media.classList.add('is-loaded', 'hyt-card-clean-cover');
+        media.innerHTML = '<div class="hyt-clean-cover-badge">' + (logo ? logo.outerHTML : '')
+            + '<span>' + provider.replace(/[<>&]/g, '') + '</span></div>'
+            + (track ? '<span class="hyt-clean-cover-track">' + track.replace(/[<>&]/g, '') + '</span>' : '');
+    }
+    // An image that loads but is a flat white block reads as a broken card, so it counts
+    // as no image at all and gets the designed cover.
+    function isFlatImage(img) {
+        try {
+            const c = document.createElement('canvas');
+            c.width = 24; c.height = 24;
+            const cx = c.getContext('2d');
+            cx.drawImage(img, 0, 0, 24, 24);
+            const d = cx.getImageData(0, 0, 24, 24).data;
+            let n = 0, sum = 0, sum2 = 0;
+            for (let i = 0; i < d.length; i += 4) {
+                const v = (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114);
+                n++; sum += v; sum2 += v * v;
+            }
+            const mean = sum / n;
+            const sd = Math.sqrt(Math.max(0, sum2 / n - mean * mean));
+            return sd < 9;
+        } catch (e) { return false; }
+    }
+    function hardenCardMedia(media) {
+        if (!media || media.dataset.hardened === '1') return;
+        const img = media.querySelector('img');
+        if (!img) { media.dataset.hardened = '1'; return; }
+        const fail = () => {
+            if (!media || !media.dataset || media.dataset.hardened === '1') return;
+            media.dataset.hardened = '1';
+            cardCover(media);
+        };
+        if (img.complete) {
+            media.dataset.hardened = '1';
+            if (img.naturalWidth > 0) {
+                if (media && media.classList) media.classList.add('is-loaded');
+                if (isFlatImage(img)) cardCover(media);
+            } else cardCover(media);
+            return;
+        }
+        img.addEventListener('error', fail, { once: true });
+        img.addEventListener('load', () => {
+            if (img.naturalWidth > 0) {
+                media.dataset.hardened = '1';
+                if (media && media.classList) media.classList.add('is-loaded');
+                if (isFlatImage(img)) { media.dataset.hardened = '0'; cardCover(media); media.dataset.hardened = '1'; }
+            } else fail();
+        }, { once: true });
+        window.setTimeout(() => { if (!img.complete || img.naturalWidth === 0) fail(); }, 4000);
+    }
+    function hardenCards(root) {
+        const scope = root && root.querySelectorAll ? root : document;
+        scope.querySelectorAll('.hyt-card-media').forEach(hardenCardMedia);
+    }
+    window.HYT_HARDEN_CARDS = hardenCards;
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => window.setTimeout(() => hardenCards(document), 300));
+    } else {
+        window.setTimeout(() => hardenCards(document), 300);
+    }
+    try {
+        new MutationObserver((records) => {
+            records.forEach((rec) => {
+                if (!rec.addedNodes) return;
+                rec.addedNodes.forEach((node) => {
+                    if (node.nodeType !== 1) return;
+                    if (node.classList && node.classList.contains('hyt-card-media')) hardenCardMedia(node);
+                    else if (node.querySelectorAll) hardenCards(node);
+                });
+            });
+        }).observe(document.documentElement, { childList: true, subtree: true });
+    } catch (e) { /* older browsers: the load-time sweep still runs */ }
+
 })(window);
+
+/* The roadmap's track picker is built by the canvas script, which is frozen byte-identical.
+   Its option text is the raw slug ("ai deeplearning", "fullstack web"), so it is relabelled
+   here, from the value, using the same rule the course filters use. Nothing is retyped. */
+(function () {
+  'use strict';
+  if (typeof document === 'undefined') return;
+  var pretty = function (v) {
+    if (window.hytLabelCase) return window.hytLabelCase(v);
+    return String(v || '').replace(/[-_]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+  };
+  function relabel() {
+    var sel = document.getElementById('hyt-rm-track');
+    if (!sel) return;
+    Array.prototype.forEach.call(sel.options, function (o) {
+      if (!o.value) return;
+      var want = pretty(o.value);
+      if (o.textContent !== want) o.textContent = want;
+    });
+  }
+  function boot() {
+    relabel();
+    var sel = document.getElementById('hyt-rm-track');
+    if (sel && window.MutationObserver) new MutationObserver(relabel).observe(sel, { childList: true });
+    setTimeout(relabel, 800);
+    setTimeout(relabel, 2500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+
+/* The roadmap's Clear button wipes a saved plan in one click. The page's own handler is in
+   the frozen canvas script, so the confirmation is installed here, in the capture phase,
+   before that handler runs. Cancelling stops the click from reaching it. */
+(function () {
+  'use strict';
+  if (typeof document === 'undefined') return;
+  function install() {
+    var btn = document.getElementById('hyt-rm-clear');
+    if (!btn || btn.dataset.hytConfirm === '1') return;
+    btn.dataset.hytConfirm = '1';
+    btn.addEventListener('click', function (e) {
+      var count = document.querySelectorAll('[data-rm-node], .hyt-rm-node').length;
+      var msg = count
+        ? 'Clear this roadmap? ' + count + ' saved ' + (count === 1 ? 'course' : 'courses') + ' will be removed. This cannot be undone.'
+        : 'Clear this roadmap? This cannot be undone.';
+      if (!window.confirm(msg)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    }, true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install);
+  else install();
+  setTimeout(install, 900);
+})();
+
+/* The radar chips print how many courses sit behind them. Those numbers are counted from
+   the catalogue at load, never typed: a harvest that adds courses must not leave a chip
+   claiming the old total. */
+(function () {
+  'use strict';
+  if (typeof document === 'undefined') return;
+  function relabel() {
+    var chips = document.querySelectorAll('.hunter-quick-chip[onclick*="hookQuickChip"]');
+    if (!chips.length || !window.HYT_CATALOG || typeof window.HYT_CATALOG.getAllCourses !== 'function') return;
+    var all = window.HYT_CATALOG.getAllCourses() || [];
+    if (!all.length) return;
+    var tally = {};
+    all.forEach(function (c) { if (c && c.track) tally[c.track] = (tally[c.track] || 0) + 1; });
+    Array.prototype.forEach.call(chips, function (chip) {
+      var m = /hookQuickChip\('([^']+)'/.exec(chip.getAttribute('onclick') || '');
+      if (!m) return;
+      var key = m[1];
+      var base = chip.textContent.replace(/\s*\([\d,]+\)\s*$/, '').trim();
+      if (key === 'all') { chip.textContent = base + ' (' + all.length.toLocaleString() + ')'; return; }
+      var n = tally[key] || 0;
+      chip.textContent = n ? base + ' (' + n.toLocaleString() + ')' : base;
+    });
+  }
+  function boot() {
+    if (window.HYT_CATALOG && typeof window.HYT_CATALOG.syncCatalog === 'function') {
+      window.HYT_CATALOG.syncCatalog().then(relabel).catch(function () {});
+    }
+    setTimeout(relabel, 1200);
+    setTimeout(relabel, 3000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+
+// one ticker drives every card timer on the page
+if (typeof window !== 'undefined' && !window.HYT_COUNTDOWN_TICK) {
+    window.HYT_COUNTDOWN_TICK = setInterval(function () {
+        var nodes = document.querySelectorAll('[data-countdown]');
+        for (var i = 0; i < nodes.length; i++) {
+            var end = Number(nodes[i].getAttribute('data-countdown'));
+            var txt = nodes[i].querySelector('.hyt-timer-text');
+            if (!end || !txt) continue;
+            var left = end - Date.now();
+            if (left <= 0) { txt.textContent = 'Ended'; continue; }
+            var d = Math.floor(left / 86400000);
+            var h = Math.floor((left % 86400000) / 3600000);
+            var m = Math.floor((left % 3600000) / 60000);
+            var sec = Math.floor((left % 60000) / 1000);
+            txt.textContent = d + 'd ' + String(h).padStart(2, '0') + 'h ' + String(m).padStart(2, '0') + 'm ' + String(sec).padStart(2, '0') + 's';
+        }
+    }, 1000);
+}

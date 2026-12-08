@@ -5,9 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HuntYourTrack · Verified Internships &amp; Training</title>
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+    <link rel="stylesheet" href="../css/fonts.css">
+    
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/landing.css">
     <link rel="stylesheet" href="../css/screens.css">
+    <link rel="stylesheet" href="../css/for-you.css">
 </head>
 <body class="gd-mesh-bg">
     <nav class="landing-nav" id="main-nav">
@@ -32,9 +35,12 @@
             </a>
 
             <ul class="nav-menu">
-                <li><a href="../index.html" class="nav-link">Home</a></li>
-                <li><a href="courses.html" class="nav-link">Courses</a></li>
-                <li><a href="internships.html" class="nav-link active" style="color: var(--color-primary); font-weight: 700;">Internships</a></li>
+                <li><a href="../index.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg><span class="nav-txt">Home</span></a></li>
+                <li><a href="courses.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="nav-txt">Courses</span></a></li>
+                <li><a href="internships.html" class="nav-link active" style="color: var(--color-primary); font-weight: 700;"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg><span class="nav-txt">Internships</span></a></li>
+                <li><a href="jobs.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg><span class="nav-txt">Jobs</span></a></li>
+                <li><a href="roadmap.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span class="nav-txt">Roadmap</span></a></li>
+                <li><a href="providers.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg><span class="nav-txt">Providers</span></a></li>
             </ul>
 
             <div class="nav-cta-group">
@@ -59,19 +65,20 @@
     <main class="explore-shell">
         <header class="explore-header">
             <div>
-                <span class="tag-pill" style="margin-bottom: 0.5rem; display: inline-block;">Active Opportunities · Soft-404 Verified</span>
+                <span class="tag-pill" style="margin-bottom: 0.5rem; display: inline-block;">Live opportunities</span>
                 <h1 style="margin: 0; font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em;">
                     Global &amp; Egypt Internships Directory
                 </h1>
                 <p style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
-                    Drag or swipe any card left or right to flip for details, or click Bookmark to save.
+                    Every card opens its own details page. Drag or swipe a card to flip it, or press the bookmark to save it.
                 </p>
             </div>
         </header>
 
+
         <section class="hyt-filter-toolbar" aria-label="Internship Filters">
             <div class="hyt-filter-item">
-                <label for="opp-discipline">Discipline</label>
+                <label for="opp-discipline"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>Discipline</label>
                 <select id="opp-discipline" onchange="applyOppFilters(1)">
                     <option value="all">All Disciplines</option>
                     <option value="computing">Programming &amp; AI</option>
@@ -86,7 +93,7 @@
             </div>
 
             <div class="hyt-filter-item">
-                <label for="opp-region">Region</label>
+                <label for="opp-region"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18-2.5-2.6-2.5-15.4 0-18z"/></svg>Region</label>
                 <select id="opp-region" onchange="applyOppFilters(1)">
                     <option value="all">All Regions</option>
                     <option value="Egypt">Egypt</option>
@@ -98,7 +105,7 @@
             </div>
 
             <div class="hyt-filter-item">
-                <label for="opp-type">Program Type</label>
+                <label for="opp-type"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>Program Type</label>
                 <select id="opp-type" onchange="applyOppFilters(1)">
                     <option value="all">All Types</option>
                     <option value="internship">Internship</option>
@@ -107,7 +114,24 @@
             </div>
 
             <div class="hyt-filter-item">
-                <label for="opp-sort">Sort By</label>
+                <label for="opp-org"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M15 9h3a2 2 0 0 1 2 2v10M8 7h3M8 11h3M8 15h3M2 21h20"/></svg>Organisation</label>
+                <select id="opp-org" onchange="applyOppFilters(1)">
+                    <option value="all">All Organisations</option>
+                </select>
+            </div>
+
+            <div class="hyt-filter-item">
+                <label for="opp-deadline-from"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>Deadline after</label>
+                <input id="opp-deadline-from" type="date" onchange="applyOppFilters(1)">
+            </div>
+
+            <div class="hyt-filter-item">
+                <label for="opp-deadline-to"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>Deadline before</label>
+                <input id="opp-deadline-to" type="date" onchange="applyOppFilters(1)">
+            </div>
+
+            <div class="hyt-filter-item">
+                <label for="opp-sort"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12M4 12h8M4 17h5"/><path d="M18 9v9M18 18l3-3M18 18l-3-3"/></svg>Sort By</label>
                 <select id="opp-sort" onchange="applyOppFilters(1)">
                     <option value="newest">Newest / Deadline</option>
                     <option value="az">Alphabetical A–Z</option>
@@ -122,8 +146,8 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
                 <span id="opp-results-count" style="font-size: 0.9rem; font-weight: 600; color: var(--color-muted-foreground);">Loading internships...</span>
                 <div class="hyt-view-toggle" role="group" aria-label="Layout View Switcher">
-                    <button type="button" class="hyt-view-btn active" data-view="grid" onclick="setOppViewMode('grid')">Grid</button>
-                    <button type="button" class="hyt-view-btn" data-view="list" onclick="setOppViewMode('list')">Horizontal List</button>
+                    <button type="button" class="hyt-view-btn active" data-view="grid" onclick="setOppViewMode('grid')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span class="hyt-sr">Grid</span></button>
+                    <button type="button" class="hyt-view-btn" data-view="list" onclick="setOppViewMode('list')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.6" cy="6" r="1.35"/><circle cx="4.6" cy="12" r="1.35"/><circle cx="4.6" cy="18" r="1.35"/></svg><span class="hyt-sr">List</span></button>
                 </div>
             </div>
 
@@ -132,11 +156,15 @@
         </section>
     </main>
 
+    <script src="../js/api-config.js"></script>
+    <script src="../js/api-data.js"></script>
     <script src="../js/api.js"></script>
+    <script src="../js/logo-form.js"></script>
     <script src="../js/i18n.js"></script>
-    <script src="../js/api.js"></script>
     <script src="../js/opportunities.js"></script>
     <script src="../js/catalog-store.js"></script>
+    <script src="../js/for-you.js"></script>
+    <script src="../js/components.js"></script>
     <script>
         let currentOppPage = 1;
         const OPP_PAGE_SIZE = 18;
@@ -158,6 +186,10 @@
             const disc = document.getElementById('opp-discipline').value;
             const region = document.getElementById('opp-region').value;
             const type = document.getElementById('opp-type').value;
+            const orgSel = document.getElementById('opp-org');
+            const org = orgSel ? orgSel.value : 'all';
+            const dlFrom = (document.getElementById('opp-deadline-from') || {}).value || '';
+            const dlTo = (document.getElementById('opp-deadline-to') || {}).value || '';
 
             let list = store.getAllOpportunities().filter(o => {
                 const oDisc = (o.discipline || o.facultyTrack || '').toLowerCase();
@@ -167,6 +199,10 @@
                 }
                 if (region !== 'all' && (o.region || 'Global') !== region) return false;
                 if (type !== 'all' && (o.type || 'internship').toLowerCase() !== type) return false;
+                if (org !== 'all' && (o.orgName || o.orgNameEn || '') !== org) return false;
+                const dl = o.deadline || o.endDate || '';
+                if (dlFrom && (!dl || dl < dlFrom)) return false;
+                if (dlTo && (!dl || dl > dlTo)) return false;
                 return true;
             });
 
@@ -219,6 +255,9 @@
             document.getElementById('opp-discipline').value = 'all';
             document.getElementById('opp-region').value = 'all';
             document.getElementById('opp-type').value = 'all';
+            const orgSel = document.getElementById('opp-org'); if (orgSel) orgSel.value = 'all';
+            const dlF = document.getElementById('opp-deadline-from'); if (dlF) dlF.value = '';
+            const dlT = document.getElementById('opp-deadline-to'); if (dlT) dlT.value = '';
             applyOppFilters(1);
         }
 
@@ -240,9 +279,24 @@
                 if (window.hytOpportunities && typeof window.hytOpportunities.syncFromBackend === 'function') {
                     await window.hytOpportunities.syncFromBackend();
                 }
+                const orgSel = document.getElementById('opp-org');
+                if (orgSel && window.HYT_CATALOG) {
+                    const counts = {};
+                    window.HYT_CATALOG.getAllOpportunities().forEach(o => {
+                        const n = o.orgName || o.orgNameEn;
+                        if (n) counts[n] = (counts[n] || 0) + 1;
+                    });
+                    Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b)).forEach(n => {
+                        const opt = document.createElement('option');
+                        opt.value = n;
+                        opt.textContent = n + ' (' + counts[n] + ')';
+                        orgSel.appendChild(opt);
+                    });
+                }
                 applyOppFilters(1);
             }
         });
     </script>
+    <script src="../js/mobile-nav.js"></script>
 </body>
 </html>

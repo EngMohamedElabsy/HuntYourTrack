@@ -1,26 +1,47 @@
+# One Deployment, one Service, one port.
+#
+# The image built from Dockerfile.app serves the site AND the API from the same
+# Node process on port 3000: backend/server.js mounts /api/v1 and serves
+# frontend/ as static files. There is no separate frontend container, and
+# 06-frontend.yaml no longer creates one.
+#
+# Migrations and the seed are a Job (08-migrate-job.yaml), not this Deployment, so
+# that two replicas can never race each other over the schema. Apply the Job first
+# and wait for it: the app starts fine without it, but every query would hit an
+# empty schema.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: hyt-backend
+  name: hyt-app
   namespace: huntyourtrack
   labels:
-    app: hyt-backend
+    app.kubernetes.io/name: huntyourtrack
+    app.kubernetes.io/component: app
 spec:
   replicas: 2
+  minReadySeconds: 5
   selector:
     matchLabels:
-      app: hyt-backend
+      app: hyt-app
   template:
     metadata:
       labels:
-        app: hyt-backend
+        app: hyt-app
     spec:
+      terminationGracePeriodSeconds: 20
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
-        - name: backend
-          image: huntyourtrack-backend:latest
+        - name: app
+          # built from Dockerfile.app at the repository root; push it to a registry
+          # your cluster can pull from and change this tag to match
+          image: huntyourtrack/app:2.0.0
           imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 3000
+            - name: http
+              containerPort: 3000
           envFrom:
             - configMapRef:
                 name: hyt-config
@@ -35,28 +56,83 @@ spec:
                 secretKeyRef:
                   name: hyt-secrets
                   key: MYSQL_PASSWORD
-            - name: JWT_SECRET
+            - name: MONGO_URI
               valueFrom:
                 secretKeyRef:
                   name: hyt-secrets
-                  key: JWT_SECRET
+                  key: MONGO_URI
+            - name: TOKEN_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: hyt-secrets
+                  key: TOKEN_SECRET
+            - name: DEMO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: hyt-secrets
+                  key: DEMO_PASSWORD
+            # the Job owns the schema and the seed
+            - name: HYT_SKIP_MIGRATE
+              value: "1"
+            - name: HYT_SEED_ON_BOOT
+              value: "skip"
+          # ready only when the API reports both databases connected:
+          # /api/v1/health answers 200 when MySQL and MongoDB are both up, 503 otherwise
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          # liveness asks the static site only, so a database blip restarts nothing
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          # the entrypoint waits for both databases before it starts the server
+          startupProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
           resources:
             requests:
               cpu: 100m
-              memory: 128Mi
+              memory: 256Mi
             limits:
               cpu: 500m
               memory: 512Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: hyt-backend-service
+  name: hyt-app-service
   namespace: huntyourtrack
+  labels:
+    app.kubernetes.io/name: huntyourtrack
+    app.kubernetes.io/component: app
 spec:
   type: ClusterIP
   ports:
-    - port: 3000
-      targetPort: 3000
+    - name: http
+      port: 3000
+      targetPort: http
   selector:
-    app: hyt-backend
+    app: hyt-app

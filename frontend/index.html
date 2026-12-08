@@ -9,12 +9,13 @@
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=2">
     
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="fetch" href="data/counts.json" crossorigin="anonymous">
     <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/fonts.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/landing.css">
     <link rel="stylesheet" href="css/screens.css">
+    <link rel="stylesheet" href="css/galaxy.css">
 </head>
 <body>
 
@@ -44,9 +45,12 @@
 
             <!-- Desktop Links -->
             <ul class="nav-menu">
-                <li><a href="pages/courses.html" class="nav-link">Courses</a></li>
-                <li><a href="pages/internships.html" class="nav-link">Internships</a></li>
-                <li><a href="#hunter-radar-section" class="nav-link">Roadmaps</a></li>
+                <li><a href="index.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg><span class="nav-txt">Home</span></a></li>
+                <li><a href="pages/courses.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="nav-txt">Courses</span></a></li>
+                <li><a href="pages/internships.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg><span class="nav-txt">Internships</span></a></li>
+                <li><a href="pages/jobs.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg><span class="nav-txt">Jobs</span></a></li>
+                <li><a href="pages/roadmap.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span class="nav-txt">Roadmap</span></a></li>
+                <li><a href="pages/providers.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg><span class="nav-txt">Providers</span></a></li>
             </ul>
 
             <!-- Controls & Auth CTAs -->
@@ -54,7 +58,7 @@
                 <!-- Unified Inline Topbar Search (Facebook-Style Anchored Dropdown) -->
                 <div class="hyt-topbar-search-wrap" id="nav-search-bar">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.65;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input id="hyt-topbar-search-input" type="search" placeholder="Search courses, tracks, or internships..." autocomplete="off" aria-label="Search courses, tracks, or internships">
+                    <input id="hyt-topbar-search-input" type="search" placeholder="Search courses or skills" autocomplete="off" aria-label="Search courses or skills">
                     <div id="hyt-topbar-search-dropdown" class="hyt-search-dropdown" hidden></div>
                 </div>
 
@@ -83,7 +87,7 @@
         <div class="mobile-drawer" id="mobile-drawer">
             <a href="#tracks" class="nav-link" onclick="closeMobileDrawer()" data-i18n="navTracks">Career Tracks</a>
             <a href="#courses" class="nav-link" onclick="closeMobileDrawer()" data-i18n="navCourses">Courses & MOOCs</a>
-            <a href="#opportunities" class="nav-link" onclick="closeMobileDrawer()" data-i18n="navInternships">Internships</a>
+            <a href="#opportunities" class="nav-link" onclick="closeMobileDrawer()" data-i18n="navInternships"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg><span class="nav-txt">Internships</span></a>
             <a href="#hunter-radar-section" class="nav-link" onclick="closeMobileDrawer()" data-i18n="navHunterRadar">Track Radar</a>
             <a href="#how-it-works" class="nav-link" onclick="closeMobileDrawer()" data-i18n="navHowItWorks">How It Works</a>
             <a href="#employers" class="nav-link" onclick="closeMobileDrawer()" data-i18n="navEmployers">For Employers</a>
@@ -109,368 +113,117 @@
             <div class="hero-split-grid">
                 <!-- Left Column: Copy & Actions & Stats -->
                 <div class="hero-content-col">
-                    <div class="hero-pill">
-                        <span data-i18n="academicBadge">Graduation Project 2026 · Faculty of Computers & Information, Damanhour Univ</span>
-                    </div>
                     <h1 class="hero-headline">
-                        <span data-i18n="heroTitleLine1">Hunt Your Tech Track,</span> <br>
-                        <span class="gradient-text" data-i18n="heroTitleLine2">Land the Role That Matters</span>
+                        <span>Stop collecting courses.</span> <br>
+                        <span class="gradient-text">Start building a track.</span>
                     </h1>
-                    <p class="hero-description" data-i18n="heroDesc">HuntYourTrack connects Damanhour University students with faculty-endorsed internships across Engineering, Computer Science and Business — ranked by how well each one fits you.</p>
-                    <div class="hero-typewriter-box">
-                        <span class="typewriter-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg></span>
-                        <span id="hyt-typewriter"></span><span class="typewriter-cursor">|</span>
-                    </div>
+                    <p class="hero-description">A track is a short list of real courses in the order to take them, and every course and posting links to its source.</p>
                     <div class="hero-actions">
-                        <a href="#tracks" class="btn btn-primary" style="font-size: 1rem; padding: 0.85rem 1.75rem;" data-i18n="heroBtnExplore">Explore Career Tracks →</a>
-                        <a href="#hunter-radar-section" class="btn btn-secondary" style="font-size: 1rem; padding: 0.85rem 1.75rem;" data-i18n="heroBtnRadar">Track Hunter Radar</a>
+                        <a href="pages/courses.html" class="btn btn-primary" style="font-size: 1rem; padding: 0.85rem 1.75rem;">Browse the catalogue →</a>
+                        <a href="pages/roadmap.html" class="btn btn-secondary" style="font-size: 1rem; padding: 0.85rem 1.75rem;">Build your roadmap</a>
                     </div>
 
-                    <!-- Key Metrics Strip -->
-                    <section class="metrics-strip" aria-label="Platform Statistics" style="width: 100%;">
-                        <div class="metric-item">
-                            <div class="metric-number">12+</div>
-                            <div class="metric-label" data-i18n="metricTracks">Accredited Career Tracks</div>
-                        </div>
-                        <div class="metric-item">
-                            <div class="metric-number">5</div>
-                            <div class="metric-label" data-i18n="metricFaculties">University Disciplines</div>
-                        </div>
-                        <div class="metric-item">
-                            <div class="metric-number">50+</div>
-                            <div class="metric-label" data-i18n="metricOpportunities">Verified MOOCs & Internships</div>
-                        </div>
-                        <div class="metric-item">
-                            <div class="metric-number">100%</div>
-                            <div class="metric-label" data-i18n="metricAccess">Free Open Access</div>
-                        </div>
-                    </section>
+
                 </div>
 
                 <!-- Right Column: Lovable Product Preview Component (with Cosmic Orbit Rings) -->
-                <div class="hero-preview-col" aria-hidden="true">
-                    <div class="hero-orbit-container">
-                        <div class="orbit-ring orbit-ring-outer orbit-spin">
-                            <span class="orbit-dot orbit-dot-1"></span>
-                        </div>
-                        <div class="orbit-ring orbit-ring-inner orbit-spin-reverse">
-                            <span class="orbit-dot orbit-dot-2"></span>
-                        </div>
-                    </div>
-                    <div class="hero-preview-card panel shadow-glow">
-                        <div class="preview-badge-faculty">
-                            <span>✓</span> <span data-i18n="previewFacultyEndorsed">Faculty-endorsed</span>
-                        </div>
-                        <div class="preview-card-header">
-                            <div class="preview-logo-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M3 10h18M5 10v11M9 10v11M15 10v11M19 10v11M12 2L2 7h20L12 2z"/></svg></div>
-                            <div class="preview-company-info">
-                                <div class="preview-company-name" data-i18n="previewCompanyName">Damanhour AI Research Lab</div>
-                                <div class="preview-role-title" data-i18n="previewRoleTitle">Machine Learning Research Intern</div>
+                <div class="hero-preview-col">
+                    <div class="hyt-hero-galaxy">
+                        <button type="button" id="hyt-hero-reset" class="hyt-hero-reset" onclick="window.hytHeroReset && window.hytHeroReset()" aria-label="Reset the planet view">Reset view</button>
+                        <canvas id="hyt-hero-galaxy-canvas" aria-hidden="true"></canvas>
+                        <div class="hyt-hero-holds panel is-docked" id="hyt-hero-holds" role="group" aria-label="What is verified here">
+                            <div class="hyt-holds-strip">
+                                <div class="hyt-holds-item"><b data-count="courses">&mdash;</b><span>courses</span></div>
+                                <div class="hyt-holds-item"><b data-count="providers">&mdash;</b><span>providers</span></div>
+                                <div class="hyt-holds-item"><b data-count="tracks">&mdash;</b><span>tracks</span></div>
+                                <div class="hyt-holds-item"><b data-count="internships">&mdash;</b><span>internships</span></div>
                             </div>
-                            <div class="preview-ring-wrap">
-                                <svg viewBox="0 0 48 48" class="preview-ring-svg">
-                                    <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="3.5"></circle>
-                                    <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="3.5" stroke-dasharray="125.6" stroke-dashoffset="2.5"></circle>
-                                </svg>
-                                <span class="preview-ring-score">98%</span>
-                            </div>
-                        </div>
-                        <div class="preview-bars-stack">
-                            <div class="preview-bar-row">
-                                <div class="preview-bar-labels">
-                                    <span data-i18n="previewCourseAlign">Course alignment</span>
-                                    <span class="preview-bar-val">96%</span>
-                                </div>
-                                <div class="preview-bar-track">
-                                    <div class="preview-bar-fill" style="width: 96%;"></div>
-                                </div>
-                            </div>
-                            <div class="preview-bar-row">
-                                <div class="preview-bar-labels">
-                                    <span data-i18n="previewSkillOverlap">Skill overlap</span>
-                                    <span class="preview-bar-val">89%</span>
-                                </div>
-                                <div class="preview-bar-track">
-                                    <div class="preview-bar-fill" style="width: 89%;"></div>
-                                </div>
-                            </div>
-                            <div class="preview-bar-row">
-                                <div class="preview-bar-labels">
-                                    <span data-i18n="previewResumeKeywords">Résumé keywords</span>
-                                    <span class="preview-bar-val">84%</span>
-                                </div>
-                                <div class="preview-bar-track">
-                                    <div class="preview-bar-fill" style="width: 84%;"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="preview-status-pill panel">
-                            <div class="eyebrow" data-i18n="previewAppStatus">APPLICATION STATUS</div>
-                            <div class="preview-steps-row">
-                                <div class="preview-step active">
-                                    <span class="preview-step-dot"></span>
-                                    <span data-i18n="previewStepSubmitted">Submitted</span>
-                                </div>
-                                <div class="preview-step active">
-                                    <span class="preview-step-dot"></span>
-                                    <span data-i18n="previewStepReview">Review</span>
-                                </div>
-                                <div class="preview-step">
-                                    <span class="preview-step-dot"></span>
-                                    <span data-i18n="previewStepInterview">Interview</span>
-                                </div>
+                            <div class="hyt-holds-foot">
+                                <span class="hyt-holds-records"><b data-count="courses-with-arabic">&mdash;</b> courses, <b data-count="arabic">&mdash;</b> of them in Arabic</span>
+                                <span data-generated-date>Sources: Coursera, Coursera Arabic, provider sites, YouTube, employer job boards</span>
+                                <span class="hyt-hero-holds-grip" aria-hidden="true">Drag to explore</span>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Storytelling Motion Showcase: Lost Student -> Arrow -> Bullseye -> Career Ready -->
-            <div class="story-showcase-wrap" id="story-showcase-section">
-                <div class="story-showcase-card">
-                    <div class="story-header-row">
-                        <div>
-                            <span class="section-badge" style="margin-bottom: 0.25rem;">Your Career Journey</span>
-                            <h2 style="font-size: 1.15rem; margin: 0;">From Uncertain Student to Career-Ready Professional</h2>
-                        </div>
-                        <div class="story-pills-row" role="tablist" aria-label="Journey Scenes">
-                            <button type="button" class="story-scene-pill active" data-scene="1" onclick="setStoryScene(1, true)">1. Study &amp; Plan</button>
-                            <button type="button" class="story-scene-pill" data-scene="2" onclick="setStoryScene(2, true)">2. Aim &amp; Try</button>
-                            <button type="button" class="story-scene-pill" data-scene="3" onclick="setStoryScene(3, true)">3. Bullseye Hit</button>
-                            <button type="button" class="story-scene-pill" data-scene="4" onclick="setStoryScene(4, true)">4. Career Path</button>
-                            <button type="button" class="btn btn-secondary" id="story-sound-toggle" style="padding: 0.3rem 0.65rem; font-size: 0.76rem;" onclick="toggleStorySound()" title="Toggle Sound Effects">Sound: Off</button>
-                            <button type="button" class="btn btn-secondary" id="story-play-toggle" style="padding: 0.3rem 0.75rem; font-size: 0.76rem;" onclick="toggleStoryLoop()">Pause</button>
-                        </div>
-                    </div>
-
-                    <div class="story-stage-viewport">
-                        <svg id="story-stage" class="story-svg" data-scene="1" viewBox="0 0 800 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated career journey from lost student trying with a bow and arrow to hitting the moving target and walking to career opportunities">
-                            <defs>
-                                <linearGradient id="storyArrowGrad" x1="0%" y1="50%" x2="100%" y2="0%">
-                                    <stop offset="0%" stop-color="#19F0E8"/>
-                                    <stop offset="55%" stop-color="#0EA5E9"/>
-                                    <stop offset="100%" stop-color="#1D4ED8"/>
-                                </linearGradient>
-                                <linearGradient id="storyGroundGrad" x1="0" y1="225" x2="800" y2="225" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.15"/>
-                                    <stop offset="55%" stop-color="#0EA5E9" stop-opacity="0.55"/>
-                                    <stop offset="100%" stop-color="#10B981" stop-opacity="0.65"/>
-                                </linearGradient>
-                            </defs>
-
-                            <!-- Ground & Career Path Road -->
-                            <line x1="40" y1="225" x2="760" y2="225" stroke="url(#storyGroundGrad)" stroke-width="3" stroke-linecap="round"/>
-
-                            <!-- Study Desk & Chair (Scene 1: Sitting, studying rules & planning) -->
-                            <g id="story-desk" transform="translate(52, 172)">
-                                <!-- Chair -->
-                                <rect x="-18" y="18" width="16" height="34" rx="2" fill="#334155"/>
-                                <path d="M-18 18 L-18 -4" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
-                                <!-- Desk Top & Legs -->
-                                <rect x="0" y="14" width="64" height="6" rx="2" fill="#92400E"/>
-                                <rect x="6" y="20" width="5" height="33" rx="1.5" fill="#78350F"/>
-                                <rect x="53" y="20" width="5" height="33" rx="1.5" fill="#78350F"/>
-                                <!-- Open Rulebook / Laptop -->
-                                <path d="M12 14 L26 11 L26 3 L12 6 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
-                                <path d="M26 11 L40 14 L40 6 L26 3 Z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1"/>
-                                <!-- Desk Lamp -->
-                                <path d="M52 14 L52 3 L45 -2" stroke="#475569" stroke-width="2" stroke-linecap="round" fill="none"/>
-                                <polygon points="40,-2 48,-6 50,1 42,3" fill="#0EA5E9"/>
-                            </g>
-
-                            <!-- Career / JOBS Door (Opens when Bullseye Hit in Scene 3/4) -->
-                            <g id="story-jobs-door" transform="translate(718, 128)">
-                                <!-- Door Frame -->
-                                <rect x="-24" y="0" width="48" height="97" rx="6" fill="#0F172A" stroke="#0EA5E9" stroke-width="2"/>
-                                <!-- Door Interior Glow -->
-                                <rect x="-19" y="5" width="38" height="92" rx="4" fill="#10B981" opacity="0.22"/>
-                                <!-- Swinging Door Leaf -->
-                                <rect id="story-door-leaf" x="-19" y="5" width="38" height="92" rx="4" fill="#1E293B" stroke="#38BDF8" stroke-width="1.2"/>
-                                <!-- JOBS Sign -->
-                                <rect x="-28" y="-24" width="56" height="22" rx="7" fill="#10B981"/>
-                                <text x="0" y="-9" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="11" font-weight="800">JOBS</text>
-                            </g>
-
-                            <!-- Moving Red & White Bullseye Target with Embedded Stuck Arrows (Right-Center) -->
-                            <g id="story-target" transform="translate(565, 165)">
-                                <circle cx="0" cy="0" r="44" fill="#DC2626"/>
-                                <circle cx="0" cy="0" r="32" fill="#FFFFFF"/>
-                                <circle cx="0" cy="0" r="21" fill="#DC2626"/>
-                                <circle cx="0" cy="0" r="10" fill="#FFFFFF"/>
-                                <circle cx="0" cy="0" r="4.5" fill="#DC2626"/>
-                                
-                                <!-- Arrows physically stuck in the moving target -->
-                                <g id="story-stuck-arrows">
-                                    <!-- Arrow 1: Stuck in outer ring from attempt 1 -->
-                                    <g id="story-target-stuck-1" transform="translate(-28, -20) rotate(14)">
-                                        <line x1="-34" y1="0" x2="2" y2="0" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
-                                        <line x1="-34" y1="0" x2="2" y2="0" stroke="#38BDF8" stroke-width="1.2" stroke-linecap="round"/>
-                                        <polygon points="-34,0 -42,-5 -32,-4" fill="#EF4444"/>
-                                        <polygon points="-34,0 -42,5 -32,4" fill="#EF4444"/>
-                                    </g>
-                                    <!-- Arrow 2: Stuck in lower ring from attempt 2 -->
-                                    <g id="story-target-stuck-2" transform="translate(-26, 22) rotate(-10)">
-                                        <line x1="-34" y1="0" x2="2" y2="0" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
-                                        <line x1="-34" y1="0" x2="2" y2="0" stroke="#38BDF8" stroke-width="1.2" stroke-linecap="round"/>
-                                        <polygon points="-34,0 -42,-5 -32,-4" fill="#EF4444"/>
-                                        <polygon points="-34,0 -42,5 -32,4" fill="#EF4444"/>
-                                    </g>
-                                    <!-- Arrow 3: Dead center in the Bullseye (Scene 3 & 4) -->
-                                    <g id="story-target-bullseye-arrow" transform="translate(0, 0) rotate(2)">
-                                        <line x1="-40" y1="0" x2="3" y2="0" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
-                                        <line x1="-40" y1="0" x2="3" y2="0" stroke="#38BDF8" stroke-width="1.5" stroke-linecap="round"/>
-                                        <polygon points="-40,0 -48,-6 -36,-5" fill="#EF4444"/>
-                                        <polygon points="-40,0 -48,6 -36,5" fill="#EF4444"/>
-                                    </g>
-                                </g>
-                            </g>
-
-                            <!-- Confetti & Popped Balloons Celebration (Scene 3 Only) -->
-                            <g id="story-confetti">
-                                <!-- Left Popped Balloon + Streamers -->
-                                <ellipse cx="104" cy="72" rx="8" ry="10" fill="#0EA5E9" opacity="0.9"/>
-                                <path d="M104 82 Q100 92 106 100" stroke="#0EA5E9" stroke-width="1.5" fill="none"/>
-                                <!-- Right Popped Balloon + Streamers -->
-                                <ellipse cx="196" cy="68" rx="8" ry="10" fill="#10B981" opacity="0.9"/>
-                                <path d="M196 78 Q200 88 194 96" stroke="#10B981" stroke-width="1.5" fill="none"/>
-                                <!-- Confetti Ribbons around Target & Student -->
-                                <rect x="132" y="54" width="7" height="4" rx="1" fill="#F59E0B" transform="rotate(-25 135 56)"/>
-                                <rect x="166" y="48" width="7" height="4" rx="1" fill="#EC4899" transform="rotate(20 169 50)"/>
-                                <polygon points="528,108 534,102 537,111" fill="#F59E0B"/>
-                                <polygon points="598,112 605,107 603,116" fill="#10B981"/>
-                                <rect x="556" y="96" width="8" height="4" rx="1" fill="#0EA5E9" transform="rotate(15 560 98)"/>
-                            </g>
-
-                            <!-- Real Feathered Arrow (Shaft + Fletching Feathers + Sharp Tip) -->
-                            <g id="story-guide-arrow">
-                                <line x1="-38" y1="0" x2="10" y2="0" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
-                                <line x1="-38" y1="0" x2="10" y2="0" stroke="#38BDF8" stroke-width="1.5" stroke-linecap="round"/>
-                                <polygon points="-38,0 -46,-6 -34,-5" fill="#EF4444"/>
-                                <polygon points="-38,0 -46,6 -34,5" fill="#EF4444"/>
-                                <polygon points="18,0 6,-5.5 8.5,0 6,5.5" fill="#0EA5E9" stroke="#0F172A" stroke-width="1"/>
-                            </g>
-
-                            <!-- Stylized Character with Connected Neck, Full Face, Thought Cloud & Two-Handed Bow -->
-                            <g id="story-character" transform="translate(150, 0)">
-                                <!-- Thought Cloud placed in front of head/face -->
-                                <g id="story-thought-cloud" transform="translate(32, 45)">
-                                    <circle cx="-14" cy="26" r="3" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.2"/>
-                                    <circle cx="-6" cy="18" r="4.5" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.2"/>
-                                    <rect x="-35" y="-8" width="126" height="26" rx="13" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.5"/>
-                                    <text id="story-thought-text" x="28" y="9" text-anchor="middle" fill="#0F172A" font-family="sans-serif" font-size="11" font-weight="700">Learn the rules</text>
-                                </g>
-
-                                <ellipse cx="0" cy="225" rx="22" ry="5" fill="#0F172A" opacity="0.18"/>
-
-                                <!-- Standing Legs (Scenes 2, 3, 4) -->
-                                <g id="story-standing-legs">
-                                    <rect x="-11" y="178" width="9" height="40" rx="4.5" fill="#1E3A8A"/>
-                                    <rect x="2" y="178" width="9" height="40" rx="4.5" fill="#1E3A8A"/>
-                                    <path d="M-14 218 H-1 C1 218 2 223 -1 224 H-14 C-16 224 -16 218 -14 218 Z" fill="#0F172A"/>
-                                    <path d="M1 218 H14 C16 218 16 224 14 224 H1 C-1 224 -1 218 1 218 Z" fill="#0F172A"/>
-                                </g>
-
-                                <!-- Sitting Legs at Study Desk (Scene 1) -->
-                                <g id="story-sitting-legs">
-                                    <path d="M-14 176 L14 176" stroke="#1E3A8A" stroke-width="11" stroke-linecap="round"/>
-                                    <path d="M14 176 L14 218" stroke="#1E3A8A" stroke-width="9" stroke-linecap="round"/>
-                                    <path d="M11 218 H26 C28 218 28 224 26 224 H11 C9 224 9 218 11 218 Z" fill="#0F172A"/>
-                                </g>
-
-                                <!-- Scene 1-3 Casual Student Hoodie -->
-                                <g id="story-casual-outfit">
-                                    <rect x="-17" y="130" width="34" height="52" rx="12" fill="#0EA5E9"/>
-                                    
-                                    <!-- Study Arms: Resting on desk reading book (Scene 1) -->
-                                    <g id="story-study-arms">
-                                        <path d="M-8 142 L18 160" stroke="#0EA5E9" stroke-width="7" stroke-linecap="round"/>
-                                        <circle cx="20" cy="161" r="3.6" fill="#FDBA74"/>
-                                        <path d="M8 142 L28 158" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round"/>
-                                        <circle cx="30" cy="159" r="3.6" fill="#FDBA74"/>
-                                    </g>
-
-                                    <!-- Shooting Arms: Holds bow and draws string (Scenes 2 & 3) -->
-                                    <g id="story-shooting-arms">
-                                        <!-- Left Arm: Extends forward to hold the bow -->
-                                        <path id="story-left-arm" d="M14 140 L34 144" stroke="#0EA5E9" stroke-width="7.5" stroke-linecap="round"/>
-                                        <circle id="story-left-hand" cx="35" cy="144" r="4" fill="#FDBA74"/>
-                                        <!-- Right Arm: Draws bowstring back with fingers -->
-                                        <g id="story-right-arm-group">
-                                            <path d="M-14 140 L2 144 L22 144" stroke="#0284C7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                                            <circle cx="23" cy="144" r="3.8" fill="#FDBA74"/>
-                                        </g>
-                                    </g>
-                                </g>
-
-                                <!-- Realistic Two-Handed Bow + Bending Bowstring (Scenes 2 & 3) -->
-                                <g id="story-bow" transform="translate(36, 144)">
-                                    <path d="M0 -26 Q18 0 0 26" stroke="#92400E" stroke-width="4" stroke-linecap="round" fill="none"/>
-                                    <path id="story-bowstring" d="M0 -26 Q0 0 0 26" stroke="#E2E8F0" stroke-width="1.8" fill="none"/>
-                                </g>
-
-                                <!-- Scene 4 Confident Professional Shirt + Tie + Briefcase -->
-                                <g id="story-pro-outfit">
-                                    <rect x="-17" y="130" width="34" height="52" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
-                                    <polygon points="0,133 -4,143 0,168 4,143" fill="#0EA5E9"/>
-                                    <rect x="-16" y="176" width="32" height="5" rx="2" fill="#92400E"/>
-                                    <path d="M-17 138 L-26 168" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
-                                    <path d="M17 138 L27 166" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
-                                    <!-- Briefcase -->
-                                    <g transform="translate(-32, 166)">
-                                        <rect x="-10" y="0" width="22" height="17" rx="4" fill="#1E293B"/>
-                                        <path d="M-3 0 V-4 H5 V0" stroke="#0EA5E9" stroke-width="2" fill="none"/>
-                                    </g>
-                                </g>
-
-                                <!-- Connected Neck -->
-                                <rect x="-5" y="121" width="10" height="12" rx="4" fill="#FDBA74"/>
-
-                                <!-- Full Detailed Face (Eyes, Nose, Smile, Hair, Well-Aligned Glasses) -->
-                                <g id="story-character-head">
-                                    <circle cx="0" cy="106" r="18" fill="#FDBA74"/>
-                                    <!-- Hair -->
-                                    <path d="M-18 102 C-18 85 18 85 18 102 C14 94 -14 94 -18 102 Z" fill="#451A03"/>
-                                    <!-- Glasses -->
-                                    <rect x="-12" y="100" width="10" height="8" rx="2.5" fill="rgba(255,255,255,0.65)" stroke="#0F172A" stroke-width="1.5"/>
-                                    <rect x="2" y="100" width="10" height="8" rx="2.5" fill="rgba(255,255,255,0.65)" stroke="#0F172A" stroke-width="1.5"/>
-                                    <line x1="-2" y1="104" x2="2" y2="104" stroke="#0F172A" stroke-width="1.5"/>
-                                    <!-- Eyes -->
-                                    <circle cx="-7" cy="104" r="1.6" fill="#0F172A"/>
-                                    <circle cx="7" cy="104" r="1.6" fill="#0F172A"/>
-                                    <!-- Nose -->
-                                    <path d="M0 105 L1.5 110 L-1 110.5" stroke="#C2410C" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                                    <!-- Smile -->
-                                    <path d="M-5 114 Q0 118 5 114" stroke="#9A3412" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-                                </g>
-                            </g>
-                        </svg>
-                    </div>
-
-                    <div class="story-caption-bar">
-                        <span id="story-caption-text">1. Lost: Exploring open possibilities without a clear roadmap.</span>
-                        <a href="pages/onboarding.html" class="btn btn-primary" style="padding: 0.45rem 1rem; font-size: 0.82rem;">Start Guided Journey →</a>
-                    </div>
-                </div>
-            </div>
         </header>
 
+        
+
+        <section class="hyt-provider-strip" aria-label="Providers in the catalogue">
+            <p class="hyt-provider-strip-label">Providers in the catalogue</p>
+            <div class="hyt-provider-marquee"><div class="hyt-provider-strip-track hyt-strip-track-a" aria-hidden="false">
+                <span class="hyt-provider-mark"><img src="assets/logos/harvard-university.png" alt="Harvard University" loading="lazy"><span class="hyt-provider-wordmark">Harvard University</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/massachusetts-institute-of-technology.png" alt="MIT" loading="lazy"><span class="hyt-provider-wordmark">MIT</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/stanford-university.png" alt="Stanford University" loading="lazy"><span class="hyt-provider-wordmark">Stanford University</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/coursera.png" alt="Coursera" loading="lazy"><span class="hyt-provider-wordmark">Coursera</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/google-cloud-platform.png" alt="Google Cloud" loading="lazy"><span class="hyt-provider-wordmark">Google Cloud</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/amazon-web-services.png" alt="Amazon Web Services" loading="lazy"><span class="hyt-provider-wordmark">Amazon Web Services</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/ibm.png" alt="IBM" loading="lazy"><span class="hyt-provider-wordmark">IBM</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/microsoft.png" alt="Microsoft" loading="lazy"><span class="hyt-provider-wordmark">Microsoft</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/university-of-michigan.png" alt="University of Michigan" loading="lazy"><span class="hyt-provider-wordmark">University of Michigan</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/johns-hopkins-university.png" alt="Johns Hopkins University" loading="lazy"><span class="hyt-provider-wordmark">Johns Hopkins University</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/nvidia.png" alt="NVIDIA" loading="lazy"><span class="hyt-provider-wordmark">NVIDIA</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/university-of-toronto.png" alt="University of Toronto" loading="lazy"><span class="hyt-provider-wordmark">University of Toronto</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/imperial-college-london.png" alt="Imperial College London" loading="lazy"><span class="hyt-provider-wordmark">Imperial College London</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/simplilearn.png" alt="Simplilearn" loading="lazy"><span class="hyt-provider-wordmark">Simplilearn</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/yale-university.png" alt="Yale University" loading="lazy"><span class="hyt-provider-wordmark">Yale University</span></span>
+            </div><div class="hyt-provider-strip-track hyt-strip-track-a" aria-hidden="false">
+                <span class="hyt-provider-mark"><img src="assets/logos/harvard-university.png" alt="Harvard University" loading="lazy"><span class="hyt-provider-wordmark">Harvard University</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/massachusetts-institute-of-technology.png" alt="MIT" loading="lazy"><span class="hyt-provider-wordmark">MIT</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/stanford-university.png" alt="Stanford University" loading="lazy"><span class="hyt-provider-wordmark">Stanford University</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/coursera.png" alt="Coursera" loading="lazy"><span class="hyt-provider-wordmark">Coursera</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/google-cloud-platform.png" alt="Google Cloud" loading="lazy"><span class="hyt-provider-wordmark">Google Cloud</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/amazon-web-services.png" alt="Amazon Web Services" loading="lazy"><span class="hyt-provider-wordmark">Amazon Web Services</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/ibm.png" alt="IBM" loading="lazy"><span class="hyt-provider-wordmark">IBM</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/microsoft.png" alt="Microsoft" loading="lazy"><span class="hyt-provider-wordmark">Microsoft</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/university-of-michigan.png" alt="University of Michigan" loading="lazy"><span class="hyt-provider-wordmark">University of Michigan</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/johns-hopkins-university.png" alt="Johns Hopkins University" loading="lazy"><span class="hyt-provider-wordmark">Johns Hopkins University</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/nvidia.png" alt="NVIDIA" loading="lazy"><span class="hyt-provider-wordmark">NVIDIA</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/university-of-toronto.png" alt="University of Toronto" loading="lazy"><span class="hyt-provider-wordmark">University of Toronto</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/imperial-college-london.png" alt="Imperial College London" loading="lazy"><span class="hyt-provider-wordmark">Imperial College London</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/simplilearn.png" alt="Simplilearn" loading="lazy"><span class="hyt-provider-wordmark">Simplilearn</span></span>
+                <span class="hyt-provider-mark"><img src="assets/logos/yale-university.png" alt="Yale University" loading="lazy"><span class="hyt-provider-wordmark">Yale University</span></span>
+            </div></div>
+        </section>
+
         <!-- Value Props Section: Built for students, trusted by faculty -->
+            <!-- Storytelling Motion Showcase: Lost Student -> Arrow -> Bullseye -> Career Ready -->
+            <div class="story-showcase-wrap" id="story-showcase-section">
+                <div class="story-photo-card">
+                    <div class="story-photo-frame">
+                        <img src="assets/img/students-pexels-5965518.jpg" alt="Two university students working together on a laptop outdoors" loading="lazy" decoding="async">
+                    </div>
+                    <div class="story-photo-body">
+                        <span class="section-badge" style="margin-bottom: 0.4rem;">Where do I start?</span>
+                        <h2>From uncertain student to career-ready professional</h2>
+                        <p>Pick your track, build the roadmap yourself, enrol at the provider. Every course, provider and internship here is a real one, linked out to its own site.</p>
+                        <div class="story-photo-actions">
+                            <a href="pages/roadmap.html" class="btn btn-primary">Build your roadmap →</a>
+                            <a href="pages/courses.html" class="btn btn-secondary">Browse the course catalogue</a>
+                        </div>
+                        <p class="story-photo-credit">Photograph from Pexels, free to use under the Pexels licence.</p>
+                    </div>
+                </div>
+            </div>
+
         <section class="section-wrapper value-props-section">
             <div class="section-head" style="text-align: center; margin-bottom: 2rem;">
-                <p class="eyebrow" data-i18n="whyHytEyebrow">WHY HUNTYOURTRACK</p>
                 <h2 class="section-title" data-i18n="whyHytHeading" style="margin-top: 0.35rem;">Built for students, trusted by faculty.</h2>
-                <p class="section-subtitle" data-i18n="whyHytSub" style="margin-top: 0.5rem;">Curated with academic departments to bridge the gap between classroom theory and industry practice.</p>
+                <p class="section-subtitle" data-i18n="whyHytSub" style="margin-top: 0.5rem;">Built with university departments.</p>
             </div>
             <div class="value-props-grid">
                 <div class="value-prop-card panel">
                     <div class="value-prop-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
-                    <h3 class="value-prop-title" data-i18n="vp1Title">Match scores that mean something</h3>
-                    <p class="value-prop-desc" data-i18n="vp1Desc">Every role is scored against your courses, skills and résumé — so you apply where you fit.</p>
+                    <h3 class="value-prop-title" data-i18n="vp1Title">Courses in the order to take them</h3>
+                    <p class="value-prop-desc" data-i18n="vp1Desc">Each career track lists its courses in sequence, so you start where you actually are.</p>
                 </div>
                 <div class="value-prop-card panel">
                     <div class="value-prop-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
-                    <h3 class="value-prop-title" data-i18n="vp2Title">Faculty-endorsed listings</h3>
-                    <p class="value-prop-desc" data-i18n="vp2Desc">The placement office verifies each partner and role before it reaches students.</p>
+                    <h3 class="value-prop-title" data-i18n="vp2Title">Every card opens the source</h3>
+                    <p class="value-prop-desc" data-i18n="vp2Desc">Each course and internship links to the provider's own page in a new tab, so nothing stands between you and the source.</p>
                 </div>
                 <div class="value-prop-card panel">
                     <div class="value-prop-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg></div>
@@ -488,16 +241,15 @@
         <!-- Bespoke "Track Hunter" Radar & Constellation Motion Section (Non-AI Visual Identity) -->
         <section class="section-wrapper" id="hunter-radar-section" style="padding-top: 1rem;">
             <div class="section-head">
-                <span class="section-badge" data-i18n="hunterBadge">Visual Motion Identity</span>
                 <h2 class="section-title" data-i18n="hunterHeadline">Track Hunter Interactive Radar</h2>
-                <p class="section-subtitle" data-i18n="hunterSub">Move your cursor to discover competency nodes, lock onto targets, and weave your connected skill constellation.</p>
+                <p class="section-subtitle" data-i18n="hunterSub">The whole catalogue on one map. Each dot is a real course. Tap a cluster to see what is inside, or a dot to open it.</p>
             </div>
 
             <!-- Interactive Faculty Dock & Real-time Hunter Filter -->
             <div class="hunter-controls-bar">
                 <div class="hero-faculty-dock" role="toolbar" aria-label="Faculty filter dock">
                     <button class="dock-pill active" onclick="setHunterFaculty('all', this)" data-faculty="all" data-i18n="dockAll">All Disciplines</button>
-                    <button class="dock-pill" onclick="setHunterFaculty('computing', this)" data-faculty="computing" data-i18n="dockComputing">Computing & AI</button>
+                    <button class="dock-pill" onclick="setHunterFaculty('computers-ai', this)" data-faculty="computers-ai" data-i18n="dockComputing">Computing & AI</button>
                     <button class="dock-pill" onclick="setHunterFaculty('engineering', this)" data-faculty="engineering" data-i18n="dockEngineering">Engineering & Tech</button>
                     <button class="dock-pill" onclick="setHunterFaculty('science', this)" data-faculty="science" data-i18n="dockScience">Pure & Applied Sciences</button>
                     <button class="dock-pill" onclick="setHunterFaculty('business', this)" data-faculty="business" data-i18n="dockBusiness">Business & FinTech</button>
@@ -515,28 +267,61 @@
 
                 <!-- Quick-Hook Interactive Track Chips -->
                 <div class="hunter-quick-chips" style="display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; margin-top: 0.75rem;">
-                    <button type="button" class="hunter-quick-chip active" onclick="hookQuickChip('all', this)" data-i18n="hunterChipAll">All Tracks (12)</button>
-                    <button type="button" class="hunter-quick-chip" onclick="hookQuickChip('cs-ai', this)" data-i18n="hunterChipAI">AI & Deep Learning</button>
-                    <button type="button" class="hunter-quick-chip" onclick="hookQuickChip('cs-cloud', this)" data-i18n="hunterChipCloud">Full-Stack Cloud</button>
-                    <button type="button" class="hunter-quick-chip" onclick="hookQuickChip('cs-sec', this)" data-i18n="hunterChipSec">Cybersecurity SOC</button>
-                    <button type="button" class="hunter-quick-chip" onclick="hookQuickChip('eng-mecha', this)" data-i18n="hunterChipMecha">Mechatronics & Robotics</button>
-                    <button type="button" class="hunter-quick-chip" onclick="hookQuickChip('bus-fintech', this)" data-i18n="hunterChipFintech">FinTech Trading</button>
-                    <button type="button" class="hunter-quick-chip" onclick="hookQuickChip('sci-bio', this)" data-i18n="hunterChipBio">Bioinformatics</button>
+                    <button type="button" class="hunter-quick-chip active" onclick="hookQuickChip('all', this)" data-i18n="hunterChipAll">All disciplines (17)</button>
+                    <button type="button" class="hunter-quick-chip" onclick="hookQuickChip('ai-deeplearning', this)" data-i18n="hunterChipAI">AI &amp; Deep Learning (484)</button>
+                    <button type="button" class="hunter-quick-chip" onclick="hookQuickChip('cloud-devops', this)" data-i18n="hunterChipCloud">Cloud &amp; DevOps (321)</button>
+                    <button type="button" class="hunter-quick-chip" onclick="hookQuickChip('cybersecurity', this)" data-i18n="hunterChipSec">Cybersecurity (214)</button>
+                    <button type="button" class="hunter-quick-chip" onclick="hookQuickChip('fintech', this)" data-i18n="hunterChipFintech">FinTech (519)</button>
+                    <button type="button" class="hunter-quick-chip" onclick="hookQuickChip('software-engineering', this)" data-i18n="hunterChipSWE">Software Engineering (206)</button>
+                    <button type="button" class="hunter-quick-chip" onclick="hookQuickChip('bioinformatics', this)" data-i18n="hunterChipBio">Bioinformatics (22)</button>
                 </div>
             </div>
 
-            <div class="hunter-canvas-wrapper" style="position: relative;">
-                <div class="hunter-canvas-header">
-                    <span class="hunter-status-chip" id="hyt-galaxy-lod">Zoom 1.0x · Master Disciplines</span>
-                    <span id="hunter-tracks-counter" class="hunter-live-stat" data-i18n="hunterLiveStat">12 Master Disciplines · 2,536 Tracks · Sub-Tracks &amp; Skill Nodes</span>
-                </div>
-                <canvas id="hunter-radar-canvas"></canvas>
-                <div style="position:absolute;bottom:1rem;right:1rem;display:flex;gap:0.35rem;z-index:6;">
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="window.hytHunter && window.hytHunter.zoomIn()" aria-label="Zoom In">+</button>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="window.hytHunter && window.hytHunter.zoomOut()" aria-label="Zoom Out">-</button>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="window.hytHunter && window.hytHunter.resetView()">Reset</button>
-                </div>
-            </div>
+            <!-- ============================================================================
+     Field map (galaxy). Owns these three files and nothing else:
+       js/galaxy.js   css/galaxy.css   this block
+     Replaces the whole <div class="hunter-canvas-wrapper"> … </div> block inside
+     <section id="hunter-radar-section">, plus its zoom buttons. Everything above it
+     (the faculty dock, the search box, the quick chips) is left exactly as it is; the
+     script keeps hookQuickChip / setHunterFaculty / handleHunterSearch / window.hytHunter
+     working if this page does not already define them.
+     ============================================================================ -->
+<div class="hyt-gx" id="hyt-galaxy" data-hyt-galaxy data-base="data/">
+  <div class="hyt-gx-bar">
+    <div>
+      <div class="hyt-gx-crumbs" data-gx-crumbs>
+        <span class="hyt-gx-dot"></span>
+        <button type="button" class="hyt-gx-crumb" data-gx-home>Whole map</button>
+      </div>
+      <div class="hyt-gx-stats" data-gx-stats></div>
+    </div>
+    <div class="hyt-gx-tools">
+      <span class="hyt-gx-lod" data-gx-lod>Fields</span>
+      <button type="button" data-gx-zoomout aria-label="Zoom out">&minus;</button>
+      <button type="button" data-gx-zoomin aria-label="Zoom in">+</button>
+      <button type="button" class="hyt-gx-reset" data-gx-reset>Reset</button>
+    </div>
+  </div>
+
+  <div class="hyt-gx-stage">
+    <canvas class="hyt-gx-canvas" data-gx-canvas tabindex="0" role="img"
+            aria-label="Field map of the catalogue: fields, tracks, courses and internships"></canvas>
+    <div class="hyt-gx-tip" data-gx-tip hidden></div>
+    <div class="hyt-gx-panel" data-gx-panel hidden></div>
+    <div class="hyt-gx-legend">
+      <span><i style="background:#2F76F0"></i>Field</span>
+      <span><i style="background:#4A87F5"></i>Sub-track</span>
+      <span><i style="background:#8FB0F4"></i>Track</span>
+      <span><i style="background:#12B981"></i>Course</span>
+      <span><i style="background:#F0A020"></i>Internship</span>
+    </div>
+  </div>
+
+  <p class="hyt-gx-hint" data-gx-hint>Scroll to zoom, drag to move, hover a point to read its name, click to open it.</p>
+  <p class="hyt-gx-err" data-gx-error hidden></p>
+  <p class="hyt-gx-sr" data-gx-live aria-live="polite"></p>
+</div>
+
             <!-- Live Hooked Track Roadmap Panel (Outside wrapper for responsive full-width expansion) -->
             <div id="hooked-track-panel" class="hooked-track-panel"></div>
         </section>
@@ -544,9 +329,9 @@
         <!-- Verified Free Courses -->
         <section class="section-wrapper" id="courses">
             <div class="section-head">
-                <span class="section-badge" data-i18n="coursesBadge">Verified Global Syllabi</span>
+                <span class="section-badge" data-i18n="coursesBadge">What can I take?</span>
                 <h2 class="section-title" data-i18n="coursesHeading">Courses</h2>
-                <p class="section-subtitle" data-i18n="coursesSub">Free courses aggregated from Stanford, Harvard, MIT, Google, and IBM with ratings and verified certificates.</p>
+                <p class="section-subtitle" data-i18n="coursesSub"><b data-count="courses">&mdash;</b> courses from <b data-count="provmap">&mdash;</b> of the <b data-count="providers">&mdash;</b> providers in the catalogue, plus <b data-count="arabic">&mdash;</b> Arabic editions, each linked to its own source. <b data-count="courses-free-rated">&mdash;</b> of them carry both a free audit path and a published rating; the rest link straight out.</p>
             </div>
 
             <!-- Course Track Filter Chips -->
@@ -561,7 +346,6 @@
             <!-- Courses Grid Container -->
             <div class="courses-grid" id="courses-catalog-container"></div>
             <div id="home-courses-actions" style="display: flex; justify-content: center; gap: 0.85rem; margin-top: 1.5rem; flex-wrap: wrap;">
-                <button type="button" id="home-show-more-btn" class="btn btn-secondary" onclick="loadMoreHomeCourses()" style="padding: 0.7rem 1.4rem;">Show More Courses ↓</button>
                 <a href="pages/courses.html" class="btn btn-primary" style="padding: 0.7rem 1.4rem;">Browse All Free Courses &amp; Filters →</a>
             </div>
         </section>
@@ -571,7 +355,7 @@
             <div class="section-head">
                 <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
                     <div>
-                        <span class="section-badge" data-i18n="oppBadge">Accredited Partnerships</span>
+                        <span class="section-badge" data-i18n="oppBadge">Who is hiring?</span>
                         <h2 class="section-title" data-i18n="oppHeading">Internships</h2>
                         <p class="section-subtitle" data-i18n="oppSub">Published directly by corporate partners and organizations with live deadline countdown timers.</p>
                     </div>
@@ -588,8 +372,8 @@
         <!-- Career Tracks Pathways (Across Multi-Faculties) -->
         <section class="section-wrapper" id="tracks">
             <div class="section-head">
-                <span class="section-badge" data-i18n="tracksBadge">Accredited Career Pathways</span>
-                <h2 class="section-title" data-i18n="tracksHeading">Accredited Career Tracks</h2>
+                <span class="section-badge" data-i18n="tracksBadge">Which track fits me?</span>
+                <h2 class="section-title" data-i18n="tracksHeading">Career tracks</h2>
                 <p class="section-subtitle" data-i18n="tracksSub">Structured roadmaps with verified competencies and real-world project milestones across disciplines.</p>
             </div>
 
@@ -803,7 +587,6 @@
         <!-- How It Works Section -->
         <section class="section-wrapper" id="how-it-works">
             <div class="section-head">
-                <span class="section-badge" data-i18n="hiwBadge">Student Journey</span>
                 <h2 class="section-title" data-i18n="hiwHeading">How HuntYourTrack Works</h2>
                 <p class="section-subtitle" data-i18n="hiwSub">Four academically verified milestones bridging the gap between university studies and direct corporate hiring.</p>
             </div>
@@ -822,12 +605,12 @@
                 <div class="step-card">
                     <div class="step-num">3</div>
                     <h3 class="step-title" data-i18n="step3Title">Master Production Milestones</h3>
-                    <p class="step-desc" data-i18n="step3Desc">Build real production projects and record every milestone in your faculty-endorsed credential profile.</p>
+                    <p class="step-desc" data-i18n="step3Desc">Build real production projects and record every milestone in your profile.</p>
                 </div>
                 <div class="step-card">
                     <div class="step-num">4</div>
                     <h3 class="step-title" data-i18n="step4Title">Apply for Internships</h3>
-                    <p class="step-desc" data-i18n="step4Desc">Apply directly to verified corporate internships and accredited courses with streamlined profile dispatch.</p>
+                    <p class="step-desc" data-i18n="step4Desc">Apply to internships and open the course you need next.</p>
                 </div>
             </div>
         </section>
@@ -835,7 +618,6 @@
         <!-- Employers Section -->
         <section class="section-wrapper" id="employers" style="background: var(--color-card); border-radius: 28px; padding: 3rem 2rem; border: 1px solid var(--color-border); margin: 3rem auto; max-width: 1200px;">
             <div style="text-align: center; max-width: 750px; margin: 0 auto;">
-                <span class="section-badge" data-i18n="empBadge">Corporate Gateway</span>
                 <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 1rem; color: var(--color-foreground);" data-i18n="empHeading">Are You an Employer Seeking Top Engineering Talent?</h2>
                 <p style="font-size: 1rem; color: var(--color-muted-foreground); line-height: 1.6; margin-bottom: 2rem;" data-i18n="empSub">Partner with Damanhour University to publish summer internships and certified training tracks. Receive pre-screened, skills-matched applicant profiles.</p>
                 <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
@@ -916,12 +698,14 @@
     </dialog>
 
         <!-- Footer (Canonical Link) -->
+        
+
         <footer class="landing-footer">
         <div class="footer-container">
             <div class="footer-col">
                 <h4 style="display: flex; align-items: center; gap: 0.5rem;" data-i18n="footerAboutTitle">HuntYourTrack</h4>
-                <p style="margin-bottom: 1rem; line-height: 1.6;" data-i18n="footerAboutText">Graduation Project 2026 · Faculty of Computers & Information, Damanhour University (CS Department).</p>
-                <p style="color: #64748B; font-size: 0.8rem;" data-i18n="footerLeadText">Accredited Unified Academic Platform · Damanhour University</p>
+                <p style="margin-bottom: 1rem; line-height: 1.6;" data-i18n="footerAboutText">Graduation Project 2026 · Faculty of Computers and Information, Damanhour University (CS Department).</p>
+                <p style="color: #64748B; font-size: 0.8rem;" data-i18n="footerLeadText">HuntYourTrack · Damanhour University</p>
             </div>
             <div class="footer-col">
                 <h4 data-i18n="footerPlatformHeading">Platform</h4>
@@ -933,43 +717,50 @@
                 </ul>
             </div>
             <div class="footer-col">
-                <h4 data-i18n="footerPortalsHeading">Official Portals</h4>
+                <h4 data-i18n="footerPortalsHeading">Your workspace</h4>
                 <ul>
-                    <li><a href="pages/student.html" data-i18n="footerStudentHubLink">Student Career Hub</a></li>
-                    <li><a href="pages/employer.html">Employer Partner Portal</a></li>
-                    <li><a href="pages/auth.html" data-i18n="footerAuthLink">Sign In &amp; Registration</a></li>
-                    <li><a href="pages/courses.html">Courses &amp; Internships</a></li>
+                    <li><a href="pages/student.html" data-i18n="footerStudentHubLink">Student workspace</a></li>
+                    <li><a href="pages/employer.html">Employer workspace</a></li>
+                    <li><a href="pages/auth.html" data-i18n="footerAuthLink">Sign in or create an account</a></li>
+                    <li><a href="pages/courses.html">Courses and internships</a></li>
                 </ul>
             </div>
             <div class="footer-col">
                 <h4>Resources</h4>
                 <ul>
-                    <li><a href="pages/profile.html">Saved Favorites &amp; Enrollments</a></li>
-                    <li><a href="pages/onboarding.html">Track Onboarding Wizard</a></li>
+                    <li><a href="pages/profile.html">Saved courses and internships</a></li>
+                    <li><a href="pages/onboarding.html">Choose your track</a></li>
                     <li><a href="#employers">Partner With Us</a></li>
                 </ul>
             </div>
         </div>
         <div class="footer-bottom">
             <span data-i18n="footerRights">© 2026 HuntYourTrack · Damanhour University. All rights reserved.</span>
-            <span data-i18n="footerReleaseBadge">Unified Academic Release 2.0 · Live Canonical Release</span>
         </div>
     </footer>
 
     <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
+    <script src="js/api-config.js"></script>
+    <script src="js/api-data.js"></script>
+    <script src="js/site-totals.js"></script>
+    <script src="js/touch-zoom.js"></script>
+    <script src="js/logo-form.js"></script>
+    <script src="js/strip-marquee.js"></script>
     <script src="js/i18n.js"></script>
     <script src="js/catalog-store.js"></script>
     <script src="js/api.js"></script>
     <script src="js/ocean-background.js"></script>
-    <script src="js/track-galaxy.js"></script>
+    <script src="js/galaxy.js"></script>
+    <script src="js/hero-galaxy.js"></script>
+    <script src="js/hero-card-drag.js"></script>
     <script src="js/opportunities.js"></script>
     <script src="js/components.js"></script>
     <script src="js/story-animation.js"></script>
     <script>
         // Verified Courses Catalog (US34 & US53: Show More & Shimmer Skeletons)
         let homeCoursesList = [];
-        let homeCoursesLimit = 8;
+        let homeCoursesLimit = 4;
 
         async function renderCoursesCatalog(trackFilter = '') {
             const container = document.getElementById('courses-catalog-container');
@@ -997,7 +788,7 @@
                 ? allCourses
                 : allCourses.filter(c => c.track === trackFilter);
             homeCoursesList = courses || [];
-            homeCoursesLimit = 8;
+            homeCoursesLimit = 4;
             renderHomeCoursesSlice();
         }
 
@@ -1061,7 +852,18 @@
 
         // Initialize courses catalog
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', () => renderCoursesCatalog(''));
+            document.addEventListener('DOMContentLoaded', () => {
+                var grid = document.getElementById('courses-catalog-container');
+                var started = false;
+                function start() { if (started) return; started = true; renderCoursesCatalog(''); }
+                if ('IntersectionObserver' in window && grid) {
+                    var io = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (e) { if (e.isIntersecting) { io.disconnect(); start(); } });
+                    }, { rootMargin: '600px 0px' });
+                    io.observe(grid);
+                    setTimeout(start, 8000);
+                } else { start(); }
+            });
         } else {
             renderCoursesCatalog('');
         }
@@ -1398,7 +1200,7 @@
                     html += `<div style="font-size: 0.78rem; font-weight: 700; color: var(--color-muted-foreground); padding: 0.5rem 0.75rem 0.25rem; text-transform: uppercase;">Internships &amp; Training (${totalOppMatches} matches)</div>`;
                     opps.forEach(o => {
                         const oppTitle = o.title || o.titleEn || 'Opportunity';
-                        const oppOrg = o.orgName || o.orgNameEn || 'Accredited Partner';
+                        const oppOrg = o.orgName || o.orgNameEn || 'Partner';
                         const oppType = o.type || 'Internship';
                         html += `
                             <div class="cmd-result-item" onclick="selectCommandOpportunity('${o.id}')">
@@ -1460,9 +1262,8 @@
             closeCommandSearch();
             const radarSection = document.getElementById('hunter-radar-section');
             if (radarSection) radarSection.scrollIntoView({ behavior: 'smooth' });
-            if (window.hytHunter && window.hytHunter.focusTrack) {
-                window.hytHunter.focusTrack(trackId);
-            }
+            if (window.hytGalaxyFocus) window.hytGalaxyFocus(trackId);
+            else if (window.hytHunter && window.hytHunter.focusTrack) window.hytHunter.focusTrack(trackId);
         }
         window.selectCommandTrack = selectCommandTrack;
 
@@ -1562,14 +1363,14 @@
                     startDate,
                     endDate,
                     applyUrl,
-                    stipend: "Accredited Training + Certificate",
+                    stipend: "Training + Certificate",
                     imageUrl: window.HYT_LOGOS ? window.HYT_LOGOS.getLogoForProvider(orgName, 'Corporate') : 'assets/logos/cc-logo.webp'
                 });
             }
 
             closePublishOpportunityModal();
             const isEn = (document.documentElement.lang === 'en');
-            showToast("Opportunity successfully accredited and published to unified catalog!", "success");
+            showToast("Opportunity published to the catalogue.", "success");
         }
         function setHunterFaculty(faculty, btn) {
             document.querySelectorAll('.dock-pill').forEach(b => b.classList.remove('active'));
@@ -1611,7 +1412,7 @@
                 dropdown.style.display = 'block';
                 dropdown.innerHTML = `
                     <div class="no-track-match-banner">
-                        <span data-i18n="noTrackFoundMsg">Track not found — please select from the 12 accredited tracks below</span>
+                        <span data-i18n="noTrackFoundMsg">Track not found — pick a track below</span>
                     </div>
                 `;
                 return;
@@ -1642,7 +1443,7 @@
                     const isAr = document.documentElement.lang === 'ar';
                     input.value = isAr ? (track.labelAr || track.label) : track.label;
                 }
-                window.hytHunter.focusTrack(trackId);
+                (window.hytGalaxyFocus ? window.hytGalaxyFocus(trackId) : (window.hytHunter && window.hytHunter.focusTrack ? window.hytHunter.focusTrack(trackId) : null));
             }
         }
         window.selectHunterTrack = selectHunterTrack;
@@ -1659,7 +1460,7 @@
                 if (trackId === 'all') {
                     window.hytHunter.searchTrack('');
                 } else {
-                    window.hytHunter.focusTrack(trackId);
+                    (window.hytGalaxyFocus ? window.hytGalaxyFocus(trackId) : (window.hytHunter && window.hytHunter.focusTrack ? window.hytHunter.focusTrack(trackId) : null));
                 }
             }
         }
@@ -1691,5 +1492,188 @@
         }
         window.showToast = showToast;
     </script>
+
+    <script>
+    /* Home figures are read from the shipped data files at render time, never typed in.
+       A figure whose file fails to load keeps its placeholder instead of showing a stale number. */
+    (function () {
+        function setCount(key, value) {
+            if (!Number.isFinite(value) || value <= 0) return;
+            document.querySelectorAll('[data-count="' + key + '"]').forEach(function (el) {
+                el.textContent = value.toLocaleString();
+            });
+        }
+        function json(url) {
+            return fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+        }
+        // the same read, but only once the browser is idle: the catalogue is 6.9MB and the page
+        // has no reason to spend someone's data on it while they are still reading the first screen
+        function idleJson(url) {
+            return new Promise(function (resolve) {
+                var run = function () { resolve(json(url)); };
+                if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 2500 });
+                else setTimeout(run, 1200);
+            });
+        }
+        // The band and the canvas header read a few hundred bytes of counted figures first, so
+        // the four headline numbers are never empty while the 6.7MB catalogue parses behind them.
+        // tools/build-counts.js regenerates data/counts.json from the data files after every drop.
+        json('data/counts.json').then(function (c) {
+            if (!c) return;
+            setCount('courses', c.courses); setCount('providers', c.providers); setCount('tracks', c.trackFamilies);
+            setCount('internships', c.internships); setCount('marks', c.logos); setCount('provmap', c.providersWithCourses);
+            setCount('countries', c.countries); setCount('withcountry', c.providersWithCountry);
+            setCount('arabic', c.localisations); setCount('courses-with-arabic', c.coursesWithLocalisations);
+            if (c.jobsPageChecked) setCount('jobs-pagechecked', c.jobsPageChecked);
+            if (c.jobsAtsFeed) setCount('jobs-ats', c.jobsAtsFeed);
+            var counter = document.getElementById('hunter-tracks-counter');
+            if (counter && c.courses) {
+                // "courses" means the catalogue; the Arabic editions are counted as records, not courses.
+                var totalCourses = c.courses;
+                counter.textContent = window.innerWidth < 620
+                    ? totalCourses.toLocaleString() + ' courses · ' + c.trackFamilies + ' track families'
+                    : totalCourses.toLocaleString() + ' courses · ' + c.trackFamilies + ' track families · ' + c.providers.toLocaleString() + ' providers';
+            }
+        });
+        // The big files are for the sections below the fold: they start after first paint so
+        // the globe, the numbers and the strip are never queued behind nine megabytes.
+        var heavyStarted = false;
+        function scheduleHeavyLoads() {
+            if (heavyStarted) return;
+            heavyStarted = true;
+            if (window.requestIdleCallback) requestIdleCallback(startHeavyLoads, { timeout: 2500 });
+            else setTimeout(startHeavyLoads, 1200);
+        }
+        // Wait for the globe to have painted before the nine megabytes start parsing: an idle
+        // callback alone still lands while the first frame is being built.
+        (function waitForGlobe() {
+            if (window.__hytGlobeFirstPaint) { scheduleHeavyLoads(); return; }
+            var tries = 0;
+            var iv = setInterval(function () {
+                tries++;
+                if (window.__hytGlobeFirstPaint || tries > 120) { clearInterval(iv); scheduleHeavyLoads(); }
+            }, 100);
+        })();
+        function startHeavyLoads() {
+        Promise.all([
+            idleJson('data/courses-catalog.json'),
+            json('data/courses-arabic.json'),
+            json('data/providers.json'),
+            json('data/opportunities.json'),
+            json('data/provider-logos.json'),
+            json('data/provider-courses.json'),
+            json('data/jobs-live.json')
+        ]).then(function (res) {
+            var base = Array.isArray(res[0]) ? res[0] : [];
+
+            var arabic = Array.isArray(res[1]) ? res[1] : [];
+            var providers = Array.isArray(res[2]) ? res[2] : [];
+            var opps = Array.isArray(res[3]) ? res[3] : [];
+            var courses = base.length; // course records; Arabic localisations are not extra courses
+            var tracks = {};
+            base.forEach(function (c) { if (c.track) tracks[c.track] = 1; });
+            setCount('courses', courses);
+            setCount('providers', providers.length);
+            setCount('internships', opps.length);
+            setCount('arabic', arabic.length);
+            setCount('courses-with-arabic', courses + arabic.length);
+            setCount('tracks', Object.keys(tracks).length);
+            var freeRated = base.filter(function (c) {
+                return c && c.isFree === true && c.rating !== null && c.rating !== '' && c.rating !== 0 && c.rating !== undefined;
+            }).length;
+            setCount('courses-free-rated', freeRated);
+            // course counts per country, for the globe rail: computed, never typed
+            var perCountry = {};
+            base.forEach(function (c) {
+                var k = c && c.region ? String(c.region).trim() : '';
+                if (!k || k === 'Global' || k === 'Other / not recorded') return;
+                if (k === 'USA' || k === 'US' || k === 'United States of America') k = 'United States';
+                perCountry[k] = (perCountry[k] || 0) + 1;
+            });
+            window.HYT_COUNTRY_COURSES = perCountry;
+            var logos = (res[4] && res[4].byName) ? Object.keys(res[4].byName).length : 0;
+            var mapped = res[5] && typeof res[5] === 'object' ? Object.keys(res[5]).length : 0;
+            var seenCountries = {}, withCountry = 0;
+            providers.forEach(function (pp) {
+                var cc = pp && pp.country ? String(pp.country).trim() : '';
+                if (!cc || /^(other|not recorded)$/i.test(cc)) return;
+                withCountry += 1; seenCountries[cc.toLowerCase()] = 1;
+            });
+            var counter = document.getElementById('hunter-tracks-counter');
+            if (counter) {
+                var families = Object.keys(tracks).length;
+                var totalCourses = courses + arabic.length;
+                counter.textContent = window.innerWidth < 620
+                  ? totalCourses.toLocaleString() + ' courses · ' + families + ' track families'
+                  : totalCourses.toLocaleString() + ' courses · ' + families + ' track families · ' + providers.length.toLocaleString() + ' providers';
+            }
+            var gen = res[6] && res[6].meta && res[6].meta.generated ? res[6].meta.generated : '';
+            document.querySelectorAll('[data-generated-date]').forEach(function (el) {
+                if (!gen) { el.style.display = 'none'; return; }
+                var dt = new Date(gen + 'T00:00:00');
+                var txt = isNaN(dt.getTime()) ? gen : dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+                if (el.classList.contains('hyt-verified-band-date')) el.textContent = 'Data set generated ' + txt;
+                else el.textContent = 'Data set generated ' + txt + ' · sources: Coursera, Coursera Arabic, provider sites, YouTube, employer job boards';
+            });
+            setCount('marks', logos);
+            setCount('provmap', mapped);
+            // four values in the registry are regions or disputed areas, not countries: the same
+            // pass the admin tile makes, so both sides count countries the same way
+            var NOT_A_COUNTRY = ['Europe', 'Somaliland', 'Democratic Autonomous Administration of North and East Syria', "Donetsk People's Republic"];
+            setCount('countries', Object.keys(seenCountries).filter(function (k) { return NOT_A_COUNTRY.indexOf(k) === -1; }).length);
+            setCount('withcountry', withCountry);
+            // posting figures are the server's, never the old mirror's: if the server has no
+            // totals for us, the row is removed rather than showing a stale number
+            var totals = (window.HYT_TOTALS && window.HYT_TOTALS.load) ? window.HYT_TOTALS.load() : Promise.resolve(null);
+            totals.then(function (t) {
+                if (t) {
+                    if (t.jobsPageChecked) setCount('jobs-pagechecked', t.jobsPageChecked);
+                    if (t.jobsAts) setCount('jobs-ats', t.jobsAts);
+                    if (t.jobs) {
+                        document.querySelectorAll('[data-count-label="jobs-pagechecked"]').forEach(function (el) {
+                            el.textContent = 'of ' + t.jobs.toLocaleString() + ' postings page-checked';
+                        });
+                        document.querySelectorAll('[data-count-label-long="jobs-pagechecked"]').forEach(function (el) {
+                            el.textContent = 'of ' + t.jobs.toLocaleString() + ' postings checked by loading the posting page';
+                        });
+                    }
+                }
+                ['jobs-pagechecked', 'jobs-ats'].forEach(function (key) {
+                    document.querySelectorAll('[data-count="' + key + '"]').forEach(function (el) {
+                        if (el.textContent.replace(/\s/g, '') === '\u2014') {
+                            var host = el.closest('.hyt-holds-item') || el.closest('li') || el;
+                            host.style.display = 'none';
+                        }
+                    });
+                });
+            });
+        });
+        }
+    })();
+    </script>
+
+    <!-- Mobile tab bar: same four icons the inner pages carry -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile App Navigation">
+        <a href="index.html" class="mobile-bottom-link active" aria-current="page">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <span>Home</span>
+        </a>
+        <a href="pages/courses.html" class="mobile-bottom-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>Courses</span>
+        </a>
+        <a href="pages/internships.html" class="mobile-bottom-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+            <span>Internships</span>
+        </a>
+        <a href="pages/jobs.html" class="mobile-bottom-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg>
+            <span>Jobs</span>
+        </a>
+        <a href="pages/student.html" class="mobile-bottom-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>My space</span>
+        </a>
+    </nav>
 </body>
 </html>

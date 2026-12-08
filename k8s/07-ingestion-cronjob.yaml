@@ -1,26 +1,59 @@
+# The real ingestion script, run as a one-shot job on a schedule.
+#
+# What it is: scripts/ingestion/reverse-api-ingestion.js. Its only arguments are
+# --max-pages=N and --daemon/--continuous; a run with neither flag does one pass
+# and exits. The previous version of this file passed --run-once, which the script
+# does not read (the flag was silently ignored, so it happened to work).
+#
+# Cadence: the sources are provider course catalogues and job boards that change
+# over days, not minutes. The compose file ran it in --continuous mode on a 6-hour
+# cycle; here it is a daily pass at 03:17 UTC, off the hour so it does not pile onto
+# other cron jobs, with a hard one-hour deadline.
+#
+# What it writes, and what survives:
+#   - MongoDB: the verified courses and opportunities are upserted into the
+#     document store. That is the durable output.
+#   - JSON files: database/nosql/*.json, frontend/data/*.json and downloaded logos
+#     under frontend/assets/logos/. Inside a pod the image is not a place to keep
+#     state, so those three paths are emptyDir mounts: the writes succeed and are
+#     thrown away with the pod. If you want the files to persist, mount a
+#     ReadWriteMany volume at the same paths instead.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: hyt-catalog-ingestion-cronjob
+  name: hyt-ingestion
   namespace: huntyourtrack
+  labels:
+    app.kubernetes.io/name: huntyourtrack
+    app.kubernetes.io/component: ingestion
 spec:
-  schedule: "0 */6 * * *" # Run every 6 hours
+  schedule: "17 3 * * *"
+  timeZone: "Etc/UTC"
   concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 1800
   successfulJobsHistoryLimit: 3
-  failedJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 3600
       template:
         metadata:
           labels:
-            app: hyt-ingestion-job
+            app: hyt-ingestion
         spec:
-          restartPolicy: OnFailure
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
           containers:
-            - name: ingestion-worker
-              image: huntyourtrack-backend:latest
+            - name: ingestion
+              image: huntyourtrack/app:2.0.0
               imagePullPolicy: IfNotPresent
-              command: ["node", "scripts/ingestion/reverse-api-ingestion.js", "--run-once"]
+              command: ["sh", "-c"]
+              args:
+                - node scripts/wait-for.js mysql && node scripts/wait-for.js mongo && node scripts/ingestion/reverse-api-ingestion.js --max-pages="${INGEST_MAX_PAGES:-12}"
               envFrom:
                 - configMapRef:
                     name: hyt-config
@@ -40,7 +73,33 @@ spec:
                     secretKeyRef:
                       name: hyt-secrets
                       key: MONGO_URI
-                - name: SYNC_QUEUE_DELAY_MS
-                  value: "1500"
-                - name: CONTINUOUS_BATCH_SIZE
-                  value: "50"
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  cpu: "1"
+                  memory: 1Gi
+              volumeMounts:
+                - name: nosql
+                  mountPath: /app/database/nosql
+                - name: frontend-data
+                  mountPath: /app/frontend/data
+                - name: logos
+                  mountPath: /app/frontend/assets/logos
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: nosql
+              emptyDir: {}
+            - name: frontend-data
+              emptyDir: {}
+            - name: logos
+              emptyDir: {}
+            - name: tmp
+              emptyDir: {}

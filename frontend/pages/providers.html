@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HuntYourTrack · Verified Provider Directory</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+    <link rel="preload" as="fetch" href="../data/providers-first.json" crossorigin>
+    <link rel="stylesheet" href="../css/fonts.css">
+    
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/landing.css">
+    <link rel="stylesheet" href="../css/screens.css">
+</head>
+<body class="gd-mesh-bg">
+    <nav class="landing-nav" id="main-nav">
+        <div class="nav-container">
+            <a href="../index.html" class="brand-wrapper" aria-label="HuntYourTrack Home">
+                <span class="brand-mark">
+                    <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="hytNavL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22F5EA"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
+                            <linearGradient id="hytNavR" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient>
+                            <linearGradient id="hytNavA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0EA5E9"/><stop offset="35%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient>
+                        </defs>
+                        <g transform="skewX(-9) translate(8, 0)">
+                            <path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#hytNavL)"/>
+                            <path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#hytNavR)"/>
+                            <path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#hytNavR)"/>
+                        </g>
+                        <path class="hyt-logo-arrow" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#hytNavA)"/>
+                    </svg>
+                </span>
+                <span class="brand-title"><span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span></span>
+            </a>
+
+            <ul class="nav-menu">
+                <li><a href="../index.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg><span class="nav-txt">Home</span></a></li>
+                <li><a href="courses.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="nav-txt">Courses</span></a></li>
+                <li><a href="internships.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg><span class="nav-txt">Internships</span></a></li>
+                <li><a href="jobs.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg><span class="nav-txt">Jobs</span></a></li>
+                <li><a href="roadmap.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span class="nav-txt">Roadmap</span></a></li>
+                <li><a href="providers.html" class="nav-link active" style="color: var(--color-primary); font-weight: 700;"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg><span class="nav-txt">Providers</span></a></li>
+            </ul>
+
+            <div class="nav-cta-group">
+                <div class="hyt-topbar-search-wrap" id="nav-search-bar">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.65;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input id="hyt-topbar-search-input" type="search" placeholder="Search courses or skills" autocomplete="off" aria-label="Search courses or skills">
+                    <div id="hyt-topbar-search-dropdown" class="hyt-search-dropdown" hidden></div>
+                </div>
+                <a href="profile.html" class="nav-util-btn nav-icon-only-btn" aria-label="Saved Favorites" title="Saved Favorites">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                </a>
+                <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                </button>
+                <div id="subpage-auth-actions" style="display: flex; gap: 0.5rem; align-items: center;">
+                    <a href="auth.html" class="btn btn-primary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">Sign In</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="explore-shell">
+        <header class="explore-header">
+            <div>
+                <span class="tag-pill" style="margin-bottom: 0.5rem; display: inline-block;">Provider directory</span>
+                <h1 style="margin: 0; font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em;">Providers</h1>
+                <p id="hyt-prov-lead" style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
+                    Every provider here was found on its own website or on the platform it publishes courses through.
+                </p>
+            </div>
+        </header>
+
+        <section class="hyt-rm-bar" aria-label="Provider filters">
+            <div class="hyt-rm-search">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="hyt-prov-q" type="search" placeholder="Search a provider by name" autocomplete="off" aria-label="Search a provider by name">
+            </div>
+            <label class="hyt-rm-track"><span>Type</span>
+                <select id="hyt-prov-type"><option value="">All types</option></select>
+            </label>
+            <label class="hyt-rm-track"><span>Region</span>
+                <select id="hyt-prov-region"><option value="">All regions</option></select>
+            </label>
+            <label class="hyt-rm-track"><span>Country</span>
+                <select id="hyt-prov-country"><option value="">All countries</option></select>
+            </label>
+            <label class="hyt-rm-track"><span>In the catalogue</span>
+                <select id="hyt-prov-has"><option value="">Any</option><option value="yes">Has courses</option><option value="no">Directory only</option></select>
+            </label>
+        </section>
+
+        <p id="hyt-prov-count" class="hyt-prov-count"></p>
+        <section id="hyt-prov-list" class="hyt-prov-list" aria-live="polite"><article class="hyt-prov-row"><span class="hyt-prov-logo-slot"><img class="hyt-prov-logo" src="../assets/logos/coursera.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('is-mono');this.remove();"><span class="hyt-prov-mono" aria-hidden="true">C</span></span><div class="hyt-prov-body"><h3 class="hyt-prov-name"><a href="provider.html?id=coursera">Coursera</a></h3><span class="hyt-prov-type">Company</span><span class="hyt-prov-meta">United States · North America</span></div><div class="hyt-prov-side"><span class="hyt-prov-badge">313 courses</span><a class="hyt-prov-view" href="provider.html?id=coursera" aria-label="Open the page for Coursera">View →</a><a class="hyt-prov-link" href="https://www.coursera.org" target="_blank" rel="noopener noreferrer" aria-label="Open the official website of Coursera">↗</a></div></article><article class="hyt-prov-row"><span class="hyt-prov-logo-slot"><img class="hyt-prov-logo" src="../assets/logos/packt-publishing-ltd.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('is-mono');this.remove();"><span class="hyt-prov-mono" aria-hidden="true">PP</span></span><div class="hyt-prov-body"><h3 class="hyt-prov-name"><a href="provider.html?id=packt-publishing-ltd">Packt Publishing Ltd.</a></h3><span class="hyt-prov-type">Company</span><span class="hyt-prov-meta">United Kingdom · Europe</span></div><div class="hyt-prov-side"><span class="hyt-prov-badge">206 courses</span><a class="hyt-prov-view" href="provider.html?id=packt-publishing-ltd" aria-label="Open the page for Packt Publishing Ltd.">View →</a><a class="hyt-prov-link" href="http://www.packtpub.com" target="_blank" rel="noopener noreferrer" aria-label="Open the official website of Packt Publishing Ltd.">↗</a></div></article><article class="hyt-prov-row"><span class="hyt-prov-logo-slot"><img class="hyt-prov-logo" src="../assets/logos/google-cloud-platform.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('is-mono');this.remove();"><span class="hyt-prov-mono" aria-hidden="true">GC</span></span><div class="hyt-prov-body"><h3 class="hyt-prov-name"><a href="provider.html?id=google-cloud-platform">Google Cloud Platform</a></h3><span class="hyt-prov-type">Company</span><span class="hyt-prov-meta">Place not recorded</span></div><div class="hyt-prov-side"><span class="hyt-prov-badge">1 course</span><a class="hyt-prov-view" href="provider.html?id=google-cloud-platform" aria-label="Open the page for Google Cloud Platform">View →</a><a class="hyt-prov-link" href="https://cloud.google.com" target="_blank" rel="noopener noreferrer" aria-label="Open the official website of Google Cloud Platform">↗</a></div></article><article class="hyt-prov-row"><span class="hyt-prov-logo-slot is-mono"><span class="hyt-prov-mono" aria-hidden="true">E</span></span><div class="hyt-prov-body"><h3 class="hyt-prov-name"><a href="provider.html?id=educba">EDUCBA</a></h3><span class="hyt-prov-type">Company</span><span class="hyt-prov-meta">Place not recorded</span></div><div class="hyt-prov-side"><span class="hyt-prov-badge">305 courses</span><a class="hyt-prov-view" href="provider.html?id=educba" aria-label="Open the page for EDUCBA">View →</a><a class="hyt-prov-link" href="https://educba.com/" target="_blank" rel="noopener noreferrer" aria-label="Open the official website of EDUCBA">↗</a></div></article><article class="hyt-prov-row"><span class="hyt-prov-logo-slot"><img class="hyt-prov-logo" src="../assets/logos/microsoft.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('is-mono');this.remove();"><span class="hyt-prov-mono" aria-hidden="true">M</span></span><div class="hyt-prov-body"><h3 class="hyt-prov-name"><a href="provider.html?id=microsoft">Microsoft</a></h3><span class="hyt-prov-type">Company</span><span class="hyt-prov-meta">United States · North America</span></div><div class="hyt-prov-side"><span class="hyt-prov-badge">60 courses</span><a class="hyt-prov-view" href="provider.html?id=microsoft" aria-label="Open the page for Microsoft">View →</a><a class="hyt-prov-link" href="https://www.microsoft.com/" target="_blank" rel="noopener noreferrer" aria-label="Open the official website of Microsoft">↗</a></div></article><article class="hyt-prov-row"><span class="hyt-prov-logo-slot is-mono"><span class="hyt-prov-mono" aria-hidden="true">S</span></span><div class="hyt-prov-body"><h3 class="hyt-prov-name"><a href="provider.html?id=skillshare">Skillshare</a></h3><span class="hyt-prov-type">Company</span><span class="hyt-prov-meta">United States · North America</span></div><div class="hyt-prov-side"><span class="hyt-prov-badge">36 courses</span><a class="hyt-prov-view" href="provider.html?id=skillshare" aria-label="Open the page for Skillshare">View →</a><a class="hyt-prov-link" href="https://www.skillshare.com/" target="_blank" rel="noopener noreferrer" aria-label="Open the official website of Skillshare">↗</a></div></article><article class="hyt-prov-row"><span class="hyt-prov-logo-slot"><img class="hyt-prov-logo" src="../assets/logos/ibm.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('is-mono');this.remove();"><span class="hyt-prov-mono" aria-hidden="true">I</span></span><div class="hyt-prov-body"><h3 class="hyt-prov-name"><a href="provider.html?id=ibm">IBM</a></h3><span class="hyt-prov-type">Company</span><span class="hyt-prov-meta">United States · North America</span></div><div class="hyt-prov-side"><span class="hyt-prov-badge">48 courses</span><a class="hyt-prov-view" href="provider.html?id=ibm" aria-label="Open the page for IBM">View →</a><a class="hyt-prov-link" href="https://www.ibm.com/" target="_blank" rel="noopener noreferrer" aria-label="Open the official website of IBM">↗</a></div></article><article class="hyt-prov-row"><span class="hyt-prov-logo-slot"><img class="hyt-prov-logo" src="../assets/logos/johns-hopkins-university.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('is-mono');this.remove();"><span class="hyt-prov-mono" aria-hidden="true">JH</span></span><div class="hyt-prov-body"><h3 class="hyt-prov-name"><a href="provider.html?id=johns-hopkins-university">Johns Hopkins University</a></h3><span class="hyt-prov-type">University</span><span class="hyt-prov-meta">United States · North America</span></div><div class="hyt-prov-side"><span class="hyt-prov-badge">51 courses</span><a class="hyt-prov-view" href="provider.html?id=johns-hopkins-university" aria-label="Open the page for Johns Hopkins University">View →</a><a class="hyt-prov-link" href="https://jhu.edu" target="_blank" rel="noopener noreferrer" aria-label="Open the official website of Johns Hopkins University">↗</a></div></article><article class="hyt-prov-row"><span class="hyt-prov-logo-slot"><img class="hyt-prov-logo" src="../assets/logos/university-of-colorado-boulder.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('is-mono');this.remove();"><span class="hyt-prov-mono" aria-hidden="true">UO</span></span><div class="hyt-prov-body"><h3 class="hyt-prov-name"><a href="provider.html?id=university-of-colorado-boulder">University of Colorado Boulder</a></h3><span class="hyt-prov-type">University</span><span class="hyt-prov-meta">United States · North America</span></div><div class="hyt-prov-side"><span class="hyt-prov-badge">69 courses</span><a class="hyt-prov-view" href="provider.html?id=university-of-colorado-boulder" aria-label="Open the page for University of Colorado Boulder">View →</a><a class="hyt-prov-link" href="https://www.colorado.edu/" target="_blank" rel="noopener noreferrer" aria-label="Open the official website of University of Colorado Boulder">↗</a></div></article><article class="hyt-prov-row"><span class="hyt-prov-logo-slot is-mono"><span class="hyt-prov-mono" aria-hidden="true">P</span></span><div class="hyt-prov-body"><h3 class="hyt-prov-name"><a href="provider.html?id=pearson">Pearson</a></h3><span class="hyt-prov-type">Company</span><span class="hyt-prov-meta">United States · North America</span></div><div class="hyt-prov-side"><span class="hyt-prov-badge">32 courses</span><a class="hyt-prov-view" href="provider.html?id=pearson" aria-label="Open the page for Pearson">View →</a><a class="hyt-prov-link" href="http://www.pearson-ga.com/" target="_blank" rel="noopener noreferrer" aria-label="Open the official website of Pearson">↗</a></div></article><article class="hyt-prov-row"><span class="hyt-prov-logo-slot"><img class="hyt-prov-logo" src="../assets/logos/university-of-illinois-urbana-champaign.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('is-mono');this.remove();"><span class="hyt-prov-mono" aria-hidden="true">UO</span></span><div class="hyt-prov-body"><h3 class="hyt-prov-name"><a href="provider.html?id=university-of-illinois-urbana-champaign">University of Illinois Urbana-Champaign</a></h3><span class="hyt-prov-type">Company</span><span class="hyt-prov-meta">United States · North America</span></div><div class="hyt-prov-side"><span class="hyt-prov-badge">54 courses</span><a class="hyt-prov-view" href="provider.html?id=university-of-illinois-urbana-champaign" aria-label="Open the page for University of Illinois Urbana-Champaign">View →</a><a class="hyt-prov-link" href="https://illinois.edu" target="_blank" rel="noopener noreferrer" aria-label="Open the official website of University of Illinois Urbana-Champaign">↗</a></div></article><article class="hyt-prov-row"><span class="hyt-prov-logo-slot"><img class="hyt-prov-logo" src="../assets/logos/wiley.png" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('is-mono');this.remove();"><span class="hyt-prov-mono" aria-hidden="true">W</span></span><div class="hyt-prov-body"><h3 class="hyt-prov-name"><a href="provider.html?id=wiley">Wiley</a></h3><span class="hyt-prov-type">Company</span><span class="hyt-prov-meta">Japan · East Asia</span></div><div class="hyt-prov-side"><span class="hyt-prov-badge">27 courses</span><a class="hyt-prov-view" href="provider.html?id=wiley" aria-label="Open the page for Wiley">View →</a><a class="hyt-prov-link" href="https://www.wiley.com/" target="_blank" rel="noopener noreferrer" aria-label="Open the official website of Wiley">↗</a></div></article></section>
+        <div class="hyt-prov-more-wrap"><button type="button" id="hyt-prov-more" class="btn btn-outline" hidden>Load more</button></div>
+    </main>
+
+    <script src="../js/api-config.js"></script>
+    <script src="../js/api-data.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/logo-form.js"></script>
+    <script src="../js/i18n.js"></script>
+    <script src="../js/catalog-store.js"></script>
+    <script src="../js/providers.js"></script>
+    <script src="../js/mobile-nav.js"></script>
+    
+  <script>
+    // keep the header in step with the signed-in session on this page too
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.HYT_CATALOG && window.HYT_CATALOG.renderHeaderAuth) {
+        window.HYT_CATALOG.renderHeaderAuth('subpage-auth-actions');
+      }
+    });
+  </script>
+
+    <script>
+      /* the header search box is on every page; this is the pages that carry it without a
+         filter of their own, so Enter or a suggestion opens the unified search page */
+      document.addEventListener('DOMContentLoaded', function () {
+        if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
+          window.HYT_TOPBAR_SEARCH.mount({ inputId: 'hyt-topbar-search-input', dropdownId: 'hyt-topbar-search-dropdown' });
+        }
+      });
+    </script>
+</body>
+</html>

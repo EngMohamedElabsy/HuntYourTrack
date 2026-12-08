@@ -1,0 +1,2121 @@
+/* HuntYourTrack · the "for me" surface.
+ *
+ * One profile per account, kept in this browser under hyt.profile.<userId>. Nothing in it
+ * is uploaded: a CV is read here, in the page, and only the words are kept.
+ *
+ * The match is arithmetic over fields the records already carry: the skills a record lists
+ * against the skills the profile lists, the words of the target role against the title, the
+ * record's track against the tracks the profile points at, and for postings the country and
+ * the remote flag. A record that carries no skills field is never given a percentage: it
+ * says "no skill data" and is ordered by the signals it does have. Nothing is invented to
+ * fill a gap in the data, and a missing salary, deadline or level stays missing.
+ */
+(function (window, document) {
+  'use strict';
+
+  var PROFILE_KEY_PREFIX = 'hyt.profile.';
+  var PAGE_PREFIX = window.location.pathname.indexOf('/pages/') >= 0 ? '../' : '';
+
+  /* ── small helpers ────────────────────────────────────────────────────── */
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (m) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+    });
+  }
+
+  function fmtN(n) {
+    return String(n == null ? 0 : n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function hasArabic(v) {
+    return /[\u0600-\u06FF]/.test(String(v || ''));
+  }
+
+  // Words that carry no meaning for a role or a title. "Junior" and "intern" are levels,
+  // not roles, so they are dropped before a title is compared with a target role.
+  var STOPWORDS = ('the and of for a an in at to with my i me is are on as by or de el al ' +
+    'junior senior intern internship entry level role job position work working student ' +
+    'graduate traineeship training program programme').split(' ');
+
+  function tokens(value) {
+    return String(value || '').toLowerCase()
+      .replace(/[^a-z0-9+#.]+/g, ' ')
+      .split(' ')
+      .filter(function (t) { return t.length > 1 && STOPWORDS.indexOf(t) < 0; });
+  }
+
+  function overlapCount(a, b) {
+    var n = 0;
+    for (var i = 0; i < a.length; i++) if (b.indexOf(a[i]) >= 0) n++;
+    return n;
+  }
+
+  function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+
+  function readJson(key, fallback) {
+    try {
+      var raw = window.localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function writeJson(key, value) {
+    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+
+  function debounce(fn, ms) {
+    var t = null;
+    return function () {
+      var args = arguments, self = this;
+      window.clearTimeout(t);
+      t = window.setTimeout(function () { fn.apply(self, args); }, ms);
+    };
+  }
+
+  function slugify(v) {
+    return String(v || 'guest').toLowerCase().replace(/[^a-z0-9@._-]/g, '');
+  }
+
+  /* ── the words the data uses, printed for people ──────────────────────── */
+  // The catalogue keeps a track as a slug. These are the same names the sub-track filter on
+  // the courses page prints, so a reason on a card never disagrees with the filter.
+  var TRACK_LABEL = {
+    general: 'General',
+    business: 'Business',
+    fintech: 'FinTech & Finance',
+    'ai-deeplearning': 'AI & Deep Learning',
+    design: 'Design',
+    'cloud-devops': 'Cloud & DevOps',
+    'mechanical-engineering': 'Mechanical Engineering',
+    cybersecurity: 'Cybersecurity',
+    'software-engineering': 'Software Engineering',
+    engineering: 'Engineering',
+    health: 'Health',
+    'data-science': 'Data Science',
+    science: 'Science',
+    'medicine-healthcare': 'Medicine & Clinical',
+    'corporate-law': 'Corporate Law',
+    'digital-marketing': 'Digital Marketing',
+    'civil-engineering': 'Civil Engineering',
+    'fullstack-web': 'Full-Stack Web',
+    'embedded-systems': 'Embedded Systems & IoT',
+    'mobile-development': 'Mobile Development',
+    'web-development': 'Web Development',
+    'graphic-design': 'Graphic Design',
+    networking: 'Networking',
+    cyberlaw: 'Digital & Corporate Law',
+    'video-editing': 'Video Editing & Motion',
+    'global-languages': 'Global Languages',
+    bioinformatics: 'Bioinformatics',
+    'ui-ux-design': 'UI/UX Design',
+    'english-communication': 'English & Communication',
+    'photoshop-illustration': 'Photoshop & Illustration',
+    'public-health': 'Public Health',
+    'electrical-engineering': 'Electrical Engineering',
+    'renewable-energy': 'Renewable Energy',
+    agritech: 'Agritech',
+    'sustainable-agriculture': 'Sustainable Agriculture',
+    entrepreneurship: 'Entrepreneurship'
+  };
+
+  function trackLabel(v) {
+    var k = String(v || '').trim().toLowerCase();
+    if (!k) return '';
+    if (TRACK_LABEL[k]) return TRACK_LABEL[k];
+    return window.hytLabelCase ? window.hytLabelCase(k) : k.replace(/[-_]+/g, ' ');
+  }
+
+  function facultyLabel(v) {
+    var k = String(v || '').trim();
+    if (!k) return '';
+    if (typeof window.hytFacultyLabel === 'function') return window.hytFacultyLabel(k);
+    return trackLabel(k);
+  }
+
+  /* ── the profile ──────────────────────────────────────────────────────── */
+  function currentUser() {
+    try {
+      if (window.HYT_CATALOG && typeof window.HYT_CATALOG.getCurrentUser === 'function') {
+        var u = window.HYT_CATALOG.getCurrentUser();
+        if (u && (u.id || u.email)) return u;
+      }
+      if (window.HYT_API && typeof window.HYT_API.getSession === 'function') {
+        var s = window.HYT_API.getSession();
+        if (s && (s.id || s.email)) return s;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function currentUserId() {
+    var u = currentUser();
+    if (!u) return '';
+    return String(u.id || u.email || '');
+  }
+
+  function profileKey() {
+    var id = currentUserId();
+    return id ? PROFILE_KEY_PREFIX + slugify(id) : '';
+  }
+
+  function emptyProfile() {
+    return {
+      v: 1,
+      targetRole: '',
+      skills: [],
+      country: '',
+      city: '',
+      remoteOk: true,
+      level: '',
+      cv: null,
+      updatedAt: ''
+    };
+  }
+
+  function readProfile() {
+    var key = profileKey();
+    var p = key ? readJson(key, null) : null;
+    var base = emptyProfile();
+    if (!p || typeof p !== 'object') return base;
+    var out = {
+      v: 1,
+      targetRole: String(p.targetRole || ''),
+      skills: Array.isArray(p.skills) ? p.skills.filter(function (s) { return typeof s === 'string' && s; }) : [],
+      country: String(p.country || ''),
+      city: String(p.city || ''),
+      remoteOk: p.remoteOk !== false,
+      level: String(p.level || ''),
+      cv: p.cv && typeof p.cv === 'object' ? p.cv : null,
+      updatedAt: String(p.updatedAt || '')
+    };
+    return out;
+  }
+
+  function writeProfile(patch) {
+    var key = profileKey();
+    if (!key) return null;
+    var next = readProfile();
+    if (patch && typeof patch === 'object') {
+      Object.keys(patch).forEach(function (k) { next[k] = patch[k]; });
+    }
+    next.updatedAt = new Date().toISOString();
+    writeJson(key, next);
+    CTX_CACHE.key = '';
+    return next;
+  }
+
+  function clearProfile() {
+    var key = profileKey();
+    if (!key) return;
+    try { window.localStorage.removeItem(key); } catch (e) {}
+    CTX_CACHE.key = '';
+  }
+
+  function profileIsEmpty(p) {
+    return !p || (!p.targetRole && !(p.skills && p.skills.length) && !p.country && !p.city);
+  }
+
+  /* ── the data the match reads ─────────────────────────────────────────── */
+  var DATA = {
+    courses: [],
+    opps: [],
+    jobs: [],
+    skillCourses: {},
+    byCourseId: {},
+    byOppId: {},
+    byJobId: {},
+    loaded: false
+  };
+
+  function fetchJson(rel) {
+    return fetch(PAGE_PREFIX + rel).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).catch(function () { return null; });
+  }
+
+  function usableJob(j) {
+    return j && typeof j.apply_url === 'string' && /^https?:\/\//i.test(j.apply_url);
+  }
+
+  var DATA_PROMISE = null;
+
+  function loadData() {
+    if (DATA_PROMISE) return DATA_PROMISE;
+    DATA_PROMISE = (function () {
+      var store = window.HYT_CATALOG;
+      var coursesReady = (store && typeof store.syncCatalog === 'function')
+        ? store.syncCatalog().catch(function () {})
+        : Promise.resolve();
+
+      return coursesReady.then(function () {
+        var all = (store && typeof store.getAllCourses === 'function') ? store.getAllCourses() : [];
+        // the catalogue is English only: a compact (Arabic) record carries no skills and is
+        // kept out of the catalogue store, so it is kept out here too, never re-added
+        DATA.courses = (Array.isArray(all) ? all : []).filter(function (c) {
+          return c && c.compact !== true;
+        });
+        return Promise.all([
+          fetchJson('data/opportunities.json'),
+          fetchJson('data/jobs-live.json'),
+          fetchJson('data/skill-courses.json')
+        ]);
+      }).then(function (res) {
+        var opps = res[0];
+        if (!Array.isArray(opps)) {
+          var st = window.HYT_CATALOG;
+          opps = (st && typeof st.getAllOpportunities === 'function') ? st.getAllOpportunities() : [];
+        }
+        DATA.opps = Array.isArray(opps) ? opps.slice() : [];
+
+        var jobsFile = res[1];
+        var rawJobs = (jobsFile && Array.isArray(jobsFile.jobs)) ? jobsFile.jobs : (Array.isArray(jobsFile) ? jobsFile : []);
+        // the same order and the same filter the jobs page uses, so a details link built
+        // here opens the same posting it does there
+        DATA.jobs = rawJobs.filter(usableJob).map(function (j, i) {
+          j.__jid = 'job-' + i;
+          return j;
+        });
+
+        var sc = res[2];
+        DATA.skillCourses = (sc && sc.skills && typeof sc.skills === 'object') ? sc.skills : {};
+
+        DATA.byCourseId = {};
+        DATA.courses.forEach(function (c) { if (c && c.id) DATA.byCourseId[String(c.id)] = c; });
+        DATA.byOppId = {};
+        DATA.opps.forEach(function (o) { if (o && o.id) DATA.byOppId[String(o.id)] = o; });
+        DATA.byJobId = {};
+        DATA.jobs.forEach(function (j) { if (j && j.__jid) DATA.byJobId[j.__jid] = j; });
+
+        DATA.loaded = true;
+        return DATA;
+      });
+    })();
+    return DATA_PROMISE;
+  }
+
+  /* ── the skill vocabulary, built from the catalogue itself ────────────── */
+  var VOCAB = null;
+
+  function buildVocab() {
+    if (VOCAB) return VOCAB;
+    var freq = {};
+    var canonical = {};
+
+    function add(list) {
+      if (!Array.isArray(list)) return;
+      list.forEach(function (raw) {
+        var name = String(raw || '').trim();
+        if (!name) return;
+        var low = name.toLowerCase();
+        freq[low] = (freq[low] || 0) + 1;
+        // the spelling the data uses most wins, so the chip prints the catalogue's own word
+        if (!canonical[low] || name.length < canonical[low].length) canonical[low] = name;
+      });
+    }
+
+    DATA.courses.forEach(function (c) { add(c && c.skills); });
+    DATA.opps.forEach(function (o) { add(o && o.skills); });
+    DATA.jobs.forEach(function (j) { add(j && j.skills); });
+
+    // Spellings a CV uses for a skill the catalogue names differently. An alias only counts
+    // when its target really is in the vocabulary; nothing new is introduced here.
+    var ALIASES = {
+      js: 'JavaScript', nodejs: 'Node.js', node: 'Node.js', py: 'Python', python3: 'Python',
+      ml: 'Machine Learning', ai: 'AI Foundations', genai: 'LLMs', llm: 'LLMs', llms: 'LLMs',
+      postgres: 'SQL', postgresql: 'SQL', mysql: 'SQL', 'sql server': 'SQL', tsql: 'SQL',
+      rest: 'REST APIs', restful: 'REST APIs', api: 'REST APIs', apis: 'REST APIs',
+      k8s: 'Kubernetes', cicd: 'DevOps', 'ci/cd': 'DevOps', ux: 'UX Design', ui: 'UI Design',
+      figma: 'UI Design', tf: 'Terraform', 'gcp ': 'GCP', 'aws ': 'AWS'
+    };
+
+    var aliasMap = {};
+    Object.keys(ALIASES).forEach(function (a) {
+      var target = ALIASES[a].trim();
+      if (freq[target.toLowerCase()]) aliasMap[a.trim()] = target;
+    });
+
+    VOCAB = { freq: freq, canonical: canonical, aliases: aliasMap, size: Object.keys(freq).length };
+    return VOCAB;
+  }
+
+  function canonicalSkill(name) {
+    var v = buildVocab();
+    var raw = String(name || '').trim();
+    if (!raw) return '';
+    var low = raw.toLowerCase();
+    if (v.canonical[low]) return v.canonical[low];
+    if (v.aliases[low]) return v.aliases[low];
+    return raw;
+  }
+
+  function skillFrequency(name) {
+    var v = buildVocab();
+    return v.freq[String(name || '').toLowerCase()] || 0;
+  }
+
+  function skillList(record) {
+    var out = [];
+    var seen = {};
+    (record && Array.isArray(record.skills) ? record.skills : []).forEach(function (raw) {
+      var name = String(raw || '').trim();
+      if (!name) return;
+      var low = name.toLowerCase();
+      if (seen[low]) return;
+      seen[low] = true;
+      out.push({ name: name, lower: low });
+    });
+    return out;
+  }
+
+  /* ── what the profile points at ───────────────────────────────────────── */
+  // The profile says a role and some skills. Those are turned into the catalogue's own
+  // vocabulary here: which tracks the role reads like, and which tracks carry the skills.
+  // Everything else in this file compares records against that, so there is one place to
+  // look when a match looks wrong.
+  var CTX_CACHE = { key: '', stamp: '', ctx: null };
+
+  function buildContext(p) {
+    var ctx = {
+      profile: p,
+      empty: profileIsEmpty(p),
+      skills: {},
+      skillCount: 0,
+      targetRole: String(p.targetRole || '').trim(),
+      targetTokens: tokens(p.targetRole),
+      targetTracks: {},
+      targetFaculties: {},
+      country: String(p.country || '').trim(),
+      city: String(p.city || '').trim(),
+      remoteOk: p.remoteOk !== false
+    };
+
+    (p.skills || []).forEach(function (raw) {
+      var name = canonicalSkill(raw);
+      if (!name) return;
+      ctx.skills[name.toLowerCase()] = name;
+      ctx.skillCount++;
+    });
+
+    var trackFaculty = {};
+    DATA.courses.forEach(function (c) {
+      if (c && c.track && c.faculty) trackFaculty[c.track] = c.faculty;
+    });
+
+    // 1. tracks whose name reads like the target role
+    if (ctx.targetTokens.length) {
+      var byRole = {};
+      DATA.courses.forEach(function (c) {
+        if (!c || !c.track) return;
+        var ov = overlapCount(tokens(trackLabel(c.track)), ctx.targetTokens);
+        if (ov > 0) byRole[c.track] = Math.max(byRole[c.track] || 0, ov);
+      });
+      Object.keys(byRole)
+        .sort(function (a, b) { return byRole[b] - byRole[a]; })
+        .slice(0, 6)
+        .forEach(function (t) { ctx.targetTracks[t] = 'role'; });
+    }
+
+    // 2. tracks that carry the skills the profile lists
+    if (ctx.skillCount) {
+      var skillTracks = {};
+      DATA.courses.forEach(function (c) {
+        if (!c || !c.track || !Array.isArray(c.skills)) return;
+        var hit = 0;
+        c.skills.forEach(function (s) {
+          if (ctx.skills[String(s || '').trim().toLowerCase()]) hit++;
+        });
+        if (hit > 0) skillTracks[c.track] = (skillTracks[c.track] || 0) + hit;
+      });
+      var ranked = Object.keys(skillTracks).sort(function (a, b) { return skillTracks[b] - skillTracks[a]; });
+      var top = ranked.length ? skillTracks[ranked[0]] : 0;
+      ranked.forEach(function (t) {
+        // a track qualifies when it carries a real share of what the profile lists
+        if (skillTracks[t] >= Math.max(3, top * 0.25)) ctx.targetTracks[t] = ctx.targetTracks[t] || 'skills';
+      });
+    }
+
+    Object.keys(ctx.targetTracks).forEach(function (t) {
+      if (trackFaculty[t]) ctx.targetFaculties[trackFaculty[t]] = true;
+    });
+
+    ctx.key = [currentUserId(), ctx.targetRole, Object.keys(ctx.skills).sort().join('|'),
+      Object.keys(ctx.targetTracks).sort().join('|'), ctx.country, ctx.city, String(ctx.remoteOk)].join('~');
+    return ctx;
+  }
+
+  function context() {
+    var p = readProfile();
+    var key = profileKey();
+    if (CTX_CACHE.ctx && CTX_CACHE.key === key && CTX_CACHE.stamp === p.updatedAt) return CTX_CACHE.ctx;
+    var ctx = buildContext(p);
+    CTX_CACHE = { key: key, stamp: p.updatedAt, ctx: ctx };
+    return ctx;
+  }
+
+  /* ── one record against the profile ───────────────────────────────────── */
+  // Weights: skills 0.5, title 0.2, track 0.2, place 0.1. A signal the record cannot supply
+  // (no skills field, no country) is left out of the mean instead of counting as zero, and
+  // the card says which signals were used. A record with no skills field never gets a
+  // percentage at all: the one thing that would make this feel dishonest is a made-up 0%.
+  var WEIGHTS = { skills: 0.5, role: 0.2, track: 0.2, place: 0.1 };
+
+  function scoreRecord(record, kind, ctx) {
+    var out = {
+      record: record,
+      kind: kind,
+      fit: 0,
+      pct: 0,
+      hasSkillData: false,
+      matched: [],
+      gaps: [],
+      reasons: [],
+      fits: false,
+      recommended: false,
+      label: 'no skill data',
+      skillSignal: null,
+      roleSignal: null,
+      trackSignal: null,
+      placeSignal: null,
+      sortKey: 0
+    };
+    if (!record || !ctx) return out;
+
+    var parts = [];
+    var skills = skillList(record);
+    out.hasSkillData = skills.length > 0;
+
+    if (out.hasSkillData) {
+      var matched = [];
+      var missing = [];
+      skills.forEach(function (s) {
+        if (ctx.skills[s.lower]) matched.push(s.name);
+        else missing.push(s.name);
+      });
+      out.matched = matched;
+      out.skillSignal = matched.length / skills.length;
+      parts.push({ w: WEIGHTS.skills, v: out.skillSignal });
+      if (matched.length) {
+        out.reasons.push(matched.length + ' of its ' + skills.length + ' skills are on your profile: ' +
+          matched.slice(0, 3).join(', '));
+      } else {
+        out.reasons.push('none of its ' + skills.length + ' skills are on your profile yet');
+      }
+      out.gaps = missing.sort(function (a, b) {
+        return (skillFrequency(b) - skillFrequency(a)) || a.localeCompare(b);
+      }).slice(0, 5);
+    }
+
+    var titleTokens = tokens(record.title || record.titleEn || '');
+    if (ctx.targetTokens.length && titleTokens.length) {
+      var ov = overlapCount(titleTokens, ctx.targetTokens);
+      out.roleSignal = clamp01(ov / Math.min(ctx.targetTokens.length, 2));
+      parts.push({ w: WEIGHTS.role, v: out.roleSignal });
+      if (ov > 0) out.reasons.push('its title lines up with your target role, ' + ctx.targetRole);
+    }
+
+    var track = String(record.track || '').trim().toLowerCase();
+    var faculty = String(record.faculty || record.facultyTrack || record.discipline || '').trim().toLowerCase();
+    if (Object.keys(ctx.targetTracks).length || Object.keys(ctx.targetFaculties).length) {
+      if (track && ctx.targetTracks[track]) out.trackSignal = 1;
+      else if (faculty && ctx.targetFaculties[faculty]) out.trackSignal = 0.5;
+      else if (track || faculty) out.trackSignal = 0;
+      if (out.trackSignal !== null) {
+        parts.push({ w: WEIGHTS.track, v: out.trackSignal });
+        if (out.trackSignal === 1) out.reasons.push('in a track your profile points at: ' + trackLabel(track));
+        else if (out.trackSignal === 0.5) out.reasons.push('in ' + facultyLabel(faculty) + ', one of your disciplines');
+      }
+    }
+
+    if (kind === 'job' || kind === 'internship') {
+      var country = String(record.country || '').trim();
+      var location = String(record.location || record.locationEn || '');
+      var remote = record.remote === true;
+      if (remote && ctx.remoteOk) {
+        out.placeSignal = 1;
+        out.reasons.push('remote, and you said remote works for you');
+      } else if (country && ctx.country && country.toLowerCase() === ctx.country.toLowerCase()) {
+        out.placeSignal = 1;
+        out.reasons.push('in ' + country + ', where you said you are');
+      } else if (ctx.city && location && location.toLowerCase().indexOf(ctx.city.toLowerCase()) >= 0) {
+        out.placeSignal = 1;
+        out.reasons.push('in ' + ctx.city + ', where you said you are');
+      } else if (country || location) {
+        out.placeSignal = 0;
+      }
+      if (out.placeSignal !== null) parts.push({ w: WEIGHTS.place, v: out.placeSignal });
+    }
+
+    var wsum = 0;
+    var vsum = 0;
+    parts.forEach(function (p) { wsum += p.w; vsum += p.w * p.v; });
+    out.fit = wsum ? vsum / wsum : 0;
+    out.pct = Math.round(out.fit * 100);
+    out.label = out.hasSkillData ? (out.pct > 0 ? out.pct + '% fit' : 'no overlap') : 'no skill data';
+
+    var skillHit = out.hasSkillData && out.matched.length > 0;
+    var roleHit = out.roleSignal !== null && out.roleSignal > 0;
+    var trackHit = out.trackSignal !== null && out.trackSignal > 0;
+    out.fits = skillHit || roleHit || trackHit;
+    // recommended means "this one is worth opening": a real skill overlap, or the role and
+    // the track both pointing at it when the record carries no skills to compare
+    out.recommended = out.hasSkillData
+      ? (out.fit >= 0.45 || out.matched.length >= 2)
+      : (roleHit && trackHit);
+    // records with skills sort above records without, so a percentage never sits under a
+    // card that could not be scored
+    out.sortKey = out.hasSkillData ? (1 + out.fit) : (0.9 * (((out.roleSignal || 0) + (out.trackSignal || 0)) / 2));
+    return out;
+  }
+
+  function scoreList(records, kind, ctx) {
+    var out = [];
+    records.forEach(function (r) {
+      var m = scoreRecord(r, kind, ctx);
+      if (m.fits) out.push(m);
+    });
+    out.sort(function (a, b) {
+      if (b.sortKey !== a.sortKey) return b.sortKey - a.sortKey;
+      return String(a.record.title || a.record.titleEn || '').localeCompare(String(b.record.title || b.record.titleEn || ''));
+    });
+    return out;
+  }
+
+  /* ── the course a missing skill can be learned in ─────────────────────── */
+  // data/skill-courses.json already maps 80 of the catalogue's skills to a course. When a
+  // skill is not in it, the link opens the catalogue's own search for that word instead of
+  // pointing at a course chosen by guesswork.
+  function gapCourseFor(skillName) {
+    var sc = DATA.skillCourses || {};
+    var hit = sc[skillName];
+    if (!hit) {
+      var lower = String(skillName || '').toLowerCase();
+      Object.keys(sc).forEach(function (k) {
+        if (!hit && k.toLowerCase() === lower) hit = sc[k];
+      });
+    }
+    if (hit && hit.id) {
+      return {
+        href: 'details.html?type=course&id=' + encodeURIComponent(hit.id),
+        title: hit.title || 'a course that teaches it',
+        free: hit.free === true
+      };
+    }
+    return { href: 'courses.html?q=' + encodeURIComponent(skillName), title: '', free: false };
+  }
+
+  /* ── the marks on a card ──────────────────────────────────────────────── */
+  var STAR_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+    '<path d="m12 3 2.6 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.7 19.8l1.1-6.1L3.3 9.4l6.1-.8z"/></svg>';
+  var INFO_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>';
+  var FLIP_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>';
+
+  function fitTitle(m) {
+    if (!m.hasSkillData) {
+      return 'This record carries no skills field, so there is nothing to compare with your skills';
+    }
+    var bits = ['Share of this record\'s skills that are on your profile, with the other signals'];
+    if (m.matched.length) bits.push('matching: ' + m.matched.join(', '));
+    return bits.join(' — ');
+  }
+
+  function fitChipHtml(m, extraClass) {
+    var cls = (extraClass || 'hyt-tag-pill hyt-fy-fit') + (m.hasSkillData ? '' : ' is-none');
+    return '<span class="' + cls + '" title="' + esc(fitTitle(m)) + '">' + esc(m.label) + '</span>';
+  }
+
+  // The back of the card answers the question the front raises: why this one, and what is
+  // still missing. Wording is always a statement about the profile, never about the person.
+  function whyHtml(m) {
+    var rows = [];
+    rows.push('<strong>Why this fits you</strong>');
+    if (m.reasons.length) {
+      rows.push('<ul>' + m.reasons.slice(0, 2).map(function (r) {
+        return '<li>' + esc(r) + '</li>';
+      }).join('') + '</ul>');
+    }
+    if (!m.hasSkillData) {
+      rows.push('<div class="hyt-fy-nodata">This record carries no skill data, so there is nothing to compare against your skills.</div>');
+    } else if (m.gaps.length) {
+      rows.push('<strong>Not on your profile yet</strong>');
+      var shown = m.gaps.slice(0, 3);
+      rows.push('<ul>' + shown.map(function (g) {
+        var course = gapCourseFor(g);
+        var link = course.title
+          ? '<a href="' + esc(course.href) + '">' + esc(course.title) + '</a>'
+          : '<a href="' + esc(course.href) + '">find a course for it</a>';
+        return '<li>You don\'t list <b>' + esc(g) + '</b> — ' + link + '</li>';
+      }).join('') + '</ul>');
+      if (m.gaps.length > shown.length) {
+        rows.push('<div class="hyt-fy-nodata">and ' + (m.gaps.length - shown.length) +
+          ' more not on your profile.</div>');
+      }
+    } else {
+      rows.push('<div class="hyt-fy-nodata">Your profile already lists every skill this record asks for.</div>');
+    }
+    return '<div class="hyt-fy-why">' + rows.join('') + '</div>';
+  }
+
+  function decorateUnified(el, m) {
+    if (!el || !m || el.getAttribute('data-fy') === '1') return;
+    el.setAttribute('data-fy', '1');
+    el.classList.add('hyt-fy-card');
+
+    // a record written in Arabic has to read right to left whatever the page direction is
+    ['.hyt-card-title', '.hyt-card-desc', '.hyt-clean-cover-title', '.hyt-compact-title'].forEach(function (sel) {
+      var node = el.querySelector(sel);
+      if (node) node.setAttribute('dir', 'auto');
+    });
+
+    var tags = el.querySelector('.hyt-card-tags');
+    if (tags && !tags.querySelector('.hyt-fy-fit')) {
+      tags.insertAdjacentHTML('afterbegin', fitChipHtml(m));
+    }
+
+    if (m.recommended) {
+      el.classList.add('is-fy-rec');
+      // on the card itself, not inside the cover: the cover is repainted when a logo or an
+      // image settles, which would take the ribbon with it
+      if (!el.querySelector('.hyt-fy-ribbon')) {
+        el.insertAdjacentHTML('afterbegin', '<span class="hyt-fy-ribbon">' + STAR_SVG + 'Recommended for you</span>');
+      }
+    }
+
+    var blocks = el.querySelector('.hyt-back-blocks');
+    if (blocks && !blocks.querySelector('.hyt-fy-why')) {
+      // first in the list: the reason is what the flip was for, the facts can follow it
+      blocks.insertAdjacentHTML('afterbegin', whyHtml(m));
+    }
+  }
+
+  function decorateCompact(el, m) {
+    if (!el || !m || el.getAttribute('data-fy') === '1') return;
+    el.setAttribute('data-fy', '1');
+    el.classList.add('hyt-fy-card');
+    var title = el.querySelector('.hyt-compact-title');
+    if (title) title.setAttribute('dir', 'auto');
+    var meta = el.querySelector('.hyt-compact-meta');
+    if (meta && !meta.querySelector('.hyt-fy-fit')) {
+      meta.insertAdjacentHTML('afterbegin', fitChipHtml(m));
+    }
+  }
+
+  function decorateJob(el, m) {
+    if (!el || !m || el.getAttribute('data-fy') === '1') return;
+    el.setAttribute('data-fy', '1');
+    el.classList.add('hyt-fy-card');
+    ['.hyt-job-title', '.hyt-job-co', '.hyt-job-sum', '.hyt-job-field'].forEach(function (sel) {
+      var nodes = el.querySelectorAll(sel);
+      for (var i = 0; i < nodes.length; i++) nodes[i].setAttribute('dir', 'auto');
+    });
+    var headText = el.querySelector('.hyt-job-head-text');
+    if (headText && !headText.querySelector('.hyt-fy-job-fit')) {
+      headText.insertAdjacentHTML('beforeend', fitChipHtml(m, 'hyt-fy-job-fit'));
+    }
+    if (m.recommended) el.classList.add('is-fy-rec');
+    var back = el.querySelector('.hyt-job-face--back');
+    if (back && !back.querySelector('.hyt-fy-why')) {
+      var actions = back.querySelector('.hyt-job-actions');
+      if (actions) actions.insertAdjacentHTML('beforebegin', whyHtml(m));
+      else back.insertAdjacentHTML('beforeend', whyHtml(m));
+    }
+  }
+
+  /* ── a job card, in the shape the jobs page uses ──────────────────────── */
+  // The public jobs page builds its own cards inside js/jobs.js. This is the same markup
+  // with the site's own classes, so a job looks the same in the student tabs as it does in
+  // the catalogue. The only addition is the fit chip and the why block.
+  var JOB_TYPE_GROUPS = [
+    ['Full-time', /full[\s_-]*time|permanent|salaried/i],
+    ['Part-time', /part[\s_-]*time/i],
+    ['Contract', /contract|fixed[\s_-]*term|temporary|temp\b/i],
+    ['Internship', /intern/i],
+    ['Freelance', /freelance|consult/i],
+    ['Remote', /remote/i]
+  ];
+
+  function jobTypeGroup(raw) {
+    var v = String(raw || '').trim();
+    if (!v) return 'Not stated';
+    for (var i = 0; i < JOB_TYPE_GROUPS.length; i++) {
+      if (JOB_TYPE_GROUPS[i][1].test(v)) return JOB_TYPE_GROUPS[i][0];
+    }
+    return 'Not stated';
+  }
+
+  function jobPosted(value) {
+    if (!value) return '';
+    var d = new Date(value);
+    if (isNaN(d.getTime())) return String(value);
+    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  // One posting in the source carries an unfilled template. Bracketed segments are dropped
+  // rather than printed, exactly as the jobs page does.
+  function cleanJobDesc(value) {
+    var out = String(value || '').replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim();
+    out = out.replace(/^[·\-\u2013\u2014\s]+/, '').trim();
+    return out.length > 12 ? out : '';
+  }
+
+  function jobMonogram(j) {
+    var name = String((j && j.company) || '?').trim();
+    var parts = name.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+    return name.slice(0, 2).toUpperCase();
+  }
+
+  function ensureJobFlip() {
+    if (typeof window.HYT_JOB_FLIP === 'function') return;
+    window.HYT_JOB_FLIP = function (btn) {
+      var card = btn && btn.closest ? btn.closest('.hyt-job-card') : null;
+      if (!card) return;
+      card.classList.toggle('is-flipped');
+      var back = card.querySelector('.hyt-job-face--back');
+      var front = card.querySelector('.hyt-job-face--front');
+      if (back && front) {
+        back.inert = !card.classList.contains('is-flipped');
+        front.inert = card.classList.contains('is-flipped');
+      }
+    };
+  }
+
+  function jobCardHtml(j, m) {
+    ensureJobFlip();
+    var jid = String(j.__jid || '');
+    var detailsHref = 'details.html?type=job&id=' + encodeURIComponent(jid);
+    var chips = (j.skills || []).slice(0, 4).map(function (s) {
+      return '<span class="hyt-job-chip">' + esc(s) + '</span>';
+    }).join('');
+    var desc = cleanJobDesc(j.description);
+    var applyHref = esc(j.apply_url);
+
+    var front = '<div class="hyt-job-face hyt-job-face--front">' +
+      '<div class="hyt-job-cover"><span class="hyt-job-kind">Job</span>' +
+      '<span class="hyt-job-cover-mark">' + esc(jobMonogram(j)) + '</span></div>' +
+      '<div class="hyt-job-card-body">' +
+      '<div class="hyt-job-head"><div class="hyt-job-head-text">' +
+      '<span class="hyt-job-field" dir="auto">' + esc(j.country || 'Remote / global') + '</span>' +
+      '<span class="hyt-job-live-tag">Live posting</span>' +
+      fitChipHtml(m, 'hyt-fy-job-fit') +
+      '</div></div>' +
+      '<h3 class="hyt-job-title" dir="auto"><a href="' + detailsHref + '">' + esc(j.title || 'Untitled posting') + '</a></h3>' +
+      '<div class="hyt-job-co"><strong dir="auto">' + esc(j.company || '') + '</strong>' +
+      (j.location ? '<span dir="auto">' + esc(j.location) + '</span>' : '') + '</div>' +
+      (desc ? '<p class="hyt-job-sum" dir="auto">' + esc(desc.slice(0, 170)) + '</p>' : '') +
+      (chips ? '<div class="hyt-job-chips">' + chips + '</div>' : '') +
+      '<dl class="hyt-job-facts">' +
+      '<div><dt>Type</dt><dd>' + esc(jobTypeGroup(j.employment_type)) + '</dd></div>' +
+      '<div><dt>Workplace</dt><dd>' + (j.remote === true ? 'Remote' : 'On site') + '</dd></div>' +
+      (j.salary_range ? '<div><dt>Salary</dt><dd dir="auto">' + esc(j.salary_range) + '</dd></div>' : '') +
+      (j.posted_date ? '<div><dt>Posted</dt><dd>' + esc(jobPosted(j.posted_date)) + '</dd></div>' : '') +
+      '</dl>' +
+      '<div class="hyt-job-actions">' +
+      '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + applyHref + '" target="_blank" rel="noopener noreferrer">Apply on ' + esc(j.company || 'the employer') + ' \u2197</a>' +
+      '<a class="hyt-icon-sq-btn hyt-job-details" title="View details" aria-label="View details" href="' + detailsHref + '">' + INFO_SVG + '</a>' +
+      '</div>' +
+      '<div class="hyt-job-flip-row"><button type="button" class="hyt-flip-trigger" title="Flip the card for the details" aria-label="Flip the card for the details" onclick="window.HYT_JOB_FLIP(this)">' +
+      FLIP_SVG + '<span class="hyt-flip-label">Details</span></button></div>' +
+      '</div></div>';
+
+    var facts = [
+      ['Type', jobTypeGroup(j.employment_type)],
+      ['Workplace', j.remote === true ? 'Remote' : 'On site'],
+      ['Salary', j.salary_range || 'Not stated'],
+      ['Posted', j.posted_date ? jobPosted(j.posted_date) : 'Not stated'],
+      ['Location', j.location || 'Not stated'],
+      ['Country', j.country || 'Not stated']
+    ].map(function (f) {
+      return '<span class="hyt-back-fact"><em>' + esc(f[0]) + '</em><b dir="auto">' + esc(f[1]) + '</b></span>';
+    }).join('');
+
+    var lines = String(cleanJobDesc(j.description) || '').split(/(?<=[.!?])\s+/)
+      .filter(function (x) { return x.trim().length > 12; }).slice(0, 3);
+
+    var back = '<div class="hyt-job-face hyt-job-face--back">' +
+      '<div class="hyt-job-back-head"><span class="hyt-job-co"><strong dir="auto">' + esc(j.company || '') + '</strong></span>' +
+      '<button type="button" class="hyt-flip-trigger" title="Flip back" aria-label="Flip back" onclick="window.HYT_JOB_FLIP(this)">' +
+      '<span class="hyt-flip-label">Back</span>' + FLIP_SVG + '</button></div>' +
+      '<h3 class="hyt-job-title" dir="auto">' + esc(j.title || '') + '</h3>' +
+      '<div class="hyt-back-facts">' + facts + '</div>' +
+      (lines.length ? '<div class="hyt-back-block"><strong>What the posting says</strong><ul class="hyt-back-bullets">' +
+        lines.map(function (l) { return '<li dir="auto">' + esc(l.trim()) + '</li>'; }).join('') + '</ul></div>' : '') +
+      (chips ? '<div class="hyt-back-block"><strong>Skills on this posting</strong><span class="hyt-back-chips">' +
+        (j.skills || []).slice(0, 6).map(function (s) { return '<span class="hyt-job-chip">' + esc(s) + '</span>'; }).join('') +
+        '</span></div>' : '') +
+      whyHtml(m) +
+      '<div class="hyt-job-actions">' +
+      '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + applyHref + '" target="_blank" rel="noopener noreferrer">Apply on ' + esc(j.company || 'the employer') + ' \u2197</a>' +
+      '<a class="hyt-icon-sq-btn hyt-job-details" title="View details" aria-label="View details" href="' + detailsHref + '">' + INFO_SVG + '</a>' +
+      '</div></div>';
+
+    return '<article class="hyt-job-card is-live hyt-job-flip hyt-fy-card" data-jid="' + esc(jid) + '" data-fy="1">' +
+      '<div class="hyt-job-flip-inner">' + front + back + '</div></article>';
+  }
+
+  /* ── painting the marks onto whatever the page rendered ───────────────── */
+  var SCORE_CACHE = { key: '', byId: {} };
+
+  function scoreFor(record, kind) {
+    var ctx = context();
+    if (!ctx || ctx.empty || !record) return null;
+    if (SCORE_CACHE.key !== ctx.key) SCORE_CACHE = { key: ctx.key, byId: {} };
+    var id = String(record.id || record.__jid || '');
+    var cacheKey = kind + ':' + id;
+    if (!SCORE_CACHE.byId[cacheKey]) SCORE_CACHE.byId[cacheKey] = scoreRecord(record, kind, ctx);
+    return SCORE_CACHE.byId[cacheKey];
+  }
+
+  function cardRecord(el) {
+    if (!el) return null;
+    if (el.classList.contains('hyt-unified-card') || el.classList.contains('hyt-compact-card')) {
+      var id = String(el.getAttribute('data-id') || '');
+      var kind = el.getAttribute('data-kind') || 'course';
+      if (!id) return null;
+      if (kind === 'course' || kind === 'internship') {
+        var rec = kind === 'course' ? DATA.byCourseId[id] : DATA.byOppId[id];
+        if (rec) return { record: rec, kind: kind };
+      }
+      return null;
+    }
+    if (el.classList.contains('hyt-job-card')) {
+      var jid = String(el.getAttribute('data-jid') || '');
+      var job = jid ? DATA.byJobId[jid] : null;
+      return job ? { record: job, kind: 'job' } : null;
+    }
+    return null;
+  }
+
+  function decorateAll(root) {
+    var scope = root || document;
+    if (!DATA.loaded) return;
+    var ctx = context();
+    if (!ctx || ctx.empty) return;
+
+    scope.querySelectorAll('.hyt-unified-card').forEach(function (el) {
+      var hit = cardRecord(el);
+      if (!hit) return;
+      decorateUnified(el, scoreFor(hit.record, hit.kind));
+    });
+    scope.querySelectorAll('.hyt-compact-card').forEach(function (el) {
+      var hit = cardRecord(el);
+      if (!hit) return;
+      decorateCompact(el, scoreFor(hit.record, hit.kind));
+    });
+    scope.querySelectorAll('.hyt-job-card[data-jid]').forEach(function (el) {
+      var hit = cardRecord(el);
+      if (!hit) return;
+      decorateJob(el, scoreFor(hit.record, hit.kind));
+    });
+  }
+
+  // Cards are rendered by several different pages at several different moments. Watching
+  // the grids means one painter for all of them, and nothing has to be called by hand.
+  var OBSERVER = null;
+
+  function watchCards() {
+    if (OBSERVER || typeof window.MutationObserver !== 'function') return;
+    var queued = false;
+    OBSERVER = new window.MutationObserver(function () {
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(function () {
+        queued = false;
+        decorateAll(document);
+      });
+    });
+    OBSERVER.observe(document.body, { childList: true, subtree: true });
+  }
+
+  /* ── the student surface: profile, then three tabs ────────────────────── */
+  var TABS = [
+    { id: 'courses', label: 'My Courses', kind: 'course' },
+    { id: 'internships', label: 'My Internships', kind: 'internship' },
+    { id: 'jobs', label: 'My Jobs', kind: 'job' }
+  ];
+
+  var PAGE_SIZE = { courses: 12, internships: 12, jobs: 12 };
+
+  var S = {
+    mounted: false,
+    tab: 'courses',
+    page: { courses: 1, internships: 1, jobs: 1 },
+    q: { courses: '', internships: '', jobs: '' },
+    f: {
+      courses: { discipline: 'all', subtrack: 'all', language: 'all', region: 'all' },
+      internships: { discipline: 'all', region: 'all', type: 'all', org: 'all' },
+      jobs: { country: 'all', workplace: 'all', type: 'all', skill: 'all' }
+    },
+    sort: { courses: 'fit', internships: 'fit', jobs: 'fit' }
+  };
+
+  function regionName(v) {
+    var r = String(v || 'Global').trim();
+    return r === 'USA' ? 'United States' : r;
+  }
+
+  function studentMarkup() {
+    return '' +
+      '<div class="hyt-fy-box" id="hyt-fy-profile-box">' +
+        '<div class="hyt-fy-profile-head">' +
+          '<div>' +
+            '<span class="hyt-fy-eyebrow">For you</span>' +
+            '<h2 class="hyt-fy-h2">What fits you</h2>' +
+            '<p class="hyt-fy-sub">These three tabs search the same catalogue as the public pages and show only what fits this profile. ' +
+            'It is kept in this browser under your account, and nothing in it is uploaded.</p>' +
+            '<div class="hyt-fy-summary" id="hyt-fy-summary"></div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-outline btn-sm" id="hyt-fy-edit" aria-expanded="false" aria-controls="hyt-fy-profile-body">Edit my profile</button>' +
+        '</div>' +
+        '<div class="hyt-fy-profile-body" id="hyt-fy-profile-body" hidden>' +
+          '<div class="hyt-fy-grid2">' +
+            '<div class="hyt-fy-field">' +
+              '<label for="hyt-fy-role">Target role</label>' +
+              '<input id="hyt-fy-role" type="text" dir="auto" autocomplete="off" placeholder="e.g. Data Analyst">' +
+            '</div>' +
+            '<div class="hyt-fy-field">' +
+              '<label for="hyt-fy-country">Country</label>' +
+              '<select id="hyt-fy-country"></select>' +
+            '</div>' +
+            '<div class="hyt-fy-field">' +
+              '<label for="hyt-fy-city">City <span class="hyt-fy-hint">(optional)</span></label>' +
+              '<input id="hyt-fy-city" type="text" dir="auto" autocomplete="off" placeholder="e.g. Cairo">' +
+            '</div>' +
+          '</div>' +
+          '<div class="hyt-fy-field">' +
+            '<span class="hyt-fy-label">Skills you already have</span>' +
+            '<div class="hyt-fy-chips" id="hyt-fy-skills"></div>' +
+            '<div class="hyt-fy-add">' +
+              '<input id="hyt-fy-skill-input" list="hyt-fy-skill-options" autocomplete="off" dir="auto" placeholder="Type a skill the catalogue uses, then press Enter">' +
+              '<datalist id="hyt-fy-skill-options"></datalist>' +
+              '<button type="button" class="btn btn-outline btn-sm" id="hyt-fy-skill-add">Add</button>' +
+            '</div>' +
+            '<p class="hyt-fy-hint">The list is the catalogue\'s own vocabulary, so a skill it never tags cannot be matched.</p>' +
+          '</div>' +
+          '<label class="hyt-fy-check"><input type="checkbox" id="hyt-fy-remote"> Remote work is fine for me</label>' +
+          '<div class="hyt-fy-field">' +
+            '<span class="hyt-fy-label">Optional: a CV</span>' +
+            '<div class="hyt-fy-drop" id="hyt-fy-drop" tabindex="0" role="button" aria-controls="hyt-fy-cv">' +
+              '<strong>Drop a .pdf, .docx or .txt here</strong>' +
+              '<span>or press to choose a file. It is read in this browser: the file is never uploaded, and only the skills found in it are kept.</span>' +
+            '</div>' +
+            '<input id="hyt-fy-cv" type="file" accept=".pdf,.docx,.txt,.md" hidden>' +
+            '<p class="hyt-fy-hint" id="hyt-fy-cv-status"></p>' +
+          '</div>' +
+          '<div class="hyt-fy-actions">' +
+            '<button type="button" class="btn btn-outline btn-sm" id="hyt-fy-clear">Clear my profile</button>' +
+            '<span class="hyt-fy-hint" id="hyt-fy-saved"></span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="hyt-fy-tabs" role="tablist" aria-label="What fits you">' +
+        TABS.map(function (t, i) {
+          return '<button type="button" class="hyt-fy-tab" role="tab" id="hyt-fy-tab-' + t.id + '" ' +
+            'aria-controls="hyt-fy-panel-' + t.id + '" aria-selected="' + (i === 0 ? 'true' : 'false') + '" ' +
+            'tabindex="' + (i === 0 ? '0' : '-1') + '" data-fy-tab="' + t.id + '">' +
+            esc(t.label) + '<span class="hyt-fy-tab-count">0</span></button>';
+        }).join('') +
+      '</div>' +
+      TABS.map(function (t, i) {
+        var gridClass = t.id === 'jobs' ? 'hyt-job-grid' : 'hyt-unified-grid';
+        return '<section id="hyt-fy-panel-' + t.id + '" role="tabpanel" aria-labelledby="hyt-fy-tab-' + t.id + '" ' +
+          'data-fy-panel="' + t.id + '"' + (i === 0 ? '' : ' hidden') + '>' +
+          '<div class="hyt-fy-toolbar" id="hyt-fy-toolbar-' + t.id + '"></div>' +
+          '<p class="hyt-fy-count" id="hyt-fy-count-' + t.id + '"></p>' +
+          '<div class="' + gridClass + '" id="hyt-fy-grid-' + t.id + '"></div>' +
+          '<div class="hyt-fy-pager" id="hyt-fy-pager-' + t.id + '"></div>' +
+        '</section>';
+      }).join('');
+  }
+
+  function profilePills(p, counts) {
+    var pills = [];
+    if (p.targetRole) pills.push('<span class="hyt-fy-pill is-key">Target role: ' + esc(p.targetRole) + '</span>');
+    if (p.skills.length) {
+      pills.push('<span class="hyt-fy-pill is-key">' + p.skills.length + ' skill' + (p.skills.length === 1 ? '' : 's') + ': ' +
+        esc(p.skills.slice(0, 4).join(', ')) + (p.skills.length > 4 ? ' +' + (p.skills.length - 4) : '') + '</span>');
+    }
+    if (p.country) pills.push('<span class="hyt-fy-pill">' + esc(p.country) + (p.city ? ' · ' + esc(p.city) : '') + '</span>');
+    if (p.remoteOk) pills.push('<span class="hyt-fy-pill">Remote is fine</span>');
+    if (p.cv && p.cv.fileName) pills.push('<span class="hyt-fy-pill">CV read here: ' + esc(p.cv.fileName) + '</span>');
+    if (!pills.length) {
+      pills.push('<span class="hyt-fy-pill">Nothing set yet: add a target role, a few skills, or a CV</span>');
+    }
+    if (counts) {
+      pills.push('<span class="hyt-fy-pill">' + fmtN(counts.courses) + ' courses · ' + fmtN(counts.internships) +
+        ' internships · ' + fmtN(counts.jobs) + ' jobs fit you</span>');
+    }
+    return pills.join('');
+  }
+
+  function renderProfileCard() {
+    var p = readProfile();
+    var summary = document.getElementById('hyt-fy-summary');
+    if (!summary) return;
+
+    var counts = null;
+    if (!profileIsEmpty(p) && DATA.loaded) {
+      counts = {
+        courses: scoredPool('courses').length,
+        internships: scoredPool('internships').length,
+        jobs: scoredPool('jobs').length
+      };
+    }
+    summary.innerHTML = profilePills(p, counts);
+
+    var roleEl = document.getElementById('hyt-fy-role');
+    if (roleEl && document.activeElement !== roleEl) roleEl.value = p.targetRole;
+    var cityEl = document.getElementById('hyt-fy-city');
+    if (cityEl && document.activeElement !== cityEl) cityEl.value = p.city;
+    var countryEl = document.getElementById('hyt-fy-country');
+    if (countryEl) countryEl.value = p.country;
+    var remoteEl = document.getElementById('hyt-fy-remote');
+    if (remoteEl) remoteEl.checked = p.remoteOk !== false;
+
+    renderSkillChips(p);
+
+    var status = document.getElementById('hyt-fy-cv-status');
+    if (status) {
+      if (p.cv && p.cv.fileName) {
+        var found = Array.isArray(p.cv.found) ? p.cv.found.length : 0;
+        status.textContent = 'Read ' + p.cv.fileName + ' in this browser: ' + found + ' skill' + (found === 1 ? '' : 's') +
+          ' found, nothing uploaded.' + (p.cv.levelHint ? ' Level suggested from it: ' + p.cv.levelHint + '.' : '');
+      } else {
+        status.textContent = 'No CV yet. The tabs work from the skills you type as well.';
+      }
+    }
+  }
+
+  function renderSkillChips(p) {
+    var host = document.getElementById('hyt-fy-skills');
+    if (!host) return;
+    if (!p.skills.length) {
+      host.innerHTML = '<span class="hyt-fy-hint">No skills yet.</span>';
+      return;
+    }
+    host.innerHTML = p.skills.map(function (s) {
+      return '<span class="hyt-fy-chip" dir="auto">' + esc(s) +
+        '<button type="button" data-fy-remove-skill="' + esc(s) + '" aria-label="Remove ' + esc(s) + '" title="Remove">&times;</button></span>';
+    }).join('');
+  }
+
+  function fillCountrySelect() {
+    var el = document.getElementById('hyt-fy-country');
+    if (!el) return;
+    var seen = {};
+    DATA.jobs.forEach(function (j) { if (j.country) seen[j.country] = true; });
+    DATA.opps.forEach(function (o) { if (o.country) seen[o.country] = true; });
+    var names = Object.keys(seen).sort(function (a, b) { return a.localeCompare(b); });
+    if (!seen.Egypt) names.unshift('Egypt');
+    el.innerHTML = '<option value="">Not set</option>' + names.map(function (n) {
+      return '<option value="' + esc(n) + '">' + esc(n) + '</option>';
+    }).join('');
+    el.value = readProfile().country;
+  }
+
+  function fillSkillDatalist() {
+    var el = document.getElementById('hyt-fy-skill-options');
+    if (!el) return;
+    var v = buildVocab();
+    var names = Object.keys(v.canonical).map(function (k) { return v.canonical[k]; })
+      .sort(function (a, b) { return skillFrequency(b) - skillFrequency(a) || a.localeCompare(b); });
+    el.innerHTML = names.map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
+  }
+
+  function addSkill(raw) {
+    var name = canonicalSkill(raw);
+    if (!name) return;
+    var p = readProfile();
+    var exists = p.skills.some(function (s) { return s.toLowerCase() === name.toLowerCase(); });
+    if (exists) return;
+    writeProfile({ skills: p.skills.concat([name]) });
+    afterProfileChange();
+  }
+
+  function removeSkill(name) {
+    var p = readProfile();
+    writeProfile({
+      skills: p.skills.filter(function (s) { return s.toLowerCase() !== String(name).toLowerCase(); })
+    });
+    afterProfileChange();
+  }
+
+  function afterProfileChange() {
+    var saved = document.getElementById('hyt-fy-saved');
+    if (saved) {
+      saved.textContent = 'Saved in this browser';
+      window.setTimeout(function () { if (saved.textContent === 'Saved in this browser') saved.textContent = ''; }, 2200);
+    }
+    renderProfileCard();
+    S.page = { courses: 1, internships: 1, jobs: 1 };
+    TABS.forEach(function (t) { renderTab(t.id); });
+    repaintMarks();
+  }
+
+  /* ── the toolbar above each tab, built from the data it filters ───────── */
+  function facetCounts(records, pick) {
+    var counts = {};
+    records.forEach(function (r) { var v = pick(r); counts[v] = (counts[v] || 0) + 1; });
+    return counts;
+  }
+
+  function entriesFrom(counts, labelFn, noneLabel) {
+    return Object.keys(counts)
+      .sort(function (a, b) { return counts[b] - counts[a] || String(a).localeCompare(String(b)); })
+      .map(function (v) {
+        return {
+          value: v,
+          label: v === '__none' ? (noneLabel || 'Not recorded') : labelFn(v),
+          count: counts[v]
+        };
+      });
+  }
+
+  function opt(value, label, count, selected) {
+    return '<option value="' + esc(value) + '"' +
+      (String(selected) === String(value) ? ' selected' : '') + '>' +
+      esc(label) + (count ? ' (' + fmtN(count) + ')' : '') + '</option>';
+  }
+
+  function facetSelect(id, label, key, entries, allLabel, selected) {
+    var inner = opt('all', allLabel, 0, selected) + entries.map(function (e) {
+      return opt(e.value, e.label, e.count, selected);
+    }).join('');
+    return '<div class="hyt-fy-field"><label for="' + id + '">' + esc(label) + '</label>' +
+      '<select id="' + id + '" data-fy-filter="' + key + '">' + inner + '</select></div>';
+  }
+
+  function sortSelect(tab, entries) {
+    return '<div class="hyt-fy-field"><label for="hyt-fy-sort-' + tab + '">Sort by</label>' +
+      '<select id="hyt-fy-sort-' + tab + '" data-fy-sort="' + tab + '">' +
+      entries.map(function (e) { return opt(e.value, e.label, 0, S.sort[tab]); }).join('') +
+      '</select></div>';
+  }
+
+  function buildToolbar(tab) {
+    var host = document.getElementById('hyt-fy-toolbar-' + tab);
+    if (!host) return;
+    var placeholders = {
+      courses: 'Search these courses by title, provider, skill or track',
+      internships: 'Search these internships by role, organisation or skill',
+      jobs: 'Search these jobs by role, company, skill or city'
+    };
+    var html = '<div class="hyt-fy-field is-search">' +
+      '<label for="hyt-fy-q-' + tab + '">Search</label>' +
+      '<input id="hyt-fy-q-' + tab + '" type="search" dir="auto" autocomplete="off" placeholder="' +
+      esc(placeholders[tab]) + '" value="' + esc(S.q[tab]) + '">' +
+      '</div>';
+
+    if (tab === 'courses') {
+      var fc = facetCounts(DATA.courses, function (c) { return String(c.faculty || '__none'); });
+      var tc = facetCounts(DATA.courses, function (c) { return String(c.track || '__none'); });
+      var lc = facetCounts(DATA.courses, function (c) { return String(c.language || 'Not stated'); });
+      var rc = facetCounts(DATA.courses, function (c) { return regionName(c.region); });
+      html += facetSelect('hyt-fy-f-courses-discipline', 'Discipline', 'courses:discipline',
+        entriesFrom(fc, facultyLabel, 'No discipline recorded'), 'All disciplines', S.f.courses.discipline);
+      html += facetSelect('hyt-fy-f-courses-subtrack', 'Sub-track', 'courses:subtrack',
+        entriesFrom(tc, trackLabel, 'No sub-track recorded'), 'All sub-tracks', S.f.courses.subtrack);
+      html += facetSelect('hyt-fy-f-courses-language', 'Language', 'courses:language',
+        entriesFrom(lc, function (v) { return v; }), 'All languages', S.f.courses.language);
+      html += facetSelect('hyt-fy-f-courses-region', 'Region', 'courses:region',
+        entriesFrom(rc, function (v) { return v; }), 'All regions', S.f.courses.region);
+      html += sortSelect('courses', [
+        { value: 'fit', label: 'Best fit first' },
+        { value: 'az', label: 'Title A-Z' },
+        { value: 'provider', label: 'Provider' }
+      ]);
+    } else if (tab === 'internships') {
+      var dc = facetCounts(DATA.opps, function (o) { return String(o.discipline || o.facultyTrack || '__none'); });
+      var oc = facetCounts(DATA.opps, function (o) { return regionName(o.region || 'Global'); });
+      var tyc = facetCounts(DATA.opps, function (o) { return String(o.type || 'internship').toLowerCase(); });
+      var orgc = facetCounts(DATA.opps, function (o) { return String(o.orgName || o.orgNameEn || '__none'); });
+      html += facetSelect('hyt-fy-f-internships-discipline', 'Discipline', 'internships:discipline',
+        entriesFrom(dc, function (v) { return v.charAt(0).toUpperCase() + v.slice(1); }, 'Not recorded'),
+        'All disciplines', S.f.internships.discipline);
+      html += facetSelect('hyt-fy-f-internships-region', 'Region', 'internships:region',
+        entriesFrom(oc, function (v) { return v; }), 'All regions', S.f.internships.region);
+      html += facetSelect('hyt-fy-f-internships-type', 'Type', 'internships:type',
+        entriesFrom(tyc, function (v) { return v.charAt(0).toUpperCase() + v.slice(1); }), 'All types', S.f.internships.type);
+      html += facetSelect('hyt-fy-f-internships-org', 'Organisation', 'internships:org',
+        entriesFrom(orgc, function (v) { return v; }, 'Not recorded'), 'All organisations', S.f.internships.org);
+      html += sortSelect('internships', [
+        { value: 'fit', label: 'Best fit first' },
+        { value: 'deadline', label: 'Deadline soonest' },
+        { value: 'az', label: 'Title A-Z' }
+      ]);
+    } else {
+      var cc = facetCounts(DATA.jobs, function (j) { return String(j.country || '__none'); });
+      var wc = facetCounts(DATA.jobs, function (j) { return j.remote === true ? 'Remote' : 'On site'; });
+      var jtc = facetCounts(DATA.jobs, function (j) { return jobTypeGroup(j.employment_type); });
+      var skc = {};
+      DATA.jobs.forEach(function (j) {
+        (j.skills || []).forEach(function (s) { skc[s] = (skc[s] || 0) + 1; });
+      });
+      var skillEntries = entriesFrom(skc, function (v) { return v; }).slice(0, 40);
+      html += facetSelect('hyt-fy-f-jobs-country', 'Country', 'jobs:country',
+        entriesFrom(cc, function (v) { return v; }, 'Not stated'), 'All countries', S.f.jobs.country);
+      html += facetSelect('hyt-fy-f-jobs-workplace', 'Workplace', 'jobs:workplace',
+        entriesFrom(wc, function (v) { return v; }), 'Anywhere', S.f.jobs.workplace);
+      html += facetSelect('hyt-fy-f-jobs-type', 'Type', 'jobs:type',
+        entriesFrom(jtc, function (v) { return v; }), 'Any type', S.f.jobs.type);
+      html += facetSelect('hyt-fy-f-jobs-skill', 'Skill', 'jobs:skill',
+        skillEntries, 'Any skill', S.f.jobs.skill);
+      html += sortSelect('jobs', [
+        { value: 'fit', label: 'Best fit first' },
+        { value: 'newest', label: 'Newest posting' },
+        { value: 'az', label: 'Title A-Z' }
+      ]);
+    }
+
+    host.innerHTML = html;
+
+    var search = document.getElementById('hyt-fy-q-' + tab);
+    if (search) {
+      search.addEventListener('input', debounce(function () {
+        S.q[tab] = search.value;
+        S.page[tab] = 1;
+        renderTab(tab);
+      }, 180));
+    }
+    host.querySelectorAll('[data-fy-filter]').forEach(function (sel) {
+      sel.addEventListener('change', function () {
+        var bits = String(sel.getAttribute('data-fy-filter') || '').split(':');
+        if (bits.length !== 2) return;
+        S.f[bits[0]][bits[1]] = sel.value;
+        S.page[bits[0]] = 1;
+        renderTab(bits[0]);
+      });
+    });
+    var sortEl = document.getElementById('hyt-fy-sort-' + tab);
+    if (sortEl) {
+      sortEl.addEventListener('change', function () {
+        S.sort[tab] = sortEl.value;
+        S.page[tab] = 1;
+        renderTab(tab);
+      });
+    }
+  }
+
+  /* ── filtering and ordering one tab ───────────────────────────────────── */
+  var POOL_CACHE = { key: '', byTab: {} };
+
+  function tabSource(tab) {
+    if (tab === 'courses') return { records: DATA.courses, kind: 'course', noun: 'courses' };
+    if (tab === 'internships') return { records: DATA.opps, kind: 'internship', noun: 'internships' };
+    return { records: DATA.jobs, kind: 'job', noun: 'live postings' };
+  }
+
+  function scoredPool(tab) {
+    var ctx = context();
+    if (!ctx || ctx.empty) return [];
+    if (POOL_CACHE.key !== ctx.key) POOL_CACHE = { key: ctx.key, byTab: {} };
+    if (POOL_CACHE.byTab[tab]) return POOL_CACHE.byTab[tab];
+    var src = tabSource(tab);
+    var list = scoreList(src.records, src.kind, ctx);
+    POOL_CACHE.byTab[tab] = list;
+    return list;
+  }
+
+  function jobHaystack(j) {
+    return [j.title, j.company, j.location, j.country, (j.skills || []).join(' '), j.description]
+      .join(' ').toLowerCase();
+  }
+
+  function applyFilters(tab, list) {
+    var q = String(S.q[tab] || '').trim();
+    var out = list;
+    if (q) {
+      if (tab === 'jobs') {
+        var needle = q.toLowerCase();
+        out = out.filter(function (m) { return jobHaystack(m.record).indexOf(needle) >= 0; });
+      } else if (window.HYT_SEARCH && typeof window.HYT_SEARCH.searchAndRank === 'function') {
+        // the catalogue's own ranking, so a search here behaves like the one on the public page
+        var byId = {};
+        out.forEach(function (m) { byId[String(m.record.id)] = m; });
+        var ranked = window.HYT_SEARCH.searchAndRank(out.map(function (m) { return m.record; }), q);
+        out = ranked.map(function (r) { return byId[String(r.id)]; }).filter(Boolean);
+      } else {
+        var needle2 = q.toLowerCase();
+        out = out.filter(function (m) {
+          return String(m.record.title || '').toLowerCase().indexOf(needle2) >= 0;
+        });
+      }
+    }
+
+    var f = S.f[tab];
+    if (tab === 'courses') {
+      out = out.filter(function (m) {
+        var r = m.record;
+        if (f.discipline !== 'all' && String(r.faculty || '__none') !== f.discipline) return false;
+        if (f.subtrack !== 'all' && String(r.track || '__none') !== f.subtrack) return false;
+        if (f.language !== 'all' && String(r.language || 'Not stated') !== f.language) return false;
+        if (f.region !== 'all' && regionName(r.region) !== f.region) return false;
+        return true;
+      });
+    } else if (tab === 'internships') {
+      out = out.filter(function (m) {
+        var r = m.record;
+        if (f.discipline !== 'all' && String(r.discipline || r.facultyTrack || '__none') !== f.discipline) return false;
+        if (f.region !== 'all' && regionName(r.region || 'Global') !== f.region) return false;
+        if (f.type !== 'all' && String(r.type || 'internship').toLowerCase() !== f.type) return false;
+        if (f.org !== 'all' && String(r.orgName || r.orgNameEn || '__none') !== f.org) return false;
+        return true;
+      });
+    } else {
+      out = out.filter(function (m) {
+        var r = m.record;
+        if (f.country !== 'all' && String(r.country || '__none') !== f.country) return false;
+        if (f.workplace !== 'all' && (r.remote === true ? 'Remote' : 'On site') !== f.workplace) return false;
+        if (f.type !== 'all' && jobTypeGroup(r.employment_type) !== f.type) return false;
+        if (f.skill !== 'all' && (r.skills || []).indexOf(f.skill) < 0) return false;
+        return true;
+      });
+    }
+    return out;
+  }
+
+  function titleOf(m) {
+    return String(m.record.title || m.record.titleEn || '');
+  }
+
+  function applySort(tab, list) {
+    var copy = list.slice();
+    var s = S.sort[tab];
+    if (s === 'az') {
+      copy.sort(function (a, b) { return titleOf(a).localeCompare(titleOf(b)); });
+    } else if (s === 'provider') {
+      copy.sort(function (a, b) {
+        return String(a.record.provider || '').localeCompare(String(b.record.provider || '')) ||
+          titleOf(a).localeCompare(titleOf(b));
+      });
+    } else if (s === 'deadline') {
+      copy.sort(function (a, b) {
+        var da = String(a.record.deadline || a.record.endDate || '');
+        var db = String(b.record.deadline || b.record.endDate || '');
+        // a record with no deadline is not given one: it goes after the dated ones
+        if (!da && !db) return titleOf(a).localeCompare(titleOf(b));
+        if (!da) return 1;
+        if (!db) return -1;
+        return da.localeCompare(db);
+      });
+    } else if (s === 'newest') {
+      copy.sort(function (a, b) {
+        return String(b.record.posted_date || '').localeCompare(String(a.record.posted_date || ''));
+      });
+    }
+    return copy;
+  }
+
+  /* ── one tab, painted ─────────────────────────────────────────────────── */
+  function emptyProfileHtml(tab) {
+    var noun = tab === 'courses' ? 'courses' : (tab === 'internships' ? 'internships' : 'jobs');
+    return '<strong>Nothing can fit yet.</strong>Set a target role, add a few skills, or drop a CV into the profile above, ' +
+      'and this tab fills with the ' + noun + ' that fit. ' +
+      '<a href="#" data-fy-open-profile="1">Set up my profile</a>';
+  }
+
+  function renderTab(tab) {
+    var grid = document.getElementById('hyt-fy-grid-' + tab);
+    var countEl = document.getElementById('hyt-fy-count-' + tab);
+    var pager = document.getElementById('hyt-fy-pager-' + tab);
+    if (!grid) return;
+
+    var src = tabSource(tab);
+    var ctx = context();
+    var pool = scoredPool(tab);
+
+    var chip = document.querySelector('#hyt-fy-tab-' + tab + ' .hyt-fy-tab-count');
+    if (chip) chip.textContent = fmtN(pool.length);
+
+    if (!ctx || ctx.empty) {
+      if (countEl) countEl.textContent = '';
+      if (pager) pager.innerHTML = '';
+      grid.innerHTML = '<div class="hyt-fy-empty" style="grid-column:1/-1;">' + emptyProfileHtml(tab) + '</div>';
+      return;
+    }
+
+    var list = applySort(tab, applyFilters(tab, pool));
+    var total = list.length;
+    var size = PAGE_SIZE[tab];
+    var pages = Math.max(1, Math.ceil(total / size));
+    var page = Math.min(S.page[tab], pages);
+    S.page[tab] = page;
+    var start = (page - 1) * size;
+    var slice = list.slice(start, start + size);
+
+    if (countEl) {
+      countEl.textContent = total
+        ? 'Showing ' + fmtN(start + 1) + '\u2013' + fmtN(Math.min(start + slice.length, total)) + ' of ' +
+          fmtN(total) + ' that fit you, out of ' + fmtN(src.records.length) + ' ' + src.noun + '.'
+        : '';
+    }
+
+    if (!slice.length) {
+      grid.innerHTML = '<div class="hyt-fy-empty" style="grid-column:1/-1;"><strong>Nothing here fits yet.</strong>' +
+        (pool.length
+          ? 'No ' + esc(src.noun) + ' in this view match those filters.'
+          : 'Nothing in the catalogue matches this profile yet. Add a skill or a target role and try again.') +
+        ' <button type="button" class="btn btn-outline btn-sm" data-fy-reset="' + esc(tab) + '">Clear the filters</button></div>';
+      if (pager) pager.innerHTML = '';
+      return;
+    }
+
+    grid.innerHTML = slice.map(function (m) {
+      if (m.kind === 'job') return jobCardHtml(m.record, m);
+      return window.HYT_CARDS.renderUnifiedCard(m.record, m.kind === 'course' ? 'course' : 'internship', { inPages: true });
+    }).join('');
+
+    if (window.HYT_CARDS && typeof window.HYT_CARDS.startLiveTimers === 'function') {
+      window.HYT_CARDS.startLiveTimers();
+    }
+    decorateAll(grid);
+    renderPager(tab, pager, total, page, size);
+  }
+
+  function renderPager(tab, pager, total, page, size) {
+    if (!pager) return;
+    var pages = Math.max(1, Math.ceil(total / size));
+    if (pages <= 1) { pager.innerHTML = ''; return; }
+
+    function btn(p, label, opts) {
+      opts = opts || {};
+      return '<button type="button" class="hyt-fy-page-btn" data-fy-page="' + p + '" data-fy-page-tab="' + tab + '"' +
+        (opts.current ? ' aria-current="true"' : '') + (opts.disabled ? ' disabled' : '') +
+        ' aria-label="' + esc(opts.label || ('Page ' + p)) + '">' + label + '</button>';
+    }
+
+    var out = [btn(page - 1, '&lsaquo;', { disabled: page <= 1, label: 'Previous page' })];
+    var from = Math.max(1, page - 2);
+    var to = Math.min(pages, page + 2);
+    if (from > 1) {
+      out.push(btn(1, '1'));
+      if (from > 2) out.push('<span class="hyt-fy-hint">\u2026</span>');
+    }
+    for (var i = from; i <= to; i++) out.push(btn(i, String(i), { current: i === page }));
+    if (to < pages) {
+      if (to < pages - 1) out.push('<span class="hyt-fy-hint">\u2026</span>');
+      out.push(btn(pages, String(pages)));
+    }
+    out.push(btn(page + 1, '&rsaquo;', { disabled: page >= pages, label: 'Next page' }));
+    pager.innerHTML = out.join('');
+  }
+
+  function resetFilters(tab) {
+    S.q[tab] = '';
+    S.sort[tab] = 'fit';
+    if (tab === 'courses') S.f.courses = { discipline: 'all', subtrack: 'all', language: 'all', region: 'all' };
+    else if (tab === 'internships') S.f.internships = { discipline: 'all', region: 'all', type: 'all', org: 'all' };
+    else S.f.jobs = { country: 'all', workplace: 'all', type: 'all', skill: 'all' };
+    S.page[tab] = 1;
+    buildToolbar(tab);
+    renderTab(tab);
+  }
+
+  /* ── mounting the section ─────────────────────────────────────────────── */
+  function mountStudent() {
+    var host = document.querySelector('[data-ws-section="for-you"]');
+    if (!host || S.mounted) return;
+    S.mounted = true;
+    host.innerHTML = studentMarkup();
+    fillCountrySelect();
+    fillSkillDatalist();
+
+    var editBtn = document.getElementById('hyt-fy-edit');
+    var body = document.getElementById('hyt-fy-profile-body');
+
+    function setOpen(open) {
+      if (!body) return;
+      body.hidden = !open;
+      if (editBtn) {
+        editBtn.textContent = open ? 'Hide my profile' : 'Edit my profile';
+        editBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+    }
+    if (editBtn) editBtn.addEventListener('click', function () { setOpen(body && body.hidden); });
+
+    // The value is stored on every keystroke and the screen is repainted on a short delay:
+    // repainting first would put the stored value back into the box the visitor is typing in.
+    var repaintSoon = debounce(function () { afterProfileChange(); }, 400);
+
+    var roleEl = document.getElementById('hyt-fy-role');
+    if (roleEl) {
+      roleEl.addEventListener('input', function () {
+        writeProfile({ targetRole: roleEl.value.trim() });
+        repaintSoon();
+      });
+    }
+    var cityEl = document.getElementById('hyt-fy-city');
+    if (cityEl) {
+      cityEl.addEventListener('input', function () {
+        writeProfile({ city: cityEl.value.trim() });
+        repaintSoon();
+      });
+    }
+    var countryEl = document.getElementById('hyt-fy-country');
+    if (countryEl) {
+      countryEl.addEventListener('change', function () {
+        writeProfile({ country: countryEl.value });
+        afterProfileChange();
+      });
+    }
+    var remoteEl = document.getElementById('hyt-fy-remote');
+    if (remoteEl) {
+      remoteEl.addEventListener('change', function () {
+        writeProfile({ remoteOk: remoteEl.checked });
+        afterProfileChange();
+      });
+    }
+
+    var skillInput = document.getElementById('hyt-fy-skill-input');
+    var addBtn = document.getElementById('hyt-fy-skill-add');
+    function commitSkill() {
+      if (!skillInput) return;
+      var v = skillInput.value.trim();
+      if (!v) return;
+      addSkill(v);
+      skillInput.value = '';
+      skillInput.focus();
+    }
+    if (addBtn) addBtn.addEventListener('click', commitSkill);
+    if (skillInput) {
+      skillInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); commitSkill(); }
+      });
+    }
+
+    var chips = document.getElementById('hyt-fy-skills');
+    if (chips) {
+      chips.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-fy-remove-skill]');
+        if (b) removeSkill(b.getAttribute('data-fy-remove-skill'));
+      });
+    }
+
+    var drop = document.getElementById('hyt-fy-drop');
+    var fileInput = document.getElementById('hyt-fy-cv');
+    if (drop && fileInput) {
+      drop.addEventListener('click', function () { fileInput.click(); });
+      drop.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+      });
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('is-over'); });
+      });
+      ['dragleave', 'drop'].forEach(function (ev) {
+        drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('is-over'); });
+      });
+      drop.addEventListener('drop', function (e) {
+        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleCv(f);
+      });
+      fileInput.addEventListener('change', function () {
+        var f = fileInput.files && fileInput.files[0];
+        if (f) handleCv(f);
+        fileInput.value = '';
+      });
+    }
+
+    var clearBtn = document.getElementById('hyt-fy-clear');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () {
+        clearProfile();
+        setOpen(true);
+        renderProfileCard();
+        afterProfileChange();
+      });
+    }
+
+    var tablist = document.querySelector('.hyt-fy-tabs');
+    function selectTab(id, focus) {
+      S.tab = id;
+      TABS.forEach(function (t) {
+        var btn = document.getElementById('hyt-fy-tab-' + t.id);
+        var panel = document.getElementById('hyt-fy-panel-' + t.id);
+        var on = t.id === id;
+        if (btn) {
+          btn.setAttribute('aria-selected', on ? 'true' : 'false');
+          btn.tabIndex = on ? 0 : -1;
+        }
+        if (panel) panel.hidden = !on;
+      });
+      renderTab(id);
+      if (focus) {
+        var b = document.getElementById('hyt-fy-tab-' + id);
+        if (b) b.focus();
+      }
+    }
+    if (tablist) {
+      tablist.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-fy-tab]');
+        if (btn) selectTab(btn.getAttribute('data-fy-tab'), false);
+      });
+      tablist.addEventListener('keydown', function (e) {
+        var keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+        if (keys.indexOf(e.key) < 0) return;
+        e.preventDefault();
+        var ids = TABS.map(function (t) { return t.id; });
+        var idx = ids.indexOf(S.tab);
+        if (e.key === 'ArrowRight') idx = (idx + 1) % ids.length;
+        else if (e.key === 'ArrowLeft') idx = (idx - 1 + ids.length) % ids.length;
+        else if (e.key === 'Home') idx = 0;
+        else idx = ids.length - 1;
+        selectTab(ids[idx], true);
+      });
+    }
+
+    // pagers, resets and the empty-state link, delegated once for the whole section
+    document.addEventListener('click', function (e) {
+      var pageBtn = e.target.closest('[data-fy-page]');
+      if (pageBtn && pageBtn.getAttribute('data-fy-page-tab')) {
+        var tab = pageBtn.getAttribute('data-fy-page-tab');
+        S.page[tab] = parseInt(pageBtn.getAttribute('data-fy-page'), 10) || 1;
+        renderTab(tab);
+        var panel = document.getElementById('hyt-fy-panel-' + tab);
+        if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      var reset = e.target.closest('[data-fy-reset]');
+      if (reset) { resetFilters(reset.getAttribute('data-fy-reset')); return; }
+      var open = e.target.closest('[data-fy-open-profile]');
+      if (open) {
+        e.preventDefault();
+        setOpen(true);
+        var box = document.getElementById('hyt-fy-profile-body');
+        if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+
+    TABS.forEach(function (t) { buildToolbar(t.id); });
+    renderProfileCard();
+    TABS.forEach(function (t) { renderTab(t.id); });
+    if (profileIsEmpty(readProfile())) setOpen(true);
+  }
+
+  /* ── the CV, read here and never sent anywhere ────────────────────────── */
+  // js/cv-text.js already pulls the words out of a PDF, a DOCX or a TXT in the page. This
+  // uses that reader and nothing else: no upload, no scoring service, no file kept.
+  function skillPattern(name, strictCase) {
+    var escaped = String(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+    return new RegExp('(^|[^a-z0-9+#])' + escaped + '(?![a-z0-9+#])', strictCase ? 'g' : 'gi');
+  }
+
+  function scanSkills(text) {
+    var v = buildVocab();
+    var hay = ' ' + String(text || '').replace(/\s+/g, ' ') + ' ';
+    var hits = [];
+    var byLower = {};
+
+    Object.keys(v.canonical).forEach(function (low) {
+      var name = v.canonical[low];
+      // a one or two letter skill ("R", "Go") is a word in ordinary prose, so it only counts
+      // when it is written the way the catalogue writes it
+      var strict = name.replace(/[^A-Za-z0-9]/g, '').length <= 2;
+      var found = hay.match(skillPattern(name, strict));
+      if (!found) return;
+      var hit = { name: name, count: found.length };
+      hits.push(hit);
+      byLower[low] = hit;
+    });
+
+    Object.keys(v.aliases).forEach(function (alias) {
+      var target = v.aliases[alias];
+      var re = skillPattern(alias, alias.replace(/[^A-Za-z0-9]/g, '').length <= 2);
+      if (!re.test(hay)) return;
+      var low = target.toLowerCase();
+      if (byLower[low]) byLower[low].count += 1;
+      else {
+        var hit = { name: target, count: 1 };
+        hits.push(hit);
+        byLower[low] = hit;
+      }
+    });
+
+    hits.sort(function (a, b) { return b.count - a.count || a.name.localeCompare(b.name); });
+    return hits;
+  }
+
+  var ROLE_WORDS = /(engineer|developer|analyst|designer|manager|scientist|architect|administrator|accountant|specialist|consultant|marketer|teacher|researcher|programmer|writer|auditor|technician|coordinator|director|officer)/i;
+
+  function trackVocabularyTokens() {
+    var out = [];
+    Object.keys(TRACK_LABEL).forEach(function (k) {
+      tokens(TRACK_LABEL[k]).forEach(function (t) { if (out.indexOf(t) < 0) out.push(t); });
+    });
+    return out;
+  }
+
+  // The target role is taken from the first lines of the CV: a short line that names a role
+  // word and reads like one of the catalogue's own tracks. It is only a suggestion, and the
+  // field stays editable, because a CV header is not a reliable place to read a job title.
+  function guessRole(text) {
+    var vocab = trackVocabularyTokens();
+    var lines = String(text || '').split(/\r?\n/)
+      .map(function (s) { return s.replace(/^[\s\-\u2022*\u00b7:]+/, '').trim(); })
+      .filter(function (s) {
+        var words = s.split(/\s+/);
+        return s.length >= 4 && s.length <= 60 && words.length <= 8;
+      });
+
+    var best = '';
+    var bestScore = 0;
+    lines.slice(0, 14).forEach(function (line, idx) {
+      var score = 0;
+      if (ROLE_WORDS.test(line)) score += 3;
+      score += overlapCount(tokens(line), vocab);
+      score += Math.max(0, 1 - idx * 0.08);
+      if (score > bestScore) { bestScore = score; best = line; }
+    });
+    if (bestScore < 3) return '';
+    return best.replace(/^(target|desired|objective|career)\s*(role|position|objective)?\s*[:\-]\s*/i, '').trim();
+  }
+
+  function guessLevel(text) {
+    var t = String(text || '');
+    var years = t.match(/\b(\d{1,2})\+?\s*(?:years?|yrs?)\b/i);
+    if (years) {
+      var n = parseInt(years[1], 10);
+      if (n >= 3) return 'mid';
+      if (n >= 1) return 'entry';
+    }
+    if (/\b(ph\.?d|master'?s|msc|m\.sc)\b/i.test(t)) return 'mid';
+    if (/\b(final[\s-]?year|undergrad|bachelor|b\.?sc|student)\b/i.test(t)) return 'student';
+    return '';
+  }
+
+  function handleCv(file) {
+    var status = document.getElementById('hyt-fy-cv-status');
+    function say(msg) { if (status) status.textContent = msg; }
+    if (!file) return;
+
+    var reader = window.hytCvText;
+    if (!reader || typeof reader.fromFile !== 'function') {
+      say('This page did not load its CV reader, so ' + file.name + ' was not read.');
+      return;
+    }
+
+    say('Reading ' + file.name + ' in this browser\u2026');
+    reader.fromFile(file).then(function (read) {
+      if (!read || !read.text) {
+        var reason = (read && read.reason) || 'read';
+        say(reason === 'type'
+          ? file.name + ' is not a PDF, DOCX or TXT file, so it was not read.'
+          : file.name + ' carries no text a reader can see, which is what a scan or a photo of a CV looks like. ' +
+            'Export a text-based PDF or a DOCX and try again.');
+        return;
+      }
+
+      var found = scanSkills(read.text);
+      var roleHint = guessRole(read.text);
+      var levelHint = guessLevel(read.text);
+      var p = readProfile();
+
+      var merged = p.skills.slice();
+      var known = {};
+      merged.forEach(function (s) { known[s.toLowerCase()] = true; });
+      found.forEach(function (s) {
+        if (!known[s.name.toLowerCase()]) {
+          merged.push(s.name);
+          known[s.name.toLowerCase()] = true;
+        }
+      });
+
+      var patch = {
+        skills: merged,
+        cv: {
+          fileName: file.name,
+          kind: read.kind || '',
+          chars: read.text.length,
+          found: found.slice(0, 40),
+          parsedAt: new Date().toISOString(),
+          roleHint: roleHint || '',
+          levelHint: levelHint || ''
+        }
+      };
+      var addedRole = '';
+      if (!p.targetRole && roleHint) { patch.targetRole = roleHint; addedRole = roleHint; }
+      if (!p.level && levelHint) patch.level = levelHint;
+
+      writeProfile(patch);
+      afterProfileChange();
+      say('Read ' + file.name + ' here: ' + found.length + ' skill' + (found.length === 1 ? '' : 's') +
+        ' found, nothing uploaded.' +
+        (addedRole ? ' Target role suggested from it: ' + addedRole + ' \u2014 edit it if that is wrong.' : ''));
+    }, function () {
+      say(file.name + ' could not be read in this browser.');
+    });
+  }
+
+  /* ── repainting the marks after the profile changes ───────────────────── */
+  function repaintMarks() {
+    var painted = document.querySelectorAll('[data-fy]');
+    for (var i = 0; i < painted.length; i++) {
+      var el = painted[i];
+      el.removeAttribute('data-fy');
+      el.classList.remove('is-fy-rec');
+      var marks = el.querySelectorAll('.hyt-fy-fit, .hyt-fy-ribbon, .hyt-fy-why, .hyt-fy-job-fit');
+      for (var j = 0; j < marks.length; j++) marks[j].parentNode.removeChild(marks[j]);
+    }
+    decorateAll(document);
+    if (CATALOGUE && CATALOGUE.on) renderRecommendedView();
+  }
+
+  /* ── the public catalogue, for someone who is signed in ───────────────── */
+  // Two things happen on the catalogue pages: every card that fits the signed-in visitor is
+  // marked with its reason, and a "Recommended for me" switch narrows the listing to those
+  // records. The switch reads the page's own filter controls and applies the page's own
+  // rules, so the recommended view is the same search with one more condition on it.
+  var CATALOGUE = { on: false, state: { page: 1 } };
+
+  function cataloguePage() {
+    if (document.getElementById('courses-results-grid')) return 'courses';
+    if (document.getElementById('opp-results-grid')) return 'internships';
+    if (document.getElementById('hyt-job-list')) return 'jobs';
+    return '';
+  }
+
+  function inputValue(id, fallback) {
+    var el = document.getElementById(id);
+    return el ? el.value : fallback;
+  }
+
+  function courseFiltersFromPage() {
+    return {
+      q: String(inputValue('hyt-topbar-search-input', '') || '').trim(),
+      discipline: inputValue('filter-discipline', 'all'),
+      subtrack: inputValue('filter-subtrack', 'all'),
+      region: inputValue('filter-region', 'all'),
+      language: inputValue('filter-language', 'all'),
+      provider: inputValue('filter-provider', 'all'),
+      startFrom: inputValue('filter-start-from', ''),
+      startTo: inputValue('filter-start-to', '')
+    };
+  }
+
+  // the same rules the courses page applies, so the two views cannot disagree
+  function courseListFor(f) {
+    return DATA.courses.filter(function (c) {
+      if (f.discipline !== 'all' && (c.faculty || '__none') !== f.discipline) return false;
+      if (f.subtrack !== 'all' && (c.track || '__none') !== f.subtrack) return false;
+      if (f.region !== 'all' && regionName(c.region) !== f.region) return false;
+      if (f.language !== 'all' && (c.language || 'English') !== f.language) return false;
+      if (f.provider !== 'all' && (c.provider || '') !== f.provider) return false;
+      if (f.startFrom && (!c.startDate || String(c.startDate).slice(0, 7) < f.startFrom)) return false;
+      if (f.startTo && (!c.startDate || String(c.startDate).slice(0, 7) > f.startTo)) return false;
+      return true;
+    });
+  }
+
+  function oppFiltersFromPage() {
+    return {
+      q: String(inputValue('hyt-topbar-search-input', '') || '').trim(),
+      discipline: inputValue('opp-discipline', 'all'),
+      region: inputValue('opp-region', 'all'),
+      type: inputValue('opp-type', 'all'),
+      org: inputValue('opp-org', 'all'),
+      deadlineFrom: inputValue('opp-deadline-from', ''),
+      deadlineTo: inputValue('opp-deadline-to', '')
+    };
+  }
+
+  function oppListFor(f) {
+    return DATA.opps.filter(function (o) {
+      var disc = String(o.discipline || o.facultyTrack || '').toLowerCase();
+      if (f.discipline !== 'all') {
+        if (f.discipline === 'computing' && disc.indexOf('comput') < 0) return false;
+        if (f.discipline !== 'computing' && disc.indexOf(f.discipline) < 0) return false;
+      }
+      if (f.region !== 'all' && (o.region || 'Global') !== f.region) return false;
+      if (f.type !== 'all' && String(o.type || 'internship').toLowerCase() !== f.type) return false;
+      if (f.org !== 'all' && (o.orgName || o.orgNameEn || '') !== f.org) return false;
+      var dl = o.deadline || o.endDate || '';
+      if (f.deadlineFrom && (!dl || dl < f.deadlineFrom)) return false;
+      if (f.deadlineTo && (!dl || dl > f.deadlineTo)) return false;
+      return true;
+    });
+  }
+
+  function ensureCatalogueHost() {
+    var host = document.getElementById('hyt-fy-cat-view');
+    if (host) return host;
+    var anchor = document.getElementById('courses-results-grid') || document.getElementById('opp-results-grid');
+    if (!anchor || !anchor.parentNode) return null;
+    host = document.createElement('div');
+    host.id = 'hyt-fy-cat-view';
+    host.hidden = true;
+    anchor.parentNode.insertBefore(host, anchor);
+    return host;
+  }
+
+  function setCatalogueView(on) {
+    var page = cataloguePage();
+    var host = ensureCatalogueHost();
+    if (!host) return;
+    CATALOGUE.on = on;
+    var ids = page === 'courses'
+      ? ['courses-results-count', 'courses-count-note', 'courses-results-grid', 'courses-pagination']
+      : ['opp-results-count', 'opp-results-grid', 'opp-pagination'];
+    ids.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (on) {
+        if (el.getAttribute('data-fy-display') === null) {
+          el.setAttribute('data-fy-display', el.style.display || '');
+        }
+        el.style.display = 'none';
+      } else {
+        el.style.display = el.getAttribute('data-fy-display') || '';
+        el.removeAttribute('data-fy-display');
+      }
+    });
+    host.hidden = !on;
+    if (on) renderRecommendedView();
+  }
+
+  function renderRecommendedView() {
+    var host = document.getElementById('hyt-fy-cat-view');
+    if (!host || host.hidden) return;
+    var page = cataloguePage();
+    var kind = page === 'courses' ? 'course' : 'internship';
+    var f = page === 'courses' ? courseFiltersFromPage() : oppFiltersFromPage();
+    var pool = page === 'courses' ? courseListFor(f) : oppListFor(f);
+    if (f.q && window.HYT_SEARCH && typeof window.HYT_SEARCH.searchAndRank === 'function') {
+      pool = window.HYT_SEARCH.searchAndRank(pool, f.q);
+    }
+
+    var scored = [];
+    pool.forEach(function (r) {
+      var m = scoreFor(r, kind);
+      if (m && m.recommended) scored.push(m);
+    });
+    scored.sort(function (a, b) { return b.sortKey - a.sortKey; });
+
+    var total = scored.length;
+    var size = 12;
+    var pages = Math.max(1, Math.ceil(total / size));
+    var pageNo = Math.min(CATALOGUE.state.page, pages);
+    CATALOGUE.state.page = pageNo;
+    var slice = scored.slice((pageNo - 1) * size, (pageNo - 1) * size + size);
+
+    var note = total
+      ? 'Recommended for you: ' + fmtN(total) + ' of the ' + fmtN(pool.length) +
+        ' records your filters leave. Each card says why it fits, and what is still missing on its back.'
+      : 'None of the ' + fmtN(pool.length) + ' records your filters leave fit this profile yet. ' +
+        '<a href="student.html#for-you">Open My Courses</a> to see what does fit.';
+
+    host.innerHTML =
+      '<p class="hyt-fy-note" id="hyt-fy-cat-count">' + note + '</p>' +
+      (slice.length
+        ? '<div class="hyt-unified-grid" id="hyt-fy-cat-grid">' + slice.map(function (m) {
+            return window.HYT_CARDS.renderUnifiedCard(m.record, kind, { inPages: true });
+          }).join('') + '</div>'
+        : '') +
+      '<div class="hyt-fy-pager" id="hyt-fy-cat-pager"></div>';
+
+    if (slice.length) {
+      if (window.HYT_CARDS && typeof window.HYT_CARDS.startLiveTimers === 'function') {
+        window.HYT_CARDS.startLiveTimers();
+      }
+      decorateAll(host);
+    }
+    renderPager('cat', document.getElementById('hyt-fy-cat-pager'), total, pageNo, size);
+  }
+
+  function mountCatalogue() {
+    var page = cataloguePage();
+    if (!page) return;
+    if (!currentUserId()) return;                     // a signed-out visitor gets no personal surface
+    if (profileIsEmpty(readProfile())) return;        // nothing to recommend from
+
+    if (page === 'jobs') {
+      // the jobs listing builds its own cards; the marks come from decorateAll
+      decorateAll(document);
+      return;
+    }
+
+    var toolbar = document.querySelector('.hyt-filter-toolbar');
+    if (!toolbar || document.getElementById('hyt-fy-toggle')) return;
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'hyt-fy-toggle';
+    btn.className = 'hyt-fy-toggle';
+    btn.setAttribute('aria-pressed', 'false');
+    btn.innerHTML = '<span class="hyt-fy-toggle-dot" aria-hidden="true"></span>Recommended for me';
+    toolbar.appendChild(btn);
+
+    btn.addEventListener('click', function () {
+      var on = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      CATALOGUE.state.page = 1;
+      setCatalogueView(on);
+    });
+
+    // the recommended view follows the page's own controls, so narrowing the search narrows both
+    toolbar.querySelectorAll('select, input').forEach(function (el) {
+      el.addEventListener('change', function () {
+        if (!CATALOGUE.on) return;
+        CATALOGUE.state.page = 1;
+        renderRecommendedView();
+      });
+      el.addEventListener('input', debounce(function () {
+        if (!CATALOGUE.on) return;
+        CATALOGUE.state.page = 1;
+        renderRecommendedView();
+      }, 220));
+    });
+
+    var search = document.getElementById('hyt-topbar-search-input');
+    if (search) {
+      search.addEventListener('input', debounce(function () {
+        if (!CATALOGUE.on) return;
+        CATALOGUE.state.page = 1;
+        renderRecommendedView();
+      }, 220));
+    }
+
+    document.addEventListener('click', function (e) {
+      var pageBtn = e.target.closest('[data-fy-page-tab="cat"]');
+      if (!pageBtn) return;
+      CATALOGUE.state.page = parseInt(pageBtn.getAttribute('data-fy-page'), 10) || 1;
+      renderRecommendedView();
+    });
+  }
+
+  /* ── boot ─────────────────────────────────────────────────────────────── */
+  function boot() {
+    if (window.__hytForYouBooted) return;
+    window.__hytForYouBooted = true;
+
+    var host = document.querySelector('[data-ws-section="for-you"]');
+    var signedIn = Boolean(currentUserId());
+    // signed out, and not on the student page: there is no personal surface to build
+    if (!host && !signedIn) return;
+
+    loadData().then(function () {
+      buildVocab();
+      if (host && signedIn) mountStudent();
+      watchCards();
+      decorateAll(document);
+      mountCatalogue();
+    }).catch(function () {});
+  }
+
+  window.HYT_FOR_YOU = {
+    version: '1.0.0',
+    profile: readProfile,
+    saveProfile: writeProfile,
+    clearProfile: clearProfile,
+    context: context,
+    scoreRecord: function (record, kind) { return scoreRecord(record, kind, context()); },
+    decorateAll: decorateAll,
+    refresh: repaintMarks
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+})(window, document);

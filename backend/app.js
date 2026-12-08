@@ -1,0 +1,127 @@
+'use strict';
+const path = require('path');
+const express = require('express');
+const cors = require('cors');
+const compression = require('compression');
+const env = require('./config/env');
+const { ApiError } = require('./lib/http');
+
+const { router: healthRouter } = require('./routes/health.api.routes');
+const authRoutes = require('./routes/auth.api.routes');
+const catalogRoutes = require('./routes/catalog.api.routes');
+const opportunityRoutes = require('./routes/opportunities.api.routes');
+const socialRoutes = require('./routes/social.api.routes');
+const messageRoutes = require('./routes/messages.api.routes');
+const trustRoutes = require('./routes/trust.api.routes');
+const adminRoutes = require('./routes/admin.api.routes');
+const cvRoutes = require('./routes/cv.api.routes');
+const { createCvRouter } = require('./cv/router');
+const dataRoutes = require('./routes/data.api.routes');
+const roadmapRoutes = require('./routes/roadmap.api.routes');
+const { legacyBridge } = require('./routes/legacy.bridge');
+
+function createApp(options = {}) {
+  const mode = options.mode === 'lite' ? 'lite' : 'full';
+  const app = express();
+  app.set('trust proxy', true);
+  app.disable('x-powered-by');
+
+  // CORS: reflect the calling origin (never a bare * next to credentials), so a
+  // site hosted elsewhere (GitHub Pages, a local dev server) can call the API.
+  const corsOptions = {
+    origin(origin, callback) {
+      // curl, same-origin and server-to-server requests carry no Origin: answer
+      // with a bare *, which is what the original modular server did.
+      if (!origin) return callback(null, '*');
+      const allowed = env.allowedOrigins;
+      const ok = allowed.includes('*') || allowed.some((o) => o.toLowerCase() === String(origin).toLowerCase());
+      return ok ? callback(null, origin) : callback(null, false);
+    },
+    credentials: true,
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Authorization', 'Content-Type', 'Accept', 'Origin', 'X-Requested-With'],
+    exposedHeaders: ['Content-Length', 'X-Total-Count'],
+    maxAge: 600,
+    optionsSuccessStatus: 204,
+  };
+  app.use(cors(corsOptions));
+  app.options('*', cors(corsOptions));
+  app.use(compression());
+  // The original modular routers (routes/*.routes.js) take the body as a raw
+  // JSON string, so keep a copy while parsing.
+  app.use(express.json({
+    limit: '1mb',
+    verify: (req, res, buf) => { req.rawBody = buf && buf.length ? buf.toString('utf8') : ''; },
+  }));
+  app.use(express.urlencoded({ extended: false }));
+
+  app.use((req, res, next) => {
+    const started = Date.now();
+    res.on('finish', () => {
+      if (req.path.startsWith('/api')) {
+        console.log(`${req.method} ${req.originalUrl} -> ${res.statusCode} ${Date.now() - started}ms`);
+      }
+    });
+    next();
+  });
+
+  const api = express.Router();
+  if (mode === 'lite') {
+    // No MySQL, no MongoDB. Every route comes from the dataset in frontend/data.
+    api.use(createCvRouter({ mode }));  // /cv/* (works without a database)
+    api.use(require('./lite/routes').router);
+  } else {
+    api.use(healthRouter);              // /health
+    api.use('/auth', authRoutes);       // /auth/...
+    api.use(catalogRoutes);             // /courses, /providers, /tracks, /search, /meta/facets
+    api.use(opportunityRoutes);         // /internships, /jobs, /applications
+    api.use(socialRoutes);              // /follows, /saves, /saved-searches, /notifications
+    api.use(messageRoutes);             // /threads, /messages
+    api.use(trustRoutes);               // /reports, /moderation
+    api.use(roadmapRoutes);             // /roadmap (one saved roadmap per account per track)
+    api.use(adminRoutes);               // /admin/*, PATCH /providers/:id/status
+    api.use(createCvRouter({ mode }));  // /cv/analyze, /cv/sample, /cv/parse-keywords, /cv/ats-keywords
+    api.use(cvRoutes);                  // /cv/generate (template CV)
+    api.use(dataRoutes);                // /data/*.json (DB-backed mirrors)
+  }
+
+  app.use('/api/v1', api);
+  // Convenience alias so /api/health works exactly as documented.
+  if (mode === 'full') app.use('/api', healthRouter);
+
+  // maxAge 0 so a browser revalidates on reload: the frontend is swapped in place
+  // during development and a cached stylesheet would hide the new build.
+  app.use(express.static(env.frontendDir, { extensions: ['html'], maxAge: 0, etag: true }));
+  app.get('/', (req, res) => res.sendFile(path.join(env.frontendDir, 'index.html')));
+
+  // Paths this API does not answer go to the original modular backend, so the
+  // endpoints that shipped with the project keep working.
+  app.use(legacyBridge);
+
+  app.use((req, res, next) => {
+    if (req.path.startsWith('/api')) return next(new ApiError(404, `No route for ${req.method} ${req.path}`));
+    /* A mistyped page address gets the site's own not-found page rather than raw JSON. */
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      return res.status(404).sendFile(path.join(env.frontendDir, '404.html'), (err) => {
+        if (err) next(new ApiError(404, 'Not found'));
+      });
+    }
+    next(new ApiError(404, 'Not found'));
+  });
+
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, req, res, next) => {
+    const status = err.status || 500;
+    if (status >= 500) console.error('[error]', err);
+    res.status(status).json({
+      error: err.message || 'Internal server error',
+      message: err.message || 'Internal server error',
+      ...(err.extra || {}),
+      path: req.path,
+    });
+  });
+
+  return app;
+}
+
+module.exports = { createApp };

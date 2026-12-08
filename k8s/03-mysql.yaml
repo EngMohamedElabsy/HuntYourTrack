@@ -1,3 +1,7 @@
+# MySQL 8.0.36: the exact version the application was proven against
+# (docker-compose.yml pins the same tag). One replica with a PersistentVolumeClaim;
+# a StatefulSet with a volumeClaimTemplate is the shape to use if this ever needs
+# more than one, and nothing in the app would have to change.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -15,8 +19,13 @@ kind: Deployment
 metadata:
   name: hyt-mysql
   namespace: huntyourtrack
+  labels:
+    app.kubernetes.io/name: huntyourtrack
+    app.kubernetes.io/component: database
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: hyt-mysql
@@ -27,9 +36,13 @@ spec:
     spec:
       containers:
         - name: mysql
-          image: mysql:8.0
+          image: mysql:8.0.36
+          args:
+            - --character-set-server=utf8mb4
+            - --collation-server=utf8mb4_unicode_ci
           ports:
-            - containerPort: 3306
+            - name: mysql
+              containerPort: 3306
           env:
             - name: MYSQL_ROOT_PASSWORD
               valueFrom:
@@ -51,6 +64,27 @@ spec:
                 secretKeyRef:
                   name: hyt-secrets
                   key: MYSQL_PASSWORD
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -u\"$MYSQL_USER\" -p\"$MYSQL_PASSWORD\" --silent"]
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -u\"$MYSQL_USER\" -p\"$MYSQL_PASSWORD\" --silent"]
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
           volumeMounts:
             - name: mysql-storage
               mountPath: /var/lib/mysql
@@ -64,10 +98,14 @@ kind: Service
 metadata:
   name: hyt-mysql-service
   namespace: huntyourtrack
+  labels:
+    app.kubernetes.io/name: huntyourtrack
+    app.kubernetes.io/component: database
 spec:
   type: ClusterIP
   ports:
-    - port: 3306
-      targetPort: 3306
+    - name: mysql
+      port: 3306
+      targetPort: mysql
   selector:
     app: hyt-mysql

@@ -5,9 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HuntYourTrack · Free Global &amp; Egypt Courses Catalog</title>
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+    <link rel="stylesheet" href="../css/fonts.css">
+    
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/landing.css">
     <link rel="stylesheet" href="../css/screens.css">
+    <link rel="stylesheet" href="../css/for-you.css">
 </head>
 <body class="gd-mesh-bg">
     <nav class="landing-nav" id="main-nav">
@@ -32,15 +35,18 @@
             </a>
 
             <ul class="nav-menu">
-                <li><a href="../index.html" class="nav-link">Home</a></li>
-                <li><a href="courses.html" class="nav-link active" style="color: var(--color-primary); font-weight: 700;">Courses</a></li>
-                <li><a href="internships.html" class="nav-link">Internships</a></li>
+                <li><a href="../index.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z"/></svg><span class="nav-txt">Home</span></a></li>
+                <li><a href="courses.html" class="nav-link active" style="color: var(--color-primary); font-weight: 700;"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span class="nav-txt">Courses</span></a></li>
+                <li><a href="internships.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg><span class="nav-txt">Internships</span></a></li>
+                <li><a href="jobs.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg><span class="nav-txt">Jobs</span></a></li>
+                <li><a href="roadmap.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span class="nav-txt">Roadmap</span></a></li>
+                <li><a href="providers.html" class="nav-link"><svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg><span class="nav-txt">Providers</span></a></li>
             </ul>
 
             <div class="nav-cta-group">
                 <div class="hyt-topbar-search-wrap" id="nav-search-bar">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.65;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input id="hyt-topbar-search-input" type="search" placeholder="Search courses, tracks, or skills..." autocomplete="off" aria-label="Search courses, tracks, or skills">
+                    <input id="hyt-topbar-search-input" type="search" placeholder="Search courses or skills" autocomplete="off" aria-label="Search courses or skills">
                     <div id="hyt-topbar-search-dropdown" class="hyt-search-dropdown" hidden></div>
                 </div>
                 <a href="profile.html" class="nav-util-btn nav-icon-only-btn" aria-label="Saved Favorites" title="Saved Favorites">
@@ -59,19 +65,25 @@
     <main class="explore-shell">
         <header class="explore-header">
             <div>
-                <span class="tag-pill" style="margin-bottom: 0.5rem; display: inline-block;">Verified Free Courses · Global &amp; Egypt</span>
+                <span class="tag-pill" style="margin-bottom: 0.5rem; display: inline-block;">Free courses · Global &amp; Egypt</span>
                 <h1 style="margin: 0; font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em;">
                     Free Courses Across Every Discipline
                 </h1>
                 <p style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
-                    Drag or swipe any card left or right to flip for details, or click Bookmark to save.
+                    Every card opens its own details page.
                 </p>
             </div>
         </header>
 
+
         <section class="hyt-filter-toolbar" aria-label="Course Filters">
-            <div class="hyt-filter-item">
-                <label for="filter-discipline">Discipline</label>
+            <button type="button" class="hyt-filter-toggle" id="hyt-filter-toggle" aria-expanded="false"
+                    aria-controls="hyt-filter-rest" onclick="toggleCourseFilters(this)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
+                <span>Filters</span>
+            </button>
+            <div class="hyt-filter-item is-primary">
+                <label for="filter-discipline"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>Discipline</label>
                 <select id="filter-discipline" onchange="applyCoursesFilters(1)">
                     <option value="all">All Disciplines</option>
                     <option value="computers-ai">Programming, AI &amp; Cybersecurity</option>
@@ -86,8 +98,8 @@
                 </select>
             </div>
 
-            <div class="hyt-filter-item">
-                <label for="filter-subtrack">Sub-Track</label>
+            <div class="hyt-filter-item is-primary">
+                <label for="filter-subtrack"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Sub-Track</label>
                 <select id="filter-subtrack" onchange="applyCoursesFilters(1)">
                     <option value="all">All Sub-Tracks</option>
                     <option value="ai-deeplearning">AI &amp; Deep Learning</option>
@@ -115,8 +127,9 @@
                 </select>
             </div>
 
+            <div class="hyt-filter-rest" id="hyt-filter-rest">
             <div class="hyt-filter-item">
-                <label for="filter-region">Region</label>
+                <label for="filter-region"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18-2.5-2.6-2.5-15.4 0-18z"/></svg>Region</label>
                 <select id="filter-region" onchange="applyCoursesFilters(1)">
                     <option value="all">All Regions</option>
                     <option value="Egypt">Egypt</option>
@@ -128,55 +141,91 @@
             </div>
 
             <div class="hyt-filter-item">
-                <label for="filter-language">Language</label>
+                <label for="filter-language"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>Language</label>
                 <select id="filter-language" onchange="applyCoursesFilters(1)">
-                    <option value="all">All Languages</option>
-                    <option value="English">English</option>
-                    <option value="Arabic">Arabic</option>
-                    <option value="Multilingual">Multilingual</option>
+                    <option value="all">All languages</option>
                 </select>
             </div>
 
             <div class="hyt-filter-item">
-                <label for="filter-level">Skill Level</label>
-                <select id="filter-level" onchange="applyCoursesFilters(1)">
-                    <option value="all">All Levels</option>
-                    <option value="Beginner">Beginner</option>
-                    <option value="Intermediate">Intermediate</option>
-                    <option value="Advanced">Advanced</option>
+                <label for="filter-provider"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg>Provider</label>
+                <select id="filter-provider" onchange="applyCoursesFilters(1)">
+                    <option value="all">All Providers</option>
                 </select>
             </div>
 
             <div class="hyt-filter-item">
-                <label for="filter-sort">Sort By</label>
+                <label for="filter-start-from">Starts after <span class="hyt-optional">(optional)</span></label>
+                <input id="filter-start-from" type="month" onchange="applyCoursesFilters(1)">
+            </div>
+
+            <div class="hyt-filter-item">
+                <label for="filter-start-to">Starts before <span class="hyt-optional">(optional)</span></label>
+                <input id="filter-start-to" type="month" onchange="applyCoursesFilters(1)">
+            </div>
+
+            <div class="hyt-filter-item">
+                <label for="filter-sort"><svg class="hyt-label-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12M4 12h8M4 17h5"/><path d="M18 9v9M18 18l3-3M18 18l-3-3"/></svg>Sort By</label>
                 <select id="filter-sort" onchange="applyCoursesFilters(1)">
-                    <option value="newest">Newest / Default</option>
+                    <option value="newest">Mixed / Default</option>
                     <option value="az">Alphabetical A–Z</option>
                     <option value="track">Track / Department</option>
+                    <option value="start-asc">Starting soonest</option>
+                    <option value="start-desc">Starting latest</option>
                 </select>
             </div>
 
+            </div>
             <button type="button" class="btn btn-secondary hyt-filter-reset-btn" onclick="resetCoursesFilters()">Reset Filters</button>
         </section>
+
+        <style>
+          .hyt-filter-toggle { display: none; }
+          @media (max-width: 768px) {
+            .hyt-filter-toolbar { gap: .6rem; }
+            .hyt-filter-toggle {
+              display: inline-flex; align-items: center; gap: .45rem; width: 100%;
+              justify-content: center; padding: .6rem .9rem; border-radius: 10px;
+              border: 1px solid var(--color-border); background: var(--color-card-solid, #fff);
+              color: var(--color-foreground); font-weight: 700; font-size: .9rem; cursor: pointer;
+            }
+            .hyt-filter-rest { display: none; width: 100%; }
+            .hyt-filter-toolbar.is-open .hyt-filter-rest { display: block; }
+            /* the month inputs render as an empty dashes box on a phone: they stay off it */
+            .hyt-filter-item:has(input[type="month"]) { display: none; }
+          }
+        </style>
+
+        <script>
+          function toggleCourseFilters(btn) {
+            var bar = btn.closest('.hyt-filter-toolbar');
+            var open = bar.classList.toggle('is-open');
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          }
+        </script>
 
         <section aria-live="polite">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
                 <span id="courses-results-count" style="font-size: 0.9rem; font-weight: 600; color: var(--color-muted-foreground);">Loading courses...</span>
                 <div class="hyt-view-toggle" role="group" aria-label="Layout View Switcher">
-                    <button type="button" class="hyt-view-btn active" data-view="grid" onclick="setCoursesViewMode('grid')">Grid</button>
-                    <button type="button" class="hyt-view-btn" data-view="list" onclick="setCoursesViewMode('list')">Horizontal List</button>
+                    <button type="button" class="hyt-view-btn active" data-view="grid" onclick="setCoursesViewMode('grid')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span class="hyt-sr">Grid</span></button>
+                    <button type="button" class="hyt-view-btn" data-view="list" onclick="setCoursesViewMode('list')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.6" cy="6" r="1.35"/><circle cx="4.6" cy="12" r="1.35"/><circle cx="4.6" cy="18" r="1.35"/></svg><span class="hyt-sr">List</span></button>
                 </div>
             </div>
 
             <div id="courses-results-grid" class="hyt-unified-grid"></div>
-            <div id="courses-pagination" style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap;"></div>
+            <p class="text-muted" id="courses-count-note" style="margin:.35rem 0 0;font-size:.8rem;"></p>
+                <div id="courses-pagination" style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap;"></div>
         </section>
     </main>
 
+    <script src="../js/api-config.js"></script>
+    <script src="../js/api-data.js"></script>
     <script src="../js/api.js"></script>
+    <script src="../js/logo-form.js"></script>
     <script src="../js/i18n.js"></script>
-    <script src="../js/api.js"></script>
     <script src="../js/catalog-store.js"></script>
+    <script src="../js/for-you.js"></script>
     <script>
         let currentCoursesPage = 1;
         const COURSES_PAGE_SIZE = 24;
@@ -189,6 +238,13 @@
             if (grid) grid.classList.toggle('hyt-list-view', mode === 'list');
         }
 
+        // One country, one name: the catalogue carries both 'USA' and 'United States',
+        // and splitting them hides the larger half behind a second entry.
+        function regionName(v) {
+            const r = String(v || 'Global').trim();
+            return r === 'USA' ? 'United States' : r;
+        }
+
         function applyCoursesFilters(page = 1) {
             const store = window.HYT_CATALOG;
             if (!store) return;
@@ -199,14 +255,22 @@
             const subtrack = document.getElementById('filter-subtrack').value;
             const region = document.getElementById('filter-region').value;
             const language = document.getElementById('filter-language').value;
-            const level = document.getElementById('filter-level').value;
+            const level = 'all'; // no Level filter: 5,895 records carry no level, so it would lie
+            const providerSel = document.getElementById('filter-provider');
+            const provider = providerSel ? providerSel.value : 'all';
+            const startFrom = (document.getElementById('filter-start-from') || {}).value || '';
+            const startTo = (document.getElementById('filter-start-to') || {}).value || '';
 
             let list = store.getAllCourses().filter(c => {
-                if (discipline !== 'all' && (c.faculty || '') !== discipline) return false;
-                if (subtrack !== 'all' && (c.track || '') !== subtrack) return false;
-                if (region !== 'all' && (c.region || 'Global') !== region) return false;
+                if (discipline !== 'all' && (c.faculty || '__none') !== discipline) return false;
+                if (subtrack !== 'all' && (c.track || '__none') !== subtrack) return false;
+                if (region !== 'all' && regionName(c.region) !== region) return false;
                 if (language !== 'all' && (c.language || 'English') !== language) return false;
                 if (level !== 'all' && (c.level || '').toLowerCase() !== level.toLowerCase()) return false;
+                if (provider !== 'all' && (c.provider || '') !== provider) return false;
+                // A record with no start date cannot match a date window; it is excluded rather than guessed.
+                if (startFrom && (!c.startDate || String(c.startDate).slice(0, 7) < startFrom)) return false;
+                if (startTo && (!c.startDate || String(c.startDate).slice(0, 7) > startTo)) return false;
                 return true;
             });
 
@@ -216,6 +280,32 @@
             const sortBy = document.getElementById('filter-sort')?.value || 'newest';
             if (sortBy === 'az') list = [...list].sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
             else if (sortBy === 'track') list = [...list].sort((a, b) => String(a.track || a.faculty || '').localeCompare(String(b.track || b.faculty || '')));
+            else if (sortBy === 'start-asc') list = [...list].sort((a, b) => String(a.startDate || '9999-99').localeCompare(String(b.startDate || '9999-99')));
+            else if (sortBy === 'start-desc') list = [...list].sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')));
+            else {
+                // the default view opens on a different slice of the catalogue each visit instead of
+                // always the same first records; the seed is kept for the session so paging stays stable
+                let seed = 0;
+                try { seed = Number(sessionStorage.getItem('hyt-catalog-seed')) || 0; } catch (e) { seed = 0; }
+                if (!seed) {
+                    seed = Math.floor(Math.random() * 1e9) + 1;
+                    try { sessionStorage.setItem('hyt-catalog-seed', String(seed)); } catch (e) {}
+                }
+                let st = seed;
+                const rnd = () => { st = (st * 1103515245 + 12345) & 0x7fffffff; return st / 0x7fffffff; };
+                const shuffle = (arr) => {
+                    const out = arr.slice();
+                    for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const tmp = out[i]; out[i] = out[j]; out[j] = tmp; }
+                    return out;
+                };
+                // records that carry a description and a duration make a full card, so they open the
+                // page; thin records still appear, just after them
+                const full = [], thin = [];
+                list.forEach(function (c) {
+                    if ((c.description || c.desc || c.descEn) && (c.duration || c.level)) full.push(c); else thin.push(c);
+                });
+                list = shuffle(full).concat(shuffle(thin));
+            }
 
             filteredCourses = list;
             currentCoursesPage = page;
@@ -236,7 +326,19 @@
             const slice = filteredCourses.slice(start, start + COURSES_PAGE_SIZE);
 
             if (countEl) {
-                countEl.textContent = `Showing ${total === 0 ? 0 : start + 1}-${Math.min(start + slice.length, total)} of ${total} verified free courses`;
+                const fmtN = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                const pool = window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses() : [];
+                // the same pool the filters read: the catalogue plus its Arabic localisations
+                const nLocal = pool.filter(c => c && c.compact === true).length;
+                const nBase = pool.length - nLocal;
+                countEl.textContent = `Showing ${total === 0 ? 0 : fmtN(start + 1)}-${fmtN(Math.min(start + slice.length, total))} of ${fmtN(total)} records`;
+                const noteEl = document.getElementById('courses-count-note');
+                if (noteEl) {
+                    // the admin page's framing, so 10,562 is never called a number of courses
+                    noteEl.textContent = nLocal
+                        ? `${fmtN(nBase)} courses in the catalogue · ${fmtN(pool.length)} records with the Arabic catalogue (${fmtN(nLocal)} localisations).`
+                        : `${fmtN(nBase)} courses in the catalogue.`;
+                }
             }
 
             if (slice.length === 0) {
@@ -260,7 +362,9 @@
             document.getElementById('filter-subtrack').value = 'all';
             document.getElementById('filter-region').value = 'all';
             document.getElementById('filter-language').value = 'all';
-            document.getElementById('filter-level').value = 'all';
+            const pSel = document.getElementById('filter-provider'); if (pSel) pSel.value = 'all';
+            const sF = document.getElementById('filter-start-from'); if (sF) sF.value = '';
+            const sT = document.getElementById('filter-start-to'); if (sT) sT.value = '';
             applyCoursesFilters(1);
         }
 
@@ -281,9 +385,59 @@
                     });
                 }
                 await window.HYT_CATALOG.syncCatalog();
+                const provSel = document.getElementById('filter-provider');
+                if (provSel) {
+                    const counts = {};
+                    window.HYT_CATALOG.getAllCourses().forEach(c => { if (c.provider) counts[c.provider] = (counts[c.provider] || 0) + 1; });
+                    const names = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+                    names.forEach(n => {
+                        const o = document.createElement('option');
+                        o.value = n;
+                        o.textContent = n + ' (' + counts[n].toLocaleString() + ')';
+                        provSel.appendChild(o);
+                    });
+                }
+                // The discipline and sub-track lists are built from the catalogue, not typed:
+                // a value the data holds must always be reachable through its own filter.
+                (function hydrateFacetSelects() {
+                    const all = window.HYT_CATALOG.getAllCourses();
+                    // One rule for the number and for the filter: an option prints exactly how
+                    // many rows picking it returns, and a row with nothing in that field still
+                    // has a bucket, so every list adds up to the header total.
+                    const NONE = '__none';
+                    const build = (sel, valueOf, labelFor, allLabel, noneLabel) => {
+                        const el = document.getElementById(sel);
+                        if (!el) return;
+                        const known = {};
+                        [...el.options].forEach(o => { known[o.value] = o.textContent; });
+                        const counts = {};
+                        all.forEach(c => {
+                            const v = valueOf(c || {});
+                            counts[v] = (counts[v] || 0) + 1;
+                        });
+                        const values = Object.keys(counts).sort((x, y) => counts[y] - counts[x] || x.localeCompare(y));
+                        el.innerHTML = '<option value="all">' + allLabel + '</option>' + values.map(v => {
+                            const label = v === NONE ? (noneLabel || 'Not stated') : (known[v] || labelFor(v));
+                            return '<option value="' + v.replace(/"/g, '&quot;') + '">' + label + ' (' + counts[v].toLocaleString() + ')</option>';
+                        }).join('');
+                    };
+                    const pretty = (v) => (window.hytLabelCase ? window.hytLabelCase(v) : String(v).replace(/[-_]+/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase()));
+                    // The empty bucket is not a category a student picks. Every row in the
+                    // discipline bucket is an Arabic localisation record, so it is named that.
+                    // The sub-track bucket is wider (it also holds catalogue courses with a
+                    // faculty but no sub-track), so it says exactly what it holds.
+                    build('filter-discipline', (c) => (c.faculty || NONE), (v) => (window.hytFacultyLabel ? window.hytFacultyLabel(v) : pretty(v)), 'All disciplines', 'Arabic catalogue');
+                    build('filter-subtrack', (c) => (c.track || NONE), pretty, 'All sub-tracks', 'No sub-track recorded');
+                    build('filter-region', (c) => regionName(c.region), pretty, 'All regions');
+                    // language is the field's own strings: English, Arabic, Chinese, Russian, Korean
+                    build('filter-language', (c) => (c.language || 'English'), (v) => v, 'All languages');
+                    const params = new URLSearchParams(window.location.search);
+                    if (params.get('track')) document.getElementById('filter-subtrack').value = params.get('track');
+                })();
                 applyCoursesFilters(1);
             }
         });
     </script>
+    <script src="../js/mobile-nav.js"></script>
 </body>
 </html>

@@ -1,0 +1,328 @@
+'use strict';
+/**
+ * Lite-mode tests: no MySQL, no MongoDB, no Docker.
+ *
+ *   npm test
+ *
+ * They start the real Express app in lite mode, which reads the dataset that
+ * ships in frontend/data, and check the same response shapes the full stack
+ * returns.
+ */
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+process.env.DATABASE_MODE = 'lite';
+process.env.LITE_STATE_FILE = path.join(os.tmpdir(), `hyt-lite-test-${process.pid}.json`);
+
+const { createApp } = require('../backend/app');
+
+// The counts the shipped dataset actually supports. Read them from the files so a
+// sync that adds courses does not make this suite stale.
+const DATA_DIR = path.join(__dirname, '..', 'frontend', 'data');
+const readData = (file) => JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), 'utf8'));
+function datasetCounts() {
+  const providers = readData('providers.json');
+  const jobs = readData('jobs-live.json').jobs || [];
+  const uniqueJobs = new Set(jobs.map((j) => String(j.apply_url || j.title || '').trim())).size;
+  return {
+    courses: readData('courses-catalog.json').length,
+    providers: providers.length,
+    verified: providers.filter((p) => p.has_courses).length,
+    internships: readData('opportunities.json').length,
+    jobs: uniqueJobs,
+    localisations: readData('courses-arabic.json').length,
+  };
+}
+
+let server;
+let base;
+
+test.before(async () => {
+  const app = createApp({ mode: 'lite' });
+  await new Promise((resolve) => {
+    server = app.listen(0, '127.0.0.1', resolve);
+  });
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+
+test.after(async () => {
+  await new Promise((resolve) => server.close(resolve));
+  try { fs.unlinkSync(process.env.LITE_STATE_FILE); } catch (err) { /* nothing to clean */ }
+});
+
+async function json(pathname, options) {
+  const res = await fetch(base + pathname, options);
+  return { status: res.status, body: await res.json() };
+}
+
+test('the site is served from the same process', async () => {
+  const res = await fetch(`${base}/`);
+  const html = await res.text();
+  assert.equal(res.status, 200);
+  assert.match(html, /<html/i);
+});
+
+test('health reports lite mode and the loaded dataset', async () => {
+  const { status, body } = await json('/api/v1/health');
+  assert.equal(status, 200);
+  assert.equal(body.status, 'ok');
+  assert.equal(body.mode, 'lite');
+  assert.equal(body.data.counts.providers, datasetCounts().providers);
+});
+
+test('public totals come from the dataset, not from a constant', async () => {
+  const expected = datasetCounts();
+  const { status, body } = await json('/api/v1/stats');
+  assert.equal(status, 200);
+  assert.equal(body.courses.total, expected.courses);
+  assert.equal(body.providers.total, expected.providers);
+  assert.equal(body.providers.verifiedProviders, expected.verified);
+  assert.equal(body.providers.providersWithoutCourses, expected.providers - expected.verified);
+  assert.equal(body.internships.total, expected.internships);
+  assert.equal(body.jobs.total, expected.jobs);
+  assert.equal(body.totalCourseLocalizations, expected.localisations);
+  assert.ok(body.pageChecked > 0);
+  assert.ok(body.atsFeed > 0);
+});
+
+test('courses paginate, filter and keep the full-stack field names', async () => {
+  const expected = datasetCounts();
+  const page = await json('/api/v1/courses?limit=2&page=1');
+  assert.equal(page.status, 200);
+  assert.equal(page.body.total, expected.courses);
+  assert.equal(page.body.count, 2);
+  assert.equal(page.body.courses.length, 2);
+  const course = page.body.courses[0];
+  for (const key of ['id', 'numericId', 'title', 'provider', 'providerSlug', 'track', 'level', 'isFree']) {
+    assert.ok(key in course, `course is missing ${key}`);
+  }
+  const filtered = await json('/api/v1/courses?track=data-science&limit=5');
+  assert.ok(filtered.body.total > 0);
+  assert.ok(filtered.body.courses.every((c) => String(c.track).toLowerCase() === 'data-science'));
+});
+
+test('a course detail resolves its provider and related courses', async () => {
+  const list = await json('/api/v1/courses?limit=1');
+  const id = list.body.courses[0].id;
+  const { status, body } = await json(`/api/v1/courses/${encodeURIComponent(id)}`);
+  assert.equal(status, 200);
+  assert.equal(body.course.id, id);
+  assert.ok(Array.isArray(body.related));
+});
+
+test('providers list, filter by has_courses and resolve a detail page', async () => {
+  const expected = datasetCounts();
+  const list = await json('/api/v1/providers?hasCourses=1&limit=1');
+  assert.equal(list.status, 200);
+  assert.equal(list.body.total, expected.verified);
+  const slug = list.body.providers[0].slug;
+  const detail = await json(`/api/v1/providers/${encodeURIComponent(slug)}`);
+  assert.equal(detail.status, 200);
+  assert.equal(detail.body.provider.slug, slug);
+  assert.ok(detail.body.courseCount >= 1);
+});
+
+test('internships and jobs answer with their own collection keys', async () => {
+  const expected = datasetCounts();
+  const internships = await json('/api/v1/internships?limit=1');
+  assert.equal(internships.body.total, expected.internships);
+  assert.ok(Array.isArray(internships.body.opportunities));
+
+  const jobs = await json('/api/v1/jobs?limit=1');
+  assert.equal(jobs.body.total, expected.jobs);
+  assert.ok(Array.isArray(jobs.body.jobs));
+
+  const egypt = await json('/api/v1/jobs?country=Egypt&limit=1');
+  assert.ok(egypt.body.total > 0);
+});
+
+test('facets and search answer without a database', async () => {
+  const facets = await json('/api/v1/meta/facets');
+  assert.equal(facets.status, 200);
+  assert.ok(facets.body.facets.tracks.length > 10);
+
+  const search = await json('/api/v1/search?q=python');
+  assert.equal(search.status, 200);
+  assert.ok(search.body.counts.courses > 0);
+});
+
+test('register, login, session and follows work against the file store', async () => {
+  const email = `lite-test-${Date.now()}@huntyourtrack.local`;
+  const register = await json('/api/v1/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password: 'LiteTest123!', name: 'Lite Tester' }),
+  });
+  assert.equal(register.status, 201);
+  assert.ok(register.body.token);
+  assert.equal(register.body.user.email, email);
+
+  const token = register.body.token;
+  const me = await json('/api/v1/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+  assert.equal(me.status, 200);
+  assert.equal(me.body.user.email, email);
+
+  const follow = await json('/api/v1/follows', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ targetType: 'provider', targetId: 'harvard-university' }),
+  });
+  assert.equal(follow.status, 201);
+
+  const follows = await json('/api/v1/follows', { headers: { Authorization: `Bearer ${token}` } });
+  assert.equal(follows.body.count, 1);
+
+  const login = await json('/api/v1/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password: 'LiteTest123!' }),
+  });
+  assert.equal(login.status, 200);
+  assert.ok(login.body.token);
+});
+
+test('the admin sync status endpoint answers for the demo administrator', async () => {
+  const login = await json('/api/v1/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'admin@huntyourtrack.local', password: 'HuntYourTrack2026!' }),
+  });
+  assert.equal(login.status, 200);
+  const token = login.body.token;
+
+  const anon = await json('/api/v1/admin/sync/status');
+  assert.equal(anon.status, 401);
+
+  const status = await json('/api/v1/admin/sync/status', { headers: { Authorization: `Bearer ${token}` } });
+  assert.equal(status.status, 200);
+  assert.equal(status.body.active, false);
+  assert.ok(typeof status.body.phase === 'string');
+  assert.equal(typeof status.body.sourcesDone, 'number');
+});
+
+test('a sync that cannot reach the source fails loudly instead of hanging', async () => {
+  const login = await json('/api/v1/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'admin@huntyourtrack.local', password: 'HuntYourTrack2026!' }),
+  });
+  const token = login.body.token;
+  const auth = { Authorization: `Bearer ${token}` };
+
+  const before = (await json('/api/v1/stats')).body.courses.total;
+  process.env.SYNC_API_BASE = 'http://127.0.0.1:9/api/courses.v1';
+  try {
+    const started = await json('/api/v1/admin/sync', {
+      method: 'POST',
+      headers: { ...auth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pages: 1 }),
+    });
+    assert.equal(started.status, 202);
+
+    let status = null;
+    for (let i = 0; i < 40; i += 1) {
+      status = (await json('/api/v1/admin/sync/status', { headers: auth })).body;
+      if (!status.active) break;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    assert.equal(status.active, false, 'the run has to end on its own');
+    assert.equal(status.phase, 'failed');
+    assert.ok(status.errors.length > 0, 'the failure reason is reported');
+    assert.match(status.errors.join(' '), /bad port|did not answer/);
+
+    const latest = (await json('/api/v1/admin/sync/latest', { headers: auth })).body;
+    assert.match(latest.summary, /failed/);
+
+    const after = (await json('/api/v1/stats')).body.courses.total;
+    assert.equal(after, before, 'a failed sync must not change the catalogue');
+  } finally {
+    delete process.env.SYNC_API_BASE;
+  }
+});
+
+test('the CV check reads a CV and ranks real postings in lite mode', async () => {
+  const sample = await json('/api/v1/cv/sample');
+  assert.equal(sample.status, 200);
+  assert.ok(sample.body.sample.text.length > 200);
+
+  const analysis = await json('/api/v1/cv/analyze?sample=1', { method: 'POST' });
+  assert.equal(analysis.status, 200);
+  const body = analysis.body;
+  assert.ok(body.profile.skillCount >= 5, 'skills are found in the sample CV');
+  assert.equal(body.matches.length, 10);
+  const first = body.matches[0];
+  for (const key of ['matchScore', 'matchedSkills', 'missingSkills', 'title', 'company', 'location', 'applyUrl', 'reason']) {
+    assert.ok(key in first, `match carries ${key}`);
+  }
+  assert.ok(first.matchScore >= 0 && first.matchScore <= 100);
+  assert.ok(body.gaps.length > 0, 'a what-to-learn-next list comes back');
+  assert.ok(body.catalogue.postings > 500, 'jobs and internships are ranked');
+});
+
+test('the same CV always ranks the same way', async () => {
+  const a = await json('/api/v1/cv/analyze?sample=1', { method: 'POST' });
+  const b = await json('/api/v1/cv/analyze?sample=1', { method: 'POST' });
+  const pick = (o) => JSON.stringify({ matches: o.body.matches, gaps: o.body.gaps, profile: o.body.profile });
+  assert.equal(pick(a), pick(b));
+});
+
+test('a CV that cannot be read says so instead of pretending', async () => {
+  const none = await json('/api/v1/cv/analyze', { method: 'POST' });
+  assert.equal(none.status, 400);
+
+  const form = new FormData();
+  form.append('file', new Blob(['not a cv']), 'notes.png');
+  const bad = await fetch(`${base}/api/v1/cv/analyze`, { method: 'POST', body: form });
+  assert.equal(bad.status, 400);
+  const body = await bad.json();
+  assert.match(body.error, /Unsupported file type/);
+});
+
+test('CV keyword parsing answers in lite mode instead of a 501', async () => {
+  const res = await json('/api/v1/cv/parse-keywords', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: 'Python, PyTorch, machine learning, pandas, SQL' }),
+  });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.recommendedTrack, 'ai-deeplearning');
+  assert.ok(res.body.skills.includes('Python'));
+});
+
+test('the original modular backend answers what lite mode used to refuse', async () => {
+  // backend/routes/cv.routes.js and backend/routes/courses.routes.js work
+  // without a database, so the merged server hands these two to them instead of
+  // failing with 501.
+  const post = (body) => ({
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+  const cv = await json('/api/v1/cv/generate', post({
+    name: 'Student Candidate',
+    faculty: 'Computing & AI',
+    track: 'ai-deeplearning',
+    skills: ['Python', 'PyTorch'],
+    completedCourses: ['course-ai-02'],
+  }));
+  assert.equal(cv.status, 200);
+  assert.equal(cv.body.success, true);
+  assert.ok(String(cv.body.cv.summary).includes('Student Candidate'));
+
+  const verify = await json('/api/v1/courses/course-ai-02/verify', post({
+    verificationType: 'certificate_url',
+    evidenceUrl: 'https://www.coursera.org/verify/ABC123XYZ9',
+  }));
+  assert.equal(verify.status, 200);
+  assert.equal(verify.body.verified, true);
+
+  const sync = await json('/api/v1/admin/sync', { method: 'POST' });
+  assert.equal(sync.status, 401, 'admin routes still require an admin token');
+
+  const latest = await json('/api/v1/admin/sync/latest');
+  assert.equal(latest.status, 401);
+});

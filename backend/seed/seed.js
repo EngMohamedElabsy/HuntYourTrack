@@ -1,0 +1,582 @@
+'use strict';
+/**
+ * Idempotent seed: loads frontend/data/*.json into MySQL (relational core)
+ * and MongoDB (document side). Re-running updates instead of duplicating.
+ *
+ *   node src/seed/seed.js
+ */
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
+const env = require('../config/env');
+const { queryAll, one, pool } = require('../db/mysql');
+const mongo = require('../db/mongo');
+const { slugify, dateOnly } = require('../lib/shapes');
+const { text } = require('../lib/dataset-shapes');
+
+/** ISO string -> the UTC wall clock a DATETIME(3) column stores, milliseconds kept */
+const dbStamp = (value) => (value ? new Date(value).toISOString().slice(0, 23).replace('T', ' ') : null);
+
+const DATA = env.dataDir;
+const readJson = (file) => JSON.parse(fs.readFileSync(path.join(DATA, file), 'utf8'));
+
+const PROVIDER_TYPES = new Set(['university', 'company', 'individual_publisher', 'bootcamp', 'government', 'ngo', 'other']);
+
+function chunks(items, size) {
+  const out = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
+
+async function upsertMany(table, columns, rows, updateColumns, chunkSize = 400) {
+  if (!rows.length) return 0;
+  const placeholders = `(${columns.map(() => '?').join(',')})`;
+  const updates = updateColumns.map((c) => `${c}=VALUES(${c})`).join(',');
+  let written = 0;
+  for (const chunk of chunks(rows, chunkSize)) {
+    const sql = `INSERT INTO ${table} (${columns.join(',')}) VALUES ${chunk.map(() => placeholders).join(',')} ON DUPLICATE KEY UPDATE ${updates}`;
+    await queryAll(sql, chunk.flat());
+    written += chunk.length;
+  }
+  return written;
+}
+
+async function pruneMissing(table, externalIds, keyColumn = 'external_id') {
+  const keep = new Set(externalIds.map((id) => String(id)));
+  const existing = await queryAll(`SELECT id, ${keyColumn} AS k FROM ${table}`);
+  const stale = existing.filter((r) => !keep.has(String(r.k))).map((r) => r.id);
+  for (const chunk of chunks(stale, 400)) {
+    await queryAll(`DELETE FROM ${table} WHERE id IN (${chunk.map(() => '?').join(',')})`, chunk);
+  }
+  return stale.length;
+}
+
+async function insertIgnoreMany(table, columns, rows, chunkSize = 800) {
+  if (!rows.length) return 0;
+  const placeholders = `(${columns.map(() => '?').join(',')})`;
+  let written = 0;
+  for (const chunk of chunks(rows, chunkSize)) {
+    const sql = `INSERT IGNORE INTO ${table} (${columns.join(',')}) VALUES ${chunk.map(() => placeholders).join(',')}`;
+    await queryAll(sql, chunk.flat());
+    written += chunk.length;
+  }
+  return written;
+}
+
+async function seedProviders() {
+  const providers = readJson('providers.json');
+  const registry = readJson('providers-registry.json');
+  const logos = readJson('provider-logos.json');
+  const registryByName = new Map();
+  for (const r of registry.providers || []) registryByName.set(String(r.name || '').toLowerCase(), r);
+  // provider-coverage.json marks every provider platform-partner / provider-site / both / none
+  const coverage = readJson('provider-coverage.json');
+  const coverageSource = new Map();
+  for (const [slug, entry] of Object.entries(coverage.providers || {})) {
+    if (entry && typeof entry === 'object' && entry.source) coverageSource.set(slug, entry.source);
+  }
+  const logoByName = logos.byName || {};
+  const logoBySlug = logos.bySlug || {};
+
+  const seen = new Set();
+  const rows = [];
+  let datasetPosition = 0;
+  for (const p of providers) {
+    // the dataset is the contract: two provider names carry a trailing space and
+    // are published that way, so nothing is trimmed here
+    const name = String(p.name || '');
+    if (!name.trim()) continue;
+    const slug = String(p.slug || slugify(name)).trim() || slugify(name);
+    if (seen.has(slug)) continue;
+    seen.add(slug);
+    const reg = registryByName.get(name.trim().toLowerCase()) || null;
+    const type = PROVIDER_TYPES.has(String(p.type)) ? p.type : 'other';
+    rows.push([
+      slug,
+      name,
+      type,
+      text(p.country),
+      text(p.region),
+      text(p.website),
+      text(p.logo_url),
+      logoBySlug[slug] || logoByName[name.trim().toLowerCase()] || null,
+      p.has_courses ? 1 : 0,
+      Number(p.course_count === undefined || p.course_count === null ? 0 : p.course_count),
+      p.site_reachable === undefined || p.site_reachable === null ? null : (p.site_reachable ? 1 : 0),
+      reg && reg.status === 'paused' ? 'paused' : 'active',
+      reg ? Number(reg.rank) || null : null,
+      p.coverage_source === undefined ? null : p.coverage_source,
+      datasetPosition++,
+    ]);
+  }
+  await upsertMany(
+    'providers',
+    ['slug', 'name', 'type', 'country', 'region', 'website', 'logo_url', 'local_logo', 'has_courses', 'course_count', 'site_reachable', 'status', 'registry_rank', 'coverage_source', 'dataset_position'],
+    rows,
+    ['name', 'type', 'country', 'region', 'website', 'logo_url', 'local_logo', 'has_courses', 'course_count', 'site_reachable', 'registry_rank', 'coverage_source', 'dataset_position']
+  );
+  // providers.json is the shipped directory: rows removed upstream leave the table
+  const pruned = await pruneMissing('providers', rows.map((r) => r[0]), 'slug');
+  const map = new Map();
+  const all = await queryAll('SELECT id, slug, name FROM providers');
+  for (const r of all) {
+    map.set(r.slug, r.id);
+    map.set(`name:${r.name.toLowerCase()}`, r.id);
+  }
+  return { count: rows.length, map, pruned };
+}
+
+async function seedCourses(providerMap) {
+  const courses = readJson('courses-catalog.json');
+  const providerCourses = readJson('provider-courses.json');
+  const courseToSlug = new Map();
+  const listingPosition = new Map();
+  for (const [slug, ids] of Object.entries(providerCourses)) {
+    if (!Array.isArray(ids)) continue;
+    ids.forEach((id, position) => {
+      courseToSlug.set(id, slug);
+      listingPosition.set(id, position);
+    });
+  }
+
+  const seen = new Set();
+  const rows = [];
+  for (const c of courses) {
+    let externalId = String(c.id || '').trim();
+    if (!externalId) continue;
+    if (seen.has(externalId)) {
+      let n = 2;
+      while (seen.has(`${externalId}--${n}`)) n += 1;
+      externalId = `${externalId}--${n}`;
+    }
+    seen.add(externalId);
+    let providerId = providerMap.get(`name:${String(c.provider || '').toLowerCase()}`) || null;
+    if (!providerId) {
+      const slug = courseToSlug.get(externalId) || slugify(c.provider || '');
+      providerId = providerMap.get(slug) || null;
+    }
+    rows.push([
+      externalId,
+      c.title || 'Untitled course',
+      providerId,
+      // provider-courses.json partitions the catalogue by a provider listing that
+      // is not the course's own provider name (Cisco's Coursera courses are
+      // published under "Cisco Learning and Certifications", and 7 listings
+      // would otherwise lose every course), so the listing is stored as given
+      courseToSlug.get(externalId) || null,
+      listingPosition.get(externalId) || 0,
+      c.provider || 'Unknown provider',
+      text(c.platform),
+      text(c.track),
+      text(c.faculty),
+      text(c.level),
+      text(c.duration),
+      c.isFree === null || c.isFree === undefined ? null : (c.isFree ? 1 : 0),
+      text(c.certificate),
+      c.rating === undefined || c.rating === null ? null : Number(c.rating),
+      Number(c.reviewsCount || 0),
+      text(c.language),
+      text(c.region),
+      dateOnly(c.startDate),
+      dateOnly(c.endDate),
+      Number(c.enrolledCount || 0),
+      text(c.thumbnail),
+      text(c.enrollmentUrl),
+      text(c.description),
+      dbStamp(c.verifiedAt),
+      text(c.verifiedAt),
+      Object.keys(c).join(','),
+    ]);
+  }
+  await upsertMany(
+    'courses',
+    ['external_id', 'title', 'provider_id', 'listing_slug', 'listing_position', 'provider_name', 'platform', 'track', 'faculty', 'level', 'duration', 'is_free', 'certificate', 'rating', 'reviews_count', 'language', 'region', 'start_date', 'end_date', 'enrolled_count', 'thumbnail_url', 'enrollment_url', 'description', 'verified_at', 'verified_at_text', 'field_order'],
+    rows,
+    ['title', 'provider_id', 'listing_slug', 'listing_position', 'provider_name', 'platform', 'track', 'faculty', 'level', 'duration', 'is_free', 'certificate', 'rating', 'reviews_count', 'language', 'region', 'start_date', 'end_date', 'enrolled_count', 'thumbnail_url', 'enrollment_url', 'description', 'verified_at', 'verified_at_text', 'field_order']
+  );
+
+  const pruned = await pruneMissing('courses', rows.map((r) => r[0]));
+
+  const idRows = await queryAll('SELECT id, external_id FROM courses');
+  const idMap = new Map(idRows.map((r) => [r.external_id, r.id]));
+
+  const skillRows = [];
+  for (const c of courses) {
+    const courseId = idMap.get(String(c.id || '').trim());
+    if (!courseId || !Array.isArray(c.skills)) continue;
+    // the order of a course's skills is visible on every card ("Core skills: …")
+    c.skills.forEach((skill, position) => {
+      const clean = String(skill || '').trim().slice(0, 90);
+      if (clean) skillRows.push([courseId, clean, position]);
+    });
+  }
+  await upsertMany('course_skills', ['course_id', 'skill', 'position'], skillRows, ['position']);
+  return { count: rows.length, skills: skillRows.length, idMap, pruned };
+}
+
+async function seedInternships(providerMap) {
+  const items = readJson('opportunities.json');
+  const seen = new Set();
+  const rows = [];
+  const rowExternalIds = [];
+  for (const o of items) {
+    // upstream ids were truncated to 51 chars, so 14 rows repeat an id (Amazon
+    // and SmartRecruiters city variants). The dataset keeps every row and repeats
+    // the id, so dataset_id holds the dataset's id and external_id stays unique.
+    let externalId = String(o.id || '').trim();
+    if (!externalId) {
+      rowExternalIds.push(null);
+      continue;
+    }
+    if (seen.has(externalId)) {
+      let n = 2;
+      while (seen.has(`${externalId}--${n}`)) n += 1;
+      externalId = `${externalId}--${n}`;
+    }
+    seen.add(externalId);
+    rowExternalIds.push(externalId);
+    rows.push([
+      externalId,
+      String(o.id || '').trim(),
+      o.title || 'Untitled opportunity',
+      providerMap.get(`name:${String(o.orgName || '').toLowerCase()}`) || null,
+      o.orgName || 'Unknown organisation',
+      text(o.orgLogoText),
+      o.type || 'internship',
+      text(o.discipline),
+      text(o.facultyTrack),
+      text(o.targetFaculty),
+      text(o.desc),
+      dateOnly(o.deadline),
+      text(o.applyUrl),
+      text(o.stipend),
+      text(o.term),
+      text(o.location),
+      text(o.region),
+      text(o.language),
+      dateOnly(o.startDate),
+      dateOnly(o.endDate),
+      Number(o.applicantsCount || 0),
+      text(o.imageUrl === undefined ? o.thumbnail : o.imageUrl),
+      o.verified ? 1 : 0,
+      dbStamp(o.verifiedAt),
+      text(o.verifiedAt),
+      '_vcode' in o ? text(o._vcode) : null,
+      'track' in o ? text(o.track) : null,
+      'localFallbackThumbnail' in o ? text(o.localFallbackThumbnail) : null,
+      Object.keys(o).join(','),
+    ]);
+  }
+  await upsertMany(
+    'internships',
+    ['external_id', 'dataset_id', 'title', 'provider_id', 'org_name', 'org_logo_text', 'type', 'discipline', 'faculty_track', 'target_faculty', 'description', 'deadline', 'apply_url', 'stipend', 'term', 'location', 'region', 'language', 'start_date', 'end_date', 'applicants_count', 'image_url', 'verified', 'verified_at', 'verified_at_text', 'vcode', 'harvest_track', 'local_fallback_thumbnail', 'field_order'],
+    rows,
+    ['dataset_id', 'title', 'provider_id', 'org_name', 'org_logo_text', 'type', 'discipline', 'faculty_track', 'target_faculty', 'description', 'deadline', 'apply_url', 'stipend', 'term', 'location', 'region', 'language', 'start_date', 'end_date', 'applicants_count', 'image_url', 'verified', 'verified_at', 'verified_at_text', 'vcode', 'harvest_track', 'local_fallback_thumbnail', 'field_order']
+  );
+  const idRows = await queryAll('SELECT id, external_id FROM internships');
+  const idMap = new Map(idRows.map((r) => [r.external_id, r.id]));
+  const skillRows = [];
+  items.forEach((o, index) => {
+    const id = idMap.get(rowExternalIds[index]);
+    if (!id || !Array.isArray(o.skills)) return;
+    o.skills.forEach((skill, position) => {
+      const clean = String(skill || '').trim().slice(0, 90);
+      if (clean) skillRows.push([id, clean, position]);
+    });
+  });
+  await upsertMany('internship_skills', ['internship_id', 'skill', 'position'], skillRows, ['position']);
+  // the JSON is the whole truth: rows no longer in the file leave the database
+  const pruned = await pruneMissing('internships', rows.map((r) => r[0]));
+  return { count: rows.length, skills: skillRows.length, pruned };
+}
+
+async function seedJobs(providerMap) {
+  const payload = readJson('jobs-live.json');
+  const jobs = payload.jobs || [];
+  const rows = [];
+  const rowExternalIds = [];
+  jobs.forEach((j, index) => {
+    // the dataset lists 516 rows and 4 of them repeat a posting URL, so the key is
+    // the row's position in the dataset: every row is kept, in dataset order
+    const externalId = `job-${String(index + 1).padStart(4, '0')}`;
+    rowExternalIds.push(externalId);
+    rows.push([
+      externalId,
+      j.title || 'Untitled role',
+      j.company || 'Unknown company',
+      providerMap.get(`name:${String(j.company || '').toLowerCase()}`) || null,
+      text(j.location),
+      text(j.country),
+      j.remote ? 1 : 0,
+      text(j.employment_type),
+      text(j.salary_range),
+      dateOnly(j.posted_date),
+      text(j.description),
+      text(j.apply_url),
+      text(j.source),
+      text(j.landed_url),
+      text(j.verification),
+    ]);
+  });
+  await upsertMany(
+    'jobs',
+    ['external_id', 'title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification'],
+    rows,
+    ['title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification']
+  );
+  const idRows = await queryAll('SELECT id, external_id FROM jobs');
+  const idMap = new Map(idRows.map((r) => [r.external_id, r.id]));
+  const skillRows = [];
+  jobs.forEach((j, index) => {
+    const id = idMap.get(rowExternalIds[index]);
+    if (!id || !Array.isArray(j.skills)) return;
+    j.skills.forEach((skill, position) => {
+      const clean = String(skill || '').trim().slice(0, 90);
+      if (clean) skillRows.push([id, clean, position]);
+    });
+  });
+  await upsertMany('job_skills', ['job_id', 'skill', 'position'], skillRows, ['position']);
+  const pruned = await pruneMissing('jobs', rows.map((r) => r[0]));
+  return { count: rows.length, skills: skillRows.length, pruned, meta: payload.meta || null };
+}
+
+async function seedMongo(courseIdMap, payloadMeta) {
+  const db = await mongo.connect();
+  const { courseDetails, localizations, taxonomies } = mongo.collections();
+  await courseDetails.createIndex({ externalId: 1 }, { unique: true });
+  await courseDetails.createIndex({ 'provider.slug': 1 });
+  await courseDetails.createIndex({ track: 1, faculty: 1 });
+  await localizations.createIndex({ courseId: 1 });
+  await localizations.createIndex({ titleAr: 'text', title: 'text' });
+  await mongo.collections().threads.createIndex({ lastMessageAt: -1 });
+  await mongo.collections().events.createIndex({ at: -1 });
+  await mongo.collections().events.createIndex({ type: 1, at: -1 });
+  await mongo.collections().savedSearches.createIndex({ userId: 1, createdAt: -1 });
+
+  const courses = readJson('courses-catalog.json');
+  const providersBySlug = new Map();
+  for (const p of await queryAll('SELECT id, slug, name, logo_url, type FROM providers')) {
+    providersBySlug.set(p.slug, p);
+    providersBySlug.set(`name:${p.name.toLowerCase()}`, p);
+  }
+  const providerCourses = readJson('provider-courses.json');
+  const courseToSlug = new Map();
+  for (const [slug, ids] of Object.entries(providerCourses)) {
+    if (Array.isArray(ids)) for (const id of ids) courseToSlug.set(id, slug);
+  }
+
+  const ops = [];
+  const seenDoc = new Set();
+  for (const c of courses) {
+    let externalId = String(c.id || '').trim();
+    if (!externalId) continue;
+    // same collision rule as MySQL, so the document side keeps every course too
+    if (seenDoc.has(externalId)) {
+      let n = 2;
+      while (seenDoc.has(`${externalId}--${n}`)) n += 1;
+      externalId = `${externalId}--${n}`;
+    }
+    seenDoc.add(externalId);
+    const provider = providersBySlug.get(`name:${String(c.provider || '').toLowerCase()}`)
+      || providersBySlug.get(courseToSlug.get(externalId) || slugify(c.provider || ''))
+      || null;
+    const doc = {
+      externalId,
+      courseId: courseIdMap.get(externalId) || null,
+      title: c.title || null,
+      description: c.description || null,
+      skills: Array.isArray(c.skills) ? c.skills : [],
+      thumbnail: c.thumbnail || null,
+      enrollmentUrl: c.enrollmentUrl || null,
+      track: c.track || null,
+      faculty: c.faculty || null,
+      platform: c.platform || null,
+      provider: provider
+        ? { id: provider.id, slug: provider.slug, name: provider.name, logoUrl: provider.logo_url, type: provider.type }
+        : { id: null, slug: slugify(c.provider || ''), name: c.provider || null, logoUrl: null, type: null },
+      facts: {
+        level: c.level || null,
+        duration: c.duration || null,
+        certificate: c.certificate || null,
+        language: c.language || null,
+        region: c.region || null,
+        isFree: !!c.isFree,
+        rating: c.rating ?? null,
+        reviewsCount: c.reviewsCount ?? 0,
+        enrolledCount: c.enrolledCount ?? 0,
+        startDate: dateOnly(c.startDate),
+        endDate: dateOnly(c.endDate),
+        verifiedAt: c.verifiedAt || null,
+      },
+      updatedAt: new Date(),
+    };
+    ops.push({ updateOne: { filter: { externalId }, update: { $set: doc }, upsert: true } });
+  }
+  let detailsWritten = 0;
+  for (const chunk of chunks(ops, 500)) {
+    const res = await courseDetails.bulkWrite(chunk, { ordered: false });
+    detailsWritten += res.upsertedCount + res.matchedCount;
+  }
+
+  const prunedDetails = await courseDetails.deleteMany({ externalId: { $nin: Array.from(seenDoc) } });
+
+  const arabic = readJson('courses-arabic.json');
+  const arabicOps = arabic.map((a) => ({
+    updateOne: {
+      filter: { courseId: String(a.id) },
+      update: {
+        $set: {
+          courseId: String(a.id),
+          mysqlCourseId: courseIdMap.get(String(a.id)) || null,
+          title: a.title || null,
+          provider: a.provider || null,
+          platform: a.platform || null,
+          lang: a.language || null,
+          compact: a.compact ?? null,
+          enrollmentUrl: a.enrollmentUrl || null,
+          source: a.source || null,
+          verifiedAt: a.verifiedAt || null,
+          updatedAt: new Date(),
+        },
+      },
+      upsert: true,
+    },
+  }));
+  let arabicWritten = 0;
+  for (const chunk of chunks(arabicOps, 500)) {
+    const res = await localizations.bulkWrite(chunk, { ordered: false });
+    arabicWritten += res.upsertedCount + res.matchedCount;
+  }
+
+  const tracks = readJson('tracks-hierarchy.json');
+  const logos = readJson('provider-logos.json');
+  await taxonomies.updateOne(
+    { _id: 'tracks-hierarchy' },
+    { $set: { _id: 'tracks-hierarchy', data: tracks, updatedAt: new Date() } },
+    { upsert: true }
+  );
+  await taxonomies.updateOne(
+    { _id: 'provider-logos' },
+    { $set: { _id: 'provider-logos', data: logos, updatedAt: new Date() } },
+    { upsert: true }
+  );
+  // the order provider-courses.json lists its providers in is the harvest's own
+  // order, not something the courses imply, so it is stored and served back as-is
+  await taxonomies.updateOne(
+    { _id: 'provider-course-order' },
+    { $set: { _id: 'provider-course-order', order: Object.keys(providerCourses || {}), updatedAt: new Date() } },
+    { upsert: true }
+  );
+  // the dataset's own generation date and the jobs file's meta block: the derived
+  // endpoints (counts, skill-courses) date their output with it, and
+  // jobs-live.json serves its meta verbatim
+  const countsFile = readJson('counts.json');
+  await taxonomies.updateOne(
+    { _id: 'dataset-meta' },
+    {
+      $set: {
+        _id: 'dataset-meta',
+        generated: countsFile.generated || null,
+        jobsMeta: payloadMeta || null,
+        updatedAt: new Date(),
+      },
+    },
+    { upsert: true }
+  );
+
+  const counts = {
+    course_details: await courseDetails.countDocuments(),
+    course_localizations: await localizations.countDocuments(),
+    taxonomies: await taxonomies.countDocuments(),
+    message_threads: await db.collection('message_threads').countDocuments(),
+    event_log: await db.collection('event_log').countDocuments(),
+    saved_searches: await db.collection('saved_searches').countDocuments(),
+  };
+  return { detailsWritten, arabicWritten, counts };
+}
+
+// Demo accounts. The same three exist in lite mode (backend/lite/routes.js), with
+// the same emails and password, so the auth page's one-click demo buttons behave
+// the same whichever data layer is serving. Seeding is idempotent: an account
+// that already exists is left alone, password included, so re-running the seed
+// never duplicates an account or resets a changed password.
+const DEMO_PASSWORD = String(process.env.DEMO_PASSWORD || 'HuntYourTrack2026!');
+const DEMO_ACCOUNTS = [
+  { email: 'student@huntyourtrack.local', full_name: 'Mohamed Elabsy', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' },
+  { email: 'employer@huntyourtrack.local', full_name: 'Nadia Fahmy', role: 'employer', faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' },
+  { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
+];
+
+async function seedDemoAccounts() {
+  const out = [];
+  for (const account of DEMO_ACCOUNTS) {
+    const existing = await one('SELECT id, role FROM app_users WHERE email = ?', [account.email]);
+    if (existing) {
+      if (existing.role !== account.role) {
+        await queryAll('UPDATE app_users SET role = ? WHERE id = ?', [account.role, existing.id]);
+      }
+      out.push({ email: account.email, role: account.role, status: 'already present' });
+      continue;
+    }
+    const hash = await bcrypt.hash(DEMO_PASSWORD, env.auth.bcryptRounds);
+    const result = await queryAll(
+      `INSERT INTO app_users (uuid, email, password_hash, full_name, role, faculty, department, country, email_verified)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+      [crypto.randomUUID(), account.email, hash, account.full_name, account.role, account.faculty, account.department, account.country]
+    );
+    if (account.role === 'admin') {
+      for (const scope of ['moderation', 'catalogue', 'users']) {
+        await queryAll('INSERT IGNORE INTO admin_scopes (user_id, scope) VALUES (?, ?)', [result.insertId, scope]);
+      }
+    }
+    out.push({ email: account.email, role: account.role, status: 'created' });
+  }
+  return out;
+}
+
+async function mysqlCounts() {
+  const tables = ['app_users', 'app_sessions', 'providers', 'courses', 'course_skills', 'internships', 'internship_skills', 'jobs', 'job_skills', 'applications', 'follows', 'saved_items', 'message_threads', 'messages', 'reports', 'moderation_queue', 'admin_scopes', 'notifications', 'course_completions'];
+  const out = {};
+  for (const t of tables) {
+    const row = await one(`SELECT COUNT(*) AS c FROM ${t}`);
+    out[t] = Number(row.c);
+  }
+  return out;
+}
+
+async function main() {
+  const started = Date.now();
+  console.log('[seed] reading', DATA);
+  const providers = await seedProviders();
+  console.log(`[seed] providers upserted: ${providers.count} (pruned: ${providers.pruned})`);
+  const courses = await seedCourses(providers.map);
+  console.log(`[seed] courses upserted: ${courses.count} (skills: ${courses.skills})`);
+  const internships = await seedInternships(providers.map);
+  console.log(`[seed] internships upserted: ${internships.count} (skills: ${internships.skills}, pruned: ${internships.pruned})`);
+  const jobs = await seedJobs(providers.map);
+  console.log(`[seed] jobs upserted: ${jobs.count} (skills: ${jobs.skills}, pruned: ${jobs.pruned})`);
+  const mongoStats = await seedMongo(courses.idMap, jobs.meta);
+  console.log(`[seed] mongo course_details: ${mongoStats.counts.course_details}, localizations: ${mongoStats.counts.course_localizations}`);
+  const demo = await seedDemoAccounts();
+  for (const d of demo) console.log(`[seed] demo ${d.role.padEnd(8)} ${d.email} (${d.status})`);
+  console.log(`[seed] demo password: ${DEMO_PASSWORD}`);
+
+  const counts = await mysqlCounts();
+  await queryAll('INSERT INTO seed_runs (source, rows_json) VALUES (?, ?)', [
+    'frontend/data',
+    JSON.stringify({ mysql: counts, mongo: mongoStats.counts }),
+  ]);
+  console.log('\n=== MySQL row counts ===');
+  for (const [t, c] of Object.entries(counts)) console.log(`  ${t.padEnd(22)} ${c}`);
+  console.log('=== MongoDB document counts ===');
+  for (const [t, c] of Object.entries(mongoStats.counts)) console.log(`  ${t.padEnd(22)} ${c}`);
+  console.log(`[seed] done in ${Date.now() - started} ms`);
+  await pool.end();
+  await mongo.close();
+}
+
+main().catch(async (err) => {
+  console.error('[seed] failed:', err);
+  process.exit(1);
+});

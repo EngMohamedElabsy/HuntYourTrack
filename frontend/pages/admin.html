@@ -2,12 +2,16 @@
 <html lang="en" dir="ltr" data-theme="light">
 <head>
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+    <script src="../js/api-config.js"></script>
+    <script src="../js/api-data.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/guard.js" data-allowed-roles="admin"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#EEF2FF">
     <title>HuntYourTrack · Executive Admin Workspace</title>
+    <link rel="stylesheet" href="../css/fonts.css">
+    
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/admin.css">
     <link rel="stylesheet" href="../css/workspace-dock.css">
@@ -16,8 +20,8 @@
     <!-- Main Workspace Area (Topbar & Side Dock mounted by shared-shell.js) -->
     <main class="hyt-workspace-main">
         <!-- 1. Dashboard Overview -->
-        <section class="hyt-ws-section active" data-ws-section="overview">
-            <div class="hyt-ws-header">
+        <section class="hyt-ws-section" data-ws-section="overview">
+<div class="hyt-ws-header">
                 <div>
                     <h1>Platform Executive Overview</h1>
                     <p>Monitor live catalog health, user accounts, and moderation tasks across HuntYourTrack.</p>
@@ -28,30 +32,30 @@
                 </div>
             </div>
 
-            <div class="hyt-ws-kpi-grid">
+            <div class="hyt-ws-kpi-grid" style="display:none;">
                 <div class="hyt-ws-kpi-card">
-                    <div class="hyt-kpi-icon-badge blue" aria-hidden="true">
+                    <div class="hyt-kpi-icon-badge is-blue" aria-hidden="true">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     </div>
                     <div class="hyt-ws-kpi-value" id="kpi-total-users">0</div>
                     <div class="hyt-ws-kpi-label">Registered Accounts</div>
                 </div>
                 <div class="hyt-ws-kpi-card">
-                    <div class="hyt-kpi-icon-badge green" aria-hidden="true">
+                    <div class="hyt-kpi-icon-badge is-teal" aria-hidden="true">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
                     </div>
                     <div class="hyt-ws-kpi-value" id="kpi-total-courses">0</div>
                     <div class="hyt-ws-kpi-label">Verified Free Courses</div>
                 </div>
                 <div class="hyt-ws-kpi-card">
-                    <div class="hyt-kpi-icon-badge purple" aria-hidden="true">
+                    <div class="hyt-kpi-icon-badge is-indigo" aria-hidden="true">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
                     </div>
                     <div class="hyt-ws-kpi-value" id="kpi-total-opps">0</div>
                     <div class="hyt-ws-kpi-label">Active Internships</div>
                 </div>
                 <div class="hyt-ws-kpi-card">
-                    <div class="hyt-kpi-icon-badge red" aria-hidden="true">
+                    <div class="hyt-kpi-icon-badge is-amber" aria-hidden="true">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
                     </div>
                     <div class="hyt-ws-kpi-value" id="kpi-pending-reviews">0</div>
@@ -59,32 +63,18 @@
                 </div>
             </div>
 
+            <div class="panel-card" style="margin-bottom:1rem;">
+                <div id="admin-numbers"></div>
+            </div>
+
             <div class="hyt-exec-grid-2">
                 <div class="panel-card">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
                         <h3 style="margin:0;">Needs your attention</h3>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="filterUsersByStatus('pending');window.HYT_WORKSPACE.select('users')">Review →</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('approvals')">Review →</button>
                     </div>
-                    <div id="admin-needs-attention" class="hyt-pending-list" style="display:flex;flex-direction:column;gap:0.6rem;">
-                        <div class="hyt-pending-row" style="display:flex;justify-content:space-between;align-items:center;padding:0.65rem 0.85rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
-                            <span>Pending Employer Approvals</span>
-                            <strong id="pending-employers-count">0</strong>
-                        </div>
-                        <div class="hyt-pending-row" style="display:flex;justify-content:space-between;align-items:center;padding:0.65rem 0.85rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
-                            <span>Courses Awaiting Approval</span>
-                            <strong id="pending-courses-count">0</strong>
-                        </div>
-                        <div class="hyt-pending-row" style="display:flex;justify-content:space-between;align-items:center;padding:0.65rem 0.85rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
-                            <span>Internships Awaiting Approval</span>
-                            <strong id="pending-opps-count">0</strong>
-                        </div>
-                        <div class="hyt-pending-row" style="display:flex;justify-content:space-between;align-items:center;padding:0.65rem 0.85rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
-                            <span>Reported Items</span>
-                            <strong id="pending-reports-count">0</strong>
-                        </div>
-                    </div>
+                    <div id="admin-needs-attention" class="hyt-pending-list" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
                 </div>
-
                 <div class="panel-card">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
                         <h3 style="margin:0;">Accounts by role</h3>
@@ -94,48 +84,23 @@
                 </div>
             </div>
 
-            <div class="hyt-exec-grid-2">
-                <div class="panel-card">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-                        <h3 style="margin:0;">Recent admin activity</h3>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="clearAdminActivity()">Clear</button>
-                    </div>
-                    <div id="admin-recent-activity" style="display:flex;flex-direction:column;gap:0.6rem;font-size:0.88rem;"></div>
+            <div class="panel-card" style="margin-top:1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                    <h3 style="margin:0;">Recent admin activity</h3>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('reports')">Clear</button>
                 </div>
-
-                <div class="panel-card">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-                        <h3 style="margin:0;">Catalog at a glance</h3>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('catalog')">Open →</button>
-                    </div>
-                    <div id="admin-catalog-glance" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.75rem;">
-                        <div style="padding:0.8rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
-                            <div class="text-muted" style="font-size:0.76rem;font-weight:700;text-transform:uppercase;">Courses</div>
-                            <strong id="glance-courses" style="font-size:1.35rem;">0</strong>
-                        </div>
-                        <div style="padding:0.8rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
-                            <div class="text-muted" style="font-size:0.76rem;font-weight:700;text-transform:uppercase;">Internships</div>
-                            <strong id="glance-internships" style="font-size:1.35rem;">0</strong>
-                        </div>
-                        <div style="padding:0.8rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
-                            <div class="text-muted" style="font-size:0.76rem;font-weight:700;text-transform:uppercase;">Approved</div>
-                            <strong id="glance-approved" style="font-size:1.35rem;color:#10B981;">0</strong>
-                        </div>
-                        <div style="padding:0.8rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
-                            <div class="text-muted" style="font-size:0.76rem;font-weight:700;text-transform:uppercase;">Flagged</div>
-                            <strong id="glance-flagged" style="font-size:1.35rem;color:#EF4444;">0</strong>
-                        </div>
-                    </div>
-                </div>
+                <div id="admin-recent-activity" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
             </div>
+        </section>
+
         </section>
 
         <!-- 2. User & Account Management -->
         <section class="hyt-ws-section" data-ws-section="users">
             <div class="hyt-ws-header">
                 <div>
-                    <h2>User &amp; Account Management</h2>
-                    <p>Filter accounts by role or status, update roles, or suspend/activate access immediately.</p>
+                    <h2>Admin Team &amp; Access</h2>
+                    <p>Who can administer the platform: each admin account, its permission scopes, and whether its access is active. Student and employer accounts sit in their own block below, labelled by role.</p>
                 </div>
             </div>
 
@@ -155,7 +120,7 @@
                     <input type="hidden" id="admin-status-filter" value="all">
                 </div>
 
-                <div class="table-responsive" style="overflow-x:auto;">
+                <div class="table-responsive" style="overflow:auto;max-height:62vh;">
                     <table class="data-table">
                         <thead>
                             <tr>
@@ -176,15 +141,15 @@
                 <h3 style="margin:0 0 0.85rem;">What each role can do</h3>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.85rem;">
                     <div style="padding:0.9rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
-                        <strong style="color:#6366F1;">Admin</strong>
-                        <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Full platform governance, RBAC provisioning, catalog &amp; provider moderation, and K8s sync control.</p>
+                        <strong style="color:#0284C7;">Admin</strong>
+                        <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Full platform governance, RBAC provisioning, catalogue and provider moderation, and catalogue sync control.</p>
                     </div>
                     <div style="padding:0.9rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
                         <strong style="color:#0EA5E9;">Student</strong>
                         <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Personalized career roadmaps, CV ATS matching, saved courses/internships, and provider following.</p>
                     </div>
                     <div style="padding:0.9rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
-                        <strong style="color:#10B981;">Employer</strong>
+                        <strong style="color:#0284C7;">Employer</strong>
                         <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Publish internships &amp; partner courses, screen ATS-ranked applicants, and track student followers.</p>
                     </div>
                 </div>
@@ -208,11 +173,24 @@
                     </div>
                     <div class="form-group">
                         <label for="prov-admin-email">Work / Admin Email</label>
-                        <input id="prov-admin-email" type="email" class="form-control" placeholder="admin.ops@huntyourtrack.io" required>
+                        <input id="prov-admin-email" type="email" class="form-control" placeholder="admin.ops@example.com" required>
                     </div>
                     <div class="form-group">
                         <label for="prov-admin-password">Temporary Password (8+ characters)</label>
                         <input id="prov-admin-password" type="password" class="form-control" minlength="8" placeholder="••••••••" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Permission scopes</label>
+                        <div id="prov-admin-perms" class="hyt-perm-picker">
+                            <label class="hyt-perm-option"><input type="checkbox" value="approve_posts"><span>Approve posts</span></label>
+                            <label class="hyt-perm-option"><input type="checkbox" value="moderate_reports"><span>Moderate reports</span></label>
+                            <label class="hyt-perm-option"><input type="checkbox" value="answer_support"><span>Answer support</span></label>
+                            <label class="hyt-perm-option"><input type="checkbox" value="manage_users"><span>Manage users</span></label>
+                            <label class="hyt-perm-option"><input type="checkbox" value="manage_catalogue"><span>Manage catalogue</span></label>
+                            <label class="hyt-perm-option"><input type="checkbox" value="view_numbers"><span>View numbers</span></label>
+                            <label class="hyt-perm-option"><input type="checkbox" value="manage_settings"><span>Manage settings</span></label>
+                        </div>
+                        <p class="text-muted" style="margin:.55rem 0 0;font-size:.82rem;">A section opens only for an account holding its permission. Message routing follows the same set: support threads need Answer support, reported items need Moderate reports, employer approvals need Approve posts.</p>
                     </div>
                     <button type="submit" id="prov-admin-submit" class="btn btn-primary">Provision Admin Account →</button>
                     <div id="prov-admin-status" style="font-size:0.88rem;font-weight:600;"></div>
@@ -220,36 +198,44 @@
             </div>
         </section>
 
-        <!-- 4. Unified Catalog, Providers & K8s Health -->
+        <!-- 4. Unified Catalog, Providers & Sync Health -->
         <section class="hyt-ws-section" data-ws-section="catalog">
             <div class="hyt-ws-header">
                 <div>
                     <h2>Catalog &amp; Providers</h2>
-                    <p>Audit live courses and internships, manage 1,079+ accredited providers, and monitor Kubernetes ingestion health.</p>
+                    <p>Audit live courses and internships, manage the provider registry, and watch the catalogue sync.</p>
                 </div>
             </div>
 
-            <div class="hyt-subtabs-bar" role="tablist" aria-label="Catalog and Providers views">
-                <button type="button" class="hyt-subtab-btn active" data-admin-subtab="items" onclick="switchAdminCatalogSubtab('items')">Catalog Items</button>
-                <button type="button" class="hyt-subtab-btn" data-admin-subtab="providers" onclick="switchAdminCatalogSubtab('providers')">Providers Registry</button>
-                <button type="button" class="hyt-subtab-btn" data-admin-subtab="health" onclick="switchAdminCatalogSubtab('health')">K8s &amp; Ingestion Sync Health</button>
+            <div class="panel-card" style="margin-bottom:1rem;">
+                <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+                    <input type="search" id="admin-shared-q" class="form-control" style="flex:1;min-width:260px;" placeholder="Search catalogue items and providers by name, provider or country..." oninput="applyAdminCatalogSharedSearch(this.value)">
+                    <span class="text-muted" style="font-size:.84rem;">Filters both blocks on this page.</span>
+                </div>
             </div>
 
             <div class="panel-card" id="admin-catalog-subpanel-items">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.85rem;">
+                    <h3 style="margin:0;font-size:1.02rem;">Catalogue items</h3>
+                    <span style="display:flex;align-items:center;gap:.75rem;">
+                        <span class="text-muted" id="admin-catalog-block-count" style="font-size:.84rem;"></span>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="exportAdminCatalogue()">Export this filtered view (CSV)</button>
+                    </span>
+                </div>
                 <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1rem;">
-                    <input type="search" id="admin-catalog-search" class="form-control" style="max-width:300px;" placeholder="Search course or internship title..." oninput="_catalogPage=1;renderAdminCatalogTable()">
-                    <select id="admin-catalog-kind" class="form-control" style="max-width:190px;" onchange="_catalogPage=1;renderAdminCatalogTable()">
+                    <input type="search" id="admin-catalog-search" class="form-control" style="min-width:260px;max-width:340px;" placeholder="Search course or internship title..." oninput="_catalogPage=1;renderAdminCatalogTable()">
+                    <select id="admin-catalog-kind" class="form-control" style="min-width:210px;max-width:240px;" onchange="_catalogPage=1;renderAdminCatalogTable()">
                         <option value="all">Courses &amp; Internships</option>
                         <option value="course">Free Courses</option>
                         <option value="internship">Internships</option>
                     </select>
-                    <select id="admin-catalog-sort" class="form-control" style="max-width:190px;" onchange="_catalogPage=1;renderAdminCatalogTable()">
+                    <select id="admin-catalog-sort" class="form-control" style="min-width:210px;max-width:240px;" onchange="_catalogPage=1;renderAdminCatalogTable()">
                         <option value="newest">Sort: Newest / Default</option>
                         <option value="az">Sort: Alphabetical A–Z</option>
                         <option value="track">Sort: Track / Department</option>
                     </select>
                 </div>
-                <div class="table-responsive" style="overflow-x:auto;">
+                <div class="table-responsive" style="overflow:auto;max-height:62vh;">
                     <table class="data-table">
                         <thead>
                             <tr>
@@ -267,69 +253,139 @@
                 <div id="admin-catalog-pagination" class="hyt-pagination-bar"></div>
             </div>
 
-            <div class="panel-card" id="admin-catalog-subpanel-providers" style="display:none;">
+            <div class="panel-card" id="admin-catalog-subpanel-providers" style="margin-top:1rem;">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.85rem;">
+                    <h3 style="margin:0;font-size:1.02rem;">Providers registry</h3>
+                    <span style="display:flex;align-items:center;gap:.75rem;">
+                        <span class="text-muted" id="admin-provider-block-count" style="font-size:.84rem;"></span>
+                        <button type="button" class="btn btn-secondary btn-sm" id="admin-provider-export" onclick="exportAdminProviders()">Export this filtered view (CSV)</button>
+                    </span>
+                </div>
                 <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem;">
-                    <input id="admin-provider-search" type="search" class="form-control" placeholder="Search 1,079+ providers..." style="min-width:240px;max-width:320px;" oninput="_providersPage=1;renderAdminProvidersTable()">
-                    <select id="admin-provider-status" class="form-control" style="max-width:170px;" onchange="_providersPage=1;renderAdminProvidersTable()">
-                        <option value="all">All Statuses</option>
-                        <option value="active">Active</option>
-                        <option value="paused">Paused</option>
+                    <input id="admin-provider-search" type="search" class="form-control" placeholder="Search the provider registry..." style="min-width:240px;max-width:320px;" oninput="renderAdminProviderDirectory()">
+                    <select id="admin-provider-status" class="form-control" style="max-width:170px;" onchange="renderAdminProviderDirectory()">
+                        <option value="all">All statuses</option>
+                        <option value="approved">Approved</option>
+                        <option value="flagged">Flagged</option>
+                        <option value="removed">Removed</option>
                     </select>
-                    <select id="admin-provider-sort" class="form-control" style="max-width:190px;" onchange="_providersPage=1;renderAdminProvidersTable()">
+                    <select id="admin-provider-sort" class="form-control" style="min-width:200px;max-width:240px;" onchange="renderAdminProviderDirectory()">
                         <option value="courses">Sort: Course Count</option>
                         <option value="az">Sort: Alphabetical A–Z</option>
                     </select>
                 </div>
                 <div id="admin-provider-detail" style="display:none;margin-bottom:1.25rem;padding:1rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);"></div>
-                <div style="overflow-x:auto;">
-                    <table class="admin-table" style="width:100%;">
-                        <thead>
-                            <tr>
-                                <th>Provider</th>
-                                <th>Courses</th>
-                                <th>Status</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="admin-providers-tbody"></tbody>
-                    </table>
+                <div class="table-responsive" style="overflow:auto;max-height:62vh;">
+                    <div id="admin-providers-table"></div>
                 </div>
                 <div id="admin-providers-pagination" class="hyt-pagination-bar"></div>
             </div>
 
-            <div class="panel-card" id="admin-catalog-subpanel-health" style="display:none;">
+            <div class="panel-card" id="admin-catalog-subpanel-health" style="margin-top:1rem;">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
                     <div>
-                        <h3 style="margin:0;">Kubernetes &amp; Ingestion Sync Health</h3>
-                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">Live telemetry for hybrid MySQL + MongoDB persistence and <code>k8s/07-ingestion-cronjob.yaml</code> (syncing from <code>providers.json</code>).</p>
+                        <h3 style="margin:0;">Catalogue sync</h3>
+                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">What the last ingestion run did to the catalogue: what it added, updated, marked stale, and where a source failed.</p>
                     </div>
-                    <button type="button" class="btn btn-primary btn-sm" id="admin-run-sync-btn" onclick="runAdminSyncNow()">Run Sync Now</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="admin-run-sync-btn">Sync now</button>
                 </div>
-                <div class="hyt-ws-kpi-grid" style="margin-bottom:1rem;">
-                    <div class="hyt-health-card" style="padding:1rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
-                        <div class="hyt-ws-kpi-label">Registered Providers</div>
-                        <div class="hyt-ws-kpi-value" id="health-providers-total" style="font-size:1.25rem;">1,079</div>
-                        <div class="text-muted" id="health-providers-breakdown" style="font-size:0.78rem;margin-top:0.25rem;">Active vs Paused</div>
-                    </div>
-                    <div class="hyt-health-card" style="padding:1rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
-                        <div class="hyt-ws-kpi-label">Backend API</div>
-                        <div class="hyt-ws-kpi-value" id="health-api-status" style="font-size:1.15rem;color:#10B981;">Healthy</div>
-                    </div>
-                    <div class="hyt-health-card" style="padding:1rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
-                        <div class="hyt-ws-kpi-label">MySQL 8.0 &amp; MongoDB</div>
-                        <div class="hyt-ws-kpi-value" id="health-mysql-status" style="font-size:1.15rem;color:#10B981;">Connected</div>
-                        <div id="health-mongo-status" class="text-muted" style="font-size:0.78rem;margin-top:0.25rem;">MongoDB Connected</div>
-                    </div>
-                    <div class="hyt-health-card" style="padding:1rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
-                        <div class="hyt-ws-kpi-label">K8s CronJob Worker</div>
-                        <div class="hyt-ws-kpi-value" id="health-k8s-status" style="font-size:1.15rem;color:#0EA5E9;">Every 6h</div>
-                    </div>
+                <!-- every figure below is the server's own sync log; nothing here is typed in or defaulted to zero -->
+                <div id="admin-sync-health" aria-live="polite">
+                    <div class="hyt-sync-msg">Reading the sync log…</div>
                 </div>
-                <div id="admin-sync-status" style="font-size:0.86rem;color:var(--color-muted-foreground);">Last sync check: ready</div>
             </div>
         </section>
 
         <!-- 6. Reported Courses Moderation Queue -->
+        <!-- Directory views the owner asked for by name: employees, providers, courses, numbers -->
+        <section class="hyt-ws-section" data-ws-section="employees">
+            <div class="hyt-ws-header">
+                <div>
+                    <h2>Employees</h2>
+                    <p>Employer and employee seats that can publish, with what each one has posted and where those posts stand.</p>
+                </div>
+            </div>
+            <div class="panel-card"><div id="admin-employees"></div></div>
+        </section>
+
+        <section class="hyt-ws-section" data-ws-section="providers">
+            <div class="hyt-ws-header">
+                <div>
+                    <h2>Providers</h2>
+                    <p>Every provider in the directory, with its type, country and how many catalogue courses it carries.</p>
+                </div>
+            </div>
+            <div class="panel-card">
+                <div class="hyt-list-toolbar">
+                    <input type="search" id="admin-provider-q" placeholder="Search providers by name or country" aria-label="Search providers" />
+                    <select id="admin-provider-type" aria-label="Filter providers by type">
+                        <option value="all">All types</option>
+                        <option value="university">Universities</option>
+                        <option value="company">Companies</option>
+                        <option value="individual">Individuals</option>
+                    </select>
+                    <span class="hyt-list-count" id="admin-provider-count"></span>
+                </div>
+                <div id="admin-courses-provider-slot"></div>
+            </div>
+        </section>
+
+        <section class="hyt-ws-section" data-ws-section="courses">
+            <div class="hyt-ws-header">
+                <div>
+                    <h2>Courses</h2>
+                    <p>Every catalogue course with its provider and track, read from the shipped catalogue files.</p>
+                </div>
+            </div>
+            <div class="panel-card">
+                <div class="hyt-list-toolbar">
+                    <input type="search" id="admin-course-q" placeholder="Search courses by title or provider" aria-label="Search courses" />
+                    <select id="admin-course-source" aria-label="Filter courses by source file">
+                        <option value="all">All courses</option>
+                        <option value="english">Main catalogue</option>
+                        <option value="arabic">Arabic catalogue</option>
+                    </select>
+                    <span class="hyt-list-count" id="admin-course-count"></span>
+                </div>
+                <div id="admin-courses-table"></div>
+            </div>
+        </section>
+
+        <section class="hyt-ws-section" data-ws-section="numbers">
+            <div class="hyt-ws-header">
+                <div>
+                    <h2>The numbers</h2>
+                    <p>Every figure on this page is counted from the shipped data files when the page loads. Nothing here is typed in.</p>
+                </div>
+            </div>
+            <div class="panel-card"><p style="margin:0;color:var(--color-muted-foreground);">Every figure now lives on the <a href="#overview">Overview dashboard</a>, in one view with the rest of the platform counts. This route stays only so old links land somewhere sensible.</p></div>
+        </section>
+
+        <!-- 6. Post approvals: every employee and provider post waits for admin -->
+        <section class="hyt-ws-section" data-ws-section="approvals">
+            <div class="hyt-ws-header">
+                <div>
+                    <h2>Post Approvals</h2>
+                    <p>Every employee and provider post waits here before it goes live. Approve it permanently, approve it once, or revoke it.</p>
+                </div>
+            </div>
+            <div class="hyt-appr-strip" style="margin-bottom:1rem;">
+                <div><strong id="appr-kpi-pending">0</strong><span>Waiting for review</span></div>
+                <div><strong id="appr-kpi-perm">0</strong><span>Approved permanently</span></div>
+                <div><strong id="appr-kpi-once">0</strong><span>Approved once</span></div>
+                <div><strong id="appr-kpi-revoked">0</strong><span>Revoked</span></div>
+            </div>
+            <div class="panel-card" style="margin-bottom:1rem;">
+                <h3 style="margin:0 0 .85rem;font-size:1.02rem;">Queue</h3>
+                <div id="admin-approvals-queue" style="display:flex;flex-direction:column;gap:.85rem;"></div>
+            </div>
+            <div class="panel-card">
+                <h3 style="margin:0 0 .85rem;font-size:1.02rem;">Decision record</h3>
+                <p class="text-muted" style="margin:0 0 .85rem;font-size:.86rem;">Every decision is kept with who made it and when.</p>
+                <div id="admin-approvals-log" style="display:flex;flex-direction:column;gap:.7rem;"></div>
+            </div>
+        </section>
+
         <section class="hyt-ws-section" data-ws-section="reports">
             <div class="hyt-ws-header">
                 <div>
@@ -356,6 +412,21 @@
         </section>
 
         <!-- 8. Admin Profile & System Settings -->
+        <section class="hyt-ws-section" data-ws-section="__denied">
+            <div class="hyt-perm-denied">
+                <div class="hyt-perm-denied-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <h2>You do not have access to this section</h2>
+                <p id="hyt-perm-denied-copy">This section needs a permission your admin account does not hold.</p>
+                <p class="hyt-perm-denied-who" id="hyt-perm-denied-who"></p>
+                <div class="hyt-perm-denied-switch">
+                    <label for="hyt-perm-denied-switch">Continue as</label>
+                    <select id="hyt-perm-denied-switch" class="form-control" onchange="HYT_PERMS.setCurrent(this.value)"></select>
+                </div>
+            </div>
+        </section>
+
         <section class="hyt-ws-section" data-ws-section="settings">
             <div class="hyt-ws-header">
                 <div>
@@ -406,10 +477,6 @@
                             <option value="amber">Solar Amber</option>
                         </select>
                     </div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
-                        <span>Theme Mode</span>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="window.hytI18n && window.hytI18n.toggleTheme()">Toggle Light / Dark Theme</button>
-                    </div>
                     <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
                         <input type="checkbox" id="admin-pref-glass" onchange="saveAdminUiPrefs()">
                         <span>Liquid Glass Dock Effect (macOS Frosted Blur)</span>
@@ -436,15 +503,33 @@
                     </label>
                 </div>
             </div>
-        </section>
+                    <div class="panel-card" style="margin-top:1rem;">
+                <h3 style="margin:0 0 .6rem;font-size:1.02rem;">Signed-in admin</h3>
+                <p class="text-muted" style="margin:0 0 .6rem;font-size:.85rem;">Sections, rail items and message routing follow the signed-in account's permission scopes.</p>
+                <div id="admin-session-card"></div>
+            </div>
+                    <div class="panel-card" style="margin-top:1rem;">
+                <h3 style="margin:0 0 .6rem;font-size:1.02rem;">Rail labels</h3>
+                <label style="display:flex;align-items:center;gap:.6rem;font-size:.9rem;cursor:pointer;">
+                    <input type="checkbox" id="dock-labels-toggle" onchange="saveDockLabelPref(this.checked)" checked />
+                    <span>Show the name of a rail icon on hover</span>
+                </label>
+                <p class="text-muted" style="margin:.5rem 0 0;font-size:.82rem;">On by default. Applies to the admin, student and employer rails on this device.</p>
+            </div>
+</section>
     </main>
 
+    <script src="../js/logo-form.js"></script>
     <script src="../js/i18n.js"></script>
     <script src="../js/ocean-background.js"></script>
     <script src="../js/opportunities.js"></script>
     <script src="../js/catalog-store.js"></script>
     <script src="../js/workspace-dock.js"></script>
     <script src="../js/shared-shell.js"></script>
+    <script src="../js/approvals.js"></script>
+    <script src="../js/messages.js"></script>
+    <script src="../js/admin-perms.js"></script>
+    <script src="../js/admin-export.js"></script>
     <script>
         const ADMIN_USERS_KEY = 'hyt_admin_users_state_v1';
         const ADMIN_MOD_KEY = 'hyt_catalog_moderation_v1';
@@ -514,25 +599,99 @@
 
         function clearAdminActivity() {
             _activityCleared = true;
+            const figAcc = document.getElementById('fig-accounts');
+            const kpiUsers = document.getElementById('kpi-total-users');
+            if (figAcc && kpiUsers) figAcc.textContent = kpiUsers.textContent;
             const actRoot = document.getElementById('admin-recent-activity');
             if (actRoot) actRoot.innerHTML = '<div class="text-muted" style="padding:0.5rem;">Activity log cleared.</div>';
+        }
+
+        // The scopes recorded for this account: the permissions record first, then whatever
+        // the row itself carries. An account with no record is not called permissionless.
+        function permsForUser(u) {
+            if (!u) return [];
+            const acct = window.HYT_PERMS ? window.HYT_PERMS.accountForEmail(u.email) : null;
+            const fromAcct = window.HYT_PERMS ? window.HYT_PERMS.permsOf(acct) : [];
+            if (fromAcct.length) return fromAcct;
+            if (Array.isArray(u.perms) && u.perms.length) return u.perms;
+            if (Array.isArray(u.scopes) && u.scopes.length) return u.scopes;
+            return [];
+        }
+
+        window.HYT_ADMIN_SERVER_USERS = window.HYT_ADMIN_SERVER_USERS || null;
+
+        function adminApiBase() {
+            return String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
+        }
+
+        function adminToken() {
+            try { return sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token') || ''; } catch (e) { return ''; }
+        }
+
+        function loadServerAccounts() {
+            const token = adminToken();
+            if (!token) return Promise.resolve(false);
+            const opts = { headers: { Accept: 'application/json', Authorization: 'Bearer ' + token } };
+            return Promise.all([
+                fetch(adminApiBase() + '/admin/users?limit=200', opts).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+                fetch(adminApiBase() + '/admin/stats', opts).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+            ]).then(function (res) {
+                const users = res[0] && Array.isArray(res[0].users) ? res[0].users : null;
+                if (!users) return false;
+                window.HYT_ADMIN_SERVER_USERS = users.map(function (u) {
+                    return {
+                        email: String(u.email || '').toLowerCase(),
+                        name: u.name || u.email || '',
+                        role: String(u.role || 'student').toLowerCase(),
+                        status: u.status || 'active',
+                        joined: u.createdAt ? String(u.createdAt).slice(0, 10) : '',
+                        serverId: u.id || ''
+                    };
+                });
+                const list = window.HYT_ADMIN_SERVER_USERS;
+                const s = res[1] && res[1].users ? res[1].users : null;
+                const countRole = function (role) { return list.filter(function (u) { return u.role === role; }).length; };
+                window.HYT_ADMIN_SERVER_COUNTS = {
+                    total: s && typeof s.total === 'number' ? s.total : list.length,
+                    admins: s && typeof s.admins === 'number' ? s.admins : countRole('admin'),
+                    students: s && typeof s.students === 'number' ? s.students : countRole('student'),
+                    employers: s && typeof s.employers === 'number' ? s.employers : countRole('employer')
+                };
+                return true;
+            });
         }
 
         function getAdminUsersList() {
             const stateMap = JSON.parse(localStorage.getItem(ADMIN_USERS_KEY) || '{}');
             const regUsers = JSON.parse(localStorage.getItem('hyt_registered_users') || '{}');
-            const baseList = [
-                { email: 'admin@huntyourtrack.io', name: 'Platform Lead Admin', role: 'admin', status: 'active', joined: 'Aug 1, 2026' },
-                { email: 'student@huntyourtrack.io', name: 'Sample Student Explorer', role: 'student', status: 'active', joined: 'Aug 5, 2026' },
-                { email: 'partner@huntyourtrack.io', name: 'Sample Corporate Partner', role: 'employer', status: 'active', joined: 'Aug 6, 2026' },
-                { email: 'talent@cairocloud.example', name: 'CairoCloud Hiring Team', role: 'employer', status: 'pending', joined: 'Dec 6, 2026' }
-            ];
+            // Accounts come from the server. Nothing is typed into the page: an account
+            // that is not a real registration is not shown here and not counted anywhere.
             const byEmail = {};
-            baseList.forEach(u => { byEmail[u.email] = { ...u, ...(stateMap[u.email] || {}) }; });
+            // an account carrying admin permission scopes is an admin row, whatever else the registry says
+            if (window.HYT_PERMS) {
+                window.HYT_PERMS.accounts().forEach((a) => {
+                    // With no API the only accounts on this device are the demo seats: list them and
+                    // let the panel say the figures are local demo data. With a server, only real
+                    // registrations count.
+                    if (window.HYT_ADMIN_SERVER_USERS) return;
+                    if (a.demo && window.HYT_ADMIN_SERVER_COUNTS) return;
+                    const key = String(a.email).toLowerCase();
+                    const existing = byEmail[key];
+                    if (existing) {
+                        existing.role = 'admin';
+                        existing.perms = a.perms;
+                    } else {
+                        byEmail[key] = { email: key, name: a.name, role: 'admin', status: 'active', joined: a.demo ? 'demo seat' : 'Dec 1, 2026', perms: a.perms, demo: !!a.demo };
+                    }
+                });
+            }
             Object.values(regUsers).forEach(u => {
                 if (!u || !u.email) return;
                 const key = u.email.toLowerCase();
+                const prior = byEmail[key];
                 byEmail[key] = {
+                    ...(prior || {}),
+                    perms: (prior && prior.perms) ? prior.perms : undefined,
                     email: key,
                     name: u.name || key.split('@')[0],
                     role: u.role || 'student',
@@ -540,6 +699,9 @@
                     joined: u.joined || 'Dec 7, 2026',
                     ...(stateMap[key] || {})
                 };
+            });
+            (window.HYT_ADMIN_SERVER_USERS || []).forEach((u) => {
+                byEmail[u.email] = Object.assign({}, byEmail[u.email] || {}, u, stateMap[u.email] || {});
             });
             return Object.values(byEmail);
         }
@@ -588,6 +750,10 @@
             if (_usersPage > totalPages) _usersPage = totalPages;
             const paged = users.slice((_usersPage - 1) * pageSize, _usersPage * pageSize);
 
+            if (!paged.length) {
+                tbody.innerHTML = '<tr><td colspan="5" style="padding:1.1rem .9rem;color:var(--color-muted-foreground);font-size:.86rem;">No account matches this filter. Clear the search or pick another role to see the accounts this browser holds.</td></tr>';
+                return;
+            }
             tbody.innerHTML = paged.map(u => {
                 const stBadge = u.status === 'suspended' ? 'suspended' : (u.status === 'pending' ? 'pending' : 'active');
                 const stLabel = u.status === 'suspended' ? 'SUSPENDED' : (u.status === 'pending' ? 'PENDING' : 'ACTIVE');
@@ -596,6 +762,7 @@
                     <td>
                         <div class="user-name" style="font-weight:700;">${u.name}</div>
                         <small class="user-email">${u.email}</small>
+                        ${u.role === 'admin' ? `<div class="hyt-perm-chips">${window.HYT_PERMS.chips(permsForUser(u), { max: 3 })}</div>` : ''}
                     </td>
                     <td class="text-muted" style="font-size:0.82rem;white-space:nowrap;">${u.joined || 'Aug 2026'}</td>
                     <td><span class="role-tag">${u.role.toUpperCase()}</span></td>
@@ -612,6 +779,7 @@
                                     <button type="button" onclick="updateAdminUserState('${u.email}', { role: 'student' })">Set Role: Student</button>
                                     <button type="button" onclick="updateAdminUserState('${u.email}', { role: 'employer' })">Set Role: Employer</button>
                                     <button type="button" onclick="updateAdminUserState('${u.email}', { role: 'admin' })">Set Role: Admin</button>
+                                    ${window.HYT_PERMS.accountForEmail(u.email) ? `<button type="button" onclick="HYT_PERMS.openEditor('${window.HYT_PERMS.accountForEmail(u.email).id}')">Edit permissions</button>` : ''}
                                     <button type="button" onclick="updateAdminUserState('${u.email}', { status: '${u.status === 'suspended' ? 'active' : 'suspended'}' })">${u.status === 'suspended' ? 'Activate access' : 'Suspend access'}</button>
                                     <button type="button" class="danger" onclick="updateAdminUserState('${u.email}', { deleted: true })">Delete account</button>
                                 </div>
@@ -632,8 +800,11 @@
             const sortF = document.getElementById('admin-catalog-sort')?.value || 'newest';
             const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
 
+            // Arabic records are localisations of courses already in this table, not separate
+            // items: counting them moderates the same course twice and inflates the total.
+            const isLocalisation = (c) => !!(c && c.compact === true);
             const courses = (kindF === 'all' || kindF === 'course')
-                ? window.HYT_CATALOG.getAllCourses().map(c => ({
+                ? window.HYT_CATALOG.getAllCourses().filter(c => !isLocalisation(c)).map(c => ({
                     id: c.id,
                     title: c.title,
                     org: c.provider,
@@ -660,34 +831,71 @@
             if (_catalogPage > totalPages) _catalogPage = totalPages;
             const paged = items.slice((_catalogPage - 1) * pageSize, _catalogPage * pageSize);
 
+            const hiddenItems = JSON.parse(localStorage.getItem('hyt_admin_hidden_items_v1') || '[]');
             tbody.innerHTML = paged.map(item => {
                 const status = modMap[item.id] || 'approved';
+                const removed = hiddenItems.indexOf(item.id) >= 0;
                 const detailsHref = `details.html?type=${item.kind}&id=${encodeURIComponent(item.id)}`;
                 return `
-                    <tr>
-                        <td style="font-weight:600;"><a href="${detailsHref}" style="color:inherit;">${item.title}</a></td>
+                    <tr class="${removed ? 'hyt-row-removed' : ''}">
+                        <td style="font-weight:600;"><a class="hyt-row-link" href="${detailsHref}" target="_blank" rel="noopener" title="Opens the public ${item.kind} page in a new tab">${item.title}</a></td>
                         <td>${item.org || 'Partner'}</td>
                         <td><span class="role-tag">${item.kind.toUpperCase()}</span></td>
                         <td>${item.trackRegion}</td>
                         <td>
-                            <span class="status-badge ${status === 'flagged' ? 'pending' : 'active'}">${status === 'flagged' ? 'FLAGGED' : 'APPROVED'}</span>
+                            <span class="status-badge ${removed ? 'suspended' : (status === 'flagged' ? 'pending' : 'active')}">${removed ? 'REMOVED' : (status === 'flagged' ? 'FLAGGED' : 'APPROVED')}</span>
                         </td>
-                        <td style="white-space:nowrap;">
-                            <div style="display:inline-flex;align-items:center;gap:0.4rem;flex-wrap:nowrap;">
-                                <button type="button" class="btn btn-secondary btn-sm" onclick="toggleCatalogModeration('${item.id}')">${status === 'flagged' ? 'Approve' : 'Flag'}</button>
-                                <a href="${detailsHref}" class="btn btn-outline btn-sm">Inspect</a>
+                        <td class="hyt-actions-cell">
+                            <div class="hyt-row-actions">
+                                <a class="btn btn-secondary btn-sm hyt-tip" data-tip="Opens the public ${item.kind} page in a new tab" title="Opens the public ${item.kind} page in a new tab" href="${detailsHref}" target="_blank" rel="noopener">Open</a>
+                                <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Sends this ${item.kind} to the reports queue for review" title="Sends this ${item.kind} to the reports queue for review" onclick="toggleCatalogModeration('${item.id}')">${status === 'flagged' ? 'Unflag' : 'Flag'}</button>
+                                ${removed
+                                    ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts it back in the catalogue" title="Puts it back in the catalogue" onclick="restoreCatalogItem('${item.id}')">Restore</button>`
+                                    : `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Hides it from the catalogue; Restore brings it back" title="Hides it from the catalogue; Restore brings it back" onclick="removeCatalogItem('${item.id}')">Remove</button>`}
                             </div>
                         </td>
                     </tr>
                 `;
             }).join('');
+            window.__lastCatalogItems = items;
+            const blockCount = document.getElementById('admin-catalog-block-count');
+            if (blockCount && !window.__hytCatalogSynced) {
+                // the cache is still filling: a count taken now is a count of half the catalogue
+                blockCount.textContent = 'Counting catalogue rows…';
+            } else if (blockCount) {
+                const nCourses = items.filter(i => i.kind === 'course').length;
+                const nOpps = items.filter(i => i.kind === 'internship').length;
+                blockCount.textContent = items.length.toLocaleString() + ' catalogue rows'
+                    + (nOpps ? ' · ' + nCourses.toLocaleString() + ' courses, ' + nOpps.toLocaleString() + ' internships'
+                             : ' · ' + nCourses.toLocaleString() + ' courses');
+            }
             renderPaginationBar('admin-catalog-pagination', items.length, _catalogPage, pageSize, 'setCatalogPage');
         }
 
         function toggleCatalogModeration(id) {
             const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
-            modMap[id] = modMap[id] === 'flagged' ? 'approved' : 'flagged';
+            const wasFlagged = modMap[id] === 'flagged';
+            modMap[id] = wasFlagged ? 'approved' : 'flagged';
             localStorage.setItem(ADMIN_MOD_KEY, JSON.stringify(modMap));
+            if (!wasFlagged) {
+                const c = window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses().find((x) => x.id === id) : null;
+                const o = window.HYT_CATALOG ? window.HYT_CATALOG.getAllOpportunities().find((x) => x.id === id) : null;
+                const rec = c || o;
+                pushAdminFlagReport(rec ? (rec.title || rec.titleEn) : id, rec ? (rec.provider || rec.orgName) : '');
+            }
+            renderAdminCatalogTable();
+            refreshAdminKpis();
+        }
+        function removeCatalogItem(id) {
+            const list = JSON.parse(localStorage.getItem('hyt_admin_hidden_items_v1') || '[]');
+            if (list.indexOf(id) < 0) list.push(id);
+            localStorage.setItem('hyt_admin_hidden_items_v1', JSON.stringify(list));
+            renderAdminCatalogTable();
+            refreshAdminKpis();
+        }
+        function restoreCatalogItem(id) {
+            const list = JSON.parse(localStorage.getItem('hyt_admin_hidden_items_v1') || '[]').filter((x) => x !== id);
+            localStorage.setItem('hyt_admin_hidden_items_v1', JSON.stringify(list));
             renderAdminCatalogTable();
             refreshAdminKpis();
         }
@@ -700,9 +908,27 @@
             const password = document.getElementById('prov-admin-password').value;
             try {
                 const created = await window.HYT_API.provisionAdmin({ name, email, password });
-                statusEl.style.color = '#10B981';
-                statusEl.textContent = `Admin account provisioned: ${created.email}`;
+                const picked = Array.from(document.querySelectorAll('#prov-admin-perms input:checked')).map(i => i.value);
+                const createdEmail = String(
+                    (created && (created.email || (created.user && created.user.email) || (created.account && created.account.email))) || email
+                ).trim();
+                const accId = window.HYT_PERMS.accountForNew(createdEmail, name);
+                window.HYT_PERMS.setPerms(accId, picked);
+                // the row is read from the registry, so the scopes go there too
+                const regKey = createdEmail.toLowerCase();
+                const regUsers = JSON.parse(localStorage.getItem('hyt_registered_users') || '{}');
+                if (regUsers[regKey]) {
+                    regUsers[regKey] = { ...regUsers[regKey], role: 'admin', perms: picked.slice() };
+                    localStorage.setItem('hyt_registered_users', JSON.stringify(regUsers));
+                }
+                statusEl.style.color = '#0284C7';
+                statusEl.textContent = picked.length
+                    ? `Admin account provisioned: ${createdEmail} — ${picked.length} permission${picked.length === 1 ? '' : 's'} (${picked.map(k => window.HYT_PERMS.LABEL[k]).join(', ')})`
+                    : `Admin account provisioned: ${createdEmail} — no permissions yet, so it can open nothing but its own settings.`;
                 document.getElementById('provision-admin-form').reset();
+                document.querySelectorAll('#prov-admin-perms input').forEach(i => { i.checked = false; });
+                // re-read the server list so the new admin shows up without a page reload
+                try { await loadServerAccounts(); } catch (e) {}
                 renderAdminUsersTable();
                 refreshAdminKpis();
             } catch (err) {
@@ -727,14 +953,42 @@
             const updated = await window.HYT_API.updateProfile(updates);
             window.HYT_WORKSPACE.syncUserCluster(updated);
             const st = document.getElementById('admin-settings-status');
-            st.style.color = '#10B981';
+            st.style.color = '#0284C7';
             st.textContent = 'Admin profile saved & synced across sessions.';
+        }
+
+        window.HYT_ADMIN_REFRESH = function () { refreshAdminKpis(); };
+
+        // With no API there is still a real store on this device: the demo accounts that
+        // exist locally. Count those, and say on the panel where the figure came from.
+        function localAccountCounts() {
+            const seen = {}, rows = [];
+            const add = function (u) {
+                const k = String((u && u.email) || '').toLowerCase();
+                if (!k || seen[k]) return;
+                seen[k] = 1; rows.push(u);
+            };
+            try { Object.values(JSON.parse(localStorage.getItem('hyt_registered_users') || '{}')).forEach(add); } catch (e) {}
+            try { if (window.HYT_PERMS) window.HYT_PERMS.accounts().forEach(add); } catch (e) {}
+            const c = { admins: 0, students: 0, employers: 0 };
+            rows.forEach(function (u) {
+                const isAdmin = !!(u && u.perms) || /^adm-/.test(String((u && u.id) || ''));
+                const r = isAdmin ? 'admin' : String((u && u.role) || 'student').toLowerCase();
+                if (r === 'admin') c.admins++;
+                else if (r === 'employer') c.employers++;
+                else c.students++;
+            });
+            c.total = rows.length;
+            c.local = true;
+            return c;
         }
 
         function refreshAdminKpis() {
             const usersList = getAdminUsersList().filter(u => !u.deleted);
             const usersCount = usersList.length;
-            const coursesCount = window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses().length : 0;
+            const coursesCount = window.HYT_CATALOG
+                ? window.HYT_CATALOG.getAllCourses().filter(c => !(c && c.compact === true)).length
+                : 0;
             const oppsCount = window.HYT_CATALOG ? window.HYT_CATALOG.getAllOpportunities().length : 0;
             const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
             const flagged = Object.values(modMap).filter(v => v === 'flagged').length;
@@ -747,6 +1001,40 @@
             const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
             const openReports = reports.filter(r => r.status !== 'resolved' && r.status !== 'removed').length;
             const pendingEmployers = usersList.filter(u => u.status === 'pending').length;
+            // needs-your-attention rows are rendered here so they always carry live counts
+            const serverCounts = window.HYT_ADMIN_SERVER_COUNTS || null;
+            const srvCounts = serverCounts || localAccountCounts();
+            const srcNote = serverCounts ? '' : ' · accounts on this device';
+            const attnRoot = document.getElementById('admin-needs-attention');
+            const openReportsNow = reports.filter(r => r.status !== 'resolved' && r.status !== 'removed').length;
+            const flaggedCourses = flagged;
+            const flaggedOpps = Object.entries(modMap).filter(([k, v]) => v === 'flagged' && k.startsWith('opp')).length;
+            const pendingApprovals = window.HYT_APPROVALS ? window.HYT_APPROVALS.counts().pending : 0;
+            if (attnRoot) {
+                const attnRows = [
+                    { label: 'Pending employer approvals', value: pendingEmployers, to: 'approvals', perm: 'approve_posts' },
+                    { label: 'Post approvals waiting', value: pendingApprovals, to: 'approvals', perm: 'approve_posts' },
+                    { label: 'Courses awaiting approval', value: flaggedCourses, to: 'catalog', perm: 'manage_catalogue' },
+                    { label: 'Internships awaiting approval', value: flaggedOpps, to: 'catalog', perm: 'manage_catalogue' },
+                    { label: 'Reported items', value: openReportsNow, to: 'reports', perm: 'moderate_reports' }
+                ].filter(r => window.HYT_PERMS.can(r.perm));
+                attnRoot.innerHTML = attnRows.map(r => `<button type="button" class="hyt-pending-row" onclick="window.HYT_WORKSPACE.select('${r.to}')" style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.65rem .85rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;">
+                    <span style="display:flex;flex-direction:column;gap:.15rem;"><span>${r.label}</span><span class="hyt-pending-route">routed to ${window.HYT_PERMS.recipientsLabel(r.perm)}</span></span><strong style="font-variant-numeric:tabular-nums;">${r.value}</strong></button>`).join('') || '<p class="text-muted" style="margin:0;font-size:.86rem;">Nothing needs your attention under your permissions.</p>';
+                if (srcNote) attnRoot.insertAdjacentHTML('beforeend', '<p class="text-muted" style="margin:.5rem 0 0;font-size:.76rem;">Counted from the demo accounts and items stored on this device' + srcNote + '. The seeded posts, reports and support threads are invented demo records, labelled as such.</p>');
+            }
+            // with no server there is no account count: a zero here would state a fact that is
+            // not true, so the figure reads as unavailable instead
+            const figAccEl = document.getElementById('fig-accounts');
+            if (figAccEl) {
+                figAccEl.textContent = Number(srvCounts.total).toLocaleString();
+                const em = figAccEl.parentElement && figAccEl.parentElement.querySelector('em');
+                if (em) em.textContent = 'admins, students, employers' + srcNote;
+            }
+            ['kpi-total-users'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) el.textContent = Number(srvCounts.total).toLocaleString();
+            });
+
             const pe = document.getElementById('pending-employers-count');
             const pc = document.getElementById('pending-courses-count');
             const po = document.getElementById('pending-opps-count');
@@ -758,14 +1046,14 @@
 
             const rolesRoot = document.getElementById('admin-accounts-by-role');
             if (rolesRoot) {
-                const adm = usersList.filter(u => u.role === 'admin').length;
-                const stu = usersList.filter(u => u.role === 'student').length;
-                const emp = usersList.filter(u => u.role === 'employer').length;
-                const total = Math.max(1, usersCount);
+                const srv = srvCounts;
+                {
+                const adm = srv.admins, stu = srv.students, emp = srv.employers;
+                const total = Math.max(1, srv.total);
                 rolesRoot.innerHTML = [
-                    { label: 'Admins', count: adm, color: '#6366F1' },
+                    { label: 'Admins', count: adm, color: '#0B4F86' },
                     { label: 'Students', count: stu, color: '#0EA5E9' },
-                    { label: 'Employers', count: emp, color: '#10B981' }
+                    { label: 'Employers', count: emp, color: '#0284C7' }
                 ].map(r => `
                     <div>
                         <div style="display:flex;justify-content:space-between;font-size:0.84rem;font-weight:600;margin-bottom:0.3rem;">
@@ -777,6 +1065,8 @@
                         </div>
                     </div>
                 `).join('');
+                if (srcNote) rolesRoot.insertAdjacentHTML('beforeend', '<p class="text-muted" style="margin:.55rem 0 0;font-size:.76rem;">Counted from the accounts stored on this device' + srcNote + '</p>');
+                }
             }
 
             const gc = document.getElementById('glance-courses');
@@ -786,72 +1076,109 @@
             if (gc) gc.textContent = coursesCount.toLocaleString();
             if (gi) gi.textContent = oppsCount;
             if (ga) ga.textContent = Math.max(0, coursesCount + oppsCount - flagged).toLocaleString();
+            const gan = document.getElementById('glance-approved-note');
+            if (gan) gan.textContent = coursesCount.toLocaleString() + ' courses + ' + oppsCount + ' internships';
             if (gf) gf.textContent = flagged;
 
             const actRoot = document.getElementById('admin-recent-activity');
             if (actRoot && !_activityCleared) {
-                const items = [
-                    { text: `Catalog synced: ${coursesCount.toLocaleString()} courses & ${oppsCount} internships active`, time: 'Just now', color: '#10B981' },
-                    { text: `Active user accounts audited (${usersCount} accounts)`, time: '1h ago', color: '#0EA5E9' },
-                    { text: openReports ? `${openReports} reported item(s) awaiting moderation` : 'All reported items resolved', time: '2h ago', color: openReports ? '#EF4444' : '#64748B' }
-                ];
-                actRoot.innerHTML = items.map(i => `
+                // no invented entries and no invented times: this block fills from what the
+                // server records, and until it answers it says so
+                let logged = [];
+                try { logged = JSON.parse(localStorage.getItem('hyt_admin_activity_v1') || '[]'); } catch (e) { logged = []; }
+                if (!Array.isArray(logged) || !logged.length) {
+                    actRoot.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">Nothing has been recorded on this device yet. Sync runs and moderation actions appear here as they happen.</p>';
+                } else {
+                    actRoot.innerHTML = logged.slice(0, 8).map(i => `
                     <div style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
-                        <span style="display:flex;align-items:center;gap:0.5rem;"><span style="width:8px;height:8px;border-radius:50%;background:${i.color};display:inline-block;"></span>${i.text}</span>
-                        <span class="text-muted" style="font-size:0.78rem;white-space:nowrap;">${i.time}</span>
-                    </div>
-                `).join('');
-            }
-        }
-
-        function switchAdminCatalogSubtab(tab) {
-            document.querySelectorAll('[data-admin-subtab]').forEach(b => b.classList.toggle('active', b.dataset.adminSubtab === tab));
-            const itemsEl = document.getElementById('admin-catalog-subpanel-items');
-            const provEl = document.getElementById('admin-catalog-subpanel-providers');
-            const healthEl = document.getElementById('admin-catalog-subpanel-health');
-            if (itemsEl) itemsEl.style.display = tab === 'items' ? 'block' : 'none';
-            if (provEl) provEl.style.display = tab === 'providers' ? 'block' : 'none';
-            if (healthEl) healthEl.style.display = tab === 'health' ? 'block' : 'none';
-            if (tab === 'providers') renderAdminProvidersTable();
-            if (tab === 'health') checkAdminSystemHealth();
-        }
-
-        async function checkAdminSystemHealth() {
-            const totalProv = _adminProviders.length;
-            const activeProv = _adminProviders.filter(p => p.status !== 'paused').length;
-            const pausedProv = totalProv - activeProv;
-            const ptEl = document.getElementById('health-providers-total');
-            const pbEl = document.getElementById('health-providers-breakdown');
-            if (ptEl) ptEl.textContent = totalProv.toLocaleString();
-            if (pbEl) pbEl.textContent = `${activeProv.toLocaleString()} Active · ${pausedProv} Paused`;
-
-            const stEl = document.getElementById('admin-sync-status');
-            try {
-                const res = await fetch('http://localhost:3000/api/v1/health');
-                if (res.ok) {
-                    const data = await res.json();
-                    document.getElementById('health-api-status').textContent = data.status === 'ok' ? 'Healthy' : 'Degraded';
-                    document.getElementById('health-mysql-status').textContent = data.mysql || 'Connected';
-                    document.getElementById('health-mongo-status').textContent = data.mongodb || 'Connected';
-                    if (stEl) stEl.textContent = `Last health probe: ${new Date().toLocaleTimeString()} (API online)`;
-                    return;
+                        <span style="display:flex;align-items:center;gap:0.5rem;"><span style="width:8px;height:8px;border-radius:50%;background:#0284C7;display:inline-block;"></span>${String(i.text || '')}</span>
+                        <span class="text-muted" style="font-size:0.78rem;white-space:nowrap;">${String(i.time || '')}</span>
+                    </div>`).join('');
                 }
-            } catch {}
-            if (stEl) stEl.textContent = `Last health probe: ${new Date().toLocaleTimeString()} (Static fallback mode)`;
+            }
         }
 
-        async function runAdminSyncNow() {
-            const stEl = document.getElementById('admin-sync-status');
-            if (stEl) stEl.textContent = 'Triggering K8s & Ingestion Sync...';
-            try {
-                const res = await fetch('http://localhost:3000/api/v1/admin/sync', { method: 'POST' });
-                const data = await res.json();
-                if (stEl) stEl.textContent = `Sync completed at ${data.syncedAt || new Date().toISOString()} (${data.status || 'ok'})`;
-            } catch {
-                if (stEl) stEl.textContent = `Local catalog sync completed at ${new Date().toLocaleTimeString()} (offline fallback)`;
-            }
-            if (window.HYT_CATALOG) await window.HYT_CATALOG.syncCatalog();
-            refreshAdminKpis();
+        // one catalog-and-providers page: both blocks and the sync health sit together, nothing hides
+        function switchAdminCatalogSubtab() {
+            ['admin-catalog-subpanel-items', 'admin-catalog-subpanel-providers', 'admin-catalog-subpanel-health'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'block';
+            });
+            renderAdminCatalogTable();
+            renderAdminProviderDirectory();
+        }
+
+        function exportAdminProviders() {
+            const rows = window.__lastProviderRows || [];
+            const meta = window.__providerMeta || { oppCounts: {}, normOrg: () => '' };
+            const cols = [
+                { key: 'provider_name', value: (r) => r.name },
+                { key: 'slug', value: (r) => r.slug },
+                { key: 'type', value: (r) => r.type || '' },
+                { key: 'country', value: (r) => r.country || '' },
+                { key: 'region', value: (r) => r.region || '' },
+                { key: 'courses_count', value: (r) => (window.HYT_CATALOG ? 0 : 0) },
+                { key: 'internships_count', value: (r) => meta.oppCounts[meta.normOrg(r.name)] || 0 },
+                { key: 'status', value: (r) => meta.stateOf ? meta.stateOf(r) : 'approved' },
+                { key: 'website', value: (r) => r.website || '' },
+                { key: 'site_reachable', value: (r) => (r.site_reachable === false ? 'false' : 'true') }
+            ];
+            // course counts come from the mapping the table was rendered with
+            const counts = window.__providerCourseCounts || {};
+            cols[5] = { key: 'courses_count', value: (r) => counts[r.slug] || 0 };
+            const name = window.HYT_EXPORT.exportTable('hunt_your_track_providers', cols, rows);
+            if (!name) alert('Nothing to export: the current filters match no rows.');
+        }
+
+        function exportAdminCatalogue() {
+            const items = window.__lastCatalogItems || [];
+            const cols = [
+                { key: 'title', value: (i) => i.title || '' },
+                { key: 'kind', value: (i) => i.kind || '' },
+                { key: 'provider_or_org', value: (i) => i.org || '' },
+                { key: 'track_or_region', value: (i) => i.trackRegion || '' },
+                { key: 'id', value: (i) => i.id || '' },
+                { key: 'status', value: (i) => (JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}')[i.id] === 'flagged' ? 'flagged' : 'approved') }
+            ];
+            const name = window.HYT_EXPORT.exportTable('hunt_your_track_catalogue', cols, items);
+            if (!name) alert('Nothing to export: the current filters match no rows.');
+        }
+
+        function exportAdminApprovals() {
+            const A = window.HYT_APPROVALS;
+            if (!A) return;
+            const rows = A.pending().concat(A.decided ? A.decided() : []);
+            const cols = [
+                { key: 'posting_title', value: (p) => p.title || '' },
+                { key: 'organisation', value: (p) => p.org || '' },
+                { key: 'seat', value: (p) => p.seat || '' },
+                { key: 'kind', value: (p) => p.kind || '' },
+                { key: 'location', value: (p) => p.location || '' },
+                { key: 'deadline', value: (p) => p.deadline || '' },
+                { key: 'status', value: (p) => (A.stateOf(p).status || 'pending') },
+                { key: 'post_id', value: (p) => p.id || '' }
+            ];
+            const name = window.HYT_EXPORT.exportTable('hunt_your_track_approvals', cols, rows);
+            if (!name) alert('Nothing to export yet: no postings are waiting or decided.');
+        }
+
+        function applyAdminCatalogSharedSearch(value) {
+            const a = document.getElementById('admin-catalog-search');
+            const b = document.getElementById('admin-provider-search');
+            if (a) a.value = value;
+            if (b) b.value = value;
+            _catalogPage = 1; _providersPage = 1;
+            renderAdminCatalogTable();
+            renderAdminProviderDirectory();
+        }
+
+        function checkAdminSystemHealth() {
+            // the health block reads GET /admin/sync/latest itself; this keeps old callers working
+            if (window.HYT_SYNC_HEALTH) window.HYT_SYNC_HEALTH.refresh();
+        }
+
+        function runAdminSyncNow() {
+            if (window.HYT_SYNC_HEALTH) window.HYT_SYNC_HEALTH.runNow();
         }
 
         function initAdminUiPrefs() {
@@ -897,19 +1224,56 @@
                 defaultSection: 'overview',
                 items: [
                     { id: 'overview', label: 'Dashboard Overview', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>' },
-                    { id: 'users', label: 'User & Account Management', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' },
-                    { id: 'provision', label: 'Provision Admin Account', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>' },
-                    { id: 'catalog', label: 'Catalog & Providers', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>' },
+                    { id: 'users', label: 'Admin Team & Access', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' },
+                    { id: 'catalog', label: 'Catalog & Providers', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg>' },
+                    { id: 'courses', label: 'Courses', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
+                    { id: 'employees', label: 'Employees', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>' },
+                    { id: 'numbers', label: 'Numbers', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>' },
+                    { id: 'approvals', label: 'Post Approvals', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>' },
+                    { id: 'providers', label: 'Providers', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>' },
                     { id: 'reports', label: 'Reported Courses', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>' },
+                    { id: 'provision', label: 'Provisioning', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.9 4.9l2.8 2.8"/><path d="M16.3 16.3l2.8 2.8"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="M4.9 19.1l2.8-2.8"/><path d="M16.3 7.7l2.8-2.8"/></svg>' },
                     { id: 'messages', label: 'Support Messages', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' },
                     { id: 'settings', label: 'Admin Profile & Settings', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>' }
-                ],
+                ].filter((it) => window.HYT_PERMS.canSection(it.id)),
                 onSelect: (sec) => {
-                    if (sec === 'catalog') renderAdminProvidersTable();
+                    if (sec === 'catalog') { switchAdminCatalogSubtab(); renderAdminProviderDirectory(); checkAdminSystemHealth(); }
+                    if (sec === 'courses') { window.HYT_WORKSPACE.select('catalog'); }
+                    if (sec === 'approvals') renderAdminApprovals();
+                    if (sec === 'employees') renderAdminEmployees();
+                    if (sec === 'providers') renderAdminProviderDirectory();
+                    if (sec === 'courses') renderAdminCourseDirectory();
+                    if (sec === 'numbers' || sec === 'overview') renderAdminNumbers();
                     if (sec === 'reports') renderAdminReports();
                     if (sec === 'messages') renderAdminSupportChats();
                 }
             });
+            // Permission gate: every section entry point (rail, tab, button, hash) passes through here.
+            window.__hytSelectRaw = window.HYT_WORKSPACE.select.bind(window.HYT_WORKSPACE);
+            window.HYT_WORKSPACE.select = function (id, opts) {
+                if (!window.HYT_PERMS.canSection(id)) {
+                    window.HYT_PERMS.showDenied(id);
+                    return;
+                }
+                return window.__hytSelectRaw(id, opts);
+            };
+            window.addEventListener('hashchange', () => {
+                const h = String(window.location.hash || '').replace(/^#/, '');
+                if (h && h !== '__denied' && !window.HYT_PERMS.canSection(h)) window.HYT_PERMS.showDenied(h);
+            });
+            (function () {
+                const wanted = String(window.location.hash || '').replace(/^#/, '');
+                if (wanted && !window.HYT_PERMS.canSection(wanted)) window.HYT_PERMS.showDenied(wanted);
+            })();
+
+            const pq = document.getElementById('admin-provider-q');
+            const pt = document.getElementById('admin-provider-type');
+            if (pq) pq.addEventListener('input', renderAdminProviderDirectory);
+            if (pt) pt.addEventListener('change', renderAdminProviderDirectory);
+            const cq = document.getElementById('admin-course-q');
+            const cs = document.getElementById('admin-course-source');
+            if (cq) cq.addEventListener('input', renderAdminCourseDirectory);
+            if (cs) cs.addEventListener('change', renderAdminCourseDirectory);
             initAdminUiPrefs();
             if (initialHash === '#providers') {
                 window.HYT_WORKSPACE.select('catalog');
@@ -917,6 +1281,7 @@
             }
 
             if (window.HYT_CATALOG) await window.HYT_CATALOG.syncCatalog();
+            window.__hytCatalogSynced = true;
             if (window.hytOpportunities) await window.hytOpportunities.syncFromBackend();
             await loadAdminProvidersRegistry();
 
@@ -928,6 +1293,7 @@
                     document.getElementById('admin-settings-avatar-preview').innerHTML = `<img src="${me.avatarUrl}" alt="Admin Avatar" />`;
                 }
             }
+            await loadServerAccounts();
             refreshAdminKpis();
             renderAdminUsersTable();
             renderAdminCatalogTable();
@@ -977,7 +1343,7 @@
                 <tr>
                     <td><button type="button" style="background:none;border:none;color:var(--color-primary);font-weight:700;cursor:pointer;padding:0;text-align:left;" onclick="openAdminProviderDetail('${p.id}')">${p.name}</button></td>
                     <td>${p.courseCount || 0}</td>
-                    <td><span class="tag-pill" style="background:${p.status === 'paused' ? 'rgba(245,158,11,0.16)' : 'rgba(16,185,129,0.16)'};color:${p.status === 'paused' ? '#f59e0b' : '#10b981'};font-weight:700;">${p.status === 'paused' ? 'Paused' : 'Active'}</span></td>
+                    <td><span class="tag-pill" style="background:${p.status === 'paused' ? 'rgba(245,158,11,0.16)' : 'rgba(16,185,129,0.16)'};color:${p.status === 'paused' ? '#475569' : '#10b981'};font-weight:700;">${p.status === 'paused' ? 'Paused' : 'Active'}</span></td>
                     <td style="display:flex;gap:0.4rem;flex-wrap:wrap;">
                         <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAdminProviderStatus('${p.id}')">${p.status === 'paused' ? 'Resume' : 'Pause'}</button>
                         <button type="button" class="btn btn-danger btn-sm" onclick="removeAdminProvider('${p.id}')">Remove</button>
@@ -1020,7 +1386,7 @@
             const ovr = JSON.parse(localStorage.getItem(PROV_OVR_KEY) || '{}');
             ovr[provId] = p.status;
             localStorage.setItem(PROV_OVR_KEY, JSON.stringify(ovr));
-            fetch(`http://localhost:3000/api/v1/providers/${encodeURIComponent(provId)}/status`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: p.status }) }).catch(() => {});
+            fetch(`${window.HYT_API_BASE || '/api/v1'}/providers/${encodeURIComponent(provId)}/status`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: p.status }) }).catch(() => {});
             renderAdminProvidersTable();
         }
 
@@ -1029,7 +1395,7 @@
             ovr[provId] = 'removed';
             localStorage.setItem(PROV_OVR_KEY, JSON.stringify(ovr));
             _adminProviders = _adminProviders.filter(x => x.id !== provId);
-            fetch(`http://localhost:3000/api/v1/providers/${encodeURIComponent(provId)}`, { method: 'DELETE' }).catch(() => {});
+            fetch(`${window.HYT_API_BASE || '/api/v1'}/providers/${encodeURIComponent(provId)}`, { method: 'DELETE' }).catch(() => {});
             renderAdminProvidersTable();
         }
 
@@ -1040,20 +1406,423 @@
             openAdminProviderDetail(provId);
         }
 
+        const ADMIN_DATA = { cache: null };
+        function loadAdminData() {
+            if (ADMIN_DATA.cache) return ADMIN_DATA.cache;
+            const load = (f) => fetch('../data/' + f).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+            ADMIN_DATA.cache = Promise.all([
+                load('providers.json'), load('provider-courses.json'), load('courses-catalog.json'),
+                load('courses-arabic.json'), load('opportunities.json'), load('tracks-hierarchy.json')
+            ]).then(([providers, providerCourses, catalog, arabic, opportunities, tracks]) => ({
+                providers: providers || [], providerCourses: providerCourses || {}, catalog: catalog || [],
+                arabic: arabic || [], opportunities: opportunities || [], tracks: tracks || []
+            }));
+            return ADMIN_DATA.cache;
+        }
+        const adminEsc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+        function renderAdminEmployees() {
+            const root = document.getElementById('admin-employees');
+            if (!root) return;
+            const A = window.HYT_APPROVALS;
+            const posts = A ? A.readPosts() : [];
+            const byOrg = {};
+            posts.forEach((p) => {
+                const key = p.org || 'Unassigned seat';
+                byOrg[key] = byOrg[key] || { org: key, seat: p.seat || 'Provider seat', total: 0, live: 0, waiting: 0, revoked: 0 };
+                byOrg[key].total += 1;
+                const st = A ? A.stateOf(p).status : 'pending';
+                if (st === 'pending') byOrg[key].waiting += 1;
+                else if (st === 'revoked') byOrg[key].revoked += 1;
+                else byOrg[key].live += 1;
+            });
+            const rows = Object.values(byOrg);
+            if (!rows.length) {
+                root.innerHTML = `
+                    <div class="hyt-empty">
+                        <div class="hyt-empty-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+                        <div>
+                            <h3>No employee seats have posted yet</h3>
+                            <p>A seat appears here as soon as an employer account publishes a post from its workspace, with how many posts it holds, how many are live, how many still wait for review and how many were revoked.</p>
+                        </div>
+                        <div class="hyt-empty-actions">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('approvals')">Post approvals</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('users')">Accounts</button>
+                        </div>
+                    </div>`;
+                return;
+            }
+            const totals = rows.reduce((t, r) => ({ total: t.total + r.total, live: t.live + r.live, waiting: t.waiting + r.waiting, revoked: t.revoked + r.revoked }), { total: 0, live: 0, waiting: 0, revoked: 0 });
+            const seatWord = rows.length === 1 ? 'seat' : 'seats';
+            root.innerHTML = `<div class="hyt-stat-strip">
+                <div><span>Seats posting</span><strong>${rows.length}</strong></div>
+                <div><span>Posts</span><strong>${totals.total}</strong></div>
+                <div><span>Live</span><strong>${totals.live}</strong></div>
+                <div><span>Waiting for review</span><strong>${totals.waiting}</strong></div>
+                <div><span>Revoked</span><strong>${totals.revoked}</strong></div>
+            </div>
+            <p class="text-muted" style="margin:.85rem 0 .75rem;font-size:.84rem;">${rows.length} ${seatWord} with at least one post, counted from the posts stored on this device.</p>
+            <div class="hyt-table-wrap"><table class="hyt-table">
+                <thead><tr><th>Seat</th><th>Type</th><th>Posts</th><th>Live</th><th>Waiting</th><th>Revoked</th></tr></thead>
+                <tbody>${rows.map((r) => `<tr>
+                    <td><strong>${adminEsc(r.org)}</strong></td>
+                    <td>${adminEsc(r.seat)}</td>
+                    <td>${r.total}</td><td>${r.live}</td><td>${r.waiting}</td><td>${r.revoked}</td>
+                </tr>`).join('')}</tbody></table></div>`;
+        }
+
+        function renderAdminProviderDirectory() {
+            const root = document.getElementById('admin-providers-table');
+            if (!root) return;
+            const q = (document.getElementById('admin-provider-search') || document.getElementById('admin-provider-q') || {}).value || '';
+            const type = (document.getElementById('admin-provider-type') || {}).value || 'all';
+            loadAdminData().then((d) => {
+                const term = q.trim().toLowerCase();
+                const modAll = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
+                const hidAll = JSON.parse(localStorage.getItem('hyt_admin_hidden_providers_v1') || '[]');
+                const stateOf = (p) => hidAll.indexOf(p.slug) >= 0 ? 'removed' : (modAll['provider:' + p.slug] === 'flagged' ? 'flagged' : 'approved');
+                const statusF = (document.getElementById('admin-provider-status') || {}).value || 'all';
+                const rows = d.providers.filter((p) => {
+                    const matchesType = type === 'all' || p.type === type;
+                    const hay = [p.name, p.country, p.region].join(' ').toLowerCase();
+                    return matchesType && (statusF === 'all' || stateOf(p) === statusF) && (!term || hay.indexOf(term) >= 0);
+                });
+                const stateCounts = { approved: 0, flagged: 0, removed: 0 };
+                d.providers.forEach((p) => { stateCounts[stateOf(p)]++; });
+                window.__lastProviderRows = rows;
+                window.__providerCourseCounts = {};
+                rows.forEach((r) => { window.__providerCourseCounts[r.slug] = (d.providerCourses[r.slug] || []).length; });
+                const countEl = document.getElementById('admin-provider-count');
+                if (countEl) countEl.textContent = rows.length.toLocaleString() + ' of ' + d.providers.length.toLocaleString() + ' providers';
+                const blockCount = document.getElementById('admin-provider-block-count');
+                if (blockCount) blockCount.textContent = rows.length.toLocaleString() + ' shown · '
+                    + stateCounts.approved.toLocaleString() + ' approved · '
+                    + stateCounts.flagged.toLocaleString() + ' flagged · '
+                    + stateCounts.removed.toLocaleString() + ' removed';
+                const hp = document.getElementById('health-providers-total');
+                if (hp) hp.textContent = d.providers.length.toLocaleString();
+                const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
+                const hiddenProv = JSON.parse(localStorage.getItem('hyt_admin_hidden_providers_v1') || '[]');
+                const normOrg = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\b(inc|ltd|llc|the|group|corporation|company)\b/g, ' ').replace(/\s+/g, ' ').trim();
+                const oppCounts = {};
+                (d.opportunities || []).forEach((o) => {
+                    const k = normOrg(o.orgName || o.orgNameEn || o.org || o.company);
+                    if (k) oppCounts[k] = (oppCounts[k] || 0) + 1;
+                });
+                window.__providerMeta = { stateOf: stateOf, oppCounts: oppCounts, normOrg: normOrg };
+                root.innerHTML = `<div class="hyt-table-wrap is-scrollable"><table class="hyt-table hyt-provider-table">
+                    <colgroup><col style="width:21%"><col style="width:9%"><col style="width:12%"><col style="width:12%"><col style="width:9%"><col style="width:11%"><col style="width:26%"></colgroup>
+                    <thead><tr><th>Provider</th><th>Type</th><th>Country</th><th>Region</th><th class="is-num" title="Courses · internships">Courses</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody>${rows.slice(0, 60).map((p) => {
+                        const n = (d.providerCourses[p.slug] || []).length;
+                        const oCount = oppCounts[normOrg(p.name)] || 0;
+                        const removed = hiddenProv.indexOf(p.slug) >= 0;
+                        const flagged = modMap['provider:' + p.slug] === 'flagged';
+                        const href = 'provider.html?id=' + encodeURIComponent(p.slug);
+                        const key = JSON.stringify(p.slug).replace(/"/g, '&quot;');
+                        return `<tr class="${removed ? 'hyt-row-removed' : ''}"><td><a class="hyt-row-link" href="${href}" target="_blank" rel="noopener" title="Opens the public provider page in a new tab"><strong>${adminEsc(p.name)}</strong></a>${removed ? ' <span class="status-badge suspended" style="font-size:.68rem;">REMOVED</span>' : (flagged ? ' <span class="status-badge pending" style="font-size:.68rem;">FLAGGED</span>' : '')}</td><td>${adminEsc(p.type || '—')}</td><td>${p.country ? adminEsc(p.country) : '<span class="text-muted">not recorded</span>'}</td><td>${p.region ? adminEsc(p.region) : '<span class="text-muted">no region recorded</span>'}</td><td class="is-num" title="${n} courses · ${oCount} internships"><strong>${n}</strong>${oCount ? ` <span style="color:var(--color-muted-foreground);">· ${oCount} int.</span>` : ''}</td><td><span class="status-badge ${removed ? 'suspended' : (flagged ? 'pending' : 'active')}">${removed ? 'REMOVED' : (flagged ? 'FLAGGED' : 'APPROVED')}</span></td>
+                        <td class="hyt-actions-cell"><div class="hyt-row-actions">
+                            <a class="btn btn-secondary btn-sm hyt-tip" data-tip="Opens the public provider page in a new tab" title="Opens the public provider page in a new tab" href="${href}" target="_blank" rel="noopener">Open</a>
+                            <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Sends this provider to the reports queue for review" title="Sends this provider to the reports queue for review" onclick="flagAdminProvider(${key}, ${JSON.stringify(p.name).replace(/"/g, '&quot;')})">${flagged ? 'Unflag' : 'Flag'}</button>
+                            ${removed
+                                ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts the provider back in the directory" title="Puts the provider back in the directory" onclick="restoreAdminProvider(${key})">Restore</button>`
+                                : `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Hides the provider from the directory; Restore brings it back" title="Hides the provider from the directory; Restore brings it back" onclick="hideAdminProvider(${key})">Remove</button>`}
+                        </div></td></tr>`;
+                    }).join('')}</tbody></table></div>
+                    <p class="hyt-scroll-hint">Scroll the table sideways for the remaining columns.</p>
+                    ${rows.length > 60 ? '<p class="text-muted" style="margin:.6rem 0 0;font-size:.84rem;">Showing the first 60 of ' + rows.length.toLocaleString() + '. Narrow the search to see others.</p>' : ''}`;
+            });
+        }
+
+        function flagAdminProvider(slug, name) {
+            const map = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
+            const was = map['provider:' + slug] === 'flagged';
+            map['provider:' + slug] = was ? 'ok' : 'flagged';
+            localStorage.setItem(ADMIN_MOD_KEY, JSON.stringify(map));
+            if (!was) pushAdminFlagReport(name || slug, name || '');
+            renderAdminProviderDirectory();
+        }
+        function hideAdminProvider(slug) {
+            const list = JSON.parse(localStorage.getItem('hyt_admin_hidden_providers_v1') || '[]');
+            if (list.indexOf(slug) < 0) list.push(slug);
+            localStorage.setItem('hyt_admin_hidden_providers_v1', JSON.stringify(list));
+            renderAdminProviderDirectory();
+        }
+        function restoreAdminProvider(slug) {
+            const list = JSON.parse(localStorage.getItem('hyt_admin_hidden_providers_v1') || '[]').filter((x) => x !== slug);
+            localStorage.setItem('hyt_admin_hidden_providers_v1', JSON.stringify(list));
+            renderAdminProviderDirectory();
+        }
+
+        let _coursePage = 1;
+        function setCoursePage(p) { _coursePage = p; renderAdminCourseDirectory(); }
+        function pushAdminFlagReport(title, provider, reason) {
+            const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
+            if (reports.some((r) => r.courseTitle === title && (r.status || 'open') === 'open')) return;
+            reports.unshift({
+                id: 'rep-flag-' + Date.now(),
+                courseId: '', courseTitle: title, provider: provider || '',
+                reason: reason || 'Flagged by admin',
+                detail: 'Flagged from the courses table for review.',
+                reporter: (window.HYT_PERMS ? window.HYT_PERMS.current().name : 'Admin'),
+                reporterEmail: (window.HYT_PERMS ? window.HYT_PERMS.current().email : 'admin@example.com'),
+                status: 'open', at: new Date().toISOString()
+            });
+            localStorage.setItem('hyt_course_reports_v1', JSON.stringify(reports));
+            if (typeof renderAdminReports === 'function') renderAdminReports();
+            if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
+        }
+        function flagAdminCourse(title, provider) {
+            const map = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
+            const wasFlagged = map['course:' + title] === 'flagged';
+            map['course:' + title] = wasFlagged ? 'ok' : 'flagged';
+            localStorage.setItem(ADMIN_MOD_KEY, JSON.stringify(map));
+            if (!wasFlagged) pushAdminFlagReport(title, provider);
+            renderAdminCourseDirectory();
+            if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
+        }
+        function hideAdminCourse(title) {
+            const list = JSON.parse(localStorage.getItem('hyt_admin_hidden_courses_v1') || '[]');
+            if (list.indexOf(title) < 0) list.push(title);
+            localStorage.setItem('hyt_admin_hidden_courses_v1', JSON.stringify(list));
+            renderAdminCourseDirectory();
+            if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
+        }
+        function restoreAdminCourse(title) {
+            const list = JSON.parse(localStorage.getItem('hyt_admin_hidden_courses_v1') || '[]').filter((t) => t !== title);
+            localStorage.setItem('hyt_admin_hidden_courses_v1', JSON.stringify(list));
+            renderAdminCourseDirectory();
+            if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
+        }
+        function unhideAdminCourses() {
+            localStorage.removeItem('hyt_admin_hidden_courses_v1');
+            renderAdminCourseDirectory();
+        }
+        function renderAdminCourseDirectory() {
+            const root = document.getElementById('admin-courses-table');
+            if (!root) return;
+            const q = (document.getElementById('admin-course-q') || {}).value || '';
+            const src = (document.getElementById('admin-course-source') || {}).value || 'all';
+            loadAdminData().then((d) => {
+                const rows = [];
+                if (src !== 'arabic') d.catalog.forEach((c) => rows.push({ id: c.id, title: c.title, provider: c.provider, track: c.track, lang: c.language || 'English', file: 'Main' }));
+                if (src !== 'english') d.arabic.forEach((c) => rows.push({ id: c.id, title: c.title, provider: c.provider || c.platform, track: c.track || '—', lang: 'Arabic', file: 'Arabic' }));
+                const hidden = JSON.parse(localStorage.getItem('hyt_admin_hidden_courses_v1') || '[]');
+                const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
+                const visible = rows;
+                const term = q.trim().toLowerCase();
+                const hits = visible.filter((r) => !term || [r.title, r.provider, r.track].join(' ').toLowerCase().indexOf(term) >= 0);
+                const countEl = document.getElementById('admin-course-count');
+                if (countEl) countEl.textContent = hits.length.toLocaleString() + ' of ' + rows.length.toLocaleString() + ' courses' + (hidden.length ? ' · ' + hidden.length + ' hidden' : '');
+                const pageSize = 25;
+                const totalPages = Math.max(1, Math.ceil(hits.length / pageSize));
+                if (_coursePage > totalPages) _coursePage = totalPages;
+                if (_coursePage < 1) _coursePage = 1;
+                const paged = hits.slice((_coursePage - 1) * pageSize, _coursePage * pageSize);
+                root.innerHTML = `<div class="hyt-table-wrap"><table class="hyt-table">
+                    <thead><tr><th>Course</th><th>Provider</th><th>Track</th><th>Language</th><th>Source</th><th>Actions</th></tr></thead>
+                    <tbody>${paged.map((r) => {
+                        const flagged = modMap['course:' + r.title] === 'flagged';
+                        const removed = hidden.indexOf(r.title) >= 0;
+                        const key = JSON.stringify(r.title).replace(/"/g, '&quot;');
+                        const href = 'details.html?type=course&id=' + encodeURIComponent(r.id || r.title) + '&title=' + encodeURIComponent(r.title);
+                        return `<tr class="${removed ? 'hyt-row-removed' : ''}"><td><a class="hyt-row-link" href="${href}" target="_blank" rel="noopener" title="Opens the public course page in a new tab"><strong>${adminEsc(r.title)}</strong></a>${removed ? ' <span class="status-badge pending" style="font-size:.68rem;">REMOVED</span>' : (flagged ? ' <span class="status-badge pending" style="font-size:.68rem;">FLAGGED</span>' : '')}</td><td>${adminEsc(r.provider || '—')}</td><td>${adminEsc(String(r.track || '—').replace(/-/g, ' '))}</td><td>${adminEsc(r.lang)}</td><td>${adminEsc(r.file)}</td>
+                        <td class="hyt-actions-cell"><div class="hyt-row-actions">
+                            <a class="btn btn-secondary btn-sm hyt-tip" data-tip="Opens the public course page in a new tab" title="Opens the public course page in a new tab" href="${href}" target="_blank" rel="noopener">Open</a>
+                            <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Sends this course to the reports queue for review" title="Sends this course to the reports queue for review" onclick="flagAdminCourse(${key})">${flagged ? 'Unflag' : 'Flag'}</button>
+                            ${removed
+                                ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts the course back in the catalogue" title="Puts the course back in the catalogue" onclick="restoreAdminCourse(${key})">Restore</button>`
+                                : `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Hides the course from the catalogue; Restore brings it back" title="Hides the course from the catalogue; Restore brings it back" onclick="hideAdminCourse(${key})">Remove</button>`}
+                        </div></td></tr>`;
+                    }).join('')}</tbody></table></div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.7rem;font-size:.84rem;">
+                        <span class="text-muted">Showing ${hits.length ? ((_coursePage - 1) * pageSize + 1) : 0}–${Math.min(_coursePage * pageSize, hits.length)} of ${hits.length.toLocaleString()}</span>
+                        <span style="display:flex;gap:.4rem;align-items:center;">
+                            ${hidden.length ? `<button type="button" class="btn btn-secondary btn-sm" onclick="unhideAdminCourses()">Restore ${hidden.length} removed</button>` : ''}
+                            <button type="button" class="btn btn-secondary btn-sm" ${_coursePage <= 1 ? 'disabled' : ''} onclick="setCoursePage(${_coursePage - 1})">Prev</button>
+                            <span>Page ${_coursePage} of ${totalPages}</span>
+                            <button type="button" class="btn btn-secondary btn-sm" ${_coursePage >= totalPages ? 'disabled' : ''} onclick="setCoursePage(${_coursePage + 1})">Next</button>
+                        </span>
+                    </div>`;
+            });
+        }
+
+        function renderAdminNumbers() {
+            const root = document.getElementById('admin-numbers');
+            if (!root) return;
+            // the tiles read data/counts.json, the same file the home band reads, so the two
+            // pages cannot quote different numbers for the same thing
+            const countsP = fetch('../data/counts.json').then(r => r.ok ? r.json() : null).catch(() => null);
+            Promise.all([loadAdminData(), countsP]).then(([d, counts]) => {
+                const byType = d.providers.reduce((acc, p) => { acc[p.type || 'unknown'] = (acc[p.type || 'unknown'] || 0) + 1; return acc; }, {});
+                const countries = new Set(d.providers.map((p) => p.country).filter(Boolean));
+                // four values in the data are regions or disputed areas, not countries
+                const NOT_A_COUNTRY = new Set(['Europe', 'Somaliland', 'Democratic Autonomous Administration of North and East Syria', "Donetsk People's Republic"]);
+                const realCountries = [...countries].filter((c) => !NOT_A_COUNTRY.has(c)).length;
+                const withCountry = d.providers.filter((p) => p.country).length;
+                const withCourses = Object.keys(d.providerCourses).length;
+                const mapped = Object.values(d.providerCourses).reduce((n, ids) => n + (ids ? ids.length : 0), 0);
+                const logos = d.providers.filter((p) => p.logo_url).length;
+                const tracks = new Set(d.catalog.map((c) => c.track).filter(Boolean)).size;
+                const ICONS = {
+                    courses: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+                    providers: '<path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>',
+                    links: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/>',
+                    tags: '<path d="M20.6 13.4 12 22l-9-9V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+                    internships: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>',
+                    countries: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/>',
+                    marks: '<path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/>',
+                    ratio: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>'
+                };
+                const tile = (label, value, note, icon, hue) => `<div class="hyt-num-tile"><div class="hyt-num-icon ${hue || 'is-blue'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[icon] || ICONS.ratio}</svg></div><span class="hyt-num-label">${label}</span><strong class="hyt-num-value">${value}</strong>${note ? `<em>${note}</em>` : ''}</div>`;
+                root.innerHTML = `<div class="hyt-num-grid">
+                    <div class="hyt-num-tile"><div class="hyt-num-icon is-blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><span class="hyt-num-label">Registered accounts</span><strong class="hyt-num-value" id="fig-accounts">—</strong><em>admins, students, employers</em></div>
+                    ${tile('Courses in the catalogue', (counts ? counts.courses : d.catalog.length).toLocaleString(), (counts ? counts.coursesWithLocalisations.toLocaleString() + ' records with the Arabic catalogue (' + counts.localisations.toLocaleString() + ' localisations)' : d.catalog.length.toLocaleString() + ' main · ' + d.arabic.length.toLocaleString() + ' Arabic'), 'courses', 'is-blue')}
+                    ${tile('Providers', d.providers.length.toLocaleString(), (d.providers.filter((x) => String(x.type || '').toLowerCase().indexOf('university') === 0).length).toLocaleString() + ' universities · ' + (d.providers.filter((x) => String(x.type || '').toLowerCase().indexOf('company') === 0).length).toLocaleString() + ' companies · ' + (d.providers.filter((x) => String(x.type || '').toLowerCase().indexOf('individual') === 0).length).toLocaleString() + ' individuals · ' + (mapped / Math.max(1, withCourses)).toFixed(1) + ' courses each', 'providers', 'is-teal')}
+                    ${tile('Providers with courses', (counts ? counts.providersWithCourses : withCourses).toLocaleString(), mapped.toLocaleString() + ' course links mapped', 'links', 'is-indigo')}
+                    ${tile('Course track tags', String(tracks), 'distinct labels in use across the catalogue', 'tags', 'is-slate')}
+                    ${tile('Internships & opportunities', d.opportunities.length.toLocaleString(), 'live in the opportunities catalogue', 'internships', 'is-amber')}
+                    ${tile('Countries with a pin', realCountries.toLocaleString(), 'countries represented across provider records', 'countries', 'is-blue')}
+                    ${tile('Provider marks on file', (counts ? counts.logos : logos).toLocaleString(), 'distinct provider marks on file', 'marks', 'is-teal')}
+                </div>
+                <p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Figures refresh from the current catalogue.</p>`;
+            });
+        }
+
+        function approvalPill(status) {
+            const map = {
+                approved_permanent: ['hyt-appr-pill is-ok', 'Approved permanently'],
+                approved_once: ['hyt-appr-pill is-once', 'Approved once'],
+                revoked: ['hyt-appr-pill is-bad', 'Revoked'],
+                pending: ['hyt-appr-pill is-wait', 'Awaiting review']
+            };
+            const [cls, text] = map[status] || map.pending;
+            return '<span class="' + cls + '">' + text + '</span>';
+        }
+
+        function approvalActions(postId, compact) {
+            const btn = compact ? 'btn btn-secondary btn-sm' : 'btn btn-secondary btn-sm';
+            return '<button type="button" class="' + btn + '" data-appr="approved_permanent" data-post="' + postId + '">Approve permanently</button>'
+                + '<button type="button" class="' + btn + '" data-appr="approved_once" data-post="' + postId + '">Approve once</button>'
+                + '<button type="button" class="btn btn-sm hyt-btn-soft-danger" data-appr="revoked" data-post="' + postId + '">Revoke</button>';
+        }
+
+        function renderAdminApprovals() {
+            const A = window.HYT_APPROVALS;
+            const queue = document.getElementById('admin-approvals-queue');
+            const logBox = document.getElementById('admin-approvals-log');
+            if (!A || !queue) return;
+            const c = A.counts();
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+            set('appr-kpi-pending', c.pending || 0);
+            set('appr-kpi-perm', c.approved_permanent || 0);
+            set('appr-kpi-once', c.approved_once || 0);
+            set('appr-kpi-revoked', c.revoked || 0);
+            const badge = document.getElementById('pending-employers-count');
+            if (badge) badge.textContent = String(c.pending || 0);
+
+            const waiting = A.pending();
+            if (!waiting.length) {
+                queue.innerHTML = `
+                    <div class="hyt-empty">
+                        <div class="hyt-empty-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+                        <div>
+                            <h3>Nothing is waiting for a decision</h3>
+                            <p>A post lands here the moment an employer or a provider seat publishes one from its workspace. Each row carries who posted it, which seat it came from, what the post is and when it arrived, so you can decide without opening anything else.</p>
+                        </div>
+                        <div class="hyt-empty-steps">
+                            <div class="hyt-empty-step"><b>Approve permanently</b><span>The post stays live and does not come back for review.</span></div>
+                            <div class="hyt-empty-step"><b>Approve once</b><span>This one posting goes live, and the next one is reviewed again.</span></div>
+                            <div class="hyt-empty-step"><b>Revoke</b><span>The post is taken back and stops appearing as live.</span></div>
+                        </div>
+                        <div class="hyt-empty-actions">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('users')">Accounts</button>
+                            <a class="btn btn-secondary btn-sm" href="jobs.html">See the public jobs board</a>
+                        </div>
+                    </div>`;
+            } else {
+                queue.innerHTML = waiting.map((p) => {
+                    const demo = p.demo === true;
+                    return `
+                    <div class="hyt-appr-row" data-post="${p.id}">
+                        <div class="hyt-appr-main">
+                            <div class="hyt-appr-title"><a class="hyt-row-link" href="${p.url || ('details.html?type=internship&id=' + encodeURIComponent(p.id))}" target="_blank" rel="noopener" title="Opens the posting in a new tab">${p.title || 'Untitled post'}</a> ${approvalPill('pending')}
+                                </div>
+                            <div class="hyt-appr-meta">Posted by <strong>${p.org || (p.org || 'Partner Organization')}</strong> · ${p.seat || 'Provider seat'} · ${(p.kind || 'internship')} · ${p.faculty || 'All faculties'}</div>
+                            <div class="hyt-appr-meta">${[A.stateOf(p).at ? 'Arrived ' + A.when(A.stateOf(p).at) : '', p.location || 'Location not set', (function (v) { if (!v) return 'deadline not set'; const dd = new Date(v); return 'deadline ' + (isNaN(dd.getTime()) ? v : dd.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })); })(p.deadline)].filter(Boolean).join(' · ')}</div>
+                        </div>
+                        <div class="hyt-appr-actions">${approvalActions(p.id)}</div>
+                    </div>`;
+                }).join('');
+            }
+
+            const decided = A.decided();
+            const log = A.readLog();
+            if (!decided.length && !log.length) {
+                logBox.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">No decisions yet. Every approval or revocation you make is recorded here.</p>';
+            } else {
+                logBox.innerHTML = decided.map((p) => {
+                    const st = A.stateOf(p);
+                    return `
+                    <div class="hyt-appr-row is-decided">
+                        <div class="hyt-appr-main">
+                            <div class="hyt-appr-title">${p.title || 'Untitled post'} ${approvalPill(st.status)}</div>
+                            <div class="hyt-appr-meta">${p.org || (p.org || 'Partner Organization')} · ${p.seat || 'Provider seat'} · decided ${A.when(st.at)} by ${st.by || 'Admin'}</div>
+                        </div>
+                        <div class="hyt-appr-actions">${approvalActions(p.id, true)}</div>
+                    </div>`;
+                }).join('');
+            }
+            queue.querySelectorAll('[data-appr]').forEach((b) => b.addEventListener('click', onApprovalClick));
+            logBox.querySelectorAll('[data-appr]').forEach((b) => b.addEventListener('click', onApprovalClick));
+        }
+
+        function onApprovalClick(e) {
+            const btn = e.currentTarget;
+            const postId = btn.getAttribute('data-post');
+            const action = btn.getAttribute('data-appr');
+            const finish = (who) => {
+                const done = window.HYT_APPROVALS && window.HYT_APPROVALS.decide(postId, action, who || 'Admin');
+                if (!done) return;
+                renderAdminApprovals();
+            };
+            if (window.HYT_API && window.HYT_API.me) {
+                window.HYT_API.me().then((me) => finish((me && me.name) || 'Admin')).catch(() => finish('Admin'));
+            } else {
+                finish('Admin');
+            }
+        }
+
         function renderAdminReports() {
             const root = document.getElementById('admin-reports-list');
             if (!root) return;
             const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
             if (reports.length === 0) {
-                root.innerHTML = '<div class="text-muted" style="padding:1rem;">No reported courses yet.</div>';
+                root.innerHTML = `
+                    <div class="hyt-empty">
+                        <div class="hyt-empty-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
+                        <div>
+                            <h3>No course reports are open</h3>
+                            <p>Nothing is waiting on you. A report arrives here when a student flags a course from its details page, and each row carries the reporter, the reason and the course link so you can act on it in place.</p>
+                        </div>
+                        <div class="hyt-empty-steps">
+                            <div class="hyt-empty-step"><b>1 · Verify link</b><span>Open the course URL and confirm it still resolves to the provider's own page.</span></div>
+                            <div class="hyt-empty-step"><b>2 · Resolve</b><span>Close the report when the listing is correct and the issue was a misread.</span></div>
+                            <div class="hyt-empty-step"><b>3 · Remove</b><span>Pull the course out of the catalog when the link is dead or the page changed hands.</span></div>
+                        </div>
+                        <div class="hyt-empty-actions">
+                            <a class="btn btn-secondary btn-sm" href="courses.html">Open the catalog</a>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('catalog')">Catalog &amp; providers</button>
+                        </div>
+                    </div>`;
                 return;
             }
             root.innerHTML = reports.map(r => `
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;padding:0.9rem;border:1px solid var(--color-border);border-radius:12px;">
                     <div>
                         <div style="font-weight:700;">${r.courseTitle} <span class="tag-pill" style="font-size:0.72rem;">${r.reason}</span></div>
-                        <small class="text-muted">Reported by ${r.userName} (${r.userEmail}) · Status: <strong>${r.status || 'open'}</strong></small>
-                        <div style="font-size:0.85rem;margin-top:0.35rem;">${r.message}</div>
+                        <small class="text-muted">Reported by ${r.reporter || r.userName || 'Anonymous'} (${r.reporterEmail || r.userEmail || '—'}) · Status: <strong>${r.status || 'open'}</strong></small>
+                        <div style="font-size:0.85rem;margin-top:0.35rem;">${r.detail || r.message || ''}</div>
                     </div>
                     <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
                         <button type="button" class="btn btn-secondary btn-sm" onclick="verifyReportedLink('${r.id}', '${r.courseUrl || ''}')">Verify Link</button>
@@ -1073,7 +1842,7 @@
             const r = reports.find(x => x.id === repId);
             if (r) r.status = status;
             localStorage.setItem('hyt_course_reports_v1', JSON.stringify(reports));
-            fetch(`http://localhost:3000/api/v1/reports/${encodeURIComponent(repId)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) }).catch(() => {});
+            fetch(`${window.HYT_API_BASE || '/api/v1'}/reports/${encodeURIComponent(repId)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) }).catch(() => {});
             renderAdminReports();
         }
 
@@ -1086,27 +1855,12 @@
 
         function renderAdminSupportChats() {
             const root = document.getElementById('admin-support-chats-list');
-            if (!root) return;
-            const chats = JSON.parse(localStorage.getItem('hyt_support_chats_v1') || '[]');
-            if (chats.length === 0) {
-                root.innerHTML = '<div class="text-muted" style="padding:1rem;">No support chat threads yet.</div>';
-                return;
-            }
-            root.innerHTML = chats.map(c => `
-                <div style="padding:1rem;border:1px solid var(--color-border);border-radius:12px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
-                        <strong>${c.userName} (${c.userEmail})</strong>
-                        <span class="tag-pill">${c.courseTitle || 'Support'} · ${c.reason || 'Issue'}</span>
-                    </div>
-                    <div style="display:flex;flex-direction:column;gap:0.4rem;margin-bottom:0.75rem;">
-                        ${(c.messages || []).map(m => `<div style="padding:0.45rem 0.65rem;border-radius:8px;background:var(--color-background);font-size:0.85rem;"><strong>${m.sender === 'admin' ? 'Admin' : m.senderName}:</strong> ${m.text}</div>`).join('')}
-                    </div>
-                    <form onsubmit="sendAdminChatReply(event, '${c.id}')" style="display:flex;gap:0.5rem;">
-                        <input id="admin-reply-${c.id}" type="text" class="form-control" placeholder="Reply to ${c.userName}..." required style="flex:1;">
-                        <button type="submit" class="btn btn-primary btn-sm">Send Reply</button>
-                    </form>
-                </div>
-            `).join('');
+            if (!root || !window.HYT_MESSAGES) return;
+            root.__hytRerender = renderAdminSupportChats;
+            window.HYT_MESSAGES.mount(root, { viewer: 'admin', name: 'HuntYourTrack Admin' });
+            const pending = window.HYT_MESSAGES.unreadForAdmin();
+            const badge = document.getElementById('admin-unread-messages-count');
+            if (badge) badge.textContent = String(pending);
         }
 
         function sendAdminChatReply(e, chatId) {
@@ -1114,15 +1868,32 @@
             const input = document.getElementById(`admin-reply-${chatId}`);
             const text = (input?.value || '').trim();
             if (!text) return;
-            const chats = JSON.parse(localStorage.getItem('hyt_support_chats_v1') || '[]');
-            const thread = chats.find(x => x.id === chatId);
-            if (thread) {
-                thread.messages.push({ sender: 'admin', senderName: 'Admin', text, at: new Date().toISOString() });
-                localStorage.setItem('hyt_support_chats_v1', JSON.stringify(chats));
-                fetch('http://localhost:3000/api/v1/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ threadId: chatId, sender: 'admin', senderName: 'Admin', text }) }).catch(() => {});
+            /* the reply goes through the same thread store the panel renders from */
+            if (window.HYT_MESSAGES && window.HYT_MESSAGES.reply) {
+                window.HYT_MESSAGES.reply(chatId, { from: 'admin', name: 'HuntYourTrack Admin', text });
             }
+            fetch('/api/v1/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ threadId: chatId, sender: 'admin', senderName: 'HuntYourTrack Admin', text }) }).catch(() => {});
             renderAdminSupportChats();
         }
     </script>
+    <script src="../js/demo-seed.js"></script>
+    <script>
+    function saveDockLabelPref(on) {
+        try { localStorage.setItem('hyt_dock_labels', on ? '1' : '0'); } catch (e) {}
+        document.body.classList.toggle('hyt-dock-labels-off', !on);
+    }
+    (function () {
+        try {
+            var v = localStorage.getItem('hyt_dock_labels');
+            var on = v === null ? true : v === '1';
+            document.body.classList.toggle('hyt-dock-labels-off', !on);
+            var t = document.getElementById('dock-labels-toggle');
+            if (t) t.checked = on;
+        } catch (e) {}
+    })();
+    </script>
+  <script src="../js/admin-stats-live.js"></script>
+  <script src="../js/admin-health.js"></script>
+    <script src="../js/mobile-nav.js"></script>
 </body>
 </html>

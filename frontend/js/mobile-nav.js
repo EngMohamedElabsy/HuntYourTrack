@@ -1,0 +1,119 @@
+/* HuntYourTrack · mobile header control
+   Home ships its own hamburger and drawer. Every other page lost its nav below 768px and
+   showed only the logo, which reads as a dead strip. This adds the same control, built from
+   the six site pages, wherever the page does not already have one. */
+(function () {
+  'use strict';
+  if (document.querySelector('.mobile-menu-btn')) return;
+
+  var inPages = /\/pages\//.test(location.pathname);
+  var base = inPages ? '../' : '';
+  var here = location.pathname.split('/').pop() || 'index.html';
+
+  var links = [
+    ['index.html', 'Home'],
+    ['pages/courses.html', 'Courses'],
+    ['pages/internships.html', 'Internships'],
+    ['pages/jobs.html', 'Jobs'],
+    ['pages/roadmap.html', 'Roadmap'],
+    ['pages/providers.html', 'Providers']
+  ];
+
+  function build() {
+    var nav = document.getElementById('main-nav');
+    if (!nav) return;
+    var container = nav.querySelector('.nav-container') || nav;
+
+
+    var btn = document.createElement('button');
+    btn.className = 'mobile-menu-btn';
+    btn.id = 'hyt-mobile-toggle';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Open navigation');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>';
+    container.appendChild(btn);
+
+    var drawer = document.createElement('div');
+    drawer.className = 'mobile-drawer';
+    drawer.id = 'hyt-mobile-drawer';
+    drawer.innerHTML = links.map(function (l) {
+      var target = l[0].indexOf('pages/') === 0 ? base + l[0].slice(6) : base + l[0];
+      var current = (l[0].indexOf('pages/') === 0 ? l[0].slice(6) : l[0]) === here;
+      return '<a class="nav-link' + (current ? ' active' : '') + '" href="' + target + '"' + (current ? ' aria-current="page"' : '') + '>' + l[1] + '</a>';
+    }).join('') +
+      '<div style="display:flex;gap:.5rem;margin:1rem 0;">' +
+      '<button type="button" class="btn btn-secondary" id="hyt-mobile-theme" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;">Appearance</button></div>' +
+      '<div class="nav-cta-group" style="display:flex;flex-direction:column;gap:.5rem;">' +
+      '<a class="btn btn-primary" style="width:100%;" href="' + base + 'pages/auth.html">Sign In</a></div>';
+    nav.appendChild(drawer);
+
+    function close() { drawer.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = drawer.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    drawer.addEventListener('click', function (e) { if (e.target.closest('a')) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    document.addEventListener('click', function (e) {
+      if (!drawer.classList.contains('open')) return;
+      if (e.target.closest('#hyt-mobile-drawer') || e.target.closest('#hyt-mobile-toggle')) return;
+      close();
+    });
+    var theme = drawer.querySelector('#hyt-mobile-theme');
+    if (theme) theme.addEventListener('click', function () {
+      if (window.hytI18n && window.hytI18n.toggleTheme) window.hytI18n.toggleTheme();
+      else if (typeof window.toggleAppTheme === 'function') window.toggleAppTheme();
+      else {
+        var root = document.documentElement;
+        root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      }
+    });
+  }
+
+
+  /* The phone bar carries the destinations a visitor actually wants, in the order they
+     want them, and the workspace last because it is theirs, not a hub. Pages that ship
+     their own bar keep it; the workspace pages keep their own dock instead. */
+  function buildBottomBar() {
+    if (document.querySelector('.mobile-bottom-nav')) return;
+    if (document.querySelector('#hyt-side-dock')) return;
+    var items = [
+      ['index.html', 'Home', '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],
+      ['pages/courses.html', 'Courses', '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'],
+      ['pages/internships.html', 'Internships', '<path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>'],
+      ['pages/jobs.html', 'Jobs', '<rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/>'],
+      ['pages/student.html', 'My space', '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>']
+    ];
+    var nav = document.createElement('nav');
+    nav.className = 'mobile-bottom-nav';
+    nav.setAttribute('aria-label', 'Mobile App Navigation');
+    nav.innerHTML = items.map(function (it) {
+      var target = it[0].indexOf('pages/') === 0 ? base + it[0].slice(6) : base + it[0];
+      var file = it[0].indexOf('pages/') === 0 ? it[0].slice(6) : it[0];
+      var cur = file === here;
+      return '<a href="' + target + '" class="mobile-bottom-link' + (cur ? ' active' : '') + '"' +
+        (cur ? ' aria-current="page"' : '') + '>' +
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + it[2] + '</svg>' +
+        '<span>' + it[1] + '</span></a>';
+    }).join('');
+    document.body.appendChild(nav);
+  }
+
+
+  /* The bar is measured, never assumed: the page reserves exactly its height. */
+  function reserveBarSpace() {
+    var nav = document.querySelector('.mobile-bottom-nav');
+    if (!nav) return;
+    var h = Math.round(nav.getBoundingClientRect().height);
+    if (h) document.documentElement.style.setProperty('--hyt-bar-space', h + 'px');
+  }
+
+  function boot() { build(); buildBottomBar(); reserveBarSpace(); setTimeout(reserveBarSpace, 400); setTimeout(reserveBarSpace, 1200); }
+  window.addEventListener('resize', reserveBarSpace);
+  window.addEventListener('orientationchange', reserveBarSpace);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot() });
+  else { boot(); }
+})();

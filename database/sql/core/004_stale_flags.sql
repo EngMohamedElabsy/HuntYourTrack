@@ -1,0 +1,7 @@
+-- 004: stale flags.
+--
+-- Reconciliation marks rows that vanished from the harvest as stale instead of
+-- deleting them. The columns this migration used to add (stale, stale_since and
+-- their indexes on courses, internships and jobs) are part of 001_schema.sql, so
+-- the migration is a no-op kept for the record: a fresh database gets the columns
+-- from 001, and a database that already applied this file keeps its history.

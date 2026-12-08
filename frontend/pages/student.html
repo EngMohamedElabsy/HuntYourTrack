@@ -4,15 +4,27 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Student Workspace — HuntYourTrack</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <script src="../js/api.js"></script>
+  <link rel="stylesheet" href="../css/fonts.css">
+  <script src="../js/api-config.js"></script>
+  <script src="../js/api-data.js"></script>
+    <script src="../js/api.js"></script>
   <script src="../js/guard.js" data-allowed-roles="student"></script>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/screens.css" />
   <link rel="stylesheet" href="../css/workspace-dock.css" />
+  <link rel="stylesheet" href="../css/for-you.css" />
   <style>
+    .hyt-student-empty {
+      margin: 0 0 1.15rem;
+      padding: 1.1rem 1.25rem;
+      border-radius: 14px;
+      border: 1px solid var(--color-border);
+      background: var(--color-card-solid, var(--color-card));
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--color-muted-foreground);
+    }
+
     .hyt-kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -170,17 +182,28 @@
 </head>
 <body class="hyt-ws-body">
   <main class="hyt-workspace-main" id="student-workspace-main">
+    <!-- For you: the profile, then the three tabs that only show what fits it (js/for-you.js) -->
+    <section class="hyt-ws-section" data-ws-section="for-you" id="hyt-for-you-section"></section>
+
     <!-- Section 1: Overview -->
     <section class="hyt-ws-section active" data-ws-section="overview">
       <div class="hyt-section-head">
         <div>
           <h1 id="student-welcome-heading">Welcome back</h1>
-          <p class="text-muted" id="student-welcome-sub">Your personalized academic track, saved opportunities, and curated courses.</p>
+          
         </div>
-        <a href="courses.html" class="btn btn-primary" id="browse-all-courses-btn">Browse All Courses →</a>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" id="overview-cv-btn">Upload your CV</button>
+          <a href="courses.html" class="btn btn-primary" id="browse-all-courses-btn">Browse All Courses →</a>
+        </div>
       </div>
 
-      <div class="hyt-kpi-grid">
+      <p class="hyt-student-empty" id="hyt-student-empty" hidden>
+        Nothing saved yet. Open a course that matches your track and save it, and your saved items,
+        applications and CV score will appear here.
+      </p>
+
+      <div class="hyt-kpi-grid" id="hyt-kpi-grid">
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge blue" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
@@ -206,8 +229,8 @@
           <div class="hyt-kpi-icon-badge amber" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
           </div>
-          <div class="hyt-kpi-value" id="kpi-ats-score">78%</div>
-          <div class="hyt-kpi-label">ATS Readiness</div>
+          <div class="hyt-kpi-value" id="kpi-ats-score">&mdash;</div>
+          <div class="hyt-kpi-label">ATS readiness, from the CV check</div>
         </div>
       </div>
 
@@ -272,8 +295,9 @@
       <div class="hyt-section-head">
         <div>
           <h1>CV, ATS Scoring & Certificates</h1>
-          <p class="text-muted">Optional resume keyword analysis and course completion verification.</p>
+          <p class="text-muted">Read a CV against the live catalogue, then verify course completion.</p>
         </div>
+
       </div>
       <div class="hyt-two-col">
         <div class="hyt-panel-card" id="cv-upload-card">
@@ -281,14 +305,23 @@
             <h2 style="font-size:1.1rem;">Optional CV / Resume Parser</h2>
             <button type="button" class="btn btn-outline btn-sm" id="skip-cv-card-btn">Skip for now</button>
           </div>
-          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.85rem;">Upload a PDF, DOCX, or TXT resume to extract ATS keywords locally.</p>
+          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.85rem;">Upload a PDF, DOCX, or TXT resume and check it here: the card reads the file, scores it against the catalogue and shows what it found.</p>
           <div class="hyt-field" style="margin-bottom:0.9rem;">
-            <label for="cv-file-input">Resume File (Optional)</label>
+            <label for="cv-file-input">Resume File</label>
             <input type="file" id="cv-file-input" accept=".pdf,.doc,.docx,.txt" />
           </div>
+          <div id="cv-chosen-row" style="display:none;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:.9rem;">
+            <span id="cv-chosen-name" class="text-muted" style="font-size:.88rem;"></span>
+            <button type="button" class="btn btn-primary btn-sm" id="cv-check-btn">Check this CV</button>
+          </div>
           <div id="ats-result-box" style="padding:0.9rem;border-radius:12px;background:var(--color-background);border:1px solid var(--color-border);">
-            <div style="font-weight:700;margin-bottom:0.4rem;">Detected ATS Keywords (<span id="ats-score-label">78%</span>)</div>
-            <div id="ats-keywords-list"></div>
+            <div id="cv-ats-head" style="display:none;margin-bottom:.6rem;">
+              <div id="cv-ats-score-big" style="font-size:2rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;"></div>
+              <div id="cv-ats-basis" style="font-size:.78rem;opacity:.75;margin-top:.25rem;"></div>
+            </div>
+            <div style="font-weight:700;margin-bottom:0.2rem;">Skills found</div>
+            <div id="ats-score-label" class="text-muted" style="font-size:0.8rem;margin-bottom:0.4rem;">Nothing has been checked yet</div>
+            <div id="ats-keywords-list" class="text-muted" style="font-size:0.85rem;">Nothing has been analysed on this device yet. The CV check reads the document, scores it against the catalogue and shows the matches.</div>
           </div>
         </div>
 
@@ -346,7 +379,7 @@
     <section class="hyt-ws-section" data-ws-section="settings">
       <div class="hyt-section-head">
         <div>
-          <h1>Profile & Account Settings</h1>
+          <h2>Profile &amp; Account Settings</h2>
           <p class="text-muted">Changes persist across sign-out and sign-in sessions.</p>
         </div>
       </div>
@@ -442,16 +475,28 @@
           </label>
         </div>
       </div>
-    </section>
+                <div class="hyt-panel-card" style="margin-top:1rem;">
+                <h3 style="margin:0 0 .6rem;font-size:1.02rem;">Rail labels</h3>
+                <label style="display:flex;align-items:center;gap:.6rem;font-size:.9rem;cursor:pointer;">
+                    <input type="checkbox" class="dock-labels-toggle" onchange="(function(on){try{localStorage.setItem('hyt_dock_labels',on?'1':'0')}catch(e){};document.body.classList.toggle('hyt-dock-labels-off',!on)})(this.checked)" checked />
+                    <span>Show the name of a rail icon on hover</span>
+                </label>
+                <p class="text-muted" style="margin:.5rem 0 0;font-size:.82rem;">On by default. Applies to every workspace rail on this device.</p>
+            </div>
+</section>
   </main>
 
-  <script src="../js/i18n.js"></script>
+  <script src="../js/logo-form.js"></script>
+    <script src="../js/i18n.js"></script>
   <script src="../js/ocean-background.js"></script>
   <script src="../js/catalog-store.js"></script>
   <script src="../js/opportunities.js"></script>
   <script src="../js/workspace-dock.js"></script>
   <script src="../js/shared-shell.js"></script>
+  <script src="../js/messages.js"></script>
   <script src="../js/components.js"></script>
+  <script src="../js/cv-text.js"></script>
+  <script src="../js/for-you.js"></script>
   <script>
     (function () {
       const ROADMAPS = {
@@ -487,7 +532,12 @@
       function renderAtsKeywords(skills) {
         const listEl = document.getElementById('ats-keywords-list');
         if (!listEl) return;
-        const list = (skills && skills.length) ? skills : ['Python', 'SQL', 'Problem Solving', 'Git', 'REST APIs'];
+        const list = Array.isArray(skills) ? skills.filter(Boolean) : [];
+        // nothing read means nothing shown: no sample keywords stand in for a document
+        if (!list.length) {
+          listEl.textContent = 'Nothing has been read yet. Choose a file above, then press "Check this CV".';
+          return;
+        }
         listEl.innerHTML = list.map((s) => `<span class="hyt-skill-pill">${s}</span>`).join('');
       }
 
@@ -511,7 +561,7 @@
         if (!listEl) return;
         const follows = window.HYT_FOLLOWS ? window.HYT_FOLLOWS.getAll() : [];
         if (!follows.length) {
-          listEl.innerHTML = '<span class="text-muted">You are not following any providers or employers yet. Click <strong>+ Follow</strong> on any course or internship card to receive instant updates here.</span>';
+          listEl.innerHTML = '<span class="text-muted">You are not following anyone yet. Press <strong>Follow</strong> on a provider and their new courses and postings show up here.</span>';
           return;
         }
         listEl.innerHTML = follows.slice(0, 5).map((f) => `
@@ -558,11 +608,20 @@
       function renderRecommended() {
         const grid = document.getElementById('student-recommended-grid');
         if (!grid || !window.HYT_CATALOG || !window.HYT_CARDS) return;
-        const courses = (window.HYT_CATALOG.getAllCourses() || []).slice(0, 4);
+        // the catalogue carries the same course twice under different ids, which put the same
+        // CS50 card on the dashboard twice in a row
+        const seenTitles = new Set();
+        const courses = [];
+        (window.HYT_CATALOG.getAllCourses() || []).forEach((c) => {
+          const k = String(c.title || '').trim().toLowerCase();
+          if (!k || seenTitles.has(k) || courses.length >= 4) return;
+          seenTitles.add(k);
+          courses.push(c);
+        });
         const opps = (window.HYT_CATALOG.getAllOpportunities() || []).slice(0, 2);
         const cards = [
-          ...courses.map((c) => window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true })),
-          ...opps.map((o) => window.HYT_CARDS.renderUnifiedCard(o, 'opportunity', { inPages: true }))
+          ...courses.map((c) => window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true, coverOnly: true })),
+          ...opps.map((o) => window.HYT_CARDS.renderUnifiedCard(o, 'opportunity', { inPages: true, coverOnly: true }))
         ];
         grid.innerHTML = cards.join('') || '<p class="text-muted">Catalog is loading...</p>';
         if (window.HYT_CARDS.startLiveTimers) window.HYT_CARDS.startLiveTimers();
@@ -590,7 +649,7 @@
         ].filter(Boolean);
 
         if (savedGrid) {
-          savedGrid.innerHTML = matched.join('') || '<p class="text-muted">No saved courses or internships yet. Click the star icon on any card to save it here.</p>';
+          savedGrid.innerHTML = matched.join('') || '<p class="text-muted">Nothing saved yet. Press the bookmark on any course or internship and it lands here.</p>';
         }
 
         let apps = [];
@@ -598,13 +657,51 @@
         if (appsEl) {
           appsEl.innerHTML = apps.length
             ? apps.map((a) => `<div class="hyt-milestone-item"><div><strong>${a.title || 'Opportunity'}</strong><div class="text-muted" style="font-size:0.84rem;">${a.company || 'Partner'} · Status: ${a.status || 'Submitted'}</div></div></div>`).join('')
-            : '<p class="text-muted">No internship applications submitted yet.</p>';
+            : '<p class="text-muted">No applications yet. Apply to an internship and it shows up here with its deadline.</p>';
         }
 
         const savedCountEl = document.getElementById('kpi-saved-count');
         const appCountEl = document.getElementById('kpi-applied-count');
         if (savedCountEl) savedCountEl.textContent = String(favCourses.length + favOpps.length);
         if (appCountEl) appCountEl.textContent = String(apps.length);
+
+        // Four cards reading 0, 0, 0, — tell a new student nothing except that the page is empty.
+        // One sentence that says what to do first is worth more than four zeros.
+        (function emptyState() {
+          const grid = document.getElementById('hyt-kpi-grid');
+          const note = document.getElementById('hyt-student-empty');
+          if (!grid || !note) return;
+          const nums = ['kpi-saved-count', 'kpi-applied-count', 'kpi-verified-count']
+            .map((id) => document.getElementById(id))
+            .map((el) => (el ? parseInt(el.textContent.replace(/[^0-9]/g, ''), 10) || 0 : 0));
+          const ats = document.getElementById('kpi-ats-score');
+          const atsEmpty = !ats || /^(\s*—\s*|\s*-\s*)?$/.test(ats.textContent);
+          const empty = nums.every((n) => n === 0) && atsEmpty;
+          // display, not the hidden attribute: .hyt-kpi-grid sets display:grid, which beats
+          // the user agent's [hidden] rule and would leave four zero cards on screen
+          grid.style.display = empty ? 'none' : '';
+          note.hidden = !empty;
+        })();
+      }
+
+      function setFacultySelect(id, value) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const raw = String(value || '').trim();
+        const low = raw.toLowerCase();
+        const alias = {
+          'computers-ai': 'computers',
+          'computers & ai': 'computers',
+          'computers and ai': 'computers',
+          'ai': 'computers',
+          'business': 'commerce',
+          'administration': 'commerce'
+        };
+        const want = alias[low] || low;
+        const match = Array.from(el.options).find(
+          (o) => o.value.toLowerCase() === want || o.textContent.trim().toLowerCase() === low
+        );
+        el.value = match ? match.value : 'computers';
       }
 
       function syncSettingsForm(user) {
@@ -612,10 +709,10 @@
         document.getElementById('student-welcome-heading').textContent = `Welcome back, ${user.name || 'Student'}`;
         document.getElementById('settings-name').value = user.name || '';
         document.getElementById('settings-email').value = user.email || '';
-        document.getElementById('settings-faculty').value = user.faculty || 'computers';
+        setFacultySelect('settings-faculty', user.faculty);
         document.getElementById('settings-department').value = user.department || '';
         document.getElementById('settings-bio').value = user.bio || '';
-        document.getElementById('student-faculty-select').value = user.faculty || 'computers';
+        setFacultySelect('student-faculty-select', user.faculty);
         document.getElementById('student-dept-input').value = user.department || '';
         pendingAvatarUrl = user.avatarUrl || '';
 
@@ -670,9 +767,10 @@
           defaultSection: 'overview',
           items: [
             { id: 'overview', label: 'Overview', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>' },
+            { id: 'for-you', label: 'For you', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg>' },
             { id: 'roadmap', label: 'My Roadmap', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>' },
-            { id: 'cv', label: 'CV & Certificates', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>' },
-            { id: 'saved', label: 'Saved & Applications', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' },
+            { id: 'cv', label: 'CV & ATS', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>' },
+            { id: 'saved', label: 'Saved', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>' },
             { id: 'support', label: 'Support Chat', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' },
             { id: 'settings', label: 'Profile Settings', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>' }
           ],
@@ -721,12 +819,124 @@
           renderRoadmap(e.target.value);
         });
 
+        // The card carries the whole flow: choose a file, then check it in place. Scoring is
+        // done by the matching service and nothing here invents a number; when no service
+        // answers, the card says so instead of printing a score.
+        var cvChosen = null;
+        function cvApiBase() {
+          var b = window.HYT_API_BASE;
+          if (b === undefined || b === null || b === '') b = '/api/v1';
+          return String(b).replace(/\/+$/, '');
+        }
+        function setOverviewCvState() {
+          var btn = document.getElementById('overview-cv-btn');
+          if (!btn) return;
+          var stored = null;
+          try { stored = localStorage.getItem('hyt_cv_file_name'); } catch (e) {}
+          btn.textContent = stored ? 'Check my CV' : 'Upload your CV';
+          btn.onclick = function () {
+            if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.select) window.HYT_WORKSPACE.select('cv');
+            var card = document.getElementById('cv-upload-card');
+            if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (stored) {
+              var input = document.getElementById('cv-file-input');
+              if (input) input.focus();
+            }
+          };
+        }
+        setOverviewCvState();
+
+        async function checkChosenCv(file) {
+          var label = document.getElementById('ats-score-label');
+          var list = document.getElementById('ats-keywords-list');
+          if (label) label.textContent = '(reading\u2026)';
+          if (list) list.textContent = 'Reading the text out of ' + file.name + '\u2026';
+          var reader = window.hytCvText;
+          if (!reader) {
+            if (label) label.textContent = '(not read)';
+            if (list) list.textContent = 'This page did not load its CV reader, so ' + file.name + ' was not read.';
+            return;
+          }
+          // the text is read here, on this machine, and only the text is sent
+          var read = await reader.fromFile(file);
+          if (!read.text) {
+            if (label) label.textContent = '(not read)';
+            if (list) list.textContent = read.reason === 'type'
+              ? file.name + ' is a .' + (read.kind || '') + ' file. The check reads PDF, DOCX and TXT, so export the CV to one of those and try again.'
+              : file.name + ' was read but carried no text, which is what a scan or a photo of a CV looks like. Export a text-based PDF (or a DOCX) and try again.';
+            return;
+          }
+          if (list) list.textContent = 'Scoring ' + read.text.length.toLocaleString() + ' characters against the catalogue\u2026';
+          try {
+            var data = await reader.score(read.text);
+            var skills = data.skills || data.keywords || (data.cv && data.cv.skills) || [];
+            var matches = data.matches || data.postings || data.topMatches || [];
+            var ats = data.atsScore !== undefined && data.atsScore !== null ? data.atsScore
+              : (data.score !== undefined && data.score !== null ? data.score
+              : (data.cv && data.cv.atsScore !== undefined ? data.cv.atsScore : null));
+            if (label) label.textContent = ats !== null
+              ? 'Checked against the catalogue'
+              : 'Read, but not scored';
+            if (list) {
+              list.innerHTML = '';
+              if (skills.length) {
+                var pills = document.createElement('div');
+                pills.style.cssText = 'display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.5rem;';
+                skills.slice(0, 24).forEach(function (sk) {
+                  var pill = document.createElement('span');
+                  pill.className = 'hyt-tag-pill';
+                  pill.textContent = typeof sk === 'string' ? sk : (sk.name || sk.skill || '');
+                  pills.appendChild(pill);
+                });
+                list.appendChild(pills);
+              }
+              var line = document.createElement('div');
+              line.style.fontSize = '0.85rem';
+              line.textContent = skills.length
+                ? skills.length + ' skills found' + (matches.length ? ', ' + matches.length + ' postings scored against them.' : '.')
+                : 'The CV was read (' + read.text.length.toLocaleString() + ' characters) and the service recognised none of the skills it looks for.';
+              list.appendChild(line);
+              // the headline figure goes at the top of the card with the sentence that says what
+              // it is the average of, so the number is never bare
+              var head = document.getElementById('cv-ats-head');
+              var big = document.getElementById('cv-ats-score-big');
+              var basisEl = document.getElementById('cv-ats-basis');
+              if (head) head.style.display = 'block';
+              if (big) big.textContent = ats !== null
+                ? String(ats) + (data.atsScoreMax ? ' / ' + data.atsScoreMax : '')
+                : '';
+              if (basisEl) basisEl.textContent = data.atsScoreBasis || (ats === null
+                ? 'No headline figure: the service returned no average for these postings.'
+                : 'Average fit of the postings shown beside it.');
+            }
+            var kpi = document.getElementById('kpi-ats-score');
+            if (kpi && ats !== null) kpi.textContent = String(ats);
+          } catch (err) {
+            if (label) label.textContent = '(not scored)';
+            if (list) list.textContent = err && err.kind === 'status'
+              ? file.name + ' was read (' + read.text.length.toLocaleString() + ' characters), but the service answered ' + err.status + ', so nothing was scored.'
+              : file.name + ' was read (' + read.text.length.toLocaleString() + ' characters), but the scoring service did not answer, so nothing was scored. The file stayed on your device.';
+          }
+        }
+
         document.getElementById('cv-file-input').addEventListener('change', (e) => {
           const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          document.getElementById('ats-score-label').textContent = '88%';
-          document.getElementById('kpi-ats-score').textContent = '88%';
-          renderAtsKeywords(['Python', 'React', 'SQL', 'Docker', 'Git', 'Machine Learning']);
+          const row = document.getElementById('cv-chosen-row');
+          const name = document.getElementById('cv-chosen-name');
+          if (!file) { if (row) row.style.display = 'none'; cvChosen = null; return; }
+          cvChosen = file;
+          if (row) row.style.display = 'flex';
+          if (name) name.textContent = file.name + ' · ' + Math.max(1, Math.round(file.size / 1024)) + ' KB';
+          document.getElementById('ats-score-label').textContent = '(not checked yet)';
+          const list = document.getElementById('ats-keywords-list');
+          if (list) list.textContent = 'Reading this file and scoring it against the catalogue…';
+          try { localStorage.setItem('hyt_cv_file_name', file.name); } catch (err) {}
+          setOverviewCvState();
+          // choosing the file is the request: read and score it now, no second press
+          checkChosenCv(file);
+        });
+        document.getElementById('cv-check-btn').addEventListener('click', () => {
+          if (cvChosen) checkChosenCv(cvChosen);
         });
 
         document.getElementById('submit-verify-btn').addEventListener('click', submitCourseVerification);
@@ -764,45 +974,48 @@
       function renderStudentSupportChats() {
         const box = document.getElementById('student-support-chats');
         if (!box) return;
-        const email = (currentUser && currentUser.email || '').toLowerCase();
-        const chats = JSON.parse(localStorage.getItem('hyt_support_chats_v1') || '[]')
-          .filter(c => !email || String(c.userEmail || '').toLowerCase() === email);
-        if (chats.length === 0) {
-          box.innerHTML = '<p class="text-muted">No support threads yet. Use <strong>Report Issue</strong> on any course details page to start a support conversation.</p>';
-          return;
-        }
-        box.innerHTML = chats.map(c => `
-          <div style="padding:0.9rem;border:1px solid var(--color-border);border-radius:12px;margin-bottom:0.85rem;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
-              <strong>${c.courseTitle || 'Course Issue'}</strong>
-              <span class="tag-pill">${c.reason || 'Support'}</span>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:0.35rem;margin-bottom:0.65rem;">
-              ${(c.messages || []).map(m => `<div style="padding:0.45rem 0.65rem;border-radius:8px;background:var(--color-background);font-size:0.85rem;"><strong>${m.sender === 'admin' ? 'Admin' : m.senderName}:</strong> ${m.text}</div>`).join('')}
-            </div>
-            <form onsubmit="window.sendStudentSupportReply(event, '${c.id}')" style="display:flex;gap:0.5rem;">
-              <input id="stu-reply-${c.id}" type="text" class="form-control" placeholder="Reply to Admin..." required style="flex:1;">
-              <button type="submit" class="btn btn-primary btn-sm">Send</button>
-            </form>
-          </div>
-        `).join('');
+        if (!window.HYT_MESSAGES) return;
+        box.__hytRerender = renderStudentSupportChats;
+        const me = currentUser
+          || (window.HYT_API && window.HYT_API.getSession && window.HYT_API.getSession())
+          || (function () {
+              try {
+                const raw = localStorage.getItem('hyt_mock_user') || sessionStorage.getItem('hyt_mock_user')
+                  || localStorage.getItem('hyt_session_user') || localStorage.getItem('hyt_user');
+                if (raw && raw.charAt(0) === '{') return JSON.parse(raw);
+              } catch (e) {}
+              return {};
+            })();
+        window.HYT_MESSAGES.mount(box, {
+          viewer: 'student',
+          name: me.name || 'Student',
+          email: me.email || '',
+          org: ''
+        });
       }
 
-      window.sendStudentSupportReply = function (e, chatId) {
-        e.preventDefault();
-        const input = document.getElementById(`stu-reply-${chatId}`);
-        const text = (input && input.value || '').trim();
-        if (!text) return;
-        const chats = JSON.parse(localStorage.getItem('hyt_support_chats_v1') || '[]');
-        const thread = chats.find(x => x.id === chatId);
-        if (thread) {
-          thread.messages.push({ sender: 'user', senderName: (currentUser && currentUser.name) || 'Student', text, at: new Date().toISOString() });
-          localStorage.setItem('hyt_support_chats_v1', JSON.stringify(chats));
-          fetch('http://localhost:3000/api/v1/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ threadId: chatId, sender: 'user', senderName: (currentUser && currentUser.name) || 'Student', text }) }).catch(() => {});
-        }
-        renderStudentSupportChats();
-      };
     })();
   </script>
+    <script>
+    (function () { try { var v = localStorage.getItem('hyt_dock_labels'); var on = v === null ? true : v === '1'; document.body.classList.toggle('hyt-dock-labels-off', !on); document.querySelectorAll('.dock-labels-toggle').forEach(function (t) { t.checked = on; }); } catch (e) {} })();
+    </script>
+    <script>
+    /* the header bookmark is the single entry point for saved items; keep it honest */
+    function syncHeaderBookmark() {
+        var btn = document.getElementById('hyt-ws-bookmarks-btn');
+        if (!btn) return;
+        var n = 0;
+        try {
+            var favs = window.HYT_CATALOG && window.HYT_CATALOG.getFavorites ? window.HYT_CATALOG.getFavorites() : null;
+            if (favs) n = (favs.courses ? favs.courses.length : 0) + (favs.internships ? favs.internships.length : 0) + (favs.opportunities ? favs.opportunities.length : 0);
+        } catch (e) {}
+        btn.classList.toggle('has-saves', n > 0);
+        btn.setAttribute('aria-label', n > 0 ? ('Saved items (' + n + ')') : 'Saved items');
+        btn.title = n > 0 ? (n + ' saved item' + (n === 1 ? '' : 's')) : 'Saved items';
+    }
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(syncHeaderBookmark, 900); });
+    window.addEventListener('hyt:favoritesChanged', syncHeaderBookmark);
+    </script>
+    <script src="../js/mobile-nav.js"></script>
 </body>
 </html>
