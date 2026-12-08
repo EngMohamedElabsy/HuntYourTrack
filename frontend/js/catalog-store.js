@@ -53,6 +53,11 @@
             if (!data) return;
             window.HYT_LOGO_FILES.byName = data.byName || {};
             window.HYT_LOGO_FILES.bySlug = data.bySlug || {};
+            if (data.kindByFile && window.HYT_LOGO_KIND) {
+                window.HYT_LOGO_KIND.byFile = data.kindByFile;
+                window.HYT_LOGO_KIND.ready = true;
+                document.dispatchEvent(new CustomEvent('hyt:logo-kinds'));
+            }
             window.HYT_LOGO_FILES.ready = true;
             document.querySelectorAll('.hyt-logo-box[data-logo-name]').forEach((box) => {
                 const file = window.HYT_LOGO_FILES.byName[String(box.getAttribute('data-logo-name') || '').toLowerCase()];
@@ -216,7 +221,13 @@
             // broken file therefore leaves initials, never an empty box.
             // A wordmark carries the name inside the mark: give it a wide slot and let it
             // stand alone, while a square mark keeps the name printed beside it.
-            return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" onload="this.parentElement.dataset.shape = (this.naturalWidth / Math.max(1, this.naturalHeight) >= 1.45) ? 'wide' : 'square';" onerror="this.parentElement.dataset.shape='square'; this.remove();" /></span>`;
+            const kind = window.hytLogoKind ? window.hytLogoKind(logoSrc) : null;
+            // a file with no stored classification keeps the name and drops the mark
+            if (window.HYT_LOGO_KIND && window.HYT_LOGO_KIND.ready && kind === 'ambiguous') {
+                return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
+            }
+            const shape = kind === 'wordmark' ? 'wide' : (kind === 'symbol' ? 'square' : '');
+            return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" data-shape="${shape}" data-logo-file="${String(logoSrc).split('/').pop()}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" onerror="this.parentElement.dataset.shape='square'; this.remove();" /></span>`;
         }
         return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
     }
@@ -1086,12 +1097,15 @@
     // again here for anything that is already decoded when the card hits the page.
     function syncLogoShapes(root) {
         const scope = root && root.querySelectorAll ? root : document;
+        if (!window.HYT_LOGO_KIND || !window.HYT_LOGO_KIND.ready) return;
         scope.querySelectorAll('.hyt-logo-box img').forEach((img) => {
             const box = img.parentElement;
-            if (!box || box.dataset.shape) return;
-            const w = img.naturalWidth || 0;
-            const h = img.naturalHeight || 0;
-            if (w && h) box.dataset.shape = (w / h >= 1.45) ? 'wide' : 'square';
+            if (!box) return;
+            const file = img.getAttribute('src') || box.dataset.logoFile || '';
+            const kind = window.hytLogoKind(file);
+            if (!kind) return;
+            if (kind === 'ambiguous') { img.remove(); return; }
+            box.dataset.shape = kind === 'wordmark' ? 'wide' : 'square';
         });
     }
 

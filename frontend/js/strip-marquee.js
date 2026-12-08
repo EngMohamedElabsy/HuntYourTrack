@@ -67,22 +67,28 @@
     rows.push({ marquee: marquee, track: track, dir: i === 0 ? -1 : 1, width: 0, x: 0 });
   });
 
+  document.addEventListener('hyt:logo-kinds', function () { measure(); });
+
   function measure() {
     // a crest or a square mark cannot be recognised on its own, so it keeps its provider name
     // beside it; a wordmark-shaped logo is already the name and stays alone
-    rows.forEach(function (row) {
-      Array.prototype.forEach.call(row.track.querySelectorAll('.hyt-provider-mark'), function (mark) {
-        var img = mark.querySelector('img');
-        if (img && img.naturalWidth && img.naturalHeight) {
-          var aspect = img.naturalWidth / img.naturalHeight;
-          // the box draws a mark 26px tall, capped at 96px wide, so a very wide logo ends up a few
-          // pixels tall; a crest is square. Those two are the shapes a visitor cannot read, and
-          // they are the only ones that get the provider name beside them.
-          var drawnHeight = Math.min(26 * aspect, 96) / aspect;
-          mark.classList.toggle('is-wordmark', aspect < 1.5 || drawnHeight < 14);
-        }
+    var kindsReady = !!(window.HYT_LOGO_KIND && window.HYT_LOGO_KIND.ready);
+    if (kindsReady) {
+      rows.forEach(function (row) {
+        Array.prototype.forEach.call(row.track.querySelectorAll('.hyt-provider-mark'), function (mark) {
+          var img = mark.querySelector('img');
+          var file = img ? (img.getAttribute('src') || '') : '';
+          if (!file) return;
+          // the stored kind decides, never the drawn shape: a wordmark is the name already, a
+          // symbol gets the name beside it, and a file not classified yet keeps the name and
+          // drops the mark so the provider name is never printed twice
+          var showMark = window.hytLogoShowMark(file);
+          var showName = window.hytLogoShowName(file);
+          if (img && !showMark) img.remove();
+          mark.classList.toggle('is-wordmark', showName);
+        });
       });
-    });
+    }
     var widest = 0;
     rows.forEach(function (row) {
       Array.prototype.forEach.call(row.track.querySelectorAll('.hyt-provider-mark'), function (mark) {
