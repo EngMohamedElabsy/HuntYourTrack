@@ -640,7 +640,27 @@ async function main() {
     }
 }
 
-main().catch((err) => {
-    console.error(`[ATS Jobs Ingestion] fatal: ${err.message}`);
-    process.exit(1);
-});
+/*
+ * The row builder is exported because a posting an administrator adds by hand has to become the
+ * same row a collected posting becomes. scripts/admin/manual-admin.js calls makeRow() rather than
+ * carrying a second copy of these rules, so a manual job cannot arrive in a shape the collector
+ * would never produce. The script still runs exactly as before when it is executed directly.
+ */
+module.exports = {
+    BOARDS,
+    makeRow,
+    skillsFromText,
+    salaryFromText,
+    countryFromText,
+    isoDate,
+    stripHtml,
+    displaySkill,
+    loadKeywords,
+};
+
+if (require.main === module) {
+    main().catch((err) => {
+        console.error(`[ATS Jobs Ingestion] fatal: ${err.message}`);
+        process.exit(1);
+    });
+}
