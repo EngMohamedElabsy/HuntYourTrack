@@ -3286,3 +3286,10 @@ body { overflow-x: clip; }
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+/* ── the page subtitle is not glued to the filter card ───────────────────────── */
+/* measured at 390: the subtitle's bottom edge sat at 208 and the filter card's top at 209, one
+   pixel of air. The header keeps its own spacing, so the gap goes on the toolbar. */
+@media (max-width: 768px) {
+  .hyt-filter-toolbar { margin-top: 1rem; }
+}
