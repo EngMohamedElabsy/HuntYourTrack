@@ -432,6 +432,16 @@
         } catch (e) {}
     }
 
+    // Hand-added courses and internships, read once and shared. They ship beside the catalogue.
+    const _handAddedPromise = {};
+    function loadHandAdded(kind) {
+        if (_handAddedPromise[kind]) return _handAddedPromise[kind];
+        _handAddedPromise[kind] = (window.HYT_MANUAL && typeof window.HYT_MANUAL.forKind === 'function')
+            ? window.HYT_MANUAL.forKind(kind).catch(() => [])
+            : Promise.resolve([]);
+        return _handAddedPromise[kind];
+    }
+
     let _arabicPromise = null;
     function loadArabicCompactCourses() {
         if (_arabicPromise) return _arabicPromise;
@@ -486,7 +496,13 @@
                 // before that switch exists left a second card shape in the same grid.
                 const SHOW_ARABIC_CATALOGUE = false;
                 const arabic = SHOW_ARABIC_CATALOGUE ? await loadArabicCompactCourses() : [];
-                _coursesCache = arabic.length ? baseCourses.concat(arabic) : baseCourses;
+                // A course an administrator added by hand is listed with the catalogue and marked
+                // on its card. It is not in counts.json: the home band counts only what a
+                // collector fetched, so one hand-added row cannot hide a collector's bad night.
+                const handAddedCourses = await loadHandAdded('course');
+                _coursesCache = handAddedCourses.length
+                    ? baseCourses.concat(handAddedCourses).concat(arabic)
+                    : (arabic.length ? baseCourses.concat(arabic) : baseCourses);
                 window.dispatchEvent(new CustomEvent('hyt:catalogUpdated', { detail: { total: _coursesCache.length, arabic: arabic.length } }));
                 return _coursesCache;
             }
@@ -1051,6 +1067,7 @@
                     <div class="hyt-card-body">
                         <div class="hyt-card-prov">${renderLogoBox(provider, '', 26)}<strong title="${escapeHtml(creditLabel)}">${escapeHtml(creditLabel)}</strong>${isCourse ? '' : `<span class="hyt-kind-chip">${oppChip(item.type)}</span>`}<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button></div>
                         <div class="hyt-card-tags">
+                            ${window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : ''}
                             ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}
                             ${langLabel ? `<span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>` : ''}
                             ${ratingPill}
