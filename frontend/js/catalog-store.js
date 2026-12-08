@@ -1770,6 +1770,8 @@
         formatCountdown,
         startLiveTimers,
         renderUnifiedCard,
+        // the job card opens on the employer's mark too, so the mark builder is shared
+        renderLogoBox,
         bind3DInteractions,
         renderNumberedPagination(pagEl, total, currentPage, pageSize, onPageFnName) {
             if (!pagEl) return;
