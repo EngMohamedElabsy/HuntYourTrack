@@ -5,6 +5,14 @@ The static frontend prototype is continuously deployed to GitHub Pages on every 
 
 🔗 **[https://engmohamedelabsy.github.io/HuntYourTrack/](https://engmohamedelabsy.github.io/HuntYourTrack/)**
 
+## Running the backend for testing
+
+The Pages site is static files only, so the API has to run somewhere. [RUN-LOCALLY.md](RUN-LOCALLY.md) covers the three ways to run it (lite with no database, full with MySQL and MongoDB, containers), how to seed it from the shipped data, and how to point the deployed site at a backend without editing any file: add `?api=<origin>` to the page URL, or call `HYT_API.use('<origin>')` in the console.
+
+```bash
+sh scripts/dev-up.sh          # lite: starts, waits for /api/v1/health, prints the URLs
+```
+
 ---
 
 ## Project Overview
