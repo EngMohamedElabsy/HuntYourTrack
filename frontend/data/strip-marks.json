@@ -44,152 +44,6 @@
    "courses": 12
   },
   {
-   "name": "Cornell University",
-   "file": "cornell-university.jpg",
-   "kind": "symbol",
-   "courses": 12
-  },
-  {
-   "name": "IESE Business School",
-   "file": "iese-business-school.png",
-   "kind": "wordmark",
-   "courses": 10
-  },
-  {
-   "name": "Adobe",
-   "file": "adobe.png",
-   "kind": "wordmark",
-   "courses": 9
-  },
-  {
-   "name": "Siemens",
-   "file": "siemens.png",
-   "kind": "wordmark",
-   "courses": 7
-  },
-  {
-   "name": "Sungkyunkwan University",
-   "file": "sungkyunkwan-university.png",
-   "kind": "wordmark",
-   "courses": 6
-  },
-  {
-   "name": "American Council on Exercise",
-   "file": "american-council-on-exercise.png",
-   "kind": "symbol",
-   "courses": 5
-  },
-  {
-   "name": "Université de Nzerekore",
-   "file": "universit-de-nzerekore-official.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "University of Seville",
-   "file": "university-of-seville-official.png",
-   "kind": "wordmark",
-   "courses": 4
-  },
-  {
-   "name": "University of Fiji",
-   "file": "university-of-fiji.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "United Arab Emirates University",
-   "file": "united-arab-emirates-university.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "Technical University of Mombasa",
-   "file": "technical-university-of-mombasa-official.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "Red Hat",
-   "file": "red-hat.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "Nanyang Technological University",
-   "file": "nanyang-technological-university-official.png",
-   "kind": "wordmark",
-   "courses": 4
-  },
-  {
-   "name": "Leinster School of Music & Drama",
-   "file": "leinster-school-of-music-and-drama-official.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "Fleming College",
-   "file": "fleming-college-official.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "Educative",
-   "file": "educative-official.png",
-   "kind": "symbol",
-   "courses": 4
-  },
-  {
-   "name": "EUCLID",
-   "file": "euclid.png",
-   "kind": "symbol",
-   "courses": 4
-  }
- ],
- "rowB": [
-  {
-   "name": "Coursera",
-   "file": "coursera.png",
-   "kind": "wordmark",
-   "courses": 340
-  },
-  {
-   "name": "IBM",
-   "file": "ibm.png",
-   "kind": "wordmark",
-   "courses": 63
-  },
-  {
-   "name": "LearnKartS",
-   "file": "learnkarts-official.png",
-   "kind": "symbol",
-   "courses": 40
-  },
-  {
-   "name": "University of California, Irvine",
-   "file": "university-of-california-irvine.png",
-   "kind": "wordmark",
-   "courses": 37
-  },
-  {
-   "name": "Scrimba",
-   "file": "scrimba-official.png",
-   "kind": "symbol",
-   "courses": 18
-  },
-  {
-   "name": "University of Geneva",
-   "file": "university-of-geneva.png",
-   "kind": "wordmark",
-   "courses": 12
-  },
-  {
-   "name": "Corporate Finance Institute",
-   "file": "corporate-finance-institute-official.png",
-   "kind": "wordmark",
-   "courses": 12
-  },
-  {
    "name": "Oracle Corporation",
    "file": "oracle-corporation.png",
    "kind": "wordmark",
@@ -288,6 +142,152 @@
   {
    "name": "Chuka University",
    "file": "chuka-university.png",
+   "kind": "symbol",
+   "courses": 4
+  }
+ ],
+ "rowB": [
+  {
+   "name": "Coursera",
+   "file": "coursera.png",
+   "kind": "wordmark",
+   "courses": 340
+  },
+  {
+   "name": "IBM",
+   "file": "ibm.png",
+   "kind": "wordmark",
+   "courses": 63
+  },
+  {
+   "name": "LearnKartS",
+   "file": "learnkarts-official.png",
+   "kind": "symbol",
+   "courses": 40
+  },
+  {
+   "name": "University of California, Irvine",
+   "file": "university-of-california-irvine.png",
+   "kind": "wordmark",
+   "courses": 37
+  },
+  {
+   "name": "Scrimba",
+   "file": "scrimba-official.png",
+   "kind": "symbol",
+   "courses": 18
+  },
+  {
+   "name": "University of Geneva",
+   "file": "university-of-geneva.png",
+   "kind": "wordmark",
+   "courses": 12
+  },
+  {
+   "name": "Corporate Finance Institute",
+   "file": "corporate-finance-institute-official.png",
+   "kind": "wordmark",
+   "courses": 12
+  },
+  {
+   "name": "IESE Business School",
+   "file": "iese-business-school.png",
+   "kind": "wordmark",
+   "courses": 10
+  },
+  {
+   "name": "Adobe",
+   "file": "adobe.png",
+   "kind": "wordmark",
+   "courses": 9
+  },
+  {
+   "name": "Siemens",
+   "file": "siemens.png",
+   "kind": "wordmark",
+   "courses": 7
+  },
+  {
+   "name": "Sungkyunkwan University",
+   "file": "sungkyunkwan-university.png",
+   "kind": "wordmark",
+   "courses": 6
+  },
+  {
+   "name": "American Council on Exercise",
+   "file": "american-council-on-exercise.png",
+   "kind": "symbol",
+   "courses": 5
+  },
+  {
+   "name": "Université de Nzerekore",
+   "file": "universit-de-nzerekore-official.png",
+   "kind": "symbol",
+   "courses": 4
+  },
+  {
+   "name": "University of Seville",
+   "file": "university-of-seville-official.png",
+   "kind": "wordmark",
+   "courses": 4
+  },
+  {
+   "name": "University of Fiji",
+   "file": "university-of-fiji.png",
+   "kind": "symbol",
+   "courses": 4
+  },
+  {
+   "name": "United Arab Emirates University",
+   "file": "united-arab-emirates-university.png",
+   "kind": "symbol",
+   "courses": 4
+  },
+  {
+   "name": "Technical University of Mombasa",
+   "file": "technical-university-of-mombasa-official.png",
+   "kind": "symbol",
+   "courses": 4
+  },
+  {
+   "name": "Red Hat",
+   "file": "red-hat.png",
+   "kind": "symbol",
+   "courses": 4
+  },
+  {
+   "name": "Nanyang Technological University",
+   "file": "nanyang-technological-university-official.png",
+   "kind": "wordmark",
+   "courses": 4
+  },
+  {
+   "name": "Leinster School of Music & Drama",
+   "file": "leinster-school-of-music-and-drama-official.png",
+   "kind": "symbol",
+   "courses": 4
+  },
+  {
+   "name": "Fleming College",
+   "file": "fleming-college-official.png",
+   "kind": "symbol",
+   "courses": 4
+  },
+  {
+   "name": "Educative",
+   "file": "educative-official.png",
+   "kind": "symbol",
+   "courses": 4
+  },
+  {
+   "name": "EUCLID",
+   "file": "euclid.png",
+   "kind": "symbol",
+   "courses": 4
+  },
+  {
+   "name": "Asia Pacific College",
+   "file": "asia-pacific-college-official.png",
    "kind": "symbol",
    "courses": 4
   }
