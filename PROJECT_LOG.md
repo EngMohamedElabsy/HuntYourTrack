@@ -128,6 +128,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US100 | Every provider row carries the whole set of distinct marks and repeats it once for the seam, so no mark appears twice in view and no row runs out before the widest viewport, and the marks whose shape cannot be read at size now carry the provider name beside them | `feat/us100-strip-distinct` | 2026-12-08 15:40 |
 | US101 | Every logo file is classified once as wordmark or symbol and stored, so a wordmark stands alone and a symbol carries the provider name beside it, on the strip, the cards, search, the provider page and the roadmap lockups, with nothing truncated | `feat/us101-logo-classification` | 2026-12-08 15:48 |
 | US102 | A card whose mark is a wordmark drops the provider name from the line beside it and keeps the platform and course it adds, applied to cards already drawn as well, so the name is never printed twice | `feat/us102-card-attribution` | 2026-12-08 15:51 |
+| US103 | A course card front stops printing the provider name beside a mark that already spells it, through the same shared pass as the card back, while a symbol mark keeps its name | `feat/us103-card-front-name` | 2026-12-08 15:55 |
 
 ## How it is served
 
