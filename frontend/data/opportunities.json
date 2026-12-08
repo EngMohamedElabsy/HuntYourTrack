@@ -617,15 +617,7 @@
   "stipend": "",
   "term": "",
   "location": "Riyadh",
-  "skills": [
-   "LLMs",
-   "Excel",
-   "Rust",
-   "REST APIs",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "Saudi Arabia",
   "language": "English",
@@ -652,12 +644,7 @@
   "stipend": "",
   "term": "2-2 month",
   "location": "Riyadh",
-  "skills": [
-   "Rust",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "Saudi Arabia",
   "language": "English",
@@ -714,12 +701,7 @@
   "stipend": "",
   "term": "",
   "location": "Riyadh",
-  "skills": [
-   "Excel",
-   "Git",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "Saudi Arabia",
   "language": "English",
@@ -777,15 +759,7 @@
   "stipend": "",
   "term": "",
   "location": "Riyadh, Saudi Arabia",
-  "skills": [
-   "Excel",
-   "Git",
-   "Rust",
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "Saudi Arabia",
   "language": "English",
@@ -812,13 +786,7 @@
   "stipend": "",
   "term": "",
   "location": "Beirut, Lebanon",
-  "skills": [
-   "Excel",
-   "Rust",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "Lebanon",
   "language": "English",
@@ -845,18 +813,7 @@
   "stipend": "",
   "term": "",
   "location": "Doha, Qatar",
-  "skills": [
-   "Python",
-   "TypeScript",
-   "React",
-   "LLMs",
-   "Rust",
-   "MongoDB",
-   "Statistics",
-   "UX Design",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "Qatar",
   "language": "English",
@@ -883,14 +840,7 @@
   "stipend": "",
   "term": "3-3 month",
   "location": "Dubai, United Arab Emirates",
-  "skills": [
-   "Rust",
-   "REST APIs",
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "United Arab Emirates",
   "language": "English",
@@ -917,13 +867,7 @@
   "stipend": "",
   "term": "",
   "location": "Riyadh Saudi Arabia, Dubai United Arab Emirates",
-  "skills": [
-   "Rust",
-   "REST APIs",
-   "CRM",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "United Arab Emirates",
   "language": "English",
@@ -980,14 +924,7 @@
   "stipend": "",
   "term": "",
   "location": "Dubai, UAE",
-  "skills": [
-   "Excel",
-   "Git",
-   "REST APIs",
-   "CRM",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "United Arab Emirates",
   "language": "English",
@@ -1014,12 +951,7 @@
   "stipend": "",
   "term": "12-12 month",
   "location": "Dubai, UAE",
-  "skills": [
-   "Git",
-   "REST APIs",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "United Arab Emirates",
   "language": "English",
@@ -1158,12 +1090,7 @@
   "stipend": "",
   "term": "",
   "location": "New York, New York / Remote",
-  "skills": [
-   "LLMs",
-   "Rust",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -1252,11 +1179,7 @@
   "stipend": "",
   "term": "",
   "location": "Paris Area, France",
-  "skills": [
-   "Git",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -1351,11 +1274,7 @@
   "stipend": "",
   "term": "",
   "location": "Honolulu, HI",
-  "skills": [
-   "React",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -1382,10 +1301,7 @@
   "stipend": "",
   "term": "",
   "location": "New York, NY",
-  "skills": [
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -1412,17 +1328,7 @@
   "stipend": "",
   "term": "",
   "location": "Paris, France",
-  "skills": [
-   "Python",
-   "Java",
-   "JavaScript",
-   "TypeScript",
-   "C++",
-   "RAG",
-   "UX Design",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -1449,13 +1355,7 @@
   "stipend": "",
   "term": "",
   "location": "Seoul, South Korea",
-  "skills": [
-   "LLMs",
-   "Rust",
-   "REST APIs",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -1482,10 +1382,7 @@
   "stipend": "",
   "term": "12-12 month",
   "location": "New York, NY",
-  "skills": [
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -1512,13 +1409,7 @@
   "stipend": "",
   "term": "",
   "location": "London, United Kingdom",
-  "skills": [
-   "LLMs",
-   "Rust",
-   "REST APIs",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -1545,10 +1436,7 @@
   "stipend": "",
   "term": "",
   "location": "Honolulu, HI",
-  "skills": [
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -1609,11 +1497,7 @@
   "stipend": "",
   "term": "",
   "location": "New York, NY",
-  "skills": [
-   "Rust",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -1640,13 +1524,7 @@
   "stipend": "",
   "term": "",
   "location": "New York, NY",
-  "skills": [
-   "Go",
-   "REST APIs",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -1673,12 +1551,7 @@
   "stipend": "",
   "term": "",
   "location": "New York, NY",
-  "skills": [
-   "Rust",
-   "UX Design",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -1705,12 +1578,7 @@
   "stipend": "",
   "term": "",
   "location": "New York, NY",
-  "skills": [
-   "Rust",
-   "UX Design",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -1775,17 +1643,7 @@
   "stipend": "",
   "term": "",
   "location": "New York, NY",
-  "skills": [
-   "Python",
-   "Java",
-   "React",
-   "Kubernetes",
-   "Git",
-   "GraphQL",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -1812,16 +1670,7 @@
   "stipend": "",
   "term": "",
   "location": "New York, NY",
-  "skills": [
-   "Python",
-   "Java",
-   "Kubernetes",
-   "Git",
-   "Kafka",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -1924,18 +1773,7 @@
   "stipend": "",
   "term": "",
   "location": "Seattle, WA",
-  "skills": [
-   "Java",
-   "TypeScript",
-   "React",
-   "Kubernetes",
-   "Git",
-   "Go",
-   "Rust",
-   "UX Design",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -1962,11 +1800,7 @@
   "stipend": "",
   "term": "",
   "location": "London, United Kingdom",
-  "skills": [
-   "Spark",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -1993,11 +1827,7 @@
   "stipend": "",
   "term": "",
   "location": "London, United Kingdom",
-  "skills": [
-   "Rust",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2024,11 +1854,7 @@
   "stipend": "",
   "term": "",
   "location": "Chicago, IL",
-  "skills": [
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2055,11 +1881,7 @@
   "stipend": "",
   "term": "",
   "location": "Washington, D.C.",
-  "skills": [
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2086,11 +1908,7 @@
   "stipend": "",
   "term": "",
   "location": "New York, NY",
-  "skills": [
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2117,11 +1935,7 @@
   "stipend": "",
   "term": "",
   "location": "Thessaloniki, Greece",
-  "skills": [
-   "Excel",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2148,10 +1962,7 @@
   "stipend": "",
   "term": "",
   "location": "Tulsa, Oklahoma",
-  "skills": [
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2178,12 +1989,7 @@
   "stipend": "",
   "term": "",
   "location": "Mumbai, Maharashtra",
-  "skills": [
-   "Excel",
-   "Go",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2210,18 +2016,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok",
-  "skills": [
-   "Python",
-   "SQL",
-   "Excel",
-   "Tableau",
-   "Git",
-   "Go",
-   "Statistics",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2286,14 +2081,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok based",
-  "skills": [
-   "SQL",
-   "dbt",
-   "Snowflake",
-   "REST APIs",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2472,14 +2260,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok",
-  "skills": [
-   "Linux",
-   "REST APIs",
-   "Agile",
-   "UX Design",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2506,14 +2287,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok, Thailand",
-  "skills": [
-   "Excel",
-   "Rust",
-   "RAG",
-   "Prompt Engineering",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2578,18 +2352,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok based",
-  "skills": [
-   "Python",
-   "LLMs",
-   "Git",
-   "REST APIs",
-   "Kotlin",
-   "CI/CD",
-   "RAG",
-   "Agile",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2616,10 +2379,7 @@
   "stipend": "",
   "term": "10-10 week",
   "location": "Bangkok",
-  "skills": [
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2646,10 +2406,7 @@
   "stipend": "",
   "term": "10-10 week",
   "location": "Bangkok",
-  "skills": [
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2676,15 +2433,7 @@
   "stipend": "",
   "term": "10-10 week",
   "location": "Bangkok",
-  "skills": [
-   "SQL",
-   "Java",
-   "JavaScript",
-   "Tableau",
-   "Prompt Engineering",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2711,10 +2460,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok, Thailand",
-  "skills": [
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2779,11 +2525,7 @@
   "stipend": "",
   "term": "10-10 week",
   "location": "Bangkok, Thailand",
-  "skills": [
-   "Excel",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2886,11 +2628,7 @@
   "stipend": "",
   "term": "10-10 week",
   "location": "Bangkok, Thailand",
-  "skills": [
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2917,12 +2655,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok, Thailand",
-  "skills": [
-   "Excel",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2949,10 +2682,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok, Thailand",
-  "skills": [
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -2979,12 +2709,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok, Thailand",
-  "skills": [
-   "Git",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3011,10 +2736,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok, Thailand",
-  "skills": [
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3041,11 +2763,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok, Thailand",
-  "skills": [
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3072,11 +2790,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok, Thailand",
-  "skills": [
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3103,10 +2817,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok, Thailand",
-  "skills": [
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3133,18 +2844,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok based",
-  "skills": [
-   "SQL",
-   "TypeScript",
-   "React",
-   "Git",
-   "REST APIs",
-   "GraphQL",
-   "CI/CD",
-   "Agile",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3171,11 +2871,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok, Thailand",
-  "skills": [
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3202,12 +2898,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok, Thailand",
-  "skills": [
-   "Go",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3234,11 +2925,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok, Thailand",
-  "skills": [
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3265,10 +2952,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok, Thailand",
-  "skills": [
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3295,11 +2979,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok, Thailand",
-  "skills": [
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3326,11 +3006,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok, Thailand",
-  "skills": [
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3357,11 +3033,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok, Thailand",
-  "skills": [
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3388,12 +3060,7 @@
   "stipend": "",
   "term": "",
   "location": "Bangkok, Thailand",
-  "skills": [
-   "Git",
-   "REST APIs",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3420,15 +3087,7 @@
   "stipend": "",
   "term": "6-6 month",
   "location": "Singapore",
-  "skills": [
-   "Python",
-   "SQL",
-   "Java",
-   "Kotlin",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3455,13 +3114,7 @@
   "stipend": "",
   "term": "12-12 week",
   "location": "Costa Mesa, California, United States",
-  "skills": [
-   "Excel",
-   "Go",
-   "REST APIs",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3526,14 +3179,7 @@
   "stipend": "Paid internship",
   "term": "12-12 week",
   "location": "Costa Mesa, California, United States; Seattle, Washington, United States; Washington, District of Columbia, United States",
-  "skills": [
-   "SQL",
-   "Excel",
-   "Databricks",
-   "Salesforce",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3636,12 +3282,7 @@
   "stipend": "Paid internship",
   "term": "12-12 week",
   "location": "Quincy, Massachusetts, United States",
-  "skills": [
-   "Excel",
-   "REST APIs",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3668,11 +3309,7 @@
   "stipend": "Paid internship",
   "term": "12-12 week",
   "location": "Costa Mesa, California, United States",
-  "skills": [
-   "Excel",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3699,12 +3336,7 @@
   "stipend": "Paid internship",
   "term": "12-12 week",
   "location": "Atlanta, Georgia, United States; Boston, Massachusetts, United States; Broomfield, Colorado, United States; Colorado Springs, Colorado, United States; Costa Mesa, California, United States; Fort Collins, Colorado, United States; Irvine, California, United States; Reston, Virginia, United States; Seattle, Washington, United States",
-  "skills": [
-   "Linux",
-   "UX Design",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3731,17 +3363,7 @@
   "stipend": "Paid internship",
   "term": "12-12 week",
   "location": "Costa Mesa, California, United States",
-  "skills": [
-   "Python",
-   "Excel",
-   "Git",
-   "C++",
-   "RAG",
-   "SIEM",
-   "Jira",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3768,13 +3390,7 @@
   "stipend": "Paid internship",
   "term": "12-12 week",
   "location": "Costa Mesa, California, United States; Quincy, Massachusetts, United States",
-  "skills": [
-   "Excel",
-   "Linux",
-   "UX Design",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3839,12 +3455,7 @@
   "stipend": "Paid internship",
   "term": "12-12 week",
   "location": "Costa Mesa, California, United States",
-  "skills": [
-   "Git",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3871,17 +3482,7 @@
   "stipend": "",
   "term": "12-12 week",
   "location": "Costa Mesa, California, United States",
-  "skills": [
-   "Python",
-   "Java",
-   "JavaScript",
-   "Linux",
-   "C++",
-   "REST APIs",
-   "UX Design",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -3975,11 +3576,7 @@
   "stipend": "",
   "term": "12-12 week",
   "location": "Ashville, Ohio, United States",
-  "skills": [
-   "REST APIs",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4006,13 +3603,7 @@
   "stipend": "",
   "term": "12-12 week",
   "location": "Santa Ana, California, United States",
-  "skills": [
-   "Python",
-   "SQL",
-   "Git",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4111,10 +3702,7 @@
   "stipend": "Paid internship",
   "term": "12-12 week",
   "location": "Atlanta, Georgia, United States; Boston, Massachusetts, United States; Broomfield, Colorado, United States; Colorado Springs, Colorado, United States; Costa Mesa, California, United States; Fort Collins, Colorado, United States; Irvine, California, United States; Seattle, Washington, United States",
-  "skills": [
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4141,10 +3729,7 @@
   "stipend": "Paid internship",
   "term": "12-12 week",
   "location": "Atlanta, Georgia, United States; Boston, Massachusetts, United States; Broomfield, Colorado, United States; Colorado Springs, Colorado, United States; Costa Mesa, California, United States; Fort Collins, Colorado, United States; Irvine, California, United States; Reston, Virginia, United States; Seattle, Washington, United States",
-  "skills": [
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4171,11 +3756,7 @@
   "stipend": "Paid internship",
   "term": "12-12 week",
   "location": "Honolulu, Hawaii, United States; Washington, District of Columbia, United States",
-  "skills": [
-   "Rust",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4235,10 +3816,7 @@
   "stipend": "",
   "term": "12-12 week",
   "location": "Costa Mesa, California, United States",
-  "skills": [
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4265,13 +3843,7 @@
   "stipend": "Paid internship",
   "term": "16-24 weeks",
   "location": "Santa Ana, California, United States",
-  "skills": [
-   "Python",
-   "Git",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4298,12 +3870,7 @@
   "stipend": "Paid internship",
   "term": "12-12 week",
   "location": "Costa Mesa, California, United States",
-  "skills": [
-   "Figma",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4330,13 +3897,7 @@
   "stipend": "Paid internship",
   "term": "12-12 week",
   "location": "Costa Mesa, California, United States",
-  "skills": [
-   "Excel",
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4363,12 +3924,7 @@
   "stipend": "Paid internship",
   "term": "12-12 week",
   "location": "Costa Mesa, California, United States; Irvine, California, United States; Santa Ana, California, United States",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4427,12 +3983,7 @@
   "stipend": "Paid internship",
   "term": "12-12 week",
   "location": "Costa Mesa, California, United States",
-  "skills": [
-   "Excel",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4459,11 +4010,7 @@
   "stipend": "Paid internship",
   "term": "12-12 week",
   "location": "Atlanta, Georgia, United States; Boston, Massachusetts, United States; Broomfield, Colorado, United States; Colorado Springs, Colorado, United States; Costa Mesa, California, United States; Fort Collins, Colorado, United States; Irvine, California, United States; Reston, Virginia, United States; Seattle, Washington, United States",
-  "skills": [
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4563,12 +4110,7 @@
   "stipend": "Paid internship",
   "term": "12-12 week",
   "location": "Costa Mesa, California, United States; Honolulu, Hawaii, United States; Reston, Virginia, United States; Seattle, Washington, United States; Washington, District of Columbia, United States",
-  "skills": [
-   "Excel",
-   "Rust",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4595,11 +4137,7 @@
   "stipend": "Paid internship",
   "term": "24-24 week",
   "location": "Ashville, Ohio, United States; Quincy, Massachusetts, United States; Santa Ana, California, United States",
-  "skills": [
-   "REST APIs",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4664,12 +4202,7 @@
   "stipend": "Paid internship",
   "term": "",
   "location": "Costa Mesa, California, United States; Quincy, Massachusetts, United States",
-  "skills": [
-   "Linux",
-   "UX Design",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4696,11 +4229,7 @@
   "stipend": "Paid internship",
   "term": "24-24 week",
   "location": "Ashville, Ohio, United States; Lexington, Massachusetts, United States; Quincy, Massachusetts, United States; Quonset, Rhode Island, United States",
-  "skills": [
-   "REST APIs",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4759,11 +4288,7 @@
   "stipend": "Paid internship",
   "term": "",
   "location": "Quincy, Massachusetts, United States",
-  "skills": [
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4790,13 +4315,7 @@
   "stipend": "",
   "term": "24-24 week",
   "location": "Quincy, Massachusetts, United States",
-  "skills": [
-   "REST APIs",
-   "CI/CD",
-   "Agile",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4823,15 +4342,7 @@
   "stipend": "",
   "term": "24-24 week",
   "location": "Costa Mesa, California, United States",
-  "skills": [
-   "Python",
-   "Java",
-   "JavaScript",
-   "C++",
-   "REST APIs",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4858,13 +4369,7 @@
   "stipend": "",
   "term": "6-6 month",
   "location": "In-Office",
-  "skills": [
-   "LLMs",
-   "REST APIs",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4891,12 +4396,7 @@
   "stipend": "",
   "term": "",
   "location": "In-Office",
-  "skills": [
-   "Excel",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4923,12 +4423,7 @@
   "stipend": "",
   "term": "",
   "location": "In-Office",
-  "skills": [
-   "Excel",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -4955,12 +4450,7 @@
   "stipend": "",
   "term": "",
   "location": "In-Office",
-  "skills": [
-   "Excel",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5101,13 +4591,7 @@
   "stipend": "",
   "term": "",
   "location": "London, United Kingdom - Deliveroo",
-  "skills": [
-   "Figma",
-   "Git",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5134,12 +4618,7 @@
   "stipend": "",
   "term": "6-6 month",
   "location": "Brussels, Belgium",
-  "skills": [
-   "Excel",
-   "CRM",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5166,16 +4645,7 @@
   "stipend": "",
   "term": "12-12 week",
   "location": "London, United Kingdom - Deliveroo",
-  "skills": [
-   "Python",
-   "SQL",
-   "Java",
-   "REST APIs",
-   "Kotlin",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5202,13 +4672,7 @@
   "stipend": "Paid internship",
   "term": "",
   "location": "Melbourne, Victoria, Australia",
-  "skills": [
-   "AWS",
-   "Git",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5235,13 +4699,7 @@
   "stipend": "Paid internship",
   "term": "",
   "location": "Brisbane, Queensland, Australia",
-  "skills": [
-   "AWS",
-   "Git",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5268,14 +4726,7 @@
   "stipend": "",
   "term": "",
   "location": "Seoul, Seoul, South Korea",
-  "skills": [
-   "AWS",
-   "Git",
-   "Rust",
-   "SEO",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5302,14 +4753,7 @@
   "stipend": "",
   "term": "",
   "location": "London, England, United Kingdom",
-  "skills": [
-   "Git",
-   "Go",
-   "Rust",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5336,15 +4780,7 @@
   "stipend": "",
   "term": "",
   "location": "Belfast, Northern Ireland, United Kingdom",
-  "skills": [
-   "Excel",
-   "Git",
-   "Go",
-   "Rust",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5371,15 +4807,7 @@
   "stipend": "",
   "term": "",
   "location": "Birmingham, England, United Kingdom",
-  "skills": [
-   "Excel",
-   "Git",
-   "Go",
-   "Rust",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5406,15 +4834,7 @@
   "stipend": "",
   "term": "",
   "location": "Dublin, Dublin, Ireland",
-  "skills": [
-   "Excel",
-   "Git",
-   "Go",
-   "Rust",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5441,15 +4861,7 @@
   "stipend": "",
   "term": "",
   "location": "Edinburgh, Scotland, United Kingdom",
-  "skills": [
-   "Excel",
-   "Git",
-   "Go",
-   "Rust",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5476,15 +4888,7 @@
   "stipend": "",
   "term": "",
   "location": "Galway, Galway, Ireland",
-  "skills": [
-   "Excel",
-   "Git",
-   "Go",
-   "Rust",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5511,15 +4915,7 @@
   "stipend": "",
   "term": "",
   "location": "Glasgow, Scotland, United Kingdom",
-  "skills": [
-   "Excel",
-   "Git",
-   "Go",
-   "Rust",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5546,15 +4942,7 @@
   "stipend": "",
   "term": "",
   "location": "London, England, United Kingdom",
-  "skills": [
-   "Excel",
-   "Git",
-   "Go",
-   "Rust",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5581,15 +4969,7 @@
   "stipend": "",
   "term": "",
   "location": "Manchester, England, United Kingdom",
-  "skills": [
-   "Excel",
-   "Git",
-   "Go",
-   "Rust",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5616,13 +4996,7 @@
   "stipend": "Paid internship",
   "term": "",
   "location": "Concord, California, United States",
-  "skills": [
-   "Git",
-   "Rust",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5649,13 +5023,7 @@
   "stipend": "Paid internship",
   "term": "",
   "location": "Denver, Colorado, United States",
-  "skills": [
-   "Git",
-   "Rust",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5682,15 +5050,7 @@
   "stipend": "Paid internship",
   "term": "",
   "location": "West Chester, Pennsylvania, United States",
-  "skills": [
-   "Excel",
-   "Git",
-   "Rust",
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5717,18 +5077,7 @@
   "stipend": "Paid internship",
   "term": "",
   "location": "New York, NY; San Francisco, CA",
-  "skills": [
-   "Python",
-   "Java",
-   "JavaScript",
-   "Machine Learning",
-   "LLMs",
-   "NLP",
-   "Excel",
-   "Rust",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5755,12 +5104,7 @@
   "stipend": "",
   "term": "3-3 month",
   "location": "Tokyo",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5787,12 +5131,7 @@
   "stipend": "",
   "term": "6-6 month",
   "location": "Seoul",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5819,12 +5158,7 @@
   "stipend": "",
   "term": "6-6 month",
   "location": "Seoul",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5851,12 +5185,7 @@
   "stipend": "",
   "term": "4-6 months",
   "location": "Hong Kong",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5883,11 +5212,7 @@
   "stipend": "Paid internship",
   "term": "12-12 month",
   "location": "Shanghai",
-  "skills": [
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5914,12 +5239,7 @@
   "stipend": "",
   "term": "",
   "location": "Shanghai",
-  "skills": [
-   "Rust",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5946,12 +5266,7 @@
   "stipend": "",
   "term": "",
   "location": "London",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -5978,12 +5293,7 @@
   "stipend": "",
   "term": "",
   "location": "London",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6010,12 +5320,7 @@
   "stipend": "",
   "term": "",
   "location": "London",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6042,12 +5347,7 @@
   "stipend": "",
   "term": "",
   "location": "London",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6074,12 +5374,7 @@
   "stipend": "",
   "term": "",
   "location": "London",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6106,12 +5401,7 @@
   "stipend": "",
   "term": "",
   "location": "London",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6138,12 +5428,7 @@
   "stipend": "",
   "term": "",
   "location": "London",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6170,12 +5455,7 @@
   "stipend": "",
   "term": "",
   "location": "London",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6202,12 +5482,7 @@
   "stipend": "",
   "term": "",
   "location": "London",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6234,12 +5509,7 @@
   "stipend": "",
   "term": "",
   "location": "London",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6266,12 +5536,7 @@
   "stipend": "",
   "term": "",
   "location": "London",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6298,12 +5563,7 @@
   "stipend": "",
   "term": "",
   "location": "London",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6330,12 +5590,7 @@
   "stipend": "",
   "term": "",
   "location": "Munich",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6362,11 +5617,7 @@
   "stipend": "",
   "term": "",
   "location": "Munich",
-  "skills": [
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6393,12 +5644,7 @@
   "stipend": "",
   "term": "",
   "location": "London",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6425,12 +5671,7 @@
   "stipend": "",
   "term": "",
   "location": "London",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6457,12 +5698,7 @@
   "stipend": "",
   "term": "",
   "location": "London",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6489,12 +5725,7 @@
   "stipend": "",
   "term": "",
   "location": "London",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6521,12 +5752,7 @@
   "stipend": "",
   "term": "",
   "location": "London",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6553,13 +5779,7 @@
   "stipend": "Paid internship",
   "term": "",
   "location": "Seoul",
-  "skills": [
-   "Rust",
-   "SOC",
-   "SEO",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6624,16 +5844,7 @@
   "stipend": "Paid internship",
   "term": "11-11 week",
   "location": "Remote, Georgia, USA",
-  "skills": [
-   "Node.js",
-   "Excel",
-   "Go",
-   "Rust",
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6660,15 +5871,7 @@
   "stipend": "Paid internship",
   "term": "10-10 week",
   "location": "Toronto, Canada",
-  "skills": [
-   "Excel",
-   "Go",
-   "Rust",
-   "REST APIs",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6695,14 +5898,7 @@
   "stipend": "",
   "term": "10-10 week",
   "location": "Remote, Georgia, USA",
-  "skills": [
-   "Excel",
-   "Go",
-   "Rust",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6729,14 +5925,7 @@
   "stipend": "Paid internship",
   "term": "10-10 week",
   "location": "San Jose, CA, USA",
-  "skills": [
-   "LLMs",
-   "Go",
-   "Rust",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6763,14 +5952,7 @@
   "stipend": "Paid internship",
   "term": "10-10 week",
   "location": "Alpharetta, GA, USA",
-  "skills": [
-   "Go",
-   "Rust",
-   "REST APIs",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6797,13 +5979,7 @@
   "stipend": "",
   "term": "",
   "location": "São Paulo, Sao Paulo, Brazil",
-  "skills": [
-   "Rust",
-   "Statistics",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6830,14 +6006,7 @@
   "stipend": "",
   "term": "",
   "location": "Milan, Italy",
-  "skills": [
-   "Excel",
-   "Git",
-   "Rust",
-   "REST APIs",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6864,14 +6033,7 @@
   "stipend": "Paid internship",
   "term": "",
   "location": "Milan, Italy",
-  "skills": [
-   "Git",
-   "Rust",
-   "REST APIs",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6931,14 +6093,7 @@
   "stipend": "",
   "term": "",
   "location": "Milan, Italy",
-  "skills": [
-   "Excel",
-   "Rust",
-   "REST APIs",
-   "Statistics",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6965,14 +6120,7 @@
   "stipend": "Paid internship",
   "term": "8-8 week",
   "location": "Stockholm, Sweden",
-  "skills": [
-   "Git",
-   "Rust",
-   "REST APIs",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -6999,16 +6147,7 @@
   "stipend": "",
   "term": "8-8 week",
   "location": "Stockholm, Sweden",
-  "skills": [
-   "Excel",
-   "Git",
-   "Rust",
-   "REST APIs",
-   "RAG",
-   "SEO",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7035,12 +6174,7 @@
   "stipend": "",
   "term": "",
   "location": "Lisbon, Portugal",
-  "skills": [
-   "Excel",
-   "Rust",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7067,13 +6201,7 @@
   "stipend": "",
   "term": "",
   "location": "Lisbon, Portugal",
-  "skills": [
-   "Excel",
-   "Git",
-   "Rust",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7100,15 +6228,7 @@
   "stipend": "",
   "term": "",
   "location": "Hamburg, Germany",
-  "skills": [
-   "Excel",
-   "Power BI",
-   "Git",
-   "Rust",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7135,13 +6255,7 @@
   "stipend": "",
   "term": "",
   "location": "Dusseldorf, Germany",
-  "skills": [
-   "Excel",
-   "Git",
-   "Rust",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7168,13 +6282,7 @@
   "stipend": "",
   "term": "",
   "location": "Dusseldorf, Germany",
-  "skills": [
-   "Rust",
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7201,14 +6309,7 @@
   "stipend": "Paid internship",
   "term": "18-18 month",
   "location": "Hong Kong, Hong Kong",
-  "skills": [
-   "Excel",
-   "Rust",
-   "SOC",
-   "SEO",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7235,16 +6336,7 @@
   "stipend": "Paid internship",
   "term": "2-2 month",
   "location": "Hong Kong, Hong Kong",
-  "skills": [
-   "Excel",
-   "Git",
-   "Rust",
-   "REST APIs",
-   "SOC",
-   "SEO",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7271,13 +6363,7 @@
   "stipend": "",
   "term": "",
   "location": "Paris, France",
-  "skills": [
-   "Excel",
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7304,13 +6390,7 @@
   "stipend": "Paid internship",
   "term": "2-2 month",
   "location": "Paris, France",
-  "skills": [
-   "SQL",
-   "Statistics",
-   "RAG",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7337,12 +6417,7 @@
   "stipend": "",
   "term": "",
   "location": "Paris, France",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7369,12 +6444,7 @@
   "stipend": "Paid internship",
   "term": "",
   "location": "Paris, France",
-  "skills": [
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7401,13 +6471,7 @@
   "stipend": "Paid internship",
   "term": "",
   "location": "Anywhere in Belgium",
-  "skills": [
-   "Rust",
-   "REST APIs",
-   "Statistics",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7434,14 +6498,7 @@
   "stipend": "",
   "term": "3-3 month",
   "location": "Paris",
-  "skills": [
-   "Excel",
-   "Go",
-   "REST APIs",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7468,15 +6525,7 @@
   "stipend": "",
   "term": "",
   "location": "Paris",
-  "skills": [
-   "Python",
-   "Excel",
-   "Cybersecurity",
-   "Penetration Testing",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7503,11 +6552,7 @@
   "stipend": "Paid internship",
   "term": "",
   "location": "Delhi HQ",
-  "skills": [
-   "Git",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7534,11 +6579,7 @@
   "stipend": "Paid internship",
   "term": "",
   "location": "India",
-  "skills": [
-   "REST APIs",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7603,18 +6644,7 @@
   "stipend": "Paid internship",
   "term": "4-4 month",
   "location": "Canada",
-  "skills": [
-   "Python",
-   "Machine Learning",
-   "TensorFlow",
-   "NLP",
-   "Git",
-   "RAG",
-   "SOC",
-   "SEO",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7641,14 +6671,7 @@
   "stipend": "Paid internship",
   "term": "",
   "location": "USA - New York NY",
-  "skills": [
-   "TypeScript",
-   "React",
-   "REST APIs",
-   "GraphQL",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7675,16 +6698,7 @@
   "stipend": "Paid internship",
   "term": "",
   "location": "USA - New York NY",
-  "skills": [
-   "Python",
-   "Machine Learning",
-   "PyTorch",
-   "TensorFlow",
-   "Git",
-   "REST APIs",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7749,18 +6763,7 @@
   "stipend": "",
   "term": "6-6 month",
   "location": "Paris",
-  "skills": [
-   "Python",
-   "Machine Learning",
-   "PyTorch",
-   "Excel",
-   "Go",
-   "RAG",
-   "Cybersecurity",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7787,16 +6790,7 @@
   "stipend": "",
   "term": "",
   "location": "Paris",
-  "skills": [
-   "LLMs",
-   "Go",
-   "REST APIs",
-   "RAG",
-   "Prompt Engineering",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -7899,15 +6893,7 @@
   "stipend": "Paid internship",
   "term": "6-6 month",
   "location": "Paris",
-  "skills": [
-   "Excel",
-   "Go",
-   "REST APIs",
-   "RAG",
-   "SOC",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -8010,11 +6996,7 @@
   "stipend": "",
   "term": "4-4 month",
   "location": "Italy",
-  "skills": [
-   "CRM",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -8041,12 +7023,7 @@
   "stipend": "",
   "term": "",
   "location": "Singapore",
-  "skills": [
-   "Git",
-   "REST APIs",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",
@@ -8073,12 +7050,7 @@
   "stipend": "",
   "term": "",
   "location": "Singapore",
-  "skills": [
-   "Git",
-   "REST APIs",
-   "UI Design",
-   "R"
-  ],
+  "skills": [],
   "verified": true,
   "region": "",
   "language": "English",

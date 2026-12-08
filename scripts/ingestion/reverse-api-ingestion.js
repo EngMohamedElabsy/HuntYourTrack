@@ -1152,6 +1152,21 @@ async function runIngestionPipeline(options = {}) {
             readJsonArray(CATALOG_FILE),
             (c) => c.enrollmentUrl || c.id
         );
+        // The feeds this script reads do not state a rating, a review count or a level, so a
+        // re-fetch must not wipe a value that was read from the course page and recorded with its
+        // source_url. The new record wins where it has something; the sourced value survives where
+        // it does not.
+        const sourcedFields = ['rating', 'reviewsCount', 'level', 'source_url'];
+        const previousByKey = new Map(existingCatalogue.map((c) => [c.enrollmentUrl || c.id, c]));
+        for (const course of merged) {
+            const previous = previousByKey.get(course.enrollmentUrl || course.id);
+            if (!previous) continue;
+            for (const field of sourcedFields) {
+                if ((course[field] === undefined || course[field] === '' || course[field] === null) && previous[field]) {
+                    course[field] = previous[field];
+                }
+            }
+        }
         const keptCourses = mergeRecords(existingCatalogue, merged, (c) => c.enrollmentUrl || c.id);
         const serialized = JSON.stringify(keptCourses, null, 2) + '\n';
         fs.writeFileSync(CATALOG_FILE, serialized, 'utf-8');
