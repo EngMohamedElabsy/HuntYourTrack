@@ -8,15 +8,9 @@
    "courses": 346
   },
   {
-   "name": "Delft University of Technology",
-   "file": "delft-university-of-technology.png",
-   "kind": "symbol",
-   "courses": 168
-  },
-  {
-   "name": "Johns Hopkins University",
-   "file": "johns-hopkins-university.png",
-   "kind": "symbol",
+   "name": "University of Colorado Boulder",
+   "file": "university-of-colorado-boulder.png",
+   "kind": "wordmark",
    "courses": 84
   },
   {
@@ -32,22 +26,16 @@
    "courses": 64
   },
   {
-   "name": "IBM",
-   "file": "ibm.png",
-   "kind": "wordmark",
-   "courses": 63
-  },
-  {
-   "name": "Arizona State University",
-   "file": "arizona-state-university.png",
-   "kind": "wordmark",
-   "courses": 46
-  },
-  {
-   "name": "Linux Foundation",
-   "file": "linux-foundation.svg",
+   "name": "Duke University",
+   "file": "duke-university.png",
    "kind": "symbol",
-   "courses": 43
+   "courses": 50
+  },
+  {
+   "name": "Universidad Carlos III de Madrid",
+   "file": "universidad-carlos-iii-de-madrid.png",
+   "kind": "symbol",
+   "courses": 45
   },
   {
    "name": "University of California, Davis",
@@ -68,158 +56,6 @@
    "courses": 37
   },
   {
-   "name": "Codio",
-   "file": "codio-official.png",
-   "kind": "wordmark",
-   "courses": 33
-  },
-  {
-   "name": "Vanderbilt University",
-   "file": "vanderbilt-university.png",
-   "kind": "wordmark",
-   "courses": 31
-  },
-  {
-   "name": "Davidson College",
-   "file": "davidson-college-official.png",
-   "kind": "symbol",
-   "courses": 30
-  },
-  {
-   "name": "University of Pennsylvania",
-   "file": "university-of-pennsylvania.png",
-   "kind": "symbol",
-   "courses": 27
-  },
-  {
-   "name": "University of Minnesota",
-   "file": "university-of-minnesota.png",
-   "kind": "wordmark",
-   "courses": 24
-  },
-  {
-   "name": "University of Alberta",
-   "file": "university-of-alberta.jpg",
-   "kind": "symbol",
-   "courses": 22
-  },
-  {
-   "name": "Universidad de los Andes",
-   "file": "universidad-de-los-andes.png",
-   "kind": "symbol",
-   "courses": 21
-  },
-  {
-   "name": "IE Business School",
-   "file": "ie-business-school.png",
-   "kind": "wordmark",
-   "courses": 20
-  },
-  {
-   "name": "Yale University",
-   "file": "yale-university.png",
-   "kind": "symbol",
-   "courses": 17
-  },
-  {
-   "name": "University of Reading",
-   "file": "university-of-reading.png",
-   "kind": "symbol",
-   "courses": 16
-  },
-  {
-   "name": "National Taiwan University",
-   "file": "national-taiwan-university.png",
-   "kind": "symbol",
-   "courses": 16
-  },
-  {
-   "name": "Berklee",
-   "file": "berklee.png",
-   "kind": "wordmark",
-   "courses": 16
-  },
-  {
-   "name": "Logical Operations",
-   "file": "logical-operations-official.png",
-   "kind": "wordmark",
-   "courses": 15
-  }
- ],
- "rowB": [
-  {
-   "name": "Coursera",
-   "file": "coursera.png",
-   "kind": "wordmark",
-   "courses": 340
-  },
-  {
-   "name": "University of Colorado Boulder",
-   "file": "university-of-colorado-boulder.png",
-   "kind": "wordmark",
-   "courses": 84
-  },
-  {
-   "name": "Amazon Web Services",
-   "file": "amazon-web-services.png",
-   "kind": "wordmark",
-   "courses": 83
-  },
-  {
-   "name": "University of Michigan",
-   "file": "university-of-michigan.png",
-   "kind": "wordmark",
-   "courses": 69
-  },
-  {
-   "name": "Inter-American Development Bank",
-   "file": "inter-american-development-bank.png",
-   "kind": "wordmark",
-   "courses": 63
-  },
-  {
-   "name": "Duke University",
-   "file": "duke-university.png",
-   "kind": "symbol",
-   "courses": 50
-  },
-  {
-   "name": "Universidad Carlos III de Madrid",
-   "file": "universidad-carlos-iii-de-madrid.png",
-   "kind": "symbol",
-   "courses": 45
-  },
-  {
-   "name": "DeepLearning.AI",
-   "file": "deeplearning-ai-official.png",
-   "kind": "wordmark",
-   "courses": 43
-  },
-  {
-   "name": "LearnKartS",
-   "file": "learnkarts-official.png",
-   "kind": "symbol",
-   "courses": 40
-  },
-  {
-   "name": "University of California, Irvine",
-   "file": "university-of-california-irvine.png",
-   "kind": "wordmark",
-   "courses": 37
-  },
-  {
-   "name": "Goldman Sachs",
-   "file": "goldman-sachs.png",
-   "kind": "symbol",
-   "courses": 34
-  },
-  {
-   "name": "Board Infinity",
-   "file": "board-infinity-official.png",
-   "kind": "ambiguous",
-   "courses": 33
-  },
-  {
    "name": "Edureka",
    "file": "edureka-official.png",
    "kind": "symbol",
@@ -236,12 +72,6 @@
    "file": "georgetown-university.png",
    "kind": "wordmark",
    "courses": 26
-  },
-  {
-   "name": "Rice University",
-   "file": "rice-university.png",
-   "kind": "wordmark",
-   "courses": 23
   },
   {
    "name": "Simplilearn",
@@ -286,10 +116,180 @@
    "courses": 15
   },
   {
+   "name": "University of Chicago",
+   "file": "university-of-chicago.png",
+   "kind": "wordmark",
+   "courses": 13
+  },
+  {
+   "name": "UBITS",
+   "file": "ubits-official.png",
+   "kind": "symbol",
+   "courses": 13
+  },
+  {
+   "name": "University of Geneva",
+   "file": "university-of-geneva.png",
+   "kind": "wordmark",
+   "courses": 12
+  },
+  {
+   "name": "Intel",
+   "file": "intel.png",
+   "kind": "wordmark",
+   "courses": 12
+  },
+  {
+   "name": "Emory University",
+   "file": "emory-university.png",
+   "kind": "symbol",
+   "courses": 12
+  }
+ ],
+ "rowB": [
+  {
+   "name": "Coursera",
+   "file": "coursera.png",
+   "kind": "wordmark",
+   "courses": 340
+  },
+  {
+   "name": "Amazon Web Services",
+   "file": "amazon-web-services.png",
+   "kind": "wordmark",
+   "courses": 83
+  },
+  {
+   "name": "University of Michigan",
+   "file": "university-of-michigan.png",
+   "kind": "wordmark",
+   "courses": 69
+  },
+  {
+   "name": "IBM",
+   "file": "ibm.png",
+   "kind": "wordmark",
+   "courses": 63
+  },
+  {
+   "name": "Arizona State University",
+   "file": "arizona-state-university.png",
+   "kind": "wordmark",
+   "courses": 46
+  },
+  {
+   "name": "DeepLearning.AI",
+   "file": "deeplearning-ai-official.png",
+   "kind": "wordmark",
+   "courses": 43
+  },
+  {
+   "name": "LearnKartS",
+   "file": "learnkarts-official.png",
+   "kind": "symbol",
+   "courses": 40
+  },
+  {
+   "name": "University of California, Irvine",
+   "file": "university-of-california-irvine.png",
+   "kind": "wordmark",
+   "courses": 37
+  },
+  {
+   "name": "Vanderbilt University",
+   "file": "vanderbilt-university.png",
+   "kind": "wordmark",
+   "courses": 31
+  },
+  {
+   "name": "Davidson College",
+   "file": "davidson-college-official.png",
+   "kind": "symbol",
+   "courses": 30
+  },
+  {
+   "name": "University of Pennsylvania",
+   "file": "university-of-pennsylvania.png",
+   "kind": "symbol",
+   "courses": 27
+  },
+  {
+   "name": "University of Minnesota",
+   "file": "university-of-minnesota.png",
+   "kind": "wordmark",
+   "courses": 24
+  },
+  {
+   "name": "Universidad de los Andes",
+   "file": "universidad-de-los-andes.png",
+   "kind": "symbol",
+   "courses": 21
+  },
+  {
+   "name": "IE Business School",
+   "file": "ie-business-school.png",
+   "kind": "wordmark",
+   "courses": 20
+  },
+  {
+   "name": "Yale University",
+   "file": "yale-university.png",
+   "kind": "symbol",
+   "courses": 17
+  },
+  {
+   "name": "University of Reading",
+   "file": "university-of-reading.png",
+   "kind": "symbol",
+   "courses": 16
+  },
+  {
+   "name": "National Taiwan University",
+   "file": "national-taiwan-university.png",
+   "kind": "symbol",
+   "courses": 16
+  },
+  {
+   "name": "Berklee",
+   "file": "berklee.png",
+   "kind": "wordmark",
+   "courses": 16
+  },
+  {
    "name": "Imperial College London",
    "file": "imperial-college-london.png",
    "kind": "wordmark",
    "courses": 15
+  },
+  {
+   "name": "University of Bath",
+   "file": "university-of-bath-official.png",
+   "kind": "symbol",
+   "courses": 13
+  },
+  {
+   "name": "Columbia University",
+   "file": "columbia-university.png",
+   "kind": "symbol",
+   "courses": 13
+  },
+  {
+   "name": "Northeastern University",
+   "file": "northeastern-university.png",
+   "kind": "wordmark",
+   "courses": 12
+  },
+  {
+   "name": "Hamad Bin Khalifa University",
+   "file": "hamad-bin-khalifa-university-official.png",
+   "kind": "symbol",
+   "courses": 12
+  },
+  {
+   "name": "Corporate Finance Institute",
+   "file": "corporate-finance-institute-official.png",
+   "kind": "wordmark",
+   "courses": 12
   }
  ]
 }
