@@ -17,6 +17,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var G = null;   // the geometry the last frame was drawn with, so hit-testing lands on the marks
   var pointerSpin = 0, pointerTarget = 0;   // pointer-follow rotation, eased
   var zoom = 1, dragging = false, lastX = 0, pinchDist = 0;
+  var heroVisible = true;   // the globe stops drawing when it is off screen
   // where a job country sits on the globe; only countries the jobs file names are drawn
   var JOB_GEO = {
     'Egypt': [26.8, 30.8], 'United Arab Emirates': [24.0, 54.0], 'Saudi Arabia': [24.0, 45.0],
@@ -71,7 +72,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     // Pin coordinates snapped to land once, not once per frame.
     pinPts = (pins || []).map(function (q) {
       var snap = snapToLand(q.lat, q.lon);
-      return snap ? { q: q, lat: snap[0], lon: snap[1] } : null;
+      return snap ? { q: q, lat: snap[0], lon: snap[1], v: toVec(snap[0], snap[1]) } : null;
     }).filter(Boolean);
   }
   // A country coordinate that falls in open water is not a place we can point at. Snap it to
@@ -190,10 +191,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         ? 'rgba(150,170,196,' + (0.55 + d0 * 0.25).toFixed(2) + ')'
         : 'rgba(126,146,172,' + (0.22 + d0 * 0.34).toFixed(2) + ')';
       var BX = bucketX[b], BY = bucketY[b], BS = bucketS[b];
+      // one path and one fill per depth bucket, instead of a fillRect for every cell
+      ctx.beginPath();
       for (var bi2 = 0; bi2 < n; bi2++) {
         var sd = BS[bi2];
-        ctx.fillRect(BX[bi2], BY[bi2], sd, sd * 1.24);
+        ctx.rect(BX[bi2], BY[bi2], sd, sd * 1.24);
       }
+      ctx.fill();
       bucketN[b] = 0;
     }
 
@@ -208,7 +212,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var shown = [];
     (pinPts.length ? pinPts : []).forEach(function (pp) {
       var q = pp.q;
-      var v = toVec(pp.lat, pp.lon);
+      var v = pp.v || toVec(pp.lat, pp.lon);
       var x = v.x * c + v.z * s, z = -v.x * s + v.z * c, y = v.y;
       var px = cx + x * R, py = cy - y * R;
       var front = z > 0.02;
@@ -311,7 +315,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
 
     if (G && !window.__hytGlobeFirstPaint) window.__hytGlobeFirstPaint = Math.round(performance.now());
-    if (!reduce) requestAnimationFrame(draw);
+    if (!reduce && heroVisible && !document.hidden) requestAnimationFrame(draw);
   }
 
   function hit(ev) {
@@ -440,6 +444,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     };
     window.hytHeroReset = function () { zoom = 1; pointerTarget = 0; pointerSpin = 0; syncResetChip(); if (reduce) draw(0); };
     window.addEventListener('resize', function () { size(); if (reduce) draw(0); });
+    /* the globe stops costing anything while it is off screen or the tab is hidden */
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        heroVisible = entries[0].isIntersecting;
+        if (heroVisible) draw(performance.now());
+      }, { rootMargin: '120px' }).observe(canvas);
+    }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) draw(performance.now()); });
   }
   (function start() {
     var cv = document.getElementById('hyt-hero-galaxy-canvas');
