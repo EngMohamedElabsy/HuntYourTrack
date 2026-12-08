@@ -20,7 +20,7 @@ function priorityFor(reason) {
   return 2;
 }
 
-router.post('/reports', optionalAuth, asyncHandler(async (req, res) => {
+router.post('/reports', requireAuth, asyncHandler(async (req, res) => {
   const body = req.body || {};
   const entityType = String(body.entityType || body.type || '').toLowerCase();
   const entityId = String(body.entityId || body.id || body.targetId || '').trim();
@@ -30,14 +30,14 @@ router.post('/reports', optionalAuth, asyncHandler(async (req, res) => {
 
   const result = await queryAll(
     'INSERT INTO reports (reporter_id, entity_type, entity_id, reason, details) VALUES (?, ?, ?, ?, ?)',
-    [req.user ? req.user.id : null, entityType, entityId.slice(0, 140), reason.slice(0, 120), body.details || body.message || null]
+    [req.user.id, entityType, entityId.slice(0, 140), reason.slice(0, 120), body.details || body.message || null]
   );
   const queue = await queryAll(
     'INSERT INTO moderation_queue (report_id, target_type, target_id, action, priority, notes) VALUES (?, ?, ?, ?, ?, ?)',
     [result.insertId, entityType, entityId.slice(0, 140), 'review', priorityFor(reason), body.details || null]
   );
   await mongo.logEvent('report.create', {
-    actorId: req.user ? req.user.id : null,
+    actorId: req.user.id,
     reportId: result.insertId,
     queueId: queue.insertId,
     entityType,
