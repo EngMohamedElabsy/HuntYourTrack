@@ -154,6 +154,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US133 | The search page calls one bucket Organizations everywhere (tab, section heading and the eyebrow agree), the counts carry thousands separators, the default title is Unified Search instead of Unified Platform Search, and an organization card says "7 courses" rather than "7 courses · 0 internships" or "1 internships" | `fix/us133-search-naming` | 2026-12-08 17:36 |
 | US134 | A details or provider page opened without a record says "No course or internship is open" / "No provider is open" with a way back to the catalogue, instead of printing the raw parameter as "Nothing matches id ." or "Nothing matches ." | `fix/us134-empty-states` | 2026-12-08 17:38 |
 | US123 | The course filters stop offering a start date the site no longer prints: both month inputs, their filter clauses and their reset are gone, and an empty language no longer matches the English selection, so the facet stops folding the 44 unrecorded rows into English | `fix/us123-datefilters` | 2026-12-08 17:38 |
+| US135 | The card back prints only what the record carries: "What you'll learn" is the course's own skills and its own description, "What you'll practise" is a sentence only when there are skills to name, and either block disappears instead of printing a label over an empty promise | `fix/us135-card-back-frames` | 2026-12-08 17:40 |
 
 
 ## How it is served
