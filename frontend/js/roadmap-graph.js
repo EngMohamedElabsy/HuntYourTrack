@@ -6,6 +6,8 @@
    user and per track: the API when it answers, localStorage otherwise.
    Vanilla JS, no build step, no dependency. */
 (function () {
+/* data lives beside the page tree: pages/*.html sit one level down, root pages do not */
+var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? '../data/' : 'data/'; })();
   'use strict';
 
   var LEGACY_KEY = 'hyt_roadmap_v1';
@@ -1816,13 +1818,13 @@
         if (Array.isArray(direct) && direct.length) return Promise.resolve(direct);
       } catch (e) { /* fall through to the file */ }
     }
-    return window.fetch('../data/courses-catalog.json').then(function (r) { return r.json(); }).then(function (data) {
+    return window.fetch(HYT_DATA_BASE + 'courses-catalog.json').then(function (r) { return r.json(); }).then(function (data) {
       return Array.isArray(data) ? data : (data.courses || []);
     });
   }
 
   function fetchLadders() {
-    return window.fetch('../data/track-ladders.json')
+    return window.fetch(HYT_DATA_BASE + 'track-ladders.json')
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; });
   }

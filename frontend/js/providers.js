@@ -2,6 +2,8 @@
    Renders data/providers.json: every provider row, each with the website check date the coverage file records.
    No placeholder marks: a provider without a verified logo_url renders as a name-only row. */
 (function () {
+/* data lives beside the page tree: pages/*.html sit one level down, root pages do not */
+var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? '../data/' : 'data/'; })();
   'use strict';
   var ALL = [];
   var COURSE_COUNTS = {};
@@ -105,15 +107,15 @@
     if (!els.list) return;
     // first paint: a small slice of the registry renders the top of the page while the
     // full 5,300-row file is still in flight, so the page is never blank
-    fetch('../data/providers-first.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (slice) {
+    fetch(HYT_DATA_BASE + 'providers-first.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (slice) {
       if (!Array.isArray(slice) || !slice.length || !els.list) return;
       var head = slice.slice(0, 12);
       els.list.innerHTML = head.map(rowHtml).join('');
       if (els.count) els.count.textContent = 'First ' + head.length + ' providers while the full registry loads…';
     }).catch(function () {});
     Promise.all([
-      fetch('../data/providers.json').then(function (r) { return r.json(); }),
-      fetch('../data/provider-courses.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+      fetch(HYT_DATA_BASE + 'providers.json').then(function (r) { return r.json(); }),
+      fetch(HYT_DATA_BASE + 'provider-courses.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
     ]).then(function (both) {
       var data = both[0];
       COURSE_COUNTS = both[1] || {};

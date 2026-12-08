@@ -2261,14 +2261,21 @@ label input[type="checkbox"] { align-self: center; }
 .hyt-provider-marquee .hyt-provider-strip-track { gap: 56px; animation: hyt-strip-scroll 600s linear infinite; }
 .hyt-provider-marquee--rev .hyt-provider-strip-track { animation-direction: reverse; }
 .hyt-provider-marquee:hover .hyt-provider-strip-track { animation-play-state: paused; }
+html.hyt-strip-paused .hyt-provider-strip-track { animation-play-state: paused; }
 .hyt-provider-mark { height: 40px; }
 .hyt-provider-mark img { height: 40px; max-width: 168px; }
 .hyt-provider-strip-track { padding-right: 48px; }
 @keyframes hyt-strip-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+/* the strip keeps moving when the phone asks for reduced motion: a slow transform-only
+   marquee, no layout work, and the second copy stays so the loop has no seam */
 @media (prefers-reduced-motion: reduce) {
-    .hyt-provider-marquee { mask-image: none; -webkit-mask-image: none; }
-    .hyt-provider-marquee .hyt-provider-strip-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
-    .hyt-provider-marquee .hyt-provider-strip-track + .hyt-provider-strip-track { display: none; }
+    .hyt-provider-marquee .hyt-provider-strip-track {
+        animation: hyt-strip-scroll 240s linear infinite !important;
+        flex-wrap: nowrap !important;
+        width: max-content !important;
+        justify-content: flex-start;
+    }
+    .hyt-provider-marquee .hyt-provider-strip-track + .hyt-provider-strip-track { display: flex; }
 }
 /* eyebrow must sit clear of the section rule */
 .eyebrow { display: inline-block; background: var(--color-background, #fff); padding: 0 .6rem; position: relative; z-index: 1; }
