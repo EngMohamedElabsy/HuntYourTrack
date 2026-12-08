@@ -2220,11 +2220,11 @@ label input[type="checkbox"] { align-self: center; }
 .hyt-logo-box.is-wide img.is-as-is { width: 100% !important; height: 100% !important; object-fit: contain; }
 .hyt-card-org-row .hyt-logo-box.is-wide { margin-right: 2px; }
 
-/* cover: centred composition, title on the cover, no repeat below */
+/* cover: the badge and the track label. The title is the card's heading in the body, on every
+   card, so the rule that hid the body heading whenever the cover held the title is gone: it was
+   blanking the title on every card whose image is a logo rather than a photograph. */
 .hyt-card-media.hyt-card-clean-cover { justify-content: center; gap: .5rem; }
-.hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-title { font-size: 1.18rem; line-height: 1.2; max-width: 26ch; }
 .hyt-card-media.hyt-card-clean-cover .hyt-clean-cover-track { margin-top: .1rem; }
-.hyt-unified-card:has(.hyt-card-clean-cover) .hyt-card-body h3 { display: none; }
 
 /* cover tint, forced so no later sheet flattens it */
 .hyt-card-media.hyt-card-clean-cover {
