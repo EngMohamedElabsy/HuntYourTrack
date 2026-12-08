@@ -2843,3 +2843,20 @@ body { overflow-x: clip; }
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+/* the audience was a plain sentence; he asked for it split into the same blue chips the
+   rest of the card uses */
+.hyt-card-for { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+.hyt-for-chips { display: inline-flex; align-items: center; gap: .3rem; flex-wrap: wrap; }
+.hyt-for-chip {
+    display: inline-block;
+    padding: .18rem .5rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #1D4ED8;
+    background: #E6EFFE;
+    border: 1px solid #CFE0FC;
+    white-space: nowrap;
+}
