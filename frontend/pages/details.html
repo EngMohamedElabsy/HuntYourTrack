@@ -375,11 +375,13 @@
 
         function detailTiles(item, kind) {
             if (kind === 'job') {
-                const t = [
-                    ['Type', item.employmentType || 'Not stated'],
-                    ['Workplace', item.remote ? 'Remote' : 'On site'],
-                    ['Location', item.location || 'Not stated']
-                ];
+                // the same rule as the course and internship tiles: a fact the posting does not
+                // state is absent, not announced, and a workplace is printed only when the row
+                // carries one rather than defaulting to "On site"
+                const t = [];
+                if (item.employmentType) t.push(['Type', item.employmentType]);
+                if (typeof item.remote === 'boolean') t.push(['Workplace', item.remote ? 'Remote' : 'On site']);
+                if (item.location) t.push(['Location', item.location]);
                 // the posting's own fields, and only those: no tile is filled with a guess
                 if (item.country) t.push(['Country', item.country]);
                 if (item.posted) {
