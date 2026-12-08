@@ -473,6 +473,7 @@
       reasons: [],
       fits: false,
       recommended: false,
+      recReason: '',
       label: 'no skill data',
       skillSignal: null,
       roleSignal: null,
@@ -563,6 +564,31 @@
     out.recommended = out.hasSkillData
       ? (out.fit >= 0.45 || out.matched.length >= 2)
       : (roleHit && trackHit);
+    // A posting carries no track and no faculty, so the two signals a course leans on are not
+    // there to be had: measured against the course bar a job almost never qualifies. A job is
+    // recommended on one real skill match plus a second signal, or on place alone when the
+    // posting lists no skills at all. The bar is lower, and the evidence for it is printed on
+    // the card, so a lower bar never means a reason nobody can see.
+    var placeHit = out.placeSignal === 1;
+    if (kind === 'job') {
+      out.recommended = out.hasSkillData
+        ? (out.matched.length >= 2 || (out.matched.length >= 1 && roleHit))
+        : roleHit;
+      if (out.recommended) {
+        var why = [];
+        if (out.hasSkillData && out.matched.length) {
+          why.push(out.matched.length + ' of its ' + skills.length + ' skills are on your profile: ' +
+            out.matched.slice(0, 3).join(', '));
+        }
+        if (roleHit) why.push('the title matches your target role, ' + ctx.targetRole);
+        if (placeHit) {
+          why.push(record.remote === true
+            ? 'remote, and you said remote works for you'
+            : 'in ' + String(record.country || record.location || '').trim());
+        }
+        out.recReason = why.filter(Boolean).slice(0, 2).join('; ');
+      }
+    }
     // records with skills sort above records without, so a percentage never sits under a
     // card that could not be scored
     out.sortKey = out.hasSkillData ? (1 + out.fit) : (0.9 * (((out.roleSignal || 0) + (out.trackSignal || 0)) / 2));
@@ -713,7 +739,16 @@
     if (headText && !headText.querySelector('.hyt-fy-job-fit')) {
       headText.insertAdjacentHTML('beforeend', fitChipHtml(m, 'hyt-fy-job-fit'));
     }
-    if (m.recommended) el.classList.add('is-fy-rec');
+    if (m.recommended) {
+      el.classList.add('is-fy-rec');
+      // a job card has no ribbon to hang the mark on, so the mark and the reason are one line
+      // in the card's own flow, right under the head: nothing overlaps the cover or the flip
+      var head = el.querySelector('.hyt-job-head');
+      if (head && m.recReason && !el.querySelector('.hyt-fy-job-why')) {
+        head.insertAdjacentHTML('afterend', '<p class="hyt-fy-job-why">' + STAR_SVG +
+          '<span>' + esc(m.recReason) + '</span></p>');
+      }
+    }
     var back = el.querySelector('.hyt-job-face--back');
     if (back && !back.querySelector('.hyt-fy-why')) {
       var actions = back.querySelector('.hyt-job-actions');
@@ -800,6 +835,8 @@
       '<span class="hyt-job-live-tag">Live posting</span>' +
       fitChipHtml(m, 'hyt-fy-job-fit') +
       '</div></div>' +
+      ((m && m.recommended && m.recReason)
+        ? '<p class="hyt-fy-job-why">' + STAR_SVG + '<span>' + esc(m.recReason) + '</span></p>' : '') +
       '<h3 class="hyt-job-title" dir="auto"><a href="' + detailsHref + '">' + esc(j.title || 'Untitled posting') + '</a></h3>' +
       '<div class="hyt-job-co"><strong dir="auto">' + esc(j.company || '') + '</strong>' +
       (j.location ? '<span dir="auto">' + esc(j.location) + '</span>' : '') + '</div>' +
@@ -850,7 +887,8 @@
       '<a class="hyt-icon-sq-btn hyt-job-details" title="View details" aria-label="View details" href="' + detailsHref + '">' + INFO_SVG + '</a>' +
       '</div></div>';
 
-    return '<article class="hyt-job-card is-live hyt-job-flip hyt-fy-card" data-jid="' + esc(jid) + '" data-fy="1">' +
+    return '<article class="hyt-job-card is-live hyt-job-flip hyt-fy-card' +
+      ((m && m.recommended) ? ' is-fy-rec' : '') + '" data-jid="' + esc(jid) + '" data-fy="1">' +
       '<div class="hyt-job-flip-inner">' + front + back + '</div></article>';
   }
 

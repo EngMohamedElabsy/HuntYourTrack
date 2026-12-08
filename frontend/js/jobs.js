@@ -41,6 +41,16 @@
   }
 
   function countryOf(j) { return j.country || 'Remote / global'; }
+  // The board a posting was read from, printed in its own name. A record that names no board
+  // prints nothing rather than a generic word for one.
+  var SOURCE_LABEL = {
+    greenhouse: 'Greenhouse', lever: 'Lever', workable: 'Workable', ashby: 'Ashby',
+    smartrecruiters: 'SmartRecruiters', recruitee: 'Recruitee', jooble: 'Jooble'
+  };
+  function sourceLabel(v) {
+    var k = String(v || '').toLowerCase();
+    return SOURCE_LABEL[k] || (k ? k.charAt(0).toUpperCase() + k.slice(1) : '');
+  }
   function workplaceOf(j) { return j.remote ? 'Remote' : 'On site'; }
   function postedOf(j) {
     if (!j.posted_date) return '';
@@ -118,6 +128,7 @@
       + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg></button></div>'
       + '<h3 class="hyt-job-title">' + esc(j.title) + '</h3>'
       + '<div class="hyt-back-facts">' + factHtml + '</div>'
+      + (j.source ? '<p class="hyt-job-credit">Posted on ' + esc(sourceLabel(j.source)) + ' \u00b7 confirmed live</p>' : '')
       + (lines.length ? '<div class="hyt-back-block"><strong>What you would do</strong><ul class="hyt-back-bullets">'
           + lines.map(function (l) { return '<li>' + esc(l.trim()) + '</li>'; }).join('') + '</ul></div>' : '')
       + (skills ? '<div class="hyt-back-block"><strong>Skills on this posting</strong><span class="hyt-back-chips">' + skills + '</span></div>' : '')
