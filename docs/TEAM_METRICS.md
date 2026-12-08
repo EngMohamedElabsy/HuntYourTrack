@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-08 23:31:07 UTC`
+**Generated At:** `2026-12-08 23:33:32 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -29,6 +29,7 @@ Sprint Completion Velocity: [█████████████████
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#584** | US241: refresh the shipped jobs data from the boards, 512 rows to 1460 | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#582** | US240: measure health instead of declaring it, and show the measurements | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#580** | US239: the admin health panel, with the manager and the services API behind it | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#578** | US238: npm run demo:admin creates an administrator with a generated password | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -58,7 +59,6 @@ Sprint Completion Velocity: [█████████████████
 | **#530** | US214: the 80 skills are a table, and the shipped data is written from the database | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#528** | US213: a card cover that fails to load keeps its class instead of throwing | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#527** | US212: the static site stops pretending, and the gated surfaces say so | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#524** | US211: a details page that does not resolve sets its title instead of throwing | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
