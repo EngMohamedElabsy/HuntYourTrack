@@ -543,7 +543,9 @@ test('connectors: one row per provider, the coverage split, and every board on a
 
   const providers = await queryAll('SELECT id, slug, name FROM providers');
   const rows = await queryAll(
-    'SELECT provider_id, connector_type, employer_name, ats_name, board_ref, secret_ref, unknown_reason FROM provider_connectors'
+    `SELECT c.provider_id, c.connector_type, c.employer_name, c.ats_name, c.board_ref, c.secret_ref,
+            c.unknown_reason, c.config, p.slug
+       FROM provider_connectors c LEFT JOIN providers p ON p.id = c.provider_id`
   );
 
   assert.equal(rows.length > 0, true, 'the inventory is not empty');
@@ -581,7 +583,7 @@ test('connectors: one row per provider, the coverage split, and every board on a
     const type = board ? 'ats'
       : source === 'platform-partner' ? 'platform-partner'
         : source === 'provider-site' ? 'site-crawl'
-          : source === 'both' ? 'both'
+          : source === 'both' ? 'platform-partner'
             : 'unknown';
     expected[type] += 1;
     assert.equal(row.connector_type, type, `${provider.slug} is '${source || 'no source'}' and its row says ${row.connector_type}`);
@@ -614,16 +616,51 @@ test('connectors: one row per provider, the coverage split, and every board on a
   assert.equal(platformPartner, 246, `platform-partner providers ${platformPartner}, the coverage file says 213 + 33`);
   assert.equal(ownCoursePages, 904, `providers with their own course pages ${ownCoursePages}, the coverage file says 871 + 33`);
 
-  // the table and the file the admin page ships describe the same picture, row for row
+  // The table and the file the admin page ships describe the same picture, row for row: the same
+  // type, the same second route, the same label, with no normalising on either side. The
+  // vocabulary is asserted whole, so a value appearing on one side alone fails here instead of
+  // being mapped away.
   const shipped = JSON.parse(fs.readFileSync(path.join(dataDir, 'provider-connectors.json'), 'utf8'));
   const shippedRows = shipped.rows || [];
   assert.equal(shippedRows.length, rows.length, `the table holds ${rows.length} row(s), provider-connectors.json ships ${shippedRows.length}`);
-  const shippedCount = { 'platform-partner': 0, 'site-crawl': 0, ats: 0, unknown: 0 };
-  for (const row of shippedRows) shippedCount[row.connector_type] = (shippedCount[row.connector_type] || 0) + 1;
-  assert.equal(counted['platform-partner'] + counted.both, shippedCount['platform-partner'], 'platform-partner rows agree with the shipped file');
-  assert.equal(counted['site-crawl'], shippedCount['site-crawl'], 'site-crawl rows agree with the shipped file');
-  assert.equal(counted.ats + (rows.length - providerRows.length), shippedCount.ats, 'ats rows agree with the shipped file');
-  assert.equal(counted.unknown, shippedCount.unknown, 'unknown rows agree with the shipped file');
+  const vocabulary = ['ats', 'platform-partner', 'site-crawl', 'unknown'];
+  const typesIn = (list) => [...new Set(list.map((row) => String(row.connector_type || '').trim()))].sort();
+  assert.deepEqual(typesIn(rows), vocabulary, `the table uses ${typesIn(rows).join(', ')}; the vocabulary is fixed at ${vocabulary.join(', ')}`);
+  assert.deepEqual(typesIn(shippedRows), vocabulary, `the shipped file uses ${typesIn(shippedRows).join(', ')}; the vocabulary is fixed at ${vocabulary.join(', ')}`);
+  const configOf = (value) => (value == null ? {} : (typeof value === 'string' ? JSON.parse(value) : value));
+  const keyOfRow = (row) => (row.provider_id !== null ? `slug:${normalise(row.slug)}` : `employer:${normalise(row.employer_name)}`);
+  const rowByKey = new Map(rows.map((row) => [keyOfRow(row), row]));
+  const disagreements = [];
+  for (const shippedRow of shippedRows) {
+    const key = shippedRow.provider_slug ? `slug:${normalise(shippedRow.provider_slug)}` : `employer:${normalise(shippedRow.provider)}`;
+    const row = rowByKey.get(key);
+    if (!row) { disagreements.push(`${shippedRow.provider}: no row in the table`); continue; }
+    if (row.connector_type !== shippedRow.connector_type) {
+      disagreements.push(`${shippedRow.provider}: type ${row.connector_type}, the file says ${shippedRow.connector_type}`);
+    }
+    const alsoInTable = String(configOf(row.config).also_reachable_via || '');
+    if (alsoInTable !== String(shippedRow.also_reachable_via || '')) {
+      disagreements.push(`${shippedRow.provider}: second route "${alsoInTable}", the file says "${shippedRow.also_reachable_via || ''}"`);
+    }
+    if (row.provider_id === null && String(row.employer_name || '').trim() !== String(shippedRow.provider || '').trim()) {
+      disagreements.push(`${shippedRow.provider}: labelled "${row.employer_name}"`);
+    }
+  }
+  assert.deepEqual(disagreements, [], `the table and the shipped file disagree on ${disagreements.length} row(s)`);
+
+  // a row that runs a board and also has its own course pages carries both facts, so the count
+  // below comes out of the table rather than out of anyone's arithmetic
+  const boardRowWithVerdict = providerRows.find((row) => row.board_ref !== null
+    && configOf(row.config).also_reachable_via);
+  assert.ok(boardRowWithVerdict, 'no board row carries a second route: a board row drops its coverage verdict');
+  assert.ok(configOf(boardRowWithVerdict.config).board, 'the board row lost the board it runs from its config');
+  const ownPagesFromTable = await queryAll(
+    `SELECT COUNT(*) AS n FROM provider_connectors
+      WHERE provider_id IS NOT NULL
+        AND (JSON_UNQUOTE(JSON_EXTRACT(config, '$.coverage')) IN ('provider-site','both')
+             OR JSON_UNQUOTE(JSON_EXTRACT(config, '$.also_reachable_via')) LIKE '%site-crawl%')`
+  );
+  assert.equal(Number(ownPagesFromTable[0].n), 904, `a query over the table finds ${ownPagesFromTable[0].n} providers with their own course pages, the file says 904`);
 
   // every board in the jobs file is on exactly one row, and no row invents a board
   const boardRows = rows.filter((row) => row.board_ref !== null);
@@ -657,8 +694,12 @@ test('connectors: one row per provider, the coverage split, and every board on a
   assert.equal(list.body.summary.boards, 56, 'the summary counts the boards');
   assert.equal(list.body.count, 5);
 
+  // 'both' is not a stored type any more, so the filter answers the second route instead: the
+  // providers read through a platform catalogue and from their own site. It is asserted here as a
+  // filter over that fact, not as a type the table holds.
   const both = await api('/admin/connectors?type=both&limit=50', { headers: { Authorization: `Bearer ${admin.token}` } });
-  assert.equal(both.body.total, 33, 'the type filter answers the providers covered by both');
+  assert.equal(both.body.total, 33, 'the both filter answers the providers read both through a platform and from their own site');
+  assert.equal(both.body.connectors.every((row) => row.connectorType === 'platform-partner'), true, 'a both-filtered row is stored as platform-partner, not as a both type');
   const boardsOnly = await api('/admin/connectors?boards=1&limit=100', { headers: { Authorization: `Bearer ${admin.token}` } });
   assert.equal(boardsOnly.body.total, 56, 'the boards filter answers every board');
 
