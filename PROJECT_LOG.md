@@ -166,6 +166,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US127 | A card and its rail stop asserting a price the record does not carry: "Enroll Free" appears only where the row says isFree true, every other course reads "View course", the rail prints no price line where the field is empty instead of "Paid", the Pricing tile exists only with a value, and an internship with no stipend prints no stipend row | `fix/us127-catalogue-free` | 2026-12-08 17:57 |
 | US141 | the provider page stops calling every provider a "Platform partner" and stops promising a provider-only search: the badge reads "Platform delivery", true for a university partner and for the platform itself, and the search link names the provider instead of claiming the results are limited to it | `copy/us141-provider-copy` | 2026-12-08 17:59 |
 | US128 | The provider directory's in-the-catalogue filter works: Has courses and Directory only are decided by each record's own has_courses and course_count instead of a slug-keyed course map, giving 1,172 and 4,132 of 5,304, and the footer counts the filtered set so a filtered view reads "showing 60 of 1,172" | `fix/us129-provider-has` | 2026-12-08 17:58 |
+| US129 | The provider page's "Show more" button counts the courses it is still hiding from the twelve cards on screen and floors at zero, so a provider with 346 courses reads 334 left instead of 286 and one with 30 no longer reads minus thirty | `fix/us132-provider-more` | 2026-12-08 18:00 |
 
 
 ## How it is served
