@@ -1,0 +1,168 @@
+name: Full stack smoke (Docker Compose)
+
+# Builds the application image and brings the whole stack up the way a person
+# would: `docker compose up -d --build`, waiting for the health-gated start.
+# Then it asks the running stack for its own numbers and fails if any of them is
+# not what a fresh seed writes.
+#
+# What this covers that reading the files cannot: the image build, the start
+# order (the app waits for mysql and mongodb to report healthy), the published
+# ports, the seeded counts as they arrive through the API and through the two
+# databases, and that the admin connector list refuses an anonymous caller.
+#
+# Deliberately NOT covered here: volume persistence across `down` and `up`, and
+# a second boot skipping the seed. Those need a real machine.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+      - 'database/**'
+      - 'frontend/**'
+      - 'scripts/**'
+      - 'Dockerfile.app'
+      - 'docker-compose.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/stack-smoke.yml'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stack-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compose-up:
+    name: 🐳 Build the image, start the stack, check the numbers
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Compose file is valid
+        run: docker compose config --quiet
+
+      - name: Write .env for the stack
+        # The compose file refuses to start without these. Every value is
+        # throwaway: it only ever exists inside this job's containers.
+        run: |
+          cat > .env <<'ENV'
+          MYSQL_ROOT_PASSWORD=ci-root-password
+          MYSQL_DB=huntyourtrack
+          MYSQL_USER=hyt_app
+          MYSQL_PASSWORD=ci-app-password
+          MONGO_INITDB_ROOT_USERNAME=hyt
+          MONGO_INITDB_ROOT_PASSWORD=ci-mongo-password
+          MONGO_DB_NAME=huntyourtrack_catalog
+          TOKEN_SECRET=ci-token-secret
+          DEMO_PASSWORD=HuntYourTrack2026!
+          ALLOWED_ORIGINS=http://localhost:3000
+          HYT_SEED_ON_BOOT=first
+          ENV
+
+      - name: Build and start, waiting for every healthcheck
+        run: docker compose up -d --build --wait --wait-timeout 420
+
+      - name: What is running
+        run: docker compose ps
+
+      - name: Health reports both databases connected
+        run: |
+          set -euo pipefail
+          body="$(curl -fsS --retry 20 --retry-delay 3 --retry-all-errors http://localhost:3000/api/v1/health)"
+          echo "$body" | jq .
+          echo "$body" | jq -e '.status == "ok"' >/dev/null
+          echo "$body" | jq -e '.db.mysql.connected == true' >/dev/null
+          echo "$body" | jq -e '.db.mongodb.connected == true' >/dev/null
+          # 31 tables before the connector registry, 33 with it
+          echo "$body" | jq -e '.db.mysql.tables == 33' >/dev/null
+          echo "$body" | jq -e '.db.mongodb.collections.course_details == 10243' >/dev/null
+          echo "$body" | jq -e '.db.mongodb.collections.course_localizations == 1757' >/dev/null
+          echo "$body" | jq -e '.db.mongodb.collections.opportunities == 309' >/dev/null
+          echo "health ok: mysql and mongodb both connected, 33 tables, mongodb collections seeded"
+
+      - name: The seeded counts through the API
+        run: |
+          set -euo pipefail
+          body="$(curl -fsS http://localhost:3000/api/v1/stats)"
+          echo "$body" | jq .
+          echo "$body" | jq -e '.courses.total == 10243' >/dev/null
+          echo "$body" | jq -e '.providers.total == 5304' >/dev/null
+          echo "$body" | jq -e '.providers.providersWithCourses == 1165' >/dev/null
+          echo "$body" | jq -e '.internships.total == 309' >/dev/null
+          echo "$body" | jq -e '.jobs.total == 512' >/dev/null
+          echo "$body" | jq -e '.totalCourseLocalizations == 1757' >/dev/null
+          echo "api: 10243 courses, 5304 providers (1165 with courses), 309 internships, 512 jobs, 1757 localisations"
+
+      - name: The seeded counts in MySQL, and the connector registry
+        run: |
+          set -euo pipefail
+          row="$(docker compose exec -T mysql sh -c \
+            'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" -N -B "$MYSQL_DATABASE" -e \
+             "SELECT (SELECT COUNT(*) FROM jobs), (SELECT COUNT(*) FROM courses), (SELECT COUNT(*) FROM providers), (SELECT COUNT(*) FROM internships), (SELECT COUNT(*) FROM providers WHERE has_courses = 1), (SELECT COUNT(*) FROM provider_connectors), (SELECT COUNT(*) FROM provider_connectors WHERE board_ref IS NOT NULL), (SELECT COUNT(DISTINCT ats_name) FROM provider_connectors WHERE ats_name IS NOT NULL), (SELECT COUNT(*) FROM provider_connectors WHERE connector_type IN (\"platform-partner\",\"both\")), (SELECT COUNT(*) FROM provider_connectors WHERE connector_type IN (\"site-crawl\",\"both\"));"')"
+          echo "mysql (jobs courses providers internships with-courses connectors boards systems platform-partner own-course-pages): $row"
+          read -r jobs courses providers internships with_courses connectors boards systems platform_partner own_pages <<< "${row//$'\t'/ }"
+          test "$jobs" -eq 512
+          test "$courses" -eq 10243
+          test "$providers" -eq 5304
+          test "$internships" -eq 309
+          test "$with_courses" -eq 1165
+          # one row per provider plus one row per board whose employer is not a provider
+          test "$connectors" -eq 5353
+          test "$boards" -eq 56
+          test "$systems" -eq 6
+          test "$platform_partner" -eq 246
+          test "$own_pages" -eq 904
+          echo "mysql: 512 jobs, 10243 courses, 5304 providers, 309 internships, 5353 connectors, 56 boards over 6 systems, 246 platform-partner, 904 own pages"
+
+      - name: The seeded counts in MongoDB
+        run: |
+          set -euo pipefail
+          count() {
+            docker compose exec -T mongodb sh -c \
+              "mongosh --quiet -u \"\$MONGO_INITDB_ROOT_USERNAME\" -p \"\$MONGO_INITDB_ROOT_PASSWORD\" \
+               --authenticationDatabase admin \"\$MONGO_INITDB_DATABASE\" \
+               --eval 'print(db.$1.countDocuments())'"
+          }
+          details="$(count course_details)"
+          localisations="$(count course_localizations)"
+          opportunities="$(count opportunities)"
+          echo "mongo: course_details=$details course_localizations=$localisations opportunities=$opportunities"
+          test "$details" -eq 10243
+          test "$localisations" -eq 1757
+          test "$opportunities" -eq 309
+
+      - name: One process serves the site and the API
+        run: |
+          set -euo pipefail
+          curl -fsS http://localhost:3000/ | grep -qi 'huntyourtrack'
+          for path in /pages/student.html /pages/employer.html /data/opportunities.json; do
+            code="$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$path")"
+            echo "$path -> $code"
+            test "$code" -eq 200
+          done
+
+      - name: The connector list is admin-only
+        run: |
+          set -euo pipefail
+          code="$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/v1/admin/connectors)"
+          echo "anonymous /admin/connectors -> $code"
+          test "$code" -eq 401
+
+      - name: Container logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail 300
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v --remove-orphans
