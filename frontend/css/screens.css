@@ -3365,3 +3365,8 @@ body { overflow-x: clip; }
     width: 40px !important; height: 40px !important; min-width: 40px !important; border-radius: 10px !important;
   }
 }
+/* -- US199: a card can be grabbed anywhere, including its title and its buttons --
+   The card turns with the pointer, so the text under it must not be selected, and on a
+   phone the long hold that starts the turn must not raise the callout menu. */
+.hyt-3d-card { -webkit-touch-callout: none; }
+.hyt-3d-card.is-dragging, .hyt-3d-card.is-dragging * { user-select: none !important; -webkit-user-select: none !important; cursor: grabbing; }
