@@ -116,12 +116,13 @@ function buildInternshipRows(providerMap) {
 const INTERNSHIP_COLUMNS = ['external_id', 'title', 'provider_id', 'org_name', 'org_logo_text', 'type', 'discipline', 'faculty_track', 'target_faculty', 'description', 'deadline', 'apply_url', 'stipend', 'term', 'location', 'region', 'language', 'start_date', 'end_date', 'applicants_count', 'image_url', 'verified', 'verified_at'];
 
 function buildJobRows(providerMap) {
+  const { jobExternalId } = require('../lib/job-identity');
   const payload = readJson('jobs-live.json');
   const jobs = payload.jobs || [];
   const seen = new Set();
   const rows = [];
   for (const j of jobs) {
-    const externalId = String(j.apply_url || j.title || '').trim().slice(0, 140);
+    const externalId = jobExternalId(j);
     if (!externalId || seen.has(externalId)) continue;
     seen.add(externalId);
     rows.push([
