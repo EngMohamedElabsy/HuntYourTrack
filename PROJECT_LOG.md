@@ -160,6 +160,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US137 | 78 more catalogue titles lose the pipe decoration under the widened rule: module and course codes, provider, campus and school tails that repeat the record provider, department tails, and navigation or recruitment tails; two credential codes move into parentheses; seven rows are left alone on purpose and five rows go to the data lane as non-courses | `data/us137-pipe-batch` | 2026-12-08 17:51 |
 | US125 | On a phone the catalogue shows the next card cut off at the right edge (28px at 390), a flipped card is filled rather than half empty with its panel centred and the blank band between the "For:" row and the duration closed, and a finger drag scrolls the rail instead of turning the card while a mouse drag still turns it and the Details control flips it on touch | `fix/us125-mobile-cards` | 2026-12-08 17:52 |
 | US126 | The 31 courses whose titles name a security subject sit under cybersecurity (209 to 240 rows) instead of fintech, cloud-devops, health, corporate-law, business, engineering and networking, so a cyber course reads as a cyber course | `data/cyber-track` | 2026-12-08 17:53 |
+| US138 | three titles that the US137 strips had left too thin keep their provider name and lose only the separator: HMDK Stuttgart Bachelor, UC Davis Undeclared and CBS Masteruddannelser; the rule now applies wherever a strip would leave only a degree level or a single generic word | `data/us138-thin-titles` | 2026-12-08 17:54 |
 
 
 ## How it is served
