@@ -2661,3 +2661,25 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 .hyt-job-title a:hover { text-decoration: underline; }
 /* the card body fills the card so the action row sits on the same line across a grid row */
 .hyt-job-card .hyt-job-card-body { flex: 1 1 auto; }
+
+/* .btn sets no colours of its own, so an outline button fell back to the browser's default
+   white button. Give the outline variant one definition that works in both themes. */
+.btn-outline { background: transparent; color: var(--color-foreground); border: 1px solid var(--color-border); }
+.btn-outline:hover { background: var(--color-muted); }
+[data-theme="dark"] .btn-outline,
+[data-theme="abyss"] .btn-outline,
+[data-theme="reef"] .btn-outline,
+[data-theme="nebula"] .btn-outline,
+[data-theme="ember"] .btn-outline { background: transparent; color: var(--color-foreground); border: 1px solid var(--color-border); }
+[data-theme="dark"] .btn-outline:hover,
+[data-theme="abyss"] .btn-outline:hover,
+[data-theme="reef"] .btn-outline:hover,
+[data-theme="nebula"] .btn-outline:hover,
+[data-theme="ember"] .btn-outline:hover { background: rgba(255, 255, 255, 0.06); }
+
+/* skill pills used var(--color-muted) in dark, which is the card colour, so the pill vanished */
+[data-theme="dark"] .skill-pill,
+[data-theme="abyss"] .skill-pill,
+[data-theme="reef"] .skill-pill,
+[data-theme="nebula"] .skill-pill,
+[data-theme="ember"] .skill-pill { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.14); }
