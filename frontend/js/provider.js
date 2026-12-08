@@ -88,7 +88,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       document.getElementById('hyt-provider-actions').innerHTML =
         (p.site_reachable === false || !p.website ? '' : '<a class="btn btn-primary" href="' + esc(p.website) + '" target="_blank" rel="noopener noreferrer">Open the official website ↗</a>') +
 
-        '<a class="btn btn-secondary" id="hyt-provider-catalog-link" href="courses.html?q=' + encodeURIComponent(p.name) + '">Search the catalogue for this provider</a>';
+        '<a class="btn btn-secondary" id="hyt-provider-catalog-link" href="courses.html?q=' + encodeURIComponent(p.name) + '">Search the catalogue for ' + esc(p.name) + '</a>';
 
       (function addFollowButton() {
         var acts = document.getElementById('hyt-provider-actions');
@@ -189,7 +189,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
             : platform ? platform.split('/')[0].trim() : 'an external platform';
           var sameAsPlatform = where.toLowerCase() === String(p.name || '').trim().toLowerCase()
             || String(p.name || '').toLowerCase().indexOf(where.toLowerCase()) === 0;
-          note = '<div class="hyt-prov-platform-note"><span class="hyt-prov-partner-badge">Platform partner</span>'
+          note = '<div class="hyt-prov-platform-note"><span class="hyt-prov-partner-badge">Platform delivery</span>'
             + (sameAsPlatform
               ? 'Courses delivered on ' + esc(where) + ', which is the platform\'s own catalogue.'
               : 'Courses delivered on ' + esc(where) + '. The links open on ' + esc(where)
