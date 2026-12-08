@@ -1,7 +1,7 @@
 # HuntYourTrack Reverse API Engineering & Ingestion Pipeline
 
 ## Overview
-This subsystem implements an automated, deterministic (non-AI) data crawler and ingestion engine. It maps public course and opportunity catalogs from international learning platforms (Coursera, edX, Class Central) and corporate portals into the HuntYourTrack hybrid database layer.
+This subsystem implements an automated, deterministic (non-AI) data crawler and ingestion engine. It maps public course and opportunity catalogs from international learning platforms (Coursera, edX) and corporate portals into the HuntYourTrack hybrid database layer.
 
 ## Architecture
 - **Discovery Layer (`reverse-api-ingestion.js`):** Interacts with public endpoints using reverse-engineered API parameters.
