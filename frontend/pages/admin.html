@@ -927,6 +927,8 @@
                     : `Admin account provisioned: ${createdEmail} — no permissions yet, so it can open nothing but its own settings.`;
                 document.getElementById('provision-admin-form').reset();
                 document.querySelectorAll('#prov-admin-perms input').forEach(i => { i.checked = false; });
+                // re-read the server list so the new admin shows up without a page reload
+                try { await loadServerAccounts(); } catch (e) {}
                 renderAdminUsersTable();
                 refreshAdminKpis();
             } catch (err) {
