@@ -196,6 +196,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US161 | the header brand keeps the wordmark beside the mark at every width above 900px instead of collapsing it to zero until hover, because a lone tile in an empty header has no scale to read against; the tile stays at 46px | `design/us161-brand-lockup` | 2026-12-08 19:30 |
 | US162 | the phone tab bar and the drawer resolve their links from the page's own folder: a page under /pages/ reaches its siblings by file name and the home page by ../index.html. Before this, every tab on a /pages/ screen pointed at ../courses.html and friends, which resolve to the site root and 404 | `fix/us162-mobile-tab-links` | 2026-12-08 19:33 |
 | US163 | the providers strip under the hero stops clipping long provider names: the chip sizes to its name up to 208px and ends in an ellipsis beyond that, so "Universidad Carlos III de Madrid" and "Davidson College" no longer lose their first letters or their last word | `fix/us163-provider-strip` | 2026-12-08 19:40 |
+| US164 | the scrolling providers strip fades its last 48px at both edges instead of slicing a card in half, so the row reads as continuing past the frame rather than as a clipped name | `fix/us164-strip-fade` | 2026-12-08 19:52 |
 
 
 ## How it is served
