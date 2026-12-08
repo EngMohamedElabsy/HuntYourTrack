@@ -398,6 +398,17 @@
          * Resolve the current identity from the server or local session
          * @returns {Promise<Object>} user (id, email, name, role)
          */
+        async reportContent(payload) {
+            // The server records the report against the session's account, so this
+            // call carries the token and reports what the server said.
+            try {
+                const data = await apiRequest('/reports', { method: 'POST', body: payload || {}, auth: true });
+                return { ok: true, report: (data && data.report) || null };
+            } catch (err) {
+                return { ok: false, status: err.status, message: err.message || 'The report could not be sent.' };
+            }
+        },
+
         async me() {
             const token = getToken();
             if (!token) {
