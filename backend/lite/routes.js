@@ -418,13 +418,16 @@ router.patch('/auth/profile', requireAuth, (req, res) => {
   res.json({ success: true, user: publicUser(user) });
 });
 
-router.post('/auth/logout', requireAuth, (req, res) => {
+async function logoutHandler(req, res) {
   const token = bearer(req);
   const st = loadState();
   st.sessions = st.sessions.filter((s) => s.token !== token);
   saveState();
   res.json({ success: true, loggedOut: true });
-});
+}
+
+router.post('/auth/logout', requireAuth, logoutHandler);
+router.get('/auth/logout', requireAuth, logoutHandler);
 
 router.post('/auth/admin/provision', adminOnly, asyncHandler(async (req, res) => {
   const body = req.body || {};
