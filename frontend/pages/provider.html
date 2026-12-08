@@ -112,5 +112,15 @@
       }
     });
   </script>
+
+    <script>
+      /* the header search box is on every page; this is the pages that carry it without a
+         filter of their own, so Enter or a suggestion opens the unified search page */
+      document.addEventListener('DOMContentLoaded', function () {
+        if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
+          window.HYT_TOPBAR_SEARCH.mount({ inputId: 'hyt-topbar-search-input', dropdownId: 'hyt-topbar-search-dropdown' });
+        }
+      });
+    </script>
 </body>
 </html>
