@@ -2906,3 +2906,20 @@ body { overflow-x: clip; }
 }
 .hyt-job-card-body { display: flex; flex-direction: column; min-height: 100%; }
 .hyt-job-grid { gap: .85rem; }
+
+/* the recommended row: a flipped card sized to its own content, so it shrank and broke the
+   row rhythm. A fixed grid keeps every card the same width whichever face is up. */
+#student-recommended-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    align-items: stretch;
+}
+#student-recommended-grid .hyt-unified-card { width: 100%; min-width: 0; }
+
+/* he could not tell which company a job belonged to: the name sat in the same grey line as
+   the city while the country and LIVE POSTING took the eye */
+.hyt-job-co { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem; margin: .15rem 0 .45rem; }
+.hyt-job-co strong { font-size: .9rem; font-weight: 800; color: var(--color-foreground, #0F172A); }
+.hyt-job-co span { font-size: .78rem; color: var(--color-muted-foreground, #64748B); }
+.hyt-job-co span::before { content: '· '; }
