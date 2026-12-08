@@ -199,7 +199,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         grid.innerHTML = note + courses.slice(0, 12).map(function (c) { return window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true }); }).join('');
         window.HYT_CARDS.startLiveTimers();
         if (courses.length > 12) {
-          grid.insertAdjacentHTML('afterend', '<div class="hyt-prov-more-wrap"><button type="button" class="btn btn-outline" id="hyt-prov-courses-more">Show more (' + (courses.length - 60) + ' left)</button></div>');
+          grid.insertAdjacentHTML('afterend', '<div class="hyt-prov-more-wrap"><button type="button" class="btn btn-outline" id="hyt-prov-courses-more">Show more (' + (Math.max(0, courses.length - 12)) + ' left)</button></div>');
           var shown = 12;
           document.getElementById('hyt-prov-courses-more').addEventListener('click', function () {
             var next = courses.slice(shown, shown + 12);
