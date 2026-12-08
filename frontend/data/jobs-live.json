@@ -3639,7 +3639,9 @@
       "country": "United Arab Emirates",
       "remote": false,
       "landed_url": "https://jobs.ashbyhq.com/LeanTech/f8b5ef76-8cff-4057-992b-aad167dead14",
-      "verification": "page loaded HTTP 200 with the posting title on it"
+      "verification": "page loaded HTTP 200 with the posting title on it",
+      "stale": true,
+      "stale_since": "2026-12-08"
     },
     {
       "title": "Senior Software Engineer",
