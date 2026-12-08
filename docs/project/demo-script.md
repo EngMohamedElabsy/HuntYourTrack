@@ -1,4 +1,4 @@
-# HuntYourTrack — Demo script (3 accounts)
+# HuntYourTrack — Demo script (2 demo accounts, plus an admin you create)
 
 Sign in at `pages/auth.html` with the demo buttons, or manually:
 
@@ -6,7 +6,7 @@ Sign in at `pages/auth.html` with the demo buttons, or manually:
 | --- | --- | --- |
 | Student | student@huntyourtrack.local | HuntYourTrack2026! |
 | Employer | employer@huntyourtrack.local | HuntYourTrack2026! |
-| Admin | admin@huntyourtrack.local | HuntYourTrack2026! |
+| Admin | not created by default | set `SEED_DEMO_ADMIN=true` and `ADMIN_PASSWORD`, or run `npm run create-admin` |
 
 ## 1. Student (Mohamed Elabsy)
 1. `auth.html` -> button **Mohamed Elabsy** -> lands on `student.html`, "Welcome back".
