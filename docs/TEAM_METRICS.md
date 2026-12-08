@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-08 15:39:00 UTC`
+**Generated At:** `2026-12-08 15:44:24 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -23,12 +23,13 @@ Sprint Completion Velocity: [█████████████████
 
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
-- **Assigned Stories:** **23** Issues
-- **Completion Status:** 🟢 **23 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
+- **Assigned Stories:** **22** Issues
+- **Completion Status:** 🟢 **22 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
 - **Engineering Badge:** 🌟 Early Completion Champion (100%)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#337** | Wire the ATS jobs generator, carry sourced ratings with a source URL, and keep them across a re-fetch | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#332** | Courses filters offer a start date the site no longer shows, and count empty language as English | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#326** | Providers page and admin page print catalogue figures that disagree with counts.json | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#322** | Course pages print a date, a level, an enrolment count and a countdown that the data does not hold | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -50,8 +51,6 @@ Sprint Completion Velocity: [█████████████████
 | **#269** | Cards: the provider name was still printed beside a wordmark mark on the card front | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#266** | Cards: a wordmark mark still printed the provider name beside it on wide cards | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#263** | Logos: classify each file as wordmark or symbol once, and never print the provider name twice | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#260** | Provider strip: each row shows distinct marks only, no repeats in view, no end gap | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#257** | US99: No invented countdown, and buttons that say what they do | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
