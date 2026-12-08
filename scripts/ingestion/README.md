@@ -82,3 +82,38 @@ node scripts/ingestion/reverse-api-ingestion.js --daemon   # runs every SYNC_INT
 Pulls postings from employers' own ATS feeds (Greenhouse, Lever, Ashby, Workable, SmartRecruiters,
 Recruitee, Amazon.jobs) into `frontend/data/jobs-live.json`. Every field is read from the feed or left
 empty; rows merge by key, so a partly failing run never shrinks the board.
+
+### Where each board publishes the posting
+
+A card and the details page print one plain-text description per posting. Five of the seven boards
+split that text across more than one field, so the row keeps every block the board publishes, in the
+order it publishes them, and drops a block that only repeats one already kept.
+
+| board | the posting lives in | what the row keeps |
+| :--- | :--- | :--- |
+| Greenhouse | `content` on the board list (`?content=true`) | the whole HTML body |
+| Lever | `descriptionPlain` (opening and body), `lists[]` (heading plus HTML), `additionalPlain` | all three; reading `descriptionPlain` alone drops the requirements |
+| Ashby | `descriptionHtml` | the whole HTML body |
+| Workable | `description` (the whole posting), and `requirements` where a board fills it | both |
+| SmartRecruiters | nothing on the list endpoint; `jobAd.sections.{companyDescription,jobDescription,qualifications,additionalInformation}` on the posting itself | all four sections, one request per posting kept |
+| Recruitee | `description`, `requirements`, and the same text again under `translations.en.description` | description and requirements, the repeat dropped |
+| Amazon.jobs | `description`, `basic_qualifications`, `preferred_qualifications`, and `description_short` (a one-line teaser) | the posting and both qualification blocks; the teaser only when the posting is missing |
+
+Skills are only what the posting itself names: the words in its own text that the vocabulary in
+`database/nosql/ats_keywords.json` matches. None of the seven boards publishes a skills list on its
+feed. What they publish beside the text is a category (Ashby `department`/`team`, Workable
+`function`/`industry`, SmartRecruiters `function`/`industry`/`experienceLevel`, Amazon
+`job_category`/`job_family`, Lever `categories.team`), and a category is not a skill the role wants.
+The one board that publishes tags is Recruitee, in `tags`.
+
+### Run it
+
+```bash
+node scripts/ingestion/ats-jobs-ingestion.js                                     # the nightly run
+node scripts/ingestion/ats-jobs-ingestion.js --refresh-only --max-per-board=5000
+```
+
+`--max-per-board` caps how many postings of each board become rows, and the cap is applied before a
+row is built: a board with 4,500 postings must not build 4,500 rows to keep 25. `--refresh-only`
+re-reads the postings the file already holds and adds none, so a run that exists to fill in a field
+cannot change the population the site's counts are keyed to.
