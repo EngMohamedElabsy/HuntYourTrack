@@ -31,8 +31,10 @@ const {
   skillsFromText,
   keywordForms,
   categoryLabel,
+  writeDataset,
 } = require('../scripts/ingestion/ats-jobs-ingestion');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 
 const board = { source: 'greenhouse', company: 'Example Co', slug: 'example' };
@@ -413,6 +415,20 @@ test('a bounded run asks about the rows nobody has looked at in the longest time
   ];
   const ordered = orderStaleCandidates(rows).map((row) => row.apply_url);
   assert.deepStrictEqual(ordered, ['https://example.com/3', 'https://example.com/4', 'https://example.com/2', 'https://example.com/1']);
+});
+
+test('the document is written where the site serves it and where the seed reads it', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hyt-jobs-'));
+  const shipped = path.join(dir, 'frontend', 'data', 'jobs-live.json');
+  const registry = path.join(dir, 'database', 'registry', 'jobs-live.json');
+  const doc = { meta: { total: 1 }, jobs: [{ title: 'A role' }] };
+  const written = writeDataset(doc, { shipped, registry });
+  assert.strictEqual(written.shipped, shipped);
+  assert.strictEqual(written.registry, registry);
+  assert.strictEqual(fs.readFileSync(shipped, 'utf8'), fs.readFileSync(registry, 'utf8'),
+    'one producer, two readers: the seed must get the bytes the site gets');
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(registry, 'utf8')), doc);
+  fs.rmSync(dir, { recursive: true, force: true });
 });
 
 test('the posting id is read from the query string first, then the last id in the path', () => {
