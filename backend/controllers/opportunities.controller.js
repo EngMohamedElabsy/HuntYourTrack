@@ -8,6 +8,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { getMongoDb, getMysqlPool } = require('../config/db');
+const postingsLib = require('../lib/postings');
 const { sendJSON, handleError, handleNotFound, handleBadRequest } = require('../middleware/error.middleware');
 
 const OPPORTUNITIES_PATH = path.join(__dirname, '..', '..', 'database', 'nosql', 'opportunities.json');
@@ -46,6 +47,19 @@ async function getOpportunitiesList(req, res, query = {}) {
             if (query.type && query.type !== 'all') {
                 opportunities = opportunities.filter(o => o.type === query.type);
             }
+        }
+
+        // Approved employer postings join the same list in this legacy path too.
+        try {
+            const pool = await getMysqlPool();
+            if (pool) {
+                const [approved] = await pool.query(
+                    "SELECT * FROM employer_postings WHERE status IN ('approved_permanent','approved_once')"
+                );
+                opportunities = opportunities.concat(approved.map(postingsLib.toOpportunity));
+            }
+        } catch (err) {
+            /* no MySQL in this mode, or the migration has not run yet */
         }
 
         if (query.includeExpired !== 'true') {
