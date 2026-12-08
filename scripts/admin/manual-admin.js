@@ -87,6 +87,20 @@ function readBody(req) {
     });
 }
 
+/** "A=B;C=D" or a JSON file of {from: to}, for provider labels that name a record under another name. */
+function parseMap(inline, file) {
+    const out = {};
+    if (file) {
+        const map = JSON.parse(require('fs').readFileSync(file, 'utf-8'));
+        for (const [from, to] of Object.entries(map)) out[from] = to;
+    }
+    for (const pair of String(inline || '').split(';')) {
+        const index = pair.indexOf('=');
+        if (index > 0) out[pair.slice(0, index).trim()] = pair.slice(index + 1).trim();
+    }
+    return out;
+}
+
 function sendJson(res, status, body) {
     const payload = JSON.stringify(body);
     res.writeHead(status, {
@@ -516,6 +530,8 @@ function startServer() {
                     actor: body.actor || defaultActor(),
                     dryRun: Boolean(body.dryRun),
                     accept: Array.isArray(body.accept) ? body.accept : [],
+                    providerMap: body.providerMap && typeof body.providerMap === 'object' ? body.providerMap : {},
+                    handChecked: body.handChecked && typeof body.handChecked === 'object' ? body.handChecked : {},
                 });
                 sendJson(res, 200, out);
                 return;
@@ -631,6 +647,9 @@ async function cli(argv) {
             actor: valueOf('--as') || defaultActor(),
             dryRun: has('--dry-run'),
             accept: String(valueOf('--accept') || '').split(',').map((n) => n.trim()).filter(Boolean),
+            providerMap: parseMap(valueOf('--map'), valueOf('--map-file')),
+            concurrency: Number(valueOf('--concurrency') || 0) || undefined,
+            handChecked: parseMap(valueOf('--hand-checked'), ''),
         });
         for (const row of out.results) {
             const flag = row.ok && row.unverifiable ? `  ? ${row.unverifiable.why}: ${row.unverifiable.finalUrl}` : '';
@@ -674,6 +693,7 @@ if (require.main === module) {
         if (code !== null) process.exit(code);
     }).catch((err) => {
         console.error(`fatal: ${err.message}`);
+        if (process.env.HYT_STACK) console.error(err.stack);
         process.exit(1);
     });
 }
