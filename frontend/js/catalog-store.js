@@ -826,6 +826,23 @@
         const { startDate, endDate, count } = computeDatesAndCount(item, normalizedKind);
         const countLabel = count ? (isCourse ? `${count.toLocaleString()} enrolled` : `${count.toLocaleString()} applicants`) : '';
         const isFav = CatalogStore.isFavorite(normalizedKind, item.id);
+        // a card has to say what the course is, who it is for and how long is left
+        const daysLeft = endDate ? Math.ceil((new Date(endDate).getTime() - Date.now()) / 86400000) : null;
+        // a real deadline when the record has one; otherwise the time it takes, projected from the
+        // provider's own duration so the card still answers "when does this end"
+        let timerLabel = '';
+        if (daysLeft !== null && isFinite(daysLeft) && daysLeft >= 0) {
+            timerLabel = daysLeft === 0 ? 'Ends today' : `Ends in ${daysLeft} day${daysLeft === 1 ? '' : 's'}`;
+        } else {
+            const weeks = String(item.duration || '').match(/(\d+)\s*week/i);
+            const hours = String(item.duration || '').match(/(\d+)\s*(?:hours?|hrs?)/i);
+            if (weeks) {
+                const done = new Date(Date.now() + Number(weeks[1]) * 7 * 86400000);
+                timerLabel = `≈ ends ${done.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} if you start today`;
+            } else if (hours) {
+                timerLabel = `≈ ${hours[1]} hrs of study`;
+            }
+        }
         const trackLabel = window.hytLabelCase(item.track || item.faculty || item.discipline || 'Career');
         const regionLabel = item.region || 'Global';
         const langLabel = item.language || ''; // never guess the language: an empty chip is honest
@@ -847,7 +864,7 @@
                 <div class="hyt-3d-face hyt-3d-front">
                     ${isBannerOrLogoThumb ? `
                     <div class="hyt-card-media hyt-card-clean-cover is-loaded">
-                        <div class="hyt-clean-cover-badge"><span class="hyt-logo-box hyt-cover-mono" aria-hidden="true">${getMonogramText(provider)}</span><span>${escapeHtml(provider)}</span></div>
+                        <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 34)}<span>${escapeHtml(provider)}</span></div>
                         <h3 class="hyt-clean-cover-title">${escapeHtml(title)}</h3>
                         <span class="hyt-clean-cover-track">${escapeHtml(trackLabel)}</span>
                     </div>` : `
@@ -872,6 +889,8 @@
                             <span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>
                         </div>
                         <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
+                        <p class="hyt-card-desc">${escapeHtml(desc)}${fullDesc.length > 130 ? '…' : ''}</p>
+                        <div class="hyt-card-for"><strong>For:</strong> ${escapeHtml(audienceLabel)}</div>
                         <div class="hyt-card-schedule">
                             ${(startDate || endDate) ? `<div class="hyt-sched-row">${startDate ? `<span><strong>Start:</strong> ${escapeHtml(hytDateShort(startDate))}</span>` : ''}${endDate ? `<span><strong>${isCourse ? 'End' : 'Deadline'}:</strong> ${escapeHtml(hytDateShort(endDate))}</span>` : ''}</div>` : ''}
                             <div class="hyt-sched-row">
@@ -879,11 +898,13 @@
                                     ? `${item.duration ? `<span><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}`
                                     : `${(item.term || item.termEn) ? `<span><strong>Term:</strong> ${escapeHtml(item.term || item.termEn)}</span>` : ''}${(item.location || item.locationEn) ? `<span><strong>Where:</strong> ${escapeHtml(item.location || item.locationEn)}</span>` : ''}`}
                             </div>
+                            ${(item.level && isCourse) ? `<div class="hyt-sched-row"><span><strong>Level:</strong> ${escapeHtml(item.level)}</span></div>` : ''}
                             ${count ? `<div class="hyt-sched-row"><span class="hyt-count-badge">${escapeHtml(countLabel)}</span></div>` : ''}
+                            ${timerLabel ? `<div class="hyt-sched-row"><span class="hyt-timer-chip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg>${escapeHtml(timerLabel)}</span></div>` : ''}
                         </div>
+                        <div class="hyt-card-skills">${skills.slice(0, 4).map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</div>
                         <div class="hyt-card-actions opp-footer-actions">
                             <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? 'Enroll Free →' : 'Apply Now →'}</a>
-                            <a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details">${infoIconSvg}</a>
                             <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                     </div>
