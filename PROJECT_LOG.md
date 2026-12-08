@@ -115,6 +115,8 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US87 | Job recommendations with a printed reason (issue #222, PR #223) | `feat/us87-jobs-recommendations` | 2026-12-08 13:32 |
 | US88 | Remove the leftover provider branding (issue #224, PR #225) | `feat/us88-branding-removal` | 2026-12-08 13:32 |
 | US89 | Published build fixes: data from the site root, provider strip marquee, no third-party favicon | `feat/us89-published-build-fixes` | 2026-12-08 13:45 |
+| US90 | Deploy stamps every css and js reference with the commit sha, so a new build reaches a browser that cached the old file | `feat/us90-asset-stamp` | 2026-12-08 13:52 |
+| US91 | Provider strip states its own flex-wrap on the marquee selector, so the row cannot wrap into a column | `feat/us91-strip-single-row` | 2026-12-08 13:56 |
 
 ## How it is served
 
