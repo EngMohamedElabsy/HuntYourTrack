@@ -48,19 +48,22 @@ function loadState() {
   return state;
 }
 
-let saveTimer = null;
+/**
+ * Write the state before the caller hears back.
+ *
+ * This used to schedule the write on a 50ms timer, which meant a route could
+ * answer 200 for a row that was still only in memory: kill the process inside
+ * that window and the row is gone while the client believes it was stored. Lite
+ * mode is one small JSON file on a local disk, so the honest trade is to write
+ * before answering.
+ */
 function saveState() {
-  if (saveTimer) return;
-  saveTimer = setTimeout(() => {
-    saveTimer = null;
-    try {
-      fs.mkdirSync(STATE_DIR, { recursive: true });
-      fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
-    } catch (err) {
-      console.warn(`[lite] could not write ${STATE_FILE}: ${err.message}`);
-    }
-  }, 50);
-  saveTimer.unref?.();
+  try {
+    fs.mkdirSync(STATE_DIR, { recursive: true });
+    fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
+  } catch (err) {
+    console.warn(`[lite] could not write ${STATE_FILE}: ${err.message}`);
+  }
 }
 
 module.exports = { STATE_FILE, STATE_DIR, emptyState, loadState, saveState };
