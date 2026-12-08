@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-08 12:02:18 UTC`
+**Generated At:** `2026-12-08 12:10:05 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -29,6 +29,7 @@ Sprint Completion Velocity: [█████████████████
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#239** | US93: Swipe track, thumb-sized points, search that lands | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#235** | US92: Smooth frame and honest numbers | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#232** | US91: The provider row stays one row | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#230** | US90: Fresh assets on every deploy | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -42,7 +43,6 @@ Sprint Completion Velocity: [█████████████████
 | **#180** | US-66: Workspace CSS Overhaul, Admin Dark-Mode Contrast, Unified Brand & Cosmic Canvas | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#179** | US-64: Auth Flow Hardening, Demo Role Switcher & Remove Generic Blue-Dot Logos | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#178** | US-61: CI Dependency Fix & Deep Algorithm / Security Audit | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#173** | US-65: Sprint 9 — End-to-End Workspace HCI Architecture, Floating Icon Dock, Persistent Settings & Catalog Expansion | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
