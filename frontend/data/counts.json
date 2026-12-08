@@ -1,0 +1,30 @@
+{
+ "generated": "2026-12-08",
+ "courses": 8805,
+ "localisations": 1757,
+ "coursesWithLocalisations": 10562,
+ "providers": 5300,
+ "providersWithCourses": 1168,
+ "trackFamilies": 36,
+ "internships": 309,
+ "logos": 1717,
+ "countries": 200,
+ "providersWithCountry": 5087,
+ "jobs": 512,
+ "jobsPageChecked": 330,
+ "jobsAtsFeed": 182,
+ "jobsByCountry": {
+  "Egypt": 64,
+  "United Arab Emirates": 121,
+  "Saudi Arabia": 75,
+  "Qatar": 9,
+  "Kuwait": 8,
+  "Jordan": 1,
+  "Bahrain": 1,
+  "Morocco": 1,
+  "Oman": 15,
+  "Lebanon": 1,
+  "Remote / global": 216
+ },
+ "dataGenerated": "2026-12-08"
+}
