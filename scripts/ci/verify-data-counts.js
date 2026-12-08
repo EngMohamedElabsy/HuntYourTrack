@@ -408,11 +408,20 @@ function isWorkplaceOnly(value) {
 
 for (const file of ['frontend/data/opportunities.json', 'database/nosql/opportunities.json']) {
   const rows = rowsOf(file);
-  const hits = rows.filter((row) => row && isWorkplaceOnly(row.stipend));
-  if (hits.length === 0) continue;
-  fabrications += 1;
-  const sample = hits.slice(0, 3).map((row) => `${row.id || row.title || '(no id)'} ("${row.stipend}")`).join(', ');
-  console.error(`WORKPLACE-IN-PAY: ${hits.length} row(s) in ${file} carry a workplace value in the stipend field (e.g. ${sample}). A workplace is not pay.`);
+  const pay = rows.filter((row) => row && isWorkplaceOnly(row.stipend));
+  if (pay.length) {
+    fabrications += 1;
+    const sample = pay.slice(0, 3).map((row) => `${row.id || row.title || '(no id)'} ("${row.stipend}")`).join(', ');
+    console.error(`WORKPLACE-IN-PAY: ${pay.length} row(s) in ${file} carry a workplace value in the stipend field (e.g. ${sample}). A workplace is not pay.`);
+  }
+  // the same fault in the other direction: a workplace is not a place either, so a location that
+  // says nothing but "In-Office" or "Remote" is the workplace field's value sitting in the wrong one
+  const place = rows.filter((row) => row && isWorkplaceOnly(row.location));
+  if (place.length) {
+    fabrications += 1;
+    const sample = place.slice(0, 3).map((row) => `${row.id || row.title || '(no id)'} ("${row.location}")`).join(', ');
+    console.error(`WORKPLACE-IN-LOCATION: ${place.length} row(s) in ${file} carry a workplace value in the location field (e.g. ${sample}). A workplace is not a place.`);
+  }
 }
 
 if (fabrications > 0) {
