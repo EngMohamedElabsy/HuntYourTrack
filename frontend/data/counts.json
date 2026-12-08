@@ -5,7 +5,7 @@
  "coursesWithLocalisations": 10562,
  "providers": 5304,
  "providersWithCourses": 1175,
- "trackFamilies": 19,
+ "trackFamilies": 21,
  "internships": 309,
  "logos": 2017,
  "countries": 200,
@@ -26,5 +26,7 @@
   "Lebanon": 1,
   "Remote / global": 216
  },
- "dataGenerated": "2026-12-08"
+ "dataGenerated": "2026-12-08",
+ "tracks": 21,
+ "families": 13
 }
