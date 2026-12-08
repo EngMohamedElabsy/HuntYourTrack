@@ -1,0 +1,38 @@
+#!/usr/bin/env node
+/* Every css and js reference carries the build stamp, so a phone that cached the old file
+   asks for the new one. The Pages workflow runs this on the artifact it uploads; the
+   committed HTML stays clean. */
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { join, extname } from 'node:path';
+
+const root = process.argv[3] || 'frontend';
+const sha = String(process.argv[2] || process.env.GITHUB_SHA || 'dev')
+  .replace(/[^a-zA-Z0-9]/g, '')
+  .slice(0, 12);
+const REF = /(\b(?:href|src)\s*=\s*")([^"]*?\.(?:css|js))(?:\?[^"]*)?"/g;
+
+async function walk(dir) {
+  const out = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...(await walk(p)));
+    else if (extname(entry.name) === '.html') out.push(p);
+  }
+  return out;
+}
+
+let files = 0;
+let refs = 0;
+for (const file of await walk(root)) {
+  const html = await readFile(file, 'utf8');
+  const stamped = html.replace(REF, (match, head, url) => {
+    if (/^(?:[a-z]+:)?\/\//i.test(url) || url.startsWith('data:')) return match;
+    refs += 1;
+    return `${head}${url}?v=${sha}"`;
+  });
+  if (stamped !== html) {
+    await writeFile(file, stamped);
+    files += 1;
+  }
+}
+console.log(`stamped ${refs} asset references across ${files} html files with v=${sha}`);
