@@ -9,6 +9,7 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { getMysqlPool } = require('../config/db');
 const { sendJSON } = require('../middleware/error.middleware');
+const { uniqueUsername } = require('../lib/accounts');
 
 function resolveTokenSecret() {
     if (process.env.TOKEN_SECRET && process.env.TOKEN_SECRET.length >= 16) {
@@ -182,9 +183,11 @@ async function dbCreateUser({ email, passwordHash, name, role, faculty, departme
     if (pool) {
         const id = crypto.randomUUID ? crypto.randomUUID() : `usr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
         const roleId = ROLE_TO_ID[role] || 1;
+        // `users` is a view over accounts, and accounts.username is NOT NULL with no default:
+        // the row has to name its handle or the insert fails.
         await pool.execute(
-            'INSERT INTO users (id, email, password_hash, full_name, role_id, faculty, department, is_verified) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            [id, normalizeEmail(email), passwordHash, name, roleId, faculty || 'computers-ai', department || null, Boolean(isVerified)]
+            'INSERT INTO users (id, username, email, password_hash, full_name, role_id, faculty, department, is_verified) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [id, await uniqueUsername(email), normalizeEmail(email), passwordHash, name, roleId, faculty || 'computers-ai', department || null, Boolean(isVerified)]
         );
         return {
             id,
