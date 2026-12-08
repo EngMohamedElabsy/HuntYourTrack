@@ -1415,8 +1415,6 @@
     g.order.forEach(function (t) {
       if (t !== rootTrack) branches.push({ track: t, list: g.groups[t], current: t === state.track });
     });
-    if (!branches.length) branches.push({ track: rootTrack, list: [root], current: true });
-
     function column(b) {
       var color = colorFor(b.track, b.current);
       var head = b.list[0], rest = b.list.slice(1);
@@ -1428,6 +1426,10 @@
         }).join('') +
         '</div>';
     }
+
+    /* one box is the whole tree: drawing a branch column here repeats the root card,
+       and the root connector would dangle into nothing */
+    if (!branches.length) return '<div class="hyt-tree">' + cardHtml(root) + '</div>';
 
     return '<div class="hyt-tree">' +
       '<div class="hyt-troot">' + cardHtml(root) + '</div>' +
