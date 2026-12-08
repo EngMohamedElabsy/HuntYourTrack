@@ -121,4 +121,21 @@ function reconcileBoards(existing, producedRows) {
   return { remove, retire, keep };
 }
 
-module.exports = { buildBoardIndex, slugForBoard, isSlugShaped, normalise, uniqueBoardRows, reconcileBoards };
+/**
+ * What a verdict puts on a connector row.
+ *
+ * board_state is a bare string from the five the ingest uses; board_state_reason is the sentence a
+ * person reads; board_state_at is when the ingest made the call (jobs-live.json meta.generated),
+ * because a verdict with no moment cannot be told from a stale one. No verdict means no keys at all:
+ * absent says "nothing is known", and an empty string or a null would look like an answer.
+ */
+function verdictFields(verdict, generated) {
+  if (!verdict || !verdict.state) return {};
+  const fields = { board_state: String(verdict.state) };
+  const reason = String(verdict.reason || '').trim();
+  if (reason) fields.board_state_reason = reason;
+  if (generated) fields.board_state_at = String(generated);
+  return fields;
+}
+
+module.exports = { buildBoardIndex, slugForBoard, isSlugShaped, normalise, uniqueBoardRows, reconcileBoards, verdictFields };
