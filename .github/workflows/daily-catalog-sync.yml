@@ -30,6 +30,13 @@ jobs:
       - name: Refresh live jobs board
         run: node scripts/ingestion/ats-jobs-ingestion.js --max-per-board=25
 
+      # One module per provider, each with its own retry and one line in
+      # database/registry/ingestion-run-report.json. A provider that fails is reported and the rest
+      # still run. MIT OpenCourseWare is the enabled provider; OpenLearn is built and tested but not
+      # enabled, because its course records state no licence.
+      - name: Fetch provider catalogues
+        run: node scripts/ingestion/run-providers.js --concurrency=4
+
       - name: Rebuild counts.json from the data this run fetched
         run: node frontend/tools/build-counts.js
 

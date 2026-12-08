@@ -1,0 +1,44 @@
+{
+  "generatedAt": "2026-12-08T17:22:34.270Z",
+  "catalogue": {
+    "before": 8789,
+    "after": 9353,
+    "added": 564,
+    "updated": 2023,
+    "shards": 256
+  },
+  "providers": [
+    {
+      "provider": "mit-learn",
+      "platform": "MIT OpenCourseWare",
+      "status": "ok",
+      "terms": {
+        "reuse": "permitted",
+        "licence": "CC BY-NC-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "source": "https://ocw.mit.edu/terms/",
+        "api": "https://api.learn.mit.edu/api/v1/courses/",
+        "checkedAt": "2026-12-08",
+        "note": "CC BY-NC-SA 4.0: reuse with attribution, non-commercial, share-alike. Attribution is printed on the card and the details page."
+      },
+      "discovered": 2587,
+      "fetched": 2587,
+      "notModified": 0,
+      "accepted": 2587,
+      "rejected": 0,
+      "errors": 0,
+      "retries": 0,
+      "reasons": {},
+      "durationMs": 3119,
+      "added": 564,
+      "updated": 2023
+    }
+  ],
+  "providerIndex": [
+    {
+      "provider": "Massachusetts Institute of Technology",
+      "slug": "massachusetts-institute-of-technology",
+      "courses": 2587
+    }
+  ]
+}

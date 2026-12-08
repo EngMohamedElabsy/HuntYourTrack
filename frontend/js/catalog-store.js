@@ -1051,6 +1051,7 @@
                             ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}
                             ${langLabel ? `<span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>` : ''}
                             ${ratingPill}
+                            ${isCourse && (item.platform || item.license) ? `<span class="hyt-tag-pill hyt-attr-pill">${item.platform ? escapeHtml(item.platform) : ''}${item.platform && item.license ? ' · ' : ''}${item.license ? (item.licenseUrl ? `<a href="${escapeHtml(item.licenseUrl)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">${escapeHtml(item.license)}</a>` : escapeHtml(item.license)) : ''}</span>` : ''}
                         </div>
                         <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
                         ${desc ? `<p class="hyt-card-desc">${escapeHtml(desc)}${fullDesc.length > 130 ? '…' : ''}</p>` : ''}
