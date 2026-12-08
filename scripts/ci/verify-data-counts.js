@@ -401,6 +401,48 @@ if (courseFailures > 0) {
   process.exit(1);
 }
 
+/*
+ * Licence credit guard.
+ *
+ * Every licence a record carries must have its credit wording on file here, verbatim, so a new
+ * licence cannot arrive in the catalogue without the words the licence requires. A row whose
+ * licence is not listed, or whose attribution text differs from the wording on file, fails: the
+ * site would be publishing the record without the credit it owes.
+ */
+const LICENCE_CREDIT = {
+  'CC BY 3.0': { attribution: 'Metadata from the OpenLearn dataset, The Open University, CC BY 3.0' },
+  'CC BY-NC-SA 4.0': { attribution: null }
+};
+let licenceFailures = 0;
+for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json', 'database/nosql/courses-catalog.json']) {
+  const rows = rowsOf(file);
+  const unknown = rows.filter((row) => row && row.license && !Object.prototype.hasOwnProperty.call(LICENCE_CREDIT, String(row.license)));
+  if (unknown.length) {
+    licenceFailures += 1;
+    const sample = unknown.slice(0, 2).map((row) => `${row.id} "${row.license}"`).join(', ');
+    console.error(`LICENCE-CREDIT ${file}: ${unknown.length} row(s) carry a licence with no credit wording on file (e.g. ${sample}). Add the licence and its required words to LICENCE_CREDIT before shipping it.`);
+  }
+  const wrong = rows.filter((row) => {
+    if (!row || !row.license) return false;
+    const spec = LICENCE_CREDIT[String(row.license)];
+    if (!spec) return false;
+    const carried = row.attribution ? String(row.attribution).trim() : null;
+    if (spec.attribution === null) return carried !== null;
+    return carried !== spec.attribution;
+  });
+  if (wrong.length) {
+    licenceFailures += 1;
+    const sample = wrong.slice(0, 2).map((row) => row.id).join(', ');
+    console.error(`LICENCE-CREDIT ${file}: ${wrong.length} row(s) do not carry the credit wording on file for their licence (e.g. ${sample})`);
+  }
+}
+if (licenceFailures > 0) {
+  console.error('');
+  console.error(`${licenceFailures} licence credit check(s) failed. A record we cannot credit correctly must not ship.`);
+  process.exit(1);
+}
+console.log(`ok licences: ${Object.keys(LICENCE_CREDIT).length} licence(s) have credit wording on file, every row carrying one matches it`);
+
 if (linkCheck) console.log(`ok links: ${linkCheck.dead.size} dead url(s) absent from all three copies, ${linkCheck.projects.size} guided project(s) labelled`);
 
 /*
