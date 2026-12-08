@@ -174,7 +174,7 @@ function openOpportunityDetails(oppId) {
                         </h2>
                     </div>
                 </div>
-                ${window.hytOpportunities.renderMatchRing(opp.matchScore || 92)}
+
             </div>
 
             <p style="font-size: 0.92rem; color: var(--color-muted-foreground); line-height: 1.6; margin-bottom: 1.25rem;">
@@ -196,8 +196,8 @@ function openOpportunityDetails(oppId) {
                     <span style="font-weight: 700;">${location}</span>
                 </div>
                 <div class="opp-fact-pill" style="padding: 0.6rem 0.8rem;">
-                    <span class="fact-label">Applicants:</span>
-                    <span style="font-weight: 700;">${opp.applicantsCount || 24} candidates</span>
+                    ${opp.applicantsCount ? `<span class="fact-label">Applicants:</span>
+                    <span style="font-weight: 700;">${opp.applicantsCount} candidates</span>` : ''}
                 </div>
             </div>
 
@@ -335,10 +335,6 @@ function openOpportunityApply(oppId) {
                         <span style="color: var(--color-muted-foreground);">Email:</span>
                         <span style="font-weight: 600;">${escapeHtml(studentEmail || 'Not signed in')}</span>
                     </div>
-                    <div style="display: flex; justify-content: space-between;">
-                        <span style="color: var(--color-muted-foreground);">ATS Match:</span>
-                        <span style="font-weight: 800; color: var(--color-accent);">${opp.matchScore || 94}% Compatibility</span>
-                    </div>
                 </div>
 
                 <div class="form-group" style="margin-bottom: 1rem;">
@@ -351,7 +347,7 @@ function openOpportunityApply(oppId) {
                 <div style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.6rem;">
                     <input type="checkbox" id="apply-cv-attached" checked style="width: 16px; height: 16px; accent-color: var(--color-primary);" />
                     <label for="apply-cv-attached" style="font-size: 0.82rem; color: var(--color-muted-foreground); cursor: pointer;">
-                        Attach validated CV file and skill radar breakdown
+                        Include my saved profile summary
                     </label>
                 </div>
 
@@ -369,10 +365,10 @@ function openOpportunityApply(oppId) {
                 <div class="apply-success-box">
                     <div class="apply-success-icon">✓</div>
                     <h3 style="font-size: 1.35rem; font-weight: 800; margin: 0 0 0.5rem; font-family: var(--font-heading); color: var(--color-foreground);">
-                        Application Successfully Sent!
+                        <span id="apply-success-title">Application saved</span>
                     </h3>
                     <p style="font-size: 0.9rem; color: var(--color-muted-foreground); margin-bottom: 1.5rem; line-height: 1.5;">
-                        'Your verified profile has been transmitted to ' + orgName + ' recruitment desk. You can track evaluation status in your Student Career Hub.'
+                        <span id="apply-success-copy"></span>
                     </p>
                     <button type="button" class="btn btn-primary" onclick="closeOpportunityApply()" style="padding: 0.65rem 1.5rem; font-weight: 700;">
                         Done & Return
@@ -396,25 +392,43 @@ function closeOpportunityApply() {
 }
 window.closeOpportunityApply = closeOpportunityApply;
 
-function submitApplication(oppId) {
+async function submitApplication(oppId) {
     const submitBtn = document.getElementById('confirm-apply-btn');
     if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerText = 'Transmitting...';
+        submitBtn.innerText = 'Saving...';
     }
 
-    // Persist to localStorage
+    // Persist on this device. Nothing leaves the browser unless a server endpoint accepts it.
     const saved = JSON.parse(localStorage.getItem('hyt_student_applications') || '[]');
     if (!saved.includes(oppId)) {
         saved.push(oppId);
         localStorage.setItem('hyt_student_applications', JSON.stringify(saved));
     }
 
-    setTimeout(() => {
-        document.getElementById('apply-step-form').style.display = 'none';
-        document.getElementById('apply-step-success').style.display = 'block';
-        showToast('Application delivered to employer desk!', 'success');
-    }, 700);
+    let sent = false;
+    try {
+        if (window.HYT_API && typeof window.HYT_API.applyToOpportunity === 'function') {
+            await window.HYT_API.applyToOpportunity(oppId);
+            sent = true;
+        }
+    } catch (e) {
+        sent = false;
+    }
+
+    const title = document.getElementById('apply-success-title');
+    const copy = document.getElementById('apply-success-copy');
+    if (title) title.textContent = sent ? 'Application sent' : 'Application saved on this device';
+    if (copy) {
+        copy.textContent = sent
+            ? 'Your application reached the employer. It is also listed in your student workspace.'
+            : 'There is no server connection, so nothing was sent to the employer. The application is stored in this browser and listed in your student workspace.';
+    }
+    const form = document.getElementById('apply-step-form');
+    const done = document.getElementById('apply-step-success');
+    if (form) form.style.display = 'none';
+    if (done) done.style.display = 'block';
+    showToast(sent ? 'Application sent.' : 'Application saved on this device.', 'success');
 }
 window.submitApplication = submitApplication;
 
@@ -540,3 +554,18 @@ if (typeof document !== 'undefined') {
     setTimeout(init3DTiltCards, 600);
     setTimeout(init3DTiltCards, 1500);
 }
+
+
+/* Inside content the logo is the mark alone. If a mark file is missing, fall back to a letter
+   mark instead of leaving a grey empty box. */
+document.addEventListener('error', function (e) {
+    var img = e.target;
+    if (!img || img.tagName !== 'IMG') return;
+    if (!img.closest('.opp-brand-logo, .hyt-card-mark, .hyt-provider-mark, .hyt-prov-mark, .hyt-logo-box, .hyt-prov-hero-mark')) return;
+    var host = img.parentElement;
+    if (!host || host.dataset.markFallback === '1') return;
+    host.dataset.markFallback = '1';
+    img.style.display = 'none';
+    var initials = (img.alt || '?').trim().split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
+    host.textContent = initials;
+}, true);

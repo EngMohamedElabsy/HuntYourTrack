@@ -1,108 +1,118 @@
 /**
- * HuntYourTrack — Modular Backend API Server
- * Architecture: Modular routes/, controllers/, config/, and middleware/
- * Hybrid Persistence: MySQL 8.0 (Auth/RBAC/Sessions/Applications) + MongoDB (Paginated Catalogs)
+ * HuntYourTrack — backend entry point.
+ *
+ * The project shipped with a modular Node.js API: server.js plus routes/,
+ * controllers/, middleware/ and config/. That structure is kept and extended,
+ * not replaced:
+ *
+ *   backend/routes/*.api.routes.js   Express routers for the catalogue,
+ *                                    opportunities, auth, admin, CV, trust,
+ *                                    sync and data endpoints (this API)
+ *   backend/routes/*.routes.js       the original modular routers, mounted
+ *                                    behind this API so their endpoints keep
+ *                                    answering (see routes/legacy.bridge.js)
+ *   backend/controllers/, middleware/, config/  the original modules, untouched
+ *   backend/lite/                    the no-database data layer
+ *   backend/db/                      MySQL 8 pool, MongoDB 7 client, migrations
+ *   backend/seed/, backend/sync/     idempotent seed and reconciliation
+ *
+ * Run:  node backend/server.js
+ *       DATABASE_MODE=auto (default) serves the shipped dataset unless MySQL
+ *       answers; DATABASE_MODE=full always uses MySQL + MongoDB;
+ *       DATABASE_MODE=lite always uses the dataset.
  */
 
 const http = require('http');
 
-const { getDbHealth } = require('./config/db');
-const { handleCors } = require('./middleware/cors.middleware');
-const { checkRateLimit } = require('./middleware/rate-limit.middleware');
-const { sendJSON, handleNotFound } = require('./middleware/error.middleware');
+const env = require('./config/env');
+const { createApp } = require('./app');
+const { resolveMode } = require('./mode');
 
-const { authRoutes } = require('./routes/auth.routes');
-const { coursesRoutes } = require('./routes/courses.routes');
-const { opportunitiesRoutes } = require('./routes/opportunities.routes');
-const { cvRoutes } = require('./routes/cv.routes');
-const { registryRoutes } = require('./routes/registry.routes');
+function defaultMode() {
+    return String(process.env.DATABASE_MODE || '').trim().toLowerCase() === 'full' ? 'full' : 'lite';
+}
 
-const PORT = process.env.PORT || 3000;
-const MAX_BODY_BYTES = 16 * 1024; // 16KB security limit
+/**
+ * Kept for the original architecture test, which imports createServer() and
+ * listens on its own port. It answers in lite mode unless full mode is asked
+ * for, so the suite runs on a machine with no database.
+ */
+function createServer(options = {}) {
+    return http.createServer(createApp({ mode: options.mode || defaultMode() }));
+}
 
-function createServer() {
-    return http.createServer((req, res) => {
-        if (handleCors(req, res)) {
-            return;
+async function start() {
+    const { mode, reason } = await resolveMode();
+    const app = createApp({ mode });
+
+    if (mode === 'lite') {
+        const { store } = require('./lite/store');
+        const s = store();
+        console.log('[mode] lite — no MySQL, no MongoDB, no Docker needed');
+        console.log(`[mode] ${reason}`);
+        console.log(`[mode] dataset: ${env.dataDir}`);
+        console.log(
+            `[mode] loaded in ${s.loadMs}ms: ${s.counts.providers} providers, ${s.counts.courses} courses, ` +
+            `${s.counts.internships} internships, ${s.counts.jobs} jobs, ${s.counts.localizations} course localisations`
+        );
+    } else {
+        const mongo = require('./db/mongo');
+        const { one } = require('./db/mysql');
+        console.log('[mode] full — MySQL + MongoDB, the shipped dataset is not served');
+        console.log(`[mode] ${reason}`);
+        try {
+            await mongo.connect();
+            console.log(`[mode] mongodb connected: ${env.mongo.uri}/${env.mongo.db}`);
+        } catch (err) {
+            console.error(`[mode] mongodb UNREACHABLE at ${env.mongo.uri}:`, err.message);
         }
-
-        if (!checkRateLimit(req, res)) {
-            return;
+        let tables = null;
+        try {
+            const row = await one('SELECT COUNT(*) AS c FROM information_schema.tables WHERE table_schema = DATABASE()');
+            tables = Number(row.c);
+            console.log(`[mode] mysql connected: ${env.mysql.host}:${env.mysql.port}/${env.mysql.database} — ${tables} tables`);
+        } catch (err) {
+            console.error(`[mode] mysql UNREACHABLE at ${env.mysql.host}:${env.mysql.port}/${env.mysql.database}:`, err.message);
         }
-
-        const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-        const pathname = parsedUrl.pathname;
-        const query = Object.fromEntries(parsedUrl.searchParams.entries());
-
-        if (pathname === '/api/v1/health' && req.method === 'GET') {
-            getDbHealth()
-                .then((db) => sendJSON(res, 200, {
-                    status: 'ok',
-                    service: 'HuntYourTrack Modular Backend API',
-                    version: '2.2.0',
-                    architecture: 'modular (routes/controllers/middleware)',
-                    db,
-                    timestamp: new Date().toISOString()
-                }))
-                .catch(() => sendJSON(res, 200, {
-                    status: 'ok',
-                    service: 'HuntYourTrack Modular Backend API',
-                    version: '2.2.0',
-                    architecture: 'modular (routes/controllers/middleware)',
-                    db: { mysql: 'fallback', mongodb: 'fallback' },
-                    timestamp: new Date().toISOString()
-                }));
-            return;
+        // full mode was asked for by name: without the databases this would be a
+        // half-working site, so say what is missing and stop instead of serving it
+        if (tables === null || tables === 0) {
+            console.error('');
+            console.error('[mode] full mode needs MySQL with the schema in place. Two commands:');
+            console.error('         npm run migrate && npm run seed');
+            console.error('[mode] or run the whole stack in containers: docker compose up -d --build');
+            console.error('[mode] or serve the shipped dataset with no database: npm run start:lite');
+            process.exit(1);
         }
+    }
 
-        const rawContentLength = req.headers['content-length'];
-        if (rawContentLength !== undefined) {
-            const contentLength = Number(rawContentLength);
-            if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
-                res.writeHead(413, { 'Content-Type': 'application/json', 'Connection': 'close' });
-                res.end(JSON.stringify({ error: 'Request body too large (max 16KB)' }), () => {
-                    if (req.socket && typeof req.socket.destroy === 'function') req.socket.destroy();
-                });
-                return;
+    const server = app.listen(env.port, env.host, () => {
+        console.log(`[startup] HuntYourTrack listening on http://${env.host}:${env.port} (${env.nodeEnv}, ${mode} mode)`);
+        console.log(`[startup] open http://127.0.0.1:${env.port}/ for the site`);
+        console.log(`[startup] health: http://127.0.0.1:${env.port}/api/v1/health`);
+    });
+
+    const shutdown = async (signal) => {
+        console.log(`\n[shutdown] ${signal} received`);
+        server.close(async () => {
+            if (mode === 'full') {
+                try { await require('./db/mongo').close(); } catch (err) { /* already closed */ }
             }
-        }
-
-        let body = '';
-        let tooLarge = false;
-
-        req.on('data', chunk => {
-            if (tooLarge) return;
-            body += chunk;
-            if (Buffer.byteLength(body) > MAX_BODY_BYTES) {
-                tooLarge = true;
-                res.writeHead(413, { 'Content-Type': 'application/json', 'Connection': 'close' });
-                res.end(JSON.stringify({ error: 'Request body too large (max 16KB)' }), () => {
-                    if (req.socket && typeof req.socket.destroy === 'function') req.socket.destroy();
-                });
-            }
+            process.exit(0);
         });
+    };
+    process.on('SIGINT', () => shutdown('SIGINT'));
+    process.on('SIGTERM', () => shutdown('SIGTERM'));
+}
 
-        req.on('end', () => {
-            if (tooLarge) return;
-
-            if (authRoutes(req, res, pathname, query, body)) return;
-            if (coursesRoutes(req, res, pathname, query, body)) return;
-            if (opportunitiesRoutes(req, res, pathname, query, body)) return;
-            if (cvRoutes(req, res, pathname, query, body)) return;
-            if (registryRoutes(req, res, pathname, query, body)) return;
-
-            return handleNotFound(res, `Route ${pathname}`);
-        });
+if (require.main === module) {
+    start().catch((err) => {
+        console.error('[fatal]', err);
+        process.exit(1);
     });
 }
 
 const server = createServer();
-
-if (require.main === module) {
-    server.listen(PORT, () => {
-        console.log(`[HuntYourTrack API] Modular server listening on port ${PORT}`);
-    });
-}
-
 module.exports = server;
 module.exports.createServer = createServer;
+module.exports.start = start;

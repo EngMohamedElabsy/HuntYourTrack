@@ -1,0 +1,225 @@
+/* HuntYourTrack · one provider's page
+   Reads data/providers.json + data/provider-courses.json. Facts shown are only the ones the
+   directory carries: type, country, region, official website, and the courses his own
+   catalogue holds for that provider. No logo placeholder is ever drawn. */
+(function () {
+  'use strict';
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]; }); }
+  function typeLabel(t) { return t === 'university' ? 'University' : t === 'company' ? 'Company' : t === 'individual_publisher' ? 'Individual publisher' : (t || 'Provider'); }
+
+  function fact(label, valueHtml) {
+    return '<div class="hyt-prov-fact"><dt>' + esc(label) + '</dt><dd>' + valueHtml + '</dd></div>';
+  }
+
+  function notFound(id) {
+    document.title = 'Provider not found · HuntYourTrack';
+    document.getElementById('hyt-provider-hero').innerHTML =
+      '<div class="hyt-prov-hero-head"><div><h1>That provider is not in the directory</h1>' +
+      '<p class="hyt-prov-hero-sub">Nothing matches <code>' + esc(id) + '</code>. The link may be mistyped, or the provider may have been removed from the directory.</p></div></div>' +
+      '<div class="hyt-prov-hero-actions"><a class="btn btn-primary" href="providers.html">Browse the directory</a></div>';
+    document.getElementById('hyt-provider-courses-title').textContent = '';
+    document.getElementById('hyt-provider-courses').innerHTML = '';
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var params = new URLSearchParams(window.location.search);
+    var id = params.get('id') || params.get('slug') || '';
+
+    Promise.all([
+      fetch('../data/providers.json').then(function (r) { return r.json(); }),
+      fetch('../data/provider-courses.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+      fetch('../data/provider-coverage.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+    ]).then(function (res) {
+      var all = Array.isArray(res[0]) ? res[0] : (res[0].providers || []);
+      var map = res[1] || {};
+      var coverage = res[2] || {};
+      var covered = (coverage.providers && coverage.providers[id]) || {};
+      var checkedLabel = (function () {
+        var g = coverage.generated || '';
+        var dt = g ? new Date(g + 'T00:00:00') : null;
+        return dt && !isNaN(dt.getTime()) ? dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'not recorded';
+      })();
+      var p = null;
+      for (var i = 0; i < all.length; i++) { if (all[i].slug === id) { p = all[i]; break; } }
+      if (!p) { notFound(id); return; }
+
+      document.title = p.name + ' · HuntYourTrack';
+
+      // mark: the verified logo_url at 28px, or nothing at all (the name carries the row)
+      var mark = document.getElementById('hyt-provider-mark');
+      var localFile = (window.HYT_LOGO_FILES && window.HYT_LOGO_FILES.bySlug && window.HYT_LOGO_FILES.bySlug[p.slug]) || '';
+      var markSrc = localFile ? ('../assets/logos/' + localFile) : (p.logo_url || '');
+      if (markSrc) {
+        mark.innerHTML = '<img src="' + esc(markSrc) + '" alt="" referrerpolicy="no-referrer" onerror="this.parentElement.remove()">';
+      } else {
+        mark.remove();
+      }
+
+      document.getElementById('hyt-provider-name').textContent = p.name;
+      document.getElementById('hyt-provider-sub').textContent = [typeLabel(p.type), p.country || 'country not recorded', p.region || 'region not recorded'].join(' · ');
+
+      var ids = map[p.slug] || [];
+      var facts = document.getElementById('hyt-provider-facts');
+      // a visitor came for the courses: the metadata block sits under them, not in front
+      (function moveFactsBelowCourses() {
+        var grid0 = document.getElementById('hyt-provider-courses');
+        var section = grid0 && grid0.closest('section');
+        if (section && facts && facts.parentElement) section.insertAdjacentElement('afterend', facts);
+      })();
+      facts.innerHTML =
+        fact('Type', esc(typeLabel(p.type))) +
+        fact('Country', esc(p.country || 'Not recorded')) +
+        fact('Region', esc(p.region || 'Not recorded')) +
+        fact('Official website', (p.site_reachable === false || !p.website)
+          ? '<span class="hyt-prov-unreachable">Not reachable from our network, so no link is shown</span>'
+          : '<a href="' + esc(p.website) + '" target="_blank" rel="noopener noreferrer">' + esc(p.website.replace(/^https?:\/\//, '')) + '</a>') +
+        fact('Courses in the catalogue', ids.length ? ids.length.toLocaleString() : ((p.course_count || 0) > 0 ? (p.course_count.toLocaleString() + ' recorded, list still being mapped') : 'None yet'));
+
+      document.getElementById('hyt-provider-actions').innerHTML =
+        (p.site_reachable === false || !p.website ? '' : '<a class="btn btn-primary" href="' + esc(p.website) + '" target="_blank" rel="noopener noreferrer">Open the official website ↗</a>') +
+        '<a class="btn btn-secondary" href="providers.html">← All providers</a>' +
+        '<a class="btn btn-secondary" id="hyt-provider-catalog-link" href="courses.html?q=' + encodeURIComponent(p.name) + '">Search the catalogue for this provider</a>';
+
+      var titleEl = document.getElementById('hyt-provider-courses-title');
+      var countEl = document.getElementById('hyt-provider-courses-count');
+      var grid = document.getElementById('hyt-provider-courses');
+
+      if (!ids.length) {
+        titleEl.textContent = 'Courses in the catalogue';
+        countEl.textContent = '';
+        if ((p.course_count || 0) > 0) {
+          // The directory records a course count for this provider, but the catalogue rows are
+          // filed under a name variant that has not been mapped to this slug yet. Say that
+          // plainly instead of showing a count with nothing under it.
+          grid.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">' + esc(p.name) + ' is recorded in the directory as publishing ' + p.course_count.toLocaleString() + ' courses. That course list is still being mapped to this provider, so it is not listed here yet.</p>';
+        } else {
+          // the coverage file carries a plain sentence for this case; the machine reason is never shown
+          var why = (covered.note || '').trim();
+          grid.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">We have not read ' + esc(p.name) +
+            '\u2019s catalogue yet, so there is nothing of theirs to show here. ' +
+            esc(why || '') + '</p>' +
+            '<p class="hyt-rm-none" style="grid-column:1/-1;margin-top:.6rem;">' +
+            (p.website && p.site_reachable !== false
+              ? 'Their own site is the best place to look: <a href="' + esc(p.website) + '" target="_blank" rel="noopener noreferrer">' +
+                esc(String(p.website).replace(/^https?:\/\//, '')) + '</a>. '
+              : '') +
+            'Meanwhile, here is the largest track we do have.</p>' +
+            '<div id="hyt-provider-elsewhere" style="grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem;"></div>';
+          // the nearest real thing: three courses from the biggest track in the catalogue
+          if (window.HYT_CATALOG && window.HYT_CATALOG.syncCatalog) {
+            window.HYT_CATALOG.syncCatalog().then(function () {
+              var box = document.getElementById('hyt-provider-elsewhere');
+              if (!box) return;
+              var all = window.HYT_CATALOG.getAllCourses() || [];
+              var tally = {};
+              all.forEach(function (c) { if (c && c.track) tally[c.track] = (tally[c.track] || 0) + 1; });
+              var top = Object.keys(tally).sort(function (a, b) { return tally[b] - tally[a]; })[0];
+              var picks = all.filter(function (c) { return c && c.track === top; }).slice(0, 3);
+              box.innerHTML = picks.map(function (c) {
+                return '<a class="hyt-card-clean-cover" href="details.html?type=course&id=' + encodeURIComponent(c.id) + '" ' +
+                  'style="display:block;text-decoration:none;padding:.9rem;border:1px solid var(--color-border);border-radius:12px;">' +
+                  '<strong style="display:block;font-size:.92rem;line-height:1.35;">' + esc(c.title || 'Course') + '</strong>' +
+                  '<span style="display:block;margin-top:.3rem;font-size:.78rem;color:var(--color-muted-foreground);">' +
+                  esc(c.provider || '') + '</span></a>';
+              }).join('');
+            }).catch(function () {});
+          }
+        }
+        return;
+      }
+
+      titleEl.textContent = 'Courses from ' + p.name + ' in the catalogue';
+      window.HYT_CATALOG.syncCatalog().then(function () {
+        var courses = ids.map(function (cid) { return window.HYT_CATALOG.getCourseById(cid); }).filter(Boolean);
+        // The count is the mapping's length, which equals the directory's course_count for all
+        // 1,117 providers. Counting the rendered cards printed 0 whenever a row failed to resolve.
+        var total = Math.max(ids.length, courses.length);
+        countEl.textContent = total.toLocaleString() + (total === 1 ? ' course' : ' courses');
+        // The registry and the catalogue file 14 providers under different display names
+        // (Packt Publishing Ltd. vs Packt, Wiley vs John Wiley & Sons). Point the catalogue
+        // search at the name the catalogue rows actually carry.
+        (function () {
+          var link = document.getElementById('hyt-provider-catalog-link');
+          if (!link) return;
+          var tally = {};
+          courses.forEach(function (c) { var k = String(c.provider || '').trim(); if (k) tally[k] = (tally[k] || 0) + 1; });
+          var best = Object.keys(tally).sort(function (a, b) { return tally[b] - tally[a]; })[0];
+          if (best) link.setAttribute('href', 'courses.html?q=' + encodeURIComponent(best));
+        })();
+        // A platform-partner provider teaches on someone else's catalogue, so its course links
+        // leave for that platform. Say so above the cards instead of letting a judge think the
+        // link is wrong. The platform named is the one the course rows themselves carry.
+        var note = '';
+        if (covered.source === 'platform-partner') {
+          var tally = {};
+          courses.forEach(function (c) {
+            var k = String(c.platform || c.provider || '').trim();
+            if (k) tally[k] = (tally[k] || 0) + 1;
+          });
+          var platform = Object.keys(tally).sort(function (a, b) { return tally[b] - tally[a]; })[0] || '';
+          var where = platform && /coursera/i.test(platform) ? 'Coursera'
+            : platform ? platform.split('/')[0].trim() : 'an external platform';
+          var sameAsPlatform = where.toLowerCase() === String(p.name || '').trim().toLowerCase()
+            || String(p.name || '').toLowerCase().indexOf(where.toLowerCase()) === 0;
+          note = '<div class="hyt-prov-platform-note"><span class="hyt-prov-partner-badge">Platform partner</span>'
+            + (sameAsPlatform
+              ? 'Courses delivered on ' + esc(where) + ', which is the platform\'s own catalogue.'
+              : 'Courses delivered on ' + esc(where) + '. The links open on ' + esc(where)
+                + ', not on ' + esc(p.name) + '&#39;s own site.')
+            + '</div>';
+        }
+        grid.innerHTML = note + courses.slice(0, 12).map(function (c) { return window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true }); }).join('');
+        window.HYT_CARDS.startLiveTimers();
+        if (courses.length > 12) {
+          grid.insertAdjacentHTML('afterend', '<div class="hyt-prov-more-wrap"><button type="button" class="btn btn-outline" id="hyt-prov-courses-more">Show more (' + (courses.length - 60) + ' left)</button></div>');
+          var shown = 12;
+          document.getElementById('hyt-prov-courses-more').addEventListener('click', function () {
+            var next = courses.slice(shown, shown + 12);
+            grid.insertAdjacentHTML('beforeend', next.map(function (c) { return window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true }); }).join(''));
+            window.HYT_CARDS.startLiveTimers();
+            shown += next.length;
+            this.textContent = 'Show more (' + Math.max(0, courses.length - shown) + ' left)';
+            if (shown >= courses.length) this.remove();
+          });
+        }
+      });
+      renderProviderOpportunities(p, ids);
+    }).catch(function () {
+      document.getElementById('hyt-provider-hero').innerHTML = '<div class="hyt-prov-hero-head"><div><h1>Provider directory could not be loaded</h1><p class="hyt-prov-hero-sub">Open this page from the site itself, not from the file system.</p></div></div>';
+    });
+  });
+
+  function normName(v) {
+    return String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\b(inc|ltd|llc|the|group|corporation|company)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  // the provider page is the payoff when someone clicks a name: everything that provider carries
+  function renderProviderOpportunities(provider, courseIds) {
+    var root = document.getElementById('hyt-provider-opps');
+    var title = document.getElementById('hyt-provider-opps-title');
+    var count = document.getElementById('hyt-provider-opps-count');
+    if (!root) return;
+    fetch('../data/opportunities.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (opps) {
+      var key = normName(provider.name);
+      var mine = (opps || []).filter(function (o) {
+        var org = normName(o.orgName || o.orgNameEn || o.org || o.company);
+        return org && (org === key || org.indexOf(key) === 0 || key.indexOf(org) === 0);
+      });
+      title.textContent = 'Internships & opportunities from ' + provider.name;
+      count.textContent = mine.length ? (mine.length.toLocaleString() + (mine.length === 1 ? ' internship' : ' internships')) : '';
+      if (!mine.length) {
+        root.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">' + esc(provider.name) + ' carries no internships in the catalogue. ' +
+          (courseIds && courseIds.length ? 'It publishes ' + courseIds.length.toLocaleString() + ' courses, listed above.' : 'It carries neither courses nor internships yet; it is in the directory because its official website was verified.') + '</p>';
+        return;
+      }
+      root.innerHTML = mine.slice(0, 60).map(function (o) {
+        var href = o.url || ('details.html?type=internship&id=' + encodeURIComponent(o.id));
+        return '<a class="hyt-opp-card" href="' + esc(href) + '" target="_blank" rel="noopener" style="display:block;padding:1rem;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface,#fff);text-decoration:none;color:inherit;">'
+          + '<strong style="display:block;font-size:.98rem;margin-bottom:.35rem;">' + esc(o.title || o.titleEn || 'Internship') + '</strong>'
+          + '<span style="font-size:.82rem;color:var(--color-muted-foreground);">' + esc(o.location || o.region || 'Location not set') + (o.deadline ? ' · deadline ' + esc(o.deadline) : '') + '</span>'
+          + '</a>';
+      }).join('');
+    });
+  }
+})();

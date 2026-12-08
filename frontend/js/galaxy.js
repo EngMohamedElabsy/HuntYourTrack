@@ -1,0 +1,1267 @@
+/* HuntYourTrack · the field map (galaxy)
+   A vanilla port of the reference component taken from the project's own hosted live model
+   (Galaxy.tsx + galaxy.css). The silhouette, its seats, the colours, the node radii, the
+   filament rules, the hover tip, the panel and the legend are the reference's values.
+   The content comes from the real catalogue at load time; nothing here invents a name,
+   a count or a course.
+
+   Levels, and where each one comes from:
+     field      the 16 disciplines in data/tracks-hierarchy.json, plus "General" for the rows
+                whose own faculty value is literally "general"
+     sub-track  the hierarchy's sub-track groups, used only where a field has more than one
+     track      the 36 track slugs carried by data/courses-catalog.json
+     course     the 7,876 rows of data/courses-catalog.json
+     internship the 309 rows of data/opportunities.json
+*/
+(function (window, document) {
+  'use strict';
+
+  var COLORS = { field: '#2F76F0', subtrack: '#4A87F5', track: '#8FB0F4', course: '#12B981', opp: '#F0A020' };
+  var CX = 520, CY = 330, RX = 336, RY = 250;
+
+  // eight seats per hemisphere, as in the reference
+  var SEATS = [
+    [0.80, -0.62], [0.36, -0.80], [0.93, 0.02], [0.50, -0.18],
+    [0.74, 0.58], [0.28, 0.30], [0.55, 0.84], [0.14, -0.04]
+  ];
+
+  /* The catalogue's faculty value and the hierarchy's discipline id are two vocabularies.
+     These are the joins between them. A value with no discipline of its own is "general"
+     and gets its own field node rather than being pushed into a field it does not claim. */
+  var FACULTY_FIELD = {
+    'computers-ai': 'computer-science-it',
+    'data': 'computer-science-it',
+    'engineering': 'engineering',
+    'business': 'commerce-business-finance',
+    'commerce': 'commerce-business-finance',
+    'law': 'law-politics-social-sciences',
+    'medicine': 'medicine-health-sciences',
+    'health': 'medicine-health-sciences',
+    'design': 'arts-design-media',
+    'science': 'natural-sciences-mathematics',
+    'languages': 'education-languages-skills',
+    'agriculture': 'agriculture-environment'
+  };
+
+  var STOP = { and: 1, of: 1, the: 1, for: 1, in: 1, to: 1, a: 1, an: 1 };
+
+  function rng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  // brain silhouette seen from above: two hemispheres, midline fissure, cerebellum, stem
+  function inBrain(x, y) {
+    var dx = (x - CX) / RX, dy = (y - CY) / RY;
+    var body = dx * dx + dy * dy <= 1;
+    var fissure = Math.abs(x - CX) < 21 && y < CY + 205;
+    var cereb = Math.pow((x - CX) / 128, 2) + Math.pow((y - (CY + 214)) / 56, 2) <= 1;
+    var stem = Math.pow((x - CX) / 24, 2) + Math.pow((y - (CY + 268)) / 44, 2) <= 1;
+    return (body && !fissure) || cereb || stem;
+  }
+
+  function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+  function words(s) {
+    return String(s == null ? '' : s).toLowerCase().split(/[^a-z0-9]+/).filter(function (w) { return w && !STOP[w]; });
+  }
+  function num(n) { return Number(n || 0).toLocaleString('en-US'); }
+
+  var ACR = { ai: 'AI', ml: 'ML', ui: 'UI', ux: 'UX', api: 'API', apis: 'APIs', sql: 'SQL', bi: 'BI', hr: 'HR',
+    it: 'IT', seo: 'SEO', iot: 'IoT', aws: 'AWS', gcp: 'GCP', php: 'PHP', css: 'CSS', html: 'HTML', js: 'JS',
+    qa: 'QA', cad: 'CAD', bim: 'BIM', erp: 'ERP', crm: 'CRM', plc: 'PLC', gis: 'GIS', '3d': '3D', devops: 'DevOps',
+    saas: 'SaaS', 'c++': 'C++', 'c#': 'C#' };
+
+  /* A track slug is the catalogue's own key. Where the site already names it we keep the
+     site's name; otherwise we only title-case the slug's own words. The raw slug stays
+     visible in the panel so the label can always be traced back. */
+  // the site already names four of these in its own filter buttons and i18n strings
+  var FAMILY_LABEL = {
+    'ai-deeplearning': 'AI & Deep Learning',
+    'cybersecurity': 'Cybersecurity & SOC',
+    'cloud-devops': 'Cloud & DevOps',
+    'fullstack-web': 'Full-Stack Web'
+  };
+  var JOINED = { deeplearning: 'Deep Learning', fullstack: 'Full-Stack', cyberlaw: 'Cyber Law',
+    agritech: 'AgriTech', healthcare: 'Healthcare', ecommerce: 'E-Commerce', uiux: 'UI/UX' };
+
+  function slugLabel(slug) {
+    var key = String(slug || '');
+    if (FAMILY_LABEL[key]) return FAMILY_LABEL[key];
+    return key.split(/[^a-z0-9+#]+/i).filter(Boolean).map(function (w) {
+      var k = w.toLowerCase();
+      if (JOINED[k]) return JOINED[k];
+      if (ACR[k]) return ACR[k];
+      return k.charAt(0).toUpperCase() + k.slice(1);
+    }).join(' ');
+  }
+
+  /* ---------------- data ---------------- */
+
+  function loadJSON(url) {
+    return fetch(url, { credentials: 'same-origin' }).then(function (r) {
+      if (!r.ok) throw new Error(url + ' → HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  function buildModel(hier, courses, opps, providers, counts, arabic) {
+    var disciplines = (hier && hier.disciplines) || [];
+    var fieldById = {}, fields = [];
+
+    disciplines.forEach(function (d) {
+      var f = {
+        id: d.id, name: d.name, subtitle: d.name, tracks: Number(d.trackCount || 0),
+        subTracks: (d.subTracks || []).map(function (s) { return { id: s.id, name: s.name }; }),
+        courses: 0, families: [], opps: 0
+      };
+      fieldById[d.id] = f;
+      fields.push(f);
+    });
+
+    function generalField() {
+      var f = { id: '__general', name: 'General', subtitle: 'the catalogue\'s own faculty value, not a discipline',
+        tracks: 0, subTracks: [], courses: 0, families: [], opps: 0, locs: 0 };
+      fieldById.__general = f;
+      fields.push(f);
+      return f;
+    }
+
+    // courses → field, by the faculty value each row carries
+    var familyIndex = {};
+    var unmatchedFaculty = {};
+
+    courses.forEach(function (c) {
+      var fac = String(c.faculty || '').trim().toLowerCase();
+      var fid = FACULTY_FIELD[fac];
+      var f = fid ? fieldById[fid] : null;
+      if (!f) {
+        if (fac && !unmatchedFaculty[fac]) unmatchedFaculty[fac] = 0;
+        if (fac) unmatchedFaculty[fac]++;
+        f = fieldById.__general || generalField();
+      }
+      f.courses++;
+
+      var slug = String(c.track || '').trim();
+      if (!slug) return;
+      var key = f.id + '|' + slug;
+      var fam = familyIndex[key];
+      if (!fam) {
+        fam = familyIndex[key] = { id: key, slug: slug, label: slugLabel(slug), field: f, courses: 0, items: [] };
+        f.families.push(fam);
+      }
+      fam.courses++;
+      fam.items.push(c);
+    });
+
+    // Arabic localisations: the compact rows carry no field and no track, so each one is
+    // hung on the catalogue course it points at; the rest sit on General, unsaid otherwise
+    var urlIndex = {};
+    courses.forEach(function (c) {
+      var u = String(c.enrollmentUrl || '').trim().replace(/\/+$/, '').toLowerCase();
+      if (u && !urlIndex[u]) urlIndex[u] = c;
+    });
+    var locs = [];
+    (arabic || []).forEach(function (a) {
+      var u = String(a.enrollmentUrl || '').trim().replace(/\/+$/, '').toLowerCase();
+      var parent = u ? urlIndex[u] : null;
+      if (!parent) {
+        var gf = fieldById.__general || generalField();
+        gf.locs++;
+      }
+      locs.push({ row: a, parent: parent || null });
+    });
+
+    // sub-track assignment: a family joins the hierarchy sub-track of its field that shares
+    // the most words with the slug; sharing nothing leaves it directly on the field
+    fields.forEach(function (f) {
+      if (f.subTracks.length < 2) { f.subTracks = []; return; }
+      f.families.forEach(function (fam) {
+        var fw = words(fam.slug), best = null, bestScore = 0;
+        f.subTracks.forEach(function (st) {
+          var sw = words(st.name), score = 0;
+          fw.forEach(function (w) {
+            for (var i = 0; i < sw.length; i++) {
+              if (sw[i] === w || (w.length > 3 && (sw[i].indexOf(w) === 0 || w.indexOf(sw[i]) === 0))) { score++; break; }
+            }
+          });
+          if (score > bestScore) { bestScore = score; best = st; }
+        });
+        fam.subTrack = bestScore > 0 ? best : null;
+      });
+    });
+
+    // internships: placed by the field value they carry, else left off the map rather than guessed
+    var oppRows = [];
+    (opps || []).forEach(function (o) {
+      var fac = String(o.discipline || o.faculty || '').trim().toLowerCase();
+      var fid = FACULTY_FIELD[fac];
+      var f = fid ? fieldById[fid] : null;
+      if (!f) f = fieldById.__general || generalField();
+      f.opps++;
+      oppRows.push({ row: o, field: f });
+    });
+
+    // counts, computed, then checked against data/counts.json where it exists
+    var families = 0, placed = 0;
+    fields.forEach(function (f) {
+      families += f.families.length;
+      placed += f.courses;
+    });
+
+    var locMatched = 0;
+    locs.forEach(function (l) { if (l.parent) locMatched++; });
+
+    var model = {
+      fields: fields, familyIndex: familyIndex, oppRows: oppRows, locs: locs,
+      counts: {
+        fields: fields.length,
+        families: families,
+        subTracks: fields.reduce(function (n, f) { return n + f.subTracks.length; }, 0),
+        courses: courses.length,
+        placedCourses: placed,
+        opps: oppRows.length,
+        providers: (providers && providers.length) || 0,
+        entries: courses.length + locs.length,
+        localisations: locs.length,
+        locMatched: locMatched,
+        locUnmatched: locs.length - locMatched,
+        declared: (counts && counts.coursesWithLocalisations) || null
+      },
+      unmatchedFaculty: unmatchedFaculty
+    };
+    if (counts && counts.coursesWithLocalisations && counts.coursesWithLocalisations !== model.counts.entries) {
+      if (window.console && console.warn) {
+        console.warn('[galaxy] data/counts.json says ' + counts.coursesWithLocalisations +
+          ' course entries; the catalogue and the localisations add up to ' + model.counts.entries);
+      }
+    }
+
+    // sort fields by weight so the seats put the big ones first, as the reference does
+    model.fields.sort(function (a, b) { return (b.courses + b.opps) - (a.courses + a.opps); });
+    return model;
+  }
+
+  function buildGraph(model) {
+    var rand = rng(20261207);
+    var nodes = [];
+    var fields = model.fields;
+
+    var bySize = fields.slice().sort(function (a, b) { return (b.courses + b.opps) - (a.courses + a.opps); });
+    var left = [], right = [];
+    bySize.forEach(function (f, i) { (i % 2 === 0 ? left : right).push(f); });
+
+    var core = {};
+    function seat(f, side, i) {
+      var s = SEATS[i % SEATS.length];
+      var x = CX + side * s[0] * (RX - 26) + (rand() - 0.5) * 18;
+      var y = CY + s[1] * (RY - 40) + (rand() - 0.5) * 16;
+      core[f.id] = { x: x, y: y };
+    }
+    left.forEach(function (f, i) { seat(f, -1, i); });
+    right.forEach(function (f, i) { seat(f, 1, i); });
+
+    // fields with no catalogue courses go out on the rim, spread evenly, so they do not sit
+    // as anonymous discs in the middle of the populated clusters
+    var emptyFields = fields.filter(function (f) { return f.courses === 0 && f.opps === 0; });
+    emptyFields.forEach(function (f, i) {
+      var a = -Math.PI / 2 + ((i + 0.5) / emptyFields.length) * Math.PI * 2;
+      core[f.id] = { x: CX + Math.cos(a) * RX * 1.02, y: CY + Math.sin(a) * RY * 1.02 };
+    });
+
+    var subPos = {};   // fieldId + '|' + subTrackId → position
+    var famPos = {};
+
+    fields.forEach(function (f, fi) {
+      var c = core[f.id];
+      nodes.push({
+        id: 'f' + fi, kind: 'field', name: f.name, sub: f.subtitle,
+        extra: num(f.courses) + ' courses · ' + num(f.tracks) + ' tracks',
+        x: c.x, y: c.y, r: 4.4, field: fi, ref: f, empty: (f.courses === 0 && f.opps === 0)
+      });
+
+      // sub-track ring, only where the field really has more than one
+      var n = f.subTracks.length;
+      f.subTracks.forEach(function (st, si) {
+        var a = -Math.PI / 2 + (si / Math.max(1, n)) * Math.PI * 2 + 0.5;
+        var rr = n === 1 ? 0 : 30;
+        var x = c.x + Math.cos(a) * rr * 1.2, y = c.y + Math.sin(a) * rr * 0.75;
+        if (!inBrain(x, y)) { x = c.x; y = c.y; }
+        subPos[f.id + '|' + st.id] = { x: x, y: y };
+        nodes.push({
+          id: 's' + fi + '-' + si, kind: 'subtrack', name: st.name, sub: f.name,
+          extra: '', x: x, y: y, r: 2.6, field: fi, ref: st, parent: f
+        });
+      });
+
+      // track families around their sub-track (or around the field core when it has none)
+      f.families.forEach(function (fam) {
+        var anchor = (fam.subTrack && subPos[f.id + '|' + fam.subTrack.id]) || c;
+        var ta = rand() * Math.PI * 2, tr = 8 + rand() * 16;
+        var x = anchor.x + Math.cos(ta) * tr, y = anchor.y + Math.sin(ta) * tr * 0.8;
+        if (!inBrain(x, y)) { x = anchor.x + Math.cos(ta) * tr * 0.4; y = anchor.y + Math.sin(ta) * tr * 0.4; }
+        famPos[fam.id] = { x: x, y: y };
+        nodes.push({
+          id: 't' + nodes.length, kind: 'track', name: fam.label, sub: f.name,
+          extra: num(fam.courses) + ' courses', x: x, y: y, r: 1.9, field: fi, ref: fam, parent: f
+        });
+      });
+    });
+
+    // courses and internships: a cloud around their track family
+    var posByRow = new Map();
+    function addCloud(rows, kind) {
+      rows.forEach(function (item) {
+        var f = item.field;
+        var fi = fields.indexOf(f);
+        var fam = item.family;
+        var anchor = (fam && famPos[fam.id]) || core[f.id];
+        var n = (fam ? fam.courses : f.courses) || 1;
+        var spread = Math.max(9, Math.min(104, 9 + 3.05 * Math.sqrt(n)));
+        var a = rand() * Math.PI * 2;
+        var rr = Math.pow(rand(), 0.42) * spread + 3;
+        var x = anchor.x + Math.cos(a) * rr, y = anchor.y + Math.sin(a) * rr * 0.78;
+        if (!inBrain(x, y) || Math.abs(x - CX) < 12) {
+          x = anchor.x + Math.cos(a) * rr * 0.35;
+          y = anchor.y + Math.sin(a) * rr * 0.35;
+        }
+        var r = item.row;
+        if (kind === 'course') posByRow.set(r, { x: x, y: y, field: fi, family: fam || null });
+        nodes.push({
+          id: kind + nodes.length, kind: kind, name: r.title || '',
+          sub: kind === 'opp' ? (r.orgName || '') : (r.provider || r.platform || ''),
+          extra: '', url: kind === 'opp' ? (r.applyUrl || '') : (r.enrollmentUrl || ''),
+          x: x, y: y, r: kind === 'opp' ? 1.7 : 1.05, field: fi, ref: r,
+          family: fam || null, parent: f
+        });
+      });
+    }
+
+    var courseRows = [];
+    model.fields.forEach(function (f) {
+      f.families.forEach(function (fam) {
+        fam.items.forEach(function (c) { courseRows.push({ row: c, field: f, family: fam }); });
+      });
+    });
+    addCloud(courseRows, 'course');
+    addCloud(model.oppRows, 'opp');
+
+    // Arabic localisations: a tight orbit on the course they point at, else the General cloud
+    var generalFieldObj = null;
+    fields.forEach(function (f) { if (f.id === '__general') generalFieldObj = f; });
+    model.locs.forEach(function (l) {
+      var anchor = l.parent ? posByRow.get(l.parent) : null;
+      var fi, parentField;
+      if (anchor) { fi = anchor.field; parentField = fields[fi]; }
+      else {
+        parentField = generalFieldObj || fields[0];
+        fi = fields.indexOf(parentField);
+        anchor = core[parentField.id];
+      }
+      var a = rand() * Math.PI * 2;
+      var rr = l.parent ? 1.1 + rand() * 3.2 : Math.pow(rand(), 0.42) * 104 + 3;
+      var x = anchor.x + Math.cos(a) * rr, y = anchor.y + Math.sin(a) * rr;
+      if (!inBrain(x, y) || Math.abs(x - CX) < 12) { x = anchor.x + Math.cos(a) * rr * 0.35; y = anchor.y + Math.sin(a) * rr * 0.35; }
+      nodes.push({
+        id: 'l' + nodes.length, kind: 'course', name: l.row.title || '', sub: l.row.provider || '',
+        extra: '', url: l.row.enrollmentUrl || '', x: x, y: y, r: 1.05, field: fi, ref: l.row,
+        family: null, parent: parentField, loc: true
+      });
+    });
+
+    // filaments: field to its sub-tracks, and each field to its two nearest neighbours
+    var edges = [];
+    var fieldNode = {};
+    nodes.forEach(function (n, i) { if (n.kind === 'field') fieldNode[n.field] = i; });
+    nodes.forEach(function (n, i) {
+      if (n.kind !== 'subtrack') return;
+      var f = fieldNode[n.field];
+      if (f !== undefined) edges.push([f, i, 1]);
+    });
+    var coreList = fields.map(function (f, fi) { return { fi: fi, p: core[f.id] }; });
+    coreList.forEach(function (a) {
+      coreList.filter(function (b) { return b.fi !== a.fi; })
+        .map(function (b) { return { fi: b.fi, d: Math.hypot(b.p.x - a.p.x, b.p.y - a.p.y) }; })
+        .sort(function (x, y) { return x.d - y.d; })
+        .slice(0, 2)
+        .forEach(function (b) {
+          var i = fieldNode[a.fi], j = fieldNode[b.fi];
+          if (i !== undefined && j !== undefined) edges.push([i, j, 0.4]);
+        });
+    });
+
+    // framing: fit the constellation, not a fixed box
+    var xs = nodes.map(function (n) { return n.x; }), ys = nodes.map(function (n) { return n.y; });
+    var bounds = {
+      x0: Math.min.apply(null, xs) - 26, x1: Math.max.apply(null, xs) + 26,
+      y0: Math.min.apply(null, ys) - 34, y1: Math.max.apply(null, ys) + 26
+    };
+
+    return { nodes: nodes, edges: edges, bounds: bounds, model: model };
+  }
+
+  /* ---------------- view ---------------- */
+
+  function mount(root) {
+    var canvas = root.querySelector('[data-gx-canvas]');
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    var tip = root.querySelector('[data-gx-tip]');
+    var panel = root.querySelector('[data-gx-panel]');
+    var crumbs = root.querySelector('[data-gx-crumbs]');
+    var stats = root.querySelector('[data-gx-stats]');
+    var lodEl = root.querySelector('[data-gx-lod]');
+    var live = root.querySelector('[data-gx-live]');
+    var reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    var calm = !!(reduceQuery && reduceQuery.matches);
+
+    var graph = null, W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var st = {
+      zoom: 0.92, tzoom: 0.92, x: 0, y: 0, tx: 0, ty: 0, animate: false,
+      dragging: false, moved: false, px: 0, py: 0, hover: -1, sel: -1, lod: '',
+      faculty: null
+    };
+    var pointers = {};
+    var pinch = null;
+    var vs = 1;                       // vertical fit factor, recomputed on resize
+    function stretchY(wy) { return CY + (wy - CY) * vs; }
+
+    function baseK() {
+      var b = graph.bounds, bw = b.x1 - b.x0, bh = b.y1 - b.y0;
+      return Math.min(W / (bw * 1.02), H / (bh * vs * 1.02));
+    }
+    function k() { return baseK() * st.zoom; }
+    function mc() {
+      var b = graph.bounds;
+      return { x: (b.x0 + b.x1) / 2, y: stretchY((b.y0 + b.y1) / 2) };
+    }
+    function toScreen(wx, wy) {
+      var c = mc(), kk = k();
+      return { x: W / 2 + (wx - c.x) * kk + st.x, y: H / 2 + (stretchY(wy) - c.y) * kk + st.y };
+    }
+    // screen position of a node; an empty field's disc is nudged further out and drawn smaller
+    // on a narrow viewport, where fixed pixel sizes would otherwise crowd the populated clusters
+    var NARROW = 560;
+    function place(n) {
+      var q = toScreen(n.x, n.y);
+      if (n.empty && W < NARROW) {
+        var dx = q.x - W / 2, dy = q.y - H / 2, d = Math.hypot(dx, dy) || 1;
+        var out = 18;
+        q = { x: q.x + (dx / d) * out, y: q.y + (dy / d) * out };
+      }
+      return q;
+    }
+
+    function toWorld(sx, sy) {
+      var c = mc(), kk = k();
+      return {
+        x: (sx - W / 2 - st.x) / kk + c.x,
+        y: CY + (((sy - H / 2 - st.y) / kk + c.y) - CY) / vs
+      };
+    }
+
+    function resize() {
+      var rect = canvas.getBoundingClientRect();
+      W = Math.max(280, Math.round(rect.width));
+      H = Math.max(320, Math.round(rect.height));
+      if (graph) {
+        var b = graph.bounds, bw = b.x1 - b.x0, bh = b.y1 - b.y0;
+        var want = (bw * H) / Math.max(1, W * bh);
+        vs = Math.max(1, Math.min(1.9, want));
+      } else vs = 1;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      draw(true);
+    }
+
+    /* ---------- drawing ---------- */
+
+    function draw(force) {
+      if (!graph) return;
+      var ease = calm ? 1 : 0.16;
+      var moving = false;
+      if (Math.abs(st.tzoom - st.zoom) > 0.0005) { st.zoom += (st.tzoom - st.zoom) * ease; moving = true; }
+      else st.zoom = st.tzoom;
+      if (st.animate) {
+        st.x += (st.tx - st.x) * ease; st.y += (st.ty - st.y) * ease;
+        moving = true;
+        if (Math.abs(st.tx - st.x) < 0.5 && Math.abs(st.ty - st.y) < 0.5) { st.x = st.tx; st.y = st.ty; st.animate = false; }
+      }
+
+      var lod = st.zoom > 4 ? 'Courses & tracks' : st.zoom > 1.7 ? 'Sub-tracks' : 'Fields';
+      if (lod !== st.lod) { st.lod = lod; if (lodEl) lodEl.textContent = lod; }
+
+      var kk = k();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      var g = ctx.createRadialGradient(W / 2, H / 2, 30, W / 2, H / 2, Math.max(W, H) * 0.8);
+      g.addColorStop(0, '#0A1327');
+      g.addColorStop(1, '#04070E');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      // dust that draws the silhouette
+      ctx.fillStyle = '#8FB4FF';
+      var step = W < 560 ? 9 : 6;
+      ctx.globalAlpha = 0.085;
+      for (var dx = CX - RX - 10; dx < CX + RX + 10; dx += step) {
+        for (var dy = CY - RY - 10; dy < CY + RY + 90; dy += step) {
+          if (!inBrain(dx + ((Math.round(dy / step)) % 2) * 3, dy)) continue;
+          var p = toScreen(dx, dy);
+          if (p.x < 0 || p.y < 0 || p.x > W || p.y > H) continue;
+          ctx.fillRect(p.x, p.y, 1, 1);
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // outline: two hemispheres, the fissure, the cerebellum
+      ctx.save();
+      ctx.strokeStyle = 'rgba(150,190,255,0.30)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 5]);
+      function ell(x, y, rx, ry) {
+        var c = toScreen(x, y);
+        ctx.beginPath(); ctx.ellipse(c.x, c.y, rx * kk, ry * kk, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      ell(CX, CY, RX, RY);
+      ell(CX, CY + 214, 128, 56);
+      var top = toScreen(CX, CY - RY + 6), bot = toScreen(CX, CY + 200);
+      ctx.beginPath(); ctx.moveTo(top.x, top.y); ctx.lineTo(bot.x, bot.y); ctx.stroke();
+      ctx.restore();
+
+      [[-1, CX - 168], [1, CX + 168]].forEach(function (h) {
+        var c = toScreen(h[1], CY);
+        var rad = 250 * kk;
+        var glow = ctx.createRadialGradient(c.x, c.y, rad * 0.12, c.x, c.y, rad);
+        glow.addColorStop(0, 'rgba(46,96,196,0.16)');
+        glow.addColorStop(1, 'rgba(20,40,90,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(c.x, c.y, rad, 0, Math.PI * 2); ctx.fill();
+      });
+
+      var selNode = st.sel >= 0 ? graph.nodes[st.sel] : null;
+
+      // filaments
+      for (var e = 0; e < graph.edges.length; e++) {
+        var ea = graph.nodes[graph.edges[e][0]], eb = graph.nodes[graph.edges[e][1]];
+        var hot = selNode && ea.field === selNode.field;
+        var p1 = toScreen(ea.x, ea.y), p2 = toScreen(eb.x, eb.y);
+        ctx.strokeStyle = hot ? 'rgba(120,170,255,0.26)' : 'rgba(80,120,210,0.13)';
+        ctx.lineWidth = hot ? 0.9 : 0.6;
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      }
+
+      // nodes, smallest first so the anchors sit on top
+      var order = ['track', 'course', 'opp', 'subtrack', 'field'];
+      var grow = Math.min(1.7, Math.max(0.8, kk * 1.05));
+      var nodes = graph.nodes;
+      for (var oi = 0; oi < order.length; oi++) {
+        var kind = order[oi];
+        for (var i = 0; i < nodes.length; i++) {
+          var n = nodes[i];
+          if (n.kind !== kind) continue;
+          var pn = place(n);
+          if (pn.x < -20 || pn.y < -20 || pn.x > W + 20 || pn.y > H + 20) continue;
+          var dim = selNode ? (n.field === selNode.field ? 1 : 0.26) : 1;
+          if (st.faculty && n.__fac && !n.__fac[st.faculty]) dim = Math.min(dim, 0.2);
+          var isHov = i === st.hover;
+          var r = n.kind === 'field' ? ((n.empty && W < NARROW) ? 2.4 : 4.2) : n.kind === 'subtrack' ? 2.6 : n.kind === 'track' ? 1.9 : n.kind === 'opp' ? 1.7 : 1.05;
+          var pulse = (n.kind === 'field' || n.kind === 'subtrack') ? 1 + 0.1 * Math.sin(Date.now() / 700 + n.x) : 1;
+          ctx.globalAlpha = dim * (n.kind === 'course' ? 0.92 : 1);
+          ctx.beginPath();
+          ctx.arc(pn.x, pn.y, Math.max(0.55, r * pulse * grow) * (isHov ? 2.1 : 1), 0, Math.PI * 2);
+          ctx.fillStyle = isHov ? '#FFFFFF' : COLORS[n.kind];
+          ctx.fill();
+          if (n.kind === 'field' || n.kind === 'subtrack') {
+            ctx.globalAlpha = dim * 0.22;
+            ctx.beginPath();
+            ctx.arc(pn.x, pn.y, (n.kind === 'field' ? 13 : 7) * (isHov ? 1.5 : 1), 0, Math.PI * 2);
+            ctx.fillStyle = COLORS[n.kind];
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // labels with leader ticks, collision-managed
+      var hov = st.hover >= 0 ? nodes[st.hover] : null;
+      var focus = hov || selNode;
+      var boxes = [];
+      var tipBox = null;
+      var area = { x0: 8, y0: 8, x1: W - 8, y1: H - 8 };
+      if (panel && !panel.hidden) {
+        if (W < 760) area.y1 = Math.max(70, panel.offsetTop - 8);
+        else area.x1 = Math.max(160, panel.offsetLeft - 10);
+      }
+      if (hov) {
+        var hp = toScreen(hov.x, hov.y);
+        tipBox = { x: hp.x - 6, y: hp.y - 6, w: 300, h: 100 };
+      }
+      function hitsTip(b) {
+        return !!tipBox && !(b.x + b.w < tipBox.x || b.x > tipBox.x + tipBox.w || b.y + b.h < tipBox.y || b.y > tipBox.y + tipBox.h);
+      }
+      function put(text, x, y, color, size, weight, align) {
+        ctx.font = (weight || 600) + ' ' + size + 'px Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
+        var w = ctx.measureText(text).width;
+        var bx = align === 'center' ? x - w / 2 : x;
+        if (w + 14 > (area.x1 - area.x0)) return false;
+        bx = Math.max(area.x0 + 4, Math.min(area.x1 - w - 4, bx));
+        var box = { x: bx - 6, y: y - size - 2, w: w + 12, h: size + 8 };
+        if (box.x < area.x0 || box.y < area.y0 || box.x + box.w > area.x1 || box.y + box.h > area.y1) return false;
+        for (var bi = 0; bi < boxes.length; bi++) {
+          var b = boxes[bi];
+          if (!(box.x + box.w < b.x || box.x > b.x + b.w || box.y + box.h < b.y || box.y > b.y + b.h)) return false;
+        }
+        if (hitsTip(box)) return false;
+        boxes.push(box);
+        ctx.fillStyle = 'rgba(4,8,16,0.78)';
+        ctx.fillRect(box.x, box.y, box.w, box.h);
+        ctx.fillStyle = color;
+        ctx.textAlign = 'left';
+        ctx.fillText(text, bx, y);
+        return true;
+      }
+
+      // field labels: the whole set on a wide stage, the largest few on a phone
+      // field labels, decluttered: populated fields first, by weight; an empty field is
+      // named only when it is hovered or pressed; a label that will not fit is dropped
+      var fieldList = [];
+      nodes.forEach(function (n, i) {
+        if (n.kind !== 'field') return;
+        var weight = n.ref.courses + n.ref.opps;
+        var active = focus && focus.field === n.field;
+        if (weight === 0 && !active) return;
+        fieldList.push({ n: n, weight: weight, active: active });
+      });
+      fieldList.sort(function (a, b) { return (b.active ? 1 : 0) - (a.active ? 1 : 0) || b.weight - a.weight; });
+      if (W < 560) fieldList = fieldList.slice(0, 7);
+      fieldList.forEach(function (item) {
+        var n = item.n;
+        var p = toScreen(n.x, n.y);
+        var label = n.name.replace(/,.*/, '');
+        var ly = p.y - 30 * Math.min(1.2, Math.max(0.75, kk));
+        var col = item.active ? '#FFFFFF' : 'rgba(222,233,255,0.94)';
+        var size = W < 560 ? 11 : 12;
+        var placed = false;
+        for (var attempt = 0; attempt < 4 && !placed; attempt++) {
+          var yy = ly + (attempt === 1 ? -18 : attempt === 2 ? 18 : attempt === 3 ? -36 : 0);
+          var tx = p.x;
+          ctx.font = '700 ' + size + 'px Inter, system-ui, -apple-system, "Segoe UI", sans-serif';
+          var tw = ctx.measureText(label).width;
+          tx = Math.max(area.x0 + 4 + tw / 2, Math.min(area.x1 - 4 - tw / 2, tx));
+          if (put(label, tx, yy, col, size, 700, 'center')) {
+            ctx.strokeStyle = 'rgba(150,185,255,0.28)';
+            ctx.lineWidth = 0.8;
+            ctx.beginPath(); ctx.moveTo(p.x, p.y - 6); ctx.lineTo(tx, yy + 4); ctx.stroke();
+            placed = true;
+          }
+        }
+      });
+
+      // sub-track labels once the map is open
+      if (kk > 1.5 || focus) {
+        nodes.forEach(function (n) {
+          if (n.kind !== 'subtrack') return;
+          if (selNode && n.field !== selNode.field) return;
+          var p = toScreen(n.x, n.y);
+          if (p.x < 0 || p.y < 0 || p.x > W || p.y > H) return;
+          if (!(kk > 1.9) && !(focus && focus.field === n.field)) return;
+          if (hov && focus && focus.field !== n.field) return;
+          put(n.name, p.x + 6, p.y + 12, 'rgba(206,222,255,0.9)', 10.5, 500);
+        });
+      }
+
+      // the nearest names around whatever is in focus
+      if (focus) {
+        var fp = toScreen(focus.x, focus.y);
+        nodes.map(function (n, i) { var q = place(n); return { n: n, i: i, d: Math.hypot(q.x - fp.x, q.y - fp.y) }; })
+          .filter(function (o) { return o.i !== st.hover && (o.n.kind === 'track' || o.n.kind === 'course' || o.n.kind === 'opp'); })
+          .sort(function (a, b) { return a.d - b.d; })
+          .slice(0, kk > 3 ? 12 : 7)
+          .forEach(function (o) {
+            if (o.d > 170) return;
+            var p = toScreen(o.n.x, o.n.y);
+            var nm2 = String(o.n.name);
+            put(nm2.length > 40 ? nm2.slice(0, 39) + '…' : nm2, p.x + 5, p.y - 4,
+              o.n.kind === 'course' ? 'rgba(150,240,205,0.92)' : o.n.kind === 'opp' ? 'rgba(255,205,130,0.92)' : 'rgba(190,208,242,0.85)',
+              9.5, 400);
+          });
+      }
+
+      if (moving || force) requestAnimationFrame(function () { draw(false); });
+      else requestAnimationFrame(function () { draw(false); });
+    }
+
+    /* ---------- hit test ---------- */
+
+    function hit(mx, my) {
+      var nodes = graph.nodes, best = -1, bd = 24;
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        var p = toScreen(n.x, n.y);
+        var d = Math.hypot(p.x - mx, p.y - my);
+        var boost = n.kind === 'field' ? 8 : n.kind === 'subtrack' ? 5 : n.kind === 'track' ? 2 : 0;
+        if (d - boost < bd) { bd = d - boost; best = i; }
+      }
+      return best;
+    }
+
+    /* ---------- panel ---------- */
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    // a count over a list has to match the list: show the rows, and if there are more than the
+    // panel can hold, close it with the real remainder rather than stopping mid-list
+    function capped(arr, max) {
+      var out = arr.slice(0, max);
+      if (arr.length > max) out.push('and ' + num(arr.length - max) + ' more');
+      return out;
+    }
+
+    function enrol(c) { var v = Number(c && c.enrolledCount); return isFinite(v) ? v : 0; }
+    function enrolOf(fam) { return (fam.items || []).reduce(function (a, c) { return a + enrol(c); }, 0); }
+    function byEnrol(arr, f) { return arr.slice().sort(function (a, b) { return f(b) - f(a); }); }
+
+    var KIND_LABEL = { field: 'Field', subtrack: 'Sub-track', track: 'Track', course: 'Course', opp: 'Internship' };
+
+    function panelFor(n) {
+      var rows = [];
+      var fieldName = n.parent ? n.parent.name : (n.ref && n.ref.name) || '';
+      if (n.kind === 'field') {
+        var f = n.ref;
+        var subEnrol = {};
+        f.families.forEach(function (fam) {
+          if (!fam.subTrack) return;
+          subEnrol[fam.subTrack.id] = (subEnrol[fam.subTrack.id] || 0) + enrolOf(fam);
+        });
+        var subs = capped(byEnrol(f.subTracks, function (s) { return subEnrol[s.id] || 0; })
+          .map(function (s) { return s.name; }), 9);
+        var fams = capped(byEnrol(f.families, enrolOf)
+          .map(function (fam) { return fam.label + ' · ' + num(fam.courses); }), 6);
+        if (subs.length) rows = subs;
+        else rows = fams;
+        var isGeneral = f.id === '__general';
+        var sub = num(f.courses) + ' courses in ' + num(f.families.length) + ' tracks';
+        if (isGeneral) {
+          sub = num(f.courses) + ' courses whose faculty is "general" · ' + num(f.locs) +
+            ' Arabic localisations that match no catalogue course';
+        } else if (f.courses === 0 && f.opps === 0) {
+          sub = 'No courses in the catalogue yet';
+        }
+        return {
+          kind: 'field', kindLabel: isGeneral ? 'Faculty value' : 'Field',
+          title: f.name, sub: sub, list: rows,
+          listLabel: subs.length ? 'Sub-tracks in this field' : 'Tracks in this field',
+          note: isGeneral
+            ? 'The catalogue carries this as a faculty value. It is not one of the 16 disciplines, and nothing here claims it is.'
+            : ('tracks-hierarchy.json lists ' + num(f.tracks) + ' tracks for this field. The catalogue carries ' +
+               num(f.families.length) + ' track ' + (f.families.length === 1 ? 'family' : 'families') + ' here.' +
+               (subs.length ? ' Sub-tracks are the hierarchy\'s own groups.' : '')),
+          zoomable: true
+        };
+      }
+      if (n.kind === 'subtrack') {
+        var st = n.ref, pf = n.parent;
+        var inSub = pf.families.filter(function (fam) { return fam.subTrack && fam.subTrack.id === st.id; });
+        var cnt = inSub.reduce(function (a, fam) { return a + fam.courses; }, 0);
+        return {
+          kind: 'subtrack', title: st.name,
+          sub: pf.name + ' · ' + num(cnt) + ' courses in ' + num(inSub.length) + ' tracks',
+          list: capped(byEnrol(inSub, enrolOf).map(function (fam) { return fam.label + ' · ' + num(fam.courses); }), 6),
+          listLabel: 'Tracks in this sub-track', note: '', zoomable: true
+        };
+      }
+      if (n.kind === 'track') {
+        var fam = n.ref, ff = n.parent;
+        return {
+          kind: 'track', title: fam.label,
+          sub: ff.name + ' · ' + num(fam.courses) + ' courses',
+          list: capped(byEnrol(fam.items, enrol).map(function (c) { return c.title; }), 6),
+          listLabel: 'Courses in this track',
+          note: 'catalogue key: ' + fam.slug, zoomable: true
+        };
+      }
+      if (n.kind === 'course') {
+        var r = n.ref;
+        var parts = [(n.family ? n.family.label : ''), fieldName, r.level || '', r.duration || ''].filter(Boolean);
+        if (n.loc) parts = ['Arabic localisation', r.language || 'Arabic', fieldName].filter(Boolean);
+        var localised = r.__locs || 0;
+        if (localised) parts.push(num(localised) + (localised === 1 ? ' Arabic localisation' : ' Arabic localisations'));
+        return {
+          kind: 'course', title: r.title || '',
+          sub: r.provider || r.platform || '',
+          list: [], note: parts.join(' · '),
+          url: r.enrollmentUrl || '', urlLabel: 'Open the course', zoomable: false
+        };
+      }
+      var o = n.ref;
+      return {
+        kind: 'opp', title: o.title || '',
+        sub: o.orgName || '',
+        list: [],
+        note: [fieldName, o.location || '', o.term || ''].filter(Boolean).join(' · '),
+        url: o.applyUrl || '', urlLabel: 'Open the internship', zoomable: false
+      };
+    }
+
+    function showPanel(n) {
+      if (!panel) return;
+      if (!n) { panel.hidden = true; panel.innerHTML = ''; if (live) live.textContent = ''; return; }
+      var d = panelFor(n);
+      var html = '<span class="hyt-gx-kind hyt-gx-k-' + d.kind + '">' + esc(d.kindLabel || KIND_LABEL[d.kind]) + '</span>' +
+        '<h4>' + esc(d.title) + '</h4>' +
+        '<p>' + esc(d.sub) + '</p>';
+      if (d.list && d.list.length) {
+        html += '<span class="hyt-gx-panel-label">' + esc(d.listLabel) + '</span><ul>' +
+          d.list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      }
+      if (d.note) html += '<span class="hyt-gx-panel-note">' + esc(d.note) + '</span>';
+      if (d.url) html += '<a class="hyt-gx-panel-link" href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.urlLabel) + ' →</a>';
+      html += '<button type="button" data-gx-close>Close</button>';
+      panel.innerHTML = html;
+      panel.hidden = false;
+      var close = panel.querySelector('[data-gx-close]');
+      if (close) close.addEventListener('click', function () { select(-1); reset(); });
+      if (live) live.textContent = (d.kindLabel || KIND_LABEL[d.kind]) + ': ' + d.title + '. ' + d.sub;
+    }
+
+    function showTip(n, mx, my) {
+      if (!tip) return;
+      if (!n) { tip.hidden = true; return; }
+      var d = panelFor(n);
+      tip.innerHTML = '<span class="hyt-gx-kind hyt-gx-k-' + d.kind + '">' + esc(d.kindLabel || KIND_LABEL[d.kind]) + '</span>' +
+        '<b>' + esc(d.title) + '</b>' +
+        (d.sub ? '<span>' + esc(d.sub) + '</span>' : '') +
+        (d.kind === 'course' || d.kind === 'opp' ? '' : (d.note ? '<em>' + esc(d.note) + '</em>' : ''));
+      tip.hidden = false;
+      var tw = tip.offsetWidth || 240, th = tip.offsetHeight || 60;
+      var left = Math.min(mx + 16, W - tw - 8);
+      var top = Math.min(my + 14, H - th - 8);
+      tip.style.left = Math.max(8, left) + 'px';
+      tip.style.top = Math.max(8, top) + 'px';
+    }
+
+    function setCrumbs(n) {
+      if (!crumbs) return;
+      var trail = '<button type="button" class="hyt-gx-crumb" data-gx-home>Whole map</button>';
+      if (n) {
+        if (n.parent && n.kind !== 'field') trail += '<span class="hyt-gx-sep">›</span><button type="button" class="hyt-gx-crumb" data-gx-up>' + esc(n.parent.name.replace(/,.*/, '')) + '</button>';
+        if (n.kind !== 'field') {
+          var nm = String(n.name);
+          trail += '<span class="hyt-gx-sep">›</span><strong>' + esc(nm.length > 38 ? nm.slice(0, 37) + '…' : nm) + '</strong>';
+        }
+      }
+      crumbs.innerHTML = '<span class="hyt-gx-dot"></span>' + trail;
+      var home = crumbs.querySelector('[data-gx-home]');
+      if (home) home.addEventListener('click', function () { select(-1); reset(); });
+      var up = crumbs.querySelector('[data-gx-up]');
+      if (up) up.addEventListener('click', function () { focusField(n.parent); });
+    }
+
+    /* ---------- selection & zoom ---------- */
+
+    function select(i) {
+      st.sel = i;
+      var n = i >= 0 ? graph.nodes[i] : null;
+      showPanel(n);
+      setCrumbs(n);
+      draw(true);
+    }
+
+    function zoomToNode(n, factor) {
+      var c = mc();
+      st.tzoom = Math.max(0.6, Math.min(9, Math.max(2.05, st.zoom * (factor || 1.5))));
+      var kt = baseK() * st.tzoom;
+      var targetY = W < 760 ? H * 0.24 : H / 2;
+      st.tx = W / 2 - W / 2 - (n.x - c.x) * kt;
+      st.ty = targetY - H / 2 - (stretchY(n.y) - c.y) * kt;
+      st.animate = !calm;
+      if (calm) { st.zoom = st.tzoom; st.x = st.tx; st.y = st.ty; }
+      draw(true);
+    }
+
+    function focusField(f) {
+      if (!graph || !f) return;
+      for (var i = 0; i < graph.nodes.length; i++) {
+        var n = graph.nodes[i];
+        if (n.kind === 'field' && n.ref === f) { select(i); zoomToNode(n, 2.2); return; }
+      }
+    }
+
+    function zoomAt(factor, mx, my) {
+      var before = toWorld(mx, my);
+      st.tzoom = Math.max(0.6, Math.min(9, st.zoom * factor));
+      st.zoom = st.tzoom;              // anchored zoom is applied at once, not eased
+      st.animate = false;
+      var c = mc(), kk = baseK() * st.zoom;
+      st.x = mx - W / 2 - (before.x - c.x) * kk;
+      st.y = my - H / 2 - (before.y - c.y) * kk;
+      st.tx = st.x; st.ty = st.y;
+      draw(true);
+    }
+
+    function reset() {
+      st.zoom = 0.92; st.tzoom = 0.92;
+      st.x = 0; st.y = 0; st.tx = 0; st.ty = 0;
+      st.animate = !calm;
+      draw(true);
+    }
+
+    /* ---------- events ---------- */
+
+    function localPoint(e) {
+      var r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+
+    canvas.addEventListener('pointermove', function (e) {
+      var p = localPoint(e);
+      if (pointers[e.pointerId] != null) pointers[e.pointerId] = p;
+      if (pinch && Object.keys(pointers).length >= 2) {
+        var ids = Object.keys(pointers);
+        var a = pointers[ids[0]], b = pointers[ids[1]];
+        var d = Math.hypot(a.x - b.x, a.y - b.y);
+        var mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        if (pinch.d > 0) {
+          zoomAt(d / pinch.d, mid.x, mid.y);
+          st.x += mid.x - pinch.mid.x; st.y += mid.y - pinch.mid.y;
+          st.tx = st.x; st.ty = st.y;
+        }
+        pinch = { d: d, mid: mid };
+        return;
+      }
+      if (st.dragging) {
+        st.moved = st.moved || Math.abs(p.x - st.px) + Math.abs(p.y - st.py) > 3;
+        st.x += p.x - st.px; st.y += p.y - st.py;
+        st.px = p.x; st.py = p.y;
+        st.tx = st.x; st.ty = st.y;
+        draw(true);
+        return;
+      }
+      var i = hit(p.x, p.y);
+      if (i !== st.hover) {
+        st.hover = i;
+        showTip(i >= 0 ? graph.nodes[i] : null, p.x, p.y);
+        canvas.style.cursor = i >= 0 ? 'pointer' : 'grab';
+        draw(true);
+      } else if (i >= 0) {
+        showTip(graph.nodes[i], p.x, p.y);
+      }
+    });
+
+    canvas.addEventListener('pointerdown', function (e) {
+      var p = localPoint(e);
+      pointers[e.pointerId] = p;
+      if (Object.keys(pointers).length === 2) {
+        var ids = Object.keys(pointers);
+        var a = pointers[ids[0]], b = pointers[ids[1]];
+        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+        st.dragging = false;
+        return;
+      }
+      st.dragging = true; st.moved = false;
+      st.px = p.x; st.py = p.y;
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    function endPointer(e) {
+      var p = localPoint(e);
+      delete pointers[e.pointerId];
+      if (pinch && Object.keys(pointers).length < 2) pinch = null;
+      if (!st.dragging) return;
+      st.dragging = false;
+      if (st.moved) return;
+      var i = hit(p.x, p.y);
+      if (i < 0) { select(-1); return; }
+      select(i);
+      zoomToNode(graph.nodes[i], graph.nodes[i].kind === 'course' || graph.nodes[i].kind === 'opp' ? 1.45 : 1.7);
+    }
+    canvas.addEventListener('pointerup', endPointer);
+    canvas.addEventListener('pointercancel', function (e) { delete pointers[e.pointerId]; pinch = null; st.dragging = false; });
+
+    canvas.addEventListener('pointerleave', function () {
+      st.hover = -1;
+      showTip(null);
+      draw(true);
+    });
+
+    canvas.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var p = localPoint(e);
+      var f = e.deltaY < 0 ? 1.15 : 0.87;
+      if (e.ctrlKey) f = e.deltaY < 0 ? 1.3 : 0.77;
+      zoomAt(f, p.x, p.y);
+    }, { passive: false });
+
+    canvas.addEventListener('keydown', function (e) {
+      var step = 40;
+      if (e.key === 'ArrowLeft') { st.x += step; st.tx = st.x; }
+      else if (e.key === 'ArrowRight') { st.x -= step; st.tx = st.x; }
+      else if (e.key === 'ArrowUp') { st.y += step; st.ty = st.y; }
+      else if (e.key === 'ArrowDown') { st.y -= step; st.ty = st.y; }
+      else if (e.key === '+' || e.key === '=') { zoomAt(1.2, W / 2, H / 2); return; }
+      else if (e.key === '-' || e.key === '_') { zoomAt(0.83, W / 2, H / 2); return; }
+      else if (e.key === '0' || e.key === 'Escape') { select(-1); reset(); return; }
+      else if (e.key === 'Enter' && st.hover >= 0) { select(st.hover); zoomToNode(graph.nodes[st.hover]); return; }
+      else return;
+      e.preventDefault();
+      draw(true);
+    });
+
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+    window.addEventListener('resize', resize);
+
+    /* ---------- boot ---------- */
+
+    var base = root.getAttribute('data-base') || 'data/';
+    if (base.charAt(base.length - 1) !== '/') base += '/';
+
+    root.classList.add('is-loading');
+    Promise.all([
+      loadJSON(base + 'tracks-hierarchy.json'),
+      loadJSON(base + 'courses-catalog.json'),
+      loadJSON(base + 'opportunities.json').catch(function () { return []; }),
+      loadJSON(base + 'providers.json').catch(function () { return []; }),
+      loadJSON(base + 'counts.json').catch(function () { return null; }),
+      loadJSON(base + 'courses-arabic.json').catch(function () { return []; })
+    ]).then(function (res) {
+      var model = buildModel(res[0], res[1] || [], res[2] || [], res[3] || [], res[4], res[5] || []);
+      graph = buildGraph(model);
+      annotateFaculties();
+      root.classList.remove('is-loading');
+      if (stats) {
+        var c = model.counts;
+        stats.innerHTML =
+          '<span>' + num(c.fields) + ' fields</span>' +
+          '<span>' + num(c.families) + ' tracks</span>' +
+          (c.subTracks ? '<span>' + num(c.subTracks) + ' sub-tracks</span>' : '') +
+          '<span>' + num(c.entries) + ' course entries</span>' +
+          '<span>' + num(c.providers) + ' providers</span>' +
+          '<span>' + num(c.opps) + ' internships</span>';
+      }
+      var hint = root.querySelector('[data-gx-hint]');
+      if (hint) {
+        var cc = model.counts;
+        hint.innerHTML = 'Every point is a catalogue entry: <b>' + num(cc.entries) +
+          '</b> course entries, including <b>' + num(cc.localisations) +
+          '</b> Arabic-language editions, and <b>' + num(cc.opps) + '</b> internships.';
+        if (window.console && console.info) {
+          console.info('[galaxy] ' + cc.courses + ' catalogue courses + ' + cc.localisations +
+            ' Arabic-language editions (' + cc.locMatched + ' hung on their course, ' + cc.locUnmatched +
+            ' on General) = ' + cc.entries + ' course entries; ' + cc.opps + ' internships.');
+        }
+      }
+      canvas.setAttribute('aria-label',
+        'Field map: ' + model.counts.fields + ' fields, ' + model.counts.families + ' tracks, ' +
+        model.counts.courses + ' courses and ' + model.counts.opps + ' internships. Press a point to name it.');
+      resize();
+      draw(true);
+      // QA hook: does the point under the cursor stay under the cursor through a zoom?
+    window.hytGalaxyAnchorTest = function (mx, my, f) {
+      if (!graph) return null;
+      var before = toWorld(mx, my);
+      var iBefore = hit(mx, my);
+      zoomAt(f || 1.5, mx, my);
+      var after = toWorld(mx, my);
+      var iAfter = hit(mx, my);
+      return {
+        mx: mx, my: my, factor: f || 1.5,
+        before: { x: +before.x.toFixed(3), y: +before.y.toFixed(3) },
+        after: { x: +after.x.toFixed(3), y: +after.y.toFixed(3) },
+        drift: +Math.hypot(after.x - before.x, after.y - before.y).toFixed(4),
+        nodeBefore: iBefore, nodeAfter: iAfter, sameNode: iBefore === iAfter,
+        zoom: +st.zoom.toFixed(3)
+      };
+    };
+    // screenshot / QA hooks: press a named node the way a click would
+    window.hytGalaxySelect = function (needle, kind) {
+      if (!graph) return false;
+      var want = String(needle || '').toLowerCase();
+      for (var i = 0; i < graph.nodes.length; i++) {
+        var n = graph.nodes[i];
+        if (kind && n.kind !== kind) continue;
+        if (n.kind === 'course' || n.kind === 'opp') continue;
+        var hitName = String(n.name || '').toLowerCase().indexOf(want) >= 0;
+        var hitSlug = n.ref && String(n.ref.slug || '').toLowerCase() === want;
+        if (hitName || hitSlug) { select(i); zoomToNode(n, 1.7); return true; }
+      }
+      return false;
+    };
+    window.hytGalaxySelectCourse = function (needle) {
+      if (!graph) return false;
+      var want = String(needle || '').toLowerCase();
+      for (var i = 0; i < graph.nodes.length; i++) {
+        var n = graph.nodes[i];
+        if (n.kind !== 'course') continue;
+        if (String(n.name || '').toLowerCase().indexOf(want) >= 0) { select(i); zoomToNode(n, 1.45); return true; }
+      }
+      return false;
+    };
+    window.hytGalaxyState = function () {
+        return {
+          fields: model.counts.fields, tracks: model.counts.families, subTracks: model.counts.subTracks,
+          courses: model.counts.courses, placed: model.counts.placedCourses, entries: model.counts.entries,
+          opps: model.counts.opps, providers: model.counts.providers, nodes: graph.nodes.length,
+          zoom: st.zoom, bounds: graph.bounds, unmatchedFaculty: model.unmatchedFaculty
+        };
+      };
+    }).catch(function (err) {
+      root.classList.remove('is-loading');
+      root.classList.add('is-error');
+      var box = root.querySelector('[data-gx-error]');
+      if (box) {
+        box.hidden = false;
+        box.textContent = 'The catalogue could not be read, so the map is empty rather than invented. (' + err.message + ')';
+      }
+      if (window.console && console.warn) console.warn('[galaxy]', err);
+    });
+
+    /* ---------- controls ---------- */
+
+    var zin = root.querySelector('[data-gx-zoomin]');
+    var zout = root.querySelector('[data-gx-zoomout]');
+    var zreset = root.querySelector('[data-gx-reset]');
+    if (zin) zin.addEventListener('click', function () { zoomAt(1.25, W / 2, H / 2); });
+    if (zout) zout.addEventListener('click', function () { zoomAt(0.8, W / 2, H / 2); });
+    if (zreset) zreset.addEventListener('click', function () { select(-1); reset(); });
+
+    // the section's own dock and chips call these
+    var CHIP = { 'cs-ai': 'ai-deeplearning', 'cs-cloud': 'cloud-devops', 'cs-sec': 'cybersecurity',
+      'eng-mecha': 'engineering', 'bus-fintech': 'fintech', 'sci-bio': 'bioinformatics' };
+    if (!window.hookQuickChip) {
+      window.hookQuickChip = function (key, el) {
+        var chips = document.querySelectorAll('.hunter-quick-chip');
+        for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('active', chips[i] === el);
+        if (!key || key === 'all') { select(-1); reset(); return; }
+        window.hytGalaxyFocus(CHIP[key] || key);
+      };
+    }
+    if (!window.setHunterFaculty) {
+      window.setHunterFaculty = function (faculty, el) {
+        var pills = document.querySelectorAll('.dock-pill');
+        for (var i = 0; i < pills.length; i++) pills[i].classList.toggle('active', pills[i] === el);
+        if (!faculty || faculty === 'all') { select(-1); reset(); return; }
+        filterFaculty(faculty);
+      };
+    }
+    if (!window.handleHunterSearch) {
+      window.handleHunterSearch = function (q) {
+        var s = String(q || '').trim();
+        if (s.length < 2) return;
+        window.hytGalaxyFocus(s);
+      };
+    }
+    // the page's dock passes its own ids; accept those and the catalogue's faculty values
+    var FAC_ALIAS = {
+      computing: 'computers-ai', 'computing-ai': 'computers-ai', computers: 'computers-ai',
+      'computer-science': 'computers-ai', 'pure-science': 'science', 'pure-applied-sciences': 'science',
+      cyberlaw: 'law', 'cyber-law': 'law', 'business-fintech': 'business'
+    };
+    function facOf(slug) {
+      var w = norm(slug);
+      return FAC_ALIAS[w] || w;
+    }
+    function annotateFaculties() {
+      if (!graph) return;
+      graph.nodes.forEach(function (n) {
+        var set = {};
+        if (n.kind === 'course' || n.kind === 'opp') {
+          if (n.ref && n.ref.faculty) set[n.ref.faculty] = 1;
+        } else if (n.kind === 'track') {
+          (n.ref.items || []).forEach(function (c) { if (c.faculty) set[c.faculty] = 1; });
+        } else {
+          var pf = n.kind === 'field' ? n.ref : n.parent;
+          if (pf && pf.families) pf.families.forEach(function (fam) {
+            (fam.items || []).forEach(function (c) { if (c.faculty) set[c.faculty] = 1; });
+          });
+        }
+        n.__fac = set;
+      });
+    }
+    function filterFaculty(slug) {
+      if (!graph) return;
+      var want = (slug && norm(slug) !== 'all') ? facOf(slug) : null;
+      st.faculty = want;
+      annotateFaculties();
+      if (!want) { select(-1); reset(); return; }
+      var best = -1, bestN = 0;
+      graph.nodes.forEach(function (n, i) {
+        if (n.kind !== 'field' || !n.__fac[want]) return;
+        var c = 0;
+        n.ref.families.forEach(function (fam) {
+          (fam.items || []).forEach(function (x) { if (x.faculty === want) c++; });
+        });
+        if (c > bestN) { bestN = c; best = i; }
+      });
+      if (best >= 0) { select(best); zoomToNode(graph.nodes[best], 1.6); }
+      else select(-1);
+      draw(true);
+    }
+    window.hytGalaxyFilterFaculty = filterFaculty;
+
+    window.hytGalaxyZoom = function (dir) { if (dir > 0) zoomAt(1.25, W / 2, H / 2); else zoomAt(0.8, W / 2, H / 2); };
+    window.hytGalaxyReset = function () { select(-1); reset(); };
+    window.hytGalaxyFocus = function (slug) {
+      if (!graph) return;
+      var want = norm(slug);
+      var i, n;
+      for (i = 0; i < graph.nodes.length; i++) {
+        n = graph.nodes[i];
+        if (n.kind === 'track' && norm(n.ref.slug) === want) { select(i); zoomToNode(n, 2.2); return; }
+      }
+      for (i = 0; i < graph.nodes.length; i++) {
+        n = graph.nodes[i];
+        if (n.kind === 'field' && norm(n.ref.id) === want) { select(i); zoomToNode(n, 2.2); return; }
+      }
+      var asFac = facOf(slug);
+      for (i = 0; i < graph.nodes.length; i++) {
+        if (graph.nodes[i].__fac && graph.nodes[i].__fac[asFac]) { filterFaculty(asFac); return; }
+      }
+    };
+    window.hytHunter = window.hytHunter || {};
+    window.hytHunter.filterFaculty = filterFaculty;
+    window.hytHunter.focusTrack = function (id) { window.hytGalaxyFocus(CHIP[id] || id); };
+    window.hytHunter.searchTrack = function (q) {
+      var s = String(q || '').trim();
+      if (s.length < 2 || !graph) return;
+      var w = norm(s), i, n;
+      for (i = 0; i < graph.nodes.length; i++) {
+        n = graph.nodes[i];
+        if (n.kind === 'track' && norm(n.ref.slug) === w) { select(i); zoomToNode(n, 2.2); return; }
+      }
+      for (i = 0; i < graph.nodes.length; i++) {
+        n = graph.nodes[i];
+        if (n.kind === 'field' && norm(n.ref.id) === w) { select(i); zoomToNode(n, 2.2); return; }
+      }
+      for (i = 0; i < graph.nodes.length; i++) {
+        n = graph.nodes[i];
+        if ((n.kind === 'course' || n.kind === 'track') && norm(n.name).indexOf(w) >= 0) { select(i); zoomToNode(n, 2.4); return; }
+      }
+    };
+    window.hytHunter.zoomIn = function () { zoomAt(1.25, W / 2, H / 2); };
+    window.hytHunter.zoomOut = function () { zoomAt(0.8, W / 2, H / 2); };
+    window.hytHunter.resetView = function () { select(-1); reset(); };
+    window.hytHunter.shuffleTrack = function () {
+      if (!graph) return;
+      var pool = graph.nodes.filter(function (n) { return n.kind === 'track'; });
+      if (!pool.length) return;
+      var n = pool[Math.floor(Math.random() * pool.length)];
+      select(graph.nodes.indexOf(n));
+      zoomToNode(n, 2.2);
+    };
+  }
+
+  function boot() {
+    var roots = document.querySelectorAll('[data-hyt-galaxy]');
+    for (var i = 0; i < roots.length; i++) mount(roots[i]);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.HYTGALAXY = { mount: mount };
+})(window, document);
