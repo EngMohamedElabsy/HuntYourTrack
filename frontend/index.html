@@ -361,7 +361,7 @@
             <div class="section-head">
                 <span class="section-badge" data-i18n="coursesBadge">What can I take?</span>
                 <h2 class="section-title" data-i18n="coursesHeading">Courses</h2>
-                <p class="section-subtitle" data-i18n="coursesSub"><b data-count="courses">&mdash;</b> courses from <b data-count="provmap">&mdash;</b> of the <b data-count="providers">&mdash;</b> providers in the catalogue, plus <b data-count="arabic">&mdash;</b> Arabic editions, each linked to its own source. <b data-count="courses-free-rated">&mdash;</b> of them carry both a free audit path and a published rating; the rest link straight out.</p>
+                <p class="section-subtitle" data-i18n="coursesSub"><b data-count="courses">&mdash;</b> courses and <b data-count="guided">&mdash;</b> guided projects from <b data-count="provmap">&mdash;</b> of the <b data-count="providers">&mdash;</b> providers in the catalogue, plus <b data-count="arabic">&mdash;</b> Arabic editions, each linked to its own source. <b data-count="courses-free-rated">&mdash;</b> of them carry both a free audit path and a published rating; the rest link straight out.</p>
             </div>
 
             <!-- Course Track Filter Chips -->
@@ -1634,7 +1634,10 @@
         // tools/build-counts.js regenerates data/counts.json from the data files after every drop.
         json('data/counts.json').then(function (c) {
             if (!c) return;
-            setCount('courses', c.courses); setCount('providers', c.providers); setCount('tracks', c.trackFamilies);
+            // a guided project is not a course: the catalogue total is split so neither number is a lie
+            var guidedProjects = c.guidedProjects || 0;
+            setCount('courses', (c.courses || 0) - guidedProjects); setCount('guided', guidedProjects);
+            setCount('providers', c.providers); setCount('tracks', c.trackFamilies);
             setCount('internships', c.internships); setCount('marks', c.logos); setCount('provmap', c.providersWithCourses);
             setCount('countries', c.countries); setCount('withcountry', c.providersWithCountry);
             setCount('arabic', c.localisations);
@@ -1643,7 +1646,7 @@
             var counter = document.getElementById('hunter-tracks-counter');
             if (counter && c.courses) {
                 // "courses" means the catalogue; the Arabic editions are counted as records, not courses.
-                var totalCourses = c.courses;
+                var totalCourses = (c.courses || 0) - (c.guidedProjects || 0);
                 counter.textContent = window.innerWidth < 620
                     ? totalCourses.toLocaleString() + ' courses · ' + c.trackFamilies + ' track families'
                     : totalCourses.toLocaleString() + ' courses · ' + c.trackFamilies + ' track families · ' + c.providers.toLocaleString() + ' providers';
