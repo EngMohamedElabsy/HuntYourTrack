@@ -93,7 +93,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var showMark = ready && window.hytLogoShowMark ? window.hytLogoShowMark(src) : !!src;
     if (!src || !showMark) return '<span class="hyt-logo-box hyt-mark" style="height:' + size + 'px;width:' + size + 'px;">' + initial + '</span>';
     return '<span class="hyt-logo-box hyt-mark" style="height:' + size + 'px;">'
-      + '<img src="' + esc(src) + '" alt="" loading="lazy" onerror="this.remove();this.parentNode.textContent=\'' + initial + '\';">'
+      + '<img src="' + esc(src) + '" alt="" loading="lazy" onerror="var p=this.parentNode;this.remove();if(p)p.textContent=\'' + initial + '\';">'
       + '</span>';
   }
 
