@@ -898,7 +898,7 @@
                         <div class="hyt-card-prov">by <span>${escapeHtml(provider)}</span></div>
                         <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
                         <p class="hyt-card-desc">${escapeHtml(desc)}${fullDesc.length > 130 ? '…' : ''}</p>
-                        <div class="hyt-card-for"><strong>For:</strong> ${escapeHtml(audienceLabel)}</div>
+                        <div class="hyt-card-for"><strong>For:</strong> <span class="hyt-for-chips">${String(audienceLabel).replace(/\s*\(\s*/g, ', ').replace(/\s*\)/g, '').replace(/\s*&\s*/g, ', ').replace(/\s*\/\s*/g, ', ').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4).map(x => `<span class="hyt-for-chip">${escapeHtml(x)}</span>`).join('')}</span></div>
                         <div class="hyt-card-schedule">
                             ${(startDate || endDate) ? `<div class="hyt-sched-row">${startDate ? `<span><strong>Start:</strong> ${escapeHtml(hytDateShort(startDate))}</span>` : ''}${endDate ? `<span><strong>${isCourse ? 'End' : 'Deadline'}:</strong> ${escapeHtml(hytDateShort(endDate))}</span>` : ''}</div>` : ''}
                             <div class="hyt-sched-row">
