@@ -2778,3 +2778,39 @@
 @media (min-width: 1100px) { #courses .courses-grid { grid-auto-columns: calc((100% - 3.75rem) / 4); } }
 @media (max-width: 700px) { .courses-track-nav { display: none; } }
 @media (prefers-reduced-motion: reduce) { #courses .courses-grid { scroll-behavior: auto; } }
+
+/* ── Dec 8: both home rows are one horizontal track, three cards in view on a laptop ──
+   The internship row used to be a stacked grid; it now moves like the course row: one card in
+   view on a phone, two on a tablet, three on a laptop, with a swipe and an arrow, and a row of
+   buttons under it that reveals a few more up to ten before handing over to the full page. */
+#opportunities .opportunities-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: 100%;
+    gap: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.25rem;
+}
+#opportunities .opportunities-grid::-webkit-scrollbar { display: none; height: 0; }
+#opportunities .opportunities-grid > * { scroll-snap-align: center; scroll-snap-stop: always; min-width: 0; }
+
+@media (min-width: 701px) {
+    #opportunities .opportunities-grid { grid-auto-columns: calc((100% - 1.25rem) / 2); gap: 1.25rem; }
+}
+@media (min-width: 1100px) {
+    #opportunities .opportunities-grid { grid-auto-columns: calc((100% - 2.5rem) / 3); gap: 1.25rem; }
+    #courses .courses-grid { grid-auto-columns: calc((100% - 2.5rem) / 3); }
+}
+/* the arrow is a control on the phone too, centred under the row */
+@media (max-width: 700px) {
+    .courses-track-nav { display: flex; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #opportunities .opportunities-grid { scroll-behavior: auto; }
+}
