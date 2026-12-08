@@ -21,6 +21,11 @@ const {
   shardKey,
   shardDescriptions,
   isGoneStatus,
+  isRefusalStatus,
+  isGoneAnswer,
+  postingId,
+  probeForGone,
+  orderStaleCandidates,
   markGoneRows,
   loadKeywords,
   skillsFromText,
@@ -321,6 +326,100 @@ test('a posting is marked stale only when its own page says it is gone', () => {
   assert.strictEqual(rows[2].stale, true);
   assert.strictEqual(isGoneStatus(0), false, 'a timeout is not evidence that a posting closed');
   assert.strictEqual(isGoneStatus(301), false, 'a redirect to the employer board is not evidence either');
+});
+
+test('a chain that lands on the employer board is gone, one that lands on the posting is not', () => {
+  const gone = { apply_url: 'https://boards.greenhouse.io/andurilindustries/jobs/5275748007?gh_jid=5275748007' };
+  const live = { apply_url: 'https://boards.greenhouse.io/andurilindustries/jobs/5307912007?gh_jid=5307912007' };
+  const lever = { apply_url: 'https://jobs.lever.co/certik/8a7c1f2e-1111-2222-3333-444455556666' };
+  const answers = new Map([
+    // a removed Greenhouse posting answers 301 and lands on the employer's own board index
+    [gone.apply_url, { status: 200, finalUrl: 'https://www.anduril.com/open-roles' }],
+    // a live one redirects to the new host and keeps its id
+    [live.apply_url, { status: 200, finalUrl: 'https://job-boards.greenhouse.io/andurilindustries/jobs/5307912007' }],
+    [lever.apply_url, { status: 200, finalUrl: 'https://jobs.lever.co/certik/8a7c1f2e-1111-2222-3333-444455556666/apply' }],
+  ]);
+  assert.strictEqual(markGoneRows([gone, live, lever], answers, '2026-12-08'), 1);
+  assert.strictEqual(gone.stale, true, 'a landing that lost the posting id is gone');
+  assert.strictEqual(live.stale, undefined, 'a redirect that keeps the id is a live posting');
+  assert.match(gone.verification, /landed on https:\/\/www\.anduril\.com\/open-roles on 2026-12-08, off the posting/,
+    'the row records where it landed, because "the feed returned this" would be a claim the data cannot back');
+  assert.strictEqual(lever.stale, undefined, 'the same rule holds off Greenhouse');
+});
+
+test('nothing short of a page that is gone or a landing that lost the id marks a row', () => {
+  const row = (url) => ({ apply_url: url });
+  const cases = [
+    [{ apply_url: 'https://boards.greenhouse.io/acme/jobs/1234567' }, { status: 0, error: 'timeout' }],
+    [{ apply_url: 'https://boards.greenhouse.io/acme/jobs/1234567' }, { status: 503 }],
+    [{ apply_url: 'https://boards.greenhouse.io/acme/jobs/1234567' }, { status: 301, finalUrl: 'https://job-boards.greenhouse.io/acme/jobs/1234567' }],
+    // a slug-only board carries no id, so where it landed cannot be judged
+    [{ apply_url: 'https://acme.recruitee.com/o/senior-backend-engineer' }, { status: 200, finalUrl: 'https://acme.recruitee.com/o' }],
+  ];
+  for (const [candidate, answer] of cases) {
+    const row1 = row(candidate.apply_url);
+    const answers = new Map([[row1.apply_url, answer]]);
+    assert.strictEqual(markGoneRows([row1], answers, '2026-12-08'), 0, `${JSON.stringify(answer)} must leave the row alone`);
+    assert.strictEqual(row1.stale, undefined);
+  }
+  assert.strictEqual(isGoneAnswer({ apply_url: 'https://boards.greenhouse.io/acme/jobs/1234567' }, { status: 404 }), true);
+});
+
+test('the chain stops at the redirect that lost the posting id, without asking the page behind it', async () => {
+  const asked = [];
+  const fetch = async (url) => {
+    asked.push(url);
+    return { status: 301, location: 'https://www.anduril.com/open-roles' };
+  };
+  const stats = { requests: 0, skipped: 0 };
+  const answer = await probeForGone({ apply_url: 'https://boards.greenhouse.io/andurilindustries/jobs/5275748007' }, { fetch, stats });
+  assert.strictEqual(asked.length, 1, 'one request is enough when the first Location has lost the id');
+  assert.strictEqual(stats.requests, 1);
+  assert.strictEqual(answer.landedOff, true);
+  assert.strictEqual(isGoneAnswer({ apply_url: 'https://boards.greenhouse.io/andurilindustries/jobs/5275748007' }, answer), true);
+
+  const keeps = [];
+  const fetchLive = async (url) => {
+    keeps.push(url);
+    if (keeps.length === 1) return { status: 301, location: 'https://job-boards.greenhouse.io/acme/jobs/7654321' };
+    return { status: 200 };
+  };
+  const liveAnswer = await probeForGone({ apply_url: 'https://boards.greenhouse.io/acme/jobs/7654321' }, { fetch: fetchLive, stats });
+  assert.strictEqual(keeps.length, 2, 'a redirect that keeps the id is followed once, then the page is read');
+  assert.strictEqual(isGoneAnswer({ apply_url: 'https://boards.greenhouse.io/acme/jobs/7654321' }, liveAnswer), false);
+});
+
+test('a host that refuses is not asked again for the rest of the run', async () => {
+  const asked = [];
+  const fetch = async (url) => { asked.push(url); return { status: 406 }; };
+  const refused = new Set();
+  const stats = { requests: 0, skipped: 0 };
+  const first = await probeForGone({ apply_url: 'https://job-boards.greenhouse.io/acme/jobs/1111111' }, { fetch, refused, stats });
+  const second = await probeForGone({ apply_url: 'https://job-boards.greenhouse.io/acme/jobs/2222222' }, { fetch, refused, stats });
+  assert.strictEqual(asked.length, 1, 'one refusal costs one request, not one per remaining row');
+  assert.strictEqual(refused.has('job-boards.greenhouse.io'), true);
+  assert.strictEqual(stats.skipped, 1);
+  assert.strictEqual(isRefusalStatus(406), true);
+  assert.strictEqual(isGoneAnswer({ apply_url: 'https://job-boards.greenhouse.io/acme/jobs/1111111' }, first), false);
+  assert.strictEqual(isGoneAnswer({ apply_url: 'https://job-boards.greenhouse.io/acme/jobs/2222222' }, second), false);
+});
+
+test('a bounded run asks about the rows nobody has looked at in the longest time', () => {
+  const rows = [
+    { apply_url: 'https://example.com/1', verification: 'page loaded HTTP 200 on 2026-12-08' },
+    { apply_url: 'https://example.com/2', verification: 'ATS feed returned this posting on 2026-12-07' },
+    { apply_url: 'https://example.com/3' },
+    { apply_url: 'https://example.com/4', verification: 'page loaded HTTP 200 on 2026-11-01' },
+  ];
+  const ordered = orderStaleCandidates(rows).map((row) => row.apply_url);
+  assert.deepStrictEqual(ordered, ['https://example.com/3', 'https://example.com/4', 'https://example.com/2', 'https://example.com/1']);
+});
+
+test('the posting id is read from the query string first, then the last id in the path', () => {
+  assert.strictEqual(postingId('https://boards.greenhouse.io/acme/jobs/5275748007?gh_jid=5275748007'), '5275748007');
+  assert.strictEqual(postingId('https://jobs.smartrecruiters.com/AECOM/744000012345678-Rail-Civil-Engineer'), '744000012345678-Rail-Civil-Engineer');
+  assert.strictEqual(postingId('https://acme.recruitee.com/o/senior-backend-engineer'), null);
+  assert.strictEqual(postingId('not a url'), null);
 });
 
 test('every board the collector reads has a row mapper', () => {
