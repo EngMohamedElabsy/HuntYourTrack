@@ -1545,7 +1545,7 @@
                 if (!q) {
                     const recents = this.getRecent();
                     if (recents.length === 0) {
-                        dropdown.innerHTML = `<div class="hyt-sd-empty">Start typing to search courses, internships, tracks, or <strong>@providers</strong></div>`;
+                        dropdown.innerHTML = `<div class="hyt-sd-empty">Start typing to search courses, skills, internships, tracks, or <strong>@providers</strong></div>`;
                     } else {
                         dropdown.innerHTML = `
                             <div class="hyt-sd-header">
