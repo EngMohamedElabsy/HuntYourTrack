@@ -185,3 +185,59 @@ jobs:
 
           *Verified by Autonomous Multi-Stage CI Pipeline on Ubuntu Runner.*
           EOF
+
+  # Stage 6: the data path. The database is the source of truth and frontend/data is
+  # written from it, so a shipped file that no longer matches the database fails here
+  # instead of drifting until someone notices on the site.
+  data-path:
+    name: 🗄️ 6. Data Path (database -> frontend/data)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-password
+          MYSQL_DATABASE: huntyourtrack
+          MYSQL_USER: hyt_app
+          MYSQL_PASSWORD: ci-app-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uci-root -pci-root-password"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd="mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: 3306
+      MYSQL_USER: hyt_app
+      MYSQL_PASSWORD: ci-app-password
+      MYSQL_DB: huntyourtrack
+      DATABASE_MODE: full
+      MONGO_URI: mongodb://127.0.0.1:27017
+      NODE_ENV: test
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js Runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build the schema
+        run: npm run migrate
+
+      - name: Seed the database
+        run: npm run seed
+
+      - name: The shipped data must match the database
+        run: npm run data:check
