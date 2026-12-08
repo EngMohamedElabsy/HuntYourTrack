@@ -847,7 +847,7 @@
       '<h3 class="hyt-job-title" dir="auto"><a href="' + detailsHref + '">' + esc(j.title || 'Untitled posting') + '</a></h3>' +
       '<div class="hyt-job-co"><strong dir="auto">' + esc(j.company || '') + '</strong>' +
       (j.location ? '<span dir="auto">' + esc(window.HYT_PLACE ? window.HYT_PLACE(j.location) : j.location) + '</span>' : '') + '</div>' +
-      (desc ? '<p class="hyt-job-sum" dir="auto">' + esc(desc.slice(0, 170)) + '</p>' : '') +
+      (desc ? '<p class="hyt-job-sum" dir="auto">' + esc(window.HYT_CATALOG && typeof window.HYT_CATALOG.clipText === 'function' ? window.HYT_CATALOG.clipText(desc, 170) : desc.slice(0, 170)) + '</p>' : '') +
       (chips ? '<div class="hyt-job-chips">' + chips + '</div>' : '') +
       '<dl class="hyt-job-facts">' +
       '<div><dt>Type</dt><dd>' + esc(jobTypeGroup(j.employment_type)) + '</dd></div>' +
