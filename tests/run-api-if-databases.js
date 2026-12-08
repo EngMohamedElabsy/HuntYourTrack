@@ -39,7 +39,7 @@ function reachable({ host, port }) {
     console.log(`[api tests] skipped: ${missing.join(', ')} not reachable. Start the databases and run npm test again for the database-backed suite.`);
     return;
   }
-  const suites = ['opportunities-db.test.js', 'api-flows-db.test.js'].map((file) => path.join(__dirname, file));
+  const suites = ['opportunities-db.test.js', 'api-flows-db.test.js', 'mongo-db-name.test.js'].map((file) => path.join(__dirname, file));
   const result = spawnSync(process.execPath, ['--test', '--test-force-exit', ...suites], { stdio: 'inherit' });
   process.exit(result.status === null ? 1 : result.status);
 })();
