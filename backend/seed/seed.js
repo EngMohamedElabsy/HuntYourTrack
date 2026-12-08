@@ -14,7 +14,9 @@ const { queryAll, one, pool } = require('../db/mysql');
 const mongo = require('../db/mongo');
 const { slugify, dateOnly } = require('../lib/shapes');
 const { text } = require('../lib/dataset-shapes');
+const { excerptOf, sourceAttributes } = require('../lib/course-text');
 const { seedProviderConnectors, projectConnectorHealth } = require('./connectors');
+const { uniqueUsername } = require('../lib/accounts');
 const { seedConnectorSources } = require('./connector-sources');
 
 /** ISO string -> the UTC wall clock a DATETIME(3) column stores, milliseconds kept */
@@ -103,6 +105,7 @@ async function seedProviders() {
       text(p.website),
       text(p.logo_url),
       logoBySlug[slug] || logoByName[name.trim().toLowerCase()] || null,
+      p.logo_kind === undefined ? null : text(p.logo_kind),
       p.has_courses ? 1 : 0,
       Number(p.course_count === undefined || p.course_count === null ? 0 : p.course_count),
       p.site_reachable === undefined || p.site_reachable === null ? null : (p.site_reachable ? 1 : 0),
@@ -114,9 +117,9 @@ async function seedProviders() {
   }
   await upsertMany(
     'providers',
-    ['slug', 'name', 'type', 'country', 'region', 'website', 'logo_url', 'local_logo', 'has_courses', 'course_count', 'site_reachable', 'status', 'registry_rank', 'coverage_source', 'dataset_position'],
+    ['slug', 'name', 'type', 'country', 'region', 'website', 'logo_url', 'local_logo', 'logo_kind', 'has_courses', 'course_count', 'site_reachable', 'status', 'registry_rank', 'coverage_source', 'dataset_position'],
     rows,
-    ['name', 'type', 'country', 'region', 'website', 'logo_url', 'local_logo', 'has_courses', 'course_count', 'site_reachable', 'registry_rank', 'coverage_source', 'dataset_position']
+    ['name', 'type', 'country', 'region', 'website', 'logo_url', 'local_logo', 'logo_kind', 'has_courses', 'course_count', 'site_reachable', 'registry_rank', 'coverage_source', 'dataset_position']
   );
   // providers.json is the shipped directory: rows removed upstream leave the table
   const pruned = await pruneMissing('providers', rows.map((r) => r[0]), 'slug');
@@ -129,8 +132,111 @@ async function seedProviders() {
   return { count: rows.length, map, pruned };
 }
 
+/**
+ * The catalogue, from the full text down.
+ *
+ * The registry copy carries every course's full description and the shipped copy
+ * carries the 300 character excerpt a card shows. The seed reads the registry,
+ * stores both, keeps the keys a harvest source adds of its own in
+ * course_attributes, and stores the published form of every number and date, so
+ * frontend/data can be written from here instead of the other way round.
+ */
+function readCatalogue() {
+  const registry = path.join(__dirname, '..', '..', 'database', 'registry', 'courses-catalog.json');
+  const file = fs.existsSync(registry) ? registry : path.join(DATA, 'courses-catalog.json');
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
+
+/** the published form of a value: null when the source published no key, "" when it published "" */
+/** corrections that came out of a page check, applied before anything is stored */
+function readCorrections() {
+  const file = path.join(__dirname, '..', '..', 'database', 'registry', 'course-corrections.json');
+  if (!fs.existsSync(file)) return { map: new Map(), removed: new Set() };
+  const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+  return {
+    map: new Map((doc.corrections || []).map((c) => [String(c.id), c])),
+    // rows a page check showed are not courses at all: kept in the file with the
+    // reason, filtered out of the catalogue, so nobody re-adds them from the source
+    removed: new Set((doc.removed || []).map((r) => String(r.id))),
+  };
+}
+
+/** where the excerpt came from, as far as the data proves it. A truncation marker
+ *  means longer source text was cut, which is not the same as that text having been
+ *  found on the page: that stays 'excerpt' until someone re-checks it. A complete
+ *  sentence proves nothing either way, so it stays null. */
+const descriptionSource = (excerpt) => (excerpt && excerpt.endsWith('…') ? 'excerpt' : null);
+/** the published form of a value: null when the source published no key, "" when it published "" */
+const published = (value) => (value === undefined || value === null ? null : String(value));
+/** the published value as the JSON token the file carries ("", 0, "0", 4.8) */
+const publishedJson = (value) => (value === undefined ? null : JSON.stringify(value));
+/** the numeric projection of a published value, null when it published nothing usable */
+const numeric = (value) => {
+  if (value === undefined || value === null || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+};
+
+const COURSE_COLUMNS = [
+  'external_id', 'dataset_id', 'title', 'provider_id', 'listing_slug', 'listing_position', 'dataset_position', 'provider_name',
+  'platform', 'track', 'faculty', 'level', 'duration', 'is_free', 'certificate',
+  'rating', 'rating_json', 'reviews_count', 'reviews_count_json',
+  'language', 'region', 'start_date', 'start_date_text', 'end_date', 'end_date_text',
+  'enrolled_count', 'enrolled_count_json', 'thumbnail_url', 'enrollment_url',
+  'source_url', 'free_checked_at_text', 'description', 'description_full', 'description_source',
+  'verified_at', 'verified_at_text', 'field_order',
+];
+
+/**
+ * The 80-skill index, imported once from the file that used to be the only record of it.
+ * After this the file is an output: see database/sql/core/015_skill_index.sql.
+ */
+async function seedSkillIndex() {
+  const file = path.join(__dirname, '..', '..', 'database', 'registry', 'skill-list.json');
+  if (!fs.existsSync(file)) return { count: 0 };
+  const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const skills = doc.skills && typeof doc.skills === 'object' ? doc.skills : {};
+  const rows = Object.entries(skills).map(([skill, entry], position) => [
+    String(skill),
+    position,
+    String((entry && entry.id) || ''),
+    String((entry && entry.title) || ''),
+    String((entry && entry.provider) || ''),
+    String((entry && entry.url) || ''),
+    entry && entry.free === true ? 1 : (entry && entry.free === false ? 0 : null),
+    entry && entry.rating !== undefined && entry.rating !== null && entry.rating !== '' ? Number(entry.rating) : null,
+    entry && entry.courses !== undefined && entry.courses !== null ? Number(entry.courses) || 0 : 0,
+    'file',
+  ]);
+  await queryAll('DELETE FROM skill_index');
+  if (rows.length) {
+    await upsertMany('skill_index',
+      ['skill', 'position', 'published_id', 'title', 'provider', 'url', 'is_free', 'rating', 'courses_count', 'source'],
+      rows,
+      ['position', 'published_id', 'title', 'provider', 'url', 'is_free', 'rating', 'courses_count', 'source']);
+  }
+  return { count: rows.length };
+}
+
 async function seedCourses(providerMap) {
-  const courses = readJson('courses-catalog.json');
+  const courses = readCatalogue().filter((c) => !readCorrections().removed.has(String(c.id)));
+  // a row measured against its own page is corrected here, not by hand in the file:
+  // the file is the output, and a re-seed must never lose the correction
+  const corrections = readCorrections();
+  for (const c of courses) {
+    const fix = corrections.map.get(String(c.id));
+    if (!fix) continue;
+    if (fix.title) c.title = fix.title;
+    if (fix.description) c.description = fix.description;
+    if (fix.enrollmentUrl) c.enrollmentUrl = fix.enrollmentUrl;
+  }
+  // the key list of the row the site ships: the registry copy carries more keys than
+  // the file published, and the export reproduces the file's own keys, so the shipped
+  // row's key order is what gets stored
+  const publishedKeys = new Map();
+  for (const row of readJson('courses-catalog.json')) {
+    if (row && row.id) publishedKeys.set(String(row.id), Object.keys(row).join(','));
+  }
   const providerCourses = readJson('provider-courses.json');
   const courseToSlug = new Map();
   const listingPosition = new Map();
@@ -144,6 +250,9 @@ async function seedCourses(providerMap) {
 
   const seen = new Set();
   const rows = [];
+  const externalIds = [];
+  const attributes = [];
+  let datasetPosition = 0;
   for (const c of courses) {
     let externalId = String(c.id || '').trim();
     if (!externalId) continue;
@@ -158,16 +267,21 @@ async function seedCourses(providerMap) {
       const slug = courseToSlug.get(externalId) || slugify(c.provider || '');
       providerId = providerMap.get(slug) || null;
     }
+    // the listing and its position are keyed by the id the dataset publishes: 932
+    // rows repeat one, and their stored ids carry a --2 suffix, so the published id
+    // is the one the provider-courses map knows
+    const publishedId = String(c.id || '').trim();
+    const listingSlug = courseToSlug.get(publishedId) || courseToSlug.get(externalId) || null;
+    const listingPos = listingPosition.get(publishedId) || listingPosition.get(externalId) || 0;
+    const full = c.description === null || c.description === undefined ? null : String(c.description);
     rows.push([
       externalId,
+      String(c.id || '').trim(),
       c.title || 'Untitled course',
       providerId,
-      // provider-courses.json partitions the catalogue by a provider listing that
-      // is not the course's own provider name (Cisco's Coursera courses are
-      // published under "Cisco Learning and Certifications", and 7 listings
-      // would otherwise lose every course), so the listing is stored as given
-      courseToSlug.get(externalId) || null,
-      listingPosition.get(externalId) || 0,
+      listingSlug,
+      listingPos,
+      datasetPosition,
       c.provider || 'Unknown provider',
       text(c.platform),
       text(c.track),
@@ -176,32 +290,67 @@ async function seedCourses(providerMap) {
       text(c.duration),
       c.isFree === null || c.isFree === undefined ? null : (c.isFree ? 1 : 0),
       text(c.certificate),
-      c.rating === undefined || c.rating === null ? null : Number(c.rating),
+      numeric(c.rating),
+      publishedJson(c.rating),
       Number(c.reviewsCount || 0),
+      publishedJson(c.reviewsCount),
       text(c.language),
       text(c.region),
       dateOnly(c.startDate),
+      published(c.startDate),
       dateOnly(c.endDate),
+      published(c.endDate),
       Number(c.enrolledCount || 0),
+      publishedJson(c.enrolledCount),
       text(c.thumbnail),
       text(c.enrollmentUrl),
-      text(c.description),
+      text(c.source_url),
+      published(c.freeCheckedAt),
+      full === null ? null : excerptOf(full),
+      full,
+      full === null ? null : (corrections.map.get(publishedId)?.descriptionSource || descriptionSource(excerptOf(full))),
       dbStamp(c.verifiedAt),
-      text(c.verifiedAt),
-      Object.keys(c).join(','),
+      published(c.verifiedAt),
+      publishedKeys.get(publishedId) || Object.keys(c).join(','),
     ]);
+    externalIds.push(externalId);
+    datasetPosition += 1;
+    // the source's own keys, in the order the record lists them
+    Object.entries(sourceAttributes(c)).forEach(([name, value], position) => {
+      attributes.push([externalId, name, JSON.stringify(value === undefined ? null : value), position]);
+    });
   }
   await upsertMany(
     'courses',
-    ['external_id', 'title', 'provider_id', 'listing_slug', 'listing_position', 'provider_name', 'platform', 'track', 'faculty', 'level', 'duration', 'is_free', 'certificate', 'rating', 'reviews_count', 'language', 'region', 'start_date', 'end_date', 'enrolled_count', 'thumbnail_url', 'enrollment_url', 'description', 'verified_at', 'verified_at_text', 'field_order'],
+    COURSE_COLUMNS,
     rows,
-    ['title', 'provider_id', 'listing_slug', 'listing_position', 'provider_name', 'platform', 'track', 'faculty', 'level', 'duration', 'is_free', 'certificate', 'rating', 'reviews_count', 'language', 'region', 'start_date', 'end_date', 'enrolled_count', 'thumbnail_url', 'enrollment_url', 'description', 'verified_at', 'verified_at_text', 'field_order']
+    COURSE_COLUMNS.filter((c) => c !== 'external_id')
   );
 
   const pruned = await pruneMissing('courses', rows.map((r) => r[0]));
 
   const idRows = await queryAll('SELECT id, external_id FROM courses');
   const idMap = new Map(idRows.map((r) => [r.external_id, r.id]));
+
+  // every source key is rewritten each run, so a key a source stops publishing leaves
+  await queryAll('DELETE FROM course_attributes');
+  const attributeRows = attributes
+    .map(([externalId, name, valueJson, position]) => [idMap.get(externalId), name, valueJson, position])
+    .filter((r) => r[0]);
+  await upsertMany('course_attributes', ['course_id', 'name', 'value_json', 'position'], attributeRows, ['value_json', 'position']);
+
+  // provider listings: a course can sit in more than one, at a position, under an
+  // id that repeats. The table is the file's own structure.
+  const listingRows = [];
+  for (const [slug, ids] of Object.entries(providerCourses)) {
+    if (!Array.isArray(ids)) continue;
+    ids.forEach((publishedId, position) => {
+      const id = String(publishedId);
+      listingRows.push([slug, position, id, idMap.get(id) || null]);
+    });
+  }
+  await queryAll('DELETE FROM course_listings');
+  await upsertMany('course_listings', ['listing_slug', 'position', 'published_id', 'course_id'], listingRows, ['published_id', 'course_id']);
 
   const skillRows = [];
   for (const c of courses) {
@@ -214,7 +363,7 @@ async function seedCourses(providerMap) {
     });
   }
   await upsertMany('course_skills', ['course_id', 'skill', 'position'], skillRows, ['position']);
-  return { count: rows.length, skills: skillRows.length, idMap, pruned };
+  return { count: rows.length, skills: skillRows.length, attributes: attributeRows.length, listings: listingRows.length, idMap, pruned };
 }
 
 async function seedInternships(providerMap) {
@@ -260,8 +409,11 @@ async function seedInternships(providerMap) {
       dateOnly(o.startDate),
       dateOnly(o.endDate),
       Number(o.applicantsCount || 0),
+      o.applicantsCount === undefined ? null : publishedJson(o.applicantsCount),
+      text(o.thumbnail),
       text(o.imageUrl === undefined ? o.thumbnail : o.imageUrl),
-      o.verified ? 1 : 0,
+      o.verified === undefined || o.verified === null ? null : (o.verified ? 1 : 0),
+      rows.length,
       dbStamp(o.verifiedAt),
       text(o.verifiedAt),
       '_vcode' in o ? text(o._vcode) : null,
@@ -272,9 +424,9 @@ async function seedInternships(providerMap) {
   }
   await upsertMany(
     'internships',
-    ['external_id', 'dataset_id', 'title', 'provider_id', 'org_name', 'org_logo_text', 'type', 'discipline', 'faculty_track', 'target_faculty', 'description', 'deadline', 'apply_url', 'stipend', 'term', 'location', 'region', 'language', 'start_date', 'end_date', 'applicants_count', 'image_url', 'verified', 'verified_at', 'verified_at_text', 'vcode', 'harvest_track', 'local_fallback_thumbnail', 'field_order'],
+    ['external_id', 'dataset_id', 'title', 'provider_id', 'org_name', 'org_logo_text', 'type', 'discipline', 'faculty_track', 'target_faculty', 'description', 'deadline', 'apply_url', 'stipend', 'term', 'location', 'region', 'language', 'start_date', 'end_date', 'applicants_count', 'applicants_count_json', 'thumbnail', 'image_url', 'verified', 'dataset_position', 'verified_at', 'verified_at_text', 'vcode', 'harvest_track', 'local_fallback_thumbnail', 'field_order'],
     rows,
-    ['dataset_id', 'title', 'provider_id', 'org_name', 'org_logo_text', 'type', 'discipline', 'faculty_track', 'target_faculty', 'description', 'deadline', 'apply_url', 'stipend', 'term', 'location', 'region', 'language', 'start_date', 'end_date', 'applicants_count', 'image_url', 'verified', 'verified_at', 'verified_at_text', 'vcode', 'harvest_track', 'local_fallback_thumbnail', 'field_order']
+    ['dataset_id', 'title', 'provider_id', 'org_name', 'org_logo_text', 'type', 'discipline', 'faculty_track', 'target_faculty', 'description', 'deadline', 'apply_url', 'stipend', 'term', 'location', 'region', 'language', 'start_date', 'end_date', 'applicants_count', 'applicants_count_json', 'thumbnail', 'image_url', 'verified', 'dataset_position', 'verified_at', 'verified_at_text', 'vcode', 'harvest_track', 'local_fallback_thumbnail', 'field_order']
   );
   const idRows = await queryAll('SELECT id, external_id FROM internships');
   const idMap = new Map(idRows.map((r) => [r.external_id, r.id]));
@@ -320,13 +472,14 @@ async function seedJobs(providerMap) {
       text(j.source),
       text(j.landed_url),
       text(j.verification),
+      rows.length,
     ]);
   });
   await upsertMany(
     'jobs',
-    ['external_id', 'title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification'],
+    ['external_id', 'title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification', 'dataset_position'],
     rows,
-    ['title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification']
+    ['title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification', 'dataset_position']
   );
   const idRows = await queryAll('SELECT id, external_id FROM jobs');
   const idMap = new Map(idRows.map((r) => [r.external_id, r.id]));
@@ -342,6 +495,40 @@ async function seedJobs(providerMap) {
   await upsertMany('job_skills', ['job_id', 'skill', 'position'], skillRows, ['position']);
   const pruned = await pruneMissing('jobs', rows.map((r) => r[0]));
   return { count: rows.length, skills: skillRows.length, pruned, meta: payload.meta || null };
+}
+
+/**
+ * The Arabic editions: catalogue rows, not a footnote, so they live beside the
+ * catalogue in MySQL as well as in the document store.
+ */
+async function seedArabicCourses() {
+  const items = readJson('courses-arabic.json');
+  const rows = [];
+  items.forEach((a, position) => {
+    const externalId = String(a.id || '').trim();
+    if (!externalId) return;
+    rows.push([
+      externalId,
+      String(a.title || ''),
+      text(a.provider),
+      text(a.platform),
+      text(a.language),
+      a.compact ? 1 : 0,
+      text(a.enrollmentUrl),
+      text(a.source),
+      published(a.verifiedAt),
+      text(a.thumbnail),
+      position,
+    ]);
+  });
+  await upsertMany(
+    'arabic_courses',
+    ['external_id', 'title', 'provider', 'platform', 'language', 'compact', 'enrollment_url', 'source', 'verified_at_text', 'thumbnail', 'dataset_position'],
+    rows,
+    ['title', 'provider', 'platform', 'language', 'compact', 'enrollment_url', 'source', 'verified_at_text', 'thumbnail', 'dataset_position']
+  );
+  const pruned = await pruneMissing('arabic_courses', rows.map((r) => r[0]));
+  return { count: rows.length, pruned };
 }
 
 async function seedMongo(courseIdMap, payloadMeta) {
@@ -508,6 +695,10 @@ async function seedMongo(courseIdMap, payloadMeta) {
 // included, so re-running the seed never duplicates an account or resets a
 // changed password.
 const DEMO_PASSWORD = String(process.env.DEMO_PASSWORD || 'HuntYourTrack2026!');
+// an admin is never seeded with a password that lives in this repository: it is off
+// unless SEED_DEMO_ADMIN=true is set, and then ADMIN_PASSWORD must be supplied
+const SEED_DEMO_ADMIN = process.env.SEED_DEMO_ADMIN === 'true';
+const ADMIN_PASSWORD = String(process.env.ADMIN_PASSWORD || process.env.LITE_ADMIN_PASSWORD || '');
 const DEMO_ACCOUNTS = [
   { email: 'student@huntyourtrack.local', full_name: 'Mohamed Elabsy', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' },
   { email: 'employer@huntyourtrack.local', full_name: 'Nadia Fahmy', role: 'employer', faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' },
@@ -516,7 +707,17 @@ const DEMO_ACCOUNTS = [
 
 async function seedDemoAccounts() {
   const out = [];
+  if (SEED_DEMO_ADMIN && ADMIN_PASSWORD.length < 8) {
+    throw new Error(
+      '[seed] SEED_DEMO_ADMIN=true needs ADMIN_PASSWORD of at least 8 characters; ' +
+      'refusing to create an admin account with the demo password that is published in this repository'
+    );
+  }
   for (const account of DEMO_ACCOUNTS) {
+    if (account.role === 'admin' && !SEED_DEMO_ADMIN) {
+      out.push({ email: account.email, role: account.role, status: 'skipped (set SEED_DEMO_ADMIN=true and ADMIN_PASSWORD to seed an admin)' });
+      continue;
+    }
     const existing = await one('SELECT id, role FROM app_users WHERE email = ?', [account.email]);
     if (existing) {
       if (existing.role !== account.role) {
@@ -525,11 +726,11 @@ async function seedDemoAccounts() {
       out.push({ email: account.email, role: account.role, status: 'already present' });
       continue;
     }
-    const hash = await bcrypt.hash(DEMO_PASSWORD, env.auth.bcryptRounds);
+    const hash = await bcrypt.hash(account.role === 'admin' ? ADMIN_PASSWORD : DEMO_PASSWORD, env.auth.bcryptRounds);
     const result = await queryAll(
-      `INSERT INTO app_users (uuid, email, password_hash, full_name, role, faculty, department, country, email_verified)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`,
-      [crypto.randomUUID(), account.email, hash, account.full_name, account.role, account.faculty, account.department, account.country]
+      `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, country, email_verified)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+      [crypto.randomUUID(), await uniqueUsername(account.email), account.email, hash, account.full_name, account.role, account.faculty, account.department, account.country]
     );
     if (account.role === 'admin') {
       for (const scope of ['moderation', 'catalogue', 'users']) {
@@ -542,7 +743,7 @@ async function seedDemoAccounts() {
 }
 
 async function mysqlCounts() {
-  const tables = ['app_users', 'app_sessions', 'providers', 'courses', 'course_skills', 'internships', 'internship_skills', 'jobs', 'job_skills', 'applications', 'follows', 'saved_items', 'message_threads', 'messages', 'reports', 'moderation_queue', 'admin_scopes', 'notifications', 'course_completions', 'provider_connectors', 'provider_connector_runs', 'connector_sources'];
+  const tables = ['app_users', 'app_sessions', 'providers', 'courses', 'course_attributes', 'arabic_courses', 'course_skills', 'internships', 'internship_skills', 'jobs', 'job_skills', 'applications', 'follows', 'saved_items', 'message_threads', 'messages', 'reports', 'moderation_queue', 'admin_scopes', 'notifications', 'course_completions', 'provider_connectors', 'provider_connector_runs', 'connector_sources'];
   const out = {};
   for (const t of tables) {
     const row = await one(`SELECT COUNT(*) AS c FROM ${t}`);
@@ -556,12 +757,16 @@ async function main() {
   console.log('[seed] reading', DATA);
   const providers = await seedProviders();
   console.log(`[seed] providers upserted: ${providers.count} (pruned: ${providers.pruned})`);
+  const skills = await seedSkillIndex();
   const courses = await seedCourses(providers.map);
-  console.log(`[seed] courses upserted: ${courses.count} (skills: ${courses.skills})`);
+  console.log(`[seed] skill index: ${skills.count} skill(s) imported from database/registry/skill-list.json`);
+  console.log(`[seed] courses upserted: ${courses.count} (skills: ${courses.skills}, source keys: ${courses.attributes}, listing entries: ${courses.listings})`);
   const internships = await seedInternships(providers.map);
   console.log(`[seed] internships upserted: ${internships.count} (skills: ${internships.skills}, pruned: ${internships.pruned})`);
   const jobs = await seedJobs(providers.map);
   console.log(`[seed] jobs upserted: ${jobs.count} (skills: ${jobs.skills}, pruned: ${jobs.pruned})`);
+  const arabic = await seedArabicCourses();
+  console.log(`[seed] arabic editions upserted: ${arabic.count} (pruned: ${arabic.pruned})`);
   // The connector inventory says how each provider's data can be read. It is rebuilt every seed
   // because the coverage record is what it is built from, and it is allowed to fail without
   // stopping the seed: an empty or stale registry must not block the nightly run.
