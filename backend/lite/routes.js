@@ -1,0 +1,953 @@
+'use strict';
+/**
+ * Lite mode routes. Same paths and same response shapes as the SQL/Mongo
+ * routers, served from the in-memory dataset. Anything that genuinely needs a
+ * database (sync reconciliation, CV parsing, moderation queues) answers 501
+ * with a plain explanation instead of pretending to work.
+ */
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { mintToken } = require('../lib/token');
+const express = require('express');
+const bcrypt = require('bcryptjs');
+const env = require('../config/env');
+const http = require('../lib/http');
+const shapes = require('../lib/shapes');
+const { store, reload } = require('./store');
+const { syncLive } = require('../sync/live');
+const { writeLog, latestLog } = require('../sync/log');
+const syncState = require('../sync/state');
+
+const ApiError = http.ApiError;
+const asyncHandler = http.asyncHandler || ((fn) => fn);
+const paged = http.paged;
+const pagination = http.pagination;
+const { slugify, courseOut, providerOut, internshipOut, jobOut, userOut } = shapes;
+
+const STATE_FILE = env.liteStateFile;
+const STATE_DIR = path.dirname(STATE_FILE);
+
+// ---------------------------------------------------------------- persisted state
+// Users, follows, saves, notifications and reports are the only things a lite
+// install writes. They live in a small JSON file next to the server so a
+// restart does not lose a demo account.
+function emptyState() {
+  return { users: [], sessions: [], follows: [], saves: [], notifications: [], reports: [], threads: [], messages: [], roadmaps: {}, applications: [], seq: 1 };
+}
+
+let state = null;
+
+function loadState() {
+  if (state) return state;
+  state = emptyState();
+  try {
+    if (fs.existsSync(STATE_FILE)) {
+      const raw = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
+      state = { ...emptyState(), ...raw };
+    }
+  } catch (err) {
+    console.warn(`[lite] could not read ${STATE_FILE}: ${err.message} — starting empty`);
+    state = emptyState();
+  }
+  return state;
+}
+
+let saveTimer = null;
+function saveState() {
+  if (saveTimer) return;
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    try {
+      fs.mkdirSync(STATE_DIR, { recursive: true });
+      fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
+    } catch (err) {
+      console.warn(`[lite] could not write ${STATE_FILE}: ${err.message}`);
+    }
+  }, 50);
+  saveTimer.unref?.();
+}
+
+const nextId = () => {
+  loadState();
+  state.seq += 1;
+  return state.seq;
+};
+
+// ---------------------------------------------------------------- auth
+const TTL = env.auth.ttlSeconds || 60 * 60 * 24 * 7;
+
+function publicUser(row, scopes = []) {
+  return userOut(row, scopes);
+}
+
+function issueSession(user, req) {
+  const token = mintToken();
+  const session = {
+    id: crypto.randomUUID(),
+    userId: user.id,
+    token,
+    ip: req.ip || null,
+    userAgent: String(req.headers['user-agent'] || '').slice(0, 255),
+    createdAt: new Date().toISOString(),
+    expiresAt: new Date(Date.now() + TTL * 1000).toISOString(),
+  };
+  loadState().sessions.push(session);
+  user.last_login_at = new Date().toISOString();
+  saveState();
+  return { token, sessionId: session.id, expiresIn: TTL };
+}
+
+function bearer(req) {
+  const header = String(req.headers.authorization || '');
+  if (!header.toLowerCase().startsWith('bearer ')) return null;
+  return header.slice(7).trim();
+}
+
+function currentUser(req) {
+  const token = bearer(req);
+  if (!token) return null;
+  const found = loadState().sessions.find((s) => s.token === token);
+  if (!found) return null;
+  if (new Date(found.expiresAt).getTime() < Date.now()) return null;
+  return loadState().users.find((u) => u.id === found.userId) || null;
+}
+
+function requireAuth(req, res, next) {
+  const user = currentUser(req);
+  if (!user) return next(new ApiError(401, 'Authentication required.'));
+  req.user = user;
+  next();
+}
+
+function adminOnly(req, res, next) {
+  const user = currentUser(req);
+  if (!user) return next(new ApiError(401, 'Authentication required.'));
+  if (user.role !== 'admin') return next(new ApiError(403, 'Administrator role required.'));
+  req.user = user;
+  next();
+}
+
+function createUser({ email, password, name, role = 'student', faculty = null, department = null, country = null }) {
+  loadState();
+  const lower = String(email || '').trim().toLowerCase();
+  if (!lower || !password) throw new ApiError(400, 'Email and password are required.');
+  if (state.users.some((u) => u.email === lower)) throw new ApiError(409, 'An account with that email already exists.');
+  const id = nextId();
+  const row = {
+    id,
+    uuid: crypto.randomUUID(),
+    email: lower,
+    full_name: name || lower.split('@')[0],
+    password_hash: bcrypt.hashSync(String(password), 10),
+    role,
+    faculty,
+    department,
+    country,
+    avatar_url: null,
+    bio: null,
+    email_verified: 1,
+    created_at: new Date().toISOString(),
+    last_login_at: null,
+  };
+  state.users.push(row);
+  saveState();
+  return row;
+}
+
+// Demo accounts. A lite install has no seeded database, so they are created in
+// the state file on the first run. The full-mode seed creates the same three
+// accounts with the same emails and password, so the auth page's one-click demo
+// buttons behave the same whichever data layer is serving. Documented in the
+// README.
+const DEMO_PASSWORD = String(process.env.LITE_DEMO_PASSWORD || 'HuntYourTrack2026!');
+const DEMO_ACCOUNTS = [
+  { email: 'student@huntyourtrack.local', full_name: 'Mohamed Elabsy', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' },
+  { email: 'employer@huntyourtrack.local', full_name: 'Nadia Fahmy', role: 'employer', faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' },
+  { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' },
+];
+
+function ensureDemoAccounts() {
+  const s = loadState();
+  const added = [];
+  for (const account of DEMO_ACCOUNTS) {
+    const email = String(account.role === 'admin' ? process.env.LITE_ADMIN_EMAIL || account.email : account.email)
+      .trim()
+      .toLowerCase();
+    const password = account.role === 'admin'
+      ? String(process.env.LITE_ADMIN_PASSWORD || DEMO_PASSWORD)
+      : DEMO_PASSWORD;
+    if (s.users.some((u) => u.email === email)) continue;
+    s.users.push({
+      id: nextId(),
+      uuid: crypto.randomUUID(),
+      email,
+      full_name: account.full_name,
+      password_hash: bcrypt.hashSync(password, 10),
+      role: account.role,
+      faculty: account.faculty,
+      department: account.department,
+      country: account.country,
+      avatar_url: null,
+      bio: null,
+      email_verified: 1,
+      created_at: new Date().toISOString(),
+      last_login_at: null,
+      demo: true,
+    });
+    added.push(email);
+  }
+  if (added.length) {
+    saveState();
+    console.log(`[lite] demo accounts ready: ${added.join(', ')} (password: ${DEMO_PASSWORD})`);
+  }
+  return added;
+}
+
+ensureDemoAccounts();
+
+// ---------------------------------------------------------------- helpers
+const lower = (v) => String(v === undefined || v === null ? '' : v).toLowerCase();
+const has = (value, needle) => lower(value).includes(lower(needle));
+
+function sortRows(rows, sort) {
+  const copy = rows.slice();
+  const by = {
+    rating: (a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0),
+    reviews: (a, b) => (Number(b.reviews_count) || 0) - (Number(a.reviews_count) || 0),
+    enrolled: (a, b) => (Number(b.enrolled_count) || 0) - (Number(a.enrolled_count) || 0),
+    title: (a, b) => String(a.title || '').localeCompare(String(b.title || '')),
+    name: (a, b) => String(a.name || '').localeCompare(String(b.name || '')),
+    courses: (a, b) => (Number(b.course_count) || 0) - (Number(a.course_count) || 0),
+    deadline: (a, b) => String(a.deadline || '9999').localeCompare(String(b.deadline || '9999')),
+    posted: (a, b) => String(b.posted_date || '').localeCompare(String(a.posted_date || '')),
+  };
+  const cmp = by[sort];
+  return cmp ? copy.sort(cmp) : copy;
+}
+
+function slice(rows, req) {
+  const { page, limit, offset } = pagination(req.query);
+  return { page, limit, items: rows.slice(offset, offset + limit) };
+}
+
+function providerFor(row) {
+  const s = store();
+  return row.provider_id ? s.providers.find((p) => p.id === row.provider_id) || null : null;
+}
+
+// ---------------------------------------------------------------- router
+const router = express.Router();
+const startedAt = Date.now();
+
+// ---------------------------------------------------------------- saved roadmap
+// One roadmap per account per track, in the same state file as follows and saves.
+// Same paths and same shapes as backend/routes/roadmap.api.routes.js in full mode.
+const ROADMAP_MAX_TRACK = 120;
+const ROADMAP_MAX_BYTES = 64 * 1024;
+
+function roadmapTrack(value) {
+  const track = String(value === undefined || value === null ? '' : value).trim();
+  if (!track) throw new ApiError(400, 'track is required.');
+  if (track.length > ROADMAP_MAX_TRACK) throw new ApiError(400, `track must be ${ROADMAP_MAX_TRACK} characters or fewer.`);
+  return track;
+}
+
+const roadmapKey = (userId, track) => `${userId}::${track}`;
+
+router.get('/roadmap', requireAuth, asyncHandler(async (req, res) => {
+  const track = roadmapTrack(req.query.track);
+  const saved = (loadState().roadmaps || {})[roadmapKey(req.user.id, track)] || null;
+  res.set('Cache-Control', 'no-store');
+  res.json({ success: true, track, roadmap: saved ? saved.roadmap : null, updatedAt: saved ? saved.updatedAt : null });
+}));
+
+router.put('/roadmap', requireAuth, asyncHandler(async (req, res) => {
+  if (!req.is('application/json')) throw new ApiError(415, 'Send the roadmap as application/json.');
+  const body = req.body || {};
+  const track = roadmapTrack(body.track);
+  const roadmap = body.roadmap;
+  if (!roadmap || typeof roadmap !== 'object') throw new ApiError(400, 'roadmap must be a JSON object.');
+  if (Buffer.byteLength(JSON.stringify(roadmap), 'utf8') > ROADMAP_MAX_BYTES) {
+    throw new ApiError(413, `roadmap must be ${ROADMAP_MAX_BYTES / 1024} KB or smaller.`);
+  }
+  const s = loadState();
+  if (!s.roadmaps) s.roadmaps = {};
+  const updatedAt = new Date().toISOString();
+  s.roadmaps[roadmapKey(req.user.id, track)] = { roadmap, updatedAt };
+  saveState();
+  res.json({ success: true, track, updatedAt });
+}));
+
+// ------------------------------------------------------------- applications
+// Same paths and same shapes as backend/routes/opportunities.api.routes.js in
+// full mode; the rows live in the same state file as roadmaps and saves, so the
+// apply button works whichever data layer is serving.
+const APPLICATION_TARGETS = new Set(['course', 'internship', 'job']);
+
+function applicationTarget(body) {
+  const targetType = String(body.targetType || '').toLowerCase();
+  if (!APPLICATION_TARGETS.has(targetType)) {
+    throw new ApiError(400, 'targetType must be course, internship or job.');
+  }
+  const id = body.id || body.targetId || body.courseId || body.internshipId || body.jobId;
+  if (!id) throw new ApiError(400, 'id is required.');
+  return { targetType, id: String(id) };
+}
+
+router.post('/applications', requireAuth, asyncHandler(async (req, res) => {
+  const body = req.body || {};
+  const { targetType, id } = applicationTarget(body);
+  const s = loadState();
+  if (!s.applications) s.applications = [];
+  const application = {
+    id: nextId(),
+    user_id: req.user.id,
+    target_type: targetType,
+    target_id: id,
+    status: 'submitted',
+    cover_note: body.coverNote || null,
+    submitted_at: new Date().toISOString(),
+  };
+  s.applications.push(application);
+  saveState();
+  res.status(201).json({
+    success: true,
+    application: { id: application.id, targetType, targetId: id, status: 'submitted' },
+  });
+}));
+
+router.get('/applications', requireAuth, asyncHandler(async (req, res) => {
+  const rows = (loadState().applications || [])
+    .filter((a) => a.user_id === req.user.id)
+    .slice()
+    .reverse();
+  res.json({ success: true, count: rows.length, applications: rows });
+}));
+
+router.get('/health', (req, res) => {
+  const s = store();
+  res.set('Cache-Control', 'no-store, max-age=0');
+  res.json({
+    success: true,
+    status: 'ok',
+    ok: true,
+    mode: 'lite',
+    service: 'HuntYourTrack API',
+    version: '3.0.0',
+    architecture: 'modular (routes/controllers/middleware)',
+    engine: 'Express + file-backed dataset (no MySQL, no MongoDB)',
+    uptimeSeconds: Math.round((Date.now() - startedAt) / 1000),
+    at: new Date().toISOString(),
+    db: {
+      mysql: { connected: false, mode: 'lite' },
+      mongodb: { connected: false, mode: 'lite' },
+    },
+    databases: {
+      mysql: { connected: false, mode: 'lite', note: 'not used in lite mode; the dataset is read from frontend/data' },
+      mongodb: { connected: false, mode: 'lite', note: 'not used in lite mode' },
+    },
+    data: { source: 'frontend/data', loadedAt: s.loadedAt, loadMs: s.loadMs, counts: s.counts },
+  });
+});
+
+// The public totals. Same body as the full stack, computed from the dataset.
+router.get('/stats', (req, res) => {
+  const s = store();
+  res.set('Cache-Control', 'no-store, max-age=0');
+  res.json({
+    success: true,
+    at: new Date().toISOString(),
+    mode: 'lite',
+    courses: { total: s.counts.courses },
+    providers: {
+      total: s.counts.providers,
+      verifiedProviders: s.counts.verifiedProviders,
+      providersWithCourses: s.counts.providersWithCourses,
+      providersWithoutCourses: s.counts.providers - s.counts.providersWithCourses,
+    },
+    internships: { total: s.counts.internships },
+    jobs: { total: s.counts.jobs },
+    totalCourseLocalizations: s.counts.localizations,
+    pageChecked: s.counts.pageChecked,
+    atsFeed: s.counts.atsFeed,
+    verification: {
+      pageChecked: s.counts.pageChecked,
+      atsFeed: s.counts.atsFeed,
+      either: s.counts.jobs,
+      note: 'pageChecked and atsFeed overlap; a posting confirmed both ways counts in both',
+    },
+  });
+});
+
+// ---------------------------------------------------------------- auth
+router.post('/auth/register', asyncHandler(async (req, res) => {
+  const body = req.body || {};
+  const user = createUser({
+    email: body.email,
+    password: body.password,
+    name: body.name || body.fullName,
+    role: body.role === 'employer' ? 'employer' : 'student',
+    faculty: body.faculty || null,
+    department: body.department || null,
+    country: body.country || null,
+  });
+  res.status(201).json({ success: true, ...issueSession(user, req), user: publicUser(user) });
+}));
+
+router.post('/auth/login', asyncHandler(async (req, res) => {
+  const body = req.body || {};
+  const email = String(body.email || '').trim().toLowerCase();
+  const password = String(body.password || '');
+  if (!email || !password) throw new ApiError(400, 'Email and password are required.');
+  const user = loadState().users.find((u) => u.email === email);
+  if (!user || !bcrypt.compareSync(password, user.password_hash)) {
+    throw new ApiError(401, 'Invalid email or password.');
+  }
+  res.json({ success: true, ...issueSession(user, req), user: publicUser(user) });
+}));
+
+router.get('/auth/me', requireAuth, (req, res) => {
+  res.json({ success: true, user: publicUser(req.user) });
+});
+
+router.get('/auth/session', requireAuth, (req, res) => {
+  const token = bearer(req);
+  const session = loadState().sessions.find((s) => s.token === token) || null;
+  res.json({
+    success: true,
+    user: publicUser(req.user),
+    session: session
+      ? { id: session.id, created_at: session.createdAt, expires_at: session.expiresAt, ip: session.ip, user_agent: session.userAgent }
+      : null,
+  });
+});
+
+router.patch('/auth/profile', requireAuth, (req, res) => {
+  const body = req.body || {};
+  const user = req.user;
+  for (const [key, value] of Object.entries({ full_name: body.name || body.fullName, faculty: body.faculty, department: body.department, bio: body.bio, country: body.country, avatar_url: body.avatarUrl })) {
+    if (value !== undefined) user[key] = value;
+  }
+  saveState();
+  res.json({ success: true, user: publicUser(user) });
+});
+
+router.post('/auth/logout', requireAuth, (req, res) => {
+  const token = bearer(req);
+  state.sessions = loadState().sessions.filter((s) => s.token !== token);
+  saveState();
+  res.json({ success: true, loggedOut: true });
+});
+
+router.post('/auth/admin/provision', adminOnly, asyncHandler(async (req, res) => {
+  const body = req.body || {};
+  const user = createUser({
+    email: body.email,
+    password: body.password,
+    name: body.name,
+    role: 'admin',
+    faculty: body.faculty || null,
+    department: body.department || null,
+  });
+  res.status(201).json({ success: true, user: publicUser(user) });
+}));
+
+// ---------------------------------------------------------------- catalogue
+router.get('/courses', (req, res) => {
+  const s = store();
+  const q = req.query;
+  let rows = s.courses;
+  if (q.q) rows = rows.filter((c) => has(c.title, q.q) || has(c.provider_name, q.q) || has(c.description, q.q) || has(c.track, q.q));
+  if (q.track && q.track !== 'all') rows = rows.filter((c) => lower(c.track) === lower(q.track));
+  if (q.faculty && q.faculty !== 'all') rows = rows.filter((c) => lower(c.faculty) === lower(q.faculty));
+  if (q.level && q.level !== 'all') rows = rows.filter((c) => lower(c.level) === lower(q.level));
+  if (q.language && q.language !== 'all') rows = rows.filter((c) => lower(c.language) === lower(q.language));
+  if (q.region && q.region !== 'all') rows = rows.filter((c) => lower(c.region) === lower(q.region));
+  if (q.platform && q.platform !== 'all') rows = rows.filter((c) => lower(c.platform) === lower(q.platform));
+  if (q.provider) rows = rows.filter((c) => lower(c.provider_slug) === lower(q.provider) || lower(c.provider_name) === lower(q.provider));
+  if (q.free === '1' || q.free === 'true') rows = rows.filter((c) => c.is_free);
+  rows = sortRows(rows, q.sort || 'rating');
+  const { page, limit, items } = slice(rows, req);
+  res.json(paged(items.map((c) => courseOut(c, c.skills, providerFor(c))), rows.length, page, limit, 'courses'));
+});
+
+router.get('/courses/:id', (req, res, next) => {
+  const s = store();
+  const key = String(req.params.id);
+  const row = s.courseById.get(key) || s.courseById.get(Number(key));
+  if (!row) return next(new ApiError(404, 'Course not found.'));
+  const provider = providerFor(row);
+  const localisation = s.localisationById.get(row.external_id) || null;
+  const related = s.courses.filter((c) => c.id !== row.id && c.track && lower(c.track) === lower(row.track)).slice(0, 6);
+  res.json({
+    success: true,
+    course: courseOut(row, row.skills, provider),
+    provider: provider ? providerOut(provider) : null,
+    detail: null,
+    localisation,
+    related: related.map((c) => courseOut(c, c.skills, providerFor(c))),
+    mode: 'lite',
+  });
+});
+
+router.get('/providers', (req, res) => {
+  const s = store();
+  const q = req.query;
+  let rows = s.providers;
+  if (q.q) rows = rows.filter((p) => has(p.name, q.q) || has(p.country, q.q));
+  if (q.type && q.type !== 'all') rows = rows.filter((p) => lower(p.type) === lower(q.type));
+  if (q.country && q.country !== 'all') rows = rows.filter((p) => lower(p.country) === lower(q.country));
+  if (q.region && q.region !== 'all') rows = rows.filter((p) => lower(p.region) === lower(q.region));
+  if (q.hasCourses === '1' || q.hasCourses === 'true') rows = rows.filter((p) => p.has_courses);
+  rows = sortRows(rows, q.sort || 'name');
+  const { page, limit, items } = slice(rows, req);
+  res.json(paged(items.map(providerOut), rows.length, page, limit, 'providers'));
+});
+
+router.get('/providers/:slug', (req, res, next) => {
+  const s = store();
+  const key = String(req.params.slug);
+  const provider = s.bySlug.get(key) || s.providers.find((p) => String(p.id) === key) || null;
+  if (!provider) return next(new ApiError(404, 'Provider not found.'));
+  const courses = s.byProvider.get(provider.id) || [];
+  const internships = s.internships.filter((i) => i.provider_id === provider.id);
+  const { page, limit } = pagination(req.query);
+  res.json({
+    success: true,
+    provider: providerOut(provider),
+    courseCount: courses.length,
+    courses: courses.slice(0, limit).map((c) => courseOut(c, c.skills, provider)),
+    internships: internships.map((i) => internshipOut(i, i.skills)),
+    page,
+    limit,
+  });
+});
+
+router.get('/tracks', (req, res) => {
+  const s = store();
+  const counts = new Map();
+  for (const c of s.courses) {
+    const key = c.track || 'Other';
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  const tracks = [...counts.entries()]
+    .map(([track, count]) => ({ track, count }))
+    .sort((a, b) => b.count - a.count);
+  res.json({ success: true, mode: 'lite', source: 'dataset', hierarchy: s.tracks, tracks });
+});
+
+router.get('/meta/facets', (req, res) => {
+  const s = store();
+  const distinct = (rows, key) => [...new Set(rows.map((r) => r[key]).filter(Boolean))].sort();
+  res.json({
+    success: true,
+    facets: {
+      tracks: distinct(s.courses, 'track'),
+      faculties: distinct(s.courses, 'faculty'),
+      levels: distinct(s.courses, 'level'),
+      languages: distinct(s.courses, 'language'),
+      regions: distinct(s.courses, 'region'),
+      platforms: distinct(s.courses, 'platform'),
+      providerTypes: distinct(s.providers, 'type'),
+      countries: distinct(s.providers, 'country'),
+      disciplines: distinct(s.internships, 'discipline'),
+    },
+  });
+});
+
+router.get('/search', (req, res) => {
+  const s = store();
+  const q = String(req.query.q || req.query.query || '').trim();
+  if (!q) throw new ApiError(400, 'A search query is required.');
+  const courses = s.courses.filter((c) => has(c.title, q) || has(c.provider_name, q) || has(c.track, q)).slice(0, 20);
+  const providers = s.providers.filter((p) => has(p.name, q)).slice(0, 20);
+  const internships = s.internships.filter((i) => has(i.title, q) || has(i.org_name, q)).slice(0, 20);
+  const jobs = s.jobs.filter((j) => has(j.title, q) || has(j.company, q)).slice(0, 20);
+  res.json({
+    success: true,
+    query: q,
+    counts: { courses: courses.length, providers: providers.length, internships: internships.length, jobs: jobs.length },
+    courses: courses.map((c) => courseOut(c, c.skills, providerFor(c))),
+    providers: providers.map(providerOut),
+    internships: internships.map((i) => internshipOut(i, i.skills)),
+    jobs: jobs.map((j) => jobOut(j, j.skills)),
+  });
+});
+
+// ---------------------------------------------------------------- opportunities
+router.get(['/internships', '/opportunities'], (req, res) => {
+  const s = store();
+  const q = req.query;
+  let rows = s.internships;
+  if (q.q) rows = rows.filter((i) => has(i.title, q.q) || has(i.org_name, q.q) || has(i.description, q.q));
+  if (q.discipline && q.discipline !== 'all') rows = rows.filter((i) => lower(i.discipline) === lower(q.discipline));
+  if (q.type && q.type !== 'all') rows = rows.filter((i) => lower(i.type) === lower(q.type));
+  if (q.location && q.location !== 'all') rows = rows.filter((i) => has(i.location, q.location));
+  if (q.region && q.region !== 'all') rows = rows.filter((i) => lower(i.region) === lower(q.region));
+  if (q.paid === '1' || q.paid === 'true') rows = rows.filter((i) => !!i.stipend);
+  rows = sortRows(rows, q.sort || 'deadline');
+  const { page, limit, items } = slice(rows, req);
+  res.json(paged(items.map((i) => internshipOut(i, i.skills)), rows.length, page, limit, 'opportunities'));
+});
+
+router.get('/internships/:id', (req, res, next) => {
+  const s = store();
+  const key = String(req.params.id);
+  const row = s.internshipById.get(key) || s.internshipById.get(Number(key));
+  if (!row) return next(new ApiError(404, 'Internship not found.'));
+  const similar = s.internships
+    .filter((i) => i.id !== row.id && i.discipline && lower(i.discipline) === lower(row.discipline))
+    .sort((a, b) => String(a.deadline || '').localeCompare(String(b.deadline || '')))
+    .slice(0, 5)
+    .map((i) => ({ external_id: i.external_id, title: i.title, org_name: i.org_name, deadline: i.deadline, location: i.location }));
+  res.json({ success: true, opportunity: internshipOut(row, row.skills), similar });
+});
+
+router.get('/jobs', (req, res) => {
+  const s = store();
+  const q = req.query;
+  let rows = s.jobs;
+  if (q.q) rows = rows.filter((j) => has(j.title, q.q) || has(j.company, q.q) || has(j.description, q.q));
+  if (q.country && q.country !== 'all') rows = rows.filter((j) => lower(j.country) === lower(q.country));
+  if (q.location && q.location !== 'all') rows = rows.filter((j) => has(j.location, q.location));
+  if (q.source && q.source !== 'all') rows = rows.filter((j) => lower(j.source) === lower(q.source));
+  if (q.remote === '1' || q.remote === 'true') rows = rows.filter((j) => j.remote);
+  rows = sortRows(rows, q.sort || 'posted');
+  const { page, limit, items } = slice(rows, req);
+  res.json(paged(items.map((j) => jobOut(j, j.skills)), rows.length, page, limit, 'jobs'));
+});
+
+router.get('/jobs/:id', (req, res, next) => {
+  const s = store();
+  const key = String(req.params.id);
+  const row = s.jobById.get(key) || s.jobById.get(Number(key));
+  if (!row) return next(new ApiError(404, 'Job not found.'));
+  res.json({ success: true, job: jobOut(row, row.skills) });
+});
+
+// ---------------------------------------------------------------- social
+function listFor(kind, userId) {
+  return loadState()[kind].filter((r) => r.userId === userId);
+}
+
+router.get('/follows', requireAuth, (req, res) => {
+  const follows = listFor('follows', req.user.id);
+  res.json({ success: true, count: follows.length, follows });
+});
+
+router.post('/follows', requireAuth, (req, res) => {
+  const body = req.body || {};
+  const targetType = String(body.targetType || body.type || 'provider');
+  const targetId = String(body.targetId || body.id || '');
+  if (!targetId) throw new ApiError(400, 'targetId is required.');
+  loadState();
+  const existing = state.follows.find((f) => f.userId === req.user.id && f.targetType === targetType && f.targetId === targetId);
+  if (existing) return res.json({ success: true, follow: existing, alreadyFollowing: true });
+  const follow = { id: nextId(), userId: req.user.id, targetType, targetId, createdAt: new Date().toISOString() };
+  state.follows.push(follow);
+  saveState();
+  res.status(201).json({ success: true, follow });
+});
+
+router.delete('/follows/:targetType/:targetId', requireAuth, (req, res) => {
+  loadState();
+  const before = state.follows.length;
+  state.follows = state.follows.filter(
+    (f) => !(f.userId === req.user.id && f.targetType === req.params.targetType && f.targetId === req.params.targetId)
+  );
+  saveState();
+  res.json({ success: true, removed: before !== state.follows.length });
+});
+
+router.get('/saves', requireAuth, (req, res) => {
+  const saves = listFor('saves', req.user.id);
+  res.json({ success: true, count: saves.length, saves });
+});
+
+router.post('/saves', requireAuth, (req, res) => {
+  const body = req.body || {};
+  const targetType = String(body.targetType || body.type || 'course');
+  const targetId = String(body.targetId || body.id || '');
+  if (!targetId) throw new ApiError(400, 'targetId is required.');
+  loadState();
+  const existing = state.saves.find((s) => s.userId === req.user.id && s.targetType === targetType && s.targetId === targetId);
+  if (existing) return res.json({ success: true, save: existing, alreadySaved: true });
+  const save = { id: nextId(), userId: req.user.id, targetType, targetId, createdAt: new Date().toISOString() };
+  state.saves.push(save);
+  saveState();
+  res.status(201).json({ success: true, save });
+});
+
+router.delete('/saves/:targetType/:targetId', requireAuth, (req, res) => {
+  loadState();
+  const before = state.saves.length;
+  state.saves = state.saves.filter(
+    (s) => !(s.userId === req.user.id && s.targetType === req.params.targetType && s.targetId === req.params.targetId)
+  );
+  saveState();
+  res.json({ success: true, removed: before !== state.saves.length });
+});
+
+router.get('/notifications', requireAuth, (req, res) => {
+  const rows = loadState().notifications.filter((n) => n.userId === req.user.id);
+  res.json({ success: true, count: rows.length, unread: rows.filter((n) => !n.readAt).length, notifications: rows });
+});
+
+router.post('/notifications/read-all', requireAuth, (req, res) => {
+  loadState();
+  let updated = 0;
+  for (const n of state.notifications) {
+    if (n.userId === req.user.id && !n.readAt) {
+      n.readAt = new Date().toISOString();
+      updated += 1;
+    }
+  }
+  saveState();
+  res.json({ success: true, updated });
+});
+
+router.get('/saved-searches', requireAuth, (req, res) => res.json({ success: true, count: 0, savedSearches: [] }));
+
+router.post('/reports', requireAuth, (req, res) => {
+  const body = req.body || {};
+  loadState();
+  const report = {
+    id: nextId(),
+    userId: req.user.id,
+    targetType: body.targetType || body.type || 'course',
+    targetId: String(body.targetId || body.id || ''),
+    reason: body.reason || null,
+    details: body.details || body.message || null,
+    status: 'open',
+    createdAt: new Date().toISOString(),
+  };
+  state.reports.push(report);
+  saveState();
+  res.status(201).json({ success: true, report });
+});
+
+router.get('/threads', requireAuth, (req, res) => {
+  const rows = loadState().threads.filter((t) => t.userId === req.user.id);
+  res.json({ success: true, count: rows.length, threads: rows });
+});
+
+router.get('/threads/:id/messages', requireAuth, (req, res) => {
+  const rows = loadState().messages.filter((m) => String(m.threadId) === String(req.params.id));
+  res.json({ success: true, count: rows.length, messages: rows });
+});
+
+router.post('/messages', requireAuth, (req, res) => {
+  const body = req.body || {};
+  loadState();
+  const message = {
+    id: nextId(),
+    threadId: body.threadId || body.thread_id || null,
+    senderId: req.user.id,
+    senderName: body.senderName || req.user.full_name,
+    text: String(body.text || ''),
+    createdAt: new Date().toISOString(),
+  };
+  state.messages.push(message);
+  saveState();
+  res.status(201).json({ success: true, message });
+});
+
+// ---------------------------------------------------------------- admin
+router.get('/admin/stats', adminOnly, (req, res) => {
+  const s = store();
+  const users = loadState().users;
+  const byRole = users.reduce((acc, u) => {
+    acc[u.role] = (acc[u.role] || 0) + 1;
+    return acc;
+  }, {});
+  const topTracks = [...s.courses.reduce((acc, c) => acc.set(c.track || 'Other', (acc.get(c.track || 'Other') || 0) + 1), new Map())]
+    .map(([track, count]) => ({ track, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 10);
+  const reports = loadState().reports;
+  res.json({
+    success: true,
+    mode: 'lite',
+    at: new Date().toISOString(),
+    counts: {
+      providers: s.counts.providers,
+      courses: s.counts.courses,
+      internships: s.counts.internships,
+      jobs: s.counts.jobs,
+      localizations: s.counts.localizations,
+    },
+    users: { total: users.length, admins: byRole.admin || 0, students: byRole.student || 0, employers: byRole.employer || 0, others: users.length - (byRole.admin || 0) - (byRole.student || 0) - (byRole.employer || 0) },
+    usersByRole: Object.entries(byRole).map(([role, count]) => ({ role, count })),
+    admins: byRole.admin || 0,
+    students: byRole.student || 0,
+    employers: byRole.employer || 0,
+    openReports: reports.filter((r) => r.status === 'open').length,
+    moderationPending: 0,
+    pendingApprovals: 0,
+    topTracks,
+    mongo: { connected: false, mode: 'lite', collections: { course_details: s.counts.courses, course_localizations: s.counts.localizations } },
+  });
+});
+
+router.get('/admin/users', adminOnly, (req, res) => {
+  const q = req.query;
+  let rows = loadState().users;
+  if (q.q) rows = rows.filter((u) => has(u.email, q.q) || has(u.full_name, q.q));
+  if (q.role && q.role !== 'all') rows = rows.filter((u) => u.role === q.role);
+  rows = rows.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  const { page, limit, items } = slice(rows, req);
+  res.json(paged(items.map((u) => publicUser(u)), rows.length, page, limit, 'users'));
+});
+
+router.patch('/admin/users/:id/role', adminOnly, (req, res, next) => {
+  const body = req.body || {};
+  const user = loadState().users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
+  if (!user) return next(new ApiError(404, 'User not found.'));
+  const role = String(body.role || '');
+  if (!['student', 'employer', 'admin', 'moderator'].includes(role)) throw new ApiError(400, 'Unknown role.');
+  user.role = role;
+  saveState();
+  res.json({ success: true, user: publicUser(user) });
+});
+
+router.get('/admin/reports', adminOnly, (req, res) => {
+  const rows = loadState().reports;
+  res.json({ success: true, count: rows.length, reports: rows });
+});
+
+router.patch('/reports/:id', adminOnly, (req, res, next) => {
+  const report = loadState().reports.find((r) => String(r.id) === String(req.params.id));
+  if (!report) return next(new ApiError(404, 'Report not found.'));
+  if (req.body && req.body.status) report.status = String(req.body.status);
+  saveState();
+  res.json({ success: true, report });
+});
+
+// Sync reconciliation is a database operation: in lite mode there is nothing to
+// reconcile, the dataset *is* the source. Say so instead of faking a run.
+router.get('/admin/sync/latest', adminOnly, (req, res) => {
+  const s = store();
+  const lastRun = latestLog();
+  res.json({
+    success: true,
+    mode: 'lite',
+    lastRun,
+    summary: syncState.summarise({
+      added: lastRun && lastRun.dataset ? lastRun.dataset.added : 0,
+      updated: 0,
+      staled: 0,
+      durationMs: lastRun ? new Date(lastRun.finishedAt) - new Date(lastRun.startedAt) : 0,
+      sources: lastRun ? [{ source: 'coursera:courses.v1', added: lastRun.dataset.added, errors: lastRun.errors || [] }] : [],
+      errors: (lastRun && lastRun.errors) || [],
+    }),
+    running: syncState.isActive() ? syncState.status() : null,
+    newSinceLastSync: lastRun && lastRun.dataset ? { courses: lastRun.dataset.added } : { courses: 0 },
+    staleNow: 0,
+    failedSources: lastRun && lastRun.errors ? lastRun.errors : [],
+    note: 'lite mode fetches the live Coursera catalogue, appends new courses to frontend/data and records the run here',
+    dataset: { loadedAt: s.loadedAt, counts: s.counts, syncDiff: s.syncDiff },
+  });
+});
+
+// A real run: fetch the live catalogue, append what is new, reload the store.
+// Started in the background so the admin page can watch it through the status route.
+router.post('/admin/sync', adminOnly, asyncHandler(async (req, res) => {
+  if (syncState.isActive()) {
+    return res.status(409).json({
+      success: false,
+      error: 'A sync is already running. Poll /api/v1/admin/sync/status for its progress.',
+      runId: syncState.status().runId,
+    });
+  }
+  const body = req.body || {};
+  const startedAt = new Date().toISOString();
+  const runId = syncState.reserve({ sourcesTotal: 1, trigger: 'admin-ui', mode: 'lite', actorId: req.user.uuid || req.user.id });
+
+  syncLive({
+    pages: Number(body.pages || process.env.SYNC_PAGES || 3),
+    maxNew: Number(body.maxNew || process.env.SYNC_MAX_NEW || 60),
+    onProgress: (patch) => syncState.update(patch),
+  })
+    .then((result) => {
+      const counts = reload().counts;
+      writeLog({
+        startedAt,
+        finishedAt: new Date().toISOString(),
+        mode: 'lite',
+        source: 'coursera:courses.v1',
+        trigger: 'admin-ui',
+        actorId: req.user.uuid || req.user.id,
+        runId,
+        dataset: { before: result.before, after: result.after, added: result.added, scanned: result.scanned },
+        errors: result.errors,
+        backup: result.backup,
+      });
+      syncState.finish({
+        phase: 'done',
+        currentSource: null,
+        sourcesDone: 1,
+        errors: result.errors || [],
+        added: result.added,
+        rowsSeen: result.scanned,
+        unchanged: Math.max(0, result.before - result.added),
+        courses: counts.courses,
+        durationMs: Date.now() - new Date(startedAt).getTime(),
+      });
+    })
+    .catch((err) => syncState.fail(err.message));
+
+  return res.status(202).json({
+    success: true,
+    started: true,
+    mode: 'lite',
+    runId,
+    status: 'started',
+    poll: '/api/v1/admin/sync/status',
+    message: 'Sync started. Poll /api/v1/admin/sync/status for progress.',
+  });
+}));
+
+router.get('/admin/sync/status', adminOnly, (req, res) => {
+  res.json({ success: true, mode: 'lite', ...syncState.status() });
+});
+
+router.patch('/providers/:id/status', adminOnly, (req, res, next) => {
+  const s = store();
+  const provider = s.providers.find((p) => String(p.id) === String(req.params.id) || p.slug === req.params.id);
+  if (!provider) return next(new ApiError(404, 'Provider not found.'));
+  provider.status = String((req.body && req.body.status) || 'active');
+  res.json({ success: true, provider: providerOut(provider), mode: 'lite' });
+});
+
+router.delete('/providers/:id', adminOnly, (req, res) => {
+  res.status(501).json({ success: false, mode: 'lite', error: 'Deleting a provider needs the full stack; lite mode is read-only over the shipped dataset.' });
+});
+
+// ---------------------------------------------------------------- dataset mirror
+// The frontend loads some pages from /data/*.json. In full mode those are
+// database-backed mirrors; in lite mode the shipped file is already the truth.
+router.get('/data/:file', (req, res, next) => {
+  const file = String(req.params.file || '');
+  if (!/^[a-z0-9._-]+\.json$/i.test(file)) return next(new ApiError(400, 'Unsupported dataset name.'));
+  const full = path.join(env.dataDir, file);
+  if (!full.startsWith(env.dataDir) || !fs.existsSync(full)) return next(new ApiError(404, 'Dataset not found.'));
+  res.set('Cache-Control', 'no-store, max-age=0');
+  res.type('application/json').send(fs.readFileSync(full));
+});
+
+// ---------------------------------------------------------------- not in lite mode
+const notInLite = (what) => (req, res) => {
+  res.status(501).json({ success: false, mode: 'lite', error: `${what} needs the full stack (MySQL + MongoDB). Lite mode serves the shipped dataset only.` });
+};
+
+// These two are answered by the original modular backend in
+// backend/routes/cv.routes.js and courses.routes.js, which work without a
+// database, so the request falls through to it (routes/legacy.bridge.js)
+// instead of failing here.
+router.post('/cv/generate', (req, res, next) => next());
+router.post('/courses/:id/verify', (req, res, next) => next());
+router.get('/moderation', adminOnly, notInLite('The moderation queue'));
+router.get('/approvals', adminOnly, notInLite('The approval queue'));
+
+module.exports = { router };

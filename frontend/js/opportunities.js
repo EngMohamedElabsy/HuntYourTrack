@@ -29,9 +29,8 @@ const DEFAULT_OPPORTUNITIES = [
         "termEn": "8 - 12 weeks",
         "location": "Global / Hybrid",
         "locationEn": "Global / Hybrid",
-        "applicantsCount": 45,
-        "matchScore": 95,
-        "skills": [
+        "applicantsCount": 0,
+                "skills": [
             "Azure",
             "Python",
             "C#",
@@ -72,9 +71,8 @@ const DEFAULT_OPPORTUNITIES = [
         "termEn": "8 - 12 weeks",
         "location": "Global / Hybrid",
         "locationEn": "Global / Hybrid",
-        "applicantsCount": 45,
-        "matchScore": 95,
-        "skills": [
+        "applicantsCount": 0,
+                "skills": [
             "Cloud",
             "AI",
             "Cybersecurity",
@@ -115,9 +113,8 @@ const DEFAULT_OPPORTUNITIES = [
         "termEn": "10 weeks",
         "location": "Global Financial Hubs",
         "locationEn": "Global Financial Hubs",
-        "applicantsCount": 45,
-        "matchScore": 95,
-        "skills": [
+        "applicantsCount": 0,
+                "skills": [
             "Financial Modeling",
             "Quantitative Finance",
             "Excel",
@@ -158,9 +155,8 @@ const DEFAULT_OPPORTUNITIES = [
         "termEn": "6 - 24 weeks",
         "location": "Geneva & Regional Offices",
         "locationEn": "Geneva & Regional Offices",
-        "applicantsCount": 45,
-        "matchScore": 95,
-        "skills": [
+        "applicantsCount": 0,
+                "skills": [
             "Bioinformatics",
             "Biostatistics",
             "Public Health",
@@ -201,9 +197,8 @@ const DEFAULT_OPPORTUNITIES = [
         "termEn": "12 weeks",
         "location": "Remote (Global)",
         "locationEn": "Remote (Global)",
-        "applicantsCount": 45,
-        "matchScore": 95,
-        "skills": [
+        "applicantsCount": 0,
+                "skills": [
             "Open Source",
             "JavaScript",
             "Python",
@@ -496,9 +491,9 @@ class OpportunitiesManager {
             `;
         } else if (window.HYT_CARDS && typeof window.HYT_CARDS.renderUnifiedCard === 'function') {
             const inPages = typeof window !== 'undefined' && window.location.pathname.includes('/pages/');
-            const visibleList = inPages ? filtered : filtered.slice(0, 9);
+            const visibleList = inPages ? filtered : filtered.slice(0, 4);
             gridHtml = visibleList.map(opp => window.HYT_CARDS.renderUnifiedCard(opp, 'internship', { inPages })).join('');
-            if (!inPages && filtered.length > 9 && parentSection) {
+            if (!inPages && filtered.length > 4 && parentSection) {
                 let moreBtn = parentSection.querySelector('#home-opps-view-all');
                 if (!moreBtn) {
                     moreBtn = document.createElement('div');
@@ -518,7 +513,7 @@ class OpportunitiesManager {
                 const stipend = opp.stipendEn || opp.stipend;
                 const term = opp.termEn || opp.term || "8-12 weeks";
                 const location = opp.locationEn || opp.location || "Cairo";
-                const matchRingHtml = this.renderMatchRing(opp.matchScore || 90);
+                const matchRingHtml = '';
                 const skillsList = opp.skills || ["Core Competencies"];
 
                 const thumbnailHtml = opp.imageUrl ? `
@@ -578,7 +573,7 @@ class OpportunitiesManager {
                                 </div>
                                 <div class="opp-fact-pill">
                                     <span class="fact-label">Applied:</span>
-                                    <span style="font-weight: 600;">${opp.applicantsCount || 24} students</span>
+                                    ${opp.applicantsCount ? `<span style="font-weight: 600;">${opp.applicantsCount} students</span>` : ''}
                                 </div>
                             </div>
 

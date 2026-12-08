@@ -65,8 +65,17 @@
             ]);
         } catch (err) {
             const status = err && err.status;
-            redirectToAuth(status === 401 ? 'session_expired' : 'auth_unavailable');
-            return null;
+            if (status === 401) { redirectToAuth('session_expired'); return null; }
+            // The API is unreachable, not refusing us: he demos from a laptop with no backend.
+            // Trust the session the demo sign-in stored locally rather than bouncing to the door.
+            const local = (typeof api.getSessionUser === 'function') ? api.getSessionUser() : null;
+            const localRole = local && local.role ? String(local.role).toLowerCase() : '';
+            if (local && allowedRoles.includes(localRole)) {
+                user = local;
+            } else {
+                redirectToAuth('auth_unavailable');
+                return null;
+            }
         }
 
         const role = user && user.role ? String(user.role).toLowerCase() : '';

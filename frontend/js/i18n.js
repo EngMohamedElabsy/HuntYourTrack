@@ -10,7 +10,7 @@ const HYT_TRANSLATIONS = {
  mainPageTitle:"HuntYourTrack · Career Track Navigation & Internship Matching Hub",
  empPageTitle:"HuntYourTrack · Employer & Partner Workspace | Employer Hub",
  brandTagline:"Damanhour University · Career Roadmap & Internship Matching Platform",
- academicBadge:"Graduation Project 2026 · Faculty of Computers & Information, Damanhour Univ",
+ academicBadge:"Graduation Project 2026 · Faculty of Computers and Information, Damanhour Univ",
  brandBadge:"Damanhour Univ",
 
  // Global Nav
@@ -69,11 +69,11 @@ const HYT_TRANSLATIONS = {
  previewStepInterview:"Interview",
  whyHytEyebrow:"WHY HUNTYOURTRACK",
  whyHytHeading:"Built for students, trusted by faculty.",
- whyHytSub:"Curated with academic departments to bridge the gap between classroom theory and industry practice.",
- vp1Title:"Match scores that mean something",
- vp1Desc:"Every role is scored against your courses, skills and résumé — so you apply where you fit.",
- vp2Title:"Faculty-endorsed listings",
- vp2Desc:"The placement office verifies each partner and role before it reaches students.",
+ whyHytSub:"Built with university departments.",
+ vp1Title:"Courses in the order to take them",
+ vp1Desc:"Each career track lists its courses in sequence, so you start where you actually are.",
+ vp2Title:"Every card opens the source",
+ vp2Desc:"Each course and internship links to the provider's own page in a new tab, so nothing stands between you and the source.",
  vp3Title:"Track every application",
  vp3Desc:"See status from submission to offer, with deadlines and next steps in one dashboard.",
  vp4Title:"Career Radar insights",
@@ -82,10 +82,10 @@ const HYT_TRANSLATIONS = {
  // Hunter Canvas Visual Section
  hunterBadge:"Visual Motion Identity",
  hunterHeadline:"Track Hunter Interactive Radar",
- hunterSub:"Move your cursor to discover competency nodes, lock onto targets, and weave your connected skill constellation.",
+ hunterSub:"The whole catalogue on one map. Each dot is a real course. Tap a cluster to see what is inside, or a dot to open it.",
  hunterRadarStatus:"Continuous Radar Sweep Active",
  hunterPhysicsStatus:"12 Accredited Career Tracks · Click any node to hook & view roadmap",
- hunterLiveStat:"12 Master Disciplines · 2,536 Tracks · Sub-Tracks & Skill Nodes",
+ hunterLiveStat:"Field map",
  dockAll:"All Disciplines",
  dockComputing:"Computing & AI",
  dockEngineering:"Engineering & Tech",
@@ -96,7 +96,7 @@ const HYT_TRANSLATIONS = {
  hunterShuffleBtn:"Shuffle Hunt",
 
  // Opportunities Catalog Section
- oppBadge:"Accredited Partnerships",
+ oppBadge:"Who is hiring?",
  oppHeading:"Internships",
  oppSub:"Published directly by corporate partners and organizations with live deadline countdown timers.",
  postOpportunityBtn:"Post Opportunity (Employers & Organizers)",
@@ -106,8 +106,8 @@ const HYT_TRANSLATIONS = {
  applySubmitBtn:"Submit Profile & Apply →",
 
  // Tracks Section
- tracksBadge:"Accredited Career Pathways",
- tracksHeading:"Accredited Career Tracks",
+ tracksBadge:"Which track fits me?",
+ tracksHeading:"Career tracks",
  tracksSub:"Structured roadmaps with verified competencies and real-world project milestones across disciplines.",
  track1Title:"Full-Stack Software & Web Engineering",
  track1Desc:"Modern frontend architectures, robust backend API integration, cloud-native deployments, and rigorous quality benchmarks.",
@@ -124,7 +124,7 @@ const HYT_TRANSLATIONS = {
  enrollTrackBtn:"Enroll Track →",
  flipCardBtn:"View Syllabus Plan",
  flipBackBtn:"Flip Back",
- noTrackFoundMsg:"Track not found — please select from the 12 accredited tracks below",
+ noTrackFoundMsg:"Track not found — pick a track below",
  skillPillT1_1:"React & TypeScript",
  skillPillT1_2:"Node.js REST APIs",
  skillPillT1_3:"Docker & Cloud Native",
@@ -166,13 +166,13 @@ const HYT_TRANSLATIONS = {
  t4Role:"FinTech Quantitative Analyst",
 
  // Quick Hunter Chips & Previews
- hunterChipAll:"All Tracks (12)",
- hunterChipAI:"AI & Deep Learning",
- hunterChipCloud:"Full-Stack Cloud",
- hunterChipSec:"Cybersecurity SOC",
- hunterChipMecha:"Mechatronics & Robotics",
- hunterChipFintech:"FinTech Trading",
- hunterChipBio:"Bioinformatics",
+ hunterChipAll:"All disciplines (17)",
+ hunterChipAI:"AI & Deep Learning (484)",
+ hunterChipCloud:"Cloud & DevOps (321)",
+ hunterChipSec:"Cybersecurity (214)",
+ hunterChipSWE:"Software Engineering (206)",
+ hunterChipFintech:"FinTech (519)",
+ hunterChipBio:"Bioinformatics (22)",
  previewCompanyName:"Damanhour AI Research Lab",
  previewRoleTitle:"Machine Learning Research Intern",
  cmdSearchPh:"Search tracks or internships...",
@@ -188,9 +188,9 @@ const HYT_TRANSLATIONS = {
  step2Title:"Upload Resume & Hunt",
  step2Desc:"Submit your CV/Resume and let AI algorithms detect your skill strengths and fill your competency gaps.",
  step3Title:"Master Production Milestones",
- step3Desc:"Build real production projects and record every milestone in your faculty-endorsed credential profile.",
+ step3Desc:"Build real production projects and record every milestone in your profile.",
  step4Title:"Apply for Internships",
- step4Desc:"Apply directly to verified corporate internships and accredited courses with streamlined profile dispatch.",
+ step4Desc:"Apply to internships and open the course you need next.",
 
  // Employers Banner
  empBadge:"Corporate Gateway",
@@ -234,23 +234,23 @@ const HYT_TRANSLATIONS = {
  authAccessSub:"Access your personalized career roadmap and dashboard.",
  authJoinFuture:"Create New Account",
  authJoinSub:"Choose your faculty and track to start your career hunting journey.",
- loginEmailLabel:"University Email",
+ loginEmailLabel:"Email address",
  loginPasswordLabel:"Password",
  enterPlatformBtn:"Enter Platform →",
  signupNameLabel:"Full Name",
- signupEmailLabel:"University Email",
+ signupEmailLabel:"Email address",
  signupRoleLabel:"Account Role",
  signupPassLabel:"Password (8+ characters)",
  createAccountBtn:"Create Account & Activate Track →",
 
  // Footer
  footerAboutTitle:"HuntYourTrack",
- footerAboutText:"Graduation Project 2026 · Faculty of Computers & Information, Damanhour University (CS Department).",
- footerLeadText:"Accredited Unified Academic Platform · Damanhour University",
+ footerAboutText:"Graduation Project 2026 · Faculty of Computers and Information, Damanhour University (CS Department).",
+ footerLeadText:"HuntYourTrack · Damanhour University",
  footerPlatformHeading:"Platform",
  footerPortalsHeading:"Official Portals",
- footerStudentHubLink:"Student Career Hub",
- footerAuthLink:"Auth & Evaluation Gateway",
+ footerStudentHubLink:"Student workspace",
+ footerAuthLink:"Sign in or create an account",
  footerCanonicalLink:"Unified Canonical Portal",
  footerSprintHeading:"Sprint Details",
  footerSprintBoardLink:"Graduation Sprint Board ↗",
@@ -310,7 +310,7 @@ const HYT_TRANSLATIONS = {
  authFeature1:"AI-driven alignment for Software & Machine Learning tracks",
  authFeature2:"Verified corporate internships with accredited industry leaders",
  authFeature3:"Milestone completion tracking with faculty credit endorsement",
- authFooterDept:"Department of Computer Science · Faculty of Computers & Information",
+ authFooterDept:"Department of Computer Science · Faculty of Computers and Information",
  userDisplayStudent:"Enrolled Student",
  themeToggleLabel:"Theme",
 
@@ -395,7 +395,7 @@ const HYT_TRANSLATIONS = {
 
  // Missing Global/Portal Keys
  authNamePh:"Full Name (e.g. Alex Johnson)",
- footerGradDesc:"Graduation Project 2026 · Faculty of Computers & Information, Damanhour University (CS Department).",
+ footerGradDesc:"Graduation Project 2026 · Faculty of Computers and Information, Damanhour University (CS Department).",
  shuffleHuntBtn:"Shuffle & Hunt Tracks",
 
  // Theme Gallery Keys

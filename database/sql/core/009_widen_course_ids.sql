@@ -1,0 +1,11 @@
+-- The 8 Dec data drop carries course ids longer than the first schema allowed.
+-- The longest id in frontend/data/courses-catalog.json is 147 characters
+-- ('edx-inter-american-development-bank-asociaciones-publico-privadas-retos-...'),
+-- which overflowed courses.external_id VARCHAR(140) and aborted the seed with
+-- ER_DATA_TOO_LONG at row 63. Widen the column rather than truncate a real id:
+-- the id is what the API and the JSON files key every course by.
+--
+-- The other id columns were measured against the same drop and left alone because
+-- the data fits: internships.external_id and jobs.external_id hold ids of 51
+-- characters or fewer, and providers.slug tops out at 64 (listing_slug is 160).
+ALTER TABLE courses MODIFY external_id VARCHAR(255) NOT NULL;

@@ -1,44 +1,35 @@
-apiVersion: apps/v1
-kind: Deployment
+# There is no frontend Deployment, and this file no longer creates one.
+#
+# What used to be here: an nginx Deployment serving frontend/ on :80 plus a
+# NodePort Service in front of it. That was written for a two-image split where a
+# separate web server proxied /api to the backend. It does not match this
+# application: backend/server.js serves frontend/ itself (express.static) and
+# mounts the API on the same port, so a second frontend container would be a
+# second, stale copy of the site. One image, one Service, one port.
+#
+# What is left is the only optional piece: an Ingress for a hostname. Apply it
+# only if the cluster has an ingress controller (this one assumes ingress-nginx).
+# Without an Ingress, reach the site with:
+#   kubectl -n huntyourtrack port-forward svc/hyt-app-service 3000:3000
+apiVersion: networking.k8s.io/v1
+kind: Ingress
 metadata:
-  name: hyt-frontend
+  name: hyt-app-ingress
   namespace: huntyourtrack
   labels:
-    app: hyt-frontend
+    app.kubernetes.io/name: huntyourtrack
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "8m"
 spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: hyt-frontend
-  template:
-    metadata:
-      labels:
-        app: hyt-frontend
-    spec:
-      containers:
-        - name: frontend
-          image: huntyourtrack-frontend:latest
-          imagePullPolicy: IfNotPresent
-          ports:
-            - containerPort: 80
-          resources:
-            requests:
-              cpu: 50m
-              memory: 64Mi
-            limits:
-              cpu: 250m
-              memory: 256Mi
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: hyt-frontend-service
-  namespace: huntyourtrack
-spec:
-  type: NodePort
-  ports:
-    - port: 80
-      targetPort: 80
-      nodePort: 30080
-  selector:
-    app: hyt-frontend
+  ingressClassName: nginx
+  rules:
+    - host: huntyourtrack.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: hyt-app-service
+                port:
+                  number: 3000
