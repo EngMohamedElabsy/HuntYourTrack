@@ -131,6 +131,7 @@ US74 upward is what this build added: one issue, one branch and one pull request
 | US103 | A course card front stops printing the provider name beside a mark that already spells it, through the same shared pass as the card back, while a symbol mark keeps its name | `feat/us103-card-front-name` | 2026-12-08 15:55 |
 | US104 | The provider band draws from sixty providers with a real logo file and a real course count, split into two disjoint sets of twenty-four so no name appears in both rows and each row fills the widest viewport on its own | `feat/us104-strip-two-sets` | 2026-12-08 16:01 |
 | US105 | Every mark on the provider band is measured for ink luminance and saturation before it may enter it, so no mark is invisible in the light or the dark theme, and the two rows keep their own disjoint sets | `feat/us105-visible-marks` | 2026-12-08 16:06 |
+| US106 | A dragged card follows the pointer one to one, the hover tilt stands down while it is in the hand, nothing changes its opacity or turns it, and flip stays on the Details and info controls | `feat/us106-card-drag` | 2026-12-08 16:16 |
 
 ## How it is served
 
