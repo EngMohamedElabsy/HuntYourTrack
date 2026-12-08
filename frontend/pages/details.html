@@ -204,6 +204,8 @@
             const isJob = type === 'job';
             const title = isJob ? item.title : (isCourse ? item.title : (item.titleEn || item.title));
             const provider = isJob ? item.company : (isCourse ? item.provider : (item.orgNameEn || item.orgName));
+            // a guided project is a project, and the page says so wherever it would say course
+            const isProject = isCourse && item.type === 'Guided Project';
             // the record's credit keeps a partnership the provider string alone would drop
             const credit = item.credit || provider;
             const desc = isJob ? item.description : (isCourse ? item.description : (item.descEn || item.desc));
@@ -281,7 +283,7 @@
                 <div style="display: flex; flex-direction: column; gap: 1.5rem;">
                     <article class="details-hero-card ms-fade-up">
                         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem;">
-                            <span class="section-badge">${isJob ? 'Live job posting' : (isCourse ? 'Course' : 'Verified Internship')}</span>
+                            <span class="section-badge">${isJob ? 'Live job posting' : (isProject ? 'Guided Project' : (isCourse ? 'Course' : 'Verified Internship'))}</span>
                             <span class="tag-pill" style="background: var(--color-muted); color: var(--color-foreground);">${provider}</span>
                             <button type="button" class="hyt-follow-btn ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${String(provider).replace(/"/g, '&quot;')}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${String(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>
                         </div>
@@ -351,7 +353,7 @@
 
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                         <a href="${actionUrl || '#'}" target="_blank" rel="noopener noreferrer" id="details-primary-cta" class="btn btn-primary" style="text-align: center; padding: 0.8rem 1rem;" onclick="handlePrimaryAction('${type}', '${item.id}')">
-                            ${isJob ? `Apply on ${provider} ↗` : (isCourse ? `${item.isFree === true ? 'Enroll free on' : 'View course on'} ${provider} →` : 'Apply on partner site →')}
+                            ${isJob ? `Apply on ${provider} ↗` : (isProject ? `View project on ${provider} →` : (isCourse ? `${item.isFree === true ? 'Enroll free on' : 'View course on'} ${provider} →` : 'Apply on partner site →'))}
                         </a>
 
                         <button type="button" id="details-fav-btn" class="btn ${isFav ? 'btn-accent' : 'btn-secondary'}" style="padding: 0.7rem 1rem;" onclick="handleDetailsFav('${type}', '${item.id}', this)">
