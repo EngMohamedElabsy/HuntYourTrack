@@ -994,6 +994,7 @@
         // level is a constant in the data, so it is not printed as if it were assessed
         const audienceLabel = item.targetFaculty || item.targetFacultyEn
             || (isLanguageWord(item.faculty) || isLanguageWord(item.discipline) ? '' : facultyLabel(item.faculty || item.discipline));
+        const forChips = String(audienceLabel || '').replace(/\s*\(\s*/g, ', ').replace(/\s*\)/g, '').replace(/\s*&\s*/g, ', ').replace(/\s*\/\s*/g, ', ').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4).map(x => `<span class="hyt-for-chip">${escapeHtml(x)}</span>`).join('');
         const learnBullets = [
             skills.slice(0, 3).length ? `Core skills: ${skills.slice(0, 3).join(', ')}` : (trackLabel ? `Structured ${trackLabel} curriculum` : 'Structured curriculum with a hands-on project'),
             desc.length > 15 ? desc : 'Hands-on project and career track readiness'
@@ -1025,19 +1026,13 @@
                         </div>
                         <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
                         <p class="hyt-card-desc">${escapeHtml(desc)}${fullDesc.length > 130 ? '…' : ''}</p>
-                        <div class="hyt-card-for"><strong>For:</strong> <span class="hyt-for-chips">${String(audienceLabel).replace(/\s*\(\s*/g, ', ').replace(/\s*\)/g, '').replace(/\s*&\s*/g, ', ').replace(/\s*\/\s*/g, ', ').split(',').map(x => x.trim()).filter(Boolean).slice(0, 4).map(x => `<span class="hyt-for-chip">${escapeHtml(x)}</span>`).join('')}</span></div>
+                        ${forChips ? `<div class="hyt-card-for"><strong>For:</strong> <span class="hyt-for-chips">${forChips}</span></div>` : ''}
                         <div class="hyt-card-schedule">
-                            ${(startDate || endDate) ? `<div class="hyt-sched-row">${startDate ? `<span><strong>Start:</strong> ${escapeHtml(hytDateShort(startDate))}</span>` : ''}${endDate ? `<span><strong>${isCourse ? 'End' : 'Deadline'}:</strong> ${escapeHtml(hytDateShort(endDate))}</span>` : ''}</div>` : ''}
                             <div class="hyt-sched-row">
                                 ${isCourse
                                     ? `${item.duration ? `<span><strong>Duration:</strong> ${escapeHtml(item.duration)}</span>` : ''}`
                                     : `${(item.term || item.termEn) ? `<span><strong>Term:</strong> ${escapeHtml(item.term || item.termEn)}</span>` : ''}${(item.location || item.locationEn) ? `<span><strong>Where:</strong> ${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(item.location || item.locationEn) : (item.location || item.locationEn))}</span>` : ''}`}
                             </div>
-                            ${(item.level && isCourse) ? `<div class="hyt-sched-row"><span><strong>Level:</strong> ${escapeHtml(item.level)}</span></div>` : ''}
-                            ${count ? `<div class="hyt-sched-row"><span class="hyt-count-badge">${escapeHtml(countLabel)}</span></div>` : ''}
-                            ${timerEndMs
-                                ? ''
-                                : `<div class="hyt-sched-row"><span class="hyt-timer-chip hyt-timer-open" title="No closing date: you can start any time"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="hyt-timer-text">Open</span></span></div>`}
                         </div>
                         <div class="hyt-card-skills">${skills.slice(0, 4).map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</div>
                         <div class="hyt-card-actions opp-footer-actions">
@@ -1077,7 +1072,6 @@
                                 ${isCourse && item.level ? `<span class="hyt-back-fact"><em>Level</em><b>${escapeHtml(item.level)}</b></span>` : ''}
                                 ${!isCourse && (item.term || item.termEn) ? `<span class="hyt-back-fact"><em>Term</em><b>${escapeHtml(item.term || item.termEn)}</b></span>` : ''}
                                 ${!isCourse && (item.location || item.locationEn) ? `<span class="hyt-back-fact"><em>Where</em><b>${escapeHtml(window.HYT_PLACE ? window.HYT_PLACE(item.location || item.locationEn) : (item.location || item.locationEn))}</b></span>` : ''}
-                                <span class="hyt-back-fact"><em>Dates</em><b>${(startDate || endDate) ? escapeHtml([startDate ? hytDateShort(startDate) : '', endDate ? hytDateShort(endDate) : ''].filter(Boolean).join(' \u2192 ')) : (isCourse ? 'Self-paced, no closing date' : 'No deadline posted')}</b></span>
                                 ${isCourse ? `<span class="hyt-back-fact"><em>Cost</em><b>${item.isFree ? (item.certificate ? 'Free, certificate included' : 'Free') : (item.certificate ? escapeHtml(item.certificate) : 'Paid')}</b></span>` : ''}
                                 ${langLabel ? `<span class="hyt-back-fact"><em>Language</em><b>${escapeHtml(langLabel)}</b></span>` : ''}
                                 ${regionLabel ? `<span class="hyt-back-fact"><em>Region</em><b>${escapeHtml(regionLabel)}</b></span>` : ''}
@@ -1219,11 +1213,11 @@
             const width = card.getBoundingClientRect().width || 1;
             card.classList.remove('is-dragging');
             if (isDragging) {
-                // the pointer let go partway through the turn: past halfway the card finishes it,
-                // short of halfway it goes back to where it started. The turn happens in the
+                // the pointer let go partway through the turn: past 30 percent of the card width the card
+                // finishes it, short of that it goes back to where it started. The turn happens in the
                 // card's own slot and the card never moves; it is the flip the Details control uses.
                 const travel = Math.max(-1, Math.min(1, currentDx / width));
-                const target = travel <= -0.5 ? baseDeg - 180 : travel >= 0.5 ? baseDeg + 180 : baseDeg;
+                const target = travel <= -0.3 ? baseDeg - 180 : travel >= 0.3 ? baseDeg + 180 : baseDeg;
                 card.classList.add('is-settling');
                 setCardAngle(card, target);
                 window.setTimeout(() => card.classList.remove('is-settling'), 320);
