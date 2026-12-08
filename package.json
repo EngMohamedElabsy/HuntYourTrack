@@ -16,6 +16,7 @@
     "sync:reconcile": "node backend/sync/reconcile.js",
     "data:sync": "node scripts/sync-registry-data.js",
     "create-admin": "node backend/seed/create-admin.js",
+    "demo:admin": "node scripts/demo-admin.js",
     "admin:manual": "node scripts/admin/manual-admin.js",
     "serve:frontend": "node scripts/serve-frontend.js",
     "setup:skills": "node scripts/setup-skills.js",
