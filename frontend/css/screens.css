@@ -2812,3 +2812,7 @@ body { overflow-x: clip; }
 .hyt-card-for strong { font-weight: 700; }
 .hyt-timer-chip { display: inline-flex; align-items: center; gap: .3rem; font-size: .7rem; font-weight: 700; padding: .22rem .55rem; border-radius: 999px; background: rgba(245,158,11,.14); color: #B45309; border: 1px solid rgba(245,158,11,.28); }
 [data-theme="dark"] .hyt-timer-chip { background: rgba(251,191,36,.16); color: #FCD34D; border-color: rgba(251,191,36,.30); }
+
+/* filter labels carry an icon so the rail reads at a glance */
+.hyt-filter-item label { display: inline-flex; align-items: center; gap: .35rem; }
+.hyt-label-ico { flex: 0 0 auto; opacity: .75; }
