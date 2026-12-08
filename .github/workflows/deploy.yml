@@ -6,6 +6,9 @@ on:
       - main
     paths:
       - 'frontend/**'
+      # the site reads the shipped JSON out of database/, so a data-only commit that
+      # merges green must redeploy: the rows it changed are what visitors see
+      - 'database/**'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
