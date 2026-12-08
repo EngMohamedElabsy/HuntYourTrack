@@ -49,7 +49,7 @@
     "verified_by_page_load": 2,
     "verified_by_ats_api": 510,
     "with_salary_stated": 115,
-    "with_skills": 304,
+    "with_skills": 464,
     "sources": [
       "Greenhouse public job board API",
       "Lever public postings API",
