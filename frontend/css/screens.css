@@ -3370,3 +3370,17 @@ body { overflow-x: clip; }
    phone the long hold that starts the turn must not raise the callout menu. */
 .hyt-3d-card { -webkit-touch-callout: none; }
 .hyt-3d-card.is-dragging, .hyt-3d-card.is-dragging * { user-select: none !important; -webkit-user-select: none !important; cursor: grabbing; }
+
+/* -- US192: a job card opens like a post, with the employer's mark and the role --
+   The cover used to hold a two-letter monogram and the word JOB, which said nothing about
+   the employer. It now carries the employer's own mark beside its name, the way a course
+   card opens on its provider, and the body puts the role first, then where the job is and
+   what kind of work it is, then whatever description the source published. */
+.hyt-job-cover--post { justify-content: flex-start; align-items: center; height: auto; min-height: 66px; padding: .7rem .95rem; }
+.hyt-job-cover-brand { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.hyt-job-cover-brand .hyt-logo-box {
+  width: 40px !important; height: 40px !important; min-width: 40px !important;
+  border-radius: 10px !important; background: #fff; border: 1px solid var(--color-border);
+}
+.hyt-job-cover-co { font-size: .92rem; font-weight: 700; color: var(--color-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hyt-job-meta { margin: .15rem 0 .35rem; font-size: .78rem; font-weight: 600; color: var(--color-muted-foreground, #475569); }
