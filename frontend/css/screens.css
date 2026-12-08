@@ -2928,3 +2928,8 @@ body { overflow-x: clip; }
    the job cards use, so the name is never only inside the cover badge */
 .hyt-card-prov { font-size: .82rem; color: var(--color-muted-foreground, #64748B); }
 .hyt-card-prov strong { font-size: .9rem; font-weight: 800; color: var(--color-foreground, #0F172A); }
+
+/* the provider line now carries its own logo next to the name, and the word "by" is gone */
+.hyt-card-prov { display: flex; align-items: center; gap: .45rem; min-width: 0; }
+.hyt-card-prov .hyt-logo-box { flex: 0 0 auto; }
+.hyt-card-prov strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
