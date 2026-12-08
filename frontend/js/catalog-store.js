@@ -969,7 +969,7 @@
         // Inner pages keep the course photograph where the provider publishes one.
         // a row that mixes cards has to read as one row: opts.coverOnly pins every card in it
         // to the designed cover instead of one card opening on a photograph
-        const isBannerOrLogoThumb = opts.coverOnly === true || !thumb || !opts.inPages || (/assets\/logos\/|favicons|logo|og-image|mlhcomsocialog/i.test(thumb));
+        const isBannerOrLogoThumb = opts.coverOnly === true || !thumb || !opts.inPages || (/assets\/logos\/|fav-?icons?|system-icons|logo|og-image|mlhcomsocialog/i.test(thumb));
         const { startDate, endDate, count } = computeDatesAndCount(item, normalizedKind);
         // an opportunity that is a training programme or a fellowship says so on the chip; a row
         // with no type reads as an internship rather than an empty chip
@@ -997,6 +997,9 @@
         const isLanguageWord = (v) => !!v && LANGUAGE_WORDS.test(String(v).trim());
         const trackSource = [item.track, item.faculty, item.discipline].find((v) => v && !isLanguageWord(v));
         const trackLabel = trackSource ? window.hytLabelCase(trackSource) : '';
+        // the cover's second line: a course names its track there, and an internship names what
+        // it is (Internship or Training) in that same slot, so both card types open on one cover
+        const coverLabel = isCourse ? trackLabel : oppChip(item.type);
         // no region on the record means no region chip. "Global" is not a region a person can
         // picture, so it is treated as no region whether we made it up or the source did.
         const REGION_NON_ANSWERS = /^(global|worldwide|world|all|any|online)$/i;
@@ -1033,12 +1036,12 @@
                     ${isBannerOrLogoThumb ? `
                     <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}">
                         <div class="hyt-clean-cover-badge"><span>${escapeHtml(provider)}</span></div>
-                        ${trackLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(trackLabel)}</span>` : ''}
+                        ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                     </div>` : `
                     <div class="hyt-card-media has-cover-base${thumb ? '' : ' is-nocover'}">
                         <div class="hyt-cover-base" aria-hidden="true">
                             <div class="hyt-clean-cover-badge"><span>${escapeHtml(provider)}</span></div>
-                            ${trackLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(trackLabel)}</span>` : ''}
+                            ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                         </div>
                         ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" onload="this.parentElement.classList.add('is-loaded');" onerror="this.remove(); this.parentElement.classList.add('is-nocover');" />` : ''}
                     </div>`}
