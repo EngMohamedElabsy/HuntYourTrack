@@ -322,3 +322,5 @@ stored escaped HTML in `desc`, so a stored title prints as a title.
 | US205 | the ERD generator reads the foreign keys a migration changes, so `completion_verifications` finally points at `app_users`, and `erd.puml`, `erd.png` and `erd.svg` are regenerated in the same commit | `docs/erd-alter-foreign-keys` | 2026-12-08 22:48 |
 | US206 | a report needs a session and is recorded against the account that filed it, in the real router and in lite mode | `feat/reports-require-auth` | 2026-12-08 22:52 |
 | US207 | the logout route answers a GET as well as a POST, in the real router and in lite mode, and an anonymous call is still a 401 | `fix/logout-answers-get` | 2026-12-08 22:52 |
+| US208 | the duplicated `<script` token in front of the logo-kind script is gone from fourteen pages, each now one well-formed tag loading the same file | `chore/index-stray-tag` | 2026-12-08 22:53 |
+| US209 | the verification test polls for the row it expects instead of reading the lite state file once, because lite writes that file on a 50ms timer | `fix/flaky-verify-row-read` | 2026-12-08 22:54 |
