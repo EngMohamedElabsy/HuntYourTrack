@@ -155,6 +155,112 @@ router.get('/admin/providers', ...adminOnly, asyncHandler(async (req, res) => {
   );
   res.json(paged(rows.map(providerOut), countRow.total, page, limit, 'providers'));
 }));
+/** one connector row, as the admin page reads it */
+function connectorOut(row) {
+  let config = row.config;
+  if (typeof config === 'string') {
+    try { config = JSON.parse(config); } catch (err) { config = null; }
+  }
+  return {
+    id: row.id,
+    provider: row.provider_id === null ? null : { id: row.provider_id, name: row.provider_name, slug: row.provider_slug },
+    employerName: row.employer_name,
+    connectorType: row.connector_type,
+    atsName: row.ats_name,
+    boardRef: row.board_ref,
+    // the name of a secret kept outside this database, never the secret itself
+    secretRef: row.secret_ref,
+    config: config === undefined ? null : config,
+    enabled: Boolean(row.enabled),
+    lastCheckedAt: row.last_checked_at,
+    lastStatus: row.last_status,
+    lastError: row.last_error,
+    consecutiveFailures: Number(row.consecutive_failures || 0),
+    nextCheckAt: row.next_check_at,
+    unknownReason: row.unknown_reason,
+  };
+}
+
+// Every provider's data source, and whether it works. This is the read the admin page lists:
+// one row per provider, with the board it also runs on that row, and the last check and failure
+// count beside it. An empty or stale registry answers an empty list, it never throws, so nothing
+// that reads it can be blocked by it.
+router.get('/admin/connectors', ...adminOnly, asyncHandler(async (req, res) => {
+  const { page, limit, offset } = pagination(req.query);
+  const where = ['1 = 1'];
+  const params = [];
+  if (req.query.q) {
+    const like = likeTerm(req.query.q);
+    where.push('(p.name LIKE ? OR p.slug LIKE ? OR c.employer_name LIKE ? OR c.board_ref LIKE ?)');
+    params.push(like, like, like, like);
+  }
+  if (req.query.type && req.query.type !== 'all') { where.push('c.connector_type = ?'); params.push(req.query.type); }
+  if (req.query.status === 'failing') where.push('c.consecutive_failures > 0');
+  else if (req.query.status === 'unchecked') where.push('c.last_checked_at IS NULL');
+  else if (req.query.status && req.query.status !== 'all') { where.push('c.last_status = ?'); params.push(req.query.status); }
+  if (req.query.enabled === '0') where.push('c.enabled = 0');
+  if (req.query.boards === '1') where.push('c.board_ref IS NOT NULL');
+  const whereSql = where.join(' AND ');
+
+  const countRow = await one(
+    `SELECT COUNT(*) AS total FROM provider_connectors c LEFT JOIN providers p ON p.id = c.provider_id WHERE ${whereSql}`,
+    params
+  );
+  const rows = await queryAll(
+    `SELECT c.*, p.name AS provider_name, p.slug AS provider_slug
+       FROM provider_connectors c LEFT JOIN providers p ON p.id = c.provider_id
+      WHERE ${whereSql}
+      ORDER BY c.consecutive_failures DESC, COALESCE(p.name, c.employer_name) ASC
+      LIMIT ${limit} OFFSET ${offset}`,
+    params
+  );
+  const byType = await queryAll(
+    `SELECT connector_type,
+            COUNT(*) AS connectors,
+            SUM(enabled = 1) AS enabled,
+            SUM(last_status = 'failed') AS failed,
+            SUM(last_checked_at IS NULL) AS unchecked
+       FROM provider_connectors GROUP BY connector_type ORDER BY connectors DESC`
+  );
+  const totals = await one(
+    `SELECT COUNT(*) AS connectors,
+            COUNT(DISTINCT provider_id) AS providers,
+            SUM(board_ref IS NOT NULL) AS boards,
+            COUNT(DISTINCT ats_name) AS systems,
+            SUM(secret_ref IS NOT NULL) AS secretRefs,
+            SUM(provider_id IS NOT NULL AND JSON_UNQUOTE(JSON_EXTRACT(config, '$.coverage')) IN ('platform-partner','both')) AS viaPlatformPartner,
+            SUM(provider_id IS NOT NULL AND JSON_UNQUOTE(JSON_EXTRACT(config, '$.coverage')) IN ('provider-site','both')) AS withOwnCoursePages,
+            SUM(connector_type = 'unknown') AS unknown,
+            SUM(consecutive_failures > 0) AS failing,
+            SUM(last_checked_at IS NULL) AS unchecked
+       FROM provider_connectors`
+  );
+  const body = paged(rows.map(connectorOut), countRow.total, page, limit, 'connectors');
+  res.json({
+    ...body,
+    summary: {
+      connectors: Number(totals.connectors || 0),
+      providers: Number(totals.providers || 0),
+      boards: Number(totals.boards || 0),
+      systems: Number(totals.systems || 0),
+      // the coverage record's two answers, each counting the providers covered by both
+      platformPartner: Number(totals.viaPlatformPartner || 0),
+      ownCoursePages: Number(totals.withOwnCoursePages || 0),
+      unknown: Number(totals.unknown || 0),
+      secretRefs: Number(totals.secretRefs || 0),
+      failing: Number(totals.failing || 0),
+      unchecked: Number(totals.unchecked || 0),
+      byType: byType.map((r) => ({
+        type: r.connector_type,
+        connectors: Number(r.connectors || 0),
+        enabled: Number(r.enabled || 0),
+        failed: Number(r.failed || 0),
+        unchecked: Number(r.unchecked || 0),
+      })),
+    },
+  });
+}));
+
 
 router.get('/admin/applications', ...adminOnly, asyncHandler(async (req, res) => {
   const { page, limit, offset } = pagination(req.query);
