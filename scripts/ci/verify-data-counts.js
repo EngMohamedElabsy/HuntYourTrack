@@ -60,14 +60,75 @@ const CATALOGUE_COPIES = [
   'database/registry/courses-catalog.json',
 ];
 const idsOf = (rows) => new Set(rows.map((row) => row && row.id).filter(Boolean));
+// The two copies deliberately differ in one field: frontend/data carries a 300 character excerpt
+// because the card never shows more, and the registry carries the full text. Everything else has
+// to match, so the comparison drops description and keeps the rest.
+const byId = (rows) => new Map(rows.filter((row) => row && row.id).map((row) => {
+  const body = Object.assign({}, row);
+  delete body.description;
+  return [row.id, JSON.stringify(body)];
+}));
 const frontendIds = idsOf(rowsOf(CATALOGUE_COPIES[0]));
+const frontendRows = byId(rowsOf(CATALOGUE_COPIES[0]));
 for (const file of CATALOGUE_COPIES.slice(1)) {
-  const ids = idsOf(rowsOf(file));
+  const rows = rowsOf(file);
+  const ids = idsOf(rows);
   const missing = [...frontendIds].filter((id) => !ids.has(id));
   const extra = [...ids].filter((id) => !frontendIds.has(id));
-  if (missing.length === 0 && extra.length === 0) continue;
+  const differing = [...byId(rows).entries()].filter(([id, body]) => frontendRows.has(id) && frontendRows.get(id) !== body).map(([id]) => id);
+  if (missing.length === 0 && extra.length === 0 && differing.length === 0) continue;
   failures += 1;
-  console.error(`COPY-DRIFT ${file}: ${missing.length} course(s) missing that frontend/data holds, ${extra.length} it does not (e.g. ${missing[0] || extra[0] || ''})`);
+  console.error(`COPY-DRIFT ${file}: ${missing.length} course(s) missing that frontend/data holds, ${extra.length} it does not, ${differing.length} that differ in content (e.g. ${missing[0] || extra[0] || differing[0] || ''})`);
+}
+
+/*
+ * Descriptions ship twice: frontend/data holds a 300 character excerpt because the card never shows
+ * more, and the full text lives in frontend/data/descriptions/<shard>.json, keyed by a hash of the
+ * course id so a detail page fetches one small file instead of the whole catalogue. An excerpt that
+ * ends in an ellipsis must have its full text in the shard that page will ask for, or a visitor
+ * reads a sentence that stops mid-thought.
+ */
+function shardOf(id) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < id.length; i += 1) {
+    h ^= id.charCodeAt(i) & 0xffff;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return ('0' + (h % 256).toString(16)).slice(-2);
+}
+const SHARD_CACHE = new Map();
+function shardFor(name) {
+  if (!SHARD_CACHE.has(name)) {
+    let doc = null;
+    try {
+      doc = JSON.parse(fs.readFileSync(path.join(root, 'frontend', 'data', 'descriptions', name + '.json'), 'utf-8'));
+    } catch (err) {
+      doc = null;
+    }
+    SHARD_CACHE.set(name, doc);
+  }
+  return SHARD_CACHE.get(name);
+}
+let shardMissing = 0;
+let shardMismatch = 0;
+for (const row of rowsOf('frontend/data/courses-catalog.json')) {
+  if (!row || typeof row.description !== 'string' || !row.description.endsWith('\u2026')) continue;
+  const shard = shardFor(shardOf(row.id));
+  const full = shard && shard[row.id];
+  if (!full) {
+    shardMissing += 1;
+    if (shardMissing <= 3) console.error(`SHARD-MISSING ${row.id}: ${shardOf(row.id)}.json holds no full text for it`);
+    continue;
+  }
+  const head = row.description.slice(0, -1).trim().slice(0, 60);
+  if (!full.startsWith(head)) {
+    shardMismatch += 1;
+    if (shardMismatch <= 3) console.error(`SHARD-MISMATCH ${row.id}: the shard text does not continue its excerpt`);
+  }
+}
+if (shardMissing || shardMismatch) {
+  failures += 1;
+  console.error(`SHARDS: ${shardMissing} excerpt(s) with no full text in their shard, ${shardMismatch} whose shard text does not continue the excerpt.`);
 }
 
 if (failures > 0) {
@@ -78,6 +139,111 @@ if (failures > 0) {
 }
 
 console.log('data counts agree with counts.json');
+
+/*
+ * Job identity guard.
+ *
+ * Jobs are written twice: backend/seed/seed.js seeds them on a fresh database and
+ * backend/sync/datasets.js reconciles them on every sync. They used to key a posting differently -
+ * the seed by the row's position in the file (job-0001 ... job-0516), the sync by apply_url - so no
+ * synced row could ever match a seeded one and every reconcile inserted the whole file again: 516
+ * seeded rows plus 512 url-keyed rows made 1,028 rows for 512 postings, and the count went up by
+ * 512 on every run. Both writers call backend/lib/job-identity.js now. These checks keep it that way.
+ */
+let jobFailures = 0;
+const { jobExternalId, normaliseUrl } = require(path.join(root, 'backend', 'lib', 'job-identity.js'));
+const jobRows = rowsOf('frontend/data/jobs-live.json');
+
+// One posting, one id: no two rows in the shipped file may collapse onto the same key.
+const jobIds = jobRows.map((row) => jobExternalId(row));
+const jobIdSet = new Set(jobIds);
+if (jobIdSet.size !== jobRows.length) {
+  jobFailures += 1;
+  const seen = new Set();
+  const dupes = [];
+  for (const id of jobIds) {
+    if (seen.has(id)) dupes.push(id);
+    seen.add(id);
+  }
+  console.error(`JOBS-IDENTITY: ${jobRows.length} rows produce ${jobIdSet.size} ids, so ${dupes.length} posting(s) would be written twice (e.g. ${dupes.slice(0, 3).join(', ')})`);
+}
+
+// No two rows may be the same posting under different spellings of the same url.
+const postingKey = (row) => [
+  String((row && row.title) || '').trim().toLowerCase(),
+  String((row && row.company) || '').trim().toLowerCase(),
+  normaliseUrl(row && row.apply_url),
+].join('|');
+const postingKeys = jobRows.map(postingKey);
+if (new Set(postingKeys).size !== jobRows.length) {
+  jobFailures += 1;
+  const counts = new Map();
+  for (const key of postingKeys) counts.set(key, (counts.get(key) || 0) + 1);
+  const repeated = [...counts.entries()].filter(([, n]) => n > 1).map(([key]) => key.split('|')[0]);
+  console.error(`JOBS-DUPLICATE: ${repeated.length} posting(s) appear more than once by title, company and apply_url (e.g. ${repeated.slice(0, 3).join(', ')})`);
+}
+
+/*
+ * On a freshly seeded database the FIRST reconcile must add zero.
+ *
+ * The weaker assertion - that a second reconcile adds zero - is green on a doubled database: with a
+ * positional seed the first reconcile inserts all 512 url-keyed rows and the second inserts nothing.
+ * So this extracts the id expression each writer actually uses and compares the two sets: every id
+ * the reconciler produces must already exist after seeding, which makes the first pass insert 0.
+ */
+function idExpressionOf(source, file, anchor) {
+  // scope the search to the job writer itself: the same file keys courses and internships too
+  const start = source.indexOf(anchor);
+  const body = start === -1 ? '' : source.slice(start, source.indexOf('\nfunction ', start + anchor.length) === -1 ? source.length : source.indexOf('\nfunction ', start + anchor.length));
+  const match = body.match(/const externalId = (.+?);\r?\n/);
+  if (!match) {
+    jobFailures += 1;
+    console.error(`JOBS-ID-EXPRESSION: no "const externalId = ..." line found in ${anchor} inside ${file}`);
+    return null;
+  }
+  try {
+    return new Function('j', 'index', 'jobExternalId', `return (${match[1]});`);
+  } catch (err) {
+    jobFailures += 1;
+    console.error(`JOBS-ID-EXPRESSION: ${file} builds its id from an expression this guard cannot read (${err.message})`);
+    return null;
+  }
+}
+
+const seedIdOf = idExpressionOf(fs.readFileSync(path.join(root, 'backend', 'seed', 'seed.js'), 'utf-8'), 'backend/seed/seed.js', 'seedJobs');
+const syncIdOf = idExpressionOf(fs.readFileSync(path.join(root, 'backend', 'sync', 'datasets.js'), 'utf-8'), 'backend/sync/datasets.js', 'function buildJobRows');
+if (seedIdOf && syncIdOf) {
+  const seededIds = new Set(jobRows.map((row, index) => seedIdOf(row, index, jobExternalId)));
+  const reconciledIds = new Set(jobRows.map((row, index) => syncIdOf(row, index, jobExternalId)).filter(Boolean));
+  const firstPassInserts = [...reconciledIds].filter((id) => !seededIds.has(id)).length;
+  if (firstPassInserts !== 0) {
+    jobFailures += 1;
+    const sample = [...reconciledIds].filter((id) => !seededIds.has(id)).slice(0, 2).join(', ');
+    console.error(`JOBS-FIRST-RECONCILE: a first reconcile on a freshly seeded database would insert ${firstPassInserts} row(s) the seed already wrote (e.g. ${sample}). Seeded ids look like ${[...seededIds][0]}, reconciled ids like ${[...reconciledIds][0]}.`);
+  }
+}
+
+// A writer that stops calling the shared function is the regression itself, so check the call sites.
+const seedSource = fs.readFileSync(path.join(root, 'backend', 'seed', 'seed.js'), 'utf-8');
+const syncSource = fs.readFileSync(path.join(root, 'backend', 'sync', 'datasets.js'), 'utf-8');
+for (const [file, source] of [['backend/seed/seed.js', seedSource], ['backend/sync/datasets.js', syncSource]]) {
+  if (source.includes('jobExternalId(')) continue;
+  jobFailures += 1;
+  console.error(`JOBS-KEY-SCHEME: ${file} does not call jobExternalId, so it keys jobs its own way again`);
+}
+if (/job-\$\{|padStart\(4,/.test(seedSource)) {
+  jobFailures += 1;
+  console.error('JOBS-POSITIONAL-KEY: backend/seed/seed.js builds a job id from the row position again');
+}
+
+if (jobFailures > 0) {
+  console.error('');
+  console.error(`${jobFailures} job identity check(s) failed. A posting written under two keys lands in the`);
+  console.error('table twice, and every reconcile adds the whole file again. Fix the key before this ships.');
+  process.exit(1);
+}
+
+console.log(`ok jobs: ${jobRows.length} rows, ${jobIdSet.size} ids, a first reconcile adds 0`);
 
 /*
  * Fabricated-field guard.
