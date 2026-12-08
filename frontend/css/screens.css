@@ -2576,6 +2576,20 @@ section[id], header[id], div[id^="hyt-"] { scroll-margin-top: 84px; }
 
 /* ── Provider strip: one optical size for every mark ─────────────────────── */
 .hyt-provider-strip .hyt-provider-mark { height: 44px; align-items: center; gap: 0.55rem; }
+/* A provider name longer than the chip used to run past both edges and get cut mid-word
+   ("iversidad Carlos III de Madrid"). The chip now sizes to its name up to a limit and the
+   name ends in an ellipsis when it still does not fit, so nothing is ever clipped. */
+.hyt-provider-strip .hyt-provider-mark {
+  width: auto;
+  flex: 0 0 auto;
+  min-width: 104px;
+  max-width: 208px;
+}
+.hyt-provider-strip .hyt-provider-wordmark {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .hyt-provider-strip .hyt-provider-mark img {
   height: 24px !important; max-height: 24px !important; width: auto !important;
   max-width: 96px !important; object-fit: contain !important; display: block;
