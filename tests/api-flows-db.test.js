@@ -860,7 +860,7 @@ test('connectors: one row per provider, the coverage split, and every board on a
   // providers read through a platform catalogue and from their own site. It is asserted here as a
   // filter over that fact, not as a type the table holds.
   const both = await api('/admin/connectors?type=both&limit=50', { headers: { Authorization: `Bearer ${admin.token}` } });
-  assert.equal(both.body.total, 33, 'the both filter answers the providers read both through a platform and from their own site');
+  assert.equal(both.body.total, verdict.both, `the both filter answers ${both.body.total} providers, the coverage record reads ${verdict.both} both ways`);
   assert.equal(both.body.connectors.every((row) => row.connectorType === 'platform-partner'), true, 'a both-filtered row is stored as platform-partner, not as a both type');
   const boardsOnly = await api('/admin/connectors?boards=1&limit=100', { headers: { Authorization: `Bearer ${admin.token}` } });
   assert.equal(boardsOnly.body.total, 56, 'the boards filter answers every board');
