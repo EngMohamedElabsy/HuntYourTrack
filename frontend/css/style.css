@@ -2760,4 +2760,20 @@ body::before {
     --glass-tint:        color-mix(in srgb, #131b2e 92%, transparent);
     --glass-tint-strong: color-mix(in srgb, #131b2e 96%, transparent);
   }
+
+}
+
+/* Avatar shape and shadow depth. Both write an existing surface rather than adding a component. */
+html[data-avatar="squircle"] .hyt-ws-avatar-img,
+html[data-avatar="squircle"] .hyt-avatar {
+    border-radius: 30% !important;
+}
+html[data-shadow="flat"] {
+    --shadow-xl: none;
+    --shadow-lg: none;
+}
+html[data-shadow="flat"] .toast,
+html[data-shadow="flat"] .modal,
+html[data-shadow="flat"] .hyt-panel-card {
+    box-shadow: none !important;
 }
