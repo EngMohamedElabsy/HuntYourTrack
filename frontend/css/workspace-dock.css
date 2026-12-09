@@ -2359,6 +2359,83 @@ html.hyt-reveal-sweep::view-transition-new(root) {
     outline-offset: 2px;
   }
 
+  /* ---- the mode arrow, and the collapsed mode ----
+     One control in both modes. At rest in rail mode it sits in the foot slot of the column,
+     which is otherwise empty, so the way out of the menu is on screen without opening it.
+     Collapsed, the column and its icons leave and the same arrow sits beside the account
+     circle: the circle is never the only way back. The panel is the same panel, so the
+     open and close animation, the blur, the magnify and the labels behave identically. */
+  .hyt-rail-mode {
+    position: absolute;
+    inset-block-end: 7px;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    inline-size: 26px;
+    block-size: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--glass-border, rgba(255, 255, 255, .6));
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    color: var(--color-primary);
+    cursor: pointer;
+    z-index: 3;
+    transition: background .14s ease, color .14s ease;
+  }
+  .hyt-rail-mode:hover { background: color-mix(in srgb, var(--color-primary) 24%, transparent); }
+  .hyt-rail-mode:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  .hyt-rail-mode svg { transition: transform var(--rail-dur-in) var(--rail-ease); }
+  .hyt-rail-mode.is-circle svg { transform: rotate(180deg); }
+
+  html[data-dock-mode="circle"] {
+    /* the circle plus the arrow: the closed panel's clip and the column share this width, so
+       the collapsed card is one small pill rather than a strip with empty space in it */
+    --rail-w: 90px;
+  }
+  /* the column and its icons leave, so the dock's own box shrinks to the circle's head slot.
+     That box has to stop clipping: the circle and the arrow are absolutely positioned children
+     of it, and overflow:hidden on a box the icons used to give their height clipped both of them
+     away, so the collapsed state painted no circle and no arrow and had no way back by pointer. */
+  html[data-dock-mode="circle"] .hyt-side-dock.hyt-rail {
+    block-size: var(--rail-head);
+    overflow: visible !important;
+    /* the head mask exists so the icon column cannot scroll up over the account shape. There is
+       no column here, and the mask also swallowed the circle and the arrow, which sit in the
+       head slot: they stayed clickable but painted nothing. */
+    -webkit-mask-image: none;
+    mask-image: none;
+    background: none;
+    box-shadow: none;
+    border-color: transparent;
+  }
+  html[data-dock-mode="circle"] .hyt-side-dock.hyt-rail .hyt-dock-btn,
+  html[data-dock-mode="circle"] .hyt-side-dock.hyt-rail .hyt-rail-spacer { display: none; }
+  /* the circle stays the circle in every state: it is the collapsed state's whole surface, and
+     the panel head's avatar lands on the same pixels when the menu is out, so nothing moves */
+  html[data-dock-mode="circle"] .hyt-rail-handle { opacity: 1; pointer-events: auto; }
+  /* closed, the panel must not paint its fold sliver: in rail mode the column covers it, and
+     with no column here it read as a 90px white strip standing on the page */
+  html[data-dock-mode="circle"] .hyt-rail-panel[data-state="closed"] { opacity: 0; }
+  html[data-dock-mode="circle"] .hyt-rail-mode {
+    inset-block-start: 34px;
+    inset-block-end: auto;
+    /* beside the circle and inside the 88px the page already leaves free, so the arrow never
+       sits on the first letter of a heading. A size down, so it clears both at once */
+    inset-inline-start: 52px;
+    inline-size: 22px;
+    block-size: 22px;
+    transform: none;
+  }
+  /* the arrow keeps that spot when the menu is out, so the name starts past it rather than
+     under it: avatar, arrow, then the name, the same order as the collapsed state reads */
+  html[data-dock-mode="circle"] .hyt-rail-head .hyt-rail-id { margin-inline-start: 20px; }
+  /* pinned, the collapsed dock reserves only its own width, so the page gets the rest back */
+  html[data-dock-mode="circle"] body[data-rail="pinned"] .hyt-workspace-main {
+    padding-inline-start: calc(var(--rail-inset) + var(--rail-w) + 12px);
+  }
+
   .hyt-rail-rows {
     display: flex;
     flex-direction: column;

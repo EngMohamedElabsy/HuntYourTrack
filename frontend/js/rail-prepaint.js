@@ -24,6 +24,13 @@
            rail_show_label is accepted as an alias for anything written against the newer name,
            but only when the older key is unset. Read here, in <head>, so a label never paints
            once and then disappears. */
+        /* the dock's second mode: 'rail' (the column and its menu) or 'circle' (the account
+           circle with the mode arrow beside it). Read here so the collapsed dock never paints
+           once at full width and then jumps. */
+        var mode = window.localStorage.getItem('hyt_dock_mode');
+        if (mode !== 'rail' && mode !== 'circle') mode = 'rail';
+        document.documentElement.setAttribute('data-dock-mode', mode);
+
         var labels = window.localStorage.getItem('hyt_dock_labels');
         if (labels === null) labels = window.localStorage.getItem('rail_show_label');
         document.documentElement.setAttribute('data-rail-labels',
