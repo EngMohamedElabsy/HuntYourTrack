@@ -24,6 +24,15 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'frontend', 'data', 'provider-connectors.json');
+/*
+ * The coverage document ships twice: the site's copy and the harvest's. It states two totals about
+ * itself that depend on which providers exist, so they are rewritten here from the inventory in the
+ * same run, in both copies, and the rest of each document is left byte for byte as it was written.
+ */
+const COVERAGE_COPIES = [
+    path.join(ROOT, 'frontend', 'data', 'provider-coverage.json'),
+    path.join(ROOT, 'database', 'registry', 'provider-coverage.json'),
+];
 
 const UNKNOWN = 'unknown';
 
@@ -56,6 +65,36 @@ function coverageMap() {
 
 function key(value) {
     return String(value || '').trim().toLowerCase();
+}
+
+/**
+ * The coverage verdict, mapped onto the inventory's vocabulary - the same mapping
+ * backend/seed/connectors.js applies (connectorTypeOf), because these two totals have to equal the
+ * seed's own summary (summary.viaPlatformPartner / summary.withOwnCoursePages).
+ */
+function coverageVerdict(entry) {
+    const source = String((entry || {}).source || '').trim();
+    if (source === 'platform-partner') return 'platform-partner';
+    if (source === 'provider-site') return 'site-crawl';
+    if (source === 'both') return 'both';
+    return null;
+}
+
+/**
+ * How many of the providers in this directory are reached through a platform partner, and how many
+ * have their own course pages. Counted over the directory as it stands, not over the coverage map:
+ * the map still carries the names the identity merge absorbed, and counting those is how the
+ * document came to say 246 and 904 while the seeded table held 236 and 892.
+ */
+function coverageTotals(rows, coverage) {
+    let platformPartner = 0;
+    let ownCoursePages = 0;
+    for (const row of rows) {
+        const verdict = coverageVerdict(coverage[row.provider_slug]);
+        if (verdict === 'platform-partner' || verdict === 'both') platformPartner += 1;
+        if (verdict === 'site-crawl' || verdict === 'both') ownCoursePages += 1;
+    }
+    return { via_platform_partner: platformPartner, own_course_pages: ownCoursePages };
 }
 
 function build() {
@@ -300,11 +339,42 @@ function write(doc) {
     return OUT;
 }
 
+/**
+ * Rewrites the two totals in every copy of the coverage document. Only the value after the key is
+ * touched: the files are not re-serialised, so a copy indented by one space and a copy indented by
+ * two both keep their own formatting and the rest of their bytes.
+ */
+function writeCoverageTotals(totals) {
+    const changed = [];
+    for (const file of COVERAGE_COPIES) {
+        let raw;
+        try {
+            raw = fs.readFileSync(file, 'utf-8');
+        } catch (err) {
+            continue;
+        }
+        let next = raw;
+        for (const [name, value] of Object.entries(totals)) {
+            const pattern = new RegExp(`(\\n[ \\t]*"${name}":\\s*)-?\\d+`);
+            next = next.replace(pattern, `$1${value}`);
+        }
+        if (next !== raw) {
+            fs.writeFileSync(file, next, 'utf-8');
+            changed.push(path.relative(ROOT, file));
+        }
+    }
+    return changed;
+}
+
 if (require.main === module) {
     const doc = build();
     const file = write(doc);
     console.log(`${doc.rows.length} provider row(s) written to ${path.relative(ROOT, file)} and the CSV beside it`);
     console.log(Object.entries(doc.tally).map(([k, v]) => `${k}: ${v}`).join(', '));
+    const totals = coverageTotals(doc.rows, coverageMap());
+    const changed = writeCoverageTotals(totals);
+    console.log(`coverage totals: via_platform_partner ${totals.via_platform_partner}, own_course_pages ${totals.own_course_pages}`);
+    console.log(changed.length ? `rewrote ${changed.join(' and ')}` : 'the coverage totals were already what the inventory says');
 }
 
-module.exports = { build, write, OUT };
+module.exports = { build, write, coverageTotals, writeCoverageTotals, OUT };
