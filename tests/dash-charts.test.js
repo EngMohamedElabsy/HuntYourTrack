@@ -45,3 +45,16 @@ test('trend needs two real points and points the way the last step went', () => 
   assert.match(C.trend([{ label: 'a', value: 9 }, { label: 'b', value: 3 }]), /Last step down/);
   assert.match(C.lollipop([{ label: 'x', value: 4 }]), /hyt-lolli/);
 });
+
+test('vocabulary recipes refuse to draw without real data', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'frontend/js/dash-charts.js'), 'utf8');
+  const win = {}; new Function('window', 'document', src)(win, {});
+  const C = win.HYT_CHARTS;
+  assert.match(C.bullet({ value: 3 }), /no real target/);
+  assert.match(C.dumbbell([{ label: 'a', before: 1 }]), /two real readings/);
+  assert.match(C.stackedArea([{ label: 'a', points: [1] }]), /at least two/);
+  assert.match(C.spark([{ value: 1 }, { value: 2 }]), /three real points/);
+  assert.match(C.heatgrid([{ label: '2026', values: [1] }], ['J']), /two real years/);
+  assert.match(C.waterfall([{ label: 'a', value: 5 }]), /two real parts/);
+  assert.match(C.waterfall([{ label: 'a', value: 5 }, { label: 'b', value: 5 }]), /Total/);
+});
