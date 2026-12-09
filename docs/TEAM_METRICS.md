@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 13:55:09 UTC`
+**Generated At:** `2026-12-09 14:04:34 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **20** | 🔵 **0** | ⚪ **10** | **67%** |
+| **30** | 🟢 **19** | 🔵 **0** | ⚪ **11** | **63%** |
 
 ```
-Sprint Completion Velocity: [█████████████░░░░░░░] 67%
+Sprint Completion Velocity: [████████████░░░░░░░░] 63%
 ```
 
 ---
@@ -23,8 +23,8 @@ Sprint Completion Velocity: [█████████████░░░░
 
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
-- **Assigned Stories:** **20** Issues
-- **Completion Status:** 🟢 **19 Done** (95%) · 🔵 **0 In Progress** · ⚪ **1 Todo**
+- **Assigned Stories:** **19** Issues
+- **Completion Status:** 🟢 **18 Done** (95%) · 🔵 **0 In Progress** · ⚪ **1 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
@@ -48,7 +48,6 @@ Sprint Completion Velocity: [█████████████░░░░
 | **#663** | Card marks: redraw the marks from a real source, and stop drawing twelve favicons that only blur | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#659** | US276: the signed-in topbar gives up its labels before the account buttons leave the screen | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#657** | US275: the phone bar carries Providers and fits Interns | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#655** | US274: the drag turns the card where it starts and still scrolls the row everywhere else | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
