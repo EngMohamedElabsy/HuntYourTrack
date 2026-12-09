@@ -31,14 +31,18 @@ const OUT_DIR = env.dataDir;
 const SHARDS_DIR = path.join(OUT_DIR, 'descriptions');
 
 /**
- * One document, two destinations. The registry keeps a copy of the provider directory for the
- * harvest, and a copy written by hand is a copy that disagrees: the registry held 5,300 rows while
- * the shipped directory held 5,304, and scripts/sync-registry-data.js copied the older one forward.
- * The export now writes both, so there is one writer and the comparison covers both.
+ * Nothing. Every document this export writes is now output only.
+ *
+ * providers.json used to be written to both paths from one built text, because the registry copy
+ * was a hand-kept duplicate. It is the other way round now: database/registry/providers.json is
+ * the input the seed reads, and frontend/data/providers.json is this export's projection of the
+ * database seeded from it. Writing the input here would put the two ends of the round trip in one
+ * file again, which is the shape that made data:check unable to fail.
+ *
+ * The map stays because the machinery is what a future two-destination file would use, and because
+ * backend/lib/export-mirrors.js checks that this list and its own EXPORT_WRITTEN agree.
  */
-const MIRRORS = {
-  'providers.json': [path.join(ROOT, 'database', 'registry', 'providers.json')],
-};
+const MIRRORS = {};
 
 /**
  * Each file keeps the shape it already ships in, because the export's job is to
@@ -247,6 +251,40 @@ function explain(expected, actual) {
     const keys = new Set([...Object.keys(want), ...Object.keys(have)]);
     const differing = [...keys].filter((k) => JSON.stringify(want[k]) !== JSON.stringify(have[k]));
     lines.push(`keys: ${differing.slice(0, 8).join(', ')}${differing.length > 8 ? ', ...' : ''}`);
+    // A document whose rows differ says nothing useful with only the key name. Compare the rows by
+    // their own identity rather than by position, then name the counts, the rows that are on one
+    // side only and the fields the shared rows disagree on. "keys: meta, jobs" cost a second
+    // session the first time a refresh landed in one copy and not the other.
+    const identityOf = (row) => (row && typeof row === 'object'
+      ? String(row.apply_url || row.external_id || row.slug || row.id || row.title || JSON.stringify(row))
+      : String(row));
+    for (const key of differing) {
+      const mine = want[key];
+      const theirs = have[key];
+      if (!Array.isArray(mine) || !Array.isArray(theirs)) continue;
+      const line = [`${key}: database ${mine.length}, file ${theirs.length}`];
+      const mineById = new Map(mine.map((row) => [identityOf(row), row]));
+      const theirsById = new Map(theirs.map((row) => [identityOf(row), row]));
+      const onlyFile = [...theirsById.keys()].filter((id) => !mineById.has(id));
+      const onlyDatabase = [...mineById.keys()].filter((id) => !theirsById.has(id));
+      const fields = new Map();
+      let changed = 0;
+      for (const [id, row] of mineById) {
+        const other = theirsById.get(id);
+        if (!other || JSON.stringify(row) === JSON.stringify(other)) continue;
+        changed += 1;
+        for (const field of new Set([...Object.keys(row || {}), ...Object.keys(other || {})])) {
+          if (JSON.stringify((row || {})[field]) !== JSON.stringify((other || {})[field])) fields.set(field, (fields.get(field) || 0) + 1);
+        }
+      }
+      if (onlyFile.length) line.push(`${onlyFile.length} only in the file (${onlyFile.slice(0, 3).join(', ')}${onlyFile.length > 3 ? ', ...' : ''})`);
+      if (onlyDatabase.length) line.push(`${onlyDatabase.length} only in the database (${onlyDatabase.slice(0, 3).join(', ')}${onlyDatabase.length > 3 ? ', ...' : ''})`);
+      if (changed) {
+        const named = [...fields.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([field, n]) => `${field} on ${n}`);
+        line.push(`${changed} row(s) differ in content (${named.join(', ')})`);
+      }
+      lines.push(line.join('; '));
+    }
   } else {
     lines.push('the document shape itself differs');
   }
@@ -370,7 +408,7 @@ async function main() {
   if (check) console.log('frontend/data matches the database');
 }
 
-module.exports = { FLOORS, DESCRIPTIONS_FLOOR, floorFailures, MIRRORS, EXPORTED_FILES: FILES.map((file) => file.name) };
+module.exports = { FLOORS, DESCRIPTIONS_FLOOR, floorFailures, explain, MIRRORS, EXPORTED_FILES: FILES.map((file) => file.name) };
 
 if (require.main === module) {
   main().catch(async (err) => {
