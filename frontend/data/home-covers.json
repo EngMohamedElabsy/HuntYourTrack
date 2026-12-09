@@ -1,0 +1,222 @@
+{
+  "about": "Curated home-row covers. One entry per card: id, the image, the page it came from, what the photo shows, and its measured pixels and weight. A record with no entry here keeps the designed jacket, so gaps are safe.",
+  "generated": "2026-12-09",
+  "status": "draft for review; nothing wired to a page yet",
+  "course": [
+    {
+      "id": "course-sec-02",
+      "provider": "Cisco Networking Academy",
+      "title": "Introduction to Cybersecurity",
+      "track": "cybersecurity",
+      "src": "https://www.netacad.com/p/ff9e491c-49be-4734-803e-a79e6e83dab1/7dc6e66c-935b-4905-b315-61b12ecb801a/image.png",
+      "page": "https://www.netacad.com/courses/introduction-to-cybersecurity",
+      "sourceKind": "course page",
+      "shows": "a student with a phone in an office, photographed for the course",
+      "measured": "478x267, 220KB",
+      "httpStatus": 200
+    },
+    {
+      "id": "course-cole-des-technologies-nu-8e5bc3",
+      "provider": "\u00c9cole des technologies num\u00e9riques avanc\u00e9es",
+      "title": "Bachelor Developpeur Full Stack",
+      "track": "web-development",
+      "src": "assets/home-covers/cole-des-technologies-nu-8e5bc3-680.jpg",
+      "page": "https://etna.io/formation/bachelor-developpeur-full-stack/",
+      "sourceKind": "course page",
+      "shows": "students at laptops in a classroom",
+      "measured": "680x383 rendition of 1214x810 original, 49KB",
+      "httpStatus": 200,
+      "original": "https://etna.io/wp-content/uploads/2023/01/msc.jpg",
+      "rendition": "680x383 crop of the original, 49KB"
+    },
+    {
+      "id": "course-lit-tipperary-4b74d8",
+      "provider": "LIT Tipperary",
+      "title": "Technology, Engineering and Graphics (Post-Primary) - BEd (Hons)",
+      "track": "engineering",
+      "src": "https://tus.ie/app/uploads/Study/Undergrad/CourseImages/InformationTechnology&Software/Tech-Graph-Teaching.jpg",
+      "page": "https://tus.ie/courses/technology-engineering-and-graphics-post-primary/",
+      "sourceKind": "course page",
+      "shows": "three students at a workbench with electronics",
+      "measured": "1280x853, 160KB",
+      "httpStatus": 200
+    },
+    {
+      "id": "course-free-university-of-bozen-130182",
+      "provider": "Free University of Bozen-Bolzano",
+      "title": "AGR Sustainable Agriculture and Forestry in Mountain Environments",
+      "track": "agriculture",
+      "src": "assets/home-covers/free-university-of-bozen-130182-680.jpg",
+      "page": "https://www.unibz.it/en/faculties/agricultural-environmental-food-sciences/bachelor-sustainable-agriculture-forestry-mountain-environments",
+      "sourceKind": "course page",
+      "shows": "a field class outdoors with backpacks",
+      "measured": "680x383 rendition of 1200x630 original, 92KB",
+      "httpStatus": 200,
+      "original": "https://www.unibz.it/assets/Images/Faculty-Scitech/unibz-Agricultural-Sciences__FocusFillMaxWyIwLjAwIiwiMC4wMCIsMTIwMCw2MzBd.jpg",
+      "rendition": "680x383 crop of the original, 92KB"
+    },
+    {
+      "id": "course-free-university-of-bozen-714a70",
+      "provider": "Free University of Bozen-Bolzano",
+      "title": "DES Design and Art",
+      "track": "design",
+      "src": "https://www.unibz.it/assets/Images/Faculty-Design/BA-Design-ART/ART-Major-Hero-Image__FocusFillMaxWyItMC4wNCIsIi0wLjQ0IiwxMjAwLDYzMF0.jpg",
+      "page": "https://www.unibz.it/en/faculties/design-art/bachelor-art",
+      "sourceKind": "course page",
+      "shows": "a student at a projected art installation",
+      "measured": "1200x630, 126KB",
+      "httpStatus": 200
+    },
+    {
+      "id": "course-middlesex-university-353db2",
+      "provider": "Middlesex University",
+      "title": "Law and Social Sciences MPhil/PhD 2027",
+      "track": "corporate-law",
+      "src": "https://www.mdx.ac.uk/media/middlesex-university/courses-images/pg---course-masthead-images/Law-MPhil-PhD.jpg",
+      "page": "https://www.mdx.ac.uk/courses/research-degrees/law-and-social-sciences-mphilphd/2027/",
+      "sourceKind": "course page",
+      "shows": "hands taking notes at a boardroom table",
+      "measured": "1898x940, 139KB",
+      "httpStatus": 200
+    },
+    {
+      "id": "course-lecturio-3637fb",
+      "provider": "Lecturio",
+      "title": "Medical Billing and Coding Course",
+      "track": "health",
+      "src": "https://cdn.lecturio.com/assets/OG_Nurs_Medical-Billing-and-Coding.jpg",
+      "page": "https://www.lecturio.com/courses/np/billing-and-coding/",
+      "sourceKind": "course page",
+      "shows": "a presenter with the course app on screen",
+      "measured": "1200x630, 51KB",
+      "httpStatus": 200
+    },
+    {
+      "id": "course-google-grow-01",
+      "provider": "Google",
+      "title": "Digital Marketing & E-Commerce Foundations",
+      "track": "web-development",
+      "src": "https://www.gstatic.com/marketing-cms/assets/images/68/54/9931e3894f1dba154d73e136f87b/digital-marketing-e-commerce-certificate.webp=s1440-fcrop64=1,000041ddffffbe53-rw",
+      "page": "https://grow.google/certificates/digital-marketing-ecommerce/",
+      "sourceKind": "course page",
+      "shows": "the certificate programme own artwork, no people",
+      "measured": "1376x669, 53KB",
+      "httpStatus": 200
+    },
+    {
+      "id": "course-universiti-teknologi-pet-41a95e",
+      "provider": "Universiti Teknologi Petronas",
+      "title": "Bachelor of Chemical Engineering with Honours",
+      "track": "engineering",
+      "src": "assets/home-covers/universiti-teknologi-pet-41a95e-680.jpg",
+      "page": "https://www.utp.edu.my/study/undergraduate/programme/bachelor-of-chemical-engineering-with-honours/",
+      "sourceKind": "course page",
+      "shows": "a young engineer at a machine in a blue-lit plant",
+      "measured": "680x383 rendition of 1920x850 original, 35KB",
+      "httpStatus": 200,
+      "original": "https://www.utp.edu.my/wp-content/uploads/2026/09/hero-banner.png",
+      "rendition": "680x383 crop of the original, 35KB"
+    }
+  ],
+  "internship": [
+    {
+      "id": "opp-nvidia-2027",
+      "provider": "NVIDIA",
+      "src": "assets/home-covers/nvidia-2027-680.jpg",
+      "page": "https://www.nvidia.com/en-us/about-nvidia/careers/university-recruiting/",
+      "sourceKind": "careers page",
+      "shows": "seven interns walking through the HQ lobby",
+      "measured": "680x383 rendition of 1200x630 original, 65KB",
+      "httpStatus": 200,
+      "original": "https://www.nvidia.com/content/dam/en-zz/Solutions/careers/university-recruiting/corporate-hr-university-recruiting-og.jpg",
+      "rendition": "680x383 crop of the original, 65KB"
+    },
+    {
+      "id": "opp-who-2027",
+      "provider": "World Health Organization",
+      "src": "assets/home-covers/who-2027-680.jpg",
+      "page": "https://www.who.int/careers/internship-programme",
+      "sourceKind": "programme page",
+      "shows": "interns with the Director-General",
+      "measured": "680x383 rendition of 1200x750 original, 51KB",
+      "httpStatus": 200,
+      "original": "https://cdn.who.int/media/images/default-source/careers/dr-tedros-and-interns-1280x800.tmb-1200v.jpg?sfvrsn=898f40fa_12",
+      "rendition": "680x383 crop of the original, 51KB"
+    },
+    {
+      "id": "opp-vodafone-egypt-2027",
+      "provider": "Vodafone",
+      "src": "https://careers.vodafone.com/wp-content/uploads/2024/09/133-1024x540.jpg",
+      "page": "https://careers.vodafone.com/",
+      "sourceKind": "careers page",
+      "shows": "a climber on a network mast, careers photography",
+      "measured": "1024x540, 180KB",
+      "httpStatus": 200
+    },
+    {
+      "id": "opp-ibm-2027",
+      "provider": "IBM",
+      "src": "https://www.ibm.com/content/dam/worldwide-content/creative-assets/tai/ul/g/b6/b2/2-transparent-small_chandana_hiring-process-app-steps-and-tips-page_our-steps.png/_jcr_content/renditions/cq5dam.web.1280.1280.jpeg",
+      "page": "https://www.ibm.com/careers",
+      "sourceKind": "careers site",
+      "shows": "a woman at a desk, from the careers site",
+      "measured": "724x360, 20KB",
+      "httpStatus": 200
+    },
+    {
+      "id": "opp-deliveroo-2027",
+      "provider": "Deliveroo",
+      "src": "assets/home-covers/deliveroo-2027-680.jpg",
+      "page": "https://careers.deliveroo.co.uk/",
+      "sourceKind": "careers page",
+      "shows": "two people on a bench with a laptop",
+      "measured": "680x383 rendition of 1263x877 original, 37KB",
+      "httpStatus": 200,
+      "original": "https://careers.deliveroo.co.uk/app/uploads/2024/07/240529-deliveroo108461.jpg",
+      "rendition": "680x383 crop of the original, 37KB"
+    },
+    {
+      "id": "opp-goldman-2027",
+      "provider": "Goldman Sachs",
+      "src": "https://www.goldmansachs.com/images/insights/2027-outlooks/ptc-meeting-room-3x2.jpg",
+      "page": "https://www.goldmansachs.com/careers",
+      "sourceKind": "careers page",
+      "shows": "a meeting of six people at a glass-walled table",
+      "measured": "1500x1000, 226KB",
+      "httpStatus": 200
+    },
+    {
+      "id": "opp-cloudflare-2027",
+      "provider": "Cloudflare",
+      "src": "assets/home-covers/cloudflare-2027-680.jpg",
+      "page": "https://www.cloudflare.com/careers/",
+      "sourceKind": "careers page",
+      "shows": "a grid of six employees, all smiling",
+      "measured": "680x383 rendition of 2000x1499 original, 49KB",
+      "httpStatus": 200,
+      "original": "https://cf-assets.www.cloudflare.com/slt3lc6tev37/4I9hrpzknsMCWT0d5tQOyJ/3823253559ca7acc3621f96f44418898/BDES-6293_Career-Page-Employee-Collage.jpg",
+      "rendition": "680x383 crop of the original, 49KB"
+    },
+    {
+      "id": "opp-gh-databricks-6866538002",
+      "provider": "Databricks",
+      "src": "https://www.databricks.com/sites/default/files/2024-10/Header-Graphic.jpg?v=1728509495",
+      "page": "https://www.databricks.com/company/careers",
+      "sourceKind": "careers page",
+      "shows": "two people at a whiteboard with the city behind them",
+      "measured": "1424x784, 132KB",
+      "httpStatus": 200
+    },
+    {
+      "id": "opp-scaleai-4730834005",
+      "provider": "Scale AI",
+      "src": "https://scale.com/api/og/eyJ0aXRsZSI6IkNhcmVlcnMgYXQgU2NhbGUgQUkgfCBCdWlsZCB0aGUgRnV0dXJlIG9mIEFJIiwiaW1hZ2UiOiIvc3RhdGljL2ltZy9yZXNraW4vaGVhZGVycy9jYXJlZXJzLndlYnAiLCJ2IjoiMDM4OWRhOWQifQ.jpg",
+      "page": "https://scale.com/careers",
+      "sourceKind": "careers page",
+      "shows": "two people walking up a staircase, from the careers page share image",
+      "measured": "1200x630, 56KB",
+      "httpStatus": 200
+    }
+  ],
+  "rejected": []
+}
