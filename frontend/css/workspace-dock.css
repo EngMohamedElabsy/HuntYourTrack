@@ -2422,6 +2422,13 @@ html.hyt-reveal-sweep::view-transition-new(root) {
   html[data-rail-labels="off"] .hyt-rail-row:focus-visible .hyt-rail-row-label {
     opacity: 1;
   }
+  /* the row you are in keeps its name too. Off, every other row is an empty pill until you
+     point at it, and the one filled pill in the list was the one place the menu stopped saying
+     where you are: the active row's name is information, not decoration. Same rule for both
+     dock modes, because both draw the same rows. */
+  html[data-rail-labels="off"] .hyt-rail-row.is-active .hyt-rail-row-label {
+    opacity: 1;
+  }
 
   .hyt-rail-row-label {
     text-decoration: none;
