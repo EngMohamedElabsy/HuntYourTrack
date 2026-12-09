@@ -2180,6 +2180,29 @@
                 const withCourses = Object.keys(d.providerCourses).length;
                 const mapped = Object.values(d.providerCourses).reduce((n, ids) => n + (ids ? ids.length : 0), 0);
                 const logos = d.providers.filter((p) => p.logo_url).length;
+                /* Every row has a type, so every row belongs in a bucket. The note under this tile
+                   used to name three buckets and stop, so its own subtext added up to 5,277 beside a
+                   headline of 5,297: the twenty rows typed "other" were in the number and missing from
+                   the sentence. The buckets are derived from the data now, so a type nobody anticipated
+                   still gets counted and named instead of vanishing. */
+                const TYPE_BUCKETS = [
+                    { match: 'university', one: 'university', many: 'universities' },
+                    { match: 'company', one: 'company', many: 'companies' },
+                    { match: 'individual', one: 'individual', many: 'individuals' }
+                ];
+                const inBucket = (b) => Object.keys(byType)
+                    .filter((k) => String(k || '').toLowerCase().indexOf(b.match) === 0)
+                    .reduce((sum, k) => sum + byType[k], 0);
+                const restTypes = Object.keys(byType).filter((k) => !TYPE_BUCKETS.some((b) => String(k || '').toLowerCase().indexOf(b.match) === 0));
+                const typeNote = (() => {
+                    const parts = TYPE_BUCKETS
+                        .map((b) => ({ n: inBucket(b), label: inBucket(b) === 1 ? b.one : b.many }))
+                        .filter((c) => c.n > 0)
+                        .map((c) => c.n.toLocaleString() + ' ' + c.label);
+                    const restTotal = restTypes.reduce((sum, k) => sum + byType[k], 0);
+                    if (restTotal > 0) parts.push(restTotal.toLocaleString() + ' ' + (restTypes.length === 1 ? String(restTypes[0]).replace(/_/g, ' ') : 'other'));
+                    return { parts, total: parts.length ? TYPE_BUCKETS.reduce((n, b) => n + inBucket(b), 0) + restTotal : 0 };
+                })();
                 const tracks = counts && counts.trackFamilies ? counts.trackFamilies : new Set(d.catalog.map((c) => c.track).filter(Boolean)).size;
                 const ICONS = {
                     courses: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
@@ -2195,7 +2218,7 @@
                 root.innerHTML = `<div class="hyt-num-grid">
                     <div class="hyt-num-tile"><div class="hyt-num-icon is-blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><span class="hyt-num-label">Registered accounts</span><strong class="hyt-num-value" id="fig-accounts">—</strong><em>admins, students, employers</em></div>
                     ${tile('Courses in the catalogue', (counts ? counts.courses : d.catalog.length).toLocaleString(), (counts ? counts.coursesWithLocalisations.toLocaleString() + ' records with the Arabic catalogue (' + counts.localisations.toLocaleString() + ' localisations)' : d.catalog.length.toLocaleString() + ' main · ' + d.arabic.length.toLocaleString() + ' Arabic'), 'courses', 'is-blue')}
-                    ${tile('Providers', d.providers.length.toLocaleString(), (d.providers.filter((x) => String(x.type || '').toLowerCase().indexOf('university') === 0).length).toLocaleString() + ' universities · ' + (d.providers.filter((x) => String(x.type || '').toLowerCase().indexOf('company') === 0).length).toLocaleString() + ' companies · ' + (d.providers.filter((x) => String(x.type || '').toLowerCase().indexOf('individual') === 0).length).toLocaleString() + ' individuals · ' + (mapped / Math.max(1, withCourses)).toFixed(1) + ' courses each', 'providers', 'is-teal')}
+                    ${tile('Providers', d.providers.length.toLocaleString(), typeNote.parts.join(' · ') + ' · ' + (mapped / Math.max(1, withCourses)).toFixed(1) + ' courses each', 'providers', 'is-teal')}
                     ${tile('Providers with courses', (counts ? counts.providersWithCourses : withCourses).toLocaleString(), mapped.toLocaleString() + ' course links mapped', 'links', 'is-indigo')}
                     ${tile('Course track tags', String(tracks), 'distinct labels in use across the catalogue', 'tags', 'is-slate')}
                     ${tile('Internships & opportunities', d.opportunities.length.toLocaleString(), 'live in the opportunities catalogue', 'internships', 'is-amber')}
