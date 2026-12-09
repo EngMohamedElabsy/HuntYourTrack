@@ -407,6 +407,8 @@
           options: [['bottom', 'Bottom right'], ['top', 'Top right']] },
         { key: 'tables', label: 'Sticky header and stripes', caption: 'The admin tables keep their header in view and stripe their rows.',
           options: [['compact', 'Off'], ['comfortable', 'On']] },
+        { key: 'density', label: 'Density', caption: 'How much air the cards, the fields and the table rows get.',
+          options: [['compact', 'Compact'], ['comfortable', 'Comfortable'], ['spacious', 'Spacious']] },
         { key: 'avatarShape', label: 'Avatar shape', caption: 'The account avatar: a circle or a rounded square.',
           options: [['circle', 'Circle'], ['squircle', 'Squircle']] },
         { key: 'shadowDepth', label: 'Shadow depth', caption: 'How far the cards and fields sit off the page.',
@@ -422,7 +424,7 @@
         theme: 'light', accentColor: 'blue', typeface: 'sora', typeScale: 'normal',
         material: 'flat', glassTint: 'neutral', motion: 'full', highContrast: 'off', themeTransition: 'sweep',
         themeCustom: '#f8fafc', accentCustom: '#0284c7',
-        palette: 'slate', focusRing: 'default', selection: 'default',         transparency: 'on', cardLift: 'lift', shimmer: 'on', toast: 'bottom', tables: 'compact', dockLabels: 'on', avatarShape: 'circle', shadowDepth: 'deep'
+        palette: 'slate', focusRing: 'default', selection: 'default',         transparency: 'on', cardLift: 'lift', shimmer: 'on', toast: 'bottom', tables: 'compact', dockLabels: 'on', avatarShape: 'circle', density: 'comfortable', shadowDepth: 'deep'
     };
     var SPECIMENS = {
         sora: { name: 'Sora', display: "'Sora', 'Inter', 'Cairo', sans-serif", weight: 600, chips: 'Display 600 / Body 400' },
@@ -556,6 +558,7 @@
             try { localStorage.setItem('hyt_dock_labels', wantLabels ? '1' : '0'); } catch (e) {}
         }
         root.setAttribute('data-avatar', prefs.avatarShape);
+        root.setAttribute('data-density', prefs.density);
         root.setAttribute('data-shadow', prefs.shadowDepth);
         applyDockLabelPref();
         root.setAttribute('data-material', prefs.material);
