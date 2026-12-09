@@ -30,6 +30,9 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/landing.css">
     <link rel="stylesheet" href="css/screens.css">
+    <!-- The top bar's own rules. Not workspace-dock.css: that file opens with a :root block that
+         redefines the core colour tokens, and the landing page would repaint from it. -->
+    <link rel="stylesheet" href="css/topbar.css">
     <link rel="stylesheet" href="css/galaxy.css">
   <script src="js/api-config.js"></script>
     <link rel="stylesheet" href="css/motion.css">
@@ -123,6 +126,29 @@
             </div>
         </div>
     </nav>
+
+    <!-- The same top bar the workspace pages draw, from the same builder: same 18px icons, same
+         geometry, same account chip. Above 768 this is the only header on the page; below 768 it is
+         hidden and the mobile bar and drawer above stay exactly as they were. -->
+    <div id="hyt-public-topbar"></div>
+    <script src="js/shared-shell.js"></script>
+    <script>
+      (function () {
+        var host = document.getElementById('hyt-public-topbar');
+        if (!host || !window.HYT_TOPBAR) return;
+        var signedIn = false;
+        try { signedIn = !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')); } catch (e) {}
+        host.innerHTML = window.HYT_TOPBAR.render('', 'Visitor', {
+          public: true,
+          homeHref: 'index.html',
+          navPrefix: 'pages/',
+          assetPrefix: '',
+          accountHref: 'pages/auth.html',
+          accountName: signedIn ? 'Account' : 'Sign in',
+          accountInitial: signedIn ? 'A' : '?'
+        });
+      })();
+    </script>
 
     <!-- Main Content -->
     <main>
@@ -1234,6 +1260,19 @@
             };
             const role = session && session.role ? String(session.role).toLowerCase() : '';
             const config = portalConfig[role];
+
+            /* The shared bar's chip, not a second account component: the same element the
+               workspaces use, with the reader's name in it and the portal as its destination. */
+            if (window.HYT_TOPBAR && window.HYT_TOPBAR.updateAccount) {
+                const signedIn = !!(session && config);
+                const display = signedIn ? (session.name ? session.name.split(' ')[0] : (session.email ? session.email.split('@')[0] : config.badge)) : '';
+                window.HYT_TOPBAR.updateAccount({
+                    signedOut: !signedIn,
+                    name: display,
+                    initial: signedIn ? display.charAt(0).toUpperCase() : '?',
+                    href: signedIn ? config.target : 'pages/auth.html'
+                });
+            }
 
             if (session && config) {
                 const fullName = session.name || session.email || config.badge;

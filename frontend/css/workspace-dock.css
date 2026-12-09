@@ -1336,6 +1336,16 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
   margin-left: 0.4rem;
   opacity: 1;
 }
+/* Inline at rest from 1024 up. Above this width the row has the room, so the word sits beside its
+   icon permanently instead of waiting for a hover; below it the hover reveal stays, because six
+   words need about 470px and the search field keeps its full width rather than giving it up. */
+@media (min-width: 1024px) {
+  .hyt-ws-topbar-inner .hyt-ws-nav-links a > span {
+    max-width: 160px;
+    margin-left: 0.4rem;
+    opacity: 1;
+  }
+}
 /* the row may grow into the search field's room, but it may not squeeze the account cluster */
 .hyt-ws-topbar-inner .hyt-ws-nav-links a:hover,
 .hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible { color: var(--color-primary); }
