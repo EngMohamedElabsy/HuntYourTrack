@@ -58,13 +58,34 @@
     }
   }
 
+  /* A page served by our own server has the API on the same origin, so nothing should have to be
+   * switched on by hand: npm start, open /pages/auth.html, sign in. Same-origin alone is not proof
+   * though - `python3 -m http.server --directory frontend` is same-origin too and answers nothing
+   * under /api/v1 - so ask the origin once, before the page decides whether to show the "static
+   * preview" card. The request is deliberately synchronous: every surface reads this switch while
+   * the page sets itself up, a same-origin answer takes milliseconds, and a page that had to wait
+   * for a promise would render the gate first and take it back. ?api= and a stored hytApiBase still
+   * win when they are set, and file:// or github.io never make the request at all. */
+  var servedByUs = false;
+  if (!fromFile && !onPages && !override) {
+    try {
+      var probe = new window.XMLHttpRequest();
+      probe.open('GET', baseUrl + '/health', false);
+      probe.send(null);
+      servedByUs = probe.status >= 200 && probe.status < 300;
+    } catch (err) {
+      servedByUs = false;
+    }
+  }
+
   window.HYT_API_CONFIG = {
     baseUrl: baseUrl,
     timeoutMs: 6000,
     /* true: server first, the shipped JSON if the server does not answer.
        false: the shipped JSON only, the offline demo.
-       An ?api= override turns it on. */
-    useServer: !!override
+       True when the page came from a server that answers the API on its own origin, or an ?api=
+       override is set. */
+    useServer: !!override || servedByUs
   };
   window.HYT_API_BASE = window.HYT_API_CONFIG.useServer ? window.HYT_API_CONFIG.baseUrl : '';
 
