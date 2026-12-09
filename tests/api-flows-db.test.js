@@ -568,7 +568,11 @@ test('jobs: one posting on one id, and the table matches the shipped file', asyn
  */
 test('connectors: one row per provider, the coverage split, and every board on a row', async () => {
   const dataDir = path.join(__dirname, '..', 'frontend', 'data');
-  const coverage = JSON.parse(fs.readFileSync(path.join(dataDir, 'provider-coverage.json'), 'utf8')).providers || {};
+  // The record carries its own two totals, counted over the directory by the same rule the seed
+  // uses. Read them from the file rather than pinning a number here: when the provider set changes
+  // the totals move with it, and the check that still bites is the map below against those totals.
+  const coverageDoc = JSON.parse(fs.readFileSync(path.join(dataDir, 'provider-coverage.json'), 'utf8'));
+  const coverage = coverageDoc.providers || {};
   const postings = JSON.parse(fs.readFileSync(path.join(dataDir, 'jobs-live.json'), 'utf8')).jobs || [];
 
   const providers = await queryAll('SELECT id, slug, name FROM providers');
@@ -703,8 +707,8 @@ test('connectors: one row per provider, the coverage split, and every board on a
   }
   const platformPartner = verdict['platform-partner'] + verdict.both;
   const ownCoursePages = verdict['site-crawl'] + verdict.both;
-  assert.equal(platformPartner, 246, `platform-partner providers ${platformPartner}, the coverage file says 213 + 33`);
-  assert.equal(ownCoursePages, 904, `providers with their own course pages ${ownCoursePages}, the coverage file says 871 + 33`);
+  assert.equal(platformPartner, coverageDoc.via_platform_partner, `platform-partner providers ${platformPartner}, the coverage record says ${coverageDoc.via_platform_partner}`);
+  assert.equal(ownCoursePages, coverageDoc.own_course_pages, `providers with their own course pages ${ownCoursePages}, the coverage record says ${coverageDoc.own_course_pages}`);
 
   // The table and the file the admin page ships describe the same picture, row for row: the same
   // type, the same second route, the same label, with no normalising on either side. The
