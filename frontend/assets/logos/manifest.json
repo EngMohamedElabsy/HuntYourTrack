@@ -7796,6 +7796,22 @@
    "width": 79,
    "height": 96
   },
+  "scrimba": {
+   "file": "scrimba-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 512,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "scrum-alliance": {
+   "file": "scrum-alliance-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "seattle-university": {
    "file": "seattle-university.png",
    "source": "repo:pre-existing",
@@ -7825,6 +7841,14 @@
    "source": "repo:pre-existing",
    "width": 48,
    "height": 48
+  },
+  "selkirk-college": {
+   "file": "selkirk-college-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "selye-j-nos-university": {
    "file": "selye-j-nos-university.jpg",
@@ -7981,6 +8005,14 @@
    "width": 96,
    "height": 14
   },
+  "skillsoft": {
+   "file": "skillsoft-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 121,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "slovak-university-of-technology-in-bratislava": {
    "file": "slovak-university-of-technology-in-bratislava.jpg",
    "source": "repo:pre-existing",
@@ -8005,6 +8037,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 96
+  },
+  "sndt-womens-university": {
+   "file": "sndt-womens-university-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 511,
+   "height": 363,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "snyk": {
    "file": "snyk.png",
@@ -8042,6 +8082,14 @@
    "source": "repo:pre-existing",
    "width": 32,
    "height": 32
+  },
+  "sololearn": {
+   "file": "sololearn-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 88,
+   "height": 88,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "somali-national-university": {
    "file": "somali-national-university.png",
@@ -8129,6 +8177,14 @@
    "width": 96,
    "height": 96
   },
+  "sri-sathya-sai-university": {
+   "file": "sri-sathya-sai-university-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 300,
+   "height": 300,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "sri-venkateswara-university": {
    "file": "sri-venkateswara-university.png",
    "source": "repo:pre-existing",
@@ -8161,6 +8217,30 @@
    "width": 96,
    "height": 52
   },
+  "st-delschule": {
+   "file": "st-delschule.jpg",
+   "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Logo_St%C3%A4delschule.jpg/500px-Logo_St%C3%A4delschule.jpg",
+   "width": 95,
+   "height": 96,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "st-francis-xavier-university": {
+   "file": "st-francis-xavier-university-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "st-georges-university": {
+   "file": "st-georges-university-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "st-johns-university": {
    "file": "st-johns-university.png",
    "source": "repo:pre-existing",
@@ -8168,11 +8248,27 @@
    "height": 61,
    "attributionChanges": "; redrawn from the same source at 192x61 (was 96x30)"
   },
+  "st-lawrence-college": {
+   "file": "st-lawrence-college-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "st-matthews-university": {
    "file": "st-matthews-university.png",
    "source": "repo:pre-existing",
    "width": 96,
    "height": 96
+  },
+  "st-patricks-college-thurles": {
+   "file": "st-patricks-college-thurles-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 500,
+   "height": 500,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "stamford-international-university": {
    "file": "stamford-international-university.png",
@@ -8253,6 +8349,14 @@
    "width": 96,
    "height": 96
   },
+  "state-university-of-music-and-performing-arts-stuttgart": {
+   "file": "state-university-of-music-and-performing-arts-stuttgart.png",
+   "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Hochschule_f%C3%BCr_Musik_und_Darstellende_Kunst_Stuttgart_Logo.svg/500px-Hochschule_f%C3%BCr_Musik_und_Darstellende_Kunst_Stuttgart_Logo.svg.png",
+   "width": 192,
+   "height": 64,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "state-university-of-new-york": {
    "file": "state-university-of-new-york.png",
    "source": "repo:pre-existing",
@@ -8321,6 +8425,14 @@
    "height": 176,
    "attributionChanges": "; redrawn from the same source at 192x176 (was 96x88)"
   },
+  "suffolk-university": {
+   "file": "suffolk-university-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "sukhothai-thammathirat-open-university": {
    "file": "sukhothai-thammathirat-open-university.png",
    "source": "repo:pre-existing",
@@ -8364,11 +8476,27 @@
    "height": 42,
    "attributionChanges": "; redrawn from the same source at 192x42 (was 96x21)"
   },
+  "suptech-university": {
+   "file": "suptech-university-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 100,
+   "height": 100,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "suranaree-university-of-technology": {
    "file": "suranaree-university-of-technology.png",
    "source": "repo:pre-existing",
    "width": 96,
    "height": 96
+  },
+  "swedish-university-of-agricultural-sciences": {
+   "file": "swedish-university-of-agricultural-sciences-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "swiss-re": {
    "file": "swiss-re.png",
@@ -8400,6 +8528,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 19
+  },
+  "tai-solarin-university-of-education": {
+   "file": "tai-solarin-university-of-education-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "tajik-national-university": {
    "file": "tajik-national-university.png",
@@ -8474,11 +8610,27 @@
    "width": 48,
    "height": 48
   },
+  "tashkent-international-university": {
+   "file": "tashkent-international-university-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "tashkent-state-agrarian-university": {
    "file": "tashkent-state-agrarian-university.png",
    "source": "repo:pre-existing",
    "width": 32,
    "height": 32
+  },
+  "tashkent-state-university-of-law": {
+   "file": "tashkent-state-university-of-law.png",
+   "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/TSUL.png/500px-TSUL.png",
+   "width": 96,
+   "height": 95,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "tbilisi-state-university": {
    "file": "tbilisi-state-university.png",
@@ -8497,6 +8649,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 56
+  },
+  "technical-university-of-applied-sciences-wildau": {
+   "file": "technical-university-of-applied-sciences-wildau-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "technical-university-of-denmark": {
    "file": "technical-university-of-denmark.png",
@@ -8527,6 +8687,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 75
+  },
+  "technical-university-of-mombasa": {
+   "file": "technical-university-of-mombasa-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 120,
+   "height": 100,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "technical-university-of-munich": {
    "file": "technical-university-of-munich.png",
@@ -8664,6 +8832,14 @@
    "width": 48,
    "height": 48
   },
+  "the-knowledge-hub-universities": {
+   "file": "the-knowledge-hub-universities-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "the-open-university": {
    "file": "the-open-university.png",
    "source": "repo:pre-existing",
@@ -8671,11 +8847,27 @@
    "height": 130,
    "attributionChanges": "redrawn from the same source at 474x321 (was 96x65); redrawn from the same source at 192x130 (was 96x65)"
   },
+  "the-skill-valley": {
+   "file": "the-skill-valley-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 92,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "theological-university-of-northern-italy-turin-campus": {
    "file": "theological-university-of-northern-italy-turin-campus.png",
    "source": "repo:pre-existing",
    "width": 70,
    "height": 96
+  },
+  "theological-university-of-the-reformed-churches": {
+   "file": "theological-university-of-the-reformed-churches-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 256,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "thoughtworks": {
    "file": "thoughtworks.png",
@@ -8752,6 +8944,14 @@
    "width": 96,
    "height": 14
   },
+  "toulouse-iii-paul-sabatier-university": {
+   "file": "toulouse-iii-paul-sabatier-university-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 349,
+   "height": 371,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "toulouse-school-of-economics": {
    "file": "toulouse-school-of-economics.png",
    "source": "repo:pre-existing",
@@ -8789,6 +8989,22 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 96
+  },
+  "trend-micro": {
+   "file": "trend-micro-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 103,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "trier-university": {
+   "file": "trier-university-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 128,
+   "height": 128,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "trinity-college": {
    "file": "trinity-college.png",
@@ -8891,6 +9107,14 @@
    "width": 96,
    "height": 28
   },
+  "ubits": {
+   "file": "ubits-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 256,
+   "height": 256,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "ubon-ratchathani-university": {
    "file": "ubon-ratchathani-university.png",
    "source": "repo:pre-existing",
@@ -8966,6 +9190,14 @@
    "height": 48,
    "attributionChanges": "; redrawn from the same source at 192x48 (was 96x24)"
   },
+  "uni-talo": {
+   "file": "uni-talo-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 179,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "unilever": {
    "file": "unilever.png",
    "source": "repo:pre-existing",
@@ -9023,6 +9255,14 @@
    "width": 32,
    "height": 32
   },
+  "universidad-antonio-ruiz-de-montoya": {
+   "file": "universidad-antonio-ruiz-de-montoya-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "universidad-apec": {
    "file": "universidad-apec.png",
    "source": "repo:pre-existing",
@@ -9054,6 +9294,14 @@
    "height": 97,
    "attributionChanges": "; redrawn from the same source at 192x97 (was 96x48)"
   },
+  "universidad-aut-noma-metropolitana-unidad-cuajimalpa": {
+   "file": "universidad-aut-noma-metropolitana-unidad-cuajimalpa-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "universidad-aut-noma-nuevo-le-n": {
    "file": "universidad-aut-noma-nuevo-le-n.png",
    "source": "repo:pre-existing",
@@ -9066,6 +9314,14 @@
    "width": 192,
    "height": 192,
    "attributionChanges": "redrawn from the same source at 960x960 (was 96x96); redrawn from the same source at 192x192 (was 96x96)"
+  },
+  "universidad-cat-lica-de-santiago-de-guayaquil": {
+   "file": "universidad-cat-lica-de-santiago-de-guayaquil-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 128,
+   "height": 128,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "universidad-cat-lica-santo-domingo": {
    "file": "universidad-cat-lica-santo-domingo.png",
@@ -9098,6 +9354,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 81
+  },
+  "universidad-cristiana-de-honduras": {
+   "file": "universidad-cristiana-de-honduras-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "universidad-de-especialidades-esp-ritu-santo": {
    "file": "universidad-de-especialidades-esp-ritu-santo.png",
@@ -9137,11 +9401,43 @@
    "height": 94,
    "attributionChanges": "; redrawn from the same source at 192x94 (was 96x47)"
   },
+  "universidad-del-valle-de-m-xico": {
+   "file": "universidad-del-valle-de-m-xico-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 256,
+   "height": 256,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "universidad-industrial-de-santander": {
+   "file": "universidad-industrial-de-santander.png",
+   "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Universidad_Industrial_de_Santander_logo.svg/500px-Universidad_Industrial_de_Santander_logo.svg.png",
+   "width": 96,
+   "height": 47,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "universidad-internacional-men-ndez-pelayo": {
    "file": "universidad-internacional-men-ndez-pelayo.jpg",
    "source": "repo:pre-existing",
    "width": 96,
    "height": 96
+  },
+  "universidad-laica-vicente-rocafuerte": {
+   "file": "universidad-laica-vicente-rocafuerte-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 71,
+   "height": 71,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "universidad-michoacana-de-san-nicol-s-de-hidalgo": {
+   "file": "universidad-michoacana-de-san-nicol-s-de-hidalgo-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "universidad-nacional-de-itap-a": {
    "file": "universidad-nacional-de-itap-a.jpg",
@@ -9188,6 +9484,14 @@
    "height": 70,
    "attributionChanges": "; redrawn from the same source at 192x70 (was 96x35)"
   },
+  "universidade-aberta-de-portugal": {
+   "file": "universidade-aberta-de-portugal.jpg",
+   "source": "https://upload.wikimedia.org/wikipedia/commons/6/6e/IG_Logo_outline_pb.jpg",
+   "width": 96,
+   "height": 90,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "universidade-de-fortaleza": {
    "file": "universidade-de-fortaleza.png",
    "source": "repo:pre-existing",
@@ -9199,6 +9503,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 37
+  },
+  "universidade-do-sul-de-santa-catarina": {
+   "file": "universidade-do-sul-de-santa-catarina-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 300,
+   "height": 300,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "universidade-estadual-de-maring-uem": {
    "file": "universidade-estadual-de-maring-uem.jpg",
@@ -9263,12 +9575,28 @@
    "height": 62,
    "attributionChanges": "; redrawn from the same source at 192x62 (was 96x31)"
   },
+  "universidade-potiguar": {
+   "file": "universidade-potiguar-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 300,
+   "height": 300,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "universidade-tecnol-gica-federal-do-paran": {
    "file": "universidade-tecnol-gica-federal-do-paran.jpg",
    "source": "repo:pre-existing",
    "width": 192,
    "height": 71,
    "attributionChanges": "; redrawn from the same source at 192x71 (was 96x35)"
+  },
+  "universit-adventiste-cosendai": {
+   "file": "universit-adventiste-cosendai-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 88,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "universit-alassane-ouattara": {
    "file": "universit-alassane-ouattara.png",
@@ -9295,17 +9623,65 @@
    "width": 32,
    "height": 32
   },
+  "universit-de-kolwezi": {
+   "file": "universit-de-kolwezi-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 119,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "universit-de-lubumbashi": {
    "file": "universit-de-lubumbashi.jpg",
    "source": "repo:pre-existing",
    "width": 96,
    "height": 96
   },
+  "universit-de-maroua": {
+   "file": "universit-de-maroua-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "universit-de-mbuji-mayi": {
    "file": "universit-de-mbuji-mayi.png",
    "source": "repo:pre-existing",
    "width": 32,
    "height": 32
+  },
+  "universit-de-nzerekore": {
+   "file": "universit-de-nzerekore-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 512,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "universit-de-thi-s": {
+   "file": "universit-de-thi-s-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 340,
+   "height": 332,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "universit-denis-sassou-nguesso": {
+   "file": "universit-denis-sassou-nguesso-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "universit-djillali-liabes": {
+   "file": "universit-djillali-liabes-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "universit-ibn-khaldoun-tiaret": {
    "file": "universit-ibn-khaldoun-tiaret.png",
@@ -9318,6 +9694,14 @@
    "source": "repo:pre-existing",
    "width": 32,
    "height": 32
+  },
+  "universit-priv-e-de-marrakech": {
+   "file": "universit-priv-e-de-marrakech-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 142,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "universit-sainte-anne": {
    "file": "universit-sainte-anne.png",
@@ -9368,6 +9752,14 @@
    "width": 96,
    "height": 70
   },
+  "universiti-teknologi-petronas": {
+   "file": "universiti-teknologi-petronas-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 300,
+   "height": 300,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "university-adventist-center-of-s-o-paulo": {
    "file": "university-adventist-center-of-s-o-paulo.png",
    "source": "repo:pre-existing",
@@ -9392,6 +9784,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 96
+  },
+  "university-college-absalon": {
+   "file": "university-college-absalon-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "university-college-cork": {
    "file": "university-college-cork.png",
@@ -9430,6 +9830,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 57
+  },
+  "university-joseph-ki-zerbo": {
+   "file": "university-joseph-ki-zerbo-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 149,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "university-marta-abreu-of-las-villas": {
    "file": "university-marta-abreu-of-las-villas.png",

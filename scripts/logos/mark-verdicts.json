@@ -27,6 +27,12 @@
    "verified": 56,
    "wrong": 3,
    "unclear": 11
+  },
+  "5": {
+   "range": "280-349 of 420",
+   "verified": 51,
+   "wrong": 9,
+   "unclear": 10
   }
  },
  "marks": {
@@ -1185,6 +1191,295 @@
   },
   "school-for-advanced-studies-in-the-social-sciences": {
    "file": "school-for-advanced-studies-in-the-social-sciences-official.png",
+   "verdict": "verified"
+  },
+  "scrimba": {
+   "file": "scrimba-official.png",
+   "verdict": "verified"
+  },
+  "scrum-alliance": {
+   "file": "scrum-alliance-official.jpg",
+   "verdict": "verified"
+  },
+  "scrum-org": {
+   "file": "scrum-org-official.png",
+   "verdict": "wrong",
+   "what": "a PSPO-AI certification badge"
+  },
+  "selkirk-college": {
+   "file": "selkirk-college-official.png",
+   "verdict": "verified"
+  },
+  "skillsoft": {
+   "file": "skillsoft-official.png",
+   "verdict": "verified"
+  },
+  "sndt-womens-university": {
+   "file": "sndt-womens-university-official.png",
+   "verdict": "verified"
+  },
+  "sololearn": {
+   "file": "sololearn-official.png",
+   "verdict": "verified"
+  },
+  "southwest-university": {
+   "file": "southwest-university.jpg",
+   "verdict": "wrong",
+   "what": "a photograph of a building"
+  },
+  "sri-sathya-sai-university": {
+   "file": "sri-sathya-sai-university-official.png",
+   "verdict": "verified"
+  },
+  "ss-cyril-and-methodius-university-of-skopje": {
+   "file": "ss-cyril-and-methodius-university-of-skopje.png",
+   "verdict": "unclear"
+  },
+  "st-delschule": {
+   "file": "st-delschule.jpg",
+   "verdict": "verified"
+  },
+  "st-francis-xavier-university": {
+   "file": "st-francis-xavier-university-official.png",
+   "verdict": "verified"
+  },
+  "st-georges-university": {
+   "file": "st-georges-university-official.png",
+   "verdict": "verified"
+  },
+  "st-lawrence-college": {
+   "file": "st-lawrence-college-official.jpg",
+   "verdict": "verified"
+  },
+  "st-patricks-college-thurles": {
+   "file": "st-patricks-college-thurles-official.png",
+   "verdict": "verified"
+  },
+  "state-higher-education-institution-pryazovskyi-state-technic": {
+   "file": "state-higher-education-institution-pryazovskyi-state-technic.png",
+   "verdict": "unclear"
+  },
+  "state-university-of-music-and-performing-arts-stuttgart": {
+   "file": "state-university-of-music-and-performing-arts-stuttgart.png",
+   "verdict": "verified"
+  },
+  "suffolk-university": {
+   "file": "suffolk-university-official.jpg",
+   "verdict": "verified"
+  },
+  "suptech-university": {
+   "file": "suptech-university-official.png",
+   "verdict": "verified"
+  },
+  "swedish-university-of-agricultural-sciences": {
+   "file": "swedish-university-of-agricultural-sciences-official.png",
+   "verdict": "verified"
+  },
+  "tai-solarin-university-of-education": {
+   "file": "tai-solarin-university-of-education-official.png",
+   "verdict": "verified"
+  },
+  "taipei-national-university-of-the-arts": {
+   "file": "taipei-national-university-of-the-arts.png",
+   "verdict": "unclear"
+  },
+  "tashkent-international-university": {
+   "file": "tashkent-international-university-official.png",
+   "verdict": "verified"
+  },
+  "tashkent-state-institute-of-oriental-studies": {
+   "file": "tashkent-state-institute-of-oriental-studies.png",
+   "verdict": "unclear"
+  },
+  "tashkent-state-university-of-law": {
+   "file": "tashkent-state-university-of-law.png",
+   "verdict": "verified"
+  },
+  "technical-university-of-applied-sciences-wildau": {
+   "file": "technical-university-of-applied-sciences-wildau-official.jpg",
+   "verdict": "verified"
+  },
+  "technical-university-of-mombasa": {
+   "file": "technical-university-of-mombasa-official.png",
+   "verdict": "verified"
+  },
+  "technological-university-of-el-salvador": {
+   "file": "technological-university-of-el-salvador-official.png",
+   "verdict": "unclear"
+  },
+  "techsmith": {
+   "file": "techsmith-official.png",
+   "verdict": "unclear"
+  },
+  "the-arctic-fox-center": {
+   "file": "the-arctic-fox-center.jpg",
+   "verdict": "wrong",
+   "what": "a photograph of an arctic fox"
+  },
+  "the-knowledge-hub-universities": {
+   "file": "the-knowledge-hub-universities-official.png",
+   "verdict": "verified"
+  },
+  "the-skill-valley": {
+   "file": "the-skill-valley-official.png",
+   "verdict": "verified"
+  },
+  "theological-university-of-the-reformed-churches": {
+   "file": "theological-university-of-the-reformed-churches-official.png",
+   "verdict": "verified"
+  },
+  "tim-corey": {
+   "file": "tim-corey-official.png",
+   "verdict": "wrong",
+   "what": "a photograph of a person on a stage"
+  },
+  "toulouse-capitole-university": {
+   "file": "toulouse-capitole-university-official.jpg",
+   "verdict": "wrong",
+   "what": "a photograph of a hall with people"
+  },
+  "toulouse-iii-paul-sabatier-university": {
+   "file": "toulouse-iii-paul-sabatier-university-official.png",
+   "verdict": "verified"
+  },
+  "trend-micro": {
+   "file": "trend-micro-official.png",
+   "verdict": "verified"
+  },
+  "trier-university": {
+   "file": "trier-university-official.png",
+   "verdict": "verified"
+  },
+  "trnava-university-in-trnava": {
+   "file": "trnava-university-in-trnava.jpg",
+   "verdict": "unclear"
+  },
+  "ubits": {
+   "file": "ubits-official.png",
+   "verdict": "verified"
+  },
+  "ume-university": {
+   "file": "ume-university-official.png",
+   "verdict": "wrong",
+   "what": "an EC2U alliance badge"
+  },
+  "uni-talo": {
+   "file": "uni-talo-official.png",
+   "verdict": "verified"
+  },
+  "universidad-antonio-ruiz-de-montoya": {
+   "file": "universidad-antonio-ruiz-de-montoya-official.png",
+   "verdict": "verified"
+  },
+  "universidad-aut-noma-de-centro-am-rica": {
+   "file": "universidad-aut-noma-de-centro-am-rica.jpg",
+   "verdict": "wrong",
+   "what": "a photograph of a lake landscape"
+  },
+  "universidad-aut-noma-metropolitana-unidad-cuajimalpa": {
+   "file": "universidad-aut-noma-metropolitana-unidad-cuajimalpa-official.png",
+   "verdict": "verified"
+  },
+  "universidad-cat-lica-de-santiago-de-guayaquil": {
+   "file": "universidad-cat-lica-de-santiago-de-guayaquil-official.png",
+   "verdict": "verified"
+  },
+  "universidad-cristiana-de-honduras": {
+   "file": "universidad-cristiana-de-honduras-official.png",
+   "verdict": "verified"
+  },
+  "universidad-del-valle-de-m-xico": {
+   "file": "universidad-del-valle-de-m-xico-official.png",
+   "verdict": "verified"
+  },
+  "universidad-finis-terrae": {
+   "file": "universidad-finis-terrae.png",
+   "verdict": "unclear"
+  },
+  "universidad-industrial-de-santander": {
+   "file": "universidad-industrial-de-santander.png",
+   "verdict": "verified"
+  },
+  "universidad-laica-vicente-rocafuerte": {
+   "file": "universidad-laica-vicente-rocafuerte-official.png",
+   "verdict": "verified"
+  },
+  "universidad-michoacana-de-san-nicol-s-de-hidalgo": {
+   "file": "universidad-michoacana-de-san-nicol-s-de-hidalgo-official.png",
+   "verdict": "verified"
+  },
+  "universidade-aberta-de-portugal": {
+   "file": "universidade-aberta-de-portugal.jpg",
+   "verdict": "verified"
+  },
+  "universidade-do-sul-de-santa-catarina": {
+   "file": "universidade-do-sul-de-santa-catarina-official.png",
+   "verdict": "verified"
+  },
+  "universidade-potiguar": {
+   "file": "universidade-potiguar-official.png",
+   "verdict": "verified"
+  },
+  "universit-adventiste-cosendai": {
+   "file": "universit-adventiste-cosendai-official.png",
+   "verdict": "verified"
+  },
+  "universit-de-kolwezi": {
+   "file": "universit-de-kolwezi-official.png",
+   "verdict": "verified"
+  },
+  "universit-de-maroua": {
+   "file": "universit-de-maroua-official.png",
+   "verdict": "verified"
+  },
+  "universit-de-nzerekore": {
+   "file": "universit-de-nzerekore-official.png",
+   "verdict": "verified"
+  },
+  "universit-de-thi-s": {
+   "file": "universit-de-thi-s-official.png",
+   "verdict": "verified"
+  },
+  "universit-denis-sassou-nguesso": {
+   "file": "universit-denis-sassou-nguesso-official.png",
+   "verdict": "verified"
+  },
+  "universit-djillali-liabes": {
+   "file": "universit-djillali-liabes-official.png",
+   "verdict": "verified"
+  },
+  "universit-europ-enne-des-senteurs-and-saveurs": {
+   "file": "universit-europ-enne-des-senteurs-and-saveurs.jpg",
+   "verdict": "wrong",
+   "what": "a photograph of a building and street"
+  },
+  "universit-priv-e-de-marrakech": {
+   "file": "universit-priv-e-de-marrakech-official.png",
+   "verdict": "verified"
+  },
+  "universitas-jember": {
+   "file": "universitas-jember-official.png",
+   "verdict": "wrong",
+   "what": "a row of four unrelated marks"
+  },
+  "universiti-teknologi-petronas": {
+   "file": "universiti-teknologi-petronas-official.png",
+   "verdict": "verified"
+  },
+  "university-akli-mohand-oulhadj-bouira": {
+   "file": "university-akli-mohand-oulhadj-bouira.png",
+   "verdict": "unclear"
+  },
+  "university-college-absalon": {
+   "file": "university-college-absalon-official.jpg",
+   "verdict": "verified"
+  },
+  "university-for-the-arts-sciences-and-communication": {
+   "file": "university-for-the-arts-sciences-and-communication-official.png",
+   "verdict": "unclear"
+  },
+  "university-joseph-ki-zerbo": {
+   "file": "university-joseph-ki-zerbo-official.png",
    "verdict": "verified"
   }
  }
