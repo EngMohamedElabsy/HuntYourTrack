@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 13:33:11 UTC`
+**Generated At:** `2026-12-09 13:35:20 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **26** | 🔵 **0** | ⚪ **4** | **87%** |
+| **30** | 🟢 **25** | 🔵 **0** | ⚪ **5** | **83%** |
 
 ```
-Sprint Completion Velocity: [█████████████████░░░] 87%
+Sprint Completion Velocity: [████████████████░░░░] 83%
 ```
 
 ---
@@ -23,8 +23,8 @@ Sprint Completion Velocity: [█████████████████
 
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
-- **Assigned Stories:** **27** Issues
-- **Completion Status:** 🟢 **25 Done** (93%) · 🔵 **0 In Progress** · ⚪ **2 Todo**
+- **Assigned Stories:** **26** Issues
+- **Completion Status:** 🟢 **24 Done** (92%) · 🔵 **0 In Progress** · ⚪ **2 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
@@ -55,7 +55,6 @@ Sprint Completion Velocity: [█████████████████
 | **#643** | US269: the provider name stops breaking mid-word and the kind chip moves to the meta row | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#641** | US268: run-providers stops writing the frontend catalogue and the description shards | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#639** | US267: a mouse drag on a home-page card scrolls the row it sits in | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#637** | US266: a sideways swipe on a home-page card scrolls the row it sits in | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
