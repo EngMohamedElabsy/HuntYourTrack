@@ -164,8 +164,6 @@
                     <option value="newest">Mixed / Default</option>
                     <option value="az">Alphabetical A–Z</option>
                     <option value="track">Track / Department</option>
-                    <option value="start-asc">Starting soonest</option>
-                    <option value="start-desc">Starting latest</option>
                 </select>
             </div>
 
@@ -260,7 +258,7 @@
                 if (discipline !== 'all' && (c.faculty || '__none') !== discipline) return false;
                 if (subtrack !== 'all' && (c.track || '__none') !== subtrack) return false;
                 if (region !== 'all' && regionName(c.region) !== region) return false;
-                if (language !== 'all' && (c.language || '') !== language) return false;
+                if (language !== 'all' && (c.language || '__none') !== language) return false;
                 if (level !== 'all' && (c.level || '').toLowerCase() !== level.toLowerCase()) return false;
                 if (provider !== 'all' && (c.provider || '') !== provider) return false;
                 return true;
@@ -272,8 +270,6 @@
             const sortBy = document.getElementById('filter-sort')?.value || 'newest';
             if (sortBy === 'az') list = [...list].sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
             else if (sortBy === 'track') list = [...list].sort((a, b) => String(a.track || a.faculty || '').localeCompare(String(b.track || b.faculty || '')));
-            else if (sortBy === 'start-asc') list = [...list].sort((a, b) => String(a.startDate || '9999-99').localeCompare(String(b.startDate || '9999-99')));
-            else if (sortBy === 'start-desc') list = [...list].sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')));
             else {
                 // the default view opens on a different slice of the catalogue each visit instead of
                 // always the same first records; the seed is kept for the session so paging stays stable
@@ -394,6 +390,7 @@
             document.getElementById('filter-region').value = 'all';
             document.getElementById('filter-language').value = 'all';
             const pSel = document.getElementById('filter-provider'); if (pSel) pSel.value = 'all';
+            const sSel = document.getElementById('filter-sort'); if (sSel) sSel.value = 'newest';
             applyCoursesFilters(1);
         }
 
@@ -464,7 +461,9 @@
                     build('filter-subtrack', (c) => (c.track || NONE), pretty, 'All sub-tracks', 'No sub-track recorded');
                     build('filter-region', (c) => regionName(c.region), pretty, 'All regions');
                     // language is the field's own strings: English, Arabic, Chinese, Russian, Korean
-                    build('filter-language', (c) => (c.language || 'English'), (v) => v, 'All languages');
+                    // a row with no language stated is its own bucket, not English: the option's
+                    // number has to be the number picking it returns
+                    build('filter-language', (c) => (c.language || NONE), (v) => v, 'All languages', 'Not stated');
                     const params = new URLSearchParams(window.location.search);
                     if (params.get('track')) document.getElementById('filter-subtrack').value = params.get('track');
                 })();
