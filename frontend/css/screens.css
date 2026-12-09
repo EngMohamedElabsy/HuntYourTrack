@@ -1846,7 +1846,10 @@
   border: 1px solid var(--color-border); background: var(--color-card);
   color: var(--color-foreground); font-size: 0.84rem; font-weight: 700; cursor: pointer;
 }
-.hyt-page-btn.active { background: var(--color-primary); border-color: var(--color-primary); color: #ffffff; }
+/* the filled state takes its ink from the page rather than from #fff: in the dark theme
+   --color-primary is a light sky (#38BDF8), where white reads at 2.14 to 1. The page colour
+   is the one value that is dark against a light fill and light against a dark one. */
+.hyt-page-btn.active { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-background, #0B0F19); }
 .hyt-page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .hyt-page-ellipsis { padding: 0 0.25rem; color: var(--color-muted-foreground); }
 
@@ -1966,7 +1969,7 @@
 .hyt-layout-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 0 0 .7rem; }
 .hyt-layout-switch { display: inline-flex; padding: 3px; gap: 2px; border-radius: 11px; border: 1px solid var(--color-border, #E2E8F0); background: var(--color-card, #fff); }
 .hyt-layout-btn { border: 0; background: transparent; padding: .35rem .7rem; border-radius: 8px; font: inherit; font-size: .78rem; font-weight: 700; color: var(--color-muted-foreground, #64748B); cursor: pointer; }
-.hyt-layout-btn.on { background: var(--color-primary, #1F5FE0); color: #fff; }
+.hyt-layout-btn.on { background: var(--color-primary, #1F5FE0); color: var(--color-background, #0B0F19); }
 .hyt-layout-hint { font-size: .74rem; color: var(--color-muted-foreground, #64748B); }
 .hyt-chain { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .hyt-canvas { position: relative; min-height: 460px; border-radius: 12px; background-image: radial-gradient(circle, rgba(100,116,139,.22) 1px, transparent 1px); background-size: 22px 22px; }
