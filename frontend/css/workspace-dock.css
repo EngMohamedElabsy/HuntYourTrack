@@ -1462,6 +1462,15 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
 .hyt-nd-item.is-unread { background: rgba(14, 165, 233, 0.08); }
 .hyt-nd-item p { margin: 0.15rem 0; color: var(--color-muted-foreground, #64748b); font-size: 0.78rem; }
 .hyt-nd-item small { font-size: 0.7rem; color: var(--color-muted-foreground, #64748b); }
+.hyt-nd-error {
+  margin: 0.35rem 0.3rem 0;
+  padding: 0.4rem 0.55rem;
+  border-radius: 8px;
+  background: rgba(185, 28, 28, 0.10);
+  color: #B91C1C;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
 .hyt-nd-empty, .hyt-sd-empty { padding: 0.9rem 0.65rem; font-size: 0.8rem; color: var(--color-muted-foreground, #64748b); }
 /* Same reason as the panel: this button only had a rule in screens.css, so on admin the
    "Mark all as read" action rendered as a default browser button inside a styled panel. */
@@ -1543,15 +1552,6 @@ body.hyt-reduced-motion .hyt-bar-pin-in { animation: none; }
   z-index: 1300;
   pointer-events: none;
 }
-.hyt-notif-scrim {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.30);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
-  pointer-events: auto;
-}
-.hyt-notif-scrim[hidden] { display: none; }
 #hyt-notif-panel.hyt-notif-dropdown {
   position: fixed;
   width: 330px;
@@ -1562,8 +1562,8 @@ body.hyt-reduced-motion .hyt-bar-pin-in { animation: none; }
      keeps it legible over any page while the blur behind it stays visible at the edges. */
   background: rgba(255, 255, 255, 0.88);
   background: color-mix(in srgb, var(--color-background, #f8fafc) 88%, transparent);
-  backdrop-filter: blur(18px) saturate(120%);
-  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  backdrop-filter: blur(32px) saturate(120%);
+  -webkit-backdrop-filter: blur(32px) saturate(120%);
   color: var(--color-foreground, #0f172a);
   border: 1px solid var(--color-border, #e2e8f0);
   border-radius: 16px;
@@ -1573,21 +1573,29 @@ body.hyt-reduced-motion .hyt-bar-pin-in { animation: none; }
   pointer-events: auto;
 }
 #hyt-notif-panel.hyt-notif-dropdown[hidden] { display: none; }
-/* One anchoring rule. The left and right values and the max-height are measured; the top only
-   matters when the bell cannot be measured, and it carries the notch inset for a phone. */
-@media (max-width: 700px) {
+/* Where backdrop-filter is unsupported the tint has to carry legibility on its own, because there
+   is no blur behind the panel to hide the page. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   #hyt-notif-panel.hyt-notif-dropdown {
-    top: calc(64px + env(safe-area-inset-top, 0px));
-    width: auto;
+    background: rgba(255, 255, 255, 0.97);
+  }
+  [data-theme="dark"] #hyt-notif-panel.hyt-notif-dropdown,
+  [data-theme="abyss"] #hyt-notif-panel.hyt-notif-dropdown,
+  [data-theme="reef"] #hyt-notif-panel.hyt-notif-dropdown,
+  [data-theme="nebula"] #hyt-notif-panel.hyt-notif-dropdown,
+  [data-theme="ember"] #hyt-notif-panel.hyt-notif-dropdown {
+    background: rgba(11, 15, 25, 0.97);
   }
 }
-/* On a phone the bell sits near the right edge, so an absolutely positioned panel anchored
-   to it hangs off the left of the screen (measured at 390: x=-103 for a 310 wide panel).
-   Below 700 the panel spans the viewport instead. */
+/* One anchoring rule. The left and right values and the max-height are measured; the top only
+   matters when the bell cannot be measured, and it carries the notch inset for a phone. */
+/* One anchoring rule for a phone. The bell sits near the right edge, so a panel anchored to it
+   hangs off the left of the screen (measured at 390: x=-103 for a 310 wide panel); below 700 the
+   panel spans the viewport, and the top carries the notch inset for a phone that has one. */
 @media (max-width: 700px) {
-  .hyt-notif-dropdown {
+  #hyt-notif-panel.hyt-notif-dropdown {
     position: fixed;
-    top: 64px;
+    top: calc(64px + env(safe-area-inset-top, 0px));
     left: 8px;
     right: 8px;
     width: auto;
@@ -1606,3 +1614,16 @@ body.hyt-reduced-motion .hyt-bar-pin-in { animation: none; }
   /* sign out is a menu item now, not a button in the bar */
   .hyt-ws-user-cluster #hyt-ws-signout { display: none; }
 }
+
+/* The phone bar is one row. admin.html does not load screens.css, where this rule lived, so its
+   bar wrapped the search field onto a second row and stood 124px tall against 77 elsewhere. */
+@media (max-width: 768px) {
+  .hyt-ws-topbar-inner .hyt-ws-search-form { display: none; }
+}
+
+/* The bar's order is fixed: the theme switch, then whatever the user pinned, then the account.
+   The bell sits immediately against the avatar chip with nothing between them. */
+.hyt-ws-user-cluster { flex-direction: row; }
+.hyt-ws-user-cluster > #hyt-theme-btn { order: 1; }
+.hyt-ws-user-cluster > #hyt-bar-pins { order: 2; }
+.hyt-ws-user-cluster > #hyt-ws-profile-chip { order: 3; }

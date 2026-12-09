@@ -296,15 +296,21 @@
     // The current page keeps its name in the bar. The six marks are icon-only at rest and reveal
     // their name on hover or keyboard focus, so the active one is the only label that is always
     // there - the one thing that tells a person walking someone through a demo where they are.
-    // aria-current carries the same fact for a screen reader; the label span keeps the link's
-    // accessible name whether or not it is painted.
-    function markActiveNav() {
+    // It follows the workspace section, not the URL, because the workspace pages are not any of
+    // the six destinations. aria-current carries the same fact for a screen reader, and the label
+    // span keeps the link's accessible name whether or not it is painted.
+    var SECTION_NAV = {
+        roadmap: 'roadmap.html'
+    };
+    function markActiveNav(sectionId) {
         var nav = document.querySelector('.hyt-ws-nav-links');
         if (!nav) return;
-        var here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+        var section = String(sectionId || (location.hash || '').replace('#', '') || '').toLowerCase();
+        var wanted = SECTION_NAV[section] || '';
+        var here = (location.pathname.split('/').pop() || '').toLowerCase();
         nav.querySelectorAll('a').forEach(function (link) {
             var href = (link.getAttribute('href') || '').split('/').pop().split('#')[0].toLowerCase();
-            var active = href === here;
+            var active = wanted ? href === wanted : href === here;
             link.classList.toggle('is-active', active);
             if (active) link.setAttribute('aria-current', 'page');
             else link.removeAttribute('aria-current');
@@ -408,6 +414,15 @@
         initBarPins();
         if (typeof window.HYT_WORKSPACE_INIT === 'function') {
             window.HYT_WORKSPACE_INIT(config);
+        }
+        if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.select === 'function' && !window.HYT_WORKSPACE._hytNavMarked) {
+            var originalSelect = window.HYT_WORKSPACE.select;
+            window.HYT_WORKSPACE.select = function (id, opts) {
+                var out = originalSelect.call(window.HYT_WORKSPACE, id, opts);
+                try { markActiveNav(id); } catch (e) {}
+                return out;
+            };
+            window.HYT_WORKSPACE._hytNavMarked = true;
         }
         if (window.HYT_NOTIFICATIONS && typeof window.HYT_NOTIFICATIONS.refreshBadges === 'function') {
             window.HYT_NOTIFICATIONS.refreshBadges();
