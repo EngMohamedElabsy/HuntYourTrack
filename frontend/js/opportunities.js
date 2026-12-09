@@ -232,6 +232,31 @@ window.HYT_OPP_TYPE = (function () {
     return { group: group, label: label, chip: chip };
 })();
 
+/* Every image a card carries is sized in the same task that inserts the card, so the box a mark
+ * sits in is the same box before and after the file arrives and the row cannot reflow. The cards
+ * themselves come from the shared renderer, which is not this file's to change; this is the home
+ * grid taking responsibility for what it inserts.
+ *
+ * The loading attribute is deliberately not touched here. A mark in a card is classified by
+ * logo-form.js the moment it is swept, and an image that has not been fetched yet reads as "no
+ * mark", which freezes the box at its default size and drops the provider name beside it. A
+ * deferred mark has to be classified by the renderer that owns the box, not after the fact. */
+function sizeCardImages(scope) {
+    const imgs = scope.querySelectorAll('img');
+    for (const img of imgs) {
+        if (!img.getAttribute('decoding')) img.setAttribute('decoding', 'async');
+        if (img.hasAttribute('width') && img.hasAttribute('height')) continue;
+        // the mark sits in a box of its own and is drawn to fill it, so the box is the size the
+        // image reserves: read once, in the task that inserted it, and written as its own width
+        // and height so the row cannot reflow when the file lands
+        const box = img.parentElement;
+        const boxStyle = box ? window.getComputedStyle(box) : null;
+        const w = boxStyle ? Math.round(parseFloat(boxStyle.width) || 0) : 0;
+        const h = boxStyle ? Math.round(parseFloat(boxStyle.height) || 0) : 0;
+        if (w > 0 && h > 0) { img.setAttribute('width', String(w)); img.setAttribute('height', String(h)); }
+    }
+}
+
 class OpportunitiesManager {
     constructor() {
         this.storageKey = "hyt_opportunities_v6";
@@ -676,6 +701,7 @@ class OpportunitiesManager {
         }
 
         container.innerHTML = gridHtml;
+        sizeCardImages(container);
         if (window.HYT_CARDS && typeof window.HYT_CARDS.startLiveTimers === 'function') {
             window.HYT_CARDS.startLiveTimers();
         }
