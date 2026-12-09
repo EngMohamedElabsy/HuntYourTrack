@@ -22,6 +22,13 @@
         return '<svg class="hyt-ws-nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + shapes + '</svg>';
     }
 
+    // Line icons for the account menu. Same stroke weight as the workspace nav icons so the
+    // menu reads as part of the bar rather than a separate widget.
+    function menuIcon(paths) {
+        const shapes = String(paths || '').split('|').map((d) => (d.charAt(0) === '<' ? d : '<path d="' + d + '"/>')).join('');
+        return '<svg class="hyt-account-menu-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + shapes + '</svg>';
+    }
+
     function renderBrandLogo(roleLabel) {
         return `
             <div class="hyt-ws-brand-group">
@@ -79,6 +86,15 @@
                         <button type="button" id="hyt-ws-signout" class="nav-util-btn nav-icon-only-btn hyt-signout-btn" title="Sign Out" aria-label="Sign Out" onclick="window.HYT_WORKSPACE && window.HYT_WORKSPACE.signOut()">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                         </button>
+                        <!-- On a phone the bar holds the brand, the theme switch, the bell and the avatar;
+                             sign out and saved items live in this menu under the avatar, the way the
+                             account menus on GitHub, Linear and Vercel work. -->
+                        <div class="hyt-account-menu" id="hyt-account-menu" role="menu" aria-label="Account" hidden>
+                            <a class="hyt-account-menu-item" role="menuitem" href="#overview" data-hyt-section="overview">${menuIcon('M3 10.5 12 3l9 7.5|M5 9.5V21h14V9.5')}<span>My dashboard</span></a>
+                            <a class="hyt-account-menu-item hyt-account-menu-saved" role="menuitem" href="${savedHref}" ${role === 'student' ? 'data-hyt-section="saved"' : ''}>${menuIcon('M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z')}<span>Saved items</span></a>
+                            <a class="hyt-account-menu-item" role="menuitem" href="#settings" data-hyt-section="settings">${menuIcon('M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z|M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z')}<span>Settings</span></a>
+                            <button type="button" class="hyt-account-menu-item hyt-account-menu-out" role="menuitem" id="hyt-account-menu-signout">${menuIcon('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4|M16 17l5-5-5-5|M21 12H9')}<span>Log out</span></button>
+                        </div>
                     </div>
                 </div>
             </header>
@@ -87,6 +103,50 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
             </button>
         `;
+    }
+
+    function bindAccountMenu() {
+        const chip = document.getElementById('hyt-ws-profile-chip');
+        const menu = document.getElementById('hyt-account-menu');
+        const signOut = document.getElementById('hyt-account-menu-signout');
+        if (!chip || !menu) return;
+
+        function open() {
+            menu.hidden = false;
+            chip.setAttribute('aria-expanded', 'true');
+            const first = menu.querySelector('.hyt-account-menu-item');
+            if (first) first.focus();
+        }
+        function close(returnFocus) {
+            if (menu.hidden) return;
+            menu.hidden = true;
+            chip.setAttribute('aria-expanded', 'false');
+            if (returnFocus) chip.focus();
+        }
+        chip.setAttribute('aria-haspopup', 'menu');
+        chip.setAttribute('aria-expanded', 'false');
+        chip.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (menu.hidden) open(); else close(true);
+        });
+        document.addEventListener('click', function (e) {
+            if (!menu.hidden && !menu.contains(e.target) && e.target !== chip) close(false);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !menu.hidden) { e.preventDefault(); close(true); }
+        });
+        menu.querySelectorAll('[data-hyt-section]').forEach(function (item) {
+            item.addEventListener('click', function (e) {
+                e.preventDefault();
+                close(false);
+                const id = item.getAttribute('data-hyt-section');
+                if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.select === 'function') window.HYT_WORKSPACE.select(id);
+            });
+        });
+        if (signOut) signOut.addEventListener('click', function () {
+            close(false);
+            if (window.HYT_WORKSPACE) window.HYT_WORKSPACE.signOut();
+        });
     }
 
     function applyDockLabelPref() {
@@ -111,6 +171,8 @@
         while (wrapper.lastElementChild) {
             body.insertBefore(wrapper.lastElementChild, body.firstChild);
         }
+
+        bindAccountMenu();
 
         const dockToggle = document.getElementById('hyt-dock-mobile-toggle');
         const sideDock = document.getElementById('hyt-side-dock');
