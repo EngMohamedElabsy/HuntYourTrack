@@ -7380,7 +7380,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "alexandria-university.webp"
   },
   {
     "name": "Bajaj Auto",
@@ -18207,7 +18208,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "assiut-university.png"
   },
   {
     "name": "Athabasca University",
@@ -20409,7 +20411,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "tanta-university.png"
   },
   {
     "name": "Technical University of Košice",
@@ -21473,7 +21476,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "mansoura-university.png"
   },
   {
     "name": "Mbarara University of Science and Technology",
@@ -22655,7 +22659,8 @@
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/British_University_in_Egypt.png/500px-British_University_in_Egypt.png",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "british-university-in-egypt.png"
   },
   {
     "name": "Budapest University of Jewish Studies",
@@ -31019,7 +31024,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "beni-suef-university.png"
   },
   {
     "name": "Berlin School of Economics and Law",
@@ -31443,7 +31449,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "future-university-in-egypt.jpg"
   },
   {
     "name": "German-Jordanian University",
@@ -63891,7 +63898,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "kafr-el-sheikh-university.webp"
   },
   {
     "name": "Faculty of Dentistry, Alexandria University",
@@ -64483,7 +64491,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "cairo-university.jpg"
   },
   {
     "name": "Matrouh University",
@@ -64495,7 +64504,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "matrouh-university.png"
   },
   {
     "name": "Salesforce",
@@ -65109,7 +65119,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_file": "zagazig-university.png"
   },
   {
     "name": "Fayoum University",

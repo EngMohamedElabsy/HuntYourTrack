@@ -322,6 +322,14 @@
    "verified": "2026-12-09",
    "verifiedBy": "logo lane (task agent)"
   },
+  "alexandria-university": {
+   "file": "alexandria-university.webp",
+   "source": "https://alexu.edu.eg/templates/alexandriauniversity/images/logo-alex-en.webp (the header of the university's own site)",
+   "width": 700,
+   "height": 350,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "alexandru-ioan-cuza-university": {
    "file": "alexandru-ioan-cuza-university.png",
    "source": "repo:pre-existing",
@@ -739,6 +747,14 @@
    "width": 32,
    "height": 32
   },
+  "assiut-university": {
+   "file": "assiut-university.png",
+   "source": "https://www.aun.edu.eg/main/themes/gavias_colin/aun-logo.png (the university's own site header)",
+   "width": 74,
+   "height": 104,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "association-for-computing-machinery": {
    "file": "association-for-computing-machinery.png",
    "source": "repo:pre-existing",
@@ -1089,6 +1105,14 @@
    "width": 48,
    "height": 48
   },
+  "beni-suef-university": {
+   "file": "beni-suef-university.png",
+   "source": "https://www.bsu.edu.eg/img_New/logo/logo.png (the university's own site)",
+   "width": 282,
+   "height": 79,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "benito-ju-rez-autonomous-university-of-oaxaca": {
    "file": "benito-ju-rez-autonomous-university-of-oaxaca.png",
    "source": "repo:pre-existing",
@@ -1319,6 +1343,14 @@
    "width": 96,
    "height": 27
   },
+  "british-university-in-egypt": {
+   "file": "british-university-in-egypt.png",
+   "source": "https://www.bue.edu.eg/img/logo.png (the university's own site header)",
+   "width": 220,
+   "height": 77,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "brno-university-of-technology": {
    "file": "brno-university-of-technology.png",
    "source": "repo:pre-existing",
@@ -1434,6 +1466,14 @@
    "width": 151,
    "height": 192,
    "attributionChanges": "; redrawn from the same source at 151x192 (was 75x96)"
+  },
+  "cairo-university": {
+   "file": "cairo-university.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Cairo_University_new_logo.jpg (CC BY 4.0, per the file page)",
+   "width": 1384,
+   "height": 2068,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "california-institute-of-technology": {
    "file": "california-institute-of-technology.png",
@@ -3035,12 +3075,12 @@
    "height": 96
   },
   "future-university-in-egypt": {
-   "file": "future-university-in-egypt.png",
-   "source": "https://www.fue.edu.eg/images/favicon.ico",
-   "width": 16,
-   "height": 16,
-   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone",
-   "rendered": false
+   "file": "future-university-in-egypt.jpg",
+   "source": "https://www.fue.edu.eg/images/offical-logo.jpg (the university's own site, the image its own page names as the official logo)",
+   "width": 500,
+   "height": 197,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "galen-university": {
    "file": "galen-university-official.png",
@@ -4369,6 +4409,14 @@
    "width": 96,
    "height": 95
   },
+  "kafr-el-sheikh-university": {
+   "file": "kafr-el-sheikh-university.webp",
+   "source": "http://www.kfs.edu.eg/images/logo.webp (the university's own site)",
+   "width": 69,
+   "height": 78,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "kagawa-university": {
    "file": "kagawa-university-official.png",
    "source": "content verified: the row records no source for this file",
@@ -5212,6 +5260,14 @@
    "width": 96,
    "height": 96
   },
+  "mansoura-university": {
+   "file": "mansoura-university.png",
+   "source": "https://www.mans.edu.eg/images/mans_logo_.png (the university's own site header)",
+   "width": 300,
+   "height": 100,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "manuel-s-enverga-university-foundation": {
    "file": "manuel-s-enverga-university-foundation.png",
    "source": "repo:pre-existing",
@@ -5312,6 +5368,14 @@
    "width": 192,
    "height": 172,
    "attributionChanges": "; redrawn from the same source at 192x172 (was 96x86)"
+  },
+  "matrouh-university": {
+   "file": "matrouh-university.png",
+   "source": "https://mau.edu.eg/Images/logo.png (the university's own site)",
+   "width": 1238,
+   "height": 762,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "matsuyama-university": {
    "file": "matsuyama-university.png",
@@ -8437,6 +8501,14 @@
    "source": "repo:pre-existing",
    "width": 32,
    "height": 32
+  },
+  "tanta-university": {
+   "file": "tanta-university.png",
+   "source": "https://tanta.edu.eg/tantaedu/img/unv-logo.png (the university's own site)",
+   "width": 120,
+   "height": 125,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "taras-shevchenko-national-university-of-kyiv": {
    "file": "taras-shevchenko-national-university-of-kyiv.png",
@@ -12457,6 +12529,15 @@
    "height": 180,
    "verified": "2026-12-09",
    "verifiedBy": "logo lane (task agent)"
+  },
+  "zagazig-university": {
+   "file": "zagazig-university.png",
+   "source": "https://commons.wikimedia.org/wiki/File:Zagazig_univeristy_logo.png (CC BY 2.5, per the file page)",
+   "width": 192,
+   "height": 209,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)",
+   "attributionChanges": "redrawn at 192 pixels on the long edge (was 2277x2481, 4.1 MB): the same file scaled down, because a 4 MB PNG has no place in the logo folder and the card draws it at 192 at most"
   },
   "zagreb-school-of-economics-and-management": {
    "file": "zagreb-school-of-economics-and-management.jpg",
