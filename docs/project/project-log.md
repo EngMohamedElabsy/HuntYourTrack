@@ -468,3 +468,24 @@ This is written down because it went wrong three times in one night. The jobs sh
 | US253 | the three real contrast failures the corrected probe kept: the onboarding wordmark now inherits the bar's colour instead of the browser link blue, and the light muted foreground token moves from `#64748b` to `#475569` (7.58:1 on white where it was 4.76:1) with `auth.css` following the token. The lane's wordmark rule sat inside the 1200-1499 media block and fixed that band only; it is moved out and measured at 390, 1440 and 1600 | `fix/contrast-structural` | 2026-12-09 01:54 |
 | US254 | the light-theme link colour moves one step darker, `#0284C7` to `#0369A1` (5.93:1 on white where it was 4.10:1), with the hover pairing moved to `#075985` so hover still reads darker; `landing.css` sets the same token and moves in the same commit. The remaining findings are the hardcoded `#0284C7` text colours the token does not reach | `fix/sky-token` | 2026-12-09 01:54 |
 | CI repair, no US number | main had been red since #782 and nobody read it. Two causes, both in the machinery: the render gate installed the runner's graphviz 14.1.2 and JDK 11.0.33.1 against a record saying 2.43.0 and 11.0.30, so all eight images differed, and its `--out` was relative while render_into() changes directory, so the artifact step uploaded nothing; the database suite set MONGO_DB only on the suite step, so the seed wrote huntyourtrack_catalog and the suite read huntyourtrack, leaving course_details and the Arabic mirror empty. Fixed: `--out` made absolute, the runner's own renders committed with its toolchain recorded, MONGO_DB on the job, the browser suite given `if: always()` so a red gate cannot skip it, and the jobs meta test no longer compares the ingest date. Green on run #823, all six jobs | `fix/render-gate-out` | 2026-12-09 02:08 |
+
+## A green deploy is not a green pipeline
+
+For twenty consecutive merges, from #782 to #818, main was red and every report said green. The
+reason it stayed invisible is the shape of this project's delivery: the site deploys on its own
+workflow, and that workflow was working the whole time. The page was live on the current commit,
+so nothing looked wrong from the outside, and nobody opened the pipeline that was failing.
+
+What the pipeline was saying, once someone read it: the diagram render gate installed the runner's
+own graphviz and JDK against a record naming different ones, so every committed image differed; its
+`--out` was relative while the renderer changes directory, so the run that found the drift uploaded
+no images to fix it with; the database suite set the Mongo database name on the suite step only, so
+the seed wrote one database and the suite read another and two cases failed on empty collections;
+and the browser suite was skipped behind the red gates, which reads as passed. That last one had
+never executed until the night it was finally allowed to, and it was red when it did.
+
+Two of the fixes are the kind that stop a repeat rather than cure an instance: one Mongo name for
+every step in the job, and `if: always()` on the browser suite so a red gate above it can no longer
+silence it. The rule that follows: the check before a merge is the CI run on the previous merge's
+commit, and a merge is reported with its run number and conclusion. "The guard is green" means a
+local run, and a local run is not the pipeline.
