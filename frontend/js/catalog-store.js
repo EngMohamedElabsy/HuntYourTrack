@@ -2598,11 +2598,22 @@
       chip.textContent = n ? base + ' (' + n.toLocaleString() + ')' : base;
     });
   }
-  function boot() {
+  // relabel() already returns when there is no chip to label, but the fetch happened before that
+  // answer. Only the home page carries these chips, and the catalogue is 11.7 MB: a page without
+  // one has nothing to count, so it must not pay for the count.
+  var started = false;
+  function ensureCounts() {
+    if (started) return;
+    if (!document.querySelector('.hunter-quick-chip[onclick*="hookQuickChip"]')) return;
+    started = true;
     if (window.HYT_CATALOG && typeof window.HYT_CATALOG.syncCatalog === 'function') {
       window.HYT_CATALOG.syncCatalog().then(relabel).catch(function () {});
     }
-    setTimeout(relabel, 1200);
+  }
+  function boot() {
+    ensureCounts();
+    // a chip rendered after load still gets its count; a page that never renders one never fetches
+    setTimeout(function () { ensureCounts(); relabel(); }, 1200);
     setTimeout(relabel, 3000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
