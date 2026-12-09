@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 16:38:09 UTC`
+**Generated At:** `2026-12-09 16:40:38 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -29,6 +29,7 @@ Sprint Completion Velocity: [███████████░░░░░░
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#748** | The phone dock loses its height when the wide sidebar is chosen | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#746** | A settings save the server refuses leaves the form looking saved | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#744** | An approved employer posting comes back on every page of the opportunities list | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#742** | The settings form clips its own file name, cuts the faculty name, and leaves half a row empty | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -44,7 +45,6 @@ Sprint Completion Velocity: [███████████░░░░░░
 | **#720** | Eleven Egyptian university marks, each from the institution's own site or a licensed file | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#716** | Nine UX defects: wrapping names, 44px targets, two sorts the catalogue cannot answer, and a dark band that is not a second fill | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#705** | The card marks are checked against their institutions: 299 verified, 54 wrong, 67 unclear, and 8 rows that record a file nothing draws | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#691** | Data files kept a ten-minute cache across a deploy, so home could print a provider count from the previous one | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
