@@ -354,46 +354,46 @@ html[data-boot-loading] {
         transform: rotate(448.65deg) translateX(36.00px) rotate(90.00deg);
     }
     87% {
-        transform: rotate(455.18deg) translateX(36.00px) rotate(90.00deg);
+        transform: rotate(455.18deg) translateX(38.16px) rotate(100.05deg);
     }
     88% {
-        transform: rotate(461.70deg) translateX(36.00px) rotate(90.00deg);
+        transform: rotate(461.70deg) translateX(40.77px) rotate(111.88deg);
     }
     89% {
-        transform: rotate(468.23deg) translateX(36.00px) rotate(90.00deg);
+        transform: rotate(468.23deg) translateX(43.13px) rotate(122.76deg);
     }
     90% {
-        transform: rotate(474.75deg) translateX(36.00px) rotate(90.00deg);
+        transform: rotate(474.75deg) translateX(45.12px) rotate(132.69deg);
     }
     91% {
-        transform: rotate(481.27deg) translateX(36.00px) rotate(90.00deg);
+        transform: rotate(481.27deg) translateX(46.65px) rotate(141.68deg);
     }
     92% {
-        transform: rotate(487.80deg) translateX(36.00px) rotate(90.00deg);
+        transform: rotate(487.80deg) translateX(47.62px) rotate(149.72deg);
     }
     93% {
-        transform: rotate(494.32deg) translateX(36.00px) rotate(90.00deg);
+        transform: rotate(494.32deg) translateX(48.00px) rotate(156.82deg);
     }
     94% {
-        transform: rotate(500.85deg) translateX(36.00px) rotate(90.00deg);
+        transform: rotate(500.85deg) translateX(47.75px) rotate(162.97deg);
     }
     95% {
-        transform: rotate(507.38deg) translateX(36.00px) rotate(90.00deg);
+        transform: rotate(507.38deg) translateX(46.90px) rotate(168.17deg);
     }
     96% {
-        transform: rotate(513.90deg) translateX(36.00px) rotate(90.00deg);
+        transform: rotate(513.90deg) translateX(45.48px) rotate(172.43deg);
     }
     97% {
-        transform: rotate(520.42deg) translateX(36.00px) rotate(90.00deg);
+        transform: rotate(520.42deg) translateX(43.58px) rotate(175.74deg);
     }
     98% {
-        transform: rotate(526.95deg) translateX(36.00px) rotate(90.00deg);
+        transform: rotate(526.95deg) translateX(41.28px) rotate(178.11deg);
     }
     99% {
-        transform: rotate(533.48deg) translateX(36.00px) rotate(90.00deg);
+        transform: rotate(533.48deg) translateX(38.71px) rotate(179.53deg);
     }
     100% {
-        transform: rotate(540.00deg) translateX(36.00px) rotate(90.00deg);
+        transform: rotate(540.00deg) translateX(36.00px) rotate(180.00deg);
     }
 }
 
@@ -413,37 +413,37 @@ html[data-boot-loading] {
 }
 @keyframes hyt-boot-home {
     0% {
-        transform: rotate(180.00deg) translateX(36.00px) rotate(90.00deg);
+        transform: rotate(180.00deg) translateX(36.00px) rotate(180.00deg);
     }
     4% {
-        transform: rotate(180.00deg) translateX(33.28px) rotate(106.48deg);
+        transform: rotate(180.00deg) translateX(33.28px) rotate(180.00deg);
     }
     8% {
-        transform: rotate(180.00deg) translateX(30.67px) rotate(121.29deg);
+        transform: rotate(180.00deg) translateX(30.67px) rotate(180.00deg);
     }
     12% {
-        transform: rotate(180.00deg) translateX(28.17px) rotate(134.43deg);
+        transform: rotate(180.00deg) translateX(28.17px) rotate(180.00deg);
     }
     15% {
-        transform: rotate(180.00deg) translateX(25.78px) rotate(145.92deg);
+        transform: rotate(180.00deg) translateX(25.78px) rotate(180.00deg);
     }
     19% {
-        transform: rotate(180.00deg) translateX(23.49px) rotate(155.74deg);
+        transform: rotate(180.00deg) translateX(23.49px) rotate(180.00deg);
     }
     23% {
-        transform: rotate(180.00deg) translateX(21.30px) rotate(163.89deg);
+        transform: rotate(180.00deg) translateX(21.30px) rotate(180.00deg);
     }
     27% {
-        transform: rotate(180.00deg) translateX(19.22px) rotate(170.38deg);
+        transform: rotate(180.00deg) translateX(19.22px) rotate(180.00deg);
     }
     31% {
-        transform: rotate(180.00deg) translateX(17.25px) rotate(175.21deg);
+        transform: rotate(180.00deg) translateX(17.25px) rotate(180.00deg);
     }
     35% {
-        transform: rotate(180.00deg) translateX(15.39px) rotate(178.37deg);
+        transform: rotate(180.00deg) translateX(15.39px) rotate(180.00deg);
     }
     38% {
-        transform: rotate(180.00deg) translateX(13.63px) rotate(179.87deg);
+        transform: rotate(180.00deg) translateX(13.63px) rotate(180.00deg);
     }
     42% {
         transform: rotate(180.00deg) translateX(11.98px) rotate(180.00deg);
@@ -495,10 +495,27 @@ html[data-boot-loading] {
     }
 }
 
+/* The trace is the arrow itself, in the arrow's own box and the arrow's own viewBox, drawn
+   flat in the theme colour. It sits exactly where the arrow rests, so when the arrow comes
+   home the two coincide instead of showing a ghost a pixel to one side. */
 .hyt-boot-trace {
-    fill: var(--color-primary, #0284c7);
+    position: absolute;
+    left: 37.2px;
+    top: 50.2px;
+    width: 46.2px;
+    height: 20.2px;
+    pointer-events: none;
     opacity: 0;
     animation: hyt-boot-trace-in 1450ms linear forwards;
+}
+.hyt-boot-trace svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+.hyt-boot-trace path {
+    fill: var(--color-primary, #0284c7);
 }
 @keyframes hyt-boot-trace-in {
     0%, 17% {
