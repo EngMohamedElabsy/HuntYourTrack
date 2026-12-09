@@ -943,9 +943,17 @@ router.post('/admin/sync', adminOnly, asyncHandler(async (req, res) => {
   syncLive({
     pages: Number(body.pages || process.env.SYNC_PAGES || 3),
     maxNew: Number(body.maxNew || process.env.SYNC_MAX_NEW || 60),
+    /* A request never writes the shipped catalogue file: the export owns it. Lite has no
+       database, so the rows go into the lite state file and the run says exactly that. */
+    persist: 'none',
     onProgress: (patch) => syncState.update(patch),
   })
     .then((result) => {
+      if (result.rows && result.rows.length) {
+        const st = loadState();
+        st.pulledCourses = (st.pulledCourses || []).concat(result.rows);
+        saveState();
+      }
       const counts = reload().counts;
       writeLog({
         startedAt,
@@ -955,7 +963,15 @@ router.post('/admin/sync', adminOnly, asyncHandler(async (req, res) => {
         trigger: 'admin-ui',
         actorId: req.user.uuid || req.user.id,
         runId,
-        dataset: { before: result.before, after: result.after, added: result.added, scanned: result.scanned },
+        dataset: {
+          before: result.before,
+          after: counts.courses,
+          added: result.added,
+          scanned: result.scanned,
+          // where the pulled rows went: never the shipped catalogue file
+          writtenTo: 'lite state file',
+          catalogueFileWritten: false,
+        },
         errors: result.errors,
         backup: result.backup,
       });
