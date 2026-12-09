@@ -141,7 +141,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return Object.keys(seen).sort();
   }
 
-  var SITE_COUNTS = null;
   document.addEventListener('DOMContentLoaded', function () {
     els = { q: document.getElementById('hyt-prov-q'), type: document.getElementById('hyt-prov-type'), region: document.getElementById('hyt-prov-region'),
       country: document.getElementById('hyt-prov-country'), has: document.getElementById('hyt-prov-has'), list: document.getElementById('hyt-prov-list'),
@@ -160,16 +159,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     Promise.all([
       fetch(HYT_DATA_BASE + 'providers.json').then(function (r) { return r.json(); }),
       fetch(HYT_DATA_BASE + 'provider-courses.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
-      fetch(HYT_DATA_BASE + 'counts.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
       fetch(HYT_DATA_BASE + 'manual-postings.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { rows: [] }; }).catch(function () { return { rows: [] }; })
     ]).then(function (both) {
       var data = both[0];
-      SITE_COUNTS = both[2] || null;
       COURSE_COUNTS = both[1] || {};
       ALL = Array.isArray(data) ? data : (data.providers || []);
       // Providers an administrator added by hand ship beside the registry, marked on the row and
       // left out of every count: counts.json still describes what the collectors found.
-      var handAdded = ((both[3] && both[3].rows) || []).filter(function (row) { return row && row.kind === 'provider'; });
+      var handAdded = ((both[2] && both[2].rows) || []).filter(function (row) { return row && row.kind === 'provider'; });
       ALL = ALL.concat(handAdded);
       // The directory is ranked, not alphabetical: byFame puts the biggest catalogue bands
       // first and, inside a band, the providers we can draw a mark for. A visitor meets the
@@ -190,19 +187,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       Array.prototype.forEach.call(els.region.options, function (o) {
         if (o.value && regionCounts[o.value]) o.textContent = o.value + ' (' + regionCounts[o.value].toLocaleString() + ')';
       });
-      var withLogo = ALL.filter(function (p) { return p.logo_url; }).length;
-      var unreachable = ALL.filter(function (p) { return p.site_reachable === false; }).length;
-      // every sentence here is a count from the files, and a sentence that cannot be
-      // counted is not written at all
+      // every number here is counted from the rows this page lists, so the sentence and the
+      // list cannot quote different totals: counts.json counts the registry, and the providers
+      // an administrator added by hand are on the page but not in that file (it read 5,277 in
+      // the header and 5,279 in the count line beside it)
       if (els.lead) {
-        var withCourse = (function () {
-          try { return Object.keys(COURSE_COUNTS || {}).length; } catch (e) { return 0; }
-        })();
-        var noWebsite = ALL.filter(function (p) { return !p.website; }).length;
-        var parts = [
-          (SITE_COUNTS && SITE_COUNTS.providers ? SITE_COUNTS.providers : ALL.length).toLocaleString() + ' providers, ' + (SITE_COUNTS && SITE_COUNTS.providersWithCourses ? SITE_COUNTS.providersWithCourses : withCourse).toLocaleString() + ' with courses in the catalogue'
-        ];
-        els.lead.textContent = parts.join(' · ') + '.';
+        var withCourses = ALL.filter(function (p) { return courseCount(p) > 0; }).length;
+        els.lead.textContent = ALL.length.toLocaleString() + ' providers, ' +
+          withCourses.toLocaleString() + ' with courses in the catalogue.';
       }
       ['input', 'change'].forEach(function (ev) {
         [els.q, els.type, els.region, els.country, els.has].forEach(function (el) { el.addEventListener(ev, apply); });
