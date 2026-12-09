@@ -2900,3 +2900,30 @@
     .hero-people-card { margin: 0; }
     .hero-people-card img { aspect-ratio: 4 / 3; }
 }
+
+/* Value props with a screen: two across where there is room, so the screenshot
+   is legible as a screen rather than a thumbnail, and one column on a phone.
+   The cards without a screen keep the icon and stay in the same grid. */
+@media (min-width: 900px) {
+    .value-props-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.value-prop-screen {
+    margin: 0 0 1.15rem;
+}
+
+.value-prop-screen img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid var(--color-border);
+    background: var(--color-muted);
+}
+
+.value-prop-screen figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--color-muted-foreground);
+}
