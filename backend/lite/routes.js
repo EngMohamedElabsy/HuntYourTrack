@@ -1154,7 +1154,11 @@ router.get('/admin/reports', adminOnly, (req, res) => {
   res.json({ success: true, count: rows.length, openCount: st.reports.filter((r) => (r.status || 'open') === 'open').length, reports: rows });
 });
 
-const REPORT_STATUSES = ['open', 'resolved', 'removed', 'dismissed'];
+/* The four values reports.status carries in database/sql/core/001_schema.sql. This list used to
+   say open/resolved/removed/dismissed, two of which the real table does not have; the page and
+   this list agreed with each other and neither agreed with the API, which is how the split
+   survived. Kept identical to the enum so a page that speaks the schema works on both. */
+const REPORT_STATUSES = ['open', 'triaged', 'actioned', 'dismissed'];
 
 router.patch('/reports/:id', adminOnly, (req, res, next) => {
   const report = loadState().reports.find((r) => String(r.id) === String(req.params.id));
