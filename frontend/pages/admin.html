@@ -1159,22 +1159,52 @@
 
         async function handleAdminAvatarChange(input) {
             const file = input.files && input.files[0];
+            const st = document.getElementById('admin-settings-status');
             if (!file) return;
-            pendingAdminAvatar = await window.HYT_WORKSPACE.compressAvatarFile(file);
-            document.getElementById('admin-settings-avatar-preview').innerHTML = `<img src="${pendingAdminAvatar}" alt="Admin Avatar" />`;
+            try {
+                pendingAdminAvatar = await window.HYT_WORKSPACE.compressAvatarFile(file);
+                document.getElementById('admin-settings-avatar-preview').innerHTML = `<img src="${pendingAdminAvatar}" alt="Admin Avatar" />`;
+                if (st) { st.style.color = '#0284C7'; st.textContent = `${file.name} is ready: it is stored with the profile when you save.`; }
+            } catch (err) {
+                /* A file the browser cannot decode is not a photo. Say which file and why, and
+                   leave the input empty so Save cannot claim a picture that was never taken. */
+                pendingAdminAvatar = '';
+                input.value = '';
+                if (st) {
+                    st.style.color = '#dc2626';
+                    st.textContent = `${file.name} was not used: ${String((err && err.message) || err)} Choose a PNG, JPG or WebP image.`;
+                }
+            }
         }
 
         async function handleAdminSettingsSave(e) {
             e.preventDefault();
-            const name = document.getElementById('admin-settings-name').value.trim();
+            const st = document.getElementById('admin-settings-status');
+            const rawName = document.getElementById('admin-settings-name').value;
+            const name = String(rawName || '').trim();
             const bio = document.getElementById('admin-settings-bio').value.trim();
+            /* Spaces are not a name. Saving one leaves the account nameless on every page that
+               prints it, so it is refused here with the reason. */
+            if (!name) {
+                st.style.color = '#dc2626';
+                st.textContent = 'A name is required: spaces on their own would leave the account nameless. Nothing was saved.';
+                return;
+            }
             const updates = { name, bio };
             if (pendingAdminAvatar) updates.avatarUrl = pendingAdminAvatar;
-            const updated = await window.HYT_API.updateProfile(updates);
-            window.HYT_WORKSPACE.syncUserCluster(updated);
-            const st = document.getElementById('admin-settings-status');
-            st.style.color = '#0284C7';
-            st.textContent = 'Admin profile saved & synced across sessions.';
+            try {
+                const updated = await window.HYT_API.updateProfile(updates);
+                window.HYT_WORKSPACE.syncUserCluster(updated);
+                document.getElementById('admin-settings-name').value = name;
+                st.style.color = '#0284C7';
+                st.textContent = pendingAdminAvatar
+                    ? 'Admin profile saved with the new photo, and it follows you across sessions.'
+                    : 'Admin profile saved and synced across sessions.';
+                pendingAdminAvatar = '';
+            } catch (err) {
+                st.style.color = '#dc2626';
+                st.textContent = 'The profile was not saved: ' + String((err && err.message) || err);
+            }
         }
 
         window.HYT_ADMIN_REFRESH = function () { refreshAdminKpis(); };
@@ -1680,7 +1710,6 @@
             if (window.HYT_CATALOG) await window.HYT_CATALOG.syncCatalog();
             window.__hytCatalogSynced = true;
             if (window.hytOpportunities) await window.hytOpportunities.syncFromBackend();
-            await loadAdminProvidersRegistry();
 
             const me = await window.HYT_API.me().catch(() => null);
             if (me) {

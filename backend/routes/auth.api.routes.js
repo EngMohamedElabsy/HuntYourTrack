@@ -129,10 +129,14 @@ router.patch('/profile', requireAuth, asyncHandler(async (req, res) => {
     name: 'full_name', fullName: 'full_name', faculty: 'faculty', department: 'department',
     avatarUrl: 'avatar_url', bio: 'bio', country: 'country',
   };
+  // a name made of spaces is not a name: it would leave the account nameless on every page
+  if ((body.name !== undefined || body.fullName !== undefined) && !String(body.name || body.fullName).trim()) {
+    throw new ApiError(400, 'A name is required: it cannot be blank or only spaces.');
+  }
   for (const [key, column] of Object.entries(allowed)) {
     if (body[key] !== undefined) {
       fields.push(`${column} = ?`);
-      values.push(body[key]);
+      values.push(column === 'full_name' ? String(body[key]).trim() : body[key]);
     }
   }
   if (!fields.length) throw new ApiError(400, 'No editable fields supplied.');
