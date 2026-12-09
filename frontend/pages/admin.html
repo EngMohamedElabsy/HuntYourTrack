@@ -1276,16 +1276,28 @@
         function refreshAdminKpis() {
             const usersList = getAdminUsersList().filter(u => !u.deleted);
             const usersCount = usersList.length;
-            const coursesCount = window.HYT_CATALOG
+            const coursesLoaded = window.HYT_CATALOG
                 ? window.HYT_CATALOG.getAllCourses().filter(c => !(c && c.compact === true)).length
                 : 0;
-            const oppsCount = window.HYT_CATALOG ? window.HYT_CATALOG.getAllOpportunities().length : 0;
+            const oppsLoaded = window.HYT_CATALOG ? window.HYT_CATALOG.getAllOpportunities().length : 0;
+            /* These two cards print what this console has loaded, and on a served build that can be a
+               slice while the server serves the whole catalogue - the card then reads 3,000 beside a
+               10,241 tile on the same screen. api-data.js publishes what the server holds, so the card
+               shows the larger of the two and keeps the loaded count in its title. Neither figure is
+               written down here: both come from the code that measures them. */
+            const servedTotals = (window.HYT_SERVED_TOTALS && typeof window.HYT_SERVED_TOTALS === 'object') ? window.HYT_SERVED_TOTALS : {};
+            const coursesCount = Math.max(coursesLoaded, Number(servedTotals.courses) || 0);
+            const oppsCount = Math.max(oppsLoaded, Number(servedTotals.opportunities) || 0);
             const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
             const flagged = Object.values(modMap).filter(v => v === 'flagged').length;
 
             document.getElementById('kpi-total-users').textContent = usersCount;
-            document.getElementById('kpi-total-courses').textContent = coursesCount.toLocaleString();
-            document.getElementById('kpi-total-opps').textContent = oppsCount;
+            const kpiCourses = document.getElementById('kpi-total-courses');
+            kpiCourses.textContent = coursesCount.toLocaleString();
+            kpiCourses.title = 'This console has ' + coursesLoaded.toLocaleString() + ' loaded';
+            const kpiOpps = document.getElementById('kpi-total-opps');
+            kpiOpps.textContent = oppsCount.toLocaleString();
+            kpiOpps.title = 'This console has ' + oppsLoaded.toLocaleString() + ' loaded';
             document.getElementById('kpi-pending-reviews').textContent = flagged;
 
             const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
