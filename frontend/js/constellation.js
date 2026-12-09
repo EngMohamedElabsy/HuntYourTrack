@@ -12,7 +12,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var canvas = document.getElementById('hyt-constellation-canvas');
   if (!canvas || !canvas.getContext) return;
   var ctx = canvas.getContext('2d');
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* the app's Motion switch counts too, not just the OS preference (js/motion-pref.js) */
+  var reduce = window.HYT_MOTION ? window.HYT_MOTION.reduced() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
   var hubs = [], courses = [], internships = [], links = [], data = null, hover = null;
   var panX = 0, panY = 0, zoom = 1, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
