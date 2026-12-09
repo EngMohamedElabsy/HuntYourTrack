@@ -1013,7 +1013,17 @@ body.hyt-dock-labels-off .hyt-dock-btn .hyt-dock-tooltip { display: none !import
 .hyt-ws-section[data-ws-section="settings"] .panel-card { width: 100%; margin-top: 0 !important; }
 .hyt-ws-section[data-ws-section="settings"] .form-control { width: 100%; }
 @media (max-width: 1000px) {
-  .hyt-ws-section[data-ws-section="settings"] { grid-template-columns: minmax(0, 1fr); }
+  /* the base rule above carries .active, so this override has to carry it too or it loses
+     on specificity and the section stays two columns at every width */
+  .hyt-ws-section[data-ws-section="settings"].active { grid-template-columns: minmax(0, 1fr); }
+}
+/* Between the section's 1000px breakpoint and ~1300px the settings section is two columns but
+   each card is only 435-574px wide, so a two-column form inside it gives every field 185-256px.
+   A signed-in address needs 258px and was cut off inside the contact-email field at 1001, 1024
+   and 1280 (employer) and at 1001 and 1024 (student). The form stacks in the card instead; the
+   card itself does not move. */
+@media (max-width: 1300px) {
+  .hyt-ws-section[data-ws-section="settings"] .hyt-form-grid { grid-template-columns: minmax(0, 1fr); }
 }
 .hyt-ws-section[data-ws-section="settings"] .panel-card { width: 100%; }
 
