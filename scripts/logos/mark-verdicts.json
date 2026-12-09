@@ -2000,6 +2000,14 @@
    "source": "https://commons.wikimedia.org/wiki/File:Zagazig_univeristy_logo.png (CC BY 2.5, per the file page)",
    "attributionChanges": "redrawn at 192 pixels on the long edge (was 2277x2481, 4.1 MB): the same file scaled down, because a 4 MB PNG has no place in the logo folder and the card draws it at 192 at most",
    "note": "no mark at all before this. The Zagazig University emblem with the portrait and ZAGAZIG UNIVERSITY. The row carries no website, so Commons with a stated licence is the source."
+  },
+  "alexandria-university": {
+   "file": "alexandria-university.webp",
+   "verdict": "verified",
+   "width": 700,
+   "height": 350,
+   "source": "https://alexu.edu.eg/templates/alexandriauniversity/images/logo-alex-en.webp (the header of the university's own site)",
+   "note": "the university the user named by name, and it had no mark at all. The shield with the lighthouse of Alexandria beside the name in Arabic and ALEXANDRIA UNIVERSITY, from the header of its own site; the same site serves the shield alone as the footer mark. The header banner images the site also serves are photographs and were not used."
   }
  }
 }

@@ -7380,7 +7380,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "alexandria-university.webp"
   },
   {
     "name": "Bajaj Auto",
