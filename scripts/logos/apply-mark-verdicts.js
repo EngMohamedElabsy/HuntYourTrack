@@ -30,6 +30,7 @@ const PROVIDER_FILES = [
   path.join(ROOT, 'frontend/data/providers.json'),
   path.join(ROOT, 'database/registry/providers.json'),
 ];
+const PROVIDER_LOGOS = path.join(ROOT, 'frontend/data/provider-logos.json');
 
 function readJson(p) {
   return JSON.parse(fs.readFileSync(p, 'utf8'));
@@ -113,6 +114,28 @@ if (missing.length) {
   process.exit(1);
 }
 
+/*
+ * The other half of a deletion. The seed turns this file into every provider row's
+ * logo_file (backend/seed/seed.js: bySlug[slug] || byName[name]), so a key left behind
+ * after its file is deleted does three things at once: it puts the deleted mark back on the
+ * page as an address that 404s, it makes the database disagree with the shipped row that was
+ * just cleared, and it hides the deletion from anyone reading the manifest. A key that names
+ * a file the folder does not hold is therefore not a record of anything: it goes.
+ */
+const logos = readJson(PROVIDER_LOGOS);
+const gone = (file) => !fs.existsSync(path.join(LOGO_DIR, file));
+const pruned = { bySlug: 0, byName: 0, kindByFile: 0 };
+for (const map of ['bySlug', 'byName']) {
+  for (const [key, file] of Object.entries(logos[map] || {})) {
+    if (gone(file)) { delete logos[map][key]; pruned[map] += 1; }
+  }
+}
+for (const file of Object.keys(logos.kindByFile || {})) {
+  if (gone(file)) { delete logos.kindByFile[file]; pruned.kindByFile += 1; }
+}
+// the export writes this file with one-space indent and no trailing newline
+fs.writeFileSync(PROVIDER_LOGOS, JSON.stringify(logos, null, 1));
+
 const keys = Object.keys(manifest.provider_logos).sort();
 const sorted = {};
 keys.forEach((k) => { sorted[k] = manifest.provider_logos[k]; });
@@ -122,3 +145,5 @@ providers.forEach((rows, i) => writeJson(PROVIDER_FILES[i], rows, true, 2));
 
 console.log('verified ' + applied.verified + ', wrong ' + applied.wrong + ', unclear ' + applied.unclear);
 console.log('manifest entries ' + keys.length);
+console.log('provider-logos.json: dropped ' + pruned.bySlug + ' bySlug, ' + pruned.byName + ' byName, '
+  + pruned.kindByFile + ' kindByFile entries naming a file that is not on disk');
