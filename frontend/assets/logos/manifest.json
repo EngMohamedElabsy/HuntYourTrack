@@ -405,9 +405,11 @@
   },
   "amazon-web-services": {
    "file": "amazon-web-services.svg",
-   "source": "repo:pre-existing",
+   "source": "content verified: the vector this folder already held, checked against Amazon Web Services; the row named the Wikimedia Commons SVG of the same mark",
    "width": 192,
    "height": 115,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)",
    "attributionChanges": "redrawn from the same source at 960x575 (was 96x57); redrawn from the same source at 192x115 (was 96x57)"
   },
   "ambrose-alli-university": {
@@ -697,9 +699,11 @@
   },
   "arm": {
    "file": "arm.png",
-   "source": "repo:pre-existing",
+   "source": "content verified: the Arm wordmark, checked against Arm",
    "width": 960,
-   "height": 293
+   "height": 293,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "arm-holdings": {
    "file": "arm-holdings.png",
@@ -2217,10 +2221,12 @@
    "height": 32
   },
   "deeplearning-ai": {
-   "file": "deeplearning-ai.webp",
-   "source": "repo:pre-existing",
-   "width": 640,
-   "height": 144
+   "file": "deeplearning-ai-official.png",
+   "source": "content verified: the DeepLearning.AI wordmark, checked against DeepLearning.AI",
+   "width": 400,
+   "height": 90,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "degreed": {
    "file": "degreed-official.png",
@@ -2481,9 +2487,11 @@
   },
   "edureka": {
    "file": "edureka.png",
-   "source": "https://d1jnx9ba8s6j9r.cloudfront.net/imgver.1551437392/img/site/edureka_1362740598.png",
+   "source": "content verified: the Edureka wordmark, checked against Edureka",
    "width": 220,
-   "height": 219
+   "height": 219,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "edx": {
    "file": "edx.png",
@@ -3319,9 +3327,11 @@
   },
   "google-cloud": {
    "file": "google-cloud.svg",
-   "source": "repo:pre-existing",
+   "source": "content verified: the Google Cloud icon this folder already held, checked against Google Cloud; the row named the Wikimedia Commons Google Cloud logo",
    "width": 0,
-   "height": 0
+   "height": 0,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "google-cloud-icon-logo": {
    "file": "google-cloud-icon-logo.svg",
@@ -4270,9 +4280,11 @@
   },
   "it-university-of-copenhagen": {
    "file": "it-university-of-copenhagen.png",
-   "source": "repo:pre-existing",
+   "source": "content verified: the IT University of Copenhagen wordmark, checked against IT University of Copenhagen; the row named the Wikimedia Commons file of the same mark",
    "width": 192,
    "height": 21,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)",
    "attributionChanges": "; redrawn from the same source at 192x21 (was 96x10)"
   },
   "ivanovo-state-polytechnic-university": {
@@ -5230,10 +5242,12 @@
    "verifiedBy": "logo lane (task agent)"
   },
   "maharatech": {
-   "file": "maharatech.png",
-   "source": "https://maharatech.gov.eg/pluginfile.php/1/theme_edumy/headerlogo1/1793603030/logoEN.png",
-   "width": 1242,
-   "height": 297
+   "file": "maharatech-official.png",
+   "source": "https://maharatech.gov.eg/pluginfile.php/1/theme_edumy/headerlogo1/1793603030/logoEN.png (the site header: the Ministry of Communications and Information Technology lockup on the left, the MaharaTech mark on the right)",
+   "width": 512,
+   "height": 122,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "mahidol-university": {
    "file": "mahidol-university.png",
@@ -5502,9 +5516,11 @@
   },
   "meta": {
    "file": "meta.jpg",
-   "source": "repo:pre-existing",
+   "source": "content verified: the Meta infinity mark, checked against Meta; the row named the Wikimedia Commons Meta Platforms logo",
    "width": 191,
-   "height": 148
+   "height": 148,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "meta logo": {
    "file": "meta logo.jpg",
@@ -7357,10 +7373,12 @@
    "verifiedBy": "logo lane (task agent)"
   },
   "radboud-university": {
-   "file": "radboud-university.gif",
-   "source": "repo:pre-existing",
-   "width": 112,
-   "height": 144
+   "file": "radboud-university-official.jpg",
+   "source": "content verified: the Radboud University seal (\"IN DEI NOMINE FELICITER\"), checked against Radboud University",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "radford-university": {
    "file": "radford-university.png",
@@ -9083,9 +9101,11 @@
   },
   "tunis-university": {
    "file": "tunis-university.jpg",
-   "source": "https://utunis.rnu.tn/images/social-networks-integrations/og_image_default.jpg",
+   "source": "https://utunis.rnu.tn/images/social-networks-integrations/og_image_default.jpg (the site s own default share image, the same graphic as its 48x48 icon)",
    "width": 300,
-   "height": 300
+   "height": 300,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "tunku-abdul-rahman-university-of-management-and-technology": {
    "file": "tunku-abdul-rahman-university-of-management-and-technology.png",
