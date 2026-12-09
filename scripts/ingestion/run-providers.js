@@ -28,10 +28,8 @@ const { validateRecord, inventedFields } = require('./providers/lib/validate');
 const { plainText } = require('./providers/lib/text');
 
 const ROOT_DIR = path.join(__dirname, '..', '..');
-const FRONTEND_CATALOGUE = path.join(ROOT_DIR, 'frontend', 'data', 'courses-catalog.json');
 const REGISTRY_CATALOGUE = path.join(ROOT_DIR, 'database', 'registry', 'courses-catalog.json');
 const NOSQL_CATALOGUE = path.join(ROOT_DIR, 'database', 'nosql', 'courses-catalog.json');
-const SHARDS_DIR = path.join(ROOT_DIR, 'frontend', 'data', 'descriptions');
 const PROVIDERS_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'providers.json');
 const PROVIDER_COURSES_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'provider-courses.json');
 const REPORT_FILE = path.join(ROOT_DIR, 'database', 'registry', 'ingestion-run-report.json');
@@ -245,51 +243,24 @@ function shardNameOf(id) {
 }
 
 /**
- * Write the catalogue the pages read. The registry copy keeps the full description; the frontend
- * copy keeps the excerpt the card shows; every excerpt that ends in an ellipsis gets its full text
- * in the shard the details page asks for.
+ * Write the catalogue the ingestion owns: the registry copy and the document-store copy, both with
+ * the full description. It no longer writes frontend/data/courses-catalog.json or the description
+ * shards. Those are projections of the database, and `npm run data:export` is their one publisher:
+ * a second writer here put a card excerpt and 256 shards on disk that the export then had to agree
+ * with by luck. Plain text at the boundary still applies to every row, whoever produced it.
  */
-function publishCatalogue(inputRows) {
-    // Plain text at the boundary, for every row whoever produced it: a description that still holds a
-    // tag, an entity or a markdown marker never reaches a card. Providers already clean their own
-    // text; this is the guarantee that holds for the rows this run did not touch.
+function publishCatalogue(inputRows, paths = {}) {
+    const registry = paths.registry || REGISTRY_CATALOGUE;
+    const nosql = paths.nosql || NOSQL_CATALOGUE;
     const rows = inputRows.map((row) => {
         if (!row || typeof row.description !== 'string' || !row.description) return row;
         const clean = plainText(row.description);
         return clean === row.description ? row : Object.assign({}, row, { description: clean });
     });
-    const frontendRows = rows.map((row) => {
-        const excerpt = excerptOf(row.description);
-        const copy = Object.assign({}, row);
-        copy.description = excerpt;
-        return copy;
-    });
-    const shards = new Map();
-    rows.forEach((row, at) => {
-        const excerpt = frontendRows[at].description;
-        if (!excerpt.endsWith('\u2026')) return;
-        const name = shardNameOf(String(row.id));
-        if (!shards.has(name)) shards.set(name, {});
-        shards.get(name)[row.id] = String(row.description || '');
-    });
-    // the two database copies are read by scripts, not by a browser, so they stay compact; the
-    // frontend copy stays indented because it is the one a person opens when a card looks wrong
-    writeJson(REGISTRY_CATALOGUE, rows, false);
-    writeJson(NOSQL_CATALOGUE, rows, false);
-    writeJson(FRONTEND_CATALOGUE, frontendRows, true);
-
-    fs.mkdirSync(SHARDS_DIR, { recursive: true });
-    for (const file of fs.readdirSync(SHARDS_DIR)) {
-        if (!file.endsWith('.json')) continue;
-        const name = file.replace(/\.json$/, '');
-        if (shards.has(name)) continue;
-        // a shard with nothing left to hold is removed rather than left behind
-        fs.unlinkSync(path.join(SHARDS_DIR, file));
-    }
-    for (const [name, entries] of shards) {
-        writeJson(path.join(SHARDS_DIR, `${name}.json`), entries, false);
-    }
-    return { shards: shards.size, excerpted: frontendRows.filter((row) => String(row.description || '').endsWith('\u2026')).length };
+    // the two copies are read by scripts, not by a browser, so they stay compact
+    writeJson(registry, rows, false);
+    writeJson(nosql, rows, false);
+    return { rows: rows.length, publisher: 'npm run data:export' };
 }
 
 /** Keep the provider page's course list and the provider's own count in step with the catalogue. */
@@ -395,7 +366,7 @@ async function runProviders(options = {}) {
 
     if (!options.dryRun) {
         if (added || updated) {
-            summary.catalogue.shards = publishCatalogue(merged).shards;
+            summary.catalogue.publishedBy = publishCatalogue(merged).publisher;
             summary.providerIndex = refreshProviderIndex(merged, touchedProviders);
         }
         writeJson(REPORT_FILE, summary, true);
@@ -437,6 +408,7 @@ module.exports = {
     publishCatalogue,
     excerptOf,
     shardNameOf,
+    publishCatalogue,
     reportLine,
     parseArgs,
     EXCERPT_LENGTH,
