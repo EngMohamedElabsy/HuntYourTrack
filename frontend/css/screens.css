@@ -1963,6 +1963,17 @@
 .hyt-prov-link:hover { color: var(--color-primary, #1F5FE0); border-color: var(--color-primary, #1F5FE0); }
 .hyt-prov-more-wrap { display: flex; justify-content: center; margin: 1.1rem 0 0; }
 
+/* the five filters on one row: the bar wrapped 2 + 3 and left the gap under the widest box,
+   so the selects never lined up with each other. On a phone they are one full-width stack. */
+@media (min-width: 900px) {
+  .hyt-prov-filters { display: grid; grid-template-columns: minmax(240px, 1.6fr) repeat(4, minmax(140px, 1fr)); align-items: end; }
+  .hyt-prov-filters .hyt-rm-search { flex: none; min-width: 0; }
+}
+@media (max-width: 620px) {
+  .hyt-prov-filters .hyt-rm-track { width: 100%; }
+  .hyt-prov-filters .hyt-rm-track select { width: 100%; }
+}
+
 /* roadmap tree: root on top, children fanning down, connectors drawn with borders */
 .hyt-tree { display: flex; flex-direction: column; align-items: center; padding: .4rem 0 .2rem; }
 .hyt-troot { display: flex; justify-content: center; }
