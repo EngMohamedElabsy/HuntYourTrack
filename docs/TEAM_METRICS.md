@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 21:56:26 UTC`
+**Generated At:** `2026-12-09 22:01:45 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **22** | 🔵 **0** | ⚪ **8** | **73%** |
+| **30** | 🟢 **21** | 🔵 **0** | ⚪ **9** | **70%** |
 
 ```
-Sprint Completion Velocity: [██████████████░░░░░░] 73%
+Sprint Completion Velocity: [██████████████░░░░░░] 70%
 ```
 
 ---
@@ -24,11 +24,12 @@ Sprint Completion Velocity: [██████████████░░░
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **22 Done** (73%) · 🔵 **0 In Progress** · ⚪ **8 Todo**
+- **Completion Status:** 🟢 **21 Done** (70%) · 🔵 **0 In Progress** · ⚪ **9 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#891** | US385: the harvest writes the catalogue the way the committed copy is written | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#889** | US384: the workspace dock ships as a paged floating dock under 960px | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#887** | US359: the course row's covers are served from the repo too | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#884** | US358: the last three hotlinked covers are served from the repo | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
@@ -58,7 +59,6 @@ Sprint Completion Velocity: [██████████████░░░
 | **#837** | US353: home page images are sized and the provider strip is served at the size it is drawn | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#834** | US354: the catalogue loads in one request instead of sixty | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#832** | US353: the bottom of the home page says who built it | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
-| **#830** | US352: sign-in and create-account are the same card | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
