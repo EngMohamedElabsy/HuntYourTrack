@@ -278,3 +278,55 @@ html[data-mnav-shape="arrow"].hyt-mnav-on .hyt-workspace-main {
 @media (prefers-reduced-motion: reduce) {
   #hyt-mnav-sheet, #hyt-mnav-handle, #hyt-mnav-scrim { transition-duration: 1ms !important; }
 }
+
+/* ==========================================================================
+   One optical size for every dock icon, the same number on both surfaces.
+   The boxes were already identical - 30.55px on the phone dock, 22px on the rail - but the
+   artwork inside them was not: measured ink ran from 12x20 units (the plug, Catalog &
+   Providers) to 22x22 (the gear, Admin Profile), which is 10.2px against 20.2px in the same
+   22px box, and 20.4px against 25.5px on the phone. That spread is what reads as "not
+   standard", and the two docks also disagreed with each other: 23.5 on the phone against 17
+   on the rail.
+   Every glyph is now scaled about its own centre so its longest side lands on 19px on both
+   surfaces, and the stroke is pinned so both draw 2px on screen instead of 2.54px on the
+   phone and 1.83px on the rail. 19 is the ceiling the rail sets: 19 of ink plus a 2px stroke
+   is 21 of the 22px box, half a pixel clear on each side. At 20 the drawing would touch the
+   box edge, and an SVG clips to its viewport. So the phone comes down to the rail rather than
+   the rail growing into its box. No path is redrawn: the plug stays narrow by design, it is
+   only no longer the smallest thing in the column.
+   Factors are 19 / measured ink, and stroke-width is 2 / (box / 24) / factor, so the numbers
+   below are derived from the two box sizes rather than picked.
+   ========================================================================== */
+#hyt-side-dock .hyt-dock-btn svg,
+#hyt-mnav-bar .mnav-tab svg { transform-origin: 50% 50%; }
+
+/* rail, 22px box: glyphs 18 units wide (16.5px of ink) */
+#hyt-side-dock .hyt-dock-btn[data-section="overview"] svg,
+#hyt-side-dock .hyt-dock-btn[data-section="employees"] svg,
+#hyt-side-dock .hyt-dock-btn[data-section="numbers"] svg,
+#hyt-side-dock .hyt-dock-btn[data-section="providers"] svg,
+#hyt-side-dock .hyt-dock-btn[data-section="messages"] svg { transform: scale(1.152); stroke-width: 1.895; }
+/* rail, 20 units wide (18.3px of ink) */
+#hyt-side-dock .hyt-dock-btn[data-section="users"] svg,
+#hyt-side-dock .hyt-dock-btn[data-section="catalog"] svg,
+#hyt-side-dock .hyt-dock-btn[data-section="courses"] svg,
+#hyt-side-dock .hyt-dock-btn[data-section="reports"] svg,
+#hyt-side-dock .hyt-dock-btn[data-section="provision"] svg { transform: scale(1.037); stroke-width: 2.105; }
+/* rail, 19 units wide (17.4px of ink) */
+#hyt-side-dock .hyt-dock-btn[data-section="approvals"] svg { transform: scale(1.091); stroke-width: 2; }
+/* rail, the gear, 22 units wide (20.2px of ink): the only glyph that comes down */
+#hyt-side-dock .hyt-dock-btn[data-section="settings"] svg { transform: scale(0.942); stroke-width: 2.317; }
+
+/* phone, 30.55px tile: glyphs 18 units wide (22.9px of ink) */
+#hyt-mnav-bar .mnav-tab[data-section="overview"] svg,
+#hyt-mnav-bar .mnav-tab[data-section="numbers"] svg,
+#hyt-mnav-bar .mnav-tab[data-section="roadmap"] svg,
+#hyt-mnav-bar .mnav-tab[data-section="saved"] svg,
+#hyt-mnav-bar .mnav-tab[data-section="for-you"] svg { transform: scale(0.829); stroke-width: 1.895; }
+/* phone, 20 units wide (25.5px of ink) */
+#hyt-mnav-bar .mnav-tab[data-section="users"] svg,
+#hyt-mnav-bar .mnav-tab[data-section="reports"] svg { transform: scale(0.746); stroke-width: 2.106; }
+/* phone, 19 units wide (24.2px of ink) */
+#hyt-mnav-bar .mnav-tab[data-section="approvals"] svg { transform: scale(0.786); stroke-width: 2; }
+/* phone, the All mark, 16 units wide (20.4px of ink) */
+#hyt-mnav-bar .mnav-tab.mnav-all svg { transform: scale(0.933); stroke-width: 1.684; }
