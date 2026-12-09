@@ -3116,7 +3116,11 @@ body { overflow-x: clip; }
   /* The row beside the search box is icon only, and at 14px the icons were too small to read or to
      aim at. They are 28px in a ~42px box now. The name is a floating tooltip under the icon, the
      way VS Code and GitHub do it: it is the same .nav-txt span, so the accessible name does not
-     change, and because it floats nothing in the row shifts when a name appears. */
+     change, and because it floats nothing in the row shifts when a name appears.
+     The public page no longer draws this row - it draws the shared bar, with the word beside the
+     icon - but the eleven pages under pages/ still do, so the rules stay for them. This block is
+     what goes the day those pages draw the shared bar too; deleting it while they still use it
+     leaves their labels inline at 15px beside the icon and the row overflows. */
   .landing-nav .nav-link { gap: 0; position: relative; padding: 0.4rem 0.42rem; }
   .landing-nav .nav-link .nav-ico { width: 28px; height: 28px; }
   .landing-nav .nav-txt {
