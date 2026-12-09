@@ -172,7 +172,10 @@ const ISO_COUNTRIES = {
 };
 
 function parseArgs(argv) {
-    const args = { maxPerBoard: 25, maxTotal: 1200, verifyPages: 0, concurrency: 6, refreshOnly: false, staleCheck: STALE_CHECK_LIMIT, staleFull: false };
+    // maxPerBoard is null by default: the per-board limit comes from the allocation below, so the
+    // policy lives here rather than in a flag a workflow can drift from. --max-per-board=N still
+    // overrides it for a one-off run.
+    const args = { maxPerBoard: null, maxTotal: 1500, verifyPages: 0, concurrency: 6, refreshOnly: false, staleCheck: STALE_CHECK_LIMIT, staleFull: false };
     for (const raw of argv.slice(2)) {
         const [flag, value] = raw.replace(/^--/, '').split('=');
         if (flag === 'max-per-board') args.maxPerBoard = Number(value);
@@ -560,7 +563,12 @@ const GONE_STATUSES = [404, 410];
 const REFUSAL_STATUSES = [403, 406, 429];
 // An ordinary run asks about a bounded number of rows, oldest verdict first; the weekly sweep asks
 // about every row its feeds did not return.
-const STALE_CHECK_LIMIT = 100;
+// Rows a run may ask about directly. One verdict a week per row means a file of N rows needs
+// N/7 asks a day to keep the claim it makes; 250 covers a file of about 1,750 rows, and the
+// file this budget serves is 1,509. The old 100 covered 700, which the file had already passed.
+const STALE_CHECK_LIMIT = 250;
+// Every board gets this many postings before any board gets a second share of the budget.
+const BOARD_FLOOR = 25;
 // A verdict is good for a sweep interval. Re-asking a row that answered yesterday spends a request
 // to learn what the file already says, and the sweep it belongs to is weekly, so a row becomes a
 // candidate again once its own verdict is older than that. A row with no dated verdict has never
@@ -1128,8 +1136,97 @@ function readExisting() {
     }
 }
 
+function readExistingMeta() {
+    try {
+        const parsed = JSON.parse(fs.readFileSync(OUT_FILE, 'utf-8'));
+        return (parsed && !Array.isArray(parsed) && parsed.meta) ? parsed.meta : {};
+    } catch (err) {
+        return {};
+    }
+}
+
 function keyOf(row) {
     return row.apply_url || `${row.title || ''}|${row.company || ''}`;
+}
+
+// How many postings each board is allowed to contribute to one run.
+//
+// A flat cap is a floor with a stop, not a sample: at 25 per board the five boards holding 70% of
+// what the file leaves out were cut to the same 25 as a board with 26 postings. This gives every
+// board the floor, and splits what is left of the budget by the square root of what the board
+// offered on the previous run, so a board with 4,500 postings gets more than one with 500 and
+// neither gets everything.
+//
+// The sizes come from the previous document's meta.boards, which is the only place the run can
+// learn a board's size before asking it. A board with no history gets the floor, which is also how
+// a new board enters.
+//
+// The invariant: no board's limit may fall below the number of its rows already in the file. A
+// board that shrank keeps the rows it has, and the allocation never takes one away. When that
+// invariant pushes the total over the budget, the budget is what gives, and the run says so.
+function allocateBoardLimits({ boards, previousMeta, previousByBoard, budget, floor }) {
+    const key = (board) => `${board.source}|${String(board.company || '').trim()}`;
+    const sizes = new Map();
+    for (const entry of (previousMeta && Array.isArray(previousMeta.boards) ? previousMeta.boards : [])) {
+        const k = `${entry.source}|${String(entry.company || '').trim()}`;
+        const offered = (entry.returned || 0) + (entry.truncated || 0);
+        if (offered > sizes.get(k) || !sizes.has(k)) sizes.set(k, offered);
+    }
+    const keys = boards.map(key);
+    const sizeOf = (k) => sizes.get(k) || 0;
+    const floorFor = (k) => { const size = sizeOf(k); return size > 0 && size <= floor ? size : floor; };
+    // The part no allocation may cut: the floor, or the rows the board already holds when that is
+    // more. Everything else is what the budget is divided among.
+    const base = new Map(keys.map((k) => [k, Math.max(floorFor(k), previousByBoard.get(k) || 0)]));
+    const baseTotal = keys.reduce((sum, k) => sum + base.get(k), 0);
+    const rest = Math.max(0, budget - baseTotal);
+    // Largest-remainder split of the rest by sqrt(size), so the total lands on the budget instead of
+    // a few rows over it: an allocation that overshoots the budget puts the run back on the total
+    // cap, and the boards that lose are whichever ones the loop reached last.
+    const weight = (k) => (sizeOf(k) > base.get(k) ? Math.sqrt(sizeOf(k)) : 0);
+    const weightTotal = keys.reduce((sum, k) => sum + weight(k), 0) || 1;
+    const share = new Map(keys.map((k) => {
+        const exact = rest * weight(k) / weightTotal;
+        return [k, Math.floor(exact)];
+    }));
+    let spare = rest - keys.reduce((sum, k) => sum + share.get(k), 0);
+    const byRemainder = keys
+        .map((k) => [k, (rest * weight(k) / weightTotal) - share.get(k)])
+        .sort((a, b) => b[1] - a[1]);
+    for (const [k] of byRemainder) {
+        if (spare <= 0) break;
+        if (weight(k) <= 0) continue;
+        share.set(k, share.get(k) + 1);
+        spare -= 1;
+    }
+    const limits = new Map();
+    let aboveFloor = 0;
+    if (baseTotal > budget) {
+        // The file already holds more rows than the budget allows, so the invariant cannot hold for
+        // every board at once. The budget wins, because an allocation over it hands the decision to
+        // the order the boards are asked in. Every board is cut by the same ratio instead, so what a
+        // board contributes is still a function of its size and nothing else.
+        const ratio = budget / baseTotal;
+        const scaled = keys.map((k) => {
+            const exact = base.get(k) * ratio;
+            return [k, Math.floor(exact), exact - Math.floor(exact)];
+        });
+        let left = budget - scaled.reduce((sum, [, v]) => sum + v, 0);
+        for (const [k, v] of scaled) limits.set(k, v);
+        for (const [k] of scaled.slice().sort((a, b) => b[2] - a[2])) {
+            if (left <= 0) break;
+            limits.set(k, limits.get(k) + 1);
+            left -= 1;
+        }
+    } else {
+        for (const k of keys) {
+            const limit = base.get(k) + share.get(k);
+            limits.set(k, limit);
+        }
+    }
+    for (const k of keys) if (limits.get(k) > floor) aboveFloor += 1;
+    const planned = [...limits.values()].reduce((a, b) => a + b, 0);
+    return { limits, planned, baseTotal, rest, aboveFloor, floor, budget, key };
 }
 
 function mergeRows(existing, incoming) {
@@ -1195,6 +1292,17 @@ function buildMeta(rows, boardStats = [], runCounts = {}) {
         sources: Object.values(SOURCE_LABELS),
         total_available: boardStats.reduce((sum, b) => sum + (b.returned || 0), 0),
         capped: boardStats.some((b) => (b.included || 0) < (b.returned || 0)),
+        // What the run planned to take and what it was allowed to ask about directly, so a reader
+        // can check the policy and the verification budget against the file they are holding.
+        board_allocation: runCounts.allocation
+            ? {
+                budget: runCounts.allocation.budget,
+                planned_rows: runCounts.allocation.planned,
+                floor_per_board: runCounts.allocation.floor,
+                rule: 'floor of 25 per board, the remainder by the square root of what the board offered on the previous run, never below the rows a board already holds',
+            }
+            : null,
+        stale_check: runCounts.stale || null,
         by_source: boardStats.reduce((acc, b) => {
             const entry = acc[b.source] || { boards: 0, boards_failed: 0, returned: 0, included: 0 };
             entry.boards += 1;
@@ -1241,7 +1349,7 @@ async function verifyPages(rows, limit) {
 async function main() {
     const args = parseArgs(process.argv);
     loadKeywords();
-    console.log(`--- [ATS Jobs Ingestion] ${BOARDS.length} board(s), max ${args.maxPerBoard} per board, max ${args.maxTotal} total${args.refreshOnly ? ', refresh only' : ''} ---`);
+    console.log(`--- [ATS Jobs Ingestion] ${BOARDS.length} board(s), max ${args.maxPerBoard ? `${args.maxPerBoard} per board` : 'per-board limits from the allocation'}, max ${args.maxTotal} total${args.refreshOnly ? ', refresh only' : ''} ---`);
 
     // A field backfill refreshes the rows the file already holds and adds none. The file's
     // population is what the site's counts and every before-and-after measurement are keyed to,
@@ -1260,10 +1368,30 @@ async function main() {
         previousByBoard.set(key, (previousByBoard.get(key) || 0) + 1);
     }
 
+    const allocation = args.maxPerBoard
+        ? null
+        : allocateBoardLimits({
+            boards: BOARDS,
+            previousMeta: readExistingMeta(),
+            previousByBoard,
+            budget: args.maxTotal,
+            floor: BOARD_FLOOR,
+        });
+    if (allocation) {
+        const top = [...allocation.limits.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+        console.log(`[Jobs] allocation: ${allocation.planned} row(s) planned across ${BOARDS.length} board(s), budget ${allocation.budget}, floor ${allocation.floor} (${allocation.baseTotal} taken by the floor and the rows boards already hold), the rest by the square root of what each board offered last run; ${allocation.aboveFloor} board(s) above the floor, largest ${top.map(([k, v]) => `${k.split('|')[1]} ${v}`).join(', ')}`);
+        if (allocation.baseTotal > allocation.budget) {
+            console.log(`[Jobs] allocation: the file already holds ${allocation.baseTotal} row(s), more than the ${allocation.budget} budget, so the budget wins and every board is cut by the same ratio; a board holding 100 rows contributes ${Math.round(100 * allocation.budget / allocation.baseTotal)}`);
+        } else {
+            console.log(`[Jobs] allocation: planned ${allocation.planned} of ${allocation.budget}, so the budget is the constraint and the order the boards are asked in cannot decide what gets in`);
+        }
+    }
+
     const perBoard = await mapWithConcurrency(BOARDS, args.concurrency, async (board) => {
         const fetcher = FETCHERS[board.source];
         if (!fetcher) return { board, rows: [], error: 'no fetcher' };
-        const result = await fetcher(board, { limit: args.maxPerBoard, known: args.refreshOnly ? known : null });
+        const limit = allocation ? allocation.limits.get(allocation.key(board)) : args.maxPerBoard;
+        const result = await fetcher(board, { limit, known: args.refreshOnly ? known : null });
         const rows = result.rows;
         const offered = result.error ? null : (typeof result.raw === 'number' ? result.raw : rows.length);
         const state = classifyBoard({
@@ -1377,7 +1505,7 @@ async function main() {
 
     // The file the jobs page loads carries an excerpt per posting; the full text goes to its shard.
     const sharded = shardDescriptions(rows);
-    const output = { meta: buildMeta(sharded.rows, boardStats, { duplicateKeys, overTotalCap, fetchedThisRun: incoming.length }), jobs: sharded.rows };
+    const output = { meta: buildMeta(sharded.rows, boardStats, { duplicateKeys, overTotalCap, fetchedThisRun: incoming.length, allocation, stale: { candidates: allCandidates.length, asked: staleCandidates.length, requests: probeStats.requests, marked: markedGone } }), jobs: sharded.rows };
     writeShards(sharded.shards);
     writeDataset(output);
     const capLeft = boardStats.reduce((sum, b) => sum + (b.truncated || 0), 0);
@@ -1385,7 +1513,7 @@ async function main() {
     // the cap is the difference between a sample and a census, and it is invisible unless a run says
     // it: what it protects is a run that finishes - every board is asked, and the file stays small
     // enough for a page to fetch and a person to read
-    console.log(`[Jobs] board cap: ${capLeft} posting(s) the boards offered are not in this file (${args.maxPerBoard} per board); the file is a sample, not a census.`);
+    console.log(`[Jobs] board cap: ${capLeft} posting(s) the boards offered are not in this file (${args.maxPerBoard ? `${args.maxPerBoard} per board` : `allocated ${allocation.planned} row(s) across ${BOARDS.length} board(s)`}); the file is a sample, not a census.`);
     if (failures.length) {
         console.warn(`[Jobs] ${failures.length} board(s) failed and kept their previous rows: ${failures.map((f) => `${f.board.source}:${f.board.slug} (${f.error})`).join(', ')}`);
     }
@@ -1399,6 +1527,7 @@ async function main() {
  */
 module.exports = {
     BOARDS,
+    allocateBoardLimits,
     FETCHERS,
     makeRow,
     TO_ROW,
