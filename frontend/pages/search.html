@@ -105,7 +105,7 @@
                 <button type="button" class="opp-filter-chip" data-search-tab="courses" onclick="setSearchTab('courses', this)">Courses (<span id="tab-count-courses">0</span>)</button>
                 <button type="button" class="opp-filter-chip" data-search-tab="internships" onclick="setSearchTab('internships', this)">Internships (<span id="tab-count-internships">0</span>)</button>
                 <button type="button" class="opp-filter-chip" data-search-tab="jobs" onclick="setSearchTab('jobs', this)">Jobs (<span id="tab-count-jobs">0</span>)</button>
-                <button type="button" class="opp-filter-chip" data-search-tab="orgs" onclick="setSearchTab('orgs', this)">Providers (<span id="tab-count-orgs">0</span>)</button>
+                <button type="button" class="opp-filter-chip" data-search-tab="orgs" onclick="setSearchTab('orgs', this)">Providers in these results (<span id="tab-count-orgs">0</span>)</button>
             </div>
 
             <div class="hyt-view-toggle" role="group" aria-label="Layout View Switcher">
@@ -250,7 +250,7 @@
                 if (orgSlice.length > 0) {
                     html += `
                         <div style="margin-bottom: 2rem;">
-                            <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0 0 0.85rem;">Providers (${matchedOrgs.length.toLocaleString('en-US')})</h2>
+                            <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0 0 0.85rem;">Providers in these results (${matchedOrgs.length.toLocaleString('en-US')})</h2>
                             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.9rem;">
                                 ${orgSlice.map(org => `
                                     <div class="panel" style="padding: 1rem; display: flex; align-items: center; gap: 0.75rem; cursor: pointer;" onclick="document.getElementById('unified-search-input').value='${org.name.replace(/'/g, '')}'; setSearchTab('courses', document.querySelector('[data-search-tab=courses]'));">
