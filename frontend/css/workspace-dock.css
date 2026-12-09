@@ -2614,3 +2614,25 @@ html.hyt-reveal-fade::view-transition-new(root) {
   grid-column: 1 / -1;
   max-width: none;
 }
+
+/* ── A sideways bar needs a soft edge ────────────────────────────────────────────────────
+   With one scrolling row the next icon is cut through its middle at the right edge, and a hard
+   cut reads as a broken layout rather than as "there is more this way". The mask fades the last
+   28px and closes up as the bar reaches its end. It follows the bar's own scroll position, so it
+   carries no listener and no state that can fall out of sync; a browser without scroll-driven
+   animations keeps the plain cut. Paint only: nothing here moves, resizes or animates the icons. */
+@property --hyt-bar-fade { syntax: '<length>'; inherits: false; initial-value: 28px; }
+
+@media (max-width: 768px) {
+  @supports (animation-timeline: scroll(self inline)) {
+    .hyt-side-dock.is-multi-row {
+      mask-image: linear-gradient(to right, #000 0, #000 calc(100% - var(--hyt-bar-fade)), transparent 100%);
+      animation: hyt-bar-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
+    @keyframes hyt-bar-fade {
+      from { --hyt-bar-fade: 28px; }
+      to { --hyt-bar-fade: 0px; }
+    }
+  }
+}
