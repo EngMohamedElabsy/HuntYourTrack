@@ -8,12 +8,11 @@ import { test, expect } from '@playwright/test';
 
 const DOC = 'docs/run-locally.md';
 const COMMAND = 'PORT=3000 npm start';
-const API_FORM = '?api=http://localhost:3000';
+const HOW = 'and open the site from it at http://localhost:3000.';
 
 function message(what: string): string {
   return `${what} needs the API: this is the static preview, with no server behind it,`
-    + ` so nothing was sent or saved. To use it, run the backend locally (${DOC}: ${COMMAND})`
-    + ` and open this page with ${API_FORM}.`;
+    + ` so nothing was sent or saved. To use it, run the backend locally (${DOC}: ${COMMAND}) ${HOW}`;
 }
 
 const GATED = [
