@@ -19,7 +19,7 @@
     pending: 'Awaiting review',
     approved_permanent: 'Approved permanently',
     approved_once: 'Approved once',
-    revoked: 'Revoked'
+    revoked: 'Approval revoked'
   };
 
   /* The server's rows, held in the same shape readPosts() already returns, so every
