@@ -29,8 +29,10 @@ function courseOut(row, skills = [], provider = null) {
     numericId: row.id,
     title: row.title,
     provider: row.provider_name,
-    providerSlug: provider ? provider.slug : row.provider_slug || null,
-    providerLogo: provider ? provider.logo_url : null,
+    // providerSlug and providerLogo used to ride on every course row. No page reads either:
+    // cards take their logo from the shipped manifest by provider name, and the provider link
+    // comes from the provider record on the detail response. They were 1.48 MB of a 10.35 MB
+    // catalogue payload for every student who loads the courses page.
     platform: row.platform,
     track: row.track,
     faculty: row.faculty,
