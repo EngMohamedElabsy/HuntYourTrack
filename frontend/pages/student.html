@@ -759,8 +759,10 @@
           const by = {};
           apps.forEach((a) => { const k = String(a.status || 'submitted').toLowerCase(); by[k] = (by[k] || 0) + 1; });
           cards.push(C.card({ title: 'Applications by status', sub: apps.length + ' application' + (apps.length === 1 ? '' : 's') + ' on your account',
-            body: C.chips(Object.keys(by).map((k) => ({ label: k, value: by[k] }))),
-            source: 'the status of each application (GET /applications).' }));
+            body: (() => { const segs = Object.keys(by).map((k) => ({ label: k, value: by[k] })); const kind = {}; apps.forEach((a) => { const k = String(a.targetType || a.target_type || '').toLowerCase(); if (k) kind[k] = (kind[k] || 0) + 1; });
+              const ksegs = Object.keys(kind).map((k) => ({ label: k + (kind[k] === 1 ? '' : 's') + ' applied to', value: kind[k] }));
+              return C.stack(segs) + C.legend(segs) + (ksegs.length ? '<div style="height:.9rem"></div>' + C.stack(ksegs) + C.legend(ksegs) : ''); })(),
+            source: 'the status and target type of each application (GET /applications).' }));
         }
         const ats = window.HYT_LAST_ATS;
         if (ats && ats.score != null && ats.max > 0) {
