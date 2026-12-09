@@ -1927,7 +1927,8 @@
   "l&t edutech": "l-t-edutech.svg",
   "universidad nacional autónoma de méxico": "universidad-nacional-autonoma-de-mexico.svg",
   "tecnológico de monterrey": "tecnologico-de-monterrey.svg",
-  "whizlabs": "whizlabs.png"
+  "whizlabs": "whizlabs.png",
+  "pearson": "pearson.svg"
  },
  "bySlug": {
   "coursera": "coursera.png",
@@ -3857,7 +3858,8 @@
   "l-t-edutech": "l-t-edutech.svg",
   "universidad-nacional-autonoma-de-mexico": "universidad-nacional-autonoma-de-mexico.svg",
   "tecnologico-de-monterrey": "tecnologico-de-monterrey.svg",
-  "whizlabs": "whizlabs.png"
+  "whizlabs": "whizlabs.png",
+  "pearson": "pearson.svg"
  },
  "kindByFile": {
   "360learning.png": "wordmark",
