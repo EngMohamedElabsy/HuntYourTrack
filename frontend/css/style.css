@@ -2623,15 +2623,8 @@ html[data-selection="accent"] ::selection {
     color: var(--color-foreground);
 }
 
-/* Inline links are underlined today, so Plain is the change and Underlined is the default kept as
-   it was. Plain keeps the link recognisable by weight instead of a line. */
-html[data-link-style="plain"] p a,
-html[data-link-style="plain"] li a,
-html[data-link-style="plain"] td a,
-html[data-link-style="plain"] .hyt-panel-card p a {
-    text-decoration: none;
-    font-weight: 700;
-}
+/* Link style was withdrawn: the only inline link in a paragraph on any page I could reach sits in a
+   hidden section, so the row changed nothing a person can see. */
 
 html[data-transparency="solid"] {
     --glass: var(--color-card-solid);
@@ -2648,3 +2641,41 @@ html[data-transparency="solid"] .hyt-side-dock {
 }
 
 
+
+/* Card hover, loading shimmer, message position and table comfort. Each one is a real change to a
+   selector that already exists, so none of them adds a component. */
+
+html[data-card-lift="still"] .hyt-3d-card:hover,
+html[data-card-lift="still"] .hyt-job-card:hover,
+html[data-card-lift="still"] .hyt-panel-card:hover,
+html[data-card-lift="still"] .hyt-prov-row:hover {
+    transform: none !important;
+}
+
+html[data-shimmer="off"] .hyt-num-skeleton,
+html[data-shimmer="off"] .hyt-num-skeleton-line,
+html[data-shimmer="off"] .skeleton,
+html[data-shimmer="off"] .skeleton-line {
+    animation: none !important;
+}
+
+/* The toasts are bottom-right today, so Top right is the change. */
+html[data-toast="top"] .toast-container {
+    top: 1.5rem;
+    bottom: auto;
+}
+
+html[data-tables="comfortable"] .hyt-users-table thead th,
+html[data-tables="comfortable"] table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--color-card-solid);
+}
+html[data-tables="comfortable"] table tbody tr:nth-child(even) td {
+    background: color-mix(in srgb, var(--color-muted-foreground) 6%, transparent);
+}
+html[data-tables="comfortable"] table td,
+html[data-tables="comfortable"] table th {
+    padding-block: 14px;
+}
