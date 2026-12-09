@@ -112,8 +112,12 @@
     }
     .hyt-badge-active { background: #ECFDF5; color: #047857; }
     .hyt-badge-closed { background: #FEF2F2; color: #B91C1C; }
+    /* Waiting on admin is neither live nor closed: it gets its own amber, not the
+       red the closed state uses. A pending posting in red reads as rejected. */
+    .hyt-badge-pending { background: #FFFBEB; color: #B45309; }
     [data-theme="dark"] .hyt-badge-active { background: rgba(16, 185, 129, 0.2); color: #6EE7B7; }
     [data-theme="dark"] .hyt-badge-closed { background: rgba(239, 68, 68, 0.2); color: #FCA5A5; }
+    [data-theme="dark"] .hyt-badge-pending { background: rgba(245, 158, 11, 0.18); color: #FCD34D; }
     .hyt-table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -243,7 +247,7 @@
       <div class="hyt-section-head">
         <div>
           <h1>Manage Postings</h1>
-          <p class="text-muted">Edit details, pause/reopen applications, or remove expired listings.</p>
+          <p class="text-muted">Submitted postings go to admin review before they appear on the board. To take one down, ask an admin to revoke it.</p>
         </div>
         <button type="button" class="btn btn-primary" id="new-posting-from-list-btn">+ New Listing</button>
       </div>
@@ -303,20 +307,18 @@
             <div class="hyt-field">
               <label for="post-deadline">Application Deadline</label>
               <input type="date" id="post-deadline" required />
+              <span class="text-muted" style="font-size:.78rem;">Today or later.</span>
             </div>
             <div class="hyt-field">
               <label for="post-url">Official Apply / Registration URL</label>
               <input type="url" id="post-url" placeholder="https://company.example.com/careers/intern" required />
             </div>
           </div>
-          <div class="hyt-field" style="margin-top:1rem;">
-            <label for="post-image">Poster image (optional)</label>
-            <input type="file" id="post-image" accept="image/png,image/jpeg,image/webp" />
-            <input type="url" id="post-image-url" placeholder="...or paste an image URL (https://...)" style="margin-top:.5rem;" />
-            <div id="post-image-preview" class="hyt-post-image-preview" hidden></div>
-            <div id="post-image-error" style="display:none;margin-top:.4rem;font-size:.8rem;font-weight:600;color:#B91C1C;"></div>
-            <span class="text-muted" style="font-size:.8rem;">PNG, JPG or WebP, up to 2 MB, or a direct image URL. Shown on the job card once admin approves the post. Stored with the posting on this device.</span>
-          </div>
+          <!-- Poster image field removed on purpose. POST /api/v1/opportunities carries no
+               image field and the stored posting has no image key, so a poster was only ever
+               visible in the browser that typed it while the copy promised it would appear on
+               the job card after approval. Reinstate the field, the preview and the row
+               thumbnail together when the server keeps an image on a posting. -->
           <div class="hyt-field" style="margin-top:1rem;">
             <label for="post-description">Role Summary & Required Skills</label>
             <textarea id="post-description" rows="3" placeholder="Outline key responsibilities, skills, and eligibility..." required></textarea>
@@ -401,10 +403,10 @@
       <div class="hyt-panel-card" style="margin-bottom:1rem;">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-bottom:.6rem;">
           <h2 style="font-size:1.05rem;margin:0;">Organization profile completeness</h2>
-          <span class="text-muted" id="emp-profile-complete-label" style="font-size:.86rem;">0 of 6 fields</span>
+          <span class="text-muted" id="emp-profile-complete-label" style="font-size:.86rem;">0 of 4 fields</span>
         </div>
         <div class="hyt-meter" aria-hidden="true"><span id="emp-profile-complete-bar" style="width:0%"></span></div>
-        <p class="text-muted" id="emp-profile-complete-missing" style="margin:.6rem 0 0;font-size:.86rem;">Add your industry, website and a short description so students can tell who is hiring.</p>
+        <p class="text-muted" id="emp-profile-complete-missing" style="margin:.6rem 0 0;font-size:.86rem;">Add a short description and a logo so students can tell who is hiring.</p>
       </div>
 
       <div class="hyt-panel-card">
@@ -417,26 +419,24 @@
               <input type="url" id="emp-avatar-url" placeholder="...or paste a logo URL (https://...)" style="margin-top:.5rem;" />
               <div id="emp-avatar-error" style="display:none;margin-top:.4rem;font-size:.8rem;font-weight:600;color:#B91C1C;"></div>
               <span class="text-muted" style="font-size:.78rem;">PNG, JPG or WebP up to 2 MB, or a direct image URL. Square works best.</span>
-              <span class="text-muted" style="font-size:.78rem;">The logo is kept in this browser: the API has no endpoint for an organization logo yet.</span>
+              <span class="text-muted" style="font-size:.78rem;">Your logo is kept in this browser only, so students do not see it yet.</span>
             </div>
           </div>
           <div class="hyt-form-grid">
             <div class="hyt-field">
               <label for="emp-org-name">Organization Name</label>
               <input type="text" id="emp-org-name" required />
+              <span class="text-muted" style="font-size:.78rem;">This is the account name. It shows in the header, to students, and on every posting you submit.</span>
             </div>
             <div class="hyt-field">
               <label for="emp-org-email">Contact Email</label>
               <input type="email" id="emp-org-email" disabled />
             </div>
-            <div class="hyt-field">
-              <label for="emp-org-industry">Industry</label>
-              <input type="text" id="emp-org-industry" placeholder="e.g. Cloud Software & AI" />
-            </div>
-            <div class="hyt-field">
-              <label for="emp-org-website">Official Website</label>
-              <input type="url" id="emp-org-website" placeholder="https://example.com" />
-            </div>
+            <!-- Industry and Website inputs removed on purpose. app_users has no industry or
+                 website column and PATCH /api/v1/auth/profile drops both keys while still
+                 answering success, so the form said "saved permanently" and the values were
+                 gone on the next load. Put them back together with the columns and the
+                 whitelist entry in backend/routes/auth.api.routes.js. -->
           </div>
           <div class="hyt-field" style="margin-top:1rem;">
             <label for="emp-org-bio">Organization Overview</label>
@@ -611,6 +611,12 @@
 
       function renderPostings() {
         const list = readPostings();
+        // A posting that lives on the server can only be changed by the server. There is no
+        // PATCH and no DELETE for a posting (backend/routes/postings.api.routes.js has POST
+        // /opportunities, GET /opportunities/mine and the admin queue only), so Edit, Reopen
+        // and Delete are shown only for postings held in this browser. A button that cannot
+        // reach the server is worse than no button: it hides a row and then the row returns.
+        const serverMode = !!(window.HYT_SERVER && window.HYT_SERVER.on());
         const activeCount = list.filter((p) => p.status === 'Active').length;
         document.getElementById('emp-kpi-active').textContent = String(activeCount);
 
@@ -621,10 +627,9 @@
               <div class="text-muted" style="font-size:0.84rem;">${p.faculty} · ${p.location} · Deadline: ${p.deadline}</div>
             </div>
             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-              <span class="hyt-badge ${p.status === 'Active' ? 'hyt-badge-active' : 'hyt-badge-closed'}">${postingStatusLabel(p.status)}</span>
+              <span class="hyt-badge ${p.status === 'Active' ? 'hyt-badge-active' : (p.status === 'Pending review' ? 'hyt-badge-pending' : 'hyt-badge-closed')}">${postingStatusLabel(p.status)}</span>
               ${approvalBadge(p)}
-              ${p.image ? '<img class="hyt-posting-thumb" src="' + p.image + '" alt="Poster for ' + (p.title || 'posting') + '" />' : ''}
-              ${withActions ? `
+              ${withActions && !serverMode ? `
                 <button type="button" class="btn btn-outline btn-sm" data-action="edit" data-id="${p.id}">Edit</button>
                 <button type="button" class="btn btn-outline btn-sm" data-action="toggle" data-id="${p.id}">${p.status === 'Active' ? 'Close' : 'Reopen'}</button>
                 <button type="button" class="btn btn-outline btn-sm" data-action="delete" data-id="${p.id}">Delete</button>
@@ -709,7 +714,7 @@
               : (A ? '<span class="hyt-appr-pill ' + (st.status === 'approved_permanent' ? 'is-ok' : st.status === 'approved_once' ? 'is-once' : st.status === 'revoked' ? 'is-bad' : 'is-wait') + '">' + A.label(st.status) + '</span>' : '');
             return '<div class="hyt-glance-row"><div><b>' + (p.title || 'Untitled post') + '</b>'
               + '<span>' + (p.kind || 'internship') + ' · ' + (p.faculty || 'All faculties') + ' · ' + (p.location || 'location not set') + '</span></div>'
-              + '<div class="hyt-glance-right"><span class="hyt-badge ' + (p.status === 'Active' ? 'hyt-badge-active' : 'hyt-badge-closed') + '">' + postingStatusLabel(p.status) + '</span>' + pill + '</div></div>';
+              + '<div class="hyt-glance-right"><span class="hyt-badge ' + (p.status === 'Active' ? 'hyt-badge-active' : (p.status === 'Pending review' ? 'hyt-badge-pending' : 'hyt-badge-closed')) + '">' + postingStatusLabel(p.status) + '</span>' + pill + '</div></div>';
           }).join('') + '</div>'
             : '<p class="text-muted" style="margin:0;font-size:.88rem;">Nothing posted yet. Publish an internship or a course and its approval state shows here.</p>';
         }
@@ -784,8 +789,6 @@
         document.getElementById('emp-welcome-heading').textContent = 'Hiring Hub';
         document.getElementById('emp-org-name').value = user.name || '';
         document.getElementById('emp-org-email').value = user.email || '';
-        document.getElementById('emp-org-industry').value = user.industry || '';
-        document.getElementById('emp-org-website').value = user.website || '';
         document.getElementById('emp-org-bio').value = user.bio || '';
         pendingAvatarUrl = user.avatarUrl || '';
         renderProfileCompleteness(user);
@@ -863,11 +866,13 @@
         const missing = document.getElementById('emp-profile-complete-missing');
         if (!label || !bar) return;
         const u = user || {};
+        // Only fields the API actually stores: PATCH /api/v1/auth/profile accepts name,
+        // faculty, department, avatarUrl, bio and country. Industry and website have no
+        // column on app_users, so counting them here promised a profile that could not
+        // exist and left "Still missing: Industry, Website" on screen after a save.
         const fields = [
           ['Organization name', u.name],
           ['Contact email', u.email],
-          ['Industry', u.industry],
-          ['Website', u.website],
           ['Short description', u.bio],
           ['Logo', u.avatarUrl]
         ];
@@ -889,6 +894,8 @@
         pendingPostImage = '';
         const prev = document.getElementById('post-image-preview');
         if (prev) { prev.hidden = true; prev.innerHTML = ''; }
+        const dlEl2 = document.getElementById('post-deadline');
+        if (dlEl2) { const d = new Date(); dlEl2.min = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); }
       }
 
       document.addEventListener('DOMContentLoaded', async () => {
@@ -1066,6 +1073,19 @@
 
       document.getElementById('emp-post-form').addEventListener('submit', async (e) => {
           e.preventDefault();
+          // A deadline in the past is accepted by nothing else: the API stores whatever date it
+          // is given, so the check has to be here. (The server should refuse it too; that needs
+          // a rule in POST /api/v1/opportunities, which this change does not touch.)
+          const deadlineEl = document.getElementById('post-deadline');
+          const today = (() => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); })();
+          if (deadlineEl) deadlineEl.min = today;
+          if (deadlineEl && deadlineEl.value && deadlineEl.value < today) {
+            const ds = document.getElementById('emp-post-status');
+            ds.textContent = 'That deadline has already passed. Pick today or a later date.';
+            ds.style.color = '#dc2626';
+            deadlineEl.focus();
+            return;
+          }
           const list = readPostings();
           const editId = document.getElementById('post-edit-id').value;
           const payload = {
@@ -1077,7 +1097,6 @@
             deadline: document.getElementById('post-deadline').value,
             url: document.getElementById('post-url').value.trim(),
             description: document.getElementById('post-description').value.trim(),
-            image: pendingPostImage || '',
             status: 'Pending review',
             org: (currentUser && currentUser.name) || 'Partner Organization',
             seat: 'Provider seat',
@@ -1090,7 +1109,7 @@
           if (window.HYT_SERVER && window.HYT_SERVER.on()) {
             const serverStatus = document.getElementById('emp-post-status');
             if (editId) {
-              serverStatus.textContent = 'Editing a submitted posting is not part of the server flow yet. Revoke it in the admin queue and post a new one.';
+              serverStatus.textContent = 'This posting has already been submitted. Ask an admin to revoke it if it has to come down.';
               serverStatus.style.color = '#dc2626';
               return;
             }
@@ -1124,6 +1143,12 @@
             list.unshift(payload);
           }
           writePostings(list);
+          // A search or status filter left over from before would hide the posting just
+          // created, with nothing on screen saying why it is not in the list.
+          const searchEl = document.getElementById('emp-postings-search');
+          const filterEl = document.getElementById('emp-postings-filter');
+          if (searchEl) searchEl.value = '';
+          if (filterEl) filterEl.value = 'all';
           renderPostings();
           resetPostForm();
           const status = document.getElementById('emp-post-status');
@@ -1236,8 +1261,6 @@
           const status = document.getElementById('emp-settings-status');
           const updated = await window.HYT_API.updateProfile({
             name: document.getElementById('emp-org-name').value.trim(),
-            industry: document.getElementById('emp-org-industry').value.trim(),
-            website: document.getElementById('emp-org-website').value.trim(),
             bio: document.getElementById('emp-org-bio').value.trim(),
             avatarUrl: pendingAvatarUrl
           });
