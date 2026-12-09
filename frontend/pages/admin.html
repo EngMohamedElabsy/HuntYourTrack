@@ -123,8 +123,8 @@
                     <input type="hidden" id="admin-status-filter" value="all">
                 </div>
 
-                <div class="table-responsive" style="overflow:auto;max-height:62vh;">
-                    <table class="data-table">
+                <div class="table-responsive hyt-users-table-wrap" style="overflow:auto;max-height:62vh;">
+                    <table class="data-table hyt-users-table">
                         <thead>
                             <tr>
                                 <th>User</th>
@@ -137,6 +137,8 @@
                         <tbody id="admin-users-tbody"></tbody>
                     </table>
                 </div>
+                <p class="hyt-scroll-hint" id="admin-users-scroll-hint">Scroll the table sideways for the remaining columns.</p>
+                <div id="admin-users-note" role="status" aria-live="polite" style="font-size:.86rem;font-weight:600;margin:.55rem 0 0;"></div>
                 <div id="admin-users-pagination" class="hyt-pagination-bar"></div>
             </div>
 
@@ -991,10 +993,11 @@
                             <div class="hyt-kebab-wrap">
                                 <button type="button" class="hyt-kebab-btn" aria-label="User actions" onclick="toggleKebabMenu(this)">⋮</button>
                                 <div class="hyt-kebab-menu">
+                                    ${window.HYT_ADMIN_SERVER_USERS && !u.serverId ? '<div class="hyt-kebab-note">This seat is kept in this browser only: it is not an account on the server.</div>' : ''}
                                     <button type="button" onclick="updateAdminUserState('${u.email}', { role: 'student' })">Set Role: Student</button>
                                     <button type="button" onclick="updateAdminUserState('${u.email}', { role: 'employer' })">Set Role: Employer</button>
                                     <button type="button" onclick="updateAdminUserState('${u.email}', { role: 'admin' })">Set Role: Admin</button>
-                                    ${window.HYT_PERMS.accountForEmail(u.email) ? `<button type="button" onclick="HYT_PERMS.openEditor('${window.HYT_PERMS.accountForEmail(u.email).id}')">Edit permissions</button>` : ''}
+                                    ${u.role === 'admin' ? `<button type="button" onclick="openAdminPermEditor('${u.email}')">Edit permissions</button>` : ''}
                                     <button type="button" onclick="updateAdminUserState('${u.email}', { status: '${u.status === 'suspended' ? 'active' : 'suspended'}' })">${u.status === 'suspended' ? 'Activate access' : 'Suspend access'}</button>
                                     <button type="button" class="danger" onclick="updateAdminUserState('${u.email}', { deleted: true })">Delete account</button>
                                 </div>
@@ -1866,37 +1869,40 @@
                 if (countEl) countEl.textContent = rows.length.toLocaleString() + ' of ' + d.providers.length.toLocaleString() + ' providers';
                 const blockCount = document.getElementById('admin-provider-block-count');
                 if (blockCount) blockCount.textContent = rows.length.toLocaleString() + ' shown · '
-                    + stateCounts.approved.toLocaleString() + ' approved · '
-                    + stateCounts.flagged.toLocaleString() + ' flagged · '
-                    + stateCounts.removed.toLocaleString() + ' removed';
+                    + stateCounts.active.toLocaleString() + ' active · '
+                    + stateCounts.paused.toLocaleString() + ' paused · '
+                    + stateCounts.blocked.toLocaleString() + ' blocked · '
+                    + stateCounts.flagged.toLocaleString() + ' flagged';
                 const hp = document.getElementById('health-providers-total');
                 if (hp) hp.textContent = d.providers.length.toLocaleString();
-                const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
-                const hiddenProv = JSON.parse(localStorage.getItem('hyt_admin_hidden_providers_v1') || '[]');
                 const normOrg = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\b(inc|ltd|llc|the|group|corporation|company)\b/g, ' ').replace(/\s+/g, ' ').trim();
                 const oppCounts = {};
                 (d.opportunities || []).forEach((o) => {
                     const k = normOrg(o.orgName || o.orgNameEn || o.org || o.company);
                     if (k) oppCounts[k] = (oppCounts[k] || 0) + 1;
                 });
-                window.__providerMeta = { stateOf: stateOf, oppCounts: oppCounts, normOrg: normOrg };
+                window.__providerMeta = {
+                    stateOf: (r) => (isFlagged(r) ? 'flagged' : statusOf(r)),
+                    oppCounts: oppCounts,
+                    normOrg: normOrg
+                };
                 root.innerHTML = `<div class="hyt-table-wrap is-scrollable"><table class="hyt-table hyt-provider-table">
                     <colgroup><col style="width:21%"><col style="width:9%"><col style="width:12%"><col style="width:12%"><col style="width:9%"><col style="width:11%"><col style="width:26%"></colgroup>
                     <thead><tr><th>Provider</th><th>Type</th><th>Country</th><th>Region</th><th class="is-num" title="Courses · internships">Courses</th><th>Status</th><th>Actions</th></tr></thead>
                     <tbody>${rows.slice(0, 60).map((p) => {
                         const n = (d.providerCourses[p.slug] || []).length;
                         const oCount = oppCounts[normOrg(p.name)] || 0;
-                        const removed = hiddenProv.indexOf(p.slug) >= 0;
-                        const flagged = modMap['provider:' + p.slug] === 'flagged';
+                        const status = statusOf(p);
+                        const flagged = isFlagged(p);
                         const href = 'provider.html?id=' + encodeURIComponent(p.slug);
                         const key = JSON.stringify(p.slug).replace(/"/g, '&quot;');
-                        return `<tr class="${removed ? 'hyt-row-removed' : ''}"><td><a class="hyt-row-link" href="${href}" target="_blank" rel="noopener" title="Opens the public provider page in a new tab"><strong>${adminEsc(p.name)}</strong></a>${removed ? ' <span class="status-badge suspended" style="font-size:.68rem;">REMOVED</span>' : (flagged ? ' <span class="status-badge pending" style="font-size:.68rem;">FLAGGED</span>' : '')}</td><td>${adminEsc(p.type || '—')}</td><td>${p.country ? adminEsc(p.country) : '<span class="text-muted">not recorded</span>'}</td><td>${p.region ? adminEsc(p.region) : '<span class="text-muted">no region recorded</span>'}</td><td class="is-num" title="${n} courses · ${oCount} internships"><strong>${n}</strong>${oCount ? ` <span style="color:var(--color-muted-foreground);">· ${oCount} int.</span>` : ''}</td><td><span class="status-badge ${removed ? 'suspended' : (flagged ? 'pending' : 'active')}">${removed ? 'REMOVED' : (flagged ? 'FLAGGED' : 'APPROVED')}</span></td>
+                        const nameKey = JSON.stringify(p.name).replace(/"/g, '&quot;');
+                        return `<tr><td><a class="hyt-row-link" href="${href}" target="_blank" rel="noopener" title="Opens the public provider page in a new tab"><strong>${adminEsc(p.name)}</strong></a>${flagged ? ' <span class="status-badge pending" style="font-size:.68rem;">FLAGGED</span>' : ''}</td><td>${adminEsc(p.type || '—')}</td><td>${p.country ? adminEsc(p.country) : '<span class="text-muted">not recorded</span>'}</td><td>${p.region ? adminEsc(p.region) : '<span class="text-muted">no region recorded</span>'}</td><td class="is-num" title="${n} courses · ${oCount} internships"><strong>${n}</strong>${oCount ? ` <span style="color:var(--color-muted-foreground);">· ${oCount} int.</span>` : ''}</td><td><span class="status-badge ${status === 'active' ? 'active' : 'pending'}">${status === 'paused' ? 'PAUSED' : (status === 'blocked' ? 'BLOCKED' : 'ACTIVE')}</span></td>
                         <td class="hyt-actions-cell"><div class="hyt-row-actions">
                             <a class="btn btn-secondary btn-sm hyt-tip" data-tip="Opens the public provider page in a new tab" title="Opens the public provider page in a new tab" href="${href}" target="_blank" rel="noopener">Open</a>
-                            <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Sends this provider to the reports queue for review" title="Sends this provider to the reports queue for review" onclick="flagAdminProvider(${key}, ${JSON.stringify(p.name).replace(/"/g, '&quot;')})">${flagged ? 'Unflag' : 'Flag'}</button>
-                            ${removed
-                                ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts the provider back in the directory" title="Puts the provider back in the directory" onclick="restoreAdminProvider(${key})">Restore</button>`
-                                : `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Hides the provider from the directory; Restore brings it back" title="Hides the provider from the directory; Restore brings it back" onclick="hideAdminProvider(${key})">Remove</button>`}
+                            <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="${status === 'paused' ? 'Lets this provider be listed again' : 'Stops this provider being listed; the decision is stored on the server'}" title="${status === 'paused' ? 'Lets this provider be listed again' : 'Stops this provider being listed; the decision is stored on the server'}" onclick="setAdminProviderStatus(${key}, '${status === 'paused' ? 'active' : 'paused'}')">${status === 'paused' ? 'Resume' : 'Pause'}</button>
+                            <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="${flagged ? 'Closes the open report on this provider' : 'Files a report on this provider for review'}" title="${flagged ? 'Closes the open report on this provider' : 'Files a report on this provider for review'}" onclick="flagAdminProvider(${key}, ${nameKey})">${flagged ? 'Unflag' : 'Flag'}</button>
+                            ${canRemove ? `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Deletes this provider on the server" title="Deletes this provider on the server" onclick="removeAdminProvider(${key})">Remove</button>` : ''}
                         </div></td></tr>`;
                     }).join('')}</tbody></table></div>
                     <p class="hyt-scroll-hint">Scroll the table sideways for the remaining columns.</p>
