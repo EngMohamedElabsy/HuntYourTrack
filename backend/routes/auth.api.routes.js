@@ -150,11 +150,8 @@ router.patch('/profile', requireAuth, asyncHandler(async (req, res) => {
   res.json({ success: true, user });
 }));
 
-/* The seven scopes the console offers, the same list lite mode enforces. */
-const ADMIN_SCOPES = [
-  'approve_posts', 'moderate_reports', 'answer_support',
-  'manage_users', 'manage_catalogue', 'view_numbers', 'manage_settings',
-];
+/* The seven scopes the console offers, the same list lite mode enforces (lib/admin-scopes). */
+const { ADMIN_SCOPES } = require('../lib/admin-scopes');
 
 /* Exactly the scopes the form granted. This used to fall back to a default set when none were
    supplied, which gave a new administrator more access than the form said it was giving. */

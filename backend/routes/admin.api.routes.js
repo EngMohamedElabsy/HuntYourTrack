@@ -204,10 +204,7 @@ router.patch('/admin/users/:id/role', ...adminOnly, asyncHandler(async (req, res
   res.json({ success: true, id: req.params.id, role });
 }));
 
-const ADMIN_SCOPES = [
-  'approve_posts', 'moderate_reports', 'answer_support',
-  'manage_users', 'manage_catalogue', 'view_numbers', 'manage_settings',
-];
+const { ADMIN_SCOPES } = require('../lib/admin-scopes');
 
 function adminScopesFrom(body) {
   const asked = Array.isArray(body.scopes) ? body.scopes

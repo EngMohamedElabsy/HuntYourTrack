@@ -48,12 +48,9 @@ function publicUser(row, scopes) {
   return userOut(row, Array.isArray(row && row.scopes) ? row.scopes : []);
 }
 
-/* The seven scopes the console offers. Anything else is refused rather than stored, so an
-   account can only ever hold a permission the console knows how to check. */
-const ADMIN_SCOPES = [
-  'approve_posts', 'moderate_reports', 'answer_support',
-  'manage_users', 'manage_catalogue', 'view_numbers', 'manage_settings',
-];
+/* The seven scopes the console offers (lib/admin-scopes). Anything else is refused rather
+   than stored, so an account can only ever hold a permission the console knows to check. */
+const { ADMIN_SCOPES } = require('../lib/admin-scopes');
 
 /* Grant exactly what was asked for. No scopes asked for means no scopes: this used to fall
    back to a default set, which handed a new administrator more than the form said. */
