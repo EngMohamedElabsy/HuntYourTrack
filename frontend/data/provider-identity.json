@@ -15,7 +15,24 @@
     "The University of Hong Kong": "University of Hong Kong",
     "The University of Tokyo": "University of Tokyo",
     "The University of Sydney": "University of Sydney",
-    "NVIDIA": "Nvidia"
+    "NVIDIA": "Nvidia",
+    "Google Cloud Platform": "Google Cloud",
+    "Microsoft Learn": "Microsoft",
+    "Berklee": "Berklee College of Music",
+    "Infosec": "InfoSec Institute",
+    "Zoho Corporation": "Zoho",
+    "JetBrains": "JetBrains Academy",
+    "HubSpot": "HubSpot Academy",
+    "Technical University of Munich (TUM)": "Technical University of Munich",
+    "Saïd Business School, University of Oxford": "Saïd Business School",
+    "Parsons School of Design, The New School": "Parsons School of Design",
+    "University of Maryland, College Park": "University of Maryland",
+    "Pearson International Higher Education": "Pearson",
+    "University of Colorado System": "University of Colorado",
+    "Alfaisal University | KLD": "Alfaisal University",
+    "Caltech": "California Institute of Technology",
+    "Stanford Online": "Stanford University",
+    "Berklee Online": "Berklee College of Music"
   },
   "composites": {
     "University at Buffalo & The State University of New York": {
