@@ -453,11 +453,13 @@
                         }).join('');
                     };
                     const pretty = (v) => (window.hytLabelCase ? window.hytLabelCase(v) : String(v).replace(/[-_]+/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase()));
-                    // The empty bucket is not a category a student picks. Every row in the
-                    // discipline bucket is an Arabic localisation record, so it is named that.
-                    // The sub-track bucket is wider (it also holds catalogue courses with a
-                    // faculty but no sub-track), so it says exactly what it holds.
-                    build('filter-discipline', (c) => (c.faculty || NONE), (v) => (window.hytFacultyLabel ? window.hytFacultyLabel(v) : pretty(v)), 'All disciplines', 'Arabic catalogue');
+                    // The empty bucket is not a category a student picks. It holds the Arabic
+                    // localisation records and the hand-added rows whose title names no faculty,
+                    // so it is labelled for both: calling it an Arabic catalogue described less
+                    // than half of what picking it returns. The sub-track bucket is wider too
+                    // (it also holds catalogue courses with a faculty but no sub-track), so it
+                    // says exactly what it holds.
+                    build('filter-discipline', (c) => (c.faculty || NONE), (v) => (window.hytFacultyLabel ? window.hytFacultyLabel(v) : pretty(v)), 'All disciplines', 'Arabic editions or no faculty');
                     build('filter-subtrack', (c) => (c.track || NONE), pretty, 'All sub-tracks', 'No sub-track recorded');
                     build('filter-region', (c) => regionName(c.region), pretty, 'All regions');
                     // language is the field's own strings: English, Arabic, Chinese, Russian, Korean
