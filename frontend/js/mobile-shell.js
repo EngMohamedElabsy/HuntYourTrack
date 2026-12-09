@@ -516,6 +516,17 @@
     }
   }
 
+  /* The side drawer hangs below the top bar, and the bar's height is content-driven: it is 68px
+     at 390 and 71px once the labels fit, and it grows if a phone's own text size makes it wrap.
+     Measuring it is cheaper and truer than guessing a number in the stylesheet, so the drawer
+     reads --mnav-top and re-reads it whenever the viewport changes. */
+  function syncTop() {
+    var tb = document.querySelector('.hyt-ws-topbar') || document.querySelector('.landing-nav') || document.querySelector('header');
+    if (!tb) return;
+    var h = tb.getBoundingClientRect().height;
+    if (h > 0) document.documentElement.style.setProperty('--mnav-top', Math.round(h) + 'px');
+  }
+
   function setShape(shape) {
     state.shape = ['bottom', 'side', 'arrow'].indexOf(shape) >= 0 ? shape : 'bottom';
     document.documentElement.setAttribute('data-mnav-shape', state.shape);
@@ -536,12 +547,14 @@
     state.items = readItems();
     if (!state.items.length) return;
     watchDock();
+    syncTop();
     state.pinned = false;
     document.documentElement.classList.add('hyt-mnav-on');
     scrim();
     buildSheet();
     setShape(read(SHAPE_KEY, state.shape));
     window.addEventListener('hashchange', sync);
+    window.addEventListener('resize', syncTop);
     window.addEventListener('popstate', sync);
     hookSelect();
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });

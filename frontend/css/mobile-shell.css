@@ -213,13 +213,21 @@ html[data-mnav-shape="bottom"].hyt-mnav-on .hyt-workspace-main {
 
 /* ---------- shape A: the dashboard on the side ---------- */
 html[data-mnav-shape="side"] #hyt-mnav-sheet {
-  top: 0; bottom: 0; left: 0; width: min(324px, 86vw);
+  /* the drawer hangs below the top bar instead of running to the top edge. The account circle
+     lives in that bar, and a panel edge crossing it reads as a broken corner: the circle ends
+     up half on the glass and half off it. It keeps 12px from the bar and 12px from the floor,
+     the same inset the dock keeps from the window. --mnav-top is the bar's own measured height
+     (mobile-shell.js writes it on load and on resize), so a bar that wraps taller on a narrow
+     phone carries the drawer down with it instead of being crossed by it. */
+  top: calc(var(--mnav-top, 68px) + 12px);
+  bottom: calc(12px + var(--mnav-safe));
+  left: 0; width: min(324px, 86vw);
   border-radius: 0 18px 18px 0; border-left: 0;
   transform: translateX(-104%);
 }
 html[data-mnav-shape="side"] #hyt-mnav-sheet.on { transform: translateX(0); }
 html[data-mnav-shape="side"] #hyt-mnav-sheet .mnav-grab { display: none; }
-html[data-mnav-shape="side"] #hyt-mnav-sheet .mnav-head { padding-top: calc(0.8rem + env(safe-area-inset-top, 0px)); }
+html[data-mnav-shape="side"] #hyt-mnav-sheet .mnav-head { padding-top: 0.8rem; }
 html[data-mnav-shape="side"].hyt-mnav-on .hyt-workspace-main {
   padding-bottom: calc(28px + var(--mnav-safe)) !important;
 }
