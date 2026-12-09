@@ -6,7 +6,7 @@
  */
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { dropToFileCap, allocateBoardLimits, boardKey, MAX_FILE_ROWS, STALE_CHECK_LIMIT } = require('../scripts/ingestion/ats-jobs-ingestion.js');
+const { dropToFileCap, capFileRows, allocateBoardLimits, boardKey, MAX_FILE_ROWS, STALE_CHECK_LIMIT } = require('../scripts/ingestion/ats-jobs-ingestion.js');
 
 const mk = (source, company, n, seen, extra = {}) => Array.from({ length: n }, (_, i) => ({
     source, company, apply_url: `https://${source}.example/${company}/${i}`, posted_date: `2026-11-${String(1 + (i % 28)).padStart(2, '0')}`,
@@ -87,4 +87,36 @@ test('a board that encodes its markup three times leaves no entity in the descri
     assert.ok(!/&(?:amp|lt|gt|quot|#\d+);/.test(out), `no entity left: ${JSON.stringify(out)}`);
     assert.match(out, /Campaign planning & execution/);
     assert.strictEqual(stripHtml('<p>Plain &amp; simple</p>'), 'Plain & simple');
+});
+
+/*
+ * The block a run uses, not only the function under it. dropToFileCap hands the same array back
+ * when the file is at or under its cap, so a caller that clears `rows` before copying the kept
+ * rows in empties the array it is about to read from: a run over a 1,463-row file wrote a jobs
+ * document with no rows in it. Every case below went over the cap before this, and over the cap
+ * the function returns a new array, so nothing here could see it.
+ */
+test('a file under the cap keeps every row after the run applies the cap', () => {
+    const rows = mk('greenhouse', 'A', 10, '2026-12-09');
+    const report = capFileRows(rows, 20, new Map());
+    assert.strictEqual(rows.length, 10, 'the array the run writes from still holds the rows');
+    assert.strictEqual(report.before, 10);
+    assert.strictEqual(report.after, 10);
+    assert.strictEqual(report.dropped, 0);
+});
+
+test('a file exactly at the cap keeps every row after the run applies the cap', () => {
+    const rows = mk('greenhouse', 'A', 10, '2026-12-09');
+    const report = capFileRows(rows, 10, new Map([[boardKey('greenhouse', 'A'), 10]]));
+    assert.strictEqual(rows.length, 10, 'at the cap is still under the cap for the copy-back');
+    assert.strictEqual(report.after, 10);
+    assert.strictEqual(report.dropped, 0);
+});
+
+test('a file over the cap keeps the cap, and the array the run writes from holds those rows', () => {
+    const rows = mk('greenhouse', 'A', 30, '2026-12-09');
+    const report = capFileRows(rows, 20, new Map([[boardKey('greenhouse', 'A'), 20]]));
+    assert.strictEqual(rows.length, 20);
+    assert.strictEqual(report.after, 20);
+    assert.strictEqual(report.dropped, 10);
 });
