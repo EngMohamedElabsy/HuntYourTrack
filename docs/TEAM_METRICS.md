@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 18:26:31 UTC`
+**Generated At:** `2026-12-09 18:30:38 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **24** | 🔵 **0** | ⚪ **6** | **80%** |
+| **30** | 🟢 **26** | 🔵 **0** | ⚪ **4** | **87%** |
 
 ```
-Sprint Completion Velocity: [████████████████░░░░] 80%
+Sprint Completion Velocity: [█████████████████░░░] 87%
 ```
 
 ---
@@ -24,7 +24,7 @@ Sprint Completion Velocity: [████████████████░
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **29** Issues
-- **Completion Status:** 🟢 **24 Done** (83%) · 🔵 **0 In Progress** · ⚪ **5 Todo**
+- **Completion Status:** 🟢 **26 Done** (90%) · 🔵 **0 In Progress** · ⚪ **3 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
@@ -32,8 +32,8 @@ Sprint Completion Velocity: [████████████████░
 | **#786** | US328: the dock labels row works both ways and reaches the rail live | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#784** | US327: the bar's theme button writes through the appearance store | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#780** | US326: the Courses note and tooltips say what the controls do | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
-| **#779** | US325: the Courses count names the catalogue total | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
-| **#778** | US324: the Courses dock mark opens the Courses section | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#779** | US325: the Courses count names the catalogue total | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
+| **#778** | US324: the Courses dock mark opens the Courses section | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#776** | US323: glass tint row re-derived per theme | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#774** | US322: content width row, capped where the admin captions still fit | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#772** | US321: density row, and padding belongs to it alone | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
