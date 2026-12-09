@@ -2950,3 +2950,104 @@
 @media (max-width: 760px) {
     .ocean-bg-container { display: none; }
 }
+
+/* ==========================================================================
+   Bottom of the home page: one card that explains the name in three columns,
+   each a word, a paragraph and a capture of the surface that makes it true.
+   One border, one radius, one shadow, one image ratio, so the three columns
+   cannot disagree about anything. Tokens only, so all six themes inherit it.
+   ========================================================================== */
+.hyt-behind {
+    padding-top: 1rem;
+    padding-bottom: 4.5rem;
+}
+
+.behind-card {
+    padding: 2.4rem 2.2rem 2.2rem;
+    border-radius: 24px;
+}
+
+.behind-head {
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto 2rem;
+}
+
+.behind-head .section-title {
+    margin-bottom: 0.5rem;
+}
+
+.behind-lede {
+    margin: 0;
+    color: var(--color-muted-foreground);
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.behind-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.6rem;
+}
+
+.behind-col {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.behind-col h3 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.18rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--color-foreground);
+}
+
+.behind-col p {
+    margin: 0;
+    color: var(--color-muted-foreground);
+    font-size: 0.92rem;
+    line-height: 1.6;
+}
+
+.behind-col img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    height: auto;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+    margin-top: 0.35rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-muted);
+}
+
+.behind-col figcaption {
+    margin: 0;
+    color: var(--color-muted-foreground);
+    font-size: 0.78rem;
+    line-height: 1.45;
+}
+
+@media (max-width: 900px) {
+    .behind-card {
+        padding: 1.8rem 1.4rem;
+    }
+    .behind-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .hyt-behind {
+        padding-bottom: 3.25rem;
+    }
+    .behind-card {
+        padding: 1.5rem 1.15rem;
+    }
+}
