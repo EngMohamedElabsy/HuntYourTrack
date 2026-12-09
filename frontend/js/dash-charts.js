@@ -285,6 +285,12 @@
       (axis ? '<div class="hyt-trend-axis"><span>' + esc(axis[0]) + '</span><span>' + esc(axis[1]) + '</span></div>' : '') + '</div>';
   }
 
+  /* a tinted block: one real numeral and a caption. tone is a palette index 0..4 */
+  function panel(o) {
+    if (o == null || !isFinite(Number(o.value))) return empty('Nothing to show yet.');
+    return '<div class="hyt-panel-tint" style="--sw:' + swatch(o.tone || 0) + '"><b>' + n(o.value) + '</b><span>' + esc(o.caption || '') + '</span></div>';
+  }
+
   function reduced() {
     return Boolean(window.HYT_MOTION && window.HYT_MOTION.reduced && window.HYT_MOTION.reduced());
   }
@@ -304,5 +310,5 @@
     });
   }
 
-  window.HYT_CHARTS = { scale: scale, spark: spark, heatrow: heatrow, heatgrid: heatgrid, waterfall: waterfall, smallBars: smallBars, bullet: bullet, dumbbell: dumbbell, stackedArea: stackedArea, trend: trend, lollipop: lollipop, chips: chips, card: card, bars: bars, columns: columns, ring: ring, donut: donut, stack: stack, empty: empty, arm: arm, legend: legend, esc: esc, n: n };
+  window.HYT_CHARTS = { panel: panel, scale: scale, spark: spark, heatrow: heatrow, heatgrid: heatgrid, waterfall: waterfall, smallBars: smallBars, bullet: bullet, dumbbell: dumbbell, stackedArea: stackedArea, trend: trend, lollipop: lollipop, chips: chips, card: card, bars: bars, columns: columns, ring: ring, donut: donut, stack: stack, empty: empty, arm: arm, legend: legend, esc: esc, n: n };
 })(window, document);
