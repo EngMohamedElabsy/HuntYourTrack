@@ -14,11 +14,6 @@
   "cisco-networking-academy": [
     "course-sec-02"
   ],
-  "microsoft-learn": [
-    "course-mslearn-ai-01",
-    "course-microsoft-learn-45db87",
-    "course-microsoft-learn-61c045"
-  ],
   "google": [
     "course-google-grow-01",
     "coursera-_ZxqNTbOEembfg4BAtxdIA",
@@ -3395,10 +3390,44 @@
     "course-coursera-8ef331"
   ],
   "university-of-colorado": [
+    "coursera-ecoAPNowEe22LAo38arT7w",
+    "coursera-3uRPpdGFEeiElA6q2-9yxA",
+    "coursera-8-shGkfyEeemlQrrzf9X-A",
+    "coursera-5Gh8cen3Ee2B5Q7slTWOqw",
+    "coursera-xkJeRWOTEeeqbxLIz9M6nA",
+    "coursera-qRzsCVEUEeeF5RIYZYolcA",
+    "coursera-isEnBWBZEei8GhK6J8TCMg",
+    "coursera--vwROeU9EemxcA6MYUxOhg",
+    "coursera-aQogstowEe22LAo38arT7w",
+    "coursera-KfuykmTsEeeqbxLIz9M6nA",
+    "coursera-LrU03MUAEem-sQ7R3sNHVg",
+    "coursera-tFtQuLmJEeaHhwpEISB4Yg",
     "course-university-of-colorado-41837c",
     "course-university-of-colorado-4c8462",
     "course-university-of-colorado-066252",
-    "course-university-of-colorado-e7f165"
+    "course-university-of-colorado-e7f165",
+    "course-university-of-colorado-s-471007",
+    "course-university-of-colorado-s-219fec",
+    "course-university-of-colorado-s-abe0ea",
+    "course-university-of-colorado-s-daa75f",
+    "course-university-of-colorado-s-2c4fe5",
+    "course-university-of-colorado-s-d6ebc7",
+    "course-university-of-colorado-s-3b27d1",
+    "course-university-of-colorado-s-c725cd",
+    "course-university-of-colorado-s-eef551",
+    "course-university-of-colorado-s-70f7dc",
+    "course-university-of-colorado-s-c11aed",
+    "course-university-of-colorado-s-774653",
+    "course-university-of-colorado-s-1ae158",
+    "course-university-of-colorado-s-da223f",
+    "course-university-of-colorado-s-720249",
+    "course-university-of-colorado-s-c10cca",
+    "course-university-of-colorado-s-55e74e",
+    "course-university-of-colorado-s-cd6c9c",
+    "course-university-of-colorado-s-2f29a9",
+    "course-university-of-colorado-s-5889c1",
+    "course-university-of-colorado-s-2c4d65",
+    "course-university-of-colorado-s-0bb14c"
   ],
   "university-of-pennsylvania": [
     "coursera-69Bku0KoEeWZtA4u62x6lQ",
@@ -3439,9 +3468,11 @@
     "coursera-17rRammaEfCQqQ74KKFXEw",
     "coursera-XpseBGDgEfCy5w726iKh0Q",
     "coursera-jj3z2nbdEfCUqgr_z0SQKQ",
+    "coursera-gFJ_Jk-5EfGX1hJs3wiQ9w",
     "coursera-BN6fCnSwEfCHNwr_6AsATQ",
     "coursera-TsYXpY0VEfCR-w61a3Wnow",
     "coursera-SbjuEVzzEfCgow4vYQRkjQ",
+    "coursera-p0x19E8GEfGWtRJ02S6Hnw",
     "coursera-LK5V03nwEfCnKRI3s5aR2Q",
     "coursera-LiNAqtnrEfGhhAr_0grsdw",
     "coursera-YmjaAGAeEfGI-wr_w-dMww",
@@ -3689,10 +3720,6 @@
   "xbox": [
     "coursera-1dph_mZFEe-EPwr_9XyAcQ"
   ],
-  "caltech": [
-    "coursera-QgmoVdT2EeSlhSIACx2EBw",
-    "course-caltech-c11fc2"
-  ],
   "sae-institute-mexico": [
     "coursera-ZA5RDyTyEe-_Bw7l9wp8FQ",
     "coursera-85HaCXLjEfCHNwr_6AsATQ",
@@ -3733,12 +3760,6 @@
     "course-emory-university-c56014",
     "course-emory-university-233fe5",
     "course-emory-university-26d229"
-  ],
-  "infosec": [
-    "coursera-_UffpAE7EfGXWw4BmDDNwQ",
-    "coursera-rbpisItfEeyvPA6sg6vIAw",
-    "coursera-NMaORkMUEfClyxI_Dgx85Q",
-    "coursera-osHmroq2EeyUpgpJ5aGUOQ"
   ],
   "the-skill-valley": [
     "coursera-REsN4LzDEfGtzxL_wUG1-w",
@@ -4992,6 +5013,7 @@
     "course-scrimba-a7b9c4"
   ],
   "microsoft": [
+    "course-mslearn-ai-01",
     "coursera-bsMe2X7KEfC2OhKwGgKtJw",
     "coursera-wBYtMroaEfCh_g7IcfE8GQ",
     "coursera-FTu5SITkEe-HnxIaoRsVow",
@@ -5026,6 +5048,8 @@
     "coursera-M3gvLNddEfCDBgr_6QQ2_Q",
     "coursera--fSwFubNEe2nnBJXwaSqgQ",
     "coursera-3tzmP9C5Ee6P2wphYfoNOQ",
+    "course-microsoft-learn-45db87",
+    "course-microsoft-learn-61c045",
     "course-microsoft-95d8df",
     "course-microsoft-617d91",
     "course-microsoft-ee4fea",
@@ -5267,23 +5291,6 @@
     "course-imperial-college-london-deaaaa",
     "course-imperial-college-london-e98c5d",
     "course-imperial-college-london-1ccf9b"
-  ],
-  "stanford-online": [
-    "coursera-NqCadZgsEeu10Ao71wup4w",
-    "coursera-0QWxlxCpEeqhNg4Ht9Efuw",
-    "coursera--DO2L_sHEeaj0BKqLXpeVg",
-    "course-stanford-online-f3e81a",
-    "course-stanford-online-d3c5d6",
-    "course-stanford-online-590a85",
-    "course-stanford-online-9ea8fa",
-    "course-stanford-online-b10570",
-    "course-stanford-online-5dec04",
-    "course-stanford-online-36f857",
-    "course-stanford-online-2f0b84",
-    "course-stanford-online-4c96cc",
-    "course-stanford-online-7b3282",
-    "course-stanford-online-acc3ba",
-    "course-stanford-online-3e64ec"
   ],
   "national-taiwan-university": [
     "coursera-YGjPHOZYEeWGngqV7V698w",
@@ -5672,24 +5679,6 @@
     "course-yale-university-738d55",
     "course-yale-university-87c529",
     "course-yale-university-9589f0"
-  ],
-  "berklee": [
-    "coursera-tEqImn2kEeWb-BLhFdaGww",
-    "coursera-K0CLlm15Eeem_Q73lEzyLA",
-    "coursera-kKwHoIP4Eea_HA7U3gpEVw",
-    "coursera-IjzcekeSEeaL3g5tgt_P6Q",
-    "coursera-B45BYBivEe2GHgpzgfTJMw",
-    "course-berklee-31125b",
-    "course-berklee-5bbf48",
-    "course-berklee-6e7ade",
-    "course-berklee-948ee0",
-    "course-berklee-dfbe23",
-    "course-berklee-c3f168",
-    "course-berklee-824484",
-    "course-berklee-388d52",
-    "course-berklee-9b1175",
-    "course-berklee-aec58c",
-    "course-berklee-63f5e4"
   ],
   "university-of-alberta": [
     "coursera-CVJg1EYkEeejjw678ALX-g",
@@ -6835,11 +6824,6 @@
     "course-kodekloud-e12d9d",
     "course-kodekloud-175f98"
   ],
-  "said-business-school-university-of-oxford": [
-    "coursera-S0fYRP2nEe-ehwr_ziEUiw",
-    "coursera-YToZRfLCEfCFRg7t6P8RhQ",
-    "course-said-business-school-uni-970d96"
-  ],
   "fortinet": [
     "coursera-brOoL3LHEe6Q8hJOpVICWQ",
     "course-fortinet-e260a3",
@@ -6900,9 +6884,6 @@
   ],
   "nestl": [
     "coursera-UBk7bb6GEe6jXQ7DOFLcow"
-  ],
-  "zoho-corporation": [
-    "coursera-kbHNl9jfEe-bwhITEGGo8Q"
   ],
   "yad-vashem": [
     "coursera-FY_7eye2EeqBhw7fRSQ3Dw",
@@ -7257,9 +7238,6 @@
     "course-university-of-amsterdam-3940bf",
     "course-university-of-amsterdam-0ca101",
     "course-university-of-amsterdam-c9baaa"
-  ],
-  "hubspot": [
-    "course-hubspot-5b0e5c"
   ],
   "sas": [
     "coursera-Tx7bH4XkEeiLtQ4wBPSBfA",
@@ -9466,7 +9444,8 @@
     "course-jetbrains-academy-7e975c",
     "course-jetbrains-academy-aee888",
     "course-jetbrains-academy-e261cd",
-    "course-jetbrains-academy-d34f39"
+    "course-jetbrains-academy-d34f39",
+    "course-jetbrains-b04e25"
   ],
   "clayton-christensen-institute": [
     "course-clayton-christensen-inst-4ebe39",
@@ -9551,16 +9530,12 @@
     "course-institute-of-coding-0b2144"
   ],
   "zoho": [
+    "coursera-kbHNl9jfEe-bwhITEGGo8Q",
     "course-zoho-7edb24",
     "course-zoho-cdf7ad"
   ],
   "masai-school": [
     "course-masai-school-60220d"
-  ],
-  "berklee-online": [
-    "course-berklee-online-3c29d4",
-    "course-berklee-online-147efd",
-    "course-berklee-online-141f52"
   ],
   "national-arts-strategies": [
     "course-national-arts-strategies-073c28",
@@ -9644,9 +9619,6 @@
   ],
   "mercer-university": [
     "course-mercer-university-45aa90"
-  ],
-  "google-cloud-platform": [
-    "course-google-cloud-platform-3a814f"
   ],
   "university-of-cologne": [
     "course-university-of-cologne-3b5d7f"
@@ -10657,91 +10629,8 @@
     "course-universiteit-leiden-04e41d",
     "course-universiteit-leiden-864d62"
   ],
-  "university-of-maryland-college-park": [
-    "coursera-0HiU7Oe4EeWTAQ4yevf_oQ",
-    "coursera-55uZwJFTEeyw3RKLNRxAsw",
-    "coursera-ov1xf4gpEe-DEBK9SfSQ3Q",
-    "coursera-uNagT_QCEe-i_Q7iZHJb8w",
-    "coursera-2dQPqCghEe-I1wr_7a5dgw",
-    "coursera-gifRAJ-bEfC4Pg7j-iU5AQ",
-    "coursera-7VmLV51EEe-RXwr_xU41AQ",
-    "coursera-hkf5n9q-Ee-5jgr_0ivDlQ",
-    "course-university-of-maryland-c-c65b12",
-    "course-university-of-maryland-c-d848f3",
-    "course-university-of-maryland-c-a2cbf6",
-    "course-university-of-maryland-c-2d8f4b",
-    "course-university-of-maryland-c-481668",
-    "course-university-of-maryland-c-aa7bbb",
-    "course-university-of-maryland-c-2dfe89",
-    "course-university-of-maryland-c-fc613f",
-    "course-university-of-maryland-c-aac466",
-    "course-university-of-maryland-c-043bd8",
-    "course-university-of-maryland-c-004a6a",
-    "course-university-of-maryland-c-915149",
-    "course-university-of-maryland-c-69c915",
-    "course-university-of-maryland-c-70cee8",
-    "course-university-of-maryland-c-5f8b40",
-    "course-university-of-maryland-c-b483b1",
-    "course-university-of-maryland-c-660a4b"
-  ],
   "universidad-ort-uruguay": [
     "course-universidad-ort-uruguay-ce24bb"
-  ],
-  "university-of-colorado-system": [
-    "coursera-ecoAPNowEe22LAo38arT7w",
-    "coursera-3uRPpdGFEeiElA6q2-9yxA",
-    "coursera-8-shGkfyEeemlQrrzf9X-A",
-    "coursera-5Gh8cen3Ee2B5Q7slTWOqw",
-    "coursera-xkJeRWOTEeeqbxLIz9M6nA",
-    "coursera-qRzsCVEUEeeF5RIYZYolcA",
-    "coursera-isEnBWBZEei8GhK6J8TCMg",
-    "coursera--vwROeU9EemxcA6MYUxOhg",
-    "coursera-aQogstowEe22LAo38arT7w",
-    "coursera-KfuykmTsEeeqbxLIz9M6nA",
-    "coursera-LrU03MUAEem-sQ7R3sNHVg",
-    "coursera-tFtQuLmJEeaHhwpEISB4Yg",
-    "course-university-of-colorado-s-471007",
-    "course-university-of-colorado-s-219fec",
-    "course-university-of-colorado-s-abe0ea",
-    "course-university-of-colorado-s-daa75f",
-    "course-university-of-colorado-s-2c4fe5",
-    "course-university-of-colorado-s-d6ebc7",
-    "course-university-of-colorado-s-3b27d1",
-    "course-university-of-colorado-s-c725cd",
-    "course-university-of-colorado-s-eef551",
-    "course-university-of-colorado-s-70f7dc",
-    "course-university-of-colorado-s-c11aed",
-    "course-university-of-colorado-s-774653",
-    "course-university-of-colorado-s-1ae158",
-    "course-university-of-colorado-s-da223f",
-    "course-university-of-colorado-s-720249",
-    "course-university-of-colorado-s-c10cca",
-    "course-university-of-colorado-s-55e74e",
-    "course-university-of-colorado-s-cd6c9c",
-    "course-university-of-colorado-s-2f29a9",
-    "course-university-of-colorado-s-5889c1",
-    "course-university-of-colorado-s-2c4d65",
-    "course-university-of-colorado-s-0bb14c"
-  ],
-  "alfaisal-university-kld": [
-    "course-alfaisal-university-kld-bc3745",
-    "course-alfaisal-university-kld-e9887a",
-    "course-alfaisal-university-kld-ea9c4f",
-    "course-alfaisal-university-kld-0c2eb1",
-    "course-alfaisal-university-kld-278459",
-    "course-alfaisal-university-kld-d54634",
-    "course-alfaisal-university-kld-2fc8eb",
-    "course-alfaisal-university-kld-5786bf",
-    "course-alfaisal-university-kld-6dadeb",
-    "course-alfaisal-university-kld-729480",
-    "course-alfaisal-university-kld-83f557",
-    "course-alfaisal-university-kld-c322cf",
-    "course-alfaisal-university-kld-4059c8",
-    "course-alfaisal-university-kld-959be7",
-    "course-alfaisal-university-kld-f394a0",
-    "course-alfaisal-university-kld-b8e673",
-    "course-alfaisal-university-kld-d9c438",
-    "course-alfaisal-university-kld-d2434e"
   ],
   "intuit": [
     "course-intuit-6276d2"
@@ -10854,17 +10743,6 @@
   "aptly": [
     "course-aptly-fc2299"
   ],
-  "technical-university-of-munich-tum": [
-    "coursera-dXCvfA75EfC_-w572D3gsw",
-    "coursera--cXvYiCmEeqqPwrGvdZXBQ",
-    "coursera-GIi-IXkEEfCdeA7VR_Iplw",
-    "course-technical-university-of--5bd199",
-    "course-technical-university-of--ab5d7d",
-    "course-technical-university-of--a30b9e",
-    "course-technical-university-of--fdf8d4",
-    "course-technical-university-of--d1a7ed",
-    "course-technical-university-of--faffaa"
-  ],
   "uipath": [
     "course-uipath-2610d4",
     "course-uipath-4ad104"
@@ -10889,9 +10767,6 @@
     "course-universita-bocconi-4f83c7",
     "course-universita-bocconi-740683",
     "course-universita-bocconi-dea0dc"
-  ],
-  "jetbrains": [
-    "course-jetbrains-b04e25"
   ],
   "google-cloud": [
     "coursera-l31la3mKEe-zFg7heHyXOQ",
@@ -11029,6 +10904,7 @@
     "coursera-4I02cgmlEfCkPBKpO2YRyQ",
     "coursera-CDDg56kzEeyjPxJkzIUqCw",
     "coursera-9Rwc8GCREfCy5w726iKh0Q",
+    "course-google-cloud-platform-3a814f",
     "course-google-cloud-42308b",
     "course-google-cloud-6d131d",
     "course-google-cloud-e99196",
@@ -11130,10 +11006,6 @@
     "course-ecole-normale-superieure-182fa6",
     "course-ecole-normale-superieure-04f4d5"
   ],
-  "parsons-school-of-design-the-new-school": [
-    "course-parsons-school-of-design-7ed560",
-    "course-parsons-school-of-design-3fcff1"
-  ],
   "big-interview": [
     "course-big-interview-3667e0"
   ],
@@ -11186,6 +11058,10 @@
     "course-consensys-academy-043f92"
   ],
   "infosec-institute": [
+    "coursera-_UffpAE7EfGXWw4BmDDNwQ",
+    "coursera-rbpisItfEeyvPA6sg6vIAw",
+    "coursera-NMaORkMUEfClyxI_Dgx85Q",
+    "coursera-osHmroq2EeyUpgpJ5aGUOQ",
     "course-infosec-institute-886112",
     "course-infosec-institute-8d3ab4",
     "course-infosec-institute-c99109",
@@ -11210,6 +11086,7 @@
   ],
   "hubspot-academy": [
     "coursera-eAPzf1rCEeiSewqcLVURIg",
+    "course-hubspot-5b0e5c",
     "course-hubspot-academy-e9db53"
   ],
   "tufts-university": [
@@ -11416,6 +11293,8 @@
     "coursera-2LZ4qmE2Ee-6tBIsSHnkVQ"
   ],
   "parsons-school-of-design": [
+    "course-parsons-school-of-design-7ed560",
+    "course-parsons-school-of-design-3fcff1",
     "coursera-Vp3ao1V6Ee286wrIxpfpTw",
     "coursera-mJ6YPXpWEe2aIQpgM3hosQ",
     "coursera-L-gCqrkREe2MbhL2cyy77Q",
@@ -11425,6 +11304,9 @@
     "coursera-YrAvXuUZEe2nnBJXwaSqgQ"
   ],
   "sa-d-business-school": [
+    "coursera-S0fYRP2nEe-ehwr_ziEUiw",
+    "coursera-YToZRfLCEfCFRg7t6P8RhQ",
+    "course-said-business-school-uni-970d96",
     "coursera-XwUtqefkEfCxfAr_wdNH_Q",
     "coursera-gBK_e_FdEfCtdQ6nAeBPoQ",
     "coursera-8Z2Y0AgCEfGYhxIF_W8Tiw",
@@ -11737,6 +11619,25 @@
     "edx-australian-national-university-introduction-to-actuarial-science"
   ],
   "berklee-college-of-music": [
+    "coursera-tEqImn2kEeWb-BLhFdaGww",
+    "coursera-K0CLlm15Eeem_Q73lEzyLA",
+    "coursera-kKwHoIP4Eea_HA7U3gpEVw",
+    "coursera-IjzcekeSEeaL3g5tgt_P6Q",
+    "coursera-B45BYBivEe2GHgpzgfTJMw",
+    "course-berklee-online-3c29d4",
+    "course-berklee-online-147efd",
+    "course-berklee-online-141f52",
+    "course-berklee-31125b",
+    "course-berklee-5bbf48",
+    "course-berklee-6e7ade",
+    "course-berklee-948ee0",
+    "course-berklee-dfbe23",
+    "course-berklee-c3f168",
+    "course-berklee-824484",
+    "course-berklee-388d52",
+    "course-berklee-9b1175",
+    "course-berklee-aec58c",
+    "course-berklee-63f5e4",
     "edx-berklee-college-of-music-copyright-law-in-the-music-business",
     "edx-berklee-college-of-music-crear-musica-con-tecnologia",
     "edx-berklee-college-of-music-creativity-entrepreneurship",
@@ -12562,16 +12463,91 @@
     "coursera-lXAcCZ_CEfGw4Qr_3fd2kQ",
     "coursera-Jw7zMnU6EfGrqA4cCsw6fQ"
   ],
-  "pearson-international-higher-education": [
-    "coursera-gFJ_Jk-5EfGX1hJs3wiQ9w",
-    "coursera-p0x19E8GEfGWtRJ02S6Hnw"
+  "alfaisal-university": [
+    "course-alfaisal-university-kld-bc3745",
+    "course-alfaisal-university-kld-e9887a",
+    "course-alfaisal-university-kld-ea9c4f",
+    "course-alfaisal-university-kld-0c2eb1",
+    "course-alfaisal-university-kld-278459",
+    "course-alfaisal-university-kld-d54634",
+    "course-alfaisal-university-kld-2fc8eb",
+    "course-alfaisal-university-kld-5786bf",
+    "course-alfaisal-university-kld-6dadeb",
+    "course-alfaisal-university-kld-729480",
+    "course-alfaisal-university-kld-83f557",
+    "course-alfaisal-university-kld-c322cf",
+    "course-alfaisal-university-kld-4059c8",
+    "course-alfaisal-university-kld-959be7",
+    "course-alfaisal-university-kld-f394a0",
+    "course-alfaisal-university-kld-b8e673",
+    "course-alfaisal-university-kld-d9c438",
+    "course-alfaisal-university-kld-d2434e"
+  ],
+  "california-institute-of-technology": [
+    "coursera-QgmoVdT2EeSlhSIACx2EBw",
+    "course-caltech-c11fc2"
   ],
   "pohang-university-of-science-and-technology": [
     "coursera-9Rh96sXcEeiTeRJBbcsvoA"
   ],
+  "stanford-university": [
+    "coursera-NqCadZgsEeu10Ao71wup4w",
+    "coursera-0QWxlxCpEeqhNg4Ht9Efuw",
+    "coursera--DO2L_sHEeaj0BKqLXpeVg",
+    "course-stanford-online-f3e81a",
+    "course-stanford-online-d3c5d6",
+    "course-stanford-online-590a85",
+    "course-stanford-online-9ea8fa",
+    "course-stanford-online-b10570",
+    "course-stanford-online-5dec04",
+    "course-stanford-online-36f857",
+    "course-stanford-online-2f0b84",
+    "course-stanford-online-4c96cc",
+    "course-stanford-online-7b3282",
+    "course-stanford-online-acc3ba",
+    "course-stanford-online-3e64ec"
+  ],
+  "technical-university-of-munich": [
+    "coursera-dXCvfA75EfC_-w572D3gsw",
+    "coursera--cXvYiCmEeqqPwrGvdZXBQ",
+    "coursera-GIi-IXkEEfCdeA7VR_Iplw",
+    "course-technical-university-of--5bd199",
+    "course-technical-university-of--ab5d7d",
+    "course-technical-university-of--a30b9e",
+    "course-technical-university-of--fdf8d4",
+    "course-technical-university-of--d1a7ed",
+    "course-technical-university-of--faffaa"
+  ],
   "university-of-hong-kong": [
     "coursera-wP6bopzUEeaF3g7NeAQepg",
     "coursera-qD09U9J4EfG2XQ7_3WY3mw"
+  ],
+  "university-of-maryland": [
+    "coursera-0HiU7Oe4EeWTAQ4yevf_oQ",
+    "coursera-55uZwJFTEeyw3RKLNRxAsw",
+    "coursera-ov1xf4gpEe-DEBK9SfSQ3Q",
+    "coursera-uNagT_QCEe-i_Q7iZHJb8w",
+    "coursera-2dQPqCghEe-I1wr_7a5dgw",
+    "coursera-gifRAJ-bEfC4Pg7j-iU5AQ",
+    "coursera-7VmLV51EEe-RXwr_xU41AQ",
+    "coursera-hkf5n9q-Ee-5jgr_0ivDlQ",
+    "course-university-of-maryland-c-c65b12",
+    "course-university-of-maryland-c-d848f3",
+    "course-university-of-maryland-c-a2cbf6",
+    "course-university-of-maryland-c-2d8f4b",
+    "course-university-of-maryland-c-481668",
+    "course-university-of-maryland-c-aa7bbb",
+    "course-university-of-maryland-c-2dfe89",
+    "course-university-of-maryland-c-fc613f",
+    "course-university-of-maryland-c-aac466",
+    "course-university-of-maryland-c-043bd8",
+    "course-university-of-maryland-c-004a6a",
+    "course-university-of-maryland-c-915149",
+    "course-university-of-maryland-c-69c915",
+    "course-university-of-maryland-c-70cee8",
+    "course-university-of-maryland-c-5f8b40",
+    "course-university-of-maryland-c-b483b1",
+    "course-university-of-maryland-c-660a4b"
   ],
   "university-of-melbourne": [
     "coursera-l-VzSGYDEeWq4RLQvtY_lQ"
