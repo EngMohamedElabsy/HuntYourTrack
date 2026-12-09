@@ -1963,6 +1963,12 @@
 .hyt-prov-link:hover { color: var(--color-primary, #1F5FE0); border-color: var(--color-primary, #1F5FE0); }
 .hyt-prov-more-wrap { display: flex; justify-content: center; margin: 1.1rem 0 0; }
 
+/* A wide wordmark hides the name on a provider row (style.css), which is right for a card
+   that carries the name elsewhere. On the directory row the name is the only link and the
+   only label, so a hidden name left the row with no way in: 31 of the first 60 rows at 1440
+   had no link at all once the View pill went. The name stays here, beside the mark. */
+.hyt-prov-list .hyt-prov-row:has(img.hyt-prov-logo.is-wide-img) .hyt-prov-name { display: block; }
+
 /* the five filters on one row: the bar wrapped 2 + 3 and left the gap under the widest box,
    so the selects never lined up with each other. On a phone they are one full-width stack. */
 @media (min-width: 900px) {
