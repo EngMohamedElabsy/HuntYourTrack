@@ -66,34 +66,40 @@
                     </form>
 
                     <div class="hyt-ws-user-cluster">
-                        <div class="hyt-notif-wrap" style="position:relative;display:inline-flex;">
-                            <button type="button" class="nav-util-btn nav-icon-only-btn hyt-notif-bell-btn" id="hyt-ws-notif-btn" aria-label="Notifications" title="Notifications" onclick="window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.toggleDropdown(this)">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                                <span class="hyt-notif-badge" style="display:none;">0</span>
-                            </button>
-                            <div class="hyt-notif-dropdown" hidden></div>
-                        </div>
-                        <a href="${savedHref}" class="nav-util-btn nav-icon-only-btn hyt-ws-saved-btn" id="hyt-ws-bookmarks-btn" aria-label="Saved & Bookmarks" title="Saved & Bookmarks">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-                        </a>
                         <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
                         </button>
+                        <!-- At rest the bar is the theme switch and the avatar. Anything else here is
+                             beside the account because the user pinned it from the menu, or because the
+                             bell showed itself when something unread arrived. -->
+                        <div class="hyt-bar-pins" id="hyt-bar-pins"></div>
                         <button type="button" class="hyt-ws-avatar-chip" id="hyt-ws-profile-chip" title="Account Settings" onclick="window.HYT_WORKSPACE && window.HYT_WORKSPACE.select('settings')">
                             <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">${escapeHtml((roleLabel || 'U').charAt(0).toUpperCase())}</span>
                             <span id="hyt-ws-user-name">${escapeHtml(roleLabel)}</span>
                         </button>
-                        <button type="button" id="hyt-ws-signout" class="nav-util-btn nav-icon-only-btn hyt-signout-btn" title="Sign Out" aria-label="Sign Out" onclick="window.HYT_WORKSPACE && window.HYT_WORKSPACE.signOut()">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                        </button>
-                        <!-- On a phone the bar holds the brand, the theme switch, the bell and the avatar;
-                             sign out and saved items live in this menu under the avatar, the way the
-                             account menus on GitHub, Linear and Vercel work. -->
+                        <!-- Every destination lives in this menu. Each row carries a pin control that
+                             shows it beside the account, and right-click on the row is the same action. -->
                         <div class="hyt-account-menu" id="hyt-account-menu" role="menu" aria-label="Account" hidden>
-                            <a class="hyt-account-menu-item" role="menuitem" href="#overview" data-hyt-section="overview">${menuIcon('M3 10.5 12 3l9 7.5|M5 9.5V21h14V9.5')}<span>My dashboard</span></a>
-                            <a class="hyt-account-menu-item hyt-account-menu-saved" role="menuitem" href="${savedHref}" ${role === 'student' ? 'data-hyt-section="saved"' : ''}>${menuIcon('M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z')}<span>Saved items</span></a>
-                            <a class="hyt-account-menu-item" role="menuitem" href="#settings" data-hyt-section="settings">${menuIcon('M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z|M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z')}<span>Settings</span></a>
-                            <button type="button" class="hyt-account-menu-item hyt-account-menu-out" role="menuitem" id="hyt-account-menu-signout">${menuIcon('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4|M16 17l5-5-5-5|M21 12H9')}<span>Log out</span></button>
+                            <div class="hyt-account-menu-row" data-menu-key="bell">
+                                <button type="button" class="hyt-account-menu-item" role="menuitem" id="hyt-account-menu-notif">${menuIcon('M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9|M13.73 21a2 2 0 0 1-3.46 0')}<span>Notifications</span></button>
+                                <button type="button" class="hyt-account-menu-pin" data-pin="bell" aria-pressed="false" aria-label="Show bell beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
+                            </div>
+                            <div class="hyt-account-menu-row" data-menu-key="dashboard">
+                                <a class="hyt-account-menu-item" role="menuitem" href="#overview" data-hyt-section="overview">${menuIcon('M3 10.5 12 3l9 7.5|M5 9.5V21h14V9.5')}<span>My dashboard</span></a>
+                                <button type="button" class="hyt-account-menu-pin" data-pin="dashboard" aria-pressed="false" aria-label="Show dashboard beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
+                            </div>
+                            <div class="hyt-account-menu-row" data-menu-key="saved">
+                                <a class="hyt-account-menu-item hyt-account-menu-saved" role="menuitem" href="${savedHref}" ${role === 'student' ? 'data-hyt-section="saved"' : ''}>${menuIcon('M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z')}<span>Saved items</span></a>
+                                <button type="button" class="hyt-account-menu-pin" data-pin="saved" aria-pressed="false" aria-label="Show saved beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
+                            </div>
+                            <div class="hyt-account-menu-row" data-menu-key="settings">
+                                <a class="hyt-account-menu-item" role="menuitem" href="#settings" data-hyt-section="settings">${menuIcon('M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z|M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z')}<span>Settings</span></a>
+                                <button type="button" class="hyt-account-menu-pin" data-pin="settings" aria-pressed="false" aria-label="Show settings beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
+                            </div>
+                            <div class="hyt-account-menu-row" data-menu-key="logout">
+                                <button type="button" class="hyt-account-menu-item hyt-account-menu-out" role="menuitem" id="hyt-account-menu-signout">${menuIcon('M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4|M16 17l5-5-5-5|M21 12H9')}<span>Log out</span></button>
+                                <button type="button" class="hyt-account-menu-pin" data-pin="logout" aria-pressed="false" aria-label="Show logout beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -149,6 +155,172 @@
         });
     }
 
+    // ── Bar pins ─────────────────────────────────────────────────────────────
+    // The bar is the theme switch and the avatar. Every row in the account menu can be shown
+    // beside the account instead, and that choice persists with the other UI preferences under
+    // the same key, so a pinned bell survives a reload the way a pinned accent does.
+    var PIN_STORE_KEY = 'hyt_ui_prefs_v1';
+    var PIN_ORDER = ['bell', 'saved', 'dashboard', 'settings', 'logout'];
+    var PIN_ICONS = {
+        bell: 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9|M13.73 21a2 2 0 0 1-3.46 0',
+        saved: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z',
+        dashboard: 'M3 10.5 12 3l9 7.5|M5 9.5V21h14V9.5',
+        settings: 'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+        logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4|M16 17l5-5-5-5|M21 12H9'
+    };
+    var PIN_LABELS = {
+        bell: 'Notifications', saved: 'Saved items', dashboard: 'My dashboard',
+        settings: 'Settings', logout: 'Log out'
+    };
+
+    function readPrefsRaw() {
+        try { return JSON.parse(localStorage.getItem(PIN_STORE_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function writePinned(list) {
+        var prefs = readPrefsRaw();
+        prefs.pinnedBar = list;
+        try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(prefs)); } catch (e) {}
+    }
+    function pinnedKeys() {
+        var raw = readPrefsRaw().pinnedBar;
+        if (!Array.isArray(raw)) return [];
+        return PIN_ORDER.filter(function (k) { return raw.indexOf(k) >= 0; });
+    }
+    function unreadCount() {
+        try {
+            if (!window.HYT_NOTIFICATIONS) return 0;
+            return window.HYT_NOTIFICATIONS.getForCurrentUser().filter(function (n) { return !n.read; }).length;
+        } catch (e) { return 0; }
+    }
+    function motionReduced() {
+        try { return !!(window.HYT_MOTION && window.HYT_MOTION.reduced && window.HYT_MOTION.reduced()); } catch (e) { return false; }
+    }
+
+    function makeBarItem(key) {
+        if (key === 'bell') {
+            var wrap = document.createElement('div');
+            wrap.className = 'hyt-notif-wrap hyt-bar-item';
+            wrap.setAttribute('data-bar-key', 'bell');
+            wrap.innerHTML = '<button type="button" class="nav-util-btn nav-icon-only-btn hyt-notif-bell-btn" id="hyt-ws-notif-btn" aria-label="Notifications" title="Notifications">'
+                + wsNavIcon(PIN_ICONS.bell)
+                + '<span class="hyt-notif-badge" style="display:none;">0</span></button>';
+            wrap.querySelector('button').addEventListener('click', function () {
+                if (window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.toggleDropdown) window.HYT_NOTIFICATIONS.toggleDropdown(this);
+            });
+            return wrap;
+        }
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nav-util-btn nav-icon-only-btn hyt-bar-item';
+        btn.setAttribute('data-bar-key', key);
+        btn.setAttribute('aria-label', PIN_LABELS[key]);
+        btn.title = PIN_LABELS[key];
+        btn.innerHTML = wsNavIcon(PIN_ICONS[key]);
+        if (key === 'saved') btn.id = 'hyt-ws-bookmarks-btn';
+        if (key === 'logout') btn.id = 'hyt-ws-signout';
+        btn.addEventListener('click', function () {
+            if (key === 'logout') {
+                if (window.HYT_WORKSPACE) window.HYT_WORKSPACE.signOut();
+                return;
+            }
+            var section = key === 'saved' ? 'saved' : (key === 'dashboard' ? 'overview' : 'settings');
+            if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.select) window.HYT_WORKSPACE.select(section);
+        });
+        return btn;
+    }
+
+    function renderBarPins(options) {
+        var host = document.getElementById('hyt-bar-pins');
+        if (!host) return;
+        var keys = pinnedKeys();
+        var animateKey = options && options.animate;
+        var reduce = motionReduced();
+        host.innerHTML = '';
+        keys.forEach(function (key) {
+            var node = makeBarItem(key);
+            if (animateKey === key && !reduce) node.classList.add('hyt-bar-pin-in');
+            host.appendChild(node);
+        });
+        var unread = unreadCount();
+        host.querySelectorAll('.hyt-notif-badge').forEach(function (badge) {
+            badge.textContent = unread > 9 ? '9+' : String(unread);
+            badge.style.display = unread > 0 ? 'inline-flex' : 'none';
+        });
+        document.querySelectorAll('.hyt-account-menu-pin').forEach(function (btn) {
+            var key = btn.getAttribute('data-pin');
+            var on = keys.indexOf(key) >= 0;
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            btn.setAttribute('aria-label', (on ? 'Hide ' : 'Show ') + PIN_LABELS[key] + (on ? ' from the bar' : ' beside the account'));
+            btn.title = on ? 'Hide from the bar' : 'Show beside account';
+            btn.classList.toggle('is-pinned', on);
+        });
+    }
+
+    function togglePin(key) {
+        if (PIN_ORDER.indexOf(key) < 0) return;
+        var keys = pinnedKeys();
+        var at = keys.indexOf(key);
+        var added = at < 0;
+        if (added) keys.push(key); else keys.splice(at, 1);
+        writePinned(PIN_ORDER.filter(function (k) { return keys.indexOf(k) >= 0; }));
+        renderBarPins({ animate: added ? key : null });
+        if (!added && key === 'bell' && window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.closePanel) {
+            window.HYT_NOTIFICATIONS.closePanel();
+        }
+    }
+
+    // An unread shows the bell by itself, once. It does not hide itself again when the user
+    // reads everything: a control that disappears under the pointer is a moving target, and
+    // the pin state is visible on the menu row, so the user can put it away deliberately.
+    function syncBell() {
+        if (unreadCount() < 1) return;
+        var keys = pinnedKeys();
+        if (keys.indexOf('bell') >= 0) return;
+        keys.push('bell');
+        writePinned(PIN_ORDER.filter(function (k) { return keys.indexOf(k) >= 0; }));
+        renderBarPins({ animate: 'bell' });
+    }
+
+    function initBarPins() {
+        var menu = document.getElementById('hyt-account-menu');
+        if (menu) {
+            menu.addEventListener('click', function (e) {
+                var pin = e.target.closest && e.target.closest('.hyt-account-menu-pin');
+                if (pin) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    togglePin(pin.getAttribute('data-pin'));
+                    return;
+                }
+                var notif = e.target.closest && e.target.closest('#hyt-account-menu-notif');
+                if (notif) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    menu.hidden = true;
+                    var chip = document.getElementById('hyt-ws-profile-chip');
+                    if (chip) chip.setAttribute('aria-expanded', 'false');
+                    if (window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.openPanel) window.HYT_NOTIFICATIONS.openPanel(notif);
+                }
+            });
+            // Right-click on a row is the shortcut to the same pin action.
+            menu.addEventListener('contextmenu', function (e) {
+                var row = e.target.closest && e.target.closest('.hyt-account-menu-row');
+                if (!row) return;
+                e.preventDefault();
+                togglePin(row.getAttribute('data-menu-key'));
+            });
+        }
+        renderBarPins({});
+        syncBell();
+    }
+
+    window.HYT_BAR = {
+        pinned: pinnedKeys,
+        toggle: togglePin,
+        render: renderBarPins,
+        syncBell: syncBell
+    };
+
     function applyDockLabelPref() {
         try {
             var v = localStorage.getItem('hyt_dock_labels');
@@ -202,6 +374,7 @@
         }
 
         applyDockLabelPref();
+        initBarPins();
         if (typeof window.HYT_WORKSPACE_INIT === 'function') {
             window.HYT_WORKSPACE_INIT(config);
         }
