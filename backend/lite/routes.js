@@ -842,6 +842,54 @@ router.post('/notifications/read-all', requireAuth, (req, res) => {
   res.json({ success: true, updated });
 });
 
+/* An admin ping is a notification row like any other, stored against each recipient and read back
+   by that recipient's bell through GET /notifications. It is deliberately not a message the admin
+   page writes into the browser: that would only reach the same browser, look right in a frame and
+   be gone on any other machine. */
+router.post('/admin/notifications', adminOnly, (req, res, next) => {
+  const body = req.body || {};
+  const title = String(body.title || '').trim();
+  const text = String(body.body || '').trim();
+  const recipient = String(body.recipient || 'all').trim();
+  if (!title) return next(new ApiError(400, 'A title is required.'));
+  if (title.length > 120) return next(new ApiError(400, 'Keep the title under 120 characters.'));
+  if (!text) return next(new ApiError(400, 'A message is required.'));
+  if (text.length > 500) return next(new ApiError(400, 'Keep the message under 500 characters.'));
+
+  loadState();
+  const users = loadState().users || [];
+  const targets = recipient.toLowerCase() === 'all'
+    ? users.filter((u) => u.role === 'student' && !u.deleted)
+    : users.filter((u) => String(u.email || '').toLowerCase() === recipient.toLowerCase() && !u.deleted);
+  if (!targets.length) {
+    return next(new ApiError(404, recipient.toLowerCase() === 'all'
+      ? 'There is no student account to notify yet.'
+      : 'No account with the email ' + recipient + '.'));
+  }
+  const createdAt = new Date().toISOString();
+  const stored = targets.map((u) => ({
+    id: nextId(),
+    userId: u.id,
+    kind: 'admin_ping',
+    title: title.slice(0, 120),
+    body: text.slice(0, 500),
+    link: '',
+    readAt: null,
+    createdAt,
+    createdBy: req.user.id,
+  }));
+  loadState().notifications.unshift(...stored);
+  saveState();
+  res.status(201).json({
+    success: true,
+    stored: stored.length,
+    ids: stored.map((s) => s.id),
+    recipients: targets.map((u) => u.email),
+    title: title.slice(0, 120),
+    createdAt,
+  });
+});
+
 router.get('/saved-searches', requireAuth, (req, res) => res.json({ success: true, count: 0, savedSearches: [] }));
 
 // Same body and the same answer as the MySQL router: entityType, entityId,
