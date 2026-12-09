@@ -1,17 +1,16 @@
 /*
  * HuntYourTrack - boot loader (page load, refresh, reset).
  *
- * Shown from the first paint of a document until the page is ready. The mark is the
- * brand letter from the existing logo; an arrowhead travels the closed loop around it
- * and comes back to the point it started from, so one cycle ends exactly where the next
- * begins. Nothing here turns a glyph about its middle: the head follows the ring's path
- * (offset-path + offset-distance), which is the difference between going round and
- * travelling a path.
+ * Shown from the first paint of a document until the page is ready. The mark is the brand
+ * H and nothing else: no ring, no frame, no container, no glow behind the letter.
  *
- * Cost rules this file keeps: the surface is one flat colour from the theme tokens, with
- * no backdrop-filter, no filter and no blur anywhere; the only animated properties are
- * offset-distance (a transform) and opacity. Nothing here can reflow or repaint the page
- * behind the overlay.
+ * The H's own arrow lifts off the glyph, travels a circular orbit around the letter and
+ * comes back down into its place in the H, so the mark is whole again at the end of every
+ * cycle. The letter never moves.
+ *
+ * Cost rules this file keeps: the surface is one flat colour from the theme tokens, with no
+ * backdrop-filter, no filter and no blur anywhere, and the only animated property is a
+ * transform on one small element.
  */
 
 /* Set by the script for as long as the overlay is up, so the pointer says "working". */
@@ -45,9 +44,9 @@ html[data-boot-loading] {
     position: relative;
     width: 120px;
     height: 120px;
-    /* The mark is drawn at 120 units: the SVG, the loop path and the head's offset-path all
-       share that one coordinate space. Scaling the whole stage keeps them locked together,
-       so the unit is sized here and nowhere else. */
+    /* The mark is drawn at 120 units: the letter, the arrow's resting place and its orbit
+       all share that one coordinate space. Scaling the whole stage keeps them locked
+       together, so the unit is sized here and nowhere else. */
     transform: scale(var(--hyt-boot-scale, 1.5));
 }
 
@@ -58,61 +57,70 @@ html[data-boot-loading] {
     overflow: visible;
 }
 
-.hyt-boot-ring {
-    fill: none;
-    stroke: var(--color-primary, #0284c7);
-    stroke-width: 2;
-    stroke-linecap: round;
-    opacity: 0.24;
-}
-
 /*
- * The head. A zero-size element whose top-left corner is placed on the ring by
- * offset-path, so the path coordinates below are the stage's own pixels (both are 120).
- * offset-rotate: auto turns the arrowhead to the path's direction of travel.
+ * The arrow. Its box is exactly the arrow's bounding box in the stage's own pixels and its
+ * centre sits on the letter's centre, so rotate/translateX/rotate about the default
+ * transform-origin is a rotation about the letter, a lift straight out along the arrow's
+ * own axis, and a turn about the arrow's own centre.
+ *
+ * Keyframe arithmetic, all of which returns to identity at 100%:
+ *   0-6%   at rest in the H, the mark whole
+ *   6-50%  lifts out along its axis while the orbit carries it to the far side, turning to
+ *          lead with its head
+ *   50-94% carries it back round and settles it into the H
+ *   94-100% at rest again, so the seam between cycles is a held mark and not a cut
  */
-.hyt-boot-head {
+.hyt-boot-arrow {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 0;
-    height: 0;
-    offset-path: path("M 60 16 L 78 16 A 26 26 0 0 1 104 42 L 104 78 A 26 26 0 0 1 78 104 L 42 104 A 26 26 0 0 1 16 78 L 16 42 A 26 26 0 0 1 42 16 Z");
-    offset-rotate: auto;
-    offset-distance: 0%;
+    left: 37.2px;
+    top: 50.2px;
+    width: 46.2px;
+    height: 20.2px;
     animation: hyt-boot-orbit var(--hyt-boot-cycle, 1500ms) linear infinite;
-    color: var(--color-primary, #0284c7);
     will-change: transform;
 }
 
-.hyt-boot-head svg {
-    position: absolute;
-    left: -9px;
-    top: -9px;
-    width: 18px;
-    height: 18px;
+.hyt-boot-arrow svg {
     display: block;
-}
-
-.hyt-boot-glow {
-    position: absolute;
-    left: -13px;
-    top: -13px;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, currentColor, transparent);
-    opacity: 0.2;
-    pointer-events: none;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
 }
 
 @keyframes hyt-boot-orbit {
-    from {
-        offset-distance: 0%;
+    0% {
+        transform: rotate(0deg) translateX(0px) rotate(0deg);
+        animation-timing-function: linear;
     }
-    to {
-        offset-distance: 100%;
+    6% {
+        transform: rotate(0deg) translateX(0px) rotate(0deg);
+        animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
     }
+    50% {
+        transform: rotate(180deg) translateX(62px) rotate(92deg);
+        animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+    }
+    94% {
+        transform: rotate(360deg) translateX(0px) rotate(0deg);
+        animation-timing-function: linear;
+    }
+    100% {
+        transform: rotate(360deg) translateX(0px) rotate(0deg);
+    }
+}
+
+/* Where the arrow belongs while it is away: the same shape, faint, inside the glyph. */
+.hyt-boot-trace {
+    fill: var(--color-primary, #0284c7);
+    opacity: 0.18;
+}
+
+/* In flight the arrow carries its own edge: the pale body only had contrast while it sat on
+   the letter. The stroke is the theme's primary, so it holds on both surfaces. */
+.hyt-boot-arrow path {
+    stroke: var(--color-primary, #0284c7);
+    stroke-width: 1.1;
+    stroke-linejoin: round;
 }
 
 /* Small screens: the same stage, a smaller multiple, so it never fills the viewport. */
@@ -128,36 +136,12 @@ html[data-boot-loading] {
     }
 }
 
-/* Reduced motion: the head waits at the top of the loop and the ring stays put. */
+/* Reduced motion: the mark sits whole, nothing travels. */
 @media (prefers-reduced-motion: reduce) {
-    .hyt-boot-head {
+    .hyt-boot-arrow {
         animation: none;
-        offset-distance: 0%;
     }
-    /* Set by the script for as long as the overlay is up, so the pointer says "working". */
-html[data-boot-loading] {
-    cursor: progress;
-}
-
-#hyt-boot-loader {
+    #hyt-boot-loader {
         transition-duration: 120ms;
-    }
-}
-
-/* No motion-path support: park the head at the top of the loop and breathe it. */
-@supports not (offset-path: path("M 0 0 L 1 1")) {
-    .hyt-boot-head {
-        top: 16px;
-        left: 60px;
-        animation: hyt-boot-breathe 1.6s ease-in-out infinite;
-    }
-    @keyframes hyt-boot-breathe {
-        0%,
-        100% {
-            opacity: 0.35;
-        }
-        50% {
-            opacity: 1;
-        }
     }
 }
