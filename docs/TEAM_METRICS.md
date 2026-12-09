@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 21:07:25 UTC`
+**Generated At:** `2026-12-09 21:11:44 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -29,7 +29,8 @@ Sprint Completion Velocity: [████████████████░
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
-| **#871** | US377: the saved theme is applied before the first paint, on every page | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#873** | US380: signing out stops choosing a theme for you | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#871** | US377: the saved theme is applied before the first paint, on every page | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#869** | US379: the boot loader every page shows is the new one | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#867** | US378: the harvest writes the copy the seed reads, so a synced row survives a restart | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#865** | US376: the dashboard paints its shape while the session resolves | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -58,7 +59,6 @@ Sprint Completion Velocity: [████████████████░
 | **#819** | US346: the dark-mode active chip is readable and still reads as a chip | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#818** | US345: a signed-out visitor stops asking for a roadmap row | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#816** | US344: the injected phone bar is styled on the pages it is injected into | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#814** | US343: the phone bar fades its right edge while there is more to scroll | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
