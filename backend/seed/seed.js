@@ -506,6 +506,10 @@ async function seedJobs(providerMap) {
       text(j.source),
       text(j.landed_url),
       text(j.verification),
+      // the ingest writes last_seen {date, how} or null on every row it writes: null is a real
+      // answer (no sighting recorded), so it must reach the column as NULL and not be skipped
+      j.last_seen && j.last_seen.date ? dateOnly(j.last_seen.date) : null,
+      j.last_seen && j.last_seen.how ? text(j.last_seen.how) : null,
       rows.length,
       text(j.description_shard),
       text(j.department),
@@ -517,9 +521,9 @@ async function seedJobs(providerMap) {
   });
   await upsertMany(
     'jobs',
-    ['external_id', 'title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification', 'dataset_position', 'description_shard', 'department', 'industry', 'experience_level', 'stale', 'stale_since'],
+    ['external_id', 'title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification', 'last_seen_date', 'last_seen_how', 'dataset_position', 'description_shard', 'department', 'industry', 'experience_level', 'stale', 'stale_since'],
     rows,
-    ['title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification', 'dataset_position', 'description_shard', 'department', 'industry', 'experience_level', 'stale', 'stale_since']
+    ['title', 'company', 'provider_id', 'location', 'country', 'remote', 'employment_type', 'salary_range', 'posted_date', 'description', 'apply_url', 'source', 'landed_url', 'verification', 'last_seen_date', 'last_seen_how', 'dataset_position', 'description_shard', 'department', 'industry', 'experience_level', 'stale', 'stale_since']
   );
   const idRows = await queryAll('SELECT id, external_id FROM jobs');
   const idMap = new Map(idRows.map((r) => [r.external_id, r.id]));
