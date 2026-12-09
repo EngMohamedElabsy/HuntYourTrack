@@ -622,10 +622,24 @@ body.hyt-liquid-glass[data-theme="dark"] .hyt-side-dock {
   box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
-/* Accent Color Presets */
-[data-accent="emerald"] { --color-primary: #0284C7; }
-[data-accent="violet"] { --color-primary: #8b5cf6; }
-[data-accent="amber"] { --color-primary: #475569; }
+/* Accent Presets. Emerald was the real defect: "Emerald Green" set #0284C7, which is the sky
+   blue the app already uses, and "Solar Amber" set #475569, which is slate. Blue and violet were
+   correct. The default is blue and it was never a missing rule, only an implicit fall-through to
+   :root, so it is written down here at the same values; indigo is a sixth choice, not the brand. */
+[data-accent="blue"] { --color-primary: #0284C7; --color-primary-dark: #0369A1; --color-ring: rgba(2, 132, 199, 0.35); }
+[data-accent="indigo"] { --color-primary: #6366F1; --color-primary-dark: #4F46E5; --color-ring: rgba(99, 102, 241, 0.35); }
+[data-accent="emerald"] { --color-primary: #059669; --color-primary-dark: #047857; --color-ring: rgba(5, 150, 105, 0.35); }
+[data-accent="violet"] { --color-primary: #8B5CF6; --color-primary-dark: #7C3AED; --color-ring: rgba(139, 92, 246, 0.35); }
+/* amber carries its deeper step as the light-theme primary: #D97706 is 3.19:1 on white and cannot
+   hold small text, #B45309 is 5.02:1. Dark keeps #D97706, which measures 6.01:1 on the dark
+   surface, so the -dark step is doing the light theme's job here, on purpose. */
+[data-accent="amber"] { --color-primary: #B45309; --color-primary-dark: #92400E; --color-ring: rgba(180, 83, 9, 0.35); }
+[data-theme="dark"][data-accent="amber"] { --color-primary: #D97706; --color-primary-dark: #B45309; --color-ring: rgba(217, 119, 6, 0.35); }
+[data-accent="rose"] { --color-primary: #E11D48; --color-primary-dark: #BE123C; --color-ring: rgba(225, 29, 72, 0.35); }
+[data-theme="abyss"][data-accent] { --color-primary: #0EA5E9; --color-primary-dark: #0284C7; }
+[data-theme="reef"][data-accent] { --color-primary: #0284C7; --color-primary-dark: #0284C7; }
+[data-theme="nebula"][data-accent] { --color-primary: #ffffff; --color-primary-dark: #e2e8f0; }
+[data-theme="ember"][data-accent] { --color-primary: #ffffff; --color-primary-dark: #e2e8f0; }
 
 body.hyt-reduced-motion *,
 body.hyt-reduced-motion *::before,
@@ -1223,4 +1237,260 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
     width: 29px;
     height: 29px;
   }
+}
+
+/* The top bar is six marks, and a name sits beside its own mark when that mark is hovered or
+   focused, the way the dock reveals its labels: the link widens, the label fades and slides in,
+   and the row's other marks shift along. The search field is what gives up the room, so nothing
+   outside the bar moves and the bar's height never changes. This lives here rather than in
+   screens.css because admin.html does not load that file, and its bar kept permanent labels. */
+.hyt-ws-topbar-inner .hyt-ws-nav-links a { position: relative; padding: 0.3rem 0.4rem; gap: 0; }
+.hyt-ws-topbar-inner .hyt-ws-nav-links a > span {
+  display: inline-block;
+  max-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: max-width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), margin-left 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.14s ease;
+}
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:hover > span,
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible > span {
+  max-width: 160px;
+  margin-left: 0.4rem;
+  opacity: 1;
+}
+/* the row may grow into the search field's room, but it may not squeeze the account cluster */
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:hover,
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible { color: var(--color-primary); }
+
+/* One capsule on a phone: notifications, saved, theme and sign out, the avatar with the account
+   name, and sign out all read as a single rounded control instead of five separate pills sitting
+   next to each other. Every target inside stays 44px; the name takes the room that is left and
+   shortens with an ellipsis, so the capsule never pushes the brand off the bar. */
+@media (max-width: 768px) {
+  .hyt-ws-user-cluster {
+    gap: 0;
+    padding: 3px;
+    flex: 0 1 auto;
+    min-width: 0;
+    /* the brand and the bar's own padding keep their room, so the capsule can never wrap to a
+       second row and double the bar's height; the name inside shortens instead */
+    max-width: calc(100vw - 100px);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-background);
+  }
+  .hyt-ws-user-cluster > * { flex: 0 0 auto; }
+  .hyt-ws-user-cluster .nav-util-btn,
+  .hyt-ws-user-cluster .nav-icon-only-btn {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 999px;
+  }
+  .hyt-ws-user-cluster .nav-icon-only-btn:hover,
+  .hyt-ws-user-cluster .nav-icon-only-btn:active {
+    transform: none;
+    border-color: transparent;
+    box-shadow: none;
+    background: rgba(14, 165, 233, .10);
+  }
+  .hyt-ws-user-cluster .nav-icon-only-btn:hover svg { transform: none; }
+  .hyt-ws-user-cluster .hyt-ws-avatar-chip {
+    flex: 0 1 auto;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    gap: .4rem;
+    padding: 0 .5rem 0 .35rem;
+    border: 0;
+    background: transparent;
+    border-radius: 999px;
+  }
+  .hyt-ws-user-cluster .hyt-ws-avatar-chip:hover { background: rgba(14, 165, 233, .10); }
+  .hyt-ws-user-cluster .hyt-ws-avatar-img { width: 32px; height: 32px; }
+  .hyt-ws-user-cluster .hyt-ws-avatar-chip span:last-child,
+  .hyt-ws-user-cluster #hyt-ws-user-name {
+    display: inline-block;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: none;
+    white-space: nowrap;
+    font-size: .8rem;
+    font-weight: 700;
+  }
+  .hyt-ws-user-cluster .hyt-signout-btn { margin-left: 2px; }
+  /* the capsule sits against the bar's edge with the brand mark at the other end, and the space
+     falls between them rather than around them */
+  .hyt-ws-user-cluster { margin-inline-start: auto; }
+}
+/* Only where the capsule runs out of room does a control leave it, and the order is fixed: the
+   bookmark goes first, because saved items are reachable from the dock, and the theme switch never
+   goes, because a missing theme button reads as a broken app. Below 360 the name would be a stub
+   beside the avatar, so the initials carry the account there. Do not buy these pixels by shrinking
+   the type or the bar padding; the margin would be about 2px and the next font metric would break
+   it silently. */
+@media (max-width: 389px) {
+  .hyt-ws-user-cluster #hyt-ws-bookmarks-btn { display: none; }
+}
+@media (max-width: 359px) {
+  .hyt-ws-user-cluster #hyt-ws-user-name,
+  .hyt-ws-user-cluster .hyt-ws-avatar-chip span:last-child { display: none; }
+}
+
+/* The account menu under the avatar: the phone bar holds the brand, the theme switch, the bell and
+   the avatar, and everything that used to be a separate button (saved items, sign out) lives here.
+   It is a real menu - links with real focus states, Escape and a click outside close it, focus goes
+   back to the avatar when it closes. */
+.hyt-account-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1200;
+  min-width: 208px;
+  padding: 0.3rem;
+  border-radius: 14px;
+  border: 1px solid var(--color-border);
+  background: var(--color-card-solid, #fff);
+  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.28), 0 2px 6px rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.hyt-account-menu[hidden] { display: none; }
+.hyt-account-menu-item {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.hyt-account-menu-item:hover { background: rgba(14, 165, 233, 0.10); }
+.hyt-account-menu-item:focus-visible {
+  outline: 2px solid var(--color-primary, #0284C7);
+  outline-offset: 2px;
+}
+.hyt-account-menu-out { color: #B91C1C; }
+.hyt-account-menu-out:hover { background: rgba(185, 28, 28, 0.10); }
+.hyt-account-menu-ico {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  opacity: 0.72;
+}
+.hyt-account-menu-item { gap: 0.55rem; }
+.hyt-account-menu-out .hyt-account-menu-ico { opacity: 0.85; }
+
+/* The bell lives in the same bar as the account menu, so its badge and panel are styled here
+   rather than only in screens.css: admin.html does not load screens.css, and an unstyled
+   dropdown on one page of four is the kind of thing that looks broken. Values match the
+   screens.css block so the two pages agree. */
+.hyt-notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 0.66rem;
+  font-weight: 800;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  pointer-events: none;
+}
+.hyt-notif-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 310px;
+  max-height: 380px;
+  overflow-y: auto;
+  background: var(--color-card, #ffffff);
+  color: var(--color-foreground, #0f172a);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 16px;
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  padding: 0.45rem;
+  z-index: 1250;
+}
+.hyt-notif-dropdown[hidden] { display: none; }
+.hyt-nd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--color-border, #e2e8f0);
+}
+.hyt-nd-item {
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  margin-top: 0.25rem;
+  font-size: 0.82rem;
+}
+.hyt-nd-item.is-unread { background: rgba(14, 165, 233, 0.08); }
+.hyt-nd-item p { margin: 0.15rem 0; color: var(--color-muted-foreground, #64748b); font-size: 0.78rem; }
+.hyt-nd-item small { font-size: 0.7rem; color: var(--color-muted-foreground, #64748b); }
+.hyt-nd-empty, .hyt-sd-empty { padding: 0.9rem 0.65rem; font-size: 0.8rem; color: var(--color-muted-foreground, #64748b); }
+/* Same reason as the panel: this button only had a rule in screens.css, so on admin the
+   "Mark all as read" action rendered as a default browser button inside a styled panel. */
+.hyt-sd-clear-btn {
+  background: none;
+  border: none;
+  color: var(--color-primary, #0284C7);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.2rem 0.25rem;
+  border-radius: 6px;
+}
+.hyt-sd-clear-btn:focus-visible { outline: 2px solid var(--color-primary, #0284C7); outline-offset: 2px; }
+/* On a phone the bell sits near the right edge, so an absolutely positioned panel anchored
+   to it hangs off the left of the screen (measured at 390: x=-103 for a 310 wide panel).
+   Below 700 the panel spans the viewport instead. */
+@media (max-width: 700px) {
+  .hyt-notif-dropdown {
+    position: fixed;
+    top: 64px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: 60vh;
+  }
+}
+
+@media (max-width: 768px) {
+  /* brand at the far left, then the space, then the cluster against the right edge */
+  .hyt-ws-user-cluster { position: relative; }
+  /* the theme switch, then the bell, then the avatar with its name */
+  .hyt-ws-user-cluster #hyt-theme-btn { order: 1; }
+  .hyt-ws-user-cluster .hyt-notif-wrap { order: 2; }
+  .hyt-ws-user-cluster #hyt-ws-bookmarks-btn { order: 3; }
+  .hyt-ws-user-cluster .hyt-ws-avatar-chip { order: 4; }
+  /* sign out is a menu item now, not a button in the bar */
+  .hyt-ws-user-cluster #hyt-ws-signout { display: none; }
 }
