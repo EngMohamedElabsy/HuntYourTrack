@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 14:17:06 UTC`
+**Generated At:** `2026-12-09 14:18:56 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **19** | 🔵 **0** | ⚪ **11** | **63%** |
+| **30** | 🟢 **16** | 🔵 **0** | ⚪ **14** | **53%** |
 
 ```
-Sprint Completion Velocity: [████████████░░░░░░░░] 63%
+Sprint Completion Velocity: [██████████░░░░░░░░░░] 53%
 ```
 
 ---
@@ -24,11 +24,14 @@ Sprint Completion Velocity: [████████████░░░░░
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **18** Issues
-- **Completion Status:** 🟢 **18 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
-- **Engineering Badge:** 🌟 Early Completion Champion (100%)
+- **Completion Status:** 🟢 **15 Done** (83%) · 🔵 **0 In Progress** · ⚪ **3 Todo**
+- **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#724** | Eight sprint QA scripts the runner never loaded | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#722** | The home page's four figures have one writer each, so the courses figure stops moving | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#720** | Eleven Egyptian university marks, each from the institution's own site or a licensed file | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#716** | Nine UX defects: wrapping names, 44px targets, two sorts the catalogue cannot answer, and a dark band that is not a second fill | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#705** | The card marks are checked against their institutions: 299 verified, 54 wrong, 67 unclear, and 8 rows that record a file nothing draws | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#691** | Data files kept a ten-minute cache across a deploy, so home could print a provider count from the previous one | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -44,9 +47,6 @@ Sprint Completion Velocity: [████████████░░░░░
 | **#674** | Logos: draw a mark only from a manifest entry that is not marked not-rendered, and never from a name match | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#671** | Jobs ingest writes an empty jobs document whenever the merged file is at or under the 2,500-row cap | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#669** | Jobs: the export guard's floor for jobs-live.json sits at 512 while the file is held at 2,500 | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#666** | Jobs: a row carries when it was last seen, each board counts its own rows, and the document comes from a run | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#663** | Card marks: redraw the marks from a real source, and stop drawing twelve favicons that only blur | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#659** | US276: the signed-in topbar gives up its labels before the account buttons leave the screen | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
