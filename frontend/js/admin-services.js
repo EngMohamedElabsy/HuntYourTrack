@@ -137,12 +137,31 @@
     });
   }
 
+  /* These cards measure the database and the api process, which only exist when the server runs in
+     full mode. A lite server has no /admin/services route, so every console load took a 404 and hid
+     the block anyway: a permanent 404 in the log teaches the next reader to ignore the log. Ask the
+     server which mode it is in and do not make a call it has no route for. */
+  var modePromise = null;
+  function serverMode() {
+    if (window.HYT_ADMIN_SERVER_MODE) return Promise.resolve(String(window.HYT_ADMIN_SERVER_MODE).toLowerCase());
+    if (!modePromise) {
+      modePromise = fetch(base() + '/health', { headers: { Accept: 'application/json' }, credentials: 'omit' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (h) { return String((h && h.mode) || '').toLowerCase(); })
+        .catch(function () { return ''; });
+    }
+    return modePromise;
+  }
+
   function load() {
-    return call('/admin/services').then(function (r) {
-      if (!r.ok) throw new Error('http ' + r.status);
-      return r.json();
-    }).then(function (p) { render(p); return p; })
-      .catch(function () { hide(); return null; });
+    return serverMode().then(function (mode) {
+      if (mode !== 'full') { hide(); return null; }
+      return call('/admin/services').then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      }).then(function (p) { render(p); return p; })
+        .catch(function () { hide(); return null; });
+    });
   }
 
   function act(service, action) {

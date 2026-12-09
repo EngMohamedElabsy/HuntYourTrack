@@ -812,14 +812,27 @@
         });
       }
 
-      function renderApprovalHistory() {
+      async function renderApprovalHistory() {
         const box = document.getElementById('emp-approval-history');
         if (!box) return;
         const A = window.HYT_APPROVALS;
         if (!A) return;
         const org = (currentUser && currentUser.name) || '';
-        const log = A.readLog();
-        const mine = log.filter((l) => !org || l.org === org || l.org === 'Partner Organization' || true);
+        /* With a server on, the decision lives on the server. This page used to read a log kept in
+           this browser, so a posting an admin had approved still read "No decisions recorded yet"
+           after a reload: the decision existed, and the page was looking somewhere else. */
+        let mine = A.readLog();
+        if (window.HYT_SERVER && window.HYT_SERVER.on && window.HYT_SERVER.on()) {
+          try {
+            await A.sync();
+            mine = A.decided().map((p) => {
+              const st = A.stateOf(p);
+              return { action: st.status, title: p.title, seat: p.org || p.seat || 'Provider seat', at: st.at,
+                       by: (p.approval && p.approval.byName) || (st.by ? 'admin #' + st.by : 'Admin') };
+            });
+          } catch (e) { mine = A.readLog(); }
+        }
+        mine = mine.filter((l) => !org || l.org === org || l.org === 'Partner Organization' || true);
         if (!mine.length) {
           box.innerHTML = `
             <div class="hyt-empty">
