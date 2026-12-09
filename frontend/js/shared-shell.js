@@ -405,8 +405,10 @@
           options: [['on', 'On'], ['off', 'Off']] },
         { key: 'toast', label: 'Message position', caption: 'Where the small confirmations appear.',
           options: [['bottom', 'Bottom right'], ['top', 'Top right']] },
-        { key: 'tables', label: 'Table rows', caption: 'Sticky header and striped rows on the admin tables, with the cells a little tighter.',
-          options: [['compact', 'Tighter'], ['comfortable', 'Striped']] },
+        { key: 'tables', label: 'Sticky header and stripes', caption: 'The admin tables keep their header in view and stripe their rows.',
+          options: [['compact', 'Off'], ['comfortable', 'On']] },
+        { key: 'dockLabels', label: 'Dock labels', caption: 'The names beside the dock icons.',
+          options: [['on', 'Shown'], ['off', 'Hidden']] },
         { key: 'motion', label: 'Motion', caption: 'Animation across the site, including the canvases.',
           options: [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']] },
         { key: 'highContrast', label: 'High contrast', caption: 'Stronger ink and borders.',
@@ -416,7 +418,7 @@
         theme: 'light', accentColor: 'blue', typeface: 'sora', typeScale: 'normal',
         material: 'flat', glassTint: 'neutral', motion: 'full', highContrast: 'off', themeTransition: 'sweep',
         themeCustom: '#f8fafc', accentCustom: '#0284c7',
-        palette: 'slate', focusRing: 'default', selection: 'default',         transparency: 'on', cardLift: 'lift', shimmer: 'on', toast: 'bottom', tables: 'compact'
+        palette: 'slate', focusRing: 'default', selection: 'default',         transparency: 'on', cardLift: 'lift', shimmer: 'on', toast: 'bottom', tables: 'compact', dockLabels: 'on'
     };
     var SPECIMENS = {
         sora: { name: 'Sora', display: "'Sora', 'Inter', 'Cairo', sans-serif", weight: 600, chips: 'Display 600 / Body 400' },
@@ -529,6 +531,10 @@
         root.setAttribute('data-shimmer', prefs.shimmer);
         root.setAttribute('data-toast', prefs.toast);
         root.setAttribute('data-tables', prefs.tables);
+        // The dock's own label key is the storage for this row; the panel writes it rather than
+        // keeping a second copy, so the dock and the panel can never disagree about it.
+        try { localStorage.setItem('hyt_dock_labels', prefs.dockLabels === 'off' ? '0' : '1'); } catch (e) {}
+        applyDockLabelPref();
         root.setAttribute('data-material', prefs.material);
         root.setAttribute('data-glass-tint', prefs.glassTint);
         root.setAttribute('data-contrast', prefs.highContrast === 'on' ? 'high' : 'normal');
