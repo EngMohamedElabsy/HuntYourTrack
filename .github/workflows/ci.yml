@@ -271,6 +271,11 @@ jobs:
       MYSQL_DB: huntyourtrack
       DATABASE_MODE: full
       MONGO_URI: mongodb://127.0.0.1:27017
+      # One name for every step in this job. config/env.js resolves the Mongo database as
+      # MONGO_DB || MONGO_DB_NAME || huntyourtrack_catalog, and only the suite step set
+      # MONGO_DB, so the seed wrote huntyourtrack_catalog and the suite read huntyourtrack:
+      # course_details and the Arabic mirror came back empty.
+      MONGO_DB: huntyourtrack
       NODE_ENV: test
     steps:
       - name: Checkout Repository
@@ -310,6 +315,4 @@ jobs:
       # that the API reads the Mongo database the seed writes, and the request-level flows (auth,
       # messages, follows, saves, reports, connectors, sources, verification) against real data.
       - name: The database suite runs where the databases are
-        env:
-          MONGO_DB: huntyourtrack
         run: node tests/run-api-if-databases.js
