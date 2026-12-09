@@ -26,6 +26,8 @@ const {
   postingId,
   probeForGone,
   orderStaleCandidates,
+  ageStaleCandidates,
+  verdictDate,
   markGoneRows,
   loadKeywords,
   skillsFromText,
@@ -404,6 +406,21 @@ test('a host that refuses is not asked again for the rest of the run', async () 
   assert.strictEqual(isRefusalStatus(406), true);
   assert.strictEqual(isGoneAnswer({ apply_url: 'https://job-boards.greenhouse.io/acme/jobs/1111111' }, first), false);
   assert.strictEqual(isGoneAnswer({ apply_url: 'https://job-boards.greenhouse.io/acme/jobs/2222222' }, second), false);
+});
+
+test('a row judged inside the sweep interval is not asked again', () => {
+  const rows = [
+    { apply_url: 'https://example.com/a', verification: 'page loaded HTTP 200 on 2026-12-08' },
+    { apply_url: 'https://example.com/b', verification: 'page loaded HTTP 200 on 2026-11-20' },
+    { apply_url: 'https://example.com/c' },
+    { apply_url: 'https://example.com/d', verification: 'ATS feed returned this posting on 2026-12-07' },
+    { apply_url: 'https://example.com/e', verification: 'page loaded HTTP 200 on 2026-12-09' },
+  ];
+  const { kept, dropped } = ageStaleCandidates(rows, '2026-12-09');
+  assert.deepStrictEqual(kept.map((r) => r.apply_url), ['https://example.com/b', 'https://example.com/c']);
+  assert.deepStrictEqual(dropped.map((r) => r.apply_url), ['https://example.com/a', 'https://example.com/d', 'https://example.com/e']);
+  assert.strictEqual(verdictDate({ verification: 'marked stale; reason not recorded' }), null, 'a row with no date has never been judged and stays a candidate');
+  assert.strictEqual(ageStaleCandidates(rows, '2026-12-09', 30).dropped.length, 4, 'a longer interval treats more rows as freshly judged');
 });
 
 test('a bounded run asks about the rows nobody has looked at in the longest time', () => {

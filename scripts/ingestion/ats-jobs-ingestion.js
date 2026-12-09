@@ -560,6 +560,11 @@ const REFUSAL_STATUSES = [403, 406, 429];
 // An ordinary run asks about a bounded number of rows, oldest verdict first; the weekly sweep asks
 // about every row its feeds did not return.
 const STALE_CHECK_LIMIT = 100;
+// A verdict is good for a sweep interval. Re-asking a row that answered yesterday spends a request
+// to learn what the file already says, and the sweep it belongs to is weekly, so a row becomes a
+// candidate again once its own verdict is older than that. A row with no dated verdict has never
+// been judged and is always a candidate.
+const STALE_VERDICT_TTL_DAYS = 7;
 // the Anduril chain is four hops: 301 to job-boards, then the employer's own careers path
 const STALE_PROBE_REDIRECTS = 6;
 
@@ -654,6 +659,30 @@ async function probeForGone(row, options = {}) {
         return { status: Number(res.status), finalUrl: current };
     }
     return { status: 0, finalUrl: current, error: 'chain too long' };
+}
+
+/** The day a row's verdict was recorded, or null when its text carries no date. */
+function verdictDate(row) {
+    const match = /on (\d{4}-\d{2}-\d{2})/.exec(String(row.verification || ''));
+    if (!match) return null;
+    const at = Date.parse(`${match[1]}T00:00:00Z`);
+    return Number.isFinite(at) ? at : null;
+}
+
+/**
+ * The age filter: keep the rows whose last verdict is older than the sweep interval, and say how
+ * many were dropped because they were judged recently. Rows never judged are kept.
+ */
+function ageStaleCandidates(rows, today, days = STALE_VERDICT_TTL_DAYS) {
+    const cutoff = Date.parse(`${today}T00:00:00Z`) - days * 86400000;
+    const kept = [];
+    const dropped = [];
+    for (const row of rows) {
+        const at = verdictDate(row);
+        if (at !== null && at > cutoff) dropped.push(row);
+        else kept.push(row);
+    }
+    return { kept, dropped };
 }
 
 /**
@@ -1267,9 +1296,10 @@ async function main() {
     const fetchedKeys = new Set(incoming.map((row) => keyOf(row)));
     const today = new Date().toISOString().slice(0, 10);
     const allCandidates = orderStaleCandidates(rows.filter((row) => row.apply_url && !row.stale && !fetchedKeys.has(keyOf(row))));
+    const aged = ageStaleCandidates(allCandidates, today);
     const staleCandidates = args.staleFull
-        ? allCandidates
-        : (args.staleCheck > 0 ? allCandidates.slice(0, args.staleCheck) : []);
+        ? aged.kept
+        : (args.staleCheck > 0 ? aged.kept.slice(0, args.staleCheck) : []);
     const answers = new Map();
     const probeStats = { requests: 0, skipped: 0 };
     const refused = new Set();
@@ -1280,7 +1310,7 @@ async function main() {
     const refusalNote = refused.size
         ? `, stopped asking ${[...refused].join(', ')} after a refusal${probeStats.skipped ? ` (${probeStats.skipped} row(s) skipped)` : ''}`
         : '';
-    console.log(`[Jobs] stale check: ${allCandidates.length} row(s) the feeds did not return, ${staleCandidates.length} asked about directly${args.staleFull ? ' (full sweep)' : ''} in ${probeStats.requests} page request(s), ${markedGone} marked stale (404, 410, or a chain that landed off the posting), ${staleCandidates.length - markedGone} left alone${refusalNote}`);
+    console.log(`[Jobs] stale check: ${allCandidates.length} row(s) the feeds did not return, ${aged.dropped.length} skipped with a verdict younger than ${STALE_VERDICT_TTL_DAYS} days, ${staleCandidates.length} asked about directly${args.staleFull ? ' (full sweep)' : ''} in ${probeStats.requests} page request(s), ${markedGone} marked stale (404, 410, or a chain that landed off the posting), ${staleCandidates.length - markedGone} left alone${refusalNote}`);
 
     // The file the jobs page loads carries an excerpt per posting; the full text goes to its shard.
     const sharded = shardDescriptions(rows);
@@ -1313,6 +1343,9 @@ module.exports = {
     postingId,
     probeForGone,
     orderStaleCandidates,
+    ageStaleCandidates,
+    verdictDate,
+    STALE_VERDICT_TTL_DAYS,
     markGoneRows,
     shardKey,
     shardDescriptions,
