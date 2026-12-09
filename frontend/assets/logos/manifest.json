@@ -926,8 +926,9 @@
   "bordeaux-montaigne-university": {
    "file": "bordeaux-montaigne-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 30
+   "width": 192,
+   "height": 61,
+   "attributionChanges": "; redrawn from the same source at 192x61 (was 96x30)"
   },
   "boston-college": {
    "file": "boston-college.png",
@@ -1260,8 +1261,9 @@
   "check-point": {
    "file": "check-point.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 45
+   "width": 192,
+   "height": 91,
+   "attributionChanges": "; redrawn from the same source at 192x91 (was 96x45)"
   },
   "chess-com": {
    "file": "chess-com.png",
@@ -1398,8 +1400,9 @@
   "cole-polytechnique-f-d-rale-de-lausanne": {
    "file": "cole-polytechnique-f-d-rale-de-lausanne.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 28
+   "width": 192,
+   "height": 56,
+   "attributionChanges": "; redrawn from the same source at 192x56 (was 96x28)"
   },
   "cole-polytechnique": {
    "file": "cole-polytechnique.png",
@@ -1410,8 +1413,9 @@
   "cole-pratique-des-hautes-tudes-commerciales": {
    "file": "cole-pratique-des-hautes-tudes-commerciales.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 21
+   "width": 192,
+   "height": 43,
+   "attributionChanges": "; redrawn from the same source at 192x43 (was 96x21)"
   },
   "colgate-university": {
    "file": "colgate-university.png",
@@ -2252,8 +2256,9 @@
   "free-university-of-bozen-bolzano": {
    "file": "free-university-of-bozen-bolzano.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 76
+   "width": 192,
+   "height": 153,
+   "attributionChanges": "; redrawn from the same source at 192x153 (was 96x76)"
   },
   "freecodecamp": {
    "file": "freecodecamp.png",
@@ -2355,8 +2360,9 @@
   "george-mason-university": {
    "file": "george-mason-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 62
+   "width": 192,
+   "height": 124,
+   "attributionChanges": "; redrawn from the same source at 192x124 (was 96x62)"
   },
   "george-washington-university": {
    "file": "george-washington-university.png",
@@ -2561,8 +2567,9 @@
   "halliburton": {
    "file": "halliburton.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 7
+   "width": 192,
+   "height": 14,
+   "attributionChanges": "; redrawn from the same source at 192x14 (was 96x7)"
   },
   "hamburg-university-of-technology": {
    "file": "hamburg-university-of-technology.png",
@@ -2573,8 +2580,9 @@
   "hamilton-college": {
    "file": "hamilton-college.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 22
+   "width": 192,
+   "height": 45,
+   "attributionChanges": "; redrawn from the same source at 192x45 (was 96x22)"
   },
   "hamline-university": {
    "file": "hamline-university.png",
@@ -2646,8 +2654,9 @@
   "hasselt-university": {
    "file": "hasselt-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 28
+   "width": 192,
+   "height": 56,
+   "attributionChanges": "; redrawn from the same source at 192x56 (was 96x28)"
   },
   "hassiba-benbouali-university-of-chlef": {
    "file": "hassiba-benbouali-university-of-chlef.png",
@@ -2658,8 +2667,9 @@
   "haute-cole-de-musique-de-gen-ve": {
    "file": "haute-cole-de-musique-de-gen-ve.jpg",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 86
+   "width": 192,
+   "height": 173,
+   "attributionChanges": "; redrawn from the same source at 192x173 (was 96x86)"
   },
   "haverford-college": {
    "file": "haverford-college.png",
@@ -2760,8 +2770,9 @@
   "hochschule-f-r-musik-freiburg": {
    "file": "hochschule-f-r-musik-freiburg.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 29
+   "width": 192,
+   "height": 58,
+   "attributionChanges": "; redrawn from the same source at 192x58 (was 96x29)"
   },
   "hochschule-f-r-musik-und-tanz-k-ln": {
    "file": "hochschule-f-r-musik-und-tanz-k-ln.png",
@@ -2912,8 +2923,9 @@
   "icahn-school-of-medicine-at-mount-sinai": {
    "file": "icahn-school-of-medicine-at-mount-sinai.jpg",
    "source": "repo:pre-existing",
-   "width": 69,
-   "height": 96
+   "width": 138,
+   "height": 192,
+   "attributionChanges": "; redrawn from the same source at 138x192 (was 69x96)"
   },
   "ie-business-school": {
    "file": "ie-business-school.png",
@@ -2932,8 +2944,9 @@
   "ifp-school": {
    "file": "ifp-school.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 61
+   "width": 192,
+   "height": 122,
+   "attributionChanges": "; redrawn from the same source at 192x122 (was 96x61)"
   },
   "ikea": {
    "file": "ikea.jpg",
@@ -2987,8 +3000,9 @@
   "institut-d-tudes-politiques-de-saint-germain-en-laye": {
    "file": "institut-d-tudes-politiques-de-saint-germain-en-laye.jpg",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 38
+   "width": 192,
+   "height": 76,
+   "attributionChanges": "; redrawn from the same source at 192x76 (was 96x38)"
   },
   "institut-mines-t-l-com": {
    "file": "institut-mines-t-l-com.png",
@@ -3006,8 +3020,9 @@
   "instituto-cervantes": {
    "file": "instituto-cervantes.jpg",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 96
+   "width": 192,
+   "height": 192,
+   "attributionChanges": "; redrawn from the same source at 192x192 (was 96x96)"
   },
   "instituto-nacional-de-t-cnica-aeroespacial-esteban-terradas": {
    "file": "instituto-nacional-de-t-cnica-aeroespacial-esteban-terradas.png",
@@ -3147,8 +3162,9 @@
   "islamic-university-of-north-sumatra": {
    "file": "islamic-university-of-north-sumatra.png",
    "source": "repo:pre-existing",
-   "width": 76,
-   "height": 96
+   "width": 153,
+   "height": 192,
+   "attributionChanges": "; redrawn from the same source at 153x192 (was 76x96)"
   },
   "istanbul-medeniyet-university": {
    "file": "istanbul-medeniyet-university.png",
@@ -3207,8 +3223,9 @@
   "jetbrains-academy": {
    "file": "jetbrains-academy.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 12
+   "width": 192,
+   "height": 24,
+   "attributionChanges": "; redrawn from the same source at 192x24 (was 96x12)"
   },
   "jiangxi-agricultural-university": {
    "file": "jiangxi-agricultural-university.png",
@@ -3249,8 +3266,9 @@
   "juilliard-school": {
    "file": "juilliard-school.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 23
+   "width": 192,
+   "height": 47,
+   "attributionChanges": "; redrawn from the same source at 192x47 (was 96x23)"
   },
   "jumia": {
    "file": "jumia.png",
@@ -3501,8 +3519,9 @@
   "ko-university": {
    "file": "ko-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 20
+   "width": 192,
+   "height": 41,
+   "attributionChanges": "; redrawn from the same source at 192x41 (was 96x20)"
   },
   "kobe-shoin-university": {
    "file": "kobe-shoin-university.png",
@@ -3639,8 +3658,9 @@
   "lappeenranta-lahti-university-of-technology-lut": {
    "file": "lappeenranta-lahti-university-of-technology-lut.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 42
+   "width": 192,
+   "height": 84,
+   "attributionChanges": "; redrawn from the same source at 192x84 (was 96x42)"
   },
   "larsen-and-toubro": {
    "file": "larsen-and-toubro.png",
@@ -3789,8 +3809,9 @@
   "louisiana-tech-university": {
    "file": "louisiana-tech-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 17
+   "width": 192,
+   "height": 34,
+   "attributionChanges": "; redrawn from the same source at 192x34 (was 96x17)"
   },
   "lumbini-buddha-university": {
    "file": "lumbini-buddha-university.png",
@@ -3911,8 +3932,9 @@
   "manuel-s-enverga-university-foundation": {
    "file": "manuel-s-enverga-university-foundation.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 5
+   "width": 192,
+   "height": 10,
+   "attributionChanges": "; redrawn from the same source at 192x10 (was 96x5)"
   },
   "marmara-university": {
    "file": "marmara-university.png",
@@ -3941,8 +3963,9 @@
   "masaryk-university": {
    "file": "masaryk-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 45
+   "width": 192,
+   "height": 90,
+   "attributionChanges": "; redrawn from the same source at 192x90 (was 96x45)"
   },
   "massachusetts-institute-of-technology-w": {
    "file": "massachusetts-institute-of-technology-w.png",
@@ -3977,8 +4000,9 @@
   "mathworks": {
    "file": "mathworks.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 86
+   "width": 192,
+   "height": 172,
+   "attributionChanges": "; redrawn from the same source at 192x172 (was 96x86)"
   },
   "matsuyama-university": {
    "file": "matsuyama-university.png",
@@ -4718,8 +4742,9 @@
   "new-york-university": {
    "file": "new-york-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 32
+   "width": 192,
+   "height": 65,
+   "attributionChanges": "; redrawn from the same source at 192x65 (was 96x32)"
   },
   "ni-de-mer-halisdemir-university": {
    "file": "ni-de-mer-halisdemir-university.png",
@@ -5436,8 +5461,9 @@
   "q1784748": {
    "file": "q1784748.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 52
+   "width": 192,
+   "height": 104,
+   "attributionChanges": "; redrawn from the same source at 192x104 (was 96x52)"
   },
   "q52152": {
    "file": "q52152.png",
@@ -5716,8 +5742,9 @@
   "saarland-university": {
    "file": "saarland-university.jpg",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 36
+   "width": 192,
+   "height": 72,
+   "attributionChanges": "; redrawn from the same source at 192x72 (was 96x36)"
   },
   "saba-university-school-of-medicine": {
    "file": "saba-university-school-of-medicine.png",
@@ -5957,8 +5984,9 @@
   "shanghai-jiao-tong-university": {
    "file": "shanghai-jiao-tong-university.jpg",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 94
+   "width": 192,
+   "height": 188,
+   "attributionChanges": "; redrawn from the same source at 192x188 (was 96x94)"
   },
   "sheffield-hallam-university": {
    "file": "sheffield-hallam-university.png",
@@ -6235,8 +6263,9 @@
   "st-johns-university": {
    "file": "st-johns-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 30
+   "width": 192,
+   "height": 61,
+   "attributionChanges": "; redrawn from the same source at 192x61 (was 96x30)"
   },
   "st-matthews-university": {
    "file": "st-matthews-university.png",
@@ -6669,8 +6698,9 @@
   "temple-university": {
    "file": "temple-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 26
+   "width": 192,
+   "height": 53,
+   "attributionChanges": "; redrawn from the same source at 192x53 (was 96x26)"
   },
   "temuco-catholic-university": {
    "file": "temuco-catholic-university.png",
@@ -7054,8 +7084,9 @@
   "united-states-department-of-veterans-affairs": {
    "file": "united-states-department-of-veterans-affairs.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 21
+   "width": 192,
+   "height": 43,
+   "attributionChanges": "; redrawn from the same source at 192x43 (was 96x21)"
   },
   "united-states-national-institutes-of-health": {
    "file": "united-states-national-institutes-of-health.png",
@@ -7096,8 +7127,9 @@
   "universidad-aut-noma-metropolitana": {
    "file": "universidad-aut-noma-metropolitana.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 48
+   "width": 192,
+   "height": 97,
+   "attributionChanges": "; redrawn from the same source at 192x97 (was 96x48)"
   },
   "universidad-aut-noma-nuevo-le-n": {
    "file": "universidad-aut-noma-nuevo-le-n.png",
@@ -7176,8 +7208,9 @@
   "universidad-del-azuay": {
    "file": "universidad-del-azuay.jpg",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 47
+   "width": 192,
+   "height": 94,
+   "attributionChanges": "; redrawn from the same source at 192x94 (was 96x47)"
   },
   "universidad-internacional-men-ndez-pelayo": {
    "file": "universidad-internacional-men-ndez-pelayo.jpg",
@@ -7574,8 +7607,9 @@
   "university-of-arizona": {
    "file": "university-of-arizona.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 23
+   "width": 192,
+   "height": 46,
+   "attributionChanges": "; redrawn from the same source at 192x46 (was 96x23)"
   },
   "university-of-arts-albania": {
    "file": "university-of-arts-albania.png",
@@ -7694,8 +7728,9 @@
   "university-of-bucharest": {
    "file": "university-of-bucharest.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 79
+   "width": 192,
+   "height": 158,
+   "attributionChanges": "; redrawn from the same source at 192x158 (was 96x79)"
   },
   "university-of-buea": {
    "file": "university-of-buea.png",
@@ -7807,8 +7842,9 @@
   "university-of-canterbury": {
    "file": "university-of-canterbury.png",
    "source": "repo:pre-existing",
-   "width": 87,
-   "height": 96
+   "width": 174,
+   "height": 192,
+   "attributionChanges": "; redrawn from the same source at 174x192 (was 87x96)"
   },
   "university-of-central-asia": {
    "file": "university-of-central-asia.png",
@@ -7924,8 +7960,9 @@
   "university-of-detroit-mercy": {
    "file": "university-of-detroit-mercy.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 39
+   "width": 192,
+   "height": 78,
+   "attributionChanges": "; redrawn from the same source at 192x78 (was 96x39)"
   },
   "university-of-dhaka": {
    "file": "university-of-dhaka.png",
@@ -8240,8 +8277,9 @@
   "university-of-kaiserslautern": {
    "file": "university-of-kaiserslautern.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 48
+   "width": 192,
+   "height": 96,
+   "attributionChanges": "; redrawn from the same source at 192x96 (was 96x48)"
   },
   "university-of-kansas": {
    "file": "university-of-kansas.png",
@@ -8403,8 +8441,9 @@
   "university-of-miami": {
    "file": "university-of-miami.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 46
+   "width": 192,
+   "height": 92,
+   "attributionChanges": "; redrawn from the same source at 192x92 (was 96x46)"
   },
   "university-of-michigan": {
    "file": "university-of-michigan.png",
@@ -8483,8 +8522,9 @@
   "university-of-neuch-tel": {
    "file": "university-of-neuch-tel.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 61
+   "width": 192,
+   "height": 122,
+   "attributionChanges": "; redrawn from the same source at 192x122 (was 96x61)"
   },
   "university-of-new-england": {
    "file": "university-of-new-england.png",
@@ -8555,8 +8595,9 @@
   "university-of-orl-ans": {
    "file": "university-of-orl-ans.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 69
+   "width": 192,
+   "height": 139,
+   "attributionChanges": "; redrawn from the same source at 192x139 (was 96x69)"
   },
   "university-of-osaka": {
    "file": "university-of-osaka.png",
@@ -8646,8 +8687,9 @@
   "university-of-pisa": {
    "file": "university-of-pisa.png",
    "source": "repo:pre-existing",
-   "width": 93,
-   "height": 96
+   "width": 187,
+   "height": 192,
+   "attributionChanges": "; redrawn from the same source at 187x192 (was 93x96)"
   },
   "university-of-plymouth": {
    "file": "university-of-plymouth.jpg",
@@ -8707,8 +8749,9 @@
   "university-of-rochester": {
    "file": "university-of-rochester.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 29
+   "width": 192,
+   "height": 59,
+   "attributionChanges": "; redrawn from the same source at 192x59 (was 96x29)"
   },
   "university-of-roehampton": {
    "file": "university-of-roehampton.jpg",
@@ -8779,8 +8822,9 @@
   "university-of-santiago-de-compostela": {
    "file": "university-of-santiago-de-compostela.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 62
+   "width": 192,
+   "height": 125,
+   "attributionChanges": "; redrawn from the same source at 192x125 (was 96x62)"
   },
   "university-of-santiago-de-cuba": {
    "file": "university-of-santiago-de-cuba.png",
@@ -8815,8 +8859,9 @@
   "university-of-siegen": {
    "file": "university-of-siegen.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 38
+   "width": 192,
+   "height": 76,
+   "attributionChanges": "; redrawn from the same source at 192x76 (was 96x38)"
   },
   "university-of-sindh": {
    "file": "university-of-sindh.png",
@@ -8845,8 +8890,9 @@
   "university-of-southampton": {
    "file": "university-of-southampton.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 21
+   "width": 192,
+   "height": 42,
+   "attributionChanges": "; redrawn from the same source at 192x42 (was 96x21)"
   },
   "university-of-southern-california": {
    "file": "university-of-southern-california.png",
@@ -9207,8 +9253,9 @@
   "university-of-west-bohemia": {
    "file": "university-of-west-bohemia.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 49
+   "width": 192,
+   "height": 98,
+   "attributionChanges": "; redrawn from the same source at 192x98 (was 96x49)"
   },
   "university-of-western-australia": {
    "file": "university-of-western-australia.png",
@@ -9407,8 +9454,9 @@
   "vilnius-university": {
    "file": "vilnius-university.png",
    "source": "repo:pre-existing",
-   "width": 86,
-   "height": 96
+   "width": 172,
+   "height": 192,
+   "attributionChanges": "; redrawn from the same source at 172x192 (was 86x96)"
   },
   "vinnytsia-state-pedagogical-university": {
    "file": "vinnytsia-state-pedagogical-university.png",
@@ -9540,8 +9588,9 @@
   "wells-fargo": {
    "file": "wells-fargo.jpg",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 96
+   "width": 192,
+   "height": 192,
+   "attributionChanges": "; redrawn from the same source at 192x192 (was 96x96)"
   },
   "wesley-university": {
    "file": "wesley-university.png",
@@ -9583,8 +9632,9 @@
   "west-virginia-university": {
    "file": "west-virginia-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 14
+   "width": 192,
+   "height": 28,
+   "attributionChanges": "; redrawn from the same source at 192x28 (was 96x14)"
   },
   "western-illinois-university": {
    "file": "western-illinois-university.png",
@@ -9709,8 +9759,9 @@
   "yad-vashem": {
    "file": "yad-vashem.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 62
+   "width": 192,
+   "height": 125,
+   "attributionChanges": "; redrawn from the same source at 192x125 (was 96x62)"
   },
   "yale-logo": {
    "file": "yale-logo.jpg",
@@ -9765,8 +9816,9 @@
   "zagreb-school-of-economics-and-management": {
    "file": "zagreb-school-of-economics-and-management.jpg",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 46
+   "width": 192,
+   "height": 92,
+   "attributionChanges": "; redrawn from the same source at 192x92 (was 96x46)"
   },
   "zain-group": {
    "file": "zain-group.png",
