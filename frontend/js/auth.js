@@ -263,21 +263,12 @@ function getSafeRedirectTarget(fallback, role) {
 
 function redirectAfterAuth(role) {
     const fallback = ROLE_REDIRECTS[role] || ROLE_REDIRECTS.student;
-    window.location.href = withApiBase(getSafeRedirectTarget(fallback, role));
+    window.HYT_NAV.go(getSafeRedirectTarget(fallback, role));
 }
 
 /* The base this page was pointed at, carried onto the page the sign-in hands the visitor.
  * Every destination here is a bare filename, so without this the landing page is opened
  * with the API off and an account surface answers with the static-preview gate. */
-function withApiBase(target) {
-    const config = window.HYT_API_CONFIG;
-    if (!config || !config.useServer || !config.baseUrl) return target;
-    const param = 'api=' + encodeURIComponent(config.baseUrl);
-    const hashAt = target.indexOf('#');
-    const hash = hashAt >= 0 ? target.slice(hashAt) : '';
-    const head = hashAt >= 0 ? target.slice(0, hashAt) : target;
-    return head + (head.indexOf('?') >= 0 ? '&' : '?') + param + hash;
-}
 
 async function handleLoginSubmit(e) {
     e.preventDefault();

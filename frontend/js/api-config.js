@@ -68,6 +68,38 @@
   };
   window.HYT_API_BASE = window.HYT_API_CONFIG.useServer ? window.HYT_API_CONFIG.baseUrl : '';
 
+  /* One owner for the API base on a navigation.
+   *
+   * The base is chosen once per browser - ?api= or the stored key - and every page navigates
+   * with a bare filename, so a destination built by hand loses it and the next page opens on
+   * the shipped JSON: the static-preview gate instead of the account, a Sign In header
+   * instead of the workspace. That has already happened three times (the sign-in redirect,
+   * the sign-out redirect, both onboarding exits), each time fixed by copying this little
+   * append into another file. It lives here now, every navigation goes through it, and
+   * tests/navigation-api-base.test.js fails when one does not.
+   *
+   * Absolute URLs, protocol-relative URLs and same-page hashes are left alone; a destination
+   * that already carries an api parameter is left alone too. The query goes before the hash,
+   * so a page that opens on #overview still does. */
+  function withApiBase(dest) {
+    var target = String(dest == null ? '' : dest);
+    if (!target) return target;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.indexOf('//') === 0) return target;
+    var config = window.HYT_API_CONFIG;
+    if (!config || !config.useServer || !config.baseUrl) return target;
+    if (/[?&]api=/.test(target)) return target;
+    var hashAt = target.indexOf('#');
+    var hash = hashAt >= 0 ? target.slice(hashAt) : '';
+    var head = hashAt >= 0 ? target.slice(0, hashAt) : target;
+    return head + (head.indexOf('?') >= 0 ? '&' : '?') + 'api=' + encodeURIComponent(config.baseUrl) + hash;
+  }
+
+  window.HYT_NAV = {
+    withApiBase: withApiBase,
+    /* Navigate, keeping the base. The only place a page should assign location. */
+    go: function (dest) { window.location.href = withApiBase(dest); }
+  };
+
   window.HYT_API = {
     use: function (url) {
       try {

@@ -89,7 +89,7 @@ function handleAdminLogout(event) {
         ['user', 'role', 'user_role', 'user_name', 'user_email', 'faculty', 'department', 'auth_token', 'hyt_auth', 'hyt_user'].forEach((k) => localStorage.removeItem(k));
         localStorage.setItem('hyt_theme', savedTheme);
         localStorage.setItem('hyt_lang', savedLang);
-        window.location.href = 'auth.html';
+        window.HYT_NAV.go('auth.html');
     }
 }
 window.handleAdminLogout = handleAdminLogout;

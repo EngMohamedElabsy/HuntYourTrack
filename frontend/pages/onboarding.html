@@ -228,10 +228,10 @@
                 });
             }
             if (target === 'auth') {
-                window.location.href = 'auth.html?redirect=student.html';
+                window.HYT_NAV.go('auth.html?redirect=student.html');
             } else {
                 const trackParam = recommendedTrack ? `&track=${encodeURIComponent(recommendedTrack)}` : '';
-                window.location.href = `courses.html?faculty=${encodeURIComponent(selectedFaculty)}${trackParam}`;
+                window.HYT_NAV.go(`courses.html?faculty=${encodeURIComponent(selectedFaculty)}${trackParam}`);
             }
         }
     </script>

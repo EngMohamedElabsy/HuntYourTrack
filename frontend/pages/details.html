@@ -575,7 +575,7 @@
             }
             const user = window.HYT_CATALOG && window.HYT_CATALOG.getCurrentUser ? window.HYT_CATALOG.getCurrentUser() : null;
             if (!user) {
-                window.location.href = `auth.html?error=login_required&redirect=${encodeURIComponent('details.html' + window.location.search)}`;
+                window.HYT_NAV.go(`auth.html?error=login_required&redirect=${encodeURIComponent('details.html' + window.location.search)}`);
                 return;
             }
             const old = document.getElementById('hyt-report-modal');
