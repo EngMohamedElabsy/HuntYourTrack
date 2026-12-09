@@ -2563,3 +2563,88 @@ html.hyt-strip-paused .hyt-provider-strip-track { animation-play-state: paused; 
         height: 29px;
     }
 }
+
+/* ── Settings: palette, focus ring, selection, link style, transparency, scrollbar ─────────────
+   These live in the shared stylesheet rather than the workspace one, because the workspace files
+   load only on the three shell pages and a preference that works on the student page but not on
+   the catalogue reads as a bug. Each block is driven by an attribute the settings panel writes on
+   <html>, and each one changes something a person can see. */
+
+html[data-palette="sand"] {
+    --color-background: #faf6ee;
+    --color-card: #fffdf7;
+    --color-card-solid: #fffdf7;
+    --color-muted-foreground: #57534e;
+    --glass: rgba(255, 253, 247, 0.86);
+    --glass-strong: rgba(250, 246, 238, 0.96);
+}
+html[data-theme="dark"][data-palette="sand"] {
+    --color-background: #14100b;
+    --color-card: #221a12;
+    --color-card-solid: #221a12;
+    --color-muted-foreground: #b8a894;
+    --glass: rgba(34, 26, 18, 0.78);
+    --glass-strong: rgba(20, 16, 11, 0.95);
+}
+html[data-palette="forest"] {
+    --color-background: #f2f7f3;
+    --color-card: #fbfffc;
+    --color-card-solid: #fbfffc;
+    --color-muted-foreground: #3f5c48;
+    --glass: rgba(255, 255, 255, 0.86);
+    --glass-strong: rgba(242, 247, 243, 0.96);
+}
+html[data-theme="dark"][data-palette="forest"] {
+    --color-background: #08130d;
+    --color-card: #10251a;
+    --color-card-solid: #10251a;
+    --color-muted-foreground: #8fb3a0;
+    --glass: rgba(16, 37, 26, 0.78);
+    --glass-strong: rgba(8, 19, 13, 0.95);
+}
+
+/* The default ring was a hardcoded indigo at 35% that stopped matching the accent when the
+   default moved to sky. It now follows the accent, which is the fix; Strong is a thicker opaque
+   ring with a halo, which is the preference. */
+.btn:focus-visible,
+.form-control:focus-visible,
+a:focus-visible,
+button:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-primary) 40%, transparent);
+}
+html[data-focus-ring="strong"] :focus-visible {
+    outline: 3px solid var(--color-primary) !important;
+    outline-offset: 3px !important;
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-primary) 22%, transparent) !important;
+}
+
+html[data-selection="accent"] ::selection {
+    background: color-mix(in srgb, var(--color-primary) 32%, transparent);
+    color: var(--color-foreground);
+}
+
+/* Inline links are underlined today, so Plain is the change and Underlined is the default kept as
+   it was. Plain keeps the link recognisable by weight instead of a line. */
+html[data-link-style="plain"] p a,
+html[data-link-style="plain"] li a,
+html[data-link-style="plain"] td a,
+html[data-link-style="plain"] .hyt-panel-card p a {
+    text-decoration: none;
+    font-weight: 700;
+}
+
+html[data-transparency="solid"] {
+    --glass: var(--color-card-solid);
+    --glass-strong: var(--color-card-solid);
+}
+html[data-transparency="solid"] .hyt-panel-card,
+html[data-transparency="solid"] .hyt-notif-dropdown,
+html[data-transparency="solid"] .hyt-account-menu,
+html[data-transparency="solid"] .hyt-ws-topbar,
+html[data-transparency="solid"] .hyt-side-dock {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: var(--color-card-solid) !important;
+}
+
+
