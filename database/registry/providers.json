@@ -51,7 +51,8 @@
     "logo_url": null,
     "has_courses": true,
     "course_count": 41,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "skillshare.svg"
   },
   {
     "name": "IBM",
@@ -105,7 +106,8 @@
     "logo_url": null,
     "has_courses": true,
     "course_count": 30,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "pearson.svg"
   },
   {
     "name": "University of Illinois Urbana-Champaign",
@@ -175,7 +177,7 @@
     "course_count": 81,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "amazon-web-services.png"
+    "logo_file": "amazon-web-services.svg"
   },
   {
     "name": "Edureka",
@@ -184,12 +186,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://edureka.co/",
-    "logo_url": "../assets/logos/edureka-official.png",
+    "logo_url": "../assets/logos/edureka.png",
     "has_courses": true,
     "course_count": 31,
     "site_reachable": true,
     "logo_kind": "symbol",
-    "logo_file": "edureka-official.png"
+    "logo_file": "edureka.png"
   },
   {
     "name": "LearnKartS",
@@ -212,12 +214,10 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://boardinfinity.com/",
-    "logo_url": "../assets/logos/board-infinity-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 33,
-    "site_reachable": true,
-    "logo_kind": "ambiguous",
-    "logo_file": "board-infinity-official.png"
+    "site_reachable": true
   },
   {
     "name": "Whizlabs",
@@ -229,7 +229,8 @@
     "logo_url": null,
     "has_courses": true,
     "course_count": 24,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "whizlabs.png"
   },
   {
     "name": "Simplilearn",
@@ -1510,12 +1511,10 @@
     "country": "United States",
     "region": "North America",
     "website": "http://www.nasm.org/",
-    "logo_url": "../assets/logos/national-academy-of-sports-medicine-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "national-academy-of-sports-medicine-official.png"
+    "site_reachable": true
   },
   {
     "name": "Voxy",
@@ -1594,12 +1593,10 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://interplaylearning.com/",
-    "logo_url": "../assets/logos/interplay-learning-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": true,
-    "logo_kind": "ambiguous",
-    "logo_file": "interplay-learning-official.png"
+    "site_reachable": true
   },
   {
     "name": "University of Cambridge",
@@ -2407,7 +2404,7 @@
     "course_count": 7,
     "site_reachable": true,
     "logo_kind": "symbol",
-    "logo_file": "arm.jpg"
+    "logo_file": "arm.png"
   },
   {
     "name": "Fractal Analytics",
@@ -2484,12 +2481,10 @@
     "country": "Canada",
     "region": "North America",
     "website": "https://www.amii.ca/",
-    "logo_url": "../assets/logos/alberta-machine-intelligence-institute-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "ambiguous",
-    "logo_file": "alberta-machine-intelligence-institute-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "American Council on Exercise",
@@ -2828,12 +2823,10 @@
     "country": "United States",
     "region": "North America",
     "website": "https://cornell.edu",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Cornell_University_Sign_20240525.jpg/500px-Cornell_University_Sign_20240525.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 12,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "cornell-university.jpg"
+    "site_reachable": true
   },
   {
     "name": "Pontifícia Universidade Católica de Minas Gerais",
@@ -6048,12 +6041,10 @@
     "country": "Sweden",
     "region": "Europe",
     "website": "https://www.umu.se",
-    "logo_url": "../assets/logos/ume-university-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "ume-university-official.png"
+    "site_reachable": true
   },
   {
     "name": "University of Leicester",
@@ -7250,12 +7241,10 @@
     "country": "Sweden",
     "region": "Europe",
     "website": "https://www.kth.se",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/KTH_logotype.jpg/500px-KTH_logotype.jpg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "ambiguous",
-    "logo_file": "royal-institute-of-technology.jpg"
+    "site_reachable": true
   },
   {
     "name": "Stony Brook University",
@@ -8300,12 +8289,10 @@
     "country": "United States",
     "region": "North America",
     "website": "https://www.du.edu",
-    "logo_url": "../assets/logos/university-of-denver-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 6,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "university-of-denver-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "University of Ferrara",
@@ -9362,12 +9349,10 @@
     "country": "United States",
     "region": "North America",
     "website": "https://cuny.edu",
-    "logo_url": "../assets/logos/city-university-of-new-york-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "city-university-of-new-york-official.png"
+    "site_reachable": true
   },
   {
     "name": "Clemson University",
@@ -9774,12 +9759,10 @@
     "country": "Australia",
     "region": "Oceania",
     "website": "https://www.curtin.edu.au/",
-    "logo_url": "../assets/logos/curtin-university-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 37,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "curtin-university-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "French-Azerbaijani University",
@@ -10554,12 +10537,10 @@
     "country": "France",
     "region": "Europe",
     "website": "https://www.ut-capitole.fr/",
-    "logo_url": "../assets/logos/toulouse-capitole-university-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "ambiguous",
-    "logo_file": "toulouse-capitole-university-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "University of Bari",
@@ -11842,12 +11823,10 @@
     "country": "China",
     "region": "East Asia",
     "website": "http://en.hit.edu.cn",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/%E5%93%88%E5%B0%94%E6%BB%A8%E5%B7%A5%E4%B8%9A%E5%A4%A7%E5%AD%A6_-_panoramio_%283%29.jpg/500px-%E5%93%88%E5%B0%94%E6%BB%A8%E5%B7%A5%E4%B8%9A%E5%A4%A7%E5%AD%A6_-_panoramio_%283%29.jpg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "harbin-institute-of-technology.jpg"
+    "site_reachable": true
   },
   {
     "name": "MTN Group",
@@ -12619,7 +12598,8 @@
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Valeo_Logo.svg/500px-Valeo_Logo.svg.png",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "valeo.png"
   },
   {
     "name": "Vienna University of Economics and Business",
@@ -13056,12 +13036,10 @@
     "country": "Liechtenstein",
     "region": "Europe",
     "website": "https://www.uni.li/",
-    "logo_url": "../assets/logos/university-of-liechtenstein-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "university-of-liechtenstein-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "University of Lorraine",
@@ -14914,12 +14892,10 @@
     "country": "United Kingdom",
     "region": "Europe",
     "website": "https://www.derby.ac.uk",
-    "logo_url": "../assets/logos/university-of-derby-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "university-of-derby-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "University of El Salvador",
@@ -15132,12 +15108,10 @@
     "country": "Finland",
     "region": "Europe",
     "website": "http://www.uwasa.fi",
-    "logo_url": "../assets/logos/university-of-vaasa-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "university-of-vaasa-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "University of Zenica",
@@ -16024,12 +15998,10 @@
     "country": "Italy",
     "region": "Europe",
     "website": "https://www.uniud.it",
-    "logo_url": "../assets/logos/university-of-udine-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "ambiguous",
-    "logo_file": "university-of-udine-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "Université Omar Bongo",
@@ -18068,12 +18040,10 @@
     "country": "United States",
     "region": "North America",
     "website": "https://www.unf.edu/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/UNF_Osprey_Statue.JPG/500px-UNF_Osprey_Statue.JPG",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "ambiguous",
-    "logo_file": "university-of-north-florida.jpg"
+    "site_reachable": true
   },
   {
     "name": "University of Panama",
@@ -18400,12 +18370,10 @@
     "country": "France",
     "region": "Europe",
     "website": "https://www.uca.fr",
-    "logo_url": "../assets/logos/clermont-auvergne-university-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "clermont-auvergne-university-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "Cleveland State University",
@@ -19101,7 +19069,7 @@
     "course_count": 3,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "tunis-university.png"
+    "logo_file": "tunis-university.jpg"
   },
   {
     "name": "Universidad Central de Chile",
@@ -21296,12 +21264,10 @@
     "country": "China",
     "region": "East Asia",
     "website": "https://english.gxu.edu.cn/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Guangxi_University.JPG/500px-Guangxi_University.JPG",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "guangxi-university.jpg"
+    "site_reachable": true
   },
   {
     "name": "Hanover University of Music, Drama and Media",
@@ -21395,7 +21361,7 @@
     "course_count": 1,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "it-university-of-copenhagen.jpg"
+    "logo_file": "it-university-of-copenhagen.png"
   },
   {
     "name": "Jacksonville State University",
@@ -22868,12 +22834,10 @@
     "country": "United Kingdom",
     "region": "Europe",
     "website": "https://edgehill.ac.uk/",
-    "logo_url": "../assets/logos/edge-hill-university-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "edge-hill-university-official.png"
+    "site_reachable": true
   },
   {
     "name": "Fluor Corporation",
@@ -23264,12 +23228,10 @@
     "country": "Indonesia",
     "region": "Southeast Asia",
     "website": "https://www.unila.ac.id",
-    "logo_url": "https://unila.ac.id/wp-content/plugins/pwa-for-wp/images/logo-512x512.png",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "lampung-university.jpg"
+    "site_reachable": true
   },
   {
     "name": "Lanzhou University",
@@ -23622,12 +23584,10 @@
     "country": "China",
     "region": "East Asia",
     "website": "http://www.swu.edu.cn/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Swu_38jiao.JPG/500px-Swu_38jiao.JPG",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "southwest-university.jpg"
+    "site_reachable": true
   },
   {
     "name": "State University of Music and Performing Arts Stuttgart",
@@ -24442,12 +24402,10 @@
     "country": "Italy",
     "region": "Europe",
     "website": "http://www.csfederalismo.it/index.php/en",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Real_Collegio_Carlo_Alberto%2C_Moncalieri%2C_Piemonte.jpg/500px-Real_Collegio_Carlo_Alberto%2C_Moncalieri%2C_Piemonte.jpg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "centre-for-studies-on-federalism.jpg"
+    "site_reachable": true
   },
   {
     "name": "Chuvash State University",
@@ -25994,12 +25952,10 @@
     "country": "Russia",
     "region": "Europe",
     "website": "https://asu-edu.ru/",
-    "logo_url": "https://asu-edu.ru/favicon.svg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "astrakhan-state-university.png"
+    "site_reachable": true
   },
   {
     "name": "Baltic International Academy",
@@ -31072,12 +31028,10 @@
     "country": "Germany",
     "region": "Europe",
     "website": "https://www.hwr-berlin.de/",
-    "logo_url": "../assets/logos/berlin-school-of-economics-and-law-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "berlin-school-of-economics-and-law-official.png"
+    "site_reachable": true
   },
   {
     "name": "BMJ",
@@ -32046,12 +32000,10 @@
     "country": "France",
     "region": "Europe",
     "website": "https://www.univ-lemans.fr/",
-    "logo_url": "../assets/logos/le-mans-universit-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "le-mans-universit-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "Lithuanian Sports University",
@@ -33280,12 +33232,10 @@
     "country": "Indonesia",
     "region": "Southeast Asia",
     "website": "https://unej.ac.id",
-    "logo_url": "../assets/logos/universitas-jember-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "universitas-jember-official.png"
+    "site_reachable": true
   },
   {
     "name": "University Akli Mohand Oulhadj Bouira",
@@ -34592,12 +34542,10 @@
     "country": "China",
     "region": "East Asia",
     "website": "http://www.cug.edu.cn",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/CUG_State_Key_Laboratories.jpg/500px-CUG_State_Key_Laboratories.jpg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "china-university-of-geosciences.jpg"
+    "site_reachable": true
   },
   {
     "name": "Christian University of Indonesia",
@@ -38120,12 +38068,10 @@
     "country": "Saudi Arabia",
     "region": "Middle East & North Africa",
     "website": "http://www.yu.edu.sa",
-    "logo_url": "https://yu.edu.sa/wp-content/uploads/2020/07/cropped-favicon-yu-32x32.png",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "al-yamamah-private-university.png"
+    "site_reachable": true
   },
   {
     "name": "Al-Zaytoonah University of Jordan",
@@ -41428,12 +41374,10 @@
     "country": "Iceland",
     "region": "Europe",
     "website": "http://www.melrakki.is/",
-    "logo_url": "https://www.melrakki.is/wp-content/uploads/2020/01/cropped-20190514_124323-scaled-1.jpg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "the-arctic-fox-center.jpg"
+    "site_reachable": true
   },
   {
     "name": "Thunchath Ezhuthachan Malayalam University",
@@ -43022,12 +42966,10 @@
     "country": "Austria",
     "region": "Europe",
     "website": "http://www.ku-linz.at",
-    "logo_url": "../assets/logos/catholic-private-university-linz-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "catholic-private-university-linz-official.png"
+    "site_reachable": true
   },
   {
     "name": "Catholic University of Central Africa",
@@ -43641,12 +43583,10 @@
     "country": "Belgium",
     "region": "Europe",
     "website": "http://futp.be",
-    "logo_url": "../assets/logos/faculteit-voor-protestantse-godgeleerdheid-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "faculteit-voor-protestantse-godgeleerdheid-official.png"
+    "site_reachable": true
   },
   {
     "name": "Fakir Mohan University",
@@ -44731,12 +44671,10 @@
     "country": "United Kingdom",
     "region": "Europe",
     "website": "http://www.macmillaneducation.com",
-    "logo_url": "https://www.springernature.com/app-sn/public/favicon/apple-touch-icon.png",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "macmillan-education.png"
+    "site_reachable": true
   },
   {
     "name": "Madda Walabu University",
@@ -44895,12 +44833,10 @@
     "country": "United States",
     "region": "North America",
     "website": "http://www.menlo.edu",
-    "logo_url": "../assets/logos/menlo-college-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "menlo-college-official.png"
+    "site_reachable": true
   },
   {
     "name": "Meru University of Science and Technology",
@@ -48565,12 +48501,10 @@
     "country": "Italy",
     "region": "Europe",
     "website": "http://www.latinitas.unisal.it",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/FLCC.jpg/500px-FLCC.jpg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "facolt-di-lettere-cristiane-e-classiche.jpg"
+    "site_reachable": true
   },
   {
     "name": "Faculty of Chemistry (UNAM)",
@@ -49430,12 +49364,10 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "http://www.iiba.org/",
-    "logo_url": "../assets/logos/international-institute-of-business-analysis-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "international-institute-of-business-analysis-official.png"
+    "site_reachable": true
   },
   {
     "name": "International University in Moscow",
@@ -52226,12 +52158,10 @@
     "country": "Ghana",
     "region": "Sub-Saharan Africa",
     "website": "https://www.uesd.edu.gh/",
-    "logo_url": "../assets/logos/university-of-environment-and-sustainable-development-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "university-of-environment-and-sustainable-development-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "University of Faisalabad",
@@ -53834,12 +53764,10 @@
     "country": "Ireland",
     "region": "Europe",
     "website": "https://www.gaelchultur.com",
-    "logo_url": "../assets/logos/col-iste-na-h-ireann-gaelchult-r-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "col-iste-na-h-ireann-gaelchult-r-official.png"
+    "site_reachable": true
   },
   {
     "name": "Cracow School of Art and Fashion Design",
@@ -54262,12 +54190,10 @@
     "country": "Italy",
     "region": "Europe",
     "website": "https://laba.edu/",
-    "logo_url": "../assets/logos/free-academy-of-fine-arts-laba-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "free-academy-of-fine-arts-laba-official.png"
+    "site_reachable": true
   },
   {
     "name": "Free Syrian University",
@@ -54526,12 +54452,10 @@
     "country": "South Africa",
     "region": "Sub-Saharan Africa",
     "website": "https://www.vegaschool.com/",
-    "logo_url": "../assets/logos/iie-vega-school-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "iie-vega-school-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "IIIEE",
@@ -54576,12 +54500,10 @@
     "country": "India",
     "region": "South Asia",
     "website": "http://www.spices.res.in/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Indianspicesherbs.jpg/500px-Indianspicesherbs.jpg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "indian-institute-of-spices-research.jpg"
+    "site_reachable": true
   },
   {
     "name": "Infonet College",
@@ -57640,12 +57562,10 @@
     "country": "Lithuania",
     "region": "Europe",
     "website": "https://www.vm.vu.lt/en/",
-    "logo_url": "../assets/logos/vilnius-university-business-school-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "vilnius-university-business-school-official.png"
+    "site_reachable": true
   },
   {
     "name": "Virtual University of Côte d'Ivoire",
@@ -58246,12 +58166,10 @@
     "country": "Croatia",
     "region": "Europe",
     "website": "http://www.par.hr",
-    "logo_url": "../assets/logos/business-school-par-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "business-school-par-official.png"
+    "site_reachable": true
   },
   {
     "name": "Cambodian Mekong University",
@@ -58404,12 +58322,10 @@
     "country": "India",
     "region": "South Asia",
     "website": "http://www.cssri.org/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/DiwaliLights.JPG/500px-DiwaliLights.JPG",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "central-soil-salinity-research-institute.jpg"
+    "site_reachable": true
   },
   {
     "name": "Centre for Foreign Relations",
@@ -59127,12 +59043,10 @@
     "country": "United States",
     "region": "North America",
     "website": "https://www.garp.org/china",
-    "logo_url": "../assets/logos/global-association-of-risk-professionals-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "global-association-of-risk-professionals-official.png"
+    "site_reachable": true
   },
   {
     "name": "Global Labour University",
@@ -61451,12 +61365,10 @@
     "country": "Costa Rica",
     "region": "Latin America & Caribbean",
     "website": "http://www.uaca.ac.cr",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/CAMPUS_UACA1.jpg/500px-CAMPUS_UACA1.jpg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "universidad-aut-noma-de-centro-am-rica.jpg"
+    "site_reachable": true
   },
   {
     "name": "Universidad Autónoma de Santa Ana",
@@ -62397,12 +62309,10 @@
     "country": "France",
     "region": "Europe",
     "website": "http://www.uess.fr/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Forcalquier_-_Couvent_des_Cordeliers.jpg/500px-Forcalquier_-_Couvent_des_Cordeliers.jpg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "universit-europ-enne-des-senteurs-and-saveurs.jpg"
+    "site_reachable": true
   },
   {
     "name": "Université Saint Thomas d'Aquin",
@@ -62643,12 +62553,10 @@
     "country": "Canada",
     "region": "North America",
     "website": "https://corporatefinanceinstitute.com/",
-    "logo_url": "../assets/logos/corporate-finance-institute-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 12,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "corporate-finance-institute-official.png"
+    "site_reachable": true
   },
   {
     "name": "Creative Time",
@@ -62770,7 +62678,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "fawry.webp"
   },
   {
     "name": "Figure Eight",
@@ -63434,7 +63343,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "digital-egypt-pioneers-initiative-depi.png"
   },
   {
     "name": "EIT Digital",
@@ -63620,12 +63530,10 @@
     "country": "France",
     "region": "Europe",
     "website": "http://lescanaux.com",
-    "logo_url": "../assets/logos/les-canaux-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": true,
-    "logo_kind": "ambiguous",
-    "logo_file": "les-canaux-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "Magoosh",
@@ -63968,12 +63876,10 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://www.devforge.com/",
-    "logo_url": "../assets/logos/tim-corey-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "tim-corey-official.png"
+    "site_reachable": true
   },
   {
     "name": "Kafr El-Sheikh University",
@@ -64856,12 +64762,10 @@
     "country": "United Kingdom",
     "region": "Europe",
     "website": "https://www.icaew.com/",
-    "logo_url": "../assets/logos/icaew-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "icaew-official.png"
+    "site_reachable": true
   },
   {
     "name": "BPP",
@@ -64906,12 +64810,10 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://www.scrum.org/",
-    "logo_url": "../assets/logos/scrum-org-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "scrum-org-official.png"
+    "site_reachable": true
   },
   {
     "name": "Scrum Alliance",
@@ -65567,7 +65469,8 @@
     "logo_url": null,
     "has_courses": true,
     "course_count": 39,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_file": "l-t-edutech.svg"
   },
   {
     "name": "SkillUp",
@@ -65825,7 +65728,8 @@
     "logo_url": null,
     "has_courses": true,
     "course_count": 30,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_file": "tecnologico-de-monterrey.svg"
   },
   {
     "name": "Rutgers the State University of New Jersey",
@@ -66236,12 +66140,10 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://hrci.com",
-    "logo_url": "../assets/logos/hrci-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 5,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "hrci-official.png"
+    "site_reachable": true
   },
   {
     "name": "IIMA - IIM Ahmedabad",
@@ -66372,12 +66274,10 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://advancingwomenintech.org",
-    "logo_url": "../assets/logos/advancing-women-in-tech-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "advancing-women-in-tech-official.png"
+    "site_reachable": true
   },
   {
     "name": "AAPACE",
@@ -66417,7 +66317,7 @@
     "course_count": 162,
     "site_reachable": null,
     "logo_kind": "wordmark",
-    "logo_file": "google-cloud-platform.png",
+    "logo_file": "google-cloud.svg",
     "coverage_source": "platform-partner"
   },
   {
@@ -66431,6 +66331,7 @@
     "has_courses": true,
     "course_count": 39,
     "site_reachable": null,
+    "logo_file": "universidad-nacional-autonoma-de-mexico.svg",
     "coverage_source": "platform-partner"
   },
   {
@@ -66445,7 +66346,7 @@
     "course_count": 16,
     "site_reachable": null,
     "logo_kind": "wordmark",
-    "logo_file": "meta-platforms.png",
+    "logo_file": "meta.jpg",
     "coverage_source": "platform-partner"
   },
   {
@@ -66708,6 +66609,7 @@
     "has_courses": true,
     "course_count": 1,
     "site_reachable": null,
+    "logo_file": "pwc.svg",
     "coverage_source": "platform-partner"
   },
   {
@@ -67072,7 +66974,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "vodafone-egypt.svg"
   },
   {
     "name": "Orange Egypt",
@@ -67084,7 +66987,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "orange-egypt.png"
   },
   {
     "name": "Etisalat Misr",

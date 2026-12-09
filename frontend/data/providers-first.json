@@ -51,7 +51,8 @@
     "logo_url": null,
     "has_courses": true,
     "course_count": 41,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "skillshare.svg"
   },
   {
     "name": "IBM",
@@ -105,7 +106,8 @@
     "logo_url": null,
     "has_courses": true,
     "course_count": 30,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "pearson.svg"
   },
   {
     "name": "University of Illinois Urbana-Champaign",
@@ -175,7 +177,7 @@
     "course_count": 81,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "amazon-web-services.png"
+    "logo_file": "amazon-web-services.svg"
   },
   {
     "name": "Edureka",
@@ -184,12 +186,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://edureka.co/",
-    "logo_url": "../assets/logos/edureka-official.png",
+    "logo_url": "../assets/logos/edureka.png",
     "has_courses": true,
     "course_count": 31,
     "site_reachable": true,
     "logo_kind": "symbol",
-    "logo_file": "edureka-official.png"
+    "logo_file": "edureka.png"
   },
   {
     "name": "LearnKartS",
@@ -212,12 +214,10 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://boardinfinity.com/",
-    "logo_url": "../assets/logos/board-infinity-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 33,
-    "site_reachable": true,
-    "logo_kind": "ambiguous",
-    "logo_file": "board-infinity-official.png"
+    "site_reachable": true
   },
   {
     "name": "Whizlabs",
@@ -229,7 +229,8 @@
     "logo_url": null,
     "has_courses": true,
     "course_count": 24,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "whizlabs.png"
   },
   {
     "name": "Simplilearn",

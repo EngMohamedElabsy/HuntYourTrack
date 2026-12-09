@@ -122,7 +122,7 @@ const NOT_EXPORTED = {
  *
  * The numbers are what the database held on 2026-12-08, measured after the seed this export was
  * verified against: 10,241 courses, 5,277 providers (27 absorbed into 26), 10,241 provider listing entries (one per course), 80 skills,
- * 256 description shards, 2,536 tracks, 2,017 logos.
+ * 256 description shards, 2,536 tracks, 1,917 logos.
  *
  * A floor is not a target. It exists because an empty database compares equal to a file that is
  * empty for the same reason, which is how a comparison can pass while a page ships blank. When
@@ -147,12 +147,13 @@ const FLOORS = [
   { name: 'skill-courses.json', rows: (v) => Object.keys((v && v.skills) || {}).length, floor: 80 },
   { name: 'country-courses.json', rows: (v) => Object.keys(v || {}).length, floor: 137 },
   { name: 'tracks-hierarchy.json', rows: (v) => (v && Array.isArray(v.trackTitles) ? v.trackTitles.length : 0), floor: 2536 },
-  // 1,970: twenty-seven marks from a 16 to 22 px favicon, then twenty more whose only file was
-  // 16x16, were dropped on purpose, and five providers that had been drawn by name matching got an
-  // explicit entry instead. The floor is what the site is known to ship; the commit says why.
-  // because a 16 px source painted at 44 px on a phone is the blur this work removes. The floor is
-  // what the site is known to have shipped, and the commit that lowers it says why.
-  { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 1970 },
+  // 1,924: the mark pass deleted 54 files whose content was another organisation's mark, a
+  // photograph or a badge, and 0011 dropped the bySlug, byName and kindByFile entries that still
+  // named them, which took this file from the 1,971 names it shipped with to 1,917. The stale-key
+  // sweep then removed six more names, five of them byName keys in title case that the seed's
+  // lowercased lookup could never have matched, so the file holds 1,924. The floor is what the site
+  // is known to ship; the commit that moves it says why, and this is that commit.
+  { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 1924 },
 ];
 
 /** the description shards are the one output that is a directory, so they are counted both ways */
