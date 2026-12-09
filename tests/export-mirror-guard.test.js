@@ -72,3 +72,76 @@ test('a copy that is one row short is reported by row count once the rows it has
 test('firstDifference survives a copy that is not JSON at all', () => {
   assert.match(firstDifference('not json', '[]'), /not valid JSON/);
 });
+
+/*
+ * The other half: files that ship in two places and are written by a producer that is not this
+ * export. jobs-live.json and provider-coverage.json are written to both paths by the ingest and the
+ * connector generator, sync-diff.json by the sync comparison, and courses-catalog.json is meant to
+ * differ. Nothing compared those pairs, so a hand edit to one copy was a green build.
+ */
+const { twinDrift, pairCoverage } = require('../backend/lib/export-mirrors');
+
+function tree(files) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pair-guard-'));
+  for (const [rel, body] of Object.entries(files)) {
+    if (body === null) continue;
+    const target = path.join(root, rel);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, body);
+  }
+  return root;
+}
+
+const jobs = (count) => JSON.stringify({ meta: { total: count }, jobs: new Array(count).fill({ title: 'Analyst' }) }, null, 2);
+const coverage = JSON.stringify({ via_platform_partner: 236, own_course_pages: 892, providers: {} }, null, 2);
+const diff = JSON.stringify({ added: [], removed: [] }, null, 2);
+
+/** every mirrored pair in step, so a test only has to change the one it is about */
+const inStep = () => ({
+  'frontend/data/jobs-live.json': jobs(2),
+  'database/registry/jobs-live.json': jobs(2),
+  'frontend/data/provider-coverage.json': coverage,
+  'database/registry/provider-coverage.json': coverage,
+  'frontend/data/sync-diff.json': diff,
+  'database/registry/sync-diff.json': diff,
+  'frontend/data/courses-catalog.json': JSON.stringify([{ title: 'A', description: 'short' }]),
+  'database/registry/courses-catalog.json': JSON.stringify([{ title: 'A', description: 'a much longer text' }, { title: 'B' }]),
+});
+
+test('mirrored pairs that agree are not a problem', () => {
+  assert.deepStrictEqual(twinDrift(tree(inStep())), []);
+});
+
+test('a mirrored pair that disagrees names both paths, the producer and the row', () => {
+  const root = tree({ ...inStep(), 'database/registry/jobs-live.json': jobs(3) });
+  const lines = twinDrift(root);
+  assert.strictEqual(lines.length, 1);
+  assert.match(lines[0], /jobs-live\.json/);
+  assert.match(lines[0], /scripts\/ingestion\/ats-jobs-ingestion\.js writes both/);
+  assert.match(lines[0], /jobs: shipped 2, registry 3/);
+});
+
+test('a mirrored pair with one copy missing is reported, because nothing else writes it', () => {
+  const root = tree({ ...inStep(), 'database/registry/jobs-live.json': null });
+  const lines = twinDrift(root);
+  assert.strictEqual(lines.length, 1);
+  assert.match(lines[0], /one copy is not there/);
+  assert.match(lines[0], /database\/registry\/jobs-live\.json/);
+});
+
+test('a directional pair is allowed to differ', () => {
+  assert.deepStrictEqual(twinDrift(tree(inStep())), []);
+});
+
+test('a file that appears in both trees and is declared nowhere fails the run', () => {
+  const root = tree({ ...inStep(), 'frontend/data/provider-logos.json': '{}', 'database/registry/provider-logos.json': '{}' });
+  const lines = pairCoverage(root);
+  assert.strictEqual(lines.length, 1);
+  assert.match(lines[0], /provider-logos\.json exists in both/);
+  assert.match(lines[0], /PAIRS in backend\/lib\/export-mirrors\.js/);
+});
+
+test('a file in one tree only is not a pair', () => {
+  const root = tree({ ...inStep(), 'database/registry/skill-list.json': '[]' });
+  assert.deepStrictEqual(pairCoverage(root), []);
+});

@@ -24,7 +24,7 @@ const env = require('../../backend/config/env');
 const files = require('../../backend/lib/dataset-files');
 const { pool } = require('../../backend/db/mysql');
 const mongo = require('../../backend/db/mongo');
-const { mirrorDrift } = require('../../backend/lib/export-mirrors');
+const { mirrorDrift, twinDrift, pairCoverage, EXPORT_WRITTEN } = require('../../backend/lib/export-mirrors');
 
 const ROOT = path.join(__dirname, '..', '..');
 const OUT_DIR = env.dataDir;
@@ -264,9 +264,22 @@ async function main() {
     shipped: path.join(OUT_DIR, name),
     mirrors,
   })));
-  if (mismatched.length) {
+  // The same question for the copies this export never writes: jobs-live.json and
+  // provider-coverage.json are written to both paths by the ingest and the connector generator,
+  // and courses-catalog.json is the one pair meant to differ. A pair in neither state is named
+  // here too, so a second copy cannot appear without someone saying which direction it runs.
+  const declared = [...Object.keys(MIRRORS)].sort().join(',');
+  const expected = [...EXPORT_WRITTEN].sort().join(',');
+  if (declared !== expected) {
+    console.error(`[data:export] MIRRORS names ${declared || '(nothing)'} and backend/lib/export-mirrors.js declares ${expected} as export-written; the two lists have to say the same thing`);
+    process.exit(1);
+  }
+  const twins = [...twinDrift(ROOT), ...pairCoverage(ROOT)];
+  if (mismatched.length || twins.length) {
     for (const line of mismatched) console.error(`[data:export] ${line}`);
-    console.error(`\n${mismatched.length} file(s) are written in two places and the copies differ before this run; nothing was built or written.`);
+    for (const line of twins) console.error(`[data:export] ${line}`);
+    const count = mismatched.length + twins.length;
+    console.error(`\n${count} file(s) ship in two places and the copies are not in step; nothing was built or written.`);
     process.exit(1);
   }
   // the document store is part of the database: the jobs meta block, the provider

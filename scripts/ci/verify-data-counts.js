@@ -11,6 +11,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { twinDrift, pairCoverage } = require('../../backend/lib/export-mirrors');
 
 const root = path.join(__dirname, '..', '..');
 
@@ -45,6 +46,26 @@ for (const [name, expected, file] of checks) {
     console.log(`ok ${name}: ${actual}`);
   }
 }
+
+/*
+ * Every file that ships in frontend/data and in database/registry has one direction, and this is
+ * where the pairs a producer other than the export keeps in step are checked. providers.json is the
+ * export's own mirror and is checked before it builds; jobs-live.json, provider-coverage.json and
+ * sync-diff.json are written to both paths by the ingest, the connector generator and the sync
+ * comparison, and nothing compared them. A hand edit to one copy of any of them was a green build:
+ * the seed read the shipped copy, the producer rewrote the other on its next run, and the two
+ * described different pictures. A pair in neither list - mirrored or directional - fails here too,
+ * so a second copy cannot appear without someone saying which way it runs.
+ */
+const pairProblems = [...twinDrift(root), ...pairCoverage(root)];
+if (pairProblems.length) {
+  for (const line of pairProblems) console.error(`PAIR ${line}`);
+  console.error('');
+  console.error(`${pairProblems.length} pair(s) of shipped copies are not in step. A file that ships in two places has one`);
+  console.error('direction: fix the copy its producer writes, and never edit the copy it does not.');
+  process.exit(1);
+}
+console.log('ok pairs: every file that ships in two places is declared, and the mirrored pairs agree');
 
 /*
  * The catalogue ships in three places: frontend/data is what the pages read, database/registry is
