@@ -20,6 +20,7 @@ const { uniqueUsername } = require('../lib/accounts');
 const { seedConnectorSources } = require('./connector-sources');
 const inputs = require('../lib/data-inputs');
 const { canonicalProviderName } = require('../lib/provider-names');
+const { ADMIN_SCOPES } = require('../lib/admin-scopes');
 
 /** ISO string -> the UTC wall clock a DATETIME(3) column stores, milliseconds kept */
 const dbStamp = (value) => (value ? new Date(value).toISOString().slice(0, 23).replace('T', ' ') : null);
@@ -788,7 +789,7 @@ async function seedDemoAccounts() {
       [crypto.randomUUID(), await uniqueUsername(account.email), account.email, hash, account.full_name, account.role, account.faculty, account.department, account.country]
     );
     if (account.role === 'admin') {
-      for (const scope of ['moderation', 'catalogue', 'users']) {
+      for (const scope of ADMIN_SCOPES) {
         await queryAll('INSERT IGNORE INTO admin_scopes (user_id, scope) VALUES (?, ?)', [result.insertId, scope]);
       }
     }
