@@ -1199,25 +1199,32 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
 
 /* ── Twelve icons do not fit a phone bar ────────────────────────────────────────────────
    At 390 the admin rail gives each of its twelve items about 32px, under the touch minimum
-   and impossible to hit. When the rail carries more than seven items it becomes two rows of
-   six at 44px, which keeps every destination visible and every target reachable; the page
-   padding below it follows, because the dock's height is measured, never assumed. */
+   and impossible to hit, so the bar keeps 44px targets and the row scrolls sideways instead
+   of wrapping. It wrapped into two rows of icons before, which on a phone reads as two docks
+   stacked at the bottom, and the wider row spilled past the bar's own border at the edges.
+   One row, one border, every destination still reachable: the bar is a scroll container, so
+   the page padding below it follows from its measured height as before. The real fix is the
+   shorter bar of five destinations plus a More sheet, which is a separate change. */
 @media (max-width: 768px) {
   .hyt-side-dock.is-multi-row {
     height: auto !important;
-    flex-wrap: wrap !important;
-    overflow: visible !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
     padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)) !important;
-    flex-wrap: wrap;
-    justify-content: center;
+    justify-content: flex-start;
     align-content: center;
-    row-gap: 6px;
     column-gap: 4px;
     border-radius: 18px;
     padding: 0.5rem 0.55rem;
     max-width: calc(100vw - 24px);
-    overflow: visible;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
   }
+  .hyt-side-dock.is-multi-row::-webkit-scrollbar { inline-size: 0; block-size: 0; display: none; }
   .hyt-side-dock.is-multi-row .hyt-dock-btn {
     flex: 0 0 44px !important;
     width: 44px !important;

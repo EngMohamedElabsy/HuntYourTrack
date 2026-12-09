@@ -870,19 +870,37 @@
     }
 
     /* the mode arrow: one control, always on screen in both modes. At rest in rail mode it
-       sits in the empty foot slot of the column; collapsed, it sits beside the circle. */
-    if (!rail.querySelector('.hyt-rail-mode')) {
-      var modeBtn = document.createElement('button');
-      modeBtn.type = 'button';
-      modeBtn.className = 'hyt-rail-mode';
-      modeBtn.setAttribute('aria-controls', 'hyt-rail-panel');
-      modeBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
-      modeBtn.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        setMode(modePolicy().next);
-      });
-      rail.insertBefore(modeBtn, rail.firstChild);
+       sits in the empty foot slot of the column; collapsed, it sits beside the circle.
+       It is a desktop control: below 960 the dock is the phone bar, which has no modes of its
+       own yet, and an unstyled button there took a slot in the bar and read as a stray
+       chevron at the end of the row. So it exists only while the desktop dock does. */
+    function syncModeControl() {
+      var wide = !window.matchMedia || window.matchMedia('(min-width: 960px)').matches;
+      var existing = rail.querySelector('.hyt-rail-mode');
+      if (wide && !existing) {
+        var modeBtn = document.createElement('button');
+        modeBtn.type = 'button';
+        modeBtn.className = 'hyt-rail-mode';
+        modeBtn.setAttribute('aria-controls', 'hyt-rail-panel');
+        modeBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+        modeBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          setMode(modePolicy().next);
+        });
+        rail.insertBefore(modeBtn, rail.firstChild);
+        /* a control that was just created needs the label for the mode it is in */
+        setMode(document.documentElement.getAttribute('data-dock-mode'), { silent: true });
+      } else if (!wide && existing) {
+        existing.remove();
+      }
+    }
+    syncModeControl();
+    if (window.matchMedia) {
+      var mqWide = window.matchMedia('(min-width: 960px)');
+      var onWideChange = function () { syncModeControl(); };
+      if (mqWide.addEventListener) mqWide.addEventListener('change', onWideChange);
+      else if (mqWide.addListener) mqWide.addListener(onWideChange);
     }
 
     panel = buildPanel(dock);
