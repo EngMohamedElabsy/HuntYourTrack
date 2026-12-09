@@ -16,6 +16,10 @@
  *             write anything while a wrong file is still on disk.
  *   unclear   left exactly as it is, and listed in the verdict file so it is not mistaken for
  *             a decision that was made.
+ *   notdrawn  the file is a real mark, but not this provider's own: a group's mark for a brand
+ *             that trades under its own name. The file stays on disk as provenance and the entry
+ *             says so with rendered: false; the two maps the page and the seed read lose the slug,
+ *             so nothing draws it and the next seed cannot put it back.
  *
  * A verdict may also carry `draw`: the one file this provider is drawn from. Some rows and the
  * manifest named different files for the same provider, so the card drew one and the provider page
@@ -95,6 +99,7 @@ const wrongLeft = [];
 const missing = [];
 const absent = [];
 const applied = { verified: 0, wrong: 0, unclear: 0 };
+const unDrawn = { entries: 0, keys: 0 };
 
 for (const [slug, decision] of Object.entries(verdicts.marks)) {
   const file = decision.file;
@@ -113,6 +118,33 @@ for (const [slug, decision] of Object.entries(verdicts.marks)) {
     });
     if (found !== providers.length) missing.push(slug);
     applied.wrong += 1;
+    continue;
+  }
+  if (decision.verdict === 'notdrawn') {
+    const row0 = providers[0].find((r) => r.slug === slug);
+    if (!row0) { missing.push(slug); continue; }
+    if (!fs.existsSync(path.join(LOGO_DIR, file))) { absent.push(slug + ' -> ' + file); continue; }
+    const prev = manifest.provider_logos[slug] || {};
+    let [w0, h0] = prev.file === file ? [prev.width, prev.height] : dims(file);
+    if ((w0 === null || w0 === undefined) && decision.width) { w0 = decision.width; h0 = decision.height; }
+    manifest.provider_logos[slug] = {
+      file,
+      source: decision.source || prev.source || 'repo:pre-existing',
+      width: w0,
+      height: h0,
+      attributionChanges: decision.note || "mark not rendered: the file is not this provider's own mark",
+      rendered: false,
+    };
+    for (const map of ['bySlug', 'byName']) {
+      if (logos[map] && Object.prototype.hasOwnProperty.call(logos[map], slug)) { delete logos[map][slug]; unDrawn.keys += 1; }
+    }
+    providers.forEach((rows) => {
+      const r = rows.find((x) => x.slug === slug);
+      if (!r) return;
+      if (r.logo_file === file) delete r.logo_file;
+      r.logo_url = null;
+    });
+    unDrawn.entries += 1;
     continue;
   }
   // no draw and no verified verdict leaves the folder alone: that is what unclear means, and it is
@@ -222,6 +254,9 @@ writeJson(MANIFEST, manifest, true);
 providers.forEach((rows, i) => writeJson(PROVIDER_FILES[i], rows, true, 2));
 
 console.log('verified ' + applied.verified + ', wrong ' + applied.wrong + ', unclear ' + applied.unclear);
+if (unDrawn.entries) {
+  console.log('not drawn ' + unDrawn.entries + ' (provenance kept, ' + unDrawn.keys + ' map keys removed)');
+}
 console.log('manifest entries ' + keys.length);
 console.log('provider-logos.json: dropped ' + pruned.bySlug + ' bySlug, ' + pruned.byName + ' byName, '
   + pruned.kindByFile + ' kindByFile entries naming a file that is not on disk');
