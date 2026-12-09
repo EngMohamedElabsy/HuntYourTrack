@@ -790,16 +790,32 @@
 
         function loadServerAccounts() {
             const token = adminToken();
-            if (!token) return Promise.resolve(false);
+            if (!token) { window.HYT_ADMIN_SERVER_USERS_FAILED = ''; return Promise.resolve(false); }
             const opts = { headers: { Accept: 'application/json', Authorization: 'Bearer ' + token } };
+            /* A 500 and a dead network both arrive here as "no list", and the section has to say
+               which one it was, so the status is kept instead of being thrown away. */
+            let usersFailure = '';
             return Promise.all([
-                fetch(adminApiBase() + '/admin/users?limit=200', opts).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+                fetch(adminApiBase() + '/admin/users?limit=200', opts).then(function (r) {
+                    if (r.ok) return r.json();
+                    usersFailure = 'HTTP ' + r.status;
+                    return null;
+                }).catch(function () { usersFailure = 'the request did not complete'; return null; }),
                 fetch(adminApiBase() + '/admin/stats', opts).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
                 // which mode this server runs in decides which controls can act at all
                 fetch(adminApiBase() + '/health', { headers: { Accept: 'application/json' } }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
             ]).then(function (res) {
                 const users = res[0] && Array.isArray(res[0].users) ? res[0].users : null;
-                if (!users) return false;
+                if (!users) {
+                    /* A failed read is not a stale read: the rows this table can show are the
+                       browser's, and the counts fall back with them, so nothing left on screen
+                       claims to be the server's answer to a question it did not answer. */
+                    window.HYT_ADMIN_SERVER_USERS = null;
+                    window.HYT_ADMIN_SERVER_COUNTS = null;
+                    window.HYT_ADMIN_SERVER_USERS_FAILED = usersFailure || 'the answer carried no account list';
+                    return false;
+                }
+                window.HYT_ADMIN_SERVER_USERS_FAILED = '';
                 window.HYT_ADMIN_SERVER_MODE = (res[2] && res[2].mode) || 'full';
                 /* The mode decides which controls can act at all, so a table drawn before the
                    answer arrived is redrawn now instead of keeping controls the server cannot back. */
@@ -877,6 +893,26 @@
                 byEmail[u.email] = Object.assign({}, byEmail[u.email] || {}, u);
             });
             return Object.values(byEmail);
+        }
+
+        /* What the rows on screen are, when the server did not answer: the same admission the
+           catalogue table carries. It is removed by the next read that does answer, so a section
+           that recovers stops apologising. */
+        function adminUsersSourceNote(failure) {
+            const host = document.getElementById('admin-users-tbody');
+            if (!host) return;
+            const id = 'admin-users-tbody-source-note';
+            const existing = document.getElementById(id);
+            if (!failure) { if (existing) existing.remove(); return; }
+            const text = 'The server did not return the account list (' + failure + '), so the rows below are the accounts this browser holds, not the server\'s. A change to one of those rows stays in this browser.';
+            if (existing) { existing.textContent = text; return; }
+            const p = document.createElement('p');
+            p.id = id;
+            p.className = 'hyt-api-local-note';
+            p.style.cssText = 'margin:.55rem 0 0;font-size:.82rem;line-height:1.5;color:#b45309;';
+            p.textContent = text;
+            const anchor = host.closest('.hyt-table-wrap, .table-responsive') || host;
+            anchor.parentNode.insertBefore(p, anchor.nextSibling);
         }
 
         function adminUsersSay(text, colour) {
@@ -971,6 +1007,7 @@
         function renderAdminUsersTable() {
             const tbody = document.getElementById('admin-users-tbody');
             if (!tbody) return;
+            adminUsersSourceNote(window.HYT_ADMIN_SERVER_USERS_FAILED || '');
             const q = (document.getElementById('admin-user-search').value || '').trim().toLowerCase();
             const roleF = document.getElementById('admin-role-filter').value;
             const statusF = document.getElementById('admin-status-filter').value;
@@ -1005,10 +1042,22 @@
             const paged = users.slice((_usersPage - 1) * pageSize, _usersPage * pageSize);
 
             if (!paged.length) {
-                const where = window.HYT_ADMIN_SERVER_USERS
-                    ? 'the accounts this server holds'
-                    : 'the demo seats this browser holds';
-                tbody.innerHTML = `<tr><td colspan="5" style="padding:1.1rem .9rem;color:var(--color-muted-foreground);font-size:.86rem;">No account matches this filter. Clear the search or pick another role to see ${where}.</td></tr>`;
+                /* Only a real filter earns the "clear it" sentence. An empty table under a clean
+                   filter used to blame the user's search for a server that never answered. */
+                const filtering = Boolean(q) || roleF !== 'all' || statusF !== 'all';
+                const failure = window.HYT_ADMIN_SERVER_USERS_FAILED || '';
+                let sentence;
+                if (filtering) {
+                    sentence = 'No account matches this filter. Clear the search or pick another role to see '
+                        + (window.HYT_ADMIN_SERVER_USERS ? 'the accounts this server holds' : 'the accounts this browser holds') + '.';
+                } else if (failure) {
+                    sentence = 'The server did not return the account list (' + failure + '), and this browser holds no accounts to show in its place.';
+                } else if (window.HYT_ADMIN_SERVER_USERS) {
+                    sentence = 'This server holds no accounts yet. An account appears here when somebody registers.';
+                } else {
+                    sentence = 'No accounts are listed here. Sign in against a running server to see the accounts it holds.';
+                }
+                tbody.innerHTML = `<tr><td colspan="5" style="padding:1.1rem .9rem;color:var(--color-muted-foreground);font-size:.86rem;">${sentence}</td></tr>`;
                 return;
             }
             tbody.innerHTML = paged.map(u => {
