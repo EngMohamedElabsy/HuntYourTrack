@@ -2693,3 +2693,61 @@ if (typeof window !== 'undefined' && !window.HYT_COUNTDOWN_TICK) {
         }
     }, 1000);
 }
+
+// A phone card head row holds the logo, the name, the kind chip and Follow in about 270px, which
+// left the name 65-78px and broke it mid-word ("Organizat/ion", "Databri/cks"). The kind chip is
+// the only thing that says Internship vs Course on a mixed list, so at 560px and under it moves
+// into the meta row under the name instead of being hidden: that row already exists, so the head
+// row keeps its height and the name keeps the room. Above 560 the head row is left as it is.
+if (typeof window !== 'undefined' && !window.HYT_KIND_CHIP_PLACE) {
+  window.HYT_KIND_CHIP_PLACE = (function () {
+    var MQ = '(max-width: 560px)';
+    var mq = window.matchMedia ? window.matchMedia(MQ) : null;
+    function narrow() { return mq ? mq.matches : window.innerWidth <= 560; }
+
+    function placeCard(card) {
+      var head = card.querySelector('.hyt-card-prov');
+      var chip = card.querySelector('.hyt-kind-chip');
+      if (!head || !chip) return;
+      var tags = card.querySelector('.hyt-card-tags');
+      if (narrow()) {
+        if (!tags || chip.parentElement === tags) return;
+        chip.classList.add('hyt-kind-chip--meta');
+        tags.insertBefore(chip, tags.firstChild);
+      } else if (chip.parentElement !== head) {
+        chip.classList.remove('hyt-kind-chip--meta');
+        head.insertBefore(chip, head.querySelector('.hyt-follow-btn--head'));
+      }
+    }
+
+    function placeAll(root) {
+      var scope = root && root.querySelectorAll ? root : document;
+      if (scope.classList && scope.classList.contains('hyt-unified-card')) placeCard(scope);
+      var cards = scope.querySelectorAll('.hyt-unified-card');
+      for (var i = 0; i < cards.length; i++) placeCard(cards[i]);
+    }
+
+    function boot() {
+      placeAll(document);
+      if (window.MutationObserver && document.body) {
+        new MutationObserver(function (records) {
+          for (var i = 0; i < records.length; i++) {
+            var added = records[i].addedNodes;
+            for (var j = 0; j < added.length; j++) {
+              if (added[j].nodeType === 1) placeAll(added[j]);
+            }
+          }
+        }).observe(document.body, { childList: true, subtree: true });
+      }
+      if (mq) {
+        var onChange = function () { placeAll(document); };
+        if (mq.addEventListener) mq.addEventListener('change', onChange);
+        else if (mq.addListener) mq.addListener(onChange);
+      }
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
+    return { place: placeAll };
+  })();
+}
