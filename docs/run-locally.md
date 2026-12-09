@@ -219,6 +219,14 @@ site will always need a backend somewhere else, or the shipped JSON.
 - The demo accounts and the admin button exist for testing. The project is not
   live for real use yet.
 
+## The diagram render check
+
+`bash docs/architecture/tools/render-diagrams.sh --check` compares the committed images against the
+toolchain recorded in `docs/architecture/tools/render-toolchain.txt`, so it fails on a machine whose
+graphviz or JDK differs from that record. That is the check working, not a broken check: the fix is
+to render with the recorded toolchain, never to skip the step. `--write` re-renders in place and
+updates the record, and CI uploads its own fresh renders when the comparison fails.
+
 ## What is not covered
 
 - Docker Compose has never been run in the environment that built this package
