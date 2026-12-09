@@ -24,6 +24,7 @@ const env = require('../../backend/config/env');
 const files = require('../../backend/lib/dataset-files');
 const { pool } = require('../../backend/db/mysql');
 const mongo = require('../../backend/db/mongo');
+const { mirrorDrift } = require('../../backend/lib/export-mirrors');
 
 const ROOT = path.join(__dirname, '..', '..');
 const OUT_DIR = env.dataDir;
@@ -136,7 +137,10 @@ const FLOORS = [
   { name: 'skill-courses.json', rows: (v) => Object.keys((v && v.skills) || {}).length, floor: 80 },
   { name: 'country-courses.json', rows: (v) => Object.keys(v || {}).length, floor: 137 },
   { name: 'tracks-hierarchy.json', rows: (v) => (v && Array.isArray(v.trackTitles) ? v.trackTitles.length : 0), floor: 2536 },
-  { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 2012 },
+  // 1,985, not 2,012: twenty-seven marks drawn from a 16 to 22 px favicon were dropped on purpose,
+  // because a 16 px source painted at 44 px on a phone is the blur this work removes. The floor is
+  // what the site is known to have shipped, and the commit that lowers it says why.
+  { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 1985 },
 ];
 
 /** the description shards are the one output that is a directory, so they are counted both ways */
@@ -243,6 +247,20 @@ function explain(expected, actual) {
 
 async function main() {
   const check = process.argv.includes('--check');
+
+  // Before anything is built: a file this export writes in two places must not already disagree
+  // with itself. A half-edited pair used to reach CI as drift that looked like a database fault,
+  // so the run stops here instead, naming both paths and the first row that differs.
+  const mismatched = mirrorDrift(Object.entries(MIRRORS).map(([name, mirrors]) => ({
+    name,
+    shipped: path.join(OUT_DIR, name),
+    mirrors,
+  })));
+  if (mismatched.length) {
+    for (const line of mismatched) console.error(`[data:export] ${line}`);
+    console.error(`\n${mismatched.length} file(s) are written in two places and the copies differ before this run; nothing was built or written.`);
+    process.exit(1);
+  }
   // the document store is part of the database: the jobs meta block, the provider
   // listing order and the two taxonomies are documents, not tables
   await mongo.connect();
