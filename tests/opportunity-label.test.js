@@ -5,7 +5,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
-const { labelFor, isSiteRoot, isApplyRoute, isGate } = require('../frontend/js/opportunity-label.js');
+const { labelFor, isSiteRoot, isApplyRoute, isGate, courseLabelFor, isVerifiedGate } = require('../frontend/js/opportunity-label.js');
 
 const VISIT = 'Visit their site →';
 const APPLY = 'Apply Now →';
@@ -46,6 +46,21 @@ test('the label matches the table', () => {
 test('a per-row override wins over the rule', () => {
   assert.strictEqual(labelFor({ actionLabel: 'Apply through NTI →' }, 'https://www.nti.sci.eg/summertraining/'), 'Apply through NTI →');
   assert.strictEqual(labelFor({ actionLabel: '' }, 'https://www.nti.sci.eg/summertraining/'), PROGRAMME);
+});
+
+test('a course row whose link lands on a login wall says so, and the URL cannot tell you', () => {
+  const mahara = {
+    enrollmentUrl: 'https://maharatech.gov.eg/course/view.php?id=1237',
+    verification: "({'checkedAt': '2026-12-08', 'status': 200, 'finalUrl': 'https://maharatech.gov.eg/login/index.php'})",
+    isFree: true
+  };
+  assert.strictEqual(courseLabelFor(mahara, mahara.enrollmentUrl), GATE);
+  assert.strictEqual(isVerifiedGate(mahara), true);
+  assert.strictEqual(courseLabelFor({ enrollmentUrl: 'https://example.com/course/view.php?id=9', verification: { finalUrl: 'https://example.com/login/index.php' } }, 'https://example.com/course/view.php?id=9'), GATE);
+  const fine = { enrollmentUrl: 'https://example.com/course/1', isFree: true, verification: { finalUrl: 'https://example.com/course/1' } };
+  assert.strictEqual(courseLabelFor(fine, fine.enrollmentUrl), 'Enroll Free →');
+  assert.strictEqual(courseLabelFor({ enrollmentUrl: 'https://example.com/course/2' }, 'https://example.com/course/2'), 'View course →');
+  assert.strictEqual(courseLabelFor({ enrollmentUrl: 'https://example.com/course/2', type: 'Guided Project' }, 'https://example.com/course/2'), 'View project →');
 });
 
 test('a gate never reads as an application', () => {

@@ -51,6 +51,36 @@
     return GATE_TOKEN.test(String(url == null ? '' : url));
   }
 
+  /* Where the link actually ended when it was opened by hand. The record can be an object or the
+     string form the manual-postings export writes, so both are read. 83 MaharaTech rows carry
+     enrollmentUrl course/view.php?id=N and finalUrl /login/index.php: the URL looks like a course
+     page and redirects a guest server-side, which no URL pattern can see. */
+  function finalUrlOf(item) {
+    var v = item && item.verification;
+    if (!v) return '';
+    if (typeof v === 'object') return v.finalUrl || v.final_url || '';
+    var m = String(v).match(/finalUrl['"]?\s*:\s*['"]([^'"]+)['"]/);
+    return m ? m[1] : '';
+  }
+
+  function isVerifiedGate(item) {
+    var landed = finalUrlOf(item);
+    if (!landed) return false;
+    var target = (item && (item.enrollmentUrl || item.applyUrl || item.url)) || '';
+    if (target && landed === target) return false;
+    return isGate(landed);
+  }
+
+  /* The course card's button. The row's own verification record is checked first, because that is
+     the only place a server-side redirect to a login wall shows up; the URL pattern stays as a
+     second net for rows with no verification record. */
+  function courseLabelFor(item, url) {
+    var target = url || (item && (item.enrollmentUrl || item.url)) || '';
+    if (isVerifiedGate(item) || isGate(target)) return 'Log in to view →';
+    if (item && item.type === 'Guided Project') return 'View project →';
+    return item && item.isFree === true ? 'Enroll Free →' : 'View course →';
+  }
+
   function labelFor(item, url) {
     var override = item && typeof item.actionLabel === 'string' ? item.actionLabel.trim() : '';
     if (override) return override;
@@ -60,5 +90,5 @@
     return 'View programme →';
   }
 
-  return { isSiteRoot: isSiteRoot, isApplyRoute: isApplyRoute, isGate: isGate, labelFor: labelFor };
+  return { isSiteRoot: isSiteRoot, isApplyRoute: isApplyRoute, isGate: isGate, isVerifiedGate: isVerifiedGate, finalUrlOf: finalUrlOf, labelFor: labelFor, courseLabelFor: courseLabelFor };
 }));
