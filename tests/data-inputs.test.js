@@ -308,3 +308,22 @@ test('every provider name in the catalogue resolves to a provider row', () => {
         `${unresolved.size} provider name(s) in the catalogue match no provider row (of ${rows} rows)`
     );
 });
+
+/* The jobs floor sits a fifth below the ingest's cap: the cap bounds the file above, the floor below,
+   and the gap is the room a run has to lose postings legitimately. Pinned at the cap it would fail a
+   bad week of boards going quiet; left at 512 it passed a collapse from 2,500 to 600. */
+test('the jobs floor leaves a fifth of the cap as room, and a collapse still fails', () => {
+    const { MAX_FILE_ROWS } = require('../scripts/ingestion/ats-jobs-ingestion');
+    const entry = exporter.FLOORS.find((e) => e.name === 'jobs-live.json');
+    assert.equal(entry.floor, 2000);
+    assert.ok(entry.floor < MAX_FILE_ROWS, 'the floor must not be the cap, or a legitimate drop fails CI');
+    assert.equal(entry.floor, MAX_FILE_ROWS * 0.8, 'a fifth below the cap');
+    const failuresFor = (rows) => exporter
+        .floorFailures(new Map([['jobs-live.json', JSON.stringify({ jobs: Array.from({ length: rows }, (_, i) => ({ i })) })]]), ['jobs-live.json'])
+        .filter((line) => line.startsWith('jobs-live.json'));
+    assert.deepEqual(failuresFor(MAX_FILE_ROWS), [], 'a full file passes');
+    assert.deepEqual(failuresFor(2100), [], 'a bad week, 400 fewer than the cap, passes');
+    assert.deepEqual(failuresFor(2000), [], 'the floor itself passes');
+    assert.equal(failuresFor(1999).length, 1, 'one row under fails');
+    assert.equal(failuresFor(600).length, 1, 'a collapse from 2,500 to 600 fails');
+});
