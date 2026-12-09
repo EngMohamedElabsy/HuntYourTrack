@@ -56,8 +56,8 @@ test('the preflight covers every file the seed reads and passes on this checkout
     assert.equal(out.status, 0, out.stderr);
     const ready = JSON.parse(out.stdout);
     assert.equal(inputs.DATA_FILES.length, 11, 'the eleven shipped files the seed reads');
-    assert.equal(inputs.REGISTRY_FILES.length, 3, 'the three registry documents');
-    assert.equal(ready.files, 14);
+    assert.equal(inputs.REGISTRY_FILES.length, 4, 'the four registry documents');
+    assert.equal(ready.files, 15);
     assert.equal(ready.dataDir, t.dataDir);
 });
 
@@ -190,4 +190,78 @@ test('the registry copy of the provider directory is the shipped directory, byte
         `database/registry/providers.json holds ${b.length} row(s), frontend/data/providers.json holds ${a.length}; run npm run data:export`
     );
     assert.strictEqual(have, want, 'the registry copy is not the document the export writes; run npm run data:export');
+});
+
+/*
+ * The three numbers that claim to be a provider's course count are one fact.
+ *
+ * providers.json publishes course_count, provider-courses.json publishes the provider's listing, and
+ * the catalogue is the input both come from. They were maintained separately: rows carried a count
+ * their own listing contradicted, 29 catalogue rows named a provider whose listing did not hold them,
+ * and run-providers rewrote the listing after a harvest while the seed read it. The listing is
+ * authoritative: a count that is not its length, or a catalogue row that names a provider and is
+ * missing from that provider's listing, fails here.
+ */
+test('a provider publishes the length of its own listing, and the listing is the catalogue', () => {
+    const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const providers = read('frontend/data/providers.json');
+    const listings = read('frontend/data/provider-courses.json');
+    const catalogue = read('database/registry/courses-catalog.json');
+    const corrections = read('database/registry/course-corrections.json');
+    const { slugify } = require('../backend/lib/shapes');
+    const removed = new Set((corrections.removed || []).map((r) => String(r && r.id !== undefined ? r.id : r)));
+
+    // the same two lookups the seed resolves a course's provider with: its name, then its slug
+    const byName = new Map();
+    const slugs = new Set();
+    for (const p of providers) {
+        const name = String(p.name || '');
+        if (!name.trim()) continue;
+        const slug = String(p.slug || slugify(name)).trim() || slugify(name);
+        slugs.add(slug);
+        byName.set(name.toLowerCase(), slug);
+    }
+    const resolve = (name) => {
+        const raw = String(name || '');
+        const found = byName.get(raw.toLowerCase());
+        if (found) return found;
+        const slugified = slugify(raw);
+        return slugs.has(slugified) ? slugified : null;
+    };
+    const derived = new Map();
+    for (const c of catalogue) {
+        if (removed.has(String(c.id))) continue;
+        const slug = resolve(c.provider);
+        if (!slug) continue;
+        if (!derived.has(slug)) derived.set(slug, []);
+        derived.get(slug).push(String(c.id).trim());
+    }
+
+    const countOffenders = [];
+    for (const p of providers) {
+        const stored = Number(p.course_count === undefined || p.course_count === null ? 0 : p.course_count);
+        const listed = (listings[p.slug] || []).length;
+        if (stored !== listed) countOffenders.push(`${p.slug}: course_count ${stored}, listing ${listed}`);
+    }
+    assert.deepStrictEqual(
+        countOffenders.slice(0, 8),
+        [],
+        `${countOffenders.length} provider(s) publish a course_count their own listing contradicts`
+    );
+
+    const missing = [...derived.keys()].filter((slug) => !listings[slug]);
+    assert.deepStrictEqual(missing.slice(0, 8), [], `${missing.length} provider(s) the catalogue names have no listing`);
+    const stale = Object.keys(listings).filter((slug) => !derived.has(slug));
+    assert.deepStrictEqual(stale.slice(0, 8), [], `${stale.length} listing(s) name a provider the catalogue never does`);
+
+    const orderOffenders = [];
+    for (const [slug, ids] of derived) {
+        const have = listings[slug] || [];
+        if (have.length !== ids.length || have.some((id, i) => id !== ids[i])) orderOffenders.push(slug);
+    }
+    assert.deepStrictEqual(
+        orderOffenders.slice(0, 8),
+        [],
+        `${orderOffenders.length} listing(s) are not the catalogue's rows naming that provider, in catalogue order`
+    );
 });
