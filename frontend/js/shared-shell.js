@@ -627,11 +627,12 @@
         setRootAttr('data-material', prefs.material);
         setRootAttr('data-glass-tint', prefs.glassTint);
         setRootAttr('data-contrast', prefs.highContrast === 'on' ? 'high' : 'normal');
-        var reduced = prefs.motion !== 'full';
-        document.body.classList.toggle('hyt-reduced-motion', reduced);
-        if (window.HYT_MOTION && typeof window.HYT_MOTION === 'object') {
-            window.HYT_MOTION.reduced = function () { return reduced; };
-        }
+        // The body class is the app switch as far as js/motion-pref.js is concerned, and that
+        // file ORs it with the device preference, re-reading both every time it is asked. Do not
+        // replace HYT_MOTION.reduced with the app value here: that dropped the device preference
+        // for every canvas on the page, and with it the listener that reacts when someone changes
+        // it in their settings while the page is open.
+        document.body.classList.toggle('hyt-reduced-motion', prefs.motion !== 'full');
         // the top bar's own button must agree with the row, System included
         var themeBtn = document.getElementById('hyt-theme-btn');
         if (themeBtn) {
