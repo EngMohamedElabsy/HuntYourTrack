@@ -170,7 +170,8 @@ function readBoardVerdicts(file) {
     sourceCounts.set(board.source, (sourceCounts.get(board.source) || 0) + 1);
   }
   // A source with exactly one entry in the file is that source's verdict, whatever it calls the
-  // employer. Amazon.jobs writes one entry whose company is 'search', not the employer's name, so a
+  // employer. Amazon.jobs is a search feed with no employer of its own: its entry in the ingest's
+  // BOARDS has an empty company (the file labels it 'Amazon', but no employer string is the key), so a
   // lookup keyed on the company string misses a source we know everything about. A source with
   // several entries is a family of employer boards and has no single verdict, so it is dropped here
   // rather than letting the last one win.

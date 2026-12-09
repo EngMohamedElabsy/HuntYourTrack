@@ -25,3 +25,22 @@ test('the shipped jobs meta block is what buildMeta produces for the rows it shi
         assert.deepStrictEqual(stripDates(rebuilt[key]), stripDates(meta[key]), `meta.${key} does not match the rows`);
     }
 });
+
+/* included is what the file holds for a board, so it has to equal the rows of that board in the
+   file. It used to be the rows this run fetched, a constant (the cap) for every capped board, and
+   37 of 57 boards disagreed with their own rows on the deployed file. The amazon board is a search
+   feed whose rows carry the employer's name, so it is matched by source. */
+test('every board\'s included count is the number of its rows in the file, and no board is labelled by a url segment', () => {
+    const { boardKey } = require('../scripts/ingestion/ats-jobs-ingestion.js');
+    const doc = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'frontend', 'data', 'jobs-live.json'), 'utf-8'));
+    const held = new Map();
+    for (const row of doc.jobs) {
+        const k = boardKey(row.source, row.company);
+        held.set(k, (held.get(k) || 0) + 1);
+    }
+    const wrong = doc.meta.boards
+        .filter((b) => (held.get(boardKey(b.source, b.company)) || 0) !== b.included)
+        .map((b) => `${b.source}|${b.company}: included ${b.included}, rows ${held.get(boardKey(b.source, b.company)) || 0}`);
+    assert.deepStrictEqual(wrong, [], 'included must equal the rows the file holds for the board');
+    assert.ok(!doc.meta.boards.some((b) => b.company === 'search'), 'the amazon board is labelled Amazon, not by its url path');
+});
