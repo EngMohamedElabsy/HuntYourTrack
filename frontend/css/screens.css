@@ -3480,7 +3480,10 @@ body { overflow-x: clip; }
   .hyt-unified-grid:not(.hyt-list-view) > * { scroll-snap-align: start; }
   /* the card's base rule reserves horizontal movement for the drag-to-flip; on touch the same
      movement is the rail, so the rail's cards pan in both directions */
-  .hyt-unified-grid:not(.hyt-list-view) .hyt-3d-card { touch-action: pan-x pan-y; }
+  /* a card inside a horizontally scrolling row has to hand a sideways swipe to the row. The rule
+     named only .hyt-unified-grid, so the home page's rows (.courses-grid, .opportunities-grid)
+     kept the base pan-y and a finger on a card could never scroll them: it only worked on the gaps. */
+  :is(.hyt-unified-grid:not(.hyt-list-view), .courses-grid, .opportunities-grid) .hyt-3d-card { touch-action: pan-x pan-y; }
 
   /* the back face is as tall as the taller front face; centring its content keeps it from
      reading as a card with a hole at the bottom */
