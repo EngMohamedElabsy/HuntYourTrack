@@ -43,8 +43,33 @@
   display: inline-flex;
   align-items: center;
   gap: 0;
+  /* The landing page's own brand link carries 2.4px 4px of padding for its header; inside this bar
+     that padding made the mark 54x51 instead of 46x46 and the bar 76px instead of 71. The bar owns
+     its own geometry, so the link sits flush here. */
+  padding: 0;
   text-decoration: none;
   flex-shrink: 0;
+}
+
+/* The mark's artwork is drawn at one size in both bars: the public header inlines the vector, the
+   workspace bar renders the same file as an img whose own attributes say 24px. */
+.hyt-ws-topbar .brand-mark .brand-h-svg,
+.hyt-ws-topbar .brand-mark > img {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .hyt-ws-topbar .brand-mark {
+    width: 42px;
+    height: 42px;
+  }
+  .hyt-ws-topbar .brand-mark .brand-h-svg,
+  .hyt-ws-topbar .brand-mark > img {
+    width: 29px;
+    height: 29px;
+  }
 }
 
 .hyt-ws-topbar .brand-mark {
