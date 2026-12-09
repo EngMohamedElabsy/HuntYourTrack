@@ -363,11 +363,45 @@
         });
         return out;
     }
-    function writeAppearance(key, value) {
+    // The theme row reveals the new palette as a circle growing out of the top bar's theme button.
+    // Everything else swaps immediately; the reveal is skipped for reduced motion and for browsers
+    // without startViewTransition, where the theme still changes, just without the animation.
+    function revealTheme(mutate) {
+        var reduced = appearancePrefs().motion !== 'full';
+        var canAnimate = typeof document.startViewTransition === 'function' && !reduced;
+        var btn = document.getElementById('hyt-theme-btn');
+        if (!canAnimate || !btn) { mutate(); return false; }
+        var r = btn.getBoundingClientRect();
+        var x = r.left + r.width / 2;
+        var y = r.top + r.height / 2;
+        var far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+        var root = document.documentElement;
+        root.style.setProperty('--hyt-reveal-x', x + 'px');
+        root.style.setProperty('--hyt-reveal-y', y + 'px');
+        root.style.setProperty('--hyt-reveal-r', Math.ceil(far) + 'px');
+        var done = function () {
+            root.style.removeProperty('--hyt-reveal-x');
+            root.style.removeProperty('--hyt-reveal-y');
+            root.style.removeProperty('--hyt-reveal-r');
+        };
+        try {
+            var t = document.startViewTransition(mutate);
+            if (t && t.finished && t.finished.then) t.finished.then(done, done);
+            else setTimeout(done, 600);
+        } catch (e) { done(); mutate(); return false; }
+        return true;
+    }
+    function writeAppearance(key, value, after) {
         var prefs = readPrefsRaw();
+        var before = resolvedTheme(appearancePrefs().theme);
         prefs[key] = value;
-        try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(prefs)); } catch (e) {}
-        applyAppearance();
+        var write = function () {
+            try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(prefs)); } catch (e) {}
+            applyAppearance();
+            if (typeof after === 'function') after();
+        };
+        if (key === 'theme' && resolvedTheme(value) !== before) { revealTheme(write); return; }
+        write();
     }
     function resolvedTheme(theme) {
         if (theme !== 'system') return theme;
@@ -448,8 +482,7 @@
             var key = rowEl.getAttribute('data-row');
             rowEl.querySelectorAll('[data-value]').forEach(function (btn) {
                 btn.addEventListener('click', function () {
-                    writeAppearance(key, btn.getAttribute('data-value'));
-                    renderAppearance();
+                    writeAppearance(key, btn.getAttribute('data-value'), renderAppearance);
                 });
             });
         });
