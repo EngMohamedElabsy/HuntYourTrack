@@ -165,6 +165,126 @@
     }).join('') + '</div>';
   }
 
+  /* ---- the vocabulary -------------------------------------------------------------------------
+   * Primitives (each returns a string of svg or html and takes numbers, never invents any):
+   *   scale(values, lo, hi)    -> function value -> 0..1 along a shared range (baseline is lo, default 0)
+   *   track(x, y, w, h)        -> a rounded rail the fill sits on
+   *   fill(x, y, w, h, cls)    -> a rounded filled span
+   *   marker(x, y, angle)      -> the head: an arrowhead at an angle
+   *   segment(from, to, ...)   -> one slice of a whole
+   * Recipes built from them. A card names its question, then picks the recipe that answers it:
+   *   compare categories       bars, lollipop
+   *   direction over time      trend (line + head), spark
+   *   composition              stack, donut, waterfall
+   *   share of a fixed whole   ring
+   *   density over time        heatrow
+   *   distribution             smallBars
+   *   share against a target   bullet      (only when the target is a real number the product holds)
+   *   before and after         dumbbell    (needs two real readings per category)
+   *   composition over time    stackedArea (needs at least two real readings of every part)
+   * A recipe with too few real points returns the empty sentence, never a drawn guess. */
+  function scale(values, lo, hi) {
+    var a = lo == null ? 0 : lo;
+    var b = hi == null ? values.reduce(function (m, v) { return Math.max(m, Number(v) || 0); }, 0) : hi;
+    return function (v) { return b > a ? Math.max(0, Math.min(1, (Number(v) - a) / (b - a))) : 0; };
+  }
+
+  /* a small line with the head, no axes: for a tile */
+  function spark(rows) {
+    rows = (rows || []).filter(function (r) { return isFinite(Number(r.value)); });
+    if (rows.length < 3) return empty('Needs at least three real points.');
+    return trend(rows, { min: 3 }).replace('class="hyt-trend"', 'class="hyt-trend is-spark"');
+  }
+
+  /* one row of cells in time order; the cell's tone is its count on a shared scale. rows: [{ label, value }] */
+  function heatrow(rows) {
+    rows = rows || [];
+    var max = rows.reduce(function (m, r) { return Math.max(m, Number(r.value) || 0); }, 0);
+    if (rows.length < 7 || max <= 0) return empty('Needs at least seven real days with something in them.');
+    var sc = scale(rows.map(function (r) { return r.value; }), 0, max);
+    return '<div class="hyt-heat" role="img" aria-label="' + esc(rows.length + ' cells, busiest ' + n(max)) + '">' + rows.map(function (r) {
+      var t = sc(r.value);
+      return '<i title="' + esc(r.label + ': ' + n(r.value)) + '" style="--t:' + Math.round(t * 100) + '%"></i>';
+    }).join('') + '</div><div class="hyt-trend-axis"><span>' + esc(rows[0].label) + '</span><span>' + esc(rows[rows.length - 1].label) + '</span></div>';
+  }
+
+  /* years down, months across; the tone of a cell is its count on one shared scale.
+     rows: [{ label, values: [12 counts] }], cols: month labels */
+  function heatgrid(rows, cols) {
+    rows = rows || [];
+    var max = 0; rows.forEach(function (r) { r.values.forEach(function (v) { max = Math.max(max, Number(v) || 0); }); });
+    if (rows.length < 2 || max <= 0) return empty('Needs at least two real years.');
+    return '<div class="hyt-hg" style="--cols:' + cols.length + '"><span></span>' + cols.map(function (c) { return '<em>' + esc(c) + '</em>'; }).join('') +
+      rows.map(function (r) {
+        return '<span class="hyt-hg-y">' + esc(r.label) + '</span>' + r.values.map(function (v, i) {
+          return '<i title="' + esc(r.label + ' ' + (cols[i] || '') + ': ' + n(v)) + '" style="--t:' + Math.round(pct(Number(v), max)) + '%"></i>';
+        }).join('');
+      }).join('') + '</div>';
+  }
+
+  /* how a total is made: each step starts where the last stopped; the last bar is the total.
+     parts: [{ label, value }] */
+  function waterfall(parts, o) {
+    parts = (parts || []).filter(function (p) { return Number(p.value) > 0; });
+    if (parts.length < 2) return empty('Needs at least two real parts.');
+    var total = parts.reduce(function (t, p) { return t + Number(p.value); }, 0), run = 0;
+    return '<div class="hyt-fall">' + parts.map(function (p, i) {
+      var left = pct(run, total), w = pct(Number(p.value), total); run += Number(p.value);
+      return '<div class="hyt-fall-row" title="' + esc(p.label + ': ' + n(p.value)) + '"><span>' + esc(p.label) + '</span>' +
+        '<span class="hyt-fall-rail"><i style="--l:' + left.toFixed(2) + '%;--w:' + w.toFixed(2) + '%;--sw:' + swatch(Math.min(i, 3)) + '"></i></span><b>' + n(p.value) + '</b></div>';
+    }).join('') + '<div class="hyt-fall-row is-total"><span>' + esc((o && o.totalLabel) || 'Total') + '</span><span class="hyt-fall-rail"><i style="--l:0%;--w:100%;--sw:var(--color-primary)"></i></span><b>' + n(total) + '</b></div></div>';
+  }
+
+  /* a tiny bar per bucket, side by side, all on one scale: for a distribution. rows: [{ label, value }] */
+  function smallBars(rows) {
+    rows = (rows || []).filter(function (r) { return Number(r.value) >= 0; });
+    var max = rows.reduce(function (m, r) { return Math.max(m, Number(r.value) || 0); }, 0);
+    if (rows.length < 3 || max <= 0) return empty('Needs at least three real buckets.');
+    return '<div class="hyt-smalls">' + rows.map(function (r) {
+      return '<div class="hyt-small" title="' + esc(r.label + ': ' + n(r.value)) + '"><i style="--h:' + pct(Number(r.value), max).toFixed(1) + '%"></i><span>' + esc(r.label) + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  /* a share against a target. Only for a target the product really holds: target is required. */
+  function bullet(o) {
+    var v = Number(o.value), t = Number(o.target), max = Number(o.max) || Math.max(v, t);
+    if (!(t > 0) || !(v >= 0) || !(max > 0)) return empty('There is no real target to measure against.');
+    return '<div class="hyt-bullet" role="img" aria-label="' + esc(n(v) + ' against a target of ' + n(t)) + '"><i class="hyt-bullet-fill" style="--w:' + pct(v, max).toFixed(1) + '%"></i><i class="hyt-bullet-mark" style="--x:' + pct(t, max).toFixed(1) + '%"></i></div>' +
+      '<div class="hyt-trend-axis"><span>' + n(v) + '</span><span>target ' + n(t) + '</span></div>';
+  }
+
+  /* before and after for each category. rows: [{ label, before, after }] both real readings */
+  function dumbbell(rows) {
+    rows = (rows || []).filter(function (r) { return isFinite(Number(r.before)) && isFinite(Number(r.after)); });
+    if (!rows.length) return empty('Needs two real readings per category.');
+    var vals = []; rows.forEach(function (r) { vals.push(Number(r.before), Number(r.after)); });
+    var sc = scale(vals, 0);
+    return '<div class="hyt-lolli">' + rows.map(function (r) {
+      var a = sc(r.before) * 100, b = sc(r.after) * 100;
+      return '<div class="hyt-lolli-row"><span>' + esc(r.label) + '</span><span class="hyt-lolli-rail"><u style="--a:' + Math.min(a, b).toFixed(1) + '%;--b:' + Math.abs(b - a).toFixed(1) + '%"></u><i class="is-before" style="--x:' + a.toFixed(1) + '%"></i><i style="--x:' + b.toFixed(1) + '%"></i></span><b>' + n(r.after) + '</b></div>';
+    }).join('') + '</div>';
+  }
+
+  /* composition over time. series: [{ label, points: [numbers] }], every part with the same number of real points (>= 2) */
+  function stackedArea(series, axis) {
+    series = (series || []).filter(function (s) { return s && s.points && s.points.length >= 2; });
+    if (!series.length) return empty('Needs at least two real readings of every part.');
+    var len = series[0].points.length;
+    if (series.some(function (s) { return s.points.length !== len; })) return empty('The parts do not share the same dates.');
+    var W = 300, H = 120, totals = [];
+    for (var i = 0; i < len; i++) totals.push(series.reduce(function (t, s) { return t + Number(s.points[i] || 0); }, 0));
+    var max = Math.max.apply(null, totals) || 1, base = totals.map(function () { return 0; }), out = '';
+    series.forEach(function (s, k) {
+      var top = base.map(function (b, i) { return b + Number(s.points[i] || 0); });
+      var up = top.map(function (v, i) { return (i * W / (len - 1)).toFixed(1) + ' ' + (H - v / max * (H - 8)).toFixed(1); });
+      var dn = base.map(function (v, i) { return (i * W / (len - 1)).toFixed(1) + ' ' + (H - v / max * (H - 8)).toFixed(1); }).reverse();
+      out += '<path d="M' + up.join(' L') + ' L' + dn.join(' L') + ' Z" fill="' + swatch(k) + '"><title>' + esc(s.label) + '</title></path>';
+      base = top;
+    });
+    return '<div class="hyt-trend"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + out + '</svg>' +
+      (axis ? '<div class="hyt-trend-axis"><span>' + esc(axis[0]) + '</span><span>' + esc(axis[1]) + '</span></div>' : '') + '</div>';
+  }
+
   function reduced() {
     return Boolean(window.HYT_MOTION && window.HYT_MOTION.reduced && window.HYT_MOTION.reduced());
   }
@@ -184,5 +304,5 @@
     });
   }
 
-  window.HYT_CHARTS = { trend: trend, lollipop: lollipop, chips: chips, card: card, bars: bars, columns: columns, ring: ring, donut: donut, stack: stack, empty: empty, arm: arm, legend: legend, esc: esc, n: n };
+  window.HYT_CHARTS = { scale: scale, spark: spark, heatrow: heatrow, heatgrid: heatgrid, waterfall: waterfall, smallBars: smallBars, bullet: bullet, dumbbell: dumbbell, stackedArea: stackedArea, trend: trend, lollipop: lollipop, chips: chips, card: card, bars: bars, columns: columns, ring: ring, donut: donut, stack: stack, empty: empty, arm: arm, legend: legend, esc: esc, n: n };
 })(window, document);
