@@ -72,7 +72,11 @@ function currentUser(req) {
   const found = loadState().sessions.find((s) => s.token === token);
   if (!found) return null;
   if (new Date(found.expiresAt).getTime() < Date.now()) return null;
-  return loadState().users.find((u) => u.id === found.userId) || null;
+  const user = loadState().users.find((u) => u.id === found.userId) || null;
+  /* A suspended or removed account holds no session. The decision is checked on every request
+     and not only at the next sign-in, so a token minted before it stops working too. */
+  if (!user || !isActive(user)) return null;
+  return user;
 }
 
 function requireAuth(req, res, next) {
@@ -410,6 +414,13 @@ router.post('/auth/login', asyncHandler(async (req, res) => {
   if (!user || !bcrypt.compareSync(password, user.password_hash)) {
     throw new ApiError(401, 'Invalid email or password.');
   }
+  /* Checked after the password, so the answer cannot be used to discover which addresses
+     exist. A suspended or removed account is refused here, and its old sessions are dead. */
+  if (!isActive(user)) {
+    throw new ApiError(403, user.status === 'deleted'
+      ? 'This account was removed. Ask an administrator to restore it.'
+      : 'This account is suspended. Ask an administrator to restore access.');
+  }
   res.json({ success: true, ...issueSession(user, req), user: publicUser(user) });
 }));
 
@@ -510,6 +521,8 @@ router.get('/providers', (req, res) => {
   if (q.country && q.country !== 'all') rows = rows.filter((p) => lower(p.country) === lower(q.country));
   if (q.region && q.region !== 'all') rows = rows.filter((p) => lower(p.region) === lower(q.region));
   if (q.hasCourses === '1' || q.hasCourses === 'true') rows = rows.filter((p) => p.has_courses);
+  // the console's status filter: without this the answer ignored the filter it was given
+  if (q.status && q.status !== 'all') rows = rows.filter((p) => lower(p.status || 'active') === lower(q.status));
   rows = sortRows(rows, q.sort || 'name');
   const { page, limit, items } = slice(rows, req);
   res.json(paged(items.map(providerOut), rows.length, page, limit, 'providers'));
@@ -832,7 +845,10 @@ router.post('/messages', requireAuth, (req, res) => {
 // ---------------------------------------------------------------- admin
 router.get('/admin/stats', adminOnly, (req, res) => {
   const s = store();
-  const users = loadState().users;
+  /* A removed account is not an account any more: the users list already leaves it out, so the
+     totals here have to leave it out too or the two panels quote different numbers for the same
+     thing. */
+  const users = loadState().users.filter((u) => String(u.status || 'active') !== 'deleted');
   const byRole = users.reduce((acc, u) => {
     acc[u.role] = (acc[u.role] || 0) + 1;
     return acc;
@@ -868,9 +884,11 @@ router.get('/admin/stats', adminOnly, (req, res) => {
 
 router.get('/admin/users', adminOnly, (req, res) => {
   const q = req.query;
-  let rows = loadState().users;
+  // a removed account is not a row in the table any more; ?status=deleted asks for it by name
+  let rows = loadState().users.filter((u) => (q.status === 'deleted' ? u.status === 'deleted' : u.status !== 'deleted'));
   if (q.q) rows = rows.filter((u) => has(u.email, q.q) || has(u.full_name, q.q));
   if (q.role && q.role !== 'all') rows = rows.filter((u) => u.role === q.role);
+  if (q.status && q.status !== 'all' && q.status !== 'deleted') rows = rows.filter((u) => String(u.status || 'active') === q.status);
   rows = rows.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
   const { page, limit, items } = slice(rows, req);
   res.json(paged(items.map((u) => publicUser(u)), rows.length, page, limit, 'users'));
