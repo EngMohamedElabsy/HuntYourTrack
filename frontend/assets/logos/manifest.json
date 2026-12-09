@@ -281,8 +281,9 @@
   "amazon-web-services": {
    "file": "amazon-web-services.svg",
    "source": "repo:pre-existing",
-   "width": 0,
-   "height": 0
+   "width": 192,
+   "height": 115,
+   "attributionChanges": "redrawn from the same source at 960x575 (was 96x57); redrawn from the same source at 192x115 (was 96x57)"
   },
   "amazon": {
    "file": "amazon.png",
@@ -461,8 +462,9 @@
   "arizona-state-university": {
    "file": "arizona-state-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 18
+   "width": 192,
+   "height": 36,
+   "attributionChanges": "redrawn from the same source at 960x183 (was 96x18); redrawn from the same source at 192x36 (was 96x18)"
   },
   "arm-holdings": {
    "file": "arm-holdings.png",
@@ -1445,8 +1447,9 @@
   "coursera": {
    "file": "coursera.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 13
+   "width": 192,
+   "height": 27,
+   "attributionChanges": "redrawn from the same source at 960x136 (was 96x13); redrawn from the same source at 192x27 (was 96x13)"
   },
   "courtauld-institute-of-art": {
    "file": "courtauld-institute-of-art.png",
@@ -1601,8 +1604,9 @@
   "delft-university-of-technology": {
    "file": "delft-university-of-technology.png",
    "source": "repo:pre-existing",
-   "width": 95,
-   "height": 96
+   "width": 190,
+   "height": 192,
+   "attributionChanges": "redrawn from the same source at 960x968 (was 95x96); redrawn from the same source at 190x192 (was 95x96)"
   },
   "dell-technologies": {
    "file": "dell-technologies.png",
@@ -2879,8 +2883,9 @@
   "ibm": {
    "file": "ibm.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 35
+   "width": 192,
+   "height": 71,
+   "attributionChanges": "redrawn from the same source at 960x359 (was 96x35); redrawn from the same source at 192x71 (was 96x35)"
   },
   "icahn-school-of-medicine-at-mount-sinai": {
    "file": "icahn-school-of-medicine-at-mount-sinai.jpg",
@@ -3005,8 +3010,9 @@
   "inter-american-development-bank": {
    "file": "inter-american-development-bank.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 35
+   "width": 192,
+   "height": 71,
+   "attributionChanges": "redrawn from the same source at 960x356 (was 96x35); redrawn from the same source at 192x71 (was 96x35)"
   },
   "interactive-brokers": {
    "file": "interactive-brokers.png",
@@ -4043,8 +4049,9 @@
   "microsoft": {
    "file": "microsoft.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 20
+   "width": 192,
+   "height": 41,
+   "attributionChanges": "redrawn from the same source at 960x205 (was 96x20); redrawn from the same source at 192x41 (was 96x20)"
   },
   "middle-east-technical-university": {
    "file": "middle-east-technical-university.png",
@@ -5639,8 +5646,9 @@
   "rwth-aachen-university": {
    "file": "rwth-aachen-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 26
+   "width": 192,
+   "height": 52,
+   "attributionChanges": "redrawn from the same source at 960x261 (was 96x26); redrawn from the same source at 192x52 (was 96x26)"
   },
   "s-and-p-global": {
    "file": "s-and-p-global.png",
@@ -6677,8 +6685,9 @@
   "the-open-university": {
    "file": "the-open-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 65
+   "width": 192,
+   "height": 130,
+   "attributionChanges": "redrawn from the same source at 474x321 (was 96x65); redrawn from the same source at 192x130 (was 96x65)"
   },
   "theological-university-of-northern-italy-turin-campus": {
    "file": "theological-university-of-northern-italy-turin-campus.png",
@@ -7055,8 +7064,9 @@
   "universidad-carlos-iii-de-madrid": {
    "file": "universidad-carlos-iii-de-madrid.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 96
+   "width": 192,
+   "height": 192,
+   "attributionChanges": "redrawn from the same source at 960x960 (was 96x96); redrawn from the same source at 192x192 (was 96x96)"
   },
   "universidad-cat-lica-santo-domingo": {
    "file": "universidad-cat-lica-santo-domingo.png",
@@ -8117,8 +8127,9 @@
   "university-of-illinois-urbana-champaign": {
    "file": "university-of-illinois-urbana-champaign.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 17
+   "width": 192,
+   "height": 35,
+   "attributionChanges": "redrawn from the same source at 960x176 (was 96x17); redrawn from the same source at 192x35 (was 96x17)"
   },
   "university-of-ilorin": {
    "file": "university-of-ilorin.png",
@@ -8339,8 +8350,9 @@
   "university-of-michigan": {
    "file": "university-of-michigan.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 19
+   "width": 192,
+   "height": 38,
+   "attributionChanges": "redrawn from the same source at 960x191 (was 96x19); redrawn from the same source at 192x38 (was 96x19)"
   },
   "university-of-minnesota": {
    "file": "university-of-minnesota.png",
