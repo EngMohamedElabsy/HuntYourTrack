@@ -154,9 +154,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return h;
   }
 
+  /* The roadmap row belongs to an account, and the server answers 401 when there is no
+     session. apiHeaders() already attached the token only when one existed, but both calls
+     below fired anyway, so a signed-out visitor opened the page and the console showed two
+     red 401s (GET /roadmap?track=... and PUT /roadmap) on every viewport. The page has its
+     own path for that visitor - the shipped track ladder - so it must not ask. */
+  function hasToken() {
+    try {
+      return !!(window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token'));
+    } catch (e) { return false; }
+  }
+
   function apiGet() {
     var base = apiBase();
-    if (!base || !window.fetch) return Promise.resolve(null);
+    if (!base || !window.fetch || !hasToken()) return Promise.resolve(null);
     var url = base + API_PATH + '?track=' + encodeURIComponent(state.track || '');
     var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 2500) : null;
@@ -184,7 +195,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   function apiPush() {
     var base = apiBase();
-    if (!base || !window.fetch) return;
+    if (!base || !window.fetch || !hasToken()) return;
     var body = JSON.stringify({ track: state.track || '', roadmap: state });
     var headers = apiHeaders();
     headers['Content-Type'] = 'application/json';
