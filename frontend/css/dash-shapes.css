@@ -1,0 +1,165 @@
+/* Dashboard shape language, shared by the student, employer and admin overviews.
+ *
+ * Shapes only: no colour is introduced here. Every colour is a palette token that already
+ * exists (--color-primary, --color-card, --color-border, --color-muted-foreground), mixed with
+ * color-mix, so all themes and the Glass / Solid preference keep working. The glass background
+ * from workspace-dock.css is left alone; this file adds a soft wash on top of it
+ * (background-image) and a layered shadow.
+ *
+ * Corner radius: the account avatar is a 30% squircle. 30% of a wide tile is an ellipse, so the
+ * 30% rule is applied to the square badges (icons, ring holders), and the wide tiles and panels
+ * take a fixed 26px / 24px corner that reads as the same family.
+ */
+:root {
+  --hyt-squircle: 30%;
+  --hyt-tile-radius: 26px;
+  --hyt-panel-radius: 24px;
+}
+
+/* square badges: the same 30% as the avatar */
+.hyt-ws-body .hyt-kpi-icon-badge,
+.hyt-ws-body .hyt-num-icon {
+  border-radius: var(--hyt-squircle);
+}
+.hyt-ws-body .hyt-kpi-icon-badge { width: 44px; height: 44px; }
+
+/* big rounded stat tiles with a soft gradient wash and a layered shadow */
+.hyt-ws-body .hyt-kpi-card,
+.hyt-ws-body .hyt-ws-kpi-card,
+.hyt-ws-body .hyt-num-tile {
+  border-radius: var(--hyt-tile-radius);
+  background-image:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--color-primary) 12%, transparent) 0%, transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-foreground) 3%, transparent), transparent 70%);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--color-card) 70%, transparent) inset,
+    0 1px 2px color-mix(in srgb, var(--color-foreground) 8%, transparent),
+    0 14px 26px -18px color-mix(in srgb, var(--color-primary) 55%, transparent);
+}
+.hyt-ws-body .hyt-num-tile { padding: 1.1rem 1.15rem; }
+
+/* panels: larger corner and a wash from the top-left, so a panel reads as a layer, not a box */
+.hyt-ws-body .hyt-panel-card,
+.hyt-ws-body .panel-card {
+  border-radius: var(--hyt-panel-radius);
+  background-image:
+    radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--color-primary) 8%, transparent) 0%, transparent 60%);
+}
+
+/* chart cards: the panel, plus two thin layers peeking out underneath (stacked sheets) */
+.hyt-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.35rem 1rem;
+  margin: 0 0 2rem;
+}
+.hyt-chart-grid.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* an odd card at the end of a row takes the full width instead of leaving half a row empty */
+.hyt-chart-grid > .hyt-chart-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.hyt-chart-grid > .hyt-chart-card:last-child:nth-child(odd) .hyt-ring-wrap { gap: 2rem; }
+.hyt-chart-card {
+  position: relative;
+  padding: 1.25rem 1.35rem 1.1rem;
+  min-width: 0;
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--color-card) 70%, transparent) inset,
+    0 9px 0 -4px color-mix(in srgb, var(--color-card) 55%, var(--color-border)),
+    0 18px 0 -9px color-mix(in srgb, var(--color-card) 35%, var(--color-border)),
+    0 22px 30px -22px color-mix(in srgb, var(--color-primary) 45%, transparent);
+}
+.hyt-chart-card h3, .hyt-chart-card h2 { margin: 0; font-size: 1.02rem; }
+.hyt-chart-sub { margin: .2rem 0 0; font-size: .8rem; color: var(--color-muted-foreground); }
+.hyt-chart-head { display: flex; justify-content: space-between; gap: .75rem; align-items: flex-start; margin-bottom: .9rem; }
+.hyt-chart-src {
+  margin: .85rem 0 0; padding-top: .6rem;
+  border-top: 1px dashed var(--color-border);
+  font-size: .72rem; line-height: 1.4; color: var(--color-muted-foreground);
+}
+.hyt-chart-src b { font-weight: 700; color: var(--color-foreground); opacity: .8; }
+.hyt-chart-empty { margin: .4rem 0 0; font-size: .88rem; color: var(--color-muted-foreground); }
+
+/* horizontal bars */
+.hyt-hbars { display: flex; flex-direction: column; gap: .62rem; }
+.hyt-hbar { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr) auto; align-items: center; gap: .7rem; font-size: .82rem; }
+.hyt-hbar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; text-transform: capitalize; }
+.hyt-hbar-track { height: 12px; border-radius: 999px; background: var(--color-muted); overflow: hidden; }
+.hyt-hbar-track > i {
+  display: block; height: 100%; width: var(--w, 0%); border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-primary) 70%, var(--color-card)), var(--color-primary));
+  transform-origin: left center;
+}
+.hyt-hbar b { font-variant-numeric: tabular-nums; font-weight: 700; }
+.hyt-hbar.is-muted .hyt-hbar-track > i { background: color-mix(in srgb, var(--color-muted-foreground) 55%, var(--color-card)); }
+
+/* vertical columns */
+.hyt-cols { display: flex; align-items: flex-end; gap: 5px; height: 132px; padding-top: 6px; border-bottom: 1px solid var(--color-border); }
+.hyt-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+.hyt-col > i {
+  display: block; width: 100%; height: var(--h, 0%); min-height: 0; border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(180deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 55%, var(--color-card)));
+  transform-origin: bottom center;
+}
+.hyt-col.is-zero > i { height: 3px; background: var(--color-border); }
+.hyt-cols-axis { display: flex; gap: 5px; margin-top: .35rem; font-size: .66rem; color: var(--color-muted-foreground); }
+.hyt-cols-axis span { flex: 1 1 0; text-align: center; min-width: 0; overflow: hidden; }
+
+/* ring and donut */
+.hyt-ring-wrap { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; }
+.hyt-ring { position: relative; width: 132px; height: 132px; flex: 0 0 auto; }
+.hyt-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+.hyt-ring-bg { fill: none; stroke: var(--color-muted); stroke-width: 11; }
+.hyt-ring-seg { fill: none; stroke-width: 11; stroke-linecap: round; transition: stroke-dasharray .9s cubic-bezier(.16, 1, .3, 1); }
+.hyt-ring-seg.is-flat { stroke-linecap: butt; }
+.hyt-ring-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.1; }
+.hyt-ring-mid b { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.hyt-ring-mid span { font-size: .68rem; color: var(--color-muted-foreground); margin-top: .15rem; }
+.hyt-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; font-size: .82rem; min-width: 0; flex: 1 1 9rem; }
+.hyt-legend li { display: grid; grid-template-columns: 11px minmax(0, 1fr) auto; gap: .55rem; align-items: center; }
+.hyt-legend i { width: 11px; height: 11px; border-radius: 30%; background: var(--sw); }
+.hyt-legend b { font-variant-numeric: tabular-nums; }
+
+/* a single stacked bar split into real segments */
+.hyt-stack { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--color-muted); margin: 0 0 .85rem; }
+.hyt-stack > i { display: block; width: var(--w, 0%); background: var(--sw); }
+
+/* a small ring in a squircle holder, used beside a heading */
+.hyt-ring-mini { width: 76px; height: 76px; border-radius: var(--hyt-squircle); background: var(--color-muted); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.hyt-ring-mini .hyt-ring { width: 62px; height: 62px; }
+.hyt-ring-mini .hyt-ring-bg, .hyt-ring-mini .hyt-ring-seg { stroke-width: 9; }
+.hyt-ring-mini .hyt-ring-mid b { font-size: .95rem; }
+
+/* the motion switch: a bar that grows in is a decoration, so reduced motion skips it */
+.hyt-chart-card .hyt-hbar-track > i, .hyt-chart-card .hyt-col > i { transition: width .8s cubic-bezier(.16, 1, .3, 1), height .8s cubic-bezier(.16, 1, .3, 1); }
+.is-arming .hyt-hbar-track > i { width: 0 !important; }
+.is-arming .hyt-col > i { height: 0 !important; }
+body.hyt-reduced-motion .hyt-chart-card *,
+body.hyt-reduced-motion .hyt-ring-seg { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .hyt-chart-card *, .hyt-ring-seg { transition: none !important; }
+}
+
+@media (max-width: 1100px) { .hyt-chart-grid.is-three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .hyt-chart-grid, .hyt-chart-grid.is-three { grid-template-columns: minmax(0, 1fr); }
+  .hyt-hbar { grid-template-columns: minmax(0, 7rem) minmax(0, 1fr) auto; }
+  .hyt-ring { width: 116px; height: 116px; }
+}
+
+/* line with a head */
+.hyt-trend svg { display: block; width: 100%; height: 130px; overflow: visible; }
+.hyt-trend-line { fill: none; stroke: var(--color-primary); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.hyt-trend-area { fill: color-mix(in srgb, var(--color-primary) 16%, transparent); }
+.hyt-trend-head { fill: var(--color-primary); }
+.hyt-trend-axis { display: flex; justify-content: space-between; font-size: .72rem; color: var(--color-muted-foreground); margin-top: .35rem; }
+/* dots on a rail */
+.hyt-lolli { display: flex; flex-direction: column; gap: .6rem; }
+.hyt-lolli-row { display: grid; grid-template-columns: minmax(4rem, 7.5rem) 1fr auto; gap: .7rem; align-items: center; font-size: .82rem; }
+.hyt-lolli-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hyt-lolli-rail { position: relative; height: 18px; background: repeating-linear-gradient(90deg, var(--color-border) 0 1px, transparent 1px 25%); border-bottom: 1px dashed var(--color-border); }
+.hyt-lolli-rail > i { position: absolute; top: 50%; left: var(--x); width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 30%; background: var(--color-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 18%, transparent); }
+.hyt-lolli-row b { font-variant-numeric: tabular-nums; }
+/* category tiles */
+.hyt-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .75rem; }
+.hyt-chip { border-radius: 26px; padding: .9rem 1rem; background: linear-gradient(160deg, color-mix(in srgb, var(--sw) 22%, var(--color-card)), var(--color-card)); border: 1px solid color-mix(in srgb, var(--sw) 35%, var(--color-border)); display: flex; flex-direction: column; gap: .15rem; }
+.hyt-chip b { font-size: 1.8rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.hyt-chip span { font-size: .8rem; color: var(--color-muted-foreground); text-transform: capitalize; }
