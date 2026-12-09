@@ -121,6 +121,15 @@
         var data = await request('POST', '/opportunities', payload);
         return data && data.posting;
       },
+      update: async function (postingId, payload) {
+        needSession();
+        var data = await request('PATCH', '/opportunities/' + encodeURIComponent(postingId), payload);
+        return data && data.posting;
+      },
+      remove: async function (postingId) {
+        needSession();
+        return request('DELETE', '/opportunities/' + encodeURIComponent(postingId));
+      },
       list: async function () {
         var data = await request('GET', '/internships?limit=100');
         var rows = (data && (data.opportunities || data.internships)) || [];

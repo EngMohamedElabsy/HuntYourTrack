@@ -3,6 +3,8 @@
  * Employer postings and the admin decision over them. MySQL, full mode only.
  *
  *   POST   /opportunities        employer (or admin) writes a posting, status pending
+ *   PATCH  /opportunities/:id    employer: change a posting they wrote, back to pending
+ *   DELETE /opportunities/:id    employer: take their own posting down
  *   GET    /opportunities/mine   the employer's own postings, whatever their status
  *   GET    /approvals            admin: the queue, pending first, plus what was decided
  *   PATCH  /approvals/:id        admin: approved_permanent | approved_once | revoked
@@ -48,6 +50,59 @@ router.post('/opportunities', requireAuth, requireRole('employer', 'admin'), asy
   );
   const row = await one('SELECT * FROM employer_postings WHERE posting_id = ?', [postingId]);
   res.status(201).json({ success: true, posting: postings.toApi(row) });
+}));
+
+/* The employer's own posting: edit and delete.
+ * POST creates a posting and the admin queue decides whether it goes live. These two let the
+ * seat that wrote it fix a typo or take it down without asking an admin, and an edit returns
+ * the posting to 'pending', because what the admin approved was the old text. */
+async function ownPostingRow(req) {
+  const row = await one('SELECT * FROM employer_postings WHERE posting_id = ?', [req.params.id]);
+  if (!row) throw new ApiError(404, 'No posting with that id.');
+  if (String(row.employer_user_id) !== String(req.user.id) && req.user.role !== 'admin') {
+    throw new ApiError(403, 'That posting belongs to another employer.');
+  }
+  return row;
+}
+
+router.patch('/opportunities/:id', requireAuth, asyncHandler(async (req, res) => {
+  const row = await ownPostingRow(req);
+  let clean;
+  try {
+    clean = postings.normalize(req.body);
+  } catch (err) {
+    throw new ApiError(err.status || 400, err.message);
+  }
+  const backToReview = row.status !== 'pending';
+  const values = [
+    clean.title, clean.org, clean.kind, clean.faculty, clean.location,
+    clean.deadline, clean.apply_url, clean.description, clean.seat,
+  ];
+  if (backToReview) {
+    await query(
+      `UPDATE employer_postings
+          SET title = ?, org = ?, kind = ?, faculty = ?, location = ?, deadline = ?, apply_url = ?,
+              description = ?, seat = ?, status = 'pending', decided_by = NULL, decided_at = NULL
+        WHERE posting_id = ?`,
+      values.concat([req.params.id])
+    );
+  } else {
+    await query(
+      `UPDATE employer_postings
+          SET title = ?, org = ?, kind = ?, faculty = ?, location = ?, deadline = ?, apply_url = ?,
+              description = ?, seat = ?
+        WHERE posting_id = ?`,
+      values.concat([req.params.id])
+    );
+  }
+  const updated = await one('SELECT * FROM employer_postings WHERE posting_id = ?', [req.params.id]);
+  res.json({ success: true, backToReview, posting: postings.toApi(updated) });
+}));
+
+router.delete('/opportunities/:id', requireAuth, asyncHandler(async (req, res) => {
+  const row = await ownPostingRow(req);
+  await query('DELETE FROM employer_postings WHERE posting_id = ?', [req.params.id]);
+  res.json({ success: true, deleted: row.posting_id });
 }));
 
 router.get('/opportunities/mine', requireAuth, asyncHandler(async (req, res) => {
