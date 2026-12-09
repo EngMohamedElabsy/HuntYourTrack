@@ -65,6 +65,43 @@
         /* storage blocked: the page keeps the theme the markup already carries */
     }
 
+    /* ---- first load of the session, not every navigation ------------------------- */
+    /* This build navigates with real page loads, so the overlay used to replay on every
+       click and sit over a page the reader already knows. It belongs to a cold start of the
+       tab: the first load in this session, and any deliberate reload. A plain navigation
+       after that goes straight to the page. sessionStorage is per tab, so a new tab or a
+       new window is cold again. */
+    var SEEN_KEY = 'hyt_boot_seen';
+
+    function isReload() {
+        try {
+            var entries = window.performance && window.performance.getEntriesByType
+                ? window.performance.getEntriesByType('navigation')
+                : null;
+            var type = entries && entries.length ? entries[0].type : '';
+            if (!type && window.performance && window.performance.navigation) {
+                /* no Navigation Timing v2: type 1 is a reload, 0 is a navigation */
+                type = window.performance.navigation.type === 1 ? 'reload' : 'navigate';
+            }
+            return type === 'reload';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function claimFirstLoad() {
+        try {
+            var store = window.sessionStorage;
+            if (!store) return true;
+            if (store.getItem(SEEN_KEY) === '1') return false;
+            store.setItem(SEEN_KEY, '1');
+            return true;
+        } catch (e) {
+            /* storage blocked: one overlay per document, as before */
+            return true;
+        }
+    }
+
     /* ---- the overlay ------------------------------------------------------------- */
     function markup() {
         return (
@@ -285,9 +322,15 @@
         });
     }
 
+    /* Cold start of the tab, or a deliberate reload: the overlay. Any other navigation:
+       the page, at once, with the theme already on <html> from the block above. An explicit
+       ?bootloader= still asks for it, which is how the loader is recorded on a warm tab. */
     try {
-        show();
-        arm();
+        var cold = claimFirstLoad();
+        if (isReload() || cold || holdFromQuery() > 0) {
+            show();
+            arm();
+        }
     } catch (e) {
         /* If the overlay could not be built, the page loads exactly as it did before. */
         try {
