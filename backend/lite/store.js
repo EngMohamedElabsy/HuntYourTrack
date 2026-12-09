@@ -12,6 +12,44 @@ const { slugify } = require('../lib/shapes');
 
 const readJson = (file) => JSON.parse(fs.readFileSync(path.join(env.dataDir, file), 'utf8'));
 
+/* The catalogue ships in two copies. The harvest writes database/registry/courses-catalog.json -
+   its full text, and what the seed reads in full mode - and the export writes the excerpt in
+   frontend/data from the database. Lite reads the harvest's copy when it is there, so a scrape is
+   visible without a database at all, and falls back to the shipped copy when it is not, which is
+   the case on a tree whose registry copy has been removed. The rows a page check took out are
+   filtered exactly as the seed filters them, so both modes serve the same catalogue. */
+const registryFile = (file) => path.join(env.registryDir, file);
+const removedCourseIds = () => {
+  try {
+    const doc = JSON.parse(fs.readFileSync(registryFile('course-corrections.json'), 'utf8'));
+    return new Set((doc.removed || []).map((row) => String(row.id)));
+  } catch (err) {
+    return new Set();
+  }
+};
+const readCatalogue = () => {
+  /* the shipped copy is the reconciled catalogue: every row in it agrees with the other shipped
+     files (provider listings, provider names). The harvest's copy adds the rows a scrape brought
+     in, which the export has not folded into the shipped files yet, so lite serves the shipped
+     rows plus the harvest rows it does not already have - and the rows a page check removed are
+     filtered out either way. On a tree that has never been scraped the two copies agree and this
+     is exactly the shipped catalogue. */
+  const shipped = JSON.parse(fs.readFileSync(path.join(env.dataDir, 'courses-catalog.json'), 'utf8'));
+  const removed = removedCourseIds();
+  const seen = new Set(shipped.map((c) => String(c.id)));
+  let harvested = [];
+  const harvestedFile = registryFile('courses-catalog.json');
+  if (fs.existsSync(harvestedFile)) {
+    try {
+      harvested = JSON.parse(fs.readFileSync(harvestedFile, 'utf8')).filter((c) => !seen.has(String(c.id)));
+    } catch (err) {
+      harvested = [];
+    }
+  }
+  const rows = shipped.concat(harvested);
+  return removed.size ? rows.filter((c) => !removed.has(String(c.id))) : rows;
+};
+
 function uniqueId(seen, raw, limit) {
   let id = String(raw || '').trim();
   if (!id) return null;
@@ -88,7 +126,7 @@ function build() {
      writes the shipped file, so a pulled row has to live somewhere the store can read it */
   let pulledCourses = [];
   try { pulledCourses = require('./state').loadState().pulledCourses || []; } catch (err) { pulledCourses = []; }
-  for (const c of readJson('courses-catalog.json').concat(pulledCourses)) {
+  for (const c of readCatalogue().concat(pulledCourses)) {
     const externalId = uniqueId(seenCourse, c.id, 51);
     if (!externalId) continue;
     let provider = byName.get(String(c.provider || '').toLowerCase()) || null;

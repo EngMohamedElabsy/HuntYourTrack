@@ -4,7 +4,7 @@
  *
  * This is a real network call to https://api.coursera.org/api/courses.v1, not a
  * fixture. It pages through the live catalogue, keeps only courses that are not
- * already in frontend/data/courses-catalog.json (matched by id, by course URL and
+ * already in the catalogue the harvest writes (matched by id, by course URL and
  * by slug), normalises them into the same row shape as the rest of the dataset
  * and appends them. A timestamped backup of the previous file is written to
  * server/.data/ before anything is replaced.
@@ -18,7 +18,11 @@ const env = require('../config/env');
 const apiBase = () => process.env.SYNC_API_BASE || 'https://api.coursera.org/api/courses.v1';
 const PARTNERS = 'https://api.coursera.org/api/partners.v1';
 const UA = 'HuntYourTrack/3.0 course-sync';
-const catalogPath = () => path.join(env.dataDir, 'courses-catalog.json');
+// The harvest writes the registry copy, which is the seed's input; the export builds the shipped
+// excerpt from the database. Writing the shipped copy instead put the harvest's rows where the
+// seed would not read them, so the next seed deleted them (pruneMissing) and the next export
+// overwrote them - a scrape that survived nothing but the process that made it.
+const catalogPath = () => path.join(env.registryDir, 'courses-catalog.json');
 const backupDir = () => path.join(__dirname, '..', '..', '.data');
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -153,9 +157,10 @@ async function syncLive({ pages = 10, pageSize = 100, maxNew = 300, log = () => 
     await sleep(250);
   }
 
-  /* persist: 'file' is the CLI's path and stays until the export owns the shipped file.
-     persist: 'none' is every request path: the caller stores the rows, and this function
-     never writes frontend/data/courses-catalog.json. */
+  /* persist: 'file' is the CLI's path and writes the harvest's copy - the registry catalogue
+     the seed reads. persist: 'none' is every request path: the caller stores the rows, and this
+     function writes no catalogue file at all. The shipped copy is the export's, from the
+     database, and nothing here writes it. */
   const after = before.concat(added);
   let backup = null;
   if (persist === 'file') {
@@ -178,7 +183,7 @@ async function syncLive({ pages = 10, pageSize = 100, maxNew = 300, log = () => 
     errors,
     backup,
     rows: added,
-    persistedTo: persist === 'file' ? 'the shipped catalogue file' : 'the caller',
+    persistedTo: persist === 'file' ? 'the harvest catalogue file' : 'the caller',
   };
 }
 
