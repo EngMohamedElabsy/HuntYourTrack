@@ -212,12 +212,10 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://boardinfinity.com/",
-    "logo_url": "../assets/logos/board-infinity-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 33,
-    "site_reachable": true,
-    "logo_kind": "ambiguous",
-    "logo_file": "board-infinity-official.png"
+    "site_reachable": true
   },
   {
     "name": "Whizlabs",
