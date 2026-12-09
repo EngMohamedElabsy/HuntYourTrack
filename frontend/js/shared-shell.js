@@ -419,8 +419,8 @@
           options: [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']] },
         { key: 'highContrast', label: 'High contrast', caption: 'Stronger ink and borders.',
           options: [['off', 'Off'], ['on', 'On']] },
-        { key: 'contentWidth', label: 'Content width', caption: 'How wide the workspace column runs on a large screen.',
-          options: [['comfortable', 'Comfortable'], ['contained', 'Contained']] }
+        { key: 'contentWidth', label: 'Content width', caption: 'Narrower takes 80px off the column cap, so the table and the cards step in.',
+          options: [['comfortable', 'Full'], ['contained', 'Narrower']] }
     ];
     var APPEARANCE_DEFAULTS = {
         theme: 'light', accentColor: 'blue', typeface: 'sora', typeScale: 'normal',
@@ -525,11 +525,32 @@
         try { return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
         catch (e) { return 'light'; }
     }
+    // Glass tint. The value is a colour-mix the panel owns, one per theme, because an inline
+    // --glass-tint on <html> outrides the theme's own value: pick warm in light, switch to dark, and
+    // a light-tuned tint paints the dark glass wrong. So the row stores the preset name and the value
+    // is re-derived for whichever theme is current, on every theme change, not just on a panel click.
+    var GLASS_TINT = {
+        light: { neutral: 'color-mix(in srgb, white 62%, transparent)',
+                 cool: 'color-mix(in srgb, #dbeafe 62%, transparent)',
+                 warm: 'color-mix(in srgb, #f6e3c5 62%, transparent)' },
+        dark:  { neutral: 'color-mix(in srgb, #131b2e 58%, transparent)',
+                 cool: 'color-mix(in srgb, #101d33 58%, transparent)',
+                 warm: 'color-mix(in srgb, #2b1f14 58%, transparent)' }
+    };
+    function applyGlassTint() {
+        var root = document.documentElement;
+        var prefs = appearancePrefs();
+        var mode = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        var set = GLASS_TINT[mode] || GLASS_TINT.light;
+        root.style.setProperty('--glass-tint', set[prefs.glassTint] || set.neutral);
+    }
+
     function applyAppearance() {
         var prefs = appearancePrefs();
         var root = document.documentElement;
         var customSurface = prefs.theme === 'custom' && isHex(prefs.themeCustom) ? prefs.themeCustom : '';
         root.setAttribute('data-theme', customSurface ? (luminance(customSurface) > 0.35 ? 'light' : 'dark') : resolvedTheme(prefs.theme));
+        applyGlassTint();
         if (customSurface) {
             root.setAttribute('data-surface', 'custom');
             root.style.setProperty('--hyt-surface-custom', customSurface);
@@ -617,7 +638,14 @@
         var cssHas = function (name) {
             try { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() !== ''; } catch (e) { return false; }
         };
-        var available = { material: cssHas('--material-layer'), glassTint: cssHas('--glass-tint') };
+        // --glass-tint is written by this panel, so testing it would be self-fulfilling: the row
+        // would appear the first time it painted its own token. The gate is the dock lane's own
+        // alias, which only exists once its stylesheet is loaded and actually paints the glass.
+        // Background material stays hidden on purpose: --material-layer in the dock lane's patch is an
+        // alias for --glass-tint with one value per theme, there is no [data-material] selector, and a
+        // row of three presets that all paint the same tint is a dead switch. Its real paint is the
+        // after-submission item, not tonight's.
+        var available = { material: false, glassTint: cssHas('--material-layer') };
         APPEARANCE_ROWS.forEach(function (row) {
             if (available[row.key] === false) return;
             var current = prefs[row.key];
@@ -714,6 +742,12 @@
                 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
                     if (appearancePrefs().theme === 'system') applyAppearance();
                 });
+            } catch (e) {}
+        }
+        if (window.MutationObserver) {
+            try {
+                new MutationObserver(function () { applyGlassTint(); })
+                    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
             } catch (e) {}
         }
     }
