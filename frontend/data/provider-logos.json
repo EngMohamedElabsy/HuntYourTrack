@@ -1933,7 +1933,8 @@
   "future university in egypt": "future-university-in-egypt.jpg",
   "british university in egypt": "british-university-in-egypt.png",
   "cairo university": "cairo-university.jpg",
-  "zagazig university": "zagazig-university.png"
+  "zagazig university": "zagazig-university.png",
+  "alexandria university": "alexandria-university.webp"
  },
  "bySlug": {
   "coursera": "coursera.png",
@@ -3873,7 +3874,8 @@
   "future-university-in-egypt": "future-university-in-egypt.jpg",
   "british-university-in-egypt": "british-university-in-egypt.png",
   "cairo-university": "cairo-university.jpg",
-  "zagazig-university": "zagazig-university.png"
+  "zagazig-university": "zagazig-university.png",
+  "alexandria-university": "alexandria-university.webp"
  },
  "kindByFile": {
   "360learning.png": "wordmark",
