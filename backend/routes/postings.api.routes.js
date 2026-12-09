@@ -78,6 +78,39 @@ router.get('/approvals', requireAuth, requireRole('admin'), asyncHandler(async (
   });
 }));
 
+/* The employer's own decisions. /approvals is the admin queue and stays admin-only; this reads only
+   the rows whose employer_user_id is the caller, so the answer is the same decision the admin made,
+   seen from the side that owns the posting. */
+router.get('/employer/approvals', requireAuth, asyncHandler(async (req, res) => {
+  const rows = await queryAll(
+    'SELECT * FROM employer_postings WHERE employer_user_id = ? ORDER BY created_at DESC',
+    [req.user.id]
+  );
+  const api = rows.map(postings.toApi);
+  /* The decision names the admin who made it, not just an id. */
+  const deciderIds = [...new Set(api.map((p) => p.approval && p.approval.by).filter(Boolean).map(String))];
+  const deciders = deciderIds.length
+    ? await queryAll(`SELECT id, name, email FROM users WHERE id IN (${deciderIds.map(() => '?').join(',')})`, deciderIds)
+    : [];
+  const nameOf = new Map(deciders.map((u) => [String(u.id), u.name || u.email || null]));
+  api.forEach((p) => { if (p.approval && p.approval.by) p.approval.byName = nameOf.get(String(p.approval.by)) || null; });
+  const pending = api.filter((p) => p.approval.status === 'pending');
+  const decided = api.filter((p) => p.approval.status !== 'pending');
+  res.json({
+    success: true,
+    count: api.length,
+    pending,
+    decided,
+    counts: {
+      pending: pending.length,
+      approved_permanent: api.filter((p) => p.approval.status === 'approved_permanent').length,
+      approved_once: api.filter((p) => p.approval.status === 'approved_once').length,
+      revoked: api.filter((p) => p.approval.status === 'revoked').length,
+      total: api.length,
+    },
+  });
+}));
+
 router.patch('/approvals/:id', requireAuth, requireRole('admin'), asyncHandler(async (req, res) => {
   const decision = String((req.body || {}).decision || '').trim();
   if (!postings.DECISIONS.includes(decision)) {

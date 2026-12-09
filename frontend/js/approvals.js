@@ -45,7 +45,7 @@
       seat: p.seat,
       status: p.status,
       submittedAt: p.submittedAt || null,
-      approval: { status: a.status || 'pending', at: a.at || p.submittedAt || null, by: a.by || null },
+      approval: { status: a.status || 'pending', at: a.at || p.submittedAt || null, by: a.by || null, byName: a.byName || null },
       employerId: p.employerId || null,
       source: 'server'
     };

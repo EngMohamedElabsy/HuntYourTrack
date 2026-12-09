@@ -131,7 +131,17 @@
     approvals: {
       list: async function () {
         needSession();
-        var data = await request('GET', '/approvals');
+        /* The decisions that belong to this account live on a scoped route. /approvals is the admin
+           queue and refuses everyone else, so this page used to render an empty state for a 403 and an
+           employer could never see who approved what or when. A server that has only the admin queue
+           still answers that, so the fallback stays for an admin reading this same page. */
+        var data = null;
+        try {
+          data = await request('GET', '/employer/approvals');
+        } catch (err) {
+          if (!err || (err.status !== 404 && err.status !== 403)) throw err;
+          data = await request('GET', '/approvals');
+        }
         return {
           pending: (data && data.pending) || [],
           decided: (data && data.decided) || [],
