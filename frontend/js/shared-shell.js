@@ -326,9 +326,11 @@
     // Eight rows as a registry, rendered by one loop, so a ninth row is one object rather than a
     // new block of markup. Each row writes the token it names and nothing else.
     var APPEARANCE_ROWS = [
-        { key: 'theme', label: 'Theme', caption: 'The surface and the ink on every page.',
+        { key: 'theme', label: 'Theme', caption: 'The surface and the ink on every page. Pick a preset or your own colour.',
+          customKey: 'themeCustom', customLabel: 'Your colour',
           options: [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']] },
-        { key: 'accentColor', label: 'Accent', caption: 'Buttons, the active pill and links use it.',
+        { key: 'accentColor', label: 'Accent', caption: 'Buttons, the active pill and links use it. Pick a preset or your own colour.',
+          customKey: 'accentCustom', customLabel: 'Your colour',
           options: [['blue', 'Ocean Blue (Default)'], ['indigo', 'Indigo'], ['emerald', 'Emerald'],
                     ['violet', 'Violet'], ['amber', 'Amber'], ['rose', 'Rose']] },
         { key: 'typeface', label: 'Typeface', caption: 'The pairing used for headings and body text.',
@@ -347,7 +349,8 @@
     ];
     var APPEARANCE_DEFAULTS = {
         theme: 'light', accentColor: 'blue', typeface: 'sora', typeScale: 'normal',
-        material: 'flat', glassTint: 'neutral', motion: 'full', highContrast: 'off'
+        material: 'flat', glassTint: 'neutral', motion: 'full', highContrast: 'off',
+        themeCustom: '#f8fafc', accentCustom: '#0284c7'
     };
     var SPECIMENS = {
         sora: { name: 'Sora', display: "'Sora', 'Inter', 'Cairo', sans-serif", weight: 600, chips: 'Display 600 / Body 400' },
@@ -391,10 +394,13 @@
         } catch (e) { done(); mutate(); return false; }
         return true;
     }
-    function writeAppearance(key, value, after) {
+    function writeAppearance(key, value, after, clearKey) {
         var prefs = readPrefsRaw();
         var before = resolvedTheme(appearancePrefs().theme);
         prefs[key] = value;
+        // A preset and a custom colour are two ways to set the same thing, so choosing the preset
+        // removes the stored custom value rather than leaving a stale hex behind it.
+        if (clearKey) delete prefs[clearKey];
         var write = function () {
             try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(prefs)); } catch (e) {}
             applyAppearance();
@@ -402,6 +408,17 @@
         };
         if (key === 'theme' && resolvedTheme(value) !== before) { revealTheme(write); return; }
         write();
+    }
+    function isHex(v) { return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v); }
+    // Relative luminance, used only to decide which of the two existing palettes stays readable on a
+    // custom surface. The ink is never derived from the colour itself, so contrast comes from the
+    // palette that is already tested rather than from a formula I invented here.
+    function luminance(hex) {
+        var ch = [1, 3, 5].map(function (i) {
+            var v = parseInt(hex.substr(i, 2), 16) / 255;
+            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
     }
     function resolvedTheme(theme) {
         if (theme !== 'system') return theme;
@@ -411,8 +428,19 @@
     function applyAppearance() {
         var prefs = appearancePrefs();
         var root = document.documentElement;
-        root.setAttribute('data-theme', resolvedTheme(prefs.theme));
+        var customSurface = prefs.theme === 'custom' && isHex(prefs.themeCustom) ? prefs.themeCustom : '';
+        root.setAttribute('data-theme', customSurface ? (luminance(customSurface) > 0.35 ? 'light' : 'dark') : resolvedTheme(prefs.theme));
+        if (customSurface) {
+            root.setAttribute('data-surface', 'custom');
+            root.style.setProperty('--hyt-surface-custom', customSurface);
+        } else {
+            root.removeAttribute('data-surface');
+            root.style.removeProperty('--hyt-surface-custom');
+        }
+        var customAccent = prefs.accentColor === 'custom' && isHex(prefs.accentCustom) ? prefs.accentCustom : '';
         root.setAttribute('data-accent', prefs.accentColor);
+        if (customAccent) root.style.setProperty('--color-primary', customAccent);
+        else root.style.removeProperty('--color-primary');
         root.setAttribute('data-typeface', prefs.typeface);
         root.setAttribute('data-type-scale', prefs.typeScale);
         root.setAttribute('data-material', prefs.material);
@@ -433,6 +461,19 @@
         }
     }
 
+    function writeCustomColor(key, customKey, hex) {
+        if (!isHex(hex)) return;
+        var prefs = readPrefsRaw();
+        prefs[key] = 'custom';
+        prefs[customKey] = hex.toLowerCase();
+        var write = function () {
+            try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(prefs)); } catch (e) {}
+            applyAppearance();
+            renderAppearance(key, 'custom');
+        };
+        if (key === 'theme') revealTheme(write); else write();
+    }
+
     function specimenCard(key, prefs) {
         var sp = SPECIMENS[key];
         return '<button type="button" class="hyt-spec' + (prefs.typeface === key ? ' is-selected' : '') + '" role="radio" aria-checked="' + (prefs.typeface === key) + '" data-value="' + key + '">'
@@ -443,7 +484,7 @@
             + '</button>';
     }
 
-    function renderAppearance() {
+    function renderAppearance(focusRow, focusValue) {
         var host = document.getElementById('hyt-appearance');
         if (!host) return;
         var prefs = appearancePrefs();
@@ -475,17 +516,64 @@
                     }).join('')
                     + '</div>';
             }
+            if (row.customKey) {
+                var customOn = String(current) === 'custom';
+                var shown = customOn && isHex(prefs[row.customKey]) ? prefs[row.customKey] : (row.key === 'theme' ? '#f8fafc' : '#0284c7');
+                html += '<label class="hyt-color' + (customOn ? ' is-on' : '') + '" data-value="custom">'
+                    + '<input type="color" value="' + shown + '" aria-label="' + row.customLabel + '" aria-checked="' + customOn + '" role="radio" data-custom="' + row.key + '">'
+                    + '<span>' + row.customLabel + '</span></label>';
+            }
             html += '</div></div>';
         });
         host.innerHTML = html;
         host.querySelectorAll('.hyt-appear-row').forEach(function (rowEl) {
             var key = rowEl.getAttribute('data-row');
-            rowEl.querySelectorAll('[data-value]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    writeAppearance(key, btn.getAttribute('data-value'), renderAppearance);
+            var row = APPEARANCE_ROWS.filter(function (r) { return r.key === key; })[0] || {};
+            // One wiring block per radiogroup, so the segmented rows and the typeface specimens behave
+            // the same way: one tab stop each, arrows move the choice, and a click writes the value.
+            [].slice.call(rowEl.querySelectorAll('[role="radiogroup"]')).forEach(function (group) {
+                var buttons = [].slice.call(group.querySelectorAll('[data-value]'));
+                // When a custom colour is in effect no preset is checked, so the first preset keeps the
+                // tab stop; otherwise the presets would be unreachable from the keyboard.
+                var anyChecked = buttons.some(function (b) { return b.getAttribute('aria-checked') === 'true'; });
+                buttons.forEach(function (btn, i) {
+                    var on = btn.getAttribute('aria-checked') === 'true' || (!anyChecked && i === 0);
+                    btn.tabIndex = on ? 0 : -1;
+                    btn.addEventListener('click', function () {
+                        var val = btn.getAttribute('data-value');
+                        if (val === 'custom') return;
+                        writeAppearance(key, val, function () { renderAppearance(key, val); }, row.customKey);
+                    });
+                });
+                group.addEventListener('keydown', function (e) {
+                    var k = e.key;
+                    var step = (k === 'ArrowRight' || k === 'ArrowDown') ? 1 : (k === 'ArrowLeft' || k === 'ArrowUp') ? -1 : 0;
+                    if (step === 0 && k !== 'Home' && k !== 'End') return;
+                    var idx = buttons.indexOf(document.activeElement);
+                    e.preventDefault();
+                    if (idx < 0) idx = buttons.findIndex(function (b) { return b.getAttribute('aria-checked') === 'true'; });
+                    if (idx < 0) idx = 0;
+                    var next = k === 'Home' ? 0 : k === 'End' ? buttons.length - 1 : (idx + step + buttons.length) % buttons.length;
+                    var target = buttons[next];
+                    if (!target) return;
+                    writeAppearance(key, target.getAttribute('data-value'), function () {
+                        renderAppearance(key, target.getAttribute('data-value'));
+                    }, row.customKey);
                 });
             });
+            var colorInput = rowEl.querySelector('input[type="color"]');
+            if (colorInput && row.customKey) {
+                var applyColor = function () { writeCustomColor(key, row.customKey, colorInput.value); };
+                colorInput.addEventListener('input', applyColor);
+                colorInput.addEventListener('change', applyColor);
+            }
         });
+        // A re-render replaces the buttons, so keyboard focus has to be put back on the option
+        // that was just chosen or the next Tab press starts from the top of the page again.
+        if (focusRow && focusValue) {
+            var again = host.querySelector('.hyt-appear-row[data-row="' + focusRow + '"] [data-value="' + focusValue + '"]');
+            if (again) (focusValue === 'custom' ? again.querySelector('input') || again : again).focus();
+        }
     }
 
     function mountAppearance() {
