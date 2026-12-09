@@ -2984,7 +2984,9 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 [data-theme="dark"] .explore-header-banner,
 [data-theme="dark"] .explore-header,
 [data-theme="dark"] .hyt-page-band {
-  background: var(--color-background) !important;
+  /* transparent, not a second dark fill: a filled band sits as a lighter
+     rectangle inside the page and reads as a stray panel */
+  background: transparent !important;
   background-image: none !important;
   border-bottom: 1px solid var(--color-border);
 }
