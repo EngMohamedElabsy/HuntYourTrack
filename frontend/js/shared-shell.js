@@ -31,9 +31,9 @@
 
     /* Where the site root is, from the page's own address. The bar is drawn at two depths -
        /index.html and /pages/*.html - and the mark it draws is one file at the root. A prefix
-       handed in by the caller is one more thing that can be wrong: the public page passed '' and
-       the deployed bar still asked for ../assets/favicon.svg, which 404s from the home page. The
-       document always knows its own directory, so the prefix is derived here. */
+       passed in by the caller is one more thing that can be wrong (the public page passed '' and
+       still rendered ../assets, which 404s from the home page); the document always knows its own
+       directory, so the prefix is derived here and the caller does not have to be trusted. */
     function assetBase() {
         try {
             return /\/pages\/[^/]*$/.test(window.location.pathname) ? '../' : '';
@@ -69,8 +69,11 @@
         const roadmapsHref = navPrefix + 'roadmap.html';
         const savedHref = publicMode ? (opts.accountHref || navPrefix + 'profile.html') : (role === 'student' ? '#saved' : 'courses.html');
         const navHref = (page) => navPrefix + page;
+        /* Signed out, the public bar's chip is a link to the sign-in page and must stay one.
+           Signed in it is the account menu's handle, like the workspace chip, so the marker
+           below is what tells bindAccountMenu which of the two it is at click time. */
         const accountChip = publicMode
-            ? `<a class="hyt-ws-avatar-chip" id="hyt-ws-profile-chip" href="${opts.accountHref || navPrefix + 'auth.html'}">
+            ? `<a class="hyt-ws-avatar-chip" id="hyt-ws-profile-chip" data-guest="${opts.guest ? '1' : '0'}" href="${opts.accountHref || navPrefix + 'auth.html'}">
                             <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">${opts.guest ? GUEST_GLYPH : escapeHtml(opts.accountInitial || '?')}</span>
                             <span id="hyt-ws-user-name">${escapeHtml(opts.accountName || 'Sign in')}</span>
                         </a>`
@@ -176,6 +179,11 @@
         chip.setAttribute('aria-expanded', 'false');
         chip.addEventListener('click', function (e) {
             e.stopPropagation();
+            /* A public bar's chip is an anchor. Signed out it is the way to the sign-in page and
+               keeps that job; signed in it opens this menu, which is what the workspace chip has
+               always done. One handler, decided by the marker rather than by the page. */
+            if (chip.getAttribute('data-guest') === '1') return;
+            e.preventDefault();
             if (menu.hidden) open(); else close(true);
         });
         document.addEventListener('click', function (e) {
@@ -1099,6 +1107,8 @@
         }
         /* the phone dock reads the workspace dock's items, so it mounts once they exist */
         if (window.HYT_MNAV && window.HYT_MNAV.mount) { try { window.HYT_MNAV.mount(); } catch (e) {} }
+        /* the marks are in the document now, so the one optical size can be measured onto them */
+        try { fitNavIcons(document); } catch (e) {}
     }
 
     /* The same bar, for the one page that is not a workspace: index.html renders it through this
@@ -1119,6 +1129,7 @@
             else box.textContent = o.initial || '?';
         }
         if (label) label.textContent = o.signedOut ? 'Sign in' : (o.name || 'Account');
+        chip.setAttribute('data-guest', o.signedOut ? '1' : '0');
         if (chip.tagName === 'A' && o.href) chip.setAttribute('href', o.href);
         /* The landing page had a bell in its own row. That row is the mobile bar now, so the bell
            lives beside the chip here for the same reason it did before: a signed-in reader should
@@ -1128,7 +1139,48 @@
         if (bell) bell.style.display = o.signedOut ? 'none' : 'inline-flex';
     }
 
-    window.HYT_TOPBAR = { render: renderTopbar, updateAccount: updateAccount };
+    /* render() draws the bar; mount() draws it and wires it. The public page called render() on
+     * its own, so it got a bar whose account chip and menu were never bound - the menu existed in
+     * the DOM and nothing opened it. Every surface that draws this bar uses mount(). */
+    function mountTopbar(host, role, roleLabel, opts) {
+        if (!host) return null;
+        host.innerHTML = renderTopbar(role, roleLabel, opts);
+        bindAccountMenu();
+        /* The marks were markup a moment ago, so the one optical size (js/topbar-account.js) is
+           applied here rather than at load. */
+        if (window.HYT_NAV_FIT) window.HYT_NAV_FIT.fit(host);
+        return host;
+    }
+
+    /* One optical size for every nav mark - the same routine js/topbar-account.js carries, in this
+     * file because the workspace pages (student, admin, employer, explore) load this script and not
+     * that one, and the content pages load that one and not this. Two copies is one more than this
+     * deserves; it is here so the workspace bar and the public bar cannot draw the marks at two
+     * sizes, and it goes when the two bars become one component. The longest side of the drawing
+     * renders at 19px, the stroke at 2.00px, and the drawing is centred in a 24px box. */
+    function fitNavIcon(svg) {
+        if (!svg || svg.getAttribute('data-hyt-fit') === '1') return;
+        var bb;
+        try { bb = svg.getBBox(); } catch (e) { return; }
+        var longest = Math.max(bb.width, bb.height);
+        if (!(longest > 1)) return;
+        var perUnit = 19 / longest, side = 24 / perUnit;
+        var cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
+        var r = function (n) { return Math.round(n * 1000) / 1000; };
+        svg.setAttribute('viewBox', [r(cx - side / 2), r(cy - side / 2), r(side), r(side)].join(' '));
+        svg.setAttribute('stroke-width', r(2 / perUnit));
+        svg.setAttribute('width', 24);
+        svg.setAttribute('height', 24);
+        svg.setAttribute('data-hyt-fit', '1');
+    }
+
+    function fitNavIcons(root) {
+        var marks = (root || document).querySelectorAll('.hyt-ws-nav-links a > svg, .landing-nav .nav-link > svg');
+        for (var i = 0; i < marks.length; i++) fitNavIcon(marks[i]);
+    }
+    if (!window.HYT_NAV_FIT) window.HYT_NAV_FIT = { fit: fitNavIcons, one: fitNavIcon };
+
+    window.HYT_TOPBAR = { render: renderTopbar, mount: mountTopbar, updateAccount: updateAccount };
 
     window.HYT_SHARED_SHELL = {
         mount: mountSharedShell,

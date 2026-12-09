@@ -193,8 +193,11 @@
 }
 
 .hyt-ws-nav-links a .hyt-ws-nav-ico {
-  width: 18px;
-  height: 18px;
+  /* 24px is the box the mark is drawn in, not the size of the drawing: js/topbar-account.js fits
+     every nav mark so its longest side renders at 19px with the stroke at 2.00px, and the box has
+     to be big enough to hold that plus its padding. */
+  width: 24px;
+  height: 24px;
   flex: 0 0 auto;
   opacity: 0.72;
   transition: opacity 0.15s ease;
@@ -421,12 +424,9 @@
   }
 }
 
-/* Inline at rest from 1200 up. Measured, not chosen: at 1024 the row with its words showing is
-   1117px inside a 1024px bar, so the account chip lands at x=1117 on a 1024 viewport - off the
-   screen - and the page scrolls sideways. At 1180 a signed-in reader's bar (bell, name, search at
-   its 220px floor) is 5px over. Both bars fit from 1200 with the search field still at 220px+ and
-   the chip fully on screen. Below this the row keeps the hover reveal it had before. */
-@media (min-width: 1200px) {
+/* Below the mobile breakpoint there is no hover to reveal a name with, so the names are simply
+   there: the row is a row of words with their marks, not six unlabelled glyphs. */
+@media (max-width: 767.98px) {
   .hyt-ws-topbar-inner .hyt-ws-nav-links a > span {
     max-width: 160px;
     margin-left: 0.4rem;
@@ -443,3 +443,48 @@
 @media (max-width: 767px) {
   #hyt-public-topbar { display: none; }
 }
+
+/* The bar is sticky, but the div it is mounted in is only as tall as the bar, so sticky had
+   nothing to stick to and the bar scrolled off with the page: measured at 1440 with the page
+   scrolled 600px, its top edge sat at -592. display: contents takes the host's box out of the
+   layout without touching the header inside it, so the header's containing block is the body and
+   it sticks at the 0.5rem above. Above 768 only, because below that the host is display: none
+   and this rule would undo it. */
+@media (min-width: 768px) {
+  #hyt-public-topbar { display: contents; }
+}
+
+/* ── Rail labels off means every name in the chrome, not only the dock's ───────────────
+   The same rule the workspace bar carries at the end of workspace-dock.css, in this file
+   because the public page loads this one and not that one: without it the switch turned the
+   names off in the workspace and left them on the page a click away. Both selectors, because
+   the mark is set on <html> and on <body>. */
+html.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a:hover > span,
+html.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible > span,
+html.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > span,
+body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a:hover > span,
+body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible > span,
+body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > span { max-width: 0; margin-left: 0; opacity: 0; }
+
+/* ── The public bar is one thin capsule, floating over the page ────────────────────────
+   Full-bleed with a bottom rule, the bar read as a strip of chrome; the same bar drawn as a
+   capsule inset from the page edges reads as a control sitting on the page, which is what the
+   rest of this design language does. Sticky is kept (top: 0.5rem, so it floats clear of the
+   viewport edge instead of touching it), and so is every child's stacking: the account menu and
+   the search dropdown are positioned inside the bar and the bar must not clip them, so there is
+   no overflow rule here. Same numbers as .landing-nav in screens.css, which draws this bar on
+   the eleven pages under pages/ - the two files must agree until they are one file. */
+.hyt-ws-topbar {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 1000;
+  width: auto;
+  max-width: min(1400px, calc(100% - 1.5rem));
+  margin: 0.5rem auto 0;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  box-shadow: 0 10px 30px -18px rgba(15, 23, 42, 0.35), 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+/* The capsule's own thickness: the row keeps its 46px mark and gives up the strip's padding. */
+.hyt-ws-topbar-inner { padding: 0.4rem 0.9rem; }

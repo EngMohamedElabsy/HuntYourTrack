@@ -3124,7 +3124,10 @@ body { overflow-x: clip; }
      what goes the day those pages draw the shared bar too; deleting it while they still use it
      leaves their labels inline at 15px beside the icon and the row overflows. */
   .landing-nav .nav-link { gap: 0; position: relative; padding: 0.3rem 0.4rem; }
-  .landing-nav .nav-link .nav-ico { width: 18px; height: 18px; }
+  /* The box the mark is drawn in, not the size of the drawing: js/topbar-account.js fits every
+     nav mark so its longest side renders at 19px with the stroke at 2.00px, the same spec the
+     shared bar uses, and the box holds that plus its padding. */
+  .landing-nav .nav-link .nav-ico { width: 24px; height: 24px; }
   .landing-nav .nav-txt {
     display: inline-block;
     max-width: 0;
@@ -3715,3 +3718,23 @@ body { overflow-x: clip; }
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+/* ── The public bar is one thin capsule, floating over the page ────────────────────────
+   The same treatment as .hyt-ws-topbar in topbar.css, which draws this bar on the home page:
+   inset from the page edges, one rounded pill, sticky at 0.5rem so it floats clear of the
+   viewport edge. The numbers are identical on purpose - a reader who clicks from the home page
+   into a course page must not see the bar change shape - and they stay in two files only until
+   these pages draw the shared bar instead of their own copy. No overflow rule: the account menu
+   and the search dropdown hang below the bar and must not be clipped by it. */
+.landing-nav {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 1000;
+  width: auto;
+  max-width: min(1400px, calc(100% - 1.5rem));
+  margin: 0.5rem auto 0;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  box-shadow: 0 10px 30px -18px rgba(15, 23, 42, 0.35), 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+.landing-nav .nav-container { padding: 0.4rem 0.9rem; }

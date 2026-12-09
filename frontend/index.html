@@ -139,7 +139,7 @@
         if (!host || !window.HYT_TOPBAR) return;
         var signedIn = false;
         try { signedIn = !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')); } catch (e) {}
-        host.innerHTML = window.HYT_TOPBAR.render('', 'Visitor', {
+        window.HYT_TOPBAR.mount(host, '', 'Visitor', {
           public: true,
           homeHref: 'index.html',
           navPrefix: 'pages/',

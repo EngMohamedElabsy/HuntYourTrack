@@ -211,6 +211,47 @@
         if (!e.key || e.key === 'hyt_dock_labels') applyRailLabels();
     });
 
+    /* One optical size for every nav mark, on both bars.
+     *
+     * The six marks are drawn in a 24-unit grid, but the artwork does not fill it: measured on the
+     * served page, Home is 18x19 units, Courses 16x20, Internships 20x15, Jobs 18x18, Roadmap 18x16
+     * and Providers 12x20. Rendered at one box size they came out between 13.5 and 15 pixels of ink
+     * with the stroke falling with the scale, which is why the row read as uneven. So each mark is
+     * measured and fitted instead of being trusted to fill its viewBox: the longest side of the
+     * drawing renders at 19px, the stroke at 2.00px, and the drawing is centred in a 24px box. Both
+     * bars run this - the shared bar's marks and the content pages' .nav-ico - so the two surfaces
+     * cannot drift apart again, and the rule lives in one place rather than in 12 files of markup.
+     */
+    var ICON_INK = 19, ICON_BOX = 24, ICON_STROKE = 2;
+
+    function fitNavIcon(svg) {
+        if (!svg || svg.getAttribute('data-hyt-fit') === '1') return;
+        var bb;
+        try { bb = svg.getBBox(); } catch (e) { return; }
+        var longest = Math.max(bb.width, bb.height);
+        if (!(longest > 1)) return;                 // hidden or not laid out yet
+        var perUnit = ICON_INK / longest;           // screen px per drawing unit
+        var side = ICON_BOX / perUnit;              // that many units fill the box
+        var cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
+        var r = function (n) { return Math.round(n * 1000) / 1000; };
+        svg.setAttribute('viewBox', [r(cx - side / 2), r(cy - side / 2), r(side), r(side)].join(' '));
+        svg.setAttribute('stroke-width', r(ICON_STROKE / perUnit));
+        svg.setAttribute('width', ICON_BOX);
+        svg.setAttribute('height', ICON_BOX);
+        svg.setAttribute('data-hyt-fit', '1');
+    }
+
+    function fitNavIcons(root) {
+        var marks = (root || document).querySelectorAll('.hyt-ws-nav-links a > svg, .landing-nav .nav-link > svg');
+        for (var i = 0; i < marks.length; i++) fitNavIcon(marks[i]);
+    }
+    /* shared-shell.js calls this after it draws the bar, because the bar's marks are markup that
+       did not exist when this file first ran. */
+    window.HYT_NAV_FIT = { fit: fitNavIcons, one: fitNavIcon };
+    fitNavIcons();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { fitNavIcons(); });
+    window.addEventListener('load', function () { fitNavIcons(); });
+
     window.HYT_TOPBAR_ACCOUNT = { mount: mount, signOut: signOut, currentUser: currentUser };
 
     var auto = document.querySelector('[data-hyt-account-auto]');
