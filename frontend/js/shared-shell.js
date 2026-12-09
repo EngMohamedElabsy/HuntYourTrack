@@ -94,6 +94,13 @@
                              beside the account because the user pinned it from the menu, or because the
                              bell showed itself when something unread arrived. -->
                         <div class="hyt-bar-pins" id="hyt-bar-pins"></div>
+                        ${publicMode ? `<div class="hyt-notif-wrap" id="hyt-public-bell" style="position:relative;display:none;">
+                            <button type="button" class="nav-util-btn nav-icon-only-btn hyt-notif-bell-btn" aria-label="Notifications" title="Notifications" onclick="window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.toggleDropdown(this)">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                                <span class="hyt-notif-badge" style="display:none;">0</span>
+                            </button>
+                            <div class="hyt-notif-dropdown" hidden></div>
+                        </div>` : ''}
                         ${accountChip}
                         <!-- Every destination lives in this menu. Each row carries a pin control that
                              shows it beside the account, and right-click on the row is the same action. -->
@@ -1094,6 +1101,12 @@
         if (box) box.textContent = o.initial || '?';
         if (label) label.textContent = o.signedOut ? 'Sign in' : (o.name || 'Account');
         if (chip.tagName === 'A' && o.href) chip.setAttribute('href', o.href);
+        /* The landing page had a bell in its own row. That row is the mobile bar now, so the bell
+           lives beside the chip here for the same reason it did before: a signed-in reader should
+           not lose their notifications by landing on the public page. Signed out there is nothing
+           to notify, and the bar stays two controls wide. */
+        var bell = document.getElementById('hyt-public-bell');
+        if (bell) bell.style.display = o.signedOut ? 'none' : 'inline-flex';
     }
 
     window.HYT_TOPBAR = { render: renderTopbar, updateAccount: updateAccount };
