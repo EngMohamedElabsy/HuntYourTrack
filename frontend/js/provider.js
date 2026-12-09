@@ -196,20 +196,35 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
                 + ', not on ' + esc(p.name) + '&#39;s own site.')
             + '</div>';
         }
-        grid.innerHTML = note + courses.slice(0, 12).map(function (c) { return window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true }); }).join('');
-        window.HYT_CARDS.startLiveTimers();
-        if (courses.length > 12) {
-          grid.insertAdjacentHTML('afterend', '<div class="hyt-prov-more-wrap"><button type="button" class="btn btn-outline" id="hyt-prov-courses-more">Show more (' + (Math.max(0, courses.length - 12)) + ' left)</button></div>');
-          var shown = 12;
-          document.getElementById('hyt-prov-courses-more').addEventListener('click', function () {
-            var next = courses.slice(shown, shown + 12);
-            grid.insertAdjacentHTML('beforeend', next.map(function (c) { return window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true }); }).join(''));
-            window.HYT_CARDS.startLiveTimers();
-            shown += next.length;
-            this.textContent = 'Show more (' + Math.max(0, courses.length - shown) + ' left)';
-            if (shown >= courses.length) this.remove();
-          });
+        // The count above the grid is the provider's own course count, so the list under it has to
+        // account for every one of those courses. Twelve cards with a "Show more" button did not:
+        // the page said 203 courses and showed 12. Pages of 18, numbered, with the range printed,
+        // the way the internships and courses pages already do it.
+        var COURSE_PAGE_SIZE = 18;
+        var pagEl = document.getElementById('hyt-provider-courses-pag');
+        var pageCount = Math.max(1, Math.ceil(courses.length / COURSE_PAGE_SIZE));
+        function coursePageFromUrl() {
+          var n = parseInt(new URLSearchParams(window.location.search).get('page'), 10);
+          if (!isFinite(n) || n < 1) return 1;
+          return Math.min(n, pageCount);
         }
+        function showCoursePage(n) {
+          var page = Math.min(Math.max(1, n || 1), pageCount);
+          var start = (page - 1) * COURSE_PAGE_SIZE;
+          grid.innerHTML = note + courses.slice(start, start + COURSE_PAGE_SIZE).map(function (c) { return window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true }); }).join('');
+          window.HYT_CARDS.startLiveTimers();
+          if (pagEl) window.HYT_CARDS.renderNumberedPagination(pagEl, courses.length, page, COURSE_PAGE_SIZE, 'hytProviderCoursesPage');
+        }
+        // the page number lives in the address, so a reload or a shared link lands on the same page
+        window.hytProviderCoursesPage = function (n) {
+          var params = new URLSearchParams(window.location.search);
+          if (n <= 1) params.delete('page'); else params.set('page', String(n));
+          var qs = params.toString();
+          window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
+          showCoursePage(n);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        showCoursePage(coursePageFromUrl());
       });
       renderProviderOpportunities(p, ids);
     }).catch(function () {
