@@ -59,7 +59,7 @@
         const navHref = (page) => navPrefix + page;
         const accountChip = publicMode
             ? `<a class="hyt-ws-avatar-chip" id="hyt-ws-profile-chip" href="${opts.accountHref || navPrefix + 'auth.html'}">
-                            <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">${escapeHtml(opts.accountInitial || '?')}</span>
+                            <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">${opts.guest ? GUEST_GLYPH : escapeHtml(opts.accountInitial || '?')}</span>
                             <span id="hyt-ws-user-name">${escapeHtml(opts.accountName || 'Sign in')}</span>
                         </a>`
             : `<button type="button" class="hyt-ws-avatar-chip" id="hyt-ws-profile-chip" title="Account Settings" onclick="window.HYT_WORKSPACE && window.HYT_WORKSPACE.select('settings')">
@@ -1092,13 +1092,20 @@
     /* The same bar, for the one page that is not a workspace: index.html renders it through this
        and keeps its own mobile bar and drawer below 768. updateAccount lets the public page's
        session code put the reader's name and portal link into the same chip the workspaces use. */
+    /* Nobody is signed in yet, so there is no initial to show. A question mark in the circle reads
+       as a broken image; a person reads as "you, when you sign in". */
+    var GUEST_GLYPH = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+
     function updateAccount(o) {
         o = o || {};
         var chip = document.getElementById('hyt-ws-profile-chip');
         if (!chip) return;
         var box = document.getElementById('hyt-ws-avatar-box');
         var label = document.getElementById('hyt-ws-user-name');
-        if (box) box.textContent = o.initial || '?';
+        if (box) {
+            if (o.signedOut) box.innerHTML = GUEST_GLYPH;
+            else box.textContent = o.initial || '?';
+        }
         if (label) label.textContent = o.signedOut ? 'Sign in' : (o.name || 'Account');
         if (chip.tagName === 'A' && o.href) chip.setAttribute('href', o.href);
         /* The landing page had a bell in its own row. That row is the mobile bar now, so the bell
