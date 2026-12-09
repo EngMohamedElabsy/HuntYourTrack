@@ -85,10 +85,15 @@
             '<path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#hytBootR)"/>' +
             '<path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#hytBootR)"/>' +
             '</g>' +
-            /* where the arrow belongs while it is away, so the H still reads as the mark */
-            '<path class="hyt-boot-trace" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z"/>' +
             '</g>' +
             '</svg>' +
+            /* where the arrow belongs while it is away, so the H still reads as the mark: the
+               same path in the same box as the flying arrow, so the two coincide exactly */
+            '<span class="hyt-boot-trace" aria-hidden="true">' +
+            '<svg viewBox="5.5 20.6 53.7 23.5" aria-hidden="true" focusable="false">' +
+            '<path d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z"/>' +
+            '</svg>' +
+            '</span>' +
             /* the H's own arrow, in its own box at its resting place in the glyph */
             '<span class="hyt-boot-arrow" aria-hidden="true">' +
             '<svg viewBox="5.5 20.6 53.7 23.5" aria-hidden="true" focusable="false">' +
