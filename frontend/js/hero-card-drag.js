@@ -6,7 +6,7 @@
   'use strict';
   var card = document.getElementById('hyt-hero-holds');
   if (!card) return;
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce = window.HYT_MOTION ? window.HYT_MOTION.reduced() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var dx = 0, dy = 0, dragging = false, sx = 0, sy = 0, ox = 0, oy = 0, px = 0, py = 0;
 
   function apply() { card.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotateX(' + (py * -1.4) + 'deg) rotateY(' + (px * 1.6) + 'deg)'; }
