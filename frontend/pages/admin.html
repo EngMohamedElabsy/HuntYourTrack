@@ -2172,10 +2172,14 @@
             const countsP = fetch('../data/counts.json').then(r => r.ok ? r.json() : null).catch(() => null);
             Promise.all([loadAdminData(), countsP]).then(([d, counts]) => {
                 const byType = d.providers.reduce((acc, p) => { acc[p.type || 'unknown'] = (acc[p.type || 'unknown'] || 0) + 1; return acc; }, {});
+                /* This counted the distinct country values and then removed four that are regions or
+                   disputed areas, printing 196 where the provider directory's own country filter
+                   offers 200. An admin tool that silently reclassifies where a provider is, is the
+                   same defect as one that drops rows: the tile now counts what the data says, and the
+                   label says it is counting countries and regions. If one of those values is wrong it
+                   belongs in the data with a reason, not in a Set inside this page. */
                 const countries = new Set(d.providers.map((p) => p.country).filter(Boolean));
-                // four values in the data are regions or disputed areas, not countries
-                const NOT_A_COUNTRY = new Set(['Europe', 'Somaliland', 'Democratic Autonomous Administration of North and East Syria', "Donetsk People's Republic"]);
-                const realCountries = [...countries].filter((c) => !NOT_A_COUNTRY.has(c)).length;
+                const countryCount = countries.size;
                 const withCountry = d.providers.filter((p) => p.country).length;
                 const withCourses = Object.keys(d.providerCourses).length;
                 const mapped = Object.values(d.providerCourses).reduce((n, ids) => n + (ids ? ids.length : 0), 0);
@@ -2222,7 +2226,7 @@
                     ${tile('Providers with courses', (counts ? counts.providersWithCourses : withCourses).toLocaleString(), mapped.toLocaleString() + ' course links mapped', 'links', 'is-indigo')}
                     ${tile('Course track tags', String(tracks), 'distinct labels in use across the catalogue', 'tags', 'is-slate')}
                     ${tile('Internships & opportunities', d.opportunities.length.toLocaleString(), 'live in the opportunities catalogue', 'internships', 'is-amber')}
-                    ${tile('Countries with a pin', realCountries.toLocaleString(), 'countries represented across provider records', 'countries', 'is-blue')}
+                    ${tile('Countries and regions', countryCount.toLocaleString(), 'countries and regions represented across provider records', 'countries', 'is-blue')}
                     ${tile('Provider marks on file', (counts ? counts.logos : logos).toLocaleString(), 'distinct provider marks on file', 'marks', 'is-teal')}
                 </div>
                 <p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Figures refresh from the current catalogue.</p>`;
