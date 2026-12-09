@@ -281,6 +281,24 @@
         renderBarPins({ animate: 'bell' });
     }
 
+    // The current page keeps its name in the bar. The six marks are icon-only at rest and reveal
+    // their name on hover or keyboard focus, so the active one is the only label that is always
+    // there - the one thing that tells a person walking someone through a demo where they are.
+    // aria-current carries the same fact for a screen reader; the label span keeps the link's
+    // accessible name whether or not it is painted.
+    function markActiveNav() {
+        var nav = document.querySelector('.hyt-ws-nav-links');
+        if (!nav) return;
+        var here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+        nav.querySelectorAll('a').forEach(function (link) {
+            var href = (link.getAttribute('href') || '').split('/').pop().split('#')[0].toLowerCase();
+            var active = href === here;
+            link.classList.toggle('is-active', active);
+            if (active) link.setAttribute('aria-current', 'page');
+            else link.removeAttribute('aria-current');
+        });
+    }
+
     function initBarPins() {
         var menu = document.getElementById('hyt-account-menu');
         if (menu) {
@@ -374,6 +392,7 @@
         }
 
         applyDockLabelPref();
+        markActiveNav();
         initBarPins();
         if (typeof window.HYT_WORKSPACE_INIT === 'function') {
             window.HYT_WORKSPACE_INIT(config);
