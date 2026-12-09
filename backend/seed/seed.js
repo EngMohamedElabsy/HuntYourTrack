@@ -19,6 +19,7 @@ const { seedProviderConnectors, projectConnectorHealth } = require('./connectors
 const { uniqueUsername } = require('../lib/accounts');
 const { seedConnectorSources } = require('./connector-sources');
 const inputs = require('../lib/data-inputs');
+const { canonicalProviderName } = require('../lib/provider-names');
 
 /** ISO string -> the UTC wall clock a DATETIME(3) column stores, milliseconds kept */
 const dbStamp = (value) => (value ? new Date(value).toISOString().slice(0, 23).replace('T', ' ') : null);
@@ -259,10 +260,10 @@ async function seedCourses(providers) {
    * the single input.
    */
   const slugForName = (name) => {
-    const raw = String(name || '');
-    const byName = byNameLower.get(raw.toLowerCase());
+    const canonical = canonicalProviderName(name);
+    const byName = byNameLower.get(canonical.toLowerCase());
     if (byName) return byName;
-    const slugified = slugify(raw);
+    const slugified = slugify(canonical);
     return providerSlugs.has(slugified) ? slugified : null;
   };
   const listingBySlug = new Map();
@@ -601,8 +602,9 @@ async function seedMongo(courseIdMap, payloadMeta) {
       externalId = `${externalId}--${n}`;
     }
     seenDoc.add(externalId);
-    const provider = providersBySlug.get(`name:${String(c.provider || '').toLowerCase()}`)
-      || providersBySlug.get(slugify(c.provider || ''))
+    const canonicalProvider = canonicalProviderName(c.provider);
+    const provider = providersBySlug.get(`name:${canonicalProvider.toLowerCase()}`)
+      || providersBySlug.get(slugify(canonicalProvider))
       || null;
     const doc = {
       externalId,
