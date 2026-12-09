@@ -200,7 +200,7 @@
 
         <section aria-live="polite">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
-                <span id="courses-results-count" style="font-size: 0.9rem; font-weight: 600; color: var(--color-muted-foreground);">Loading courses...</span>
+                <span id="courses-results-count" style="font-size: 0.9rem; font-weight: 600; color: var(--color-muted-foreground);">Loading the catalogue...</span>
                 <div class="hyt-view-toggle" role="group" aria-label="Layout View Switcher">
                     <button type="button" class="hyt-view-btn active" data-view="grid" onclick="setCoursesViewMode('grid')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span class="hyt-sr">Grid</span></button>
                     <button type="button" class="hyt-view-btn" data-view="list" onclick="setCoursesViewMode('list')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.6" cy="6" r="1.35"/><circle cx="4.6" cy="12" r="1.35"/><circle cx="4.6" cy="18" r="1.35"/></svg><span class="hyt-sr">List</span></button>
@@ -304,11 +304,46 @@
             renderCoursesPage();
         }
 
+        // The catalogue is 11.7 MB, and on a slow phone it can take ten seconds to arrive. An empty
+        // grid for that long reads as a broken page, and printing the five-row seed instead would
+        // claim it was the catalogue. So the grid holds the same shimmer cards the home page uses,
+        // marked as placeholders, and the count line says what is actually happening.
+        function showCoursesSkeleton() {
+            const grid = document.getElementById('courses-results-grid');
+            if (!grid) return;
+            grid.setAttribute('aria-busy', 'true');
+            grid.innerHTML = Array(8).fill(0).map(() => `
+                <div class="course-card skeleton-card" aria-hidden="true">
+                    <div class="skeleton-shimmer skeleton-media"></div>
+                    <div class="skeleton-content">
+                        <div class="skeleton-shimmer skeleton-line" style="width: 75%; height: 20px;"></div>
+                        <div class="skeleton-shimmer skeleton-line" style="width: 90%;"></div>
+                        <div class="skeleton-shimmer skeleton-line" style="width: 50%;"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // The store keeps VERIFIED_CORE_SEED when it cannot read the catalogue. Five rows that are
+        // not the catalogue must never be drawn as one, so the page says so and offers the only
+        // thing that can help: another load.
+        function showCatalogueUnavailable() {
+            const grid = document.getElementById('courses-results-grid');
+            const countEl = document.getElementById('courses-results-count');
+            const noteEl = document.getElementById('courses-count-note');
+            if (countEl) countEl.textContent = 'The catalogue did not load';
+            if (noteEl) noteEl.textContent = 'The course file did not arrive, so there is nothing honest to list here yet.';
+            if (!grid) return;
+            grid.removeAttribute('aria-busy');
+            grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px;">The catalogue did not load. <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="location.reload()">Try again</button></div>`;
+        }
+
         function renderCoursesPage() {
             const grid = document.getElementById('courses-results-grid');
             const countEl = document.getElementById('courses-results-count');
             const pagEl = document.getElementById('courses-pagination');
             if (!grid || !window.HYT_CARDS) return;
+            grid.removeAttribute('aria-busy');
 
             const total = filteredCourses.length;
             const totalPages = Math.max(1, Math.ceil(total / COURSES_PAGE_SIZE));
@@ -378,7 +413,12 @@
                         onInput: () => applyCoursesFilters(1)
                     });
                 }
+                showCoursesSkeleton();
                 await window.HYT_CATALOG.syncCatalog();
+                if (typeof window.HYT_CATALOG.catalogueLoaded === 'function' && !window.HYT_CATALOG.catalogueLoaded()) {
+                    showCatalogueUnavailable();
+                    return;
+                }
                 const provSel = document.getElementById('filter-provider');
                 if (provSel) {
                     const counts = {};
