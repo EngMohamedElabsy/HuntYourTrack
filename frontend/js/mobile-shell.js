@@ -171,22 +171,23 @@
     var bar = document.createElement('nav');
     bar.id = 'hyt-mnav-bar';
     bar.setAttribute('aria-label', 'Workspace dock');
-    bar.innerHTML =
+    var allBtn = '<button type="button" class="mnav-tab mnav-all" id="hyt-mnav-all" aria-expanded="false">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>' +
+      '<span>All</span></button>';
+    /* All is pinned at the left end and the divider sits immediately after it, so the paging
+       track holds section tiles only: nothing to the left of the divider ever moves */
+    bar.innerHTML = allBtn +
+      '<span class="mnav-div" aria-hidden="true"></span>' +
       '<div class="mnav-track">' +
       '<div class="mnav-pages">' +
       pages.map(function (pg, idx) {
         return '<div class="mnav-page' + (idx === 0 ? ' is-first' : '') + '" data-page="' + idx + '">' +
           '<div class="mnav-page-row">' +
           pg.items.filter(Boolean).map(function (it) { return tabHtml(it, act, conf); }).join('') +
-          (idx === 0 || pg.items.length < 4 ? '<span class="mnav-div" aria-hidden="true"></span><button type="button" class="mnav-tab" id="hyt-mnav-all' + (idx ? '-' + idx : '') + '" aria-expanded="false">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>' +
-            '<span>All</span></button>' : '') +
           '</div></div>';
       }).join('') +
       '</div>' +
-
-      '</div>' +
-      '';
+      '</div>';
     document.body.appendChild(bar);
     bar.querySelectorAll('.mnav-tab[data-section]').forEach(function (t) {
       t.addEventListener('click', function () {
@@ -196,9 +197,8 @@
         close();
       });
     });
-    bar.querySelectorAll('[id^="hyt-mnav-all"]').forEach(function (a) {
-      a.addEventListener('click', function () { toggle(); });
-    });
+    var allEl = bar.querySelector('#hyt-mnav-all');
+    if (allEl) allEl.addEventListener('click', function () { if (Date.now() - lastDragEnd < 350) return; toggle(); });
     wirePaging(bar);
     wirePress(bar);
     return bar;
@@ -214,7 +214,8 @@
   /* geometry: fixed tile width and a constant gap, so the pill is only as wide as its
      content. If a page ever needs more than 344px of row, the tiles narrow to fit rather
      than the pill growing or the row overflowing. */
-  var TILE = 65, TGAP = 4, PADX = 18, MAXROW = 344; /* 11px of track padding + the 1px border */
+  var TILE = 65, TGAP = 4, PADX = 18, ALLW = 65, DIVW = 13; /* All and the divider are outside the paging track */
+  var MAXROW = 344 - ALLW - DIVW;
   function geomFor(n) {
     n = Math.max(1, n);
     var t = TILE;
@@ -230,15 +231,21 @@
     var pg = bar.querySelector('.mnav-page[data-page="' + i + '"]');
     return pg ? pg.querySelectorAll('.mnav-div').length : 0;
   }
-  function pageWidth(bar, i) { return geomFor(pageTiles(bar, i)).row + pageDividers(bar, i) * 5 + PADX * 2; }
+  function trackWidth(bar, i) { return geomFor(pageTiles(bar, i)).row; }
+  function pageWidth(bar, i) { return PADX * 2 + ALLW + DIVW + trackWidth(bar, i); }
   function widestPage(bar) {
     var w = 0;
     for (var i = 0; i < pageState.count; i++) w = Math.max(w, pageWidth(bar, i));
     return w;
   }
-  function setWidth(bar, w) {
+  function setTrack(bar, i) {
+    var tr = bar.querySelector('.mnav-track');
+    if (tr) tr.style.width = trackWidth(bar, i) + 'px';
+  }
+  function setWidth(bar, w, pageIdx) {
     bar.style.width = w + 'px';
-    pageState.width = w;
+    pageState.width = trackWidth(bar, pageIdx || 0);
+    setTrack(bar, pageIdx || 0);
   }
 
   function applyPage(bar, dx, animate) {
@@ -256,7 +263,7 @@
     pageState.index = Math.max(0, Math.min(pageState.count - 1, next));
     pageState.settling = true;
     window.setTimeout(function () { pageState.settling = false; }, 340);
-    setWidth(bar, pageWidth(bar, pageState.index));
+    setWidth(bar, pageWidth(bar, pageState.index), pageState.index);
     applyPage(bar, 0, animate !== false);
   }
 
@@ -301,7 +308,7 @@
     });
     /* one width for the role, the widest page, so the pill never resizes between pages and
        the first tile never moves under the hand */
-    setWidth(bar, pageWidth(bar, pageState.index));
+    setWidth(bar, pageWidth(bar, pageState.index), pageState.index);
     applyPage(bar, 0, false);
 
     function begin(x, y) {
@@ -309,7 +316,7 @@
       pageState.startX = x; pageState.startY = y; pageState.dx = 0;
       /* hold the widest page's width for the length of the drag, so the page sliding in is
          never clipped by a pill that is narrower than it */
-      setWidth(bar, pageWidth(bar, pageState.index));
+      setWidth(bar, pageWidth(bar, pageState.index), pageState.index);
     }
     function move(x, y, ev) {
       if (!pageState.dragging) return false;
@@ -331,7 +338,7 @@
       pageState.dragging = false;
       var dx = pageState.dx; pageState.dx = 0;
       lastDragEnd = Date.now();
-      if (pageState.locked !== 'x') { setWidth(bar, pageWidth(bar, pageState.index)); applyPage(bar, 0, true); return; }
+      if (pageState.locked !== 'x') { setWidth(bar, pageWidth(bar, pageState.index), pageState.index); applyPage(bar, 0, true); return; }
       var threshold = Math.min(70, pageState.width * 0.22);
       var next = pageState.index;
       if (dx <= -threshold) next = pageState.index + 1;
