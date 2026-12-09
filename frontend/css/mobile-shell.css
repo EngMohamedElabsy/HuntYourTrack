@@ -1,0 +1,264 @@
+/* HuntYourTrack · one mobile shell, three shapes (prototype)
+   Replaces the icon-only floating dock below 960px. Colours come from the workspace
+   tokens, so both themes are the same rules. */
+
+:root {
+  --mnav-h: 69px;
+  --mnav-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --mnav-dur: 320ms;
+  --mnav-safe: env(safe-area-inset-bottom, 0px);
+}
+
+/* the legacy phone dock and its arrow: the new shell is the only navigation */
+html.hyt-mnav-on .hyt-side-dock,
+html.hyt-mnav-on #hyt-dock-mobile-toggle,
+html.hyt-mnav-on #hyt-rail-panel,
+html.hyt-mnav-on .hyt-rail-mode { display: none !important; }
+
+/* content never runs under the bar: the space is reserved, not overlaid */
+html.hyt-mnav-on .hyt-workspace-main {
+  padding-bottom: calc(var(--mnav-h) + var(--mnav-safe) + 40px) !important;
+}
+
+html.hyt-mnav-on #hyt-mnav-scrim {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(2, 6, 23, 0.42);
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--mnav-dur) var(--mnav-ease);
+  backdrop-filter: blur(2px);
+}
+html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
+
+/* ---------- the sheet: the dashboard itself, shared by all three shapes ---------- */
+#hyt-mnav-sheet {
+  position: fixed; z-index: 320;
+  background: var(--color-card);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 -18px 48px rgba(2, 6, 23, 0.28);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  display: flex; flex-direction: column;
+  transition: transform var(--mnav-dur) var(--mnav-ease), opacity var(--mnav-dur) var(--mnav-ease);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+[data-theme="dark"] #hyt-mnav-sheet { box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.6); }
+
+#hyt-mnav-sheet .mnav-grab {
+  width: 38px; height: 4px; border-radius: 999px; margin: 8px auto 2px;
+  background: var(--color-border);
+}
+#hyt-mnav-sheet .mnav-head {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.55rem 1rem 0.65rem;
+  border-bottom: 1px solid var(--color-border);
+}
+#hyt-mnav-sheet .mnav-head h2 {
+  margin: 0; font-size: 0.98rem; font-weight: 700; letter-spacing: -0.01em;
+}
+#hyt-mnav-sheet .mnav-head .mnav-role {
+  font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em;
+  color: var(--color-muted-foreground);
+  padding: 0.15rem 0.45rem; border: 1px solid var(--color-border); border-radius: 999px;
+}
+#hyt-mnav-sheet .mnav-pin {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 0.35rem;
+  font: inherit; font-size: 0.74rem; font-weight: 650;
+  padding: 0.34rem 0.6rem; border-radius: 999px; cursor: pointer;
+  color: var(--color-muted-foreground);
+  background: transparent; border: 1px solid var(--color-border);
+}
+#hyt-mnav-sheet .mnav-pin[aria-pressed="true"] {
+  color: #fff; background: var(--color-primary); border-color: var(--color-primary);
+}
+#hyt-mnav-sheet .mnav-body {
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 0.35rem 0.6rem calc(0.9rem + var(--mnav-safe));
+}
+#hyt-mnav-sheet .mnav-group + .mnav-group { margin-top: 0.35rem; }
+#hyt-mnav-sheet .mnav-group h3 {
+  margin: 0.7rem 0.55rem 0.3rem;
+  font-size: 0.66rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+#hyt-mnav-sheet .mnav-row {
+  display: flex; align-items: center; gap: 0.7rem;
+  padding: 0.62rem 0.6rem; border-radius: 12px;
+  color: inherit; text-decoration: none; font-size: 0.92rem; font-weight: 600;
+  border: 1px solid transparent;
+}
+#hyt-mnav-sheet .mnav-row svg { width: 19px; height: 19px; flex: 0 0 19px; opacity: 0.9; }
+#hyt-mnav-sheet .mnav-row .mnav-count {
+  margin-left: auto; font-size: 0.72rem; font-weight: 700; padding: 0.1rem 0.42rem;
+  border-radius: 999px; background: rgba(14, 165, 233, 0.14); color: var(--color-primary);
+}
+#hyt-mnav-sheet .mnav-row .mnav-chev { margin-left: auto; opacity: 0.35; display: flex; }
+#hyt-mnav-sheet .mnav-row .mnav-chev svg { width: 15px; height: 15px; }
+#hyt-mnav-sheet .mnav-row.active {
+  background: rgba(14, 165, 233, 0.13);
+  border-color: rgba(14, 165, 233, 0.34);
+  color: var(--color-primary);
+}
+[data-theme="dark"] #hyt-mnav-sheet .mnav-row.active { background: rgba(56, 189, 248, 0.16); }
+#hyt-mnav-sheet .mnav-foot {
+  border-top: 1px solid var(--color-border);
+  padding: 0.6rem 0.85rem calc(0.7rem + var(--mnav-safe));
+  display: flex; align-items: center; gap: 0.5rem;
+}
+#hyt-mnav-sheet .mnav-foot button {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  font: inherit; font-size: 0.8rem; font-weight: 650;
+  padding: 0.55rem 0.5rem; border-radius: 10px; cursor: pointer;
+  background: var(--color-muted); color: var(--color-foreground); border: 1px solid var(--color-border);
+}
+
+/* an open sheet is the only navigation on screen: the bar under it steps out, so two
+   systems are never painted at once through the sheet's translucency */
+#hyt-mnav-bar {
+  position: fixed; z-index: 310;
+  /* a dock hugs its content: the surface is only as wide as the tiles plus a fixed inset,
+     centred on the screen, never stretched edge to edge */
+  /* centred because the user chose symmetry over a still thumb target: the first tile
+     travels 34.5px between a four-tile and a three-tile page as a result. Do not "fix" this
+     back to a left anchor, that choice is his. */
+  left: 50%; transform: translateX(-50%);
+  width: auto; max-width: calc(100vw - 24px);
+  bottom: calc(12px + var(--mnav-safe));
+  height: var(--mnav-h);
+  /* the end inset lives on the pill, not the track: overflow clips at the padding box, so a
+     neighbouring page kept its sliver visible inside the track's padding */
+  padding: 0 17px;
+  transition: width 260ms var(--mnav-ease);
+  display: flex; flex-direction: column;
+  border-radius: 34.5px;
+  border: 1px solid var(--color-border);
+  /* a dock content passes under has to be a surface, not a wash: the page behind it must not
+     be readable through it, in either theme */
+  background: #fdfefe;
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.20), 0 3px 10px rgba(15, 23, 42, 0.12),
+              inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* the gesture: vertical drags belong to the page, horizontal ones to the dock */
+  touch-action: pan-y;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+[data-theme="dark"] #hyt-mnav-bar {
+  background: #121a2b;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.68), 0 3px 12px rgba(0, 0, 0, 0.5),
+              inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+#hyt-mnav-bar .mnav-track { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; padding: 0; }
+#hyt-mnav-bar .mnav-pages { display: flex; height: 100%; will-change: transform; }
+#hyt-mnav-bar .mnav-page {
+  flex: 0 0 100%; width: 100%; height: 100%;
+  display: flex; flex-direction: column; align-items: stretch; justify-content: center;
+  padding: 0; overflow: hidden;
+}
+#hyt-mnav-bar .mnav-page-row {
+  display: flex; align-items: stretch; justify-content: center;
+  flex: 1 1 auto; min-height: 0; width: 100%; gap: 4px; overflow: hidden;
+}
+/* All is the door to the catalogue, not one more section: a hairline separates it from the
+   section tiles. Decoration only, never a target. */
+#hyt-mnav-bar .mnav-div {
+  flex: 0 0 1px; width: 1px; height: 20px; align-self: center;
+  background: var(--color-border); margin: 0 2px; pointer-events: none;
+}
+#hyt-mnav-bar .mnav-tab {
+  flex: 0 0 var(--mnav-tile, 65px); width: var(--mnav-tile, 65px); min-width: 0; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: none; border: 0; cursor: pointer; font: inherit;
+  color: var(--color-muted-foreground); padding: 0 3px 2px;
+  position: relative; z-index: 0;
+}
+#hyt-mnav-bar .mnav-tab svg { width: 20px; height: 20px; flex: 0 0 20px; }
+/* press magnify: the tile lifts under the finger the way a dock icon does on launch */
+#hyt-mnav-bar .mnav-tab { transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1); }
+#hyt-mnav-bar .mnav-tab.is-press { transform: scale(1.16); z-index: 3; }
+#hyt-mnav-bar .mnav-tab span {
+  display: block; width: 100%; text-align: center;
+  font-size: 10px; font-weight: 650; letter-spacing: 0; line-height: 12px;
+  padding: 0; margin: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* the active tile is marked by colour alone. var(--color-primary) resolves to #0284C7 on these
+   pages in both themes (the legacy token wins the cascade), which is 3.4:1 on the dark glass,
+   so the site's own per-theme primary values are pinned here instead. */
+#hyt-mnav-bar .mnav-tab.active { color: #0369A1; }
+[data-theme="dark"] #hyt-mnav-bar .mnav-tab.active { color: #0EA5E9; }
+[data-theme="dark"] #hyt-mnav-bar .mnav-tab.is-open { color: var(--color-primary); }
+
+html[data-mnav-shape="bottom"] #hyt-mnav-sheet {
+  left: 0; right: 0; bottom: 0;
+  max-height: 78vh; border-radius: 20px 20px 0 0;
+  transform: translateY(102%);
+}
+html[data-mnav-shape="bottom"] #hyt-mnav-sheet.on { transform: translateY(0); }
+html[data-mnav-shape="bottom"] #hyt-mnav-sheet .mnav-foot { display: none; }
+html[data-mnav-shape="bottom"].hyt-mnav-on .hyt-workspace-main {
+  padding-bottom: calc(var(--mnav-h) + var(--mnav-safe) + 40px) !important;
+}
+
+/* ---------- shape A: the dashboard on the side ---------- */
+html[data-mnav-shape="side"] #hyt-mnav-sheet {
+  top: 0; bottom: 0; left: 0; width: min(324px, 86vw);
+  border-radius: 0 18px 18px 0; border-left: 0;
+  transform: translateX(-104%);
+}
+html[data-mnav-shape="side"] #hyt-mnav-sheet.on { transform: translateX(0); }
+html[data-mnav-shape="side"] #hyt-mnav-sheet .mnav-grab { display: none; }
+html[data-mnav-shape="side"] #hyt-mnav-sheet .mnav-head { padding-top: calc(0.8rem + env(safe-area-inset-top, 0px)); }
+html[data-mnav-shape="side"].hyt-mnav-on .hyt-workspace-main {
+  padding-bottom: calc(28px + var(--mnav-safe)) !important;
+}
+#hyt-mnav-menu-btn {
+  position: fixed; z-index: 305; left: 12px; bottom: calc(14px + var(--mnav-safe));
+  width: 46px; height: 46px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--color-card); color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
+  backdrop-filter: blur(14px);
+  cursor: pointer;
+}
+[data-theme="dark"] #hyt-mnav-menu-btn { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5); }
+#hyt-mnav-menu-btn svg { width: 20px; height: 20px; }
+
+/* ---------- shape C: the arrow you tap ---------- */
+html[data-mnav-shape="arrow"] #hyt-mnav-sheet {
+  left: 0; right: 0; bottom: 0;
+  border-radius: 20px 20px 0 0; max-height: 68vh;
+  padding-bottom: var(--mnav-safe);
+  transform: translateY(102%); opacity: 1;
+}
+html[data-mnav-shape="arrow"] #hyt-mnav-sheet.on { transform: translateY(0); opacity: 1; }
+html[data-mnav-shape="arrow"].hyt-mnav-on .hyt-workspace-main {
+  padding-bottom: calc(58px + var(--mnav-safe)) !important;
+}
+#hyt-mnav-handle {
+  position: fixed; z-index: 312; left: 50%; transform: translateX(-50%);
+  bottom: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.42rem;
+  height: calc(34px + var(--mnav-safe)); padding: 0 1.15rem calc(var(--mnav-safe));
+  border-radius: 16px 16px 0 0; cursor: pointer;
+  border-bottom: 0;
+  background: var(--color-card); color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+  backdrop-filter: blur(16px) saturate(1.4);
+  font: inherit; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.01em;
+  transition: transform var(--mnav-dur) var(--mnav-ease), bottom var(--mnav-dur) var(--mnav-ease), opacity 180ms linear;
+}
+[data-theme="dark"] #hyt-mnav-handle { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55); }
+#hyt-mnav-handle svg { width: 16px; height: 16px; transition: transform var(--mnav-dur) var(--mnav-ease); }
+#hyt-mnav-handle .mnav-dots { display: flex; gap: 3px; }
+#hyt-mnav-handle .mnav-dots i { width: 5px; height: 5px; border-radius: 999px; background: currentColor; opacity: 0.45; }
+#hyt-mnav-handle.on { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(100%); }
+
+/* reduced motion: the same states, no travel */
+@media (prefers-reduced-motion: reduce) {
+  #hyt-mnav-sheet, #hyt-mnav-handle, #hyt-mnav-scrim { transition-duration: 1ms !important; }
+}

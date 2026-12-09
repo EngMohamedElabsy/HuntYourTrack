@@ -86,6 +86,8 @@
   function buildBottomBar() {
     if (document.querySelector('.mobile-bottom-nav')) return;
     if (document.querySelector('#hyt-side-dock')) return;
+    /* the workspace phone dock owns navigation on the role pages; never paint two */
+    if (window.HYT_MNAV && document.documentElement.classList.contains('hyt-mnav-on')) return;
     var items = [
       ['index.html', 'Home', '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],
       ['pages/courses.html', 'Courses', '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'],
