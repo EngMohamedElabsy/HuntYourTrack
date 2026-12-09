@@ -1922,7 +1922,12 @@
   "orange egypt": "orange-egypt.png",
   "pwc": "pwc.svg",
   "valeo": "valeo.png",
-  "vodafone egypt": "vodafone-egypt.svg"
+  "vodafone egypt": "vodafone-egypt.svg",
+  "skillshare": "skillshare.svg",
+  "l&t edutech": "l-t-edutech.svg",
+  "universidad nacional autónoma de méxico": "universidad-nacional-autonoma-de-mexico.svg",
+  "tecnológico de monterrey": "tecnologico-de-monterrey.svg",
+  "whizlabs": "whizlabs.png"
  },
  "bySlug": {
   "coursera": "coursera.png",
@@ -3847,7 +3852,12 @@
   "orange-egypt": "orange-egypt.png",
   "pwc": "pwc.svg",
   "valeo": "valeo.png",
-  "vodafone-egypt": "vodafone-egypt.svg"
+  "vodafone-egypt": "vodafone-egypt.svg",
+  "skillshare": "skillshare.svg",
+  "l-t-edutech": "l-t-edutech.svg",
+  "universidad-nacional-autonoma-de-mexico": "universidad-nacional-autonoma-de-mexico.svg",
+  "tecnologico-de-monterrey": "tecnologico-de-monterrey.svg",
+  "whizlabs": "whizlabs.png"
  },
  "kindByFile": {
   "360learning.png": "wordmark",

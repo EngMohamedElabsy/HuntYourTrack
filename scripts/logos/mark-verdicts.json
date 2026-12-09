@@ -1850,7 +1850,7 @@
   "digital-egypt-pioneers-initiative-depi": {
    "file": "digital-egypt-pioneers-initiative-depi.png",
    "verdict": "verified",
-   "source": "content verified: the DEPI emblem (graduation cap, globe and the Arabic \"رواد مصر الرقمية\"), checked against the Digital Egypt Pioneers Initiative; the folder held this file with no source recorded",
+   "source": "content verified: the DEPI emblem (graduation cap, globe and the Arabic \"\u0631\u0648\u0627\u062f \u0645\u0635\u0631 \u0627\u0644\u0631\u0642\u0645\u064a\u0629\"), checked against the Digital Egypt Pioneers Initiative; the folder held this file with no source recorded",
    "note": "the card drew this mark and the row named no file, so the provider page had no local mark. The row now names it. Ink fills the frame 1.00 x 1.00."
   },
   "fawry": {
@@ -1882,6 +1882,47 @@
    "verdict": "verified",
    "source": "content verified: the Vodafone speechmark, checked against Vodafone; the folder held this file with no source recorded",
    "note": "card-drawn, row named no file. The speechmark without the wordmark: it is the symbol Vodafone Egypt uses, and the alt names the operator."
+  },
+  "skillshare": {
+   "file": "skillshare.svg",
+   "verdict": "verified",
+   "width": 512,
+   "height": 254,
+   "source": "https://commons.wikimedia.org/wiki/File:Skillshare_logo_2020.svg (public domain, Skillshare, Inc.)",
+   "note": "the provider had no mark at all: 41 courses drew initials. The wordmark from Commons, vector, 512x254 as the file page states."
+  },
+  "l-t-edutech": {
+   "file": "l-t-edutech.svg",
+   "verdict": "verified",
+   "width": 512,
+   "height": 220,
+   "source": "https://commons.wikimedia.org/wiki/File:L%26T_Edutech_Logo.svg (public domain, L&T Edutech)",
+   "note": "39 courses had no mark. The wordmark from Commons, vector, 512x220 as the file page states."
+  },
+  "universidad-nacional-autonoma-de-mexico": {
+   "file": "universidad-nacional-autonoma-de-mexico.svg",
+   "verdict": "verified",
+   "width": 1024,
+   "height": 1151,
+   "source": "https://commons.wikimedia.org/wiki/File:Escudo-UNAM-escalable.svg (public domain, per the file page, which credits the shield and the motto)",
+   "note": "39 courses had no mark. The escudo: the eagle and condor, the map of Latin America and POR MI RAZA HABLARA EL ESPIRITU. Vector, 1024x1151."
+  },
+  "tecnologico-de-monterrey": {
+   "file": "tecnologico-de-monterrey.svg",
+   "verdict": "verified",
+   "width": 2085,
+   "height": 2085,
+   "source": "https://commons.wikimedia.org/wiki/File:Logo_del_ITESM.svg (public domain, Instituto Tecnologico y de Estudios Superiores de Monterrey)",
+   "note": "30 courses had no mark. The Tec emblem, vector, 2085x2085."
+  },
+  "whizlabs": {
+   "file": "whizlabs.png",
+   "verdict": "verified",
+   "width": 192,
+   "height": 110,
+   "source": "https://media.whizlabs.com/website/2019/03/07/meta_image.jpg (the site's own share image)",
+   "attributionChanges": "redrawn from the same source at 192x110 (was 2084x2084): cropped to the mark's ink box and set on a transparent field, because the mark fills 34 per cent of the share image's height and drew at about eight pixels in a 24 px slot",
+   "note": "24 courses. The mark was right and the file was wrong for the slot, so this is a redraw of the same source, not a second decision about which mark is right. The share image stays on disk as the source the redraw was cut from."
   }
  }
 }

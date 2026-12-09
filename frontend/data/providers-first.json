@@ -51,7 +51,8 @@
     "logo_url": null,
     "has_courses": true,
     "course_count": 41,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "skillshare.svg"
   },
   {
     "name": "IBM",
@@ -227,7 +228,8 @@
     "logo_url": null,
     "has_courses": true,
     "course_count": 24,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "whizlabs.png"
   },
   {
     "name": "Simplilearn",
