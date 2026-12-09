@@ -45,7 +45,10 @@ html[data-boot-loading] {
     position: relative;
     width: 120px;
     height: 120px;
-    transform: translateZ(0);
+    /* The mark is drawn at 120 units: the SVG, the loop path and the head's offset-path all
+       share that one coordinate space. Scaling the whole stage keeps them locked together,
+       so the unit is sized here and nowhere else. */
+    transform: scale(var(--hyt-boot-scale, 1.5));
 }
 
 .hyt-boot-mark {
@@ -60,7 +63,7 @@ html[data-boot-loading] {
     stroke: var(--color-primary, #0284c7);
     stroke-width: 2;
     stroke-linecap: round;
-    opacity: 0.2;
+    opacity: 0.24;
 }
 
 /*
@@ -112,10 +115,16 @@ html[data-boot-loading] {
     }
 }
 
-/* Small screens: scale the whole stage with a transform rather than resizing the path. */
-@media (max-width: 380px) {
+/* Small screens: the same stage, a smaller multiple, so it never fills the viewport. */
+@media (max-width: 480px) {
     .hyt-boot-stage {
-        transform: scale(0.8);
+        transform: scale(1.1);
+    }
+}
+
+@media (max-height: 520px) {
+    .hyt-boot-stage {
+        transform: scale(1.1);
     }
 }
 
