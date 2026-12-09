@@ -4,7 +4,7 @@
  *
  * This is a real network call to https://api.coursera.org/api/courses.v1, not a
  * fixture. It pages through the live catalogue, keeps only courses that are not
- * already in frontend/data/courses-catalog.json (matched by id, by course URL and
+ * already in the catalogue the harvest writes (matched by id, by course URL and
  * by slug), normalises them into the same row shape as the rest of the dataset
  * and appends them. A timestamped backup of the previous file is written to
  * server/.data/ before anything is replaced.
@@ -157,9 +157,10 @@ async function syncLive({ pages = 10, pageSize = 100, maxNew = 300, log = () => 
     await sleep(250);
   }
 
-  /* persist: 'file' is the CLI's path and stays until the export owns the shipped file.
-     persist: 'none' is every request path: the caller stores the rows, and this function
-     never writes frontend/data/courses-catalog.json. */
+  /* persist: 'file' is the CLI's path and writes the harvest's copy - the registry catalogue
+     the seed reads. persist: 'none' is every request path: the caller stores the rows, and this
+     function writes no catalogue file at all. The shipped copy is the export's, from the
+     database, and nothing here writes it. */
   const after = before.concat(added);
   let backup = null;
   if (persist === 'file') {
@@ -182,7 +183,7 @@ async function syncLive({ pages = 10, pageSize = 100, maxNew = 300, log = () => 
     errors,
     backup,
     rows: added,
-    persistedTo: persist === 'file' ? 'the shipped catalogue file' : 'the caller',
+    persistedTo: persist === 'file' ? 'the harvest catalogue file' : 'the caller',
   };
 }
 
