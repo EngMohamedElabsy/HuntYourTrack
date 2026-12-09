@@ -220,6 +220,9 @@
         families: families,
         subTracks: fields.reduce(function (n, f) { return n + f.subTracks.length; }, 0),
         courses: courses.length,
+        // a guided project is not a course: the catalogue labels them by its own type field, and
+        // the home card splits the same total, so the map's summary counts courses the same way
+        guidedProjects: (counts && counts.guidedProjects) || 0,
         placedCourses: placed,
         opps: oppRows.length,
         providers: (providers && providers.length) || 0,
@@ -1108,7 +1111,7 @@
         var c = model.counts;
         stats.innerHTML =
           '<span>' + num(c.fields) + ' disciplines</span>' +
-          '<span>' + num(c.courses) + ' courses</span>' +
+          '<span>' + num(c.courses - c.guidedProjects) + ' courses</span>' +
           '<span>' + num(c.providers) + ' providers</span>' +
           '<span>' + num(c.opps) + ' internships</span>';
       }
