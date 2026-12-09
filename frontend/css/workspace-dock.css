@@ -1010,6 +1010,15 @@ body.hyt-dock-labels-off .hyt-dock-btn .hyt-dock-tooltip { display: none !import
 /* settings uses the width: two columns on wide screens, one below 1000px */
 .hyt-ws-section[data-ws-section="settings"].active { display: grid; max-width: none; margin-left: 0; margin-right: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
 .hyt-ws-section[data-ws-section="settings"] > .hyt-ws-header { grid-column: 1 / -1; }
+/* A file control clips its own text when it is narrower than "Choose File" plus the file name:
+   at 390 the avatar row left it 232px and Chrome drew "No fil...osen". It takes the whole field
+   and never grows past it, so a long file name cannot push the card either. */
+.hyt-ws-section[data-ws-section="settings"] input[type="file"] { width: 100%; max-width: 100%; min-width: 0; }
+/* the field beside the avatar preview: it fills the row, and on a phone it takes the row */
+.hyt-ws-section[data-ws-section="settings"] .hyt-avatar-field { flex: 1 1 220px; min-width: 0; }
+@media (max-width: 560px) {
+  .hyt-ws-section[data-ws-section="settings"] .hyt-avatar-field { flex-basis: 100%; }
+}
 .hyt-ws-section[data-ws-section="settings"] .panel-card { width: 100%; margin-top: 0 !important; }
 .hyt-ws-section[data-ws-section="settings"] .form-control { width: 100%; }
 @media (max-width: 1000px) {
@@ -1025,6 +1034,15 @@ body.hyt-dock-labels-off .hyt-dock-btn .hyt-dock-tooltip { display: none !import
 @media (max-width: 1300px) {
   .hyt-ws-section[data-ws-section="settings"] .hyt-form-grid { grid-template-columns: minmax(0, 1fr); }
 }
+/* The faculty names are long: "Faculty of Commerce & Business Administration" is 361px of text
+   at the form's 16px, and half a card gave the control 267px. Faculty and department take the
+   card's full width so the longest name reads whole, and the two of them stay together so no
+   half-row is left empty. */
+@media (min-width: 1301px) {
+  .hyt-ws-section[data-ws-section="settings"] .hyt-field:has(#settings-faculty),
+  .hyt-ws-section[data-ws-section="settings"] .hyt-field:has(#settings-department) { grid-column: 1 / -1; }
+}
+
 .hyt-ws-section[data-ws-section="settings"] .panel-card { width: 100%; }
 
 /* no-access state covers the workspace, so nothing behind it can be read or clicked */
