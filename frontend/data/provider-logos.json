@@ -1934,7 +1934,12 @@
   "british university in egypt": "british-university-in-egypt.png",
   "cairo university": "cairo-university.jpg",
   "zagazig university": "zagazig-university.png",
-  "alexandria university": "alexandria-university.webp"
+  "alexandria university": "alexandria-university.webp",
+  "databricks": "databricks.png",
+  "world health organization": "who.png",
+  "scale ai": "scale-ai.png",
+  "major league hacking (mlh)": "mlh.png",
+  "major league hacking": "mlh.png"
  },
  "bySlug": {
   "coursera": "coursera.png",
@@ -3875,7 +3880,12 @@
   "british-university-in-egypt": "british-university-in-egypt.png",
   "cairo-university": "cairo-university.jpg",
   "zagazig-university": "zagazig-university.png",
-  "alexandria-university": "alexandria-university.webp"
+  "alexandria-university": "alexandria-university.webp",
+  "databricks": "databricks.png",
+  "world-health-organization": "who.png",
+  "scale-ai": "scale-ai.png",
+  "major-league-hacking-mlh": "mlh.png",
+  "major-league-hacking": "mlh.png"
  },
  "kindByFile": {
   "360learning.png": "wordmark",
@@ -4207,6 +4217,7 @@
   "dannunzio-university-of-chieti-pescara-official.png": "symbol",
   "dartmouth-college.png": "wordmark",
   "dassault-syst-mes.png": "wordmark",
+  "databricks.png": "symbol",
   "datadog-official.jpg": "symbol",
   "daugavpils-university.png": "symbol",
   "davidson-college-official.png": "symbol",
@@ -4509,6 +4520,7 @@
   "isfahan-university-of-technology.png": "symbol",
   "islamic-university-of-north-sumatra.png": "symbol",
   "istanbul-medeniyet-university.png": "wordmark",
+  "it-university-of-copenhagen.png": "wordmark",
   "ivanovo-state-polytechnic-university.png": "wordmark",
   "j-zeps-v-tols-latvian-academy-of-music.png": "symbol",
   "jackson-state-university.png": "wordmark",
@@ -4709,6 +4721,7 @@
   "mittelhessen-university-of-applied-sciences.png": "wordmark",
   "miyagi-university-of-education.png": "wordmark",
   "miyagi-university.png": "wordmark",
+  "mlh.png": "wordmark",
   "moderna.png": "wordmark",
   "moholy-nagy-university-of-art-and-design.png": "symbol",
   "momoyama-gakuin-university.png": "wordmark",
@@ -5030,6 +5043,7 @@
   "saratov-state-medical-university.png": "symbol",
   "satbayev-university.jpg": "symbol",
   "saudi-aramco.png": "wordmark",
+  "scale-ai.png": "wordmark",
   "scandinavian-airlines.png": "wordmark",
   "schechter-institute-of-jewish-studies-official.jpg": "symbol",
   "schneider-electric.png": "wordmark",
@@ -5749,6 +5763,7 @@
   "western-michigan-university.png": "wordmark",
   "western-washington-university.png": "wordmark",
   "westland-university-iwo.png": "symbol",
+  "who.png": "symbol",
   "wichita-state-university.png": "wordmark",
   "wiley.png": "wordmark",
   "willamette-university.png": "wordmark",
@@ -5785,7 +5800,6 @@
   "zhejiang-university-of-finance-and-economics.png": "symbol",
   "zoho-corporation.png": "wordmark",
   "zomato.png": "symbol",
-  "zte.png": "wordmark",
-  "it-university-of-copenhagen.png": "wordmark"
+  "zte.png": "wordmark"
  }
 }

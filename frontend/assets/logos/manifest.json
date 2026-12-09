@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08",
+ "generated": "2026-12-09",
  "total_files": 1625,
  "provider_logos": {
   "360learning": {
@@ -2176,6 +2176,15 @@
    "width": 192,
    "height": 58,
    "attributionChanges": "; redrawn from the same source at 192x58 (was 96x29)"
+  },
+  "databricks": {
+   "file": "databricks.png",
+   "source": "repo:pre-existing",
+   "width": 128,
+   "height": 128,
+   "verified": "2026-12-09",
+   "verifiedBy": "cards lane (task agent)",
+   "attributionChanges": "the file was already in the folder, the red stack mark only, and no manifest entry named it, so no card could draw it; this entry registers the file as it shipped"
   },
   "datadog": {
    "file": "datadog-official.jpg",
@@ -5220,6 +5229,24 @@
    "width": 96,
    "height": 31
   },
+  "majorleaguehacking": {
+   "file": "mlh.png",
+   "source": "https://static.mlh.io/brand-assets/logo/official/mlh-logo-color.svg (MLH official brand asset), drawn at 192x66",
+   "width": 192,
+   "height": 66,
+   "verified": "2026-12-09",
+   "verifiedBy": "cards lane (task agent)",
+   "attributionChanges": "the lettering only: the lockup carries a MAJOR LEAGUE HACKING subline that is unreadable in a 24px slot"
+  },
+  "majorleaguehackingmlh": {
+   "file": "mlh.png",
+   "source": "https://static.mlh.io/brand-assets/logo/official/mlh-logo-color.svg (MLH official brand asset), drawn at 192x66",
+   "width": 192,
+   "height": 66,
+   "verified": "2026-12-09",
+   "verifiedBy": "cards lane (task agent)",
+   "attributionChanges": "the lettering only: the lockup carries a MAJOR LEAGUE HACKING subline that is unreadable in a 24px slot"
+  },
   "makemytrip": {
    "file": "makemytrip.png",
    "source": "repo:pre-existing",
@@ -7686,6 +7713,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 27
+  },
+  "scaleai": {
+   "file": "scale-ai.png",
+   "source": "https://scale.com/careers (the site header lockup, SVG as the site serves it), drawn at 192x36",
+   "width": 192,
+   "height": 36,
+   "verified": "2026-12-09",
+   "verifiedBy": "cards lane (task agent)"
   },
   "scandinavian-airlines": {
    "file": "scandinavian-airlines.png",
@@ -12403,6 +12438,15 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 59
+  },
+  "worldhealthorganization": {
+   "file": "who.png",
+   "source": "https://www.who.int/careers (the site header lockup, SVG as the site serves it); the emblem is cropped out of the lockup and drawn at 192x192, the name printed beside it",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "cards lane (task agent)",
+   "attributionChanges": "cropped to the emblem: the full lockup is 580x178 and its two lines of type are unreadable in a 24px slot"
   },
   "wrexham-university": {
    "file": "wrexham-university.png",

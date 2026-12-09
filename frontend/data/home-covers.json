@@ -1,7 +1,7 @@
 {
   "about": "Curated home-row covers. One entry per card: id, the image, the page it came from, what the photo shows, and its measured pixels and weight. A record with no entry here keeps the designed jacket, so gaps are safe.",
   "generated": "2026-12-09",
-  "status": "draft for review; nothing wired to a page yet",
+  "status": "wired to the home rows through js/home-rows.js",
   "course": [
     {
       "id": "course-sec-02",
@@ -17,7 +17,7 @@
     },
     {
       "id": "course-cole-des-technologies-nu-8e5bc3",
-      "provider": "\u00c9cole des technologies num\u00e9riques avanc\u00e9es",
+      "provider": "École des technologies numériques avancées",
       "title": "Bachelor Developpeur Full Stack",
       "track": "web-development",
       "src": "assets/home-covers/cole-des-technologies-nu-8e5bc3-680.jpg",
@@ -200,22 +200,54 @@
     {
       "id": "opp-gh-databricks-6866538002",
       "provider": "Databricks",
-      "src": "https://www.databricks.com/sites/default/files/2024-10/Header-Graphic.jpg?v=1728509495",
+      "src": "assets/home-covers/databricks-2027-680.jpg",
       "page": "https://www.databricks.com/company/careers",
-      "sourceKind": "careers page",
-      "shows": "two people at a whiteboard with the city behind them",
-      "measured": "1424x784, 132KB",
-      "httpStatus": 200
+      "sourceKind": "careers page hero",
+      "shows": "two people writing on a glass wall in a Databricks office",
+      "measured": "680x383 rendition of 1424x784 original, 42KB",
+      "httpStatus": 200,
+      "original": "https://www.databricks.com/sites/default/files/2024-10/Header-Graphic.jpg",
+      "rendition": "680x383 crop of the original, 42KB",
+      "note": "stored in the repo: the site answers 403 to a plain request, so the card serves the file instead of hotlinking"
     },
     {
       "id": "opp-scaleai-4730834005",
       "provider": "Scale AI",
-      "src": "https://scale.com/api/og/eyJ0aXRsZSI6IkNhcmVlcnMgYXQgU2NhbGUgQUkgfCBCdWlsZCB0aGUgRnV0dXJlIG9mIEFJIiwiaW1hZ2UiOiIvc3RhdGljL2ltZy9yZXNraW4vaGVhZGVycy9jYXJlZXJzLndlYnAiLCJ2IjoiMDM4OWRhOWQifQ.jpg",
+      "src": "assets/home-covers/scale-ai-2027-680.jpg",
       "page": "https://scale.com/careers",
-      "sourceKind": "careers page",
-      "shows": "two people walking up a staircase, from the careers page share image",
-      "measured": "1200x630, 56KB",
-      "httpStatus": 200
+      "sourceKind": "careers page header",
+      "shows": "the stairwell in a Scale AI office, two people walking down",
+      "measured": "680x383 rendition of 1920x1440 original, 33KB",
+      "httpStatus": 200,
+      "original": "https://scale.com/static/img/reskin/headers/careers.webp",
+      "rendition": "680x383 crop of the original, 33KB",
+      "note": "stored in the repo: the browser painted none of the generated og image, so the card serves the file instead of hotlinking"
+    },
+    {
+      "id": "opp-microsoft-2027",
+      "provider": "Microsoft",
+      "title": "Microsoft Students & University Internships",
+      "src": "assets/home-covers/microsoft-2027-680.jpg",
+      "page": "https://careers.microsoft.com/v2/global/en/students",
+      "sourceKind": "careers page photo",
+      "shows": "two Microsoft datacenter technicians in a server aisle",
+      "measured": "680x383 rendition of 800x533 original, 47KB",
+      "httpStatus": 200,
+      "original": "https://careers.microsoft.com/content/dam/microsoftcareersvnext/en/images/media-text--3-2-/students/EarlyinProfession_Inclusion_%20Datacenters_MDC23_DatacenterServiceTech_018.jpg",
+      "rendition": "680x383 crop of the original, 47KB"
+    },
+    {
+      "id": "opp-mlh-2027",
+      "provider": "Major League Hacking (MLH)",
+      "title": "MLH Fellowship & Open-Source Engineering Seasons",
+      "src": "assets/home-covers/mlh-2027-680.jpg",
+      "page": "https://mlh.io/",
+      "sourceKind": "site photo",
+      "shows": "a hackathon expo floor with sponsor tables and attendees",
+      "measured": "680x383 rendition of 2048x1365 original, 87KB",
+      "httpStatus": 200,
+      "original": "https://assets.mlh.io/cms/f1548f1cffee773d9a936bbb192e402a196b4709_7f52bc0674.jpg",
+      "rendition": "680x383 crop of the original, 87KB"
     }
   ],
   "rejected": []
