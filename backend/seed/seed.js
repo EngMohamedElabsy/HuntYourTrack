@@ -25,6 +25,8 @@ const { canonicalProviderName } = require('../lib/provider-names');
 const dbStamp = (value) => (value ? new Date(value).toISOString().slice(0, 23).replace('T', ' ') : null);
 
 const readJson = (file) => inputs.readData(file);
+/** the ingest's own documents (registry), as opposed to the shipped projections of them */
+const readRegistry = (file) => inputs.readRegistry(file);
 
 const PROVIDER_TYPES = new Set(['university', 'company', 'individual_publisher', 'bootcamp', 'government', 'ngo', 'other']);
 
@@ -70,7 +72,7 @@ async function insertIgnoreMany(table, columns, rows, chunkSize = 800) {
 }
 
 async function seedProviders() {
-  const providers = readJson('providers.json');
+  const providers = readRegistry('providers.json');
   const registry = readJson('providers-registry.json');
   const logos = readJson('provider-logos.json');
   const registryByName = new Map();
@@ -401,7 +403,7 @@ async function seedCourses(providers) {
 }
 
 async function seedInternships(providerMap) {
-  const items = readJson('opportunities.json');
+  const items = readRegistry('opportunities.json');
   const seen = new Set();
   const rows = [];
   const rowExternalIds = [];
@@ -481,7 +483,10 @@ async function seedInternships(providerMap) {
 
 async function seedJobs(providerMap) {
   const { jobExternalId } = require('../lib/job-identity');
-  const payload = readJson('jobs-live.json');
+  // The ingest's copy, not the shipped file: the shipped jobs document is what the export writes
+  // out of this table, so seeding from it would let the table disagree with its own source and
+  // still pass a comparison against itself.
+  const payload = readRegistry('jobs-live.json');
   const jobs = payload.jobs || [];
   const rows = [];
   const rowExternalIds = [];
