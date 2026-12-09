@@ -385,3 +385,24 @@ body.auth-page {
         min-height: 86px;
     }
 }
+
+/* Inside the sign-in overlay the page is only the card: the top bar goes, the page's own
+   backdrop goes, and what shows through is the host page's blurred backdrop. */
+html.hyt-auth-embed,
+html.hyt-auth-embed body.auth-page {
+    background: transparent !important;
+}
+
+html.hyt-auth-embed .auth-top-bar,
+html.hyt-auth-embed #ocean-bg-container,
+html.hyt-auth-embed .mobile-bottom-nav {
+    display: none !important;
+}
+
+html.hyt-auth-embed .auth-centered-wrapper {
+    padding: 0.5rem;
+}
+
+html.hyt-auth-embed .auth-split-card {
+    box-shadow: none;
+}
