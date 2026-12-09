@@ -290,17 +290,19 @@ main, footer, .landing-nav, .portal-container, .auth-top-bar, .auth-centered-wra
 
 /* Glassmorphism Classes */
 .glass {
-    background: var(--glass);
-    border: 1px solid var(--color-border);
-    backdrop-filter: blur(18px) saturate(150%);
-    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    background: var(--material-layer);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-highlight);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }
 
+/* a modal sits on a card that is already a blurred surface: one blur per stacking
+   context, so the modal gets the stronger tint and no blur of its own */
 .glass-strong {
-    background: var(--glass-strong);
-    border: 1px solid var(--color-border);
-    backdrop-filter: blur(24px) saturate(160%);
-    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    background: var(--glass-tint-strong);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-highlight);
 }
 
 /* Spinning Aura Search / Command Bar */
@@ -2678,4 +2680,84 @@ html[data-tables="comfortable"] table tbody tr:nth-child(even) td {
 html[data-tables="comfortable"] table td,
 html[data-tables="comfortable"] table th {
     padding-block: 14px;
+}
+/* ---------------------------------------------------------------------------
+   The glass material (refs 2, 4, 6, 8)
+
+   Two things made our panels read as flat cards: the fill was 85% opaque, which
+   left almost nothing for the blur to work on, and what sat behind the cards was a
+   flat #EEF2FF, so blurring it returned the same flat colour. The tint below is the
+   first fix; the wash at the end of this file is the second, and it is not optional.
+
+   Contrast is the floor on the tint: under about 60% white over our background the
+   card edge goes and 14px body text drops under AA. 62% is the lowest that holds.
+   Never animate the tint or the blur on hover: a backdrop-filter change re-rasterises
+   the whole surface. Hover moves the card and its shadow.
+   --------------------------------------------------------------------------- */
+
+:root {
+  --glass-tint:          color-mix(in srgb, #ffffff 62%, transparent);
+  --glass-tint-strong:   color-mix(in srgb, #ffffff 78%, transparent);
+  /* the public contract with the appearance panel: the layer the glass surface is made of.
+     --glass-tint is the tint itself, --material-layer is what a surface paints with. */
+  --material-layer:      var(--glass-tint);
+  --glass-blur:          22px;
+  --glass-saturate:      180%;
+  /* the hairline is the theme's own border: a white hairline is the right edge over a
+     photograph and an invisible one over our pale wash */
+  --glass-border:        var(--color-border);
+  --glass-highlight:     inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --glass-shadow:        0 24px 48px -24px rgba(15, 23, 42, 0.30),
+                         0 2px 6px -2px rgba(15, 23, 42, 0.10);
+  --glass-radius:        18px;
+}
+
+[data-theme="dark"] {
+  --glass-tint:          color-mix(in srgb, #131b2e 58%, transparent);
+  --glass-tint-strong:   color-mix(in srgb, #131b2e 78%, transparent);
+  --material-layer:      var(--glass-tint);
+  --glass-highlight:     inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --glass-shadow:        0 28px 56px -24px rgba(0, 0, 0, 0.60),
+                         0 2px 6px -2px rgba(0, 0, 0, 0.24);
+}
+
+/* Something for the blur to work on: two static gradients, no image, one composited
+   layer. Without this every glass panel is a translucent sheet over a flat colour. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(1200px 600px at 12% -10%,
+      color-mix(in srgb, var(--color-primary) 16%, transparent), transparent 70%),
+    radial-gradient(900px 500px at 100% 0%,
+      color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 65%);
+}
+
+/* No backdrop-filter, or the system asked for less transparency: raise the tint until
+   the surface is a card again, and keep the border and the shadow. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-tint:        color-mix(in srgb, #ffffff 92%, transparent);
+    --glass-tint-strong: color-mix(in srgb, #ffffff 96%, transparent);
+    --glass-highlight:   inset 0 0 0 0 transparent;
+  }
+  [data-theme="dark"] {
+    --glass-tint:        color-mix(in srgb, #131b2e 92%, transparent);
+    --glass-tint-strong: color-mix(in srgb, #131b2e 96%, transparent);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-tint:        color-mix(in srgb, #ffffff 92%, transparent);
+    --glass-tint-strong: color-mix(in srgb, #ffffff 96%, transparent);
+    --glass-highlight:   inset 0 0 0 0 transparent;
+  }
+  [data-theme="dark"] {
+    --glass-tint:        color-mix(in srgb, #131b2e 92%, transparent);
+    --glass-tint-strong: color-mix(in srgb, #131b2e 96%, transparent);
+  }
 }
