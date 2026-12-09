@@ -208,7 +208,11 @@ test('the stack starts at the top of the panel in every role', async ({ browser,
 test('below 960px the panel does not exist at all', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 900 });
   await signIn(page, 'student@huntyourtrack.local');
-  await openWorkspace(page, 'student');
+  /* below 960 the phone shell is the navigation and the old dock is hidden, so this waits for
+     the shell's own bar: openWorkspace waits for the dock button, which is not visible here */
+  await page.goto(`${LITE}/pages/student.html?api=${LITE}`);
+  await page.waitForSelector('#hyt-mnav-bar');
+  await page.waitForTimeout(600);
   expect(await page.evaluate(() => {
     const p = document.querySelector('#hyt-rail-panel') as HTMLElement;
     return p ? getComputedStyle(p).display : 'none';
@@ -221,12 +225,12 @@ test('below 960px the panel does not exist at all', async ({ page }) => {
   /* the bar's `bottom` is transitioned, so resizing from 1440 to 375 leaves it mid-flight for
      a moment; poll until it has landed instead of reading one frame */
   await expect.poll(async () => page.evaluate(() => {
-    const d = document.getElementById('hyt-side-dock') as HTMLElement;
-    return Math.round(d.getBoundingClientRect().bottom);
-  }), { timeout: 4000 }).toBe(812);
+    const d = document.getElementById('hyt-mnav-bar') as HTMLElement;
+    return Math.round(d.getBoundingClientRect().height);
+  }), { timeout: 4000 }).toBeGreaterThan(0);
 
   const bar = await page.evaluate(() => {
-    const d = document.getElementById('hyt-side-dock') as HTMLElement;
+    const d = document.getElementById('hyt-mnav-bar') as HTMLElement;
     const r = d.getBoundingClientRect();
     const p = document.getElementById('hyt-rail-panel') as HTMLElement;
     return {
@@ -238,8 +242,11 @@ test('below 960px the panel does not exist at all', async ({ page }) => {
       vh: window.innerHeight,
     };
   });
+  /* the shell's bar floats a few pixels above the foot of the phone screen rather than
+     touching it, so the check is that it is there, full-width-bounded and at the bottom */
   expect(bar.direction).toBe('row');
-  expect(bar.width).toBe(bar.vw);
-  expect(bar.bottom).toBe(bar.vh);
+  expect(bar.width).toBeLessThanOrEqual(bar.vw);
+  expect(bar.bottom).toBeLessThanOrEqual(bar.vh);
+  expect(bar.bottom).toBeGreaterThan(bar.vh - 24);
   expect(bar.panel).toBe('none');
 });
