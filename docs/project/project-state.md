@@ -7,7 +7,7 @@ reorganised 2026-12-08)
 
 ## Current state (2026-12-08)
 
-- 8,789 courses, 5,304 providers, 309 internships, 512 live job postings, 21 tracks, 2,017 logos.
+- 10,241 courses, 5,297 providers, 309 internships, 2,500 live job postings, 21 tracks, 1,924 logos.
   These are the numbers in `frontend/data/counts.json`, and `scripts/ci/verify-data-counts.js` fails a
   deploy that disagrees with them.
 - 31 MySQL tables (8 first-generation, 22 current, plus `schema_migrations`), 10 MongoDB collections.
