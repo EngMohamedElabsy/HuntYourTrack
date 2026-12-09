@@ -2882,3 +2882,21 @@
     .people-band img { height: 190px; }
     .hero-people-card { border-radius: 14px; }
 }
+
+/* The hero at a wide width: the copy runs full width and the photograph and the globe
+   sit side by side beneath it, so neither column carries an empty field below the
+   buttons. A phone keeps the stacked order, where the photograph sits above the globe
+   and the whole hero reads in one scroll. */
+@media (min-width: 761px) {
+    .hero-split-grid { display: block; }
+    .hero-content-col { max-width: 780px; }
+    .hero-preview-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+        align-items: start;
+        margin-top: 1.5rem;
+    }
+    .hero-people-card { margin: 0; }
+    .hero-people-card img { aspect-ratio: 4 / 3; }
+}
