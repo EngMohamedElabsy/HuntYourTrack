@@ -136,7 +136,10 @@ const FLOORS = [
   { name: 'skill-courses.json', rows: (v) => Object.keys((v && v.skills) || {}).length, floor: 80 },
   { name: 'country-courses.json', rows: (v) => Object.keys(v || {}).length, floor: 137 },
   { name: 'tracks-hierarchy.json', rows: (v) => (v && Array.isArray(v.trackTitles) ? v.trackTitles.length : 0), floor: 2536 },
-  { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 2012 },
+  // 1,985, not 2,012: twenty-seven marks drawn from a 16 to 22 px favicon were dropped on purpose,
+  // because a 16 px source painted at 44 px on a phone is the blur this work removes. The floor is
+  // what the site is known to have shipped, and the commit that lowers it says why.
+  { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 1985 },
 ];
 
 /** the description shards are the one output that is a directory, so they are counted both ways */
