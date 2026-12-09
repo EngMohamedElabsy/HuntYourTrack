@@ -11,7 +11,7 @@
     <script>
         (function () {
             var target = 'courses.html' + (window.location.search || '') + (window.location.hash || '');
-            window.location.replace(target);
+            window.location.replace(window.HYT_NAV.withApiBase(target));
         })();
     </script>
 </head>
