@@ -442,6 +442,7 @@
                 <button type="button" id="home-show-more-btn" class="btn btn-secondary" style="padding: 0.7rem 1.4rem; display: none;" onclick="loadMoreHomeCourses()">Show more courses</button>
                 <a href="pages/courses.html" id="home-see-all-courses" class="btn btn-primary" style="padding: 0.7rem 1.4rem;">See all courses →</a>
             </div>
+            <p id="home-courses-count-note" style="text-align: center; margin: 0.7rem 0 0; min-height: 1.1rem; font-size: 0.8rem; line-height: 1.1rem; color: var(--color-muted-foreground);"></p>
         </section>
 
         <!-- Live Corporate Opportunities & Courses Catalog (Fed by opportunities.js) -->
@@ -938,6 +939,24 @@
             renderHomeCoursesSlice();
         }
 
+        /* The row holds the catalogue plus the rows an administrator added by hand, which counts.json
+           leaves out on purpose, so the button's figure is larger than the band's. The button says
+           how many the listing holds and the note under it says how that figure splits, so the two
+           numbers on this section explain each other instead of contradicting each other. */
+        function hytSyncCoursesLabel() {
+            const label = document.getElementById('home-see-all-courses');
+            const note = document.getElementById('home-courses-count-note');
+            const listed = homeCoursesList ? homeCoursesList.length : 0;
+            const published = Number(window.HYT_COURSES_PUBLISHED) || 0;
+            if (label && listed) label.textContent = 'See all ' + listed.toLocaleString() + ' courses →';
+            if (!note) return;
+            const byHand = (published && listed > published) ? listed - published : 0;
+            note.textContent = byHand
+                ? published.toLocaleString() + ' of them were collected from their sources; ' + byHand.toLocaleString() + ' were added by an administrator by hand.'
+                : '';
+        }
+        window.hytSyncCoursesLabel = hytSyncCoursesLabel;
+
         function renderHomeCoursesSlice() {
             const container = document.getElementById('courses-catalog-container');
             const showMoreBtn = document.getElementById('home-show-more-btn');
@@ -957,8 +976,7 @@
                 container.innerHTML = '';
             }
 
-            const seeAllCourses = document.getElementById('home-see-all-courses');
-            if (seeAllCourses) seeAllCourses.textContent = 'See all ' + homeCoursesList.length.toLocaleString() + ' courses →';
+            hytSyncCoursesLabel();
 
             if (showMoreBtn) {
                 // ten is the end of the row: past that the row hands over to the catalogue page
@@ -1766,6 +1784,10 @@
             document.querySelectorAll('[data-count="courses"]').forEach(function (el) {
                 el.textContent = n.toLocaleString();
             });
+            // the course row's button reads this rather than counting its own list, so the figure
+            // under the row and the figure in the row cannot disagree
+            window.HYT_COURSES_PUBLISHED = n;
+            if (typeof window.hytSyncCoursesLabel === 'function') window.hytSyncCoursesLabel();
         }
         function setCount(key, value) {
             if (!Number.isFinite(value) || value <= 0) return;
