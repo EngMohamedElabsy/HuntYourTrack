@@ -157,11 +157,20 @@
   }
   function byId(id) { return state.items.filter(function (i) { return i.id === id; })[0]; }
 
+  /* All owns the four-square grid, so the overview tile needs a glyph of its own: a dashboard
+     panel, not a grid. Two destinations never share one icon. */
+  var ICON_OVERRIDE = {
+    overview: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/>' +
+      '<rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>'
+  };
+
   function tabHtml(it, act, conf, extra) {
     var shortName = (conf.short && conf.short[it.id]) || it.label;
+    var icon = ICON_OVERRIDE[it.id] || it.icon;
     return '<button type="button" class="mnav-tab' + (it.id === act ? ' active' : '') + (extra || '') +
       '" data-section="' + esc(it.id) + '"' + (it.id === act ? ' aria-current="page"' : '') +
-      ' aria-label="' + esc(it.label) + '">' + it.icon + '<span>' + esc(shortName) + '</span></button>';
+      ' aria-label="' + esc(it.label) + '">' + icon + '<span>' + esc(shortName) + '</span></button>';
   }
 
   function buildBar() {
@@ -176,8 +185,7 @@
       '<span>All</span></button>';
     /* All is pinned at the left end and the divider sits immediately after it, so the paging
        track holds section tiles only: nothing to the left of the divider ever moves */
-    bar.innerHTML = allBtn +
-      '<span class="mnav-div" aria-hidden="true"></span>' +
+    bar.innerHTML =
       '<div class="mnav-track">' +
       '<div class="mnav-pages">' +
       pages.map(function (pg, idx) {
@@ -187,7 +195,9 @@
           '</div></div>';
       }).join('') +
       '</div>' +
-      '</div>';
+      '</div>' +
+      '<span class="mnav-div" aria-hidden="true"></span>' +
+      allBtn;
     document.body.appendChild(bar);
     bar.querySelectorAll('.mnav-tab[data-section]').forEach(function (t) {
       t.addEventListener('click', function () {
@@ -471,14 +481,8 @@
           var rowEl = pagesEl.querySelector('.mnav-page[data-page="1"]');
           if (second && rowEl) {
             var conf = GROUPS[state.role] || GROUPS.student;
-            var allTile = second.items.length < 4
-              ? '<button type="button" class="mnav-tab" id="hyt-mnav-all-1" aria-expanded="false">' +
-                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>All</span></button>'
-              : '';
-            rowEl.querySelector('.mnav-page-row').innerHTML = second.items.map(function (it) { return tabHtml(it, act, conf); }).join('') +
-              '<span class="mnav-div" aria-hidden="true"></span>' + allTile;
-            var at = rowEl.querySelector('#hyt-mnav-all-1');
-            if (at) at.addEventListener('click', function () { toggle(); });
+            /* All lives outside the paging track now, so a page holds section tiles only */
+            rowEl.querySelector('.mnav-page-row').innerHTML = second.items.map(function (it) { return tabHtml(it, act, conf); }).join('');
             rowEl.querySelectorAll('.mnav-tab').forEach(function (t) {
               t.addEventListener('click', function () {
                 if (window.HYT_WORKSPACE) window.HYT_WORKSPACE.select(t.getAttribute('data-section'));
