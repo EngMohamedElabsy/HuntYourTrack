@@ -410,6 +410,9 @@
     }
 
     let _coursesCache = VERIFIED_CORE_SEED.slice();
+    // The seed is what the store holds before the catalogue arrives, and what it keeps if the read
+    // fails. A page can tell the two apart instead of printing five records as the catalogue.
+    let _catalogueLoaded = false;
     let _tracksCache = [];
     let _jobsCache = null;
     let _jobsPromise = null;
@@ -538,6 +541,7 @@
                 _coursesCache = handAddedCourses.length
                     ? baseCourses.concat(handAddedCourses).concat(arabic)
                     : (arabic.length ? baseCourses.concat(arabic) : baseCourses);
+                _catalogueLoaded = true;
                 window.dispatchEvent(new CustomEvent('hyt:catalogUpdated', { detail: { total: _coursesCache.length, arabic: arabic.length } }));
                 return _coursesCache;
             }
@@ -558,6 +562,7 @@
 
                     if (allItems.length > VERIFIED_CORE_SEED.length) {
                         _coursesCache = allItems;
+                        _catalogueLoaded = true;
                         window.dispatchEvent(new CustomEvent('hyt:catalogUpdated', { detail: { total: allItems.length } }));
                         return _coursesCache;
                     }
@@ -586,6 +591,12 @@
 
         getAllCourses() {
             return _coursesCache.slice();
+        },
+
+        // False means the rows in hand are VERIFIED_CORE_SEED: a placeholder the store keeps when
+        // the catalogue could not be read, never a small catalogue.
+        catalogueLoaded() {
+            return _catalogueLoaded;
         },
 
         getCourseById(id) {
