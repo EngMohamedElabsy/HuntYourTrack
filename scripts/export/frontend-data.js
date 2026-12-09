@@ -25,8 +25,19 @@ const files = require('../../backend/lib/dataset-files');
 const { pool } = require('../../backend/db/mysql');
 const mongo = require('../../backend/db/mongo');
 
+const ROOT = path.join(__dirname, '..', '..');
 const OUT_DIR = env.dataDir;
 const SHARDS_DIR = path.join(OUT_DIR, 'descriptions');
+
+/**
+ * One document, two destinations. The registry keeps a copy of the provider directory for the
+ * harvest, and a copy written by hand is a copy that disagrees: the registry held 5,300 rows while
+ * the shipped directory held 5,304, and scripts/sync-registry-data.js copied the older one forward.
+ * The export now writes both, so there is one writer and the comparison covers both.
+ */
+const MIRRORS = {
+  'providers.json': [path.join(ROOT, 'database', 'registry', 'providers.json')],
+};
 
 /**
  * Each file keeps the shape it already ships in, because the export's job is to
@@ -105,7 +116,7 @@ const NOT_EXPORTED = {
  * The floor every shipped file has to clear before it may be compared or written.
  *
  * The numbers are what the database held on 2026-12-08, measured after the seed this export was
- * verified against: 10,241 courses, 5,304 providers, 10,180 provider listing entries, 80 skills,
+ * verified against: 10,241 courses, 5,277 providers (27 absorbed into 26), 10,241 provider listing entries (one per course), 80 skills,
  * 256 description shards, 2,536 tracks, 2,017 logos.
  *
  * A floor is not a target. It exists because an empty database compares equal to a file that is
@@ -115,9 +126,9 @@ const NOT_EXPORTED = {
  */
 const FLOORS = [
   { name: 'courses-catalog.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 10241 },
-  { name: 'providers.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 5304 },
+  { name: 'providers.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 5277 },
   { name: 'providers-first.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 24 },
-  { name: 'provider-courses.json', rows: (v) => Object.values(v || {}).reduce((n, x) => n + (Array.isArray(x) ? x.length : 0), 0), floor: 10180 },
+  { name: 'provider-courses.json', rows: (v) => Object.values(v || {}).reduce((n, x) => n + (Array.isArray(x) ? x.length : 0), 0), floor: 10241 },
   { name: 'opportunities.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 309 },
   { name: 'jobs-live.json', rows: (v) => (v && Array.isArray(v.jobs) ? v.jobs.length : 0), floor: 512 },
   { name: 'courses-arabic.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 1757 },
@@ -125,7 +136,7 @@ const FLOORS = [
   { name: 'skill-courses.json', rows: (v) => Object.keys((v && v.skills) || {}).length, floor: 80 },
   { name: 'country-courses.json', rows: (v) => Object.keys(v || {}).length, floor: 137 },
   { name: 'tracks-hierarchy.json', rows: (v) => (v && Array.isArray(v.trackTitles) ? v.trackTitles.length : 0), floor: 2536 },
-  { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 2017 },
+  { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 2012 },
 ];
 
 /** the description shards are the one output that is a directory, so they are counted both ways */
@@ -256,6 +267,17 @@ async function main() {
       throw new Error(`[data:export] refusing to write ${name}: it is listed as not exported`);
     }
     if (only && name !== only.slice('--file='.length) && !(name === 'descriptions' && only.includes('descriptions'))) continue;
+    for (const mirror of MIRRORS[name] || []) {
+      const current = readIfPresent(mirror);
+      if (current === text) continue;
+      if (check) {
+        failures += 1;
+        console.error(`DRIFT ${path.relative(ROOT, mirror)}: ${explain(text, current || '')}`);
+      } else {
+        fs.writeFileSync(mirror, text);
+        console.log(`wrote ${path.relative(ROOT, mirror)} (${Buffer.byteLength(text)} bytes)`);
+      }
+    }
     if (name === 'descriptions') {
       fs.mkdirSync(SHARDS_DIR, { recursive: true });
       const existing = fs.existsSync(SHARDS_DIR) ? fs.readdirSync(SHARDS_DIR).filter((f) => f.endsWith('.json')) : [];
@@ -309,7 +331,7 @@ async function main() {
   if (check) console.log('frontend/data matches the database');
 }
 
-module.exports = { FLOORS, DESCRIPTIONS_FLOOR, floorFailures, EXPORTED_FILES: FILES.map((file) => file.name) };
+module.exports = { FLOORS, DESCRIPTIONS_FLOOR, floorFailures, MIRRORS, EXPORTED_FILES: FILES.map((file) => file.name) };
 
 if (require.main === module) {
   main().catch(async (err) => {

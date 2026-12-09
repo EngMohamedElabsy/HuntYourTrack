@@ -8,38 +8,10 @@
     "website": "https://www.coursera.org",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Coursera_logo_%282020%29.svg/500px-Coursera_logo_%282020%29.svg.png",
     "has_courses": true,
-    "course_count": 340,
+    "course_count": 337,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "coursera.png"
-  },
-  {
-    "name": "Packt Publishing Ltd.",
-    "slug": "packt-publishing-ltd",
-    "type": "company",
-    "country": "United Kingdom",
-    "region": "Europe",
-    "website": "http://www.packtpub.com",
-    "logo_url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Packt_Logo.png",
-    "has_courses": false,
-    "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "packt-publishing-ltd.jpg"
-  },
-  {
-    "name": "Google Cloud Platform",
-    "slug": "google-cloud-platform",
-    "type": "company",
-    "country": "",
-    "region": "Other / not recorded",
-    "website": "https://cloud.google.com",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Google_Cloud_logo.svg/500px-Google_Cloud_logo.svg.png",
-    "has_courses": true,
-    "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "google-cloud-platform.png"
   },
   {
     "name": "EDUCBA",
@@ -50,7 +22,7 @@
     "website": "https://educba.com/",
     "logo_url": "../assets/logos/educba-official.png",
     "has_courses": true,
-    "course_count": 346,
+    "course_count": 341,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "educba-official.png"
@@ -64,7 +36,7 @@
     "website": "https://www.microsoft.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Microsoft_logo_%282012%29.svg/500px-Microsoft_logo_%282012%29.svg.png",
     "has_courses": true,
-    "course_count": 78,
+    "course_count": 77,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "microsoft.png"
@@ -90,7 +62,7 @@
     "website": "https://www.ibm.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/IBM_logo.svg/500px-IBM_logo.svg.png",
     "has_courses": true,
-    "course_count": 63,
+    "course_count": 59,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "ibm.png"
@@ -118,7 +90,7 @@
     "website": "https://www.colorado.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/UC_Boulder_logo.svg/500px-UC_Boulder_logo.svg.png",
     "has_courses": true,
-    "course_count": 84,
+    "course_count": 87,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "university-of-colorado-boulder.png"
@@ -148,20 +120,6 @@
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "university-of-illinois-urbana-champaign.png"
-  },
-  {
-    "name": "Wiley",
-    "slug": "wiley",
-    "type": "company",
-    "country": "Japan",
-    "region": "East Asia",
-    "website": "https://www.wiley.com/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Wiley_logo.svg/500px-Wiley_logo.svg.png",
-    "has_courses": false,
-    "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "wiley.png"
   },
   {
     "name": "University of Michigan",
@@ -200,7 +158,7 @@
     "website": "https://www.asu.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Arizona_State_University_logo.svg/500px-Arizona_State_University_logo.svg.png",
     "has_courses": true,
-    "course_count": 46,
+    "course_count": 45,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "arizona-state-university.png"
@@ -214,7 +172,7 @@
     "website": "https://aws.amazon.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Amazon_Web_Services_Logo.svg/500px-Amazon_Web_Services_Logo.svg.png",
     "has_courses": true,
-    "course_count": 83,
+    "course_count": 81,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "amazon-web-services.png"
@@ -328,5 +286,47 @@
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "duke-university.png"
+  },
+  {
+    "name": "University of California, Davis",
+    "slug": "university-of-california-davis",
+    "type": "university",
+    "country": "United States",
+    "region": "North America",
+    "website": "https://ucdavis.edu",
+    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/The_University_of_California_Davis.svg/500px-The_University_of_California_Davis.svg.png",
+    "has_courses": true,
+    "course_count": 42,
+    "site_reachable": true,
+    "logo_kind": "symbol",
+    "logo_file": "university-of-california-davis.png"
+  },
+  {
+    "name": "University of Colorado",
+    "slug": "university-of-colorado",
+    "type": "university",
+    "country": "United States",
+    "region": "North America",
+    "website": "https://www.cu.edu/",
+    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Colorado_univ_system_logo.png/500px-Colorado_univ_system_logo.png",
+    "has_courses": true,
+    "course_count": 38,
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "university-of-colorado.png"
+  },
+  {
+    "name": "DeepLearning.AI",
+    "slug": "deeplearning-ai",
+    "type": "company",
+    "country": "United States",
+    "region": "North America",
+    "website": "https://www.deeplearning.ai/",
+    "logo_url": "../assets/logos/deeplearning-ai-official.png",
+    "has_courses": true,
+    "course_count": 45,
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "deeplearning-ai-official.png"
   }
 ]

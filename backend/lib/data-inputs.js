@@ -35,12 +35,12 @@ const DATA_FILES = [
   'provider-logos.json',
   'provider-coverage.json',
   'courses-catalog.json',
-  'provider-courses.json',
   'opportunities.json',
   'jobs-live.json',
   'courses-arabic.json',
   'tracks-hierarchy.json',
   'counts.json',
+  'provider-identity.json',
 ];
 
 /**
@@ -51,6 +51,7 @@ const REGISTRY_FILES = [
   'courses-catalog.json',
   'course-corrections.json',
   'skill-list.json',
+  'provider-course-order.json',
 ];
 
 const dataPath = (name) => path.join(env.dataDir, name);
