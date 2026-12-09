@@ -2824,12 +2824,10 @@
     "country": "United States",
     "region": "North America",
     "website": "https://cornell.edu",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Cornell_University_Sign_20240525.jpg/500px-Cornell_University_Sign_20240525.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 12,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "cornell-university.jpg"
+    "site_reachable": true
   },
   {
     "name": "Pontifícia Universidade Católica de Minas Gerais",
@@ -9358,12 +9356,10 @@
     "country": "United States",
     "region": "North America",
     "website": "https://cuny.edu",
-    "logo_url": "../assets/logos/city-university-of-new-york-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "city-university-of-new-york-official.png"
+    "site_reachable": true
   },
   {
     "name": "Clemson University",
@@ -9770,12 +9766,10 @@
     "country": "Australia",
     "region": "Oceania",
     "website": "https://www.curtin.edu.au/",
-    "logo_url": "../assets/logos/curtin-university-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 37,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "curtin-university-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "French-Azerbaijani University",
@@ -18396,12 +18390,10 @@
     "country": "France",
     "region": "Europe",
     "website": "https://www.uca.fr",
-    "logo_url": "../assets/logos/clermont-auvergne-university-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "clermont-auvergne-university-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "Cleveland State University",
@@ -21292,12 +21284,10 @@
     "country": "China",
     "region": "East Asia",
     "website": "https://english.gxu.edu.cn/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Guangxi_University.JPG/500px-Guangxi_University.JPG",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "guangxi-university.jpg"
+    "site_reachable": true
   },
   {
     "name": "Hanover University of Music, Drama and Media",
@@ -22864,12 +22854,10 @@
     "country": "United Kingdom",
     "region": "Europe",
     "website": "https://edgehill.ac.uk/",
-    "logo_url": "../assets/logos/edge-hill-university-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "edge-hill-university-official.png"
+    "site_reachable": true
   },
   {
     "name": "Fluor Corporation",
@@ -24438,12 +24426,10 @@
     "country": "Italy",
     "region": "Europe",
     "website": "http://www.csfederalismo.it/index.php/en",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Real_Collegio_Carlo_Alberto%2C_Moncalieri%2C_Piemonte.jpg/500px-Real_Collegio_Carlo_Alberto%2C_Moncalieri%2C_Piemonte.jpg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "centre-for-studies-on-federalism.jpg"
+    "site_reachable": true
   },
   {
     "name": "Chuvash State University",
@@ -34584,12 +34570,10 @@
     "country": "China",
     "region": "East Asia",
     "website": "http://www.cug.edu.cn",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/CUG_State_Key_Laboratories.jpg/500px-CUG_State_Key_Laboratories.jpg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "china-university-of-geosciences.jpg"
+    "site_reachable": true
   },
   {
     "name": "Christian University of Indonesia",
@@ -43629,12 +43613,10 @@
     "country": "Belgium",
     "region": "Europe",
     "website": "http://futp.be",
-    "logo_url": "../assets/logos/faculteit-voor-protestantse-godgeleerdheid-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "faculteit-voor-protestantse-godgeleerdheid-official.png"
+    "site_reachable": true
   },
   {
     "name": "Fakir Mohan University",
@@ -48553,12 +48535,10 @@
     "country": "Italy",
     "region": "Europe",
     "website": "http://www.latinitas.unisal.it",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/FLCC.jpg/500px-FLCC.jpg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "facolt-di-lettere-cristiane-e-classiche.jpg"
+    "site_reachable": true
   },
   {
     "name": "Faculty of Chemistry (UNAM)",
@@ -53822,12 +53802,10 @@
     "country": "Ireland",
     "region": "Europe",
     "website": "https://www.gaelchultur.com",
-    "logo_url": "../assets/logos/col-iste-na-h-ireann-gaelchult-r-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "col-iste-na-h-ireann-gaelchult-r-official.png"
+    "site_reachable": true
   },
   {
     "name": "Cracow School of Art and Fashion Design",
@@ -54250,12 +54228,10 @@
     "country": "Italy",
     "region": "Europe",
     "website": "https://laba.edu/",
-    "logo_url": "../assets/logos/free-academy-of-fine-arts-laba-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "free-academy-of-fine-arts-laba-official.png"
+    "site_reachable": true
   },
   {
     "name": "Free Syrian University",
@@ -58390,12 +58366,10 @@
     "country": "India",
     "region": "South Asia",
     "website": "http://www.cssri.org/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/DiwaliLights.JPG/500px-DiwaliLights.JPG",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "central-soil-salinity-research-institute.jpg"
+    "site_reachable": true
   },
   {
     "name": "Centre for Foreign Relations",
@@ -59113,12 +59087,10 @@
     "country": "United States",
     "region": "North America",
     "website": "https://www.garp.org/china",
-    "logo_url": "../assets/logos/global-association-of-risk-professionals-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "global-association-of-risk-professionals-official.png"
+    "site_reachable": true
   },
   {
     "name": "Global Labour University",
@@ -62629,12 +62601,10 @@
     "country": "Canada",
     "region": "North America",
     "website": "https://corporatefinanceinstitute.com/",
-    "logo_url": "../assets/logos/corporate-finance-institute-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 12,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "corporate-finance-institute-official.png"
+    "site_reachable": true
   },
   {
     "name": "Creative Time",

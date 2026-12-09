@@ -1592,11 +1592,27 @@
    "width": 96,
    "height": 96
   },
+  "catholic-university-of-the-maule": {
+   "file": "catholic-university-of-the-maule-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "cayetano-heredia-university": {
    "file": "cayetano-heredia-university.png",
    "source": "repo:pre-existing",
    "width": 32,
    "height": 32
+  },
+  "central-university": {
+   "file": "central-university-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 297,
+   "height": 196,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "central-university-of-haryana": {
    "file": "central-university-of-haryana.png",
@@ -1627,6 +1643,22 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 37
+  },
+  "ceu-san-pablo-university": {
+   "file": "ceu-san-pablo-university-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 256,
+   "height": 256,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "cfa-institute": {
+   "file": "cfa-institute-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 72,
+   "height": 72,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "chalmers-university-of-technology": {
    "file": "chalmers-university-of-technology.jpg",
@@ -1673,6 +1705,14 @@
    "height": 91,
    "attributionChanges": "; redrawn from the same source at 192x91 (was 96x45)"
   },
+  "chegg-skills": {
+   "file": "chegg-skills-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 98,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "chess-com": {
    "file": "chess-com.png",
    "source": "repo:pre-existing",
@@ -1716,6 +1756,14 @@
    "width": 75,
    "height": 74
   },
+  "chreso-university": {
+   "file": "chreso-university-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 243,
+   "height": 243,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "chuka-university": {
    "file": "chuka-university.png",
    "source": "repo:pre-existing",
@@ -1739,6 +1787,14 @@
    "source": "repo:pre-existing",
    "width": 91,
    "height": 96
+  },
+  "ciklum": {
+   "file": "ciklum.png",
+   "source": "https://www.ciklum.com/wp-content/uploads/2026/07/Ciklum_favicon-512x512-1-150x150.png",
+   "width": 96,
+   "height": 96,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "cipla": {
    "file": "cipla.png",
@@ -1765,6 +1821,14 @@
    "width": 0,
    "height": 0
   },
+  "cisco-networking-academy": {
+   "file": "cisco-networking-academy-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 87,
+   "height": 87,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "citigroup": {
    "file": "citigroup.png",
    "source": "repo:pre-existing",
@@ -1790,12 +1854,28 @@
    "width": 96,
    "height": 17
   },
+  "clayton-christensen-institute": {
+   "file": "clayton-christensen-institute-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "clemson-university": {
    "file": "clemson-university.png",
    "source": "repo:pre-existing",
    "width": 192,
    "height": 50,
    "attributionChanges": "; redrawn from the same source at 192x50 (was 96x25)"
+  },
+  "cloud-native-computing-foundation": {
+   "file": "cloud-native-computing-foundation-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 301,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "cloudera": {
    "file": "cloudera.png",
@@ -1810,6 +1890,38 @@
    "width": 192,
    "height": 63,
    "attributionChanges": "replaced with the Commons rendition at 192x63, the whole mark rather than a crop of it"
+  },
+  "codecademy": {
+   "file": "codecademy-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 110,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "codio": {
+   "file": "codio-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 154,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "cole-centrale-de-lille": {
+   "file": "cole-centrale-de-lille-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 181,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "cole-des-mines-de-nantes": {
+   "file": "cole-des-mines-de-nantes-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "cole-des-technologies-num-riques-avanc-es": {
    "file": "cole-des-technologies-num-riques-avanc-es.png",
@@ -1858,6 +1970,14 @@
    "height": 192,
    "attributionChanges": "; redrawn from the same source at 147x192 (was 48x48)"
   },
+  "columbus-university": {
+   "file": "columbus-university-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "comenius-university": {
    "file": "comenius-university.png",
    "source": "repo:pre-existing",
@@ -1879,6 +1999,14 @@
    "width": 133,
    "height": 192,
    "attributionChanges": "; redrawn from the same source at 133x192 (was 66x96)"
+  },
+  "copenhagen-business-school": {
+   "file": "copenhagen-business-school-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "course-hero": {
    "file": "course-hero.png",
@@ -1942,6 +2070,22 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 49
+  },
+  "d-and-ad": {
+   "file": "d-and-ad.png",
+   "source": "https://www.dandad.org/apple-touch-icon.png",
+   "width": 96,
+   "height": 96,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "d-emal-bijedi-university-of-mostar": {
+   "file": "d-emal-bijedi-university-of-mostar.png",
+   "source": "https://www.unmo.ba/images/unmologo.png",
+   "width": 96,
+   "height": 31,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "d-mendeleev-university-of-chemical-technology-of-russia": {
    "file": "d-mendeleev-university-of-chemical-technology-of-russia.jpg",
@@ -2010,6 +2154,14 @@
    "width": 96,
    "height": 96
   },
+  "dannunzio-university-of-chieti-pescara": {
+   "file": "dannunzio-university-of-chieti-pescara-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "dartmouth-college": {
    "file": "dartmouth-college.png",
    "source": "repo:pre-existing",
@@ -2030,11 +2182,27 @@
    "width": 128,
    "height": 128
   },
+  "datadog": {
+   "file": "datadog-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 512,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "daugavpils-university": {
    "file": "daugavpils-university.png",
    "source": "repo:pre-existing",
    "width": 32,
    "height": 32
+  },
+  "davidson-college": {
+   "file": "davidson-college-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "debre-markos-university": {
    "file": "debre-markos-university.jpg",
@@ -2054,6 +2222,14 @@
    "width": 640,
    "height": 144
   },
+  "degreed": {
+   "file": "degreed-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 512,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "delaware-state-university": {
    "file": "delaware-state-university.png",
    "source": "repo:pre-existing",
@@ -2066,6 +2242,14 @@
    "width": 190,
    "height": 192,
    "attributionChanges": "redrawn from the same source at 960x968 (was 95x96); redrawn from the same source at 190x192 (was 95x96)"
+  },
+  "dell": {
+   "file": "dell-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 296,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "dell-technologies": {
    "file": "dell-technologies.png",
@@ -2138,6 +2322,14 @@
    "source": "repo:pre-existing",
    "width": 161,
    "height": 148
+  },
+  "digital-marketing-institute": {
+   "file": "digital-marketing-institute-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 366,
+   "height": 100,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "digitalocean": {
    "file": "digitalocean.png",
@@ -2224,6 +2416,14 @@
    "width": 96,
    "height": 15
   },
+  "ean-university": {
+   "file": "ean-university-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 400,
+   "height": 400,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "east-africa-university": {
    "file": "east-africa-university.png",
    "source": "repo:pre-existing",
@@ -2235,6 +2435,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 20
+  },
+  "edinburgh-napier-university": {
+   "file": "edinburgh-napier-university-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 144,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "edraak": {
    "file": "edraak.png",
@@ -2254,6 +2462,22 @@
    "width": 192,
    "height": 81,
    "attributionChanges": "; redrawn from the same source at 192x81 (was 96x40)"
+  },
+  "educative": {
+   "file": "educative-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 512,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "educba": {
+   "file": "educba-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "edureka": {
    "file": "edureka.png",
@@ -2304,6 +2528,14 @@
    "width": 192,
    "height": 52,
    "attributionChanges": "; redrawn from the same source at 192x52 (was 96x26)"
+  },
+  "ekiti-state-university": {
+   "file": "ekiti-state-university.png",
+   "source": "https://eksu.edu.ng/wp-content/uploads/2018/01/cropped-icon2-92x92.png",
+   "width": 92,
+   "height": 92,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "el-bosque-university": {
    "file": "el-bosque-university.png",
@@ -2490,6 +2722,14 @@
    "height": 63,
    "attributionChanges": "; redrawn from the same source at 192x63 (was 96x31)"
   },
+  "faculty-of-medicine-chulalongkorn-university": {
+   "file": "faculty-of-medicine-chulalongkorn-university.png",
+   "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Faculty_of_Medicine%2C_CU_with_Phra_Kiao.svg/500px-Faculty_of_Medicine%2C_CU_with_Phra_Kiao.svg.png",
+   "width": 96,
+   "height": 24,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "fan-s-noli-university": {
    "file": "fan-s-noli-university.png",
    "source": "repo:pre-existing",
@@ -2502,6 +2742,14 @@
    "width": 96,
    "height": 82
   },
+  "fatima-jinnah-medical-college": {
+   "file": "fatima-jinnah-medical-college.jpg",
+   "source": "https://www.fjmu.edu.pk/wp-content/uploads/2022/09/fjmu-logo.jpeg",
+   "width": 96,
+   "height": 96,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "fawry": {
    "file": "fawry.webp",
    "source": "repo:pre-existing",
@@ -2513,6 +2761,14 @@
    "source": "repo:pre-existing",
    "width": 158,
    "height": 51
+  },
+  "federal-college-of-education-katsina": {
+   "file": "federal-college-of-education-katsina-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 151,
+   "height": 149,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "federal-rural-university-of-amazonia": {
    "file": "federal-rural-university-of-amazonia.jpg",
@@ -2613,6 +2869,14 @@
    "width": 96,
    "height": 58
   },
+  "fleming-college": {
+   "file": "fleming-college-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "flinders-university": {
    "file": "flinders-university.png",
    "source": "repo:pre-existing",
@@ -2649,6 +2913,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 20
+  },
+  "folkwang-university-of-the-arts": {
+   "file": "folkwang-university-of-the-arts-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "fondation-universit-fran-aise-en-arm-nie": {
    "file": "fondation-universit-fran-aise-en-arm-nie.png",
@@ -2694,6 +2966,14 @@
    "width": 87,
    "height": 96
   },
+  "fractal-analytics": {
+   "file": "fractal-analytics-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 263,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "francisco-de-paula-santander-university": {
    "file": "francisco-de-paula-santander-university.png",
    "source": "repo:pre-existing",
@@ -2724,6 +3004,22 @@
    "width": 96,
    "height": 96
   },
+  "fred-hutchinson-cancer-center": {
+   "file": "fred-hutchinson-cancer-center.png",
+   "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Fred_Hutch_logo.svg/500px-Fred_Hutch_logo.svg.png",
+   "width": 192,
+   "height": 48,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "free-international-university-from-moldova-ulim": {
+   "file": "free-international-university-from-moldova-ulim-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 442,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "free-university-of-bozen-bolzano": {
    "file": "free-university-of-bozen-bolzano.png",
    "source": "repo:pre-existing",
@@ -2737,6 +3033,14 @@
    "width": 96,
    "height": 11
   },
+  "freiberg-university-of-mining-and-technology": {
+   "file": "freiberg-university-of-mining-and-technology-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "french-azerbaijani-university": {
    "file": "french-azerbaijani-university.png",
    "source": "repo:pre-existing",
@@ -2748,6 +3052,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 96
+  },
+  "frontend-masters": {
+   "file": "frontend-masters-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 512,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "fudan-university": {
    "file": "fudan-university.png",
@@ -2767,6 +3079,14 @@
    "width": 48,
    "height": 48
   },
+  "fulda-university-of-applied-sciences": {
+   "file": "fulda-university-of-applied-sciences-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 256,
+   "height": 256,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "fundaci-n-universitaria-juan-de-castellanos": {
    "file": "fundaci-n-universitaria-juan-de-castellanos.png",
    "source": "repo:pre-existing",
@@ -2781,6 +3101,14 @@
    "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone",
    "rendered": false
   },
+  "galen-university": {
+   "file": "galen-university-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 138,
+   "height": 150,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "gallaudet-university": {
    "file": "gallaudet-university.png",
    "source": "repo:pre-existing",
@@ -2793,11 +3121,27 @@
    "width": 96,
    "height": 96
   },
+  "gazipur-agricultural-university": {
+   "file": "gazipur-agricultural-university-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 512,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "gda-sk-university-of-technology": {
    "file": "gda-sk-university-of-technology.png",
    "source": "repo:pre-existing",
    "width": 96,
    "height": 58
+  },
+  "ge-healthcare": {
+   "file": "ge-healthcare-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 300,
+   "height": 300,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "ge-vernova": {
    "file": "ge-vernova.png",
@@ -2817,6 +3161,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 25
+  },
+  "geneva-school-of-diplomacy-and-international-relations": {
+   "file": "geneva-school-of-diplomacy-and-international-relations-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "genpact": {
    "file": "genpact.png",
@@ -2910,6 +3262,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 19
+  },
+  "goa-university": {
+   "file": "goa-university-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "goce-del-ev-university-of-tip": {
    "file": "goce-del-ev-university-of-tip.png",
@@ -3020,6 +3380,14 @@
    "width": 73,
    "height": 73
   },
+  "guildhall-school-of-music-and-drama": {
+   "file": "guildhall-school-of-music-and-drama-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 196,
+   "height": 196,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "guizhou-normal-university": {
    "file": "guizhou-normal-university.jpg",
    "source": "repo:pre-existing",
@@ -3043,6 +3411,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 96
+  },
+  "h-lar-university-college": {
+   "file": "h-lar-university-college.png",
+   "source": "https://hi.is/themes/custom/volcano/favicon/favicon.ico",
+   "width": 96,
+   "height": 96,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "hacettepe-university": {
    "file": "hacettepe-university.png",
