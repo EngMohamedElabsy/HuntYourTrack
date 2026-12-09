@@ -1469,6 +1469,111 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
   border-radius: 6px;
 }
 .hyt-sd-clear-btn:focus-visible { outline: 2px solid var(--color-primary, #0284C7); outline-offset: 2px; }
+
+/* ── Pinned bar items ─────────────────────────────────────────────────────── */
+.hyt-bar-pins {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.hyt-bar-pins:empty { display: none; }
+.hyt-bar-item { flex: 0 0 auto; }
+.hyt-bar-pin-in { animation: hyt-bar-pin-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes hyt-bar-pin-in {
+  from { opacity: 0; transform: scale(0.72); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hyt-bar-pin-in { animation: none; }
+}
+body.hyt-reduced-motion .hyt-bar-pin-in { animation: none; }
+
+/* ── The pin control on each menu row ─────────────────────────────────────── */
+.hyt-account-menu-row {
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+}
+.hyt-account-menu-row .hyt-account-menu-item { flex: 1 1 auto; min-width: 0; }
+.hyt-account-menu-pin {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  margin-right: 0.3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  border-radius: 8px;
+  color: var(--color-muted-foreground, #64748b);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.14s ease, background 0.14s ease;
+}
+/* Discoverable without a mouse: visible on hover and on keyboard focus, and always visible where
+   there is no hover at all, which is the phone. Right-click is a shortcut, never the only route. */
+.hyt-account-menu-row:hover .hyt-account-menu-pin,
+.hyt-account-menu-row:focus-within .hyt-account-menu-pin,
+.hyt-account-menu-pin.is-pinned { opacity: 1; }
+@media (hover: none) {
+  .hyt-account-menu-pin { opacity: 1; }
+}
+@media (pointer: coarse) {
+  .hyt-account-menu-pin { width: 44px; height: 44px; }
+}
+.hyt-account-menu-pin:hover { background: rgba(14, 165, 233, 0.10); color: var(--color-primary, #0284C7); }
+.hyt-account-menu-pin.is-pinned { color: var(--color-primary, #0284C7); }
+.hyt-account-menu-pin:focus-visible {
+  outline: 2px solid var(--color-primary, #0284C7);
+  outline-offset: 2px;
+}
+
+/* ── Notification panel: a layer over the page, not a card inside the bar ──── */
+.hyt-notif-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  pointer-events: none;
+}
+.hyt-notif-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.30);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  pointer-events: auto;
+}
+.hyt-notif-scrim[hidden] { display: none; }
+#hyt-notif-panel.hyt-notif-dropdown {
+  position: fixed;
+  width: 330px;
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+  /* Its own tint, not --color-card: that token is the glass lane's translucent surface, and a
+     popover cannot borrow a decorative card's transparency. 88% of the theme's own background
+     keeps it legible over any page while the blur behind it stays visible at the edges. */
+  background: rgba(255, 255, 255, 0.88);
+  background: color-mix(in srgb, var(--color-background, #f8fafc) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(120%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  color: var(--color-foreground, #0f172a);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.30);
+  padding: 0.45rem;
+  z-index: 1301;
+  pointer-events: auto;
+}
+#hyt-notif-panel.hyt-notif-dropdown[hidden] { display: none; }
+/* One anchoring rule. The left and right values and the max-height are measured; the top only
+   matters when the bell cannot be measured, and it carries the notch inset for a phone. */
+@media (max-width: 700px) {
+  #hyt-notif-panel.hyt-notif-dropdown {
+    top: calc(64px + env(safe-area-inset-top, 0px));
+    width: auto;
+  }
+}
 /* On a phone the bell sits near the right edge, so an absolutely positioned panel anchored
    to it hangs off the left of the screen (measured at 390: x=-103 for a 310 wide panel).
    Below 700 the panel spans the viewport instead. */

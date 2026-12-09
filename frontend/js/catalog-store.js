@@ -2654,31 +2654,95 @@
             document.querySelectorAll('.hyt-notif-dropdown').forEach(dd => {
                 if (!dd.hidden) this.renderDropdown(dd);
             });
+            // An unread brings the bell out into the bar by itself. syncBell writes the pin and
+            // renders; it does not call back here, so this cannot loop.
+            if (window.HYT_BAR && typeof window.HYT_BAR.syncBell === 'function') window.HYT_BAR.syncBell();
+        },
+        // The panel is not a child of the top bar. The bar itself carries a backdrop-filter, and an
+        // element with a backdrop-filter becomes the backdrop root for everything inside it, so a
+        // panel nested in the bar could not blur the page behind it - which is exactly the defect
+        // the user saw: page text readable through the open panel. It lives in a layer on <body>
+        // instead, over a scrim, and it is opaque enough to read on its own.
+        layer() {
+            let layer = document.getElementById('hyt-notif-layer');
+            if (!layer) {
+                layer = document.createElement('div');
+                layer.id = 'hyt-notif-layer';
+                layer.className = 'hyt-notif-layer';
+                document.body.appendChild(layer);
+            }
+            return layer;
+        },
+        panel() {
+            let panel = document.getElementById('hyt-notif-panel');
+            if (!panel) {
+                panel = document.createElement('div');
+                panel.id = 'hyt-notif-panel';
+                panel.className = 'hyt-notif-dropdown';
+                panel.hidden = true;
+                this.layer().appendChild(panel);
+            }
+            return panel;
+        },
+        scrim() {
+            let scrim = document.getElementById('hyt-notif-scrim');
+            if (!scrim) {
+                scrim = document.createElement('div');
+                scrim.id = 'hyt-notif-scrim';
+                scrim.className = 'hyt-notif-scrim';
+                scrim.hidden = true;
+                scrim.addEventListener('click', () => window.HYT_NOTIFICATIONS.closePanel());
+                this.layer().appendChild(scrim);
+            }
+            return scrim;
+        },
+        closePanel() {
+            const panel = this.panel();
+            panel.hidden = true;
+            this.scrim().hidden = true;
+            if (this._onKey) {
+                document.removeEventListener('keydown', this._onKey);
+                this._onKey = null;
+            }
+        },
+        openPanel(anchor) {
+            const panel = this.panel();
+            const scrim = this.scrim();
+            this.renderDropdown(panel);
+            scrim.hidden = false;
+            panel.hidden = false;
+            const box = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
+            const narrow = window.innerWidth <= 700;
+            panel.style.position = 'fixed';
+            panel.style.top = Math.round((box ? box.bottom : 64) + 8) + 'px';
+            if (narrow) {
+                panel.style.left = '8px';
+                panel.style.right = '8px';
+                panel.style.width = 'auto';
+            } else {
+                panel.style.left = 'auto';
+                panel.style.right = Math.max(8, Math.round(window.innerWidth - (box ? box.right : window.innerWidth - 8))) + 'px';
+                panel.style.width = '';
+            }
+            if (!this._onKey) {
+                this._onKey = (e) => {
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        window.HYT_NOTIFICATIONS.closePanel();
+                        const bell = document.getElementById('hyt-ws-notif-btn');
+                        if (bell) bell.focus();
+                    }
+                };
+                document.addEventListener('keydown', this._onKey);
+            }
         },
         toggleDropdown(btn) {
-            const wrap = btn && btn.closest('.hyt-notif-wrap');
-            const dd = wrap && wrap.querySelector('.hyt-notif-dropdown');
-            if (!dd) return;
-            const willOpen = dd.hidden;
-            document.querySelectorAll('.hyt-notif-dropdown').forEach(el => { el.hidden = true; });
-            if (!willOpen) return;
-            const items = this.getForCurrentUser().slice(0, 12);
-            dd.innerHTML = `
-                <div class="hyt-nd-header">
-                    <span>Notifications (${items.filter(i => !i.read).length})</span>
-                    <button type="button" class="hyt-sd-clear-btn" onclick="window.HYT_NOTIFICATIONS.markAllRead(); window.HYT_NOTIFICATIONS.renderDropdown(this.closest('.hyt-notif-dropdown'));">Mark all as read</button>
-                </div>
-                <div class="hyt-nd-list">
-                    ${items.length ? items.map(n => `
-                        <div class="hyt-nd-item ${n.read ? 'is-read' : 'is-unread'}">
-                            <strong>${escapeHtml(n.title)}</strong>
-                            <p>${escapeHtml(n.body)}</p>
-                            <small>${new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
-                        </div>
-                    `).join('') : '<div class="hyt-sd-empty">You are all caught up!</div>'}
-                </div>
-            `;
-            dd.hidden = false;
+            const panel = this.panel();
+            if (!panel.hidden) {
+                this.closePanel();
+                return;
+            }
+            this.openPanel(btn);
         },
         renderDropdown(dd) {
             if (!dd) return;
