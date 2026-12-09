@@ -10,7 +10,8 @@
  *      correction without changing the rule;
  *   2. a site root ("https://example.com/" with no path) says "Visit their site";
  *   3. a URL whose path carries an application-ish token says "Apply Now";
- *   4. everything else says "View programme page", the neutral label.
+ *   4. everything else says "View programme", the neutral label. It stays one line on the card,
+ *      because a button that wraps and orphans its arrow reads as a layout accident.
  *
  * A neutral label costs one extra tap. A false promise costs a student who thinks they applied.
  */
@@ -41,7 +42,7 @@
     if (override) return override;
     if (isSiteRoot(url)) return 'Visit their site →';
     if (isApplyRoute(url)) return 'Apply Now →';
-    return 'View programme page →';
+    return 'View programme →';
   }
 
   return { isSiteRoot: isSiteRoot, isApplyRoute: isApplyRoute, labelFor: labelFor };
