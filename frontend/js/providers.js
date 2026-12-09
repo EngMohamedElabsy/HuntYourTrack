@@ -43,6 +43,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function rowHtml(p) {
     var localFile = (window.HYT_LOGO_FILES && window.HYT_LOGO_FILES.bySlug && window.HYT_LOGO_FILES.bySlug[p.slug]) || '';
     var logoSrc = localFile ? ('../assets/logos/' + localFile) : (p.logo_url || '');
+    // A licence that asks for attribution is printed with the mark it covers, beside it.
+    var licence = (localFile && window.HYT_LOGO_FILES && window.HYT_LOGO_FILES.licences && window.HYT_LOGO_FILES.licences[localFile]) || null;
+    var credit = (licence && licence.attribution)
+      ? '<span class="hyt-prov-credit">Logo: ' + esc(licence.attribution) + (licence.licenseUrl ? ' (<a href="' + esc(licence.licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(licence.license) + '</a>)' : '') + '</span>'
+      : '';
     var initials = String(p.name || '?').replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || '?';
     var logo = '<span class="hyt-prov-logo-slot' + (logoSrc ? '' : ' is-mono') + '">' + (logoSrc
       ? '<img class="hyt-prov-logo" src="' + esc(logoSrc) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="var p=this.parentElement;this.remove();if(p)p.classList.add(\'is-mono\');">'
@@ -57,6 +62,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           ? esc(p.name)
           : '<a href="provider.html?id=' + encodeURIComponent(p.slug) + '">' + esc(p.name) + '</a>') + '</h3>' +
         '<span class="hyt-prov-type">' + esc(typeLabel(p.type)) + '</span>' +
+        credit +
         (p.source === 'manual' ? '<span class="hyt-tag-pill hyt-tag-pill--manual" title="Added by ' + esc((p.manual && p.manual.addedBy) || 'an administrator') + '">Added by admin</span>' : '') +
         (placeLine(p) ? '<span class="hyt-prov-meta">' + esc(placeLine(p)) + '</span>' : '') +
       '</div>' +

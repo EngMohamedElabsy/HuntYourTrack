@@ -2016,7 +2016,12 @@
   "césar ritz colleges": "c-sar-ritz-colleges-official.png",
   "mulungushi university": "mulungushi-university-official.png",
   "university joseph ki-zerbo": "university-joseph-ki-zerbo-official.png",
-  "sndt women's university": "sndt-womens-university-official.png"
+  "sndt women's university": "sndt-womens-university-official.png",
+  "packt": "packt.png",
+  "skillshare": "skillshare.png",
+  "atlassian": "atlassian.png",
+  "hubspot": "hubspot.png",
+  "mongodb": "mongodb.png"
  },
  "bySlug": {
   "coursera": "coursera.png",
@@ -4035,7 +4040,12 @@
   "c-sar-ritz-colleges": "c-sar-ritz-colleges-official.png",
   "mulungushi-university": "mulungushi-university-official.png",
   "university-joseph-ki-zerbo": "university-joseph-ki-zerbo-official.png",
-  "sndt-womens-university": "sndt-womens-university-official.png"
+  "sndt-womens-university": "sndt-womens-university-official.png",
+  "packt": "packt.png",
+  "skillshare": "skillshare.png",
+  "atlassian": "atlassian.png",
+  "hubspot": "hubspot.png",
+  "mongodb": "mongodb.png"
  },
  "kindByFile": {
   "360learning.png": "wordmark",
@@ -6054,6 +6064,48 @@
   "zhejiang-university-of-finance-and-economics.png": "symbol",
   "zoho-corporation.png": "wordmark",
   "zomato.png": "symbol",
-  "zte.png": "wordmark"
+  "zte.png": "wordmark",
+  "packt.png": "ambiguous",
+  "skillshare.png": "ambiguous",
+  "atlassian.png": "ambiguous",
+  "hubspot.png": "ambiguous",
+  "mongodb.png": "ambiguous"
+ },
+ "licences": {
+  "packt.png": {
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "attribution": "Packt logo by Dave Maclean, via Wikimedia Commons",
+   "attributionChanges": "scaled to 500 px wide",
+   "source": "https://commons.wikimedia.org/wiki/File:Packt_Logo.png"
+  },
+  "skillshare.png": {
+   "license": "Public domain",
+   "licenseUrl": "https://commons.wikimedia.org/wiki/File:Skillshare_official_logo.png",
+   "attribution": "",
+   "attributionChanges": "scaled to 500 px wide",
+   "source": "https://commons.wikimedia.org/wiki/File:Skillshare_official_logo.png"
+  },
+  "atlassian.png": {
+   "license": "Public domain",
+   "licenseUrl": "https://commons.wikimedia.org/wiki/File:Atlassian-logo.svg",
+   "attribution": "",
+   "attributionChanges": "rendered to 500 px wide PNG",
+   "source": "https://commons.wikimedia.org/wiki/File:Atlassian-logo.svg"
+  },
+  "hubspot.png": {
+   "license": "Public domain",
+   "licenseUrl": "https://commons.wikimedia.org/wiki/File:HubSpot_Logo.svg",
+   "attribution": "",
+   "attributionChanges": "rendered to 500 px wide PNG",
+   "source": "https://commons.wikimedia.org/wiki/File:HubSpot_Logo.svg"
+  },
+  "mongodb.png": {
+   "license": "Public domain",
+   "licenseUrl": "https://commons.wikimedia.org/wiki/File:MongoDB_Logo.svg",
+   "attribution": "",
+   "attributionChanges": "rendered to 500 px wide PNG",
+   "source": "https://commons.wikimedia.org/wiki/File:MongoDB_Logo.svg"
+  }
  }
 }

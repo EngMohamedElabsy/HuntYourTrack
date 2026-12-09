@@ -68,6 +68,18 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       document.getElementById('hyt-provider-name').textContent = p.name;
       document.getElementById('hyt-provider-sub').textContent = [typeLabel(p.type), p.country || 'country not recorded', p.region || 'region not recorded'].join(' · ');
 
+      // A licence that asks for attribution is printed with the mark it covers.
+      var licence = (localFile && window.HYT_LOGO_FILES && window.HYT_LOGO_FILES.licences && window.HYT_LOGO_FILES.licences[localFile]) || null;
+      var subEl = document.getElementById('hyt-provider-sub');
+      if (licence && licence.attribution && subEl && subEl.parentNode) {
+        var creditEl = document.createElement('span');
+        creditEl.className = 'hyt-prov-credit';
+        creditEl.innerHTML = 'Logo: ' + esc(licence.attribution) + (licence.licenseUrl
+          ? ' (<a href="' + esc(licence.licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(licence.license) + '</a>)'
+          : '');
+        subEl.parentNode.insertBefore(creditEl, subEl.nextSibling);
+      }
+
       var ids = map[p.slug] || [];
       var facts = document.getElementById('hyt-provider-facts');
       // a visitor came for the courses: the metadata block sits under them, not in front

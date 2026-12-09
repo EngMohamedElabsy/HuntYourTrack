@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-08",
- "total_files": 1625,
+ "total_files": 1630,
  "provider_logos": {
   "360learning": {
    "file": "360learning.png",
@@ -9751,6 +9751,56 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 46
+  },
+  "packt": {
+   "file": "packt.png",
+   "source": "https://commons.wikimedia.org/wiki/File:Packt_Logo.png",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "attribution": "Packt logo by Dave Maclean, via Wikimedia Commons",
+   "attributionChanges": "scaled to 500 px wide",
+   "width": null,
+   "height": null
+  },
+  "skillshare": {
+   "file": "skillshare.png",
+   "source": "https://commons.wikimedia.org/wiki/File:Skillshare_official_logo.png",
+   "license": "Public domain",
+   "licenseUrl": "https://commons.wikimedia.org/wiki/File:Skillshare_official_logo.png",
+   "attribution": "",
+   "attributionChanges": "scaled to 500 px wide",
+   "width": null,
+   "height": null
+  },
+  "atlassian": {
+   "file": "atlassian.png",
+   "source": "https://commons.wikimedia.org/wiki/File:Atlassian-logo.svg",
+   "license": "Public domain",
+   "licenseUrl": "https://commons.wikimedia.org/wiki/File:Atlassian-logo.svg",
+   "attribution": "",
+   "attributionChanges": "rendered to 500 px wide PNG",
+   "width": null,
+   "height": null
+  },
+  "hubspot": {
+   "file": "hubspot.png",
+   "source": "https://commons.wikimedia.org/wiki/File:HubSpot_Logo.svg",
+   "license": "Public domain",
+   "licenseUrl": "https://commons.wikimedia.org/wiki/File:HubSpot_Logo.svg",
+   "attribution": "",
+   "attributionChanges": "rendered to 500 px wide PNG",
+   "width": null,
+   "height": null
+  },
+  "mongodb": {
+   "file": "mongodb.png",
+   "source": "https://commons.wikimedia.org/wiki/File:MongoDB_Logo.svg",
+   "license": "Public domain",
+   "licenseUrl": "https://commons.wikimedia.org/wiki/File:MongoDB_Logo.svg",
+   "attribution": "",
+   "attributionChanges": "rendered to 500 px wide PNG",
+   "width": null,
+   "height": null
   }
  }
 }

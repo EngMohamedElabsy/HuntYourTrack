@@ -2310,6 +2310,8 @@ html.hyt-strip-paused .hyt-provider-strip-track { animation-play-state: paused; 
 .hyt-prov-mono { font-weight: 800; font-size: .9rem; color: #0B4F86; letter-spacing: .02em; }
 .hyt-prov-body { min-width: 0; flex: 1 1 auto; }
 .hyt-prov-type { display: block; font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--color-muted-foreground); }
+.hyt-prov-credit { display: block; font-size: .68rem; line-height: 1.35; color: var(--color-muted-foreground); }
+.hyt-prov-credit a { color: inherit; text-decoration: underline; }
 .hyt-prov-meta { display: block; min-width: 12ch; font-size: .8rem; color: var(--color-foreground); white-space: normal; overflow: visible; text-overflow: clip; }
 .hyt-prov-logo-slot img.hyt-prov-logo, .hyt-prov-logo-slot img.hyt-prov-logo.is-wide-img { max-width: 68px; max-height: 36px; width: auto; height: auto; object-fit: contain; }
 

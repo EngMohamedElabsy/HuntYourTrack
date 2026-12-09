@@ -53,6 +53,7 @@
             if (!data) return;
             window.HYT_LOGO_FILES.byName = data.byName || {};
             window.HYT_LOGO_FILES.bySlug = data.bySlug || {};
+            window.HYT_LOGO_FILES.licences = data.licences || {};
             if (data.kindByFile && window.HYT_LOGO_KIND) {
                 window.HYT_LOGO_KIND.byFile = data.kindByFile;
                 window.HYT_LOGO_KIND.ready = true;
