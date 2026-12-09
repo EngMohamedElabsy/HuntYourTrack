@@ -549,37 +549,46 @@
         root.style.setProperty('--glass-tint', set[prefs.glassTint] || set.neutral);
     }
 
+    // Every attribute write on <html> invalidates style for the whole document, and a toggle used to
+    // re-set all twenty of them whether or not they changed. Writing only the ones that differ keeps
+    // the panel's blurred surface on its existing layer.
+    function setRootAttr(name, value) {
+        var root = document.documentElement;
+        var v = String(value);
+        if (root.getAttribute(name) !== v) root.setAttribute(name, v);
+    }
+
     function applyAppearance() {
         var prefs = appearancePrefs();
         var root = document.documentElement;
         var customSurface = prefs.theme === 'custom' && isHex(prefs.themeCustom) ? prefs.themeCustom : '';
-        root.setAttribute('data-theme', customSurface ? (luminance(customSurface) > 0.35 ? 'light' : 'dark') : resolvedTheme(prefs.theme));
+        setRootAttr('data-theme', customSurface ? (luminance(customSurface) > 0.35 ? 'light' : 'dark') : resolvedTheme(prefs.theme));
         applyGlassTint();
         // hyt_theme is read by the i18n script and by the admin page before this shell runs. It is a
         // mirror of the store, never a second source: written here on every apply so the two agree
         // whichever one the next page load reads first.
         try { localStorage.setItem('hyt_theme', root.getAttribute('data-theme')); } catch (e) {}
         if (customSurface) {
-            root.setAttribute('data-surface', 'custom');
+            setRootAttr('data-surface', 'custom');
             root.style.setProperty('--hyt-surface-custom', customSurface);
         } else {
             root.removeAttribute('data-surface');
             root.style.removeProperty('--hyt-surface-custom');
         }
         var customAccent = prefs.accentColor === 'custom' && isHex(prefs.accentCustom) ? prefs.accentCustom : '';
-        root.setAttribute('data-accent', prefs.accentColor);
+        setRootAttr('data-accent', prefs.accentColor);
         if (customAccent) root.style.setProperty('--color-primary', customAccent);
         else root.style.removeProperty('--color-primary');
-        root.setAttribute('data-typeface', prefs.typeface);
-        root.setAttribute('data-type-scale', prefs.typeScale);
-        root.setAttribute('data-palette', prefs.palette);
-        root.setAttribute('data-focus-ring', prefs.focusRing);
-        root.setAttribute('data-selection', prefs.selection);
-        root.setAttribute('data-transparency', prefs.transparency);
-        root.setAttribute('data-card-lift', prefs.cardLift);
-        root.setAttribute('data-shimmer', prefs.shimmer);
-        root.setAttribute('data-toast', prefs.toast);
-        root.setAttribute('data-tables', prefs.tables);
+        setRootAttr('data-typeface', prefs.typeface);
+        setRootAttr('data-type-scale', prefs.typeScale);
+        setRootAttr('data-palette', prefs.palette);
+        setRootAttr('data-focus-ring', prefs.focusRing);
+        setRootAttr('data-selection', prefs.selection);
+        setRootAttr('data-transparency', prefs.transparency);
+        setRootAttr('data-card-lift', prefs.cardLift);
+        setRootAttr('data-shimmer', prefs.shimmer);
+        setRootAttr('data-toast', prefs.toast);
+        setRootAttr('data-tables', prefs.tables);
         // The dock's own label key is the storage for this row: the panel adopts it at boot and
         // writes it only when the row actually changes, so it never creates the key for a user who
         // has not touched this row and never overrides the page's own checkbox.
@@ -588,14 +597,14 @@
         if (haveLabels === null ? !wantLabels : haveLabels !== wantLabels) {
             try { localStorage.setItem('hyt_dock_labels', wantLabels ? '1' : '0'); } catch (e) {}
         }
-        root.setAttribute('data-avatar', prefs.avatarShape);
-        root.setAttribute('data-density', prefs.density);
-        root.setAttribute('data-shadow', prefs.shadowDepth);
-        root.setAttribute('data-width', prefs.contentWidth);
+        setRootAttr('data-avatar', prefs.avatarShape);
+        setRootAttr('data-density', prefs.density);
+        setRootAttr('data-shadow', prefs.shadowDepth);
+        setRootAttr('data-width', prefs.contentWidth);
         applyDockLabelPref();
-        root.setAttribute('data-material', prefs.material);
-        root.setAttribute('data-glass-tint', prefs.glassTint);
-        root.setAttribute('data-contrast', prefs.highContrast === 'on' ? 'high' : 'normal');
+        setRootAttr('data-material', prefs.material);
+        setRootAttr('data-glass-tint', prefs.glassTint);
+        setRootAttr('data-contrast', prefs.highContrast === 'on' ? 'high' : 'normal');
         var reduced = prefs.motion !== 'full';
         document.body.classList.toggle('hyt-reduced-motion', reduced);
         if (window.HYT_MOTION && typeof window.HYT_MOTION === 'object') {
@@ -632,6 +641,21 @@
             + '<span class="hyt-spec-body">1,248 courses · 92% match · EGP 4,500</span>'
             + '<span class="hyt-spec-chips"><span>' + sp.chips + '</span></span>'
             + '</button>';
+    }
+
+    // One changed row, not twenty: flip the checked option and move the tab stop, which leaves the
+    // rest of the panel's DOM - and its blurred backing layer - untouched.
+    function updateRowState(key, value) {
+        var rowEl = document.querySelector('.hyt-appear-row[data-row="' + key + '"]');
+        if (!rowEl) { renderAppearance(key, value); return; }
+        [].slice.call(rowEl.querySelectorAll('[data-value]')).forEach(function (b) {
+            var on = b.getAttribute('data-value') === value;
+            if (b.getAttribute('aria-checked') === (on ? 'true' : 'false')) return;
+            b.setAttribute('aria-checked', on ? 'true' : 'false');
+            b.tabIndex = on ? 0 : -1;
+        });
+        var again = rowEl.querySelector('[data-value="' + value + '"]');
+        if (again && again.focus) again.focus();
     }
 
     function renderAppearance(focusRow, focusValue) {
@@ -699,7 +723,7 @@
                     btn.addEventListener('click', function () {
                         var val = btn.getAttribute('data-value');
                         if (val === 'custom') return;
-                        writeAppearance(key, val, function () { renderAppearance(key, val); }, row.customKey);
+                        writeAppearance(key, val, function () { updateRowState(key, val); }, row.customKey);
                     });
                 });
                 group.addEventListener('keydown', function (e) {
@@ -714,7 +738,7 @@
                     var target = buttons[next];
                     if (!target) return;
                     writeAppearance(key, target.getAttribute('data-value'), function () {
-                        renderAppearance(key, target.getAttribute('data-value'));
+                        updateRowState(key, target.getAttribute('data-value'));
                     }, row.customKey);
                 });
             });
