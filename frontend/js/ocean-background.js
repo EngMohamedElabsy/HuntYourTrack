@@ -60,7 +60,7 @@
             this.mouse = { x: 0, y: 0, tx: 0, ty: 0 };
             this.scrollY = 0;
             this.targetScrollY = 0;
-            this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            this.reduceMotion = window.HYT_MOTION ? window.HYT_MOTION.reduced() : window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
             // 1. Deep background micro-dust (220 particles)
             this.microDust = Array.from({ length: 220 }, () => ({
