@@ -2677,10 +2677,8 @@ html[data-tables="comfortable"] table thead th {
 html[data-tables="comfortable"] table tbody tr:nth-child(even) td {
     background: color-mix(in srgb, var(--color-muted-foreground) 6%, transparent);
 }
-html[data-tables="comfortable"] table td,
-html[data-tables="comfortable"] table th {
-    padding-block: 14px;
-}
+/* Padding is density's to move, not this row's, so the two rows cannot report contradictory
+   numbers for the same cell. */
 /* ---------------------------------------------------------------------------
    The glass material (refs 2, 4, 6, 8)
 
@@ -2776,4 +2774,28 @@ html[data-shadow="flat"] .toast,
 html[data-shadow="flat"] .modal,
 html[data-shadow="flat"] .hyt-panel-card {
     box-shadow: none !important;
+}
+
+/* Density. One token drives the block padding of the three surfaces a person actually reads: the
+   panel cards, the table rows and the form fields. */
+html[data-density="compact"] { --hyt-density-y: 0.5rem; }
+html[data-density="comfortable"] { --hyt-density-y: 0.85rem; }
+html[data-density="spacious"] { --hyt-density-y: 1.25rem; }
+html[data-density] .hyt-panel-card,
+html[data-density] .hyt-3d-card {
+    padding-top: var(--hyt-density-y);
+    padding-bottom: var(--hyt-density-y);
+}
+html[data-density] table td,
+html[data-density] table th {
+    padding-top: calc(var(--hyt-density-y) * 0.8);
+    padding-bottom: calc(var(--hyt-density-y) * 0.8);
+}
+html[data-density] .form-control,
+html[data-density] input[type="text"],
+html[data-density] input[type="email"],
+html[data-density] input[type="password"],
+html[data-density] select {
+    padding-top: calc(var(--hyt-density-y) * 0.62);
+    padding-bottom: calc(var(--hyt-density-y) * 0.62);
 }
