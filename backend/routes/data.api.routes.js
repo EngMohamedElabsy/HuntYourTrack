@@ -15,8 +15,9 @@
 const path = require('path');
 const express = require('express');
 const env = require('../config/env');
-const { queryAll, one } = require('../db/mysql');
+const { queryAll } = require('../db/mysql');
 const { asyncHandler, ApiError } = require('../lib/http');
+const files = require('../lib/dataset-files');
 const {
   datasetCourse,
   datasetProvider,
@@ -150,58 +151,12 @@ router.get('/data/courses-arabic.json', asyncHandler(async (req, res) => {
  */
 
 router.get('/data/counts.json', asyncHandler(async (req, res) => {
-  const totals = await one(`SELECT
-      (SELECT COUNT(*) FROM courses)     AS courses,
-      (SELECT COUNT(*) FROM providers)   AS providers,
-      (SELECT COUNT(*) FROM internships) AS internships,
-      (SELECT COUNT(DISTINCT listing_slug) FROM courses WHERE listing_slug IS NOT NULL AND listing_slug <> '') AS providersWithCourses,
-      (SELECT COUNT(DISTINCT track) FROM courses WHERE track IS NOT NULL AND track <> '')                        AS trackFamilies,
-      (SELECT COUNT(*) FROM providers WHERE country IS NOT NULL AND country <> '')                              AS providersWithCountry,
-      (SELECT COUNT(DISTINCT LOWER(country)) FROM providers
-        WHERE country IS NOT NULL AND country <> '' AND LOWER(country) NOT IN ('other', 'not recorded'))         AS countries`);
-  const localisations = await mongo.collections().localizations.countDocuments();
-  const logos = await mongo.collections().taxonomies.findOne({ _id: 'provider-logos' });
-  const meta = await datasetMeta();
-
-  // jobs are counted on distinct postings (the dataset holds 516 harvest rows and
-  // 4 of them repeat a posting URL), exactly as tools/build-counts.js does
-  const jobRows = await queryAll('SELECT title, apply_url, verification, country FROM jobs ORDER BY id');
-  const distinct = new Map();
-  for (const job of jobRows) {
-    const key = String(job.apply_url || job.title || '').trim();
-    if (key && !distinct.has(key)) distinct.set(key, job);
-  }
-  const postings = [...distinct.values()];
-  const pageLoaded = (job) => String(job.verification || '').includes('page loaded');
-  const feedOnly = (job) => !pageLoaded(job) && String(job.verification || '').toLowerCase().includes('feed');
-  // postings per country over the same deduplicated set, in the order each country
-  // first appears; a posting with no country is the "Remote / global" bucket
-  const byCountry = new Map();
-  for (const job of postings) {
-    const raw = job.country === null || job.country === undefined ? '' : String(job.country).trim();
-    const key = raw || 'Remote / global';
-    byCountry.set(key, (byCountry.get(key) || 0) + 1);
-  }
-
+  // The same derivation the export writes to frontend/data/counts.json, run against the same
+  // builders: one implementation for both callers, so the file on disk and this response cannot
+  // quote two different authors for one figure.
+  const counts = await files.buildCounts();
   res.set('Cache-Control', CACHE);
-  res.json({
-    generated: meta.generated || '',
-    courses: Number(totals.courses),
-    localisations,
-    coursesWithLocalisations: Number(totals.courses) + localisations,
-    providers: Number(totals.providers),
-    providersWithCourses: Number(totals.providersWithCourses),
-    trackFamilies: Number(totals.trackFamilies),
-    internships: Number(totals.internships),
-    logos: logos && logos.data && logos.data.byName ? Object.keys(logos.data.byName).length : 0,
-    countries: Number(totals.countries),
-    providersWithCountry: Number(totals.providersWithCountry),
-    jobs: postings.length,
-    jobsPageChecked: postings.filter(pageLoaded).length,
-    jobsAtsFeed: postings.filter(feedOnly).length,
-    jobsByCountry: Object.fromEntries(byCountry),
-    dataGenerated: (meta.jobsMeta && meta.jobsMeta.generated) || '',
-  });
+  res.json(counts);
 }));
 
 router.get('/data/skill-courses.json', asyncHandler(async (req, res) => {

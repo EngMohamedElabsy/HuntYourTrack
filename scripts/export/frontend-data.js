@@ -201,7 +201,12 @@ function floorFailures(built, names) {
 
 async function buildAll() {
   const out = new Map();
+  // the payloads this run built, so counts.json can quote them instead of asking the
+  // database for the same numbers a second time
+  const payloads = new Map();
   for (const file of FILES) {
+    // counts.json is derived from the files beside it, so it is built after them, below
+    if (file.name === 'counts.json') continue;
     // the list of what is written and the list of what is not must never overlap:
     // a file that is the only record of something must not be one edit away from
     // being overwritten, so a contradiction here is a build failure, not a skip
@@ -210,8 +215,11 @@ async function buildAll() {
     }
     // eslint-disable-next-line no-await-in-loop
     const value = await file.build();
+    payloads.set(file.name, value);
     out.set(file.name, file.write(value));
   }
+  const counts = FILES.find((file) => file.name === 'counts.json');
+  out.set(counts.name, counts.write(await counts.build(payloads)));
   const shards = await files.buildCourseDescriptionShards();
   out.set('descriptions', new Map([...shards].map(([name, entries]) => [`${name}.json`, compact(entries)])));
   return out;
