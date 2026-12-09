@@ -41,6 +41,7 @@ const DATA_FILES = [
   'courses-arabic.json',
   'tracks-hierarchy.json',
   'counts.json',
+  'provider-identity.json',
 ];
 
 /**

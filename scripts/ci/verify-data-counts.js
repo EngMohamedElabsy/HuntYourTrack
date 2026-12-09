@@ -355,16 +355,18 @@ console.log(`ok job meta: ${metaClaims.length} counts match the ${jobList.length
 /*
  * Provider identity guard.
  *
- * A course's provider is a free string from the feed, and the site joins it to a provider record by
- * exact name to find the logo and the provider page. The catalogue carried 30 strings that matched
- * no record - "The University of Tokyo" against the record "University of Tokyo", "University of
- * California San Diego" against "University of California, San Diego" - so those courses had no logo
- * and one university appeared as several providers. The strings are normalised now: a variant is
- * rewritten to the record's own name, and a course offered jointly by several organisations keeps
- * the lead record as its provider and the full string in credit.
+ * A course's provider is a free string from the feed, and the site joins it to a provider record to
+ * find the logo and the provider page. The catalogue carried 30 strings that matched no record -
+ * "The University of Tokyo" against the record "University of Tokyo" - so those courses had no logo
+ * and one university appeared as several providers. Spelling variants are normalised now, and a
+ * course offered jointly by several organisations keeps the lead record as its provider and the full
+ * string in credit.
  *
- * A feed that reintroduces a variant, or a partnership nobody mapped, fragments the provider page
- * again without breaking anything visible, so it fails the build here.
+ * A name that was absorbed into another provider is a record's alias, not a variant to normalise
+ * away: the merge that took 27 duplicate provider rows into the 26 that survived them left 141
+ * catalogue rows naming the absorbed name, and rewriting those strings would move 141 card labels.
+ * So a string resolves here the way the seed resolves it, through the same function, and only a
+ * string that resolves to no record at all fails the build.
  */
 let providerFailures = 0;
 const providerRecords = rowsOf('frontend/data/providers.json');
@@ -372,19 +374,17 @@ const providerNames = new Set(providerRecords.map((p) => String((p && p.name) ||
 const identity = readJson('frontend/data/provider-identity.json');
 const variantMap = new Map(Object.entries(identity.variants || {}));
 const compositeMap = new Map(Object.entries(identity.composites || {}));
+const { canonicalProviderName } = require(path.join(root, 'backend', 'lib', 'provider-names.js'));
 
 for (const file of ['frontend/data/courses-catalog.json', 'database/registry/courses-catalog.json', 'database/nosql/courses-catalog.json']) {
   const unmapped = new Map();
-  const unnormalised = new Map();
   const badCredit = [];
   for (const row of rowsOf(file)) {
     const name = String((row && row.provider) || '').trim();
     if (!name) continue;
-    if (variantMap.has(name)) {
-      unnormalised.set(name, (unnormalised.get(name) || 0) + 1);
-      continue;
-    }
-    if (providerNames.has(name)) {
+    // an absorbed name resolves to the record that survived it, exactly as the seed resolves it
+    const resolved = canonicalProviderName(name).trim();
+    if (providerNames.has(resolved)) {
       // a row mapped from a partnership must still carry the string the partnership was credited with
       const credit = String((row && row.credit) || '').trim();
       if (credit && !compositeMap.has(credit)) badCredit.push(credit);
@@ -392,11 +392,6 @@ for (const file of ['frontend/data/courses-catalog.json', 'database/registry/cou
     }
     if (compositeMap.has(name)) continue;
     unmapped.set(name, (unmapped.get(name) || 0) + 1);
-  }
-  if (unnormalised.size) {
-    providerFailures += 1;
-    const detail = [...unnormalised.entries()].slice(0, 3).map(([s, n]) => `"${s}" x${n}`).join(', ');
-    console.error(`PROVIDER-UNNORMALISED ${file}: ${unnormalised.size} provider string(s) are a known variant of another record (${detail})`);
   }
   if (unmapped.size) {
     providerFailures += 1;

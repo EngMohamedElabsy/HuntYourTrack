@@ -55,9 +55,9 @@ test('the preflight covers every file the seed reads and passes on this checkout
     const out = run(['-e', "process.stdout.write(JSON.stringify(require('./backend/lib/data-inputs').preflight()))"], t.dataDir, t.registryDir);
     assert.equal(out.status, 0, out.stderr);
     const ready = JSON.parse(out.stdout);
-    assert.equal(inputs.DATA_FILES.length, 11, 'the eleven shipped files the seed reads');
+    assert.equal(inputs.DATA_FILES.length, 12, 'the twelve shipped files the seed reads');
     assert.equal(inputs.REGISTRY_FILES.length, 4, 'the four registry documents');
-    assert.equal(ready.files, 15);
+    assert.equal(ready.files, 16);
     assert.equal(ready.dataDir, t.dataDir);
 });
 
@@ -192,6 +192,36 @@ test('the registry copy of the provider directory is the shipped directory, byte
     assert.strictEqual(have, want, 'the registry copy is not the document the export writes; run npm run data:export');
 });
 
+/**
+ * The lookups the seed resolves a course's provider with: the harvest alias map first, then the
+ * provider's name, then its slugified name. A name that was absorbed into another provider resolves
+ * to the row that survived it, so the catalogue keeps saying what the source said.
+ */
+function providerResolver(providers) {
+    const { slugify } = require('../backend/lib/shapes');
+    const identity = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend', 'data', 'provider-identity.json'), 'utf8'));
+    const aliases = new Map(
+        Object.entries((identity && identity.variants) || {}).map(([alias, canonical]) => [String(alias).toLowerCase(), String(canonical)])
+    );
+    const byName = new Map();
+    const slugs = new Set();
+    for (const p of providers) {
+        const name = String(p.name || '');
+        if (!name.trim()) continue;
+        const slug = String(p.slug || slugify(name)).trim() || slugify(name);
+        slugs.add(slug);
+        byName.set(name.toLowerCase(), slug);
+    }
+    return (name) => {
+        const raw = String(name || '');
+        const canonical = aliases.has(raw.toLowerCase()) ? aliases.get(raw.toLowerCase()) : raw;
+        const found = byName.get(canonical.toLowerCase());
+        if (found) return found;
+        const slugified = slugify(canonical);
+        return slugs.has(slugified) ? slugified : null;
+    };
+}
+
 /*
  * The three numbers that claim to be a provider's course count are one fact.
  *
@@ -208,26 +238,8 @@ test('a provider publishes the length of its own listing, and the listing is the
     const listings = read('frontend/data/provider-courses.json');
     const catalogue = read('database/registry/courses-catalog.json');
     const corrections = read('database/registry/course-corrections.json');
-    const { slugify } = require('../backend/lib/shapes');
     const removed = new Set((corrections.removed || []).map((r) => String(r && r.id !== undefined ? r.id : r)));
-
-    // the same two lookups the seed resolves a course's provider with: its name, then its slug
-    const byName = new Map();
-    const slugs = new Set();
-    for (const p of providers) {
-        const name = String(p.name || '');
-        if (!name.trim()) continue;
-        const slug = String(p.slug || slugify(name)).trim() || slugify(name);
-        slugs.add(slug);
-        byName.set(name.toLowerCase(), slug);
-    }
-    const resolve = (name) => {
-        const raw = String(name || '');
-        const found = byName.get(raw.toLowerCase());
-        if (found) return found;
-        const slugified = slugify(raw);
-        return slugs.has(slugified) ? slugified : null;
-    };
+    const resolve = providerResolver(providers);
     const derived = new Map();
     for (const c of catalogue) {
         if (removed.has(String(c.id))) continue;
@@ -263,5 +275,36 @@ test('a provider publishes the length of its own listing, and the listing is the
         orderOffenders.slice(0, 8),
         [],
         `${orderOffenders.length} listing(s) are not the catalogue's rows naming that provider, in catalogue order`
+    );
+});
+
+/*
+ * A catalogue row has to name a provider that exists.
+ *
+ * The merge that absorbed 27 provider rows into 26 left 141 catalogue rows naming a provider that no
+ * longer had a row: their label would stay, their provider and their listing would not, and they would
+ * drop off the provider page with nothing failing. The alias map carries those names; this fails if a
+ * name in the catalogue resolves to nothing at all.
+ */
+test('every provider name in the catalogue resolves to a provider row', () => {
+    const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const providers = read('frontend/data/providers.json');
+    const catalogue = read('database/registry/courses-catalog.json');
+    const corrections = read('database/registry/course-corrections.json');
+    const removed = new Set((corrections.removed || []).map((r) => String(r && r.id !== undefined ? r.id : r)));
+    const resolve = providerResolver(providers);
+    const unresolved = new Map();
+    let rows = 0;
+    for (const c of catalogue) {
+        if (removed.has(String(c.id))) continue;
+        rows += 1;
+        if (resolve(c.provider)) continue;
+        const name = String(c.provider || '');
+        unresolved.set(name, (unresolved.get(name) || 0) + 1);
+    }
+    assert.deepStrictEqual(
+        [...unresolved.entries()].slice(0, 8),
+        [],
+        `${unresolved.size} provider name(s) in the catalogue match no provider row (of ${rows} rows)`
     );
 });
