@@ -99,7 +99,9 @@
                 body: hasBody ? JSON.stringify(config.body) : undefined
             });
         } catch (err) {
-            const networkError = new Error('Unable to reach the server. Please try again.');
+            // The base is named because the two failures are different jobs for the reader:
+            // a server that is down is a server to start, not a page to reload.
+            const networkError = new Error('Unable to reach the server at ' + API_BASE + '. Please try again.');
             networkError.status = 0;
             throw networkError;
         }

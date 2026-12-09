@@ -21,12 +21,13 @@
    * the page URL, or call HYT_API.use('http://localhost:3000') in the console. The
    * value may be an origin, or an origin plus /api/v1. HYT_API.off() puts the page
    * back on the shipped JSON. */
-  var chosen = '';
+  var fromUrl = '';
   try {
-    chosen = new URLSearchParams(window.location.search).get('api') || '';
+    fromUrl = new URLSearchParams(window.location.search).get('api') || '';
   } catch (err) {
-    chosen = '';
+    fromUrl = '';
   }
+  var chosen = fromUrl;
   if (!chosen) {
     try {
       chosen = window.localStorage.getItem('hytApiBase') || '';
@@ -39,6 +40,22 @@
     override = String(chosen).replace(/\/+$/, '');
     if (!/\/api\/v1$/i.test(override)) override += '/api/v1';
     baseUrl = override;
+  }
+
+  /* A ?api= in the URL is a choice for this browser, not for this one page.
+   *
+   * It is written down here, in the same key HYT_API.use() writes, because every page
+   * navigates with a bare filename: the sign-in redirect, the sign-out redirect and the
+   * guard's bounce all build their target from a page name, so a base that lived only in
+   * the query string was gone one click later. The visitor stayed signed in and every
+   * account surface fell back to the static preview. HYT_API.off() still clears it, and a
+   * page opened without ?api= still uses the stored value. */
+  if (fromUrl && override) {
+    try {
+      window.localStorage.setItem('hytApiBase', String(chosen));
+    } catch (err) {
+      /* storage blocked: guard.js and auth.js carry the base on their redirects instead */
+    }
   }
 
   window.HYT_API_CONFIG = {

@@ -263,7 +263,20 @@ function getSafeRedirectTarget(fallback, role) {
 
 function redirectAfterAuth(role) {
     const fallback = ROLE_REDIRECTS[role] || ROLE_REDIRECTS.student;
-    window.location.href = getSafeRedirectTarget(fallback, role);
+    window.location.href = withApiBase(getSafeRedirectTarget(fallback, role));
+}
+
+/* The base this page was pointed at, carried onto the page the sign-in hands the visitor.
+ * Every destination here is a bare filename, so without this the landing page is opened
+ * with the API off and an account surface answers with the static-preview gate. */
+function withApiBase(target) {
+    const config = window.HYT_API_CONFIG;
+    if (!config || !config.useServer || !config.baseUrl) return target;
+    const param = 'api=' + encodeURIComponent(config.baseUrl);
+    const hashAt = target.indexOf('#');
+    const hash = hashAt >= 0 ? target.slice(hashAt) : '';
+    const head = hashAt >= 0 ? target.slice(0, hashAt) : target;
+    return head + (head.indexOf('?') >= 0 ? '&' : '?') + param + hash;
 }
 
 async function handleLoginSubmit(e) {
@@ -449,7 +462,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const errorParam = new URLSearchParams(window.location.search).get('error');
     if (errorParam) {
-        const message = AUTH_ERROR_MESSAGES[errorParam] || errorParam.slice(0, 200);
+        // A server that did not answer is named. "Please sign in again" is advice for a
+        // session that ended, and it is useless when the address is the problem: the reader
+        // needs to know which address was tried.
+        const config = window.HYT_API_CONFIG;
+        const message = (errorParam === 'auth_unavailable' && config && config.useServer && config.baseUrl)
+            ? 'Unable to reach the server at ' + config.baseUrl + '. Sign in again once it answers.'
+            : (AUTH_ERROR_MESSAGES[errorParam] || errorParam.slice(0, 200));
         setAuthStatus(message, 'error');
     }
 });
