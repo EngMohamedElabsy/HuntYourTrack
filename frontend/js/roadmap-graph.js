@@ -1668,8 +1668,25 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function syncTrackSelect() {
     var sel = document.getElementById('hyt-rm-track');
     if (!sel) return;
-    var tracks = Object.keys(CATALOG.reduce(function (m, c) { m[c.track] = 1; return m; }, {})).sort();
-    if (state.track && tracks.indexOf(state.track) < 0) tracks.unshift(state.track);
+    /* A record that names no track must not become a track. Building the set from Object.keys() of
+       every record turned a missing track into the key "undefined", which printed as an option
+       labelled "Undefined" (and a blank one from ""), and choosing either drew an empty roadmap.
+       The set is built from the records that actually name one. */
+    var tracks = Object.keys(CATALOG.reduce(function (m, c) {
+      var t = (c && typeof c.track === 'string') ? c.track.trim() : '';
+      if (!t || t === 'undefined' || t === 'null') return m;
+      m[t] = 1;
+      return m;
+    }, {})).sort();
+    /* the current selection is kept only when it is a real track */
+    var wanted = state.track && state.track !== 'undefined' && state.track !== 'null' ? state.track : '';
+    if (wanted && tracks.indexOf(wanted) < 0) tracks.unshift(wanted);
+    if (!tracks.length) {
+      sel.innerHTML = '<option value="" selected>No track in the catalogue</option>';
+      sel.disabled = true;
+      return;
+    }
+    sel.disabled = false;
     sel.innerHTML = tracks.map(function (t) {
       return '<option value="' + esc(t) + '"' + (t === state.track ? ' selected' : '') + '>' + esc(t.replace(/-/g, ' ')) + '</option>';
     }).join('');
