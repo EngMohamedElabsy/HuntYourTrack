@@ -1969,7 +1969,8 @@
   "Grow with Google": "google-logo.svg",
   "Google AR & VR": "google-logo.svg",
   "Cisco DevNet": "cisco-logo.svg",
-  "Damanhour University": "damnhour logo.webp"
+  "Damanhour University": "damnhour logo.webp",
+  "national telecommunication institute": "national-telecommunication-institute.jpg"
  },
  "bySlug": {
   "coursera": "coursera.png",
@@ -3941,7 +3942,8 @@
   "grow-with-google": "google-logo.svg",
   "google-ar-and-vr": "google-logo.svg",
   "cisco-devnet": "cisco-logo.svg",
-  "damanhour-university": "damnhour logo.webp"
+  "damanhour-university": "damnhour logo.webp",
+  "national-telecommunication-institute": "national-telecommunication-institute.jpg"
  },
  "kindByFile": {
   "360learning.png": "wordmark",
