@@ -63,12 +63,16 @@ html[data-boot-loading] {
  * transform-origin is a rotation about the letter, a lift straight out along the arrow's
  * own axis, and a turn about the arrow's own centre.
  *
- * Keyframe arithmetic, all of which returns to identity at 100%:
- *   0-6%   at rest in the H, the mark whole
- *   6-50%  lifts out along its axis while the orbit carries it to the far side, turning to
- *          lead with its head
- *   50-94% carries it back round and settles it into the H
- *   94-100% at rest again, so the seam between cycles is a held mark and not a cut
+ * The path is two counter-rotating revolutions, then a half-turn entry:
+ *   0-6%    lifts out of the H to the middle distance, turning to lead with its head
+ *   6-48%   first lap, clockwise, once round the letter
+ *   44-56%  the turnaround: the orbit reverses and the arrow wheels 180deg about its own
+ *           centre at the far side, swelling outward as it goes, so the reversal reads as a
+ *           whip round the outside instead of a stall and a backward slide
+ *   60-78%  second lap, counter-clockwise, a tighter circle inside the first
+ *   78-100% half a lap across the bottom half of the H, spiralling in, head swinging round
+ *           to its home orientation, arriving exactly at identity
+ * Identity at 100% is what makes the seam invisible: no hold, no cut.
  */
 .hyt-boot-arrow {
     position: absolute;
@@ -89,23 +93,307 @@ html[data-boot-loading] {
 
 @keyframes hyt-boot-orbit {
     0% {
-        transform: rotate(0deg) translateX(0px) rotate(0deg);
-        animation-timing-function: linear;
+        transform: rotate(0.00deg) translateX(0.00px) rotate(0.00deg);
+    }
+    1% {
+        transform: rotate(0.00deg) translateX(2.67px) rotate(6.67deg);
+    }
+    2% {
+        transform: rotate(0.00deg) translateX(9.33px) rotate(23.33deg);
+    }
+    3% {
+        transform: rotate(0.00deg) translateX(18.00px) rotate(45.00deg);
+    }
+    4% {
+        transform: rotate(0.00deg) translateX(26.67px) rotate(66.67deg);
+    }
+    5% {
+        transform: rotate(0.00deg) translateX(33.33px) rotate(83.33deg);
     }
     6% {
-        transform: rotate(0deg) translateX(0px) rotate(0deg);
-        animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+        transform: rotate(0.00deg) translateX(36.00px) rotate(90.00deg);
+    }
+    7% {
+        transform: rotate(9.47deg) translateX(36.00px) rotate(90.00deg);
+    }
+    8% {
+        transform: rotate(18.95deg) translateX(36.00px) rotate(90.00deg);
+    }
+    9% {
+        transform: rotate(28.42deg) translateX(36.00px) rotate(90.00deg);
+    }
+    10% {
+        transform: rotate(37.89deg) translateX(36.00px) rotate(90.00deg);
+    }
+    11% {
+        transform: rotate(47.37deg) translateX(36.00px) rotate(90.00deg);
+    }
+    12% {
+        transform: rotate(56.84deg) translateX(36.00px) rotate(90.00deg);
+    }
+    13% {
+        transform: rotate(66.32deg) translateX(36.00px) rotate(90.00deg);
+    }
+    14% {
+        transform: rotate(75.79deg) translateX(36.00px) rotate(90.00deg);
+    }
+    15% {
+        transform: rotate(85.26deg) translateX(36.00px) rotate(90.00deg);
+    }
+    16% {
+        transform: rotate(94.74deg) translateX(36.00px) rotate(90.00deg);
+    }
+    17% {
+        transform: rotate(104.21deg) translateX(36.00px) rotate(90.00deg);
+    }
+    18% {
+        transform: rotate(113.68deg) translateX(36.00px) rotate(90.00deg);
+    }
+    19% {
+        transform: rotate(123.16deg) translateX(36.00px) rotate(90.00deg);
+    }
+    20% {
+        transform: rotate(132.63deg) translateX(36.00px) rotate(90.00deg);
+    }
+    21% {
+        transform: rotate(142.11deg) translateX(36.00px) rotate(90.00deg);
+    }
+    22% {
+        transform: rotate(151.58deg) translateX(36.00px) rotate(90.00deg);
+    }
+    23% {
+        transform: rotate(161.05deg) translateX(36.00px) rotate(90.00deg);
+    }
+    24% {
+        transform: rotate(170.53deg) translateX(36.00px) rotate(90.00deg);
+    }
+    25% {
+        transform: rotate(180.00deg) translateX(36.00px) rotate(90.00deg);
+    }
+    26% {
+        transform: rotate(189.47deg) translateX(36.00px) rotate(90.00deg);
+    }
+    27% {
+        transform: rotate(198.95deg) translateX(36.00px) rotate(90.00deg);
+    }
+    28% {
+        transform: rotate(208.42deg) translateX(36.00px) rotate(90.00deg);
+    }
+    29% {
+        transform: rotate(217.89deg) translateX(36.00px) rotate(90.00deg);
+    }
+    30% {
+        transform: rotate(227.37deg) translateX(36.00px) rotate(90.00deg);
+    }
+    31% {
+        transform: rotate(236.84deg) translateX(36.00px) rotate(90.00deg);
+    }
+    32% {
+        transform: rotate(246.32deg) translateX(36.00px) rotate(90.00deg);
+    }
+    33% {
+        transform: rotate(255.79deg) translateX(36.00px) rotate(90.00deg);
+    }
+    34% {
+        transform: rotate(265.26deg) translateX(36.00px) rotate(90.00deg);
+    }
+    35% {
+        transform: rotate(274.74deg) translateX(36.00px) rotate(90.00deg);
+    }
+    36% {
+        transform: rotate(284.21deg) translateX(36.00px) rotate(90.00deg);
+    }
+    37% {
+        transform: rotate(293.68deg) translateX(36.00px) rotate(90.00deg);
+    }
+    38% {
+        transform: rotate(303.16deg) translateX(36.00px) rotate(90.00deg);
+    }
+    39% {
+        transform: rotate(312.63deg) translateX(36.00px) rotate(90.00deg);
+    }
+    40% {
+        transform: rotate(322.11deg) translateX(36.00px) rotate(90.00deg);
+    }
+    41% {
+        transform: rotate(331.58deg) translateX(36.00px) rotate(90.00deg);
+    }
+    42% {
+        transform: rotate(341.05deg) translateX(36.00px) rotate(90.00deg);
+    }
+    43% {
+        transform: rotate(350.53deg) translateX(36.00px) rotate(90.00deg);
+    }
+    44% {
+        transform: rotate(360.00deg) translateX(36.00px) rotate(90.00deg);
+    }
+    45% {
+        transform: rotate(359.61deg) translateX(36.26px) rotate(86.46deg);
+    }
+    46% {
+        transform: rotate(358.52deg) translateX(36.95px) rotate(76.67deg);
+    }
+    47% {
+        transform: rotate(356.88deg) translateX(37.89px) rotate(61.88deg);
+    }
+    48% {
+        transform: rotate(354.81deg) translateX(38.76px) rotate(43.33deg);
+    }
+    49% {
+        transform: rotate(352.48deg) translateX(39.09px) rotate(22.29deg);
     }
     50% {
-        transform: rotate(180deg) translateX(62px) rotate(92deg);
-        animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1);
+        transform: rotate(350.00deg) translateX(38.50px) rotate(0.00deg);
+    }
+    51% {
+        transform: rotate(347.52deg) translateX(36.86px) rotate(-22.29deg);
+    }
+    52% {
+        transform: rotate(345.19deg) translateX(34.42px) rotate(-43.33deg);
+    }
+    53% {
+        transform: rotate(343.12deg) translateX(31.71px) rotate(-61.88deg);
+    }
+    54% {
+        transform: rotate(341.48deg) translateX(29.28px) rotate(-76.67deg);
+    }
+    55% {
+        transform: rotate(340.39deg) translateX(27.61px) rotate(-86.46deg);
+    }
+    56% {
+        transform: rotate(340.00deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    57% {
+        transform: rotate(332.73deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    58% {
+        transform: rotate(325.45deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    59% {
+        transform: rotate(318.18deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    60% {
+        transform: rotate(310.91deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    61% {
+        transform: rotate(303.64deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    62% {
+        transform: rotate(296.36deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    63% {
+        transform: rotate(289.09deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    64% {
+        transform: rotate(281.82deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    65% {
+        transform: rotate(274.55deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    66% {
+        transform: rotate(267.27deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    67% {
+        transform: rotate(260.00deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    68% {
+        transform: rotate(252.73deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    69% {
+        transform: rotate(245.45deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    70% {
+        transform: rotate(238.18deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    71% {
+        transform: rotate(230.91deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    72% {
+        transform: rotate(223.64deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    73% {
+        transform: rotate(216.36deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    74% {
+        transform: rotate(209.09deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    75% {
+        transform: rotate(201.82deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    76% {
+        transform: rotate(194.55deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    77% {
+        transform: rotate(187.27deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    78% {
+        transform: rotate(180.00deg) translateX(27.00px) rotate(-90.00deg);
+    }
+    79% {
+        transform: rotate(178.92deg) translateX(26.84px) rotate(-89.46deg);
+    }
+    80% {
+        transform: rotate(175.81deg) translateX(26.37px) rotate(-87.90deg);
+    }
+    81% {
+        transform: rotate(170.87deg) translateX(25.63px) rotate(-85.44deg);
+    }
+    82% {
+        transform: rotate(164.31deg) translateX(24.65px) rotate(-82.16deg);
+    }
+    83% {
+        transform: rotate(156.33deg) translateX(23.45px) rotate(-78.17deg);
+    }
+    84% {
+        transform: rotate(147.14deg) translateX(22.07px) rotate(-73.57deg);
+    }
+    85% {
+        transform: rotate(136.93deg) translateX(20.54px) rotate(-68.46deg);
+    }
+    86% {
+        transform: rotate(125.91deg) translateX(18.89px) rotate(-62.95deg);
+    }
+    87% {
+        transform: rotate(114.27deg) translateX(17.14px) rotate(-57.14deg);
+    }
+    88% {
+        transform: rotate(102.24deg) translateX(15.34px) rotate(-51.12deg);
+    }
+    89% {
+        transform: rotate(90.00deg) translateX(13.50px) rotate(-45.00deg);
+    }
+    90% {
+        transform: rotate(77.76deg) translateX(11.66px) rotate(-38.88deg);
+    }
+    91% {
+        transform: rotate(65.73deg) translateX(9.86px) rotate(-32.86deg);
+    }
+    92% {
+        transform: rotate(54.09deg) translateX(8.11px) rotate(-27.05deg);
+    }
+    93% {
+        transform: rotate(43.07deg) translateX(6.46px) rotate(-21.54deg);
     }
     94% {
-        transform: rotate(360deg) translateX(0px) rotate(0deg);
-        animation-timing-function: linear;
+        transform: rotate(32.86deg) translateX(4.93px) rotate(-16.43deg);
+    }
+    95% {
+        transform: rotate(23.67deg) translateX(3.55px) rotate(-11.83deg);
+    }
+    96% {
+        transform: rotate(15.69deg) translateX(2.35px) rotate(-7.84deg);
+    }
+    97% {
+        transform: rotate(9.13deg) translateX(1.37px) rotate(-4.56deg);
+    }
+    98% {
+        transform: rotate(4.19deg) translateX(0.63px) rotate(-2.10deg);
+    }
+    99% {
+        transform: rotate(1.08deg) translateX(0.16px) rotate(-0.54deg);
     }
     100% {
-        transform: rotate(360deg) translateX(0px) rotate(0deg);
+        transform: rotate(0.00deg) translateX(0.00px) rotate(0.00deg);
     }
 }
 
