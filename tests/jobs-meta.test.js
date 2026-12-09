@@ -16,7 +16,9 @@ test('the shipped jobs meta block is what buildMeta produces for the rows it shi
         // carries the day it was written, which makes this comparison fail from midnight UTC after
         // any refresh, on a file whose counts are all correct. The dates are blanked out of both
         // sides here; every count in the block is still held to buildMeta.
-        if (key === 'generated') continue;
+        // Facts about the run, not counts over the rows: buildMeta only fills these when a run
+        // passes them in, so a recomputation from the file cannot produce them.
+        if (key === 'generated' || key === 'board_allocation' || key === 'stale_check') continue;
         const stripDates = (value) => (typeof value === 'string'
             ? value.replace(/\b\d{4}-\d{2}-\d{2}\b/g, '<date>')
             : value);
