@@ -2832,3 +2832,153 @@
         height: 29px;
     }
 }
+
+/* ==========================================================================
+   Bottom of the home page: the name split into its three words, the team, and
+   what the numbers rest on. Sits directly above the footer, so it is the last
+   thing a visitor reads and the only place the page names the people behind it.
+   Tokens only, so all six themes inherit it.
+   ========================================================================== */
+.hyt-behind {
+    padding-top: 1rem;
+    padding-bottom: 4.5rem;
+}
+
+.hyt-behind .behind-head {
+    text-align: center;
+    margin-bottom: 2.25rem;
+}
+
+.hyt-behind .behind-head .section-subtitle {
+    margin-bottom: 0;
+}
+
+.behind-words {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.behind-word {
+    padding: 1.6rem 1.5rem;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.behind-word h3 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--color-foreground);
+}
+
+.behind-word-num {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--color-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.behind-word p {
+    margin: 0;
+    color: var(--color-muted-foreground);
+    font-size: 0.95rem;
+    line-height: 1.62;
+}
+
+.behind-foot {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.behind-card {
+    padding: 1.6rem 1.5rem;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.behind-card h3 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: var(--color-foreground);
+}
+
+.behind-card p {
+    margin: 0;
+    color: var(--color-muted-foreground);
+    font-size: 0.92rem;
+    line-height: 1.62;
+}
+
+.behind-card p b {
+    color: var(--color-foreground);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.behind-people {
+    list-style: none;
+    margin: 0.15rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+}
+
+.behind-people li {
+    display: grid;
+    gap: 0.1rem;
+    padding-left: 0.8rem;
+    border-left: 2px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
+}
+
+.behind-people b {
+    color: var(--color-foreground);
+    font-size: 0.94rem;
+    font-weight: 700;
+}
+
+.behind-people span {
+    color: var(--color-muted-foreground);
+    font-size: 0.84rem;
+    line-height: 1.45;
+}
+
+.behind-stamp {
+    margin-top: auto !important;
+    font-size: 0.76rem !important;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--color-border);
+}
+
+@media (max-width: 900px) {
+    .behind-words {
+        grid-template-columns: 1fr;
+    }
+    .behind-foot {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .hyt-behind {
+        padding-bottom: 3.25rem;
+    }
+    .behind-word,
+    .behind-card {
+        padding: 1.35rem 1.2rem;
+    }
+}
