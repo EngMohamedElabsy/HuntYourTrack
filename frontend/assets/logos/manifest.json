@@ -1411,13 +1411,14 @@
   "cloudflare": {
    "file": "cloudflare.png",
    "source": "repo:pre-existing",
-   "width": 99,
-   "height": 96
+   "width": 192,
+   "height": 63,
+   "attributionChanges": "replaced with the Commons rendition at 192x63, the whole mark rather than a crop of it"
   },
   "cole-des-technologies-num-riques-avanc-es": {
    "file": "cole-des-technologies-num-riques-avanc-es.png",
    "source": "repo:pre-existing",
-   "width": 90,
+   "width": 192,
    "height": 90
   },
   "cole-polytechnique-f-d-rale-de-lausanne": {
@@ -2503,13 +2504,14 @@
   "goldman-sachs": {
    "file": "goldman-sachs.png",
    "source": "repo:pre-existing",
-   "width": 128,
-   "height": 128
+   "width": 192,
+   "height": 80,
+   "attributionChanges": "replaced with the Commons rendition at 192x80, the whole mark rather than a crop of it"
   },
   "gombe-state-university": {
    "file": "gombe-state-university.png",
    "source": "repo:pre-existing",
-   "width": 32,
+   "width": 192,
    "height": 32
   },
   "google-cloud-icon-logo": {
@@ -3300,13 +3302,14 @@
   "johns-hopkins-university": {
    "file": "johns-hopkins-university.png",
    "source": "repo:pre-existing",
-   "width": 128,
-   "height": 128
+   "width": 192,
+   "height": 54,
+   "attributionChanges": "replaced with the Commons rendition at 192x54, the whole mark rather than a crop of it"
   },
   "johnson-and-johnson": {
    "file": "johnson-and-johnson.png",
    "source": "repo:pre-existing",
-   "width": 96,
+   "width": 192,
    "height": 9
   },
   "jpmorgan-chase": {
@@ -5479,8 +5482,9 @@
   "princeton-university": {
    "file": "princeton-university.png",
    "source": "repo:pre-existing",
-   "width": 128,
-   "height": 128
+   "width": 192,
+   "height": 49,
+   "attributionChanges": "replaced with the Commons rendition at 192x49, the whole mark rather than a crop of it"
   },
   "processing-foundation": {
    "file": "processing-foundation.png",
