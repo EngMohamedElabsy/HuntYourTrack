@@ -2631,17 +2631,50 @@
         markAllRead() {
             const user = getCurrentUser();
             const role = (user && user.role ? user.role : 'student').toLowerCase();
+            let token = '';
+            try {
+                token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+            } catch (e) { token = ''; }
             const list = this.getAll();
-            list.forEach(n => {
-                if (!n.targetRole || n.targetRole === role) n.read = true;
-            });
-            safeWriteJson(NOTIFS_KEY, list);
-            this.refreshBadges();
-            fetch((window.HYT_API_BASE || '/api/v1') + '/notifications/read-all', {
+            const markLocal = () => {
+                list.forEach(n => {
+                    if (!n.targetRole || n.targetRole === role) n.read = true;
+                });
+                safeWriteJson(NOTIFS_KEY, list);
+                this.refreshBadges();
+            };
+            // Rows this browser built itself have no server row to update; server rows do, and
+            // their read state is the server's to keep. Without a token there cannot be server
+            // rows in the list, so marking locally is the whole job.
+            const serverRows = list.filter(n => n.serverId && (!n.targetRole || n.targetRole === role));
+            if (!token || !serverRows.length) {
+                markLocal();
+                return Promise.resolve(true);
+            }
+            // The same bearer token syncFromServer sends. Without it this route answers 401 and
+            // the badge cleared anyway, so the row came back unread on the next device.
+            return fetch((window.HYT_API_BASE || '/api/v1') + '/notifications/read-all', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+                credentials: 'omit',
                 body: JSON.stringify({ role })
-            }).catch(() => {});
+            }).then(r => {
+                if (!r.ok) throw new Error('read-all answered ' + r.status);
+                markLocal();
+                return true;
+            }).catch(err => {
+                // No local-only fallback: a failed write leaves the row unread and says so.
+                console.warn('[notifications] read-all failed:', err && err.message);
+                return false;
+            });
+        },
+        readAllAndRender(panel) {
+            this._readAllError = '';
+            return this.markAllRead().then(ok => {
+                if (!ok) this._readAllError = 'Could not reach the server, so these stay unread. Try again.';
+                this.renderDropdown(panel);
+                return ok;
+            });
         },
         refreshBadges() {
             const unread = this.getForCurrentUser().filter(n => !n.read).length;
@@ -2662,7 +2695,8 @@
         // element with a backdrop-filter becomes the backdrop root for everything inside it, so a
         // panel nested in the bar could not blur the page behind it - which is exactly the defect
         // the user saw: page text readable through the open panel. It lives in a layer on <body>
-        // instead, over a scrim, and it is opaque enough to read on its own.
+        // instead, and it blurs its own backdrop: the page behind the card is blurred and tinted,
+        // and everything outside the card is left exactly as it was.
         layer() {
             let layer = document.getElementById('hyt-notif-layer');
             if (!layer) {
@@ -2684,32 +2718,21 @@
             }
             return panel;
         },
-        scrim() {
-            let scrim = document.getElementById('hyt-notif-scrim');
-            if (!scrim) {
-                scrim = document.createElement('div');
-                scrim.id = 'hyt-notif-scrim';
-                scrim.className = 'hyt-notif-scrim';
-                scrim.hidden = true;
-                scrim.addEventListener('click', () => window.HYT_NOTIFICATIONS.closePanel());
-                this.layer().appendChild(scrim);
-            }
-            return scrim;
-        },
         closePanel() {
             const panel = this.panel();
             panel.hidden = true;
-            this.scrim().hidden = true;
             if (this._onKey) {
                 document.removeEventListener('keydown', this._onKey);
                 this._onKey = null;
             }
+            if (this._onDoc) {
+                document.removeEventListener('click', this._onDoc, true);
+                this._onDoc = null;
+            }
         },
         openPanel(anchor) {
             const panel = this.panel();
-            const scrim = this.scrim();
             this.renderDropdown(panel);
-            scrim.hidden = false;
             panel.hidden = false;
             const box = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
             const narrow = window.innerWidth <= 700;
@@ -2735,6 +2758,19 @@
                 };
                 document.addEventListener('keydown', this._onKey);
             }
+            // A click anywhere else closes it. This used to be the scrim's job, and the scrim
+            // dimmed the whole page; the panel blurs its own backdrop now, so nothing outside
+            // the card is painted at all.
+            if (!this._onDoc) {
+                this._onDoc = (e) => {
+                    const open = document.getElementById('hyt-notif-panel');
+                    if (!open || open.hidden) return;
+                    if (open.contains(e.target)) return;
+                    if (e.target.closest && e.target.closest('#hyt-ws-notif-btn')) return;
+                    window.HYT_NOTIFICATIONS.closePanel();
+                };
+                document.addEventListener('click', this._onDoc, true);
+            }
         },
         toggleDropdown(btn) {
             const panel = this.panel();
@@ -2750,8 +2786,9 @@
             dd.innerHTML = `
                 <div class="hyt-nd-header">
                     <span>Notifications (${items.filter(i => !i.read).length})</span>
-                    <button type="button" class="hyt-sd-clear-btn" onclick="window.HYT_NOTIFICATIONS.markAllRead(); window.HYT_NOTIFICATIONS.renderDropdown(this.closest('.hyt-notif-dropdown'));">Mark all as read</button>
+                    <button type="button" class="hyt-sd-clear-btn" onclick="window.HYT_NOTIFICATIONS.readAllAndRender(this.closest('.hyt-notif-dropdown'))">Mark all as read</button>
                 </div>
+                ${this._readAllError ? '<div class="hyt-nd-error">' + escapeHtml(this._readAllError) + '</div>' : ''}
                 <div class="hyt-nd-list">
                     ${items.length ? items.map(n => `
                         <div class="hyt-nd-item ${n.read ? 'is-read' : 'is-unread'}">
