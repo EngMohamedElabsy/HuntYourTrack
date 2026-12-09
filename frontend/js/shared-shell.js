@@ -29,6 +29,17 @@
         return '<svg class="hyt-account-menu-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + shapes + '</svg>';
     }
 
+    /* Where the site root is, from the page's own address. The bar is drawn at two depths -
+       /index.html and /pages/*.html - and the mark it draws is one file at the root. A prefix
+       handed in by the caller is one more thing that can be wrong: the public page passed '' and
+       the deployed bar still asked for ../assets/favicon.svg, which 404s from the home page. The
+       document always knows its own directory, so the prefix is derived here. */
+    function assetBase() {
+        try {
+            return /\/pages\/[^/]*$/.test(window.location.pathname) ? '../' : '';
+        } catch (e) { return ''; }
+    }
+
     function renderBrandLogo(roleLabel, homeHref, assetPrefix) {
         return `
             <div class="hyt-ws-brand-group">
@@ -52,7 +63,8 @@
         opts = opts || {};
         const homeHref = opts.homeHref || '../index.html';
         const navPrefix = opts.navPrefix || '';
-        const assetPrefix = opts.assetPrefix || '../';
+        /* A caller may point the bar at another root; otherwise the document's own depth decides. */
+        const assetPrefix = (typeof opts.assetPrefix === 'string' && opts.assetPrefix) ? opts.assetPrefix : assetBase();
         const publicMode = !!opts.public;
         const roadmapsHref = navPrefix + 'roadmap.html';
         const savedHref = publicMode ? (opts.accountHref || navPrefix + 'profile.html') : (role === 'student' ? '#saved' : 'courses.html');
