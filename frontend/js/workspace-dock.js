@@ -469,14 +469,20 @@
      writing its row and its styles, without touching the switch, the key or the storage. The
      key is named for the concept, not for either shape. */
   var MODES = {
-    rail:   { label: 'Collapse the dock to the account circle', next: 'circle', pinOpensPanel: true },
-    circle: { label: 'Expand the dock to the menu', next: 'rail', pinOpensPanel: false }
+    rail: { label: 'Open the navigation as a list', next: 'list', pinOpensPanel: true },
+    list: { label: 'Fold the list back into the dock', next: 'rail', pinOpensPanel: true }
   };
 
   function modePolicy() { return MODES[mode] || MODES.rail; }
 
   function storedMode() {
-    try { var v = localStorage.getItem(MODE_KEY); return MODES[v] ? v : 'rail'; } catch (e) { return 'rail'; }
+    try {
+      var v = localStorage.getItem(MODE_KEY);
+      /* 'circle' was a mode of its own before the dock had a list: the account shape is now
+         the dock's handle and the list's head, so a stored circle opens the dock */
+      if (v === 'circle') return 'rail';
+      return MODES[v] ? v : 'rail';
+    } catch (e) { return 'rail'; }
   }
 
   /* The dock has two modes. 'rail' is the column and its menu; 'circle' collapses it to the
@@ -497,8 +503,12 @@
       b.title = policy.label;
       b.setAttribute('aria-expanded', mode === 'rail' ? 'true' : 'false');
       b.setAttribute('aria-pressed', mode === 'rail' ? 'false' : 'true');
-      b.classList.toggle('is-circle', mode === 'circle');
+      b.classList.toggle('is-list', mode === 'list');
     }
+    /* the list is the panel held open: choosing it pins it, so it survives a page change, and
+       folding it back to the dock releases the pin */
+    if (mode === 'list') { if (!pinned) setPinned(true); }
+    else if (pinned && !(opts && opts.keepPin)) setPinned(false);
     if (!policy.pinOpensPanel && state !== 'closed') closeNow();
     if (rail && rail._magnifyInvalidate) rail._magnifyInvalidate();
   }
@@ -689,7 +699,9 @@
       overRail = true;
       clearTimeout(closeTimer);
       clearTimeout(openTimer);
-      openTimer = setTimeout(openNow, INTENT_MS);
+      /* the dock names one destination with a tooltip; hovering it does not unfold the list.
+         The list is a mode, chosen with the chevron or from settings, not a hover reveal. */
+      if (mode === 'list') openTimer = setTimeout(openNow, INTENT_MS);
     });
 
     rail.addEventListener('pointerleave', function (e) {
@@ -783,9 +795,18 @@
       if (id && window.HYT_WORKSPACE) window.HYT_WORKSPACE.select(id);
     });
 
-    rail.addEventListener('focusin', function () {
+    rail.addEventListener('focusin', function (e) {
       clearTimeout(closeTimer);
+      if (mode !== 'list') {
+        var fb = e.target && e.target.closest ? e.target.closest('.hyt-dock-btn') : null;
+        rail.querySelectorAll('.hyt-dock-btn.tip-active').forEach(function (x) { x.classList.remove('tip-active'); });
+        if (fb) fb.classList.add('tip-active');
+        return;
+      }
       openNow();
+    });
+    rail.addEventListener('focusout', function () {
+      rail.querySelectorAll('.hyt-dock-btn.tip-active').forEach(function (x) { x.classList.remove('tip-active'); });
     });
     panel.addEventListener('focusin', function () {
       clearTimeout(closeTimer);
