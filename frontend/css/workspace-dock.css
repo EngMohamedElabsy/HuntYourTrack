@@ -119,13 +119,13 @@ html.hyt-theme-anim body * {
 .hyt-ws-body .hyt-kpi-card,
 .hyt-ws-body .panel-card,
 .hyt-ws-body .hyt-ws-kpi-card {
-  background: var(--color-card);
+  background: var(--glass-tint);
   color: var(--color-foreground);
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  box-shadow: var(--shadow-sm);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }
 
 .hyt-ws-body .ws-list-item,
@@ -1241,6 +1241,37 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
   }
 }
 
+/* phone: the account shape is the first item in the bottom bar and needs its own space.
+   In rail mode it is absolutely positioned inside the 64px column; below 960 that column does
+   not exist, so it goes back into the flow with a gap wide enough that a magnified neighbour
+   cannot reach it. Pinning is ignored at this width, so it is an identity mark here, not a
+   control: it takes no pointer events and it is out of the tab order (workspace-dock.js). */
+@media (max-width: 959.98px) {
+  .hyt-rail-handle {
+    position: static;
+    inset: auto;
+    transform: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    inline-size: 36px;
+    block-size: 36px;
+    margin-inline: 2px 14px;
+    border: 0;
+    border-radius: 30%;
+    background-color: var(--color-primary);
+    background-image: linear-gradient(135deg, var(--color-primary), var(--color-accent, var(--color-primary)));
+    color: #fff;
+    font-size: .85rem;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: none;
+    pointer-events: none;
+  }
+  .hyt-rail-handle:hover { box-shadow: none; }
+}
+
 /* the same mark, drawn either way: the public header inlines the svg, and the signed-in bar
    renders the same vector file as an img. One rule sizes both, so signing in does not shrink the
    mark from the header's 32px to the 24px the img element happens to carry as attributes. */
@@ -1860,4 +1891,522 @@ html.hyt-reveal-sweep::view-transition-new(root) {
 /* The mask above is the whole reveal, so there is no clip-path rule to fight it for the animation. */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+/* ---------------------------------------------------------------------------
+   The expanding rail (ref 5)
+
+   The icon column keeps its 64px box and never moves; the names live in a second
+   fixed surface that is laid out at full width from the start and revealed by
+   clip-path. A label inside a growing box re-wraps and clips while it moves, and
+   animating the size of a backdrop-filter surface re-rasterises the blur every
+   frame, so neither of those is done here.
+
+   Hover and focus open the panel as an overlay: nothing beside it moves, and the
+   bounding-x test in the spec proves it. Pinning is the other behaviour: the page
+   makes room on purpose. Below 960px there is no panel at all, because the dock
+   is the phone bar at the bottom of the layout.
+   --------------------------------------------------------------------------- */
+
+.hyt-rail-panel,
+.hyt-rail-spacer {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  :root {
+    --rail-w: 64px;
+    --rail-w-expanded: 288px;
+    --rail-radius: 20px;
+    --rail-ease: cubic-bezier(.2, .8, .2, 1);
+    --rail-dur-in: 180ms;
+    --rail-dur-out: 240ms;
+    --rail-item: 48px;
+    --rail-gap: 6px;
+    /* the separator between the menu and its last pair: three gaps, which groups the pair
+       without opening the band a full-height sheet left */
+    --rail-pair-gap: 18px;
+    --rail-head: 88px;
+    --rail-foot: 40px;
+    --rail-inset: 12px;
+    --rail-top: 72px;
+    --rail-shadow: 0 18px 40px rgba(15, 23, 42, .14);
+    /* The panel is an overlay on live page content, so it cannot use the card tint: a card
+       sits on a background, a nav sits on top of the thing it is naming. At 92% nothing
+       behind it is readable and the blur and saturate still make it read as glass. */
+    --rail-tint: color-mix(in srgb, #ffffff 92%, transparent);
+  }
+
+  [data-theme="dark"] {
+    --rail-shadow: 0 18px 44px rgba(0, 0, 0, .45);
+    --rail-tint: color-mix(in srgb, #131b2e 92%, transparent);
+  }
+
+  /* ---- the icon column: fixed size, centred, and never the surface ---- */
+  .hyt-side-dock {
+    inset-inline-start: var(--rail-inset);
+    top: var(--rail-top);
+    /* the sheet ends where its content ends. A full-height card in a seven-row role leaves a
+       band between the last row and the pinned pair that reads as a missing item; the cap
+       keeps the scroll container and the head mask for the twelve-row role. */
+    bottom: auto;
+    block-size: max-content;
+    max-block-size: calc(100vh - var(--rail-top) - var(--rail-inset));
+    max-block-size: calc(100dvh - var(--rail-top) - var(--rail-inset));
+    transform: none;
+    inline-size: var(--rail-w);
+    align-items: center;
+    /* top-anchored, not centred: the column and the panel share one stack order, so the
+       icons line up with the rows in every role, and a role with fewer rows does not
+       float its whole menu into the middle of a full-height card */
+    justify-content: flex-start;
+    gap: var(--rail-gap);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    z-index: 150;
+  }
+
+  /* One owner of the silhouette per state. Closed, the panel draws the edge (it is clipped to
+     the 64px strip) and the column draws only the shadow, because clip-path cuts the panel's
+     own shadow away. Open, the panel draws the edge and the shadow and the column draws
+     neither, so there is one outline and one radius instead of two rounded rectangles sitting
+     a pixel apart, which is what read as a double line and jaggedness in dark.
+     The column also never paints a fill: it sits at z-index 150, above the panel's 149, so a
+     fill there covers the panel's head (it was dimming the avatar chip to the dock colour).
+     Both are the same tint, so dropping the column's fill changes nothing on the strip. */
+  .hyt-side-dock.hyt-rail {
+    /* a transparent 1px keeps the column's content box on the same line as the panel's,
+       which carries a 1px border of its own. It paints nothing. */
+    border: 1px solid transparent;
+    border-radius: var(--rail-radius);
+    background: none;
+    box-shadow: var(--rail-shadow);
+    overflow: hidden;
+    scrollbar-width: none;
+    transition: box-shadow var(--rail-dur-in) var(--rail-ease);
+  }
+  .hyt-side-dock.hyt-rail::-webkit-scrollbar { inline-size: 0; block-size: 0; }
+
+  /* an older rule pins overflow: visible !important on the dock so the magnify chip can
+     escape the column. In rail mode the column has to clip its own icons, or a window too
+     short for them lets them paint outside the card, and the name lives in the panel, so the
+     chip is not needed here. */
+  .hyt-side-dock.hyt-rail { overflow: hidden !important; }
+  .hyt-side-dock.hyt-rail .hyt-dock-tooltip { display: none !important; }
+
+  /* open, the column scrolls with the rows, and without this the icons travel up into the
+     head slot and paint behind the account shape. The mask hides everything above the head,
+     so the head is opaque by construction rather than by stacking a second tint on it. */
+  body[data-rail-open="1"] .hyt-side-dock.hyt-rail,
+  html[data-rail="pinned"] .hyt-side-dock.hyt-rail {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0 calc(var(--rail-head) - 1px), #000 var(--rail-head));
+    mask-image: linear-gradient(to bottom, transparent 0 calc(var(--rail-head) - 1px), #000 var(--rail-head));
+  }
+
+  /* circular targets, the way a dock reads */
+  .hyt-side-dock.hyt-rail .hyt-dock-btn { border-radius: 50%; text-decoration: none; }
+  .hyt-side-dock.hyt-rail .hyt-dock-label { text-decoration: none; }
+
+  /* the last two icons pin to the bottom of the column, mirroring the last two rows.
+     syncRows() marks the pair's first item on both sides, because the dock carries a
+     status element and a foot spacer after its buttons and counting children is fragile. */
+  .hyt-side-dock.hyt-rail .hyt-dock-btn.is-pair-start { margin-block-start: var(--rail-pair-gap); }
+  .hyt-side-dock.hyt-rail .hyt-rail-spacer.is-foot { block-size: var(--rail-foot); }
+
+  /* the handle: the only thing on the dock that says it opens. It sits in the head slot,
+     which the panel's avatar takes over once the panel is out, so the two never share pixels. */
+  .hyt-rail-handle {
+    position: absolute;
+    /* the identical box to the panel's avatar: 40px, 30% corners, centred in the 64px strip
+       and vertically centred in the head. Closed, the account shape is what opens the rail;
+       open, the head's own avatar fades in over it at the same pixels, so the squircle keeps
+       its size and its gap to the first icon in both states instead of turning into a chevron */
+    inset-block-start: 24px;
+    /* 12px from the padding box, which is the head's own 12px inside the panel's 1px border:
+       the compact shape and the open shape land on the same pixel, not a pixel apart */
+    inset-inline-start: 12px;
+    inline-size: 40px;
+    block-size: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 30%;
+    background-color: var(--color-primary);
+    background-image: linear-gradient(135deg, var(--color-primary), var(--color-accent, var(--color-primary)));
+    color: #fff;
+    font-size: .95rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    transition: opacity .14s ease, box-shadow .14s ease;
+    z-index: 2;
+  }
+  .hyt-rail-handle:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 22%, transparent); }
+  .hyt-rail-handle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  body[data-rail-open="1"] .hyt-rail-handle,
+  html[data-rail="pinned"] .hyt-rail-handle {
+    opacity: 0;
+    pointer-events: none;
+  }
+  body[data-rail-open="1"] .hyt-side-dock.hyt-rail,
+  html[data-rail="pinned"] .hyt-side-dock.hyt-rail {
+    background: none;
+    box-shadow: none;
+  }
+
+  .hyt-rail-spacer {
+    display: block;
+    flex: 0 0 auto;
+    inline-size: 1px;
+  }
+  .hyt-rail-spacer.is-head { block-size: var(--rail-head); }
+  .hyt-rail-spacer.is-foot { block-size: var(--rail-foot); }
+
+  .hyt-dock-label,
+  .hyt-side-dock .hyt-dock-online-status { display: none !important; }
+
+  /* ---- the panel: one surface, full width, revealed by clip-path ---- */
+  .hyt-rail-panel {
+    position: fixed;
+    inset-block: var(--rail-top) auto;
+    inset-inline-start: var(--rail-inset);
+    inline-size: var(--rail-w-expanded);
+    block-size: max-content;
+    max-block-size: calc(100vh - var(--rail-top) - var(--rail-inset));
+    max-block-size: calc(100dvh - var(--rail-top) - var(--rail-inset));
+    z-index: 149;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: var(--rail-gap);
+    margin: 0;
+    padding: 0;
+    border-radius: var(--rail-radius);
+    color: var(--color-foreground);
+    background: var(--rail-tint);
+    border: 1px solid var(--glass-border, rgba(255, 255, 255, .60));
+    box-shadow: var(--glass-shadow, var(--rail-shadow)),
+                var(--glass-highlight, inset 0 1px 0 rgba(255, 255, 255, .75));
+    backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-saturate, 180%));
+    -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-saturate, 180%));
+    clip-path: inset(0 calc(100% - var(--rail-w)) 0 0 round var(--rail-radius));
+    transition: clip-path var(--rail-dur-in) var(--rail-ease);
+    pointer-events: none;
+  }
+
+  [data-theme="dark"] .hyt-rail-panel {
+    background: var(--rail-tint);
+    border-color: var(--glass-border, rgba(255, 255, 255, .10));
+  }
+
+  .hyt-rail-panel[data-state="opening"],
+  .hyt-rail-panel[data-state="open"],
+  .hyt-rail-panel[data-state="pinned"] {
+    clip-path: inset(0 0 0 0 round var(--rail-radius));
+    pointer-events: auto;
+  }
+
+  .hyt-rail-panel[data-state="closing"] {
+    transition-duration: var(--rail-dur-out);
+  }
+
+  /* ---- the motion: the panel unfolds out of the dock, and folds back into it ----
+     The clip-path already grows the sheet out of the icon column. The retreat adds a
+     translate on the same origin, which is compositor-only, so the blur is never
+     re-rasterised per frame; the rows follow the edge in rather than popping. */
+  .hyt-rail-panel {
+    transform-origin: left center;
+    transition: clip-path var(--rail-dur-in) var(--rail-ease),
+                transform var(--rail-dur-in) var(--rail-ease);
+    transform: translateX(-10px);
+  }
+  .hyt-rail-panel[data-state="opening"],
+  .hyt-rail-panel[data-state="open"],
+  .hyt-rail-panel[data-state="pinned"] { transform: none; }
+  .hyt-rail-panel[data-state="closing"] {
+    transform: translateX(-10px);
+    transition-duration: var(--rail-dur-out);
+  }
+
+  .hyt-rail-head,
+  .hyt-rail-rows,
+  .hyt-rail-foot {
+    transition: opacity 160ms ease 60ms, transform 220ms var(--rail-ease) 40ms;
+  }
+  .hyt-rail-panel[data-state="closed"] .hyt-rail-rows,
+  .hyt-rail-panel[data-state="closing"] .hyt-rail-rows { transform: translateX(-8px); }
+
+  /* reduced motion: the panel is a state change, so it still opens, it just does not move */
+  @media (prefers-reduced-motion: reduce) {
+    .hyt-rail-panel,
+    .hyt-rail-panel[data-state="closing"],
+    .hyt-rail-head,
+    .hyt-rail-rows,
+    .hyt-rail-foot,
+    .hyt-rail-handle,
+    .hyt-dock-btn {
+      transition: none !important;
+      transform: none !important;
+      animation: none !important;
+    }
+  }
+  body.hyt-reduced-motion .hyt-rail-panel,
+  body.hyt-reduced-motion .hyt-rail-head,
+  body.hyt-reduced-motion .hyt-rail-rows,
+  body.hyt-reduced-motion .hyt-rail-foot,
+  body.hyt-reduced-motion .hyt-rail-handle,
+  body.hyt-reduced-motion .hyt-dock-btn {
+    transition: none !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  /* the head and the foot sit inside the strip the closed panel still shows, so they are
+     invisible until the panel is open: closed, the rail is icons and nothing else */
+  .hyt-rail-head,
+  .hyt-rail-foot {
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+  .hyt-rail-panel[data-state="opening"] .hyt-rail-head,
+  .hyt-rail-panel[data-state="opening"] .hyt-rail-foot,
+  .hyt-rail-panel[data-state="open"] .hyt-rail-head,
+  .hyt-rail-panel[data-state="open"] .hyt-rail-foot,
+  .hyt-rail-panel[data-state="pinned"] .hyt-rail-head,
+  .hyt-rail-panel[data-state="pinned"] .hyt-rail-foot {
+    opacity: 1;
+  }
+
+  /* ---- the user block, the rows, the footer ---- */
+  .hyt-rail-head {
+    display: flex;
+    /* centred, not top-aligned: the name sits beside the shape, not under it, so the pair
+       has one optical line in the middle of the head */
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    block-size: var(--rail-head);
+    padding: 0 10px 0 12px;
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hyt-rail-avatar {
+    inline-size: 40px;
+    block-size: 40px;
+    /* a squircle, not a circle: 30% of the 40px box is a 12px corner, which is the shape
+       the account reads as in the top bar and in the settings panel */
+    border-radius: 30%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    background-color: var(--color-primary);
+    background-image: linear-gradient(135deg, var(--color-primary), var(--color-accent, var(--color-primary)));
+    color: #fff;
+    font-size: .95rem;
+    font-weight: 800;
+  }
+
+  .hyt-rail-id {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-inline-size: 0;
+    flex: 1 1 auto;
+  }
+
+  .hyt-rail-name {
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--color-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hyt-rail-role {
+    font-size: .68rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hyt-rail-pin {
+    inline-size: 26px;
+    block-size: 26px;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-muted-foreground);
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease, transform .2s ease;
+  }
+  .hyt-rail-foot .hyt-rail-pin { margin-inline-start: auto; }
+  .hyt-rail-pin:hover {
+    background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+    color: var(--color-primary);
+  }
+  .hyt-rail-pin.is-on {
+    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  }
+  .hyt-rail-pin.is-on svg { transform: rotate(180deg); }
+  .hyt-rail-pin:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .hyt-rail-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--rail-gap);
+    /* grow to the content, shrink only under the viewport cap */
+    flex: 0 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-muted-foreground) 45%, transparent) transparent;
+  }
+  .hyt-rail-rows::-webkit-scrollbar { inline-size: 6px; }
+  .hyt-rail-rows::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--color-muted-foreground) 40%, transparent);
+    border-radius: 3px;
+  }
+
+  /* the last two rows are a group of their own, the way Settings and Log Out are in the
+     reference. The sheet is content-height, so the separation is one fixed gap rather than an
+     auto margin pushing into empty space: the pair still reads as a group, and it sits at the
+     bottom of the card because it is the last thing in it. The same token is applied to the
+     icon column in the rule below, so both stacks keep the same height and every label still
+     lands on its icon. */
+  .hyt-rail-row.is-pair-start { margin-block-start: var(--rail-pair-gap); }
+
+  /* one row per icon, the same height and the same gap, so every label lands on its icon */
+  .hyt-rail-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    block-size: var(--rail-item);
+    /* never squash: past the sheet's height the rows scroll, they do not shrink */
+    flex: 0 0 auto;
+    /* starts past the icon column, so the pill and the row's hit box never sit under an
+       icon and never overlap a dock button */
+    margin-inline: 64px 6px;
+    padding: 0 12px;
+    border-radius: 14px;
+    /* the dock's buttons are anchors: a decoration set on the anchor reaches the label, so
+       it is reset here as well as on the label itself */
+    text-decoration: none;
+    color: var(--color-muted-foreground);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -.01em;
+    cursor: pointer;
+    transition: background .14s ease, color .14s ease;
+  }
+
+  .hyt-rail-row-icon { display: none; }
+
+  /* rail_show_label = 0: the dock behaves like a Mac dock, where the name belongs to the
+     item you are touching rather than to every row at once */
+  html[data-rail-labels="off"] .hyt-rail-row-label {
+    opacity: 0;
+    transition: opacity .12s ease;
+  }
+  /* the touched row still names itself, which is the whole point of hiding the rest */
+  html[data-rail-labels="off"] .hyt-rail-row.is-hover .hyt-rail-row-label,
+  html[data-rail-labels="off"] .hyt-rail-row:focus-visible .hyt-rail-row-label {
+    opacity: 1;
+  }
+
+  .hyt-rail-row-label {
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hyt-rail-row.is-hover {
+    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    color: var(--color-foreground);
+  }
+
+  .hyt-rail-row.is-active {
+    background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+    color: var(--color-foreground);
+    font-weight: 600;
+  }
+
+  .hyt-rail-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    block-size: var(--rail-foot);
+    padding: 0 8px 0 20px;
+    flex: 0 0 auto;
+    font-size: .74rem;
+    font-weight: 700;
+    color: var(--color-muted-foreground);
+  }
+
+  .hyt-rail-foot .hyt-online-dot {
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: #059669;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, .18);
+  }
+
+  /* the tooltip is the closed rail's name for an icon; open, the row says it */
+  body[data-rail-open="1"] .hyt-side-dock .hyt-dock-tooltip { opacity: 0 !important; }
+
+  /* pinned: the page makes room. Applied before first paint by rail-prepaint.js so the
+     content does not jump on every navigation, and only above 960px. */
+  html[data-rail="pinned"] .hyt-workspace-main,
+  body[data-rail="pinned"] .hyt-workspace-main,
+  body[data-rail="pinned"].hyt-ws-body .hyt-workspace-main {
+    padding-inline-start: calc(var(--rail-inset) + var(--rail-w-expanded) + 16px);
+  }
+
+  /* the old "expanded sidebar" is now the pinned rail: same 64px column, labels in the panel */
+  body.hyt-sidebar-expanded .hyt-side-dock {
+    inset-inline-start: var(--rail-inset);
+    top: var(--rail-top);
+    bottom: var(--rail-inset);
+    inline-size: var(--rail-w);
+    align-items: center;
+    padding: 0;
+    border-radius: 0;
+    gap: var(--rail-gap);
+  }
+  body.hyt-sidebar-expanded .hyt-dock-btn {
+    inline-size: var(--rail-item);
+    block-size: var(--rail-item);
+    padding: 0;
+    justify-content: center;
+  }
+  body.hyt-sidebar-expanded .hyt-dock-label { display: none !important; }
+  body.hyt-sidebar-expanded .hyt-dock-online-status { display: none !important; }
+  body.hyt-sidebar-expanded .hyt-workspace-main { padding-left: 5.5rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hyt-rail-panel { transition: none; }
+  }
 }
