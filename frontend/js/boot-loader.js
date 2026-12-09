@@ -20,7 +20,7 @@
     var MIN_VISIBLE_MS = 500;
     /* The snap home at the end. Not part of the orbit: it starts when the page is ready and
        the lap has come to rest, and it is the last thing before the fade. */
-    var SNAP_MS = 200;
+    var SNAP_MS = 170;
     var MAX_VISIBLE_MS = 8000;
     var FADE_MS = 240;
 
