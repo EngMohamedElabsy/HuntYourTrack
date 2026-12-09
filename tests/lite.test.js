@@ -100,7 +100,7 @@ test('courses paginate, filter and keep the full-stack field names', async () =>
   assert.equal(page.body.count, 2);
   assert.equal(page.body.courses.length, 2);
   const course = page.body.courses[0];
-  for (const key of ['id', 'numericId', 'title', 'provider', 'providerSlug', 'track', 'level', 'isFree']) {
+  for (const key of ['id', 'numericId', 'title', 'provider', 'track', 'level', 'isFree', 'description']) {
     assert.ok(key in course, `course is missing ${key}`);
   }
   const filtered = await json('/api/v1/courses?track=data-science&limit=5');
