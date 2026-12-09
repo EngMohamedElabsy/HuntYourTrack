@@ -8,38 +8,10 @@
     "website": "https://www.coursera.org",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Coursera_logo_%282020%29.svg/500px-Coursera_logo_%282020%29.svg.png",
     "has_courses": true,
-    "course_count": 340,
+    "course_count": 337,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "coursera.png"
-  },
-  {
-    "name": "Packt Publishing Ltd.",
-    "slug": "packt-publishing-ltd",
-    "type": "company",
-    "country": "United Kingdom",
-    "region": "Europe",
-    "website": "http://www.packtpub.com",
-    "logo_url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Packt_Logo.png",
-    "has_courses": false,
-    "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "packt-publishing-ltd.jpg"
-  },
-  {
-    "name": "Google Cloud Platform",
-    "slug": "google-cloud-platform",
-    "type": "company",
-    "country": "",
-    "region": "Other / not recorded",
-    "website": "https://cloud.google.com",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Google_Cloud_logo.svg/500px-Google_Cloud_logo.svg.png",
-    "has_courses": true,
-    "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "google-cloud-platform.png"
   },
   {
     "name": "EDUCBA",
@@ -50,7 +22,7 @@
     "website": "https://educba.com/",
     "logo_url": "../assets/logos/educba-official.png",
     "has_courses": true,
-    "course_count": 346,
+    "course_count": 341,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "educba-official.png"
@@ -64,7 +36,7 @@
     "website": "https://www.microsoft.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Microsoft_logo_%282012%29.svg/500px-Microsoft_logo_%282012%29.svg.png",
     "has_courses": true,
-    "course_count": 78,
+    "course_count": 77,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "microsoft.png"
@@ -90,7 +62,7 @@
     "website": "https://www.ibm.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/IBM_logo.svg/500px-IBM_logo.svg.png",
     "has_courses": true,
-    "course_count": 63,
+    "course_count": 59,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "ibm.png"
@@ -118,7 +90,7 @@
     "website": "https://www.colorado.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/UC_Boulder_logo.svg/500px-UC_Boulder_logo.svg.png",
     "has_courses": true,
-    "course_count": 84,
+    "course_count": 87,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "university-of-colorado-boulder.png"
@@ -148,20 +120,6 @@
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "university-of-illinois-urbana-champaign.png"
-  },
-  {
-    "name": "Wiley",
-    "slug": "wiley",
-    "type": "company",
-    "country": "Japan",
-    "region": "East Asia",
-    "website": "https://www.wiley.com/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Wiley_logo.svg/500px-Wiley_logo.svg.png",
-    "has_courses": false,
-    "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "wiley.png"
   },
   {
     "name": "University of Michigan",
@@ -200,7 +158,7 @@
     "website": "https://www.asu.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Arizona_State_University_logo.svg/500px-Arizona_State_University_logo.svg.png",
     "has_courses": true,
-    "course_count": 46,
+    "course_count": 45,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "arizona-state-university.png"
@@ -214,7 +172,7 @@
     "website": "https://aws.amazon.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Amazon_Web_Services_Logo.svg/500px-Amazon_Web_Services_Logo.svg.png",
     "has_courses": true,
-    "course_count": 83,
+    "course_count": 81,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "amazon-web-services.png"
@@ -352,7 +310,7 @@
     "website": "https://www.cu.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Colorado_univ_system_logo.png/500px-Colorado_univ_system_logo.png",
     "has_courses": true,
-    "course_count": 4,
+    "course_count": 38,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "university-of-colorado.png"
@@ -366,24 +324,10 @@
     "website": "https://www.deeplearning.ai/",
     "logo_url": "../assets/logos/deeplearning-ai-official.png",
     "has_courses": true,
-    "course_count": 43,
+    "course_count": 45,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "deeplearning-ai-official.png"
-  },
-  {
-    "name": "Sage Publishing",
-    "slug": "sage-publishing",
-    "type": "company",
-    "country": "United States",
-    "region": "North America",
-    "website": "https://www.sagepub.com",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/SAGE_Publishing_logo_2023.svg/500px-SAGE_Publishing_logo_2023.svg.png",
-    "has_courses": false,
-    "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "sage-publishing.png"
   },
   {
     "name": "University of California, Irvine",
@@ -461,8 +405,8 @@
     "region": "North America",
     "website": "https://umd.edu",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/University_of_Maryland_wordmark.svg/500px-University_of_Maryland_wordmark.svg.png",
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 25,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "university-of-maryland.png"
@@ -518,24 +462,10 @@
     "website": "https://www.kennesaw.edu/",
     "logo_url": "https://www.kennesaw.edu/webstatic/_omni/images/favicon.ico",
     "has_courses": true,
-    "course_count": 29,
+    "course_count": 28,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "kennesaw-state-university.png"
-  },
-  {
-    "name": "University of Palermo",
-    "slug": "university-of-palermo",
-    "type": "university",
-    "country": "Argentina",
-    "region": "Latin America & Caribbean",
-    "website": "https://www.palermo.edu/",
-    "logo_url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Logo-up.jpg",
-    "has_courses": false,
-    "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "university-of-palermo.jpg"
   },
   {
     "name": "École polytechnique fédérale de Lausanne",
@@ -546,7 +476,7 @@
     "website": "https://www.epfl.ch/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Logo_EPFL_2019.svg/500px-Logo_EPFL_2019.svg.png",
     "has_courses": true,
-    "course_count": 3,
+    "course_count": 11,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "cole-polytechnique-f-d-rale-de-lausanne.png"
@@ -588,7 +518,7 @@
     "website": "https://ucsd.edu",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/University_of_California%2C_San_Diego_logo.svg/500px-University_of_California%2C_San_Diego_logo.svg.png",
     "has_courses": true,
-    "course_count": 30,
+    "course_count": 36,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "university-of-california-san-diego.png"
@@ -616,7 +546,7 @@
     "website": "https://hkust.edu.hk",
     "logo_url": "../assets/logos/hong-kong-university-of-science-and-technology-official.png",
     "has_courses": true,
-    "course_count": 8,
+    "course_count": 14,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "hong-kong-university-of-science-and-technology-official.png"
@@ -828,20 +758,6 @@
     "logo_file": "university-of-the-andes.png"
   },
   {
-    "name": "Berklee",
-    "slug": "berklee",
-    "type": "company",
-    "country": "United States",
-    "region": "North America",
-    "website": "https://www.berklee.edu",
-    "logo_url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Logo-Berklee.png",
-    "has_courses": true,
-    "course_count": 16,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "berklee.png"
-  },
-  {
     "name": "Institute of Management Foundation",
     "slug": "institute-of-management-foundation",
     "type": "university",
@@ -904,7 +820,7 @@
     "website": "https://www.lu.se",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Logotyp_Lunds_universitet_%28vit%29.png/500px-Logotyp_Lunds_universitet_%28vit%29.png",
     "has_courses": true,
-    "course_count": 11,
+    "course_count": 12,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "lund-university.png"
@@ -946,7 +862,7 @@
     "website": "http://www.spjimr.org",
     "logo_url": "https://www.spjimr.org/favicon.ico",
     "has_courses": true,
-    "course_count": 3,
+    "course_count": 7,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "s-p-jain-institute-of-management-and-research.png"
@@ -960,7 +876,7 @@
     "website": "https://www.infosecinstitute.com/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 12,
+    "course_count": 16,
     "site_reachable": true
   },
   {
@@ -972,7 +888,7 @@
     "website": "https://www.polytechnique.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/%C3%89cole_polytechnique_signature.svg/500px-%C3%89cole_polytechnique_signature.svg.png",
     "has_courses": true,
-    "course_count": 2,
+    "course_count": 7,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "cole-polytechnique.png"
@@ -1082,7 +998,7 @@
     "website": "https://www.imperial.ac.uk/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Imperial_College_London_new_logo.png/500px-Imperial_College_London_new_logo.png",
     "has_courses": true,
-    "course_count": 15,
+    "course_count": 14,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "imperial-college-london.png"
@@ -1096,7 +1012,7 @@
     "website": "https://home.dartmouth.edu",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Dartmouth_College_logo.svg/500px-Dartmouth_College_logo.svg.png",
     "has_courses": true,
-    "course_count": 9,
+    "course_count": 10,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "dartmouth-college.png"
@@ -1180,7 +1096,7 @@
     "website": "https://www.suny.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/SUNY_brandmark.svg/500px-SUNY_brandmark.svg.png",
     "has_courses": true,
-    "course_count": 11,
+    "course_count": 14,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "state-university-of-new-york.png"
@@ -1254,20 +1170,6 @@
     "logo_file": "northwestern-university.png"
   },
   {
-    "name": "Stanford Online",
-    "slug": "stanford-online",
-    "type": "company",
-    "country": "United States",
-    "region": "North America",
-    "website": "https://online.stanford.edu/",
-    "logo_url": "https://online.stanford.edu/favicon.ico",
-    "has_courses": true,
-    "course_count": 15,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "stanford-online.png"
-  },
-  {
     "name": "Macmillan Learning",
     "slug": "macmillan-learning",
     "type": "company",
@@ -1276,7 +1178,7 @@
     "website": "https://www.macmillanlearning.com/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 3,
+    "course_count": 2,
     "site_reachable": true
   },
   {
@@ -1287,8 +1189,8 @@
     "region": "Europe",
     "website": "https://www.tum.de/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/TU_Muenchen_Logo.svg/500px-TU_Muenchen_Logo.svg.png",
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 9,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "technical-university-of-munich.png"
@@ -1328,7 +1230,7 @@
     "website": "https://www.ku.dk/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Ku-ucph-logo-svg.svg/500px-Ku-ucph-logo-svg.svg.png",
     "has_courses": true,
-    "course_count": 8,
+    "course_count": 9,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-copenhagen.png"
@@ -1376,20 +1278,6 @@
     "logo_file": "red-hat.png"
   },
   {
-    "name": "University of Barcelona",
-    "slug": "university-of-barcelona",
-    "type": "university",
-    "country": "Spain",
-    "region": "Europe",
-    "website": "https://web.ub.edu/web/ub/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Universit%C3%A4t_Barcelona.svg/500px-Universit%C3%A4t_Barcelona.svg.png",
-    "has_courses": false,
-    "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "university-of-barcelona.png"
-  },
-  {
     "name": "University of Hong Kong",
     "slug": "university-of-hong-kong",
     "type": "university",
@@ -1397,8 +1285,8 @@
     "region": "East Asia",
     "website": "https://hku.hk",
     "logo_url": "https://www.hku.hk/etc.clientlibs/hkucms/clientlibs/clientlib-site/resources/icon-192x192.png",
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 2,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-hong-kong.png"
@@ -1454,7 +1342,7 @@
     "website": "https://qmul.ac.uk",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Queen_Mary_University_of_London_coat_of_arms.svg/500px-Queen_Mary_University_of_London_coat_of_arms.svg.png",
     "has_courses": true,
-    "course_count": 5,
+    "course_count": 4,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "queen-mary-university-of-london.png"
@@ -1552,7 +1440,7 @@
     "website": "https://www.fredhutch.org/en.html",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Fred_Hutch_logo.svg/500px-Fred_Hutch_logo.svg.png",
     "has_courses": true,
-    "course_count": 4,
+    "course_count": 3,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "fred-hutchinson-cancer-center.png"
@@ -1578,7 +1466,7 @@
     "website": "https://www.sbs.ox.ac.uk/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 11,
+    "course_count": 14,
     "site_reachable": true
   },
   {
@@ -1796,7 +1684,7 @@
     "website": "https://www.london.ac.uk/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 17,
+    "course_count": 24,
     "site_reachable": true
   },
   {
@@ -1808,7 +1696,7 @@
     "website": "https://www.nvidia.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/NVIDIA_logo.svg/500px-NVIDIA_logo.svg.png",
     "has_courses": true,
-    "course_count": 2,
+    "course_count": 3,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "nvidia.png"
@@ -1821,8 +1709,8 @@
     "region": "North America",
     "website": "https://caltech.edu",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Caltech_Logo.svg/500px-Caltech_Logo.svg.png",
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 2,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "california-institute-of-technology.png"
@@ -1836,7 +1724,7 @@
     "website": "https://www.u-tokyo.ac.jp/zh/index.html",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/University_of_Tokyo_logo_%282024%29.svg/500px-University_of_Tokyo_logo_%282024%29.svg.png",
     "has_courses": true,
-    "course_count": 1,
+    "course_count": 2,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "university-of-tokyo.png"
@@ -1946,7 +1834,7 @@
     "website": "https://www.uva.nl/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/University_of_Amsterdam_logo.svg/500px-University_of_Amsterdam_logo.svg.png",
     "has_courses": true,
-    "course_count": 8,
+    "course_count": 7,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "university-of-amsterdam.png"
@@ -1988,7 +1876,7 @@
     "website": "https://www.sydney.edu.au/",
     "logo_url": "https://www.sydney.edu.au/etc.clientlibs/corporate-commons/clientlibs/foundation/resources/corporate-frontend/assets/img/favicon/favicon-16x16.png",
     "has_courses": true,
-    "course_count": 9,
+    "course_count": 10,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-sydney.png"
@@ -2016,7 +1904,7 @@
     "website": "https://www.uct.ac.za/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 7,
+    "course_count": 8,
     "site_reachable": true
   },
   {
@@ -2027,8 +1915,8 @@
     "region": "Oceania",
     "website": "https://www.unimelb.edu.au/",
     "logo_url": null,
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 1,
     "site_reachable": true
   },
   {
@@ -2046,20 +1934,6 @@
     "logo_file": "utrecht-university.png"
   },
   {
-    "name": "University of Chile",
-    "slug": "university-of-chile",
-    "type": "university",
-    "country": "Chile",
-    "region": "Latin America & Caribbean",
-    "website": "https://www.uchile.cl/english",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Coat_of_arms_of_the_University_of_Chile_%28previous_official_version%29.svg/500px-Coat_of_arms_of_the_University_of_Chile_%28previous_official_version%29.svg.png",
-    "has_courses": false,
-    "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "university-of-chile.png"
-  },
-  {
     "name": "Fudan University",
     "slug": "fudan-university",
     "type": "university",
@@ -2068,7 +1942,7 @@
     "website": "https://www.fudan.edu.cn",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Fudan_University_Logo.svg/500px-Fudan_University_Logo.svg.png",
     "has_courses": true,
-    "course_count": 1,
+    "course_count": 2,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "fudan-university.png"
@@ -2192,7 +2066,7 @@
     "website": "https://www.uwa.edu.au/",
     "logo_url": "https://www.uwa.edu.au/_assets/favicon.ico",
     "has_courses": true,
-    "course_count": 6,
+    "course_count": 5,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-western-australia.png"
@@ -2220,7 +2094,7 @@
     "website": "http://www.open.ac.uk/",
     "logo_url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Open_University_logo.png",
     "has_courses": true,
-    "course_count": 937,
+    "course_count": 936,
     "site_reachable": true,
     "logo_kind": "ambiguous",
     "logo_file": "the-open-university.png"
@@ -2248,7 +2122,7 @@
     "website": "https://www.buffalo.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/University_at_Buffalo_logo.svg/500px-University_at_Buffalo_logo.svg.png",
     "has_courses": true,
-    "course_count": 11,
+    "course_count": 12,
     "site_reachable": true,
     "logo_kind": "ambiguous",
     "logo_file": "university-at-buffalo.png"
@@ -2302,7 +2176,7 @@
     "website": "http://www.fortinet.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Fortinet_logo.svg/500px-Fortinet_logo.svg.png",
     "has_courses": true,
-    "course_count": 2,
+    "course_count": 3,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "fortinet.png"
@@ -2332,20 +2206,6 @@
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "california-institute-of-the-arts.png"
-  },
-  {
-    "name": "Zoho Corporation",
-    "slug": "zoho-corporation",
-    "type": "company",
-    "country": "India",
-    "region": "South Asia",
-    "website": "https://www.zohocorp.com/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/ZOHO_logo_2023.svg/500px-ZOHO_logo_2023.svg.png",
-    "has_courses": true,
-    "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "zoho-corporation.png"
   },
   {
     "name": "University of North Texas",
@@ -2482,7 +2342,7 @@
     "website": "http://www.niit.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/NIIT_logo.svg/500px-NIIT_logo.svg.png",
     "has_courses": true,
-    "course_count": 7,
+    "course_count": 6,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "niit.png"
@@ -2508,18 +2368,6 @@
     "country": "United States",
     "region": "North America",
     "website": "https://www.isc2.org/",
-    "logo_url": null,
-    "has_courses": true,
-    "course_count": 4,
-    "site_reachable": true
-  },
-  {
-    "name": "Microsoft Learn",
-    "slug": "microsoft-learn",
-    "type": "company",
-    "country": "",
-    "region": "Other / not recorded",
-    "website": "https://learn.microsoft.com/fr-fr/",
     "logo_url": null,
     "has_courses": true,
     "course_count": 4,
@@ -2596,20 +2444,6 @@
     "logo_file": "indian-institute-for-human-settlements-official.png"
   },
   {
-    "name": "MOOC Arab World",
-    "slug": "mooc-arab-world",
-    "type": "company",
-    "country": "",
-    "region": "Other / not recorded",
-    "website": "https://www.edraak.org",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Edraak_Logo.svg/500px-Edraak_Logo.svg.png",
-    "has_courses": false,
-    "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "mooc-arab-world.png"
-  },
-  {
     "name": "Perplexity",
     "slug": "perplexity",
     "type": "company",
@@ -2629,8 +2463,8 @@
     "region": "East Asia",
     "website": "http://www.postech.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Postech_Logotype.svg/500px-Postech_Logotype.svg.png",
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 1,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "pohang-university-of-science-and-technology.png"
@@ -2851,8 +2685,8 @@
     "region": "North America",
     "website": "https://stanford.edu",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Stanford_wordmark_%282012%29.svg/500px-Stanford_wordmark_%282012%29.svg.png",
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 15,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "stanford-university.png"
@@ -3132,20 +2966,6 @@
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "al-azhar-university.png"
-  },
-  {
-    "name": "Meta Platforms",
-    "slug": "meta-platforms",
-    "type": "company",
-    "country": "United States",
-    "region": "North America",
-    "website": "https://www.meta.com/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Meta_Platforms_Inc._logo.svg/500px-Meta_Platforms_Inc._logo.svg.png",
-    "has_courses": false,
-    "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "meta-platforms.png"
   },
   {
     "name": "University of Vienna",
@@ -4478,20 +4298,6 @@
     "logo_file": "complutense-university-of-madrid.png"
   },
   {
-    "name": "Qualcomm",
-    "slug": "qualcomm",
-    "type": "company",
-    "country": "United States",
-    "region": "North America",
-    "website": "https://www.qualcomm.com/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Qualcomm-Logo.svg/500px-Qualcomm-Logo.svg.png",
-    "has_courses": false,
-    "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "qualcomm.png"
-  },
-  {
     "name": "UBS",
     "slug": "ubs",
     "type": "company",
@@ -5148,7 +4954,7 @@
     "website": "https://www.unil.ch/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Logo-universit%C3%A9-lausanne-2025.jpg/500px-Logo-universit%C3%A9-lausanne-2025.jpg",
     "has_courses": true,
-    "course_count": 7,
+    "course_count": 6,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-lausanne.jpg"
@@ -5202,7 +5008,7 @@
     "website": "https://www.worldbank.org/en/home",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Grupo_Banco_Mundial_%28Imagotipo%29.svg/500px-Grupo_Banco_Mundial_%28Imagotipo%29.svg.png",
     "has_courses": true,
-    "course_count": 1,
+    "course_count": 2,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "world-bank-group.png"
@@ -6672,7 +6478,7 @@
     "website": "https://college.berklee.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Berklee_College_of_Music_logo_and_wordmark.svg/500px-Berklee_College_of_Music_logo_and_wordmark.svg.png",
     "has_courses": true,
-    "course_count": 9,
+    "course_count": 28,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "berklee-college-of-music.png"
@@ -17642,20 +17448,6 @@
     "logo_file": "davidson-college-official.png"
   },
   {
-    "name": "Dell Technologies",
-    "slug": "dell-technologies",
-    "type": "company",
-    "country": "United States",
-    "region": "North America",
-    "website": "http://www.delltechnologies.com/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Dell_Technologies_logo.svg/500px-Dell_Technologies_logo.svg.png",
-    "has_courses": false,
-    "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "dell-technologies.png"
-  },
-  {
     "name": "Dresden Academy of Fine Arts",
     "slug": "dresden-academy-of-fine-arts",
     "type": "university",
@@ -19054,7 +18846,7 @@
     "website": "https://www.newschool.edu/parsons-paris/",
     "logo_url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Parsons-the-new-school-for-design.png",
     "has_courses": true,
-    "course_count": 7,
+    "course_count": 9,
     "site_reachable": true
   },
   {
@@ -42863,8 +42655,8 @@
     "region": "Middle East & North Africa",
     "website": "http://www.alfaisal.edu/",
     "logo_url": null,
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 18,
     "site_reachable": true
   },
   {
@@ -43808,7 +43600,7 @@
     "country": "Jordan",
     "region": "Middle East & North Africa",
     "website": "https://www.edraak.org/",
-    "logo_url": null,
+    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Edraak_Logo.svg/500px-Edraak_Logo.svg.png",
     "has_courses": true,
     "course_count": 1,
     "site_reachable": true,
@@ -56820,7 +56612,7 @@
     "website": "https://www.uclga.org",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 1,
+    "course_count": 2,
     "site_reachable": true
   },
   {
@@ -63880,7 +63672,7 @@
     "website": "https://www.jetbrains.com/academy/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/JetBrains_Academy_Logo.svg/500px-JetBrains_Academy_Logo.svg.png",
     "has_courses": true,
-    "course_count": 4,
+    "course_count": 5,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "jetbrains-academy.png"
@@ -64898,7 +64690,7 @@
     "website": "https://www.salesforce.com/?bc=OTH",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 1,
+    "course_count": 2,
     "site_reachable": true
   },
   {
@@ -65288,18 +65080,6 @@
     "site_reachable": true
   },
   {
-    "name": "HubSpot",
-    "slug": "hubspot",
-    "type": "company",
-    "country": "United States",
-    "region": "North America",
-    "website": "https://www.hubspot.com/",
-    "logo_url": null,
-    "has_courses": true,
-    "course_count": 1,
-    "site_reachable": true
-  },
-  {
     "name": "AHLEI",
     "slug": "ahlei",
     "type": "company",
@@ -65372,20 +65152,6 @@
     "site_reachable": true
   },
   {
-    "name": "Berklee Online",
-    "slug": "berklee-online",
-    "type": "company",
-    "country": "United States",
-    "region": "North America",
-    "website": "https://online.berklee.edu/",
-    "logo_url": "../assets/logos/berklee-online-official.png",
-    "has_courses": true,
-    "course_count": 3,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "berklee-online-official.png"
-  },
-  {
     "name": "Le Wagon",
     "slug": "le-wagon",
     "type": "company",
@@ -65442,7 +65208,7 @@
     "website": "https://www.intuit.com/",
     "logo_url": "../assets/logos/intuit-official.png",
     "has_courses": true,
-    "course_count": 2,
+    "course_count": 1,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "intuit-official.png"
@@ -65478,10 +65244,12 @@
     "country": "United States",
     "region": "North America",
     "website": "https://www.zoho.com/",
-    "logo_url": null,
+    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/ZOHO_logo_2023.svg/500px-ZOHO_logo_2023.svg.png",
     "has_courses": true,
-    "course_count": 2,
-    "site_reachable": true
+    "course_count": 3,
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "zoho-corporation.png"
   },
   {
     "name": "Nasdaq",
@@ -65900,7 +65668,7 @@
     "website": null,
     "logo_url": null,
     "has_courses": true,
-    "course_count": 25,
+    "course_count": 24,
     "site_reachable": false
   },
   {
@@ -65940,18 +65708,6 @@
     "site_reachable": false
   },
   {
-    "name": "Caltech",
-    "slug": "caltech",
-    "type": "company",
-    "country": "",
-    "region": "Other / not recorded",
-    "website": null,
-    "logo_url": null,
-    "has_courses": true,
-    "course_count": 2,
-    "site_reachable": false
-  },
-  {
     "name": "SAE Institute México",
     "slug": "sae-institute-mexico",
     "type": "university",
@@ -65961,18 +65717,6 @@
     "logo_url": null,
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": false
-  },
-  {
-    "name": "Infosec",
-    "slug": "infosec",
-    "type": "company",
-    "country": "",
-    "region": "Other / not recorded",
-    "website": null,
-    "logo_url": null,
-    "has_courses": true,
-    "course_count": 4,
     "site_reachable": false
   },
   {
@@ -66053,13 +65797,15 @@
     "name": "Universidad de Palermo",
     "slug": "universidad-de-palermo",
     "type": "university",
-    "country": "",
+    "country": "Argentina",
     "region": "Other / not recorded",
-    "website": null,
-    "logo_url": null,
+    "website": "https://www.palermo.edu/",
+    "logo_url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Logo-up.jpg",
     "has_courses": true,
     "course_count": 16,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "university-of-palermo.jpg"
   },
   {
     "name": "Banco Interamericano de Desarrollo",
@@ -66137,13 +65883,15 @@
     "name": "Universidad de Chile",
     "slug": "universidad-de-chile",
     "type": "university",
-    "country": "",
+    "country": "Chile",
     "region": "Other / not recorded",
-    "website": null,
-    "logo_url": null,
+    "website": "https://www.uchile.cl/english",
+    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Coat_of_arms_of_the_University_of_Chile_%28previous_official_version%29.svg/500px-Coat_of_arms_of_the_University_of_Chile_%28previous_official_version%29.svg.png",
     "has_courses": true,
     "course_count": 9,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "symbol",
+    "logo_file": "university-of-chile.png"
   },
   {
     "name": "Alibaba Cloud Academy",
@@ -66250,7 +65998,7 @@
     "website": null,
     "logo_url": null,
     "has_courses": true,
-    "course_count": 13,
+    "course_count": 12,
     "site_reachable": false
   },
   {
@@ -66462,18 +66210,6 @@
     "logo_file": "kodekloud-official.png"
   },
   {
-    "name": "Saïd Business School, University of Oxford",
-    "slug": "said-business-school-university-of-oxford",
-    "type": "university",
-    "country": "",
-    "region": "Other / not recorded",
-    "website": null,
-    "logo_url": null,
-    "has_courses": true,
-    "course_count": 3,
-    "site_reachable": false
-  },
-  {
     "name": "Birla Institute of Technology & Science, Pilani",
     "slug": "birla-institute-of-technology-science-pilani",
     "type": "university",
@@ -66549,13 +66285,15 @@
     "name": "Universitat de Barcelona",
     "slug": "universitat-de-barcelona",
     "type": "university",
-    "country": "",
+    "country": "Spain",
     "region": "Other / not recorded",
-    "website": null,
-    "logo_url": null,
+    "website": "https://web.ub.edu/web/ub/",
+    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Universit%C3%A4t_Barcelona.svg/500px-Universit%C3%A4t_Barcelona.svg.png",
     "has_courses": true,
     "course_count": 5,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_kind": "wordmark",
+    "logo_file": "university-of-barcelona.png"
   },
   {
     "name": "Korea Advanced Institute of Science and Technology(KAIST)",
@@ -66763,11 +66501,13 @@
     "type": "company",
     "country": "",
     "region": "Other / not recorded",
-    "website": null,
-    "logo_url": null,
+    "website": "https://cloud.google.com",
+    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Google_Cloud_logo.svg/500px-Google_Cloud_logo.svg.png",
     "has_courses": true,
-    "course_count": 167,
+    "course_count": 162,
     "site_reachable": null,
+    "logo_kind": "wordmark",
+    "logo_file": "google-cloud-platform.png",
     "coverage_source": "platform-partner"
   },
   {
@@ -66784,55 +66524,18 @@
     "coverage_source": "platform-partner"
   },
   {
-    "name": "Alfaisal University | KLD",
-    "slug": "alfaisal-university-kld",
-    "type": "university",
-    "country": "",
-    "region": "Other / not recorded",
-    "website": null,
-    "logo_url": null,
-    "has_courses": true,
-    "course_count": 18,
-    "site_reachable": null,
-    "coverage_source": "platform-partner"
-  },
-  {
-    "name": "University of Colorado System",
-    "slug": "university-of-colorado-system",
-    "type": "university",
-    "country": "",
-    "region": "Other / not recorded",
-    "website": null,
-    "logo_url": null,
-    "has_courses": true,
-    "course_count": 36,
-    "site_reachable": null,
-    "coverage_source": "platform-partner"
-  },
-  {
-    "name": "University of Maryland, College Park",
-    "slug": "university-of-maryland-college-park",
-    "type": "university",
-    "country": "",
-    "region": "Other / not recorded",
-    "website": null,
-    "logo_url": null,
-    "has_courses": true,
-    "course_count": 27,
-    "site_reachable": null,
-    "coverage_source": "platform-partner"
-  },
-  {
     "name": "Meta",
     "slug": "meta",
     "type": "company",
-    "country": "",
+    "country": "United States",
     "region": "Other / not recorded",
-    "website": null,
-    "logo_url": null,
+    "website": "https://www.meta.com/",
+    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Meta_Platforms_Inc._logo.svg/500px-Meta_Platforms_Inc._logo.svg.png",
     "has_courses": true,
     "course_count": 16,
     "site_reachable": null,
+    "logo_kind": "wordmark",
+    "logo_file": "meta-platforms.png",
     "coverage_source": "platform-partner"
   },
   {
@@ -66923,19 +66626,6 @@
     "logo_url": null,
     "has_courses": true,
     "course_count": 6,
-    "site_reachable": null,
-    "coverage_source": "platform-partner"
-  },
-  {
-    "name": "Technical University of Munich (TUM)",
-    "slug": "technical-university-of-munich-tum",
-    "type": "university",
-    "country": "",
-    "region": "Other / not recorded",
-    "website": null,
-    "logo_url": null,
-    "has_courses": true,
-    "course_count": 9,
     "site_reachable": null,
     "coverage_source": "platform-partner"
   },
@@ -67060,13 +66750,15 @@
     "name": "Qualcomm Academy",
     "slug": "qualcomm-academy",
     "type": "university",
-    "country": "",
+    "country": "United States",
     "region": "Other / not recorded",
-    "website": null,
-    "logo_url": null,
+    "website": "https://www.qualcomm.com/",
+    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Qualcomm-Logo.svg/500px-Qualcomm-Logo.svg.png",
     "has_courses": true,
     "course_count": 1,
     "site_reachable": null,
+    "logo_kind": "wordmark",
+    "logo_file": "qualcomm.png",
     "coverage_source": "platform-partner"
   },
   {
@@ -67161,19 +66853,6 @@
     "coverage_source": "platform-partner"
   },
   {
-    "name": "JetBrains",
-    "slug": "jetbrains",
-    "type": "company",
-    "country": "",
-    "region": "Other / not recorded",
-    "website": null,
-    "logo_url": null,
-    "has_courses": true,
-    "course_count": 1,
-    "site_reachable": null,
-    "coverage_source": "platform-partner"
-  },
-  {
     "name": "Cisco Learning and Certifications",
     "slug": "cisco-learning-and-certifications",
     "type": "company",
@@ -67196,19 +66875,6 @@
     "logo_url": null,
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": null,
-    "coverage_source": "platform-partner"
-  },
-  {
-    "name": "Parsons School of Design, The New School",
-    "slug": "parsons-school-of-design-the-new-school",
-    "type": "university",
-    "country": "",
-    "region": "Other / not recorded",
-    "website": null,
-    "logo_url": null,
-    "has_courses": true,
-    "course_count": 2,
     "site_reachable": null,
     "coverage_source": "platform-partner"
   },
@@ -67333,12 +66999,12 @@
     "name": "HubSpot Academy",
     "slug": "hubspot-academy",
     "type": "university",
-    "country": "",
+    "country": "United States",
     "region": "Other / not recorded",
-    "website": null,
+    "website": "https://www.hubspot.com/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 2,
+    "course_count": 3,
     "site_reachable": null,
     "coverage_source": "platform-partner"
   },
@@ -67682,48 +67348,42 @@
     "name": "Packt",
     "slug": "packt",
     "type": "company",
-    "country": "",
+    "country": "United Kingdom",
     "region": "Other / not recorded",
     "website": "https://www.packtpub.com",
-    "logo_url": "",
+    "logo_url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Packt_Logo.png",
     "has_courses": true,
-    "course_count": 204,
-    "site_reachable": true
+    "course_count": 203,
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "packt-publishing-ltd.jpg"
   },
   {
     "name": "John Wiley & Sons",
     "slug": "john-wiley-and-sons",
     "type": "company",
-    "country": "",
+    "country": "Japan",
     "region": "Other / not recorded",
     "website": "https://www.wiley.com",
-    "logo_url": "",
+    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Wiley_logo.svg/500px-Wiley_logo.svg.png",
     "has_courses": true,
     "course_count": 27,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "wiley.png"
   },
   {
     "name": "Sage Publications",
     "slug": "sage-publications",
     "type": "company",
-    "country": "",
+    "country": "United States",
     "region": "Other / not recorded",
     "website": "https://group.sagepub.com",
-    "logo_url": "",
+    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/SAGE_Publishing_logo_2023.svg/500px-SAGE_Publishing_logo_2023.svg.png",
     "has_courses": true,
     "course_count": 12,
-    "site_reachable": true
-  },
-  {
-    "name": "Pearson International Higher Education",
-    "slug": "pearson-international-higher-education",
-    "type": "company",
-    "country": "",
-    "region": "Other / not recorded",
-    "website": "https://www.pearson.com",
-    "logo_url": "",
-    "has_courses": true,
-    "course_count": 2,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_kind": "wordmark",
+    "logo_file": "sage-publishing.png"
   }
 ]
