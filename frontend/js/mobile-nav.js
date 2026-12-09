@@ -4,7 +4,12 @@
    the six site pages, wherever the page does not already have one. */
 (function () {
   'use strict';
-  if (document.querySelector('.mobile-menu-btn')) return;
+  /* Home ships its own hamburger and its own bottom bar, so this file used to return before it
+     did anything there. That left the bar unmeasured on the one page that carries it in its own
+     markup: the page then fell back to a fixed reserve, and a bar that grows with the reader's
+     text size ended up over the end of the page. The guard now skips the builders, not the
+     file, so the measurement still runs. */
+  var hasMenu = !!document.querySelector('.mobile-menu-btn');
 
   var inPages = /\/pages\//.test(location.pathname);
   var here = location.pathname.split('/').pop() || 'index.html';
@@ -121,7 +126,7 @@
     if (h) document.documentElement.style.setProperty('--hyt-bar-space', h + 'px');
   }
 
-  function boot() { build(); buildBottomBar(); reserveBarSpace(); setTimeout(reserveBarSpace, 400); setTimeout(reserveBarSpace, 1200); }
+  function boot() { if (!hasMenu) { build(); buildBottomBar(); } reserveBarSpace(); setTimeout(reserveBarSpace, 400); setTimeout(reserveBarSpace, 1200); }
   window.addEventListener('resize', reserveBarSpace);
   window.addEventListener('orientationchange', reserveBarSpace);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot() });
