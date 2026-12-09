@@ -100,7 +100,7 @@ function toRow(element, partnerName) {
  * Fetch live courses and append the ones the dataset does not have yet.
  * Returns counts so the caller can print before/after and write a sync log.
  */
-async function syncLive({ pages = 10, pageSize = 100, maxNew = 300, log = () => {}, onProgress = () => {}, deadlineMs = Number(process.env.SYNC_TIMEOUT_MS || 120000) } = {}) {
+async function syncLive({ pages = 10, pageSize = 100, maxNew = 300, log = () => {}, onProgress = () => {}, deadlineMs = Number(process.env.SYNC_TIMEOUT_MS || 120000), persist = 'file' } = {}) {
   const startedAt = Date.now();
   const file = catalogPath();
   const before = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -153,18 +153,33 @@ async function syncLive({ pages = 10, pageSize = 100, maxNew = 300, log = () => 
     await sleep(250);
   }
 
+  /* persist: 'file' is the CLI's path and stays until the export owns the shipped file.
+     persist: 'none' is every request path: the caller stores the rows, and this function
+     never writes frontend/data/courses-catalog.json. */
   const after = before.concat(added);
-  fs.mkdirSync(backupDir(), { recursive: true });
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const backup = path.join(backupDir(), `courses-catalog-${stamp}.json`);
-  fs.writeFileSync(backup, JSON.stringify(before, null, 1));
-  if (added.length) {
-    const tmp = `${file}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(after, null, 1));
-    fs.renameSync(tmp, file);
+  let backup = null;
+  if (persist === 'file') {
+    fs.mkdirSync(backupDir(), { recursive: true });
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    backup = path.join(backupDir(), `courses-catalog-${stamp}.json`);
+    fs.writeFileSync(backup, JSON.stringify(before, null, 1));
+    if (added.length) {
+      const tmp = `${file}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify(after, null, 1));
+      fs.renameSync(tmp, file);
+    }
   }
 
-  return { before: before.length, after: after.length, added: added.length, scanned, errors, backup, rows: added };
+  return {
+    before: before.length,
+    after: persist === 'file' ? after.length : before.length,
+    added: added.length,
+    scanned,
+    errors,
+    backup,
+    rows: added,
+    persistedTo: persist === 'file' ? 'the shipped catalogue file' : 'the caller',
+  };
 }
 
 module.exports = { syncLive, normaliseUrl, slugOfUrl };
