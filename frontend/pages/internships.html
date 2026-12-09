@@ -281,7 +281,11 @@
             }
             const sortBy = document.getElementById('opp-sort')?.value || 'newest';
             if (sortBy === 'az') list = [...list].sort((a, b) => String(a.title || a.titleEn || '').localeCompare(String(b.title || b.titleEn || '')));
-            else if (sortBy === 'track') list = [...list].sort((a, b) => String(a.track || a.faculty || '').localeCompare(String(b.track || b.faculty || '')));
+            else if (sortBy === 'track') list = [...list].sort((a, b) => {
+                const ka = String(a.facultyTrack || a.discipline || ''), kb = String(b.facultyTrack || b.discipline || '');
+                if (ka !== kb) return ka.localeCompare(kb);
+                return String(a.title || a.titleEn || '').localeCompare(String(b.title || b.titleEn || ''));
+            });
 
             filteredOpps = list;
             currentOppPage = page;
@@ -308,7 +312,17 @@
             }
 
             if (slice.length === 0) {
-                grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px;">No internships matched your filters. <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="resetOppFilters()">Reset Filters</button></div>`;
+                // an impossible deadline range is a mistake the user can see and fix, so say
+                // that instead of the generic empty state
+                const fromEl = document.getElementById('opp-deadline-from');
+                const toEl = document.getElementById('opp-deadline-to');
+                const fromVal = fromEl ? fromEl.value : '';
+                const toVal = toEl ? toEl.value : '';
+                const inverted = !!(fromVal && toVal && fromVal > toVal);
+                const msg = inverted
+                    ? 'This deadline range cannot match anything: the "after" date is later than the "before" date. Swap the two dates, or clear one of them.'
+                    : 'No internships matched your filters.';
+                grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px;">${msg} <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="resetOppFilters()">Reset Filters</button></div>`;
                 if (pagEl) pagEl.innerHTML = '';
                 return;
             }
