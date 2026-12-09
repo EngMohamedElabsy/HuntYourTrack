@@ -1750,3 +1750,20 @@ body.hyt-ws-body { font-size: var(--size-body, 1rem); }
   .hyt-seg-btn { flex: 1 1 auto; }
   .hyt-spec { width: 100%; }
 }
+
+/* Circular theme reveal from the top bar's theme button. The circle's centre and radius are set
+   on :root by shared-shell.js before the transition starts; without them it falls back to the
+   viewport centre. */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) {
+  clip-path: circle(var(--hyt-reveal-r, 150vmax) at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%));
+  animation: hyt-theme-reveal 420ms cubic-bezier(.22,.61,.36,1);
+}
+@keyframes hyt-theme-reveal {
+  from { clip-path: circle(0 at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%)); }
+  to   { clip-path: circle(var(--hyt-reveal-r, 150vmax) at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
