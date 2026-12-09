@@ -9,7 +9,7 @@ const { labelFor, isSiteRoot, isApplyRoute } = require('../frontend/js/opportuni
 
 const VISIT = 'Visit their site →';
 const APPLY = 'Apply Now →';
-const PROGRAMME = 'View programme page →';
+const PROGRAMME = 'View programme →';
 
 const table = [
   // the row that started this: a programme page with no application link in its markup
