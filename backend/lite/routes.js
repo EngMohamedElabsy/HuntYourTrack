@@ -1575,6 +1575,54 @@ router.get('/opportunities/mine', requireAuth, (req, res) => {
   res.json({ success: true, mode: 'lite', count: mine.length, postings: mine.map(postingsLib.toApi) });
 });
 
+/* The employer's own posting, changed by the seat that wrote it.
+ * POST /opportunities creates a posting and the admin queue decides whether it goes live;
+ * these two let that employer fix a typo or take a posting down without asking an admin.
+ * An edit goes back to 'pending': what an admin approved was the old text, so keeping the
+ * approval across an edit would put words nobody reviewed on the student board. */
+function ownPosting(req, res, next) {
+  const s = loadState();
+  const row = s.postings.find((p) => p.posting_id === String(req.params.id));
+  if (!row) {
+    next(new ApiError(404, 'No posting with that id.'));
+    return null;
+  }
+  if (String(row.employer_user_id) !== String(req.user.id) && req.user.role !== 'admin') {
+    next(new ApiError(403, 'That posting belongs to another employer.'));
+    return null;
+  }
+  return { s, row };
+}
+
+router.patch('/opportunities/:id', requireAuth, (req, res, next) => {
+  const found = ownPosting(req, res, next);
+  if (!found) return;
+  let clean;
+  try {
+    clean = postingsLib.normalize(req.body);
+  } catch (err) {
+    return next(new ApiError(err.status || 400, err.message));
+  }
+  const backToReview = found.row.status !== 'pending';
+  Object.assign(found.row, clean);
+  if (backToReview) {
+    found.row.status = 'pending';
+    found.row.decided_by = null;
+    found.row.decided_at = null;
+  }
+  saveState();
+  res.json({ success: true, mode: 'lite', backToReview, posting: postingsLib.toApi(found.row) });
+});
+
+router.delete('/opportunities/:id', requireAuth, (req, res, next) => {
+  const found = ownPosting(req, res, next);
+  if (!found) return;
+  const at = found.s.postings.indexOf(found.row);
+  if (at >= 0) found.s.postings.splice(at, 1);
+  saveState();
+  res.json({ success: true, mode: 'lite', deleted: found.row.posting_id });
+});
+
 router.get('/approvals', adminOnly, (req, res) => {
   const s = loadState();
   const api = s.postings.map(postingsLib.toApi);

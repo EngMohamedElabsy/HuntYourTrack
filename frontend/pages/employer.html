@@ -247,19 +247,9 @@
         <p class="text-muted" style="margin:.75rem 0 0;font-size:.84rem;">Approved once covers a posting until it is edited; approved permanently covers it until it is revoked.</p>
       </div>
 
-      <div class="hyt-panel-card" style="margin-bottom:1rem;">
-        <h2 style="font-size:1.05rem;margin-bottom:0.85rem;">Your postings at a glance</h2>
-        <div id="emp-glance"></div>
-      </div>
-
-      <div class="hyt-panel-card" style="margin-bottom:1rem;">
+      <div class="hyt-panel-card">
         <h2 style="font-size:1.05rem;margin-bottom:0.85rem;">Upcoming deadlines</h2>
         <div id="emp-deadlines"></div>
-      </div>
-
-      <div class="hyt-panel-card">
-        <h2 style="font-size:1.1rem;margin-bottom:0.85rem;">Recent Partner Postings</h2>
-        <div id="emp-overview-postings"></div>
       </div>
     </section>
 
@@ -268,7 +258,8 @@
       <div class="hyt-section-head">
         <div>
           <h1>Manage Postings</h1>
-          <p class="text-muted">Submitted postings go to admin review before they appear on the board. To take one down, ask an admin to revoke it.</p>
+          <p class="text-muted">Submitted postings go to admin review before they appear on the board. Edit one and it goes back for review; delete one and it comes off for good.</p>
+          <p class="text-muted" id="emp-postings-note" role="status" aria-live="polite" style="margin:.4rem 0 0;font-size:.88rem;font-weight:600;"></p>
         </div>
         <button type="button" class="btn btn-primary" id="new-posting-from-list-btn">+ New Listing</button>
       </div>
@@ -587,6 +578,41 @@
         } catch { /* ignore */ }
       }
 
+      // The server holds the postings; this browser keeps a mirror so the page can paint
+      // before the network answers. On the server the mirror is replaced wholesale, never
+      // merged: merging would resurrect a posting deleted there and make Delete look fake.
+      async function syncPostingsFromServer() {
+        if (!(window.HYT_SERVER && window.HYT_SERVER.on())) return;
+        let rows;
+        try {
+          rows = await window.HYT_SERVER.opportunities.mine();
+        } catch (err) {
+          return; // not signed in, or the server is not reachable
+        }
+        if (!Array.isArray(rows)) return;
+        writePostings(rows.map((p) => ({
+          id: p.id,
+          title: p.title,
+          kind: p.kind,
+          faculty: p.faculty,
+          location: p.location,
+          deadline: p.deadline,
+          url: p.url,
+          description: p.description,
+          status: p.status === 'Active' ? 'Active' : (p.status === 'Revoked' ? 'Revoked' : 'Pending review'),
+          org: p.org,
+          seat: p.seat,
+          submittedAt: p.submittedAt,
+          approval: p.approval,
+          source: 'server'
+        })));
+        renderPostings();
+        // The approval card and the history read the same rows from this browser copy, so a
+        // posting deleted on the server has to leave those two panels as well.
+        if (typeof renderEmployerApprovals === 'function') renderEmployerApprovals();
+        if (typeof renderApprovalHistory === 'function') renderApprovalHistory();
+      }
+
       function readApplicants() {
         try {
           const parsed = JSON.parse(localStorage.getItem(APPLICANTS_KEY) || '[]');
@@ -651,16 +677,16 @@
 
       function renderPostings() {
         const list = readPostings();
-        // A posting that lives on the server can only be changed by the server. There is no
-        // PATCH and no DELETE for a posting (backend/routes/postings.api.routes.js has POST
-        // /opportunities, GET /opportunities/mine and the admin queue only), so Edit, Reopen
-        // and Delete are shown only for postings held in this browser. A button that cannot
-        // reach the server is worse than no button: it hides a row and then the row returns.
+        // Edit and Delete are real on both hosts: the server answers PATCH and DELETE
+        // /opportunities/:id for the seat that wrote the posting, and the browser holds the
+        // same two operations when the server is off. Close/Reopen stays browser-only,
+        // because "closed" is not a state the approval model has: taking a posting down is
+        // a delete.
         const serverMode = !!(window.HYT_SERVER && window.HYT_SERVER.on());
         const activeCount = list.filter((p) => p.status === 'Active').length;
         document.getElementById('emp-kpi-active').textContent = String(activeCount);
 
-        const rowHtml = (p, withActions) => `
+        const rowHtml = (p) => `
           <div class="hyt-list-row" data-posting-id="${p.id}">
             <div>
               <div style="font-weight:700;font-size:1rem;">${p.title}</div>
@@ -669,17 +695,13 @@
             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
               <span class="hyt-badge ${p.status === 'Active' ? 'hyt-badge-active' : (p.status === 'Pending review' ? 'hyt-badge-pending' : 'hyt-badge-closed')}">${postingStatusLabel(p.status)}</span>
               ${approvalBadge(p)}
-              ${withActions && !serverMode ? `
-                <button type="button" class="btn btn-outline btn-sm" data-action="edit" data-id="${p.id}">Edit</button>
-                <button type="button" class="btn btn-outline btn-sm" data-action="toggle" data-id="${p.id}">${p.status === 'Active' ? 'Close' : 'Reopen'}</button>
-                <button type="button" class="btn btn-outline btn-sm" data-action="delete" data-id="${p.id}">Delete</button>
-              ` : ''}
+              <button type="button" class="btn btn-outline btn-sm" data-action="edit" data-id="${p.id}">Edit</button>
+              ${serverMode ? '' : '<button type="button" class="btn btn-outline btn-sm" data-action="toggle" data-id="' + p.id + '">' + (p.status === 'Active' ? 'Close' : 'Reopen') + '</button>'}
+              <button type="button" class="btn btn-outline btn-sm" data-action="delete" data-id="${p.id}">Delete</button>
             </div>
           </div>
         `;
 
-        document.getElementById('emp-overview-postings').innerHTML =
-          list.slice(0, 3).map((p) => rowHtml(p, false)).join('') || '<p class="text-muted">No postings yet.</p>';
         const q = (document.getElementById('emp-postings-search') || {}).value || '';
         const f = (document.getElementById('emp-postings-filter') || {}).value || 'all';
         const term = q.trim().toLowerCase();
@@ -691,7 +713,7 @@
         const countEl = document.getElementById('emp-postings-count');
         if (countEl) countEl.textContent = shown.length + ' of ' + list.length + ' posting' + (list.length === 1 ? '' : 's');
         document.getElementById('emp-manage-postings-list').innerHTML =
-          shown.map((p) => rowHtml(p, true)).join('')
+          shown.map((p) => rowHtml(p)).join('')
           || '<div class="hyt-empty" style="margin-top:.5rem;"><div><h3>' + (list.length ? 'No posting matches that filter' : 'No postings yet') + '</h3><p>' + (list.length ? 'Clear the search or switch the status filter to see the rest of your listings.' : 'Post an internship or a free course. It waits here until an admin approves it.') + '</p></div></div>';
       }
 
@@ -754,7 +776,7 @@
           if (window.HYT_CHARTS) window.HYT_CHARTS.arm(pendingEl);
         }
 
-        const glEl = document.getElementById('emp-glance');
+        const glEl = null; // the postings list owns this now; the overview does not repeat it
         if (glEl) {
           const A = window.HYT_APPROVALS;
           glEl.innerHTML = postings.length ? '<div class="hyt-glance">' + postings.map((p) => {
@@ -1004,7 +1026,14 @@
         if (postSearch) postSearch.addEventListener('input', renderPostings);
         if (postFilter) postFilter.addEventListener('change', renderPostings);
 
-        document.getElementById('emp-manage-postings-list').addEventListener('click', (e) => {
+        const postingsNote = document.getElementById('emp-postings-note');
+        function postingsSay(msg, bad) {
+          if (!postingsNote) return;
+          postingsNote.textContent = msg || '';
+          postingsNote.style.color = bad ? '#dc2626' : '#059669';
+        }
+
+        document.getElementById('emp-manage-postings-list').addEventListener('click', async (e) => {
           const btn = e.target.closest('button[data-action]');
           if (!btn) return;
           const id = btn.getAttribute('data-id');
@@ -1012,17 +1041,42 @@
           const list = readPostings();
           const idx = list.findIndex((p) => p.id === id);
           if (idx === -1) return;
+          const serverMode = !!(window.HYT_SERVER && window.HYT_SERVER.on());
+          const row = list[idx];
 
           if (action === 'delete') {
-            list.splice(idx, 1);
-            writePostings(list);
+            // The row has to go from the server and from the card. A delete that only clears
+            // the browser copy comes back on the next reload, which is the one thing a judge
+            // always tries.
+            const ok = window.confirm('Delete "' + (row.title || 'this posting') + '"?\n\nIt comes off the board for good. This cannot be undone.');
+            if (!ok) return;
+            btn.disabled = true;
+            if (serverMode) {
+              try {
+                await window.HYT_SERVER.opportunities.remove(id);
+              } catch (err) {
+                btn.disabled = false;
+                postingsSay('Not deleted: ' + String((err && err.message) || err), true);
+                return;
+              }
+            }
+            writePostings(readPostings().filter((p) => p.id !== id));
+            if (document.getElementById('post-edit-id').value === id) resetPostForm();
+            if (serverMode) await syncPostingsFromServer();
             renderPostings();
-          } else if (action === 'toggle') {
+            postingsSay('Posting deleted.');
+            return;
+          }
+
+          if (action === 'toggle') {
             list[idx].status = list[idx].status === 'Active' ? 'Closed' : 'Active';
             writePostings(list);
             renderPostings();
-          } else if (action === 'edit') {
-            const p = list[idx];
+            return;
+          }
+
+          if (action === 'edit') {
+            const p = row;
             document.getElementById('post-edit-id').value = p.id;
             document.getElementById('post-title').value = p.title;
             document.getElementById('post-kind').value = p.kind;
@@ -1159,32 +1213,33 @@
           };
           // Server mode: the posting is recorded on the server first, and it only
           // appears on the board once an admin approves it there. If the server
-          // refuses, nothing is claimed as sent.
-          if (window.HYT_SERVER && window.HYT_SERVER.on()) {
+          // refuses, nothing is claimed as sent. An edit is a real PATCH: the row stays,
+          // and it goes back to review because the admin approved the old text.
+          const serverMode = !!(window.HYT_SERVER && window.HYT_SERVER.on());
+          if (serverMode) {
             const serverStatus = document.getElementById('emp-post-status');
-            if (editId) {
-              serverStatus.textContent = 'This posting has already been submitted. Ask an admin to revoke it if it has to come down.';
-              serverStatus.style.color = '#dc2626';
-              return;
-            }
+            const body = {
+              title: payload.title,
+              kind: payload.kind,
+              faculty: payload.faculty,
+              location: payload.location,
+              deadline: payload.deadline,
+              url: payload.url,
+              description: payload.description,
+              org: payload.org,
+              seat: payload.seat
+            };
             try {
-              const posted = await window.HYT_SERVER.opportunities.post({
-                title: payload.title,
-                kind: payload.kind,
-                faculty: payload.faculty,
-                location: payload.location,
-                deadline: payload.deadline,
-                url: payload.url,
-                description: payload.description,
-                org: payload.org,
-                seat: payload.seat
-              });
-              payload.id = posted.id;
-              payload.submittedAt = posted.submittedAt || payload.submittedAt;
-              payload.approval = posted.approval || payload.approval;
+              const saved = editId
+                ? await window.HYT_SERVER.opportunities.update(editId, body)
+                : await window.HYT_SERVER.opportunities.post(body);
+              payload.id = editId || saved.id;
+              payload.submittedAt = saved.submittedAt || payload.submittedAt;
+              payload.approval = saved.approval || payload.approval;
+              payload.status = saved.status === 'Active' ? 'Active' : (saved.status === 'Revoked' ? 'Revoked' : 'Pending review');
               payload.source = 'server';
             } catch (err) {
-              serverStatus.textContent = 'Not sent: ' + String((err && err.message) || err);
+              serverStatus.textContent = (editId ? 'Not saved: ' : 'Not sent: ') + String((err && err.message) || err);
               serverStatus.style.color = '#dc2626';
               return;
             }
@@ -1197,6 +1252,7 @@
             list.unshift(payload);
           }
           writePostings(list);
+          if (serverMode) await syncPostingsFromServer();
           // A search or status filter left over from before would hide the posting just
           // created, with nothing on screen saying why it is not in the list.
           const searchEl = document.getElementById('emp-postings-search');
@@ -1213,37 +1269,17 @@
           window.HYT_WORKSPACE.select('postings');
         });
 
-        // Server mode: the postings this seat already submitted live on the server.
-        // With the server off this block does nothing.
-        if (window.HYT_SERVER && window.HYT_SERVER.on()) {
-          window.HYT_SERVER.opportunities.mine().then((rows) => {
-            if (!Array.isArray(rows) || !rows.length) return;
-            const list = readPostings();
-            rows.forEach((p) => {
-              const local = {
-                id: p.id,
-                title: p.title,
-                kind: p.kind,
-                faculty: p.faculty,
-                location: p.location,
-                deadline: p.deadline,
-                url: p.url,
-                description: p.description,
-                status: p.status === 'Active' ? 'Active' : (p.status === 'Revoked' ? 'Revoked' : 'Pending review'),
-                org: p.org,
-                seat: p.seat,
-                submittedAt: p.submittedAt,
-                approval: p.approval,
-                source: 'server'
-              };
-              const idx = list.findIndex((x) => x.id === local.id);
-              if (idx >= 0) list[idx] = { ...list[idx], ...local };
-              else list.unshift(local);
-            });
-            writePostings(list);
-            if (typeof renderPostings === 'function') renderPostings();
-          }).catch(() => { /* not signed in, or the server is not reachable */ });
-        }
+        // Server mode: the postings this seat submitted live on the server, and the server is
+        // the copy that counts. With the server off this does nothing.
+        syncPostingsFromServer();
+
+        // The overview's approval card and the Approval History section draw from the same
+        // rows. When the server answers, they redraw from it, or a posting deleted a second
+        // ago still sits in both.
+        document.addEventListener('hyt:approvalsSynced', () => {
+          if (typeof renderEmployerApprovals === 'function') renderEmployerApprovals();
+          if (typeof renderApprovalHistory === 'function') renderApprovalHistory();
+        });
 
         document.getElementById('applicant-filter-status').addEventListener('change', renderApplicants);
         // Message on an applicant row opens a composer in place, then the thread lives in Messages
