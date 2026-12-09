@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 19:21:50 UTC`
+**Generated At:** `2026-12-09 19:23:20 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **25** | 🔵 **0** | ⚪ **5** | **83%** |
+| **30** | 🟢 **22** | 🔵 **0** | ⚪ **8** | **73%** |
 
 ```
-Sprint Completion Velocity: [████████████████░░░░] 83%
+Sprint Completion Velocity: [██████████████░░░░░░] 73%
 ```
 
 ---
@@ -24,11 +24,14 @@ Sprint Completion Velocity: [████████████████░
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **25 Done** (83%) · 🔵 **0 In Progress** · ⚪ **5 Todo**
+- **Completion Status:** 🟢 **22 Done** (73%) · 🔵 **0 In Progress** · ⚪ **8 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#820** | US347: a provider with no mark shows its wordmark, not a broken image | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#819** | US346: the dark-mode active chip is readable and still reads as a chip | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#818** | US345: a signed-out visitor stops asking for a roadmap row | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#816** | US344: the injected phone bar is styled on the pages it is injected into | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#814** | US343: the phone bar fades its right edge while there is more to scroll | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#812** | US342: the phone dock is one row, and the mode arrow only exists where it is styled | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -56,9 +59,6 @@ Sprint Completion Velocity: [████████████████░
 | **#768** | US318/US319: the rail opens into named rows, and a glass tint with a backdrop to blur | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#766** | US317: dock labels row, with the dock key as the one source | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#764** | US316: four more appearance rows, one dead row removed, and a label that matches its effect | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#762** | US315: a palette axis and five more appearance rows, in the stylesheet every page loads | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#760** | US314: the theme change sweeps from the theme control, and the panel chooses how | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#758** | US313: an appearance panel of real switches, and a bell reveal that does not overwrite the pin | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
