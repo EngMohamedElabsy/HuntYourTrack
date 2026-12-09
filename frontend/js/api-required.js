@@ -10,8 +10,8 @@
  *   message('Saving a course')
  *   -> Saving a course needs the API: this is the static preview, with no server
  *      behind it, so nothing was sent or saved. To use it, run the backend locally
- *      (docs/run-locally.md: PORT=3000 npm start) and open this page with
- *      ?api=http://localhost:3000.
+ *      (docs/run-locally.md: PORT=3000 npm start) and open the site from it at
+ *      http://localhost:3000.
  *
  * notice(what)  a banner at the top of a page that still works (catalogue, details,
  *               providers, search, roadmap): says what needs the API before a visitor
@@ -27,7 +27,11 @@
 
   var DOC = 'docs/run-locally.md';
   var COMMAND = 'PORT=3000 npm start';
-  var API_FORM = '?api=http://localhost:3000';
+  var API_ORIGIN = 'http://localhost:3000';
+  /* No console line and no ?api= here on purpose: a page served from somewhere other than the
+     backend cannot reach a loopback API at all (Chrome refuses it as Private Network Access), so
+     the only honest instruction is to open the site from the backend itself. */
+  var HOW = 'and open the site from it at ' + API_ORIGIN + '.';
   var DISMISS_KEY = 'hyt_api_notice_dismissed';
   var STYLE_ID = 'hyt-api-required-style';
   var gated = false;
@@ -40,7 +44,7 @@
   function message(what) {
     return String(what || 'This feature') + ' needs the API: this is the static preview, with no server behind it,'
       + ' so nothing was sent or saved. To use it, run the backend locally ('
-      + DOC + ': ' + COMMAND + ') and open this page with ' + API_FORM + '.';
+      + DOC + ': ' + COMMAND + ') ' + HOW;
   }
 
   function injectStyles() {
