@@ -64,6 +64,9 @@ function courseFilters(q) {
 }
 
 router.get('/courses', asyncHandler(async (req, res) => {
+  // all=1 asks for the whole set in one page: a catalogue load paginates locally after
+  // that, so walking a hundred pages only spends round trips. Same shape, same totals.
+  const wantAll = String(req.query.all || '') === '1';
   const { page, limit, offset } = pagination(req.query);
   const { where, params, filters } = courseFilters(req.query);
   const sort = COURSE_SORTS[req.query.sort] || COURSE_SORTS.rating;
@@ -77,12 +80,13 @@ router.get('/courses', asyncHandler(async (req, res) => {
        FROM courses c LEFT JOIN providers p ON p.id = c.provider_id
       WHERE ${whereSql}
       ORDER BY ${sort}
-      LIMIT ${limit} OFFSET ${offset}`,
+      LIMIT ${wantAll ? countRow.total : limit} OFFSET ${wantAll ? 0 : offset}`,
     params
   );
   const skills = await skillsFor(rows.map((r) => r.id));
   const courses = rows.map((row) => courseOut(row, skills.get(row.id) || [], { slug: row.provider_slug, logo_url: row.provider_logo }));
-  res.json({ ...paged(courses, countRow.total, page, limit, 'courses'), filters, sort: req.query.sort || 'rating' });
+  const held = wantAll ? courses.length : limit;
+  res.json({ ...paged(courses, countRow.total, wantAll ? 1 : page, held, 'courses'), filters, sort: req.query.sort || 'rating' });
 }));
 
 router.get('/courses/:id', asyncHandler(async (req, res) => {
