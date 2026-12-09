@@ -551,6 +551,10 @@
         var customSurface = prefs.theme === 'custom' && isHex(prefs.themeCustom) ? prefs.themeCustom : '';
         root.setAttribute('data-theme', customSurface ? (luminance(customSurface) > 0.35 ? 'light' : 'dark') : resolvedTheme(prefs.theme));
         applyGlassTint();
+        // hyt_theme is read by the i18n script and by the admin page before this shell runs. It is a
+        // mirror of the store, never a second source: written here on every apply so the two agree
+        // whichever one the next page load reads first.
+        try { localStorage.setItem('hyt_theme', root.getAttribute('data-theme')); } catch (e) {}
         if (customSurface) {
             root.setAttribute('data-surface', 'custom');
             root.style.setProperty('--hyt-surface-custom', customSurface);
@@ -829,6 +833,28 @@
         window.__hytThemeClock = obs;
     }
 
+    // The bar's theme button is i18n's, not this shell's: it writes hyt_theme and data-theme and
+    // announces it with hyt:themeChanged. The panel's store knew nothing about it, so on the next
+    // load the panel put its own stale theme back and the button's choice was lost. Rather than have
+    // the panel read hyt_theme as well - which is how you end up with two sources and then three -
+    // the announcement is adopted into the store, and from then on there is one value.
+    function syncThemeStore() {
+        if (window.__hytThemeSync) return;
+        window.__hytThemeSync = true;
+        window.addEventListener('hyt:themeChanged', function (e) {
+            var announced = e && e.detail && e.detail.theme;
+            if (!announced) return;
+            var mode = /^(dark|abyss|reef|nebula|ember)$/.test(announced) ? 'dark' : 'light';
+            var prefs = appearancePrefs();
+            if (resolvedTheme(prefs.theme) === mode) return;
+            var raw = readPrefsRaw();
+            raw.theme = mode;
+            try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(raw)); } catch (err) {}
+            applyAppearance();
+            renderAppearance();
+        });
+    }
+
     function applyDockLabelPref() {
         try {
             var v = localStorage.getItem('hyt_dock_labels');
@@ -885,6 +911,7 @@
         }
 
         applyDockLabelPref();
+        syncThemeStore();
         wrapBarThemeButton();
         watchThemeClock();
         markActiveNav();
