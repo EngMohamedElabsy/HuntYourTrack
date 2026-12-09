@@ -1947,7 +1947,10 @@
 
 /* ---------- provider directory ---------- */
 .hyt-prov-count { margin: 0 0 .6rem; font-size: .8rem; font-weight: 600; color: var(--color-muted-foreground, #64748B); }
-.hyt-prov-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: .55rem; }
+.hyt-prov-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: .55rem; }
+/* a 340px minimum track inside a 280px list made every row 340px wide at 320: the right 40px
+   of each row sat past the viewport with nothing to scroll, so long names and the course chip
+   were cut. min(340px, 100%) keeps the 340px track from 360px up and fits the list below it. */
 .hyt-prov-row { display: flex; align-items: center; gap: .65rem; padding: .6rem .7rem; border: 1px solid var(--color-border, #E2E8F0); border-radius: 12px; background: var(--color-card, #fff); min-height: 62px; }
 .hyt-prov-row:hover { border-color: var(--color-primary, #1F5FE0); }
 .hyt-prov-logo { width: 28px; height: 28px; object-fit: contain; flex: none; border-radius: 6px; background: #fff; }
@@ -1962,6 +1965,23 @@
 .hyt-prov-link { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--color-border, #E2E8F0); color: var(--color-muted-foreground, #64748B); text-decoration: none; font-size: .8rem; }
 .hyt-prov-link:hover { color: var(--color-primary, #1F5FE0); border-color: var(--color-primary, #1F5FE0); }
 .hyt-prov-more-wrap { display: flex; justify-content: center; margin: 1.1rem 0 0; }
+
+/* A wide wordmark hides the name on a provider row (style.css), which is right for a card
+   that carries the name elsewhere. On the directory row the name is the only link and the
+   only label, so a hidden name left the row with no way in: 31 of the first 60 rows at 1440
+   had no link at all once the View pill went. The name stays here, beside the mark. */
+.hyt-prov-list .hyt-prov-row:has(img.hyt-prov-logo.is-wide-img) .hyt-prov-name { display: block; }
+
+/* the five filters on one row: the bar wrapped 2 + 3 and left the gap under the widest box,
+   so the selects never lined up with each other. On a phone they are one full-width stack. */
+@media (min-width: 900px) {
+  .hyt-prov-filters { display: grid; grid-template-columns: minmax(240px, 1.6fr) repeat(4, minmax(140px, 1fr)); align-items: end; }
+  .hyt-prov-filters .hyt-rm-search { flex: none; min-width: 0; }
+}
+@media (max-width: 620px) {
+  .hyt-prov-filters .hyt-rm-track { width: 100%; }
+  .hyt-prov-filters .hyt-rm-track select { width: 100%; }
+}
 
 /* roadmap tree: root on top, children fanning down, connectors drawn with borders */
 .hyt-tree { display: flex; flex-direction: column; align-items: center; padding: .4rem 0 .2rem; }
@@ -2536,18 +2556,15 @@ body.gd-mesh-bg {
 .hyt-job-apply { margin-top: auto; align-self: flex-start; }
 .hyt-job-verified { margin: 1rem 0 2rem; font-size: .76rem; line-height: 1.5; color: var(--color-muted-foreground); }
 
-/* provider row: the "View" pill carried the 24px icon box and its text spilled over the
-   neighbour at 390, and the side group pushed past the row edge. Text links size to their
-   text; below 620px the side group drops under the name. */
-.hyt-prov-view { display: inline-flex; align-items: center; height: 24px; padding: 0 .5rem; border-radius: 7px; border: 1px solid var(--color-border, #E2E8F0); font-size: .72rem; font-weight: 600; color: var(--color-muted-foreground, #64748B); text-decoration: none; white-space: nowrap; }
-.hyt-prov-view:hover { color: var(--color-primary, #1F5FE0); border-color: var(--color-primary, #1F5FE0); }
+/* provider row: the name is the link, so the row carries no second control pointing at the
+   same page. What is left on the right edge is the course count, which sizes to its text;
+   below 620px it drops under the name. */
 .hyt-prov-link.is-off { width: auto; height: 24px; padding: 0 .45rem; display: inline-flex; white-space: nowrap; }
 @media (max-width: 620px) {
   .hyt-prov-row { display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-template-areas: "logo body" ". side"; align-items: center; column-gap: .6rem; row-gap: .4rem; }
   .hyt-prov-logo-slot { grid-area: logo; width: 56px; height: 40px; flex: 0 0 56px; }
   .hyt-prov-body { grid-area: body; }
   .hyt-prov-side { grid-area: side; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .4rem; }
-  .hyt-prov-view { display: none; }
   .hyt-prov-meta { white-space: normal; }
   .hyt-prov-logo-slot img.hyt-prov-logo,
   .hyt-prov-logo-slot img.hyt-prov-logo.is-wide-img { max-width: 48px; max-height: 32px; }
