@@ -43,20 +43,55 @@ export ADMIN_PASSWORD="$DEMO_ADMIN_PASSWORD"
 say() { printf '[demo] %s\n' "$*"; }
 die() { printf '[demo] %s\n' "$*" >&2; exit 1; }
 
+lsof_bin() {
+  # macOS keeps lsof in /usr/sbin, which a default zsh PATH does not carry: on his machine
+  # `lsof` was not on PATH at all even though the binary was there and worked. Ask PATH first,
+  # then the absolute paths a Mac actually has, so a working probe is not reported as absent.
+  if command -v lsof >/dev/null 2>&1; then command -v lsof; return 0; fi
+  for c in /usr/sbin/lsof /sbin/lsof /usr/bin/lsof /bin/lsof; do
+    [ -x "$c" ] && { printf '%s\n' "$c"; return 0; }
+  done
+  return 1
+}
+
 port_pid() {
   # the pid listening on $1, if any, on Linux or macOS
   if command -v ss >/dev/null 2>&1; then
     ss -ltnp 2>/dev/null | awk -v p=":$1" '$0 ~ p { if (match($0, /pid=[0-9]+/)) { print substr($0, RSTART+4, RLENGTH-4); exit } }'
-  elif command -v lsof >/dev/null 2>&1; then
-    lsof -ti "tcp:$1" -sTCP:LISTEN 2>/dev/null | head -1
+  elif LSOF=$(lsof_bin 2>/dev/null); then
+    "$LSOF" -ti "tcp:$1" -sTCP:LISTEN 2>/dev/null | head -1
   fi
 }
 
 pid_cwd() {
   if [ -e "/proc/$1/cwd" ]; then
     readlink "/proc/$1/cwd" 2>/dev/null
-  elif command -v lsof >/dev/null 2>&1; then
-    lsof -a -p "$1" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' | head -1
+  elif LSOF=$(lsof_bin 2>/dev/null); then
+    "$LSOF" -a -p "$1" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' | head -1
+  fi
+}
+
+own_ready() {
+  # readiness means the server THIS script started is answering as this build. "/" is html in this
+  # tree and was a JSON 404 in the build he was fighting, so it is the cheapest response only the
+  # current code gives. An open port proves nothing: on his laptop an old server held the port, the
+  # loop below saw the port open, printed "ready", and the new child died of EADDRINUSE afterwards.
+  node -e '
+    fetch("http://127.0.0.1:" + process.argv[1] + "/", { redirect: "manual" })
+      .then((r) => {
+        const type = (r.headers.get("content-type") || "").toLowerCase();
+        process.exit(r.status === 200 && type.indexOf("text/html") !== -1 ? 0 : 1);
+      })
+      .catch(() => process.exit(1));
+  ' "$1"
+}
+
+pid_name() {
+  # what the holder is, so the message can say "a container is publishing this" instead of "pid N"
+  if [ -r "/proc/$1/comm" ]; then
+    tr -d '\n' < "/proc/$1/comm"
+  elif LSOF=$(lsof_bin 2>/dev/null); then
+    "$LSOF" -a -p "$1" -d txt -Fn 2>/dev/null | sed -n 's#^n.*/##p' | head -1
   fi
 }
 
@@ -85,14 +120,36 @@ DIRTY=$(git status --porcelain 2>/dev/null | grep -v '^??' | head -1)
 say "commit: $COMMIT$([ -n "$DIRTY" ] && echo ' (with uncommitted changes)')"
 
 OLD_PID=$(port_pid "$PORT")
+if [ -z "$OLD_PID" ] && port_open "$PORT"; then
+  # a port that answers and no probe that can name the holder is not a free port. His machine had
+  # no /proc and no lsof on PATH, so the guard below was skipped and the run went ahead anyway.
+  die "port $PORT is answering, but nothing here can name the process holding it (no ss, and no lsof at /usr/sbin/lsof). Stop it: /usr/sbin/lsof -ti tcp:$PORT -sTCP:LISTEN | xargs kill, then run this again"
+fi
 if [ -n "$OLD_PID" ]; then
   OLD_CWD=$(pid_cwd "$OLD_PID")
-  if [ "$OLD_CWD" = "$REPO" ]; then
-    say "port $PORT is held by pid $OLD_PID from this tree; restarting it so it serves the current files"
-  else
-    say "port $PORT is held by pid $OLD_PID from ${OLD_CWD:-an unknown directory}, not this tree"
-    say "stopping it: a server from another checkout is how a demo shows code that is not here"
-  fi
+  OLD_NAME=$(pid_name "$OLD_PID")
+  case "$OLD_NAME" in
+    docker-proxy*|containerd-shim*)
+      # a container publishing the port is not a server this script can restart or kill: the proxy
+      # runs as root, so kill from a user shell fails with "Operation not permitted". Say what it is
+      # and how to stop it instead of pretending to stop it.
+      say "port $PORT is held by pid $OLD_PID ($OLD_NAME): a container from an earlier session is publishing it"
+      say "  that is not a server from this tree, and killing the proxy from your shell usually fails"
+      say "  (it runs as root). Stop the container instead:"
+      say "    docker ps              # find the container publishing port $PORT"
+      say "    docker compose down    # or: docker stop <container>"
+      die "stopped before starting the app; free port $PORT and run this again" ;;
+    node*)
+      if [ "$OLD_CWD" = "$REPO" ]; then
+        say "port $PORT is held by pid $OLD_PID from this tree; restarting it so it serves the current files"
+      else
+        say "port $PORT is held by pid $OLD_PID from ${OLD_CWD:-an unknown directory}, not this tree"
+        say "stopping it: a server from another checkout is how a demo shows code that is not here"
+      fi ;;
+    *)
+      say "port $PORT is held by pid $OLD_PID (${OLD_NAME:-an unknown process}) from ${OLD_CWD:-an unknown directory}"
+      say "stopping it: a server this script did not start is never assumed to be current" ;;
+  esac
   kill "$OLD_PID" 2>/dev/null || true
   i=0
   while [ $i -lt 40 ] && [ -n "$(port_pid "$PORT")" ]; do sleep 0.25; i=$((i+1)); done
@@ -205,21 +262,47 @@ trap 'kill $SERVER_PID 2>/dev/null || true' INT TERM
 
 i=0
 UP=0
+NOTOURS=0
 while [ $i -lt 120 ]; do
   if ! kill -0 "$SERVER_PID" 2>/dev/null; then
     say "the server exited before answering. Last lines of $LOG:"
     tail -20 "$LOG" | sed 's/^/  /'
     die "nothing is running; the reason is above"
   fi
-  if port_open "$PORT"; then UP=1; break; fi
+  if own_ready "$PORT"; then UP=1; break; fi
+  # the port answering as something that is not this build is not readiness. Give this child a
+  # moment to bind, then name whatever holds the port instead of printing a line that is not true.
+  if port_open "$PORT"; then
+    NOTOURS=$((NOTOURS+1))
+    if [ "$NOTOURS" -ge 10 ]; then
+      HOLDER=$(port_pid "$PORT")
+      tail -20 "$LOG" | sed 's/^/  /'
+      if [ -n "$HOLDER" ]; then
+        HNAME=$(pid_name "$HOLDER")
+        case "$HNAME" in
+          docker-proxy*|containerd-shim*)
+            die "port $PORT answers, but it is pid $HOLDER ($HNAME): a container is publishing it, not this build. Stop the container: docker ps, then docker compose down, then run this again" ;;
+          *)
+            die "port $PORT answers, but not as this build: pid $HOLDER${HNAME:+ ($HNAME)} from $(pid_cwd "$HOLDER" 2>/dev/null || echo an unknown directory) is holding it. Stop it: /usr/sbin/lsof -ti tcp:$PORT -sTCP:LISTEN | xargs kill, then run this again" ;;
+        esac
+      fi
+      die "port $PORT answers, but not as this build, and no probe here can name the process holding it. Stop it: /usr/sbin/lsof -ti tcp:$PORT -sTCP:LISTEN | xargs kill, then run this again"
+    fi
+  else
+    NOTOURS=0
+  fi
   sleep 0.5; i=$((i+1))
 done
-[ "$UP" = "1" ] || { tail -20 "$LOG" | sed 's/^/  /'; die "the server did not answer on port $PORT within 60s"; }
+[ "$UP" = "1" ] || { tail -20 "$LOG" | sed 's/^/  /'; die "the server did not answer as this build on port $PORT within 60s"; }
 
 HEALTH=$(node -e '
   fetch("http://127.0.0.1:" + process.argv[1] + "/api/v1/health")
     .then((r) => r.json())
-    .then((j) => console.log(j.status + " " + (j.db && j.db.mysql ? "mysql " + j.db.mysql.connected : "")))
+    .then((j) => {
+      const db = j.db || {};
+      const flag = (v) => (v === undefined ? "missing" : String(v));
+      console.log(j.status + " mysql=" + flag(db.mysql && db.mysql.connected) + " mongodb=" + flag(db.mongodb && db.mongodb.connected));
+    })
     .catch((e) => console.log("health failed: " + e.message));
 ' "$PORT")
 
