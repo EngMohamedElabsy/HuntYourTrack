@@ -64,6 +64,16 @@ function build() {
     byName.set(name.toLowerCase(), row);
   }
 
+  /* An admin's pause is a decision about a shipped row, so it is stored in the lite state file
+     and applied here: without this a pause answered success and the next start served the row
+     as active again. */
+  let providerStatus = {};
+  try { providerStatus = require('./state').loadState().providerStatus || {}; } catch (err) { providerStatus = {}; }
+  for (const row of providers) {
+    const decided = providerStatus[row.slug];
+    if (decided === 'active' || decided === 'paused' || decided === 'blocked') row.status = decided;
+  }
+
   const providerCourses = readJson('provider-courses.json');
   const courseToSlug = new Map();
   for (const [slug, ids] of Object.entries(providerCourses)) {
