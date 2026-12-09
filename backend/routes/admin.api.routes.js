@@ -5,7 +5,7 @@
  * catalogue sync check.
  */
 const express = require('express');
-const { queryAll, one, query } = require('../db/mysql');
+const { queryAll, one, query, transaction } = require('../db/mysql');
 const { asyncHandler, ApiError, pagination, paged, likeTerm } = require('../lib/http');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { courseOut, providerOut, userOut } = require('../lib/shapes');
@@ -91,13 +91,32 @@ router.get('/admin/users', ...adminOnly, asyncHandler(async (req, res) => {
     params.push(like, like);
   }
   if (req.query.role && req.query.role !== 'all') { where.push('u.role = ?'); params.push(req.query.role); }
+  /* A removed account drops out of the list, and the list can be filtered by status the way the
+     console's status filter expects. */
+  const wantedStatus = String(req.query.status || '').trim();
+  if (wantedStatus && wantedStatus !== 'all') { where.push('u.status = ?'); params.push(wantedStatus); }
+  else if (!wantedStatus) { where.push("(u.status IS NULL OR u.status <> 'deleted')"); }
   const whereSql = where.join(' AND ');
   const countRow = await one(`SELECT COUNT(*) AS total FROM app_users u WHERE ${whereSql}`, params);
   const rows = await queryAll(
     `SELECT u.* FROM app_users u WHERE ${whereSql} ORDER BY u.created_at DESC LIMIT ${limit} OFFSET ${offset}`,
     params
   );
-  res.json(paged(rows.map((r) => userOut(r)), countRow.total, page, limit, 'users'));
+  /* The scopes are the answer to "what may this admin do", so the listing carries them. It
+     used to call userOut(row) with no scopes at all, which reported every administrator as
+     holding none. */
+  const scopesByUser = new Map();
+  if (rows.length) {
+    const scopeRows = await queryAll(
+      `SELECT user_id, scope FROM admin_scopes WHERE user_id IN (${rows.map(() => '?').join(',')})`,
+      rows.map((r) => r.id)
+    );
+    for (const row of scopeRows) {
+      if (!scopesByUser.has(row.user_id)) scopesByUser.set(row.user_id, []);
+      scopesByUser.get(row.user_id).push(row.scope);
+    }
+  }
+  res.json(paged(rows.map((r) => userOut(r, scopesByUser.get(r.id) || [])), countRow.total, page, limit, 'users'));
 }));
 
 router.patch('/admin/users/:id/role', ...adminOnly, asyncHandler(async (req, res) => {
@@ -110,13 +129,94 @@ router.patch('/admin/users/:id/role', ...adminOnly, asyncHandler(async (req, res
   res.json({ success: true, id: req.params.id, role });
 }));
 
+const ADMIN_SCOPES = [
+  'approve_posts', 'moderate_reports', 'answer_support',
+  'manage_users', 'manage_catalogue', 'view_numbers', 'manage_settings',
+];
+
+function adminScopesFrom(body) {
+  const asked = Array.isArray(body.scopes) ? body.scopes
+    : Array.isArray(body.permissions) ? body.permissions
+    : [];
+  const out = [];
+  for (const raw of asked) {
+    const key = String(raw === undefined || raw === null ? '' : raw).trim();
+    if (!key) continue;
+    if (!ADMIN_SCOPES.includes(key)) {
+      throw new ApiError(400, `Unknown permission scope "${key}". Known scopes: ${ADMIN_SCOPES.join(', ')}.`);
+    }
+    if (!out.includes(key)) out.push(key);
+  }
+  return out;
+}
+
+/* The permissions editor writes here. A caller may only change scopes if it holds manage_users
+   itself, so a narrowly scoped admin cannot widen its own account. */
+router.patch('/admin/users/:id/scopes', ...adminOnly, asyncHandler(async (req, res) => {
+  const callerScopes = await queryAll('SELECT scope FROM admin_scopes WHERE user_id = ?', [req.user.id]);
+  if (!callerScopes.some((r) => r.scope === 'manage_users')) {
+    throw new ApiError(403, 'Changing another account\'s permissions needs the manage_users scope.');
+  }
+  const row = await one('SELECT id, role FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
+  if (!row) throw new ApiError(404, 'User not found.');
+  if (row.role !== 'admin') throw new ApiError(400, 'Only an administrator account holds permission scopes.');
+  const scopes = adminScopesFrom(req.body || {});
+  await transaction(async (conn) => {
+    await conn.execute('DELETE FROM admin_scopes WHERE user_id = ?', [row.id]);
+    for (const scope of scopes) {
+      await conn.execute('INSERT IGNORE INTO admin_scopes (user_id, scope, granted_by) VALUES (?, ?, ?)', [row.id, scope, req.user.id]);
+    }
+  });
+  await mongo.logEvent('admin.user.scopes', { actorId: req.user.id, targetId: row.id, scopes });
+  const user = await one('SELECT * FROM app_users WHERE id = ?', [row.id]);
+  res.json({ success: true, user: userOut(user, scopes) });
+}));
+
+/* Suspending is a server-side decision: the account cannot sign in, and the sessions it already
+   holds stop working instead of living until the token expires. */
+router.patch('/admin/users/:id/status', ...adminOnly, asyncHandler(async (req, res) => {
+  const status = String((req.body || {}).status || '');
+  if (!['active', 'suspended'].includes(status)) throw new ApiError(400, 'status must be active or suspended.');
+  const row = await one('SELECT id, role FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
+  if (!row) throw new ApiError(404, 'User not found.');
+  if (row.id === req.user.id) {
+    throw new ApiError(400, 'That is the account you are signed in with. Another administrator has to change it.');
+  }
+  if (status !== 'active' && row.role === 'admin') {
+    const active = await one('SELECT COUNT(*) AS c FROM app_users WHERE role = "admin" AND (status = "active" OR status IS NULL)');
+    if (Number(active.c) <= 1) {
+      throw new ApiError(409, 'This is the only active administrator. Give another account the administrator role first.');
+    }
+  }
+  await queryAll('UPDATE app_users SET status = ? WHERE id = ?', [status, row.id]);
+  let sessionsRevoked = 0;
+  if (status !== 'active') {
+    const ended = await queryAll('UPDATE app_sessions SET revoked_at = NOW() WHERE user_id = ? AND revoked_at IS NULL', [row.id]);
+    sessionsRevoked = Number((ended && ended.affectedRows) || 0);
+  }
+  await mongo.logEvent('admin.user.status', { actorId: req.user.id, targetId: row.id, status });
+  /* Same answer the lite build gives, because the console reads sessionsRevoked to say how many
+     open sessions the decision ended. */
+  const updated = await one('SELECT * FROM app_users WHERE id = ?', [row.id]);
+  res.json({ success: true, id: req.params.id, status, sessionsRevoked, user: userOut(updated) });
+}));
+
 router.delete('/admin/users/:id', ...adminOnly, asyncHandler(async (req, res) => {
-  const row = await one('SELECT id FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
+  const row = await one('SELECT id, role FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
   if (!row) throw new ApiError(404, 'User not found.');
   if (row.id === req.user.id) throw new ApiError(400, 'You cannot delete your own account.');
-  await queryAll('DELETE FROM app_users WHERE id = ?', [row.id]);
+  if (row.role === 'admin') {
+    const active = await one('SELECT COUNT(*) AS c FROM app_users WHERE role = "admin" AND (status = "active" OR status IS NULL)');
+    if (Number(active.c) <= 1) {
+      throw new ApiError(409, 'This is the only active administrator. Give another account the administrator role first.');
+    }
+  }
+  /* Soft delete: the row is kept so the reports and postings it filed still name somebody, and
+     the account can no longer sign in. Same shape as the lite build answers. */
+  await queryAll('UPDATE app_users SET status = "deleted" WHERE id = ?', [row.id]);
+  const ended = await queryAll('UPDATE app_sessions SET revoked_at = NOW() WHERE user_id = ? AND revoked_at IS NULL', [row.id]);
   await mongo.logEvent('admin.user.delete', { actorId: req.user.id, targetId: row.id });
-  res.json({ success: true, deleted: req.params.id });
+  res.json({ success: true, deleted: req.params.id, status: 'deleted', mode: 'soft', sessionsRevoked: Number((ended && ended.affectedRows) || 0) });
 }));
 
 router.get('/admin/courses', ...adminOnly, asyncHandler(async (req, res) => {
@@ -551,7 +651,8 @@ router.patch('/providers/:id/status', ...adminOnly, asyncHandler(async (req, res
   if (!row) throw new ApiError(404, 'Provider not found.');
   await queryAll('UPDATE providers SET status = ? WHERE id = ?', [status, row.id]);
   await mongo.logEvent('provider.status', { actorId: req.user.id, providerId: row.id, status });
-  res.json({ success: true, id: row.id, status });
+  const updated = await one('SELECT * FROM providers WHERE id = ?', [row.id]);
+  res.json({ success: true, id: row.id, status, provider: updated });
 }));
 
 router.delete('/providers/:id', ...adminOnly, asyncHandler(async (req, res) => {
