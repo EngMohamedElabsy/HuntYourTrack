@@ -41,3 +41,7 @@ backend/node_modules/
 # runtime state written by the lite data layer and local secrets
 .data/
 backend/.env
+.claude/
+.serena/
+playwright-report/
+blob-report/
