@@ -2413,7 +2413,8 @@ html.hyt-reveal-fade::view-transition-new(root) {
   .hyt-rail-mode:hover { background: color-mix(in srgb, var(--color-primary) 24%, transparent); }
   .hyt-rail-mode:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
   .hyt-rail-mode svg { transition: transform var(--rail-dur-in) var(--rail-ease); }
-  .hyt-rail-mode.is-circle svg { transform: rotate(180deg); }
+  .hyt-rail-mode.is-circle svg,
+  .hyt-rail-mode.is-list svg { transform: rotate(180deg); }
 
   html[data-dock-mode="circle"] {
     /* the circle plus the arrow: the closed panel's clip and the column share this width, so
@@ -2634,5 +2635,169 @@ html.hyt-reveal-fade::view-transition-new(root) {
       from { --hyt-bar-fade: 28px; }
       to { --hyt-bar-fade: 0px; }
     }
+  }
+}
+
+/* ── The desktop rail is a dock, not a column ───────────────────────────────────────────
+   The phone dock is a floating glass pill: the same material, the same lit active tile, icons
+   that grow under the pointer. The rail at 960 and up was a flat column pinned to the top of
+   the window, which read as a different product on the same screen. It is now the same object
+   standing on its end: one glass pill, centred vertically so it never touches the window floor,
+   tiles instead of circles, and icons that grow from their own centre. Nothing about the phone
+   dock or the 960 breakpoint changes; this block is the desktop rail only. */
+@media (min-width: 960px) {
+  :root {
+    --rail-w: 64px;
+    --rail-inset: 20px;
+    --rail-radius: 32px;
+    /* twelve destinations and their gaps have to fit inside the pill with air above and below
+       at 700px of window height, or the dock is a column again and the last item falls off
+       the floor. 42px is still a comfortable target. */
+    --rail-item: 42px;
+    --rail-gap: 3px;
+    --rail-head: 40px;
+    --rail-foot: 26px;
+    --rail-pair-gap: 12px;
+    --rail-pill-pad: 8px;
+    /* the topbar ends at 72: the dock starts below it with a real gap, not flush */
+    --rail-top: 88px;
+  }
+
+  .hyt-side-dock.hyt-rail {
+    /* anchored under the topbar, not centred in the window: at 720 the window is not tall
+       enough for a centred pill and the panel's head ran up under the chrome */
+    inset-block-start: var(--rail-top);
+    inset-block-end: auto;
+    transform: none;
+    inline-size: var(--rail-w);
+    max-block-size: calc(100dvh - var(--rail-top) - var(--rail-inset));
+    padding: var(--rail-pill-pad) 0;
+    border: 1px solid var(--glass-border, rgba(255, 255, 255, .60));
+    border-radius: var(--rail-radius);
+    background: var(--rail-tint);
+    box-shadow: var(--glass-shadow, var(--rail-shadow)),
+                var(--glass-highlight, inset 0 1px 0 rgba(255, 255, 255, .75));
+    backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-saturate, 180%));
+    -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-saturate, 180%));
+    /* the tooltip has to leave the pill, so the pill does not clip. The content fits the
+       height it is given (a 700px window still leaves air above and below), and a very short
+       window closes the pitch up rather than clipping the last tile. */
+    overflow: visible !important;
+  }
+  .hyt-side-dock.hyt-rail::-webkit-scrollbar { inline-size: 0; block-size: 0; }
+
+  /* the head mask existed because icons could scroll up behind the account shape in a column
+     that had no surface of its own. The pill paints a surface, and the mask would fade its top
+     edge and its glass with it, so the pill keeps its own edge and the shape stays opaque. */
+  body[data-rail-open="1"] .hyt-side-dock.hyt-rail,
+  html[data-rail="pinned"] .hyt-side-dock.hyt-rail {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  /* the destination's name, on the dock, as a tooltip: the chip the phone dock shows on tap */
+  .hyt-side-dock.hyt-rail .hyt-dock-btn .hyt-dock-tooltip { display: block !important; }
+
+  /* Between 960 and 1120 the page's header actions wrap into the column beside the dock, and
+     the chip landed on "+ Provision Admin" and "Manage Users". There the chip drops below the
+     tile instead of sitting at its side, so a hover never hides an action. */
+  @media (max-width: 1120px) {
+    .hyt-side-dock.hyt-rail .hyt-dock-btn .hyt-dock-tooltip {
+      top: calc(100% + 8px) !important;
+      bottom: auto !important;
+      transform: translateX(-4px) !important;
+    }
+    .hyt-side-dock.hyt-rail .hyt-dock-btn.tip-active .hyt-dock-tooltip { transform: translateX(0) !important; }
+  }
+
+  /* a short window closes the pitch up instead of running off the floor under the topbar */
+  @media (max-height: 820px) {
+    :root { --rail-item: 38px; --rail-gap: 2px; --rail-head: 44px; --rail-foot: 24px; }
+  }
+  @media (max-height: 680px) {
+    :root { --rail-item: 34px; --rail-gap: 2px; --rail-head: 40px; --rail-foot: 22px; }
+  }
+
+  /* tiles, not circles: the same 14px tile the phone dock's icons sit on. The tile is
+     --rail-item square so the dock's height follows the token instead of the 48px base. */
+  .hyt-side-dock.hyt-rail .hyt-dock-btn {
+    inline-size: var(--rail-item);
+    block-size: var(--rail-item);
+    border-radius: 14px;
+    transform-origin: center center;
+  }
+
+  /* the account shape and the mode arrow centre in the pill, not in a 64px strip */
+  .hyt-rail-handle {
+    inset-block-start: calc(var(--rail-pill-pad) + (var(--rail-head) - 40px) / 2);
+    inset-inline-start: calc((var(--rail-w) - 40px) / 2);
+  }
+
+  /* the list opens level with the pill, from the same vertical centre, in every state: the
+     open state used to clear the transform, which dropped the panel's top back to the middle
+     of the window and pushed its last rows past the floor */
+  .hyt-rail-panel,
+  .hyt-rail-panel[data-state="opening"],
+  .hyt-rail-panel[data-state="open"],
+  .hyt-rail-panel[data-state="pinned"],
+  .hyt-rail-panel[data-state="closing"] {
+    inset-block: var(--rail-top) auto;
+    transform: none;
+    /* it starts below the topbar and shrinks inside its own height instead of growing up
+       into the chrome: the rows scroll, the head never leaves the window */
+    max-block-size: calc(100dvh - var(--rail-top) - var(--rail-inset));
+  }
+
+  /* the account at the top of the list: an avatar in a circle and the person's name. The head
+     is taller than the avatar so the circle clears the panel's corner radius instead of being
+     smudged by it, and the ring keeps it reading as a face on the dark tint. */
+  .hyt-rail-head { padding-block: 8px; }
+  /* in list mode the pill is still on screen at z-index 150, above the panel, so an avatar in
+     the pill's column was painting behind the glass and read as a smudge. The head starts
+     clear of the pill instead. */
+  html[data-dock-mode="list"] .hyt-rail-head { padding-inline-start: 68px; }
+  /* a tighter corner on the panel than on the pill: the head's avatar sits in it, and a 32px
+     radius cut into the circle */
+  .hyt-rail-panel, .hyt-rail-panel[data-state="opening"], .hyt-rail-panel[data-state="open"],
+  .hyt-rail-panel[data-state="pinned"], .hyt-rail-panel[data-state="closing"] { border-radius: 24px; }
+  /* the same account shape the dock's handle carries: solid primary, white initial, a ring so
+     it reads as a face on the glass in both themes instead of a pale smudge */
+  .hyt-rail-head .hyt-rail-avatar {
+    border-radius: 50%;
+    background-color: var(--color-primary);
+    background-image: linear-gradient(135deg, var(--color-primary), var(--color-accent, var(--color-primary)));
+    color: #ffffff;
+    font-weight: 800;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, .10), 0 2px 6px rgba(15, 23, 42, .18);
+  }
+  [data-theme="dark"] .hyt-rail-head .hyt-rail-avatar {
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .55), 0 2px 10px rgba(0, 0, 0, .6);
+  }
+
+  /* the panel's head and rows have to land on the dock's handle and tiles, and the dock now
+     carries its own top padding: without the same padding here every row sat 8px above its
+     icon. The extra room at the foot is the chevron's own, so it never lies over a row. */
+  .hyt-rail-panel {
+    padding-block: var(--rail-pill-pad);
+    padding-block-end: calc(var(--rail-pill-pad) + var(--rail-foot));
+  }
+
+  /* The pill floats over the background; the page does not float over the pill. The content
+     column reserves the pill's offset, its width and a real gap, so a heading never sits under
+     the glass at any width instead of clearing it by luck. */
+  .hyt-workspace-main,
+  body.hyt-sidebar-expanded .hyt-workspace-main {
+    padding-inline-start: calc(var(--rail-inset) + var(--rail-w) + 24px);
+  }
+  html[data-rail="pinned"] .hyt-workspace-main,
+  body[data-rail="pinned"] .hyt-workspace-main,
+  body[data-rail="pinned"].hyt-ws-body .hyt-workspace-main {
+    padding-inline-start: calc(var(--rail-inset) + var(--rail-w-expanded) + 24px);
+  }
+
+  /* the collapsed circle mode is a small pill, and it needs its children unclipped */
+  html[data-dock-mode="circle"] .hyt-side-dock.hyt-rail {
+    padding: 0;
+    overflow: visible !important;
   }
 }
