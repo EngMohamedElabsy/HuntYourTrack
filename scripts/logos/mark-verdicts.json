@@ -15,6 +15,12 @@
    "verified": 47,
    "wrong": 15,
    "unclear": 8
+  },
+  "3": {
+   "range": "140-209 of 420",
+   "verified": 52,
+   "wrong": 11,
+   "unclear": 7
   }
  },
  "marks": {
@@ -600,6 +606,297 @@
   "h-lar-university-college": {
    "file": "h-lar-university-college.png",
    "verdict": "verified"
+  },
+  "h2o-ai": {
+   "file": "h2o-ai.png",
+   "verdict": "verified"
+  },
+  "hamad-bin-khalifa-university": {
+   "file": "hamad-bin-khalifa-university-official.png",
+   "verdict": "verified"
+  },
+  "hanken-school-of-economics": {
+   "file": "hanken-school-of-economics-official.png",
+   "verdict": "verified"
+  },
+  "harbin-institute-of-technology": {
+   "file": "harbin-institute-of-technology.jpg",
+   "verdict": "wrong",
+   "what": "a photograph of a building"
+  },
+  "hassan-first-university": {
+   "file": "hassan-first-university-official.png",
+   "verdict": "verified"
+  },
+  "hawk-university-of-applied-sciences-and-arts": {
+   "file": "hawk-university-of-applied-sciences-and-arts.png",
+   "verdict": "verified"
+  },
+  "hebrew-university-of-jerusalem": {
+   "file": "hebrew-university-of-jerusalem.png",
+   "verdict": "unclear"
+  },
+  "hellenic-mediterranean-university": {
+   "file": "hellenic-mediterranean-university.png",
+   "verdict": "verified"
+  },
+  "higher-national-veterinary-school": {
+   "file": "higher-national-veterinary-school-official.png",
+   "verdict": "verified"
+  },
+  "higher-university-of-san-andr-s": {
+   "file": "higher-university-of-san-andr-s-official.png",
+   "verdict": "verified"
+  },
+  "hirosaki-university": {
+   "file": "hirosaki-university.png",
+   "verdict": "unclear"
+  },
+  "hochschule-f-r-bildende-k-nste-hamburg": {
+   "file": "hochschule-f-r-bildende-k-nste-hamburg-official.png",
+   "verdict": "verified"
+  },
+  "hong-kong-university-of-science-and-technology": {
+   "file": "hong-kong-university-of-science-and-technology-official.png",
+   "verdict": "verified"
+  },
+  "hrci": {
+   "file": "hrci-official.png",
+   "verdict": "wrong",
+   "what": "a Top Workplaces 2024 award badge"
+  },
+  "hsoub-academy": {
+   "file": "hsoub-academy-official.png",
+   "verdict": "verified"
+  },
+  "ibn-zohr-university": {
+   "file": "ibn-zohr-university-official.png",
+   "verdict": "unclear"
+  },
+  "icaew": {
+   "file": "icaew-official.png",
+   "verdict": "wrong",
+   "what": "a black silhouette figure, not the institute mark"
+  },
+  "iie-vega-school": {
+   "file": "iie-vega-school-official.jpg",
+   "verdict": "wrong",
+   "what": "a photograph of signage"
+  },
+  "indian-institute-for-human-settlements": {
+   "file": "indian-institute-for-human-settlements-official.png",
+   "verdict": "verified"
+  },
+  "indian-institute-of-spices-research": {
+   "file": "indian-institute-of-spices-research.jpg",
+   "verdict": "wrong",
+   "what": "a photograph of spices in a bowl"
+  },
+  "indian-school-of-business": {
+   "file": "indian-school-of-business-official.png",
+   "verdict": "verified"
+  },
+  "indiana-university-purdue-university-indianapolis": {
+   "file": "indiana-university-purdue-university-indianapolis-official.jpg",
+   "verdict": "verified"
+  },
+  "institut-seni-indonesia-yogyakarta": {
+   "file": "institut-seni-indonesia-yogyakarta.png",
+   "verdict": "verified"
+  },
+  "institute-for-adult-learning": {
+   "file": "institute-for-adult-learning-official.jpg",
+   "verdict": "verified"
+  },
+  "institute-of-applied-sciences-ruhengeri": {
+   "file": "institute-of-applied-sciences-ruhengeri-official.png",
+   "verdict": "verified"
+  },
+  "institute-of-coding": {
+   "file": "institute-of-coding-official.png",
+   "verdict": "verified"
+  },
+  "international-academy-of-philosophy": {
+   "file": "international-academy-of-philosophy.jpg",
+   "verdict": "verified"
+  },
+  "international-centre-of-technology": {
+   "file": "international-centre-of-technology-official.png",
+   "verdict": "verified"
+  },
+  "international-institute-for-management-development": {
+   "file": "international-institute-for-management-development-official.png",
+   "verdict": "verified"
+  },
+  "international-institute-of-business-analysis": {
+   "file": "international-institute-of-business-analysis-official.png",
+   "verdict": "wrong",
+   "what": "the EY mark"
+  },
+  "international-open-university": {
+   "file": "international-open-university-official.png",
+   "verdict": "verified"
+  },
+  "international-university-of-sarajevo": {
+   "file": "international-university-of-sarajevo-official.png",
+   "verdict": "verified"
+  },
+  "interplay-learning": {
+   "file": "interplay-learning-official.png",
+   "verdict": "wrong",
+   "what": "the HBI (Home Builders Institute) mark"
+  },
+  "intuit": {
+   "file": "intuit-official.png",
+   "verdict": "verified"
+  },
+  "iosh": {
+   "file": "iosh-official.jpg",
+   "verdict": "verified"
+  },
+  "j-zeps-v-tols-latvian-academy-of-music": {
+   "file": "j-zeps-v-tols-latvian-academy-of-music.png",
+   "verdict": "verified"
+  },
+  "jain-deemed-to-be-university": {
+   "file": "jain-deemed-to-be-university-official.png",
+   "verdict": "verified"
+  },
+  "jamhuriya-university-of-science-and-technology": {
+   "file": "jamhuriya-university-of-science-and-technology-official.jpg",
+   "verdict": "verified"
+  },
+  "jinan-university-lebanon": {
+   "file": "jinan-university-lebanon-official.png",
+   "verdict": "unclear"
+  },
+  "johannes-gutenberg-university-mainz": {
+   "file": "johannes-gutenberg-university-mainz.png",
+   "verdict": "verified"
+  },
+  "juliahub": {
+   "file": "juliahub-official.png",
+   "verdict": "verified"
+  },
+  "kabale-university": {
+   "file": "kabale-university-official.jpg",
+   "verdict": "verified"
+  },
+  "kagawa-university": {
+   "file": "kagawa-university-official.png",
+   "verdict": "verified"
+  },
+  "kajabi": {
+   "file": "kajabi-official.png",
+   "verdict": "verified"
+  },
+  "karatina-university": {
+   "file": "karatina-university-official.png",
+   "verdict": "verified"
+  },
+  "kemuda-institute": {
+   "file": "kemuda-institute-official.png",
+   "verdict": "verified"
+  },
+  "knowledge-accelerators": {
+   "file": "knowledge-accelerators-official.png",
+   "verdict": "verified"
+  },
+  "kodekloud": {
+   "file": "kodekloud-official.png",
+   "verdict": "verified"
+  },
+  "koitalel-arap-samoei-university": {
+   "file": "koitalel-arap-samoei-university-official.png",
+   "verdict": "verified"
+  },
+  "konstfack": {
+   "file": "konstfack-official.png",
+   "verdict": "verified"
+  },
+  "kumar-bhaskar-varman-sanskrit-and-ancient-studies-university": {
+   "file": "kumar-bhaskar-varman-sanskrit-and-ancient-studies-university.png",
+   "verdict": "unclear"
+  },
+  "l-rio-university": {
+   "file": "l-rio-university-official.png",
+   "verdict": "verified"
+  },
+  "lampung-university": {
+   "file": "lampung-university.jpg",
+   "verdict": "wrong",
+   "what": "the words DEFAULT APP, a placeholder"
+  },
+  "le-mans-universit": {
+   "file": "le-mans-universit-official.jpg",
+   "verdict": "wrong",
+   "what": "a Qualiopi certification badge"
+  },
+  "learnkarts": {
+   "file": "learnkarts-official.png",
+   "verdict": "verified"
+  },
+  "lecturio": {
+   "file": "lecturio-official.png",
+   "verdict": "verified"
+  },
+  "leinster-school-of-music-and-drama": {
+   "file": "leinster-school-of-music-and-drama-official.png",
+   "verdict": "verified"
+  },
+  "leipzig-university": {
+   "file": "leipzig-university.png",
+   "verdict": "verified"
+  },
+  "les-canaux": {
+   "file": "les-canaux-official.jpg",
+   "verdict": "wrong",
+   "what": "a wall of partners logos"
+  },
+  "lincoln-university-of-business-and-management": {
+   "file": "lincoln-university-of-business-and-management-official.png",
+   "verdict": "verified"
+  },
+  "lira-university": {
+   "file": "lira-university.png",
+   "verdict": "unclear"
+  },
+  "lit-tipperary": {
+   "file": "lit-tipperary-official.jpg",
+   "verdict": "verified"
+  },
+  "liverpool-john-moores-university": {
+   "file": "liverpool-john-moores-university-official.jpg",
+   "verdict": "verified"
+  },
+  "logical-operations": {
+   "file": "logical-operations-official.png",
+   "verdict": "verified"
+  },
+  "luarasi-university": {
+   "file": "luarasi-university-official.png",
+   "verdict": "verified"
+  },
+  "lucian-blaga-university-of-sibiu": {
+   "file": "lucian-blaga-university-of-sibiu.png",
+   "verdict": "verified"
+  },
+  "lutheran-theological-university": {
+   "file": "lutheran-theological-university.png",
+   "verdict": "unclear"
+  },
+  "macao-university-of-tourism": {
+   "file": "macao-university-of-tourism-official.png",
+   "verdict": "verified"
+  },
+  "machakos-institute-of-technology": {
+   "file": "machakos-institute-of-technology-official.jpg",
+   "verdict": "verified"
+  },
+  "macmillan-education": {
+   "file": "macmillan-education.png",
+   "verdict": "wrong",
+   "what": "the Springer Nature mark"
   }
  }
 }
