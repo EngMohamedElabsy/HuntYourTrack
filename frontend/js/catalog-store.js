@@ -801,7 +801,10 @@
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                         </button>
                     `;
-                    if (window.HYT_NOTIFICATIONS) window.HYT_NOTIFICATIONS.refreshBadges();
+                    if (window.HYT_NOTIFICATIONS) {
+                        window.HYT_NOTIFICATIONS.refreshBadges();
+                        window.HYT_NOTIFICATIONS.syncFromServer();
+                    }
                 } else {
                     box.innerHTML = `<a href="${prefix}pages/auth.html" class="btn btn-primary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">Sign In</a>`;
                 }
@@ -2559,11 +2562,56 @@
         getAll() {
             return safeReadJson(NOTIFS_KEY, []);
         },
+        /* Rows an administrator sent from the console live on the server, not in this browser: the
+           bell reads them back through GET /notifications, so they survive a refresh, a restart and a
+           different machine. They fold into the same list as the follow-driven rows, keyed by their
+           server id, so a second sync cannot duplicate them. */
+        syncFromServer() {
+            var token = '';
+            try {
+                token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+            } catch (e) { token = ''; }
+            if (!token) return Promise.resolve(0);
+            var base = (window.HYT_API_BASE || '/api/v1');
+            var self = this;
+            return fetch(base + '/notifications', { headers: { Authorization: 'Bearer ' + token }, credentials: 'omit' })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (d) {
+                    if (!d || !Array.isArray(d.notifications) || !d.notifications.length) return 0;
+                    var list = self.getAll();
+                    var known = new Set(list.map(function (n) { return n.serverId; }).filter(Boolean));
+                    var added = 0;
+                    d.notifications.forEach(function (row) {
+                        var sid = 'srv-' + row.id;
+                        if (known.has(sid)) return;
+                        known.add(sid);
+                        list.push({
+                            id: sid,
+                            serverId: sid,
+                            targetRole: '',
+                            targetEmail: '',
+                            targetOrg: '',
+                            title: row.title || 'Update',
+                            body: row.body || '',
+                            read: !!row.readAt,
+                            createdAt: row.createdAt || new Date().toISOString()
+                        });
+                        added += 1;
+                    });
+                    if (added) safeWriteJson(NOTIFS_KEY, list.slice(0, 120));
+                    self.refreshBadges();
+                    return added;
+                })
+                .catch(function () { return 0; });
+        },
         getForCurrentUser() {
             const user = getCurrentUser();
             const role = (user && user.role ? user.role : 'student').toLowerCase();
             const email = (user && user.email ? user.email : '').toLowerCase();
-            return this.getAll().filter(n => (!n.targetRole || n.targetRole === role) && (!n.targetEmail || !email || n.targetEmail === email));
+            /* newest first, whichever list a row joined from */
+            return this.getAll()
+                .filter(n => (!n.targetRole || n.targetRole === role) && (!n.targetEmail || !email || n.targetEmail === email))
+                .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
         },
         push(item) {
             const list = this.getAll();
@@ -2652,6 +2700,17 @@
             `;
         }
     };
+
+    /* The bell is on every signed-in page, and the bar that carries it is not always the thing that
+       builds first: pull the server's rows once the document is ready as well, so a notification an
+       admin sent is on the bell even when this page never re-rendered the top bar. */
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+            try { window.HYT_NOTIFICATIONS.syncFromServer(); } catch (e) {}
+        });
+    } else {
+        try { window.HYT_NOTIFICATIONS.syncFromServer(); } catch (e) {}
+    }
 
     window.HYT_CARDS.isSiteRoot = isSiteRoot;
     CatalogStore.isSiteRoot = isSiteRoot;
