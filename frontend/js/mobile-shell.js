@@ -451,8 +451,29 @@
 
   function toggle() { state.open ? close() : open(); }
 
+  /* navigation goes through HYT_WORKSPACE.select, which pushes state rather than firing a
+     hashchange, so the lit tile is updated by wrapping select instead of only listening */
+  function hookSelect() {
+    if (!window.HYT_WORKSPACE || typeof window.HYT_WORKSPACE.select !== 'function') return;
+    if (window.HYT_WORKSPACE._hytMnavHooked) return;
+    var orig = window.HYT_WORKSPACE.select;
+    window.HYT_WORKSPACE.select = function () {
+      var out = orig.apply(this, arguments);
+      try { window.setTimeout(sync, 0); window.setTimeout(sync, 140); } catch (e) {}
+      return out;
+    };
+    window.HYT_WORKSPACE._hytMnavHooked = true;
+  }
+
   function sync() {
+    /* re-read the dock so the lit tile follows navigation: the active flag on the items is
+       captured when they are read, and a stale read left the old section lit after a move */
+    var reread = readItems();
+    if (reread.length) state.items = reread;
+    var hashId = String(location.hash || '').replace(/^#/, '');
     var act = activeId();
+    if (hashId && state.items.some(function (i) { return i.id === hashId; })) act = hashId;
+    state.items.forEach(function (i) { i.active = (i.id === act); });
     var sheet = document.getElementById('hyt-mnav-sheet');
     if (sheet) {
       sheet.querySelectorAll('.mnav-row').forEach(function (r) {
@@ -521,6 +542,8 @@
     buildSheet();
     setShape(read(SHAPE_KEY, state.shape));
     window.addEventListener('hashchange', sync);
+    window.addEventListener('popstate', sync);
+    hookSelect();
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     window.addEventListener('resize', function () {
       if (window.innerWidth > PHONE_MAX) {
