@@ -2352,12 +2352,30 @@
             const jc = counts && counts.jobsByCountry ? counts.jobsByCountry : null;
             const jobRows = jc ? Object.keys(jc).map((k) => ({ label: k, value: jc[k] })).sort((a, b) => b.value - a.value) : [];
             const jobTotal = jobRows.reduce((n, r) => n + r.value, 0);
+            const monthsCard = (rows, note) => C.card({ id: 'admin-chart-jobs-months', title: 'Jobs posted per month',
+                sub: rows ? 'Postings listed today, by the month they were posted' : 'Reading the posting dates…',
+                body: rows ? C.trend(rows, { emptyText: note }) + '<p class="text-muted" style="margin:.6rem 0 0;font-size:.78rem;">These are the postings in the catalogue now, so older months are thin because expired postings are gone. It is not a history of the job market.</p>' : C.empty(note),
+                source: 'posted_date of each row in data/jobs-live.json, counted per calendar month over the last 12 months.' });
+            const coursesCard = (hist) => {
+                const have = (hist || []).length;
+                const total = counts && counts.courses != null ? counts.courses : d.courses.length;
+                const body = have >= 7
+                    ? '<p style="margin:0 0 .5rem;"><b style="font-size:1.8rem;">' + Number(total).toLocaleString() + '</b> <span class="text-muted">courses today</span></p>' +
+                      C.trend(hist.map((r) => ({ label: r.day, value: r.courses })), {}) +
+                      '<p class="text-muted" style="margin:.6rem 0 0;font-size:.78rem;">Recorded daily since ' + hist[0].day + ' (' + have + ' days).</p>'
+                    : '<p style="margin:0 0 .5rem;"><b style="font-size:2.2rem;">' + Number(total).toLocaleString() + '</b> <span class="text-muted">courses today</span></p>' +
+                      '<p class="text-muted" style="margin:0;font-size:.82rem;">The course file carries no date per course, so there is no past to draw. The count is recorded once a day from now' + (have ? ' (' + have + ' day' + (have === 1 ? '' : 's') + ' so far, since ' + hist[0].day + ')' : '') + ', and a line appears after 7 days.</p>';
+                return C.card({ id: 'admin-chart-courses', title: 'Courses in the catalogue', sub: 'The running total',
+                    body: body, source: 'data/counts.json "courses" for today; the daily series is "countHistory" from GET /admin/stats, one row per day.' });
+            };
             host.innerHTML = [
                 trackCard(null, 'Reading the per-track counts from the server…'),
+                coursesCard(null),
+                monthsCard(null, 'Reading the posting dates…'),
                 C.card({ title: 'Providers by type', sub: provTotal.toLocaleString() + ' providers in the registry',
-                    body: C.donut(typeSegs, { big: provTotal.toLocaleString(), small: 'providers' }), source: 'providers.json, field "type", counted over every provider row.' }),
+                    body: C.stack(typeSegs) + C.legend(typeSegs), source: 'providers.json, field "type", counted over every provider row.' }),
                 C.card({ title: 'Jobs by country', sub: jobTotal.toLocaleString() + ' live postings, eight largest shown',
-                    body: jobRows.length ? C.bars(jobRows.slice(0, 8)) : C.empty('The jobs-by-country counts are not in this build.'),
+                    body: jobRows.length ? C.lollipop(jobRows.slice(0, 8)) : C.empty('The jobs-by-country counts are not in this build.'),
                     source: 'data/counts.json, "jobsByCountry", written by the database export from each posting\'s country.' }),
                 C.card({ title: 'Providers with courses', sub: 'How much of the registry the catalogue reaches',
                     body: '<div class="hyt-ring-wrap">' + C.ring({ value: withCourses, total: provTotal, small: 'of providers' }) +
@@ -2368,12 +2386,24 @@
             const cfg = window.HYT_API_CONFIG || {};
             const tok = (() => { try { return (localStorage.getItem('hyt_token') || sessionStorage.getItem('hyt_token') || '').replace(/^"|"$/g, ''); } catch (e) { return ''; } })();
             const swap = (html) => { const old = document.getElementById('admin-chart-tracks'); if (!old) return; old.outerHTML = html; C.arm(document.getElementById('admin-charts')); };
+            fetch('../data/jobs-live.json').then((r) => (r.ok ? r.json() : null)).then((j) => {
+                const el = document.getElementById('admin-chart-jobs-months'); if (!el) return;
+                const rowsAll = (j && (j.jobs || j)) || [];
+                const by = {};
+                rowsAll.forEach((r) => { const m = String(r.posted_date || '').slice(0, 7); if (/^\d{4}-\d{2}$/.test(m)) by[m] = (by[m] || 0) + 1; });
+                const latest = Object.keys(by).sort().pop();
+                if (!latest) { el.outerHTML = monthsCard(null, 'No posting dates in this build.'); return; }
+                const out = []; let y = Number(latest.slice(0, 4)), mo = Number(latest.slice(5, 7));
+                for (let i = 0; i < 12; i++) { const k = y + '-' + String(mo).padStart(2, '0'); out.unshift({ label: k, value: by[k] || 0 }); mo -= 1; if (mo < 1) { mo = 12; y -= 1; } }
+                el.outerHTML = monthsCard(out, ''); C.arm(document.getElementById('admin-charts'));
+            }).catch(() => { const el = document.getElementById('admin-chart-jobs-months'); if (el) el.outerHTML = monthsCard(null, 'The posting dates could not be read.'); });
             if (!cfg.baseUrl || !tok) { swap(trackCard(null, 'The server is not answering, so per-track counts are not shown.')); return; }
             fetch(cfg.baseUrl + '/admin/stats', { headers: { Authorization: 'Bearer ' + tok } })
                 .then((r) => (r.ok ? r.json() : null))
                 .then((j) => {
                     const t = j && (j.data || j).topTracks;
                     if (!Array.isArray(t) || !t.length) { swap(trackCard(null, 'The server returned no per-track counts.')); return; }
+                    const oldC = document.getElementById('admin-chart-courses'); if (oldC) { oldC.outerHTML = coursesCard(j.countHistory || (j.data && j.data.countHistory) || []); C.arm(document.getElementById('admin-charts')); }
                     swap(trackCard(t.map((r) => ({ label: /^other$/i.test(r.track) || !r.track ? 'No track set' : String(r.track).replace(/-/g, ' '), value: Number(r.count) || 0, muted: /^other$/i.test(r.track) || !r.track })), ''));
                 })
                 .catch(() => swap(trackCard(null, 'The server is not answering, so per-track counts are not shown.')));

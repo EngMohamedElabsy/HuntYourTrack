@@ -120,6 +120,51 @@
       segs.map(function (s, i) { return '<i style="--w:' + pct(s.value, total).toFixed(2) + '%;--sw:' + (s.color || swatch(i)) + '"></i>'; }).join('') + '</div>';
   }
 
+  /* A line with a head. rows: [{ label, value }] in time order. The last segment ends in an arrow
+     that points the way the last two real points went: up, down or level. Needs at least two points. */
+  function trend(rows, o) {
+    o = o || {};
+    rows = (rows || []).filter(function (r) { return r && isFinite(Number(r.value)); });
+    if (rows.length < (o.min || 2)) return empty(o.emptyText || 'Not enough real points to draw a line yet.');
+    var W = 300, H = 120, px = 10, top = 14, bot = 12;
+    var max = rows.reduce(function (m, r) { return Math.max(m, Number(r.value)); }, 0) || 1;
+    var pts = rows.map(function (r, i) {
+      return [px + (rows.length === 1 ? 0 : i * (W - 2 * px - 6) / (rows.length - 1)), top + (H - top - bot) * (1 - Number(r.value) / max)];
+    });
+    var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    var area = line + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H - bot) + ' L' + pts[0][0].toFixed(1) + ' ' + (H - bot) + ' Z';
+    var a = pts[pts.length - 2], b = pts[pts.length - 1];
+    var ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+    var last = Number(rows[rows.length - 1].value), prev = Number(rows[rows.length - 2].value);
+    var dir = last > prev ? 'up' : last < prev ? 'down' : 'level';
+    return '<div class="hyt-trend" role="img" aria-label="' + esc(rows.map(function (r) { return r.label + ' ' + r.value; }).join(', ') + '. Last step ' + dir) + '">' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path class="hyt-trend-area" d="' + area + '"/><path class="hyt-trend-line" d="' + line + '"/>' +
+      '<path class="hyt-trend-head" d="M-7 -5 L3 0 L-7 5 Z" transform="translate(' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + ') rotate(' + ang.toFixed(1) + ')"/></svg>' +
+      '<div class="hyt-trend-axis"><span>' + esc(rows[0].label) + '</span><span>' + esc(rows[rows.length - 1].label) + '</span></div></div>';
+  }
+
+  /* dots on a ranked list: a position along a shared scale, no bar. rows: [{ label, value }] */
+  function lollipop(rows) {
+    rows = (rows || []).filter(function (r) { return r && Number(r.value) >= 0; });
+    if (!rows.length) return empty('Nothing to plot yet.');
+    var max = rows.reduce(function (m, r) { return Math.max(m, Number(r.value) || 0); }, 0) || 1;
+    return '<div class="hyt-lolli">' + rows.map(function (r) {
+      return '<div class="hyt-lolli-row" title="' + esc(r.label) + ': ' + n(r.value) + '"><span>' + esc(r.label) + '</span>' +
+        '<span class="hyt-lolli-rail"><i style="--x:' + pct(Number(r.value), max).toFixed(1) + '%"></i></span><b>' + n(r.value) + '</b></div>';
+    }).join('') + '</div>';
+  }
+
+  /* big-number tiles, one per category; the share of the total is the little squircle fill */
+  function chips(rows) {
+    rows = (rows || []).filter(function (r) { return r && Number(r.value) > 0; });
+    if (!rows.length) return empty('Nothing to plot yet.');
+    var total = rows.reduce(function (t, r) { return t + Number(r.value); }, 0);
+    return '<div class="hyt-chips">' + rows.map(function (r, i) {
+      return '<div class="hyt-chip" style="--sw:' + swatch(i) + ';--p:' + pct(Number(r.value), total).toFixed(0) + '%"><b>' + n(r.value) + '</b><span>' + esc(r.label) + '</span></div>';
+    }).join('') + '</div>';
+  }
+
   function reduced() {
     return Boolean(window.HYT_MOTION && window.HYT_MOTION.reduced && window.HYT_MOTION.reduced());
   }
@@ -139,5 +184,5 @@
     });
   }
 
-  window.HYT_CHARTS = { card: card, bars: bars, columns: columns, ring: ring, donut: donut, stack: stack, empty: empty, arm: arm, legend: legend, esc: esc, n: n };
+  window.HYT_CHARTS = { trend: trend, lollipop: lollipop, chips: chips, card: card, bars: bars, columns: columns, ring: ring, donut: donut, stack: stack, empty: empty, arm: arm, legend: legend, esc: esc, n: n };
 })(window, document);
