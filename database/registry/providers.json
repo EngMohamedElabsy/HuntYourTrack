@@ -460,12 +460,10 @@
     "country": "United States",
     "region": "North America",
     "website": "https://www.kennesaw.edu/",
-    "logo_url": "https://www.kennesaw.edu/webstatic/_omni/images/favicon.ico",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 28,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "kennesaw-state-university.png"
+    "site_reachable": true
   },
   {
     "name": "École polytechnique fédérale de Lausanne",
@@ -1024,12 +1022,10 @@
     "country": "Italy",
     "region": "Europe",
     "website": "https://www.unina.it",
-    "logo_url": "https://www.unina.it/o/ThemaL74GA66_3/images/favicon.ico",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "university-of-naples-federico-ii.png"
+    "site_reachable": true
   },
   {
     "name": "Shanghai Jiao Tong University",
@@ -1874,12 +1870,10 @@
     "country": "Australia",
     "region": "Oceania",
     "website": "https://www.sydney.edu.au/",
-    "logo_url": "https://www.sydney.edu.au/etc.clientlibs/corporate-commons/clientlibs/foundation/resources/corporate-frontend/assets/img/favicon/favicon-16x16.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 10,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "university-of-sydney.png"
+    "site_reachable": true
   },
   {
     "name": "Goldman Sachs",
@@ -2504,12 +2498,10 @@
     "country": "United States",
     "region": "North America",
     "website": "https://www.acefitness.org/",
-    "logo_url": "https://www.acefitness.org/favicon.ico",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 5,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "american-council-on-exercise.png"
+    "site_reachable": true
   },
   {
     "name": "Digital Marketing Institute",
@@ -5144,12 +5136,10 @@
     "country": "Bangladesh",
     "region": "South Asia",
     "website": "https://www.du.ac.bd/",
-    "logo_url": "https://www.du.ac.bd/assets/img/favicon.ico",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "university-of-dhaka.png"
+    "site_reachable": true
   },
   {
     "name": "Zhejiang University",
@@ -11526,12 +11516,10 @@
     "country": "Ireland",
     "region": "Europe",
     "website": "https://www.ucc.ie",
-    "logo_url": "https://www.ucc.ie/en/media/2017siteassets/favicon/favicon-16x16.png",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "university-college-cork.png"
+    "site_reachable": true
   },
   {
     "name": "University of Akureyri",
@@ -19540,12 +19528,10 @@
     "country": "Kyrgyzstan",
     "region": "Central Asia",
     "website": "http://www.auca.kg/",
-    "logo_url": "https://www.auca.kg/favicon.ico",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "american-university-of-central-asia.png"
+    "site_reachable": true
   },
   {
     "name": "Angelo State University",
@@ -19882,12 +19868,10 @@
     "country": "Greece",
     "region": "Europe",
     "website": "https://www.eap.gr/",
-    "logo_url": "https://www.eap.gr/wp-content/uploads/2020/10/favicon.ico",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "hellenic-open-university.png"
+    "site_reachable": true
   },
   {
     "name": "Higher University of San Andrés",
@@ -20970,12 +20954,10 @@
     "country": "Italy",
     "region": "Europe",
     "website": "http://www.aur.edu/",
-    "logo_url": "https://aur.edu/sites/all/themes/aur/favicon.ico",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "american-university-of-rome.png"
+    "site_reachable": true
   },
   {
     "name": "Amrita Vishwa Vidyapeetham",
@@ -21724,12 +21706,10 @@
     "country": "Norway",
     "region": "Europe",
     "website": "https://www.nord.no/",
-    "logo_url": "https://www.nord.no/themes/custom/nord/favicon.ico",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "nord-university.png"
+    "site_reachable": true
   },
   {
     "name": "Novosibirsk State Technical University",
@@ -21804,12 +21784,10 @@
     "country": "Cyprus",
     "region": "Europe",
     "website": "https://www.ouc.ac.cy/",
-    "logo_url": "https://www.ouc.ac.cy/templates/ja_teline_v/favicon.ico",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "open-university-of-cyprus.png"
+    "site_reachable": true
   },
   {
     "name": "Osh State University",
@@ -21886,12 +21864,10 @@
     "country": "Russia",
     "region": "Europe",
     "website": "http://www.miit.ru/",
-    "logo_url": "https://www.miit.ru/favicon.ico",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "russian-university-of-transport.png"
+    "site_reachable": true
   },
   {
     "name": "Russian-Armenian University",
@@ -23546,12 +23522,10 @@
     "country": "Russia",
     "region": "Europe",
     "website": "http://osu.ru/",
-    "logo_url": "http://osu.ru/img/skins/55years/favicon/icon_16x16.ico",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "orenburg-state-university.png"
+    "site_reachable": true
   },
   {
     "name": "Pablo de Olavide University",
@@ -23612,12 +23586,10 @@
     "country": "South Korea",
     "region": "East Asia",
     "website": "http://www.seoultech.ac.kr/",
-    "logo_url": "https://www.seoultech.ac.kr/common/images/favicon.ico",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "seoul-national-university-of-science-and-technology.png"
+    "site_reachable": true
   },
   {
     "name": "Simón Bolívar University",
@@ -23804,12 +23776,10 @@
     "country": "Japan",
     "region": "East Asia",
     "website": "http://www.twcu.ac.jp/",
-    "logo_url": "https://www.twcu.ac.jp/main/assets/imgs/favicon.ico",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "tokyo-womans-christian-university.png"
+    "site_reachable": true
   },
   {
     "name": "Tshwane University of Technology",
@@ -27858,12 +27828,10 @@
     "country": "Russia",
     "region": "Europe",
     "website": "http://www.usurt.ru/",
-    "logo_url": "https://www.usurt.ru/assets/front/img/favicon.ico",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "ural-state-university-of-railway-transport.png"
+    "site_reachable": true
   },
   {
     "name": "Utsunomiya University",
@@ -30974,12 +30942,10 @@
     "country": "Nigeria",
     "region": "Sub-Saharan Africa",
     "website": "http://www.aauekpoma.edu.ng/",
-    "logo_url": "https://aauekpoma.edu.ng/wp-content/themes/aaue/assets/images/favicon.ico",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "ambrose-alli-university.png"
+    "site_reachable": true
   },
   {
     "name": "American Institute of Certified Public Accountants",
@@ -31546,12 +31512,10 @@
     "country": "Egypt",
     "region": "Middle East & North Africa",
     "website": "http://www.fue.edu.eg/",
-    "logo_url": "https://www.fue.edu.eg/images/favicon.ico",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "future-university-in-egypt.png"
+    "site_reachable": true
   },
   {
     "name": "German-Jordanian University",
@@ -32122,12 +32086,10 @@
     "country": "Lithuania",
     "region": "Europe",
     "website": "http://www.lsu.lt/",
-    "logo_url": "https://www.lsu.lt/wp-content/uploads/2017/12/Favicon-1.png",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "lithuanian-sports-university.png"
+    "site_reachable": true
   },
   {
     "name": "Los Andes Peruvian University",
@@ -33310,12 +33272,10 @@
     "country": "Ecuador",
     "region": "Latin America & Caribbean",
     "website": "https://www.utpl.edu.ec/",
-    "logo_url": "https://utpl.edu.ec/favicon.ico",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "universidad-t-cnica-particular-de-loja.png"
+    "site_reachable": true
   },
   {
     "name": "Universidade Da Paz",
@@ -37120,12 +37080,10 @@
     "country": "Malaysia",
     "region": "Southeast Asia",
     "website": "https://tarc.edu.my",
-    "logo_url": "https://tarc.edu.my/images/tarIco.ico",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "tunku-abdul-rahman-university-of-management-and-technology.png"
+    "site_reachable": true
   },
   {
     "name": "Turkmen Institute of National Economy",
@@ -37876,12 +37834,10 @@
     "country": "Nigeria",
     "region": "Sub-Saharan Africa",
     "website": "https://uniuyo.edu.ng",
-    "logo_url": "https://uniuyo.edu.ng/wp-content/uploads/2021/04/log.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "university-of-uyo.png"
+    "site_reachable": true
   },
   {
     "name": "University of Veterinary Medicine Budapest",
@@ -38254,12 +38210,10 @@
     "country": "United States",
     "region": "North America",
     "website": "http://www.alteryx.com/",
-    "logo_url": "http://www.alteryx.com/favicon.ico",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "alteryx.png"
+    "site_reachable": true
   },
   {
     "name": "Alzaiem Alazhari University",
@@ -38978,12 +38932,10 @@
     "country": "Albania",
     "region": "Europe",
     "website": "http://www.epoka.edu.al",
-    "logo_url": "https://epoka.edu.al/assets/images/favicon.ico",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "epoka-university.png"
+    "site_reachable": true
   },
   {
     "name": "Erzurum Technical University",
@@ -40284,12 +40236,10 @@
     "country": "Austria",
     "region": "Europe",
     "website": "https://muk.ac.at",
-    "logo_url": "https://muk.ac.at/_assets/c95d8d030510cdb73818f2e4a6bcb86b/Img/favicon.ico",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "music-and-arts-university-of-the-city-of-vienna.png"
+    "site_reachable": true
   },
   {
     "name": "Namık Kemal University",
@@ -46386,12 +46336,10 @@
     "country": "Peru",
     "region": "Latin America & Caribbean",
     "website": "https://ucontinental.edu.pe",
-    "logo_url": "https://ucontinental.edu.pe/images/img/favicon.png",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "universidad-continental.png"
+    "site_reachable": true
   },
   {
     "name": "Universidad de Especialidades Espíritu Santo",
@@ -46774,12 +46722,10 @@
     "country": "Myanmar",
     "region": "Southeast Asia",
     "website": "http://www.ucsy.edu.mm/",
-    "logo_url": "https://www.ucsy.edu.mm/favicon.ico",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "university-of-computer-studies-yangon.png"
+    "site_reachable": true
   },
   {
     "name": "University of Cyberjaya",
