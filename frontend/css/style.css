@@ -2804,3 +2804,74 @@ html[data-density] select {
     padding-top: calc(var(--hyt-density-y) * 0.62);
     padding-bottom: calc(var(--hyt-density-y) * 0.62);
 }
+
+/* ---------- Mobile bottom app bar ----------
+   mobile-nav.js injects this bar on any page that does not ship one, and the sign-in page
+   does not ship one. The rules used to live in screens.css, which auth.html does not load,
+   so the injected bar rendered as raw links: default browser link blue (rgb(0,0,238)) on
+   the dark page at 2.04 to 1, underlined, with "My space" wrapping onto a second line and
+   the row running past the right edge at 390. They live here because every page loads this
+   file, including the pages the bar is injected into. The surface and the border keep the
+   tokens the three pages that already ship the bar were styled with, with the shared
+   tokens as the fallback for the pages where the screens.css tokens do not exist. */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 95;
+    background: var(--gd-surface-glass, var(--color-background, #ffffff));
+    background: var(--color-background, #ffffff);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--gd-border-luminous, var(--color-border));
+    padding: 0.45rem 0.5rem;
+    justify-content: space-around;
+    align-items: center;
+  }
+
+  .mobile-bottom-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--color-muted-foreground);
+    text-decoration: none;
+    padding: 0.25rem 0.15rem;
+    min-width: 0;
+    flex: 1 1 0;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .mobile-bottom-link span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+  /* the page ends clear of the bar: the last control on any page can scroll above it */
+  body:has(.mobile-bottom-nav) {
+    padding-bottom: calc(var(--hyt-bar-space, 57px) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-bottom-link.active {
+    color: var(--color-primary);
+  }
+}
+
+/* The smallest phones: six destinations still have to read whole. Below 350px the label gives up
+   a little size and the cell gives up its side padding, which brings the widest two labels
+   ("Providers", "My space", 50px at the default size) inside the 51px cell a 320px screen gives
+   them. Scoped below 350px so the six-item fit measured at 360 and 390 is untouched. */
+@media (max-width: 349px) {
+  .mobile-bottom-link {
+    font-size: 9.5px;
+    padding: 0.25rem 1px;
+  }
+}
