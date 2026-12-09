@@ -51,7 +51,8 @@
     "logo_url": null,
     "has_courses": true,
     "course_count": 41,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "skillshare.svg"
   },
   {
     "name": "IBM",
@@ -227,7 +228,8 @@
     "logo_url": null,
     "has_courses": true,
     "course_count": 24,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "whizlabs.png"
   },
   {
     "name": "Simplilearn",
@@ -65466,7 +65468,8 @@
     "logo_url": null,
     "has_courses": true,
     "course_count": 39,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_file": "l-t-edutech.svg"
   },
   {
     "name": "SkillUp",
@@ -65724,7 +65727,8 @@
     "logo_url": null,
     "has_courses": true,
     "course_count": 30,
-    "site_reachable": false
+    "site_reachable": false,
+    "logo_file": "tecnologico-de-monterrey.svg"
   },
   {
     "name": "Rutgers the State University of New Jersey",
@@ -66326,6 +66330,7 @@
     "has_courses": true,
     "course_count": 39,
     "site_reachable": null,
+    "logo_file": "universidad-nacional-autonoma-de-mexico.svg",
     "coverage_source": "platform-partner"
   },
   {
