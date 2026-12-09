@@ -74,10 +74,10 @@ const HYT_TRANSLATIONS = {
  vp1Desc:"Each career track lists its courses in sequence, so you start where you actually are.",
  vp2Title:"Every card opens the source",
  vp2Desc:"Each course and internship links to the provider's own page in a new tab, so nothing stands between you and the source.",
- vp3Title:"Track every application",
- vp3Desc:"See status from submission to offer, with deadlines and next steps in one dashboard.",
- vp4Title:"Career Radar insights",
- vp4Desc:"Spot rising skills and in-demand tracks across every faculty before the cycle opens.",
+ vp3Title:"Keep what you find",
+ vp3Desc:"Save a course or an internship and it is waiting in your workspace the next time you sign in.",
+ vp4Title:"Nothing goes live unchecked",
+ vp4Desc:"Employer postings wait for review before they appear in the catalogue, so what you find here has been looked at.",
 
  // Hunter Canvas Visual Section
  hunterBadge:"Visual Motion Identity",
