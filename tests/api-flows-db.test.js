@@ -810,8 +810,21 @@ test('connectors: one row per provider, the coverage split, and every board on a
     workableEmployers.size,
     `workable rows ${workableRows.length}, workable employers in the jobs file ${workableEmployers.size}`
   );
+  // A board row is employer-only exactly when the directory has no provider for that employer. The
+  // number is read off that rule rather than pinned: adding the provider an employer was missing
+  // moves it, which is the change this check exists to allow, and when the rule breaks the message
+  // names the employers instead of only reporting a total.
+  const providerNames = new Set(providers.map((provider) => normalise(provider.name)));
+  const misassigned = boardRows.filter((row) => {
+    const employerIsProvider = providerNames.has(normalise(row.employer_name || ''));
+    return (row.provider_id === null) === employerIsProvider;
+  });
+  assert.deepEqual(
+    misassigned.map((row) => `${row.employer_name || row.slug} (${row.ats_name})`),
+    [],
+    'a board row disagrees with the provider directory about whether its employer is a provider',
+  );
   const employerOnly = boardRows.filter((row) => row.provider_id === null);
-  assert.equal(employerOnly.length, 49, `${employerOnly.length} board(s) belong to an employer with no provider row`);
   for (const row of employerOnly) {
     assert.equal(row.connector_type, 'ats', 'a board with no provider row is type ats');
     assert.equal(Boolean(String(row.employer_name || '').trim()), true, 'an employer-only row names the employer');
