@@ -432,7 +432,19 @@
         Object.keys(APPEARANCE_DEFAULTS).forEach(function (k) {
             out[k] = raw[k] === undefined ? APPEARANCE_DEFAULTS[k] : raw[k];
         });
+        // The dock's label key is the storage for this row, and the rail pages own a checkbox that
+        // writes it too. So the key wins at boot and the row shows what the dock is actually doing,
+        // rather than the row's default quietly overwriting a choice made on the page.
+        var storedLabels = dockLabelsStored();
+        if (storedLabels !== null) out.dockLabels = storedLabels ? 'on' : 'off';
         return out;
+    }
+    function dockLabelsStored() {
+        try {
+            var v = localStorage.getItem('hyt_dock_labels');
+            if (v === null) return null;
+            return v === '1';
+        } catch (e) { return null; }
     }
     // The theme row reveals the new palette as a circle growing out of the top bar's theme button.
     // Everything else swaps immediately; the reveal is skipped for reduced motion and for browsers
@@ -531,9 +543,14 @@
         root.setAttribute('data-shimmer', prefs.shimmer);
         root.setAttribute('data-toast', prefs.toast);
         root.setAttribute('data-tables', prefs.tables);
-        // The dock's own label key is the storage for this row; the panel writes it rather than
-        // keeping a second copy, so the dock and the panel can never disagree about it.
-        try { localStorage.setItem('hyt_dock_labels', prefs.dockLabels === 'off' ? '0' : '1'); } catch (e) {}
+        // The dock's own label key is the storage for this row: the panel adopts it at boot and
+        // writes it only when the row actually changes, so it never creates the key for a user who
+        // has not touched this row and never overrides the page's own checkbox.
+        var wantLabels = prefs.dockLabels !== 'off';
+        var haveLabels = dockLabelsStored();
+        if (haveLabels === null ? !wantLabels : haveLabels !== wantLabels) {
+            try { localStorage.setItem('hyt_dock_labels', wantLabels ? '1' : '0'); } catch (e) {}
+        }
         applyDockLabelPref();
         root.setAttribute('data-material', prefs.material);
         root.setAttribute('data-glass-tint', prefs.glassTint);
@@ -771,6 +788,9 @@
             var v = localStorage.getItem('hyt_dock_labels');
             var on = v === null ? true : v === '1';
             document.body.classList.toggle('hyt-dock-labels-off', !on);
+            // The rail pages carry their own checkbox for this; it reads the same key, so it shows
+            // the same state as the panel row instead of drifting from it.
+            document.querySelectorAll('.dock-labels-toggle').forEach(function (t) { t.checked = on; });
         } catch (e) {}
     }
 
