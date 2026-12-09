@@ -33,6 +33,12 @@
    "verified": 51,
    "wrong": 9,
    "unclear": 10
+  },
+  "6": {
+   "range": "350-419 of 420",
+   "verified": 47,
+   "wrong": 8,
+   "unclear": 15
   }
  },
  "marks": {
@@ -1480,6 +1486,294 @@
   },
   "university-joseph-ki-zerbo": {
    "file": "university-joseph-ki-zerbo-official.png",
+   "verdict": "verified"
+  },
+  "university-of-abertay-dundee": {
+   "file": "university-of-abertay-dundee-official.jpg",
+   "verdict": "verified"
+  },
+  "university-of-aruba": {
+   "file": "university-of-aruba.png",
+   "verdict": "unclear"
+  },
+  "university-of-bath": {
+   "file": "university-of-bath-official.png",
+   "verdict": "verified"
+  },
+  "university-of-bohol": {
+   "file": "university-of-bohol.png",
+   "verdict": "unclear"
+  },
+  "university-of-bondoukou": {
+   "file": "university-of-bondoukou-official.png",
+   "verdict": "verified"
+  },
+  "university-of-bremen": {
+   "file": "university-of-bremen-official.jpg",
+   "verdict": "verified"
+  },
+  "university-of-brescia": {
+   "file": "university-of-brescia-official.png",
+   "verdict": "verified"
+  },
+  "university-of-bristol": {
+   "file": "university-of-bristol-official.png",
+   "verdict": "verified"
+  },
+  "university-of-burgos": {
+   "file": "university-of-burgos-official.png",
+   "verdict": "verified"
+  },
+  "university-of-cagliari": {
+   "file": "university-of-cagliari-official.png",
+   "verdict": "unclear"
+  },
+  "university-of-central-punjab": {
+   "file": "university-of-central-punjab-official.png",
+   "verdict": "unclear"
+  },
+  "university-of-conakry": {
+   "file": "university-of-conakry.jpg",
+   "verdict": "unclear"
+  },
+  "university-of-constantine-the-philosopher": {
+   "file": "university-of-constantine-the-philosopher.jpg",
+   "verdict": "unclear"
+  },
+  "university-of-cyberjaya": {
+   "file": "university-of-cyberjaya-official.png",
+   "verdict": "verified"
+  },
+  "university-of-denver": {
+   "file": "university-of-denver-official.jpg",
+   "verdict": "wrong",
+   "what": "a photograph of a building"
+  },
+  "university-of-derby": {
+   "file": "university-of-derby-official.jpg",
+   "verdict": "wrong",
+   "what": "the McDonald golden arches"
+  },
+  "university-of-eastern-piedmont": {
+   "file": "university-of-eastern-piedmont-official.png",
+   "verdict": "unclear"
+  },
+  "university-of-education-winneba": {
+   "file": "university-of-education-winneba-official.png",
+   "verdict": "verified"
+  },
+  "university-of-environment-and-sustainable-development": {
+   "file": "university-of-environment-and-sustainable-development-official.jpg",
+   "verdict": "wrong",
+   "what": "a wall of partner and agency logos"
+  },
+  "university-of-faisalabad": {
+   "file": "university-of-faisalabad-official.png",
+   "verdict": "verified"
+  },
+  "university-of-greenland": {
+   "file": "university-of-greenland-official.jpg",
+   "verdict": "verified"
+  },
+  "university-of-hull": {
+   "file": "university-of-hull-official.jpg",
+   "verdict": "verified"
+  },
+  "university-of-international-and-public-relations-prague": {
+   "file": "university-of-international-and-public-relations-prague-official.png",
+   "verdict": "unclear"
+  },
+  "university-of-kuopio": {
+   "file": "university-of-kuopio-official.png",
+   "verdict": "verified"
+  },
+  "university-of-l-beck": {
+   "file": "university-of-l-beck.png",
+   "verdict": "verified"
+  },
+  "university-of-la-frontera": {
+   "file": "university-of-la-frontera.jpg",
+   "verdict": "verified"
+  },
+  "university-of-la-sabana": {
+   "file": "university-of-la-sabana-official.png",
+   "verdict": "verified"
+  },
+  "university-of-le-havre": {
+   "file": "university-of-le-havre-official.png",
+   "verdict": "verified"
+  },
+  "university-of-leeds": {
+   "file": "university-of-leeds-official.png",
+   "verdict": "verified"
+  },
+  "university-of-liechtenstein": {
+   "file": "university-of-liechtenstein-official.jpg",
+   "verdict": "wrong",
+   "what": "an AACSB accreditation badge"
+  },
+  "university-of-life-sciences-in-pozna": {
+   "file": "university-of-life-sciences-in-pozna.png",
+   "verdict": "unclear"
+  },
+  "university-of-magdeburg": {
+   "file": "university-of-magdeburg.png",
+   "verdict": "verified"
+  },
+  "university-of-manila": {
+   "file": "university-of-manila-official.jpg",
+   "verdict": "verified"
+  },
+  "university-of-maryland-baltimore-county": {
+   "file": "university-of-maryland-baltimore-county-official.png",
+   "verdict": "verified"
+  },
+  "university-of-medicine-tirana": {
+   "file": "university-of-medicine-tirana.png",
+   "verdict": "unclear"
+  },
+  "university-of-milan-bicocca": {
+   "file": "university-of-milan-bicocca-official.jpg",
+   "verdict": "verified"
+  },
+  "university-of-namur": {
+   "file": "university-of-namur-official.png",
+   "verdict": "verified"
+  },
+  "university-of-ndjam-na": {
+   "file": "university-of-ndjam-na-official.png",
+   "verdict": "verified"
+  },
+  "university-of-north-florida": {
+   "file": "university-of-north-florida.jpg",
+   "verdict": "wrong",
+   "what": "a photograph of an osprey"
+  },
+  "universidad-de-palermo": {
+   "file": "university-of-palermo.jpg",
+   "verdict": "verified"
+  },
+  "university-of-patras": {
+   "file": "university-of-patras.png",
+   "verdict": "verified"
+  },
+  "university-of-professional-studies-accra": {
+   "file": "university-of-professional-studies-accra-official.png",
+   "verdict": "verified"
+  },
+  "university-of-rennes-2-upper-brittany": {
+   "file": "university-of-rennes-2-upper-brittany-official.png",
+   "verdict": "verified"
+  },
+  "university-of-rijeka": {
+   "file": "university-of-rijeka.jpg",
+   "verdict": "verified"
+  },
+  "university-of-selangor": {
+   "file": "university-of-selangor-official.png",
+   "verdict": "verified"
+  },
+  "university-of-seville": {
+   "file": "university-of-seville-official.png",
+   "verdict": "verified"
+  },
+  "university-of-siena": {
+   "file": "university-of-siena.png",
+   "verdict": "unclear"
+  },
+  "university-of-souk-ahras": {
+   "file": "university-of-souk-ahras.png",
+   "verdict": "verified"
+  },
+  "university-of-southeastern-philippines": {
+   "file": "university-of-southeastern-philippines-official.png",
+   "verdict": "unclear"
+  },
+  "university-of-technology-and-life-sciences-in-bydgoszcz": {
+   "file": "university-of-technology-and-life-sciences-in-bydgoszcz-official.png",
+   "verdict": "verified"
+  },
+  "university-of-technology-of-compi-gne": {
+   "file": "university-of-technology-of-compi-gne-official.jpg",
+   "verdict": "verified"
+  },
+  "university-of-technology": {
+   "file": "university-of-technology-official.png",
+   "verdict": "unclear"
+  },
+  "university-of-the-caribbean": {
+   "file": "university-of-the-caribbean-official.png",
+   "verdict": "unclear"
+  },
+  "university-of-tuscia": {
+   "file": "university-of-tuscia.jpg",
+   "verdict": "unclear"
+  },
+  "university-of-twente": {
+   "file": "university-of-twente-official.png",
+   "verdict": "verified"
+  },
+  "university-of-udine": {
+   "file": "university-of-udine-official.jpg",
+   "verdict": "wrong",
+   "what": "a NextGenerationEU funding logo"
+  },
+  "university-of-vaasa": {
+   "file": "university-of-vaasa-official.jpg",
+   "verdict": "wrong",
+   "what": "a photograph of three people at a table"
+  },
+  "university-of-valencia": {
+   "file": "university-of-valencia-official.png",
+   "verdict": "verified"
+  },
+  "university-of-veterinary-medicine-vienna": {
+   "file": "university-of-veterinary-medicine-vienna-official.jpg",
+   "verdict": "verified"
+  },
+  "university-of-westminster": {
+   "file": "university-of-westminster.png",
+   "verdict": "verified"
+  },
+  "university-of-wolverhampton": {
+   "file": "university-of-wolverhampton-official.jpg",
+   "verdict": "verified"
+  },
+  "vaughn-college-of-aeronautics-and-technology": {
+   "file": "vaughn-college-of-aeronautics-and-technology-official.jpg",
+   "verdict": "verified"
+  },
+  "vilnius-university-business-school": {
+   "file": "vilnius-university-business-school-official.png",
+   "verdict": "wrong",
+   "what": "an AMBA accreditation badge"
+  },
+  "vita-salute-san-raffaele-university": {
+   "file": "vita-salute-san-raffaele-university-official.jpg",
+   "verdict": "verified"
+  },
+  "vrije-universiteit-amsterdam": {
+   "file": "vrije-universiteit-amsterdam-official.jpg",
+   "verdict": "verified"
+  },
+  "wellesley-college": {
+   "file": "wellesley-college-official.jpg",
+   "verdict": "verified"
+  },
+  "yanka-kupala-state-university-of-grodno": {
+   "file": "yanka-kupala-state-university-of-grodno-official.png",
+   "verdict": "verified"
+  },
+  "yogyakarta-state-university": {
+   "file": "yogyakarta-state-university-official.png",
+   "verdict": "verified"
+  },
+  "yorkville-university": {
+   "file": "yorkville-university-official.png",
+   "verdict": "verified"
+  },
+  "yukon-university": {
+   "file": "yukon-university-official.jpg",
    "verdict": "verified"
   }
  }

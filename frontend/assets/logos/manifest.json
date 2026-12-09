@@ -9382,6 +9382,14 @@
    "width": 96,
    "height": 96
   },
+  "universidad-de-palermo": {
+   "file": "university-of-palermo.jpg",
+   "source": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Logo-up.jpg",
+   "width": 96,
+   "height": 96,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "universidad-de-sta-isabel": {
    "file": "universidad-de-sta-isabel.png",
    "source": "repo:pre-existing",
@@ -9845,6 +9853,14 @@
    "width": 96,
    "height": 91
   },
+  "university-of-abertay-dundee": {
+   "file": "university-of-abertay-dundee-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 152,
+   "height": 152,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "university-of-abomey-calavi": {
    "file": "university-of-abomey-calavi.png",
    "source": "repo:pre-existing",
@@ -10013,6 +10029,14 @@
    "width": 96,
    "height": 96
   },
+  "university-of-bath": {
+   "file": "university-of-bath-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "university-of-batna-2": {
    "file": "university-of-batna-2.png",
    "source": "repo:pre-existing",
@@ -10057,6 +10081,14 @@
    "width": 96,
    "height": 96
   },
+  "university-of-bondoukou": {
+   "file": "university-of-bondoukou-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 512,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "university-of-bonn": {
    "file": "university-of-bonn.png",
    "source": "repo:pre-existing",
@@ -10069,12 +10101,36 @@
    "width": 96,
    "height": 48
   },
+  "university-of-bremen": {
+   "file": "university-of-bremen-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 373,
+   "height": 280,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "university-of-brescia": {
+   "file": "university-of-brescia-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 101,
+   "height": 101,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "university-of-brighton": {
    "file": "university-of-brighton.png",
    "source": "repo:pre-existing",
    "width": 192,
    "height": 45,
    "attributionChanges": "; redrawn from the same source at 192x45 (was 96x22)"
+  },
+  "university-of-bristol": {
+   "file": "university-of-bristol-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "university-of-bucharest": {
    "file": "university-of-bucharest.png",
@@ -10100,6 +10156,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 96
+  },
+  "university-of-burgos": {
+   "file": "university-of-burgos-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 365,
+   "height": 138,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "university-of-c-te-dazur": {
    "file": "university-of-c-te-dazur.png",
@@ -10289,6 +10353,14 @@
    "width": 49,
    "height": 59
   },
+  "university-of-cyberjaya": {
+   "file": "university-of-cyberjaya-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 128,
+   "height": 128,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "university-of-cyprus": {
    "file": "university-of-cyprus.png",
    "source": "repo:pre-existing",
@@ -10358,6 +10430,14 @@
    "width": 48,
    "height": 48
   },
+  "university-of-education-winneba": {
+   "file": "university-of-education-winneba-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 84,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "university-of-el-imam-el-mahdi": {
    "file": "university-of-el-imam-el-mahdi.png",
    "source": "repo:pre-existing",
@@ -10388,6 +10468,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 48
+  },
+  "university-of-faisalabad": {
+   "file": "university-of-faisalabad-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 134,
+   "height": 135,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "university-of-fiji": {
    "file": "university-of-fiji.png",
@@ -10488,6 +10576,14 @@
    "height": 165,
    "attributionChanges": "; redrawn from the same source at 192x165 (was 96x82)"
   },
+  "university-of-greenland": {
+   "file": "university-of-greenland-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 384,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "university-of-greifswald": {
    "file": "university-of-greifswald.png",
    "source": "repo:pre-existing",
@@ -10564,6 +10660,14 @@
    "width": 150,
    "height": 99,
    "attributionChanges": "; redrawn from the same source at 150x99 (was 96x63)"
+  },
+  "university-of-hull": {
+   "file": "university-of-hull-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "university-of-humanistic-studies": {
    "file": "university-of-humanistic-studies.jpg",
@@ -10685,11 +10789,43 @@
    "width": 96,
    "height": 15
   },
+  "university-of-kuopio": {
+   "file": "university-of-kuopio-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "university-of-kwazulu-natal": {
    "file": "university-of-kwazulu-natal.png",
    "source": "repo:pre-existing",
    "width": 32,
    "height": 32
+  },
+  "university-of-l-beck": {
+   "file": "university-of-l-beck.png",
+   "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Siegel-Uni-Luebeck.svg/500px-Siegel-Uni-Luebeck.svg.png",
+   "width": 80,
+   "height": 96,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "university-of-la-frontera": {
+   "file": "university-of-la-frontera.jpg",
+   "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Logo_Nuevo_Ufro.jpg/500px-Logo_Nuevo_Ufro.jpg",
+   "width": 96,
+   "height": 82,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "university-of-la-sabana": {
+   "file": "university-of-la-sabana-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 200,
+   "height": 200,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "university-of-latvia": {
    "file": "university-of-latvia.png",
@@ -10703,6 +10839,22 @@
    "width": 192,
    "height": 144,
    "attributionChanges": "; redrawn from the same source at 192x144 (was 96x72)"
+  },
+  "university-of-le-havre": {
+   "file": "university-of-le-havre-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 170,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "university-of-leeds": {
+   "file": "university-of-leeds-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "university-of-li-ge": {
    "file": "university-of-li-ge.png",
@@ -10768,6 +10920,14 @@
    "rendered": false,
    "attributionChanges": "mark not rendered: the only file is 16x16, so the card shows the name alone"
   },
+  "university-of-magdeburg": {
+   "file": "university-of-magdeburg.png",
+   "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Otto_von_Guericke_Universit%C3%A4t_Magdeburg_logo.svg/500px-Otto_von_Guericke_Universit%C3%A4t_Magdeburg_logo.svg.png",
+   "width": 96,
+   "height": 34,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "university-of-malta": {
    "file": "university-of-malta.png",
    "source": "repo:pre-existing",
@@ -10780,6 +10940,14 @@
    "width": 192,
    "height": 59,
    "attributionChanges": "; redrawn from the same source at 192x59 (was 96x29)"
+  },
+  "university-of-manila": {
+   "file": "university-of-manila-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 200,
+   "height": 177,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "university-of-mannheim": {
    "file": "university-of-mannheim.png",
@@ -10798,6 +10966,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 19
+  },
+  "university-of-maryland-baltimore-county": {
+   "file": "university-of-maryland-baltimore-county-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "university-of-massachusetts-amherst": {
    "file": "university-of-massachusetts-amherst.png",
@@ -10837,6 +11013,14 @@
    "width": 192,
    "height": 38,
    "attributionChanges": "redrawn from the same source at 960x191 (was 96x19); redrawn from the same source at 192x38 (was 96x19)"
+  },
+  "university-of-milan-bicocca": {
+   "file": "university-of-milan-bicocca-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 160,
+   "height": 172,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "university-of-minnesota": {
    "file": "university-of-minnesota.png",
@@ -10893,6 +11077,14 @@
    "width": 96,
    "height": 30
   },
+  "university-of-namur": {
+   "file": "university-of-namur-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 256,
+   "height": 256,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "university-of-naples-federico-ii": {
    "file": "university-of-naples-federico-ii.png",
    "source": "https://www.unina.it/o/ThemaL74GA66_3/images/favicon.ico",
@@ -10900,6 +11092,14 @@
    "height": 16,
    "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone",
    "rendered": false
+  },
+  "university-of-ndjam-na": {
+   "file": "university-of-ndjam-na-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 512,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "university-of-nebraska-lincoln": {
    "file": "university-of-nebraska-lincoln.png",
@@ -11059,6 +11259,14 @@
    "width": 96,
    "height": 96
   },
+  "university-of-patras": {
+   "file": "university-of-patras.png",
+   "source": "https://www.upatras.gr/wp-content/uploads/cropped-fav-32x32.png",
+   "width": 32,
+   "height": 32,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "university-of-pavia": {
    "file": "university-of-pavia.png",
    "source": "repo:pre-existing",
@@ -11123,6 +11331,14 @@
    "height": 192,
    "attributionChanges": "; redrawn from the same source at 192x192 (was 96x96)"
   },
+  "university-of-professional-studies-accra": {
+   "file": "university-of-professional-studies-accra-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 192,
+   "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "university-of-puerto-rico": {
    "file": "university-of-puerto-rico.png",
    "source": "repo:pre-existing",
@@ -11141,6 +11357,22 @@
    "width": 158,
    "height": 191,
    "attributionChanges": "; redrawn from the same source at 158x191 (was 79x95)"
+  },
+  "university-of-rennes-2-upper-brittany": {
+   "file": "university-of-rennes-2-upper-brittany-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 152,
+   "height": 152,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "university-of-rijeka": {
+   "file": "university-of-rijeka.jpg",
+   "source": "https://uniri.hr/icon/apple-touch-icon.png",
+   "width": 96,
+   "height": 96,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "university-of-rochester": {
    "file": "university-of-rochester.png",
@@ -11241,6 +11473,22 @@
    "width": 96,
    "height": 25
   },
+  "university-of-selangor": {
+   "file": "university-of-selangor-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 118,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "university-of-seville": {
+   "file": "university-of-seville-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 260,
+   "height": 125,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "university-of-seychelles": {
    "file": "university-of-seychelles.png",
    "source": "repo:pre-existing",
@@ -11265,6 +11513,14 @@
    "source": "repo:pre-existing",
    "width": 85,
    "height": 96
+  },
+  "university-of-souk-ahras": {
+   "file": "university-of-souk-ahras.png",
+   "source": "https://univ-soukahras.dz/static/images/favicon.ico",
+   "width": 48,
+   "height": 48,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "university-of-south-africa": {
    "file": "university-of-south-africa.jpg",
@@ -11415,6 +11671,22 @@
    "source": "repo:pre-existing",
    "width": 94,
    "height": 96
+  },
+  "university-of-technology-and-life-sciences-in-bydgoszcz": {
+   "file": "university-of-technology-and-life-sciences-in-bydgoszcz-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 177,
+   "height": 200,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "university-of-technology-of-compi-gne": {
+   "file": "university-of-technology-of-compi-gne-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 231,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "university-of-texas-at-dallas": {
    "file": "university-of-texas-at-dallas.png",
@@ -11577,6 +11849,14 @@
    "width": 96,
    "height": 96
   },
+  "university-of-twente": {
+   "file": "university-of-twente-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 256,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "university-of-tyumen": {
    "file": "university-of-tyumen.png",
    "source": "repo:pre-existing",
@@ -11597,6 +11877,14 @@
    "width": 96,
    "height": 57
   },
+  "university-of-valencia": {
+   "file": "university-of-valencia-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 152,
+   "height": 152,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "university-of-valladolid": {
    "file": "university-of-valladolid.png",
    "source": "repo:pre-existing",
@@ -11614,6 +11902,14 @@
    "source": "repo:pre-existing",
    "width": 57,
    "height": 57
+  },
+  "university-of-veterinary-medicine-vienna": {
+   "file": "university-of-veterinary-medicine-vienna-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "university-of-vienna": {
    "file": "university-of-vienna.png",
@@ -11679,11 +11975,27 @@
    "width": 32,
    "height": 32
   },
+  "university-of-westminster": {
+   "file": "university-of-westminster.png",
+   "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/University_of_Westminster_Logo.svg/500px-University_of_Westminster_Logo.svg.png",
+   "width": 96,
+   "height": 17,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "university-of-winnipeg": {
    "file": "university-of-winnipeg.png",
    "source": "repo:pre-existing",
    "width": 96,
    "height": 4
+  },
+  "university-of-wolverhampton": {
+   "file": "university-of-wolverhampton-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "university-of-wroc-aw": {
    "file": "university-of-wroc-aw.jpg",
@@ -11844,6 +12156,14 @@
    "width": 96,
    "height": 19
   },
+  "vaughn-college-of-aeronautics-and-technology": {
+   "file": "vaughn-college-of-aeronautics-and-technology-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "ventspils-university-of-applied-sciences": {
    "file": "ventspils-university-of-applied-sciences.png",
    "source": "repo:pre-existing",
@@ -11906,6 +12226,14 @@
    "width": 96,
    "height": 31
   },
+  "vita-salute-san-raffaele-university": {
+   "file": "vita-salute-san-raffaele-university-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "vmware": {
    "file": "vmware.png",
    "source": "repo:pre-existing",
@@ -11955,6 +12283,14 @@
    "width": 192,
    "height": 43,
    "attributionChanges": "; redrawn from the same source at 192x43 (was 96x21)"
+  },
+  "vrije-universiteit-amsterdam": {
+   "file": "vrije-universiteit-amsterdam-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 256,
+   "height": 256,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "vrije-universiteit-brussel": {
    "file": "vrije-universiteit-brussel.png",
@@ -12016,6 +12352,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 17
+  },
+  "wellesley-college": {
+   "file": "wellesley-college-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "wells-fargo": {
    "file": "wells-fargo.jpg",
@@ -12215,6 +12559,14 @@
    "width": 96,
    "height": 23
   },
+  "yanka-kupala-state-university-of-grodno": {
+   "file": "yanka-kupala-state-university-of-grodno-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 60,
+   "height": 60,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "yerevan-state-university": {
    "file": "yerevan-state-university.png",
    "source": "repo:pre-existing",
@@ -12228,12 +12580,28 @@
    "height": 24,
    "attributionChanges": "; redrawn from the same source at 192x24 (was 96x12)"
   },
+  "yogyakarta-state-university": {
+   "file": "yogyakarta-state-university-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 512,
+   "height": 116,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "yonsei-university": {
    "file": "yonsei-university.jpg",
    "source": "repo:pre-existing",
    "width": 192,
    "height": 71,
    "attributionChanges": "; redrawn from the same source at 192x71 (was 96x35)"
+  },
+  "yorkville-university": {
+   "file": "yorkville-university-official.png",
+   "source": "content verified: the row records no source for this file",
+   "width": 73,
+   "height": 73,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "youngstown-state-university": {
    "file": "youngstown-state-university.png",
@@ -12246,6 +12614,14 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 22
+  },
+  "yukon-university": {
+   "file": "yukon-university-official.jpg",
+   "source": "content verified: the row records no source for this file",
+   "width": 180,
+   "height": 180,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "zagreb-school-of-economics-and-management": {
    "file": "zagreb-school-of-economics-and-management.jpg",
