@@ -9,6 +9,12 @@
    "verified": 46,
    "wrong": 8,
    "unclear": 16
+  },
+  "2": {
+   "range": "70-139 of 420",
+   "verified": 47,
+   "wrong": 15,
+   "unclear": 8
   }
  },
  "marks": {
@@ -299,6 +305,301 @@
    "file": "catholic-private-university-linz-official.png",
    "verdict": "wrong",
    "what": "an International Day of Persons with Disabilities badge"
+  },
+  "catholic-university-of-the-maule": {
+   "file": "catholic-university-of-the-maule-official.png",
+   "verdict": "verified"
+  },
+  "cavendish-university-zambia": {
+   "file": "cavendish-university-zambia.png",
+   "verdict": "unclear"
+  },
+  "central-soil-salinity-research-institute": {
+   "file": "central-soil-salinity-research-institute.jpg",
+   "verdict": "wrong",
+   "what": "a photograph of Diwali lights"
+  },
+  "central-university": {
+   "file": "central-university-official.png",
+   "verdict": "verified"
+  },
+  "centre-for-studies-on-federalism": {
+   "file": "centre-for-studies-on-federalism.jpg",
+   "verdict": "wrong",
+   "what": "a photograph of a building"
+  },
+  "ceu-san-pablo-university": {
+   "file": "ceu-san-pablo-university-official.png",
+   "verdict": "verified"
+  },
+  "cfa-institute": {
+   "file": "cfa-institute-official.png",
+   "verdict": "verified"
+  },
+  "chegg-skills": {
+   "file": "chegg-skills-official.png",
+   "verdict": "verified"
+  },
+  "china-university-of-geosciences": {
+   "file": "china-university-of-geosciences.jpg",
+   "verdict": "wrong",
+   "what": "a photograph of a building"
+  },
+  "chreso-university": {
+   "file": "chreso-university-official.png",
+   "verdict": "verified"
+  },
+  "ciklum": {
+   "file": "ciklum.png",
+   "verdict": "verified"
+  },
+  "cisco-networking-academy": {
+   "file": "cisco-networking-academy-official.png",
+   "verdict": "verified"
+  },
+  "city-university-of-new-york": {
+   "file": "city-university-of-new-york-official.png",
+   "verdict": "wrong",
+   "what": "the word \"dream\" in a script face, not the university's mark"
+  },
+  "clayton-christensen-institute": {
+   "file": "clayton-christensen-institute-official.png",
+   "verdict": "verified"
+  },
+  "clermont-auvergne-university": {
+   "file": "clermont-auvergne-university-official.jpg",
+   "verdict": "wrong",
+   "what": "the French government marque (République Française)"
+  },
+  "cloud-native-computing-foundation": {
+   "file": "cloud-native-computing-foundation-official.png",
+   "verdict": "verified"
+  },
+  "codecademy": {
+   "file": "codecademy-official.jpg",
+   "verdict": "verified"
+  },
+  "codesignal": {
+   "file": "codesignal-official.png",
+   "verdict": "unclear"
+  },
+  "codio": {
+   "file": "codio-official.png",
+   "verdict": "verified"
+  },
+  "col-iste-na-h-ireann-gaelchult-r": {
+   "file": "col-iste-na-h-ireann-gaelchult-r-official.png",
+   "verdict": "wrong",
+   "what": "an Education Awards 2026 badge"
+  },
+  "cole-centrale-de-lille": {
+   "file": "cole-centrale-de-lille-official.png",
+   "verdict": "verified"
+  },
+  "cole-des-mines-de-nantes": {
+   "file": "cole-des-mines-de-nantes-official.jpg",
+   "verdict": "verified"
+  },
+  "columbus-university": {
+   "file": "columbus-university-official.png",
+   "verdict": "verified"
+  },
+  "copenhagen-business-school": {
+   "file": "copenhagen-business-school-official.jpg",
+   "verdict": "verified"
+  },
+  "cornell-university": {
+   "file": "cornell-university.jpg",
+   "verdict": "wrong",
+   "what": "a photograph of a building and a sign"
+  },
+  "corporate-finance-institute": {
+   "file": "corporate-finance-institute-official.png",
+   "verdict": "wrong",
+   "what": "the CFO Brew newsletter mark"
+  },
+  "curtin-university": {
+   "file": "curtin-university-official.jpg",
+   "verdict": "wrong",
+   "what": "a stock photograph of a person at a laptop"
+  },
+  "d-and-ad": {
+   "file": "d-and-ad.png",
+   "verdict": "verified"
+  },
+  "d-emal-bijedi-university-of-mostar": {
+   "file": "d-emal-bijedi-university-of-mostar.png",
+   "verdict": "verified"
+  },
+  "dambi-dolo-university": {
+   "file": "dambi-dolo-university-official.png",
+   "verdict": "unclear"
+  },
+  "dannunzio-university-of-chieti-pescara": {
+   "file": "dannunzio-university-of-chieti-pescara-official.png",
+   "verdict": "verified"
+  },
+  "datadog": {
+   "file": "datadog-official.jpg",
+   "verdict": "verified"
+  },
+  "davidson-college": {
+   "file": "davidson-college-official.png",
+   "verdict": "verified"
+  },
+  "degreed": {
+   "file": "degreed-official.png",
+   "verdict": "verified"
+  },
+  "dell": {
+   "file": "dell-official.png",
+   "verdict": "verified"
+  },
+  "democritus-university-of-thrace": {
+   "file": "democritus-university-of-thrace.png",
+   "verdict": "unclear"
+  },
+  "digital-marketing-institute": {
+   "file": "digital-marketing-institute-official.png",
+   "verdict": "verified"
+  },
+  "ean-university": {
+   "file": "ean-university-official.png",
+   "verdict": "verified"
+  },
+  "eastern-visayas-state-university": {
+   "file": "eastern-visayas-state-university-official.png",
+   "verdict": "unclear"
+  },
+  "edge-hill-university": {
+   "file": "edge-hill-university-official.png",
+   "verdict": "wrong",
+   "what": "an Ofsted \"Outstanding Provider\" badge"
+  },
+  "edinburgh-napier-university": {
+   "file": "edinburgh-napier-university-official.jpg",
+   "verdict": "verified"
+  },
+  "educative": {
+   "file": "educative-official.png",
+   "verdict": "verified"
+  },
+  "educba": {
+   "file": "educba-official.png",
+   "verdict": "verified"
+  },
+  "ekiti-state-university": {
+   "file": "ekiti-state-university.png",
+   "verdict": "verified"
+  },
+  "estonian-academy-of-music-and-theatre": {
+   "file": "estonian-academy-of-music-and-theatre.jpg",
+   "verdict": "unclear"
+  },
+  "facolt-di-lettere-cristiane-e-classiche": {
+   "file": "facolt-di-lettere-cristiane-e-classiche.jpg",
+   "verdict": "wrong",
+   "what": "a photograph of a stone relief"
+  },
+  "faculteit-voor-protestantse-godgeleerdheid": {
+   "file": "faculteit-voor-protestantse-godgeleerdheid-official.png",
+   "verdict": "wrong",
+   "what": "the CARES fingerprint mark"
+  },
+  "faculty-of-medicine-chulalongkorn-university": {
+   "file": "faculty-of-medicine-chulalongkorn-university.png",
+   "verdict": "verified"
+  },
+  "fatima-jinnah-medical-college": {
+   "file": "fatima-jinnah-medical-college.jpg",
+   "verdict": "verified"
+  },
+  "federal-college-of-education-katsina": {
+   "file": "federal-college-of-education-katsina-official.jpg",
+   "verdict": "verified"
+  },
+  "fleming-college": {
+   "file": "fleming-college-official.png",
+   "verdict": "verified"
+  },
+  "folkwang-university-of-the-arts": {
+   "file": "folkwang-university-of-the-arts-official.png",
+   "verdict": "verified"
+  },
+  "fractal-analytics": {
+   "file": "fractal-analytics-official.png",
+   "verdict": "verified"
+  },
+  "fred-hutchinson-cancer-center": {
+   "file": "fred-hutchinson-cancer-center.png",
+   "verdict": "verified"
+  },
+  "free-academy-of-fine-arts-laba": {
+   "file": "free-academy-of-fine-arts-laba-official.png",
+   "verdict": "wrong",
+   "what": "the Italian ministry mark (Ministero dell'Università e della Ricerca)"
+  },
+  "free-international-university-from-moldova-ulim": {
+   "file": "free-international-university-from-moldova-ulim-official.jpg",
+   "verdict": "verified"
+  },
+  "freiberg-university-of-mining-and-technology": {
+   "file": "freiberg-university-of-mining-and-technology-official.png",
+   "verdict": "verified"
+  },
+  "frontend-masters": {
+   "file": "frontend-masters-official.jpg",
+   "verdict": "verified"
+  },
+  "fulda-university-of-applied-sciences": {
+   "file": "fulda-university-of-applied-sciences-official.png",
+   "verdict": "verified"
+  },
+  "galen-university": {
+   "file": "galen-university-official.png",
+   "verdict": "verified"
+  },
+  "gazipur-agricultural-university": {
+   "file": "gazipur-agricultural-university-official.png",
+   "verdict": "verified"
+  },
+  "ge-healthcare": {
+   "file": "ge-healthcare-official.png",
+   "verdict": "verified"
+  },
+  "geneva-school-of-diplomacy-and-international-relations": {
+   "file": "geneva-school-of-diplomacy-and-international-relations-official.jpg",
+   "verdict": "verified"
+  },
+  "georgian-technical-university": {
+   "file": "georgian-technical-university.png",
+   "verdict": "unclear"
+  },
+  "german-university-of-administrative-sciences-speyer": {
+   "file": "german-university-of-administrative-sciences-speyer-official.png",
+   "verdict": "unclear"
+  },
+  "global-association-of-risk-professionals": {
+   "file": "global-association-of-risk-professionals-official.png",
+   "verdict": "wrong",
+   "what": "a Chinese education company's name mark (Beijing ZCYD Education)"
+  },
+  "goa-university": {
+   "file": "goa-university-official.jpg",
+   "verdict": "verified"
+  },
+  "guangxi-university": {
+   "file": "guangxi-university.jpg",
+   "verdict": "wrong",
+   "what": "a photograph of a building"
+  },
+  "guildhall-school-of-music-and-drama": {
+   "file": "guildhall-school-of-music-and-drama-official.png",
+   "verdict": "verified"
+  },
+  "h-lar-university-college": {
+   "file": "h-lar-university-college.png",
+   "verdict": "verified"
   }
  }
 }
