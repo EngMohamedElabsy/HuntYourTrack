@@ -666,4 +666,33 @@ router.delete('/providers/:id', ...adminOnly, asyncHandler(async (req, res) => {
   res.json({ success: true, deleted: row.id, mode: 'soft', status: 'blocked' });
 }));
 
+/* An admin ping is stored in the same notifications table the bell already reads, one row per
+   recipient, so it survives a restart and reaches that account on any machine. */
+router.post('/admin/notifications', ...adminOnly, asyncHandler(async (req, res) => {
+  const body = req.body || {};
+  const title = String(body.title || '').trim();
+  const text = String(body.body || '').trim();
+  const recipient = String(body.recipient || 'all').trim();
+  if (!title) throw new ApiError(400, 'A title is required.');
+  if (title.length > 120) throw new ApiError(400, 'Keep the title under 120 characters.');
+  if (!text) throw new ApiError(400, 'A message is required.');
+  if (text.length > 500) throw new ApiError(400, 'Keep the message under 500 characters.');
+
+  const targets = recipient.toLowerCase() === 'all'
+    ? await queryAll("SELECT id, email FROM app_users WHERE role = 'student' AND (status IS NULL OR status <> 'deleted')")
+    : await queryAll("SELECT id, email FROM app_users WHERE email = ? AND (status IS NULL OR status <> 'deleted')", [recipient]);
+  if (!targets.length) {
+    throw new ApiError(404, recipient.toLowerCase() === 'all'
+      ? 'There is no student account to notify yet.'
+      : 'No account with the email ' + recipient + '.');
+  }
+  const ids = [];
+  for (const u of targets) {
+    const result = await query('INSERT INTO notifications (user_id, kind, title, body, link, read_at) VALUES (?, ?, ?, ?, NULL, NULL)', [u.id, 'admin_ping', title.slice(0, 120), text.slice(0, 500)]);
+    ids.push(result && result.insertId ? result.insertId : null);
+  }
+  await mongo.logEvent('admin.notification', { actorId: req.user.id, recipients: targets.length, title: title.slice(0, 120) });
+  res.status(201).json({ success: true, stored: ids.length, ids, recipients: targets.map((u) => u.email), title: title.slice(0, 120), createdAt: new Date().toISOString() });
+}));
+
 module.exports = router;
