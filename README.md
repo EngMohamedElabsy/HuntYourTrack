@@ -11,11 +11,11 @@ The same API answers from MySQL and MongoDB, or from the shipped dataset with no
 
 | What ships today | Count |
 | --- | --- |
-| Courses (free and paid, 21 tracks) | 10,243 (161 guided projects) |
-| Providers | 5,304 |
+| Courses (free and paid, 21 tracks) | 10,241 (161 guided projects) |
+| Providers | 5,297 |
 | Internships and opportunities | 309 |
-| Live job postings from employers' own ATS feeds | 512 |
-| Provider logos | 2,017 |
+| Live job postings from employers' own ATS feeds | 2,500 |
+| Provider logos | 1,924 |
 | MySQL tables | 33 |
 | Pages in `frontend/pages` | 17 |
 
@@ -56,8 +56,8 @@ docker compose up -d --build
 `.github/workflows/stack-smoke.yml` runs the same checks on GitHub's runners: it builds the image,
 brings the stack up with `docker compose up -d --build --wait`, and fails unless `/api/v1/health`
 reports both databases connected and `/api/v1/stats` and the two databases answer the seeded counts
-(10,243 courses, 5,304 providers of which 1,165 have courses, 309 internships, 512 jobs, 1,757
-localisations), the connector registry holds its 56 boards, and `/api/v1/admin/connectors` answers 401
+(10,241 courses, 5,297 providers of which 1,156 have courses, 309 internships, 2,500 live
+postings, 1,757 localisations), the connector registry holds its 56 boards, and `/api/v1/admin/connectors` answers 401
 to an anonymous caller.
 
 Three services: `app` (`Dockerfile.app`, Node 20, port 3000), `mysql` (8.0.36, published on 3307) and
@@ -109,8 +109,10 @@ orchestrator service and no model call anywhere in this path.
    `jobs-live.json`, in the console, and in MongoDB (`ingestion_logs`, `sync_log`).
 7. **Guard.** `scripts/ci/verify-data-counts.js` compares the files with `counts.json` and with each
    other, checks the description shards, checks one id per posting, refuses fabricated fields, and
-   fails the run on a floor breach (8,500 courses / 280 internships / 5,200 providers) or a drop over
-   1% against the last commit. A failed run commits nothing, so the site keeps the last good data.
+   fails the run on a floor breach or on a drop past the no-regression ratchet. The floors are not
+   written here: each count and its tolerance are recorded in `database/registry/data-floor.json`,
+   and the run reads them from there rather than carrying its own copy. A failed run commits
+   nothing, so the site keeps the last good data.
 
 The connector registry (`backend/seed/connectors.js`, tables `provider_connectors` and
 `provider_connector_runs`) records, for every provider, how its data can be read, or why it cannot: one
