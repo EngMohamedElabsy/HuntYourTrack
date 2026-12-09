@@ -2105,6 +2105,18 @@
         function renderAdminNumbers() {
             const root = document.getElementById('admin-numbers');
             if (!root) return;
+            /* A cold load left this panel a blank white card for about two seconds, which reads
+               as "there is nothing to show". It says it is counting instead. */
+            if (!root.querySelector('.hyt-num-tile:not(.is-loading)')) {
+                root.setAttribute('aria-busy', 'true');
+                root.innerHTML = `<div class="hyt-num-grid">${Array.from({ length: 8 }).map(() => `
+                    <div class="hyt-num-tile is-loading">
+                        <span class="hyt-num-label">Reading the catalogue…</span>
+                        <strong class="hyt-num-value hyt-num-skeleton" aria-hidden="true"></strong>
+                        <em class="hyt-num-skeleton-line" aria-hidden="true"></em>
+                    </div>`).join('')}</div>
+                    <p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Counting the catalogue and the provider registry…</p>`;
+            }
             // the tiles read data/counts.json, the same file the home band reads, so the two
             // pages cannot quote different numbers for the same thing
             const countsP = fetch('../data/counts.json').then(r => r.ok ? r.json() : null).catch(() => null);
@@ -2141,6 +2153,7 @@
                     ${tile('Provider marks on file', (counts ? counts.logos : logos).toLocaleString(), 'distinct provider marks on file', 'marks', 'is-teal')}
                 </div>
                 <p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Figures refresh from the current catalogue.</p>`;
+                root.removeAttribute('aria-busy');
             });
         }
 
