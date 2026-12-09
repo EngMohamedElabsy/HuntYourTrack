@@ -1055,3 +1055,60 @@
 @media (prefers-reduced-motion: reduce) {
   .hyt-num-skeleton { animation: none; }
 }
+
+/* ---------- A wide admin table keeps its bearings ----------
+   Measured at 390 on the lite stack: the catalogue's third table is 1,603px inside a
+   327px wrapper (1,278px of horizontal travel) and its first table is 812px inside the
+   same 327px. Every thead was static and every first column was static, so scrolling the
+   458 rows took the column names away and scrolling right took away the record's own
+   name, and the only affordance was a 2px overlay scrollbar. Three changes, no markup
+   and no script: the head sticks to the top of its own scrolling wrapper, the first
+   column sticks to the left edge, and the wrapper fades its right edge while there is
+   still something to the right of it. */
+/* Scoped to the admin sections rather than to one table class: the catalogue's three
+   tables and the users table are .data-table, the courses table is drawn by a helper and
+   is not, and the fix has to hold for every table a section can show. */
+.hyt-ws-section thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  /* the solid token, not the glass one: --color-card is translucent on this page and the
+     rows showed through the stuck header and through the stuck first column */
+  background: var(--color-card-solid, var(--color-card, #ffffff));
+  box-shadow: inset 0 -1px 0 var(--color-border, rgba(9, 13, 22, 0.08));
+}
+
+/* the row has to keep saying which record it is while the table is scrolled sideways */
+.hyt-ws-section tbody td:first-child,
+.hyt-ws-section thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--color-card-solid, var(--color-card, #ffffff));
+}
+
+.hyt-ws-section thead th:first-child { z-index: 4; }
+
+/* The edge fade follows the wrapper's own scroll position, so it is gone by the time the
+   last column is in view. A browser without scroll-driven animations keeps a plain edge
+   rather than a permanent fade that would be a lie at the end of the table. */
+@supports (animation-timeline: scroll()) {
+  @property --hyt-table-fade {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @keyframes hyt-table-edge {
+    from { --hyt-table-fade: 26px; }
+    to { --hyt-table-fade: 0px; }
+  }
+
+  .table-responsive,
+  .hyt-ws-section div:has(> table) {
+    animation: hyt-table-edge linear both;
+    animation-timeline: scroll(self inline);
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - var(--hyt-table-fade)), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - var(--hyt-table-fade)), transparent 100%);
+  }
+}
