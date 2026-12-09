@@ -4559,9 +4559,7 @@
     "logo_url": "https://www.uoa.gr/typo3conf/ext/uoa_website/Resources/Public/Images/favicon.png",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "national-and-kapodistrian-university-of-athens.png"
+    "site_reachable": true
   },
   {
     "name": "Société Générale",
@@ -4741,9 +4739,7 @@
     "logo_url": "https://www.unizg.hr/fileadmin/cms/templates/favicon.ico",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "university-of-zagreb.png"
+    "site_reachable": true
   },
   {
     "name": "Citigroup",
@@ -5691,9 +5687,7 @@
     "logo_url": "https://uniba.sk/fileadmin/templates/favicon.ico",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "comenius-university.png"
+    "site_reachable": true
   },
   {
     "name": "DuPont",
@@ -13295,9 +13289,7 @@
     "logo_url": "https://hu.edu.jo/images/favicon.ico",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "hashemite-university.png"
+    "site_reachable": true
   },
   {
     "name": "Hunter College",
@@ -14613,9 +14605,7 @@
     "logo_url": "https://www.chesu.ru/templates/chsu/favicon/favicon.ico",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "kadyrov-chechen-state-university.png"
+    "site_reachable": true
   },
   {
     "name": "Kaggle",
@@ -15173,9 +15163,7 @@
     "logo_url": "https://uz.zgora.pl/thumb/NHVEXDQ4XOwMUCBwNHw4LFh9JXhgYBgRGRgMNHw5RXkRVO0sDCj1FBxwZCSwcGQsGDxAVSEhRCgIKFkZcRRIeXgoODQteDQ0FQhsKC0hfQxoWHAYOBQc7DwNFXlFUQ0ZGHwoCFE5RRhwGUU1IFxoWDkRJRgVKEBxCUBlbUlEW/uz-logo-fav.png",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "university-of-zielona-g-ra.png"
+    "site_reachable": true
   },
   {
     "name": "University of Évora",
@@ -17481,9 +17469,7 @@
     "logo_url": "https://www.exploratorium.edu/themes/custom/oppenheimer/favicon.ico",
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "exploratorium.png"
+    "site_reachable": true
   },
   {
     "name": "Free University of Bozen-Bolzano",
@@ -17839,9 +17825,7 @@
     "logo_url": "https://uklo.edu.mk/wp-content/uploads/2020/08/favicon.png",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "st-clement-of-ohrid-university-of-bitola.jpg"
+    "site_reachable": true
   },
   {
     "name": "State University of Haiti",
@@ -18925,9 +18909,7 @@
     "logo_url": "https://www.urv.cat/media/favicons/favicon.ico",
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "rovira-i-virgili-university.png"
+    "site_reachable": true
   },
   {
     "name": "Rzeszów University",
@@ -19245,9 +19227,7 @@
     "logo_url": "https://www.unimc.it/++theme++unimc-theme/images/favicon.ico",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "university-of-macerata.png"
+    "site_reachable": true
   },
   {
     "name": "University of Maryland, Baltimore County",
@@ -19517,9 +19497,7 @@
     "logo_url": "https://static.parastorage.com/client/pfavico.ico",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "american-university-of-afghanistan.png"
+    "site_reachable": true
   },
   {
     "name": "American University of Central Asia",
@@ -19923,9 +19901,7 @@
     "logo_url": "https://www.uni-mate.hu/o/mate-theme/images/favicon.ico",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "hungarian-university-of-agriculture-and-life-sciences.png"
+    "site_reachable": true
   },
   {
     "name": "Incheon National University",
@@ -22313,9 +22289,7 @@
     "logo_url": "https://uni-mate.hu/o/mate-theme/images/favicon.ico",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "university-of-kaposv-r.png"
+    "site_reachable": true
   },
   {
     "name": "University of Medicine, Tirana",
@@ -32627,9 +32601,7 @@
     "logo_url": "https://osaka-kyoiku.ac.jp/Portals/0/favicon.ico",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "osaka-kyoiku-university.png"
+    "site_reachable": true
   },
   {
     "name": "Osaka University of Foreign Studies",
@@ -32681,9 +32653,7 @@
     "logo_url": "https://www.pnu.edu.ph/wp-content/themes/gwt-wordpress/favicon.ico",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "philippine-normal-university.png"
+    "site_reachable": true
   },
   {
     "name": "Playa Ancha University",
@@ -35595,9 +35565,7 @@
     "logo_url": "https://www.magadhuniversity.ac.in/favicon.ico",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "magadh-university.png"
+    "site_reachable": true
   },
   {
     "name": "Mahilyow State A. Kulyashow University",
@@ -35923,9 +35891,7 @@
     "logo_url": "https://www.musashi.ac.jp/common/img/favicon.ico",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "musashi-university.png"
+    "site_reachable": true
   },
   {
     "name": "Museum and Institute of Zoology, Polish Academy of Sciences",
@@ -36303,9 +36269,7 @@
     "logo_url": "https://www.gstu.by/sites/default/files/favicon_0_0.ico",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "paval-sukhi-state-technical-university-of-homiel.png"
+    "site_reachable": true
   },
   {
     "name": "Payap University",
@@ -42645,9 +42609,7 @@
     "logo_url": "https://www.aust.edu.lb/assets/images/favicon.ico",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "american-university-of-science-and-technology.png"
+    "site_reachable": true
   },
   {
     "name": "Amman Arab University",
@@ -43433,7 +43395,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "damnhour logo.webp"
   },
   {
     "name": "Danish Red Cross",
@@ -43591,9 +43554,7 @@
     "logo_url": "https://www.eau.ac.ae/assets/img/favicon.ico",
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "emirates-aviation-university.png"
+    "site_reachable": true
   },
   {
     "name": "Energo University",
@@ -48925,7 +48886,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "google-logo.svg"
   },
   {
     "name": "Gopalganj Science and Technology University",
@@ -58555,7 +58517,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "cisco-logo.svg"
   },
   {
     "name": "CITI University",
@@ -63555,7 +63518,8 @@
     "logo_url": null,
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "google-logo.svg"
   },
   {
     "name": "Hsoub Academy",
