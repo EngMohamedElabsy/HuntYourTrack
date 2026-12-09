@@ -55,9 +55,9 @@ test('the preflight covers every file the seed reads and passes on this checkout
     const out = run(['-e', "process.stdout.write(JSON.stringify(require('./backend/lib/data-inputs').preflight()))"], t.dataDir, t.registryDir);
     assert.equal(out.status, 0, out.stderr);
     const ready = JSON.parse(out.stdout);
-    assert.equal(inputs.DATA_FILES.length, 12, 'the twelve shipped files the seed reads');
+    assert.equal(inputs.DATA_FILES.length, 11, 'the eleven shipped files the seed reads');
     assert.equal(inputs.REGISTRY_FILES.length, 4, 'the four registry documents');
-    assert.equal(ready.files, 16);
+    assert.equal(ready.files, 15);
     assert.equal(ready.dataDir, t.dataDir);
 });
 

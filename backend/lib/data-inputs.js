@@ -35,7 +35,6 @@ const DATA_FILES = [
   'provider-logos.json',
   'provider-coverage.json',
   'courses-catalog.json',
-  'provider-courses.json',
   'opportunities.json',
   'jobs-live.json',
   'courses-arabic.json',
