@@ -18,7 +18,7 @@ test('the shipped jobs meta block is what buildMeta produces for the rows it shi
         // sides here; every count in the block is still held to buildMeta.
         // Facts about the run, not counts over the rows: buildMeta only fills these when a run
         // passes them in, so a recomputation from the file cannot produce them.
-        if (key === 'generated' || key === 'board_allocation' || key === 'stale_check') continue;
+        if (key === 'generated' || key === 'board_allocation' || key === 'stale_check' || key === 'row_budget') continue;
         const stripDates = (value) => (typeof value === 'string'
             ? value.replace(/\b\d{4}-\d{2}-\d{2}\b/g, '<date>')
             : value);
