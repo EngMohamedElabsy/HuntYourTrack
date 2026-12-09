@@ -383,6 +383,16 @@
         { key: 'typeface', label: 'Typeface', caption: 'The pairing used for headings and body text.',
           options: [['sora', 'Sora + Inter'], ['inter', 'Inter + Inter'], ['jakarta', 'Plus Jakarta Sans + Inter']],
           specimen: true },
+        { key: 'palette', label: 'Palette', caption: 'The paper and the cards under everything, independent of light or dark.',
+          options: [['slate', 'Slate'], ['sand', 'Sand'], ['forest', 'Forest']] },
+        { key: 'focusRing', label: 'Focus ring', caption: 'How a keyboard focus looks. Strong is a thicker accent ring.',
+          options: [['default', 'Default'], ['strong', 'Strong']] },
+        { key: 'selection', label: 'Text selection', caption: 'The colour behind text when you drag across it.',
+          options: [['default', 'Default'], ['accent', 'Accent tint']] },
+        { key: 'linkStyle', label: 'Link style', caption: 'Inline links in text: underlined, or bold with no line.',
+          options: [['underline', 'Underlined'], ['plain', 'Plain']] },
+        { key: 'transparency', label: 'Transparency', caption: 'Solid makes every translucent surface opaque.',
+          options: [['on', 'Translucent'], ['solid', 'Solid']] },
         { key: 'typeScale', label: 'Type scale', caption: 'Body text size across the app.',
           options: [['normal', 'Normal'], ['large', 'Large']] },
         { key: 'material', label: 'Background material', caption: 'What sits behind the page.',
@@ -399,7 +409,9 @@
     var APPEARANCE_DEFAULTS = {
         theme: 'light', accentColor: 'blue', typeface: 'sora', typeScale: 'normal',
         material: 'flat', glassTint: 'neutral', motion: 'full', highContrast: 'off', themeTransition: 'sweep',
-        themeCustom: '#f8fafc', accentCustom: '#0284c7'
+        themeCustom: '#f8fafc', accentCustom: '#0284c7',
+        palette: 'slate', focusRing: 'default', selection: 'default', linkStyle: 'underline',
+        transparency: 'on'
     };
     var SPECIMENS = {
         sora: { name: 'Sora', display: "'Sora', 'Inter', 'Cairo', sans-serif", weight: 600, chips: 'Display 600 / Body 400' },
@@ -504,6 +516,11 @@
         else root.style.removeProperty('--color-primary');
         root.setAttribute('data-typeface', prefs.typeface);
         root.setAttribute('data-type-scale', prefs.typeScale);
+        root.setAttribute('data-palette', prefs.palette);
+        root.setAttribute('data-focus-ring', prefs.focusRing);
+        root.setAttribute('data-selection', prefs.selection);
+        root.setAttribute('data-link-style', prefs.linkStyle);
+        root.setAttribute('data-transparency', prefs.transparency);
         root.setAttribute('data-material', prefs.material);
         root.setAttribute('data-glass-tint', prefs.glassTint);
         root.setAttribute('data-contrast', prefs.highContrast === 'on' ? 'high' : 'normal');
