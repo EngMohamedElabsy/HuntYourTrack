@@ -644,7 +644,7 @@
           <div class="hyt-list-row" data-posting-id="${p.id}">
             <div>
               <div style="font-weight:700;font-size:1rem;">${p.title}</div>
-              <div class="text-muted" style="font-size:0.84rem;">${p.faculty} · ${p.location} · Deadline: ${p.deadline}</div>
+              <div class="text-muted" style="font-size:0.84rem;">${[p.faculty, p.location, p.deadline ? 'Deadline: ' + p.deadline : 'No deadline set'].filter(Boolean).join(' · ')}</div>
             </div>
             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
               <span class="hyt-badge ${p.status === 'Active' ? 'hyt-badge-active' : (p.status === 'Pending review' ? 'hyt-badge-pending' : 'hyt-badge-closed')}">${postingStatusLabel(p.status)}</span>
@@ -686,8 +686,8 @@
         tbody.innerHTML = filtered.map((a) => `
           <tr>
             <td><strong>${a.name}</strong></td>
-            <td>${a.track}</td>
-            <td><strong>${a.atsScore}%</strong></td>
+            <td>${a.track || 'Track not set'}</td>
+            <td><strong>${a.atsScore == null ? 'Not scored' : a.atsScore + '%'}</strong></td>
             <td>${a.status}</td>
             <td>
               <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
