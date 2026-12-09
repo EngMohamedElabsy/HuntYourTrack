@@ -1013,7 +1013,9 @@ body.hyt-dock-labels-off .hyt-dock-btn .hyt-dock-tooltip { display: none !import
 .hyt-ws-section[data-ws-section="settings"] .panel-card { width: 100%; margin-top: 0 !important; }
 .hyt-ws-section[data-ws-section="settings"] .form-control { width: 100%; }
 @media (max-width: 1000px) {
-  .hyt-ws-section[data-ws-section="settings"] { grid-template-columns: minmax(0, 1fr); }
+  /* the base rule above carries .active, so this override has to carry it too or it loses
+     on specificity and the section stays two columns at every width */
+  .hyt-ws-section[data-ws-section="settings"].active { grid-template-columns: minmax(0, 1fr); }
 }
 .hyt-ws-section[data-ws-section="settings"] .panel-card { width: 100%; }
 
