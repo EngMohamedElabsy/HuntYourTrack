@@ -185,7 +185,7 @@ HuntYourTrack/
 │   ├── ingestion/             the two collectors and their README
 │   ├── ci/                    verify-data-counts.js, the gate before every deploy
 │   ├── dev-up.sh, self-test.js, wait-for.js, needs-seed.js, docker-entrypoint.sh
-│   └── sync-registry-data.js, build-master-registry.js, serve-frontend.js, generate-team-metrics.js
+│   └── build-master-registry.js, serve-frontend.js, generate-team-metrics.js
 ├── tests/                     27 Node and Playwright suites
 ├── docs/                      architecture, designs, requirements, UI/UX, deployment, project history
 ├── k8s/                       manifests (not applied) + README
@@ -208,7 +208,6 @@ filled the catalogue can only ever agree with it.
 | `frontend/tools/build-logo-order.js` | `frontend/data/provider-logo-order.json`, the ordered list the home provider strip reads | after a catalogue harvest, when logos are added or reordered |
 | `frontend/tools/build-skill-courses.js` | `frontend/data/skill-courses.json`, the best course per skill, read by the CV page | when the skill vocabulary or the catalogue changes |
 | `scripts/build-master-registry.js` | `database/registry/` (providers, tracks, courses, internships) from `providers_1000.txt` and `tracks_master.txt` | when either source list changes. It is the only record of where that registry came from, so it stays even though nothing wires it up. |
-| `scripts/sync-registry-data.js` (`npm run data:sync`) | the registry copy of the catalogue | when the registry copy has to be rebuilt from the dataset |
 | `scripts/ci/verify-data-counts.js` | nothing; it fails the build | before every deploy, and the nightly sync runs it before it commits |
 
 ## Documentation
