@@ -121,9 +121,8 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
   /* centred because the user chose symmetry over a still thumb target: the first tile
      travels 34.5px between a four-tile and a three-tile page as a result. Do not "fix" this
      back to a left anchor, that choice is his. */
-  /* All is pinned to the left end, so the pill's left edge is the fixed anchor and only the
-     right edge travels with the number of tiles in the scrolling region */
-  left: 12px; transform: none;
+  /* the dock sits centred in the viewport, and All is pinned to the right end inside it */
+  left: 50%; transform: translateX(-50%);
   width: auto; max-width: calc(100vw - 24px);
   bottom: calc(12px + var(--mnav-safe));
   height: var(--mnav-h);
@@ -170,7 +169,7 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
   flex: 0 0 1px; width: 1px; height: 20px; align-self: center;
   background: var(--color-border); margin: 0 2px; pointer-events: none;
 }
-/* All is the fixed tail of the dock, pinned at the left end and never paged */
+/* All is the fixed tail of the dock, pinned at the right end and never paged */
 #hyt-mnav-bar > .mnav-all {
   flex: 0 0 65px; width: 65px; height: 100%;
 }
