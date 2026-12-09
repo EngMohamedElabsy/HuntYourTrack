@@ -120,10 +120,11 @@ test('no typed count sits in text a reader sees', () => {
 
 /* The map's summary strip, and the field each label may be read from. */
 const STRIP = {
-  'disciplines': 'fields',      // tracks-hierarchy.json: the 16 disciplines
-  'courses': 'courses',         // the catalogue's own row count, held equal to counts.json by scripts/ci/verify-data-counts.js
-  'providers': 'providers',     // frontend/data/providers.json, likewise
-  'internships': 'opps',        // frontend/data/opportunities.json, likewise
+  // label: the expression the count is read from
+  'disciplines': 'c.fields',                 // tracks-hierarchy.json: the 16 disciplines
+  'courses': 'c.courses - c.guidedProjects', // the catalogue's rows minus its guided projects, the split counts.json makes
+  'providers': 'c.providers',                // frontend/data/providers.json, held equal to counts.json by scripts/ci/verify-data-counts.js
+  'internships': 'c.opps',                   // frontend/data/opportunities.json, likewise
 };
 
 test('the discipline map prints only counts read from counts.json or tracks-hierarchy.json', () => {
@@ -131,7 +132,10 @@ test('the discipline map prints only counts read from counts.json or tracks-hier
   const start = src.indexOf('stats.innerHTML');
   assert.notStrictEqual(start, -1, 'the summary strip is gone; delete this test with it');
   const block = src.slice(start, src.indexOf(';', start));
-  const pairs = [...block.matchAll(/num\(\w+\.(\w+)\)\s*\+\s*'([^']*)'/g)].map((m) => ({ field: m[1], label: m[2].replace(/<[^>]*>/g, '').trim() }));
+  const pairs = [...block.matchAll(/num\(([^)]*)\)\s*\+\s*'([^']*)'/g)].map((m) => ({
+    field: m[1].replace(/\s+/g, ' ').trim(),
+    label: m[2].replace(/<[^>]*>/g, '').trim(),
+  }));
   assert.ok(pairs.length >= 3, 'the strip should print the site\'s main counts');
   for (const { field, label } of pairs) {
     assert.strictEqual(STRIP[label], field,
