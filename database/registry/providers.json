@@ -212,12 +212,10 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://boardinfinity.com/",
-    "logo_url": "../assets/logos/board-infinity-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 33,
-    "site_reachable": true,
-    "logo_kind": "ambiguous",
-    "logo_file": "board-infinity-official.png"
+    "site_reachable": true
   },
   {
     "name": "Whizlabs",
@@ -2484,12 +2482,10 @@
     "country": "Canada",
     "region": "North America",
     "website": "https://www.amii.ca/",
-    "logo_url": "../assets/logos/alberta-machine-intelligence-institute-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "ambiguous",
-    "logo_file": "alberta-machine-intelligence-institute-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "American Council on Exercise",
@@ -25994,12 +25990,10 @@
     "country": "Russia",
     "region": "Europe",
     "website": "https://asu-edu.ru/",
-    "logo_url": "https://asu-edu.ru/favicon.svg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "astrakhan-state-university.png"
+    "site_reachable": true
   },
   {
     "name": "Baltic International Academy",
@@ -31072,12 +31066,10 @@
     "country": "Germany",
     "region": "Europe",
     "website": "https://www.hwr-berlin.de/",
-    "logo_url": "../assets/logos/berlin-school-of-economics-and-law-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "berlin-school-of-economics-and-law-official.png"
+    "site_reachable": true
   },
   {
     "name": "BMJ",
@@ -38120,12 +38112,10 @@
     "country": "Saudi Arabia",
     "region": "Middle East & North Africa",
     "website": "http://www.yu.edu.sa",
-    "logo_url": "https://yu.edu.sa/wp-content/uploads/2020/07/cropped-favicon-yu-32x32.png",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "al-yamamah-private-university.png"
+    "site_reachable": true
   },
   {
     "name": "Al-Zaytoonah University of Jordan",
@@ -43022,12 +43012,10 @@
     "country": "Austria",
     "region": "Europe",
     "website": "http://www.ku-linz.at",
-    "logo_url": "../assets/logos/catholic-private-university-linz-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "catholic-private-university-linz-official.png"
+    "site_reachable": true
   },
   {
     "name": "Catholic University of Central Africa",
@@ -58246,12 +58234,10 @@
     "country": "Croatia",
     "region": "Europe",
     "website": "http://www.par.hr",
-    "logo_url": "../assets/logos/business-school-par-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "business-school-par-official.png"
+    "site_reachable": true
   },
   {
     "name": "Cambodian Mekong University",
@@ -66372,12 +66358,10 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://advancingwomenintech.org",
-    "logo_url": "../assets/logos/advancing-women-in-tech-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "advancing-women-in-tech-official.png"
+    "site_reachable": true
   },
   {
     "name": "AAPACE",
