@@ -8,7 +8,8 @@ import { test, expect } from '@playwright/test';
 
 const DOC = 'docs/run-locally.md';
 const COMMAND = 'PORT=3000 npm start';
-const HOW = 'and open the site from it at http://localhost:3000.';
+const HOW = 'and open the site from it at http://localhost:3000,'
+  + ' or point this preview at a local API with ?api=http://localhost:3000.';
 
 function message(what: string): string {
   return `${what} needs the API: this is the static preview, with no server behind it,`
