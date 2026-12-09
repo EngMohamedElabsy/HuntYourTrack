@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>HuntYourTrack · Set a new password</title>
+ <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+ <link rel="stylesheet" href="../css/style.css">
+ <link rel="stylesheet" href="../css/auth.css">
+ <script src="../js/api-config.js"></script>
+ <style>
+  .reset-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
+  .reset-card { width: 100%; max-width: 460px; padding: 2rem; border: 1px solid var(--color-border, #E5E7EB); border-radius: 16px; background: var(--color-surface, #FFFFFF); box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); }
+  .reset-card h1 { margin: 0 0 0.5rem; font-size: 1.45rem; }
+  .reset-lede { margin: 0 0 1.25rem; font-size: 0.92rem; color: var(--color-text-muted, #6B7280); }
+  .reset-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.25rem; }
+  .reset-foot { margin: 1.25rem 0 0; font-size: 0.88rem; }
+  .reset-foot a { color: var(--color-primary, #2563EB); font-weight: 600; text-decoration: none; }
+  .reset-foot a:hover { text-decoration: underline; }
+ </style>
+</head>
+<body class="auth-page">
+ <main class="reset-wrap">
+  <div class="reset-card">
+   <h1 id="reset-heading">Set a new password</h1>
+   <p class="reset-lede" id="reset-lede">Choose the password you want to sign in with. Setting it signs you out on every device.</p>
+
+   <!-- Set a new password: only reachable with a token in the link -->
+   <form id="reset-form" onsubmit="handleResetSubmit(event)" novalidate>
+    <div class="form-group">
+     <label for="reset-password">New password</label>
+     <input id="reset-password" name="new-password" type="password" class="form-control" placeholder="At least 8 characters" autocomplete="new-password">
+    </div>
+    <div class="form-group">
+     <label for="reset-confirm">Type it again</label>
+     <input id="reset-confirm" name="confirm-password" type="password" class="form-control" placeholder="Same password" autocomplete="new-password">
+    </div>
+    <div class="reset-actions">
+     <button type="submit" class="btn btn-primary" id="reset-submit-btn">Set the new password</button>
+    </div>
+   </form>
+
+   <!-- No token, or the token was refused: ask for a link -->
+   <form id="ask-form" onsubmit="handleAskSubmit(event)" novalidate hidden>
+    <div class="form-group">
+     <label for="ask-email">Email</label>
+     <input id="ask-email" name="email" type="email" class="form-control" placeholder="you@example.com" autocomplete="email">
+    </div>
+    <div class="reset-actions">
+     <button type="submit" class="btn btn-primary" id="ask-submit-btn">Send the link</button>
+    </div>
+   </form>
+
+   <div class="auth-status-line" id="reset-status" role="status" aria-live="polite"></div>
+   <p class="reset-foot"><a href="auth.html" id="reset-signin-link">Back to sign in</a></p>
+  </div>
+ </main>
+
+ <script src="../js/api-required.js"></script>
+ <script src="../js/api.js"></script>
+ <script>
+  (function () {
+   'use strict';
+   /* A reset link exists because a server minted it, and a link that arrives by email has no
+    * ?api= on it. So this page talks to the server that served it even when the rest of the
+    * site is in its offline demo mode, where useServer is off unless a page was opened with
+    * an override. The base stays same-origin /api/v1 unless an override set it. */
+   (function useServerForReset() {
+    var cfg = window.HYT_API_CONFIG;
+    if (cfg && cfg.useServer === false) {
+     cfg.useServer = true;
+     if (!window.HYT_API_BASE) window.HYT_API_BASE = cfg.baseUrl || '/api/v1';
+    }
+   })();
+
+   var params = new URLSearchParams(window.location.search);
+   var token = params.get('token') || '';
+
+   var resetForm = document.getElementById('reset-form');
+   var askForm = document.getElementById('ask-form');
+   var status = document.getElementById('reset-status');
+   var heading = document.getElementById('reset-heading');
+   var lede = document.getElementById('reset-lede');
+
+   function say(message, state) {
+    status.textContent = message || '';
+    status.className = 'auth-status-line' + (state ? ' ' + state : '');
+   }
+
+   function showAsk(message) {
+    if (resetForm) resetForm.hidden = true;
+    if (askForm) askForm.hidden = false;
+    if (heading) heading.textContent = 'Ask for a new link';
+    if (lede) lede.textContent = 'Enter the address you signed up with and we will send a link that sets a new password.';
+    say(message || '', message ? 'error' : '');
+    var email = document.getElementById('ask-email');
+    if (email) { try { email.focus(); } catch (e) {} }
+   }
+
+   if (!token) {
+    /* Opened without a link: the ask side, not a form that cannot work. */
+    showAsk('');
+   } else {
+    var emailField = document.getElementById('ask-email');
+    if (emailField) emailField.value = params.get('email') || '';
+   }
+
+   function serverOff() {
+    return !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer === false);
+   }
+
+   window.handleResetSubmit = async function (event) {
+    event.preventDefault();
+    var pw = document.getElementById('reset-password');
+    var confirm = document.getElementById('reset-confirm');
+    var button = document.getElementById('reset-submit-btn');
+    var next = pw ? pw.value : '';
+    if (!next || next.length < 8) { say('The new password must be at least 8 characters.', 'error'); return; }
+    if (confirm && confirm.value !== next) { say('The two passwords do not match.', 'error'); return; }
+    if (serverOff()) { say('Setting a password needs the server. It is not running right now.', 'error'); return; }
+    var api = window.HYT_API;
+    if (!api || typeof api.resetPassword !== 'function') { say('The page did not finish loading. Reload it and try again.', 'error'); return; }
+
+    button.disabled = true;
+    say('Setting the password...', '');
+    try {
+     await api.resetPassword({ token: token, newPassword: next });
+     if (resetForm) resetForm.hidden = true;
+     if (heading) heading.textContent = 'Your password is set';
+     if (lede) lede.textContent = 'You are signed out on every device. Sign in with the new password.';
+     say('The password was changed. This link will not work again.', 'success');
+    } catch (error) {
+     var message = error && error.message ? error.message : 'The password could not be set.';
+     if (/expired|already been used/i.test(message)) {
+      showAsk(message);
+     } else {
+      say(message, 'error');
+     }
+    } finally {
+     button.disabled = false;
+    }
+   };
+
+   window.handleAskSubmit = async function (event) {
+    event.preventDefault();
+    var emailField = document.getElementById('ask-email');
+    var button = document.getElementById('ask-submit-btn');
+    var email = (emailField ? emailField.value : '').trim().toLowerCase();
+    if (!email || email.indexOf('@') < 1) { say('Enter the email address for the account.', 'error'); return; }
+    if (serverOff()) { say('Sending the link needs the server. It is not running right now.', 'error'); return; }
+    var api = window.HYT_API;
+    if (!api || typeof api.requestPasswordReset !== 'function') { say('The page did not finish loading. Reload it and try again.', 'error'); return; }
+    button.disabled = true;
+    say('Sending...', '');
+    try {
+     await api.requestPasswordReset(email);
+     say('If that address has an account, a reset link is on its way. The link works once and expires in 30 minutes.', 'success');
+    } catch (error) {
+     say(error && error.message ? error.message : 'The link could not be sent.', 'error');
+    } finally {
+     button.disabled = false;
+    }
+   };
+  })();
+ </script>
+</body>
+</html>

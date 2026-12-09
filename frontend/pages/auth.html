@@ -109,6 +109,25 @@
  </div>
 
  <button type="submit" class="btn btn-primary auth-submit-btn" id="login-submit-btn" data-i18n="navSignIn">Sign In</button>
+
+ <div class="auth-forgot-row">
+ <button type="button" class="auth-link-btn" id="forgot-open-btn" onclick="showForgotPanel()">Forgot password?</button>
+ </div>
+
+ <!-- Asked for inside the card, so it works the same in the overlay and on the page.
+      The link that arrives by email opens pages/reset.html, which never assumes a card. -->
+ <div class="auth-forgot-panel" id="forgot-panel" hidden>
+ <p class="auth-forgot-lede">Enter the address you signed up with. We will send a link that lets you set a new password.</p>
+ <div class="form-group">
+ <label for="forgot-email">Email</label>
+ <input id="forgot-email" name="forgot-email" type="email" class="form-control" placeholder="you@example.com" autocomplete="email">
+ </div>
+ <div class="auth-forgot-actions">
+ <button type="button" class="btn btn-primary" id="forgot-send-btn" onclick="handleForgotSubmit()">Send the link</button>
+ <button type="button" class="btn btn-secondary" onclick="hideForgotPanel()">Cancel</button>
+ </div>
+ <div class="auth-status-line" id="forgot-status" role="status" aria-live="polite"></div>
+ </div>
  </form>
 
  <!-- Signup Form -->

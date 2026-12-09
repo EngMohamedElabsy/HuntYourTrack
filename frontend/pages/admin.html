@@ -350,6 +350,7 @@
                 <p class="text-muted" style="margin:0 0 .75rem;font-size:.86rem;">How each provider's data can be read, and whether the last check worked, read live from the <code>provider_connectors</code> table rather than from the shipped file above. One row per provider, with the ATS board it also runs on that row. A connector holds the <em>name</em> of a secret, never the key: no credential is stored in the database.</p>
                 <div id="admin-connector-summary" class="text-muted" style="font-size:.86rem;margin-bottom:.6rem;">Loading…</div>
                 <div id="admin-source-licences" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:12px;background:var(--color-background);"></div>
+                <div id="admin-dev-mailbox" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:12px;background:var(--color-background);"></div>
                 <div id="admin-verification-block" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:12px;background:var(--color-background);">
                     <p class="text-muted" style="margin:0;font-size:.86rem;">Reading the last check…</p>
                 </div>
@@ -1579,12 +1580,57 @@
                 });
         }
 
+        // What the mail transport did. With no mail server configured the transport is the
+        // development one: it keeps the messages in memory and shows them here, so a reset can
+        // be demonstrated end to end on a laptop without an inbox. It says which mode it is in
+        // rather than letting a quiet list read as "sent".
+        function renderAdminMailbox() {
+            const el = document.getElementById('admin-dev-mailbox');
+            if (!el) return;
+            const esc = (v) => String(v === null || v === undefined ? '' : v)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
+            const token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+            const headers = token ? { Authorization: 'Bearer ' + token } : {};
+            el.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">Reading the mail transport…</p>';
+            fetch(base + '/auth/dev-mailbox', { headers })
+                .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+                .then((data) => {
+                    const transport = data.transport || {};
+                    const messages = data.messages || [];
+                    const mode = transport.mode === 'http'
+                        ? 'Sending through the configured mail service (' + esc(transport.endpoint || 'HTTP endpoint') + '). The list below is a copy of the last messages.'
+                        : 'Development transport: no mail server is configured, so nothing leaves this machine. Reset links are kept here and in the server log so the flow can be tested.';
+                    const rows = messages.map((m) => {
+                        const linkMatch = String(m.text || '').match(/https?:\/\/[^\s]+/);
+                        return '<tr>' +
+                            '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);white-space:nowrap;font-size:.82rem;">' + esc(m.at || '') + '</td>' +
+                            '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);font-size:.82rem;">' + esc(m.to || '') + '</td>' +
+                            '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);font-size:.82rem;">' + esc(m.subject || '') + '</td>' +
+                            '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);font-size:.82rem;word-break:break-all;">' +
+                            (linkMatch ? '<a href="' + esc(linkMatch[0]) + '">' + esc(linkMatch[0]) + '</a>' : '') + '</td>' +
+                            '</tr>';
+                    }).join('');
+                    el.innerHTML = '<p style="margin:0 0 .5rem;font-size:.9rem;font-weight:600;">Mail transport</p>' +
+                        '<p class="text-muted" style="margin:0 0 .5rem;font-size:.86rem;">' + mode + ' From: ' + esc(transport.from || '') + '.</p>' +
+                        (messages.length
+                            ? '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.86rem;"><thead><tr>' +
+                              ['Sent', 'To', 'Subject', 'Link in the message'].map((h) => '<th style="text-align:left;padding:.35rem .6rem;border-bottom:1px solid var(--color-border);white-space:nowrap;">' + h + '</th>').join('') +
+                              '</tr></thead><tbody>' + rows + '</tbody></table></div>'
+                            : '<p class="text-muted" style="margin:0;font-size:.86rem;">No messages yet. Ask for a password reset and the link will appear here.</p>');
+                })
+                .catch((err) => {
+                    el.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">The mail transport could not be read: ' + esc(err.message) + '</p>';
+                });
+        }
+
         function renderAdminConnectors() {
             const summaryEl = document.getElementById('admin-connector-summary');
             const rowsEl = document.getElementById('admin-connector-rows');
             const pagerEl = document.getElementById('admin-connector-pagination');
             if (!summaryEl || !rowsEl) return;
             renderAdminSources();
+            renderAdminMailbox();
             renderAdminVerifications();
             const esc = (v) => String(v === null || v === undefined ? '' : v)
                 .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
