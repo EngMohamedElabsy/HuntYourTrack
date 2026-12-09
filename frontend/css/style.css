@@ -2661,6 +2661,11 @@ html[data-shimmer="off"] .skeleton-line {
     animation: none !important;
 }
 
+/* Content width. The workspace column is capped at 1440px; Contained takes 80px off that cap,
+   which is the widest the column can go before the admin role cards' captions reflow from two
+   lines to three. Measured at 1440 and 390: below 1360 the captions wrap, at 390 nothing moves. */
+html[data-width="contained"] .hyt-workspace-main { max-width: 1360px; }
+
 /* The toasts are bottom-right today, so Top right is the change. */
 html[data-toast="top"] .toast-container {
     top: 1.5rem;
