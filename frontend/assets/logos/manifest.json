@@ -2325,9 +2325,11 @@
   },
   "digital-egypt-pioneers-initiative-depi": {
    "file": "digital-egypt-pioneers-initiative-depi.png",
-   "source": "repo:pre-existing",
+   "source": "content verified: the DEPI emblem (graduation cap, globe and the Arabic \"رواد مصر الرقمية\"), checked against the Digital Egypt Pioneers Initiative; the folder held this file with no source recorded",
    "width": 161,
-   "height": 148
+   "height": 148,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "digital-marketing-institute": {
    "file": "digital-marketing-institute-official.png",
@@ -2760,9 +2762,11 @@
   },
   "fawry": {
    "file": "fawry.webp",
-   "source": "repo:pre-existing",
+   "source": "content verified: the Fawry wordmark on its yellow field, checked against Fawry; the folder held this file with no source recorded",
    "width": 158,
-   "height": 51
+   "height": 51,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "fawry-logo": {
    "file": "fawry-logo.webp",
@@ -6725,9 +6729,11 @@
   },
   "orange-egypt": {
    "file": "orange-egypt.png",
-   "source": "repo:pre-existing",
+   "source": "content verified: the Orange brand mark, checked against Orange; the folder held this file with no source recorded",
    "width": 3000,
-   "height": 2000
+   "height": 2000,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "ordu-university": {
    "file": "ordu-university.png",
@@ -7264,9 +7270,11 @@
   },
   "pwc": {
    "file": "pwc.svg",
-   "source": "repo:pre-existing",
+   "source": "content verified: the pwc wordmark with its orange arrows, checked against PwC; the folder held this file with no source recorded",
    "width": 0,
-   "height": 0
+   "height": 0,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "pwc-logo": {
    "file": "pwc-logo.svg",
@@ -12129,9 +12137,11 @@
   },
   "valeo": {
    "file": "valeo.png",
-   "source": "repo:pre-existing",
+   "source": "content verified: the Valeo wordmark, checked against Valeo; the row s address names the Wikimedia Commons Valeo logo, the same mark",
    "width": 160,
-   "height": 72
+   "height": 72,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "valeo-logo": {
    "file": "valeo-logo.png",
@@ -12275,9 +12285,11 @@
   },
   "vodafone-egypt": {
    "file": "vodafone-egypt.svg",
-   "source": "repo:pre-existing",
+   "source": "content verified: the Vodafone speechmark, checked against Vodafone; the folder held this file with no source recorded",
    "width": 0,
-   "height": 0
+   "height": 0,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
   },
   "vodafone-icon": {
    "file": "vodafone-icon.svg",

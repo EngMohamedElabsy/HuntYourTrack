@@ -1916,7 +1916,13 @@
   "Google AR & VR": "google-logo.svg",
   "Cisco DevNet": "cisco-logo.svg",
   "Damanhour University": "damnhour logo.webp",
-  "national telecommunication institute": "national-telecommunication-institute.jpg"
+  "national telecommunication institute": "national-telecommunication-institute.jpg",
+  "digital egypt pioneers initiative (depi)": "digital-egypt-pioneers-initiative-depi.png",
+  "fawry": "fawry.webp",
+  "orange egypt": "orange-egypt.png",
+  "pwc": "pwc.svg",
+  "valeo": "valeo.png",
+  "vodafone egypt": "vodafone-egypt.svg"
  },
  "bySlug": {
   "coursera": "coursera.png",
@@ -3835,7 +3841,13 @@
   "google-ar-and-vr": "google-logo.svg",
   "cisco-devnet": "cisco-logo.svg",
   "damanhour-university": "damnhour logo.webp",
-  "national-telecommunication-institute": "national-telecommunication-institute.jpg"
+  "national-telecommunication-institute": "national-telecommunication-institute.jpg",
+  "digital-egypt-pioneers-initiative-depi": "digital-egypt-pioneers-initiative-depi.png",
+  "fawry": "fawry.webp",
+  "orange-egypt": "orange-egypt.png",
+  "pwc": "pwc.svg",
+  "valeo": "valeo.png",
+  "vodafone-egypt": "vodafone-egypt.svg"
  },
  "kindByFile": {
   "360learning.png": "wordmark",
