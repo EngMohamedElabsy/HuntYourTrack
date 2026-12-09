@@ -1694,120 +1694,11 @@
             refreshAdminKpis();
             renderAdminUsersTable();
             renderAdminCatalogTable();
-            renderAdminProvidersTable();
             renderAdminReports();
             renderAdminSupportChats();
         });
 
-        let _adminProviders = [];
-        const PROV_OVR_KEY = 'hyt_providers_override_v1';
         const REMOVED_COURSES_KEY = 'hyt_removed_courses_v1';
-
-        async function loadAdminProvidersRegistry() {
-            try {
-                const res = await fetch('../data/providers-registry.json');
-                if (res.ok) {
-                    const data = await res.json();
-                    _adminProviders = Array.isArray(data.providers) ? data.providers : [];
-                }
-            } catch {}
-            const ovr = JSON.parse(localStorage.getItem(PROV_OVR_KEY) || '{}');
-            _adminProviders = _adminProviders
-                .filter(p => ovr[p.id] !== 'removed')
-                .map(p => ({ ...p, status: ovr[p.id] || p.status || 'active' }));
-        }
-
-        function renderAdminProvidersTable() {
-            const tbody = document.getElementById('admin-providers-tbody');
-            if (!tbody) return;
-            const q = (document.getElementById('admin-provider-search')?.value || '').trim().toLowerCase();
-            const st = document.getElementById('admin-provider-status')?.value || 'all';
-            const sortF = document.getElementById('admin-provider-sort')?.value || 'courses';
-            const list = _adminProviders.filter(p => {
-                if (st !== 'all' && p.status !== st) return false;
-                if (q && !(p.name || '').toLowerCase().includes(q)) return false;
-                return true;
-            });
-            if (sortF === 'az') list.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
-            else list.sort((a, b) => (b.courseCount || 0) - (a.courseCount || 0));
-
-            const pageSize = 25;
-            const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
-            if (_providersPage > totalPages) _providersPage = totalPages;
-            const paged = list.slice((_providersPage - 1) * pageSize, _providersPage * pageSize);
-
-            tbody.innerHTML = paged.map(p => `
-                <tr>
-                    <td><button type="button" style="background:none;border:none;color:var(--color-primary);font-weight:700;cursor:pointer;padding:0;text-align:left;" onclick="openAdminProviderDetail('${p.id}')">${p.name}</button></td>
-                    <td>${p.courseCount || 0}</td>
-                    <td><span class="tag-pill" style="background:${p.status === 'paused' ? 'rgba(245,158,11,0.16)' : 'rgba(16,185,129,0.16)'};color:${p.status === 'paused' ? '#475569' : '#10b981'};font-weight:700;">${p.status === 'paused' ? 'Paused' : 'Active'}</span></td>
-                    <td style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAdminProviderStatus('${p.id}')">${p.status === 'paused' ? 'Resume' : 'Pause'}</button>
-                        <button type="button" class="btn btn-danger btn-sm" onclick="removeAdminProvider('${p.id}')">Remove</button>
-                    </td>
-                </tr>
-            `).join('') || '<tr><td colspan="4" class="text-muted">No matching providers.</td></tr>';
-            renderPaginationBar('admin-providers-pagination', list.length, _providersPage, pageSize, 'setProvidersPage');
-        }
-
-        function openAdminProviderDetail(provId) {
-            const box = document.getElementById('admin-provider-detail');
-            const p = _adminProviders.find(x => x.id === provId);
-            if (!box || !p) return;
-            const removed = new Set(JSON.parse(localStorage.getItem(REMOVED_COURSES_KEY) || '[]'));
-            const courses = (window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses() : [])
-                .filter(c => !removed.has(c.id))
-                .filter(c => (c.provider || '').toLowerCase().includes(p.name.toLowerCase().split(' ')[0]))
-                .slice(0, 12);
-            box.style.display = 'block';
-            box.innerHTML = `
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;flex-wrap:wrap;gap:0.5rem;">
-                    <strong>${p.name} — Courses (${courses.length})</strong>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('admin-provider-detail').style.display='none'">Close</button>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:0.45rem;">
-                    ${courses.map(c => `
-                        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;padding:0.45rem 0.65rem;border:1px solid var(--color-border);border-radius:8px;">
-                            <span style="font-size:0.86rem;font-weight:600;">${c.title}</span>
-                            <button type="button" class="btn btn-danger btn-sm" onclick="deleteProviderCourse('${c.id}', '${p.id}')">Delete Course</button>
-                        </div>
-                    `).join('') || '<span class="text-muted" style="font-size:0.85rem;">No local courses matched this provider yet.</span>'}
-                </div>
-            `;
-        }
-
-        function toggleAdminProviderStatus(provId) {
-            const p = _adminProviders.find(x => x.id === provId);
-            if (!p) return;
-            p.status = p.status === 'paused' ? 'active' : 'paused';
-            const ovr = JSON.parse(localStorage.getItem(PROV_OVR_KEY) || '{}');
-            ovr[provId] = p.status;
-            localStorage.setItem(PROV_OVR_KEY, JSON.stringify(ovr));
-            if (window.HYT_SERVER && window.HYT_SERVER.on()) {
-                window.HYT_SERVER.request('PATCH', '/providers/' + encodeURIComponent(provId) + '/status', { status: p.status })
-                    .catch(() => { if (window.HYT_API_REQUIRED) window.HYT_API_REQUIRED.say('Saving the provider status'); });
-            }
-            renderAdminProvidersTable();
-        }
-
-        function removeAdminProvider(provId) {
-            const ovr = JSON.parse(localStorage.getItem(PROV_OVR_KEY) || '{}');
-            ovr[provId] = 'removed';
-            localStorage.setItem(PROV_OVR_KEY, JSON.stringify(ovr));
-            _adminProviders = _adminProviders.filter(x => x.id !== provId);
-            if (window.HYT_SERVER && window.HYT_SERVER.on()) {
-                window.HYT_SERVER.request('DELETE', '/providers/' + encodeURIComponent(provId))
-                    .catch(() => { if (window.HYT_API_REQUIRED) window.HYT_API_REQUIRED.say('Removing the provider'); });
-            }
-            renderAdminProvidersTable();
-        }
-
-        function deleteProviderCourse(courseId, provId) {
-            const removed = JSON.parse(localStorage.getItem(REMOVED_COURSES_KEY) || '[]');
-            if (!removed.includes(courseId)) removed.push(courseId);
-            localStorage.setItem(REMOVED_COURSES_KEY, JSON.stringify(removed));
-            openAdminProviderDetail(provId);
-        }
 
         const ADMIN_DATA = { cache: null };
         function loadAdminData() {
@@ -1874,25 +1765,71 @@
                 </tr>`).join('')}</tbody></table></div>`;
         }
 
+        /* A provider's status and its flag are the server's decisions. This reads them once (the
+           non-active statuses, and the open reports) so the table shows what is stored instead of
+           a badge this browser painted. */
+        let _providerServerState = { status: {}, flagged: [] };
+        let _providerStateLoaded = false;
+        async function loadProviderServerState() {
+            if (!adminServerOn()) return _providerServerState;
+            const status = {};
+            for (const wanted of ['paused', 'blocked']) {
+                try {
+                    const data = await window.HYT_SERVER.request('GET', '/providers?status=' + wanted + '&limit=200');
+                    ((data && data.providers) || []).forEach((p) => { status[p.slug] = wanted; });
+                } catch (err) { /* then the shipped file is what the table can show */ }
+            }
+            const flagged = [];
+            try {
+                const data = await window.HYT_SERVER.request('GET', '/admin/reports?status=open');
+                ((data && data.reports) || []).forEach((r) => {
+                    if (String(r.targetType) === 'provider') flagged.push(String(r.targetId));
+                });
+            } catch (err) { /* no open-report list, so no flag badge */ }
+            _providerServerState = { status, flagged };
+            return _providerServerState;
+        }
+
+        /* What this build can actually do with a provider row, said once under the table. */
+        function providerServerNote() {
+            if (!adminServerOn()) {
+                return 'Pause, Resume and Flag need the API: with none running this table is the shipped registry and cannot be changed.';
+            }
+            if (window.HYT_ADMIN_SERVER_MODE === 'lite') {
+                return 'Pause, Resume and Flag are stored on this server. Removing a provider needs the full stack (MySQL), so no Remove button is offered here.';
+            }
+            return 'Pause, Resume, Flag and Remove all change the server.';
+        }
+
         function renderAdminProviderDirectory() {
             const root = document.getElementById('admin-providers-table');
             if (!root) return;
-            adminLocalOnlyNote('admin-providers-table', 'Flag, Remove and Restore on this table are kept in this browser only: the API has no endpoint for those decisions, so the server is not changed.');
+            if (!_providerStateLoaded) {
+                _providerStateLoaded = true;
+                loadProviderServerState().then(() => renderAdminProviderDirectory()).catch(() => {});
+            }
+            adminLocalOnlyNote('admin-providers-table', providerServerNote());
             const q = (document.getElementById('admin-provider-search') || document.getElementById('admin-provider-q') || {}).value || '';
             const type = (document.getElementById('admin-provider-type') || {}).value || 'all';
+            const serverOn = !!adminServerOn();
+            const canRemove = serverOn && window.HYT_ADMIN_SERVER_MODE !== 'lite';
             loadAdminData().then((d) => {
                 const term = q.trim().toLowerCase();
-                const modAll = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
-                const hidAll = JSON.parse(localStorage.getItem('hyt_admin_hidden_providers_v1') || '[]');
-                const stateOf = (p) => hidAll.indexOf(p.slug) >= 0 ? 'removed' : (modAll['provider:' + p.slug] === 'flagged' ? 'flagged' : 'approved');
+                const state = _providerServerState;
+                const statusOf = (p) => state.status[p.slug] || 'active';
+                const isFlagged = (p) => state.flagged.indexOf(String(p.slug)) >= 0;
                 const statusF = (document.getElementById('admin-provider-status') || {}).value || 'all';
                 const rows = d.providers.filter((p) => {
                     const matchesType = type === 'all' || p.type === type;
                     const hay = [p.name, p.country, p.region].join(' ').toLowerCase();
-                    return matchesType && (statusF === 'all' || stateOf(p) === statusF) && (!term || hay.indexOf(term) >= 0);
+                    const stateOfRow = isFlagged(p) ? 'flagged' : statusOf(p);
+                    return matchesType && (statusF === 'all' || stateOfRow === statusF || (statusF === 'approved' && stateOfRow === 'active')) && (!term || hay.indexOf(term) >= 0);
                 });
-                const stateCounts = { approved: 0, flagged: 0, removed: 0 };
-                d.providers.forEach((p) => { stateCounts[stateOf(p)]++; });
+                const stateCounts = { active: 0, paused: 0, blocked: 0, flagged: 0 };
+                d.providers.forEach((p) => {
+                    if (isFlagged(p)) stateCounts.flagged++;
+                    stateCounts[statusOf(p)] = (stateCounts[statusOf(p)] || 0) + 1;
+                });
                 window.__lastProviderRows = rows;
                 window.__providerCourseCounts = {};
                 rows.forEach((r) => { window.__providerCourseCounts[r.slug] = (d.providerCourses[r.slug] || []).length; });
@@ -1938,29 +1875,86 @@
             });
         }
 
-        function flagAdminProvider(slug, name) {
+        /* Pause and Resume: the server stores the decision, then the table is redrawn from what
+           it answered. The row used to flip in this browser and nowhere else. */
+        async function setAdminProviderStatus(slug, status) {
+            if (!adminServerOn()) {
+                adminLocalOnlyNote('admin-providers-table', 'No API is running, so this table cannot be changed.');
+                return;
+            }
+            try {
+                await window.HYT_SERVER.request('PATCH', '/providers/' + encodeURIComponent(slug) + '/status', { status });
+                await loadProviderServerState();
+                renderAdminProviderDirectory();
+            } catch (err) {
+                adminLocalOnlyNote('admin-providers-table', 'The server refused that change: ' + String((err && err.message) || err));
+            }
+        }
+
+        /* Flag files a real report, and Unflag closes the open one: the badge then means the
+           queue holds something, which is what an admin reading it needs it to mean. */
+        async function flagAdminProvider(slug, name) {
+            const flagged = _providerServerState.flagged.indexOf(String(slug)) >= 0;
+            if (adminServerOn()) {
+                try {
+                    if (flagged) {
+                        const data = await window.HYT_SERVER.request('GET', '/admin/reports?status=open');
+                        const open = ((data && data.reports) || []).filter((r) => String(r.targetType) === 'provider' && String(r.targetId) === String(slug));
+                        for (const report of open) {
+                            await window.HYT_SERVER.request('PATCH', '/reports/' + encodeURIComponent(report.id), { status: 'resolved' });
+                        }
+                    } else {
+                        await window.HYT_SERVER.request('POST', '/reports', {
+                            entityType: 'provider',
+                            entityId: slug,
+                            reason: 'flagged-by-admin',
+                            details: `${name || slug} was flagged from the provider table for review.`
+                        });
+                    }
+                    await loadProviderServerState();
+                    renderAdminProviderDirectory();
+                    if (typeof renderAdminReports === 'function') renderAdminReports();
+                    if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
+                } catch (err) {
+                    adminLocalOnlyNote('admin-providers-table', 'The server refused that flag: ' + String((err && err.message) || err));
+                }
+                return;
+            }
             const map = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
-            const was = map['provider:' + slug] === 'flagged';
-            map['provider:' + slug] = was ? 'ok' : 'flagged';
+            map['provider:' + slug] = flagged ? 'ok' : 'flagged';
             localStorage.setItem(ADMIN_MOD_KEY, JSON.stringify(map));
-            if (!was) pushAdminFlagReport(name || slug, name || '');
             renderAdminProviderDirectory();
         }
-        function hideAdminProvider(slug) {
-            const list = JSON.parse(localStorage.getItem('hyt_admin_hidden_providers_v1') || '[]');
-            if (list.indexOf(slug) < 0) list.push(slug);
-            localStorage.setItem('hyt_admin_hidden_providers_v1', JSON.stringify(list));
-            renderAdminProviderDirectory();
-        }
-        function restoreAdminProvider(slug) {
-            const list = JSON.parse(localStorage.getItem('hyt_admin_hidden_providers_v1') || '[]').filter((x) => x !== slug);
-            localStorage.setItem('hyt_admin_hidden_providers_v1', JSON.stringify(list));
-            renderAdminProviderDirectory();
+
+        async function removeAdminProvider(slug) {
+            try {
+                await window.HYT_SERVER.request('DELETE', '/providers/' + encodeURIComponent(slug));
+                await loadProviderServerState();
+                renderAdminProviderDirectory();
+            } catch (err) {
+                adminLocalOnlyNote('admin-providers-table', 'The provider was not removed: ' + String((err && err.message) || err));
+            }
         }
 
         let _coursePage = 1;
         function setCoursePage(p) { _coursePage = p; renderAdminCourseDirectory(); }
-        function pushAdminFlagReport(title, provider, reason) {
+        /* A flag is a report. With a server it goes into the server's queue, so the moderation
+           panel reads it back; with none it is kept in this browser, which the note under the
+           table says. */
+        async function pushAdminFlagReport(title, provider, reason, entity) {
+            if (adminServerOn() && entity && entity.type && entity.id) {
+                try {
+                    await window.HYT_SERVER.request('POST', '/reports', {
+                        entityType: entity.type,
+                        entityId: String(entity.id),
+                        reason: reason || 'flagged-by-admin',
+                        details: `${title}${provider ? ' · ' + provider : ''} — flagged from the admin console`
+                    });
+                } catch (err) { /* nothing was filed, and the panel shows no new row */ }
+                if (typeof renderAdminReports === 'function') renderAdminReports();
+                if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
+                return;
+            }
             const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
             if (reports.some((r) => r.courseTitle === title && (r.status || 'open') === 'open')) return;
             reports.unshift({

@@ -570,7 +570,8 @@ router.patch('/providers/:id/status', ...adminOnly, asyncHandler(async (req, res
   if (!row) throw new ApiError(404, 'Provider not found.');
   await queryAll('UPDATE providers SET status = ? WHERE id = ?', [status, row.id]);
   await mongo.logEvent('provider.status', { actorId: req.user.id, providerId: row.id, status });
-  res.json({ success: true, id: row.id, status });
+  const updated = await one('SELECT * FROM providers WHERE id = ?', [row.id]);
+  res.json({ success: true, id: row.id, status, provider: updated });
 }));
 
 router.delete('/providers/:id', ...adminOnly, asyncHandler(async (req, res) => {
