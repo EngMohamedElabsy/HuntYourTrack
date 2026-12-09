@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 20:19:40 UTC`
+**Generated At:** `2026-12-09 20:20:07 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **27** | 🔵 **0** | ⚪ **3** | **90%** |
+| **30** | 🟢 **26** | 🔵 **0** | ⚪ **4** | **87%** |
 
 ```
-Sprint Completion Velocity: [██████████████████░░] 90%
+Sprint Completion Velocity: [█████████████████░░░] 87%
 ```
 
 ---
@@ -24,11 +24,12 @@ Sprint Completion Velocity: [█████████████████
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **27 Done** (90%) · 🔵 **0 In Progress** · ⚪ **3 Todo**
+- **Completion Status:** 🟢 **26 Done** (87%) · 🔵 **0 In Progress** · ⚪ **4 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#851** | US364/US365: the full API answers /admin/reports, and the route has a test | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#848** | Admin console: Clear clears, an empty provisioning submit says what is missing, Users renders on entry | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#846** | US358: Sign In opens the real card, on the deployed build too | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#844** | US358/US359: change your own password, and sign-out ends the session on the server | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
@@ -58,7 +59,6 @@ Sprint Completion Velocity: [█████████████████
 | **#798** | US335: the dock gains a second mode, the account circle alone | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#796** | US334: the active dock row keeps its name while labels are off | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#794** | US333: the dock rows name themselves, and the pointer path stops forcing layout | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#792** | US332: the appearance rows grouped by what they change, in three weights | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
