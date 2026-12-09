@@ -144,6 +144,9 @@ function userOut(row, scopes = []) {
     emailVerified: !!row.email_verified,
     createdAt: row.created_at,
     lastLoginAt: row.last_login_at,
+    // Whether the account may sign in. A console that offers suspend has to be able to
+    // read the answer back, so the decision is part of the account's shape.
+    status: row.status || 'active',
     scopes,
   };
 }
