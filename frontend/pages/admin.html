@@ -1104,14 +1104,20 @@
                 const held = window.HYT_CATALOG.getAllCourses().filter(c => !(c && c.compact === true)).length;
                 const heldOpps = window.HYT_CATALOG.getAllOpportunities().length;
                 const totals = await adminCatalogTotals();
-                const shortCourses = totals && typeof totals.courses === 'number' && held < totals.courses;
-                const shortOpps = totals && typeof totals.internships === 'number' && heldOpps < totals.internships;
+                /* The store now says whether it holds everything; the counts comparison stays as a
+                   second opinion for the case where the flag is missing or the files disagree. */
+                const complete = (window.HYT_CATALOG && typeof window.HYT_CATALOG.catalogueComplete === 'function')
+                    ? window.HYT_CATALOG.catalogueComplete() : null;
+                const shortCourses = complete === false || (totals && typeof totals.courses === 'number' && held < totals.courses);
+                const shortOpps = complete === false || (totals && typeof totals.internships === 'number' && heldOpps < totals.internships);
                 if (shortCourses || shortOpps) {
                     /* Never print a slice as if it were the inventory: an admin reading "3,000 courses"
                        would believe the catalogue is a third of its size. */
-                    blockCount.textContent = 'Showing '
-                        + held.toLocaleString() + (shortCourses ? ' of ' + totals.courses.toLocaleString() : '') + ' courses'
-                        + ', ' + heldOpps.toLocaleString() + (shortOpps ? ' of ' + totals.internships.toLocaleString() : '') + ' internships'
+                    const coursePart = (totals && typeof totals.courses === 'number' && held < totals.courses)
+                        ? held.toLocaleString() + ' of ' + totals.courses.toLocaleString() : held.toLocaleString();
+                    const oppPart = (totals && typeof totals.internships === 'number' && heldOpps < totals.internships)
+                        ? heldOpps.toLocaleString() + ' of ' + totals.internships.toLocaleString() : heldOpps.toLocaleString();
+                    blockCount.textContent = 'Showing ' + coursePart + ' courses, ' + oppPart + ' internships'
                         + ' · this console has loaded part of the catalogue so far';
                 } else {
                     blockCount.textContent = items.length.toLocaleString() + ' catalogue rows'
@@ -1748,8 +1754,12 @@
             }
 
             if (window.HYT_CATALOG) await window.HYT_CATALOG.syncCatalog();
-            window.__hytCatalogSynced = true;
             if (window.hytOpportunities) await window.hytOpportunities.syncFromBackend();
+            /* Both halves are in before the "counting" guard lifts. Internships are half of what this
+               table counts, and a readiness flag that goes true before the work it guards has finished
+               is worse than no flag, because everything downstream trusts it. */
+            window.__hytCatalogSynced = true;
+            try { renderAdminCatalogTable(); } catch (e) {}
 
             const me = await window.HYT_API.me().catch(() => null);
             if (me) {

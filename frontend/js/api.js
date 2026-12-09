@@ -435,8 +435,20 @@
         },
 
         async getOpportunities(discipline) {
-            const data = await this.getOpportunitiesPaginated({ discipline, page: 1, limit: 100 });
-            return data.opportunities || [];
+            /* One page of 100 was the whole answer for every caller, and the site has 309
+               internships, so two thirds of them never reached a page that asked for all of them. */
+            const all = [];
+            let page = 1;
+            let totalPages = 1;
+            do {
+                const data = await this.getOpportunitiesPaginated({ discipline, page, limit: 100 });
+                const rows = (data && data.opportunities) || [];
+                if (!rows.length) break;
+                all.push(...rows);
+                totalPages = (data && data.totalPages) || 1;
+                page++;
+            } while (page <= totalPages && page <= 50);
+            return all;
         },
 
         /**

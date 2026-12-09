@@ -450,6 +450,10 @@
         return _handAddedPromise[kind];
     }
 
+    /* True only when the store holds the whole catalogue. A surface that prints a count reads this
+       instead of comparing against counts.json on its own. */
+    let _catalogueComplete = false;
+
     let _arabicPromise = null;
     function loadArabicCompactCourses() {
         if (_arabicPromise) return _arabicPromise;
@@ -510,6 +514,7 @@
                     ? baseCourses.concat(handAddedCourses).concat(arabic)
                     : (arabic.length ? baseCourses.concat(arabic) : baseCourses);
                 _catalogueLoaded = true;
+                _catalogueComplete = true;
                 window.dispatchEvent(new CustomEvent('hyt:catalogUpdated', { detail: { total: _coursesCache.length, arabic: arabic.length } }));
                 return _coursesCache;
             }
@@ -526,11 +531,16 @@
                         allItems.push(...res.courses);
                         totalPages = res.totalPages || 1;
                         page++;
-                    } while (page <= totalPages && page <= 30);
+                    /* 30 pages was 3,000 courses, a third of the catalogue, and the store then
+                       reported itself as loaded. Page to the end the API reports, with a guard so a
+                       runaway totalPages cannot loop forever. */
+                    } while (page <= totalPages && page <= 200);
 
                     if (allItems.length > VERIFIED_CORE_SEED.length) {
                         _coursesCache = allItems;
                         _catalogueLoaded = true;
+                        /* Only a loop that consumed every page the API reported holds everything. */
+                        _catalogueComplete = page > totalPages;
                         window.dispatchEvent(new CustomEvent('hyt:catalogUpdated', { detail: { total: allItems.length } }));
                         return _coursesCache;
                     }
@@ -565,6 +575,12 @@
         // the catalogue could not be read, never a small catalogue.
         catalogueLoaded() {
             return _catalogueLoaded;
+        },
+
+        // True when the store holds the whole catalogue. False means it holds a slice, and any page
+        // that prints a count has to say so rather than presenting the slice as the inventory.
+        catalogueComplete() {
+            return !!_catalogueComplete;
         },
 
         getCourseById(id) {
