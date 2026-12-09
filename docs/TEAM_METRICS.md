@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 19:34:34 UTC`
+**Generated At:** `2026-12-09 19:35:05 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **25** | 🔵 **0** | ⚪ **5** | **83%** |
+| **30** | 🟢 **24** | 🔵 **0** | ⚪ **6** | **80%** |
 
 ```
-Sprint Completion Velocity: [████████████████░░░░] 83%
+Sprint Completion Velocity: [████████████████░░░░] 80%
 ```
 
 ---
@@ -24,11 +24,12 @@ Sprint Completion Velocity: [████████████████░
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **25 Done** (83%) · 🔵 **0 In Progress** · ⚪ **5 Todo**
+- **Completion Status:** 🟢 **24 Done** (80%) · 🔵 **0 In Progress** · ⚪ **6 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#834** | US354: the catalogue loads in one request instead of sixty | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#832** | US353: the bottom of the home page says who built it | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#830** | US352: sign-in and create-account are the same card | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#828** | US351: a wide admin table keeps its header and its row name | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -58,7 +59,6 @@ Sprint Completion Velocity: [████████████████░
 | **#780** | US326: the Courses note and tooltips say what the controls do | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#779** | US325: the Courses count names the catalogue total | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#778** | US324: the Courses dock mark opens the Courses section | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#776** | US323: glass tint row re-derived per theme | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
