@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 20:25:08 UTC`
+**Generated At:** `2026-12-09 20:28:06 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **26** | 🔵 **0** | ⚪ **4** | **87%** |
+| **30** | 🟢 **27** | 🔵 **0** | ⚪ **3** | **90%** |
 
 ```
-Sprint Completion Velocity: [█████████████████░░░] 87%
+Sprint Completion Velocity: [██████████████████░░] 90%
 ```
 
 ---
@@ -24,13 +24,13 @@ Sprint Completion Velocity: [█████████████████
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **26 Done** (87%) · 🔵 **0 In Progress** · ⚪ **4 Todo**
+- **Completion Status:** 🟢 **27 Done** (90%) · 🔵 **0 In Progress** · ⚪ **3 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
 | **#857** | US372: Forgot and reset by email, with one answer for every address | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
-| **#855** | US368-US371: the student surface reads the account, not the device | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#855** | US368-US371: the student surface reads the account, not the device | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#854** | US366/US367: Resolve sends the status the API defines, and a flagged internship files as an internship | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#851** | US364/US365: the full API answers /admin/reports, and the route has a test | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#848** | Admin console: Clear clears, an empty provisioning submit says what is missing, Users renders on entry | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
