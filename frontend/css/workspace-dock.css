@@ -1175,7 +1175,11 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
   }
 }
 
-.hyt-ws-topbar .brand-mark .brand-h-svg {
+/* the same mark, drawn either way: the public header inlines the svg, and the signed-in bar
+   renders the same vector file as an img. One rule sizes both, so signing in does not shrink the
+   mark from the header's 32px to the 24px the img element happens to carry as attributes. */
+.hyt-ws-topbar .brand-mark .brand-h-svg,
+.hyt-ws-topbar .brand-mark > img {
   width: 32px;
   height: 32px;
   display: block;
@@ -1186,7 +1190,8 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
     width: 42px;
     height: 42px;
   }
-  .hyt-ws-topbar .brand-mark .brand-h-svg {
+  .hyt-ws-topbar .brand-mark .brand-h-svg,
+  .hyt-ws-topbar .brand-mark > img {
     width: 29px;
     height: 29px;
   }
