@@ -18,9 +18,13 @@
        the overlay on and off. The lap is what decides when the arrow may go home: see
        whenLapDone(). Then a 240ms fade. */
     var MIN_VISIBLE_MS = 500;
-    /* The snap home at the end. Not part of the orbit: it starts when the page is ready and
-       the lap has come to rest, and it is the last thing before the fade. */
-    var SNAP_MS = 170;
+    /* The entry. It is the last quarter of the same revolution, at the speed the lap was
+       already travelling (90deg in 300ms, the orbit runs at ~0.30deg/ms), so there is no
+       beat and no change of speed at the handover. It is the last thing before the fade. */
+    var SNAP_MS = 300;
+    /* One revolution of the loop the arrow flies if the page outlasts the lap, so it keeps
+       moving instead of standing still at the far side waiting for us. */
+    var WAIT_TURN_MS = 1200;
     var MAX_VISIBLE_MS = 8000;
     var FADE_MS = 240;
 
@@ -123,8 +127,57 @@
     function snapHome() {
         try {
             var arrow = overlay && overlay.querySelector ? overlay.querySelector('.hyt-boot-arrow') : null;
-            if (arrow) arrow.className += ' is-homing';
+            if (arrow) {
+                arrow.classList.remove('is-waiting');
+                arrow.classList.add('is-homing');
+            }
         } catch (e) {}
+    }
+
+    /* If the page outlasts the lap the arrow does not stand still at the far side: it keeps
+       orbiting at the same speed, on a loop that begins where the lap ends, so the two join
+       without a seam. The entry then leaves from the top of that loop. */
+    function watchOrbit() {
+        var arrow = null;
+        try {
+            arrow = overlay && overlay.querySelector ? overlay.querySelector('.hyt-boot-arrow') : null;
+        } catch (e) {}
+        var anim = null;
+        try {
+            anim = arrow && arrow.getAnimations ? arrow.getAnimations()[0] : null;
+        } catch (e) {}
+        if (!anim) return;
+        try {
+            anim.finished.then(function () {
+                if (state !== 'shown') return;
+                try {
+                    arrow.classList.add('is-waiting');
+                } catch (e) {}
+            }, function () {});
+        } catch (e) {}
+    }
+
+    /* The arrow is on the wait loop. Send it home at the top of the next revolution, which is
+       the same pose the lap ends in, so the entry is always the same gesture. */
+    function whenTurnDone(arrow, done) {
+        var anim = null;
+        try {
+            anim = arrow && arrow.getAnimations ? arrow.getAnimations()[0] : null;
+        } catch (e) {}
+        var fired = false;
+        var fire = function () {
+            if (fired) return;
+            fired = true;
+            done();
+        };
+        if (!anim || anim.playState !== 'running') {
+            fire();
+            return;
+        }
+        var ct = Number(anim.currentTime) || 0;
+        var left = WAIT_TURN_MS - (ct % WAIT_TURN_MS);
+        window.setTimeout(fire, left);
+        window.setTimeout(fire, 5000);
     }
 
     /* The lap is one gesture and it is never cut short. The stylesheet lands a moment after
@@ -138,6 +191,12 @@
         var anim = null;
         try {
             anim = arrow && arrow.getAnimations ? arrow.getAnimations()[0] : null;
+        } catch (e) {}
+        try {
+            if (arrow && arrow.classList && arrow.classList.contains('is-waiting')) {
+                whenTurnDone(arrow, done);
+                return;
+            }
         } catch (e) {}
         if (!anim || anim.playState !== 'running') {
             done();
@@ -199,6 +258,7 @@
         }
         /* A resource that never settles must not leave the overlay up. */
         window.setTimeout(hide, Math.max(MAX_VISIBLE_MS, MIN_VISIBLE_MS + 2000));
+        watchOrbit();
         /* Restored from the back/forward cache: the document is already painted. */
         window.addEventListener('pageshow', function (event) {
             if (event.persisted) remove();
