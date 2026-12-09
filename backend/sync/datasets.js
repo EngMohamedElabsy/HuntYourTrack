@@ -11,14 +11,18 @@ const env = require('../config/env');
 const { slugify, dateOnly } = require('../lib/shapes');
 
 const DATA = env.dataDir;
+const REGISTRY = env.registryDir;
 const readJson = (file) => JSON.parse(fs.readFileSync(path.join(DATA, file), 'utf8'));
+// the catalogue is the harvest's file, and the harvest writes the registry copy: the reconciler
+// has to diff MySQL against that same copy or it never sees the rows the harvest just added
+const readHarvested = (file) => JSON.parse(fs.readFileSync(path.join(REGISTRY, file), 'utf8'));
 
 function providerIdFor(map, name) {
   return map.get(`name:${String(name || '').toLowerCase()}`) || null;
 }
 
 function buildCourseRows(providerMap) {
-  const courses = readJson('courses-catalog.json');
+  const courses = readHarvested('courses-catalog.json');
   const providerCourses = readJson('provider-courses.json');
   const courseToSlug = new Map();
   for (const [slug, ids] of Object.entries(providerCourses)) {
