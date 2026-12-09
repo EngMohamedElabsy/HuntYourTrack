@@ -21,6 +21,12 @@
    "verified": 52,
    "wrong": 11,
    "unclear": 7
+  },
+  "4": {
+   "range": "210-279 of 420",
+   "verified": 56,
+   "wrong": 3,
+   "unclear": 11
   }
  },
  "marks": {
@@ -897,6 +903,289 @@
    "file": "macmillan-education.png",
    "verdict": "wrong",
    "what": "the Springer Nature mark"
+  },
+  "magdalena-abakanowicz-university-of-the-arts-pozna": {
+   "file": "magdalena-abakanowicz-university-of-the-arts-pozna.png",
+   "verdict": "unclear"
+  },
+  "mahachulalongkornrajavidyalaya-university": {
+   "file": "mahachulalongkornrajavidyalaya-university.png",
+   "verdict": "verified"
+  },
+  "mahamakut-buddhist-university": {
+   "file": "mahamakut-buddhist-university-official.png",
+   "verdict": "verified"
+  },
+  "makerere-university-business-school": {
+   "file": "makerere-university-business-school-official.png",
+   "verdict": "verified"
+  },
+  "maksymilian-pluta-institute-of-applied-optics": {
+   "file": "maksymilian-pluta-institute-of-applied-optics.jpg",
+   "verdict": "verified"
+  },
+  "marin-barleti-university": {
+   "file": "marin-barleti-university.png",
+   "verdict": "verified"
+  },
+  "marshall-university": {
+   "file": "marshall-university-official.png",
+   "verdict": "verified"
+  },
+  "martin-luther-university-halle-wittenberg": {
+   "file": "martin-luther-university-halle-wittenberg.png",
+   "verdict": "verified"
+  },
+  "masinde-muliro-university-of-science-and-technology": {
+   "file": "masinde-muliro-university-of-science-and-technology.png",
+   "verdict": "verified"
+  },
+  "max-iv": {
+   "file": "max-iv.png",
+   "verdict": "unclear"
+  },
+  "maximilian-schwarzmuller": {
+   "file": "maximilian-schwarzmuller-official.jpg",
+   "verdict": "verified"
+  },
+  "mbarara-university-of-science-and-technology": {
+   "file": "mbarara-university-of-science-and-technology-official.png",
+   "verdict": "verified"
+  },
+  "mbeya-university-of-science-and-technology": {
+   "file": "mbeya-university-of-science-and-technology.jpg",
+   "verdict": "verified"
+  },
+  "mcmaster-university": {
+   "file": "mcmaster-university-official.png",
+   "verdict": "verified"
+  },
+  "menlo-college": {
+   "file": "menlo-college-official.png",
+   "verdict": "wrong",
+   "what": "a Most Valuable Finance Student award badge"
+  },
+  "metropolitan-university-of-educational-sciences": {
+   "file": "metropolitan-university-of-educational-sciences-official.png",
+   "verdict": "verified"
+  },
+  "metropolitan-university": {
+   "file": "metropolitan-university-official.png",
+   "verdict": "verified"
+  },
+  "middlesex-university": {
+   "file": "middlesex-university-official.png",
+   "verdict": "verified"
+  },
+  "misr-international-university": {
+   "file": "misr-international-university-official.png",
+   "verdict": "verified"
+  },
+  "moscow-university-for-the-humanities": {
+   "file": "moscow-university-for-the-humanities.png",
+   "verdict": "unclear"
+  },
+  "mother-teresa-university-in-skopje": {
+   "file": "mother-teresa-university-in-skopje.png",
+   "verdict": "verified"
+  },
+  "mount-kenya-university": {
+   "file": "mount-kenya-university.png",
+   "verdict": "verified"
+  },
+  "mount-kigali-university": {
+   "file": "mount-kigali-university-official.png",
+   "verdict": "verified"
+  },
+  "multimedia-university-of-kenya": {
+   "file": "multimedia-university-of-kenya-official.png",
+   "verdict": "verified"
+  },
+  "mulungushi-university": {
+   "file": "mulungushi-university-official.png",
+   "verdict": "verified"
+  },
+  "munzur-university": {
+   "file": "munzur-university.png",
+   "verdict": "verified"
+  },
+  "muranga-university-of-technology": {
+   "file": "muranga-university-of-technology-official.jpg",
+   "verdict": "verified"
+  },
+  "nahda-university": {
+   "file": "nahda-university-official.jpg",
+   "verdict": "verified"
+  },
+  "nalsar-university-of-law": {
+   "file": "nalsar-university-of-law-official.png",
+   "verdict": "verified"
+  },
+  "nanyang-technological-university": {
+   "file": "nanyang-technological-university-official.png",
+   "verdict": "verified"
+  },
+  "national-academy-of-sports-medicine": {
+   "file": "national-academy-of-sports-medicine-official.png",
+   "verdict": "wrong",
+   "what": "a wall of partner brand logos"
+  },
+  "national-arts-strategies": {
+   "file": "national-arts-strategies-official.png",
+   "verdict": "verified"
+  },
+  "national-autonomous-university-of-nicaragua": {
+   "file": "national-autonomous-university-of-nicaragua.jpg",
+   "verdict": "unclear"
+  },
+  "national-graduate-institute-for-policy-studies": {
+   "file": "national-graduate-institute-for-policy-studies-official.png",
+   "verdict": "verified"
+  },
+  "national-polytechnic-institute-of-clermont-auvergne": {
+   "file": "national-polytechnic-institute-of-clermont-auvergne-official.jpg",
+   "verdict": "verified"
+  },
+  "national-university-of-distance-education": {
+   "file": "national-university-of-distance-education-official.jpg",
+   "verdict": "verified"
+  },
+  "national-university-of-la-pampa": {
+   "file": "national-university-of-la-pampa.png",
+   "verdict": "verified"
+  },
+  "national-university-of-modern-languages": {
+   "file": "national-university-of-modern-languages-official.png",
+   "verdict": "verified"
+  },
+  "national-university-of-salta": {
+   "file": "national-university-of-salta-official.png",
+   "verdict": "verified"
+  },
+  "new-design-university-st-p-lten": {
+   "file": "new-design-university-st-p-lten-official.png",
+   "verdict": "verified"
+  },
+  "new-york-institute-of-technology": {
+   "file": "new-york-institute-of-technology-official.png",
+   "verdict": "verified"
+  },
+  "north-western-state-medical-university-named-after-i-i-mechn": {
+   "file": "north-western-state-medical-university-named-after-i-i-mechn.jpg",
+   "verdict": "unclear"
+  },
+  "northeastern-university-london": {
+   "file": "northeastern-university-london-official.jpg",
+   "verdict": "verified"
+  },
+  "northumbria-university": {
+   "file": "northumbria-university-official.jpg",
+   "verdict": "verified"
+  },
+  "northwestern-university": {
+   "file": "northwestern-university.png",
+   "verdict": "verified"
+  },
+  "norwegian-school-of-sport-sciences": {
+   "file": "norwegian-school-of-sport-sciences.jpg",
+   "verdict": "verified"
+  },
+  "notre-dame-of-marbel-university": {
+   "file": "notre-dame-of-marbel-university-official.png",
+   "verdict": "verified"
+  },
+  "nyala-university": {
+   "file": "nyala-university.jpg",
+   "verdict": "unclear"
+  },
+  "nyenrode-business-university": {
+   "file": "nyenrode-business-university-official.png",
+   "verdict": "verified"
+  },
+  "ocad-university": {
+   "file": "ocad-university.png",
+   "verdict": "verified"
+  },
+  "paragon-international-university": {
+   "file": "paragon-international-university-official.png",
+   "verdict": "verified"
+  },
+  "paris-sorbonne-university-abu-dhabi": {
+   "file": "paris-sorbonne-university-abu-dhabi-official.png",
+   "verdict": "verified"
+  },
+  "paulista-university": {
+   "file": "paulista-university-official.png",
+   "verdict": "verified"
+  },
+  "pavol-jozef-af-rik-university-in-ko-ice": {
+   "file": "pavol-jozef-af-rik-university-in-ko-ice.png",
+   "verdict": "unclear"
+  },
+  "perimeter-institute-for-theoretical-physics": {
+   "file": "perimeter-institute-for-theoretical-physics-official.png",
+   "verdict": "verified"
+  },
+  "pharos-university-in-alexandria": {
+   "file": "pharos-university-in-alexandria.png",
+   "verdict": "unclear"
+  },
+  "philadelphia-university": {
+   "file": "philadelphia-university-official.png",
+   "verdict": "verified"
+  },
+  "private-university-of-the-north": {
+   "file": "private-university-of-the-north-official.png",
+   "verdict": "verified"
+  },
+  "prudential-plc": {
+   "file": "prudential-plc.png",
+   "verdict": "unclear"
+  },
+  "q132127437": {
+   "file": "q132127437.png",
+   "verdict": "unclear"
+  },
+  "q132765520": {
+   "file": "q132765520.jpg",
+   "verdict": "unclear"
+  },
+  "quality-council-of-india": {
+   "file": "quality-council-of-india-official.jpg",
+   "verdict": "verified"
+  },
+  "quinnipiac-university": {
+   "file": "quinnipiac-university-official.png",
+   "verdict": "verified"
+  },
+  "rafael-belloso-chac-n-university": {
+   "file": "rafael-belloso-chac-n-university-official.png",
+   "verdict": "verified"
+  },
+  "renaissance-university": {
+   "file": "renaissance-university.png",
+   "verdict": "verified"
+  },
+  "royal-institute-of-technology": {
+   "file": "royal-institute-of-technology.jpg",
+   "verdict": "wrong",
+   "what": "a photograph of a mosaic seal on a wall"
+  },
+  "royal-irish-academy-of-music": {
+   "file": "royal-irish-academy-of-music-official.jpg",
+   "verdict": "verified"
+  },
+  "salam-university": {
+   "file": "salam-university-official.png",
+   "verdict": "verified"
+  },
+  "schechter-institute-of-jewish-studies": {
+   "file": "schechter-institute-of-jewish-studies-official.jpg",
+   "verdict": "verified"
+  },
+  "school-for-advanced-studies-in-the-social-sciences": {
+   "file": "school-for-advanced-studies-in-the-social-sciences-official.png",
+   "verdict": "verified"
   }
  }
 }
