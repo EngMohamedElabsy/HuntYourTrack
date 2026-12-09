@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 19:27:05 UTC`
+**Generated At:** `2026-12-09 19:30:05 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **24** | 🔵 **0** | ⚪ **6** | **80%** |
+| **30** | 🟢 **23** | 🔵 **0** | ⚪ **7** | **77%** |
 
 ```
-Sprint Completion Velocity: [████████████████░░░░] 80%
+Sprint Completion Velocity: [███████████████░░░░░] 77%
 ```
 
 ---
@@ -24,14 +24,16 @@ Sprint Completion Velocity: [████████████████░
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **24 Done** (80%) · 🔵 **0 In Progress** · ⚪ **6 Todo**
+- **Completion Status:** 🟢 **23 Done** (77%) · 🔵 **0 In Progress** · ⚪ **7 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#830** | US352: sign-in and create-account are the same card | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#828** | US351: a wide admin table keeps its header and its row name | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#826** | US350: the boot overlay reads the saved theme before first paint and clears on load | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#824** | US349: the Grid and List view toggle is readable in dark mode | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
-| **#822** | US348: the device motion preference survives the appearance store | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#822** | US348: the device motion preference survives the appearance store | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#820** | US347: a provider with no mark shows its wordmark, not a broken image | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#819** | US346: the dark-mode active chip is readable and still reads as a chip | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#818** | US345: a signed-out visitor stops asking for a roadmap row | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -57,8 +59,6 @@ Sprint Completion Velocity: [████████████████░
 | **#778** | US324: the Courses dock mark opens the Courses section | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#776** | US323: glass tint row re-derived per theme | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#774** | US322: content width row, capped where the admin captions still fit | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#772** | US321: density row, and padding belongs to it alone | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#770** | US320: avatar shape and shadow depth rows | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
