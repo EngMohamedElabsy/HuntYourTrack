@@ -2766,8 +2766,10 @@ html.hyt-reveal-fade::view-transition-new(root) {
   .hyt-rail-head { padding-block: 8px; }
   /* in list mode the pill is still on screen at z-index 150, above the panel, so an avatar in
      the pill's column was painting behind the glass and read as a smudge. The head starts
-     clear of the pill instead. */
-  html[data-dock-mode="list"] .hyt-rail-head { padding-inline-start: 68px; }
+     clear of the pill instead, with a real gap rather than a hairline: 12px, the same gap the
+     page keeps from the pill, so the two shapes read as two objects and not as one that has
+     been nicked. */
+  html[data-dock-mode="list"] .hyt-rail-head { padding-inline-start: 76px; }
   /* a tighter corner on the panel than on the pill: the head's avatar sits in it, and a 32px
      radius cut into the circle */
   .hyt-rail-panel, .hyt-rail-panel[data-state="opening"], .hyt-rail-panel[data-state="open"],
