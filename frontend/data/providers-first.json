@@ -175,7 +175,7 @@
     "course_count": 81,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "amazon-web-services.png"
+    "logo_file": "amazon-web-services.svg"
   },
   {
     "name": "Edureka",
@@ -184,12 +184,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://edureka.co/",
-    "logo_url": "../assets/logos/edureka-official.png",
+    "logo_url": "../assets/logos/edureka.png",
     "has_courses": true,
     "course_count": 31,
     "site_reachable": true,
     "logo_kind": "symbol",
-    "logo_file": "edureka-official.png"
+    "logo_file": "edureka.png"
   },
   {
     "name": "LearnKartS",
