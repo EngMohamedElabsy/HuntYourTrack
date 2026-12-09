@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 17:39:18 UTC`
+**Generated At:** `2026-12-09 17:40:22 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **20** | 🔵 **0** | ⚪ **10** | **67%** |
+| **30** | 🟢 **19** | 🔵 **0** | ⚪ **11** | **63%** |
 
 ```
-Sprint Completion Velocity: [█████████████░░░░░░░] 67%
+Sprint Completion Velocity: [████████████░░░░░░░░] 63%
 ```
 
 ---
@@ -24,11 +24,12 @@ Sprint Completion Velocity: [█████████████░░░░
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **20** Issues
-- **Completion Status:** 🟢 **20 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
-- **Engineering Badge:** 🌟 Early Completion Champion (100%)
+- **Completion Status:** 🟢 **19 Done** (95%) · 🔵 **0 In Progress** · ⚪ **1 Todo**
+- **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#760** | US314: the theme change sweeps from the theme control, and the panel chooses how | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#758** | US313: an appearance panel of real switches, and a bell reveal that does not overwrite the pin | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#754** | US312: the top bar is the theme switch and the account, and read-all reaches the server | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#752** | US311: an admin can send a notification the bell reads back | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -48,7 +49,6 @@ Sprint Completion Velocity: [█████████████░░░░
 | **#722** | The home page's four figures have one writer each, so the courses figure stops moving | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#720** | Eleven Egyptian university marks, each from the institution's own site or a licensed file | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#716** | Nine UX defects: wrapping names, 44px targets, two sorts the catalogue cannot answer, and a dark band that is not a second fill | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#705** | The card marks are checked against their institutions: 299 verified, 54 wrong, 67 unclear, and 8 rows that record a file nothing draws | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
