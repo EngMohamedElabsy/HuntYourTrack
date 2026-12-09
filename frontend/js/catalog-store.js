@@ -1074,7 +1074,15 @@
         // Inner pages keep the course photograph where the provider publishes one.
         // a row that mixes cards has to read as one row: opts.coverOnly pins every card in it
         // to the designed cover instead of one card opening on a photograph
-        const isBannerOrLogoThumb = opts.coverOnly === true || !thumb || !opts.inPages || (/assets\/logos\/|fav-?icons?|system-icons|logo|og-image|mlhcomsocialog/i.test(thumb));
+        // A home row card can only show a photograph the curated list has reviewed: the entry
+        // comes from data/home-covers.json and carries the page it came from, so a record with
+        // no entry keeps the designed jacket, exactly as it does today.
+        const curatedCover = (!opts.inPages && !opts.coverOnly && window.HYT_HOME_ROWS && typeof window.HYT_HOME_ROWS.coverFor === 'function')
+            ? window.HYT_HOME_ROWS.coverFor(item.id)
+            : null;
+        if (curatedCover && curatedCover.src) thumb = curatedCover.src;
+        const isBannerOrLogoThumb = (curatedCover && curatedCover.src) ? false
+            : (opts.coverOnly === true || !thumb || !opts.inPages || (/assets\/logos\/|fav-?icons?|system-icons|logo|og-image|mlhcomsocialog/i.test(thumb)));
         const { startDate, endDate, count } = computeDatesAndCount(item, normalizedKind);
         // an opportunity that is a training programme or a fellowship says so on the chip; a row
         // with no type reads as an internship rather than an empty chip
@@ -1196,7 +1204,7 @@
                         <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 40)}<span>${escapeHtml(provider)}</span></div>
                         ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                     </div>` : `
-                    <div class="hyt-card-media has-cover-base${thumb ? '' : ' is-nocover'}">
+                    <div class="hyt-card-media has-cover-base${thumb ? '' : ' is-nocover'}"${curatedCover && curatedCover.src ? ' data-curated="1"' : ''}>
                         <div class="hyt-cover-base" aria-hidden="true">
                             <div class="hyt-clean-cover-badge"><span>${escapeHtml(provider)}</span></div>
                             ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
@@ -2953,8 +2961,15 @@
         if (!media || media.dataset.hardened === '1') return;
         const img = media.querySelector('img');
         if (!img) { media.dataset.hardened = '1'; return; }
+        // a reviewed cover is the picture the card is meant to show, so it is never swapped
+        // for the jacket: the flat-image check cannot judge an image the browser has not
+        // decoded yet, and a curated entry has already been looked at by a person
+        const curated = media.dataset && media.dataset.curated === '1';
         const fail = () => {
             if (!media || !media.dataset || media.dataset.hardened === '1') return;
+            // a curated cover sits below the fold until the row is reached, and a lazy image has
+            // not loaded by then: the card keeps the picture it was given instead of the jacket
+            if (curated) { media.dataset.hardened = '1'; return; }
             media.dataset.hardened = '1';
             cardCover(media);
         };
@@ -2962,7 +2977,7 @@
             media.dataset.hardened = '1';
             if (img.naturalWidth > 0) {
                 if (media && media.classList) media.classList.add('is-loaded');
-                if (isFlatImage(img)) cardCover(media);
+                if (!curated && isFlatImage(img)) cardCover(media);
             } else cardCover(media);
             return;
         }
@@ -2971,7 +2986,7 @@
             if (img.naturalWidth > 0) {
                 media.dataset.hardened = '1';
                 if (media && media.classList) media.classList.add('is-loaded');
-                if (isFlatImage(img)) { media.dataset.hardened = '0'; cardCover(media); media.dataset.hardened = '1'; }
+                if (!curated && isFlatImage(img)) { media.dataset.hardened = '0'; cardCover(media); media.dataset.hardened = '1'; }
             } else fail();
         }, { once: true });
         window.setTimeout(() => { if (!img.complete || img.naturalWidth === 0) fail(); }, 4000);

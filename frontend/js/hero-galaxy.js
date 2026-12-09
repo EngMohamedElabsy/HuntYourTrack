@@ -413,7 +413,8 @@
     var egypt = rows.filter(function (r) { return /^egypt$/i.test(r.country); })[0] || null;
     var top = rows.slice(0, 4);
     if (egypt && top.indexOf(egypt) < 0) top.push(egypt);
-    var x = W - 10;
+    // 18, not 10: in the widest hero the rail read as pressed into the card's edge
+    var x = W - 18;
     var y = 24;
     ctx.textAlign = 'right';
     // the rail counts one thing only, and it says which
