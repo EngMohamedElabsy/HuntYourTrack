@@ -6,9 +6,17 @@
  * original request runs untouched and the mirror file loads exactly as before.
  *
  * Routes used (the server's own, nothing invented):
- *   GET /courses?limit=&page=        -> { courses: [...], totalPages }
- *   GET /providers                   -> { providers: [...] }
- *   GET /opportunities?limit=&page=  -> { opportunities: [...], totalPages }
+ *   GET /courses?limit=&page=        -> { courses: [...], total, totalPages }
+ *   GET /providers                   -> { providers: [...], total, totalPages }
+ *   GET /opportunities?limit=&page=  -> { opportunities: [...], total, totalPages }
+ *
+ * What this file loads can be a part of the catalogue: paged() stops after PAGE_CAP pages so a
+ * first paint never walks 103 of them. So it publishes two facts instead of one. HYT_SERVED_TOTALS
+ * carries the server's own total from the first response, and HYT_LOADED_TOTALS carries what is
+ * actually in the array the page got; HYT_MIRROR_PARTIAL says where the two differ. A page that
+ * prints the loaded count as the catalogue count tells a student the catalogue is smaller than it
+ * is, and a search over the loaded part reports "no match" for records that exist. The pages read
+ * these three to say which number they are printing and what the search covers.
  */
 (function () {
   'use strict';
@@ -21,6 +29,13 @@
   if (!nativeFetch) return;
   var TIMEOUT = 2500;
   var PAGE_CAP = 60;
+
+  var SERVED = { courses: 0, providers: 0, opportunities: 0 };
+  var LOADED = { courses: 0, providers: 0, opportunities: 0 };
+  var PARTIAL = { courses: false, providers: false, opportunities: false };
+  window.HYT_SERVED_TOTALS = SERVED;
+  window.HYT_LOADED_TOTALS = LOADED;
+  window.HYT_MIRROR_PARTIAL = PARTIAL;
 
   function mark(source) {
     try { document.documentElement.setAttribute('data-catalogue-source', source); } catch (e) {}
@@ -41,12 +56,23 @@
     });
   }
 
+  /* The pages hold this where they expect a Response, and data-cache.js clones it once per
+     caller before reading the body. Without clone() that clone threw, the route fell back to
+     the file, and the provider directory rendered its "could not be loaded" state. */
   function asResponse(data) {
     return {
       ok: true,
       status: 200,
       statusText: 'OK',
       url: BASE,
+      redirected: false,
+      type: 'basic',
+      headers: {
+        get: function (name) {
+          return String(name).toLowerCase() === 'content-type' ? 'application/json' : null;
+        }
+      },
+      clone: function () { return asResponse(data); },
       json: function () { return Promise.resolve(data); },
       text: function () { return Promise.resolve(JSON.stringify(data)); }
     };
@@ -55,6 +81,9 @@
   var cache = {};
 
   function paged(path, key) {
+    /* the cache holds the promise, not the finished list: a second caller has to be able to
+       chain on it. Holding the array meant the next caller got a plain array and died on
+       paged(...).then is not a function, which is the other half of the provider failure. */
     if (cache[path]) return cache[path];
     var all = [];
     var page = 1;
@@ -62,17 +91,25 @@
       var sep = path.indexOf('?') >= 0 ? '&' : '?';
       return api(path + sep + 'limit=100&page=' + page).then(function (j) {
         var items = (j && j[key]) || [];
+        if (page === 1) {
+          var total = Number(j && j.total);
+          SERVED[key] = total > 0 ? total : 0;
+        }
         all = all.concat(items);
         var totalPages = Number(j && j.totalPages) || 1;
         if (items.length && page < totalPages && page < PAGE_CAP) {
           page += 1;
           return step();
         }
-        cache[path] = all;
+        LOADED[key] = all.length;
+        PARTIAL[key] = SERVED[key] > 0 && all.length < SERVED[key];
         return all;
       });
     }
-    return step();
+    cache[path] = step();
+    // a load that failed is not remembered: the next page load asks again
+    cache[path].catch(function () { delete cache[path]; });
+    return cache[path];
   }
 
   var ROUTES = [
