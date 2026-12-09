@@ -125,7 +125,9 @@ for (const [slug, decision] of Object.entries(verdicts.marks)) {
   const previous = manifest.provider_logos[slug] || {};
   // an SVG has no pixels to measure and a redrawn entry records the size it is rendered at, so a
   // file that did not change keeps the size and the redraw history its entry already carries
-  const [width, height] = previous.file === target ? [previous.width, previous.height] : dims(target);
+  let [width, height] = previous.file === target ? [previous.width, previous.height] : dims(target);
+  // an SVG has no pixels, so a verdict that names the vector's natural size supplies it
+  if ((width === null || width === undefined) && decision.width) { width = decision.width; height = decision.height; }
   const source = decision.source
     || (/^https?:\/\//.test(row.logo_url || '')
       ? row.logo_url
@@ -140,6 +142,9 @@ for (const [slug, decision] of Object.entries(verdicts.marks)) {
   };
   if (previous.attributionChanges && previous.file === target) {
     manifest.provider_logos[slug].attributionChanges = previous.attributionChanges;
+  }
+  if (decision.attributionChanges) {
+    manifest.provider_logos[slug].attributionChanges = decision.attributionChanges;
   }
   // one provider, one file, in every place that names it: the manifest entry above, the two maps
   // the page and the seed read, and the row itself
