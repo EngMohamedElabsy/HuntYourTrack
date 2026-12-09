@@ -59,6 +59,7 @@ const SOURCE_LABELS = {
  * display name and 200 with postings for the real slug. The rule lives in one module so the two
  * sides cannot drift apart on what "empty" means.
  */
+const { JOB_ORDER: JOB_KEY_ORDER } = require(path.join(__dirname, '..', '..', 'backend', 'lib', 'dataset-shapes'));
 const { classifyBoard, statusFromError } = require(path.join(__dirname, '..', '..', 'backend', 'lib', 'board-probe'));
 
 const BOARDS = [
@@ -1355,6 +1356,24 @@ function buildMeta(rows, boardStats = [], runCounts = {}) {
 // it back into the field for rows written before the field existed, and leaves it null where the
 // sentence has no date or says something else about the row: a guessed date is worse than a gap,
 // because a drop rule would act on it.
+/**
+ * Rebuilds every row with its keys in the dataset's order (JOB_ORDER from dataset-shapes), with
+ * last_seen last, which is where the export puts it. makeRow, backfillLastSeen and mergeRows each
+ * place the field differently, so a run that re-fetches some rows and carries others would write
+ * two orders, and data:check compares the order. Keys the list does not name keep their relative
+ * order, just before last_seen. Returns new objects; values are untouched.
+ */
+function orderJobRows(rows) {
+    const named = JOB_KEY_ORDER.filter((k) => k !== 'last_seen');
+    return rows.map((row) => {
+        const out = {};
+        for (const k of named) if (Object.prototype.hasOwnProperty.call(row, k)) out[k] = row[k];
+        for (const k of Object.keys(row)) if (k !== 'last_seen' && !(k in out)) out[k] = row[k];
+        if (Object.prototype.hasOwnProperty.call(row, 'last_seen')) out.last_seen = row.last_seen;
+        return out;
+    });
+}
+
 function backfillLastSeen(rows) {
     let filled = 0;
     for (const row of rows) {
@@ -1549,6 +1568,9 @@ async function main() {
 
     // The file the jobs page loads carries an excerpt per posting; the full text goes to its shard.
     const sharded = shardDescriptions(rows);
+    // one key order for every row in the file, whichever path built it (makeRow, a carried-over
+    // row, a backfill, a whole-row replacement in the merge); the export's order is the contract
+    sharded.rows = orderJobRows(sharded.rows);
     const output = { meta: buildMeta(sharded.rows, boardStats, { duplicateKeys, overTotalCap, fetchedThisRun: incoming.length, allocation, stale: { candidates: allCandidates.length, asked: staleCandidates.length, requests: probeStats.requests, marked: markedGone } }), jobs: sharded.rows };
     writeShards(sharded.shards);
     writeDataset(output);
@@ -1573,6 +1595,7 @@ module.exports = {
     BOARDS,
     allocateBoardLimits,
     backfillLastSeen,
+    orderJobRows,
     FETCHERS,
     makeRow,
     TO_ROW,
