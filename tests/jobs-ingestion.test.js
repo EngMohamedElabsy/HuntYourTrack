@@ -28,6 +28,7 @@ const {
   orderStaleCandidates,
   ageStaleCandidates,
   verdictDate,
+  normaliseStaleRows,
   markGoneRows,
   loadKeywords,
   skillsFromText,
@@ -345,6 +346,7 @@ test('a chain that lands on the employer board is gone, one that lands on the po
   ]);
   assert.strictEqual(markGoneRows([gone, live, lever], answers, '2026-12-08'), 1);
   assert.strictEqual(gone.stale, true, 'a landing that lost the posting id is gone');
+  assert.strictEqual(gone.landed_url, 'https://www.anduril.com/open-roles', 'the row points at the page the probe landed on, not at the posting that is gone');
   assert.strictEqual(live.stale, undefined, 'a redirect that keeps the id is a live posting');
   assert.match(gone.verification, /landed on https:\/\/www\.anduril\.com\/open-roles on 2026-12-08, off the posting/,
     'the row records where it landed, because "the feed returned this" would be a claim the data cannot back');
@@ -406,6 +408,23 @@ test('a host that refuses is not asked again for the rest of the run', async () 
   assert.strictEqual(isRefusalStatus(406), true);
   assert.strictEqual(isGoneAnswer({ apply_url: 'https://job-boards.greenhouse.io/acme/jobs/1111111' }, first), false);
   assert.strictEqual(isGoneAnswer({ apply_url: 'https://job-boards.greenhouse.io/acme/jobs/2222222' }, second), false);
+});
+
+test('a marked row carries the landing it saw and never a positive line', () => {
+  const rows = [
+    { stale: true, stale_since: '2026-12-08', verification: 'page loaded HTTP 200 with the posting title on it', landed_url: 'https://a/1' },
+    { stale: true, stale_since: '2026-12-09', verification: 'page landed on https://board.example/?error=true on 2026-12-09, off the posting', landed_url: 'https://a/2' },
+    { stale: true, stale_since: '2026-12-08', verification: 'page answered HTTP 404 on 2026-12-08', landed_url: 'https://a/3' },
+    { verification: 'page loaded HTTP 200 on 2026-12-08' },
+  ];
+  const changed = normaliseStaleRows(rows);
+  assert.strictEqual(changed, 2);
+  assert.strictEqual(rows[0].verification, 'marked stale on 2026-12-08; reason not recorded',
+    'a positive line on a stale row is replaced, not kept beside the flag');
+  assert.strictEqual(rows[1].landed_url, 'https://board.example/?error=true', 'the landing the text names is the landing the row points at');
+  assert.strictEqual(rows[2].verification, 'page answered HTTP 404 on 2026-12-08');
+  assert.strictEqual(rows[3].verification, 'page loaded HTTP 200 on 2026-12-08', 'a live row keeps its own line');
+  assert.strictEqual(normaliseStaleRows(rows), 0, 'the pass is idempotent');
 });
 
 test('a row judged inside the sweep interval is not asked again', () => {
