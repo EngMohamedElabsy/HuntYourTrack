@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 16:29:09 UTC`
+**Generated At:** `2026-12-09 16:34:43 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **17** | 🔵 **0** | ⚪ **13** | **57%** |
+| **30** | 🟢 **16** | 🔵 **0** | ⚪ **14** | **53%** |
 
 ```
-Sprint Completion Velocity: [███████████░░░░░░░░░] 57%
+Sprint Completion Velocity: [██████████░░░░░░░░░░] 53%
 ```
 
 ---
@@ -24,11 +24,12 @@ Sprint Completion Velocity: [███████████░░░░░░
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **16** Issues
-- **Completion Status:** 🟢 **16 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
-- **Engineering Badge:** 🌟 Early Completion Champion (100%)
+- **Completion Status:** 🟢 **15 Done** (94%) · 🔵 **0 In Progress** · ⚪ **1 Todo**
+- **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#746** | A settings save the server refuses leaves the form looking saved | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#744** | An approved employer posting comes back on every page of the opportunities list | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#742** | The settings form clips its own file name, cuts the faculty name, and leaves half a row empty | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#740** | Manage Postings offers Edit, Reopen and Delete on rows the API cannot change | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -44,7 +45,6 @@ Sprint Completion Velocity: [███████████░░░░░░
 | **#716** | Nine UX defects: wrapping names, 44px targets, two sorts the catalogue cannot answer, and a dark band that is not a second fill | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#705** | The card marks are checked against their institutions: 299 verified, 54 wrong, 67 unclear, and 8 rows that record a file nothing draws | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#691** | Data files kept a ten-minute cache across a deploy, so home could print a provider count from the previous one | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#689** | A sideways card row springs back on a short drag, and a slow drag can turn into a flip | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
