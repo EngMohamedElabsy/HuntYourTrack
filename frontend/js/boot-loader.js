@@ -19,12 +19,12 @@
        whenLapDone(). Then a 240ms fade. */
     var MIN_VISIBLE_MS = 500;
     /* The entry. It is the last quarter of the same revolution, at the speed the lap was
-       already travelling (90deg in 300ms, the orbit runs at ~0.30deg/ms), so there is no
-       beat and no change of speed at the handover. It is the last thing before the fade. */
-    var SNAP_MS = 300;
+       already travelling: the last 90deg of the same spiral, 200ms against the orbit's
+       0.45deg/ms, radius closing to zero. No beat and no change of speed at the handover. */
+    var SNAP_MS = 200;
     /* One revolution of the loop the arrow flies if the page outlasts the lap, so it keeps
        moving instead of standing still at the far side waiting for us. */
-    var WAIT_TURN_MS = 1200;
+    var WAIT_TURN_MS = 800;
     var MAX_VISIBLE_MS = 8000;
     var FADE_MS = 240;
 
@@ -149,8 +149,12 @@
         if (!anim) return;
         try {
             anim.finished.then(function () {
-                if (state !== 'shown') return;
+                /* The page may already be ready and simply waiting for its minimum visible
+                   time, which is still a page we have to keep the arrow moving for. Only the
+                   entry itself ends the orbit. */
+                if (!overlay || !arrow.parentNode) return;
                 try {
+                    if (arrow.classList.contains('is-homing')) return;
                     arrow.classList.add('is-waiting');
                 } catch (e) {}
             }, function () {});
