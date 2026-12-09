@@ -21,7 +21,7 @@
     /* The entry. It is the last quarter of the same revolution, at the speed the lap was
        already travelling: the last 90deg of the same spiral, 200ms against the orbit's
        0.45deg/ms, radius closing to zero. No beat and no change of speed at the handover. */
-    var SNAP_MS = 240;
+    var SNAP_MS = 260;
     /* One revolution of the loop the arrow flies if the page outlasts the lap, so it keeps
        moving instead of standing still at the far side waiting for us. */
     var WAIT_TURN_MS = 800;
@@ -131,6 +131,8 @@
                 arrow.classList.remove('is-waiting');
                 arrow.classList.add('is-homing');
             }
+            /* the faint trace of the arrow in the letter leaves before the arrow lands on it */
+            if (overlay && overlay.classList) overlay.classList.add('is-homing');
         } catch (e) {}
     }
 
