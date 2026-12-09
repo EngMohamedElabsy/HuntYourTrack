@@ -1289,3 +1289,51 @@ if (entityFailures > 0 || markupFailures > 0) {
   process.exit(1);
 }
 console.log(`ok display text: no entity-encoded sequence and no HTML tag in any field a visitor reads, across ${shippedJson('frontend/data', []).length + shippedJson('database/registry', []).length + shippedJson('database/nosql', []).length} shipped file(s)${dataFieldEntities ? ` (${dataFieldEntities} left alone in url fields, which are fetched rather than read)` : ''}`);
+
+/*
+ * A company name that came from a board slug.
+ *
+ * scripts/ingestion/ats-jobs-ingestion.js holds the one table that says what each board slug is
+ * called. The harvest that produced the opportunities document did not have it, so it capitalised
+ * the slug: 63 rows shipped with "Andurilindustries", "Jensenhughes" and "Veeamsoftware". Those rows
+ * read as fine until someone looks at them, which is how one of them reached a search result.
+ *
+ * The document is the input the seed reads and the harvest that wrote it is not in this repository,
+ * so the guard is what keeps it right: a row whose slug the board table knows must carry the name the
+ * table gives it. It covers both documents, because one rule produced the wrong names and the same
+ * harvest could have fed either.
+ */
+const { boardNameMismatches, slugOfOpportunity } = require('../../backend/lib/board-names');
+
+const nameChecks = [
+  { file: 'database/registry/opportunities.json', nameKey: 'orgName', slugOf: slugOfOpportunity },
+  { file: 'frontend/data/opportunities.json', nameKey: 'orgName', slugOf: slugOfOpportunity },
+  { file: 'database/registry/providers.json', nameKey: 'name' },
+  { file: 'frontend/data/providers.json', nameKey: 'name' },
+];
+const nameFailures = [];
+let nameRows = 0;
+for (const check of nameChecks) {
+  let rows;
+  try {
+    const doc = readJson(check.file);
+    rows = Array.isArray(doc) ? doc : doc.providers || doc.opportunities || doc.records || [];
+  } catch (err) {
+    continue;
+  }
+  nameRows += rows.length;
+  for (const mismatch of boardNameMismatches(rows, check)) nameFailures.push({ ...mismatch, file: check.file });
+}
+if (nameFailures.length > 0) {
+  for (const mismatch of nameFailures.slice(0, 25)) {
+    console.error(`SLUG-NAME ${mismatch.file}: ${mismatch.id} is named "${mismatch.name}"; the board table calls ${mismatch.slug} "${mismatch.expected}"`);
+  }
+  if (nameFailures.length > 25) console.error(`  ... ${nameFailures.length - 25} more`);
+  console.error('');
+  console.error(`${nameFailures.length} row(s) carry a company name that is a capitalised board slug. The board table in`);
+  console.error('scripts/ingestion/ats-jobs-ingestion.js already holds the real name for that slug; the document');
+  console.error('was written by a harvest that did not have it. Correct the name in the document the seed reads,');
+  console.error('then reseed and run npm run data:export so the shipped copy follows the database.');
+  process.exit(1);
+}
+console.log(`ok board names: every row whose slug the board table knows carries the name the table gives it, across ${nameRows} row(s) in ${nameChecks.length} file(s)`);
