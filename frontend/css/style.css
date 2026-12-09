@@ -2782,9 +2782,14 @@ html[data-density] select {
 
   .mobile-bottom-link span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
-  /* the page ends clear of the bar: the last control on any page can scroll above it */
+  /* the page ends clear of the bar: the last control on any page can scroll above it. The
+     height is the bar's own measured one (mobile-nav.js writes --hyt-bar-space on every page
+     that has the bar, including this one, which ships its own), never a guess: at a large
+     system text size the bar grows past the 78px the workspace rule reserves and the end of
+     the page ended up underneath it. !important because that workspace rule is !important too
+     and would otherwise win here. */
   body:has(.mobile-bottom-nav) {
-    padding-bottom: calc(var(--hyt-bar-space, 57px) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--hyt-bar-space, 57px) + 18px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
   .mobile-bottom-link.active {
