@@ -300,8 +300,12 @@ function openOpportunityApply(oppId) {
     const title = opp.titleEn || opp.title || '';
     const orgName = opp.orgNameEn || opp.orgName || '';
 
-    // Identity comes exclusively from the server-verified session
-    const session = window.HYT_SESSION || null;
+    // Identity comes exclusively from the session the server accepted. The guard's copy is the
+    // first source; the public catalogues are not behind guard.js, so there it is the session
+    // api.js stored from /auth/me at login. Without the second source this dialog told a
+    // signed-in visitor "Not signed in" and then filed the application under their account.
+    const session = window.HYT_SESSION
+        || (window.HYT_API && typeof window.HYT_API.getSession === 'function' ? window.HYT_API.getSession() : null);
     const studentName = session ? (session.name || session.email || 'Student') : 'Not signed in';
     const studentEmail = session ? (session.email || '') : '';
 
@@ -391,6 +395,21 @@ function openOpportunityApply(oppId) {
     document.body.appendChild(overlay);
     requestAnimationFrame(() => overlay.classList.add('active'));
 
+    // Escape and a click on the backdrop close it, the way the details dialog does. A send in
+    // flight keeps the dialog up: hiding a dialog that is still writing would leave the visitor
+    // with no answer about whether the application went. The handler lives on the overlay so
+    // closeOpportunityApply can take it off again.
+    overlay._escHandler = (e) => {
+        if (e.key !== 'Escape') return;
+        if (submitInFlight()) return;
+        closeOpportunityApply();
+    };
+    document.addEventListener('keydown', overlay._escHandler);
+    overlay.addEventListener('click', (e) => {
+        if (e.target !== overlay || submitInFlight()) return;
+        closeOpportunityApply();
+    });
+
     // With no API there is no application to send: the modal says so instead of taking a
     // cover note for something that cannot leave the browser.
     if (apiIsOff()) {
@@ -404,14 +423,31 @@ function openOpportunityApply(oppId) {
 }
 window.openOpportunityApply = openOpportunityApply;
 
+// The card's apply control. The in-app flow needs the opportunity store; when the row is not in
+// it the control goes to the details page instead of doing nothing, so it is never a dead click.
+window.hytApplyInApp = function (id, detailsUrl) {
+    if (window.openOpportunityApply && window.hytOpportunities && typeof window.hytOpportunities.getById === 'function' && window.hytOpportunities.getById(id)) {
+        window.openOpportunityApply(id);
+        return;
+    }
+    if (detailsUrl) window.location.href = detailsUrl;
+};
+
 function closeOpportunityApply() {
     const overlay = document.getElementById('hyt-opp-apply-modal');
     if (overlay) {
+        if (overlay._escHandler) document.removeEventListener('keydown', overlay._escHandler);
         overlay.classList.remove('active');
         setTimeout(() => overlay.remove(), 250);
     }
 }
 window.closeOpportunityApply = closeOpportunityApply;
+
+// a disabled confirm button is the send in progress: the dialog stays up until it answers
+function submitInFlight() {
+    const submit = document.getElementById('confirm-apply-btn');
+    return !!(submit && submit.disabled);
+}
 
 function apiIsOff() {
     if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.off === 'function') {

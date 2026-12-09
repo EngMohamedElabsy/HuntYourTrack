@@ -2966,6 +2966,9 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 .hyt-flip-trigger:hover { color: var(--color-foreground); border-color: var(--color-foreground); }
 /* the flip control says what it does on every screen: a bare circle reads as debris */
 .hyt-flip-label { display: inline; }
+/* the details pill: the same shape as the flip pill, and it goes where its label says */
+.hyt-details-pill { display: inline-flex; align-items: center; gap: .3rem; padding: .28rem .5rem; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-muted-foreground); font-size: .72rem; font-weight: 600; text-decoration: none; }
+.hyt-details-pill:hover { color: var(--color-foreground); border-color: var(--color-foreground); }
 .hyt-logo-box { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; font-weight: 800; font-size: .62rem; letter-spacing: .02em; color: var(--color-muted-foreground); background: var(--color-muted); border-radius: 6px; overflow: hidden; }
 .hyt-logo-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: transparent; }
 
@@ -3254,6 +3257,7 @@ body { overflow-x: clip; }
 [data-theme="dark"] .hyt-skill-chip { background: rgba(56,189,248,.14); color: #7dd3fc; border-color: rgba(56,189,248,.26); }
 .hyt-sched-row { flex-wrap: wrap; }
 .hyt-card-org-row--actions .hyt-flip-trigger { width: auto; padding: 0 .55rem; gap: .32rem; }
+.hyt-card-org-row--actions .hyt-details-pill { width: auto; padding: 0 .55rem; gap: .32rem; }
 .hyt-unified-grid.hyt-list-view .hyt-3d-front { min-height: 272px; }
 .hyt-unified-grid.hyt-list-view .hyt-card-media { width: 340px; min-width: 340px; }
 .hyt-unified-grid.hyt-list-view .hyt-card-body { padding: 1.05rem 1.25rem; gap: .6rem; }
