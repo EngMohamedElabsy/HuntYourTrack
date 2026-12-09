@@ -43,6 +43,7 @@
         const nameEl = document.getElementById('hyt-ws-user-name');
         if (avatarEl) avatarEl.innerHTML = renderAvatarInner(user);
         if (nameEl) nameEl.textContent = user.name || user.email || 'Workspace User';
+        if (window.HYT_RAIL) window.HYT_RAIL.setUser(user);
     }
 
     function compressAvatarFile(file) {
@@ -96,6 +97,7 @@
                     btn.classList.toggle('active', btn.getAttribute('data-section') === sectionId);
                 });
             }
+            if (window.HYT_RAIL) window.HYT_RAIL.setActive(sectionId);
             document.querySelectorAll('.hyt-ws-section').forEach((sec) => {
                 sec.classList.toggle('active', sec.getAttribute('data-ws-section') === sectionId);
             });
@@ -130,13 +132,13 @@
                     <span class="hyt-dock-label">${escapeHtml(item.label)}</span>
                     <span class="hyt-dock-tooltip">${escapeHtml(item.label)}</span>
                 </a>
-            `).join('') + `
-                <div class="hyt-dock-online-status" aria-label="System Online">
-                    <span class="hyt-online-dot"></span>
-                    <span>Online</span>
-                </div>
-            `;
+            `).join('');
         }
+
+        // The rail's labels live in a fixed panel beside the icon column: one surface that never
+        // resizes, revealed by clip-path, so a label cannot re-wrap while it moves and the blur
+        // is not re-rastered every frame.
+        if (dockEl && window.HYT_RAIL) window.HYT_RAIL.mount(dockEl, items);
 
         // Wire Global Workspace Search (Inline Dropdown + Enter -> pages/search.html?q=...)
         const searchForm = document.getElementById('hyt-ws-search-form');
@@ -407,3 +409,382 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
 })();
+
+/* The expanding rail (ref 5).
+
+   The icon column never changes size and never moves. The names live in a second fixed
+   surface laid out at full width from the start and revealed by clip-path, so a label
+   cannot re-wrap while it moves and the blur behind it is not re-rastered every frame.
+   Hover and focus open the panel as an overlay (nothing beside it moves); a click on the
+   rail background, or the chevron in its user block, pins it and the page makes room.
+   Below 960px none of this exists: the dock is the phone bar at the bottom. */
+(function (window, document) {
+  'use strict';
+
+  var PIN_KEY = 'hyt_rail_pinned';
+  var PREFS_KEY = 'hyt_ui_prefs_v1';
+  var INTENT_MS = 70;     // a pointer that only crosses the edge does not open it
+  var CLOSE_MS = 240;     // slower than opening, so a pointer on the edge does not strobe
+  var OPEN_MS = 180;
+
+  var rail = null, panel = null, state = 'closed', pinned = false;
+  var openTimer = 0, closeTimer = 0, settleTimer = 0;
+  var overRail = false, overPanel = false;
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function storedPin() {
+    try {
+      var v = localStorage.getItem(PIN_KEY);
+      if (v === '1') return true;
+      if (v === '0') return false;
+      /* the old preference: expanded is a pinned rail, so a saved choice is not lost */
+      var raw = localStorage.getItem(PREFS_KEY);
+      if (raw && JSON.parse(raw).sidebarMode === 'expanded') return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function savePin(on) {
+    try { localStorage.setItem(PIN_KEY, on ? '1' : '0'); } catch (e) {}
+  }
+
+  function setState(next) {
+    state = next;
+    if (rail) rail.setAttribute('data-state', next);
+    if (!panel) return;
+    panel.setAttribute('data-state', next);
+    var open = next !== 'closed';
+    if (open) {
+      panel.removeAttribute('inert');
+      panel.removeAttribute('aria-hidden');
+    } else {
+      panel.setAttribute('inert', '');
+      panel.setAttribute('aria-hidden', 'true');
+    }
+    document.body.setAttribute('data-rail-open', open ? '1' : '0');
+    var pinBtn = panel.querySelector('.hyt-rail-pin');
+    if (pinBtn) pinBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function openNow() {
+    clearTimeout(openTimer);
+    clearTimeout(closeTimer);
+    if (state === 'open' || state === 'opening') return;
+    setState('opening');
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(function () { if (state === 'opening') setState('open'); }, OPEN_MS);
+  }
+
+  function closeNow() {
+    clearTimeout(openTimer);
+    clearTimeout(closeTimer);
+    if (pinned || state === 'closed' || state === 'closing') return;
+    setState('closing');
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(function () { if (state === 'closing') setState('closed'); }, CLOSE_MS);
+  }
+
+  function scheduleClose() {
+    if (pinned) return;
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(function () {
+      if (pinned || overRail || overPanel) return;
+      if (panel && panel.contains(document.activeElement)) return;
+      closeNow();
+    }, CLOSE_MS);
+  }
+
+  function setPinned(on) {
+    pinned = !!on;
+    savePin(pinned);
+    document.body.setAttribute('data-rail', pinned ? 'pinned' : 'closed');
+    document.documentElement.setAttribute('data-rail', pinned ? 'pinned' : 'closed');
+    if (panel) {
+      var pinBtn = panel.querySelector('.hyt-rail-pin');
+      if (pinBtn) {
+        pinBtn.setAttribute('aria-pressed', pinned ? 'true' : 'false');
+        pinBtn.setAttribute('aria-label', pinned ? 'Unpin the rail' : 'Pin the rail open');
+        pinBtn.title = pinned ? 'Unpin the rail' : 'Pin the rail open';
+        pinBtn.classList.toggle('is-on', pinned);
+      }
+    }
+    if (pinned) openNow();
+    else closeNow();
+  }
+
+  function syncRows() {
+    if (!panel || !rail) return;
+    var rows = panel.querySelector('.hyt-rail-rows');
+    if (!rows) return;
+    var html = '';
+    Array.prototype.forEach.call(rail.querySelectorAll('.hyt-dock-btn'), function (b) {
+      var id = b.getAttribute('data-section');
+      if (!id) return;
+      var labelEl = b.querySelector('.hyt-dock-label');
+      var label = (labelEl && labelEl.textContent) || b.getAttribute('aria-label') || id;
+      html += '<div class="hyt-rail-row' + (b.classList.contains('active') ? ' is-active' : '') +
+        '" data-section="' + esc(id) + '" title="' + esc(label) + '">' +
+        '<span class="hyt-rail-row-icon" aria-hidden="true"></span>' +
+        '<span class="hyt-rail-row-label">' + esc(label) + '</span></div>';
+    });
+    rows.innerHTML = html;
+
+    /* the last two items pin to the bottom of both stacks. Marking the pair's first item on
+       each side keeps the two columns in lockstep without counting children, because the dock
+       carries a status element and a foot spacer after its buttons. */
+    var rowEls = rows.querySelectorAll('.hyt-rail-row');
+    var btnEls = rail.querySelectorAll('.hyt-dock-btn');
+    Array.prototype.forEach.call(btnEls, function (b) { b.classList.remove('is-pair-start'); });
+    if (rowEls.length > 1) {
+      rowEls[rowEls.length - 2].classList.add('is-pair-start');
+      if (btnEls.length === rowEls.length) btnEls[btnEls.length - 2].classList.add('is-pair-start');
+    }
+  }
+
+  function setHover(id) {
+    if (!panel) return;
+    Array.prototype.forEach.call(panel.querySelectorAll('.hyt-rail-row'), function (r) {
+      r.classList.toggle('is-hover', !!id && r.getAttribute('data-section') === id);
+    });
+  }
+
+  function setActive(id) {
+    if (!panel) return;
+    Array.prototype.forEach.call(panel.querySelectorAll('.hyt-rail-row'), function (r) {
+      r.classList.toggle('is-active', r.getAttribute('data-section') === id);
+    });
+  }
+
+  /* the account name the top bar already shows, or the workspace label if it is not up yet */
+  function currentUserName() {
+    var el = document.getElementById('hyt-ws-user-name');
+    var t = el && el.textContent ? el.textContent.trim() : '';
+    return t || String((rail && rail.getAttribute('aria-label')) || 'Workspace').replace(/\s*Workspace Dock\s*$/i, '') || 'Workspace';
+  }
+
+  function initialOf(name) {
+    var t = String(name == null ? '' : name).trim();
+    return t ? t.charAt(0).toUpperCase() : '';
+  }
+
+  function setUser(user) {
+    if (!panel || !user) return;
+    var name = user.name || user.email || 'Workspace User';
+    var nameEl = panel.querySelector('.hyt-rail-name');
+    var avEl = panel.querySelector('.hyt-rail-avatar');
+    if (nameEl) nameEl.textContent = name;
+    if (avEl) avEl.textContent = initialOf(name);
+    var hEl = rail && rail.querySelector('.hyt-rail-handle');
+    if (hEl) hEl.textContent = initialOf(name);
+  }
+
+  function buildPanel(dock) {
+    var old = document.getElementById('hyt-rail-panel');
+    if (old) old.remove();
+    var label = String(dock.getAttribute('aria-label') || '').replace(/\s*Workspace Dock\s*$/i, '') || 'Workspace';
+    var nameEl = document.getElementById('hyt-ws-user-name');
+    var name = (nameEl && nameEl.textContent.trim()) || label;
+    var p = document.createElement('div');
+    p.id = 'hyt-rail-panel';
+    p.className = 'hyt-rail-panel';
+    p.setAttribute('data-state', 'closed');
+    p.setAttribute('aria-hidden', 'true');
+    p.setAttribute('inert', '');
+    p.innerHTML =
+      '<div class="hyt-rail-head">' +
+        '<span class="hyt-rail-avatar" aria-hidden="true">' + esc(name.charAt(0).toUpperCase()) + '</span>' +
+        '<div class="hyt-rail-id"><span class="hyt-rail-name">' + esc(name) + '</span></div>' +
+      '</div>' +
+      '<div class="hyt-rail-rows" role="presentation"></div>' +
+      '<div class="hyt-rail-foot">' +
+        '<button type="button" class="hyt-rail-pin" aria-label="Pin the rail open" aria-pressed="false" aria-expanded="false" aria-controls="hyt-rail-panel" title="Pin the rail open">' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' +
+        '</button>' +
+      '</div>';
+    dock.parentNode.insertBefore(p, dock.nextSibling);
+    return p;
+  }
+
+  function wire() {
+    rail.addEventListener('pointerenter', function (e) {
+      if (e.pointerType === 'touch') return;
+      if (!window.matchMedia('(min-width: 960px)').matches) return;
+      overRail = true;
+      clearTimeout(closeTimer);
+      clearTimeout(openTimer);
+      openTimer = setTimeout(openNow, INTENT_MS);
+    });
+
+    rail.addEventListener('pointerleave', function (e) {
+      if (e.pointerType === 'touch') return;
+      overRail = false;
+      clearTimeout(openTimer);
+      scheduleClose();
+    });
+
+    panel.addEventListener('pointerenter', function (e) {
+      if (e.pointerType === 'touch') return;
+      overPanel = true;
+      clearTimeout(closeTimer);
+    });
+
+    panel.addEventListener('pointerleave', function (e) {
+      if (e.pointerType === 'touch') return;
+      overPanel = false;
+      scheduleClose();
+    });
+
+    /* the row under the pointer is the row the icon is on: the icons paint above the panel,
+       so the panel cannot hear its own hover */
+    rail.addEventListener('pointerover', function (e) {
+      var btn = e.target.closest && e.target.closest('.hyt-dock-btn');
+      setHover(btn ? btn.getAttribute('data-section') : null);
+    });
+    rail.addEventListener('pointerleave', function () { setHover(null); });
+
+    /* touch has no hover: the first tap opens the panel and does not follow the link,
+       the second tap is the navigation the person asked for */
+    rail.addEventListener('click', function (e) {
+      /* below 960 there is no panel: the dock is the phone bar, and swallowing the first tap
+         there opens nothing while the person waits for a page to load */
+      if (!window.matchMedia('(min-width: 960px)').matches) return;
+      var btn = e.target.closest && e.target.closest('.hyt-dock-btn');
+      if (e.pointerType === 'mouse' || e.pointerType == null) {
+        if (!btn) setPinned(!pinned);
+        return;
+      }
+      if (state === 'closed' || state === 'closing') {
+        e.preventDefault();
+        e.stopPropagation();
+        openNow();
+      }
+    }, true);
+
+    /* the rows are the only scrolling box; the icon column follows it so the icons never
+       drift off the rows, and the wheel over the icons scrolls the rows */
+    var rowsBox = panel.querySelector('.hyt-rail-rows');
+    if (rowsBox) {
+      rowsBox.addEventListener('scroll', function () { rail.scrollTop = rowsBox.scrollTop; });
+      rail.addEventListener('wheel', function (e) {
+        if (rail.scrollHeight <= rail.clientHeight + 1) return;
+        rail.scrollTop += e.deltaY;
+        rowsBox.scrollTop = rail.scrollTop;
+        e.preventDefault();
+      }, { passive: false });
+    }
+
+    panel.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.hyt-rail-pin')) {
+        setPinned(!pinned);
+        return;
+      }
+      var row = e.target.closest && e.target.closest('.hyt-rail-row');
+      if (!row) return;
+      var id = row.getAttribute('data-section');
+      if (id && window.HYT_WORKSPACE) window.HYT_WORKSPACE.select(id);
+    });
+
+    rail.addEventListener('focusin', function () {
+      clearTimeout(closeTimer);
+      openNow();
+    });
+    panel.addEventListener('focusin', function () {
+      clearTimeout(closeTimer);
+      openNow();
+    });
+    function onFocusOut() {
+      setTimeout(function () {
+        if (rail.contains(document.activeElement) || panel.contains(document.activeElement)) return;
+        if (overRail || overPanel || pinned) return;
+        closeNow();
+      }, 0);
+    }
+    rail.addEventListener('focusout', onFocusOut);
+    panel.addEventListener('focusout', onFocusOut);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (state === 'closed' && !pinned) return;
+      if (pinned) setPinned(false);
+      else closeNow();
+      if (rail.contains(document.activeElement)) document.activeElement.blur();
+    });
+
+    document.addEventListener('pointerdown', function (e) {
+      if (state === 'closed') return;
+      if (rail.contains(e.target) || panel.contains(e.target)) return;
+      if (pinned) setPinned(false);
+      else closeNow();
+    }, true);
+
+    if (window.MutationObserver) {
+      new MutationObserver(syncRows).observe(rail, { childList: true });
+    }
+  }
+
+  function mount(dock) {
+    if (!dock) return;
+    rail = dock;
+    rail.classList.add('hyt-rail');
+    /* the column follows the rows' scroll, which needs it to be a scroll container; set here
+       rather than only in the stylesheet so a page with a stale cache still scrolls */
+    rail.style.scrollbarWidth = 'none';
+    rail.setAttribute('data-state', 'closed');
+
+    /* the same two rows the panel has, so both columns are centred over the same height and
+       every label lands on its icon */
+    if (!rail.querySelector('.hyt-rail-spacer')) {
+      var head = document.createElement('div');
+      head.className = 'hyt-rail-spacer is-head';
+      head.setAttribute('aria-hidden', 'true');
+      rail.insertBefore(head, rail.firstChild);
+      var foot = document.createElement('div');
+      foot.className = 'hyt-rail-spacer is-foot';
+      foot.setAttribute('aria-hidden', 'true');
+      rail.appendChild(foot);
+    }
+
+    /* the handle: at rest this is the only thing on the dock that says it opens. It is the
+       account shape itself, in the same 40px squircle and the same box the panel's avatar
+       takes over when the panel is out, so the shape does not turn into a chevron in the
+       compact state, and it keeps its size and its gap to the first icon in both states. */
+    if (!rail.querySelector('.hyt-rail-handle')) {
+      var handle = document.createElement('button');
+      handle.type = 'button';
+      handle.className = 'hyt-rail-handle';
+      handle.setAttribute('aria-label', 'Open the workspace menu');
+      handle.setAttribute('aria-controls', 'hyt-rail-panel');
+      handle.title = 'Open the workspace menu';
+      handle.textContent = initialOf(currentUserName());
+      /* below 960 the bar cannot pin anything, so the shape is not a control there and must
+         not sit in the tab order as one */
+      if (!window.matchMedia('(min-width: 960px)').matches) handle.setAttribute('tabindex', '-1');
+      handle.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        setPinned(!pinned);
+      });
+      rail.insertBefore(handle, rail.firstChild);
+    }
+
+    panel = buildPanel(dock);
+    syncRows();
+    wire();
+    setState('closed');
+    if (storedPin()) setPinned(true);
+  }
+
+  window.HYT_RAIL = {
+    mount: mount,
+    setActive: setActive,
+    setUser: setUser,
+    syncRows: syncRows,
+    state: function () { return state; },
+    pinned: function () { return pinned; }
+  };
+})(window, document);
