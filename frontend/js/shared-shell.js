@@ -66,7 +66,7 @@
                             <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">${escapeHtml((roleLabel || 'U').charAt(0).toUpperCase())}</span>
                             <span id="hyt-ws-user-name">${escapeHtml(roleLabel)}</span>
                         </button>`;
-        return `
+        const header = `
             <header class="hyt-ws-topbar" id="hyt-shared-topbar">
                 <div class="hyt-ws-topbar-inner">
                     ${renderBrandLogo(roleLabel, homeHref, assetPrefix)}
@@ -122,6 +122,12 @@
                     </div>
                 </div>
             </header>
+        `;
+        /* The landing page has no dock: it has its own mobile bar and drawer below 768, and its own
+           content above. Drawing the empty dock and its toggle there left a bare chevron button
+           sitting under the bar with no dock to open. */
+        if (opts.public) return header;
+        return header + `
             <aside id="hyt-side-dock" class="hyt-side-dock" aria-label="${escapeHtml(roleLabel)} Workspace Dock"></aside>
             <button type="button" id="hyt-dock-mobile-toggle" class="hyt-dock-mobile-toggle" aria-label="Toggle Workspace Dock" aria-expanded="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
