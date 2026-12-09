@@ -164,8 +164,6 @@
                     <option value="newest">Mixed / Default</option>
                     <option value="az">Alphabetical A–Z</option>
                     <option value="track">Track / Department</option>
-                    <option value="start-asc">Starting soonest</option>
-                    <option value="start-desc">Starting latest</option>
                 </select>
             </div>
 
@@ -272,8 +270,6 @@
             const sortBy = document.getElementById('filter-sort')?.value || 'newest';
             if (sortBy === 'az') list = [...list].sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
             else if (sortBy === 'track') list = [...list].sort((a, b) => String(a.track || a.faculty || '').localeCompare(String(b.track || b.faculty || '')));
-            else if (sortBy === 'start-asc') list = [...list].sort((a, b) => String(a.startDate || '9999-99').localeCompare(String(b.startDate || '9999-99')));
-            else if (sortBy === 'start-desc') list = [...list].sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')));
             else {
                 // the default view opens on a different slice of the catalogue each visit instead of
                 // always the same first records; the seed is kept for the session so paging stays stable
