@@ -302,6 +302,47 @@ body.auth-page {
     }
 }
 
+.auth-forgot-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0.75rem 0 0;
+}
+
+.auth-link-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-primary, #2563EB);
+    cursor: pointer;
+}
+
+.auth-link-btn:hover { text-decoration: underline; }
+
+.auth-forgot-panel {
+    margin: 0.9rem 0 0;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--color-border, #E5E7EB);
+    border-radius: 12px;
+    background: var(--color-background, #F9FAFB);
+}
+
+.auth-forgot-panel[hidden] { display: none; }
+
+.auth-forgot-lede {
+    margin: 0 0 0.75rem;
+    font-size: 0.88rem;
+    color: var(--color-text-muted, #6B7280);
+}
+
+.auth-forgot-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
 .auth-status-line {
     font-size: 0.85rem;
     min-height: 1.4rem;

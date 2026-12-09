@@ -17,6 +17,8 @@ const shapes = require('../lib/shapes');
 const { store, reload } = require('./store');
 const verification = require('../lib/completion-verification');
 const devices = require('../lib/devices');
+const mail = require('../lib/mail');
+const reset = require('../lib/reset');
 const { syncLive } = require('../sync/live');
 const { writeLog, latestLog } = require('../sync/log');
 const syncState = require('../sync/state');
@@ -554,6 +556,60 @@ router.post('/auth/password', requireAuth, (req, res) => {
   user.password_hash = bcrypt.hashSync(next, 10);
   saveState();
   res.json({ success: true, changed: true });
+});
+
+/* Forgot and reset by email, against the JSON store. Same answers, same single use, same
+ * "end every session" step as the API router. */
+router.post('/auth/forgot', asyncHandler(async (req, res) => {
+  const email = String((req.body || {}).email || '').trim().toLowerCase();
+  const answer = { success: true, sent: true };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { res.json(answer); return; }
+  if (!reset.allow(`${req.ip || ''}|${email}`)) { res.json(answer); return; }
+
+  const user = loadState().users.find((u) => u.email === email);
+  if (user) {
+    const token = reset.mintToken();
+    const st = loadState();
+    st.passwordResets = (st.passwordResets || []).filter((r) => !r.usedAt);
+    st.passwordResets.push({
+      id: crypto.randomUUID(),
+      userId: user.id,
+      tokenHash: reset.hashToken(token),
+      createdAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + reset.TTL_MINUTES * 60000).toISOString(),
+      usedAt: null,
+      ip: req.ip || null,
+    });
+    saveState();
+    await mail.send({ to: email, subject: 'Reset your HuntYourTrack password', text: reset.text(reset.link(req, token)) });
+  }
+  res.json(answer);
+}));
+
+router.post('/auth/reset', asyncHandler(async (req, res) => {
+  const body = req.body || {};
+  const token = String(body.token || '');
+  const next = String(body.newPassword || '');
+  if (!token) throw new ApiError(400, 'This reset link is incomplete. Ask for a new one.');
+  if (next.length < 8) throw new ApiError(400, 'The new password must be at least 8 characters.');
+
+  const st = loadState();
+  const row = (st.passwordResets || []).find(
+    (r) => r.tokenHash === reset.hashToken(token) && !r.usedAt && new Date(r.expiresAt).getTime() > Date.now()
+  );
+  if (!row) throw new ApiError(400, 'This reset link has expired or has already been used. Ask for a new one.');
+
+  const user = st.users.find((u) => u.id === row.userId);
+  if (!user) throw new ApiError(400, 'This reset link has expired or has already been used. Ask for a new one.');
+  user.password_hash = bcrypt.hashSync(next, 10);
+  row.usedAt = new Date().toISOString();
+  st.sessions = st.sessions.filter((s) => s.userId !== user.id);
+  saveState();
+  res.json({ success: true, reset: true });
+}));
+
+router.get('/auth/dev-mailbox', adminOnly, (req, res) => {
+  res.json({ success: true, transport: mail.describe(), messages: mail.recent() });
 });
 
 async function logoutHandler(req, res) {

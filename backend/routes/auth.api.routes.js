@@ -11,6 +11,8 @@ const { requireAuth, requireRole, sha256 } = require('../middleware/auth');
 const mongo = require('../db/mongo');
 const { uniqueUsername } = require('../lib/accounts');
 const devices = require('../lib/devices');
+const mail = require('../lib/mail');
+const reset = require('../lib/reset');
 
 const router = express.Router();
 
@@ -171,6 +173,56 @@ function adminScopesFrom(body) {
   }
   return out;
 }
+
+/* Ask for a reset link. The answer is the same whether or not the address has an account:
+ * telling a stranger which addresses are registered is the thing this endpoint must not do. */
+router.post('/forgot', asyncHandler(async (req, res) => {
+  const email = String((req.body || {}).email || '').trim().toLowerCase();
+  const answer = { success: true, sent: true };
+  if (!EMAIL_RE.test(email)) { res.json(answer); return; }
+  if (!reset.allow(`${req.ip || ''}|${email}`)) { res.json(answer); return; }
+
+  const row = await one('SELECT id FROM app_users WHERE email = ?', [email]);
+  if (row) {
+    const token = reset.mintToken();
+    await queryAll(
+      `INSERT INTO app_password_resets (id, user_id, token_hash, expires_at, ip)
+       VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL ? MINUTE), ?)`,
+      [crypto.randomUUID(), row.id, reset.hashToken(token), reset.TTL_MINUTES, req.ip || null]
+    );
+    await mail.send({ to: email, subject: 'Reset your HuntYourTrack password', text: reset.text(reset.link(req, token)) });
+    await mongo.logEvent('auth.password.forgot', { actorId: row.id, ip: req.ip });
+  }
+  res.json(answer);
+}));
+
+/* Spend a reset token: set the new password, mark the token used, and end every session the
+ * account had. A password change that leaves old sessions alive is not a reset. */
+router.post('/reset', asyncHandler(async (req, res) => {
+  const body = req.body || {};
+  const token = String(body.token || '');
+  const next = String(body.newPassword || '');
+  if (!token) throw new ApiError(400, 'This reset link is incomplete. Ask for a new one.');
+  if (next.length < 8) throw new ApiError(400, 'The new password must be at least 8 characters.');
+
+  const row = await one(
+    'SELECT id, user_id FROM app_password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at > NOW()',
+    [reset.hashToken(token)]
+  );
+  if (!row) throw new ApiError(400, 'This reset link has expired or has already been used. Ask for a new one.');
+
+  await queryAll('UPDATE app_users SET password_hash = ? WHERE id = ?', [await bcrypt.hash(next, env.auth.bcryptRounds), row.user_id]);
+  await queryAll('UPDATE app_password_resets SET used_at = NOW() WHERE id = ?', [row.id]);
+  await queryAll('UPDATE app_sessions SET revoked_at = NOW() WHERE user_id = ? AND revoked_at IS NULL', [row.user_id]);
+  await mongo.logEvent('auth.password.reset', { actorId: row.user_id, ip: req.ip });
+  res.json({ success: true, reset: true });
+}));
+
+/* What the mail transport did, for the admin console. With the development transport this is
+ * where the link can be read and the flow demonstrated without an inbox. */
+router.get('/dev-mailbox', requireAuth, requireRole('admin'), asyncHandler(async (req, res) => {
+  res.json({ success: true, transport: mail.describe(), messages: mail.recent() });
+}));
 
 /* The devices this account is signed in on. One row per live session: what the browser
  * said it was, the address it came from, when it signed in and when it expires. No

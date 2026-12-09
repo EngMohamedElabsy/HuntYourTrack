@@ -270,6 +270,65 @@ function redirectAfterAuth(role) {
     window.HYT_NAV.go(getSafeRedirectTarget(fallback, role));
 }
 
+/* Forgot password, inside the card. The panel asks the server for a link; the server answers
+ * the same way for every address, so this sentence is the whole answer and it never says
+ * whether the account exists. The link itself is opened on pages/reset.html, standalone,
+ * because a link arriving by email has no card around it. */
+function showForgotPanel() {
+    const panel = document.getElementById('forgot-panel');
+    if (!panel) return;
+    const emailInput = document.getElementById('login-email');
+    const forgotEmail = document.getElementById('forgot-email');
+    if (forgotEmail && emailInput && !forgotEmail.value) forgotEmail.value = emailInput.value || '';
+    panel.hidden = false;
+    setForgotStatus('', '');
+    if (forgotEmail) { try { forgotEmail.focus(); } catch (err) {} }
+}
+
+function hideForgotPanel() {
+    const panel = document.getElementById('forgot-panel');
+    if (panel) panel.hidden = true;
+    setForgotStatus('', '');
+}
+
+function setForgotStatus(message, state) {
+    const status = document.getElementById('forgot-status');
+    if (!status) return;
+    status.textContent = message || '';
+    status.className = 'auth-status-line' + (state ? ' ' + state : '');
+}
+
+async function handleForgotSubmit() {
+    const emailInput = document.getElementById('forgot-email');
+    const button = document.getElementById('forgot-send-btn');
+    const email = (emailInput ? emailInput.value : '').trim().toLowerCase();
+    if (!email || email.indexOf('@') < 1) {
+        setForgotStatus('Enter the email address for the account.', 'error');
+        return;
+    }
+    if (apiIsOff()) {
+        const offMessage = apiOffMessage('Sending a reset link');
+        setForgotStatus(offMessage, 'error');
+        return;
+    }
+    const api = window.HYT_API;
+    if (!api || typeof api.requestPasswordReset !== 'function') {
+        setForgotStatus('Authentication service is unavailable. Please reload the page.', 'error');
+        return;
+    }
+    setFormBusy(button, true);
+    setForgotStatus('Sending...', '');
+    try {
+        await api.requestPasswordReset(email);
+        setForgotStatus('If that address has an account, a reset link is on its way. The link works once and expires in 30 minutes.', 'success');
+    } catch (error) {
+        const message = error && error.message ? error.message : 'The link could not be sent. Please try again.';
+        setForgotStatus(message, 'error');
+    } finally {
+        setFormBusy(button, false);
+    }
+}
+
 /* The base this page was pointed at, carried onto the page the sign-in hands the visitor.
  * Every destination here is a bare filename, so without this the landing page is opened
  * with the API off and an account surface answers with the static-preview gate. */
