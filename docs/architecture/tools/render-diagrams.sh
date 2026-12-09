@@ -45,15 +45,41 @@ if ! command -v java >/dev/null 2>&1; then
 fi
 
 mkdir -p "$CACHE"
-if [ ! -f "$JAR" ]; then
-  echo "downloading PlantUML $PLANTUML_VERSION"
-  curl -sSLo "$JAR.tmp" "$PLANTUML_URL"
-  mv "$JAR.tmp" "$JAR"
+cached_sha=""
+[ -f "$JAR" ] && cached_sha="$(sha256sum "$JAR" | cut -d' ' -f1)"
+if [ "$cached_sha" != "$PLANTUML_SHA256" ]; then
+  # A truncated download is what this loop is for: run #828, #839 and #842 each went red on a fresh jar
+  # whose sha256 did not match, and a second download of the same URL matched. Three attempts, then it
+  # is red - a checksum that mismatches three times running is a change at the other end, and no amount
+  # of retrying should hide it.
+  attempt=1
+  max_attempts=3
+  while :; do
+    echo "downloading PlantUML $PLANTUML_VERSION (attempt $attempt of $max_attempts)"
+    rm -f "$JAR.tmp"
+    if curl -sSL --retry 2 --retry-delay 2 --retry-all-errors -o "$JAR.tmp" "$PLANTUML_URL"; then
+      attempt_sha="$(sha256sum "$JAR.tmp" | cut -d' ' -f1)"
+      if [ "$attempt_sha" = "$PLANTUML_SHA256" ]; then
+        mv "$JAR.tmp" "$JAR"
+        echo "plantuml jar verified: $attempt_sha"
+        break
+      fi
+      echo "attempt $attempt: plantuml jar checksum mismatch: expected $PLANTUML_SHA256, got $attempt_sha" >&2
+    else
+      echo "attempt $attempt: plantuml jar download failed" >&2
+    fi
+    if [ "$attempt" -ge "$max_attempts" ]; then
+      echo "plantuml jar could not be fetched and verified in $max_attempts attempts; the URL or the pinned checksum needs a look" >&2
+      rm -f "$JAR.tmp"
+      exit 2
+    fi
+    attempt=$((attempt + 1))
+    sleep 2
+  done
 fi
 actual_sha="$(sha256sum "$JAR" | cut -d' ' -f1)"
 if [ "$actual_sha" != "$PLANTUML_SHA256" ]; then
   echo "plantuml jar checksum mismatch: expected $PLANTUML_SHA256, got $actual_sha" >&2
-  rm -f "$JAR"
   exit 2
 fi
 
