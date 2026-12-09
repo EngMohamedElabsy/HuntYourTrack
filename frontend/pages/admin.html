@@ -2145,7 +2145,7 @@
         function renderAdminCourseDirectory() {
             const root = document.getElementById('admin-courses-table');
             if (!root) return;
-            adminLocalOnlyNote('admin-courses-table', 'Flag, Remove and Restore on this table are kept in this browser only: the API has no endpoint for those decisions, so the server is not changed.');
+            adminLocalOnlyNote('admin-courses-table', 'Flag sends the course to the reports queue on the server. Remove and Restore are a mark this browser keeps: the row stays in the table and a student still sees the course.');
             const q = (document.getElementById('admin-course-q') || {}).value || '';
             const src = (document.getElementById('admin-course-source') || {}).value || 'all';
             loadAdminData().then((d) => {
@@ -2168,7 +2168,7 @@
                 const mirrorPartial = (Number(window.HYT_LOADED_TOTALS && window.HYT_LOADED_TOTALS.courses) || d.catalog.length) < catalogueTotal
                     || !!(window.HYT_MIRROR_PARTIAL && window.HYT_MIRROR_PARTIAL.courses === true);
                 const countEl = document.getElementById('admin-course-count');
-                if (countEl) countEl.textContent = hits.length.toLocaleString() + ' of ' + rows.length.toLocaleString() + (mirrorPartial ? ' loaded records' : ' records') + (hidden.length ? ' · ' + hidden.length + ' hidden' : '');
+                if (countEl) countEl.textContent = hits.length.toLocaleString() + ' of ' + rows.length.toLocaleString() + (mirrorPartial ? ' loaded records' : ' records') + (hidden.length ? ' · ' + hidden.length + ' marked removed' : '');
                 /* One sentence, and it has to agree with the count line above it: the table holds the
                    loaded catalogue courses and every Arabic record, so the note names both and the
                    missing number is the catalogue courses that were never loaded. At phone width the
@@ -2222,10 +2222,10 @@
                         return `<tr class="${removed ? 'hyt-row-removed' : ''}"><td><a class="hyt-row-link" href="${href}" target="_blank" rel="noopener" title="Opens the public course page in a new tab"><strong>${adminEsc(r.title)}</strong></a>${removed ? ' <span class="status-badge pending" style="font-size:.68rem;">REMOVED</span>' : (flagged ? ' <span class="status-badge pending" style="font-size:.68rem;">FLAGGED</span>' : '')}</td><td>${adminEsc(r.provider || '—')}</td><td>${adminEsc(String(r.track || '—').replace(/-/g, ' '))}</td><td>${adminEsc(r.lang)}</td><td>${adminEsc(r.file)}</td>
                         <td class="hyt-actions-cell"><div class="hyt-row-actions">
                             <a class="btn btn-secondary btn-sm hyt-tip" data-tip="Opens the public course page in a new tab" title="Opens the public course page in a new tab" href="${href}" target="_blank" rel="noopener">Open</a>
-                            <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Sends this course to the reports queue for review" title="Sends this course to the reports queue for review" onclick="flagAdminCourse(${key}, ${provKey}, ${idKey})">${flagged ? 'Unflag' : 'Flag'}</button>
+                            <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="${flagged ? 'Clears the flag on this row; a report already sent stays in the reports queue' : 'Sends this course to the reports queue on the server'}" title="${flagged ? 'Clears the flag on this row; a report already sent stays in the reports queue' : 'Sends this course to the reports queue on the server'}" onclick="flagAdminCourse(${key}, ${provKey}, ${idKey})">${flagged ? 'Unflag' : 'Flag'}</button>
                             ${removed
-                                ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts the course back in the catalogue" title="Puts the course back in the catalogue" onclick="restoreAdminCourse(${key})">Restore</button>`
-                                : `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Hides the course from the catalogue; Restore brings it back" title="Hides the course from the catalogue; Restore brings it back" onclick="hideAdminCourse(${key})">Remove</button>`}
+                                ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Undoes the removed mark on this row" title="Undoes the removed mark on this row" onclick="restoreAdminCourse(${key})">Restore</button>`
+                                : `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Marks the course as removed in this table, in this browser only; a student still sees it" title="Marks the course as removed in this table, in this browser only; a student still sees it" onclick="hideAdminCourse(${key})">Remove</button>`}
                         </div></td></tr>`;
                     }).join('')}</tbody></table></div>
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.7rem;font-size:.84rem;">
