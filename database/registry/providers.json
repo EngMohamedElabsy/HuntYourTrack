@@ -1592,12 +1592,10 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://interplaylearning.com/",
-    "logo_url": "../assets/logos/interplay-learning-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": true,
-    "logo_kind": "ambiguous",
-    "logo_file": "interplay-learning-official.png"
+    "site_reachable": true
   },
   {
     "name": "University of Cambridge",
@@ -11832,12 +11830,10 @@
     "country": "China",
     "region": "East Asia",
     "website": "http://en.hit.edu.cn",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/%E5%93%88%E5%B0%94%E6%BB%A8%E5%B7%A5%E4%B8%9A%E5%A4%A7%E5%AD%A6_-_panoramio_%283%29.jpg/500px-%E5%93%88%E5%B0%94%E6%BB%A8%E5%B7%A5%E4%B8%9A%E5%A4%A7%E5%AD%A6_-_panoramio_%283%29.jpg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "harbin-institute-of-technology.jpg"
+    "site_reachable": true
   },
   {
     "name": "MTN Group",
@@ -23248,12 +23244,10 @@
     "country": "Indonesia",
     "region": "Southeast Asia",
     "website": "https://www.unila.ac.id",
-    "logo_url": "https://unila.ac.id/wp-content/plugins/pwa-for-wp/images/logo-512x512.png",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "lampung-university.jpg"
+    "site_reachable": true
   },
   {
     "name": "Lanzhou University",
@@ -32024,12 +32018,10 @@
     "country": "France",
     "region": "Europe",
     "website": "https://www.univ-lemans.fr/",
-    "logo_url": "../assets/logos/le-mans-universit-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "le-mans-universit-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "Lithuanian Sports University",
@@ -44701,12 +44693,10 @@
     "country": "United Kingdom",
     "region": "Europe",
     "website": "http://www.macmillaneducation.com",
-    "logo_url": "https://www.springernature.com/app-sn/public/favicon/apple-touch-icon.png",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "macmillan-education.png"
+    "site_reachable": true
   },
   {
     "name": "Madda Walabu University",
@@ -49398,12 +49388,10 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "http://www.iiba.org/",
-    "logo_url": "../assets/logos/international-institute-of-business-analysis-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "international-institute-of-business-analysis-official.png"
+    "site_reachable": true
   },
   {
     "name": "International University in Moscow",
@@ -54490,12 +54478,10 @@
     "country": "South Africa",
     "region": "Sub-Saharan Africa",
     "website": "https://www.vegaschool.com/",
-    "logo_url": "../assets/logos/iie-vega-school-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "iie-vega-school-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "IIIEE",
@@ -54540,12 +54526,10 @@
     "country": "India",
     "region": "South Asia",
     "website": "http://www.spices.res.in/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Indianspicesherbs.jpg/500px-Indianspicesherbs.jpg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "indian-institute-of-spices-research.jpg"
+    "site_reachable": true
   },
   {
     "name": "Infonet College",
@@ -63576,12 +63560,10 @@
     "country": "France",
     "region": "Europe",
     "website": "http://lescanaux.com",
-    "logo_url": "../assets/logos/les-canaux-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": true,
-    "logo_kind": "ambiguous",
-    "logo_file": "les-canaux-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "Magoosh",
@@ -64812,12 +64794,10 @@
     "country": "United Kingdom",
     "region": "Europe",
     "website": "https://www.icaew.com/",
-    "logo_url": "../assets/logos/icaew-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "icaew-official.png"
+    "site_reachable": true
   },
   {
     "name": "BPP",
@@ -66192,12 +66172,10 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://hrci.com",
-    "logo_url": "../assets/logos/hrci-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 5,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "hrci-official.png"
+    "site_reachable": true
   },
   {
     "name": "IIMA - IIM Ahmedabad",
