@@ -27,9 +27,9 @@ All of these are on the home page, `frontend/index.html`, in the two blocks that
 
 | Slot | Fast pass | Slow pass | Today |
 | --- | --- | --- | --- |
-| `[data-count="courses"]`, three elements | `counts.courses - counts.guidedProjects` = **10,080** at ~1.9s | `courses-catalog.json` length = **10,241** at ~11s | flips on every load. Measured on the deployed page 9 Dec 2026 |
+| `[data-count="courses"]`, three elements | `counts.courses` = **10,241**, through `setCatalogueCourses()` | `courses-catalog.json` length = **10,241**, cross-check only | **one writer since 9 December 2026.** The fast pass used to paint `counts.courses - counts.guidedProjects` = 10,080 and the catalogue pass painted 10,241, so the home page's most visible number changed under the visitor at about 6s. `counts.json` owns it now, and the courses section sentence says "161 of them guided projects" so the subset is named rather than added on top |
 | `#hunter-tracks-counter` | counts.json: `10,080 courses · 21 track families · 5,297 providers` | catalogue plus Arabic: `11,998 courses · 21 · 5,297` | the element no longer exists in the markup, so both passes write to nothing. This is the pair that would show the largest disagreement |
-| `[data-count="tracks"]` | `counts.trackFamilies` = 21 | distinct `track` values in the catalogue = 21 | agree today. Nothing makes them agree |
+| `[data-count="tracks"]`, the strip item labelled "track families" | `counts.trackFamilies` = 21, through `setTrackFamilies()` | distinct `track` values in the catalogue = 21, cross-check only | **one writer since 9 December 2026.** `counts.json` owns the figure; the catalogue pass warns in the console when the two differ and does not repaint the slot. The label was "tracks" beside a count of families and now reads "track families" |
 | `[data-count="arabic"]`, two elements | `counts.localisations` = 1,757 | `courses-arabic.json` length = 1,757 | agree today |
 | `[data-count="internships"]` | `counts.internships` = 309 | `opportunities.json` length = 309 | agree today |
 | `[data-count="provmap"]` | `counts.providersWithCourses` = 1,156 | keys of `provider-courses.json` = 1,156 | agree today |
@@ -52,6 +52,30 @@ Two more of the same shape, outside the home page:
   catalogue" is computed from the pool the page lists, minus localisations and hand-added rows,
   while the home band states the same sentence from `counts.json`. Two pages, two sources, one
   claim.
+
+## The two that were fixed: the course figure and the track-family strip item
+
+`frontend/index.html` line 141 printed a bare "tracks" beside `counts.trackFamilies`, which counts families,
+and two passes wrote that slot: `counts.json` at first paint and `Object.keys(tracks).length` off
+`tracks-hierarchy.json` at about 11s. They agreed on 9 December 2026 (21 and 21) and nothing made them agree.
+
+One writer now, the `counts.json` pass, through `setTrackFamilies()`; the catalogue pass keeps computing the
+figure but only to warn when it differs. The sentence in the same block reads the same variable, so the
+figure and the words cannot drift apart. This is the shape to copy for the rows above: pick the pass that
+paints first and owns the number, and turn the other into a check.
+
+
+The course figure is the same repair and it matters more, because it is the biggest number on the page. The fast
+pass painted `counts.courses - counts.guidedProjects` (10,080) and the catalogue pass painted the catalogue length
+(10,241) at about 6s, so every visitor watched the headline change. `counts.json` owns the figure now through
+`setCatalogueCourses()`; the catalogue pass only warns when the two differ. The courses section sentence read
+"10,080 courses and 161 guided projects", which added a subset to its own total once the slot carried 10,241, so it
+now reads "10,241 courses, 161 of them guided projects". Same rule either way: the number and its label describe the
+same rows.
+The label is "track families" in the strip as well as in the sentence. Measured before choosing it: the strip
+is a four-column grid at 1440 (110px per item) and a two-column grid from 769 to 1100, and the whole holds
+panel is `display: none` at 768 and below, so the strip never renders at 390. "track families" sets 64px wide
+on one line at 10.24px, 46px spare at the tightest width. It was a measurement, not a guess.
 
 ## What was measured, and what was only read
 
