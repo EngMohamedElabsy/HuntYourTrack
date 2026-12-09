@@ -31,7 +31,6 @@ const ROOT_DIR = path.join(__dirname, '..', '..');
 const REGISTRY_CATALOGUE = path.join(ROOT_DIR, 'database', 'registry', 'courses-catalog.json');
 const NOSQL_CATALOGUE = path.join(ROOT_DIR, 'database', 'nosql', 'courses-catalog.json');
 const PROVIDERS_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'providers.json');
-const PROVIDER_COURSES_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'provider-courses.json');
 const REPORT_FILE = path.join(ROOT_DIR, 'database', 'registry', 'ingestion-run-report.json');
 const STATE_DIR = path.join(ROOT_DIR, 'database', 'registry', 'ingestion-state');
 
@@ -263,36 +262,6 @@ function publishCatalogue(inputRows, paths = {}) {
     return { rows: rows.length, publisher: 'npm run data:export' };
 }
 
-/** Keep the provider page's course list and the provider's own count in step with the catalogue. */
-function refreshProviderIndex(rows, providerNames) {
-    const providersFile = readJson(PROVIDERS_FILE, []);
-    const providerCourses = readJson(PROVIDER_COURSES_FILE, {});
-    const slugByName = new Map();
-    if (Array.isArray(providersFile)) {
-        for (const record of providersFile) {
-            if (record && record.name && record.slug) slugByName.set(record.name, record.slug);
-        }
-    }
-    const changed = [];
-    for (const name of providerNames) {
-        const slug = slugByName.get(name);
-        if (!slug) continue;
-        const ids = rows.filter((row) => row && row.provider === name).map((row) => row.id).filter(Boolean);
-        providerCourses[slug] = ids;
-        const record = providersFile.find((entry) => entry && entry.name === name);
-        if (record) {
-            record.course_count = ids.length;
-            record.has_courses = ids.length > 0;
-        }
-        changed.push({ provider: name, slug, courses: ids.length });
-    }
-    if (changed.length) {
-        writeJson(PROVIDERS_FILE, providersFile, true);
-        writeJson(PROVIDER_COURSES_FILE, providerCourses, false);
-    }
-    return changed;
-}
-
 function parseArgs(argv) {
     const args = { only: null, dryRun: false, concurrency: 4, limit: 0, useState: true, quiet: false };
     for (const arg of argv) {
@@ -326,7 +295,6 @@ async function runProviders(options = {}) {
     const merged = catalogueBefore.slice();
     let added = 0;
     let updated = 0;
-    const touchedProviders = new Set();
 
     for (const provider of chosen) {
         const context = {
@@ -347,7 +315,6 @@ async function runProviders(options = {}) {
             merged.push(...result.rows);
             added += result.added;
             updated += result.updated;
-            if (result.added || result.updated) touchedProviders.add(provider.provider);
             report.added = result.added;
             report.updated = result.updated;
             for (const row of report.rows) {
@@ -365,10 +332,11 @@ async function runProviders(options = {}) {
     };
 
     if (!options.dryRun) {
-        if (added || updated) {
-            summary.catalogue.publishedBy = publishCatalogue(merged).publisher;
-            summary.providerIndex = refreshProviderIndex(merged, touchedProviders);
-        }
+        // the provider listing and the provider's course count are derived by the seed from this
+        // catalogue, so a harvest publishes the catalogue and rewrites no shipped file: this was the
+        // last writer of frontend/data/providers.json and provider-courses.json, and a second writer
+        // is what let a course name a provider, appear in no listing, and be counted by neither
+        if (added || updated) summary.catalogue.publishedBy = publishCatalogue(merged).publisher;
         writeJson(REPORT_FILE, summary, true);
     }
     return summary;

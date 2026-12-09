@@ -249,6 +249,11 @@ const JOB_ORDER = [
   'title', 'company', 'location', 'employment_type', 'salary_range', 'posted_date',
   'description', 'skills', 'apply_url', 'source', 'country', 'department', 'industry',
   'experience_level', 'remote', 'landed_url', 'verification', 'description_shard', 'stale', 'stale_since',
+  // last_seen comes last because that is where the ingest's own backfill puts it on a row it
+  // carried over from the previous file: appended, not inserted. See the note in the report - a
+  // row fetched on a live run is built by makeRow, which places it after verification, so the
+  // ingest needs one ordering pass before this can hold on every row.
+  'last_seen',
 ];
 
 function datasetJob(row, skills = []) {
@@ -267,6 +272,13 @@ function datasetJob(row, skills = []) {
     remote: Boolean(row.remote),
     landed_url: text(row.landed_url),
     verification: text(row.verification),
+    // Every row carries last_seen, including the rows that have none: the ingest writes the key
+    // with null when the sentence names no sighting, so an omitted key here would be a different
+    // claim from a null one. The date decides: a row with a date but no kind still publishes its
+    // date, with an empty kind in plain sight rather than a silently dropped row.
+    last_seen: row.last_seen_date
+      ? { date: dateOnly(row.last_seen_date), how: text(row.last_seen_how) }
+      : null,
   };
   // the shard pointer and the stale mark are published only by the rows that have them: a
   // posting with no shard and an open posting say nothing, and a null there would be a claim

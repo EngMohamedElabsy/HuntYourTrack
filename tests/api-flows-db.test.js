@@ -568,7 +568,11 @@ test('jobs: one posting on one id, and the table matches the shipped file', asyn
  */
 test('connectors: one row per provider, the coverage split, and every board on a row', async () => {
   const dataDir = path.join(__dirname, '..', 'frontend', 'data');
-  const coverage = JSON.parse(fs.readFileSync(path.join(dataDir, 'provider-coverage.json'), 'utf8')).providers || {};
+  // The record carries its own two totals, counted over the directory by the same rule the seed
+  // uses. Read them from the file rather than pinning a number here: when the provider set changes
+  // the totals move with it, and the check that still bites is the map below against those totals.
+  const coverageDoc = JSON.parse(fs.readFileSync(path.join(dataDir, 'provider-coverage.json'), 'utf8'));
+  const coverage = coverageDoc.providers || {};
   const postings = JSON.parse(fs.readFileSync(path.join(dataDir, 'jobs-live.json'), 'utf8')).jobs || [];
 
   const providers = await queryAll('SELECT id, slug, name FROM providers');
@@ -703,8 +707,8 @@ test('connectors: one row per provider, the coverage split, and every board on a
   }
   const platformPartner = verdict['platform-partner'] + verdict.both;
   const ownCoursePages = verdict['site-crawl'] + verdict.both;
-  assert.equal(platformPartner, 246, `platform-partner providers ${platformPartner}, the coverage file says 213 + 33`);
-  assert.equal(ownCoursePages, 904, `providers with their own course pages ${ownCoursePages}, the coverage file says 871 + 33`);
+  assert.equal(platformPartner, coverageDoc.via_platform_partner, `platform-partner providers ${platformPartner}, the coverage record says ${coverageDoc.via_platform_partner}`);
+  assert.equal(ownCoursePages, coverageDoc.own_course_pages, `providers with their own course pages ${ownCoursePages}, the coverage record says ${coverageDoc.own_course_pages}`);
 
   // The table and the file the admin page ships describe the same picture, row for row: the same
   // type, the same second route, the same label, with no normalising on either side. The
@@ -776,7 +780,7 @@ test('connectors: one row per provider, the coverage split, and every board on a
         AND (JSON_UNQUOTE(JSON_EXTRACT(config, '$.coverage')) IN ('provider-site','both')
              OR JSON_UNQUOTE(JSON_EXTRACT(config, '$.also_reachable_via')) LIKE '%site-crawl%')`
   );
-  assert.equal(Number(ownPagesFromTable[0].n), 904, `a query over the table finds ${ownPagesFromTable[0].n} providers with their own course pages, the file says 904`);
+  assert.equal(Number(ownPagesFromTable[0].n), coverageDoc.own_course_pages, `a query over the table finds ${ownPagesFromTable[0].n} providers with their own course pages, the coverage record says ${coverageDoc.own_course_pages}`);
 
   // every board in the jobs file is on exactly one row, and no row invents a board
   const boardRows = rows.filter((row) => row.board_ref !== null);
@@ -846,8 +850,8 @@ test('connectors: one row per provider, the coverage split, and every board on a
   assert.equal(list.status, 200, JSON.stringify(list.body));
   assert.equal(list.body.summary.connectors, rows.length, 'the summary counts the rows in the table');
   assert.equal(list.body.summary.providers, providers.length, 'the summary counts the providers covered');
-  assert.equal(list.body.summary.platformPartner, 246, 'the summary prints the platform-partner split');
-  assert.equal(list.body.summary.ownCoursePages, 904, 'the summary prints the own-course-pages split');
+  assert.equal(list.body.summary.platformPartner, coverageDoc.via_platform_partner, 'the summary prints the platform-partner split the coverage record holds');
+  assert.equal(list.body.summary.ownCoursePages, coverageDoc.own_course_pages, 'the summary prints the own-course-pages split the coverage record holds');
   assert.equal(list.body.summary.boards, 56, 'the summary counts the boards');
   assert.equal(list.body.summary.searchFeeds, 1, 'the summary counts the search feeds apart from the boards');
   assert.equal(list.body.count, 5);
@@ -856,7 +860,7 @@ test('connectors: one row per provider, the coverage split, and every board on a
   // providers read through a platform catalogue and from their own site. It is asserted here as a
   // filter over that fact, not as a type the table holds.
   const both = await api('/admin/connectors?type=both&limit=50', { headers: { Authorization: `Bearer ${admin.token}` } });
-  assert.equal(both.body.total, 33, 'the both filter answers the providers read both through a platform and from their own site');
+  assert.equal(both.body.total, verdict.both, `the both filter answers ${both.body.total} providers, the coverage record reads ${verdict.both} both ways`);
   assert.equal(both.body.connectors.every((row) => row.connectorType === 'platform-partner'), true, 'a both-filtered row is stored as platform-partner, not as a both type');
   const boardsOnly = await api('/admin/connectors?boards=1&limit=100', { headers: { Authorization: `Bearer ${admin.token}` } });
   assert.equal(boardsOnly.body.total, 56, 'the boards filter answers every board');

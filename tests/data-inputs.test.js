@@ -56,8 +56,8 @@ test('the preflight covers every file the seed reads and passes on this checkout
     assert.equal(out.status, 0, out.stderr);
     const ready = JSON.parse(out.stdout);
     assert.equal(inputs.DATA_FILES.length, 11, 'the eleven shipped files the seed reads');
-    assert.equal(inputs.REGISTRY_FILES.length, 3, 'the three registry documents');
-    assert.equal(ready.files, 14);
+    assert.equal(inputs.REGISTRY_FILES.length, 4, 'the four registry documents');
+    assert.equal(ready.files, 15);
     assert.equal(ready.dataDir, t.dataDir);
 });
 
@@ -154,4 +154,157 @@ test('the export covers every file it writes with a floor', () => {
     const names = exporter.EXPORTED_FILES;
     assert.ok(Array.isArray(names) && names.length >= 12, 'the export names the files it writes');
     for (const name of names) assert.ok(covered.has(name), `${name} has no floor`);
+});
+
+/*
+ * The provider directory has one writer and two destinations.
+ *
+ * database/registry/providers.json used to be maintained by hand and copied forward by
+ * scripts/sync-registry-data.js, so the two copies could disagree: the registry held 5,300 rows
+ * while the shipped directory held 5,304, and the copy step moved the older one over the newer.
+ * The export writes both now. These two cases keep it that way: the export must name the mirror,
+ * and the two files on disk must be the same document.
+ */
+test('the export mirrors the provider directory into the registry copy', () => {
+    const mirrors = exporter.MIRRORS && exporter.MIRRORS['providers.json'];
+    assert.ok(Array.isArray(mirrors) && mirrors.length === 1, 'providers.json must be mirrored to exactly one path');
+    assert.strictEqual(
+        path.relative(ROOT, mirrors[0]).split(path.sep).join('/'),
+        'database/registry/providers.json',
+        'the mirror is the registry copy the harvest reads'
+    );
+});
+
+test('the registry copy of the provider directory is the shipped directory, byte for byte', () => {
+    const shipped = path.join(ROOT, 'frontend', 'data', 'providers.json');
+    const copy = path.join(ROOT, 'database', 'registry', 'providers.json');
+    assert.ok(fs.existsSync(copy), 'database/registry/providers.json is missing');
+    const want = fs.readFileSync(shipped, 'utf8');
+    const have = fs.readFileSync(copy, 'utf8');
+    if (want === have) return;
+    const a = JSON.parse(want);
+    const b = JSON.parse(have);
+    assert.strictEqual(
+        b.length,
+        a.length,
+        `database/registry/providers.json holds ${b.length} row(s), frontend/data/providers.json holds ${a.length}; run npm run data:export`
+    );
+    assert.strictEqual(have, want, 'the registry copy is not the document the export writes; run npm run data:export');
+});
+
+/**
+ * The lookups the seed resolves a course's provider with: the harvest alias map first, then the
+ * provider's name, then its slugified name. A name that was absorbed into another provider resolves
+ * to the row that survived it, so the catalogue keeps saying what the source said.
+ */
+function providerResolver(providers) {
+    const { slugify } = require('../backend/lib/shapes');
+    const identity = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend', 'data', 'provider-identity.json'), 'utf8'));
+    const aliases = new Map(
+        Object.entries((identity && identity.variants) || {}).map(([alias, canonical]) => [String(alias).toLowerCase(), String(canonical)])
+    );
+    const byName = new Map();
+    const slugs = new Set();
+    for (const p of providers) {
+        const name = String(p.name || '');
+        if (!name.trim()) continue;
+        const slug = String(p.slug || slugify(name)).trim() || slugify(name);
+        slugs.add(slug);
+        byName.set(name.toLowerCase(), slug);
+    }
+    return (name) => {
+        const raw = String(name || '');
+        const canonical = aliases.has(raw.toLowerCase()) ? aliases.get(raw.toLowerCase()) : raw;
+        const found = byName.get(canonical.toLowerCase());
+        if (found) return found;
+        const slugified = slugify(canonical);
+        return slugs.has(slugified) ? slugified : null;
+    };
+}
+
+/*
+ * The three numbers that claim to be a provider's course count are one fact.
+ *
+ * providers.json publishes course_count, provider-courses.json publishes the provider's listing, and
+ * the catalogue is the input both come from. They were maintained separately: rows carried a count
+ * their own listing contradicted, 29 catalogue rows named a provider whose listing did not hold them,
+ * and run-providers rewrote the listing after a harvest while the seed read it. The listing is
+ * authoritative: a count that is not its length, or a catalogue row that names a provider and is
+ * missing from that provider's listing, fails here.
+ */
+test('a provider publishes the length of its own listing, and the listing is the catalogue', () => {
+    const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const providers = read('frontend/data/providers.json');
+    const listings = read('frontend/data/provider-courses.json');
+    const catalogue = read('database/registry/courses-catalog.json');
+    const corrections = read('database/registry/course-corrections.json');
+    const removed = new Set((corrections.removed || []).map((r) => String(r && r.id !== undefined ? r.id : r)));
+    const resolve = providerResolver(providers);
+    const derived = new Map();
+    for (const c of catalogue) {
+        if (removed.has(String(c.id))) continue;
+        const slug = resolve(c.provider);
+        if (!slug) continue;
+        if (!derived.has(slug)) derived.set(slug, []);
+        derived.get(slug).push(String(c.id).trim());
+    }
+
+    const countOffenders = [];
+    for (const p of providers) {
+        const stored = Number(p.course_count === undefined || p.course_count === null ? 0 : p.course_count);
+        const listed = (listings[p.slug] || []).length;
+        if (stored !== listed) countOffenders.push(`${p.slug}: course_count ${stored}, listing ${listed}`);
+    }
+    assert.deepStrictEqual(
+        countOffenders.slice(0, 8),
+        [],
+        `${countOffenders.length} provider(s) publish a course_count their own listing contradicts`
+    );
+
+    const missing = [...derived.keys()].filter((slug) => !listings[slug]);
+    assert.deepStrictEqual(missing.slice(0, 8), [], `${missing.length} provider(s) the catalogue names have no listing`);
+    const stale = Object.keys(listings).filter((slug) => !derived.has(slug));
+    assert.deepStrictEqual(stale.slice(0, 8), [], `${stale.length} listing(s) name a provider the catalogue never does`);
+
+    const orderOffenders = [];
+    for (const [slug, ids] of derived) {
+        const have = listings[slug] || [];
+        if (have.length !== ids.length || have.some((id, i) => id !== ids[i])) orderOffenders.push(slug);
+    }
+    assert.deepStrictEqual(
+        orderOffenders.slice(0, 8),
+        [],
+        `${orderOffenders.length} listing(s) are not the catalogue's rows naming that provider, in catalogue order`
+    );
+});
+
+/*
+ * A catalogue row has to name a provider that exists.
+ *
+ * The merge that absorbed 27 provider rows into 26 left 141 catalogue rows naming a provider that no
+ * longer had a row: their label would stay, their provider and their listing would not, and they would
+ * drop off the provider page with nothing failing. The alias map carries those names; this fails if a
+ * name in the catalogue resolves to nothing at all.
+ */
+test('every provider name in the catalogue resolves to a provider row', () => {
+    const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const providers = read('frontend/data/providers.json');
+    const catalogue = read('database/registry/courses-catalog.json');
+    const corrections = read('database/registry/course-corrections.json');
+    const removed = new Set((corrections.removed || []).map((r) => String(r && r.id !== undefined ? r.id : r)));
+    const resolve = providerResolver(providers);
+    const unresolved = new Map();
+    let rows = 0;
+    for (const c of catalogue) {
+        if (removed.has(String(c.id))) continue;
+        rows += 1;
+        if (resolve(c.provider)) continue;
+        const name = String(c.provider || '');
+        unresolved.set(name, (unresolved.get(name) || 0) + 1);
+    }
+    assert.deepStrictEqual(
+        [...unresolved.entries()].slice(0, 8),
+        [],
+        `${unresolved.size} provider name(s) in the catalogue match no provider row (of ${rows} rows)`
+    );
 });

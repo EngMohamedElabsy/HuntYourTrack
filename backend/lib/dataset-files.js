@@ -82,7 +82,7 @@ function shardNameOf(id) {
 
 async function buildCourseDescriptionShards() {
   const rows = await queryAll(
-    "SELECT external_id, dataset_id, description, description_full FROM courses WHERE visibility = 'visible' ORDER BY id"
+    "SELECT external_id, dataset_id, description, description_full FROM courses WHERE visibility = 'visible' ORDER BY dataset_position, id"
   );
   const shards = new Map();
   for (const row of rows) {
@@ -110,7 +110,7 @@ async function buildCardIndex() {
     `SELECT id, dataset_id, external_id, title, provider_name, platform, track, faculty, level,
             duration, is_free, certificate, rating, reviews_count, language, region, thumbnail_url,
             enrollment_url, verified_at, description_source
-       FROM courses WHERE visibility = 'visible' ORDER BY id`
+       FROM courses WHERE visibility = 'visible' ORDER BY dataset_position, id`
   );
   const skills = await skillsByOwner('course_skills', 'course_id');
   return rows.map((row) => {
@@ -179,13 +179,18 @@ async function buildProviderCourses() {
 }
 
 async function buildOpportunities() {
-  const rows = await queryAll('SELECT * FROM internships ORDER BY id');
+  const rows = await queryAll('SELECT * FROM internships ORDER BY dataset_position, id');
   const skills = await skillsByOwner('internship_skills', 'internship_id');
   return rows.map((row) => datasetOpportunity(row, skills.get(row.id) || []));
 }
 
 async function buildJobs() {
-  const rows = await queryAll('SELECT * FROM jobs ORDER BY id');
+  // The export reproduces the input file's order, not the table's. The seed upserts on
+  // external_id, so a row keeps its id forever and a new row takes a new one: id order is
+  // first-seen order, and after a reseed over an existing database it no longer matches the
+  // file the rows came from. dataset_position is the position in that file, so it is what the
+  // shipped document is written in.
+  const rows = await queryAll('SELECT * FROM jobs ORDER BY dataset_position, id');
   const skills = await skillsByOwner('job_skills', 'job_id');
   const meta = await datasetMeta();
   return {
@@ -241,7 +246,7 @@ async function buildCounts() {
 
   // jobs are counted on distinct postings (the dataset holds 516 harvest rows and
   // 4 of them repeat a posting URL), exactly as tools/build-counts.js does
-  const jobRows = await queryAll('SELECT title, apply_url, verification, country FROM jobs ORDER BY id');
+  const jobRows = await queryAll('SELECT title, apply_url, verification, country FROM jobs ORDER BY dataset_position, id');
   const distinct = new Map();
   for (const job of jobRows) {
     const key = String(job.apply_url || job.title || '').trim();
@@ -308,7 +313,7 @@ async function buildCountryCourses() {
   // courses per region as the dataset publishes it: "USA" is folded into
   // "United States", empty regions and "Global" are left out, and the key order is
   // the order each region first appears in the catalogue
-  const rows = await queryAll('SELECT region FROM courses ORDER BY id');
+  const rows = await queryAll('SELECT region FROM courses ORDER BY dataset_position, id');
   const alias = { USA: 'United States', US: 'United States', 'United States of America': 'United States', 'U.S.': 'United States' };
   const counts = new Map();
   for (const row of rows) {
