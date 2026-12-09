@@ -263,8 +263,8 @@ class OpportunitiesManager {
         this.opportunities = [];
         this.facultyFilter = "all";
         this.typeFilter = "all";
-        // the home row shows a short row and grows a few at a time, never the whole catalogue
-        this.homeLimit = 4;
+        // the row length and the ceiling live in js/home-rows.js, read by the page and the renderer
+        this.homeLimit = (window.HYT_HOME_ROWS && window.HYT_HOME_ROWS.lengthFor()) || 4;
         this.init();
     }
 
@@ -561,8 +561,13 @@ class OpportunitiesManager {
             `;
         } else if (window.HYT_CARDS && typeof window.HYT_CARDS.renderUnifiedCard === 'function') {
             const inPages = typeof window !== 'undefined' && window.location.pathname.includes('/pages/');
-            const homeLimit = Math.min(10, this.homeLimit || 3);
-            const visibleList = inPages ? filtered : filtered.slice(0, homeLimit);
+            const ceiling = (window.HYT_HOME_ROWS && window.HYT_HOME_ROWS.ceiling) || 10;
+            const homeLimit = Math.min(ceiling, this.homeLimit || 3);
+            // reviewed cards lead the row, in review order; the rest keep catalogue order behind them
+            const ordered = (inPages || !window.HYT_HOME_ROWS || typeof window.HYT_HOME_ROWS.arrange !== 'function')
+                ? filtered
+                : window.HYT_HOME_ROWS.arrange(filtered, 'internship');
+            const visibleList = inPages ? ordered : ordered.slice(0, homeLimit);
             gridHtml = visibleList.map(opp => window.HYT_CARDS.renderUnifiedCard(opp, 'internship', { inPages })).join('');
             if (!inPages && parentSection) {
                 let moreBtn = parentSection.querySelector('#home-opps-view-all');
@@ -574,7 +579,7 @@ class OpportunitiesManager {
                 }
                 // a few more at a time up to ten, then the row hands over to the full directory
                 const left = filtered.length - visibleList.length;
-                moreBtn.innerHTML = (left > 0 && homeLimit < 10)
+                moreBtn.innerHTML = (left > 0 && homeLimit < ceiling)
                     ? `<button type="button" class="btn btn-secondary" style="padding: 0.7rem 1.5rem; font-weight: 700;" onclick="window.hytHomeMoreOpps()">Show more internships ↓</button>`
                       + `<a href="pages/internships.html" class="btn btn-primary" style="padding: 0.7rem 1.5rem; font-weight: 700;">See all ${filtered.length} internships →</a>`
                     : `<a href="pages/internships.html" class="btn btn-secondary" style="padding: 0.7rem 1.75rem; font-weight: 700;">See all ${filtered.length} internships →</a>`;
