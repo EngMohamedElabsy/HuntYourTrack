@@ -1593,8 +1593,9 @@
   "dassault-syst-mes": {
    "file": "dassault-syst-mes.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 29
+   "width": 192,
+   "height": 58,
+   "attributionChanges": "; redrawn from the same source at 192x58 (was 96x29)"
   },
   "databricks": {
    "file": "databricks.png",
@@ -1726,8 +1727,9 @@
   "divine-word-university": {
    "file": "divine-word-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 96
+   "width": 192,
+   "height": 192,
+   "attributionChanges": "; redrawn from the same source at 192x192 (was 96x96)"
   },
   "dnipro-state-university-of-internal-affairs": {
    "file": "dnipro-state-university-of-internal-affairs.jpg",
@@ -2493,8 +2495,9 @@
   "google-cloud-platform": {
    "file": "google-cloud-platform.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 14
+   "width": 192,
+   "height": 29,
+   "attributionChanges": "; redrawn from the same source at 192x29 (was 96x14)"
   },
   "google-cloud": {
    "file": "google-cloud.svg",
@@ -3733,8 +3736,9 @@
   "liberty-mutual-insurance": {
    "file": "liberty-mutual-insurance.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 23
+   "width": 192,
+   "height": 46,
+   "attributionChanges": "; redrawn from the same source at 192x46 (was 96x23)"
   },
   "libre-university-of-colombia": {
    "file": "libre-university-of-colombia.png",
@@ -4736,8 +4740,9 @@
   "nestl": {
    "file": "nestl.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 26
+   "width": 192,
+   "height": 52,
+   "attributionChanges": "; redrawn from the same source at 192x52 (was 96x26)"
   },
   "netapp": {
    "file": "netapp.png",
@@ -5221,8 +5226,9 @@
   "pepsico": {
    "file": "pepsico.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 17
+   "width": 192,
+   "height": 35,
+   "attributionChanges": "; redrawn from the same source at 192x35 (was 96x17)"
   },
   "persian-gulf-university": {
    "file": "persian-gulf-university.png",
@@ -5293,8 +5299,9 @@
   "pluralsight": {
    "file": "pluralsight.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 20
+   "width": 192,
+   "height": 41,
+   "attributionChanges": "; redrawn from the same source at 192x41 (was 96x20)"
   },
   "pohang-university-of-science-and-technology": {
    "file": "pohang-university-of-science-and-technology.png",
@@ -5876,8 +5883,9 @@
   "sap": {
    "file": "sap.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 47
+   "width": 192,
+   "height": 95,
+   "attributionChanges": "; redrawn from the same source at 192x95 (was 96x47)"
   },
   "sapienza-university-of-rome": {
    "file": "sapienza-university-of-rome.png",
@@ -5925,8 +5933,9 @@
   "schneider-electric": {
    "file": "schneider-electric.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 29
+   "width": 192,
+   "height": 58,
+   "attributionChanges": "; redrawn from the same source at 192x58 (was 96x29)"
   },
   "school-of-pedagogical-and-technological-education": {
    "file": "school-of-pedagogical-and-technological-education.jpg",
@@ -6707,8 +6716,9 @@
   "tel-aviv-university": {
    "file": "tel-aviv-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 52
+   "width": 192,
+   "height": 104,
+   "attributionChanges": "; redrawn from the same source at 192x104 (was 96x52)"
   },
   "telecom-egypt": {
    "file": "telecom-egypt.png",
@@ -6744,8 +6754,9 @@
   "tencent-cloud": {
    "file": "tencent-cloud.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 65
+   "width": 192,
+   "height": 131,
+   "attributionChanges": "; redrawn from the same source at 192x131 (was 96x65)"
   },
   "tencent": {
    "file": "tencent.png",
@@ -8219,8 +8230,9 @@
   "university-of-helsinki": {
    "file": "university-of-helsinki.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 93
+   "width": 192,
+   "height": 187,
+   "attributionChanges": "; redrawn from the same source at 192x187 (was 96x93)"
   },
   "university-of-hildesheim": {
    "file": "university-of-hildesheim.png",
@@ -9176,8 +9188,9 @@
   "university-of-tokyo": {
    "file": "university-of-tokyo.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 23
+   "width": 192,
+   "height": 46,
+   "attributionChanges": "; redrawn from the same source at 192x46 (was 96x23)"
   },
   "university-of-toliara": {
    "file": "university-of-toliara.png",
@@ -9532,8 +9545,9 @@
   "vmware": {
    "file": "vmware.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 28
+   "width": 192,
+   "height": 57,
+   "attributionChanges": "; redrawn from the same source at 192x57 (was 96x28)"
   },
   "vnu-university-of-medicine-and-pharmacy": {
    "file": "vnu-university-of-medicine-and-pharmacy.png",
@@ -9926,8 +9940,9 @@
   "zoho-corporation": {
    "file": "zoho-corporation.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 42
+   "width": 192,
+   "height": 84,
+   "attributionChanges": "; redrawn from the same source at 192x84 (was 96x42)"
   },
   "zomato": {
    "file": "zomato.png",
