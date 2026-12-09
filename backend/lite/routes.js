@@ -1197,11 +1197,24 @@ router.get('/admin/sync/status', adminOnly, (req, res) => {
   res.json({ success: true, mode: 'lite', ...syncState.status() });
 });
 
+const PROVIDER_STATUSES = ['active', 'paused', 'blocked'];
+
 router.patch('/providers/:id/status', adminOnly, (req, res, next) => {
   const s = store();
   const provider = s.providers.find((p) => String(p.id) === String(req.params.id) || p.slug === req.params.id);
   if (!provider) return next(new ApiError(404, 'Provider not found.'));
-  provider.status = String((req.body && req.body.status) || 'active');
+  const status = String((req.body && req.body.status) || '');
+  if (!PROVIDER_STATUSES.includes(status)) {
+    return next(new ApiError(400, `status must be one of ${PROVIDER_STATUSES.join(', ')}.`));
+  }
+  /* Recorded before answering: the shipped providers.json is read-only, so the decision lives
+     in the lite state file and is re-applied when the store is built. Without this the route
+     answered success and the next start served the row as active again. */
+  provider.status = status;
+  const st = loadState();
+  st.providerStatus = st.providerStatus || {};
+  st.providerStatus[provider.slug] = status;
+  saveState();
   res.json({ success: true, provider: providerOut(provider), mode: 'lite' });
 });
 
