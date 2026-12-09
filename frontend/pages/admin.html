@@ -2570,6 +2570,16 @@
         /* The moderation panel reads the server's report queue. It used to render a list kept in
            this browser, so a real open report was invisible and a decision was painted onto a row
            the server had never heard of. */
+        /* reports.status is ENUM('open','triaged','actioned','dismissed') on the server
+           (database/sql/core/001_schema.sql). The panel says "Resolved" because that is the
+           decision being made, but the value it sends has to be the server's own word: 'resolved'
+           is not in the enum, so the API answers 400 and no decision is recorded. */
+        const REPORT_STATUS_WORDS = { open: 'OPEN', triaged: 'TRIAGED', actioned: 'RESOLVED', resolved: 'RESOLVED', removed: 'REMOVED', dismissed: 'DISMISSED' };
+        function reportStatusLabel(status) {
+            const key = String(status || 'open').toLowerCase();
+            return REPORT_STATUS_WORDS[key] || key.toUpperCase();
+        }
+
         async function renderAdminReports() {
             const root = document.getElementById('admin-reports-list');
             if (!root) return;
@@ -2593,8 +2603,12 @@
                 </div></div>`;
                 return;
             }
-            // open first, then what has been decided, so the queue reads top-down
-            const order = { open: 0, resolved: 1, dismissed: 2, removed: 3 };
+            // open first, then what has been decided, so the queue reads top-down.
+            // The keys are the server's own values: reports.status is an ENUM of
+            // open/triaged/actioned/dismissed (database/sql/core/001_schema.sql). resolved and
+            // removed stay because a row a browser recorded before the API was reachable carries
+            // them, and those rows still have to sort somewhere sensible.
+            const order = { open: 0, triaged: 1, actioned: 2, resolved: 2, removed: 2, dismissed: 3 };
             const shown = reports.slice().sort((a, b) => (order[String(a.status || 'open')] ?? 9) - (order[String(b.status || 'open')] ?? 9));
             if (!shown.length) {
                 root.innerHTML = `
@@ -2630,7 +2644,7 @@
                     <div>
                         <div style="font-weight:700;">${adminEsc(label)}
                             <span class="tag-pill" style="font-size:0.72rem;">${adminEsc(r.reason || 'other')}</span>
-                            <span class="status-badge ${status === 'open' ? 'pending' : 'active'}" style="font-size:0.68rem;">${adminEsc(status.toUpperCase())}</span>
+                            <span class="status-badge ${status === 'open' ? 'pending' : 'active'}" style="font-size:0.68rem;">${adminEsc(reportStatusLabel(status))}</span>
                         </div>
                         <small class="text-muted">Reported by ${adminEsc(who)}${r.reporterEmail && r.reporter ? ' (' + adminEsc(r.reporterEmail) + ')' : ''} · ${adminEsc(typeLabel)}${when ? ' · ' + adminEsc(when) : ''}</small>
                         <div style="font-size:0.85rem;margin-top:0.35rem;">${adminEsc(r.details || r.detail || r.message || '')}</div>
@@ -2638,7 +2652,7 @@
                     <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
                         ${href ? `<a class="btn btn-secondary btn-sm" href="${adminEsc(href)}" target="_blank" rel="noopener">Open the ${adminEsc(typeLabel)}</a>` : ''}
                         ${status === 'open'
-                            ? `<button type="button" class="btn btn-primary btn-sm" onclick="updateReportStatus('${r.id}', 'resolved')">Resolve</button>
+                            ? `<button type="button" class="btn btn-primary btn-sm" onclick="updateReportStatus('${r.id}', 'actioned')">Resolve</button>
                                <button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus('${r.id}', 'dismissed')">Dismiss</button>
                                <button type="button" class="btn btn-danger btn-sm" onclick="removeReportedCourse('${r.id}', '${r.targetId || ''}')">Remove Course</button>`
                             : `<button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus('${r.id}', 'open')">Reopen</button>`}
@@ -2669,7 +2683,7 @@
             try {
                 const out = await window.HYT_SERVER.request('PATCH', '/reports/' + encodeURIComponent(repId), { status });
                 const stored = out && out.report ? String(out.report.status) : status;
-                say(`The server recorded report ${repId} as ${stored}.`, '#059669');
+                say(`The server recorded report ${repId} as ${reportStatusLabel(stored)} (${stored}).`, '#059669');
             } catch (err) {
                 say('The server did not record that change, so the report is unchanged: ' + String((err && err.message) || err), '#dc2626');
             }
@@ -2683,7 +2697,7 @@
             const removed = JSON.parse(localStorage.getItem(REMOVED_COURSES_KEY) || '[]');
             if (courseId && !removed.includes(courseId)) removed.push(courseId);
             localStorage.setItem(REMOVED_COURSES_KEY, JSON.stringify(removed));
-            await updateReportStatus(repId, 'resolved');
+            await updateReportStatus(repId, 'actioned');
             const note = document.getElementById('admin-report-status-note');
             if (note && adminServerOn()) {
                 note.textContent += ' The course is hidden from the catalogue in this browser only: the API has no endpoint for that decision.';
