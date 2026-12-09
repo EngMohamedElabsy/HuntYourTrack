@@ -430,7 +430,7 @@ window.hytApplyInApp = function (id, detailsUrl) {
         window.openOpportunityApply(id);
         return;
     }
-    if (detailsUrl) window.location.href = detailsUrl;
+    if (detailsUrl && window.HYT_NAV && window.HYT_NAV.go) window.HYT_NAV.go(detailsUrl);
 };
 
 function closeOpportunityApply() {
