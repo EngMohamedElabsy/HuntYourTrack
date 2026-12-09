@@ -18,7 +18,11 @@ const env = require('../config/env');
 const apiBase = () => process.env.SYNC_API_BASE || 'https://api.coursera.org/api/courses.v1';
 const PARTNERS = 'https://api.coursera.org/api/partners.v1';
 const UA = 'HuntYourTrack/3.0 course-sync';
-const catalogPath = () => path.join(env.dataDir, 'courses-catalog.json');
+// The harvest writes the registry copy, which is the seed's input; the export builds the shipped
+// excerpt from the database. Writing the shipped copy instead put the harvest's rows where the
+// seed would not read them, so the next seed deleted them (pruneMissing) and the next export
+// overwrote them - a scrape that survived nothing but the process that made it.
+const catalogPath = () => path.join(env.registryDir, 'courses-catalog.json');
 const backupDir = () => path.join(__dirname, '..', '..', '.data');
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
