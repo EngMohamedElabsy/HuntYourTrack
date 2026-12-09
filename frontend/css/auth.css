@@ -152,7 +152,9 @@ body.auth-page {
     padding: 2.5rem 2.5rem;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    /* Top-aligned, not centred: the heading sits at the same height on both tabs, so
+       switching between them moves nothing above the fields. */
+    justify-content: flex-start;
     background: var(--color-card);
     position: relative;
     overflow-y: auto;
@@ -160,6 +162,9 @@ body.auth-page {
 
 .auth-form-header {
     margin-bottom: 1.5rem;
+    /* The sign-up subtitle is one line longer than the sign-in one. Held to the taller of
+       the two, so the tabs and the first field sit at the same height on both tabs. */
+    min-height: 70px;
 }
 
 .auth-form-header h2 {
@@ -248,13 +253,53 @@ body.auth-page {
     display: none !important;
 }
 
+/* One card for both tabs: the fields sit in one grid and the primary button sits on the
+   card's bottom edge, so the button is in the same place whichever tab is showing. */
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: var(--auth-form-min, 0px);
+}
+
+.auth-fields {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.auth-fields .form-group {
+    margin-bottom: 0;
+    /* A label that wraps to two lines ("Academic Department (optional)") must not push its
+       own select below the select beside it. Both sit on the row's bottom edge. */
+    display: flex;
+    flex-direction: column;
+}
+
+.auth-fields .form-group .form-control,
+.auth-fields .form-group .password-wrapper {
+    margin-top: auto;
+}
+
 .auth-submit-btn {
     width: 100%;
     min-height: 48px;
     font-size: 1rem;
     font-weight: 700;
     border-radius: 12px;
-    margin-top: 1rem;
+    margin-top: auto;
+}
+
+/* Two columns for the six sign-up fields, so the longer form is three rows tall and the
+   card is the same height on both tabs instead of 290px taller on one of them. */
+@media (min-width: 851px) {
+    #signup-form .auth-fields {
+        grid-template-columns: 1fr 1fr;
+    }
+    .auth-form {
+        --auth-form-min: 340px;
+    }
 }
 
 .auth-status-line {
@@ -326,5 +371,17 @@ body.auth-page {
 
     .auth-form-panel {
         padding: 1.25rem 0.85rem;
+    }
+
+    .auth-form-header {
+        min-height: 70px;
+    }
+}
+
+/* Below 380px the sign-up subtitle takes three lines; held to that, so the tabs do not
+   move when the tab changes. */
+@media (max-width: 380px) {
+    .auth-form-header {
+        min-height: 86px;
     }
 }

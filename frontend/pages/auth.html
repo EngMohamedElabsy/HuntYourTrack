@@ -76,6 +76,7 @@
  
  <!-- Login Form -->
  <form id="login-form" class="auth-form" onsubmit="handleLoginSubmit(event)">
+ <div class="auth-fields">
  <div class="form-group">
  <label for="login-email" data-i18n="loginEmailLabel">University / Work Email</label>
  <input id="login-email" name="email" type="email" class="form-control" placeholder="you@example.com" list="saved-emails-list" autocomplete="email" required>
@@ -93,12 +94,14 @@
  </button>
  </div>
  </div>
+ </div>
 
  <button type="submit" class="btn btn-primary auth-submit-btn" id="login-submit-btn" data-i18n="navSignIn">Sign In</button>
  </form>
 
  <!-- Signup Form -->
  <form id="signup-form" class="auth-form form-hidden" onsubmit="handleSignupSubmit(event)">
+ <div class="auth-fields">
  <div class="form-group">
  <label for="signup-name" data-i18n="signupNameLabel">Full Name</label>
  <input id="signup-name" name="name" type="text" class="form-control" placeholder="Full Name" required>
@@ -146,7 +149,9 @@
  </select>
  </div>
 
- <button type="submit" class="btn btn-accent auth-submit-btn" id="signup-submit-btn" data-i18n="createAccountBtn">Create Account & Activate Track →</button>
+ </div>
+
+ <button type="submit" class="btn btn-primary auth-submit-btn" id="signup-submit-btn" data-i18n="createAccountBtn">Create Account & Activate Track →</button>
  </form>
  </div>
 
