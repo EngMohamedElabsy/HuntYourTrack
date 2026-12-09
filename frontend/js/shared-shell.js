@@ -389,6 +389,8 @@
           options: [['flat', 'Flat'], ['aurora', 'Aurora wash'], ['grid', 'Grid']] },
         { key: 'glassTint', label: 'Glass tint', caption: 'The hue of the glass surfaces. Blur stays as it is.',
           options: [['neutral', 'Neutral'], ['cool', 'Cool'], ['warm', 'Warm']] },
+        { key: 'themeTransition', label: 'Theme change', caption: 'How a new theme arrives. Sweep is a circle from the theme control.',
+          options: [['sweep', 'Sweep'], ['fade', 'Fade'], ['none', 'None']] },
         { key: 'motion', label: 'Motion', caption: 'Animation across the site, including the canvases.',
           options: [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']] },
         { key: 'highContrast', label: 'High contrast', caption: 'Stronger ink and borders.',
@@ -396,7 +398,7 @@
     ];
     var APPEARANCE_DEFAULTS = {
         theme: 'light', accentColor: 'blue', typeface: 'sora', typeScale: 'normal',
-        material: 'flat', glassTint: 'neutral', motion: 'full', highContrast: 'off',
+        material: 'flat', glassTint: 'neutral', motion: 'full', highContrast: 'off', themeTransition: 'sweep',
         themeCustom: '#f8fafc', accentCustom: '#0284c7'
     };
     var SPECIMENS = {
@@ -416,11 +418,21 @@
     // The theme row reveals the new palette as a circle growing out of the top bar's theme button.
     // Everything else swaps immediately; the reveal is skipped for reduced motion and for browsers
     // without startViewTransition, where the theme still changes, just without the animation.
+    function themeTransitionMode() {
+        var mode = appearancePrefs().themeTransition;
+        return (mode === 'fade' || mode === 'none') ? mode : 'sweep';
+    }
     function revealTheme(mutate) {
         var reduced = appearancePrefs().motion !== 'full';
-        var canAnimate = typeof document.startViewTransition === 'function' && !reduced;
+        var mode = themeTransitionMode();
+        var canAnimate = typeof document.startViewTransition === 'function' && !reduced && mode !== 'none';
         var btn = document.getElementById('hyt-theme-btn');
         if (!canAnimate || !btn) { mutate(); return false; }
+        if (mode === 'fade') {
+            // A plain cross-fade: the same snapshot, no geometry, same duration.
+            var tf = document.startViewTransition(mutate);
+            return true;
+        }
         var r = btn.getBoundingClientRect();
         var x = r.left + r.width / 2;
         var y = r.top + r.height / 2;
@@ -435,10 +447,12 @@
             root.style.removeProperty('--hyt-reveal-r');
         };
         try {
+            root.classList.add('hyt-reveal-sweep');
             var t = document.startViewTransition(mutate);
-            if (t && t.finished && t.finished.then) t.finished.then(done, done);
-            else setTimeout(done, 600);
-        } catch (e) { done(); mutate(); return false; }
+            var clean = function () { root.classList.remove('hyt-reveal-sweep'); done(); };
+            if (t && t.finished && t.finished.then) t.finished.then(clean, clean);
+            else setTimeout(clean, 600);
+        } catch (e) { root.classList.remove('hyt-reveal-sweep'); done(); mutate(); return false; }
         return true;
     }
     function writeAppearance(key, value, after, clearKey) {
@@ -686,6 +700,41 @@
         syncBell: syncBell
     };
 
+    // The theme is written by more than one control - the bar's own button and the appearance row -
+    // so the clock is driven off the attribute itself rather than off any one handler. When
+    // data-theme changes, every layer animates on the same duration and easing for that window,
+    // and the class comes off again when the last of them would have finished.
+    function wrapBarThemeButton() {
+        var btn = document.getElementById('hyt-theme-btn');
+        if (!btn || btn.__hytWrapped) return;
+        var original = btn.onclick;
+        if (typeof original !== 'function') return;
+        btn.onclick = null;
+        btn.__hytWrapped = true;
+        btn.addEventListener('click', function (e) {
+            revealTheme(function () { original.call(btn, e); });
+        });
+    }
+
+    function watchThemeClock() {
+        if (window.__hytThemeClock) return;
+        var root = document.documentElement;
+        var timer = 0;
+        var last = root.getAttribute('data-theme');
+        var obs = new MutationObserver(function () {
+            var now = root.getAttribute('data-theme');
+            if (now === last) return;
+            last = now;
+            if (motionReduced()) return;
+            root.classList.add('hyt-theme-anim');
+            clearTimeout(timer);
+            var ms = parseInt(getComputedStyle(root).getPropertyValue('--hyt-theme-dur'), 10) || 280;
+            timer = setTimeout(function () { root.classList.remove('hyt-theme-anim'); }, ms + 40);
+        });
+        obs.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+        window.__hytThemeClock = obs;
+    }
+
     function applyDockLabelPref() {
         try {
             var v = localStorage.getItem('hyt_dock_labels');
@@ -739,6 +788,8 @@
         }
 
         applyDockLabelPref();
+        wrapBarThemeButton();
+        watchThemeClock();
         markActiveNav();
         initBarPins();
         mountAppearance();

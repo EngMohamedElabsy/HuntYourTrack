@@ -1,3 +1,27 @@
+:root {
+  /* One clock for the theme swap. Every layer that carries a theme colour - the page wash, the
+     cards, the text and the controls - runs these two values while html.hyt-theme-anim is set, so
+     no layer reaches its endpoint before the others. The reveal uses the same pair. */
+  --hyt-theme-dur: 280ms;
+  --hyt-theme-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  /* The chrome does not ride the full sweep. The bar fades over 43% of it and starts immediately,
+     because the wave begins inside the bar at the theme control. The dock and the panel wait until
+     55% of the sweep, so they resolve as the wave reaches the left side instead of before it. Both
+     are fractions of the one clock, so a stretched capture keeps the same geometry. */
+  --hyt-chrome-dur: calc(var(--hyt-theme-dur) * 0.43);
+  --hyt-chrome-delay-dock: calc(var(--hyt-theme-dur) * 0.55);
+}
+html.hyt-theme-anim body,
+html.hyt-theme-anim body * {
+  transition-property: background-color, color, border-color, fill, stroke, box-shadow, outline-color !important;
+  transition-duration: var(--hyt-theme-dur) !important;
+  transition-timing-function: var(--hyt-theme-ease) !important;
+  transition-delay: 0s !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.hyt-theme-anim body,
+  html.hyt-theme-anim body * { transition-duration: 0.001ms !important; }
+}
 /* ==========================================================================
    HuntYourTrack — Unified Workspace Shell & Floating Icon-Only Side Dock
    Supports Student, Employer, and Admin workspaces (Desktop + Mobile)
@@ -1791,14 +1815,49 @@ html[data-surface="custom"] body { background: var(--hyt-surface-custom); }
    viewport centre. */
 ::view-transition-old(root),
 ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-new(root) {
-  clip-path: circle(var(--hyt-reveal-r, 150vmax) at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%));
-  animation: hyt-theme-reveal 420ms cubic-bezier(.22,.61,.36,1);
+/* The sweep's leading edge is soft: a radial mask whose solid part ends at 94% of the radius and
+   fades out by the full radius, so it reads as a crescent crossing the page rather than a wipe. The
+   radius is a registered length so the gradient itself interpolates. */
+@property --hyt-sweep-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+html.hyt-reveal-sweep::view-transition-new(root) {
+  animation: hyt-theme-sweep var(--hyt-theme-dur, 280ms) var(--hyt-theme-ease, cubic-bezier(0.4, 0, 0.2, 1)) forwards;
+  -webkit-mask-image: radial-gradient(circle at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%), #000 calc(var(--hyt-sweep-r) * 0.94), transparent var(--hyt-sweep-r));
+  mask-image: radial-gradient(circle at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%), #000 calc(var(--hyt-sweep-r) * 0.94), transparent var(--hyt-sweep-r));
 }
-@keyframes hyt-theme-reveal {
-  from { clip-path: circle(0 at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%)); }
-  to   { clip-path: circle(var(--hyt-reveal-r, 150vmax) at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%)); }
+@keyframes hyt-theme-sweep {
+  from { --hyt-sweep-r: 0px; }
+  to { --hyt-sweep-r: var(--hyt-reveal-r, 150vmax); }
 }
+/* The bar, the dock and the notification panel are the fixed chrome. They do not sit inside the
+   swept image - they paint above it and flip the moment the theme attribute changes, which is why
+   the bar read dark at its left end while the page beside it was still the old surface. Naming
+   them pulls each into the transition as its own snapshot, so they cross-fade on the same clock as
+   the sweep instead of arriving before it. */
+#hyt-shared-topbar { view-transition-name: hyt-chrome-bar; }
+#hyt-side-dock { view-transition-name: hyt-chrome-dock; }
+#hyt-notif-panel { view-transition-name: hyt-chrome-panel; }
+::view-transition-old(hyt-chrome-bar),
+::view-transition-new(hyt-chrome-bar) {
+  animation-duration: var(--hyt-chrome-dur, 120ms);
+  animation-delay: 0s;
+  animation-timing-function: var(--hyt-theme-ease, cubic-bezier(0.4, 0, 0.2, 1));
+  animation-fill-mode: both;
+}
+::view-transition-old(hyt-chrome-dock),
+::view-transition-new(hyt-chrome-dock),
+::view-transition-old(hyt-chrome-panel),
+::view-transition-new(hyt-chrome-panel) {
+  animation-duration: var(--hyt-chrome-dur, 120ms);
+  animation-delay: var(--hyt-chrome-delay-dock, 154ms);
+  animation-timing-function: var(--hyt-theme-ease, cubic-bezier(0.4, 0, 0.2, 1));
+  animation-fill-mode: both;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(hyt-chrome-bar), ::view-transition-new(hyt-chrome-bar),
+  ::view-transition-old(hyt-chrome-dock), ::view-transition-new(hyt-chrome-dock),
+  ::view-transition-old(hyt-chrome-panel), ::view-transition-new(hyt-chrome-panel) { animation-duration: 0.001ms; }
+}
+/* The mask above is the whole reveal, so there is no clip-path rule to fight it for the animation. */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
