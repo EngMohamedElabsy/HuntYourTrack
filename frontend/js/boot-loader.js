@@ -126,25 +126,9 @@
         }
     }
 
-    /* components.js:createSitePreloader() returns early while #hyt-site-preloader is in the
-       document, and its HYT_LOADER.hide() only writes a class on whatever it finds under that
-       id. Holding that id here keeps the old rotating-arrow preloader from painting underneath
-       this one, without editing components.js or style.css, which belong to other work in
-       flight. The placeholder stays for the life of the page; it is empty and hidden. */
-    function claimOldPreloaderId() {
-        var root = document.documentElement;
-        if (!root || document.getElementById('hyt-site-preloader')) return;
-        var placeholder = document.createElement('span');
-        placeholder.id = 'hyt-site-preloader';
-        placeholder.hidden = true;
-        placeholder.setAttribute('data-hyt-boot-supersedes', 'components.js');
-        root.appendChild(placeholder);
-    }
-
     function show() {
         var root = document.documentElement;
         if (!root) return;
-        claimOldPreloaderId();
         startedAt = now();
         overlay = document.createElement('div');
         overlay.id = 'hyt-boot-loader';
