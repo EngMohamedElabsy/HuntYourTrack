@@ -40,16 +40,31 @@ All of these are on the home page, `frontend/index.html`, in the two blocks that
 
 Two more of the same shape, outside the home page:
 
-- **Admin tiles**, `frontend/pages/admin.html` around line 1968. `renderAdminNumbers()` writes each
+- **Admin tiles**, `frontend/pages/admin.html` around line 1968. Read from the code path, not
+  exercised. `renderAdminNumbers()` writes each
   tile from `counts.json` when it loaded, and from a local recomputation when it did not:
   courses, providers with courses, provider marks, and the track figure. One writer, two sources,
   so a failed `counts.json` silently changes both the figure and what it counts. The track tile is
   labelled "Course track tags" and prints `counts.trackFamilies`, which is a count of families,
   not of tags.
-- **Courses page note**, `frontend/pages/courses.html` around line 361. "N courses in the
+- **Courses page note**, `frontend/pages/courses.html` around line 361. Read from the code path,
+  not exercised. "N courses in the
   catalogue" is computed from the pool the page lists, minus localisations and hand-added rows,
   while the home band states the same sentence from `counts.json`. Two pages, two sources, one
   claim.
+
+## What was measured, and what was only read
+
+Measured on the deployed site in a browser: the `courses` slot showing 10,080 at 1.9s and 10,241
+at 11.2s on 9 December 2026.
+
+Read from the code on `main` at 08dca48 against the shipped data files in `frontend/data/`: every
+pass value in the table above. That is arithmetic on the same files the browser reads, not an
+observation of the page, so a value could differ if the deployed data lags the repository.
+
+Read from the code path only, never exercised: the admin tiles and the courses page note. Both
+depend on `counts.json` failing to load or on a pool the page builds, and neither case was run.
+Treat those two entries as a description of a path rather than a defect seen.
 
 ## The case that was fixed, as the model
 
@@ -65,6 +80,19 @@ the next one without a person spotting a number change.
 
 ## Finding the next one
 
-- `grep -rho 'data-count="[a-z-]*"' frontend --include=*.html` lists the slots.
-- `grep -rn "counts.json" frontend` lists the readers of the fast source.
-- For each slot, count its writers. One slot, one writer, or two writers that read the same source.
+Run these from the repository root.
+
+The first lists every slot, with how many elements carry it:
+
+    grep -rho --include='*.html' 'data-count="[a-z-]*"' frontend | sort | uniq -c
+
+The second lists the files that read the fast source, so the passes can be found by file:
+
+    grep -rln --include='*.html' --include='*.js' 'counts\.json' frontend
+
+The third lists every write to a slot on the home page, which is the count that matters:
+
+    grep -rn --include='*.html' 'setCount(' frontend/index.html
+
+Then take each key with more than one write, read the two calls, and check which source each one
+counts from. One slot, one writer, or two writers reading the same source.
