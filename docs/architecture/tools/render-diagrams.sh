@@ -28,7 +28,10 @@ mode="${1:---check}"
 # --out DIR keeps the fresh renders, so CI can upload them as the artifact that makes a
 # failure a download-and-commit instead of a local toolchain chase
 out_dir=""
-if [ "${2:-}" = "--out" ]; then out_dir="${3:?--out needs a directory}"; fi
+# --out is made absolute here: render_into() changes directory into docs/architecture, so a
+# relative path would write the fresh renders inside the source tree instead of the artifact
+# directory, and the upload step would find nothing.
+if [ "${2:-}" = "--out" ]; then out_dir="${3:?--out needs a directory}"; mkdir -p "$out_dir"; out_dir="$(cd "$out_dir" && pwd)"; fi
 
 # graphviz is not installed on the runner image, so say so plainly instead of rendering a
 # different layout and blaming the diagram
