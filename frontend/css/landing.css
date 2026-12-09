@@ -2927,3 +2927,10 @@
     line-height: 1.45;
     color: var(--color-muted-foreground);
 }
+
+/* A phone drops the full-bleed celestial canvas. It is a full-screen rAF loop behind
+   everything else, it explains nothing a phone visitor asked for, and the frame cost
+   below is why it goes: measured at 390 while scrolling, see the commit message. */
+@media (max-width: 760px) {
+    .ocean-bg-container { display: none; }
+}
