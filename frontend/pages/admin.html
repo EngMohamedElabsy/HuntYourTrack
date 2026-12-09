@@ -290,6 +290,12 @@
                 </div>
                 <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem;">
                     <input id="admin-provider-search" type="search" class="form-control" placeholder="Search the provider registry..." style="min-width:240px;max-width:320px;" oninput="renderAdminProviderDirectory()">
+                    <select id="admin-provider-type" class="form-control" style="max-width:190px;" aria-label="Filter providers by type" onchange="renderAdminProviderDirectory()">
+                        <option value="all">All provider types</option>
+                        <option value="university">Universities</option>
+                        <option value="company">Companies</option>
+                        <option value="individual">Individuals</option>
+                    </select>
                     <select id="admin-provider-status" class="form-control" style="max-width:170px;" onchange="renderAdminProviderDirectory()">
                         <option value="all">All statuses</option>
                         <option value="approved">Approved</option>
@@ -442,28 +448,6 @@
             <div class="panel-card"><div id="admin-employees"></div></div>
         </section>
 
-        <section class="hyt-ws-section" data-ws-section="providers">
-            <div class="hyt-ws-header">
-                <div>
-                    <h2>Providers</h2>
-                    <p>Every provider in the directory, with its type, country and how many catalogue courses it carries.</p>
-                </div>
-            </div>
-            <div class="panel-card">
-                <div class="hyt-list-toolbar">
-                    <input type="search" id="admin-provider-q" placeholder="Search providers by name or country" aria-label="Search providers" />
-                    <select id="admin-provider-type" aria-label="Filter providers by type">
-                        <option value="all">All types</option>
-                        <option value="university">Universities</option>
-                        <option value="company">Companies</option>
-                        <option value="individual">Individuals</option>
-                    </select>
-                    <span class="hyt-list-count" id="admin-provider-count"></span>
-                </div>
-                <div id="admin-courses-provider-slot"></div>
-            </div>
-        </section>
-
         <section class="hyt-ws-section" data-ws-section="courses">
             <div class="hyt-ws-header">
                 <div>
@@ -484,16 +468,6 @@
                 <div id="admin-course-count-note" style="margin:0 0 .85rem;font-size:.82rem;line-height:1.5;color:var(--color-muted-foreground, #64748B);"></div>
                 <div id="admin-courses-table"></div>
             </div>
-        </section>
-
-        <section class="hyt-ws-section" data-ws-section="numbers">
-            <div class="hyt-ws-header">
-                <div>
-                    <h2>The numbers</h2>
-                    <p>Every figure on this page is counted from the shipped data files when the page loads. Nothing here is typed in.</p>
-                </div>
-            </div>
-            <div class="panel-card"><p style="margin:0;color:var(--color-muted-foreground);">Every figure now lives on the <a href="#overview">Overview dashboard</a>, in one view with the rest of the platform counts. This route stays only so old links land somewhere sensible.</p></div>
         </section>
 
         <!-- 6. Post approvals: every employee and provider post waits for admin -->
@@ -1882,9 +1856,7 @@
                     { id: 'catalog', label: 'Catalog & Providers', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg>' },
                     { id: 'courses', label: 'Courses', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
                     { id: 'employees', label: 'Employees', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>' },
-                    { id: 'numbers', label: 'Numbers', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>' },
                     { id: 'approvals', label: 'Post Approvals', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>' },
-                    { id: 'providers', label: 'Providers', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>' },
                     { id: 'reports', label: 'Reported Courses', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>' },
                     { id: 'provision', label: 'Provisioning', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.9 4.9l2.8 2.8"/><path d="M16.3 16.3l2.8 2.8"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="M4.9 19.1l2.8-2.8"/><path d="M16.3 7.7l2.8-2.8"/></svg>' },
                     { id: 'messages', label: 'Support Messages', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' },
@@ -1901,9 +1873,8 @@
                     if (sec === 'users') renderAdminUsersTable();
                     if (sec === 'approvals') renderAdminApprovals();
                     if (sec === 'employees') renderAdminEmployees();
-                    if (sec === 'providers') renderAdminProviderDirectory();
                     if (sec === 'courses') renderAdminCourseDirectory();
-                    if (sec === 'numbers' || sec === 'overview') renderAdminNumbers();
+                    if (sec === 'overview') renderAdminNumbers();
                     if (sec === 'reports') renderAdminReports();
                     if (sec === 'messages') renderAdminSupportChats();
                 }
@@ -1917,19 +1888,26 @@
                 }
                 return window.__hytSelectRaw(id, opts);
             };
+            /* Two destinations are retired but their routes are not: the figures they used to
+               show live on the Overview dashboard, and the provider directory lives inside
+               Catalog & Providers. An old link lands on the page that holds the content rather
+               than on a tombstone that explains the page is gone. */
+            function adminRetiredRoute(id) {
+                if (id === 'numbers') { window.HYT_WORKSPACE.select('overview', { replace: true }); return true; }
+                if (id === 'providers') { window.HYT_WORKSPACE.select('catalog', { replace: true }); return true; }
+                return false;
+            }
             window.addEventListener('hashchange', () => {
                 const h = String(window.location.hash || '').replace(/^#/, '');
+                if (adminRetiredRoute(h)) return;
                 if (h && h !== '__denied' && !window.HYT_PERMS.canSection(h)) window.HYT_PERMS.showDenied(h);
             });
             (function () {
                 const wanted = String(window.location.hash || '').replace(/^#/, '');
+                if (adminRetiredRoute(wanted)) return;
                 if (wanted && !window.HYT_PERMS.canSection(wanted)) window.HYT_PERMS.showDenied(wanted);
             })();
 
-            const pq = document.getElementById('admin-provider-q');
-            const pt = document.getElementById('admin-provider-type');
-            if (pq) pq.addEventListener('input', renderAdminProviderDirectory);
-            if (pt) pt.addEventListener('change', renderAdminProviderDirectory);
             const cq = document.getElementById('admin-course-q');
             const cs = document.getElementById('admin-course-source');
             if (cq) cq.addEventListener('input', renderAdminCourseDirectory);
