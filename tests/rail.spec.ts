@@ -32,6 +32,13 @@ async function openWorkspace(page: Page, role: string) {
   await page.waitForTimeout(600);
 }
 
+/* The list is a mode now, not a hover reveal: the chevron on the dock opens it and the same
+   chevron folds it back. Hovering the dock names one destination with a tooltip. */
+async function openList(page: Page) {
+  await page.click('.hyt-rail-mode');
+  await page.waitForTimeout(500);
+}
+
 /* the first block of the visible section: the column the rail sits beside */
 async function contentX(page: Page): Promise<number> {
   return page.evaluate(() => {
@@ -64,7 +71,7 @@ async function iconBox(page: Page) {
   });
 }
 
-test('hover opens the rail over the page without moving the icons or the column', async ({ page }) => {
+test('the dock names a destination on hover without unfolding, and the chevron opens the list', async ({ page }) => {
   test.skip((page.viewportSize()?.width || 0) < 960, 'the rail only exists from 960px');
   await signIn(page, 'student@huntyourtrack.local');
   await openWorkspace(page, 'student');
@@ -73,9 +80,23 @@ test('hover opens the rail over the page without moving the icons or the column'
   const stateBefore = await page.getAttribute('#hyt-side-dock', 'data-state');
   expect(stateBefore).toBe('closed');
 
-  await page.mouse.move(40, 450);
+  // hovering the dock: one name, as a tooltip, and the list stays folded
+  const icon = await page.evaluate(() => {
+    const b = document.querySelectorAll('#hyt-side-dock .hyt-dock-btn')[1] as HTMLElement;
+    const r = b.getBoundingClientRect();
+    return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) };
+  });
+  await page.mouse.move(icon.x, icon.y);
   await page.waitForTimeout(450);
+  expect(await page.getAttribute('#hyt-side-dock', 'data-state')).toBe('closed');
+  const tip = await page.evaluate(() => {
+    const t = document.querySelector('.hyt-dock-btn.tip-active .hyt-dock-tooltip') as HTMLElement | null;
+    return t ? { text: t.textContent, opacity: getComputedStyle(t).opacity } : null;
+  });
+  expect(tip, 'a tooltip names the destination under the pointer').not.toBeNull();
+  expect(tip!.opacity).toBe('1');
 
+  await openList(page);
   expect(await page.getAttribute('#hyt-side-dock', 'data-state')).toBe('open');
   // the panel is open: its clip is the whole box, not the 64px strip it shows when closed.
   // Polled, because the clip is animated and a headless run may not have produced the
@@ -85,9 +106,9 @@ test('hover opens the rail over the page without moving the icons or the column'
     return getComputedStyle(p).clipPath;
   }), { timeout: 3000 }).not.toContain('calc(100% - 64px)');
 
-  // the icons do not move, and the page beside the rail does not reflow
+  // the icons do not move, and the list makes room on purpose the way a pinned rail always has
   expect(await iconBox(page)).toEqual(before.icon);
-  expect(await contentX(page)).toBe(before.x);
+  expect(await contentX(page)).toBeGreaterThan(before.x + 150);
 });
 
 test('pinning makes room on purpose, and survives a reload', async ({ page }) => {
@@ -96,9 +117,8 @@ test('pinning makes room on purpose, and survives a reload', async ({ page }) =>
   await openWorkspace(page, 'admin');
 
   const closedX = await contentX(page);
-  await page.mouse.move(40, 450);
-  await page.waitForTimeout(400);
-  await page.click('.hyt-rail-pin');
+  // the list is pinned by choosing it: that is what makes it survive a page change
+  await openList(page);
   await page.waitForTimeout(400);
 
   const pinnedX = await contentX(page);
@@ -124,8 +144,7 @@ test('every label lands on its icon', async ({ page }) => {
   test.skip((page.viewportSize()?.width || 0) < 960, 'the rail only exists from 960px');
   await signIn(page, 'employer@huntyourtrack.local');
   await openWorkspace(page, 'employer');
-  await page.mouse.move(40, 450);
-  await page.waitForTimeout(400);
+  await openList(page);
 
   /* the layout chain, not getBoundingClientRect: the icon under the pointer is scaled up by
      the dock's magnification, which changes its box without moving it in the layout */
@@ -167,7 +186,7 @@ test('the stack starts at the top of the panel in every role', async ({ browser,
     const p = await ctx.newPage();
     await signIn(p, email);
     await openWorkspace(p, role);
-    await p.mouse.move(40, 450);
+    await p.click('.hyt-rail-mode');
     await p.waitForTimeout(500);
 
     const read = () => p.evaluate(() => {
@@ -196,7 +215,9 @@ test('the stack starts at the top of the panel in every role', async ({ browser,
     const m = await read();
 
     // nothing above the head, whatever the role
-    expect(m.headGap, `${role}: the head must sit at the top of the panel`).toBeLessThanOrEqual(2);
+    /* the head sits at the top of the panel's padding box: the panel now carries the dock's
+       own padding, so its head lands on the dock's handle */
+    expect(m.headGap, `${role}: the head must sit at the top of the panel`).toBeLessThanOrEqual(9);
     offsets.push(m.rowOffset);
     await ctx.close();
   }
