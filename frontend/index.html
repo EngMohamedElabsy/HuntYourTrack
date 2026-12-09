@@ -148,6 +148,20 @@
           accountInitial: signedIn ? 'A' : '?'
         });
       })();
+
+      /* The bar's search field is the same field, so it gets the same behaviour: the module the
+         workspace bars mount, pointed at this bar's input. That module loads later in the page,
+         so this waits for load rather than assuming it is there. */
+      window.addEventListener('load', function () {
+        try {
+          if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
+            window.HYT_TOPBAR_SEARCH.mount({
+              inputId: 'hyt-ws-search-input',
+              dropdownId: 'hyt-ws-search-dropdown'
+            });
+          }
+        } catch (e) {}
+      });
     </script>
 
     <!-- Main Content -->
