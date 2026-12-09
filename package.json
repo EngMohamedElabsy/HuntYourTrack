@@ -14,7 +14,6 @@
     "reset": "node backend/db/migrate.js --drop && node backend/seed/seed.js",
     "sync": "node backend/sync/run.js",
     "sync:reconcile": "node backend/sync/reconcile.js",
-    "data:sync": "node scripts/sync-registry-data.js",
     "create-admin": "node backend/seed/create-admin.js",
     "demo:admin": "node scripts/demo-admin.js",
     "admin:manual": "node scripts/admin/manual-admin.js",
