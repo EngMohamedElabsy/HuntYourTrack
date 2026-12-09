@@ -28,10 +28,10 @@ and MongoDB 7 (tested on 8.0.36 and 7.0.14). No API keys, no paid services.
 Verified by running it (lite mode re-checked on 8 Dec 2026 against the files in
 `frontend/data`):
 
-- lite mode: starts with no database, loads 5,304 providers, 10,243 courses, 309
-  internships, 512 jobs and 1,757 Arabic editions from the shipped JSON in under
-  300 ms, answers `/api/v1/health` with `"status":"ok"`, `/api/v1/stats` with
-  `courses.total 10243`, and returns a real token from `/api/v1/auth/login`.
+- lite mode: starts with no database, loads 5,297 providers, 10,241 courses, 309
+  internships, 2,500 live postings and 1,757 Arabic editions from the shipped JSON in
+  under 300 ms, answers `/api/v1/health` with `"status":"ok"`, `/api/v1/stats` with
+  `courses.total 10241`, and returns a real token from `/api/v1/auth/login`.
 - full mode: MySQL 8.0.36 + MongoDB 7.0.14, 36 tables, seeded from the same JSON,
   18 of 18 `/api/v1/data` files identical to the shipped files, `npm run self-test`
   PASS, and `npm test` green: 57 node:test tests, plus the database-backed suite
@@ -124,7 +124,7 @@ export MONGO_URI='mongodb://127.0.0.1:27017' MONGO_DB_NAME=huntyourtrack_catalog
 export TOKEN_SECRET='<any long random string>'
 
 npm run migrate    # 36 tables: the original five DDL files, then the thirteen migrations
-npm run seed       # 10,243 courses, 5,304 providers, 309 internships, 512 jobs
+npm run seed       # 10,241 courses, 5,297 providers, 309 internships, 2,500 live postings
 npm start
 ```
 
@@ -136,7 +136,7 @@ Verify the seed landed:
 
 ```sh
 curl -s http://127.0.0.1:3000/api/v1/health   # "status":"ok", both databases connected
-curl -s http://127.0.0.1:3000/api/v1/stats    # 10243 courses, 5304 providers, 512 jobs
+curl -s http://127.0.0.1:3000/api/v1/stats    # 10241 courses, 5297 providers, 2500 live postings
 npm run self-test                             # every dataset file compared to the API
 ```
 
