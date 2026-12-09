@@ -1779,6 +1779,10 @@
                     /* Courses has its own section and its own directory below; this used to bounce
                        to Catalog & Providers, so the twelfth dock mark opened the eleventh page and
                        the courses icon never took the active state. */
+                    /* Users is the one section that used to rely on the single render at page init,
+                       so any entry path that skipped that render showed a header over an empty
+                       table. It re-renders on entry like the rest now. */
+                    if (sec === 'users') renderAdminUsersTable();
                     if (sec === 'approvals') renderAdminApprovals();
                     if (sec === 'employees') renderAdminEmployees();
                     if (sec === 'providers') renderAdminProviderDirectory();
