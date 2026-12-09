@@ -1515,6 +1515,25 @@
         let isDragging = false;
         let pressTimer = null;
         let suppressClickUntil = 0;
+        // A mouse drag on a card that sits in a sideways-scrolling row moves the row, the way a
+        // finger does. Turning the card belongs to the Details control and to press-and-hold.
+        let rowEl = null;
+        let rowStartScroll = 0;
+        let rowDragging = false;
+
+        function scrollRowOf(card) {
+            for (let el = card.parentElement; el && el !== document.body; el = el.parentElement) {
+                const ox = getComputedStyle(el).overflowX;
+                if ((ox === 'auto' || ox === 'scroll') && el.scrollWidth > el.clientWidth + 2) return el;
+            }
+            return null;
+        }
+
+        function endRowDrag() {
+            if (rowEl) { rowEl.style.scrollSnapType = ''; rowEl.classList.remove('is-row-dragging'); }
+            rowEl = null;
+            rowDragging = false;
+        }
 
         function cancelPress() {
             if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
@@ -1550,6 +1569,11 @@
             currentDx = 0;
             isDragging = false;
             cancelPress();
+            endRowDrag();
+            if (e.pointerType === 'mouse') {
+                rowEl = scrollRowOf(card);
+                rowStartScroll = rowEl ? rowEl.scrollLeft : 0;
+            }
             if (e.pointerType === 'touch') {
                 pressTimer = window.setTimeout(() => {
                     pressTimer = null;
@@ -1562,6 +1586,17 @@
             if (!activeCard) return;
             const dx = e.clientX - startX;
             const dy = e.clientY - startY;
+            if (rowEl && !isDragging) {
+                if (!rowDragging) {
+                    if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
+                    if (Math.abs(dx) <= Math.abs(dy)) { endRowDrag(); release(); return; }
+                    rowDragging = true;
+                    rowEl.style.scrollSnapType = 'none';
+                    rowEl.classList.add('is-row-dragging');
+                }
+                rowEl.scrollLeft = rowStartScroll - dx;
+                return;
+            }
             if (!isDragging) {
                 if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
                 // a finger that moves before the hold completes is scrolling, not grabbing
@@ -1586,6 +1621,13 @@
         }, { passive: false });
 
         const finishDrag = () => {
+            if (rowDragging) {
+                suppressClickUntil = Date.now() + 250;
+                endRowDrag();
+                release();
+                return;
+            }
+            endRowDrag();
             if (!activeCard) { release(); return; }
             const card = activeCard;
             const baseDeg = Number(card.dataset.flipAngle || 0);
