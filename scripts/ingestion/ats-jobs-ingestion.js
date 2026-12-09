@@ -1356,6 +1356,26 @@ function dropToFileCap(rows, cap, targets) {
     return { rows: kept, report };
 }
 
+/*
+ * Hold the rows to the file's cap, in place, and hand back what the run reports about it.
+ *
+ * dropToFileCap gives back the array it was handed whenever the file is already at or under the
+ * cap, so clearing `rows` before copying the kept rows back in would empty the array it is about
+ * to copy from: a run over a file under the cap wrote a jobs document with no rows in it. The
+ * kept rows are copied first for that reason. Over the cap the function returns a new array, which
+ * is the only case the unit tests reached and the only case the run that shipped met.
+ *
+ * The report is computed before the array is cleared, so it still says how many rows went in:
+ * a log line reading "1,463 row(s)" describes what arrived, not what the file holds.
+ */
+function capFileRows(rows, cap, targets) {
+    const capped = dropToFileCap(rows, cap, targets);
+    const kept = capped.rows.slice();
+    rows.length = 0;
+    rows.push(...kept);
+    return capped.report;
+}
+
 function mergeRows(existing, incoming) {
     const out = existing.slice();
     const index = new Map();
@@ -1671,10 +1691,7 @@ async function main() {
     // The file's cap, applied last so a row this run marked gone is the first to go. The targets
     // are the allocation run from nothing: what each board would be given if the file were empty.
     const holdTargets = allocateBoardLimits({ boards: BOARDS, previousMeta: readExistingMeta(), previousByBoard: new Map(), budget: args.maxFileRows, floor: BOARD_FLOOR }).limits;
-    const capped = dropToFileCap(rows, args.maxFileRows, new Map([...holdTargets].map(([k, v]) => [k, v])));
-    rows.length = 0;
-    rows.push(...capped.rows);
-    const rowBudget = capped.report;
+    const rowBudget = capFileRows(rows, args.maxFileRows, new Map([...holdTargets].map(([k, v]) => [k, v])));
     if (rowBudget.dropped) {
         console.log(`[Jobs] file cap: ${rowBudget.before} row(s) before, ${rowBudget.after} after, cap ${rowBudget.cap}; dropped ${rowBudget.dropped} (${rowBudget.stale} stale, ${rowBudget.live} live) from ${rowBudget.boards.length} board(s)`);
         for (const b of rowBudget.boards) console.log(`[Jobs]   ${b.source} ${b.company || 'search'}: ${b.stale} stale, ${b.live} live${b.live ? `, last_seen ${b.oldest || 'none'}..${b.newest || 'none'}` : ''}`);
@@ -1755,6 +1772,7 @@ module.exports = {
     boardKey,
     stripHtml,
     dropToFileCap,
+    capFileRows,
     MAX_FILE_ROWS,
     STALE_CHECK_LIMIT,
     shardKey,
