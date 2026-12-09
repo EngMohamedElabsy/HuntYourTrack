@@ -955,15 +955,140 @@ router.patch('/admin/users/:id/role', adminOnly, (req, res, next) => {
   res.json({ success: true, user: publicUser(user) });
 });
 
-router.get('/admin/reports', adminOnly, (req, res) => {
-  const rows = loadState().reports;
-  res.json({ success: true, count: rows.length, reports: rows });
+/* Who can still sign in and administer. Used to refuse the one change an access panel must not
+   allow: leaving the platform with no administrator at all. */
+function activeAdmins() {
+  return loadState().users.filter((u) => u.role === 'admin' && isActive(u));
+}
+
+/* Kill the account's live sessions. A suspension that leaves a working token behind is not a
+   suspension: the holder keeps the console until the token expires. */
+function revokeSessions(userId) {
+  const st = loadState();
+  const before = st.sessions.length;
+  st.sessions = st.sessions.filter((s) => s.userId !== userId);
+  return before - st.sessions.length;
+}
+
+router.patch('/admin/users/:id/status', adminOnly, (req, res, next) => {
+  const body = req.body || {};
+  const user = loadState().users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
+  if (!user) return next(new ApiError(404, 'User not found.'));
+  const status = String(body.status || '');
+  if (!['active', 'suspended'].includes(status)) {
+    return next(new ApiError(400, 'status must be active or suspended.'));
+  }
+  if (user.id === req.user.id) {
+    return next(new ApiError(400, 'That is the account you are signed in with. Another administrator has to change it.'));
+  }
+  if (status !== 'active' && user.role === 'admin' && activeAdmins().length <= 1) {
+    return next(new ApiError(409, 'This is the only active administrator. Give another account the administrator role first.'));
+  }
+  user.status = status;
+  const sessionsRevoked = status === 'active' ? 0 : revokeSessions(user.id);
+  saveState();
+  res.json({ success: true, user: publicUser(user), sessionsRevoked, mode: 'lite' });
 });
+
+/* Removing an account is a soft delete: the row stays, the account cannot sign in, and the
+   reports and applications it owns keep pointing at a real account instead of nothing. */
+router.delete('/admin/users/:id', adminOnly, (req, res, next) => {
+  const user = loadState().users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
+  if (!user) return next(new ApiError(404, 'User not found.'));
+  if (user.id === req.user.id) {
+    return next(new ApiError(400, 'You cannot remove the account you are signed in with.'));
+  }
+  if (user.role === 'admin' && activeAdmins().length <= 1) {
+    return next(new ApiError(409, 'This is the only active administrator. Give another account the administrator role first.'));
+  }
+  user.status = 'deleted';
+  user.deleted_at = new Date().toISOString();
+  const sessionsRevoked = revokeSessions(user.id);
+  saveState();
+  res.json({ success: true, deleted: user.uuid || user.id, status: 'deleted', mode: 'soft', sessionsRevoked });
+});
+
+/* What a report is about, in words the panel can print: two opaque ids are not a row an admin
+   can act on. */
+function describeTarget(report) {
+  const s = store();
+  const type = String(report.targetType || '');
+  const id = String(report.targetId || '');
+  if (type === 'course') {
+    const row = s.courseById.get(id) || s.courseById.get(Number(id));
+    return {
+      targetLabel: row ? row.title : id,
+      targetHref: row ? `details.html?type=course&id=${encodeURIComponent(row.external_id || row.id)}` : null,
+    };
+  }
+  if (type === 'provider') {
+    const row = s.bySlug.get(id) || s.providers.find((p) => String(p.id) === id);
+    return {
+      targetLabel: row ? row.name : id,
+      targetHref: row ? `provider.html?id=${encodeURIComponent(row.slug)}` : null,
+    };
+  }
+  if (type === 'internship') {
+    const row = s.internshipById.get(id) || s.internshipById.get(Number(id));
+    return { targetLabel: row ? row.title : id, targetHref: row ? `details.html?type=internship&id=${encodeURIComponent(id)}` : null };
+  }
+  if (type === 'job') {
+    const row = s.jobById.get(id) || s.jobById.get(Number(id));
+    return { targetLabel: row ? row.title : id, targetHref: row ? `details.html?type=job&id=${encodeURIComponent(id)}` : null };
+  }
+  return { targetLabel: id, targetHref: null };
+}
+
+/* The permissions editor writes here. Without it the dialog changed a record in the browser and
+   the account went on holding whatever the server had. A caller may only change scopes if it
+   holds manage_users itself, so a narrowly scoped admin cannot widen its own account. */
+router.patch('/admin/users/:id/scopes', adminOnly, (req, res, next) => {
+  const callerScopes = Array.isArray(req.user.scopes) ? req.user.scopes : [];
+  if (!callerScopes.includes('manage_users')) {
+    return next(new ApiError(403, 'Changing another account\'s permissions needs the manage_users scope.'));
+  }
+  const user = loadState().users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
+  if (!user) return next(new ApiError(404, 'User not found.'));
+  if (user.role !== 'admin') {
+    return next(new ApiError(400, 'Only an administrator account holds permission scopes.'));
+  }
+  user.scopes = adminScopesFrom(req.body || {});
+  saveState();
+  res.json({ success: true, user: publicUser(user), mode: 'lite' });
+});
+
+router.get('/admin/reports', adminOnly, (req, res) => {
+  const st = loadState();
+  const asked = String(req.query.status || 'all');
+  const users = new Map(st.users.map((u) => [u.id, u]));
+  const rows = st.reports
+    .filter((r) => (asked === 'all' ? true : String(r.status || 'open') === asked))
+    .slice()
+    .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
+    .map((r) => {
+      const who = users.get(r.userId) || null;
+      return {
+        ...r,
+        reporter: who ? who.full_name : null,
+        reporterEmail: who ? who.email : null,
+        ...describeTarget(r),
+      };
+    });
+  res.json({ success: true, count: rows.length, openCount: st.reports.filter((r) => (r.status || 'open') === 'open').length, reports: rows });
+});
+
+const REPORT_STATUSES = ['open', 'resolved', 'removed', 'dismissed'];
 
 router.patch('/reports/:id', adminOnly, (req, res, next) => {
   const report = loadState().reports.find((r) => String(r.id) === String(req.params.id));
   if (!report) return next(new ApiError(404, 'Report not found.'));
-  if (req.body && req.body.status) report.status = String(req.body.status);
+  const status = String((req.body && req.body.status) || '');
+  if (!REPORT_STATUSES.includes(status)) {
+    return next(new ApiError(400, `status must be one of ${REPORT_STATUSES.join(', ')}.`));
+  }
+  report.status = status;
+  report.decidedAt = new Date().toISOString();
+  report.decidedBy = req.user.uuid || req.user.id;
   saveState();
   res.json({ success: true, report });
 });

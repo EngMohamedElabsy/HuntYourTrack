@@ -1097,7 +1097,7 @@
                 const c = window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses().find((x) => x.id === id) : null;
                 const o = window.HYT_CATALOG ? window.HYT_CATALOG.getAllOpportunities().find((x) => x.id === id) : null;
                 const rec = c || o;
-                pushAdminFlagReport(rec ? (rec.title || rec.titleEn) : id, rec ? (rec.provider || rec.orgName) : '');
+                pushAdminFlagReport(rec ? (rec.title || rec.titleEn) : id, rec ? (rec.provider || rec.orgName) : '', null, { type: 'course', id: id });
             }
             renderAdminCatalogTable();
             refreshAdminKpis();
@@ -1976,12 +1976,12 @@
             if (typeof renderAdminReports === 'function') renderAdminReports();
             if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
         }
-        function flagAdminCourse(title, provider) {
+        function flagAdminCourse(title, provider, courseId) {
             const map = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
             const wasFlagged = map['course:' + title] === 'flagged';
             map['course:' + title] = wasFlagged ? 'ok' : 'flagged';
             localStorage.setItem(ADMIN_MOD_KEY, JSON.stringify(map));
-            if (!wasFlagged) pushAdminFlagReport(title, provider);
+            if (!wasFlagged) pushAdminFlagReport(title, provider, null, { type: 'course', id: courseId });
             renderAdminCourseDirectory();
             if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
         }
@@ -2246,22 +2246,49 @@
             });
         }
 
-        function renderAdminReports() {
+        /* The moderation panel reads the server's report queue. It used to render a list kept in
+           this browser, so a real open report was invisible and a decision was painted onto a row
+           the server had never heard of. */
+        async function renderAdminReports() {
             const root = document.getElementById('admin-reports-list');
             if (!root) return;
-            const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
-            if (reports.length === 0) {
+            const serverOn = !!adminServerOn();
+            let reports = [];
+            let failure = '';
+            if (serverOn) {
+                try {
+                    const data = await window.HYT_SERVER.request('GET', '/admin/reports');
+                    reports = (data && data.reports) || [];
+                } catch (err) {
+                    failure = String((err && err.message) || err);
+                }
+            } else {
+                reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
+            }
+            if (failure) {
+                root.innerHTML = `<div class="hyt-empty"><div>
+                    <h3>The report queue could not be read</h3>
+                    <p>${adminEsc(failure)}. Nothing is listed rather than a queue that may be out of date.</p>
+                </div></div>`;
+                return;
+            }
+            // open first, then what has been decided, so the queue reads top-down
+            const order = { open: 0, resolved: 1, dismissed: 2, removed: 3 };
+            const shown = reports.slice().sort((a, b) => (order[String(a.status || 'open')] ?? 9) - (order[String(b.status || 'open')] ?? 9));
+            if (!shown.length) {
                 root.innerHTML = `
                     <div class="hyt-empty">
                         <div class="hyt-empty-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
                         <div>
                             <h3>No course reports are open</h3>
-                            <p>Nothing is waiting on you. A report arrives here when a student flags a course from its details page, and each row carries the reporter, the reason and the course link so you can act on it in place.</p>
+                            <p>Nothing is waiting on you. ${serverOn
+                                ? 'This is the server\'s report queue, so a report a student files on a course appears here on the next load.'
+                                : 'No API is running, so this list is what this browser holds.'} Each row carries the reporter, the reason and a link to the record so you can act on it in place.</p>
                         </div>
                         <div class="hyt-empty-steps">
-                            <div class="hyt-empty-step"><b>1 · Verify link</b><span>Open the course URL and confirm it still resolves to the provider's own page.</span></div>
+                            <div class="hyt-empty-step"><b>1 · Open it</b><span>Open the reported record and confirm it still resolves to the provider's own page.</span></div>
                             <div class="hyt-empty-step"><b>2 · Resolve</b><span>Close the report when the listing is correct and the issue was a misread.</span></div>
-                            <div class="hyt-empty-step"><b>3 · Remove</b><span>Pull the course out of the catalog when the link is dead or the page changed hands.</span></div>
+                            <div class="hyt-empty-step"><b>3 · Remove</b><span>Pull the course out of the catalogue when the link is dead or the page changed hands.</span></div>
                         </div>
                         <div class="hyt-empty-actions">
                             <a class="btn btn-secondary btn-sm" href="courses.html">Open the catalog</a>
@@ -2270,57 +2297,76 @@
                     </div>`;
                 return;
             }
-            root.innerHTML = reports.map(r => `
+            root.innerHTML = shown.map((r) => {
+                const label = r.targetLabel || r.courseTitle || r.targetId || 'a record';
+                const status = String(r.status || 'open');
+                const who = r.reporter || r.reporterEmail || 'an account that is no longer listed';
+                const when = r.createdAt ? new Date(r.createdAt).toLocaleString() : (r.at ? new Date(r.at).toLocaleString() : '');
+                const href = r.targetHref || null;
+                const typeLabel = String(r.targetType || r.kind || 'record');
+                return `
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;padding:0.9rem;border:1px solid var(--color-border);border-radius:12px;">
                     <div>
-                        <div style="font-weight:700;">${r.courseTitle} <span class="tag-pill" style="font-size:0.72rem;">${r.reason}</span></div>
-                        <small class="text-muted">Reported by ${r.reporter || r.userName || 'Anonymous'} (${r.reporterEmail || r.userEmail || '—'}) · Status: <strong>${r.status || 'open'}</strong></small>
-                        <div style="font-size:0.85rem;margin-top:0.35rem;">${r.detail || r.message || ''}</div>
+                        <div style="font-weight:700;">${adminEsc(label)}
+                            <span class="tag-pill" style="font-size:0.72rem;">${adminEsc(r.reason || 'other')}</span>
+                            <span class="status-badge ${status === 'open' ? 'pending' : 'active'}" style="font-size:0.68rem;">${adminEsc(status.toUpperCase())}</span>
+                        </div>
+                        <small class="text-muted">Reported by ${adminEsc(who)}${r.reporterEmail && r.reporter ? ' (' + adminEsc(r.reporterEmail) + ')' : ''} · ${adminEsc(typeLabel)}${when ? ' · ' + adminEsc(when) : ''}</small>
+                        <div style="font-size:0.85rem;margin-top:0.35rem;">${adminEsc(r.details || r.detail || r.message || '')}</div>
                     </div>
                     <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="verifyReportedLink('${r.id}', '${r.courseUrl || ''}')">Verify Link</button>
-                        <button type="button" class="btn btn-primary btn-sm" onclick="updateReportStatus('${r.id}', 'resolved')">Resolve</button>
-                        <button type="button" class="btn btn-danger btn-sm" onclick="removeReportedCourse('${r.id}', '${r.courseId}')">Remove Course</button>
+                        ${href ? `<a class="btn btn-secondary btn-sm" href="${adminEsc(href)}" target="_blank" rel="noopener">Open the ${adminEsc(typeLabel)}</a>` : ''}
+                        ${status === 'open'
+                            ? `<button type="button" class="btn btn-primary btn-sm" onclick="updateReportStatus('${r.id}', 'resolved')">Resolve</button>
+                               <button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus('${r.id}', 'dismissed')">Dismiss</button>
+                               <button type="button" class="btn btn-danger btn-sm" onclick="removeReportedCourse('${r.id}', '${r.targetId || ''}')">Remove Course</button>`
+                            : `<button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus('${r.id}', 'open')">Reopen</button>`}
                     </div>
-                </div>
-            `).join('');
+                </div>`;
+            }).join('');
         }
 
-        function verifyReportedLink(repId, url) {
-            alert(url ? `Link check queued for: ${url}` : 'No external URL attached to this record.');
-        }
-
-        /* The report list itself is kept in this browser. The status change goes to the
-           API as well, with the session token, and a refusal is printed instead of being
-           swallowed: a 401 used to leave the row looking decided. */
-        function updateReportStatus(repId, status) {
-            const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
-            const r = reports.find(x => x.id === repId);
-            if (r) r.status = status;
-            localStorage.setItem('hyt_course_reports_v1', JSON.stringify(reports));
-            renderAdminReports();
-
+        /* The decision is the server's. The row only changes when the server answers that it
+           recorded it; a refusal is printed instead of being swallowed. */
+        async function updateReportStatus(repId, status) {
             const note = document.getElementById('admin-report-status-note');
             const say = (text, colour) => {
                 if (!note) return;
                 note.textContent = text;
                 note.style.color = colour;
             };
-            if (!(window.HYT_SERVER && window.HYT_SERVER.on())) {
-                say('This report list is kept in this browser: with no API running, nothing was sent to the server.', '#b45309');
+            if (!adminServerOn()) {
+                const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
+                const r = reports.find((x) => String(x.id) === String(repId));
+                if (r) r.status = status;
+                localStorage.setItem('hyt_course_reports_v1', JSON.stringify(reports));
+                say('No API is running, so that decision is kept in this browser only.', '#b45309');
+                renderAdminReports();
                 return;
             }
-            say('Sending the status change to the server...', '#0284C7');
-            window.HYT_SERVER.request('PATCH', '/reports/' + encodeURIComponent(repId), { status })
-                .then(() => say('The server recorded that status change.', '#059669'))
-                .catch((err) => say('The server did not record that status change: ' + String((err && err.message) || err), '#dc2626'));
+            say('Sending the decision to the server...', '#0284C7');
+            try {
+                const out = await window.HYT_SERVER.request('PATCH', '/reports/' + encodeURIComponent(repId), { status });
+                const stored = out && out.report ? String(out.report.status) : status;
+                say(`The server recorded report ${repId} as ${stored}.`, '#059669');
+            } catch (err) {
+                say('The server did not record that change, so the report is unchanged: ' + String((err && err.message) || err), '#dc2626');
+            }
+            renderAdminReports();
         }
 
-        function removeReportedCourse(repId, courseId) {
+        /* Taking a reported course out of the catalogue is a decision the API has no endpoint
+           for, so the report is resolved on the server and the course is hidden in this browser.
+           The note says exactly that, instead of implying the catalogue changed. */
+        async function removeReportedCourse(repId, courseId) {
             const removed = JSON.parse(localStorage.getItem(REMOVED_COURSES_KEY) || '[]');
             if (courseId && !removed.includes(courseId)) removed.push(courseId);
             localStorage.setItem(REMOVED_COURSES_KEY, JSON.stringify(removed));
-            updateReportStatus(repId, 'removed');
+            await updateReportStatus(repId, 'resolved');
+            const note = document.getElementById('admin-report-status-note');
+            if (note && adminServerOn()) {
+                note.textContent += ' The course is hidden from the catalogue in this browser only: the API has no endpoint for that decision.';
+            }
         }
 
         function renderAdminSupportChats() {
