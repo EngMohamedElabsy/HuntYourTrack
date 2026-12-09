@@ -1,23 +1,26 @@
 {
   "about": "Curated home-row covers. One entry per card: id, the image, the page it came from, what the photo shows, and its measured pixels and weight. A record with no entry here keeps the designed jacket, so gaps are safe.",
   "generated": "2026-12-09",
-  "status": "draft for review; nothing wired to a page yet",
+  "status": "wired to the home rows through js/home-rows.js",
   "course": [
     {
       "id": "course-sec-02",
       "provider": "Cisco Networking Academy",
       "title": "Introduction to Cybersecurity",
       "track": "cybersecurity",
-      "src": "https://www.netacad.com/p/ff9e491c-49be-4734-803e-a79e6e83dab1/7dc6e66c-935b-4905-b315-61b12ecb801a/image.png",
+      "src": "assets/home-covers/sec-02-680.jpg",
       "page": "https://www.netacad.com/courses/introduction-to-cybersecurity",
       "sourceKind": "course page",
       "shows": "a student with a phone in an office, photographed for the course",
-      "measured": "478x267, 220KB",
-      "httpStatus": 200
+      "measured": "478x267 as served, re-encoded to 20KB JPEG at its own size, the source has no larger rendition",
+      "httpStatus": 200,
+      "original": "https://www.netacad.com/p/ff9e491c-49be-4734-803e-a79e6e83dab1/7dc6e66c-935b-4905-b315-61b12ecb801a/image.png",
+      "rendition": "478x267, no crop, 20KB",
+      "note": "stored in the repo: a hotlinked cover needs a live third-party host at the moment it is shown, so the card serves the file instead"
     },
     {
       "id": "course-cole-des-technologies-nu-8e5bc3",
-      "provider": "\u00c9cole des technologies num\u00e9riques avanc\u00e9es",
+      "provider": "École des technologies numériques avancées",
       "title": "Bachelor Developpeur Full Stack",
       "track": "web-development",
       "src": "assets/home-covers/cole-des-technologies-nu-8e5bc3-680.jpg",
@@ -34,12 +37,15 @@
       "provider": "LIT Tipperary",
       "title": "Technology, Engineering and Graphics (Post-Primary) - BEd (Hons)",
       "track": "engineering",
-      "src": "https://tus.ie/app/uploads/Study/Undergrad/CourseImages/InformationTechnology&Software/Tech-Graph-Teaching.jpg",
+      "src": "assets/home-covers/lit-tipperary-4b74d8-680.jpg",
       "page": "https://tus.ie/courses/technology-engineering-and-graphics-post-primary/",
       "sourceKind": "course page",
       "shows": "three students at a workbench with electronics",
-      "measured": "1280x853, 160KB",
-      "httpStatus": 200
+      "measured": "680x383 rendition of 1280x853 original, 60KB",
+      "httpStatus": 200,
+      "original": "https://tus.ie/app/uploads/Study/Undergrad/CourseImages/InformationTechnology&Software/Tech-Graph-Teaching.jpg",
+      "rendition": "680x383 crop of the original, 60KB",
+      "note": "stored in the repo: a hotlinked cover needs a live third-party host at the moment it is shown, so the card serves the file instead"
     },
     {
       "id": "course-free-university-of-bozen-130182",
@@ -60,48 +66,60 @@
       "provider": "Free University of Bozen-Bolzano",
       "title": "DES Design and Art",
       "track": "design",
-      "src": "https://www.unibz.it/assets/Images/Faculty-Design/BA-Design-ART/ART-Major-Hero-Image__FocusFillMaxWyItMC4wNCIsIi0wLjQ0IiwxMjAwLDYzMF0.jpg",
+      "src": "assets/home-covers/free-university-of-bozen-714a70-680.jpg",
       "page": "https://www.unibz.it/en/faculties/design-art/bachelor-art",
       "sourceKind": "course page",
-      "shows": "a student at a projected art installation",
-      "measured": "1200x630, 126KB",
-      "httpStatus": 200
+      "shows": "a student in a dark studio in front of projected work",
+      "measured": "680x383 rendition of 1200x630 original, 37KB",
+      "httpStatus": 200,
+      "original": "https://www.unibz.it/assets/Images/Faculty-Design/BA-Design-ART/ART-Major-Hero-Image__FocusFillMaxWyItMC4wNCIsIi0wLjQ0IiwxMjAwLDYzMF0.jpg",
+      "rendition": "680x383 crop of the original, 37KB",
+      "note": "stored in the repo: a hotlinked cover needs a live third-party host at the moment it is shown, so the card serves the file instead"
     },
     {
       "id": "course-middlesex-university-353db2",
       "provider": "Middlesex University",
       "title": "Law and Social Sciences MPhil/PhD 2027",
       "track": "corporate-law",
-      "src": "https://www.mdx.ac.uk/media/middlesex-university/courses-images/pg---course-masthead-images/Law-MPhil-PhD.jpg",
+      "src": "assets/home-covers/middlesex-university-353db2-680.jpg",
       "page": "https://www.mdx.ac.uk/courses/research-degrees/law-and-social-sciences-mphilphd/2027/",
       "sourceKind": "course page",
-      "shows": "hands taking notes at a boardroom table",
-      "measured": "1898x940, 139KB",
-      "httpStatus": 200
+      "shows": "hands taking notes at a table",
+      "measured": "680x383 rendition of 1898x940 original, 37KB",
+      "httpStatus": 200,
+      "original": "https://www.mdx.ac.uk/media/middlesex-university/courses-images/pg---course-masthead-images/Law-MPhil-PhD.jpg",
+      "rendition": "680x383 crop of the original, 37KB",
+      "note": "stored in the repo: a hotlinked cover needs a live third-party host at the moment it is shown, so the card serves the file instead"
     },
     {
       "id": "course-lecturio-3637fb",
       "provider": "Lecturio",
       "title": "Medical Billing and Coding Course",
       "track": "health",
-      "src": "https://cdn.lecturio.com/assets/OG_Nurs_Medical-Billing-and-Coding.jpg",
+      "src": "assets/home-covers/lecturio-3637fb-680.jpg",
       "page": "https://www.lecturio.com/courses/np/billing-and-coding/",
       "sourceKind": "course page",
-      "shows": "a presenter with the course app on screen",
-      "measured": "1200x630, 51KB",
-      "httpStatus": 200
+      "shows": "the Lecturio nursing course card",
+      "measured": "680x383 rendition of 1200x630 original, 30KB",
+      "httpStatus": 200,
+      "original": "https://cdn.lecturio.com/assets/OG_Nurs_Medical-Billing-and-Coding.jpg",
+      "rendition": "680x383 crop of the original, 30KB",
+      "note": "stored in the repo: a hotlinked cover needs a live third-party host at the moment it is shown, so the card serves the file instead"
     },
     {
       "id": "course-google-grow-01",
       "provider": "Google",
       "title": "Digital Marketing & E-Commerce Foundations",
       "track": "web-development",
-      "src": "https://www.gstatic.com/marketing-cms/assets/images/68/54/9931e3894f1dba154d73e136f87b/digital-marketing-e-commerce-certificate.webp=s1440-fcrop64=1,000041ddffffbe53-rw",
+      "src": "assets/home-covers/google-grow-01-680.jpg",
       "page": "https://grow.google/certificates/digital-marketing-ecommerce/",
       "sourceKind": "course page",
-      "shows": "the certificate programme own artwork, no people",
-      "measured": "1376x669, 53KB",
-      "httpStatus": 200
+      "shows": "a person working on a laptop, from the Google certificate page",
+      "measured": "680x383 rendition of 1376x669 original, 33KB",
+      "httpStatus": 200,
+      "original": "https://www.gstatic.com/marketing-cms/assets/images/68/54/9931e3894f1dba154d73e136f87b/digital-marketing-e-commerce-certificate.webp=s1440-fcrop64=1,000041ddffffbe53-rw",
+      "rendition": "680x383 crop of the original, 33KB",
+      "note": "stored in the repo: a hotlinked cover needs a live third-party host at the moment it is shown, so the card serves the file instead"
     },
     {
       "id": "course-universiti-teknologi-pet-41a95e",
@@ -146,22 +164,28 @@
     {
       "id": "opp-vodafone-egypt-2027",
       "provider": "Vodafone",
-      "src": "https://careers.vodafone.com/wp-content/uploads/2024/09/133-1024x540.jpg",
+      "src": "assets/home-covers/vodafone-2027-680.jpg",
       "page": "https://careers.vodafone.com/",
       "sourceKind": "careers page",
       "shows": "a climber on a network mast, careers photography",
-      "measured": "1024x540, 180KB",
-      "httpStatus": 200
+      "measured": "680x383 rendition of 1024x540 original, 99KB",
+      "httpStatus": 200,
+      "original": "https://careers.vodafone.com/wp-content/uploads/2024/09/133-1024x540.jpg",
+      "rendition": "680x383 crop of the original, 99KB",
+      "note": "stored in the repo: a hotlinked cover needs a live third-party host at the moment it is shown, so the card serves the file instead"
     },
     {
       "id": "opp-ibm-2027",
       "provider": "IBM",
-      "src": "https://www.ibm.com/content/dam/worldwide-content/creative-assets/tai/ul/g/b6/b2/2-transparent-small_chandana_hiring-process-app-steps-and-tips-page_our-steps.png/_jcr_content/renditions/cq5dam.web.1280.1280.jpeg",
+      "src": "assets/home-covers/ibm-2027-680.jpg",
       "page": "https://www.ibm.com/careers",
       "sourceKind": "careers site",
       "shows": "a woman at a desk, from the careers site",
-      "measured": "724x360, 20KB",
-      "httpStatus": 200
+      "measured": "680x383 rendition of 724x360 original, 21KB",
+      "httpStatus": 200,
+      "original": "https://www.ibm.com/content/dam/worldwide-content/creative-assets/tai/ul/g/b6/b2/2-transparent-small_chandana_hiring-process-app-steps-and-tips-page_our-steps.png/_jcr_content/renditions/cq5dam.web.1280.1280.jpeg",
+      "rendition": "680x383 crop of the original, 21KB",
+      "note": "stored in the repo: a hotlinked cover needs a live third-party host at the moment it is shown, so the card serves the file instead"
     },
     {
       "id": "opp-deliveroo-2027",
@@ -178,12 +202,15 @@
     {
       "id": "opp-goldman-2027",
       "provider": "Goldman Sachs",
-      "src": "https://www.goldmansachs.com/images/insights/2027-outlooks/ptc-meeting-room-3x2.jpg",
+      "src": "assets/home-covers/goldman-2027-680.jpg",
       "page": "https://www.goldmansachs.com/careers",
       "sourceKind": "careers page",
       "shows": "a meeting of six people at a glass-walled table",
-      "measured": "1500x1000, 226KB",
-      "httpStatus": 200
+      "measured": "680x383 rendition of 1500x1000 original, 51KB",
+      "httpStatus": 200,
+      "original": "https://www.goldmansachs.com/images/insights/2027-outlooks/ptc-meeting-room-3x2.jpg",
+      "rendition": "680x383 crop of the original, 51KB",
+      "note": "stored in the repo: a hotlinked cover needs a live third-party host at the moment it is shown, so the card serves the file instead"
     },
     {
       "id": "opp-cloudflare-2027",
@@ -200,22 +227,54 @@
     {
       "id": "opp-gh-databricks-6866538002",
       "provider": "Databricks",
-      "src": "https://www.databricks.com/sites/default/files/2024-10/Header-Graphic.jpg?v=1728509495",
+      "src": "assets/home-covers/databricks-2027-680.jpg",
       "page": "https://www.databricks.com/company/careers",
-      "sourceKind": "careers page",
-      "shows": "two people at a whiteboard with the city behind them",
-      "measured": "1424x784, 132KB",
-      "httpStatus": 200
+      "sourceKind": "careers page hero",
+      "shows": "two people writing on a glass wall in a Databricks office",
+      "measured": "680x383 rendition of 1424x784 original, 42KB",
+      "httpStatus": 200,
+      "original": "https://www.databricks.com/sites/default/files/2024-10/Header-Graphic.jpg",
+      "rendition": "680x383 crop of the original, 42KB",
+      "note": "stored in the repo: the site answers 403 to a plain request, so the card serves the file instead of hotlinking"
     },
     {
       "id": "opp-scaleai-4730834005",
       "provider": "Scale AI",
-      "src": "https://scale.com/api/og/eyJ0aXRsZSI6IkNhcmVlcnMgYXQgU2NhbGUgQUkgfCBCdWlsZCB0aGUgRnV0dXJlIG9mIEFJIiwiaW1hZ2UiOiIvc3RhdGljL2ltZy9yZXNraW4vaGVhZGVycy9jYXJlZXJzLndlYnAiLCJ2IjoiMDM4OWRhOWQifQ.jpg",
+      "src": "assets/home-covers/scale-ai-2027-680.jpg",
       "page": "https://scale.com/careers",
-      "sourceKind": "careers page",
-      "shows": "two people walking up a staircase, from the careers page share image",
-      "measured": "1200x630, 56KB",
-      "httpStatus": 200
+      "sourceKind": "careers page header",
+      "shows": "the stairwell in a Scale AI office, two people walking down",
+      "measured": "680x383 rendition of 1920x1440 original, 33KB",
+      "httpStatus": 200,
+      "original": "https://scale.com/static/img/reskin/headers/careers.webp",
+      "rendition": "680x383 crop of the original, 33KB",
+      "note": "stored in the repo: the browser painted none of the generated og image, so the card serves the file instead of hotlinking"
+    },
+    {
+      "id": "opp-microsoft-2027",
+      "provider": "Microsoft",
+      "title": "Microsoft Students & University Internships",
+      "src": "assets/home-covers/microsoft-2027-680.jpg",
+      "page": "https://careers.microsoft.com/v2/global/en/students",
+      "sourceKind": "careers page photo",
+      "shows": "two Microsoft datacenter technicians in a server aisle",
+      "measured": "680x383 rendition of 800x533 original, 47KB",
+      "httpStatus": 200,
+      "original": "https://careers.microsoft.com/content/dam/microsoftcareersvnext/en/images/media-text--3-2-/students/EarlyinProfession_Inclusion_%20Datacenters_MDC23_DatacenterServiceTech_018.jpg",
+      "rendition": "680x383 crop of the original, 47KB"
+    },
+    {
+      "id": "opp-mlh-2027",
+      "provider": "Major League Hacking (MLH)",
+      "title": "MLH Fellowship & Open-Source Engineering Seasons",
+      "src": "assets/home-covers/mlh-2027-680.jpg",
+      "page": "https://mlh.io/",
+      "sourceKind": "site photo",
+      "shows": "a hackathon expo floor with sponsor tables and attendees",
+      "measured": "680x383 rendition of 2048x1365 original, 87KB",
+      "httpStatus": 200,
+      "original": "https://assets.mlh.io/cms/f1548f1cffee773d9a936bbb192e402a196b4709_7f52bc0674.jpg",
+      "rendition": "680x383 crop of the original, 87KB"
     }
   ],
   "rejected": []
