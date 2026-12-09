@@ -799,7 +799,7 @@
         const roleLabel = config.roleLabel || (role.charAt(0).toUpperCase() + role.slice(1));
 
         // Remove any legacy/duplicate headers or docks before mounting the canonical shell
-        document.querySelectorAll('#hyt-shared-topbar, header.hyt-ws-topbar, header.navbar, aside#hyt-side-dock, #hyt-dock-mobile-toggle').forEach((el) => el.remove());
+        document.querySelectorAll('#hyt-shared-topbar, header.hyt-ws-topbar, header.navbar, aside#hyt-side-dock, #hyt-dock-mobile-toggle, #hyt-rail-panel').forEach((el) => el.remove());
 
         const wrapper = document.createElement('div');
         wrapper.innerHTML = renderTopbar(role, roleLabel);
