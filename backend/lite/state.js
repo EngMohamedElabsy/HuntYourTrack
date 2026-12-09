@@ -26,6 +26,8 @@ function emptyState() {
     roadmaps: {},
     applications: [],
     postings: [],
+    // rows a pull brought in: the shipped catalogue file is written by the export and by nothing else
+    pulledCourses: [],
     approvalLog: [],
     seq: 1,
   };
