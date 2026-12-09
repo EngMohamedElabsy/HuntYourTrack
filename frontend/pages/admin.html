@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/admin.css">
     <link rel="stylesheet" href="../css/workspace-dock.css">
+    <link rel="stylesheet" href="../css/dash-shapes.css">
 
     <script src="../js/rail-prepaint.js"></script>
 </head>
@@ -71,6 +72,8 @@
             <div class="panel-card" style="margin-bottom:1rem;">
                 <div id="admin-numbers"></div>
             </div>
+
+            <div class="hyt-chart-grid" id="admin-charts" aria-label="Catalogue charts"></div>
 
             <div class="hyt-exec-grid-2">
                 <div class="panel-card">
@@ -2319,11 +2322,61 @@
                 </div>
                 <p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Figures refresh from the current catalogue.</p>`;
                 root.removeAttribute('aria-busy');
+                renderAdminCharts(d, counts, byType, TYPE_BUCKETS, inBucket, restTypes);
                 /* The rebuild above replaced the tile that carries the account figure, so it is
                    filled again here from the same source the role panel reads. Without this the
                    loaded panel showed a dash next to a role panel that already knew the number. */
                 if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
             });
+        }
+
+        /* Charts on the overview. Every figure is read from data this page already loaded for
+           the tiles above (the course catalogue, the provider registry, data/counts.json), so a
+           chart cannot disagree with a tile. Each card names the field it plots. */
+        function renderAdminCharts(d, counts, byType, TYPE_BUCKETS, inBucket, restTypes) {
+            const host = document.getElementById('admin-charts');
+            const C = window.HYT_CHARTS;
+            if (!host || !C) return;
+            /* Per-track counts come from the server (GET /admin/stats, topTracks: courses grouped
+               by track over the whole table). The browser holds only the pages of the catalogue it
+               loaded, so counting there would print a smaller number than the tile above. */
+            const trackCard = (rows, note) => C.card({ id: 'admin-chart-tracks', title: 'Courses per track',
+                sub: rows ? rows.length + ' largest track labels' : 'Per-track course counts',
+                body: rows ? C.bars(rows) : C.empty(note),
+                source: 'GET /admin/stats "topTracks": courses grouped by their track field across the whole catalogue. "No track set" is the courses whose track field is empty.' });
+            const typeSegs = TYPE_BUCKETS.map((b) => ({ label: inBucket(b) === 1 ? b.one : b.many, value: inBucket(b) }))
+                .concat([{ label: 'other', value: restTypes.reduce((n, k) => n + byType[k], 0) }])
+                .filter((s) => s.value > 0);
+            const withCourses = counts && counts.providersWithCourses != null ? counts.providersWithCourses : Object.keys(d.providerCourses).length;
+            const provTotal = d.providers.length;
+            const jc = counts && counts.jobsByCountry ? counts.jobsByCountry : null;
+            const jobRows = jc ? Object.keys(jc).map((k) => ({ label: k, value: jc[k] })).sort((a, b) => b.value - a.value) : [];
+            const jobTotal = jobRows.reduce((n, r) => n + r.value, 0);
+            host.innerHTML = [
+                trackCard(null, 'Reading the per-track counts from the server…'),
+                C.card({ title: 'Providers by type', sub: provTotal.toLocaleString() + ' providers in the registry',
+                    body: C.donut(typeSegs, { big: provTotal.toLocaleString(), small: 'providers' }), source: 'providers.json, field "type", counted over every provider row.' }),
+                C.card({ title: 'Jobs by country', sub: jobTotal.toLocaleString() + ' live postings, eight largest shown',
+                    body: jobRows.length ? C.bars(jobRows.slice(0, 8)) : C.empty('The jobs-by-country counts are not in this build.'),
+                    source: 'data/counts.json, "jobsByCountry", written by the database export from each posting\'s country.' }),
+                C.card({ title: 'Providers with courses', sub: 'How much of the registry the catalogue reaches',
+                    body: '<div class="hyt-ring-wrap">' + C.ring({ value: withCourses, total: provTotal, small: 'of providers' }) +
+                        C.legend([{ label: 'with courses', value: withCourses }, { label: 'without courses yet', value: Math.max(0, provTotal - withCourses), color: 'color-mix(in srgb, var(--color-muted-foreground) 40%, var(--color-card))' }]) + '</div>',
+                    source: 'data/counts.json "providersWithCourses" over the provider registry count; the same two figures as the tiles above.' })
+            ].join('');
+            C.arm(host);
+            const cfg = window.HYT_API_CONFIG || {};
+            const tok = (() => { try { return (localStorage.getItem('hyt_token') || sessionStorage.getItem('hyt_token') || '').replace(/^"|"$/g, ''); } catch (e) { return ''; } })();
+            const swap = (html) => { const old = document.getElementById('admin-chart-tracks'); if (!old) return; old.outerHTML = html; C.arm(document.getElementById('admin-charts')); };
+            if (!cfg.baseUrl || !tok) { swap(trackCard(null, 'The server is not answering, so per-track counts are not shown.')); return; }
+            fetch(cfg.baseUrl + '/admin/stats', { headers: { Authorization: 'Bearer ' + tok } })
+                .then((r) => (r.ok ? r.json() : null))
+                .then((j) => {
+                    const t = j && (j.data || j).topTracks;
+                    if (!Array.isArray(t) || !t.length) { swap(trackCard(null, 'The server returned no per-track counts.')); return; }
+                    swap(trackCard(t.map((r) => ({ label: /^other$/i.test(r.track) || !r.track ? 'No track set' : String(r.track).replace(/-/g, ' '), value: Number(r.count) || 0, muted: /^other$/i.test(r.track) || !r.track })), ''));
+                })
+                .catch(() => swap(trackCard(null, 'The server is not answering, so per-track counts are not shown.')));
         }
 
         function approvalPill(status) {
@@ -2618,6 +2671,7 @@
         } catch (e) {}
     })();
     </script>
+  <script src="../js/dash-charts.js"></script>
   <script src="../js/admin-stats-live.js"></script>
   <script src="../js/admin-health-report.js"></script>
   <script src="../js/admin-health.js"></script>

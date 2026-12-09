@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/screens.css" />
   <link rel="stylesheet" href="../css/workspace-dock.css" />
+  <link rel="stylesheet" href="../css/dash-shapes.css" />
 
   <script src="../js/rail-prepaint.js"></script>
   <style>
@@ -407,7 +408,10 @@
           <h2 style="font-size:1.05rem;margin:0;">Organization profile completeness</h2>
           <span class="text-muted" id="emp-profile-complete-label" style="font-size:.86rem;">0 of 4 fields</span>
         </div>
-        <div class="hyt-meter" aria-hidden="true"><span id="emp-profile-complete-bar" style="width:0%"></span></div>
+        <div style="display:flex;align-items:center;gap:1rem;">
+          <span class="hyt-ring-mini" id="emp-profile-ring" aria-hidden="true"></span>
+          <div class="hyt-meter" aria-hidden="true" style="flex:1 1 auto;"><span id="emp-profile-complete-bar" style="width:0%"></span></div>
+        </div>
         <p class="text-muted" id="emp-profile-complete-missing" style="margin:.6rem 0 0;font-size:.86rem;">Add a short description and a logo so students can tell who is hiring.</p>
       </div>
 
@@ -522,6 +526,7 @@
 <script src="../js/catalog-store.js"></script>
   <script src="../js/opportunity-label.js"></script>
   <script src="../js/opportunities.js"></script>
+  <script src="../js/dash-charts.js"></script>
   <script src="../js/workspace-dock.js"></script>
   <script src="../js/shared-shell.js"></script>
   <script src="../js/approvals.js"></script>
@@ -603,7 +608,16 @@
           const st = A.stateOf(p);
           return '<div class="hyt-appr-mini"><span class="hyt-appr-mini-title">' + (p.title || 'Untitled post') + '</span>' + approvalBadge(p) + '<span class="hyt-appr-mini-when">' + (st.at ? A.when(st.at) : (p.demo ? 'sample post' : 'not sent yet')) + '</span></div>';
         }).join('');
-        box.innerHTML = `
+        const apprTotal = (c.pending || 0) + (c.approved_permanent || 0) + (c.approved_once || 0) + (c.revoked || 0);
+        const apprChart = window.HYT_CHARTS && apprTotal > 0
+          ? window.HYT_CHARTS.stack([
+              { label: 'awaiting admin', value: c.pending || 0 },
+              { label: 'approved permanently', value: c.approved_permanent || 0 },
+              { label: 'approved once', value: c.approved_once || 0 },
+              { label: 'revoked', value: c.revoked || 0 }
+            ])
+          : '';
+        box.innerHTML = apprChart + `
           <div class="hyt-appr-strip">
             <div><strong>${c.pending || 0}</strong><span>awaiting admin</span></div>
             <div><strong>${c.approved_permanent || 0}</strong><span>approved permanently</span></div>
@@ -702,11 +716,21 @@
           const pending = applicants.filter((a) => a.status === 'Pending').length;
           const shortlisted = applicants.filter((a) => a.status === 'Shortlisted').length;
           const accepted = applicants.filter((a) => a.status === 'Accepted').length;
-          pendingEl.innerHTML = `
+          const statusChart = window.HYT_CHARTS && (pending + shortlisted + accepted) > 0
+            ? '<div class="is-arming" style="margin-bottom:.75rem;">' +
+              window.HYT_CHARTS.donut([
+                { label: 'Pending review', value: pending },
+                { label: 'Shortlisted', value: shortlisted },
+                { label: 'Accepted', value: accepted }
+              ], { big: String(pending + shortlisted + accepted), small: 'applicants' }) +
+              '<p class="hyt-chart-src" style="margin-top:.6rem;"><b>Plots</b> the status field of each applicant on your postings.</p></div>'
+            : '';
+          pendingEl.innerHTML = statusChart + `
             <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);"><span>Pending Review</span><strong>${pending}</strong></div>
             <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);"><span>Shortlisted</span><strong>${shortlisted}</strong></div>
             <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);"><span>Accepted</span><strong>${accepted}</strong></div>
           `;
+          if (window.HYT_CHARTS) window.HYT_CHARTS.arm(pendingEl);
         }
 
         const glEl = document.getElementById('emp-glance');
@@ -885,6 +909,10 @@
         const open = fields.filter(([, v]) => !String(v || '').trim().length).map(([k]) => k);
         label.textContent = done.length + ' of ' + fields.length + ' fields';
         bar.style.width = Math.round((done.length / fields.length) * 100) + '%';
+        const ringHost = document.getElementById('emp-profile-ring');
+        if (ringHost && window.HYT_CHARTS) {
+          ringHost.innerHTML = window.HYT_CHARTS.ring({ value: done.length, total: fields.length, big: done.length + '/' + fields.length, aria: done.length + ' of ' + fields.length + ' profile fields filled' });
+        }
         missing.textContent = open.length
           ? 'Still missing: ' + open.join(', ') + '. Students see the finished profile in partner search.'
           : 'Every field is filled. Your organization shows a complete profile in partner search.';
