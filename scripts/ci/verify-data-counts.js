@@ -1364,3 +1364,32 @@ if (coverageDrift.length) {
   process.exit(1);
 }
 console.log(`ok coverage: via_platform_partner ${coverageTotals.via_platform_partner}, own_course_pages ${coverageTotals.own_course_pages} in both copies`);
+
+/*
+ * An organisation the opportunities document names and the provider directory does not carry.
+ *
+ * The seed stores a null provider when it cannot resolve a name, and the search page then prints the
+ * organisation itself as a provider result: Palantir appeared as a provider with twenty-four internships
+ * while providers.json held no such row. The board table is what says which of those organisations are
+ * real employers with a real slug, so this checks the directory against it. It is a floor rather than a
+ * census - an organisation the table does not list is invisible here - and the count says so.
+ */
+const { missingProviderRows } = require('../../backend/lib/board-names');
+
+const missingProviders = missingProviderRows(
+  readJson('database/registry/opportunities.json'),
+  readJson('database/registry/providers.json')
+);
+if (missingProviders.length > 0) {
+  for (const missing of missingProviders.slice(0, 25)) {
+    console.error(`NO-PROVIDER ${missing.company} (${missing.slug}, ${missing.source}) has ${missing.rows} opportunit(y/ies) and no provider row`);
+  }
+  if (missingProviders.length > 25) console.error(`  ... ${missingProviders.length - 25} more`);
+  console.error('');
+  console.error(`${missingProviders.length} organisation(s) the board table names have opportunities in the document and no`);
+  console.error('row in the provider directory. The seed stores a null provider for them and the search page prints');
+  console.error('the organisation as a provider. Add the row to database/registry/providers.json with the name and');
+  console.error('slug the board table gives it, then reseed and run npm run data:export.');
+  process.exit(1);
+}
+console.log('ok providers: every organisation the board table names and the opportunities document uses has a provider row');
