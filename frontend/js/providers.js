@@ -4,6 +4,13 @@
 (function () {
 /* data lives beside the page tree: pages/*.html sit one level down, root pages do not */
 var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? '../data/' : 'data/'; })();
+/* Data files are served with cache-control: max-age=600 and carry no stamp of their own, so a
+   direct fetch can hand this page last deploy's registry. The shared cache (js/data-cache.js)
+   puts the page's build stamp on every json request it makes; go through it when it is there. */
+function loadJSON(url) {
+  if (window.HYT_FETCH_JSON) return window.HYT_FETCH_JSON(url);
+  return fetch(url).then(function (r) { return r.ok ? r.json() : null; });
+}
   'use strict';
   var ALL = [];
   var COURSE_COUNTS = {};
@@ -148,7 +155,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!els.list) return;
     // first paint: a small slice of the registry renders the top of the page while the
     // full 5,300-row file is still in flight, so the page is never blank
-    fetch(HYT_DATA_BASE + 'providers-first.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (slice) {
+    loadJSON(HYT_DATA_BASE + 'providers-first.json').then(function (slice) {
       if (!Array.isArray(slice) || !slice.length || !els.list) return;
       // the slice is ranked with the same comparator the full file is, so the first paint
       // shows the head of the final order instead of a different order of the same rows
@@ -157,8 +164,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (els.count) els.count.textContent = 'First ' + head.length + ' providers while the full registry loads…';
     }).catch(function () {});
     Promise.all([
-      fetch(HYT_DATA_BASE + 'providers.json').then(function (r) { return r.json(); }),
-      fetch(HYT_DATA_BASE + 'provider-courses.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }),
+      loadJSON(HYT_DATA_BASE + 'providers.json'),
+      loadJSON(HYT_DATA_BASE + 'provider-courses.json').then(function (v) { return v || {}; }).catch(function () { return {}; }),
       fetch(HYT_DATA_BASE + 'manual-postings.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { rows: [] }; }).catch(function () { return { rows: [] }; })
     ]).then(function (both) {
       var data = both[0];
