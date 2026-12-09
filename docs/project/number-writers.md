@@ -1,0 +1,70 @@
+# Numbers written by more than one pass
+
+A list, not a fix. It records every place where one slot on a page is written by more than one
+pass, because that is the shape that produced the header band showing 10,080 courses and then
+10,241 a few seconds later. Both passes were doing what they were written to do. The defect is
+that there are two of them.
+
+Found by accident on 9 December 2026 while shooting something else. Recorded here so the next one
+is looked for on purpose.
+
+## The shape
+
+A slot is a single element that shows a figure. Two passes write it:
+
+- a fast pass that reads `data/counts.json`, a few hundred bytes, so the number is on screen
+  before the big files parse;
+- a slow pass that recomputes the same figure from the data files once they land.
+
+Each pass reads a different source, so the figure depends on which pass finished last, and it
+changes under someone reading the page. The numbers can also disagree, because the two sources
+count different things.
+
+## The list, on `main` at 08dca48, 9 December 2026
+
+All of these are on the home page, `frontend/index.html`, in the two blocks that begin at
+`json('data/counts.json')` (line ~1646) and `startHeavyLoads()` (line ~1690).
+
+| Slot | Fast pass | Slow pass | Today |
+| --- | --- | --- | --- |
+| `[data-count="courses"]`, three elements | `counts.courses - counts.guidedProjects` = **10,080** at ~1.9s | `courses-catalog.json` length = **10,241** at ~11s | flips on every load. Measured on the deployed page 9 Dec 2026 |
+| `#hunter-tracks-counter` | counts.json: `10,080 courses · 21 track families · 5,297 providers` | catalogue plus Arabic: `11,998 courses · 21 · 5,297` | the element no longer exists in the markup, so both passes write to nothing. This is the pair that would show the largest disagreement |
+| `[data-count="tracks"]` | `counts.trackFamilies` = 21 | distinct `track` values in the catalogue = 21 | agree today. Nothing makes them agree |
+| `[data-count="arabic"]`, two elements | `counts.localisations` = 1,757 | `courses-arabic.json` length = 1,757 | agree today |
+| `[data-count="internships"]` | `counts.internships` = 309 | `opportunities.json` length = 309 | agree today |
+| `[data-count="provmap"]` | `counts.providersWithCourses` = 1,156 | keys of `provider-courses.json` = 1,156 | agree today |
+| `[data-count="marks"]` | `counts.logos` = 1,970 | keys of `provider-logos.json` `byName` = 1,970 | agree today. No element carries this key |
+| `[data-count="countries"]` | `counts.countries` = **200** | distinct provider countries minus the four regions and disputed areas = **196** | disagree by 4 today. No element carries this key |
+| `[data-count="withcountry"]` | `counts.providersWithCountry` = 5,084 | providers with a country = 5,084 | agree today. No element carries this key |
+| `[data-count="jobs-pagechecked"]` and `jobs-ats` | `counts.jobsPageChecked` = 1, `counts.jobsAtsFeed` = 2,499 | `HYT_TOTALS.load()` from the server | the server is the intended owner. No element carries either key |
+
+Two more of the same shape, outside the home page:
+
+- **Admin tiles**, `frontend/pages/admin.html` around line 1968. `renderAdminNumbers()` writes each
+  tile from `counts.json` when it loaded, and from a local recomputation when it did not:
+  courses, providers with courses, provider marks, and the track figure. One writer, two sources,
+  so a failed `counts.json` silently changes both the figure and what it counts. The track tile is
+  labelled "Course track tags" and prints `counts.trackFamilies`, which is a count of families,
+  not of tags.
+- **Courses page note**, `frontend/pages/courses.html` around line 361. "N courses in the
+  catalogue" is computed from the pool the page lists, minus localisations and hand-added rows,
+  while the home band states the same sentence from `counts.json`. Two pages, two sources, one
+  claim.
+
+## The case that was fixed, as the model
+
+`frontend/js/providers.js` around line 198 carries a comment about the header reading 5,277 while
+the count line beside it read 5,279. The repair was to count both from the rows the page lists, so
+the sentence and the list cannot disagree. That is the shape of the fix: one source per slot,
+chosen so the sentence describes the list under it.
+
+`frontend/js/galaxy.js` around line 231 is the only place a disagreement is caught at runtime: it
+computes its own counts and warns to the console when `counts.coursesWithLocalisations` differs
+from what the catalogue and the localisations add up to. Worth keeping in mind as a way to notice
+the next one without a person spotting a number change.
+
+## Finding the next one
+
+- `grep -rho 'data-count="[a-z-]*"' frontend --include=*.html` lists the slots.
+- `grep -rn "counts.json" frontend` lists the readers of the fast source.
+- For each slot, count its writers. One slot, one writer, or two writers that read the same source.
