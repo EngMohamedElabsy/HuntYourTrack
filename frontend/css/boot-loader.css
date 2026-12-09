@@ -409,89 +409,116 @@ html[data-boot-loading] {
     }
 }
 .hyt-boot-arrow.is-homing {
-    animation: hyt-boot-home 240ms linear forwards;
+    animation: hyt-boot-home 260ms linear forwards;
 }
 @keyframes hyt-boot-home {
     0% {
-        transform: rotate(540.00deg) translateX(36.00px) rotate(90.00deg);
+        transform: rotate(180.00deg) translateX(36.00px) rotate(90.00deg);
     }
     4% {
-        transform: rotate(544.50deg) translateX(34.36px) rotate(90.00deg);
+        transform: rotate(180.00deg) translateX(33.28px) rotate(106.48deg);
     }
     8% {
-        transform: rotate(549.00deg) translateX(32.73px) rotate(90.00deg);
+        transform: rotate(180.00deg) translateX(30.67px) rotate(121.29deg);
     }
     12% {
-        transform: rotate(553.50deg) translateX(31.09px) rotate(90.00deg);
+        transform: rotate(180.00deg) translateX(28.17px) rotate(134.43deg);
     }
-    17% {
-        transform: rotate(558.00deg) translateX(29.45px) rotate(90.00deg);
+    15% {
+        transform: rotate(180.00deg) translateX(25.78px) rotate(145.92deg);
     }
-    21% {
-        transform: rotate(562.50deg) translateX(27.82px) rotate(90.00deg);
+    19% {
+        transform: rotate(180.00deg) translateX(23.49px) rotate(155.74deg);
     }
-    25% {
-        transform: rotate(567.00deg) translateX(26.18px) rotate(90.00deg);
+    23% {
+        transform: rotate(180.00deg) translateX(21.30px) rotate(163.89deg);
     }
-    29% {
-        transform: rotate(571.50deg) translateX(24.55px) rotate(90.00deg);
+    27% {
+        transform: rotate(180.00deg) translateX(19.22px) rotate(170.38deg);
     }
-    33% {
-        transform: rotate(576.00deg) translateX(22.91px) rotate(90.00deg);
+    31% {
+        transform: rotate(180.00deg) translateX(17.25px) rotate(175.21deg);
+    }
+    35% {
+        transform: rotate(180.00deg) translateX(15.39px) rotate(178.37deg);
     }
     38% {
-        transform: rotate(580.50deg) translateX(21.27px) rotate(90.00deg);
+        transform: rotate(180.00deg) translateX(13.63px) rotate(179.87deg);
     }
     42% {
-        transform: rotate(585.00deg) translateX(19.64px) rotate(90.00deg);
+        transform: rotate(180.00deg) translateX(11.98px) rotate(180.00deg);
     }
     46% {
-        transform: rotate(589.50deg) translateX(18.00px) rotate(90.00deg);
+        transform: rotate(180.00deg) translateX(10.44px) rotate(180.00deg);
     }
     50% {
-        transform: rotate(594.00deg) translateX(16.36px) rotate(90.00deg);
+        transform: rotate(180.00deg) translateX(9.00px) rotate(180.00deg);
     }
     54% {
-        transform: rotate(598.50deg) translateX(14.73px) rotate(90.00deg);
+        transform: rotate(180.00deg) translateX(7.67px) rotate(180.00deg);
     }
     58% {
-        transform: rotate(603.00deg) translateX(13.09px) rotate(90.00deg);
+        transform: rotate(180.00deg) translateX(6.44px) rotate(180.00deg);
     }
     62% {
-        transform: rotate(607.50deg) translateX(11.45px) rotate(90.00deg);
+        transform: rotate(180.00deg) translateX(5.33px) rotate(180.00deg);
     }
-    67% {
-        transform: rotate(612.00deg) translateX(9.82px) rotate(90.00deg);
+    65% {
+        transform: rotate(180.00deg) translateX(4.31px) rotate(180.00deg);
     }
-    71% {
-        transform: rotate(616.22deg) translateX(8.18px) rotate(90.00deg);
+    69% {
+        transform: rotate(180.00deg) translateX(3.41px) rotate(180.00deg);
     }
-    75% {
-        transform: rotate(619.88deg) translateX(6.55px) rotate(90.00deg);
+    73% {
+        transform: rotate(180.00deg) translateX(2.61px) rotate(180.00deg);
     }
-    79% {
-        transform: rotate(622.97deg) translateX(4.91px) rotate(90.00deg);
+    77% {
+        transform: rotate(180.00deg) translateX(1.92px) rotate(180.00deg);
     }
-    83% {
-        transform: rotate(625.50deg) translateX(3.27px) rotate(90.00deg);
+    81% {
+        transform: rotate(180.00deg) translateX(1.33px) rotate(180.00deg);
+    }
+    85% {
+        transform: rotate(180.00deg) translateX(0.85px) rotate(180.00deg);
     }
     88% {
-        transform: rotate(627.47deg) translateX(1.64px) rotate(90.00deg);
+        transform: rotate(180.00deg) translateX(0.48px) rotate(180.00deg);
     }
     92% {
-        transform: rotate(628.88deg) translateX(0.00px) rotate(90.00deg);
+        transform: rotate(180.00deg) translateX(0.21px) rotate(180.00deg);
     }
     96% {
-        transform: rotate(629.72deg) translateX(0.00px) rotate(90.00deg);
+        transform: rotate(180.00deg) translateX(0.05px) rotate(180.00deg);
     }
     100% {
-        transform: rotate(630.00deg) translateX(0.00px) rotate(90.00deg);
+        transform: rotate(180.00deg) translateX(0.00px) rotate(180.00deg);
     }
 }
 
 .hyt-boot-trace {
     fill: var(--color-primary, #0284c7);
-    opacity: 0.18;
+    opacity: 0;
+    animation: hyt-boot-trace-in 1450ms linear forwards;
+}
+@keyframes hyt-boot-trace-in {
+    0%, 17% {
+        opacity: 0;
+    }
+    34%, 100% {
+        opacity: 0.18;
+    }
+}
+/* Once the arrow is on its way home the trace goes, so the slot is empty when it arrives. */
+#hyt-boot-loader.is-homing .hyt-boot-trace {
+    animation: hyt-boot-trace-out 260ms linear forwards;
+}
+@keyframes hyt-boot-trace-out {
+    0% {
+        opacity: 0.18;
+    }
+    100% {
+        opacity: 0;
+    }
 }
 
 /* In flight the arrow carries its own edge: the pale body only had contrast while it sat on
