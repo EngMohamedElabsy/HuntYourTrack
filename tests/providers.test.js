@@ -19,7 +19,7 @@ const path = require('node:path');
 const mitLearn = require('../scripts/ingestion/providers/mit-learn');
 const openlearn = require('../scripts/ingestion/providers/openlearn');
 const registry = require('../scripts/ingestion/providers');
-const { runProvider, runProviders, mergeRows, excerptOf, shardNameOf, reportLine } = require('../scripts/ingestion/run-providers');
+const { runProvider, runProviders, mergeRows, excerptOf, shardNameOf, reportLine, publishCatalogue } = require('../scripts/ingestion/run-providers');
 const { validateRecord, inventedFields } = require('../scripts/ingestion/providers/lib/validate');
 const { plainText } = require('../scripts/ingestion/providers/lib/text');
 
@@ -330,4 +330,51 @@ test('openlearn-dataset: enabled in the registry, the course scraper still disab
     assert.ok(registry.some((provider) => provider.name === 'openlearn-dataset'), 'the dataset adapter runs');
     assert.ok(!registry.some((provider) => provider.name === 'openlearn'), 'the course scraper does not');
     assert.ok(registry.disabled.some((provider) => provider.name === 'openlearn'));
+});
+
+/* run-providers writes the registry and document-store copies of the catalogue and nothing under
+   frontend/data: the export is the one publisher of the card file and the description shards. The
+   guard is a count and a hash of the shard directory including its file list, so a shard that is
+   added, removed or rewritten is seen, and so is the card file. */
+function treeDigest(dir) {
+    const crypto = require('crypto');
+    const files = [];
+    const walk = (d) => {
+        for (const name of fs.readdirSync(d).sort()) {
+            const full = path.join(d, name);
+            if (fs.statSync(full).isDirectory()) walk(full); else files.push(full);
+        }
+    };
+    walk(dir);
+    const hash = crypto.createHash('sha256');
+    for (const file of files) hash.update(path.relative(dir, file)).update('\0').update(fs.readFileSync(file)).update('\0');
+    return { count: files.length, sha: hash.digest('hex') };
+}
+
+test('run-providers publishes the catalogue without touching frontend/data or its shards', () => {
+    const os = require('os');
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hyt-publish-'));
+    const shards = path.join(root, 'frontend', 'data', 'descriptions');
+    fs.mkdirSync(shards, { recursive: true });
+    fs.writeFileSync(path.join(root, 'frontend', 'data', 'courses-catalog.json'), '[{"id":"keep","description":"excerpt\u2026"}]\n');
+    fs.writeFileSync(path.join(shards, '00.json'), '{"keep":"the full text"}');
+    fs.writeFileSync(path.join(shards, '01.json'), '{}');
+    const before = treeDigest(path.join(root, 'frontend'));
+    const long = 'word '.repeat(200);
+    const out = publishCatalogue(
+        [{ id: 'a', description: `<p>${long}</p>` }, { id: 'b', description: 'short' }],
+        { registry: path.join(root, 'registry.json'), nosql: path.join(root, 'nosql.json') }
+    );
+    assert.deepStrictEqual(treeDigest(path.join(root, 'frontend')), before, 'frontend/data changed: files or bytes differ');
+    assert.strictEqual(before.count, 3);
+    assert.strictEqual(out.publisher, 'npm run data:export');
+    const registry = JSON.parse(fs.readFileSync(path.join(root, 'registry.json'), 'utf-8'));
+    assert.strictEqual(registry.length, 2);
+    assert.ok(registry[0].description.length > 300 && !registry[0].description.includes('<p>'), 'the registry copy keeps the full plain-text description');
+    assert.deepStrictEqual(fs.readFileSync(path.join(root, 'nosql.json'), 'utf-8'), fs.readFileSync(path.join(root, 'registry.json'), 'utf-8'));
+});
+
+test('run-providers names no frontend catalogue or shard path', () => {
+    const source = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'ingestion', 'run-providers.js'), 'utf-8');
+    assert.doesNotMatch(source, /FRONTEND_CATALOGUE|SHARDS_DIR|'descriptions'/);
 });
