@@ -8286,12 +8286,10 @@
     "country": "United States",
     "region": "North America",
     "website": "https://www.du.edu",
-    "logo_url": "../assets/logos/university-of-denver-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 6,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "university-of-denver-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "University of Ferrara",
@@ -13034,12 +13032,10 @@
     "country": "Liechtenstein",
     "region": "Europe",
     "website": "https://www.uni.li/",
-    "logo_url": "../assets/logos/university-of-liechtenstein-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 3,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "university-of-liechtenstein-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "University of Lorraine",
@@ -14892,12 +14888,10 @@
     "country": "United Kingdom",
     "region": "Europe",
     "website": "https://www.derby.ac.uk",
-    "logo_url": "../assets/logos/university-of-derby-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "university-of-derby-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "University of El Salvador",
@@ -15110,12 +15104,10 @@
     "country": "Finland",
     "region": "Europe",
     "website": "http://www.uwasa.fi",
-    "logo_url": "../assets/logos/university-of-vaasa-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "university-of-vaasa-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "University of Zenica",
@@ -16002,12 +15994,10 @@
     "country": "Italy",
     "region": "Europe",
     "website": "https://www.uniud.it",
-    "logo_url": "../assets/logos/university-of-udine-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "ambiguous",
-    "logo_file": "university-of-udine-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "Université Omar Bongo",
@@ -18046,12 +18036,10 @@
     "country": "United States",
     "region": "North America",
     "website": "https://www.unf.edu/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/UNF_Osprey_Statue.JPG/500px-UNF_Osprey_Statue.JPG",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "ambiguous",
-    "logo_file": "university-of-north-florida.jpg"
+    "site_reachable": true
   },
   {
     "name": "University of Panama",
@@ -52166,12 +52154,10 @@
     "country": "Ghana",
     "region": "Sub-Saharan Africa",
     "website": "https://www.uesd.edu.gh/",
-    "logo_url": "../assets/logos/university-of-environment-and-sustainable-development-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "university-of-environment-and-sustainable-development-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "University of Faisalabad",
@@ -57572,12 +57558,10 @@
     "country": "Lithuania",
     "region": "Europe",
     "website": "https://www.vm.vu.lt/en/",
-    "logo_url": "../assets/logos/vilnius-university-business-school-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "vilnius-university-business-school-official.png"
+    "site_reachable": true
   },
   {
     "name": "Virtual University of Côte d'Ivoire",
