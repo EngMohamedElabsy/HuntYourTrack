@@ -74,7 +74,11 @@ function build() {
   const courses = [];
   const courseById = new Map();
   const seenCourse = new Set();
-  for (const c of readJson('courses-catalog.json')) {
+  /* the shipped catalogue plus anything a pull stored in the lite state file: a request never
+     writes the shipped file, so a pulled row has to live somewhere the store can read it */
+  let pulledCourses = [];
+  try { pulledCourses = require('./state').loadState().pulledCourses || []; } catch (err) { pulledCourses = []; }
+  for (const c of readJson('courses-catalog.json').concat(pulledCourses)) {
     const externalId = uniqueId(seenCourse, c.id, 51);
     if (!externalId) continue;
     let provider = byName.get(String(c.provider || '').toLowerCase()) || null;
