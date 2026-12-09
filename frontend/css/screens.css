@@ -574,6 +574,17 @@
   }
 }
 
+/* The smallest phones: six destinations still have to read whole. Below 350px the label gives up
+   a little size and the cell gives up its side padding, which brings the widest two labels
+   ("Providers", "My space", 50px at the default size) inside the 51px cell a 320px screen gives
+   them. Scoped below 350px so the six-item fit measured at 360 and 390 is untouched. */
+@media (max-width: 349px) {
+  .mobile-bottom-link {
+    font-size: 9.5px;
+    padding: 0.25rem 1px;
+  }
+}
+
 /* =========================================================================
    US54: Explore Card Layout Switcher (Grid / List / Compact)
    ========================================================================= */
