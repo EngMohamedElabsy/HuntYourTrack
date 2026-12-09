@@ -703,6 +703,38 @@ function orderStaleCandidates(rows) {
     });
 }
 
+/**
+ * A marked row has to agree with itself. Two shapes of disagreement reach the file: a row marked
+ * under the old rule still carries the positive line an earlier probe wrote ("page loaded HTTP 200
+ * with the posting title on it") on a row the file now calls stale, and a row whose text records the
+ * landing it saw still points landed_url at the posting. Nobody sees a stale row on the site, but
+ * the file is the source of truth and an admin view or a query reads the contradiction.
+ *
+ * The pass is idempotent: a row whose text already names a landing gets its landed_url corrected, a
+ * row whose text already carries a reason is left alone, and any other marked row gets the one line
+ * that is true about it - the date it was marked, and that the reason was not recorded.
+ */
+function normaliseStaleRows(rows) {
+    let changed = 0;
+    for (const row of rows) {
+        if (row.stale !== true) continue;
+        const text = String(row.verification || '');
+        const landed = /^page landed on (\S+) on (\d{4}-\d{2}-\d{2}), off the posting$/.exec(text);
+        if (landed) {
+            if (row.landed_url !== landed[1]) {
+                row.landed_url = landed[1];
+                changed += 1;
+            }
+            continue;
+        }
+        if (/^page answered HTTP (?:404|410) on \d{4}-\d{2}-\d{2}$/.test(text)) continue;
+        if (/^marked stale on .*; reason not recorded$/.test(text)) continue;
+        row.verification = `marked stale on ${row.stale_since || 'an earlier run'}; reason not recorded`;
+        changed += 1;
+    }
+    return changed;
+}
+
 function markGoneRows(candidates, answers, today) {
     let marked = 0;
     for (const row of candidates) {
@@ -717,6 +749,11 @@ function markGoneRows(candidates, answers, today) {
         row.verification = isGoneStatus(Number(shaped.status))
             ? `page answered HTTP ${Number(shaped.status)} on ${today}`
             : `page landed on ${shaped.finalUrl} on ${today}, off the posting`;
+        // the field that holds where the row actually ended up, so a reader can open the page the
+        // probe saw instead of the posting that is gone
+        row.landed_url = isGoneStatus(Number(shaped.status))
+            ? (shaped.finalUrl || row.apply_url)
+            : shaped.finalUrl;
         marked += 1;
     }
     return marked;
@@ -1201,6 +1238,9 @@ async function main() {
     // population is what the site's counts and every before-and-after measurement are keyed to,
     // so a run that exists to fill in a field must not change it as a side effect.
     const existing = readExisting();
+    // a row marked before the rule recorded its own account is corrected here, before the merge
+    const normalised = normaliseStaleRows(existing);
+    if (normalised) console.log(`[Jobs] normalised ${normalised} stale row(s): the landing in landed_url, or a reason in place of a positive line`);
     const known = new Set(existing.map((row) => keyOf(row)));
     // what each board put in the file on an earlier run: an empty answer from a board that offered
     // postings before is a ref to check, not a board that closed
@@ -1345,6 +1385,7 @@ module.exports = {
     orderStaleCandidates,
     ageStaleCandidates,
     verdictDate,
+    normaliseStaleRows,
     STALE_VERDICT_TTL_DAYS,
     markGoneRows,
     shardKey,
