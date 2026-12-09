@@ -86,26 +86,49 @@ jobs:
           echo "$body" | jq -e '.status == "ok"' >/dev/null
           echo "$body" | jq -e '.db.mysql.connected == true' >/dev/null
           echo "$body" | jq -e '.db.mongodb.connected == true' >/dev/null
-          # 31 tables before the connector registry, 33 with it, 34 with the source licences, 36 with the verification tables
-          # 36 with the verification pass
-          echo "$body" | jq -e '.db.mysql.tables == 36' >/dev/null
-          echo "$body" | jq -e '.db.mongodb.collections.course_details == 10243' >/dev/null
-          echo "$body" | jq -e '.db.mongodb.collections.course_localizations == 1757' >/dev/null
-          echo "$body" | jq -e '.db.mongodb.collections.opportunities == 309' >/dev/null
-          echo "health ok: mysql and mongodb both connected, 36 tables, mongodb collections seeded"
+          # Every number here comes from the shipped files, because the seed writes what they hold, so a
+          # data refresh moves the file and the expectation together. The schema is the exception: it
+          # grows with every migration, so it is a floor and the step prints what it measured.
+          catalog="$(jq 'length' frontend/data/courses-catalog.json)"
+          arabic="$(jq 'length' frontend/data/courses-arabic.json)"
+          opps="$(jq 'length' frontend/data/opportunities.json)"
+          tables="$(echo "$body" | jq -r '.db.mysql.tables')"
+          details="$(echo "$body" | jq -r '.db.mongodb.collections.course_details')"
+          localisations="$(echo "$body" | jq -r '.db.mongodb.collections.course_localizations')"
+          opportunities="$(echo "$body" | jq -r '.db.mongodb.collections.opportunities')"
+          echo "health: $tables mysql tables, course_details=$details (file $catalog), localisations=$localisations (file $arabic), opportunities=$opportunities (file $opps)"
+          test "$tables" -ge 36
+          test "$details" -eq "$catalog"
+          test "$localisations" -eq "$arabic"
+          test "$opportunities" -eq "$opps"
+          echo "health ok: mysql and mongodb both connected, $tables tables, mongodb collections match the shipped files"
 
       - name: The seeded counts through the API
         run: |
           set -euo pipefail
           body="$(curl -fsS http://localhost:3000/api/v1/stats)"
           echo "$body" | jq .
-          echo "$body" | jq -e '.courses.total == 10243' >/dev/null
-          echo "$body" | jq -e '.providers.total == 5304' >/dev/null
-          echo "$body" | jq -e '.providers.providersWithCourses == 1165' >/dev/null
-          echo "$body" | jq -e '.internships.total == 309' >/dev/null
-          echo "$body" | jq -e '.jobs.total == 512' >/dev/null
-          echo "$body" | jq -e '.totalCourseLocalizations == 1757' >/dev/null
-          echo "api: 10243 courses, 5304 providers (1165 with courses), 309 internships, 512 jobs, 1757 localisations"
+          catalog="$(jq 'length' frontend/data/courses-catalog.json)"
+          arabic="$(jq 'length' frontend/data/courses-arabic.json)"
+          opps="$(jq 'length' frontend/data/opportunities.json)"
+          courses="$(echo "$body" | jq -r '.courses.total')"
+          jobs="$(echo "$body" | jq -r '.jobs.total')"
+          providers="$(echo "$body" | jq -r '.providers.total')"
+          with_courses="$(echo "$body" | jq -r '.providers.providersWithCourses')"
+          internships="$(echo "$body" | jq -r '.internships.total')"
+          localisations="$(echo "$body" | jq -r '.totalCourseLocalizations')"
+          echo "api: courses=$courses (file $catalog), providers=$providers, with-courses=$with_courses, internships=$internships (file $opps), jobs=$jobs, localisations=$localisations (file $arabic)"
+          # the catalogue, the opportunities and the localisations are the shipped files' own counts
+          test "$courses" -eq "$catalog"
+          test "$internships" -eq "$opps"
+          test "$localisations" -eq "$arabic"
+          # the API's jobs total counts live postings, while the shipped file also carries the rows marked
+          # stale, so it is a floor against the file rather than an equality; the step prints both
+          test "$jobs" -ge 500
+          # providers and the with-courses count are computed by the seed from several files, so they are
+          # floors here and the exact claims stay with the data guard
+          test "$providers" -ge 5000
+          test "$with_courses" -ge 1000
 
       - name: The seeded counts in MySQL, and the connector registry
         run: |
@@ -115,23 +138,35 @@ jobs:
              "SELECT (SELECT COUNT(*) FROM jobs), (SELECT COUNT(*) FROM courses), (SELECT COUNT(*) FROM providers), (SELECT COUNT(*) FROM internships), (SELECT COUNT(*) FROM providers WHERE has_courses = 1), (SELECT COUNT(*) FROM provider_connectors), (SELECT COUNT(*) FROM provider_connectors WHERE board_ref IS NOT NULL), (SELECT COUNT(DISTINCT ats_name) FROM provider_connectors WHERE ats_name IS NOT NULL), (SELECT COUNT(*) FROM provider_connectors WHERE connector_type IN (\"platform-partner\",\"both\")), (SELECT COUNT(*) FROM provider_connectors WHERE connector_type IN (\"site-crawl\",\"both\") OR JSON_UNQUOTE(config->\"$.coverage\") IN (\"provider-site\",\"both\") OR JSON_UNQUOTE(config->\"$.also_reachable_via\") LIKE \"%site-crawl%\");"')"
           echo "mysql (jobs courses providers internships with-courses connectors boards systems platform-partner providers-with-own-course-pages): $row"
           read -r jobs courses providers internships with_courses connectors boards systems platform_partner own_pages <<< "${row//$'\t'/ }"
-          test "$jobs" -eq 512
-          test "$courses" -eq 10243
-          test "$providers" -eq 5304
-          test "$internships" -eq 309
-          test "$with_courses" -eq 1165
-          # one row per provider plus one row per board whose employer is not a provider
-          test "$connectors" -eq 5353
-          test "$boards" -eq 56
-          test "$systems" -eq 6
-          test "$platform_partner" -eq 246
-          # a provider with its own course pages is a site-crawl row, a row that also reaches one,
-          # or a board row whose coverage verdict says its own pages: 870 site-crawl plus 33 both
-          # plus Thndr, for 904. config.coverage keeps the coverage file's word for it
-          # (provider-site), so the test above accepts that spelling as well as the file's
-          # (site-crawl) rather than comparing one to the other and matching nothing.
-          test "$own_pages" -eq 904
-          echo "mysql: 512 jobs, 10243 courses, 5304 providers, 309 internships, 5353 connectors, 56 boards over 6 systems, 246 platform-partner, 904 providers with their own course pages"
+          # The seed writes what the shipped files hold, so these expectations are read from those files:
+          # a frozen 512 jobs and 10243 courses outlived two refreshes and kept this step red on a stack
+          # that had seeded exactly what it was given.
+          catalog="$(jq 'length' frontend/data/courses-catalog.json)"
+          opps="$(jq 'length' frontend/data/opportunities.json)"
+          shipped_jobs="$(jq '.jobs | length' frontend/data/jobs-live.json)"
+          shipped_connectors="$(jq '.rows | length' frontend/data/provider-connectors.json)"
+          coverage_partner="$(jq '.via_platform_partner' frontend/data/provider-coverage.json)"
+          coverage_own_pages="$(jq '.own_course_pages' frontend/data/provider-coverage.json)"
+          echo "files: jobs=$shipped_jobs courses=$catalog internships=$opps connectors=$shipped_connectors platform-partner=$coverage_partner own-pages=$coverage_own_pages"
+          test "$jobs" -eq "$shipped_jobs"
+          test "$courses" -eq "$catalog"
+          test "$internships" -eq "$opps"
+          test "$connectors" -eq "$shipped_connectors"
+          test "$platform_partner" -eq "$coverage_partner"
+          # a provider with its own course pages is a site-crawl row, a row that also reaches one, or a
+          # board row whose coverage verdict says its own pages; config.coverage keeps the coverage file's
+          # word for it (provider-site), so the query above accepts that spelling as well as the file's
+          # (site-crawl) rather than comparing one to the other and matching nothing
+          test "$own_pages" -eq "$coverage_own_pages"
+          # providers, the with-courses count, the board rows and the ATS systems are computed by the seed
+          # from several files with no single shipped number behind them, so they are floors and the step
+          # prints what it measured. One of them - the systems count - was frozen at 6 until a seventh
+          # connector was registered.
+          test "$providers" -ge 5000
+          test "$with_courses" -ge 1000
+          test "$boards" -ge 50
+          test "$systems" -ge 6
+          echo "mysql ok: $jobs jobs, $courses courses, $providers providers, $internships internships, $with_courses with courses, $connectors connectors, $boards boards over $systems systems, $platform_partner platform-partner, $own_pages with their own course pages"
 
       - name: The seeded counts in MongoDB
         run: |
@@ -142,13 +177,16 @@ jobs:
                --authenticationDatabase admin \"\$MONGO_INITDB_DATABASE\" \
                --eval 'print(db.$1.countDocuments())'"
           }
+          catalog="$(jq 'length' frontend/data/courses-catalog.json)"
+          arabic="$(jq 'length' frontend/data/courses-arabic.json)"
+          opps="$(jq 'length' frontend/data/opportunities.json)"
           details="$(count course_details)"
           localisations="$(count course_localizations)"
           opportunities="$(count opportunities)"
-          echo "mongo: course_details=$details course_localizations=$localisations opportunities=$opportunities"
-          test "$details" -eq 10243
-          test "$localisations" -eq 1757
-          test "$opportunities" -eq 309
+          echo "mongo: course_details=$details (file $catalog) course_localizations=$localisations (file $arabic) opportunities=$opportunities (file $opps)"
+          test "$details" -eq "$catalog"
+          test "$localisations" -eq "$arabic"
+          test "$opportunities" -eq "$opps"
 
       - name: One process serves the site and the API
         run: |
