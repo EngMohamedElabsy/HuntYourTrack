@@ -55,10 +55,41 @@ test('the preflight covers every file the seed reads and passes on this checkout
     const out = run(['-e', "process.stdout.write(JSON.stringify(require('./backend/lib/data-inputs').preflight()))"], t.dataDir, t.registryDir);
     assert.equal(out.status, 0, out.stderr);
     const ready = JSON.parse(out.stdout);
-    assert.equal(inputs.DATA_FILES.length, 11, 'the eleven shipped files the seed reads');
-    assert.equal(inputs.REGISTRY_FILES.length, 4, 'the four registry documents');
+    assert.equal(inputs.DATA_FILES.length, 8, 'the eight shipped files the seed reads');
+    assert.equal(inputs.REGISTRY_FILES.length, 7, 'the seven registry documents: the catalogue, the jobs document, the provider directory and the opportunities document among them');
     assert.equal(ready.files, 15);
     assert.equal(ready.dataDir, t.dataDir);
+});
+
+test('a drifted document names the rows that are on one side only', () => {
+    // The registry copy and the shipped file are two halves of one refresh. When only one half
+    // lands, the failure has to name the postings, not just the key: "keys: meta, jobs" cost a
+    // second session the first time it was read.
+    const want = JSON.stringify({ meta: { total: 2 }, jobs: [{ apply_url: 'a' }, { apply_url: 'b' }] });
+    const have = JSON.stringify({ meta: { total: 3 }, jobs: [{ apply_url: 'a' }, { apply_url: 'b' }, { apply_url: 'c' }] });
+    const text = exporter.explain(want, have);
+    assert.match(text, /jobs: database 2, file 3/);
+    assert.match(text, /1 only in the file \(c\)/);
+});
+
+test('the jobs document is a registry input, read by the postings and by the board verdicts', () => {
+    // frontend/data/jobs-live.json is what the export writes out of the jobs table. If the seed
+    // read that file, data:check would compare the database with the file it had just been built
+    // from, and a registry copy that fell behind the shipped file would never fail anything. Both
+    // readers go through the registry path so a verdict cannot describe a document the rows were
+    // not read out of.
+    assert.ok(inputs.REGISTRY_FILES.includes('jobs-live.json'), 'the jobs document must be a registry input');
+    assert.ok(!inputs.DATA_FILES.includes('jobs-live.json'), 'the shipped jobs file is an output, not an input');
+    for (const file of ['backend/seed/seed.js', 'backend/seed/connectors.js']) {
+        const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
+        assert.match(
+            source,
+            /(readRegistry|registryPath)\(\s*'jobs-live\.json'\s*\)/,
+            `${file} must read the jobs document through the registry path`
+        );
+        assert.doesNotMatch(source, /readData\(\s*'jobs-live\.json'\s*\)/, `${file} must not read the shipped jobs file`);
+        assert.doesNotMatch(source, /dataDir[^\n]*jobs-live\.json/, `${file} must not build the jobs path from the shipped data directory`);
+    }
 });
 
 for (const name of inputs.DATA_FILES) {
@@ -157,22 +188,27 @@ test('the export covers every file it writes with a floor', () => {
 });
 
 /*
- * The provider directory has one writer and two destinations.
+ * The provider directory has one input and one direction.
  *
  * database/registry/providers.json used to be maintained by hand and copied forward by
  * scripts/sync-registry-data.js, so the two copies could disagree: the registry held 5,300 rows
  * while the shipped directory held 5,304, and the copy step moved the older one over the newer.
- * The export writes both now. These two cases keep it that way: the export must name the mirror,
- * and the two files on disk must be the same document.
+ * The export then wrote both from one text, which made the round trip a circle: the seed read the
+ * shipped copy, the export wrote it back, and data:check compared the database with the file it had
+ * just been built from, so a hand edit passed every gate.
+ *
+ * The direction is one way now. The registry copy is the input the seed reads and nobody generates;
+ * frontend/data/providers.json is the export's projection of the database seeded from it. These two
+ * cases keep it that way: the export must not write the input, and the seed must read it.
  */
-test('the export mirrors the provider directory into the registry copy', () => {
-    const mirrors = exporter.MIRRORS && exporter.MIRRORS['providers.json'];
-    assert.ok(Array.isArray(mirrors) && mirrors.length === 1, 'providers.json must be mirrored to exactly one path');
-    assert.strictEqual(
-        path.relative(ROOT, mirrors[0]).split(path.sep).join('/'),
-        'database/registry/providers.json',
-        'the mirror is the registry copy the harvest reads'
-    );
+test('the export does not write the provider directory, which is the seed input', () => {
+    const mirrors = (exporter.MIRRORS || {})['providers.json'];
+    assert.strictEqual(mirrors, undefined, 'providers.json is the seed input; writing it from the export closes the loop again');
+    const inputs = require('../backend/lib/data-inputs');
+    assert.ok(inputs.REGISTRY_FILES.includes('providers.json'), 'the seed must read database/registry/providers.json');
+    assert.ok(!inputs.DATA_FILES.includes('providers.json'), 'the seed must not read the shipped projection');
+    assert.ok(inputs.REGISTRY_FILES.includes('opportunities.json'), 'the seed must read database/registry/opportunities.json');
+    assert.ok(!inputs.DATA_FILES.includes('opportunities.json'), 'the seed must not read the shipped projection');
 });
 
 test('the registry copy of the provider directory is the shipped directory, byte for byte', () => {
@@ -189,7 +225,7 @@ test('the registry copy of the provider directory is the shipped directory, byte
         a.length,
         `database/registry/providers.json holds ${b.length} row(s), frontend/data/providers.json holds ${a.length}; run npm run data:export`
     );
-    assert.strictEqual(have, want, 'the registry copy is not the document the export writes; run npm run data:export');
+    assert.strictEqual(have, want, 'the input and the export disagree; run npm run data:export and commit both');
 });
 
 /**

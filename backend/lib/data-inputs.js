@@ -30,13 +30,10 @@ class InputError extends Error {
  * back out, so an absent file is a checkout that cannot reproduce what it ships.
  */
 const DATA_FILES = [
-  'providers.json',
   'providers-registry.json',
   'provider-logos.json',
   'provider-coverage.json',
   'courses-catalog.json',
-  'opportunities.json',
-  'jobs-live.json',
   'courses-arabic.json',
   'tracks-hierarchy.json',
   'counts.json',
@@ -52,6 +49,21 @@ const REGISTRY_FILES = [
   'course-corrections.json',
   'skill-list.json',
   'provider-course-order.json',
+  // The provider directory and the opportunities document are the harvest's records, and the
+  // shipped copies are this repository's projection of them through the database. Reading the
+  // shipped copy made the seed and the export read and write one path, so a hand edit to it was
+  // seeded into MySQL and exported back unchanged and data:check reported a match: a check whose
+  // two sides come from one file cannot fail.
+  'providers.json',
+  'opportunities.json',
+  // The jobs document is the ingest's own record: scripts/ingestion/ats-jobs-ingestion.js writes
+  // database/registry/jobs-live.json, and frontend/data/jobs-live.json is its projection through
+  // the database. The seed reads the ingest's copy, because reading the shipped one made
+  // data:check compare the database with the file it had just been built from - a check whose two
+  // sides come from one source proves nothing. Now a refresh that lands in the registry copy and
+  // not in the shipped file (or the other way round) fails the build instead of being noticed by
+  // hand.
+  'jobs-live.json',
 ];
 
 const dataPath = (name) => path.join(env.dataDir, name);
