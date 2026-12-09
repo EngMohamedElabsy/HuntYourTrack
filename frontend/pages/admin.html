@@ -447,7 +447,7 @@
             <div class="hyt-ws-header">
                 <div>
                     <h2>Courses</h2>
-                    <p>Every catalogue course with its provider and track, read from the shipped catalogue files.</p>
+                    <p id="admin-courses-subtitle">Every catalogue course with its provider and track, read from the shipped catalogue files.</p>
                 </div>
             </div>
             <div class="panel-card">
@@ -460,6 +460,7 @@
                     </select>
                     <span class="hyt-list-count" id="admin-course-count"></span>
                 </div>
+                <div id="admin-course-count-note" style="margin:0 0 .85rem;font-size:.82rem;line-height:1.5;color:var(--color-muted-foreground, #64748B);"></div>
                 <div id="admin-courses-table"></div>
             </div>
         </section>
@@ -1750,7 +1751,9 @@
                 ].filter((it) => window.HYT_PERMS.canSection(it.id)),
                 onSelect: (sec) => {
                     if (sec === 'catalog') { switchAdminCatalogSubtab(); renderAdminProviderDirectory(); checkAdminSystemHealth(); }
-                    if (sec === 'courses') { window.HYT_WORKSPACE.select('catalog'); }
+                    /* Courses has its own section and its own directory below; this used to bounce
+                       to Catalog & Providers, so the twelfth dock mark opened the eleventh page and
+                       the courses icon never took the active state. */
                     if (sec === 'approvals') renderAdminApprovals();
                     if (sec === 'employees') renderAdminEmployees();
                     if (sec === 'providers') renderAdminProviderDirectory();
@@ -2154,8 +2157,54 @@
                 const visible = rows;
                 const term = q.trim().toLowerCase();
                 const hits = visible.filter((r) => !term || [r.title, r.provider, r.track].join(' ').toLowerCase().indexOf(term) >= 0);
+                /* The rows here are what this console holds, which on a served build is a part of
+                   the catalogue: api-data.js answers the catalogue file from the API in pages and
+                   publishes both totals. The count line says what the table holds, the note under
+                   it names the catalogue total beside it, so neither number reads as the other and
+                   the header stops promising the whole catalogue when the mirror is partial. */
+                const servedCourses = Number(window.HYT_SERVED_TOTALS && window.HYT_SERVED_TOTALS.courses) || 0;
+                const arabicRecords = d.arabic.length;
+                const catalogueTotal = Math.max(servedCourses, d.catalog.length);
+                const mirrorPartial = (Number(window.HYT_LOADED_TOTALS && window.HYT_LOADED_TOTALS.courses) || d.catalog.length) < catalogueTotal
+                    || !!(window.HYT_MIRROR_PARTIAL && window.HYT_MIRROR_PARTIAL.courses === true);
                 const countEl = document.getElementById('admin-course-count');
-                if (countEl) countEl.textContent = hits.length.toLocaleString() + ' of ' + rows.length.toLocaleString() + ' courses' + (hidden.length ? ' · ' + hidden.length + ' hidden' : '');
+                if (countEl) countEl.textContent = hits.length.toLocaleString() + ' of ' + rows.length.toLocaleString() + (mirrorPartial ? ' loaded records' : ' records') + (hidden.length ? ' · ' + hidden.length + ' hidden' : '');
+                /* One sentence, and it has to agree with the count line above it: the table holds the
+                   loaded catalogue courses and every Arabic record, so the note names both and the
+                   missing number is the catalogue courses that were never loaded. At phone width the
+                   note collapses to one line that says how much is loaded, because nine lines of
+                   prose above the first course is not an honest trade for the honesty. */
+                const poolRecords = d.catalog.length + arabicRecords;
+                const arabicClause = arabicRecords ? ' and all ' + arabicRecords.toLocaleString() + ' Arabic records' : '';
+                /* One fact, stated once. At phone width the note is the disclosure, so it carries every
+                   number and the header goes back to naming the section; at 1440 the note is open, so
+                   the header keeps the number sentence that tells you at a glance what is missing. */
+                const phone = !!(window.matchMedia && window.matchMedia('(max-width: 960px)').matches);
+                const noteEl = document.getElementById('admin-course-count-note');
+                if (noteEl) {
+                    const shortLine = mirrorPartial
+                        ? d.catalog.length.toLocaleString() + ' of ' + catalogueTotal.toLocaleString() + ' catalogue courses loaded'
+                        : catalogueTotal.toLocaleString() + ' catalogue courses loaded';
+                    let full = catalogueTotal.toLocaleString() + ' courses in the catalogue';
+                    if (arabicRecords) full += ' · ' + arabicRecords.toLocaleString() + ' records with the Arabic catalogue';
+                    full += mirrorPartial
+                        ? '. This console loaded ' + d.catalog.length.toLocaleString() + ' of the ' + catalogueTotal.toLocaleString() + ' catalogue courses' + arabicClause + ', so the search box and this table cover those ' + poolRecords.toLocaleString() + ' records and not the other ' + (catalogueTotal - d.catalog.length).toLocaleString() + ' catalogue courses.'
+                        : '. Every catalogue course and Arabic record is on this table: ' + poolRecords.toLocaleString() + ' rows.';
+                    if (phone) {
+                        noteEl.innerHTML = '<details><summary style="cursor:pointer;">' + adminEsc(shortLine) + '</summary><span>' + adminEsc(full) + '</span></details>';
+                    } else {
+                        noteEl.textContent = full;
+                    }
+                }
+                if (!window.__hytCourseNoteMQ && window.matchMedia) {
+                    window.__hytCourseNoteMQ = window.matchMedia('(max-width: 960px)');
+                    const reflow = () => { if (typeof renderAdminCourseDirectory === 'function') renderAdminCourseDirectory(); };
+                    if (window.__hytCourseNoteMQ.addEventListener) window.__hytCourseNoteMQ.addEventListener('change', reflow);
+                }
+                const subEl = document.getElementById('admin-courses-subtitle');
+                if (subEl) subEl.textContent = (mirrorPartial && !phone)
+                    ? 'Catalogue courses with their provider and track. ' + d.catalog.length.toLocaleString() + ' of the ' + catalogueTotal.toLocaleString() + ' are loaded here' + arabicClause.replace(' and all ', ', plus all ') + '.'
+                    : (mirrorPartial ? 'Catalogue courses with their provider and track.' : 'Every catalogue course with its provider and track.');
                 const pageSize = 25;
                 const totalPages = Math.max(1, Math.ceil(hits.length / pageSize));
                 if (_coursePage > totalPages) _coursePage = totalPages;
