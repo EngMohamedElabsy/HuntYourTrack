@@ -258,7 +258,7 @@
                 if (discipline !== 'all' && (c.faculty || '__none') !== discipline) return false;
                 if (subtrack !== 'all' && (c.track || '__none') !== subtrack) return false;
                 if (region !== 'all' && regionName(c.region) !== region) return false;
-                if (language !== 'all' && (c.language || '') !== language) return false;
+                if (language !== 'all' && (c.language || '__none') !== language) return false;
                 if (level !== 'all' && (c.level || '').toLowerCase() !== level.toLowerCase()) return false;
                 if (provider !== 'all' && (c.provider || '') !== provider) return false;
                 return true;
@@ -461,7 +461,9 @@
                     build('filter-subtrack', (c) => (c.track || NONE), pretty, 'All sub-tracks', 'No sub-track recorded');
                     build('filter-region', (c) => regionName(c.region), pretty, 'All regions');
                     // language is the field's own strings: English, Arabic, Chinese, Russian, Korean
-                    build('filter-language', (c) => (c.language || 'English'), (v) => v, 'All languages');
+                    // a row with no language stated is its own bucket, not English: the option's
+                    // number has to be the number picking it returns
+                    build('filter-language', (c) => (c.language || NONE), (v) => v, 'All languages', 'Not stated');
                     const params = new URLSearchParams(window.location.search);
                     if (params.get('track')) document.getElementById('filter-subtrack').value = params.get('track');
                 })();
