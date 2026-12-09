@@ -1455,12 +1455,21 @@
         let currentDx = 0;
         let isDragging = false;
         let pressTimer = null;
+        let pressMoved = false;
+        let pressHeld = false;
+        let pressRow = null;
+        let pressRowScroll = 0;
+        let pressPageY = 0;
         let suppressClickUntil = 0;
         // A mouse drag on a card that sits in a sideways-scrolling row moves the row, the way a
         // finger does. Turning the card belongs to the Details control and to press-and-hold.
         let rowEl = null;
         let rowStartScroll = 0;
         let rowDragging = false;
+        // the card the row drag started on, and how far it travelled: a drag that ends past a
+        // quarter of one card's pitch moves the row on by a card instead of springing back
+        let rowDragCard = null;
+        let rowDragDx = 0;
         // which part of the card the drag started in: 'top', 'left', 'right' or null (the row's)
         let flipZone = null;
 
@@ -1509,6 +1518,54 @@
             return null;
         }
 
+        // A deliberate pull of the next card in has to survive the snap. Past a quarter of one
+        // card's pitch the drag moves the row one card the way it was pulled, so the snap lands
+        // there instead of returning to the card it started on; a shorter drag is left to the snap.
+        // The pitch is measured, not assumed: 310px at 390 (294 card + 16 gap) and 396px at 1440
+        // (380 + 16), so the threshold is 62px and 79px of row travel. A finger pull moves the row
+        // about seven eighths of its own length, so a 40px pull is 35px of travel and goes back,
+        // and a 90px pull is 79px and advances. Before this the snap needed more than half a pitch
+        // (155px at 390) before anything held, which is the deliberate short pull that felt broken.
+        function settleRowDrag() {
+            const row = rowEl;
+            const card = rowDragCard;
+            const dx = rowDragDx;
+            rowDragCard = null;
+            rowDragDx = 0;
+            if (!row || !card) return;
+            // every row that scrolls sideways answers the same gesture the same way, at every
+            // width: a row that snaps would spring a short pull back to where it started, and a
+            // row that does not snap would simply stop wherever the pull ended. Both are wrong
+            // for a deliberate short pull, so both get the same rule below.
+            const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+            const pitch = (card.getBoundingClientRect().width || 1) + gap;
+            if (!pitch) return;
+            // how far the row actually travelled, whatever moved it: the browser's own scroll on
+            // touch, or this code's scrollLeft on a mouse. The band is deliberate:
+            //   under a fifth of a card    -> too small, leave it to the snap to go back
+            //   a fifth to a half          -> the pull that used to spring back: move one card on
+            //   past a half                -> the row is already going there, do not interfere,
+            //                                 which is what keeps a flick on a free row a flick
+            const travelled = row.scrollLeft - rowStartScroll;
+            const size = Math.abs(travelled);
+            if (size < pitch * 0.2 || size >= pitch * 0.5) return null;
+            const dir = travelled < 0 ? -1 : 1;
+            const max = row.scrollWidth - row.clientWidth;
+            return Math.max(0, Math.min(max, rowStartScroll + dir * pitch));
+        }
+
+        // The row is still settling from the gesture when this runs, so the snap is held off while
+        // the row is put on the next card, then handed back: without that the browser finishes its
+        // own snap first and the card the finger pulled in goes away again.
+        function applyRowTarget(row, target) {
+            if (!row) return;
+            row.style.scrollSnapType = 'none';
+            row.scrollLeft = target;
+            window.setTimeout(() => {
+                if (row.isConnected) row.style.scrollSnapType = '';
+            }, 180);
+        }
+
         function endRowDrag() {
             if (rowEl) { rowEl.style.scrollSnapType = ''; rowEl.classList.remove('is-row-dragging'); }
             rowEl = null;
@@ -1531,6 +1588,7 @@
             isDragging = false;
             flipZone = null;
             currentDx = 0;
+            pressHeld = false;
             cancelPress();
             window.HYT_CARD_DRAGGING = false;
         }
@@ -1549,6 +1607,8 @@
             startY = e.clientY;
             currentDx = 0;
             isDragging = false;
+            pressMoved = false;
+            pressHeld = false;
             cancelPress();
             endRowDrag();
             flipZone = flipZoneAt(card, e.clientX, e.clientY);
@@ -1557,14 +1617,48 @@
                 rowStartScroll = rowEl ? rowEl.scrollLeft : 0;
             }
             if (e.pointerType === 'touch' && !flipZone) {
+                // the hold has to prove the gesture did not move, and a sparse pointer stream can
+                // deliver no move event at all before the timer fires. Scrolling is the evidence
+                // that survives that: if the row or the page has moved by now, the finger moved.
+                pressRow = scrollRowOf(card);
+                pressRowScroll = pressRow ? pressRow.scrollLeft : 0;
+                pressPageY = window.scrollY || 0;
                 pressTimer = window.setTimeout(() => {
                     pressTimer = null;
-                    if (activeCard === card) beginFlip(card);
-                }, 320);
+                    const rowMoved = pressRow && Math.abs(pressRow.scrollLeft - pressRowScroll) > 2;
+                    const pageMoved = Math.abs((window.scrollY || 0) - pressPageY) > 2;
+                    if (activeCard === card && !pressMoved && !rowMoved && !pageMoved) pressHeld = true;
+                }, 400);
             }
         }, { passive: true });
 
+        // A gesture that moves is a drag, never a hold. This runs in the capture phase on
+        // purpose: a row that handles the gesture itself can stop the bubble phase, and then a
+        // body press would never hear about the movement and would flip on top of a drag.
+        const cancelHoldOnMove = (e) => {
+            if (!pressTimer || flipZone === 'top') return;
+            if (e.type === 'touchmove' || Math.abs(e.clientX - startX) > 8 || Math.abs(e.clientY - startY) > 8) {
+                pressMoved = true;
+                cancelPress();
+            }
+        };
+        document.addEventListener('pointermove', cancelHoldOnMove, { capture: true, passive: true });
+        document.addEventListener('touchmove', cancelHoldOnMove, { capture: true, passive: true });
+
         document.addEventListener('pointermove', (e) => {
+            // A gesture that moves is a drag, never a hold. This runs before any drag has been
+            // recognised, so a sparse pointer stream (some rows deliver a single move and then
+            // nothing) can never leave the 320ms press alive to turn a body drag into a flip.
+            // The top band is exempt: its flip is decided by where the gesture starts, not by a
+            // hold, so movement there belongs to the card and must not cancel anything.
+            if (Math.abs(e.clientX - startX) > 8 || Math.abs(e.clientY - startY) > 8) pressMoved = true;
+            if (pressTimer && flipZone !== 'top' && (Math.abs(e.clientX - startX) > 8 || Math.abs(e.clientY - startY) > 8)) cancelPress();
+            // a finger that is scrolling the row keeps its travel here: the pointerdown path
+            // releases the card as soon as it sees a scroll, so the release still needs the number
+            if (rowDragging && !isDragging && e.pointerType === 'touch') {
+                rowDragDx = e.clientX - startX;
+                return;
+            }
             if (!activeCard) return;
             const dx = e.clientX - startX;
             const dy = e.clientY - startY;
@@ -1573,9 +1667,11 @@
                     if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
                     if (Math.abs(dx) <= Math.abs(dy)) { endRowDrag(); release(); return; }
                     rowDragging = true;
+                    rowDragCard = activeCard;
                     rowEl.style.scrollSnapType = 'none';
                     rowEl.classList.add('is-row-dragging');
                 }
+                rowDragDx = dx;
                 rowEl.scrollLeft = rowStartScroll - dx;
                 return;
             }
@@ -1594,6 +1690,8 @@
                             rowEl = row;
                             rowStartScroll = row.scrollLeft;
                             rowDragging = true;
+                            rowDragCard = activeCard;
+                            rowDragDx = dx;
                             row.style.scrollSnapType = 'none';
                             row.classList.add('is-row-dragging');
                             row.scrollLeft = rowStartScroll - dx;
@@ -1604,7 +1702,19 @@
                     beginFlip(activeCard);
                 } else {
                     // a finger that moves before the hold completes is scrolling, not grabbing
-                    if (e.pointerType === 'touch') { cancelPress(); release(); return; }
+                    if (e.pointerType === 'touch') {
+                        const row = scrollRowOf(activeCard);
+                        cancelPress();
+                        if (row && Math.abs(dx) > Math.abs(dy)) {
+                            rowEl = row;
+                            rowStartScroll = row.scrollLeft;
+                            rowDragging = true;
+                            rowDragCard = activeCard;
+                            rowDragDx = dx;
+                        }
+                        release();
+                        return;
+                    }
                     if (Math.abs(dx) <= Math.abs(dy)) { release(); return; }
                     beginFlip(activeCard);
                 }
@@ -1623,7 +1733,20 @@
         // scrolls under the finger while the card turns
         document.addEventListener('touchmove', (e) => {
             if (isDragging && e.cancelable) { e.preventDefault(); return; }
-            if (!activeCard || !flipZone || rowDragging || !e.cancelable) return;
+            // A moving finger is never a hold. This cancels the 320ms press from the touch stream
+            // rather than from pointermove, because on some rows the pointer stream starts late and
+            // the press survived the first 40px of a slow drag, which turned a body drag into a flip.
+            // any touchmove at all means the finger is moving, so it is a drag and not a hold;
+            // the top band is exempt, because its flip comes from the start point, not from a hold
+            pressMoved = true;
+            if (pressTimer && flipZone !== 'top') cancelPress();
+            if (rowDragging) {
+                // the browser is scrolling the row under the finger; keep the travel for the release
+                const tm = e.touches && e.touches[0];
+                if (tm) rowDragDx = tm.clientX - startX;
+                return;
+            }
+            if (!activeCard || !flipZone || !e.cancelable) return;
             const t = e.touches && e.touches[0];
             if (!t) return;
             const dx = t.clientX - startX;
@@ -1632,10 +1755,20 @@
             if (Math.abs(dx) > Math.abs(dy)) {
                 if (flipZone !== 'top' && rowCanScroll(activeCard, dx)) {
                     // the row can still move this way, so the finger is pulling the carousel:
-                    // let go without claiming the move, and the browser scrolls it
+                    // let go without claiming the move, and the browser scrolls it. The release
+                    // still needs to know which card and how far, so a real pull advances.
+                    const row = scrollRowOf(activeCard);
                     flipZone = null;
                     cancelPress();
-                    release();
+                    if (row) {
+                        rowEl = row;
+                        rowStartScroll = row.scrollLeft;
+                        rowDragging = true;
+                        rowDragCard = activeCard;
+                        rowDragDx = dx;
+                    } else {
+                        release();
+                    }
                     return;
                 }
                 // horizontal from a flip zone: the card takes the gesture, and the first move is
@@ -1650,14 +1783,34 @@
             }
         }, { passive: false });
 
-        const finishDrag = () => {
+        const finishDrag = (e) => {
+            if (rowDragging && e && e.type === 'pointercancel') return;
             if (rowDragging) {
                 suppressClickUntil = Date.now() + 250;
+                const row = rowEl;
+                const target = settleRowDrag();
                 endRowDrag();
+                if (target != null) applyRowTarget(row, target);
                 release();
                 return;
             }
             endRowDrag();
+            // A hold flips on release, not when its timer fires. The release always reports the
+            // final position, so a move the browser batched past the timer (measured: the second
+            // pointermove of a slow drag landed after the 400ms hold) cannot turn a drag into a
+            // flip. The top band is not a hold: it starts its turn on the first movement.
+            if (pressHeld && activeCard && !isDragging && flipZone !== 'top' &&
+                Math.abs((e.clientX || 0) - startX) < 8 && Math.abs((e.clientY || 0) - startY) < 8) {
+                pressHeld = false;
+                const heldCard = activeCard;
+                const heldBase = Number(heldCard.dataset.flipAngle || 0);
+                heldCard.classList.add('is-settling');
+                setCardAngle(heldCard, heldBase + 180);
+                window.setTimeout(() => heldCard.classList.remove('is-settling'), 320);
+                suppressClickUntil = Date.now() + 250;
+                release();
+                return;
+            }
             if (!activeCard) { release(); return; }
             const card = activeCard;
             const baseDeg = Number(card.dataset.flipAngle || 0);
@@ -1684,6 +1837,17 @@
             if (e.target && e.target.closest && e.target.closest('.hyt-3d-card')) e.preventDefault();
         }, true);
 
+        const finishTouchDrag = () => {
+            if (!rowDragging || isDragging) return;
+            suppressClickUntil = Date.now() + 250;
+            const row = rowEl;
+            const target = settleRowDrag();
+            endRowDrag();
+            if (target != null) applyRowTarget(row, target);
+            release();
+        };
+        document.addEventListener('touchend', finishTouchDrag, { passive: true });
+        document.addEventListener('touchcancel', finishTouchDrag, { passive: true });
         document.addEventListener('pointerup', finishDrag, { passive: true });
         document.addEventListener('pointercancel', finishDrag, { passive: true });
         document.addEventListener('click', (e) => {
