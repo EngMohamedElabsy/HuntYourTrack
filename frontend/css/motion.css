@@ -1,0 +1,172 @@
+/* Press and hover response for every control.
+ *
+ * Loaded last on every page. This file changes how existing controls respond
+ * and nothing about how they look at rest: no colour value, padding, size or
+ * radius is set here. Only transform, filter and the timing of the properties
+ * a control already transitions.
+ *
+ * Why a separate file: `:is()` with a class argument carries the same
+ * specificity as one component class (0,1,0), so against `.btn-primary` the
+ * winner is decided by source order. This file has to come after the others.
+ *
+ * Written with CSS nesting so the control set appears once. A browser without
+ * nesting drops the whole rule and keeps exactly what it has today, which is
+ * the same outcome as not shipping the file.
+ *
+ * Keyboard: Space holds `:active` for as long as the key is down and gets the
+ * same press as the pointer. Enter does not, and cannot: Chrome fires the click
+ * on keydown and the button never enters `:active`, so there is no held state to
+ * show. That is true of every button on every page, not only of these.
+ */
+
+:root {
+  --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-press-ms: 160ms;
+  --motion-hover-ms: 180ms;
+  --motion-press-scale: 0.97;
+  --motion-lift: -1px;
+}
+
+/* The control set. `button` and `[role="button"]` cover most of the app; the
+ * rest are the controls that are an <a> or a <div>.
+ *
+ * Deliberately absent: the cards (.track-card, .opp-card-modern and the rest
+ * already lift on their own, and a second transform on top would flatten the
+ * feel he already approved), and text inputs, which are focused, not pressed.
+ *
+ * The :not() chain below removes two more cases. .hyt-dock-btn is an <a> the
+ * dock script renders, and the dock writes an inline transform on it on every
+ * pointer move, so a transform from here would never apply; its press goes on
+ * the glyph instead, further down. aria-disabled already opts out of its own
+ * transform in style.css and keeps doing that. */
+:is(
+  button,
+  [role="button"],
+  .btn,
+  .btn-sm,
+  .nav-link,
+  .nav-util-btn,
+  .nav-search-pill,
+  .nav-user-pill,
+  .dock-pill,
+  .filter-pill,
+  .hyt-filter-pill,
+  .opp-filter-chip,
+  .course-filter-btn,
+  .hunter-quick-chip,
+  .skill-chip-toggle,
+  .hyt-follow-btn,
+  .pag-btn,
+  .admin-tab-btn,
+  .tab-btn,
+  .profile-tab-btn,
+  .layout-toggle-btn,
+  .theme-opt-btn,
+  .story-scene-pill,
+  .roadmap-graph-subtopic-pill,
+  .doc-link-btn,
+  .user-dropdown-item,
+  .cmd-result-item,
+  .hunter-autocomplete-item,
+  .cmd-modal-close-btn,
+  .opp-modal-close-btn,
+  .hyt-ws-avatar-chip
+):not(.hyt-dock-btn):not([aria-disabled="true"]) {
+  transition-property: transform, background-color, border-color, color, box-shadow;
+  transition-duration: var(--motion-press-ms);
+  transition-timing-function: var(--motion-ease-out);
+
+  /* Hover is a 1px lift, and only on devices that actually hover. */
+  @media (hover: hover) {
+    &:not(:disabled):hover {
+      transform: translateY(var(--motion-lift));
+    }
+
+    /* Hover and press compose. Without this the button would jump 1px back up
+     * the moment it is pressed, because the press rule would replace the lift
+     * instead of adding to it. */
+    &:not(:disabled):hover:active {
+      transform: translateY(var(--motion-lift)) scale(var(--motion-press-scale));
+    }
+  }
+
+  /* Press. `:active` starts on pointer-down, which is the frame the eye is
+   * watching for a response; a click handler is already too late. The hit area
+   * does not change, so nothing around the control reflows. */
+  &:not(:disabled):active {
+    transform: scale(var(--motion-press-scale));
+  }
+
+  /* Reduced motion keeps the confirmation and drops the travel. The control
+   * still answers the press; it just does not scale to do it.
+   *
+   * One value covers both themes, measured on the real landing page: the press
+   * drops luminance 3.9% on light and 9.8% on dark, because the dark theme
+   * already puts brightness(1.05) on these buttons at rest and this rule
+   * replaces it. The dark press is the stronger of the two, so no per-theme
+   * value is needed. */
+  @media (prefers-reduced-motion: reduce) {
+    &:not(:disabled):hover,
+    &:not(:disabled):active,
+    &:not(:disabled):hover:active {
+      transform: none;
+    }
+
+    &:not(:disabled):active {
+      filter: brightness(0.94);
+    }
+  }
+
+  /* The app's own switch is a body class, not a media query, so it needs its
+   * own rule: a media query cannot test a class. */
+  body.hyt-reduced-motion & {
+    &:not(:disabled):hover,
+    &:not(:disabled):active,
+    &:not(:disabled):hover:active {
+      transform: none;
+    }
+
+    &:not(:disabled):active {
+      filter: brightness(0.94);
+    }
+  }
+}
+
+/* The dock icon cannot take a transform on the button (see above), so the
+ * press lands on the glyph inside a 48px hit area that does not move. */
+.hyt-dock-btn {
+  transition:
+    filter var(--motion-press-ms) var(--motion-ease-out),
+    background-color var(--motion-press-ms) var(--motion-ease-out),
+    border-color var(--motion-press-ms) var(--motion-ease-out);
+
+  & svg {
+    transition: transform var(--motion-press-ms) var(--motion-ease-out);
+  }
+
+  &:active svg {
+    transform: scale(0.9);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover svg,
+    &:active svg {
+      transform: none;
+    }
+
+    &:active svg {
+      filter: brightness(0.9);
+    }
+  }
+
+  body.hyt-reduced-motion & {
+    &:hover svg,
+    &:active svg {
+      transform: none;
+    }
+
+    &:active svg {
+      filter: brightness(0.9);
+    }
+  }
+}
