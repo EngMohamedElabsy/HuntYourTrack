@@ -53,7 +53,7 @@ test('a display name is not slug shaped, and the resolver never hands one back',
 
 test('the shipped connector file names a slug on every board row', () => {
     const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend', 'data', 'provider-connectors.json'), 'utf8'));
-    const boardRows = (doc.rows || []).filter((row) => row.connector_type === 'ats');
+    const boardRows = (doc.rows || []).filter((row) => row.feed_kind === 'board');
     assert.ok(boardRows.length >= 50, `expected the employer boards in the file, found ${boardRows.length}`);
     for (const row of boardRows) {
         assert.ok(isSlugShaped(row.board_ref),
@@ -71,11 +71,22 @@ test('every board row names a board that exists, in the exact case the feed answ
     // because the slug is lowercase. Only equality with the board list's own slug proves it.
     const known = new Set(BOARD_LIST.map((board) => `${board.source}:${board.slug}`));
     const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend', 'data', 'provider-connectors.json'), 'utf8'));
-    const boardRows = (doc.rows || []).filter((row) => row.connector_type === 'ats' && row.board_ref);
+    const boardRows = (doc.rows || []).filter((row) => row.feed_kind === 'board' && row.board_ref);
     assert.ok(boardRows.length > 0);
     for (const row of boardRows) {
         assert.ok(known.has(`${row.connector_name}:${row.board_ref}`),
             `${row.provider}: ${row.connector_name}:${row.board_ref} is not a board the ingest reads`);
+    }
+});
+
+test('a search feed row names the feed it comes from and claims no board', () => {
+    const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend', 'data', 'provider-connectors.json'), 'utf8'));
+    const feedRows = (doc.rows || []).filter((row) => row.feed_kind === 'search_feed');
+    assert.ok(feedRows.length > 0, 'the file ships no search feed row');
+    for (const row of feedRows) {
+        assert.equal(String(row.board_ref || ''), '', `${row.provider}: a search feed row must not carry a board reference`);
+        assert.ok(String(row.feed_ref || '').trim(), `${row.provider}: a search feed row carries no feed reference`);
+        assert.equal(String(row.connector_name || ''), String(row.feed_ref), `${row.provider}: connector_name and feed_ref name different sources`);
     }
 });
 

@@ -635,7 +635,7 @@ test('connectors: one row per provider, the coverage split, and every board on a
     const feedSource = board && feedSources.has(board) ? board : null;
     // a board is the most specific route, so it wins over the coverage verdict, exactly as
     // frontend/data/provider-connectors.json decides it
-    const type = boardSource ? 'ats'
+    const type = boardSource || feedSource ? 'ats'
       : source === 'platform-partner' ? 'platform-partner'
         : source === 'provider-site' ? 'site-crawl'
           : source === 'both' ? 'platform-partner'
@@ -747,6 +747,13 @@ test('connectors: one row per provider, the coverage split, and every board on a
     if (row.connector_type !== shippedRow.connector_type) {
       disagreements.push(`${shippedRow.provider}: type ${row.connector_type}, the file says ${shippedRow.connector_type}`);
     }
+    // the kind of jobs source travels with the row on both sides, so a board and a search feed can
+    // never be mistaken for each other in the file the admin page reads
+    const tableKind = String(row.feed_kind || '');
+    const fileKind = String(shippedRow.feed_kind || '');
+    if (tableKind !== fileKind) {
+      disagreements.push(`${shippedRow.provider}: feed kind ${tableKind || 'none'}, the file says ${fileKind || 'none'}`);
+    }
     const alsoInTable = String(configOf(row.config).also_reachable_via || '');
     if (alsoInTable !== String(shippedRow.also_reachable_via || '')) {
       disagreements.push(`${shippedRow.provider}: second route "${alsoInTable}", the file says "${shippedRow.also_reachable_via || ''}"`);
@@ -821,6 +828,12 @@ test('connectors: one row per provider, the coverage split, and every board on a
     1,
     'the search feed sits on the provider row it belongs to, not on a row of its own'
   );
+  // The verdict is matched on the source, not on the employer label: amazon.jobs writes its one
+  // entry in the jobs file with company 'search', so a lookup keyed on the employer string finds
+  // nothing and leaves a row we know everything about looking unmeasured.
+  const feedRow = feedRows[0];
+  assert.ok(String(configOf(feedRow.config).board_state || '').trim(), 'the search feed row carries no verdict from the ingest');
+  assert.ok(String(configOf(feedRow.config).board_state_at || '').trim(), 'the verdict on the search feed row is undated');
 
   // a secret reference is the name of a secret, never the secret: no key material here
   for (const row of rows) {

@@ -101,10 +101,7 @@ function connectorTypeOf(entry) {
 }
 
 /** the reason a provider has no source, in the order that makes it most useful */
-function unknownReason(provider, hasCoverageEntry, feed) {
-  // a provider with a jobs source is not sourceless: it has no course source, and saying only
-  // "no source recorded" would hide the feed the row records beside it
-  if (feed) return `no course source recorded; its postings come from the ${feed.source} search feed`;
+function unknownReason(provider, hasCoverageEntry) {
   if (!hasCoverageEntry) return 'no coverage record: the harvest never looked at this provider';
   if (provider.site_reachable === 0) return 'their site did not answer the last harvest';
   if (!provider.has_courses) return 'no course page found on their site';
@@ -118,7 +115,7 @@ function unknownReason(provider, hasCoverageEntry, feed) {
 async function buildInventory() {
   const providers = await queryAll('SELECT id, slug, name, has_courses, site_reachable FROM providers ORDER BY id');
   const coverage = readCoverage();
-  const { verdicts: boardStates, generated: boardStatesAt } = readBoardStates();
+  const { verdicts: boardStates, bySource: boardStatesBySource, generated: boardStatesAt } = readBoardStates();
   const boardRows = await queryAll(
     `SELECT source, company, COUNT(*) AS postings FROM jobs
       WHERE source IN (${BOARD_SOURCES.map(() => '?').join(',')}) AND company IS NOT NULL AND company <> ''
@@ -168,6 +165,13 @@ async function buildInventory() {
   // whether the row names it rather than whether an id in a URL matches it
   const feedIdentityOf = (feed) => feed.source;
   const feedLabelOf = (source) => (ATS_SYSTEMS.find((system) => system.source === source) || {}).label || source;
+  // The ingest's verdict belongs to the source, not to the employer's name: the name is a label the
+  // feed supplies, and Amazon.jobs writes its one entry as company 'search', which no employer
+  // string would ever match. The company key still wins when it is there, because a source with
+  // many boards has one verdict per board.
+  const verdictOf = (source, company) => (source
+    ? boardStates.get(`${source}|${String(company || '').trim()}`) || boardStatesBySource.get(source) || null
+    : null);
 
   const boardByProvider = new Map();
   const employerBoards = [];
@@ -242,6 +246,9 @@ async function buildInventory() {
     // cannot describe different pictures.
     const coverageType = connectorTypeOf(entry);
     let type = board ? 'ats' : coverageType;
+    // a search feed is a jobs source we know about, so the row is not 'unknown': it is the same
+    // 'ats' bucket an employer board without a course source uses, and feed_kind says which kind
+    if (!type && feed) type = 'ats';
     // one vocabulary with the file the admin page ships: a provider read both through a platform
     // and from its own site is typed platform-partner, and the second route is the fact that says
     // so. The stored type never carries a value the file does not have.
@@ -258,7 +265,7 @@ async function buildInventory() {
       config.board = board.slug;
       config.board_label = board.company;
       config.postings = board.postings;
-      Object.assign(config, verdictFields(boardStates.get(`${board.source}|${String(board.company || '').trim()}`), boardStatesAt));
+      Object.assign(config, verdictFields(verdictOf(board.source, board.company), boardStatesAt));
     }
     if (feed) {
       // the feed's own settings, beside the coverage verdict: a provider can have both, and
@@ -266,6 +273,7 @@ async function buildInventory() {
       config.feed = feed.source;
       config.feed_label = feedLabelOf(feed.source);
       config.feed_postings = feed.postings;
+      Object.assign(config, verdictFields(verdictOf(feed.source, feed.company), boardStatesAt));
     }
     if (entry) {
       config.coverage = entry.source || null; // the coverage file's own word: provider-site
@@ -295,7 +303,7 @@ async function buildInventory() {
       feed_ref: board ? null : (feed ? feedIdentityOf(feed) : null),
       secret_ref: null,
       config: Object.keys(config).length ? config : null,
-      unknown_reason: type === 'unknown' ? unknownReason(provider, Boolean(entry), feed) : null,
+      unknown_reason: type === 'unknown' ? unknownReason(provider, Boolean(entry)) : null,
     });
 
     if (type === 'platform-partner') summary.platformPartner += 1;
