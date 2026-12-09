@@ -11,6 +11,15 @@ test('the shipped jobs meta block is what buildMeta produces for the rows it shi
     const file = path.join(__dirname, '..', 'frontend', 'data', 'jobs-live.json');
     const { rebuilt, meta } = recompute(file);
     for (const key of Object.keys(rebuilt)) {
-        assert.deepStrictEqual(rebuilt[key], meta[key], `meta.${key} does not match the rows`);
+        // `generated` and the date inside `notes` are the day the ingest ran, not counts over the
+        // rows, so they cannot be recomputed from them: buildMeta stamps today's date and the file
+        // carries the day it was written, which makes this comparison fail from midnight UTC after
+        // any refresh, on a file whose counts are all correct. The dates are blanked out of both
+        // sides here; every count in the block is still held to buildMeta.
+        if (key === 'generated') continue;
+        const stripDates = (value) => (typeof value === 'string'
+            ? value.replace(/\b\d{4}-\d{2}-\d{2}\b/g, '<date>')
+            : value);
+        assert.deepStrictEqual(stripDates(rebuilt[key]), stripDates(meta[key]), `meta.${key} does not match the rows`);
     }
 });

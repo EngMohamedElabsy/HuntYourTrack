@@ -122,6 +122,11 @@ jobs:
   browser-smoke-tests:
     name: 🧪 3. Playwright Browser Smoke Suite
     needs: [code-standards, security-audit]
+    # A red gate above must not hide whether the site works: without this, a failing job 1 or 2
+    # skips this one, the run shows it as skipped rather than failed, and everyone reads that as
+    # "the browser suite passed". It ran for the first time tonight only because jobs 1 and 2
+    # went green for the first time.
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -271,6 +276,11 @@ jobs:
       MYSQL_DB: huntyourtrack
       DATABASE_MODE: full
       MONGO_URI: mongodb://127.0.0.1:27017
+      # One name for every step in this job. config/env.js resolves the Mongo database as
+      # MONGO_DB || MONGO_DB_NAME || huntyourtrack_catalog, and only the suite step set
+      # MONGO_DB, so the seed wrote huntyourtrack_catalog and the suite read huntyourtrack:
+      # course_details and the Arabic mirror came back empty.
+      MONGO_DB: huntyourtrack
       NODE_ENV: test
     steps:
       - name: Checkout Repository
@@ -310,6 +320,4 @@ jobs:
       # that the API reads the Mongo database the seed writes, and the request-level flows (auth,
       # messages, follows, saves, reports, connectors, sources, verification) against real data.
       - name: The database suite runs where the databases are
-        env:
-          MONGO_DB: huntyourtrack
         run: node tests/run-api-if-databases.js
