@@ -1981,8 +1981,9 @@
   "eu-business-school": {
    "file": "eu-business-school.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 23
+   "width": 192,
+   "height": 46,
+   "attributionChanges": "; redrawn from the same source at 192x46 (was 96x23)"
   },
   "euclid": {
    "file": "euclid.png",
@@ -4343,8 +4344,9 @@
   "murdoch-university": {
    "file": "murdoch-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 19
+   "width": 192,
+   "height": 39,
+   "attributionChanges": "; redrawn from the same source at 192x39 (was 96x19)"
   },
   "museu-nacional": {
    "file": "museu-nacional.png",
@@ -4751,8 +4753,9 @@
   "neo4j": {
    "file": "neo4j.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 42
+   "width": 192,
+   "height": 85,
+   "attributionChanges": "; redrawn from the same source at 192x85 (was 96x42)"
   },
   "nestl": {
    "file": "nestl.png",
@@ -6296,8 +6299,9 @@
   "springer-nature": {
    "file": "springer-nature.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 9
+   "width": 192,
+   "height": 18,
+   "attributionChanges": "; redrawn from the same source at 192x18 (was 96x9)"
   },
   "sree-sankaracharya-sanskrit-university": {
    "file": "sree-sankaracharya-sanskrit-university.png",
@@ -6932,8 +6936,9 @@
   "towson-university": {
    "file": "towson-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 33
+   "width": 192,
+   "height": 66,
+   "attributionChanges": "; redrawn from the same source at 192x66 (was 96x33)"
   },
   "toyo-university": {
    "file": "toyo-university.png",
@@ -8192,8 +8197,9 @@
   "university-of-girona": {
    "file": "university-of-girona.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 65
+   "width": 192,
+   "height": 131,
+   "attributionChanges": "; redrawn from the same source at 192x131 (was 96x65)"
   },
   "university-of-gjakova": {
    "file": "university-of-gjakova.png",
@@ -8255,8 +8261,9 @@
   "university-of-hartford": {
    "file": "university-of-hartford.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 7
+   "width": 192,
+   "height": 14,
+   "attributionChanges": "; redrawn from the same source at 192x14 (was 96x7)"
   },
   "university-of-havana": {
    "file": "university-of-havana.jpg",
@@ -8748,8 +8755,9 @@
   "university-of-paderborn": {
    "file": "university-of-paderborn.jpg",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 25
+   "width": 192,
+   "height": 50,
+   "attributionChanges": "; redrawn from the same source at 192x50 (was 96x25)"
   },
   "university-of-pamplona": {
    "file": "university-of-pamplona.png",
