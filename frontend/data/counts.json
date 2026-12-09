@@ -11,9 +11,9 @@
  "logos": 2017,
  "countries": 200,
  "providersWithCountry": 5087,
- "jobs": 1460,
+ "jobs": 1463,
  "jobsPageChecked": 2,
- "jobsAtsFeed": 1458,
+ "jobsAtsFeed": 1460,
  "jobsByCountry": {
   "Egypt": 108,
   "United Arab Emirates": 197,
@@ -26,7 +26,7 @@
   "Morocco": 5,
   "Oman": 21,
   "Lebanon": 1,
-  "United States": 130,
+  "United States": 133,
   "Remote / global": 428,
   "Philippines": 12,
   "Mexico": 13,
@@ -76,5 +76,5 @@
   "Tunisia": 2,
   "Switzerland": 4
  },
- "dataGenerated": "2026-12-08"
+ "dataGenerated": "2026-12-09"
 }
