@@ -1937,6 +1937,69 @@
    "height": 156,
    "source": "https://commons.wikimedia.org/wiki/File:Pearson_Logo_2025.svg (public domain, Pearson plc)",
    "note": "30 courses drew initials. The publisher's own 2025 wordmark, vector, 777x156, from the Commons file page that names Pearson plc as the author and states public domain. The two candidates the earlier pass could not confirm, File:Logo Person.png and File:Pearson Longman logo.png, are Pearson Education and Pearson Longman, not the publisher's own mark, and are not used."
+  },
+  "mansoura-university": {
+   "file": "mansoura-university.png",
+   "verdict": "verified",
+   "source": "https://www.mans.edu.eg/images/mans_logo_.png (the university's own site header)",
+   "note": "no mark at all before this. The wordmark in Arabic with the Mansoura emblem, from the university's own site."
+  },
+  "assiut-university": {
+   "file": "assiut-university.png",
+   "verdict": "verified",
+   "source": "https://www.aun.edu.eg/main/themes/gavias_colin/aun-logo.png (the university's own site header)",
+   "note": "no mark at all before this. The gate emblem with the university's name in Arabic, from the university's own site."
+  },
+  "tanta-university": {
+   "file": "tanta-university.png",
+   "verdict": "verified",
+   "source": "https://tanta.edu.eg/tantaedu/img/unv-logo.png (the university's own site)",
+   "note": "no mark at all before this. The round Tanta University seal with the open book and the name in Arabic and English."
+  },
+  "kafr-el-sheikh-university": {
+   "file": "kafr-el-sheikh-university.webp",
+   "verdict": "verified",
+   "width": 69,
+   "height": 78,
+   "source": "http://www.kfs.edu.eg/images/logo.webp (the university's own site)",
+   "note": "no mark at all before this. The Kafr El-Sheikh emblem with the name in Arabic."
+  },
+  "beni-suef-university": {
+   "file": "beni-suef-university.png",
+   "verdict": "verified",
+   "source": "https://www.bsu.edu.eg/img_New/logo/logo.png (the university's own site)",
+   "note": "no mark at all before this. The name in Arabic beside the Beni-Suef seal."
+  },
+  "matrouh-university": {
+   "file": "matrouh-university.png",
+   "verdict": "verified",
+   "source": "https://mau.edu.eg/Images/logo.png (the university's own site)",
+   "note": "no mark at all before this. The palm-and-sea emblem with MATROUH UNIVERSITY."
+  },
+  "future-university-in-egypt": {
+   "file": "future-university-in-egypt.jpg",
+   "verdict": "verified",
+   "source": "https://www.fue.edu.eg/images/offical-logo.jpg (the university's own site, the image its own page names as the official logo)",
+   "note": "no mark at all before this. FUTURE UNIVERSITY IN EGYPT with the shield and the Arabic name."
+  },
+  "british-university-in-egypt": {
+   "file": "british-university-in-egypt.png",
+   "verdict": "verified",
+   "source": "https://www.bue.edu.eg/img/logo.png (the university's own site header)",
+   "note": "no mark at all before this. The union-jack flag device with The BRITISH UNIVERSITY IN EGYPT."
+  },
+  "cairo-university": {
+   "file": "cairo-university.jpg",
+   "verdict": "verified",
+   "source": "https://commons.wikimedia.org/wiki/File:Cairo_University_new_logo.jpg (CC BY 4.0, per the file page)",
+   "note": "no mark at all before this. The Cairo University emblem: the seated pharaonic figure over the name in Arabic and CAIRO UNIVERSITY. The university's own site renders its marks in script, so the Commons file with a stated licence is the source."
+  },
+  "zagazig-university": {
+   "file": "zagazig-university.png",
+   "verdict": "verified",
+   "source": "https://commons.wikimedia.org/wiki/File:Zagazig_univeristy_logo.png (CC BY 2.5, per the file page)",
+   "attributionChanges": "redrawn at 192 pixels on the long edge (was 2277x2481, 4.1 MB): the same file scaled down, because a 4 MB PNG has no place in the logo folder and the card draws it at 192 at most",
+   "note": "no mark at all before this. The Zagazig University emblem with the portrait and ZAGAZIG UNIVERSITY. The row carries no website, so Commons with a stated licence is the source."
   }
  }
 }
