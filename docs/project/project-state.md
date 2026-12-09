@@ -7,7 +7,7 @@ reorganised 2026-12-08)
 
 ## Current state (2026-12-08)
 
-- 8,789 courses, 5,304 providers, 309 internships, 512 live job postings, 21 tracks, 2,017 logos.
+- 10,241 courses, 5,297 providers, 309 internships, 2,500 live job postings, 21 tracks, 1,924 logos.
   These are the numbers in `frontend/data/counts.json`, and `scripts/ci/verify-data-counts.js` fails a
   deploy that disagrees with them.
 - 31 MySQL tables (8 first-generation, 22 current, plus `schema_migrations`), 10 MongoDB collections.
@@ -34,6 +34,7 @@ reorganised 2026-12-08)
 2. **Zero Mock Data / Zero Fake Media:** All courses & internships use verified `HTTP 200` URLs & authentic thumbnails.
 3. **Strict Logo Policy:** All curated partner logos preserved (`frontend/assets/logos/`).
 4. **Mandatory Pre-Push Security Gate:** `.env`, `.env.*`, `local-credentials.csv`, and `backend/node_modules/` remain gitignored; `git status` and `git diff --cached` audited before every push.
+5. **A grid of labels is an instrument that lies:** reading marks off a crowded contact sheet made the logo lane name the French government marque on Clayton Christensen Institute when it was on Clermont Auvergne University. The mistake was caught by the per-file sheet, where the provider name is printed under each file, and it is recorded rather than quietly fixed: marks are judged one file at a time, every verdict carries a date and who checked it (`scripts/logos/mark-verdicts.json`), and a mark is drawn only when its source is named or its content was checked against the institution.
 
 - [x] **Sprint 5 (Merged PR #164, Closed Issue #163):**
   - Fixed static/online login persistence in `frontend/js/api.js`, fixed `frontend/pages/details.html` async hydration, created dedicated `pages/courses.html` & `pages/internships.html` with Discipline/Region/Language filters, unified card layout (`window.HYT_CARDS`) with live `1s` countdowns & banned `cc-logo.webp` fallback, and added Soft-404 + missing logo fetcher (`1,978` courses, `9` internships, `12` new logos).
