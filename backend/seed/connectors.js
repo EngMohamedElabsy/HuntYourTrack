@@ -46,7 +46,6 @@
  */
 const path = require('path');
 const { buildBoardIndex, slugForBoard, uniqueBoardRows, reconcileBoards, verdictFields, readBoardVerdicts } = require('./board-ref');
-const env = require('../config/env');
 const { queryAll } = require('../db/mysql');
 
 /**
@@ -88,7 +87,9 @@ function readCoverage() {
  * so a board that reads nothing and a ref that is wrong stay different facts in the table.
  */
 function readBoardStates() {
-  return readBoardVerdicts(path.join(env.dataDir, 'jobs-live.json'));
+  // the same document the postings come from, so a verdict can never describe a file the rows
+  // were not read out of
+  return readBoardVerdicts(inputs.registryPath('jobs-live.json'));
 }
 
 /** the coverage verdict, mapped onto the table's vocabulary; null when there is no entry */
