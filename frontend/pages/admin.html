@@ -1118,7 +1118,7 @@
                         <td class="hyt-actions-cell">
                             <div class="hyt-row-actions">
                                 <a class="btn btn-secondary btn-sm hyt-tip" data-tip="Opens the public ${item.kind} page in a new tab" title="Opens the public ${item.kind} page in a new tab" href="${detailsHref}" target="_blank" rel="noopener">Open</a>
-                                <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Sends this ${item.kind} to the reports queue for review" title="Sends this ${item.kind} to the reports queue for review" onclick="toggleCatalogModeration('${item.id}')">${status === 'flagged' ? 'Unflag' : 'Flag'}</button>
+                                <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Sends this ${item.kind} to the reports queue for review" title="Sends this ${item.kind} to the reports queue for review" onclick="toggleCatalogModeration('${item.id}', '${item.kind}')">${status === 'flagged' ? 'Unflag' : 'Flag'}</button>
                                 ${removed
                                     ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts it back in the catalogue" title="Puts it back in the catalogue" onclick="restoreCatalogItem('${item.id}')">Restore</button>`
                                     : `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Hides it from the catalogue; Restore brings it back" title="Hides it from the catalogue; Restore brings it back" onclick="removeCatalogItem('${item.id}')">Remove</button>`}
@@ -1163,7 +1163,10 @@
             renderPaginationBar('admin-catalog-pagination', items.length, _catalogPage, pageSize, 'setCatalogPage');
         }
 
-        function toggleCatalogModeration(id) {
+        /* The row's own kind travels with the id: a report is filed against a record, and filing
+           every catalogue row as a 'course' put internship and job flags in the wrong bucket of
+           reports.entity_type, which is an ENUM that names all three. */
+        function toggleCatalogModeration(id, kind) {
             const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
             const wasFlagged = modMap[id] === 'flagged';
             modMap[id] = wasFlagged ? 'approved' : 'flagged';
@@ -1172,7 +1175,7 @@
                 const c = window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses().find((x) => x.id === id) : null;
                 const o = window.HYT_CATALOG ? window.HYT_CATALOG.getAllOpportunities().find((x) => x.id === id) : null;
                 const rec = c || o;
-                pushAdminFlagReport(rec ? (rec.title || rec.titleEn) : id, rec ? (rec.provider || rec.orgName) : '', null, { type: 'course', id: id });
+                pushAdminFlagReport(rec ? (rec.title || rec.titleEn) : id, rec ? (rec.provider || rec.orgName) : '', null, { type: kind || 'course', id: id });
             }
             renderAdminCatalogTable();
             refreshAdminKpis();
