@@ -149,7 +149,7 @@
         input.addEventListener('keydown', function (e) {
           if (e.key !== 'Enter') return;
           var q = String(input.value || '').trim();
-          if (q) window.location.href = 'search.html?q=' + encodeURIComponent(q);
+          if (q) window.HYT_NAV.go('search.html?q=' + encodeURIComponent(q));
         });
       });
     </script>

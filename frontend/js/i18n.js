@@ -600,7 +600,7 @@ window.hytSignOut = function(e) {
   localStorage.setItem("hyt_theme", savedTheme);
 
   const isInPages = window.location.pathname.includes("/pages/");
-  window.location.href = isInPages ? "auth.html" : "pages/auth.html";
+  window.HYT_NAV.go(isInPages ? "auth.html" : "pages/auth.html");
 };
 document.addEventListener("click", (e) => {
   const themeMenu = document.getElementById("theme-dropdown-menu");
