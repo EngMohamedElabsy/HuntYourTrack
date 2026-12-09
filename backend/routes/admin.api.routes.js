@@ -119,6 +119,81 @@ router.get('/admin/users', ...adminOnly, asyncHandler(async (req, res) => {
   res.json(paged(rows.map((r) => userOut(r, scopesByUser.get(r.id) || [])), countRow.total, page, limit, 'users'));
 }));
 
+/* The reported-courses panel reads GET /admin/reports, and this build had no such route: the
+   page asked, the API answered 404, and the section showed "The report queue could not be read"
+   while the lite build listed rows. This is the same answer the lite route gives, resolved
+   against this database - a report names its target by id, and a row an admin can act on needs
+   the record's name and a link to it, not two opaque ids. */
+const REPORT_TARGETS = {
+  course:     { table: 'courses',     keyColumn: 'external_id', label: 'title', href: (row) => `details.html?type=course&id=${encodeURIComponent(row.external_id || row.id)}` },
+  internship: { table: 'internships', keyColumn: 'external_id', label: 'title', href: (row) => `details.html?type=internship&id=${encodeURIComponent(row.external_id || row.id)}` },
+  job:        { table: 'jobs',        keyColumn: 'external_id', label: 'title', href: (row) => `details.html?type=job&id=${encodeURIComponent(row.external_id || row.id)}` },
+  provider:   { table: 'providers',   keyColumn: 'slug',        label: 'name',  href: (row) => `provider.html?id=${encodeURIComponent(row.slug)}` },
+};
+
+/* One query per record type, never one per report: a queue of forty reports must not be forty
+   round trips. A report's entity_id may hold either the record's public id or its row id - both
+   are tried, because both are what callers have written over time. */
+async function describeReportTargets(reports) {
+  const wanted = new Map();
+  for (const r of reports) {
+    const type = String(r.entity_type || '');
+    if (!REPORT_TARGETS[type]) continue;
+    if (!wanted.has(type)) wanted.set(type, new Set());
+    wanted.get(type).add(String(r.entity_id || ''));
+  }
+  const found = new Map();
+  for (const [type, ids] of wanted) {
+    const spec = REPORT_TARGETS[type];
+    const list = [...ids];
+    if (!list.length) continue;
+    const marks = list.map(() => '?').join(',');
+    const rows = await queryAll(
+      `SELECT * FROM ${spec.table} WHERE ${spec.keyColumn} IN (${marks}) OR id IN (${marks})`,
+      [...list, ...list.map((v) => Number(v) || 0)]
+    );
+    for (const row of rows) {
+      const described = { label: row[spec.label] || String(row[spec.keyColumn] || row.id), href: spec.href(row) };
+      found.set(`${type}:${String(row[spec.keyColumn])}`, described);
+      found.set(`${type}:${String(row.id)}`, described);
+    }
+  }
+  return found;
+}
+
+router.get('/admin/reports', ...adminOnly, asyncHandler(async (req, res) => {
+  const asked = String(req.query.status || 'all');
+  const params = [];
+  let whereSql = '';
+  if (asked !== 'all') { whereSql = 'WHERE r.status = ?'; params.push(asked); }
+  const rows = await queryAll(
+    `SELECT r.*, u.full_name AS reporter_name, u.email AS reporter_email
+       FROM reports r LEFT JOIN app_users u ON u.id = r.reporter_id
+       ${whereSql} ORDER BY r.created_at DESC`,
+    params
+  );
+  const targets = await describeReportTargets(rows);
+  const openRow = await one("SELECT COUNT(*) AS c FROM reports WHERE status = 'open'");
+  const out = rows.map((r) => {
+    const target = targets.get(`${r.entity_type}:${String(r.entity_id)}`) || null;
+    return {
+      id: r.id,
+      targetType: r.entity_type,
+      targetId: r.entity_id,
+      targetLabel: target ? target.label : r.entity_id,
+      targetHref: target ? target.href : null,
+      reason: r.reason,
+      details: r.details,
+      status: r.status,
+      reporter: r.reporter_name || null,
+      reporterEmail: r.reporter_email || null,
+      createdAt: r.created_at,
+      decidedAt: r.resolved_at,
+    };
+  });
+  res.json({ success: true, count: out.length, openCount: Number(openRow.c || 0), reports: out });
+}));
+
 router.patch('/admin/users/:id/role', ...adminOnly, asyncHandler(async (req, res) => {
   const role = String((req.body || {}).role || '');
   if (!['student', 'employer', 'admin'].includes(role)) throw new ApiError(400, 'role must be student, employer or admin.');
