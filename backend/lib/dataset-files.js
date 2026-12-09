@@ -230,59 +230,68 @@ async function buildProviderLogos() {
 
 /* ------------------------------------------------------------------ derived files */
 
-async function buildCounts() {
-  // The provider figure is the length of the list buildProviders writes, not a second count of
-  // the same table. Two queries over one table are two authors: an alias merge, a filter or an
-  // order added to the file builder and not to the counter ships a page whose count line and
-  // whose lead describe different registries. This reads the list, so the number follows it.
-  const providerRows = await buildProviders();
-  const totals = await one(`SELECT
-      (SELECT COUNT(*) FROM courses)     AS courses,
-      (SELECT COUNT(*) FROM internships) AS internships,
-      (SELECT COUNT(DISTINCT listing_slug) FROM courses WHERE listing_slug IS NOT NULL AND listing_slug <> '') AS providersWithCourses,
-      (SELECT COUNT(DISTINCT track) FROM courses WHERE track IS NOT NULL AND track <> '')                        AS trackFamilies,
-      (SELECT COUNT(*) FROM providers WHERE country IS NOT NULL AND country <> '')                              AS providersWithCountry,
-      (SELECT COUNT(DISTINCT LOWER(country)) FROM providers
-        WHERE country IS NOT NULL AND country <> '' AND LOWER(country) NOT IN ('other', 'not recorded'))         AS countries`);
-  const localisations = Number(await one('SELECT COUNT(*) AS c FROM arabic_courses').then((r) => r.c));
-  const logos = await mongo.collections().taxonomies.findOne({ _id: 'provider-logos' });
+/**
+ * counts.json, from the files it describes.
+ *
+ * Every figure below is a length or a distinct count of a payload the same run writes to disk:
+ * courses-catalog, providers, provider-courses, opportunities, courses-arabic, provider-logos and
+ * jobs-live. Asking the database for the same number a second time gives one figure two authors:
+ * an alias merge, a filter or an order added to a file builder and not to its counter ships a page
+ * whose count line and whose lead describe different registries, which is how 5,304 and 5,277 were
+ * both true at once.
+ *
+ * The export passes the payloads it has already built, so nothing is queried twice. The API route
+ * calls it with none and this builds them, so both callers quote the same author.
+ */
+async function buildCounts(built) {
+  const payload = (name, build) => (built && built.has(name) ? Promise.resolve(built.get(name)) : build());
+  const courses = (await payload('courses-catalog.json', buildCourses)) || [];
+  const providers = (await payload('providers.json', buildProviders)) || [];
+  const listings = (await payload('provider-courses.json', buildProviderCourses)) || {};
+  const opportunities = (await payload('opportunities.json', buildOpportunities)) || [];
+  const arabic = (await payload('courses-arabic.json', buildArabicCourses)) || [];
+  const logos = (await payload('provider-logos.json', buildProviderLogos)) || {};
+  const jobsFile = (await payload('jobs-live.json', buildJobs)) || { meta: {}, jobs: [] };
   const meta = await datasetMeta();
 
-  // jobs are counted on distinct postings (the dataset holds 516 harvest rows and
-  // 4 of them repeat a posting URL), exactly as tools/build-counts.js does
-  const jobRows = await queryAll('SELECT title, apply_url, verification, country FROM jobs ORDER BY dataset_position, id');
+  const text = (value) => (value === null || value === undefined ? '' : String(value).trim());
+  // a guided project is labelled by the source's own `type` key, which the course record carries
+  const guided = courses.filter((course) => text(course && course.type).toLowerCase() === 'guided project').length;
+  const tracks = new Set(courses.map((course) => text(course && course.track)).filter(Boolean));
+  const providerCountries = providers.map((provider) => text(provider && provider.country));
+  const countries = new Set(providerCountries
+    .filter((country) => country && !['other', 'not recorded'].includes(country.toLowerCase()))
+    .map((country) => country.toLowerCase()));
+
+  // jobs are counted on distinct postings: the harvest file repeats a posting URL four times
   const distinct = new Map();
-  for (const job of jobRows) {
-    const key = String(job.apply_url || job.title || '').trim();
+  for (const job of jobsFile.jobs || []) {
+    const key = text(job && job.apply_url) || text(job && job.title);
     if (key && !distinct.has(key)) distinct.set(key, job);
   }
   const postings = [...distinct.values()];
-  const pageLoaded = (job) => String(job.verification || '').includes('page loaded');
-  const feedOnly = (job) => !pageLoaded(job) && String(job.verification || '').toLowerCase().includes('feed');
-  // postings per country over the same deduplicated set, in the order each country
-  // first appears; a posting with no country is the "Remote / global" bucket
+  const pageLoaded = (job) => text(job && job.verification).includes('page loaded');
+  const feedOnly = (job) => !pageLoaded(job) && text(job && job.verification).toLowerCase().includes('feed');
+  // postings per country over the same deduplicated set, in the order each country first appears;
+  // a posting with no country is the "Remote / global" bucket
   const byCountry = new Map();
   for (const job of postings) {
-    const raw = job.country === null || job.country === undefined ? '' : String(job.country).trim();
-    const key = raw || 'Remote / global';
-    byCountry.set(key, (byCountry.get(key) || 0) + 1);
+    byCountry.set(text(job && job.country) || 'Remote / global', (byCountry.get(text(job && job.country) || 'Remote / global') || 0) + 1);
   }
 
-  // guided projects: the source labels them with their own `type` key
-  const guided = await one("SELECT COUNT(*) AS c FROM course_attributes WHERE name = 'type' AND JSON_UNQUOTE(value_json) = 'Guided Project'");
   return {
     generated: meta.generated || '',
-    courses: Number(totals.courses),
-    guidedProjects: Number(guided.c),
-    localisations,
-    coursesWithLocalisations: Number(totals.courses) + localisations,
-    providers: providerRows.length,
-    providersWithCourses: Number(totals.providersWithCourses),
-    trackFamilies: Number(totals.trackFamilies),
-    internships: Number(totals.internships),
-    logos: logos && logos.data && logos.data.byName ? Object.keys(logos.data.byName).length : 0,
-    countries: Number(totals.countries),
-    providersWithCountry: Number(totals.providersWithCountry),
+    courses: courses.length,
+    guidedProjects: guided,
+    localisations: arabic.length,
+    coursesWithLocalisations: courses.length + arabic.length,
+    providers: providers.length,
+    providersWithCourses: Object.keys(listings).length,
+    trackFamilies: tracks.size,
+    internships: opportunities.length,
+    logos: logos && logos.byName ? Object.keys(logos.byName).length : 0,
+    countries: countries.size,
+    providersWithCountry: providerCountries.filter(Boolean).length,
     jobs: postings.length,
     jobsPageChecked: postings.filter(pageLoaded).length,
     jobsAtsFeed: postings.filter(feedOnly).length,
