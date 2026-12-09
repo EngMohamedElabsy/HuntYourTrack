@@ -300,8 +300,12 @@ function openOpportunityApply(oppId) {
     const title = opp.titleEn || opp.title || '';
     const orgName = opp.orgNameEn || opp.orgName || '';
 
-    // Identity comes exclusively from the server-verified session
-    const session = window.HYT_SESSION || null;
+    // Identity comes exclusively from the session the server accepted. The guard's copy is the
+    // first source; the public catalogues are not behind guard.js, so there it is the session
+    // api.js stored from /auth/me at login. Without the second source this dialog told a
+    // signed-in visitor "Not signed in" and then filed the application under their account.
+    const session = window.HYT_SESSION
+        || (window.HYT_API && typeof window.HYT_API.getSession === 'function' ? window.HYT_API.getSession() : null);
     const studentName = session ? (session.name || session.email || 'Student') : 'Not signed in';
     const studentEmail = session ? (session.email || '') : '';
 
@@ -403,6 +407,16 @@ function openOpportunityApply(oppId) {
     }
 }
 window.openOpportunityApply = openOpportunityApply;
+
+// The card's apply control. The in-app flow needs the opportunity store; when the row is not in
+// it the control goes to the details page instead of doing nothing, so it is never a dead click.
+window.hytApplyInApp = function (id, detailsUrl) {
+    if (window.openOpportunityApply && window.hytOpportunities && typeof window.hytOpportunities.getById === 'function' && window.hytOpportunities.getById(id)) {
+        window.openOpportunityApply(id);
+        return;
+    }
+    if (detailsUrl) window.location.href = detailsUrl;
+};
 
 function closeOpportunityApply() {
     const overlay = document.getElementById('hyt-opp-apply-modal');
