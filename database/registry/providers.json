@@ -12595,7 +12595,8 @@
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Valeo_Logo.svg/500px-Valeo_Logo.svg.png",
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "valeo.png"
   },
   {
     "name": "Vienna University of Economics and Business",
@@ -62674,7 +62675,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "fawry.webp"
   },
   {
     "name": "Figure Eight",
@@ -63338,7 +63340,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "digital-egypt-pioneers-initiative-depi.png"
   },
   {
     "name": "EIT Digital",
@@ -66600,6 +66603,7 @@
     "has_courses": true,
     "course_count": 1,
     "site_reachable": null,
+    "logo_file": "pwc.svg",
     "coverage_source": "platform-partner"
   },
   {
@@ -66964,7 +66968,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "vodafone-egypt.svg"
   },
   {
     "name": "Orange Egypt",
@@ -66976,7 +66981,8 @@
     "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "orange-egypt.png"
   },
   {
     "name": "Etisalat Misr",

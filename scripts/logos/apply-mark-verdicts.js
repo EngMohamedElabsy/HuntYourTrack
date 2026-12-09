@@ -66,6 +66,26 @@ function dims(file) {
   return [null, null];
 }
 
+/**
+ * A row's keys are in the order the export writes them, and data:check compares the file to what
+ * the database would produce. Appending logo_file at the end of the object would make every row
+ * this script touches a formatting difference the export cannot explain, so the key goes where the
+ * export puts it: after site_reachable and before coverage_source, or last when the row carries no
+ * coverage_source.
+ */
+function setLogoFile(row, file) {
+  if (Object.prototype.hasOwnProperty.call(row, 'logo_file')) { row.logo_file = file; return; }
+  const ordered = {};
+  let placed = false;
+  for (const key of Object.keys(row)) {
+    if (!placed && key === 'coverage_source') { ordered.logo_file = file; placed = true; }
+    ordered[key] = row[key];
+  }
+  if (!placed) ordered.logo_file = file;
+  for (const key of Object.keys(row)) delete row[key];
+  Object.assign(row, ordered);
+}
+
 const verdicts = readJson(VERDICTS);
 const manifest = readJson(MANIFEST);
 const logos = readJson(PROVIDER_LOGOS);
@@ -133,7 +153,7 @@ for (const [slug, decision] of Object.entries(verdicts.marks)) {
   providers.forEach((rows) => {
     const r = rows.find((x) => x.slug === slug);
     if (!r) return;
-    r.logo_file = target;
+    setLogoFile(r, target);
     if (decision.logoUrl === 'local') r.logo_url = '../assets/logos/' + target;
   });
   applied[decision.verdict === 'verified' ? 'verified' : 'unclear'] += 1;

@@ -1846,6 +1846,42 @@
    "draw": "tunis-university.jpg",
    "source": "https://utunis.rnu.tn/images/social-networks-integrations/og_image_default.jpg (the site s own default share image, the same graphic as its 48x48 icon)",
    "note": "the two files are the same graphic at 48x48 and 300x300. Kept the larger. Unclear, not verified: the graphic is abstract and could not be read by eye as the University of Tunis s mark, so it is drawn because the site itself serves it, not because anyone certified it."
+  },
+  "digital-egypt-pioneers-initiative-depi": {
+   "file": "digital-egypt-pioneers-initiative-depi.png",
+   "verdict": "verified",
+   "source": "content verified: the DEPI emblem (graduation cap, globe and the Arabic \"رواد مصر الرقمية\"), checked against the Digital Egypt Pioneers Initiative; the folder held this file with no source recorded",
+   "note": "the card drew this mark and the row named no file, so the provider page had no local mark. The row now names it. Ink fills the frame 1.00 x 1.00."
+  },
+  "fawry": {
+   "file": "fawry.webp",
+   "verdict": "verified",
+   "source": "content verified: the Fawry wordmark on its yellow field, checked against Fawry; the folder held this file with no source recorded",
+   "note": "card-drawn, row named no file. Ink fills the frame 1.00 x 1.00."
+  },
+  "orange-egypt": {
+   "file": "orange-egypt.png",
+   "verdict": "verified",
+   "source": "content verified: the Orange brand mark, checked against Orange; the folder held this file with no source recorded",
+   "note": "card-drawn, row named no file. The ink is the orange square and the wordmark, 0.44 of the frame width, above the 0.40 floor this pass uses for a file whose mark sits inside a wide field."
+  },
+  "pwc": {
+   "file": "pwc.svg",
+   "verdict": "verified",
+   "source": "content verified: the pwc wordmark with its orange arrows, checked against PwC; the folder held this file with no source recorded",
+   "note": "card-drawn, row named no file. Vector, so it scales into the slot at DPR 2."
+  },
+  "valeo": {
+   "file": "valeo.png",
+   "verdict": "verified",
+   "source": "content verified: the Valeo wordmark, checked against Valeo; the row s address names the Wikimedia Commons Valeo logo, the same mark",
+   "note": "card-drawn, row named no file. Ink fills the frame 1.00 x 1.00."
+  },
+  "vodafone-egypt": {
+   "file": "vodafone-egypt.svg",
+   "verdict": "verified",
+   "source": "content verified: the Vodafone speechmark, checked against Vodafone; the folder held this file with no source recorded",
+   "note": "card-drawn, row named no file. The speechmark without the wordmark: it is the symbol Vodafone Egypt uses, and the alt names the operator."
   }
  }
 }
