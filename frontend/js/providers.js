@@ -98,7 +98,6 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       '</div>' +
       '<div class="hyt-prov-side">' +
         (n ? '<span class="hyt-prov-badge">' + n.toLocaleString() + (n === 1 ? ' course' : ' courses') + '</span>' : '<span class="hyt-prov-badge muted">Directory only</span>') +
-        '<a class="hyt-prov-view" href="provider.html?id=' + encodeURIComponent(p.slug) + '" aria-label="Open the page for ' + esc(p.name) + '">View →</a>' +
       '</div></article>';
   }
 
