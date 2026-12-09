@@ -151,20 +151,33 @@ function verdictFields(verdict, generated) {
  */
 function readBoardVerdicts(file) {
   const verdicts = new Map();
+  const bySource = new Map();
+  const sourceCounts = new Map();
   let generated = '';
   let doc = null;
   try {
     doc = JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch (err) {
-    return { verdicts, generated };
+    return { verdicts, bySource, generated };
   }
   const meta = (doc && doc.meta) || {};
   generated = String(meta.generated || '');
   for (const board of Array.isArray(meta.boards) ? meta.boards : []) {
     if (!board || !board.source || !board.state) continue;
-    verdicts.set(`${board.source}|${String(board.company || '').trim()}`, { state: board.state, reason: board.state_reason || '' });
+    const verdict = { state: board.state, reason: board.state_reason || '' };
+    verdicts.set(`${board.source}|${String(board.company || '').trim()}`, verdict);
+    bySource.set(board.source, verdict);
+    sourceCounts.set(board.source, (sourceCounts.get(board.source) || 0) + 1);
   }
-  return { verdicts, generated };
+  // A source with exactly one entry in the file is that source's verdict, whatever it calls the
+  // employer. Amazon.jobs writes one entry whose company is 'search', not the employer's name, so a
+  // lookup keyed on the company string misses a source we know everything about. A source with
+  // several entries is a family of employer boards and has no single verdict, so it is dropped here
+  // rather than letting the last one win.
+  for (const [source, count] of sourceCounts) {
+    if (count !== 1) bySource.delete(source);
+  }
+  return { verdicts, bySource, generated };
 }
 
 module.exports = { buildBoardIndex, slugForBoard, isSlugShaped, normalise, uniqueBoardRows, reconcileBoards, verdictFields, readBoardVerdicts };

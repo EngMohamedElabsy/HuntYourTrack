@@ -72,7 +72,24 @@ function build() {
     const boardByName = new Map();
     for (const board of BOARDS) {
         const k = key(board.company);
+        // the ingest's search-feed entry carries no company, so it has no name to match on; it is
+        // matched through the postings below instead
+        if (!k) continue;
         if (!boardByName.has(k)) boardByName.set(k, board);
+    }
+    // A source whose entries all carry a company is a family of employer boards; amazon.jobs is the
+    // one source whose entry carries no company, because it publishes a search feed and no board.
+    const boardSources = new Set(BOARDS.filter((board) => String(board.company || '').trim()).map((board) => board.source));
+
+    // The postings are the evidence that a provider has a jobs source at all. A board is matched by
+    // the employer's name above; a search feed has no board and its employer label is all there is,
+    // so a provider whose postings come from a source that publishes no boards is a search feed.
+    const postingsByEmployer = new Map();
+    for (const job of Array.isArray(jobs.jobs) ? jobs.jobs : []) {
+        if (!job || !job.source || !job.company) continue;
+        const k = key(job.company);
+        if (!postingsByEmployer.has(k)) postingsByEmployer.set(k, { source: job.source, postings: 0 });
+        postingsByEmployer.get(k).postings += 1;
     }
 
     const rows = [];
@@ -86,6 +103,10 @@ function build() {
     for (const provider of Array.isArray(providers) ? providers : []) {
         const name = String(provider.name || '').trim();
         if (!name) continue;
+        const connector = connectorByName.get(key(name));
+        const board = boardByName.get(key(name));
+        const postings = postingsByEmployer.get(key(name)) || null;
+        const feed = !board && postings && !boardSources.has(postings.source) ? postings : null;
         const base = {
             provider: name,
             provider_slug: provider.slug || '',
@@ -97,6 +118,10 @@ function build() {
             connector_name: '',
             source_ref: '',
             board_ref: '',
+            // which kind of jobs source this row records, in the connector table's own vocabulary:
+            // a board carries the slug, a search feed carries its own identity
+            feed_kind: board ? 'board' : (feed ? 'search_feed' : ''),
+            feed_ref: feed ? feed.source : '',
             secret_registered: 'no',
             secret_name: '',
             enabled: UNKNOWN,
@@ -107,9 +132,6 @@ function build() {
             next_check_at: UNKNOWN,
             unknown_reason: '',
         };
-
-        const connector = connectorByName.get(key(name));
-        const board = boardByName.get(key(name));
 
         if (connector) {
             base.connector_type = 'platform-partner';
@@ -124,6 +146,14 @@ function build() {
             base.connector_name = board.source || '';
             base.source_ref = `${board.source}:${board.slug}`;
             base.board_ref = board.slug || '';
+            base.enabled = true;
+            base.unknown_reason = '';
+        } else if (feed) {
+            // a search feed ships postings with no board behind them, so the row says which feed
+            // they come from instead of pointing at a board that does not exist
+            base.connector_type = 'ats';
+            base.connector_name = feed.source;
+            base.source_ref = `${feed.source}:${feed.postings} postings`;
             base.enabled = true;
             base.unknown_reason = '';
         } else if (provider.coverage_source === 'platform-partner') {
@@ -151,7 +181,7 @@ function build() {
         else if (covSource === 'platform-partner') also.push('platform-partner');
         else if (covSource === 'provider-site') also.push('site-crawl');
 
-        if (board) {
+        if (board || feed) {
             base.connector_type = 'ats';
         } else if (also.includes('platform-partner')) {
             base.connector_type = 'platform-partner';
@@ -217,6 +247,7 @@ function build() {
             connector_name: board.source || '',
             source_ref: `${board.source}:${board.slug}`,
             board_ref: board.slug || '',
+            feed_kind: 'board',
             secret_registered: 'no',
             secret_name: '',
             enabled: true,
