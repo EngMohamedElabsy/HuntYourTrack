@@ -1,0 +1,318 @@
+/*
+ * HuntYourTrack - boot loader.
+ *
+ * Loaded from <head> of every page, before the stylesheets, so two things happen before
+ * the first paint: the saved theme is put on <html> (the same one key and the same
+ * attribute the rest of the app uses, see 404.html), and the overlay is in the document
+ * with the right surface colour already resolved. No flash of the wrong theme, and no
+ * second frame where the page is briefly naked.
+ *
+ * It never blocks anything and it never stays: the overlay goes when the document has
+ * finished loading, and a hard cap takes it away even if the load event never arrives.
+ * Everything is wrapped so a failure here leaves the page exactly as it was.
+ */
+(function (window, document) {
+    'use strict';
+
+    /* Short enough not to feel like waiting, long enough that a local load does not flash
+       the overlay on and off. The lap is what decides when the arrow may go home: see
+       whenLapDone(). Then a 240ms fade. */
+    var MIN_VISIBLE_MS = 500;
+    /* The entry. It is the last quarter of the same revolution, at the speed the lap was
+       already travelling: the last 90deg of the same spiral, 200ms against the orbit's
+       0.45deg/ms, radius closing to zero. No beat and no change of speed at the handover. */
+    var SNAP_MS = 260;
+    /* One revolution of the loop the arrow flies if the page outlasts the lap, so it keeps
+       moving instead of standing still at the far side waiting for us. */
+    var WAIT_TURN_MS = 800;
+    var MAX_VISIBLE_MS = 8000;
+    var FADE_MS = 240;
+
+    /* Deterministic hold for recording, documented in the loader's report:
+       ?bootloader=1 keeps the overlay up for 4s, ?bootloader=2500 for that many ms
+       (clamped to 8000). It only lengthens the minimum visible time; the overlay still
+       hands itself off, and the hard cap moves with it, so no value can strand it. */
+    var HOLD_DEFAULT_MS = 4000;
+    var HOLD_MAX_MS = 8000;
+
+    function holdFromQuery() {
+        var match = /[?&]bootloader=([^&#]*)/.exec(window.location.search || '');
+        if (!match) return 0;
+        var raw = match[1] || '';
+        if (raw === '' || raw === '1' || raw === 'true') return HOLD_DEFAULT_MS;
+        var ms = parseInt(raw, 10);
+        if (!isFinite(ms) || ms <= 0) return 0;
+        return Math.min(ms, HOLD_MAX_MS);
+    }
+
+    MIN_VISIBLE_MS = Math.max(MIN_VISIBLE_MS, holdFromQuery());
+
+    var state = 'idle'; /* idle -> shown -> leaving -> gone */
+    var overlay = null;
+    var startedAt = 0;
+
+    function now() {
+        return window.performance && typeof window.performance.now === 'function'
+            ? window.performance.now()
+            : Date.now();
+    }
+
+    /* ---- theme before first paint ------------------------------------------------ */
+    try {
+        var saved = window.localStorage.getItem('hyt_theme');
+        if (saved) document.documentElement.setAttribute('data-theme', saved);
+    } catch (e) {
+        /* storage blocked: the page keeps the theme the markup already carries */
+    }
+
+    /* ---- the overlay ------------------------------------------------------------- */
+    function markup() {
+        return (
+            '<div class="hyt-boot-stage">' +
+            '<svg class="hyt-boot-mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
+            '<defs>' +
+            '<linearGradient id="hytBootL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse">' +
+            '<stop offset="0%" stop-color="#22F5EA"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0284C7"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="hytBootR" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse">' +
+            '<stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/>' +
+            '</linearGradient>' +
+            '</defs>' +
+            /* the letter on its own: the two bars and the crossbar, nothing around it */
+            '<g transform="translate(60 60) scale(0.86) translate(-32 -32)">' +
+            '<g transform="skewX(-9) translate(8, 0)">' +
+            '<path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#hytBootL)"/>' +
+            '<path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#hytBootR)"/>' +
+            '<path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#hytBootR)"/>' +
+            '</g>' +
+            '</g>' +
+            '</svg>' +
+            /* where the arrow belongs while it is away, so the H still reads as the mark: the
+               same path in the same box as the flying arrow, so the two coincide exactly */
+            '<span class="hyt-boot-trace" aria-hidden="true">' +
+            '<svg viewBox="5.5 20.6 53.7 23.5" aria-hidden="true" focusable="false">' +
+            '<path d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z"/>' +
+            '</svg>' +
+            '</span>' +
+            /* the H's own arrow, in its own box at its resting place in the glyph */
+            '<span class="hyt-boot-arrow" aria-hidden="true">' +
+            '<svg viewBox="5.5 20.6 53.7 23.5" aria-hidden="true" focusable="false">' +
+            '<defs>' +
+            '<linearGradient id="hytBootA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse">' +
+            '<stop offset="0%" stop-color="#0EA5E9"/><stop offset="35%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#FFFFFF"/>' +
+            '</linearGradient>' +
+            '</defs>' +
+            '<path d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#hytBootA)"/>' +
+            '</svg>' +
+            '</span>' +
+            '</div>'
+        );
+    }
+
+    function remove() {
+        if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+        overlay = null;
+        state = 'gone';
+        try {
+            document.documentElement.removeAttribute('data-boot-loading');
+        } catch (e) {}
+    }
+
+    function fade() {
+        if (!overlay) {
+            state = 'gone';
+            return;
+        }
+        overlay.setAttribute('data-state', 'leaving');
+        overlay.setAttribute('aria-hidden', 'true');
+        window.setTimeout(remove, FADE_MS + 80);
+    }
+
+    /* The arrow is resting at the end of its lap. Send it home, then fade. */
+    function snapHome() {
+        try {
+            var arrow = overlay && overlay.querySelector ? overlay.querySelector('.hyt-boot-arrow') : null;
+            if (arrow) {
+                arrow.classList.remove('is-waiting');
+                arrow.classList.add('is-homing');
+            }
+            /* the faint trace of the arrow in the letter leaves before the arrow lands on it */
+            if (overlay && overlay.classList) overlay.classList.add('is-homing');
+        } catch (e) {}
+    }
+
+    /* If the page outlasts the lap the arrow does not stand still at the far side: it keeps
+       orbiting at the same speed, on a loop that begins where the lap ends, so the two join
+       without a seam. The entry then leaves from the top of that loop. */
+    function watchOrbit() {
+        var arrow = null;
+        try {
+            arrow = overlay && overlay.querySelector ? overlay.querySelector('.hyt-boot-arrow') : null;
+        } catch (e) {}
+        var anim = null;
+        try {
+            anim = arrow && arrow.getAnimations ? arrow.getAnimations()[0] : null;
+        } catch (e) {}
+        if (!anim) return;
+        try {
+            anim.finished.then(function () {
+                /* The page may already be ready and simply waiting for its minimum visible
+                   time, which is still a page we have to keep the arrow moving for. Only the
+                   entry itself ends the orbit. */
+                if (!overlay || !arrow.parentNode) return;
+                try {
+                    if (arrow.classList.contains('is-homing')) return;
+                    arrow.classList.add('is-waiting');
+                } catch (e) {}
+            }, function () {});
+        } catch (e) {}
+    }
+
+    /* The arrow is on the wait loop. Send it home at the top of the next revolution, which is
+       the same pose the lap ends in, so the entry is always the same gesture. */
+    function whenTurnDone(arrow, done) {
+        var anim = null;
+        try {
+            anim = arrow && arrow.getAnimations ? arrow.getAnimations()[0] : null;
+        } catch (e) {}
+        var fired = false;
+        var fire = function () {
+            if (fired) return;
+            fired = true;
+            done();
+        };
+        if (!anim || anim.playState !== 'running') {
+            fire();
+            return;
+        }
+        var ct = Number(anim.currentTime) || 0;
+        var left = WAIT_TURN_MS - (ct % WAIT_TURN_MS);
+        window.setTimeout(fire, left);
+        window.setTimeout(fire, 5000);
+    }
+
+    /* The lap is one gesture and it is never cut short. The stylesheet lands a moment after
+       the overlay, so the revolution does not start when the overlay does; asking the
+       animation when it is done is the only way to be exact about it. */
+    function whenLapDone(done) {
+        var arrow = null;
+        try {
+            arrow = overlay && overlay.querySelector ? overlay.querySelector('.hyt-boot-arrow') : null;
+        } catch (e) {}
+        var anim = null;
+        try {
+            anim = arrow && arrow.getAnimations ? arrow.getAnimations()[0] : null;
+        } catch (e) {}
+        try {
+            if (arrow && arrow.classList && arrow.classList.contains('is-waiting')) {
+                whenTurnDone(arrow, done);
+                return;
+            }
+        } catch (e) {}
+        if (!anim || anim.playState !== 'running') {
+            done();
+            return;
+        }
+        var fired = false;
+        var fire = function () {
+            if (fired) return;
+            fired = true;
+            done();
+        };
+        try {
+            anim.finished.then(fire, fire);
+        } catch (e) {
+            fire();
+        }
+        /* Belt and braces: an animation that never reports finished must not hold the page. */
+        window.setTimeout(fire, 5000);
+    }
+
+    /* Called by the load event, by the hard cap, or by anything that wants the page back.
+       If the page is ready early we wait for the revolution to come to rest, then snap home
+       and fade. If the page is late, the arrow has been resting at the end of the lap and the
+       snap starts immediately. */
+    function hide() {
+        if (state === 'leaving' || state === 'gone' || !overlay) return;
+        state = 'leaving';
+        /* The page is ready the moment this runs, so the loader stops being a hit target
+           here rather than at the fade. It keeps its surface and finishes its gesture, but
+           the page underneath takes hovers and clicks from now on: a loader that has
+           nothing left to gate must not swallow a pointer meant for the page. Before this
+           it held the whole viewport until the fade, so a hover at the rail landed on the
+           overlay and the rail never opened. */
+        try {
+            if (overlay) overlay.style.pointerEvents = 'none';
+        } catch (e) {}
+        var waited = now() - startedAt;
+        var wait = waited < MIN_VISIBLE_MS ? MIN_VISIBLE_MS - waited : 0;
+        window.setTimeout(function () {
+            whenLapDone(function () {
+                snapHome();
+                window.setTimeout(fade, SNAP_MS);
+            });
+        }, wait);
+    }
+
+    function show() {
+        var root = document.documentElement;
+        if (!root) return;
+        startedAt = now();
+        overlay = document.createElement('div');
+        overlay.id = 'hyt-boot-loader';
+        overlay.setAttribute('role', 'status');
+        overlay.setAttribute('aria-live', 'polite');
+        overlay.setAttribute('aria-label', 'Loading HuntYourTrack');
+        overlay.innerHTML = markup();
+        root.setAttribute('data-boot-loading', '1');
+        root.appendChild(overlay);
+        state = 'shown';
+    }
+
+    /* ---- what takes it away ------------------------------------------------------- */
+    function arm() {
+        if (document.readyState === 'complete') {
+            hide();
+        } else {
+            window.addEventListener('load', hide, { once: true });
+        }
+        /* A resource that never settles must not leave the overlay up. */
+        window.setTimeout(hide, Math.max(MAX_VISIBLE_MS, MIN_VISIBLE_MS + 2000));
+        watchOrbit();
+        /* Restored from the back/forward cache: the document is already painted. */
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) remove();
+        });
+    }
+
+    try {
+        show();
+        arm();
+    } catch (e) {
+        /* If the overlay could not be built, the page loads exactly as it did before. */
+        try {
+            remove();
+        } catch (ignored) {}
+    }
+
+    window.HYT_BOOT_LOADER = {
+        hide: hide,
+        show: function () {
+            if (state === 'shown' || state === 'leaving') return;
+            try {
+                show();
+                arm();
+            } catch (e) {
+                try {
+                    remove();
+                } catch (ignored) {}
+            }
+        },
+        element: function () {
+            return overlay;
+        },
+        minVisibleMs: function () {
+            return MIN_VISIBLE_MS;
+        }
+    };
+})(window, document);
