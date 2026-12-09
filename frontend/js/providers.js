@@ -210,7 +210,7 @@ function loadJSON(url) {
       filtered = ALL.slice();
       paint(true);
     }).catch(function () {
-      els.list.innerHTML = '<p class="hyt-rm-none">The provider directory could not be loaded. Open the page from the site root, not the file system.</p>';
+      els.list.innerHTML = '<p class="hyt-rm-none">The provider directory could not be loaded. The list comes from the site's own data, so this is either a connection problem or the data file is missing. Reload the page to try again.</p>';
     });
   });
 })();

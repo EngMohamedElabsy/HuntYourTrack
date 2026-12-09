@@ -2070,7 +2070,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       });
     }).catch(function () {
       var host = document.getElementById('hyt-graph');
-      if (host) host.innerHTML = '<div class="hyt-graph-empty"><p>The catalogue could not be loaded, so the roadmap cannot draw. Open the page from the site root, not the file system.</p></div>';
+      if (host) host.innerHTML = '<div class="hyt-graph-empty"><p>The catalogue could not be loaded, so the roadmap cannot draw. Reload the page to try again; if it stays empty, the catalogue is not reachable from here.</p></div>';
     });
   }
 
