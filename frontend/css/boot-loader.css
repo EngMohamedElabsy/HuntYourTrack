@@ -401,53 +401,67 @@ html[data-boot-loading] {
    keeps going the same way round, holds the orientation it arrived with, and the radius
    closes so it slides into its slot from behind. Same direction throughout: nothing here
    retraces, reverses or slides across the circle. 170ms against a 900ms lap. */
-.hyt-boot-arrow.is-homing {
-    animation: hyt-boot-home 170ms linear forwards;
+/* The entry is the last quarter of the same revolution, at the speed the lap was already
+   travelling: 90deg in 300ms, the same 0.30deg/ms the orbit runs at. Radius and spin close
+   linearly in angle, so the arrow keeps going round while the circle tightens under it and
+   it settles into the crossbar because the radius reaches zero, not because anything eases
+   out. Absolute orientation is horizontal the whole way in, so it lands in the logo's pose. */
+.hyt-boot-arrow.is-waiting {
+    animation: hyt-boot-wait 1200ms linear infinite;
 }
-
+@keyframes hyt-boot-wait {
+    0% {
+        transform: rotate(270.00deg) translateX(36.00px) rotate(90.00deg);
+    }
+    100% {
+        transform: rotate(630.00deg) translateX(36.00px) rotate(90.00deg);
+    }
+}
+.hyt-boot-arrow.is-homing {
+    animation: hyt-boot-home 300ms linear forwards;
+}
 @keyframes hyt-boot-home {
     0% {
         transform: rotate(270.00deg) translateX(36.00px) rotate(90.00deg);
     }
-    8% {
-        transform: rotate(284.38deg) translateX(30.25px) rotate(75.62deg);
+    8.3333% {
+        transform: rotate(277.50deg) translateX(33.00px) rotate(82.50deg);
     }
-    17% {
-        transform: rotate(297.50deg) translateX(25.00px) rotate(62.50deg);
+    16.6667% {
+        transform: rotate(285.00deg) translateX(30.00px) rotate(75.00deg);
     }
     25% {
-        transform: rotate(309.38deg) translateX(20.25px) rotate(50.62deg);
+        transform: rotate(292.50deg) translateX(27.00px) rotate(67.50deg);
     }
-    33% {
-        transform: rotate(320.00deg) translateX(16.00px) rotate(40.00deg);
+    33.3333% {
+        transform: rotate(300.00deg) translateX(24.00px) rotate(60.00deg);
     }
-    42% {
-        transform: rotate(329.38deg) translateX(12.25px) rotate(30.62deg);
+    41.6667% {
+        transform: rotate(307.50deg) translateX(21.00px) rotate(52.50deg);
     }
     50% {
-        transform: rotate(337.50deg) translateX(9.00px) rotate(22.50deg);
+        transform: rotate(315.00deg) translateX(18.00px) rotate(45.00deg);
     }
-    58% {
-        transform: rotate(344.38deg) translateX(6.25px) rotate(15.62deg);
+    58.3333% {
+        transform: rotate(322.50deg) translateX(15.00px) rotate(37.50deg);
     }
-    67% {
-        transform: rotate(350.00deg) translateX(4.00px) rotate(10.00deg);
+    66.6667% {
+        transform: rotate(330.00deg) translateX(12.00px) rotate(30.00deg);
     }
     75% {
-        transform: rotate(354.38deg) translateX(2.25px) rotate(5.62deg);
+        transform: rotate(337.50deg) translateX(9.00px) rotate(22.50deg);
     }
-    83% {
-        transform: rotate(357.50deg) translateX(1.00px) rotate(2.50deg);
+    83.3333% {
+        transform: rotate(345.00deg) translateX(6.00px) rotate(15.00deg);
     }
-    92% {
-        transform: rotate(359.38deg) translateX(0.25px) rotate(0.62deg);
+    91.6667% {
+        transform: rotate(352.50deg) translateX(3.00px) rotate(7.50deg);
     }
     100% {
         transform: rotate(360.00deg) translateX(0.00px) rotate(0.00deg);
     }
 }
 
-/* Where the arrow belongs while it is away: the same shape, faint, inside the glyph. */
 .hyt-boot-trace {
     fill: var(--color-primary, #0284c7);
     opacity: 0.18;
