@@ -112,10 +112,38 @@
     return cache[path];
   }
 
+  /* One request for the whole set. The store paginates locally after that, so walking
+     PAGE_CAP pages of 100 spends round trips to arrive at the same rows, and stops short of
+     the catalogue when the server holds more than the cap: the page then loads 6,000 of
+     10,241 and says so. A server that does not know all=1 hands back one page, and the walk
+     above takes over unchanged. */
+  function whole(path, key) {
+    if (cache[path]) return cache[path];
+    var sep = path.indexOf('?') >= 0 ? '&' : '?';
+    cache[path] = api(path + sep + 'all=1').then(function (j) {
+      var items = (j && j[key]) || [];
+      var total = Number(j && j.total) || 0;
+      var totalPages = Number(j && j.totalPages) || 1;
+      if (!items.length || totalPages > 1 || (total && items.length < total)) {
+        delete cache[path];
+        return paged(path, key);
+      }
+      SERVED[key] = total || items.length;
+      LOADED[key] = items.length;
+      PARTIAL[key] = false;
+      return items;
+    }, function () {
+      delete cache[path];
+      return paged(path, key);
+    });
+    cache[path].catch(function () { delete cache[path]; });
+    return cache[path];
+  }
+
   var ROUTES = [
     {
       match: /(^|\/)data\/courses-catalog\.json(\?|$)/,
-      load: function () { return paged('/courses', 'courses'); }
+      load: function () { return whole('/courses', 'courses'); }
     },
     {
       match: /(^|\/)data\/providers\.json(\?|$)/,

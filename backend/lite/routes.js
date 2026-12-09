@@ -261,6 +261,11 @@ function sortRows(rows, sort) {
 }
 
 function slice(rows, req) {
+  // A catalogue load asks for the whole set in one request (all=1): the page paginates
+  // locally afterwards, so sixty round trips buy nothing but latency, and PAGE_CAP stops
+  // the walk short of the catalogue. The paged shape is unchanged; the one page holds
+  // every row and limit reports how many.
+  if (String(req.query.all || '') === '1') return { page: 1, limit: rows.length, items: rows.slice() };
   const { page, limit, offset } = pagination(req.query);
   return { page, limit, items: rows.slice(offset, offset + limit) };
 }

@@ -341,6 +341,9 @@
             const pagEl = document.getElementById('courses-pagination');
             if (!grid || !window.HYT_CARDS) return;
             grid.removeAttribute('aria-busy');
+            // function scope, not the count line's block: the empty-state copy below formats
+            // numbers too, and when the mirror is partial it threw ReferenceError instead
+            const fmtN = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
             const total = filteredCourses.length;
             const totalPages = Math.max(1, Math.ceil(total / COURSES_PAGE_SIZE));
@@ -350,7 +353,6 @@
             const slice = filteredCourses.slice(start, start + COURSES_PAGE_SIZE);
 
             if (countEl) {
-                const fmtN = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
                 const pool = window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses() : [];
                 // the same pool the filters read: the catalogue plus its Arabic localisations
                 const nLocal = pool.filter(c => c && c.compact === true).length;
