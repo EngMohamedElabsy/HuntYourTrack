@@ -1015,7 +1015,19 @@
             renderPaginationBar('admin-users-pagination', users.length, _usersPage, pageSize, 'setUsersPage');
         }
 
-        function renderAdminCatalogTable() {
+        /* The catalogue the console holds and the catalogue the site has are two different numbers
+           while a large read is still arriving. The header says which it is quoting. */
+        function adminCatalogTotals() {
+            if (!window.__hytAdminCatalogTotals) {
+                const get = (window.HYT_FETCH_JSON ? window.HYT_FETCH_JSON('../data/counts.json') : fetch('../data/counts.json').then(r => r.ok ? r.json() : null));
+                window.__hytAdminCatalogTotals = Promise.resolve(get).then(c => (c && typeof c.courses === 'number')
+                    ? { courses: c.courses, internships: typeof c.internships === 'number' ? c.internships : null }
+                    : null).catch(() => null);
+            }
+            return window.__hytAdminCatalogTotals;
+        }
+
+        async function renderAdminCatalogTable() {
             const tbody = document.getElementById('admin-catalog-tbody');
             if (!tbody || !window.HYT_CATALOG) return;
             const q = (document.getElementById('admin-catalog-search').value || '').trim().toLowerCase();
@@ -1089,9 +1101,23 @@
             } else if (blockCount) {
                 const nCourses = items.filter(i => i.kind === 'course').length;
                 const nOpps = items.filter(i => i.kind === 'internship').length;
-                blockCount.textContent = items.length.toLocaleString() + ' catalogue rows'
-                    + (nOpps ? ' · ' + nCourses.toLocaleString() + ' courses, ' + nOpps.toLocaleString() + ' internships'
-                             : ' · ' + nCourses.toLocaleString() + ' courses');
+                const held = window.HYT_CATALOG.getAllCourses().filter(c => !(c && c.compact === true)).length;
+                const heldOpps = window.HYT_CATALOG.getAllOpportunities().length;
+                const totals = await adminCatalogTotals();
+                const shortCourses = totals && typeof totals.courses === 'number' && held < totals.courses;
+                const shortOpps = totals && typeof totals.internships === 'number' && heldOpps < totals.internships;
+                if (shortCourses || shortOpps) {
+                    /* Never print a slice as if it were the inventory: an admin reading "3,000 courses"
+                       would believe the catalogue is a third of its size. */
+                    blockCount.textContent = 'Showing '
+                        + held.toLocaleString() + (shortCourses ? ' of ' + totals.courses.toLocaleString() : '') + ' courses'
+                        + ', ' + heldOpps.toLocaleString() + (shortOpps ? ' of ' + totals.internships.toLocaleString() : '') + ' internships'
+                        + ' · this console has loaded part of the catalogue so far';
+                } else {
+                    blockCount.textContent = items.length.toLocaleString() + ' catalogue rows'
+                        + (nOpps ? ' · ' + nCourses.toLocaleString() + ' courses, ' + nOpps.toLocaleString() + ' internships'
+                                 : ' · ' + nCourses.toLocaleString() + ' courses');
+                }
             }
             renderPaginationBar('admin-catalog-pagination', items.length, _catalogPage, pageSize, 'setCatalogPage');
         }
