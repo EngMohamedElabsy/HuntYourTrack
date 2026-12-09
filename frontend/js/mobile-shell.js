@@ -180,8 +180,10 @@
     var bar = document.createElement('nav');
     bar.id = 'hyt-mnav-bar';
     bar.setAttribute('aria-label', 'Workspace dock');
+    /* a three-row list mark, not a four-square grid: Overview is already a grid, and two
+       grids three tiles apart in one pill read as the same icon at 30px. */
     var allBtn = '<button type="button" class="mnav-tab mnav-all" id="hyt-mnav-all" aria-expanded="false">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>' +
       '<span>All</span></button>';
     /* All is pinned at the left end and the divider sits immediately after it, so the paging
        track holds section tiles only: nothing to the left of the divider ever moves */
