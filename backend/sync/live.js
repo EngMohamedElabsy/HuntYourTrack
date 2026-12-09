@@ -170,7 +170,7 @@ async function syncLive({ pages = 10, pageSize = 100, maxNew = 300, log = () => 
     fs.writeFileSync(backup, JSON.stringify(before, null, 1));
     if (added.length) {
       const tmp = `${file}.tmp`;
-      fs.writeFileSync(tmp, JSON.stringify(after, null, 1));
+      fs.writeFileSync(tmp, JSON.stringify(after, null, 2) + '\n');
       fs.renameSync(tmp, file);
     }
   }
