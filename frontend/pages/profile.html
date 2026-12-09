@@ -115,17 +115,47 @@
         <script src="../js/manual-postings.js"></script>
 <script src="../js/catalog-store.js"></script>
     <script>
-        function renderSavedFavorites() {
+        /* The dashboard builds its Saved grid from the account (GET /saves). This page read this
+           browser's localStorage favourites instead, so a save that lived on the account showed
+           here as "No saved favorites yet". It reads the same store the dashboard reads now, and
+           this device's list is only the fallback when there is no session to ask. */
+        async function accountSavedIds() {
+            if (!(window.HYT_SERVER && window.HYT_SERVER.on() && window.HYT_SERVER.token())) return null;
+            try {
+                const rows = await window.HYT_SERVER.saves.list();
+                const courses = [];
+                const opportunities = [];
+                (rows || []).forEach((row) => {
+                    const external = row.course_external || row.internship_external || row.job_external;
+                    const key = String(external || row.id || '');
+                    if (!key) return;
+                    const type = row.item_type || row.itemType || '';
+                    if (type === 'course') courses.push(key);
+                    else if (type === 'internship' || type === 'job') opportunities.push(key);
+                });
+                return { courses, opportunities };
+            } catch (err) {
+                return { error: err };
+            }
+        }
+
+        function renderSavedFavorites(account) {
             const store = window.HYT_CATALOG;
             const container = document.getElementById('profile-tab-content');
             if (!store || !container) return;
 
-            const favs = store.getFavorites();
+            const fromAccount = account && !account.error ? account : null;
+            const favs = fromAccount || store.getFavorites();
             const courses = favs.courses.map(id => store.getCourseById(id)).filter(Boolean);
             const opps = favs.opportunities.map(id => store.getOpportunityById(id)).filter(Boolean);
+            const noteStyle = 'margin:0 0 1rem;font-size:.85rem;line-height:1.5;color:var(--color-muted-foreground);';
+            const note = account && account.error
+                ? '<p style="' + noteStyle + '">Your account could not be read just now (' + String((account.error && account.error.message) || 'the request failed') + '), so this is what this device has.</p>'
+                : (fromAccount ? '' : '<p style="' + noteStyle + '">Sign in to see what is saved on your account. This is what this device has.</p>');
 
             if (courses.length === 0 && opps.length === 0) {
                 container.innerHTML = `
+                    ${note}
                     <div class="panel" style="text-align: center; padding: 3rem 1.5rem;">
                         <h3>No saved favorites yet</h3>
                         <p style="color: var(--color-muted-foreground); margin-bottom: 1.25rem;">Bookmark courses or internships from the catalog to track them here.</p>
@@ -136,6 +166,7 @@
             }
 
             container.innerHTML = `
+                ${note}
                 <div class="hyt-unified-grid">
                     ${courses.map(c => window.HYT_CARDS ? window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true }) : '').join('')}
                     ${opps.map(o => window.HYT_CARDS ? window.HYT_CARDS.renderUnifiedCard(o, 'internship', { inPages: true }) : '').join('')}
@@ -154,7 +185,7 @@
                     });
                 }
                 await window.HYT_CATALOG.syncCatalog();
-                renderSavedFavorites();
+                renderSavedFavorites(await accountSavedIds());
             }
         });
     </script>

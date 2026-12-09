@@ -135,8 +135,19 @@
   }
 
   /* ── the profile ──────────────────────────────────────────────────────── */
+  /* The guard on an account page resolves the session with /auth/me and publishes it on
+     window.HYT_SESSION (and as hyt:session-ready) a moment after this file boots. Reading only
+     the stored user here meant that on a slower answer the module decided there was nobody,
+     built nothing, and never looked again: the section stayed an empty box on a page the guard
+     had already opened. The verified session is the first thing read now, and boot() runs again
+     when the guard publishes it. */
   function currentUser() {
     try {
+      if (window.HYT_SESSION && (window.HYT_SESSION.id || window.HYT_SESSION.email)) return window.HYT_SESSION;
+      if (window.HYTGuard && typeof window.HYTGuard.getSession === 'function') {
+        var guarded = window.HYTGuard.getSession();
+        if (guarded && (guarded.id || guarded.email)) return guarded;
+      }
       if (window.HYT_CATALOG && typeof window.HYT_CATALOG.getCurrentUser === 'function') {
         var u = window.HYT_CATALOG.getCurrentUser();
         if (u && (u.id || u.email)) return u;
@@ -984,6 +995,7 @@
 
   var S = {
     mounted: false,
+    wired: false,
     tab: 'courses',
     page: { courses: 1, internships: 1, jobs: 1 },
     q: { courses: '', internships: '', jobs: '' },
@@ -1476,6 +1488,15 @@
     var countEl = document.getElementById('hyt-fy-count-' + tab);
     var pager = document.getElementById('hyt-fy-pager-' + tab);
     if (!grid) return;
+
+    /* Nothing has been read yet: say that, rather than "nothing fits" about a catalogue that has
+       not arrived. */
+    if (!DATA.loaded) {
+      if (countEl) countEl.textContent = '';
+      if (pager) pager.innerHTML = '';
+      grid.innerHTML = '<div class="hyt-fy-empty" style="grid-column:1/-1;">Loading the catalogue…</div>';
+      return;
+    }
 
     var src = tabSource(tab);
     var ctx = context();
@@ -2135,22 +2156,43 @@
   }
 
   /* ── boot ─────────────────────────────────────────────────────────────── */
-  function boot() {
-    if (window.__hytForYouBooted) return;
-    window.__hytForYouBooted = true;
+  /* What the section says while the catalogue is still being read, and what it says if that read
+     fails. Either way it says something: an empty box under a heading reads as broken. */
+  function sectionNote(host, line) {
+    if (!host) return;
+    host.innerHTML = '<div class="hyt-fy-box"><div class="hyt-fy-profile-head"><div>' +
+      '<span class="hyt-fy-eyebrow">For you</span><h2 class="hyt-fy-h2">What fits you</h2>' +
+      '<p class="hyt-fy-sub">' + esc(line) + '</p></div></div></div>';
+  }
 
+  function boot() {
     var host = document.querySelector('[data-ws-section="for-you"]');
     var signedIn = Boolean(currentUserId());
     // signed out, and not on the student page: there is no personal surface to build
     if (!host && !signedIn) return;
+    // already built for the account in hand
+    if (host && signedIn && S.mounted) return;
+
+    window.__hytForYouBooted = true;
+    if (host && signedIn) sectionNote(host, 'Loading the catalogue to match it against your profile…');
 
     loadData().then(function () {
       buildVocab();
       if (host && signedIn) mountStudent();
+      if (S.wired) return;
+      S.wired = true;
       watchCards();
       decorateAll(document);
       mountCatalogue();
-    }).catch(function () {});
+    }).catch(function (err) {
+      if (host && signedIn && !S.mounted) {
+        sectionNote(host, 'This could not be built: ' + ((err && err.message) ? err.message : 'the catalogue did not load') +
+          '. Reload the page to try again.');
+      }
+      if (window.console && typeof console.warn === 'function') {
+        console.warn('[for-you] could not build the section: ' + ((err && err.message) || err));
+      }
+    });
   }
 
   window.HYT_FOR_YOU = {
@@ -2169,5 +2211,7 @@
   } else {
     boot();
   }
+  // the guard resolves the session after this file boots on a slow answer: build the section then
+  document.addEventListener('hyt:session-ready', function () { boot(); });
 
 })(window, document);
