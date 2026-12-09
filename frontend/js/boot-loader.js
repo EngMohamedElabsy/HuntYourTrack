@@ -235,6 +235,15 @@
     function hide() {
         if (state === 'leaving' || state === 'gone' || !overlay) return;
         state = 'leaving';
+        /* The page is ready the moment this runs, so the loader stops being a hit target
+           here rather than at the fade. It keeps its surface and finishes its gesture, but
+           the page underneath takes hovers and clicks from now on: a loader that has
+           nothing left to gate must not swallow a pointer meant for the page. Before this
+           it held the whole viewport until the fade, so a hover at the rail landed on the
+           overlay and the rail never opened. */
+        try {
+            if (overlay) overlay.style.pointerEvents = 'none';
+        } catch (e) {}
         var waited = now() - startedAt;
         var wait = waited < MIN_VISIBLE_MS ? MIN_VISIBLE_MS - waited : 0;
         window.setTimeout(function () {
