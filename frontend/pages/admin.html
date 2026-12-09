@@ -96,7 +96,7 @@
             <div class="panel-card" style="margin-top:1rem;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
                     <h3 style="margin:0;">Recent admin activity</h3>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('reports')">Clear</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="clearAdminActivity()">Clear</button>
                 </div>
                 <div id="admin-recent-activity" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
             </div>
@@ -745,7 +745,10 @@
         });
 
         function clearAdminActivity() {
+            /* Clearing means the log this panel shows is gone, not that the page moves to another
+               section. The stored list is what the panel reads, so it is what gets removed. */
             _activityCleared = true;
+            try { localStorage.removeItem('hyt_admin_activity_v1'); } catch (e) {}
             const figAcc = document.getElementById('fig-accounts');
             const kpiUsers = document.getElementById('kpi-total-users');
             if (figAcc && kpiUsers) figAcc.textContent = kpiUsers.textContent;
