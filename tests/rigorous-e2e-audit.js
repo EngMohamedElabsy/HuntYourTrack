@@ -355,8 +355,10 @@ async function runAudit() {
         await page.goto(`${baseUrl}/student.html`);
         await page.waitForTimeout(200);
 
-        // Click sign out
-        const studentLogoutBtn = page.locator('#hyt-ws-signout, #logout-btn');
+        // Click sign out. It lives in the account menu now, so the menu has to be open first;
+        // the old bar button only exists when the user has pinned it back out.
+        await page.locator('#hyt-ws-profile-chip').click();
+        const studentLogoutBtn = page.locator('#hyt-account-menu-signout, #hyt-ws-signout, #logout-btn');
         await studentLogoutBtn.click();
         await page.waitForTimeout(400);
 
