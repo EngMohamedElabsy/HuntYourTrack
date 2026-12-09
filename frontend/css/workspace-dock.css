@@ -1336,6 +1336,18 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
   margin-left: 0.4rem;
   opacity: 1;
 }
+/* Inline at rest from 1200 up. Measured, not chosen: at 1024 the row with its words showing is
+   1117px inside a 1024px bar, so the account chip lands at x=1117 on a 1024 viewport - off the
+   screen - and the page scrolls sideways. At 1180 a signed-in reader's bar (bell, name, search at
+   its 220px floor) is 5px over. Both bars fit from 1200 with the search field still at 220px+ and
+   the chip fully on screen. Below this the row keeps the hover reveal it had before. */
+@media (min-width: 1200px) {
+  .hyt-ws-topbar-inner .hyt-ws-nav-links a > span {
+    max-width: 160px;
+    margin-left: 0.4rem;
+    opacity: 1;
+  }
+}
 /* the row may grow into the search field's room, but it may not squeeze the account cluster */
 .hyt-ws-topbar-inner .hyt-ws-nav-links a:hover,
 .hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible { color: var(--color-primary); }

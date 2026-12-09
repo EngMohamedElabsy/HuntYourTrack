@@ -29,12 +29,12 @@
         return '<svg class="hyt-account-menu-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + shapes + '</svg>';
     }
 
-    function renderBrandLogo(roleLabel) {
+    function renderBrandLogo(roleLabel, homeHref, assetPrefix) {
         return `
             <div class="hyt-ws-brand-group">
-                <a href="../index.html" class="brand-wrapper" aria-label="HuntYourTrack Home">
+                <a href="${homeHref}" class="brand-wrapper" aria-label="HuntYourTrack Home">
                     <span class="brand-mark">
-                        <img src="../assets/favicon.svg?v=2" alt="HuntYourTrack" width="24" height="24" style="display:block;object-fit:contain;">
+                        <img src="${assetPrefix}assets/favicon.svg?v=2" alt="HuntYourTrack" width="24" height="24" style="display:block;object-fit:contain;">
                     </span>
                     <span class="brand-title"><span class="brand-word-hunt">Hunt</span><span class="brand-word-your">Your</span><span class="brand-word-track">Track</span></span>
                 </a>
@@ -42,21 +42,42 @@
         `;
     }
 
-    function renderTopbar(role, roleLabel) {
-        const roadmapsHref = 'roadmap.html';
-        const savedHref = role === 'student' ? '#saved' : 'courses.html';
-        return `
+    /* One bar for every page. A workspace page lives one directory down and reaches the site root
+       with ../; the public page is the site root and reaches the workspace pages through pages/.
+       Those path prefixes are the only difference, so they are arguments rather than a second copy
+       of this markup. opts.public also drops the account menu: its rows are workspace sections
+       (#overview, #settings) that do not exist on the landing page, so on the public page the same
+       chip is a link to the portal when signed in and to the sign-in page when signed out. */
+    function renderTopbar(role, roleLabel, opts) {
+        opts = opts || {};
+        const homeHref = opts.homeHref || '../index.html';
+        const navPrefix = opts.navPrefix || '';
+        const assetPrefix = opts.assetPrefix || '../';
+        const publicMode = !!opts.public;
+        const roadmapsHref = navPrefix + 'roadmap.html';
+        const savedHref = publicMode ? (opts.accountHref || navPrefix + 'profile.html') : (role === 'student' ? '#saved' : 'courses.html');
+        const navHref = (page) => navPrefix + page;
+        const accountChip = publicMode
+            ? `<a class="hyt-ws-avatar-chip" id="hyt-ws-profile-chip" href="${opts.accountHref || navPrefix + 'auth.html'}">
+                            <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">${opts.guest ? GUEST_GLYPH : escapeHtml(opts.accountInitial || '?')}</span>
+                            <span id="hyt-ws-user-name">${escapeHtml(opts.accountName || 'Sign in')}</span>
+                        </a>`
+            : `<button type="button" class="hyt-ws-avatar-chip" id="hyt-ws-profile-chip" title="Account Settings" onclick="window.HYT_WORKSPACE && window.HYT_WORKSPACE.select('settings')">
+                            <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">${escapeHtml((roleLabel || 'U').charAt(0).toUpperCase())}</span>
+                            <span id="hyt-ws-user-name">${escapeHtml(roleLabel)}</span>
+                        </button>`;
+        const header = `
             <header class="hyt-ws-topbar" id="hyt-shared-topbar">
                 <div class="hyt-ws-topbar-inner">
-                    ${renderBrandLogo(roleLabel)}
+                    ${renderBrandLogo(roleLabel, homeHref, assetPrefix)}
 
                     <nav class="hyt-ws-nav-links" aria-label="Primary Navigation">
-                        <a href="../index.html">${wsNavIcon('M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z')}<span>Home</span></a>
-                        <a href="courses.html">${wsNavIcon('M4 19.5A2.5 2.5 0 0 1 6.5 17H20|M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z')}<span>Courses</span></a>
-                        <a href="internships.html">${wsNavIcon('M22 10 12 5 2 10l10 5 10-5z|M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5')}<span>Internships</span></a>
-                        <a href="jobs.html">${wsNavIcon('<rect x="3" y="7" width="18" height="14" rx="2"/>|M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2')}<span>Jobs</span></a>
-                        <a href="roadmap.html">${wsNavIcon('M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z|M9 4v14M15 6v14')}<span>Roadmap</span></a>
-                        <a href="providers.html">${wsNavIcon('M9 2v5M15 2v5|M6 7h12v4a6 6 0 0 1-12 0z|M12 17v5')}<span>Providers</span></a>
+                        <a href="${homeHref}">${wsNavIcon('M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z')}<span>Home</span></a>
+                        <a href="${navHref('courses.html')}">${wsNavIcon('M4 19.5A2.5 2.5 0 0 1 6.5 17H20|M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z')}<span>Courses</span></a>
+                        <a href="${navHref('internships.html')}">${wsNavIcon('M22 10 12 5 2 10l10 5 10-5z|M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5')}<span>Internships</span></a>
+                        <a href="${navHref('jobs.html')}">${wsNavIcon('<rect x="3" y="7" width="18" height="14" rx="2"/>|M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2')}<span>Jobs</span></a>
+                        <a href="${navHref('roadmap.html')}">${wsNavIcon('M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z|M9 4v14M15 6v14')}<span>Roadmap</span></a>
+                        <a href="${navHref('providers.html')}">${wsNavIcon('M9 2v5M15 2v5|M6 7h12v4a6 6 0 0 1-12 0z|M12 17v5')}<span>Providers</span></a>
                     </nav>
 
                     <form id="hyt-ws-search-form" class="hyt-ws-search-form hyt-topbar-search-wrap" role="search">
@@ -67,16 +88,20 @@
 
                     <div class="hyt-ws-user-cluster">
                         <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                            <span id="theme-btn-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
                         </button>
                         <!-- At rest the bar is the theme switch and the avatar. Anything else here is
                              beside the account because the user pinned it from the menu, or because the
                              bell showed itself when something unread arrived. -->
                         <div class="hyt-bar-pins" id="hyt-bar-pins"></div>
-                        <button type="button" class="hyt-ws-avatar-chip" id="hyt-ws-profile-chip" title="Account Settings" onclick="window.HYT_WORKSPACE && window.HYT_WORKSPACE.select('settings')">
-                            <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">${escapeHtml((roleLabel || 'U').charAt(0).toUpperCase())}</span>
-                            <span id="hyt-ws-user-name">${escapeHtml(roleLabel)}</span>
-                        </button>
+                        ${publicMode ? `<div class="hyt-notif-wrap" id="hyt-public-bell" style="position:relative;display:none;">
+                            <button type="button" class="nav-util-btn nav-icon-only-btn hyt-notif-bell-btn" aria-label="Notifications" title="Notifications" onclick="window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.toggleDropdown(this)">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                                <span class="hyt-notif-badge" style="display:none;">0</span>
+                            </button>
+                            <div class="hyt-notif-dropdown" hidden></div>
+                        </div>` : ''}
+                        ${accountChip}
                         <!-- Every destination lives in this menu. Each row carries a pin control that
                              shows it beside the account, and right-click on the row is the same action. -->
                         <div class="hyt-account-menu" id="hyt-account-menu" role="menu" aria-label="Account" hidden>
@@ -104,6 +129,12 @@
                     </div>
                 </div>
             </header>
+        `;
+        /* The landing page has no dock: it has its own mobile bar and drawer below 768, and its own
+           content above. Drawing the empty dock and its toggle there left a bare chevron button
+           sitting under the bar with no dock to open. */
+        if (opts.public) return header;
+        return header + `
             <aside id="hyt-side-dock" class="hyt-side-dock" aria-label="${escapeHtml(roleLabel)} Workspace Dock"></aside>
             <button type="button" id="hyt-dock-mobile-toggle" class="hyt-dock-mobile-toggle" aria-label="Toggle Workspace Dock" aria-expanded="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
@@ -1057,6 +1088,35 @@
         /* the phone dock reads the workspace dock's items, so it mounts once they exist */
         if (window.HYT_MNAV && window.HYT_MNAV.mount) { try { window.HYT_MNAV.mount(); } catch (e) {} }
     }
+
+    /* The same bar, for the one page that is not a workspace: index.html renders it through this
+       and keeps its own mobile bar and drawer below 768. updateAccount lets the public page's
+       session code put the reader's name and portal link into the same chip the workspaces use. */
+    /* Nobody is signed in yet, so there is no initial to show. A question mark in the circle reads
+       as a broken image; a person reads as "you, when you sign in". */
+    var GUEST_GLYPH = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+
+    function updateAccount(o) {
+        o = o || {};
+        var chip = document.getElementById('hyt-ws-profile-chip');
+        if (!chip) return;
+        var box = document.getElementById('hyt-ws-avatar-box');
+        var label = document.getElementById('hyt-ws-user-name');
+        if (box) {
+            if (o.signedOut) box.innerHTML = GUEST_GLYPH;
+            else box.textContent = o.initial || '?';
+        }
+        if (label) label.textContent = o.signedOut ? 'Sign in' : (o.name || 'Account');
+        if (chip.tagName === 'A' && o.href) chip.setAttribute('href', o.href);
+        /* The landing page had a bell in its own row. That row is the mobile bar now, so the bell
+           lives beside the chip here for the same reason it did before: a signed-in reader should
+           not lose their notifications by landing on the public page. Signed out there is nothing
+           to notify, and the bar stays two controls wide. */
+        var bell = document.getElementById('hyt-public-bell');
+        if (bell) bell.style.display = o.signedOut ? 'none' : 'inline-flex';
+    }
+
+    window.HYT_TOPBAR = { render: renderTopbar, updateAccount: updateAccount };
 
     window.HYT_SHARED_SHELL = {
         mount: mountSharedShell,
