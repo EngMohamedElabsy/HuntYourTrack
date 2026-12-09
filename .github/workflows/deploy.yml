@@ -29,6 +29,14 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install the modules the data check loads
+        run: npm ci --omit=dev
+
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
