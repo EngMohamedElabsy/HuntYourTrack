@@ -1,0 +1,58 @@
+# TEMPORARY, branch-only. Renders the committed architecture images with the exact toolchain
+# Stage 1 uses (ubuntu-latest, distribution graphviz, temurin 11, the sha256-pinned PlantUML
+# jar) so the images committed here are byte-identical to what the check renders. It never
+# runs on main and it is deleted in the same pull request that uses it.
+name: Render architecture diagrams (temporary)
+
+on:
+  push:
+    branches:
+      - reset
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    name: Render and commit the diagrams
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: reset
+
+      - name: Install Graphviz for the diagram renders
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends graphviz
+
+      - name: Pin the JDK the committed images are rendered with
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - name: Render the diagrams in place
+        run: bash docs/architecture/tools/render-diagrams.sh --write
+
+      - name: Commit only the diagram artifacts
+        run: |
+          set -euo pipefail
+          changed="$(git status --porcelain | awk '{print $2}' | sort)"
+          if [ -z "$changed" ]; then
+            echo "nothing changed: the committed images already match their sources"
+            exit 0
+          fi
+          echo "changed:"; printf '%s\n' "$changed"
+          unexpected="$(printf '%s\n' "$changed" | grep -v -E '^docs/architecture/([A-Za-z0-9_.-]+\.(svg|png)|tools/render-toolchain\.txt)$' || true)"
+          if [ -n "$unexpected" ]; then
+            echo "refusing to commit: changes outside the diagram artifacts" >&2
+            printf '%s\n' "$unexpected" >&2
+            exit 1
+          fi
+          git config user.name "Mohamed Yasser Elabsy"
+          git config user.email "251619937+EngMohamedElabsy@users.noreply.github.com"
+          printf '%s\n' "$changed" | xargs -r git add --
+          git commit -m "docs: re-render the architecture diagrams with the check's own toolchain"
+          git push origin HEAD:refs/heads/reset
