@@ -377,6 +377,31 @@
         },
 
         /**
+         * Ask for a reset link. The server answers the same way whether or not the address
+         * has an account, so nothing here can be used to find out which addresses exist.
+         */
+        async requestPasswordReset(email) {
+            if (serverIsOff()) throw apiRequired('Sending a reset link');
+            const clean = String(email || '').trim().toLowerCase();
+            const res = await apiRequest('/auth/forgot', { method: 'POST', body: { email: clean } });
+            return res || { success: true };
+        },
+
+        /**
+         * Spend a reset link: set the new password. The server refuses an expired or
+         * already-used link and ends every session the account had.
+         */
+        async resetPassword(payload = {}) {
+            if (serverIsOff()) throw apiRequired('Setting a new password');
+            const res = await apiRequest('/auth/reset', {
+                method: 'POST',
+                body: { token: payload.token, newPassword: payload.newPassword }
+            });
+            if (!res || !res.reset) throw new Error('The server did not confirm the new password.');
+            return res;
+        },
+
+        /**
          * Provision a new Admin account (strict RBAC: only existing Admins may call)
          */
         async provisionAdmin(payload = {}) {
