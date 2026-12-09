@@ -1520,6 +1520,45 @@
         let rowEl = null;
         let rowStartScroll = 0;
         let rowDragging = false;
+        // which part of the card the drag started in: 'top', 'left', 'right' or null (the row's)
+        let flipZone = null;
+
+        // Where a drag starts decides what it does. The card's top band and its left and right
+        // edges turn the card; every other part of the card scrolls the row, exactly as before.
+        // A 320ms press used to be the only way in, which is a gesture nobody can find. The sizes
+        // come from the measured cards: 294px wide at 390, 380px at 1440.
+        // A side edge only turns the card when the row has nowhere left to go in the direction of
+        // the drag. While the row can still move that way it keeps the gesture, because a finger
+        // near a card edge is usually pulling the carousel and nothing should happen that it did
+        // not ask for. The top band is exempt: nobody drags a row by its cover.
+        function rowCanScroll(card, dx) {
+            const row = scrollRowOf(card);
+            if (!row) return false;
+            const max = row.scrollWidth - row.clientWidth;
+            if (dx > 0) return row.scrollLeft > 0.5;
+            return row.scrollLeft < max - 0.5;
+        }
+
+        function flipZoneAt(card, x, y) {
+            const r = card.getBoundingClientRect();
+            const w = r.width || 1;
+            const edge = w >= 360 ? 32 : 28;
+            const top = w >= 360 ? 64 : 56;
+            const dx = x - r.left;
+            const dy = y - r.top;
+            // A card the row is clipping at either end is the one a finger lands on when it pulls
+            // the next card in, so a clipped card keeps every part of itself for the row. Only a
+            // card the row is showing whole can be grabbed to turn.
+            const row = scrollRowOf(card);
+            if (row) {
+                const rr = row.getBoundingClientRect();
+                if (r.left < rr.left - 1 || r.right > rr.right + 1) return null;
+            }
+            if (dy >= 0 && dy <= top) return 'top';
+            if (dx >= 0 && dx <= edge) return 'left';
+            if (dx >= w - edge && dx <= w) return 'right';
+            return null;
+        }
 
         function scrollRowOf(card) {
             for (let el = card.parentElement; el && el !== document.body; el = el.parentElement) {
@@ -1549,6 +1588,7 @@
         function release() {
             activeCard = null;
             isDragging = false;
+            flipZone = null;
             currentDx = 0;
             cancelPress();
             window.HYT_CARD_DRAGGING = false;
@@ -1570,11 +1610,12 @@
             isDragging = false;
             cancelPress();
             endRowDrag();
-            if (e.pointerType === 'mouse') {
+            flipZone = flipZoneAt(card, e.clientX, e.clientY);
+            if (e.pointerType === 'mouse' && !flipZone) {
                 rowEl = scrollRowOf(card);
                 rowStartScroll = rowEl ? rowEl.scrollLeft : 0;
             }
-            if (e.pointerType === 'touch') {
+            if (e.pointerType === 'touch' && !flipZone) {
                 pressTimer = window.setTimeout(() => {
                     pressTimer = null;
                     if (activeCard === card) beginFlip(card);
@@ -1598,11 +1639,34 @@
                 return;
             }
             if (!isDragging) {
-                if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
-                // a finger that moves before the hold completes is scrolling, not grabbing
-                if (e.pointerType === 'touch') { cancelPress(); release(); return; }
-                if (Math.abs(dx) <= Math.abs(dy)) { release(); return; }
-                beginFlip(activeCard);
+                const th = flipZone ? 4 : 9;
+                if (Math.abs(dx) < th && Math.abs(dy) < th) return;
+                if (flipZone) {
+                    // a drag that starts in a flip zone belongs to the card, unless it is mostly
+                    // vertical, in which case it is the page scrolling and the card lets go at once
+                    if (Math.abs(dx) <= Math.abs(dy)) { flipZone = null; cancelPress(); release(); return; }
+                    if (flipZone !== 'top' && rowCanScroll(activeCard, dx)) {
+                        // the row still has somewhere to go this way: it takes the gesture
+                        const row = scrollRowOf(activeCard);
+                        flipZone = null;
+                        if (row) {
+                            rowEl = row;
+                            rowStartScroll = row.scrollLeft;
+                            rowDragging = true;
+                            row.style.scrollSnapType = 'none';
+                            row.classList.add('is-row-dragging');
+                            row.scrollLeft = rowStartScroll - dx;
+                        }
+                        return;
+                    }
+                    cancelPress();
+                    beginFlip(activeCard);
+                } else {
+                    // a finger that moves before the hold completes is scrolling, not grabbing
+                    if (e.pointerType === 'touch') { cancelPress(); release(); return; }
+                    if (Math.abs(dx) <= Math.abs(dy)) { release(); return; }
+                    beginFlip(activeCard);
+                }
             }
             currentDx = dx;
             // the card turns with the hand: the travel across the card's own width is the
@@ -1617,7 +1681,32 @@
         // once the card is grabbed on touch, the gesture is the card's: without this the page
         // scrolls under the finger while the card turns
         document.addEventListener('touchmove', (e) => {
-            if (isDragging && e.cancelable) e.preventDefault();
+            if (isDragging && e.cancelable) { e.preventDefault(); return; }
+            if (!activeCard || !flipZone || rowDragging || !e.cancelable) return;
+            const t = e.touches && e.touches[0];
+            if (!t) return;
+            const dx = t.clientX - startX;
+            const dy = t.clientY - startY;
+            if (Math.abs(dx) < 4 && Math.abs(dy) < 4) { e.preventDefault(); return; }
+            if (Math.abs(dx) > Math.abs(dy)) {
+                if (flipZone !== 'top' && rowCanScroll(activeCard, dx)) {
+                    // the row can still move this way, so the finger is pulling the carousel:
+                    // let go without claiming the move, and the browser scrolls it
+                    flipZone = null;
+                    cancelPress();
+                    release();
+                    return;
+                }
+                // horizontal from a flip zone: the card takes the gesture, and the first move is
+                // claimed here so the row never starts scrolling under it
+                e.preventDefault();
+                cancelPress();
+                if (!isDragging) beginFlip(activeCard);
+            } else {
+                flipZone = null;
+                cancelPress();
+                release();
+            }
         }, { passive: false });
 
         const finishDrag = () => {
