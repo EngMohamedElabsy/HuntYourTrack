@@ -69,26 +69,27 @@
             '<linearGradient id="hytBootR" x1="36" y1="8" x2="50" y2="56" gradientUnits="userSpaceOnUse">' +
             '<stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#1E3A8A"/>' +
             '</linearGradient>' +
-            '<linearGradient id="hytBootA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse">' +
-            '<stop offset="0%" stop-color="#0EA5E9"/><stop offset="35%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#FFFFFF"/>' +
-            '</linearGradient>' +
             '</defs>' +
-            /* the loop the head travels: a closed rounded square around the letter */
-            '<path class="hyt-boot-ring" d="M 60 16 L 78 16 A 26 26 0 0 1 104 42 L 104 78 A 26 26 0 0 1 78 104 L 42 104 A 26 26 0 0 1 16 78 L 16 42 A 26 26 0 0 1 42 16 Z"/>' +
-            /* the brand letter, the same paths the nav mark draws */
+            /* the letter on its own: the two bars and the crossbar, nothing around it */
             '<g transform="translate(60 60) scale(0.86) translate(-32 -32)">' +
             '<g transform="skewX(-9) translate(8, 0)">' +
             '<path d="M12 16C12 11.6 15.6 8 20 8H24V48C24 52.4 20.4 56 16 56H12V16Z" fill="url(#hytBootL)"/>' +
             '<path d="M22 28C27 23 34 22 39 24V33C34 31 27 32 22 36V28Z" fill="url(#hytBootR)"/>' +
             '<path d="M37 8H45C47.2 8 49 9.8 49 12V48C49 52.4 45.4 56 41 56H37V8Z" fill="url(#hytBootR)"/>' +
             '</g>' +
-            '<path d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#hytBootA)"/>' +
+            /* where the arrow belongs while it is away, so the H still reads as the mark */
+            '<path class="hyt-boot-trace" d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z"/>' +
             '</g>' +
             '</svg>' +
-            '<span class="hyt-boot-head" aria-hidden="true">' +
-            '<span class="hyt-boot-glow"></span>' +
-            '<svg viewBox="0 0 14 14" aria-hidden="true" focusable="false">' +
-            '<path d="M2.2 2 L12.6 7 L2.2 12 L5.4 7 Z" fill="currentColor"/>' +
+            /* the H's own arrow, in its own box at its resting place in the glyph */
+            '<span class="hyt-boot-arrow" aria-hidden="true">' +
+            '<svg viewBox="5.5 20.6 53.7 23.5" aria-hidden="true" focusable="false">' +
+            '<defs>' +
+            '<linearGradient id="hytBootA" x1="4" y1="42" x2="59" y2="22" gradientUnits="userSpaceOnUse">' +
+            '<stop offset="0%" stop-color="#0EA5E9"/><stop offset="35%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#FFFFFF"/>' +
+            '</linearGradient>' +
+            '</defs>' +
+            '<path d="M5.5 39.5C13.5 31.5 29.5 27.5 43.5 26.8L41.8 20.6L59.2 27.2L44.2 38.4L44.8 32.1C31.2 32.8 17.5 36.2 8.2 42.6C5.8 44.1 3.7 41.3 5.5 39.5Z" fill="url(#hytBootA)"/>' +
             '</svg>' +
             '</span>' +
             '</div>'
