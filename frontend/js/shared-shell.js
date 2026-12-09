@@ -244,7 +244,8 @@
     function renderBarPins(options) {
         var host = document.getElementById('hyt-bar-pins');
         if (!host) return;
-        var keys = pinnedKeys();
+        var keys = visibleBarKeys();
+        var pinned = pinnedKeys();
         var animateKey = options && options.animate;
         var reduce = motionReduced();
         host.innerHTML = '';
@@ -260,7 +261,9 @@
         });
         document.querySelectorAll('.hyt-account-menu-pin').forEach(function (btn) {
             var key = btn.getAttribute('data-pin');
-            var on = keys.indexOf(key) >= 0;
+            // The menu row reports the user's own choice, never the transient reveal, so the
+            // control says "not pinned" even while an unread has the bell on the bar.
+            var on = pinned.indexOf(key) >= 0;
             btn.setAttribute('aria-pressed', on ? 'true' : 'false');
             btn.setAttribute('aria-label', (on ? 'Hide ' : 'Show ') + PIN_LABELS[key] + (on ? ' from the bar' : ' beside the account'));
             btn.title = on ? 'Hide from the bar' : 'Show beside account';
@@ -275,22 +278,66 @@
         var added = at < 0;
         if (added) keys.push(key); else keys.splice(at, 1);
         writePinned(PIN_ORDER.filter(function (k) { return keys.indexOf(k) >= 0; }));
+        if (key === 'bell') {
+            // Pinning takes the bell over from the reveal; unpinning clears the reveal and takes
+            // the current count as the baseline, so the unread he already saw cannot bring the
+            // bell back on the next load. Only a genuinely new unread can.
+            writeBellState({ bellReveal: null, bellSeenUnread: added ? null : unreadCount() });
+        }
         renderBarPins({ animate: added ? key : null });
         if (!added && key === 'bell' && window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.closePanel) {
             window.HYT_NOTIFICATIONS.closePanel();
         }
     }
 
-    // An unread shows the bell by itself, once. It does not hide itself again when the user
-    // reads everything: a control that disappears under the pointer is a moving target, and
-    // the pin state is visible on the menu row, so the user can put it away deliberately.
-    function syncBell() {
-        if (unreadCount() < 1) return;
+    // Two behaviours, two pieces of state. pinnedBar records only what the user chose. A new
+    // unread arriving while the bell is unpinned sets a transient flag instead, and the bar shows
+    // the bell when it is pinned OR that flag is set - so the auto-reveal never overwrites the
+    // user's own decision, which is what made a deliberate unpin come back on reload.
+    // bellSeenUnread is the count the user has already been shown, so loading a page with unread
+    // rows waiting does not count as something new arriving.
+    function bellRevealed() { return readPrefsRaw().bellReveal === true; }
+    function bellBaseline() {
+        var v = readPrefsRaw().bellSeenUnread;
+        return typeof v === 'number' ? v : null;
+    }
+    function writeBellState(patch) {
+        var prefs = readPrefsRaw();
+        Object.keys(patch).forEach(function (k) {
+            if (patch[k] === null) delete prefs[k]; else prefs[k] = patch[k];
+        });
+        try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(prefs)); } catch (e) {}
+    }
+    function visibleBarKeys() {
         var keys = pinnedKeys();
-        if (keys.indexOf('bell') >= 0) return;
-        keys.push('bell');
-        writePinned(PIN_ORDER.filter(function (k) { return keys.indexOf(k) >= 0; }));
-        renderBarPins({ animate: 'bell' });
+        if (bellRevealed() && keys.indexOf('bell') < 0) {
+            return PIN_ORDER.filter(function (k) { return k === 'bell' || keys.indexOf(k) >= 0; });
+        }
+        return keys;
+    }
+    function syncBell() {
+        var unread = unreadCount();
+        var pinned = pinnedKeys().indexOf('bell') >= 0;
+        var revealed = bellRevealed();
+        var baseline = bellBaseline();
+        if (unread < 1) {
+            // Everything is read, so the reveal has done its job and the bell leaves the bar.
+            if (revealed || baseline !== 0) writeBellState({ bellReveal: null, bellSeenUnread: 0 });
+            if (revealed) renderBarPins({});
+            return;
+        }
+        if (pinned) {
+            if (revealed) writeBellState({ bellReveal: null });
+            if (baseline !== unread) writeBellState({ bellSeenUnread: unread });
+            return;
+        }
+        if (baseline === null) { writeBellState({ bellSeenUnread: unread }); return; }
+        if (unread > baseline && !revealed) {
+            writeBellState({ bellReveal: true, bellSeenUnread: unread });
+            renderBarPins({ animate: 'bell' });
+            return;
+        }
+        if (unread !== baseline) writeBellState({ bellSeenUnread: unread });
     }
 
     // The current page keeps its name in the bar. The six marks are icon-only at rest and reveal
