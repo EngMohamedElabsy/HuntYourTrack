@@ -5,11 +5,12 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
-const { labelFor, isSiteRoot, isApplyRoute } = require('../frontend/js/opportunity-label.js');
+const { labelFor, isSiteRoot, isApplyRoute, isGate } = require('../frontend/js/opportunity-label.js');
 
 const VISIT = 'Visit their site →';
 const APPLY = 'Apply Now →';
 const PROGRAMME = 'View programme →';
+const GATE = 'Log in to view →';
 
 const table = [
   // the row that started this: a programme page with no application link in its markup
@@ -28,7 +29,12 @@ const table = [
   ['Stripe', 'https://stripe.com/careers/listing/data-analyst-intern/8194291?gh_jid=8194291', APPLY],
   ['Microsoft', 'https://careers.microsoft.com/v2/global/en/students', APPLY],
   ['a bare apply path', 'https://example.com/apply', APPLY],
-  ['a registration form', 'https://example.com/internships/registration-form', APPLY]
+  ['a registration form', 'https://example.com/internships/registration-form', APPLY],
+  // gates: the visitor needs an account before they see anything. 82 MaharaTech course rows point
+  // at the login page because every per-course page sits behind enrolment, so this case is real.
+  ['MaharaTech course row', 'https://maharatech.gov.eg/login/index.php', GATE],
+  ['an enrolment wall', 'https://example.com/course/enrol/index.php?id=42', GATE],
+  ['a sign-in wall', 'https://example.com/sign-in?next=/internships/1', GATE]
 ];
 
 test('the label matches the table', () => {
@@ -40,6 +46,14 @@ test('the label matches the table', () => {
 test('a per-row override wins over the rule', () => {
   assert.strictEqual(labelFor({ actionLabel: 'Apply through NTI →' }, 'https://www.nti.sci.eg/summertraining/'), 'Apply through NTI →');
   assert.strictEqual(labelFor({ actionLabel: '' }, 'https://www.nti.sci.eg/summertraining/'), PROGRAMME);
+});
+
+test('a gate never reads as an application', () => {
+  assert.strictEqual(labelFor({}, 'https://maharatech.gov.eg/login/index.php'), GATE);
+  assert.strictEqual(isGate('https://maharatech.gov.eg/login/index.php'), true);
+  assert.strictEqual(isApplyRoute('https://example.com/course/enrol/index.php?id=42'), false);
+  // a real application route still wins over the gate words it does not contain
+  assert.strictEqual(labelFor({}, 'https://job-boards.greenhouse.io/figma/jobs/6178851004'), APPLY);
 });
 
 test('the two predicates agree with the labels', () => {
