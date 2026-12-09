@@ -79,6 +79,15 @@
                         <button type="button" id="hyt-ws-signout" class="nav-util-btn nav-icon-only-btn hyt-signout-btn" title="Sign Out" aria-label="Sign Out" onclick="window.HYT_WORKSPACE && window.HYT_WORKSPACE.signOut()">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                         </button>
+                        <!-- On a phone the bar holds the brand, the theme switch, the bell and the avatar;
+                             sign out and saved items live in this menu under the avatar, the way the
+                             account menus on GitHub, Linear and Vercel work. -->
+                        <div class="hyt-account-menu" id="hyt-account-menu" role="menu" aria-label="Account" hidden>
+                            <a class="hyt-account-menu-item" role="menuitem" href="#overview" data-hyt-section="overview">My dashboard</a>
+                            <a class="hyt-account-menu-item" role="menuitem" href="#settings" data-hyt-section="settings">Settings</a>
+                            <a class="hyt-account-menu-item hyt-account-menu-saved" role="menuitem" href="${savedHref}" ${role === 'student' ? 'data-hyt-section="saved"' : ''}>Saved items</a>
+                            <button type="button" class="hyt-account-menu-item hyt-account-menu-out" role="menuitem" id="hyt-account-menu-signout">Log out</button>
+                        </div>
                     </div>
                 </div>
             </header>
@@ -87,6 +96,50 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
             </button>
         `;
+    }
+
+    function bindAccountMenu() {
+        const chip = document.getElementById('hyt-ws-profile-chip');
+        const menu = document.getElementById('hyt-account-menu');
+        const signOut = document.getElementById('hyt-account-menu-signout');
+        if (!chip || !menu) return;
+
+        function open() {
+            menu.hidden = false;
+            chip.setAttribute('aria-expanded', 'true');
+            const first = menu.querySelector('.hyt-account-menu-item');
+            if (first) first.focus();
+        }
+        function close(returnFocus) {
+            if (menu.hidden) return;
+            menu.hidden = true;
+            chip.setAttribute('aria-expanded', 'false');
+            if (returnFocus) chip.focus();
+        }
+        chip.setAttribute('aria-haspopup', 'menu');
+        chip.setAttribute('aria-expanded', 'false');
+        chip.addEventListener('click', function (e) {
+            e.stopPropagation();
+            if (menu.hidden) open(); else close(true);
+        });
+        document.addEventListener('click', function (e) {
+            if (!menu.hidden && !menu.contains(e.target) && e.target !== chip) close(false);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !menu.hidden) { e.preventDefault(); close(true); }
+        });
+        menu.querySelectorAll('[data-hyt-section]').forEach(function (item) {
+            item.addEventListener('click', function (e) {
+                e.preventDefault();
+                close(false);
+                const id = item.getAttribute('data-hyt-section');
+                if (window.HYT_WORKSPACE && typeof window.HYT_WORKSPACE.select === 'function') window.HYT_WORKSPACE.select(id);
+            });
+        });
+        if (signOut) signOut.addEventListener('click', function () {
+            close(false);
+            if (window.HYT_WORKSPACE) window.HYT_WORKSPACE.signOut();
+        });
     }
 
     function applyDockLabelPref() {
@@ -111,6 +164,8 @@
         while (wrapper.lastElementChild) {
             body.insertBefore(wrapper.lastElementChild, body.firstChild);
         }
+
+        bindAccountMenu();
 
         const dockToggle = document.getElementById('hyt-dock-mobile-toggle');
         const sideDock = document.getElementById('hyt-side-dock');
