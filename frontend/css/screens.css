@@ -1805,6 +1805,19 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* a badge name that does not fit wraps to a second line instead of losing its end */
+.hyt-unified-grid .hyt-card-clean-cover > .hyt-clean-cover-badge > span:not(.hyt-logo-box) {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  text-overflow: clip;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.2;
+}
 .hyt-card-clean-cover > .hyt-clean-cover-track {
   position: relative;
   z-index: 1;
