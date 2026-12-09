@@ -122,6 +122,11 @@ jobs:
   browser-smoke-tests:
     name: 🧪 3. Playwright Browser Smoke Suite
     needs: [code-standards, security-audit]
+    # A red gate above must not hide whether the site works: without this, a failing job 1 or 2
+    # skips this one, the run shows it as skipped rather than failed, and everyone reads that as
+    # "the browser suite passed". It ran for the first time tonight only because jobs 1 and 2
+    # went green for the first time.
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
