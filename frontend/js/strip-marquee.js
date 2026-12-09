@@ -51,7 +51,10 @@
       var node = mark;
       var img = node.querySelector('img');
       if (img) {
-        if (i === 0 && k < 8) { img.loading = 'eager'; img.setAttribute('fetchpriority', 'high'); }
+        // only a row a reader can already see is promoted: at 390 the strip sits under the fold,
+        // so its marks stay deferred and nothing competes with the hero for the first bytes
+        var seen = i === 0 && k < 8 && strip.getBoundingClientRect().top < window.innerHeight;
+        if (seen) { img.loading = 'eager'; img.setAttribute('fetchpriority', 'high'); }
         else if (i > 0) img.loading = 'lazy';
       }
       track.appendChild(node);
@@ -78,7 +81,9 @@
         Array.prototype.forEach.call(row.track.querySelectorAll('.hyt-provider-mark'), function (mark) {
           var img = mark.querySelector('img');
           var file = img ? (img.getAttribute('src') || '') : '';
-          if (!file) return;
+          // a mark with no file left in the page keeps its name: the strip names one provider
+          // whose logo is not in the repository, and the name is what tells a reader who it is
+          if (!file) { mark.classList.add('is-wordmark'); return; }
           // the stored kind decides, never the drawn shape: a wordmark is the name already, a
           // symbol gets the name beside it, and a file not classified yet keeps the name and
           // drops the mark so the provider name is never printed twice
