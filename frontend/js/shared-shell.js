@@ -418,13 +418,15 @@
         { key: 'motion', label: 'Motion', caption: 'Animation across the site, including the canvases.',
           options: [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']] },
         { key: 'highContrast', label: 'High contrast', caption: 'Stronger ink and borders.',
-          options: [['off', 'Off'], ['on', 'On']] }
+          options: [['off', 'Off'], ['on', 'On']] },
+        { key: 'contentWidth', label: 'Content width', caption: 'How wide the workspace column runs on a large screen.',
+          options: [['comfortable', 'Comfortable'], ['contained', 'Contained']] }
     ];
     var APPEARANCE_DEFAULTS = {
         theme: 'light', accentColor: 'blue', typeface: 'sora', typeScale: 'normal',
         material: 'flat', glassTint: 'neutral', motion: 'full', highContrast: 'off', themeTransition: 'sweep',
         themeCustom: '#f8fafc', accentCustom: '#0284c7',
-        palette: 'slate', focusRing: 'default', selection: 'default',         transparency: 'on', cardLift: 'lift', shimmer: 'on', toast: 'bottom', tables: 'compact', dockLabels: 'on', avatarShape: 'circle', density: 'comfortable', shadowDepth: 'deep'
+        palette: 'slate', focusRing: 'default', selection: 'default',         transparency: 'on', cardLift: 'lift', shimmer: 'on', toast: 'bottom', tables: 'compact', dockLabels: 'on', avatarShape: 'circle', density: 'comfortable', shadowDepth: 'deep', contentWidth: 'comfortable'
     };
     var SPECIMENS = {
         sora: { name: 'Sora', display: "'Sora', 'Inter', 'Cairo', sans-serif", weight: 600, chips: 'Display 600 / Body 400' },
@@ -560,6 +562,7 @@
         root.setAttribute('data-avatar', prefs.avatarShape);
         root.setAttribute('data-density', prefs.density);
         root.setAttribute('data-shadow', prefs.shadowDepth);
+        root.setAttribute('data-width', prefs.contentWidth);
         applyDockLabelPref();
         root.setAttribute('data-material', prefs.material);
         root.setAttribute('data-glass-tint', prefs.glassTint);
