@@ -262,6 +262,10 @@ function getSafeRedirectTarget(fallback, role) {
 }
 
 function redirectAfterAuth(role) {
+    if (window.HYT_AUTH_EMBED) {
+        window.parent.postMessage({ type: 'hyt-auth-done', role: String(role || 'student') }, window.location.origin);
+        return;
+    }
     const fallback = ROLE_REDIRECTS[role] || ROLE_REDIRECTS.student;
     window.HYT_NAV.go(getSafeRedirectTarget(fallback, role));
 }
@@ -438,10 +442,12 @@ window.addEventListener('hyt:langChanged', () => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Without the API this page has nothing to do: it is where a session would be
-    // created, and it will not create one. Say what it needs and stop.
+    // Without the API the card still renders. This is the front door, and on the deployed
+    // build it has to look like the product rather than a notice: the limitation appears at
+    // the moment someone presses a button that needs a server, in that button's own status
+    // line, with the same sentence every other surface uses. Both submit handlers below
+    // already answer that way, so nothing else has to change here.
     if (apiIsOff()) {
-        if (window.HYT_API_REQUIRED) window.HYT_API_REQUIRED.gate('Signing in');
         return;
     }
 
