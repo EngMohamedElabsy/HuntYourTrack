@@ -291,7 +291,23 @@
   font-size: 0.88rem;
   font-weight: 600;
   transition: color 0.15s ease;
+  /* The signed-in topbar used to drop to bare words. It draws the same six marks as the
+     signed-out header, at 18px beside the label so the row keeps its own height. */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
 }
+
+.hyt-ws-nav-links a .hyt-ws-nav-ico {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  opacity: 0.72;
+  transition: opacity 0.15s ease;
+}
+
+.hyt-ws-nav-links a:hover .hyt-ws-nav-ico,
+.hyt-ws-nav-links a.is-active .hyt-ws-nav-ico { opacity: 1; }
 
 .hyt-ws-nav-links a:hover {
   color: var(--color-primary);
