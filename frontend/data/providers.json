@@ -106,7 +106,8 @@
     "logo_url": null,
     "has_courses": true,
     "course_count": 30,
-    "site_reachable": true
+    "site_reachable": true,
+    "logo_file": "pearson.svg"
   },
   {
     "name": "University of Illinois Urbana-Champaign",

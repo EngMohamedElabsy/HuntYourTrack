@@ -1929,6 +1929,14 @@
    "verdict": "notdrawn",
    "source": "the operator's own site, https://www.etisalat.com.eg/portal/index.html (reached from https://www.eand.com.eg/, checked 9 December 2026): the header carries the etisalat wordmark and the site's own sections are etisalat money, etisalat World and etisalat5G, with no e& mark anywhere on the page",
    "note": "mark not rendered: the file is the e& group mark, and the Egyptian operator still trades under its own etisalat name on its own current site. The company announced a move to e& Egypt in July 2024 and the site has not followed it, so the group mark is not the operator's own mark and stays undrawn"
+  },
+  "pearson": {
+   "file": "pearson.svg",
+   "verdict": "verified",
+   "width": 777,
+   "height": 156,
+   "source": "https://commons.wikimedia.org/wiki/File:Pearson_Logo_2025.svg (public domain, Pearson plc)",
+   "note": "30 courses drew initials. The publisher's own 2025 wordmark, vector, 777x156, from the Commons file page that names Pearson plc as the author and states public domain. The two candidates the earlier pass could not confirm, File:Logo Person.png and File:Pearson Longman logo.png, are Pearson Education and Pearson Longman, not the publisher's own mark, and are not used."
   }
  }
 }

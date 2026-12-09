@@ -6980,6 +6980,14 @@
    "width": 32,
    "height": 32
   },
+  "pearson": {
+   "file": "pearson.svg",
+   "source": "https://commons.wikimedia.org/wiki/File:Pearson_Logo_2025.svg (public domain, Pearson plc)",
+   "width": 777,
+   "height": 156,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "pelita-harapan-university": {
    "file": "pelita-harapan-university.png",
    "source": "repo:pre-existing",
