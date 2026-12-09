@@ -377,4 +377,4 @@ if (require.main === module) {
     console.log(changed.length ? `rewrote ${changed.join(' and ')}` : 'the coverage totals were already what the inventory says');
 }
 
-module.exports = { build, write, coverageTotals, writeCoverageTotals, OUT };
+module.exports = { build, write, coverageMap, coverageTotals, writeCoverageTotals, OUT };
