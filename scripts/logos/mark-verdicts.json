@@ -1923,6 +1923,12 @@
    "source": "https://media.whizlabs.com/website/2019/03/07/meta_image.jpg (the site's own share image)",
    "attributionChanges": "redrawn from the same source at 192x110 (was 2084x2084): cropped to the mark's ink box and set on a transparent field, because the mark fills 34 per cent of the share image's height and drew at about eight pixels in a 24 px slot",
    "note": "24 courses. The mark was right and the file was wrong for the slot, so this is a redraw of the same source, not a second decision about which mark is right. The share image stays on disk as the source the redraw was cut from."
+  },
+  "etisalat-misr": {
+   "file": "etisalat-misr.png",
+   "verdict": "notdrawn",
+   "source": "the operator's own site, https://www.etisalat.com.eg/portal/index.html (reached from https://www.eand.com.eg/, checked 9 December 2026): the header carries the etisalat wordmark and the site's own sections are etisalat money, etisalat World and etisalat5G, with no e& mark anywhere on the page",
+   "note": "mark not rendered: the file is the e& group mark, and the Egyptian operator still trades under its own etisalat name on its own current site. The company announced a move to e& Egypt in July 2024 and the site has not followed it, so the group mark is not the operator's own mark and stays undrawn"
   }
  }
 }
