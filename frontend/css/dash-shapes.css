@@ -186,3 +186,10 @@ body.hyt-reduced-motion .hyt-ring-seg { transition: none !important; }
 .hyt-hg em { font-style: normal; text-align: center; }
 .hyt-hg-y { font-variant-numeric: tabular-nums; }
 .hyt-hg > i { height: 13px; border-radius: 30%; background: color-mix(in srgb, var(--color-primary) var(--t), var(--color-muted)); }
+
+/* KPI numerals keep one width per digit, so a figure that changes does not shift the tile */
+.hyt-num-tile strong, .hyt-num-tile .hyt-num-value, .hyt-kpi-value, .hyt-ws-kpi-card b { font-variant-numeric: tabular-nums; }
+/* tinted categorical panel: one numeral and a caption, tint from the palette */
+.hyt-panel-tint { border-radius: 26px; padding: 1.1rem 1.2rem; background: linear-gradient(155deg, color-mix(in srgb, var(--sw, var(--color-primary)) 20%, var(--color-card)), color-mix(in srgb, var(--sw, var(--color-primary)) 6%, var(--color-card))); border: 1px solid color-mix(in srgb, var(--sw, var(--color-primary)) 30%, var(--color-border)); }
+.hyt-panel-tint b { display: block; font-size: 2.2rem; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.hyt-panel-tint span { display: block; margin-top: .25rem; font-size: .82rem; color: var(--color-muted-foreground); }
