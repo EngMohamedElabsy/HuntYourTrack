@@ -78,19 +78,15 @@ jobs:
       - name: Install Dependencies
         run: npm ci --no-audit --no-fund
 
-      # Everything the fetch writes is compared against this copy later. If the fetch is wrong, the
-      # comparison says so; the copy is never committed.
-      - name: Copy the shipped data aside before the fetch
-        run: |
-          rm -rf /tmp/fetched
-          cp -r frontend/data /tmp/fetched
-          echo "copied $(find /tmp/fetched -name '*.json' | wc -l) file(s)"
-
       - name: Run Multi-Provider Ingestion Pipeline
         run: node scripts/ingestion/reverse-api-ingestion.js --max-pages=20
 
+      # The per-board cap is the ingest's own policy now (scripts/ingestion/ats-jobs-ingestion.js).
+      # No flag here: a number in the workflow drifts from the number in the code, and then the run
+      # is neither what the tests measure nor what the file documents.
       - name: Refresh live jobs board
-        run: node scripts/ingestion/ats-jobs-ingestion.js --max-per-board=25
+        run: node scripts/ingestion/ats-jobs-ingestion.js
+
 
       # One module per provider, each with its own retry and one line in
       # database/registry/ingestion-run-report.json. A provider that fails is reported and the rest
@@ -98,6 +94,16 @@ jobs:
       # enabled, because its course records state no licence.
       - name: Fetch provider catalogues
         run: node scripts/ingestion/run-providers.js --concurrency=4
+
+      # Copy what the fetch wrote, after the fetch and before the seed reads it. This is the tree
+      # data-diff compares against the projection the export writes; the copy is never committed.
+      # It has to be taken here: copied before the fetch it would be the previous night's shipped
+      # data, and the comparison would then be the shipped tree against a projection of itself.
+      - name: Copy the fetched tree aside for the comparison
+        run: |
+          rm -rf /tmp/fetched
+          cp -r frontend/data /tmp/fetched
+          echo "copied $(find /tmp/fetched -name '*.json' | wc -l) file(s)"
 
       # counts.json is not built here any more. It is one of the files the export writes from the
       # database, like the catalogue and the provider list, so the run has one producer per file.
@@ -108,8 +114,13 @@ jobs:
       - name: Build the schema
         run: npm run migrate
 
+      # Reads frontend/data, which is what the fetch wrote. This step used to read /tmp/fetched
+      # with DATA_DIR, and because that copy was taken before the fetch it seeded the database from
+      # the previous night's data; the export then wrote that back over the fetch and data-diff
+      # compared the copy against a projection of itself, so the run threw the harvest away and
+      # every gate stayed green. What each step reads matters more than what its label says.
       - name: Seed the database from what the fetch wrote
-        run: DATA_DIR=/tmp/fetched npm run seed
+        run: npm run seed
 
       - name: Export the projection from the database
         run: npm run data:export
