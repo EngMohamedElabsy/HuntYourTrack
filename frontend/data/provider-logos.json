@@ -1923,7 +1923,17 @@
   "universidad nacional autónoma de méxico": "universidad-nacional-autonoma-de-mexico.svg",
   "tecnológico de monterrey": "tecnologico-de-monterrey.svg",
   "whizlabs": "whizlabs.png",
-  "pearson": "pearson.svg"
+  "pearson": "pearson.svg",
+  "mansoura university": "mansoura-university.png",
+  "assiut university": "assiut-university.png",
+  "tanta university": "tanta-university.png",
+  "kafr el-sheikh university": "kafr-el-sheikh-university.webp",
+  "beni-suef university": "beni-suef-university.png",
+  "matrouh university": "matrouh-university.png",
+  "future university in egypt": "future-university-in-egypt.jpg",
+  "british university in egypt": "british-university-in-egypt.png",
+  "cairo university": "cairo-university.jpg",
+  "zagazig university": "zagazig-university.png"
  },
  "bySlug": {
   "coursera": "coursera.png",
@@ -3853,7 +3863,17 @@
   "universidad-nacional-autonoma-de-mexico": "universidad-nacional-autonoma-de-mexico.svg",
   "tecnologico-de-monterrey": "tecnologico-de-monterrey.svg",
   "whizlabs": "whizlabs.png",
-  "pearson": "pearson.svg"
+  "pearson": "pearson.svg",
+  "mansoura-university": "mansoura-university.png",
+  "assiut-university": "assiut-university.png",
+  "tanta-university": "tanta-university.png",
+  "kafr-el-sheikh-university": "kafr-el-sheikh-university.webp",
+  "beni-suef-university": "beni-suef-university.png",
+  "matrouh-university": "matrouh-university.png",
+  "future-university-in-egypt": "future-university-in-egypt.jpg",
+  "british-university-in-egypt": "british-university-in-egypt.png",
+  "cairo-university": "cairo-university.jpg",
+  "zagazig-university": "zagazig-university.png"
  },
  "kindByFile": {
   "360learning.png": "wordmark",
