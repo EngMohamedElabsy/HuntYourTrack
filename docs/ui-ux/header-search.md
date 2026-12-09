@@ -45,16 +45,30 @@ two-way label. That is how courses.html shipped for a day with the rule merged a
 the test passed, the patch was in, and the page where a course card actually renders had no
 script tag for it. The failure is silent, so check the tags rather than the cards.
 
-The check, from the repo root:
+A third file sits under the same rule: `js/data-cache.js`, which defines `window.HYT_FETCH_JSON`
+and `window.HYT_FETCH_RESP`. `catalog-store.js` reads the catalogue through those two functions and
+swallows the failure if they are missing, so a page without the tag shows the five-course
+`VERIFIED_CORE_SEED` and never asks for `data/courses-catalog.json` at all. It has to load before
+the other scripts.
+
+The checks, from the repo root:
 
     grep -L 'opportunity-label.js' $(grep -l 'catalog-store.js' frontend/pages/*.html frontend/index.html)
+    grep -L 'data-cache.js' $(grep -l 'catalog-store.js' frontend/pages/*.html frontend/index.html)
 
-That prints every page that builds cards without the rule. It should print nothing. A new page
-that renders cards needs both tags added, and this command run again before the patch goes out.
+Each prints every page that builds cards without that module. Both should print nothing. A new
+page that renders cards needs all three tags, and these commands run again before the patch goes
+out.
 
 ## Which catalogue a measurement was taken on
 
-A local build serves a small seed catalogue - 5 courses from four providers, no MaharaTech - while
-the deployed site serves 10,241. Any number reported about the courses page has to say which set it
-came from, because "Showing 1-5 of 5 records" and "Showing 1-12 of 10,241" describe different
-sites and neither tells you which one you measured.
+Both the local build and the deployed site serve the same file: 10,241 rows in
+`frontend/data/courses-catalog.json`. The five-course set is `VERIFIED_CORE_SEED`, the constant
+inside `catalog-store.js` that the store keeps when it cannot read the file. It is not a smaller
+catalogue for local work, and seeing it is a symptom rather than a difference between the two
+sites.
+
+Any number reported about the courses page still has to say what produced it, because
+"Showing 1-5 of 5 records" and "Showing 1-24 of 10,698 records" are the same file read two ways:
+5 is the seed the page falls back to, 10,698 is the 10,241 catalogue rows plus the 457 hand-added
+courses. A count without that distinction does not tell you which one you measured.
