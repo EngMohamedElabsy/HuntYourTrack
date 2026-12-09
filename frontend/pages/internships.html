@@ -281,7 +281,11 @@
             }
             const sortBy = document.getElementById('opp-sort')?.value || 'newest';
             if (sortBy === 'az') list = [...list].sort((a, b) => String(a.title || a.titleEn || '').localeCompare(String(b.title || b.titleEn || '')));
-            else if (sortBy === 'track') list = [...list].sort((a, b) => String(a.track || a.faculty || '').localeCompare(String(b.track || b.faculty || '')));
+            else if (sortBy === 'track') list = [...list].sort((a, b) => {
+                const ka = String(a.facultyTrack || a.discipline || ''), kb = String(b.facultyTrack || b.discipline || '');
+                if (ka !== kb) return ka.localeCompare(kb);
+                return String(a.title || a.titleEn || '').localeCompare(String(b.title || b.titleEn || ''));
+            });
 
             filteredOpps = list;
             currentOppPage = page;
