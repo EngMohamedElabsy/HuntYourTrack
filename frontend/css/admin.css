@@ -986,3 +986,72 @@
 #admin-system-health[data-loading] .hyt-health-grid,
 #admin-system-health[data-loading] .hyt-health-head { opacity: 0.35; transition: opacity 0.15s ease; }
 #admin-system-health[data-loading]::after { content: "measuring…"; display: block; font-size: 0.78rem; color: var(--color-text-muted, #6b7280); margin-top: 0.4rem; }
+
+/* ---------------------------------------------------------------- users table, narrow screens
+   At 390 the five-column table clipped after Joined: Role, Status and the row menu sat off the
+   right edge inside a scroll container, so suspend and role controls were only reachable by
+   discovering a sideways scroll. Under 700px each row becomes its own card, so every control is
+   on screen without scrolling sideways. */
+@media (max-width: 700px) {
+  .hyt-users-table thead { display: none; }
+  .hyt-users-table,
+  .hyt-users-table tbody,
+  .hyt-users-table tr,
+  .hyt-users-table td { display: block; width: 100%; }
+  .hyt-users-table tr {
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 0.7rem 0.8rem;
+    margin-bottom: 0.7rem;
+  }
+  .hyt-users-table td { border: 0; padding: 0.16rem 0; white-space: normal !important; }
+  .hyt-users-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+  }
+  .hyt-users-table td[data-label="User"]::before,
+  .hyt-users-table td[data-label="Actions"]::before { display: none; }
+  .hyt-users-table td[data-label="Actions"] { padding-top: 0.55rem; }
+  .hyt-users-table-wrap { max-height: none !important; overflow: visible !important; }
+}
+
+/* a seat that exists only in this browser, said inside the row menu */
+.hyt-kebab-note {
+  padding: 0.4rem 0.6rem;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: #b45309;
+  max-width: 220px;
+}
+
+/* the numbers panel while it counts: an empty white card read as "nothing to show" */
+.hyt-num-tile.is-loading { opacity: 0.8; }
+.hyt-num-skeleton {
+  display: block;
+  height: 1.35rem;
+  width: 55%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.16), rgba(148, 163, 184, 0.34), rgba(148, 163, 184, 0.16));
+  background-size: 200% 100%;
+  animation: hyt-num-shimmer 1.2s ease-in-out infinite;
+}
+.hyt-num-skeleton-line {
+  display: block;
+  height: 0.6rem;
+  width: 80%;
+  margin-top: 0.45rem;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.22);
+}
+@keyframes hyt-num-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hyt-num-skeleton { animation: none; }
+}
