@@ -243,6 +243,55 @@ for (const map of ['bySlug', 'byName']) {
 for (const file of Object.keys(logos.kindByFile || {})) {
   if (gone(file)) { delete logos.kindByFile[file]; pruned.kindByFile += 1; }
 }
+/*
+ * A key with no row behind it is the same defect as a key naming a missing file, one step
+ * earlier: nothing resolves it today, and the next seed that runs against a provider list which
+ * still holds the slug resurrects a mark for a provider the directory no longer carries. bySlug
+ * and byName are keyed by what the seed looks up (slug, and the lowercased display name), so a key
+ * neither of those can match is not a record of anything.
+ */
+const rowSlugs = new Set(providers[0].map((r) => r.slug));
+const rowNames = new Set(providers[0].map((r) => String(r.name || '').trim().toLowerCase()));
+const noRow = { bySlug: [], byName: [] };
+for (const [key] of Object.entries(logos.bySlug || {})) {
+  if (!rowSlugs.has(key)) { noRow.bySlug.push(key + ' -> ' + logos.bySlug[key]); delete logos.bySlug[key]; pruned.bySlug += 1; }
+}
+for (const [key] of Object.entries(logos.byName || {})) {
+  if (!rowNames.has(key)) { noRow.byName.push(key + ' -> ' + logos.byName[key]); delete logos.byName[key]; pruned.byName += 1; }
+}
+/*
+ * The manifest is keyed by provider slug. An entry keyed by a file name, or by a slug the
+ * directory no longer carries, is not a provider entry: it is provenance for a file, and it stays
+ * only while some row still draws that file. A file nothing draws needs no source recorded, and a
+ * source recorded under a key nothing looks up reads like a decision that was made.
+ */
+const drawnFiles = new Set(providers[0].map((r) => r.logo_file).filter(Boolean));
+const staleEntries = [];
+for (const [key, entry] of Object.entries(manifest.provider_logos)) {
+  if (rowSlugs.has(key)) continue;
+  if (entry && entry.file && drawnFiles.has(entry.file)) continue;
+  staleEntries.push(key + ' -> ' + (entry && entry.file));
+  delete manifest.provider_logos[key];
+}
+// and the guard: the maps are written, so refuse to write a key the seed could never resolve
+const orphan = [
+  ...Object.keys(logos.bySlug || {}).filter((k) => !rowSlugs.has(k)).map((k) => 'bySlug ' + k),
+  ...Object.keys(logos.byName || {}).filter((k) => !rowNames.has(k)).map((k) => 'byName ' + k),
+];
+if (orphan.length) {
+  console.error('NO-ROW-KEY: these keys match no provider row and would be written:');
+  orphan.forEach((line) => console.error('  ' + line));
+  process.exit(1);
+}
+if (staleEntries.length) {
+  console.log('manifest entries with no provider row: ' + staleEntries.length + ' removed');
+  staleEntries.forEach((line) => console.log('  ' + line));
+}
+if (noRow.bySlug.length || noRow.byName.length) {
+  console.log('map keys with no provider row: ' + noRow.bySlug.length + ' bySlug, ' + noRow.byName.length + ' byName');
+  noRow.bySlug.forEach((line) => console.log('  bySlug ' + line));
+  noRow.byName.forEach((line) => console.log('  byName ' + line));
+}
 // the export writes this file with one-space indent and no trailing newline
 fs.writeFileSync(PROVIDER_LOGOS, JSON.stringify(logos, null, 1));
 
