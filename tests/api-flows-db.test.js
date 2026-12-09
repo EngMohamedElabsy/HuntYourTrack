@@ -780,7 +780,7 @@ test('connectors: one row per provider, the coverage split, and every board on a
         AND (JSON_UNQUOTE(JSON_EXTRACT(config, '$.coverage')) IN ('provider-site','both')
              OR JSON_UNQUOTE(JSON_EXTRACT(config, '$.also_reachable_via')) LIKE '%site-crawl%')`
   );
-  assert.equal(Number(ownPagesFromTable[0].n), 904, `a query over the table finds ${ownPagesFromTable[0].n} providers with their own course pages, the file says 904`);
+  assert.equal(Number(ownPagesFromTable[0].n), coverageDoc.own_course_pages, `a query over the table finds ${ownPagesFromTable[0].n} providers with their own course pages, the coverage record says ${coverageDoc.own_course_pages}`);
 
   // every board in the jobs file is on exactly one row, and no row invents a board
   const boardRows = rows.filter((row) => row.board_ref !== null);
@@ -850,8 +850,8 @@ test('connectors: one row per provider, the coverage split, and every board on a
   assert.equal(list.status, 200, JSON.stringify(list.body));
   assert.equal(list.body.summary.connectors, rows.length, 'the summary counts the rows in the table');
   assert.equal(list.body.summary.providers, providers.length, 'the summary counts the providers covered');
-  assert.equal(list.body.summary.platformPartner, 246, 'the summary prints the platform-partner split');
-  assert.equal(list.body.summary.ownCoursePages, 904, 'the summary prints the own-course-pages split');
+  assert.equal(list.body.summary.platformPartner, coverageDoc.via_platform_partner, 'the summary prints the platform-partner split the coverage record holds');
+  assert.equal(list.body.summary.ownCoursePages, coverageDoc.own_course_pages, 'the summary prints the own-course-pages split the coverage record holds');
   assert.equal(list.body.summary.boards, 56, 'the summary counts the boards');
   assert.equal(list.body.summary.searchFeeds, 1, 'the summary counts the search feeds apart from the boards');
   assert.equal(list.body.count, 5);
