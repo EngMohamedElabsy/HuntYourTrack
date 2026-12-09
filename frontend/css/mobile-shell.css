@@ -121,7 +121,9 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
   /* centred because the user chose symmetry over a still thumb target: the first tile
      travels 34.5px between a four-tile and a three-tile page as a result. Do not "fix" this
      back to a left anchor, that choice is his. */
-  left: 50%; transform: translateX(-50%);
+  /* All is pinned to the left end, so the pill's left edge is the fixed anchor and only the
+     right edge travels with the number of tiles in the scrolling region */
+  left: 12px; transform: none;
   width: auto; max-width: calc(100vw - 24px);
   bottom: calc(12px + var(--mnav-safe));
   height: var(--mnav-h);
@@ -129,7 +131,7 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
      neighbouring page kept its sliver visible inside the track's padding */
   padding: 0 17px;
   transition: width 260ms var(--mnav-ease);
-  display: flex; flex-direction: column;
+  display: flex; flex-direction: row; align-items: center;
   border-radius: 34.5px;
   border: 1px solid var(--color-border);
   /* a dock content passes under has to be a surface, not a wash: the page behind it must not
@@ -151,7 +153,7 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.68), 0 3px 12px rgba(0, 0, 0, 0.5),
               inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
-#hyt-mnav-bar .mnav-track { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; padding: 0; }
+#hyt-mnav-bar .mnav-track { position: relative; flex: 0 0 auto; height: 100%; overflow: hidden; padding: 0; }
 #hyt-mnav-bar .mnav-pages { display: flex; height: 100%; will-change: transform; }
 #hyt-mnav-bar .mnav-page {
   flex: 0 0 100%; width: 100%; height: 100%;
@@ -159,7 +161,7 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
   padding: 0; overflow: hidden;
 }
 #hyt-mnav-bar .mnav-page-row {
-  display: flex; align-items: stretch; justify-content: center;
+  display: flex; align-items: stretch; justify-content: flex-start;
   flex: 1 1 auto; min-height: 0; width: 100%; gap: 4px; overflow: hidden;
 }
 /* All is the door to the catalogue, not one more section: a hairline separates it from the
@@ -167,6 +169,10 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
 #hyt-mnav-bar .mnav-div {
   flex: 0 0 1px; width: 1px; height: 20px; align-self: center;
   background: var(--color-border); margin: 0 2px; pointer-events: none;
+}
+/* All is the fixed tail of the dock, pinned at the left end and never paged */
+#hyt-mnav-bar > .mnav-all {
+  flex: 0 0 65px; width: 65px; height: 100%;
 }
 #hyt-mnav-bar .mnav-tab {
   flex: 0 0 var(--mnav-tile, 65px); width: var(--mnav-tile, 65px); min-width: 0; overflow: hidden;
