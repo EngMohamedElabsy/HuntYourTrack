@@ -766,6 +766,11 @@
                 const users = res[0] && Array.isArray(res[0].users) ? res[0].users : null;
                 if (!users) return false;
                 window.HYT_ADMIN_SERVER_MODE = (res[2] && res[2].mode) || 'full';
+                /* The mode decides which controls can act at all, so a table drawn before the
+                   answer arrived is redrawn now instead of keeping controls the server cannot back. */
+                if (typeof renderAdminProviderDirectory === 'function') {
+                    try { renderAdminProviderDirectory(); } catch (e) { /* the section may not be built yet */ }
+                }
                 window.HYT_ADMIN_SERVER_USERS = users.map(function (u) {
                     return {
                         email: String(u.email || '').toLowerCase(),
@@ -1850,7 +1855,10 @@
             const q = (document.getElementById('admin-provider-search') || document.getElementById('admin-provider-q') || {}).value || '';
             const type = (document.getElementById('admin-provider-type') || {}).value || 'all';
             const serverOn = !!adminServerOn();
-            const canRemove = serverOn && window.HYT_ADMIN_SERVER_MODE !== 'lite';
+            /* Only a server that positively said it runs in full mode can delete a provider. An
+               unknown mode used to count as "not lite", so a table drawn before /health answered
+               offered Remove buttons on a server that has no delete endpoint. */
+            const canRemove = serverOn && window.HYT_ADMIN_SERVER_MODE === 'full';
             loadAdminData().then((d) => {
                 const term = q.trim().toLowerCase();
                 const state = _providerServerState;
