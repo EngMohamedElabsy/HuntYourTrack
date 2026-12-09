@@ -732,7 +732,7 @@
           const kinds = { course: 'courses', internship: 'internships', job: 'jobs', provider: 'providers' };
           const segs = Object.keys(kinds).map((k) => ({ label: kinds[k], value: saves.filter((r) => (r.item_type || r.itemType) === k).length })).filter((x) => x.value > 0);
           cards.push(C.card({ title: 'What you saved', sub: saves.length + ' saved item' + (saves.length === 1 ? '' : 's'),
-            body: C.donut(segs, { big: String(saves.length), small: 'saved' }),
+            body: '<p style="margin:0 0 .6rem;"><b style="font-size:1.8rem;">' + saves.length + '</b> <span class="text-muted">saved</span></p>' + C.stack(segs) + C.legend(segs),
             source: 'the item_type of each row in your saved list (GET /saves).' }));
           // last 14 calendar days, local time; a day with no saves is a real zero
           const days = [];
@@ -759,15 +759,18 @@
           const by = {};
           apps.forEach((a) => { const k = String(a.status || 'submitted').toLowerCase(); by[k] = (by[k] || 0) + 1; });
           cards.push(C.card({ title: 'Applications by status', sub: apps.length + ' application' + (apps.length === 1 ? '' : 's') + ' on your account',
-            body: C.bars(Object.keys(by).map((k) => ({ label: k, value: by[k] }))),
+            body: C.chips(Object.keys(by).map((k) => ({ label: k, value: by[k] }))),
             source: 'the status of each application (GET /applications).' }));
         }
         const ats = window.HYT_LAST_ATS;
         if (ats && ats.score != null && ats.max > 0) {
           cards.push(C.card({ title: 'CV readiness', sub: 'From your last CV check',
             body: '<div class="hyt-ring-wrap">' + C.ring({ value: ats.score, total: ats.max, big: String(ats.score), small: 'of ' + ats.max }) +
-              '<p class="text-muted" style="margin:0;font-size:.82rem;flex:1 1 9rem;">' + C.esc(ats.basis || '') + '</p></div>',
-            source: 'atsScore and atsScoreMax returned by POST /cv/analyze. The score is the average fit of the postings listed with it.' }));
+              '<div style="flex:1 1 12rem;min-width:0;">' +
+              '<p class="text-muted" style="margin:0 0 .7rem;font-size:.84rem;">' + C.esc(ats.basis || '') + '</p>' +
+              C.legend([{ label: 'skills recognised in the CV', value: ats.skills || 0 }, { label: 'postings scored against them', value: ats.postings || 0 }].filter((r) => r.value > 0)) +
+              '</div></div>',
+            source: 'atsScore and atsScoreMax returned by POST /cv/analyze, with the count of skills and scored postings in the same result. The score is the average fit of the postings listed with it.' }));
         }
         host.style.display = cards.length ? '' : 'none';
         host.innerHTML = cards.join('');
@@ -1234,7 +1237,7 @@
             var kpi = document.getElementById('kpi-ats-score');
             if (kpi && ats !== null) kpi.textContent = String(ats);
             if (ats !== null) {
-              window.HYT_LAST_ATS = { score: ats, max: Number(data.atsScoreMax) || 0, basis: data.atsScoreBasis || '' };
+              window.HYT_LAST_ATS = { score: ats, max: Number(data.atsScoreMax) || 0, basis: data.atsScoreBasis || '', skills: skills.length, postings: matches.length };
               var ringEl = document.getElementById('cv-ats-ring');
               if (ringEl && window.HYT_CHARTS && window.HYT_LAST_ATS.max > 0) {
                 ringEl.innerHTML = window.HYT_CHARTS.ring({ value: ats, total: window.HYT_LAST_ATS.max, big: String(ats), aria: 'CV readiness ' + ats + ' of ' + window.HYT_LAST_ATS.max });
