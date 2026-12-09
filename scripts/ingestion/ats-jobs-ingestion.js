@@ -203,11 +203,12 @@ function parseArgs(argv) {
     // maxPerBoard is null by default: the per-board limit comes from the allocation below, so the
     // policy lives here rather than in a flag a workflow can drift from. --max-per-board=N still
     // overrides it for a one-off run.
-    const args = { maxPerBoard: null, maxTotal: 1500, verifyPages: 0, concurrency: 6, refreshOnly: false, staleCheck: STALE_CHECK_LIMIT, staleFull: false };
+    const args = { maxPerBoard: null, maxTotal: MAX_FILE_ROWS, maxFileRows: MAX_FILE_ROWS, verifyPages: 0, concurrency: 6, refreshOnly: false, staleCheck: STALE_CHECK_LIMIT, staleFull: false };
     for (const raw of argv.slice(2)) {
         const [flag, value] = raw.replace(/^--/, '').split('=');
         if (flag === 'max-per-board') args.maxPerBoard = Number(value);
         else if (flag === 'max-total') args.maxTotal = Number(value);
+        else if (flag === 'max-file-rows') args.maxFileRows = Number(value);
         else if (flag === 'verify-pages') args.verifyPages = Number(value);
         else if (flag === 'concurrency') args.concurrency = Number(value);
         else if (flag === 'refresh-only') args.refreshOnly = true;
@@ -274,8 +275,16 @@ async function getJson(url) {
  * go through toPlainText(), because a value printed on one line has no structure to keep.
  */
 function stripHtml(html) {
-    return toPlainTextBlocks(html);
+    let text = toPlainTextBlocks(html);
+    // display-text.js decodes a fixed number of layers and never until stable, on purpose. A board
+    // that encodes its markup three times (Binance's "Campaign planning &amp;amp;amp; execution")
+    // leaves one entity behind, which the page prints as written and verify-data-counts refuses.
+    // The file is not allowed to carry an entity in a field a visitor reads, so a result that still
+    // has one gets another pass, at most twice more. Text with no entity left is never touched.
+    for (let pass = 0; pass < 2 && RESIDUAL_ENTITY.test(text); pass += 1) text = toPlainTextBlocks(text);
+    return text;
 }
+const RESIDUAL_ENTITY = /&(?:amp|lt|gt|quot|apos|nbsp|#\d+|#x[0-9a-f]+);/i;
 
 /*
  * The description a card and the details page print is every block the board publishes for the
@@ -592,10 +601,12 @@ const REFUSAL_STATUSES = [403, 406, 429];
 // An ordinary run asks about a bounded number of rows, oldest verdict first; the weekly sweep asks
 // about every row its feeds did not return.
 // Rows a run may ask about directly. One verdict a week per row means a file of N rows needs
-// N/7 asks a day to keep the claim it makes; 300 covers a file of about 2,100 rows, which is the
-// row budget being put forward. The 250 queued in the previous patch is superseded on this
-// constant only; the age filter, the normalisation and the meta names are unchanged.
-const STALE_CHECK_LIMIT = 300;
+// N/7 asks a day to keep the claim it makes; 400 covers a file of about 2,800 rows, which is
+// the 2,500 the file may hold plus the slack a run adds before the cap drops what is over.
+const STALE_CHECK_LIMIT = 400;
+// The most rows the file holds, and the budget a run plans to. The owner's decision: up to 2,500.
+// It is one number on purpose, so the plan a run makes and the file it writes cannot disagree.
+const MAX_FILE_ROWS = 2500;
 // Every board gets this many postings before any board gets a second share of the budget.
 const BOARD_FLOOR = 25;
 // A verdict is good for a sweep interval. Re-asking a row that answered yesterday spends a request
@@ -1263,6 +1274,88 @@ function allocateBoardLimits({ boards, previousMeta, previousByBoard, budget, fl
     return { limits, planned, baseTotal, rest, aboveFloor, floor, budget, key };
 }
 
+/**
+ * What leaves the file when it holds more than its cap. Two rules, in this order.
+ *
+ * 1. A row whose own page said gone goes first, oldest stale_since first. It is the only row the
+ *    file has evidence against, and a job page that cannot be opened is worth nothing to a reader.
+ *
+ * 2. Then live rows, but not by comparing last_seen across boards. The boards do not answer alike:
+ *    a full board re-lists every row every run, so its last_seen is always today, while a search
+ *    feed or a capped board only re-lists its newest rows and the rest are refreshed by the page
+ *    ask a week at a time. The oldest last_seen in the file is therefore mostly the slowest
+ *    answerer, which says nothing about whether the posting is open. So each board is given the
+ *    share the allocation would give it from scratch (the floor, then the rest by the square root
+ *    of what it offers: its target), only a board holding more than its target has rows to lose,
+ *    and the rows still to drop are divided among those boards in proportion to how far over
+ *    they are. Inside a board the order is the oldest last_seen first, a row with none before any
+ *    that has one, then the older posted_date, then the url, so a tie is not decided by the order
+ *    the file happened to be in.
+ *
+ * The targets sum to no more than the cap, so the excess over them is always at least what has to
+ * go: the rule can always finish, and no board is pushed below the floor to do it. A big board
+ * whose rows all look equally fresh loses in proportion to its excess, not all at once and not
+ * none: it cannot take the whole budget, and it cannot be emptied either.
+ */
+function dropToFileCap(rows, cap, targets) {
+    const report = { cap, before: rows.length, after: rows.length, dropped: 0, stale: 0, live: 0, boards: [] };
+    if (!(cap > 0) || rows.length <= cap) return { rows, report };
+    const drop = new Set();
+    const by = new Map();
+    const note = (row, why) => {
+        const k = boardKey(row.source, row.company);
+        if (!by.has(k)) by.set(k, { source: row.source, company: row.company, stale: 0, live: 0, oldest: '', newest: '' });
+        const e = by.get(k);
+        e[why] += 1;
+        const seen = row.last_seen && row.last_seen.date ? row.last_seen.date : '';
+        if (why === 'live') {
+            if (!e.oldest || seen < e.oldest) e.oldest = seen;
+            if (!e.newest || seen > e.newest) e.newest = seen;
+        }
+    };
+    let need = rows.length - cap;
+    const stale = rows.filter((r) => r.stale).sort((a, b) =>
+        String(a.stale_since || '').localeCompare(String(b.stale_since || '')) || String(a.apply_url).localeCompare(String(b.apply_url)));
+    for (const row of stale) {
+        if (need <= 0) break;
+        drop.add(row); note(row, 'stale'); need -= 1; report.stale += 1;
+    }
+    if (need > 0) {
+        const groups = new Map();
+        for (const row of rows) {
+            if (drop.has(row)) continue;
+            const k = boardKey(row.source, row.company);
+            if (!groups.has(k)) groups.set(k, []);
+            groups.get(k).push(row);
+        }
+        const excess = [...groups.entries()].map(([k, list]) => [k, Math.max(0, list.length - (targets.get(k) || 0))]);
+        const totalExcess = excess.reduce((sum, [, e]) => sum + e, 0);
+        // largest-remainder split of what is still to drop, by excess, never past a board's excess
+        const exact = excess.map(([k, e]) => [k, e, totalExcess ? need * e / totalExcess : 0]);
+        const take = new Map(exact.map(([k, e, x]) => [k, Math.min(e, Math.floor(x))]));
+        let left = need - [...take.values()].reduce((a, b) => a + b, 0);
+        for (const [k, e, x] of exact.slice().sort((a, b) => (b[2] - Math.floor(b[2])) - (a[2] - Math.floor(a[2])) || String(a[0]).localeCompare(String(b[0])))) {
+            if (left <= 0) break;
+            if (take.get(k) < e) { take.set(k, take.get(k) + 1); left -= 1; }
+        }
+        for (const [k, list] of groups) {
+            const n = take.get(k) || 0;
+            if (!n) continue;
+            const ordered = list.slice().sort((a, b) => {
+                const sa = a.last_seen && a.last_seen.date ? a.last_seen.date : '';
+                const sb = b.last_seen && b.last_seen.date ? b.last_seen.date : '';
+                return sa.localeCompare(sb) || String(a.posted_date || '').localeCompare(String(b.posted_date || '')) || String(a.apply_url).localeCompare(String(b.apply_url));
+            });
+            for (const row of ordered.slice(0, n)) { drop.add(row); note(row, 'live'); report.live += 1; }
+        }
+    }
+    const kept = rows.filter((r) => !drop.has(r));
+    report.after = kept.length;
+    report.dropped = drop.size;
+    report.boards = [...by.values()].sort((a, b) => (b.stale + b.live) - (a.stale + a.live) || String(a.source).localeCompare(String(b.source)));
+    return { rows: kept, report };
+}
+
 function mergeRows(existing, incoming) {
     const out = existing.slice();
     const index = new Map();
@@ -1337,6 +1430,7 @@ function buildMeta(rows, boardStats = [], runCounts = {}) {
             }
             : null,
         stale_check: runCounts.stale || null,
+        row_budget: runCounts.rowBudget ? { cap: runCounts.rowBudget.cap, before: runCounts.rowBudget.before, after: runCounts.rowBudget.after, dropped: runCounts.rowBudget.dropped, dropped_stale: runCounts.rowBudget.stale, dropped_live: runCounts.rowBudget.live, by_board: runCounts.rowBudget.boards.map((b) => ({ source: b.source, company: b.company, stale: b.stale, live: b.live })) } : null,
         last_seen: {
             by_feed: rows.filter((r) => r.last_seen && r.last_seen.how === 'feed').length,
             by_page: rows.filter((r) => r.last_seen && r.last_seen.how === 'page').length,
@@ -1538,28 +1632,6 @@ async function main() {
     const { rows, added, updated } = mergeRows(existing, incoming);
     if (args.verifyPages > 0) await verifyPages(rows, args.verifyPages);
 
-    const boardStats = perBoard.map((r) => ({
-        source: r.board.source,
-        company: r.board.company,
-        slug: r.board.slug,
-        kind: boardKind(r.board.source),
-        label: r.board.label || '',
-        returned: r.returned || 0,
-        // what the file holds for this board, counted off the rows that are written: the rows this
-        // run fetched are `returned`, and the file also keeps rows from earlier runs the cap did not
-        // fetch again, so the two differ whenever a board is capped
-        included: rows.filter((row) => boardKey(row.source, row.company) === boardKey(r.board.source, r.board.company)).length,
-        // raw - returned - capped is what the feed offered and the fetcher refused: a row with no
-        // title or no apply URL. capped is what the per-board cap kept out of this run.
-        dropped: Math.max(0, (r.raw || 0) - (r.returned || 0) - (r.capped || 0)),
-        truncated: r.capped || 0,
-        error: r.error,
-        // the ingest's own verdict on the board, so the registry can carry it instead of a check
-        // guessing from a status: ok, empty, suspect-ref, gone or error, with the sentence a person
-        // reads beside it
-        state: r.state || '',
-        state_reason: r.stateReason || '',
-    }));
 
     // The rows this run did not see from their feed, checked against their own page. The cap keeps
     // a run to a bounded number of extra requests, and the count is logged so the mark is auditable.
@@ -1596,12 +1668,48 @@ async function main() {
         : '';
     console.log(`[Jobs] stale check: ${allCandidates.length} row(s) the feeds did not return, ${aged.dropped.length} skipped with a verdict younger than ${STALE_VERDICT_TTL_DAYS} days, ${staleCandidates.length} asked about directly${args.staleFull ? ' (full sweep)' : ''} in ${probeStats.requests} page request(s), ${markedGone} marked stale (404, 410, or a chain that landed off the posting), ${staleCandidates.length - markedGone} left alone${refusalNote}`);
 
+    // The file's cap, applied last so a row this run marked gone is the first to go. The targets
+    // are the allocation run from nothing: what each board would be given if the file were empty.
+    const holdTargets = allocateBoardLimits({ boards: BOARDS, previousMeta: readExistingMeta(), previousByBoard: new Map(), budget: args.maxFileRows, floor: BOARD_FLOOR }).limits;
+    const capped = dropToFileCap(rows, args.maxFileRows, new Map([...holdTargets].map(([k, v]) => [k, v])));
+    rows.length = 0;
+    rows.push(...capped.rows);
+    const rowBudget = capped.report;
+    if (rowBudget.dropped) {
+        console.log(`[Jobs] file cap: ${rowBudget.before} row(s) before, ${rowBudget.after} after, cap ${rowBudget.cap}; dropped ${rowBudget.dropped} (${rowBudget.stale} stale, ${rowBudget.live} live) from ${rowBudget.boards.length} board(s)`);
+        for (const b of rowBudget.boards) console.log(`[Jobs]   ${b.source} ${b.company || 'search'}: ${b.stale} stale, ${b.live} live${b.live ? `, last_seen ${b.oldest || 'none'}..${b.newest || 'none'}` : ''}`);
+    } else {
+        console.log(`[Jobs] file cap: ${rowBudget.before} row(s), under the cap of ${rowBudget.cap}, nothing dropped`);
+    }
+    const boardStats = perBoard.map((r) => ({
+        source: r.board.source,
+        company: r.board.company,
+        slug: r.board.slug,
+        kind: boardKind(r.board.source),
+        label: r.board.label || '',
+        returned: r.returned || 0,
+        // what the file holds for this board, counted off the rows that are written: the rows this
+        // run fetched are `returned`, and the file also keeps rows from earlier runs the cap did not
+        // fetch again, so the two differ whenever a board is capped
+        included: rows.filter((row) => boardKey(row.source, row.company) === boardKey(r.board.source, r.board.company)).length,
+        // raw - returned - capped is what the feed offered and the fetcher refused: a row with no
+        // title or no apply URL. capped is what the per-board cap kept out of this run.
+        dropped: Math.max(0, (r.raw || 0) - (r.returned || 0) - (r.capped || 0)),
+        truncated: r.capped || 0,
+        error: r.error,
+        // the ingest's own verdict on the board, so the registry can carry it instead of a check
+        // guessing from a status: ok, empty, suspect-ref, gone or error, with the sentence a person
+        // reads beside it
+        state: r.state || '',
+        state_reason: r.stateReason || '',
+    }));
+
     // The file the jobs page loads carries an excerpt per posting; the full text goes to its shard.
     const sharded = shardDescriptions(rows);
     // one key order for every row in the file, whichever path built it (makeRow, a carried-over
     // row, a backfill, a whole-row replacement in the merge); the export's order is the contract
     sharded.rows = orderJobRows(sharded.rows);
-    const output = { meta: buildMeta(sharded.rows, boardStats, { duplicateKeys, overTotalCap, fetchedThisRun: incoming.length, allocation, stale: { candidates: allCandidates.length, asked: staleCandidates.length, requests: probeStats.requests, marked: markedGone } }), jobs: sharded.rows };
+    const output = { meta: buildMeta(sharded.rows, boardStats, { duplicateKeys, overTotalCap, fetchedThisRun: incoming.length, allocation, rowBudget, stale: { candidates: allCandidates.length, asked: staleCandidates.length, requests: probeStats.requests, marked: markedGone } }), jobs: sharded.rows };
     writeShards(sharded.shards);
     writeDataset(output);
     const capLeft = boardStats.reduce((sum, b) => sum + (b.truncated || 0), 0);
@@ -1645,6 +1753,10 @@ module.exports = {
     markGoneRows,
     boardKind,
     boardKey,
+    stripHtml,
+    dropToFileCap,
+    MAX_FILE_ROWS,
+    STALE_CHECK_LIMIT,
     shardKey,
     shardDescriptions,
     skillsFromText,
