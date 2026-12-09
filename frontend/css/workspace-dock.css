@@ -1627,3 +1627,178 @@ body.hyt-reduced-motion .hyt-bar-pin-in { animation: none; }
 .hyt-ws-user-cluster > #hyt-theme-btn { order: 1; }
 .hyt-ws-user-cluster > #hyt-bar-pins { order: 2; }
 .hyt-ws-user-cluster > #hyt-ws-profile-chip { order: 3; }
+
+/* ── Appearance panel ──────────────────────────────────────────────────────── */
+/* Three pairings, two tokens each plus the compensation tokens that keep them from looking like
+   one font at three sizes. Plus Jakarta Sans is loaded 600-800 only, so it is a display face. */
+[data-typeface="sora"] {
+  --font-display: 'Sora', 'Inter', 'Cairo', sans-serif;
+  --weight-display: 600;
+  --tracking-display: -0.01em;
+  --size-body: 1.01rem;
+}
+[data-typeface="inter"] {
+  --font-display: 'Inter', 'Cairo', sans-serif;
+  --weight-display: 650;
+  --tracking-display: -0.02em;
+  --size-body: 1rem;
+}
+[data-typeface="jakarta"] {
+  --font-display: 'Plus Jakarta Sans', 'Inter', 'Cairo', sans-serif;
+  --weight-display: 700;
+  --tracking-display: -0.015em;
+  --size-body: 0.98rem;
+}
+[data-type-scale="large"] { --size-body: 1.09rem; }
+body.hyt-ws-body { font-size: var(--size-body, 1rem); }
+.hyt-ws-body h1, .hyt-ws-body h2, .hyt-ws-body h3,
+.hyt-ws-body .hyt-ws-title, .hyt-ws-body .brand-title {
+  font-family: var(--font-display, 'Sora', 'Inter', 'Cairo', sans-serif);
+  font-weight: var(--weight-display, 600);
+  letter-spacing: var(--tracking-display, -0.01em);
+}
+
+/* High contrast raises ink and hairlines without repainting the palette. */
+[data-contrast="high"] {
+  --color-foreground: #000000;
+  --color-muted-foreground: #1f2937;
+  --color-border: rgba(15, 23, 42, 0.65);
+}
+[data-theme="dark"][data-contrast="high"],
+[data-theme="abyss"][data-contrast="high"],
+[data-theme="reef"][data-contrast="high"],
+[data-theme="nebula"][data-contrast="high"],
+[data-theme="ember"][data-contrast="high"] {
+  --color-foreground: #ffffff;
+  --color-muted-foreground: #cbd5e1;
+  --color-border: rgba(226, 232, 240, 0.55);
+}
+
+.hyt-appearance { margin-bottom: 1.15rem; }
+.hyt-appear-head h2 { margin: 0 0 0.2rem; font-size: 1.05rem; }
+.hyt-appear-head p { margin: 0 0 0.9rem; color: var(--color-muted-foreground); font-size: 0.84rem; }
+.hyt-appear-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--color-border);
+}
+.hyt-appear-row:first-of-type { border-top: 0; }
+.hyt-appear-copy { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; flex: 1 1 200px; }
+.hyt-appear-label { font-weight: 700; font-size: 0.9rem; }
+.hyt-appear-caption { font-size: 0.78rem; color: var(--color-muted-foreground); }
+.hyt-appear-control { flex: 0 1 auto; max-width: 100%; }
+.hyt-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-muted);
+}
+.hyt-seg-btn {
+  border: 0;
+  background: none;
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  cursor: pointer;
+  min-height: 34px;
+}
+.hyt-seg-btn.is-on { background: var(--color-primary); color: #ffffff; }
+.hyt-seg-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+/* Custom colour beside the presets. The swatch is the input itself, so one control sets the value
+   and shows it; the pill around it is the same shape as a preset so the row reads as one choice. */
+.hyt-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: 0.35rem;
+  padding: 0.2rem 0.6rem 0.2rem 0.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-foreground);
+  cursor: pointer;
+}
+.hyt-color input[type="color"] {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.hyt-color input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.hyt-color input[type="color"]::-webkit-color-swatch { border: 1px solid var(--color-border); border-radius: 50%; }
+.hyt-color input[type="color"]::-moz-color-swatch { border: 1px solid var(--color-border); border-radius: 50%; }
+.hyt-color.is-on { border-color: var(--color-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 35%, transparent); }
+.hyt-color:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+html[data-surface="custom"] body { background: var(--hyt-surface-custom); }
+.hyt-spec-row { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: flex-end; }
+.hyt-spec {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: 176px;
+  min-width: 158px;
+  text-align: left;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  cursor: pointer;
+}
+.hyt-spec.is-selected { border-color: var(--color-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 35%, transparent); }
+.hyt-spec-name { font-size: 26px; line-height: 1.1; letter-spacing: -0.01em; }
+.hyt-spec-head { font-size: 13px; line-height: 1.35; }
+.hyt-spec-body { font-size: 13px; color: var(--color-muted-foreground); }
+.hyt-spec-chips span {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 0.15rem 0.4rem;
+  border-radius: 999px;
+  background: var(--color-muted);
+  color: var(--color-muted-foreground);
+}
+.hyt-spec:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+@media (max-width: 700px) {
+  /* Stacked, the copy must not keep its 200px flex-basis: in a column container that basis becomes
+     a height, which pushed the control down the card and left the rows 277px tall. */
+  .hyt-appear-row { flex-direction: column; align-items: stretch; justify-content: flex-start; }
+  .hyt-appear-copy { flex: 0 0 auto; }
+  .hyt-appear-control { width: 100%; }
+  .hyt-seg { width: 100%; }
+  .hyt-seg-btn { flex: 1 1 auto; }
+  .hyt-spec-row { justify-content: stretch; }
+  .hyt-spec { width: 100%; }
+}
+
+/* Circular theme reveal from the top bar's theme button. The circle's centre and radius are set
+   on :root by shared-shell.js before the transition starts; without them it falls back to the
+   viewport centre. */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) {
+  clip-path: circle(var(--hyt-reveal-r, 150vmax) at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%));
+  animation: hyt-theme-reveal 420ms cubic-bezier(.22,.61,.36,1);
+}
+@keyframes hyt-theme-reveal {
+  from { clip-path: circle(0 at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%)); }
+  to   { clip-path: circle(var(--hyt-reveal-r, 150vmax) at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}

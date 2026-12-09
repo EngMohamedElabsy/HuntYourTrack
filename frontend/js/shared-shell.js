@@ -244,7 +244,8 @@
     function renderBarPins(options) {
         var host = document.getElementById('hyt-bar-pins');
         if (!host) return;
-        var keys = pinnedKeys();
+        var keys = visibleBarKeys();
+        var pinned = pinnedKeys();
         var animateKey = options && options.animate;
         var reduce = motionReduced();
         host.innerHTML = '';
@@ -260,7 +261,9 @@
         });
         document.querySelectorAll('.hyt-account-menu-pin').forEach(function (btn) {
             var key = btn.getAttribute('data-pin');
-            var on = keys.indexOf(key) >= 0;
+            // The menu row reports the user's own choice, never the transient reveal, so the
+            // control says "not pinned" even while an unread has the bell on the bar.
+            var on = pinned.indexOf(key) >= 0;
             btn.setAttribute('aria-pressed', on ? 'true' : 'false');
             btn.setAttribute('aria-label', (on ? 'Hide ' : 'Show ') + PIN_LABELS[key] + (on ? ' from the bar' : ' beside the account'));
             btn.title = on ? 'Hide from the bar' : 'Show beside account';
@@ -275,22 +278,66 @@
         var added = at < 0;
         if (added) keys.push(key); else keys.splice(at, 1);
         writePinned(PIN_ORDER.filter(function (k) { return keys.indexOf(k) >= 0; }));
+        if (key === 'bell') {
+            // Pinning takes the bell over from the reveal; unpinning clears the reveal and takes
+            // the current count as the baseline, so the unread he already saw cannot bring the
+            // bell back on the next load. Only a genuinely new unread can.
+            writeBellState({ bellReveal: null, bellSeenUnread: added ? null : unreadCount() });
+        }
         renderBarPins({ animate: added ? key : null });
         if (!added && key === 'bell' && window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.closePanel) {
             window.HYT_NOTIFICATIONS.closePanel();
         }
     }
 
-    // An unread shows the bell by itself, once. It does not hide itself again when the user
-    // reads everything: a control that disappears under the pointer is a moving target, and
-    // the pin state is visible on the menu row, so the user can put it away deliberately.
-    function syncBell() {
-        if (unreadCount() < 1) return;
+    // Two behaviours, two pieces of state. pinnedBar records only what the user chose. A new
+    // unread arriving while the bell is unpinned sets a transient flag instead, and the bar shows
+    // the bell when it is pinned OR that flag is set - so the auto-reveal never overwrites the
+    // user's own decision, which is what made a deliberate unpin come back on reload.
+    // bellSeenUnread is the count the user has already been shown, so loading a page with unread
+    // rows waiting does not count as something new arriving.
+    function bellRevealed() { return readPrefsRaw().bellReveal === true; }
+    function bellBaseline() {
+        var v = readPrefsRaw().bellSeenUnread;
+        return typeof v === 'number' ? v : null;
+    }
+    function writeBellState(patch) {
+        var prefs = readPrefsRaw();
+        Object.keys(patch).forEach(function (k) {
+            if (patch[k] === null) delete prefs[k]; else prefs[k] = patch[k];
+        });
+        try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(prefs)); } catch (e) {}
+    }
+    function visibleBarKeys() {
         var keys = pinnedKeys();
-        if (keys.indexOf('bell') >= 0) return;
-        keys.push('bell');
-        writePinned(PIN_ORDER.filter(function (k) { return keys.indexOf(k) >= 0; }));
-        renderBarPins({ animate: 'bell' });
+        if (bellRevealed() && keys.indexOf('bell') < 0) {
+            return PIN_ORDER.filter(function (k) { return k === 'bell' || keys.indexOf(k) >= 0; });
+        }
+        return keys;
+    }
+    function syncBell() {
+        var unread = unreadCount();
+        var pinned = pinnedKeys().indexOf('bell') >= 0;
+        var revealed = bellRevealed();
+        var baseline = bellBaseline();
+        if (unread < 1) {
+            // Everything is read, so the reveal has done its job and the bell leaves the bar.
+            if (revealed || baseline !== 0) writeBellState({ bellReveal: null, bellSeenUnread: 0 });
+            if (revealed) renderBarPins({});
+            return;
+        }
+        if (pinned) {
+            if (revealed) writeBellState({ bellReveal: null });
+            if (baseline !== unread) writeBellState({ bellSeenUnread: unread });
+            return;
+        }
+        if (baseline === null) { writeBellState({ bellSeenUnread: unread }); return; }
+        if (unread > baseline && !revealed) {
+            writeBellState({ bellReveal: true, bellSeenUnread: unread });
+            renderBarPins({ animate: 'bell' });
+            return;
+        }
+        if (unread !== baseline) writeBellState({ bellSeenUnread: unread });
     }
 
     // The current page keeps its name in the bar. The six marks are icon-only at rest and reveal
@@ -321,6 +368,283 @@
             else link.removeAttribute('aria-current');
         });
     }
+
+    // ── Appearance ───────────────────────────────────────────────────────────
+    // Eight rows as a registry, rendered by one loop, so a ninth row is one object rather than a
+    // new block of markup. Each row writes the token it names and nothing else.
+    var APPEARANCE_ROWS = [
+        { key: 'theme', label: 'Theme', caption: 'The surface and the ink on every page. Pick a preset or your own colour.',
+          customKey: 'themeCustom', customLabel: 'Your colour',
+          options: [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']] },
+        { key: 'accentColor', label: 'Accent', caption: 'Buttons, the active pill and links use it. Pick a preset or your own colour.',
+          customKey: 'accentCustom', customLabel: 'Your colour',
+          options: [['blue', 'Ocean Blue (Default)'], ['indigo', 'Indigo'], ['emerald', 'Emerald'],
+                    ['violet', 'Violet'], ['amber', 'Amber'], ['rose', 'Rose']] },
+        { key: 'typeface', label: 'Typeface', caption: 'The pairing used for headings and body text.',
+          options: [['sora', 'Sora + Inter'], ['inter', 'Inter + Inter'], ['jakarta', 'Plus Jakarta Sans + Inter']],
+          specimen: true },
+        { key: 'typeScale', label: 'Type scale', caption: 'Body text size across the app.',
+          options: [['normal', 'Normal'], ['large', 'Large']] },
+        { key: 'material', label: 'Background material', caption: 'What sits behind the page.',
+          options: [['flat', 'Flat'], ['aurora', 'Aurora wash'], ['grid', 'Grid']] },
+        { key: 'glassTint', label: 'Glass tint', caption: 'The hue of the glass surfaces. Blur stays as it is.',
+          options: [['neutral', 'Neutral'], ['cool', 'Cool'], ['warm', 'Warm']] },
+        { key: 'motion', label: 'Motion', caption: 'Animation across the site, including the canvases.',
+          options: [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']] },
+        { key: 'highContrast', label: 'High contrast', caption: 'Stronger ink and borders.',
+          options: [['off', 'Off'], ['on', 'On']] }
+    ];
+    var APPEARANCE_DEFAULTS = {
+        theme: 'light', accentColor: 'blue', typeface: 'sora', typeScale: 'normal',
+        material: 'flat', glassTint: 'neutral', motion: 'full', highContrast: 'off',
+        themeCustom: '#f8fafc', accentCustom: '#0284c7'
+    };
+    var SPECIMENS = {
+        sora: { name: 'Sora', display: "'Sora', 'Inter', 'Cairo', sans-serif", weight: 600, chips: 'Display 600 / Body 400' },
+        inter: { name: 'Inter', display: "'Inter', 'Cairo', sans-serif", weight: 650, chips: 'Display 650 / Body 400' },
+        jakarta: { name: 'Plus Jakarta Sans', display: "'Plus Jakarta Sans', 'Inter', 'Cairo', sans-serif", weight: 700, chips: 'Display 700 / Body 400' }
+    };
+
+    function appearancePrefs() {
+        var raw = readPrefsRaw();
+        var out = {};
+        Object.keys(APPEARANCE_DEFAULTS).forEach(function (k) {
+            out[k] = raw[k] === undefined ? APPEARANCE_DEFAULTS[k] : raw[k];
+        });
+        return out;
+    }
+    // The theme row reveals the new palette as a circle growing out of the top bar's theme button.
+    // Everything else swaps immediately; the reveal is skipped for reduced motion and for browsers
+    // without startViewTransition, where the theme still changes, just without the animation.
+    function revealTheme(mutate) {
+        var reduced = appearancePrefs().motion !== 'full';
+        var canAnimate = typeof document.startViewTransition === 'function' && !reduced;
+        var btn = document.getElementById('hyt-theme-btn');
+        if (!canAnimate || !btn) { mutate(); return false; }
+        var r = btn.getBoundingClientRect();
+        var x = r.left + r.width / 2;
+        var y = r.top + r.height / 2;
+        var far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+        var root = document.documentElement;
+        root.style.setProperty('--hyt-reveal-x', x + 'px');
+        root.style.setProperty('--hyt-reveal-y', y + 'px');
+        root.style.setProperty('--hyt-reveal-r', Math.ceil(far) + 'px');
+        var done = function () {
+            root.style.removeProperty('--hyt-reveal-x');
+            root.style.removeProperty('--hyt-reveal-y');
+            root.style.removeProperty('--hyt-reveal-r');
+        };
+        try {
+            var t = document.startViewTransition(mutate);
+            if (t && t.finished && t.finished.then) t.finished.then(done, done);
+            else setTimeout(done, 600);
+        } catch (e) { done(); mutate(); return false; }
+        return true;
+    }
+    function writeAppearance(key, value, after, clearKey) {
+        var prefs = readPrefsRaw();
+        var before = resolvedTheme(appearancePrefs().theme);
+        prefs[key] = value;
+        // A preset and a custom colour are two ways to set the same thing, so choosing the preset
+        // removes the stored custom value rather than leaving a stale hex behind it.
+        if (clearKey) delete prefs[clearKey];
+        var write = function () {
+            try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(prefs)); } catch (e) {}
+            applyAppearance();
+            if (typeof after === 'function') after();
+        };
+        if (key === 'theme' && resolvedTheme(value) !== before) { revealTheme(write); return; }
+        write();
+    }
+    function isHex(v) { return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v); }
+    // Relative luminance, used only to decide which of the two existing palettes stays readable on a
+    // custom surface. The ink is never derived from the colour itself, so contrast comes from the
+    // palette that is already tested rather than from a formula I invented here.
+    function luminance(hex) {
+        var ch = [1, 3, 5].map(function (i) {
+            var v = parseInt(hex.substr(i, 2), 16) / 255;
+            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+    }
+    function resolvedTheme(theme) {
+        if (theme !== 'system') return theme;
+        try { return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+        catch (e) { return 'light'; }
+    }
+    function applyAppearance() {
+        var prefs = appearancePrefs();
+        var root = document.documentElement;
+        var customSurface = prefs.theme === 'custom' && isHex(prefs.themeCustom) ? prefs.themeCustom : '';
+        root.setAttribute('data-theme', customSurface ? (luminance(customSurface) > 0.35 ? 'light' : 'dark') : resolvedTheme(prefs.theme));
+        if (customSurface) {
+            root.setAttribute('data-surface', 'custom');
+            root.style.setProperty('--hyt-surface-custom', customSurface);
+        } else {
+            root.removeAttribute('data-surface');
+            root.style.removeProperty('--hyt-surface-custom');
+        }
+        var customAccent = prefs.accentColor === 'custom' && isHex(prefs.accentCustom) ? prefs.accentCustom : '';
+        root.setAttribute('data-accent', prefs.accentColor);
+        if (customAccent) root.style.setProperty('--color-primary', customAccent);
+        else root.style.removeProperty('--color-primary');
+        root.setAttribute('data-typeface', prefs.typeface);
+        root.setAttribute('data-type-scale', prefs.typeScale);
+        root.setAttribute('data-material', prefs.material);
+        root.setAttribute('data-glass-tint', prefs.glassTint);
+        root.setAttribute('data-contrast', prefs.highContrast === 'on' ? 'high' : 'normal');
+        var reduced = prefs.motion !== 'full';
+        document.body.classList.toggle('hyt-reduced-motion', reduced);
+        if (window.HYT_MOTION && typeof window.HYT_MOTION === 'object') {
+            window.HYT_MOTION.reduced = function () { return reduced; };
+        }
+        // the top bar's own button must agree with the row, System included
+        var themeBtn = document.getElementById('hyt-theme-btn');
+        if (themeBtn) {
+            var label = prefs.theme === 'system' ? 'Theme: System' : ('Theme: ' + prefs.theme.charAt(0).toUpperCase() + prefs.theme.slice(1));
+            themeBtn.setAttribute('aria-label', label);
+            themeBtn.title = label;
+            themeBtn.setAttribute('data-theme-state', prefs.theme);
+        }
+    }
+
+    function writeCustomColor(key, customKey, hex) {
+        if (!isHex(hex)) return;
+        var prefs = readPrefsRaw();
+        prefs[key] = 'custom';
+        prefs[customKey] = hex.toLowerCase();
+        var write = function () {
+            try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(prefs)); } catch (e) {}
+            applyAppearance();
+            renderAppearance(key, 'custom');
+        };
+        if (key === 'theme') revealTheme(write); else write();
+    }
+
+    function specimenCard(key, prefs) {
+        var sp = SPECIMENS[key];
+        return '<button type="button" class="hyt-spec' + (prefs.typeface === key ? ' is-selected' : '') + '" role="radio" aria-checked="' + (prefs.typeface === key) + '" data-value="' + key + '">'
+            + '<span class="hyt-spec-name" style="font-family:' + sp.display + ';font-weight:' + sp.weight + '">' + sp.name + '</span>'
+            + '<span class="hyt-spec-head" style="font-family:' + sp.display + ';font-weight:' + sp.weight + '">Verified internships, matched to your roadmap</span>'
+            + '<span class="hyt-spec-body">1,248 courses · 92% match · EGP 4,500</span>'
+            + '<span class="hyt-spec-chips"><span>' + sp.chips + '</span></span>'
+            + '</button>';
+    }
+
+    function renderAppearance(focusRow, focusValue) {
+        var host = document.getElementById('hyt-appearance');
+        if (!host) return;
+        var prefs = appearancePrefs();
+        var html = '<div class="hyt-appear-head"><h2>Appearance</h2>'
+            + '<p>These change the site itself. They follow you from page to page.</p></div>';
+        // A row only renders if it can change something visible. Background material and glass tint
+        // have no token to write yet - the body wash and --glass belong to the rail and glass lane -
+        // and a switch that changes nothing is worse than an absent one.
+        var cssHas = function (name) {
+            try { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() !== ''; } catch (e) { return false; }
+        };
+        var available = { material: cssHas('--material-layer'), glassTint: cssHas('--glass-tint') };
+        APPEARANCE_ROWS.forEach(function (row) {
+            if (available[row.key] === false) return;
+            var current = prefs[row.key];
+            html += '<div class="hyt-appear-row" data-row="' + row.key + '">'
+                + '<div class="hyt-appear-copy"><span class="hyt-appear-label">' + row.label + '</span>'
+                + '<span class="hyt-appear-caption">' + row.caption + '</span></div>'
+                + '<div class="hyt-appear-control">';
+            if (row.specimen) {
+                html += '<div class="hyt-spec-row" role="radiogroup" aria-label="' + row.label + '">'
+                    + row.options.map(function (o) { return specimenCard(o[0], prefs); }).join('')
+                    + '</div>';
+            } else {
+                html += '<div class="hyt-seg" role="radiogroup" aria-label="' + row.label + '">'
+                    + row.options.map(function (o) {
+                        var on = String(current) === String(o[0]);
+                        return '<button type="button" role="radio" aria-checked="' + on + '" class="hyt-seg-btn' + (on ? ' is-on' : '') + '" data-value="' + o[0] + '">' + o[1] + '</button>';
+                    }).join('')
+                    + '</div>';
+            }
+            if (row.customKey) {
+                var customOn = String(current) === 'custom';
+                var shown = customOn && isHex(prefs[row.customKey]) ? prefs[row.customKey] : (row.key === 'theme' ? '#f8fafc' : '#0284c7');
+                html += '<label class="hyt-color' + (customOn ? ' is-on' : '') + '" data-value="custom">'
+                    + '<input type="color" value="' + shown + '" aria-label="' + row.customLabel + '" aria-checked="' + customOn + '" role="radio" data-custom="' + row.key + '">'
+                    + '<span>' + row.customLabel + '</span></label>';
+            }
+            html += '</div></div>';
+        });
+        host.innerHTML = html;
+        host.querySelectorAll('.hyt-appear-row').forEach(function (rowEl) {
+            var key = rowEl.getAttribute('data-row');
+            var row = APPEARANCE_ROWS.filter(function (r) { return r.key === key; })[0] || {};
+            // One wiring block per radiogroup, so the segmented rows and the typeface specimens behave
+            // the same way: one tab stop each, arrows move the choice, and a click writes the value.
+            [].slice.call(rowEl.querySelectorAll('[role="radiogroup"]')).forEach(function (group) {
+                var buttons = [].slice.call(group.querySelectorAll('[data-value]'));
+                // When a custom colour is in effect no preset is checked, so the first preset keeps the
+                // tab stop; otherwise the presets would be unreachable from the keyboard.
+                var anyChecked = buttons.some(function (b) { return b.getAttribute('aria-checked') === 'true'; });
+                buttons.forEach(function (btn, i) {
+                    var on = btn.getAttribute('aria-checked') === 'true' || (!anyChecked && i === 0);
+                    btn.tabIndex = on ? 0 : -1;
+                    btn.addEventListener('click', function () {
+                        var val = btn.getAttribute('data-value');
+                        if (val === 'custom') return;
+                        writeAppearance(key, val, function () { renderAppearance(key, val); }, row.customKey);
+                    });
+                });
+                group.addEventListener('keydown', function (e) {
+                    var k = e.key;
+                    var step = (k === 'ArrowRight' || k === 'ArrowDown') ? 1 : (k === 'ArrowLeft' || k === 'ArrowUp') ? -1 : 0;
+                    if (step === 0 && k !== 'Home' && k !== 'End') return;
+                    var idx = buttons.indexOf(document.activeElement);
+                    e.preventDefault();
+                    if (idx < 0) idx = buttons.findIndex(function (b) { return b.getAttribute('aria-checked') === 'true'; });
+                    if (idx < 0) idx = 0;
+                    var next = k === 'Home' ? 0 : k === 'End' ? buttons.length - 1 : (idx + step + buttons.length) % buttons.length;
+                    var target = buttons[next];
+                    if (!target) return;
+                    writeAppearance(key, target.getAttribute('data-value'), function () {
+                        renderAppearance(key, target.getAttribute('data-value'));
+                    }, row.customKey);
+                });
+            });
+            var colorInput = rowEl.querySelector('input[type="color"]');
+            if (colorInput && row.customKey) {
+                var applyColor = function () { writeCustomColor(key, row.customKey, colorInput.value); };
+                colorInput.addEventListener('input', applyColor);
+                colorInput.addEventListener('change', applyColor);
+            }
+        });
+        // A re-render replaces the buttons, so keyboard focus has to be put back on the option
+        // that was just chosen or the next Tab press starts from the top of the page again.
+        if (focusRow && focusValue) {
+            var again = host.querySelector('.hyt-appear-row[data-row="' + focusRow + '"] [data-value="' + focusValue + '"]');
+            if (again) (focusValue === 'custom' ? again.querySelector('input') || again : again).focus();
+        }
+    }
+
+    function mountAppearance() {
+        var section = document.querySelector('[data-ws-section="settings"]');
+        if (!section) return;
+        var host = document.getElementById('hyt-appearance');
+        if (!host) {
+            host = document.createElement('div');
+            host.id = 'hyt-appearance';
+            host.className = 'hyt-panel-card hyt-appearance';
+            section.insertBefore(host, section.firstChild);
+        }
+        renderAppearance();
+        applyAppearance();
+        if (window.matchMedia) {
+            try {
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+                    if (appearancePrefs().theme === 'system') applyAppearance();
+                });
+            } catch (e) {}
+        }
+    }
+
+    window.HYT_APPEARANCE = { render: renderAppearance, apply: applyAppearance, prefs: appearancePrefs };
 
     function initBarPins() {
         var menu = document.getElementById('hyt-account-menu');
@@ -417,6 +741,7 @@
         applyDockLabelPref();
         markActiveNav();
         initBarPins();
+        mountAppearance();
         if (typeof window.HYT_WORKSPACE_INIT === 'function') {
             window.HYT_WORKSPACE_INIT(config);
         }
