@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-/* Every css and js reference carries the build stamp, so a phone that cached the old file
-   asks for the new one. The Pages workflow runs this on the artifact it uploads; the
-   committed HTML stays clean. */
+/* Every css, js and data reference carries the build stamp, so a phone that cached the old
+   file asks for the new one. The Pages workflow runs this on the artifact it uploads; the
+   committed HTML stays clean. Data files are fetched from script as well as linked from
+   HTML, so frontend/js/data-cache.js reads this same stamp off the first stamped script tag
+   and puts it on every same-origin .json request: one deploy, one stamp, on both halves. */
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, extname } from 'node:path';
 
@@ -9,7 +11,7 @@ const root = process.argv[3] || 'frontend';
 const sha = String(process.argv[2] || process.env.GITHUB_SHA || 'dev')
   .replace(/[^a-zA-Z0-9]/g, '')
   .slice(0, 12);
-const REF = /(\b(?:href|src)\s*=\s*")([^"]*?\.(?:css|js))(?:\?[^"]*)?"/g;
+const REF = /(\b(?:href|src)\s*=\s*")([^"]*?\.(?:css|js|json))(?:\?[^"]*)?"/g;
 
 async function walk(dir) {
   const out = [];
