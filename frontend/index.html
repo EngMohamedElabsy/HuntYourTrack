@@ -138,7 +138,7 @@
                             <div class="hyt-holds-strip">
                                 <div class="hyt-holds-item"><b data-count="courses">&mdash;</b><span>courses</span></div>
                                 <div class="hyt-holds-item"><b data-count="providers">&mdash;</b><span>providers</span></div>
-                                <div class="hyt-holds-item"><b data-count="tracks">&mdash;</b><span>tracks</span></div>
+                                <div class="hyt-holds-item"><b data-count="tracks">&mdash;</b><span>track families</span></div>
                                 <div class="hyt-holds-item"><b data-count="internships">&mdash;</b><span>internships</span></div>
                             </div>
                             <div class="hyt-holds-foot">
@@ -364,7 +364,7 @@
             <div class="section-head">
                 <span class="section-badge" data-i18n="coursesBadge">What can I take?</span>
                 <h2 class="section-title" data-i18n="coursesHeading">Courses</h2>
-                <p class="section-subtitle" data-i18n="coursesSub"><b data-count="courses">&mdash;</b> courses and <b data-count="guided">&mdash;</b> guided projects from <b data-count="provmap">&mdash;</b> of the <b data-count="providers">&mdash;</b> providers in the catalogue, plus <b data-count="arabic">&mdash;</b> Arabic editions, each linked to its own source. <b data-count="courses-free-rated">&mdash;</b> of them carry both a free audit path and a published rating; the rest link straight out.</p>
+                <p class="section-subtitle" data-i18n="coursesSub"><b data-count="courses">&mdash;</b> courses, <b data-count="guided">&mdash;</b> of them guided projects, from <b data-count="provmap">&mdash;</b> of the <b data-count="providers">&mdash;</b> providers in the catalogue, plus <b data-count="arabic">&mdash;</b> Arabic editions, each linked to its own source. <b data-count="courses-free-rated">&mdash;</b> of them carry both a free audit path and a published rating; the rest link straight out.</p>
             </div>
 
             <!-- Course Track Filter Chips -->
@@ -1619,6 +1619,33 @@
     /* Home figures are read from the shipped data files at render time, never typed in.
        A figure whose file fails to load keeps its placeholder instead of showing a stale number. */
     (function () {
+        // One owner for the track-family figure: the counts.json pass. It is the number the export
+        // script derives from tracks-hierarchy.json, it is on screen at first paint, and nothing
+        // else writes the slot, so the figure cannot change under someone reading it. The label
+        // says "track families" because 21 is families, not individual tracks; the sentence beside
+        // it reads this same variable. The catalogue pass below cross-checks the number and warns,
+        // but does not repaint it: a second writer that agrees today is still a second writer.
+        var TRACK_FAMILIES = 0;
+        function setTrackFamilies(n) {
+            if (!Number.isFinite(n) || n <= 0) return;
+            TRACK_FAMILIES = n;
+            document.querySelectorAll('[data-count="tracks"]').forEach(function (el) {
+                el.textContent = n.toLocaleString();
+            });
+        }
+        // One owner for the catalogue figure as well: counts.json. Guided projects are rows inside
+        // the catalogue, not a second pile beside it, so the slot holds the catalogue total and the
+        // sentence on the courses section splits it ("10,241 courses, 161 of them guided projects")
+        // instead of adding to it. The catalogue pass below checks this number and warns; it does
+        // not repaint, because a second writer that agrees today is still a second writer.
+        var COURSES_IN_CATALOGUE = 0;
+        function setCatalogueCourses(n) {
+            if (!Number.isFinite(n) || n <= 0) return;
+            COURSES_IN_CATALOGUE = n;
+            document.querySelectorAll('[data-count="courses"]').forEach(function (el) {
+                el.textContent = n.toLocaleString();
+            });
+        }
         function setCount(key, value) {
             if (!Number.isFinite(value) || value <= 0) return;
             document.querySelectorAll('[data-count="' + key + '"]').forEach(function (el) {
@@ -1645,13 +1672,14 @@
         // tools/build-counts.js regenerates data/counts.json from the data files after every drop.
         json('data/counts.json').then(function (c) {
             if (!c) return;
-            // a guided project is not a course: the catalogue total is split so neither number is a lie
+            // a guided project is a row inside the catalogue: counts.json owns the total, and the
+            // guided figure is the part of it that is guided projects
             var guidedProjects = c.guidedProjects || 0;
-            setCount('courses', (c.courses || 0) - guidedProjects); setCount('guided', guidedProjects);
+            setCatalogueCourses(c.courses); setCount('guided', guidedProjects);
             // providers comes from counts.json alone: the export derives that figure from the length
             // of the provider list it just wrote, so this file is the build's own number and no page
             // recomputes it from a second source.
-            setCount('providers', c.providers); setCount('tracks', c.trackFamilies);
+            setCount('providers', c.providers); setTrackFamilies(c.trackFamilies);
             setCount('internships', c.internships); setCount('marks', c.logos); setCount('provmap', c.providersWithCourses);
             setCount('countries', c.countries); setCount('withcountry', c.providersWithCountry);
             setCount('arabic', c.localisations);
@@ -1660,10 +1688,10 @@
             var counter = document.getElementById('hunter-tracks-counter');
             if (counter && c.courses) {
                 // "courses" means the catalogue; the Arabic editions are counted as records, not courses.
-                var totalCourses = (c.courses || 0) - (c.guidedProjects || 0);
+                var totalCourses = c.courses || 0;
                 counter.textContent = window.innerWidth < 620
-                    ? totalCourses.toLocaleString() + ' courses · ' + c.trackFamilies + ' track families'
-                    : totalCourses.toLocaleString() + ' courses · ' + c.trackFamilies + ' track families · ' + c.providers.toLocaleString() + ' providers';
+                    ? totalCourses.toLocaleString() + ' courses · ' + TRACK_FAMILIES + ' track families'
+                    : totalCourses.toLocaleString() + ' courses · ' + TRACK_FAMILIES + ' track families · ' + c.providers.toLocaleString() + ' providers';
             }
         });
         // The big files are for the sections below the fold: they start after first paint so
@@ -1703,11 +1731,28 @@
             var courses = base.length; // course records; Arabic localisations are not extra courses
             var tracks = {};
             base.forEach(function (c) { if (c.track) tracks[c.track] = 1; });
-            setCount('courses', courses);
+            // the catalogue figure belongs to counts.json; this pass only checks it, so a difference
+            // shows up in the console instead of repainting the number under a reader. If counts.json
+            // never arrived there is no figure to disagree with, so the catalogue fills the empty
+            // slot rather than leaving a placeholder beside numbers that did load.
+            if (!COURSES_IN_CATALOGUE && courses) {
+                setCatalogueCourses(courses);
+                console.warn('[HYT] counts.json did not load; the catalogue file has ' + courses + ' courses');
+            } else if (COURSES_IN_CATALOGUE && courses !== COURSES_IN_CATALOGUE) {
+                console.warn('[HYT] counts.json says ' + COURSES_IN_CATALOGUE + ' courses, the catalogue file has ' + courses);
+            }
             setCount('internships', opps.length);
             setCount('arabic', arabic.length);
             // localisations are not extra courses: the Arabic editions are their own catalogue
-            setCount('tracks', Object.keys(tracks).length);
+            // the strip's track figure belongs to counts.json; this pass only checks it, so a
+            // difference shows up in the console instead of repainting the number under a reader
+            var trackFamiliesInCatalogue = Object.keys(tracks).length;
+            if (!TRACK_FAMILIES && trackFamiliesInCatalogue) {
+                setTrackFamilies(trackFamiliesInCatalogue);
+                console.warn('[HYT] counts.json did not load; the catalogue file has ' + trackFamiliesInCatalogue + ' track families');
+            } else if (TRACK_FAMILIES && trackFamiliesInCatalogue !== TRACK_FAMILIES) {
+                console.warn('[HYT] counts.json says ' + TRACK_FAMILIES + ' track families, the catalogue has ' + trackFamiliesInCatalogue);
+            }
             var freeRated = base.filter(function (c) {
                 return c && c.isFree === true && c.rating !== null && c.rating !== '' && c.rating !== 0 && c.rating !== undefined;
             }).length;
@@ -1729,14 +1774,6 @@
                 if (!cc || /^(other|not recorded)$/i.test(cc)) return;
                 withCountry += 1; seenCountries[cc.toLowerCase()] = 1;
             });
-            var counter = document.getElementById('hunter-tracks-counter');
-            if (counter) {
-                var families = Object.keys(tracks).length;
-                var totalCourses = courses + arabic.length;
-                counter.textContent = window.innerWidth < 620
-                  ? totalCourses.toLocaleString() + ' courses · ' + families + ' track families'
-                  : totalCourses.toLocaleString() + ' courses · ' + families + ' track families · ' + providers.length.toLocaleString() + ' providers';
-            }
             var gen = res[6] && res[6].meta && res[6].meta.generated ? res[6].meta.generated : '';
             document.querySelectorAll('[data-generated-date]').forEach(function (el) {
                 if (!gen) { el.style.display = 'none'; return; }
