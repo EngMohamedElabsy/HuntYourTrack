@@ -17,6 +17,13 @@
  *   unclear   left exactly as it is, and listed in the verdict file so it is not mistaken for
  *             a decision that was made.
  *
+ * A verdict may also carry `draw`: the one file this provider is drawn from. Some rows and the
+ * manifest named different files for the same provider, so the card drew one and the provider page
+ * drew the other. `draw` names the survivor and the script makes all three places agree on it: the
+ * manifest entry, bySlug/byName, and the row's logo_file, with logo_url when the verdict says the
+ * old address goes with the deleted file. `source` and `note` carry what the entry cannot: where
+ * the mark came from, and what the deleted file was.
+ *
  * Run: node scripts/logos/apply-mark-verdicts.js
  */
 const fs = require('fs');
@@ -61,10 +68,12 @@ function dims(file) {
 
 const verdicts = readJson(VERDICTS);
 const manifest = readJson(MANIFEST);
+const logos = readJson(PROVIDER_LOGOS);
 const providers = PROVIDER_FILES.map(readJson);
 
 const wrongLeft = [];
 const missing = [];
+const absent = [];
 const applied = { verified: 0, wrong: 0, unclear: 0 };
 
 for (const [slug, decision] of Object.entries(verdicts.marks)) {
@@ -86,22 +95,48 @@ for (const [slug, decision] of Object.entries(verdicts.marks)) {
     applied.wrong += 1;
     continue;
   }
-  if (decision.verdict !== 'verified') { applied.unclear += 1; continue; }
+  // no draw and no verified verdict leaves the folder alone: that is what unclear means, and it is
+  // recorded so nobody mistakes it for a decision that was made
+  const target = decision.draw || (decision.verdict === 'verified' ? file : null);
+  if (!target) { applied.unclear += 1; continue; }
   const row = providers[0].find((r) => r.slug === slug);
   if (!row) { missing.push(slug); continue; }
-  const [width, height] = dims(file);
-  const source = /^https?:\/\//.test(row.logo_url || '')
-    ? row.logo_url
-    : 'content verified: the row records no source for this file';
+  if (!fs.existsSync(path.join(LOGO_DIR, target))) { absent.push(slug + ' -> ' + target); continue; }
+  const previous = manifest.provider_logos[slug] || {};
+  // an SVG has no pixels to measure and a redrawn entry records the size it is rendered at, so a
+  // file that did not change keeps the size and the redraw history its entry already carries
+  const [width, height] = previous.file === target ? [previous.width, previous.height] : dims(target);
+  const source = decision.source
+    || (/^https?:\/\//.test(row.logo_url || '')
+      ? row.logo_url
+      : 'content verified: the row records no source for this file');
   manifest.provider_logos[slug] = {
-    file,
+    file: target,
     source,
     width,
     height,
     verified: verdicts.checked,
     verifiedBy: verdicts.by,
   };
-  applied.verified += 1;
+  if (previous.attributionChanges && previous.file === target) {
+    manifest.provider_logos[slug].attributionChanges = previous.attributionChanges;
+  }
+  // one provider, one file, in every place that names it: the manifest entry above, the two maps
+  // the page and the seed read, and the row itself
+  // a file that was only renamed keeps the classification measured from it, under its new name
+  if (decision.carryKind && logos.kindByFile[decision.carryKind]) {
+    logos.kindByFile[target] = logos.kindByFile[decision.carryKind];
+  }
+  logos.bySlug[slug] = target;
+  const nameKey = String(row.name || '').trim().toLowerCase();
+  if (nameKey) logos.byName[nameKey] = target;
+  providers.forEach((rows) => {
+    const r = rows.find((x) => x.slug === slug);
+    if (!r) return;
+    r.logo_file = target;
+    if (decision.logoUrl === 'local') r.logo_url = '../assets/logos/' + target;
+  });
+  applied[decision.verdict === 'verified' ? 'verified' : 'unclear'] += 1;
 }
 
 if (wrongLeft.length) {
@@ -113,6 +148,25 @@ if (missing.length) {
   console.error('NO-ROW: verdicts name providers that no shipped row carries: ' + missing.join(', '));
   process.exit(1);
 }
+if (absent.length) {
+  console.error('NO-FILE: verdicts name files that are not in the folder: ' + absent.join(', '));
+  process.exit(1);
+}
+// the address and the file go together: a row naming a file the folder does not hold draws nothing,
+// and nobody can tell that apart from a provider that was never given a mark
+const dangling = [];
+providers.forEach((rows, i) => {
+  for (const row of rows) {
+    if (row.logo_file && !fs.existsSync(path.join(LOGO_DIR, row.logo_file))) {
+      dangling.push(PROVIDER_FILES[i].slice(ROOT.length + 1) + ' ' + row.slug + ' -> ' + row.logo_file);
+    }
+  }
+});
+if (dangling.length) {
+  console.error('DANGLING: rows name logo files that are not in the folder:');
+  dangling.forEach((line) => console.error('  ' + line));
+  process.exit(1);
+}
 
 /*
  * The other half of a deletion. The seed turns this file into every provider row's
@@ -122,7 +176,6 @@ if (missing.length) {
  * just cleared, and it hides the deletion from anyone reading the manifest. A key that names
  * a file the folder does not hold is therefore not a record of anything: it goes.
  */
-const logos = readJson(PROVIDER_LOGOS);
 const gone = (file) => !fs.existsSync(path.join(LOGO_DIR, file));
 const pruned = { bySlug: 0, byName: 0, kindByFile: 0 };
 for (const map of ['bySlug', 'byName']) {

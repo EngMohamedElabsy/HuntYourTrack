@@ -148,10 +148,9 @@ const FLOORS = [
   { name: 'country-courses.json', rows: (v) => Object.keys(v || {}).length, floor: 137 },
   { name: 'tracks-hierarchy.json', rows: (v) => (v && Array.isArray(v.trackTitles) ? v.trackTitles.length : 0), floor: 2536 },
   // 1,917: the mark pass deleted 54 files whose content was another organisation's mark, a
-  // photograph or a badge, and this commit drops the bySlug, byName and kindByFile entries that
-  // still named them, so the file holds 54 fewer names than the 1,971 it shipped with. The floor
-  // moves with the data, in this commit and not one after it, and it sits at the number the file
-  // now holds: a floor is a floor, not a count with room in it.
+  // photograph or a badge, and 0011 dropped the bySlug, byName and kindByFile entries that still
+  // named them, so this file holds 54 fewer names than the 1,971 it shipped with. The floor is what
+  // the site is known to ship; the commit that lowers it says why, and this is that commit.
   { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 1917 },
 ];
 

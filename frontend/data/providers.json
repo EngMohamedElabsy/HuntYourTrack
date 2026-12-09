@@ -175,7 +175,7 @@
     "course_count": 81,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "amazon-web-services.png"
+    "logo_file": "amazon-web-services.svg"
   },
   {
     "name": "Edureka",
@@ -184,12 +184,12 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://edureka.co/",
-    "logo_url": "../assets/logos/edureka-official.png",
+    "logo_url": "../assets/logos/edureka.png",
     "has_courses": true,
     "course_count": 31,
     "site_reachable": true,
     "logo_kind": "symbol",
-    "logo_file": "edureka-official.png"
+    "logo_file": "edureka.png"
   },
   {
     "name": "LearnKartS",
@@ -2401,7 +2401,7 @@
     "course_count": 7,
     "site_reachable": true,
     "logo_kind": "symbol",
-    "logo_file": "arm.jpg"
+    "logo_file": "arm.png"
   },
   {
     "name": "Fractal Analytics",
@@ -19065,7 +19065,7 @@
     "course_count": 3,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "tunis-university.png"
+    "logo_file": "tunis-university.jpg"
   },
   {
     "name": "Universidad Central de Chile",
@@ -21357,7 +21357,7 @@
     "course_count": 1,
     "site_reachable": true,
     "logo_kind": "wordmark",
-    "logo_file": "it-university-of-copenhagen.jpg"
+    "logo_file": "it-university-of-copenhagen.png"
   },
   {
     "name": "Jacksonville State University",
@@ -66309,7 +66309,7 @@
     "course_count": 162,
     "site_reachable": null,
     "logo_kind": "wordmark",
-    "logo_file": "google-cloud-platform.png",
+    "logo_file": "google-cloud.svg",
     "coverage_source": "platform-partner"
   },
   {
@@ -66337,7 +66337,7 @@
     "course_count": 16,
     "site_reachable": null,
     "logo_kind": "wordmark",
-    "logo_file": "meta-platforms.png",
+    "logo_file": "meta.jpg",
     "coverage_source": "platform-partner"
   },
   {
