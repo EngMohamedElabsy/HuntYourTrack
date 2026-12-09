@@ -277,7 +277,6 @@
                         <option value="az">Sort: Alphabetical A–Z</option>
                     </select>
                 </div>
-                <div id="admin-provider-detail" style="display:none;margin-bottom:1.25rem;padding:1rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);"></div>
                 <div class="table-responsive" style="overflow:auto;max-height:62vh;">
                     <div id="admin-providers-table"></div>
                 </div>
@@ -865,7 +864,10 @@
             const paged = users.slice((_usersPage - 1) * pageSize, _usersPage * pageSize);
 
             if (!paged.length) {
-                tbody.innerHTML = '<tr><td colspan="5" style="padding:1.1rem .9rem;color:var(--color-muted-foreground);font-size:.86rem;">No account matches this filter. Clear the search or pick another role to see the accounts this browser holds.</td></tr>';
+                const where = window.HYT_ADMIN_SERVER_USERS
+                    ? 'the accounts this server holds'
+                    : 'the demo seats this browser holds';
+                tbody.innerHTML = `<tr><td colspan="5" style="padding:1.1rem .9rem;color:var(--color-muted-foreground);font-size:.86rem;">No account matches this filter. Clear the search or pick another role to see ${where}.</td></tr>`;
                 return;
             }
             tbody.innerHTML = paged.map(u => {
@@ -1944,11 +1946,13 @@
                         const flagged = modMap['course:' + r.title] === 'flagged';
                         const removed = hidden.indexOf(r.title) >= 0;
                         const key = JSON.stringify(r.title).replace(/"/g, '&quot;');
+                        const idKey = JSON.stringify(r.id || r.title).replace(/"/g, '&quot;');
+                        const provKey = JSON.stringify(r.provider || '').replace(/"/g, '&quot;');
                         const href = 'details.html?type=course&id=' + encodeURIComponent(r.id || r.title) + '&title=' + encodeURIComponent(r.title);
                         return `<tr class="${removed ? 'hyt-row-removed' : ''}"><td><a class="hyt-row-link" href="${href}" target="_blank" rel="noopener" title="Opens the public course page in a new tab"><strong>${adminEsc(r.title)}</strong></a>${removed ? ' <span class="status-badge pending" style="font-size:.68rem;">REMOVED</span>' : (flagged ? ' <span class="status-badge pending" style="font-size:.68rem;">FLAGGED</span>' : '')}</td><td>${adminEsc(r.provider || '—')}</td><td>${adminEsc(String(r.track || '—').replace(/-/g, ' '))}</td><td>${adminEsc(r.lang)}</td><td>${adminEsc(r.file)}</td>
                         <td class="hyt-actions-cell"><div class="hyt-row-actions">
                             <a class="btn btn-secondary btn-sm hyt-tip" data-tip="Opens the public course page in a new tab" title="Opens the public course page in a new tab" href="${href}" target="_blank" rel="noopener">Open</a>
-                            <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Sends this course to the reports queue for review" title="Sends this course to the reports queue for review" onclick="flagAdminCourse(${key})">${flagged ? 'Unflag' : 'Flag'}</button>
+                            <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Sends this course to the reports queue for review" title="Sends this course to the reports queue for review" onclick="flagAdminCourse(${key}, ${provKey}, ${idKey})">${flagged ? 'Unflag' : 'Flag'}</button>
                             ${removed
                                 ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts the course back in the catalogue" title="Puts the course back in the catalogue" onclick="restoreAdminCourse(${key})">Restore</button>`
                                 : `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Hides the course from the catalogue; Restore brings it back" title="Hides the course from the catalogue; Restore brings it back" onclick="hideAdminCourse(${key})">Remove</button>`}
