@@ -327,8 +327,11 @@ html.hyt-theme-anim body * {
 }
 
 .hyt-ws-nav-links a .hyt-ws-nav-ico {
-  width: 18px;
-  height: 18px;
+  /* 24px is the box the mark is drawn in, not the size of the drawing: js/topbar-account.js fits
+     every nav mark so its longest side renders at 19px with the stroke at 2.00px, and the box has
+     to be big enough to hold that plus its padding. */
+  width: 24px;
+  height: 24px;
   flex: 0 0 auto;
   opacity: 0.72;
   transition: opacity 0.15s ease;
@@ -1336,12 +1339,9 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
   margin-left: 0.4rem;
   opacity: 1;
 }
-/* Inline at rest from 1200 up. Measured, not chosen: at 1024 the row with its words showing is
-   1117px inside a 1024px bar, so the account chip lands at x=1117 on a 1024 viewport - off the
-   screen - and the page scrolls sideways. At 1180 a signed-in reader's bar (bell, name, search at
-   its 220px floor) is 5px over. Both bars fit from 1200 with the search field still at 220px+ and
-   the chip fully on screen. Below this the row keeps the hover reveal it had before. */
-@media (min-width: 1200px) {
+/* Below the mobile breakpoint there is no hover to reveal a name with, so the names are simply
+   there: the row is a row of words with their marks, not six unlabelled glyphs. */
+@media (max-width: 767.98px) {
   .hyt-ws-topbar-inner .hyt-ws-nav-links a > span {
     max-width: 160px;
     margin-left: 0.4rem;
