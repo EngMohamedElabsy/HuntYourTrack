@@ -849,12 +849,15 @@
       }
       if (n.kind === 'course') {
         var r = n.ref;
+        // the catalogue labels a guided project by its own type field; the map says so rather than
+        // calling it a course and leaving 161 points wearing a word the data does not use
+        var guided = String(r.type || '').trim().toLowerCase() === 'guided project';
         var parts = [(n.family ? n.family.label : ''), fieldName, r.level || '', r.duration || ''].filter(Boolean);
         if (n.loc) parts = ['Arabic localisation', r.language || 'Arabic', fieldName].filter(Boolean);
         var localised = r.__locs || 0;
         if (localised) parts.push(num(localised) + (localised === 1 ? ' Arabic localisation' : ' Arabic localisations'));
         return {
-          kind: 'course', title: r.title || '',
+          kind: 'course', title: r.title || '', kindLabel: guided ? 'Guided project' : 'Course',
           sub: r.provider || r.platform || '',
           list: [], note: parts.join(' · '),
           url: r.enrollmentUrl || '', urlLabel: 'Open the course', zoomable: false
