@@ -435,8 +435,9 @@
   "arab-academy-for-science-and-technology-and-maritime-transpo": {
    "file": "arab-academy-for-science-and-technology-and-maritime-transpo.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 92
+   "width": 192,
+   "height": 185,
+   "attributionChanges": "; redrawn from the same source at 192x185 (was 96x92)"
   },
   "arab-international-university": {
    "file": "arab-international-university.jpg",
@@ -3212,8 +3213,9 @@
   "it-university-of-copenhagen": {
    "file": "it-university-of-copenhagen.png",
    "source": "repo:pre-existing",
-   "width": 960,
-   "height": 958
+   "width": 192,
+   "height": 21,
+   "attributionChanges": "; redrawn from the same source at 192x21 (was 96x10)"
   },
   "ivanovo-state-polytechnic-university": {
    "file": "ivanovo-state-polytechnic-university.png",
@@ -4873,8 +4875,9 @@
   "norwich-university": {
    "file": "norwich-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 27
+   "width": 192,
+   "height": 54,
+   "attributionChanges": "; redrawn from the same source at 192x54 (was 96x27)"
   },
   "novartis": {
    "file": "novartis.png",
@@ -4948,8 +4951,9 @@
   "ochanomizu-university": {
    "file": "ochanomizu-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 22
+   "width": 192,
+   "height": 45,
+   "attributionChanges": "; redrawn from the same source at 192x45 (was 96x22)"
   },
   "odesa-university": {
    "file": "odesa-university.png",
@@ -9000,8 +9004,9 @@
   "university-of-south-alabama": {
    "file": "university-of-south-alabama.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 17
+   "width": 192,
+   "height": 34,
+   "attributionChanges": "; redrawn from the same source at 192x34 (was 96x17)"
   },
   "university-of-south-wales": {
    "file": "university-of-south-wales.png",
@@ -9165,8 +9170,9 @@
   "university-of-the-azores": {
    "file": "university-of-the-azores.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 96
+   "width": 192,
+   "height": 192,
+   "attributionChanges": "; redrawn from the same source at 192x192 (was 96x96)"
   },
   "university-of-the-b-o-b-o": {
    "file": "university-of-the-b-o-b-o.png",
