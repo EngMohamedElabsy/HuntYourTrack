@@ -52,12 +52,17 @@ if [ "$cached_sha" != "$PLANTUML_SHA256" ]; then
   # whose sha256 did not match, and a second download of the same URL matched. Three attempts, then it
   # is red - a checksum that mismatches three times running is a change at the other end, and no amount
   # of retrying should hide it.
+  # Runs #828, #839, #842 and #857 all failed with the SAME wrong hash on every attempt, so the body
+  # is a fixed response from the runner's network, not a truncated jar. A retry seconds apart does not
+  # help against that, so the backoff is longer, and each mismatch says what came back: status, size
+  # and the first 200 bytes as text (printed, never executed).
   attempt=1
   max_attempts=3
   while :; do
     echo "downloading PlantUML $PLANTUML_VERSION (attempt $attempt of $max_attempts)"
     rm -f "$JAR.tmp"
-    if curl -sSL --retry 2 --retry-delay 2 --retry-all-errors -o "$JAR.tmp" "$PLANTUML_URL"; then
+    http_code="$(curl -sSL --retry 2 --retry-delay 2 --retry-all-errors -o "$JAR.tmp" -w '%{http_code}' "$PLANTUML_URL" || echo curl-failed)"
+    if [ -f "$JAR.tmp" ]; then
       attempt_sha="$(sha256sum "$JAR.tmp" | cut -d' ' -f1)"
       if [ "$attempt_sha" = "$PLANTUML_SHA256" ]; then
         mv "$JAR.tmp" "$JAR"
@@ -65,16 +70,19 @@ if [ "$cached_sha" != "$PLANTUML_SHA256" ]; then
         break
       fi
       echo "attempt $attempt: plantuml jar checksum mismatch: expected $PLANTUML_SHA256, got $attempt_sha" >&2
+      echo "attempt $attempt: HTTP $http_code, $(wc -c < "$JAR.tmp") bytes; first 200 bytes as text:" >&2
+      head -c 200 "$JAR.tmp" | tr -c '[:print:]\n' '.' >&2
+      echo >&2
     else
-      echo "attempt $attempt: plantuml jar download failed" >&2
+      echo "attempt $attempt: plantuml jar download failed (HTTP $http_code)" >&2
     fi
     if [ "$attempt" -ge "$max_attempts" ]; then
       echo "plantuml jar could not be fetched and verified in $max_attempts attempts; the URL or the pinned checksum needs a look" >&2
       rm -f "$JAR.tmp"
       exit 2
     fi
+    sleep $((attempt * 20))
     attempt=$((attempt + 1))
-    sleep 2
   done
 fi
 actual_sha="$(sha256sum "$JAR" | cut -d' ' -f1)"
