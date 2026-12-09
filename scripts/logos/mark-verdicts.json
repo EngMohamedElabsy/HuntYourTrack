@@ -1,0 +1,304 @@
+{
+ "generated": "2026-12-09",
+ "method": "Each file was looked at against the institution its row names. verified: the mark is that institution's own. wrong: the file is another organisation's mark, a photograph, or a campaign badge. unclear: the file could not be read well enough to certify either way, and it is left exactly as it is.",
+ "checked": "2026-12-09",
+ "by": "logo lane (task agent)",
+ "batches": {
+  "1": {
+   "range": "0-69 of 420",
+   "verified": 46,
+   "wrong": 8,
+   "unclear": 16
+  }
+ },
+ "marks": {
+  "365-careers": {
+   "file": "365-careers-official.jpg",
+   "verdict": "verified"
+  },
+  "aalborg-business-college": {
+   "file": "aalborg-business-college-official.jpg",
+   "verdict": "verified"
+  },
+  "aalborg-university": {
+   "file": "aalborg-university-official.jpg",
+   "verdict": "verified"
+  },
+  "aapace": {
+   "file": "aapace-official.png",
+   "verdict": "verified"
+  },
+  "academy-of-fine-arts-vienna": {
+   "file": "academy-of-fine-arts-vienna.jpg",
+   "verdict": "verified"
+  },
+  "academy-of-performing-arts-baden-wuerttemberg": {
+   "file": "academy-of-performing-arts-baden-wuerttemberg.jpg",
+   "verdict": "unclear"
+  },
+  "academy-of-performing-arts": {
+   "file": "academy-of-performing-arts-official.png",
+   "verdict": "unclear"
+  },
+  "adam-mickiewicz-university-in-pozna": {
+   "file": "adam-mickiewicz-university-in-pozna.jpg",
+   "verdict": "unclear"
+  },
+  "addis-continental-institute-of-public-health": {
+   "file": "addis-continental-institute-of-public-health-official.png",
+   "verdict": "verified"
+  },
+  "advancing-women-in-tech": {
+   "file": "advancing-women-in-tech-official.png",
+   "verdict": "wrong",
+   "what": "the Coursera wordmark"
+  },
+  "africa-nazarene-university": {
+   "file": "africa-nazarene-university-official.png",
+   "verdict": "verified"
+  },
+  "aga-khan-university": {
+   "file": "aga-khan-university-official.jpg",
+   "verdict": "verified"
+  },
+  "agostinho-neto-university": {
+   "file": "agostinho-neto-university-official.png",
+   "verdict": "verified"
+  },
+  "agricultural-university-of-georgia": {
+   "file": "agricultural-university-of-georgia.png",
+   "verdict": "unclear"
+  },
+  "agricultural-university-of-tirana": {
+   "file": "agricultural-university-of-tirana-official.png",
+   "verdict": "verified"
+  },
+  "ai-business-school": {
+   "file": "ai-business-school-official.png",
+   "verdict": "verified"
+  },
+  "ai-certs": {
+   "file": "ai-certs-official.png",
+   "verdict": "verified"
+  },
+  "al-yamamah-private-university": {
+   "file": "al-yamamah-private-university.png",
+   "verdict": "wrong",
+   "what": "a photograph of a building"
+  },
+  "alberta-machine-intelligence-institute": {
+   "file": "alberta-machine-intelligence-institute-official.jpg",
+   "verdict": "wrong",
+   "what": "a photograph of people at a table"
+  },
+  "alberto-hurtado-university": {
+   "file": "alberto-hurtado-university-official.png",
+   "verdict": "verified"
+  },
+  "aleksand-r-moisiu-university-of-durr-s": {
+   "file": "aleksand-r-moisiu-university-of-durr-s-official.png",
+   "verdict": "verified"
+  },
+  "aleksand-r-xhuvani-university-in-elbasan": {
+   "file": "aleksand-r-xhuvani-university-in-elbasan.png",
+   "verdict": "unclear"
+  },
+  "american-medical-association": {
+   "file": "american-medical-association.png",
+   "verdict": "verified"
+  },
+  "american-university-in-bulgaria": {
+   "file": "american-university-in-bulgaria-official.jpg",
+   "verdict": "verified"
+  },
+  "american-university-in-dubai": {
+   "file": "american-university-in-dubai-official.png",
+   "verdict": "verified"
+  },
+  "american-university-of-antigua": {
+   "file": "american-university-of-antigua.png",
+   "verdict": "unclear"
+  },
+  "american-university-of-bahrain": {
+   "file": "american-university-of-bahrain-official.jpg",
+   "verdict": "verified"
+  },
+  "amoud-university": {
+   "file": "amoud-university-official.png",
+   "verdict": "verified"
+  },
+  "andr-salifou-university-of-zinder": {
+   "file": "andr-salifou-university-of-zinder-official.png",
+   "verdict": "verified"
+  },
+  "ansys": {
+   "file": "ansys-official.jpg",
+   "verdict": "verified"
+  },
+  "anton-de-kom-university-of-suriname": {
+   "file": "anton-de-kom-university-of-suriname.png",
+   "verdict": "verified"
+  },
+  "archip": {
+   "file": "archip.png",
+   "verdict": "verified"
+  },
+  "aristotle-university-of-thessaloniki": {
+   "file": "aristotle-university-of-thessaloniki.png",
+   "verdict": "verified"
+  },
+  "art-center-college-of-design": {
+   "file": "art-center-college-of-design.png",
+   "verdict": "verified"
+  },
+  "arthur-jarvis-university": {
+   "file": "arthur-jarvis-university.png",
+   "verdict": "unclear"
+  },
+  "ashok-leyland": {
+   "file": "ashok-leyland.jpg",
+   "verdict": "unclear"
+  },
+  "asia-pacific-college": {
+   "file": "asia-pacific-college-official.png",
+   "verdict": "verified"
+  },
+  "astrakhan-state-university": {
+   "file": "astrakhan-state-university.png",
+   "verdict": "wrong",
+   "what": "the ARY television network mark"
+  },
+  "aswan-university": {
+   "file": "aswan-university.png",
+   "verdict": "verified"
+  },
+  "atchison-academy": {
+   "file": "atchison-academy-official.png",
+   "verdict": "verified"
+  },
+  "australian-national-university": {
+   "file": "australian-national-university-official.png",
+   "verdict": "verified"
+  },
+  "avondale-university": {
+   "file": "avondale-university-official.png",
+   "verdict": "verified"
+  },
+  "ays-n-university": {
+   "file": "ays-n-university.png",
+   "verdict": "verified"
+  },
+  "azerbaijan-medical-university": {
+   "file": "azerbaijan-medical-university.jpg",
+   "verdict": "verified"
+  },
+  "azerbaijan-state-university-of-culture-and-arts": {
+   "file": "azerbaijan-state-university-of-culture-and-arts.png",
+   "verdict": "unclear"
+  },
+  "bae-systems": {
+   "file": "bae-systems.png",
+   "verdict": "verified"
+  },
+  "baku-state-university": {
+   "file": "baku-state-university.png",
+   "verdict": "unclear"
+  },
+  "bangladesh-medical-university": {
+   "file": "bangladesh-medical-university-official.png",
+   "verdict": "verified"
+  },
+  "bath-spa-university": {
+   "file": "bath-spa-university-official.jpg",
+   "verdict": "unclear"
+  },
+  "beaconhouse-national-university": {
+   "file": "beaconhouse-national-university-official.jpg",
+   "verdict": "verified"
+  },
+  "berbekov-kabardino-balkarian-state-university": {
+   "file": "berbekov-kabardino-balkarian-state-university.png",
+   "verdict": "verified"
+  },
+  "berlin-school-of-economics-and-law": {
+   "file": "berlin-school-of-economics-and-law-official.png",
+   "verdict": "wrong",
+   "what": "the UAS7 consortium mark"
+  },
+  "berlin-university-of-the-arts": {
+   "file": "berlin-university-of-the-arts.png",
+   "verdict": "unclear"
+  },
+  "bimm-university": {
+   "file": "bimm-university-official.png",
+   "verdict": "unclear"
+  },
+  "biomedicum-helsinki": {
+   "file": "biomedicum-helsinki.png",
+   "verdict": "unclear"
+  },
+  "biozentrum-university-of-basel": {
+   "file": "biozentrum-university-of-basel-official.png",
+   "verdict": "unclear"
+  },
+  "bishop-stuart-university": {
+   "file": "bishop-stuart-university-official.png",
+   "verdict": "verified"
+  },
+  "board-infinity": {
+   "file": "board-infinity-official.png",
+   "verdict": "wrong",
+   "what": "a stock photograph of a person at a laptop"
+  },
+  "borg-el-arab-technological-university": {
+   "file": "borg-el-arab-technological-university-official.png",
+   "verdict": "verified"
+  },
+  "boston-dynamics": {
+   "file": "boston-dynamics.jpg",
+   "verdict": "verified"
+  },
+  "brawijaya-university": {
+   "file": "brawijaya-university.png",
+   "verdict": "verified"
+  },
+  "budapest-university-of-jewish-studies": {
+   "file": "budapest-university-of-jewish-studies.png",
+   "verdict": "verified"
+  },
+  "buddhist-and-pali-university-of-sri-lanka": {
+   "file": "buddhist-and-pali-university-of-sri-lanka-official.png",
+   "verdict": "verified"
+  },
+  "buryat-state-university": {
+   "file": "buryat-state-university.png",
+   "verdict": "unclear"
+  },
+  "business-school-par": {
+   "file": "business-school-par-official.png",
+   "verdict": "wrong",
+   "what": "an EU funding logo (Sufinancira Europska unija)"
+  },
+  "c-sar-ritz-colleges": {
+   "file": "c-sar-ritz-colleges-official.png",
+   "verdict": "verified"
+  },
+  "california-state-university-chico": {
+   "file": "california-state-university-chico-official.jpg",
+   "verdict": "verified"
+  },
+  "california-state-university": {
+   "file": "california-state-university.png",
+   "verdict": "verified"
+  },
+  "cancer-research-uk": {
+   "file": "cancer-research-uk.png",
+   "verdict": "verified"
+  },
+  "catholic-private-university-linz": {
+   "file": "catholic-private-university-linz-official.png",
+   "verdict": "wrong",
+   "what": "an International Day of Persons with Disabilities badge"
+  }
+ }
+}
