@@ -39,9 +39,38 @@ const nextId = () => {
 // ---------------------------------------------------------------- auth
 const TTL = env.auth.ttlSeconds || 60 * 60 * 24 * 7;
 
-function publicUser(row, scopes = []) {
-  return userOut(row, scopes);
+function publicUser(row, scopes) {
+  if (Array.isArray(scopes)) return userOut(row, scopes);
+  // an account carries its own scopes: they are stored on the row, not passed in by each caller
+  return userOut(row, Array.isArray(row && row.scopes) ? row.scopes : []);
 }
+
+/* The seven scopes the console offers. Anything else is refused rather than stored, so an
+   account can only ever hold a permission the console knows how to check. */
+const ADMIN_SCOPES = [
+  'approve_posts', 'moderate_reports', 'answer_support',
+  'manage_users', 'manage_catalogue', 'view_numbers', 'manage_settings',
+];
+
+/* Grant exactly what was asked for. No scopes asked for means no scopes: this used to fall
+   back to a default set, which handed a new administrator more than the form said. */
+function adminScopesFrom(body) {
+  const asked = Array.isArray(body.scopes) ? body.scopes
+    : Array.isArray(body.permissions) ? body.permissions
+    : [];
+  const out = [];
+  for (const raw of asked) {
+    const key = String(raw === undefined || raw === null ? '' : raw).trim();
+    if (!key) continue;
+    if (!ADMIN_SCOPES.includes(key)) {
+      throw new ApiError(400, `Unknown permission scope "${key}". Known scopes: ${ADMIN_SCOPES.join(', ')}.`);
+    }
+    if (!out.includes(key)) out.push(key);
+  }
+  return out;
+}
+
+const isActive = (user) => String((user && user.status) || 'active') === 'active';
 
 function issueSession(user, req) {
   const token = mintToken();
@@ -72,7 +101,11 @@ function currentUser(req) {
   const found = loadState().sessions.find((s) => s.token === token);
   if (!found) return null;
   if (new Date(found.expiresAt).getTime() < Date.now()) return null;
-  return loadState().users.find((u) => u.id === found.userId) || null;
+  const user = loadState().users.find((u) => u.id === found.userId) || null;
+  /* A suspended or removed account holds no session. The decision is checked on every request
+     and not only at the next sign-in, so a token minted before it stops working too. */
+  if (!user || !isActive(user)) return null;
+  return user;
 }
 
 function requireAuth(req, res, next) {
@@ -90,7 +123,7 @@ function adminOnly(req, res, next) {
   next();
 }
 
-function createUser({ email, password, name, role = 'student', faculty = null, department = null, country = null }) {
+function createUser({ email, password, name, role = 'student', faculty = null, department = null, country = null, scopes = [] }) {
   loadState();
   const lower = String(email || '').trim().toLowerCase();
   if (!lower || !password) throw new ApiError(400, 'Email and password are required.');
@@ -109,6 +142,9 @@ function createUser({ email, password, name, role = 'student', faculty = null, d
     avatar_url: null,
     bio: null,
     email_verified: 1,
+    // the scopes the form granted, stored on the account itself
+    scopes: Array.isArray(scopes) ? scopes.slice() : [],
+    status: 'active',
     created_at: new Date().toISOString(),
     last_login_at: null,
   };
@@ -131,7 +167,7 @@ const ADMIN_PASSWORD = String(process.env.LITE_ADMIN_PASSWORD || process.env.ADM
 const DEMO_ACCOUNTS = [
   { email: 'student@huntyourtrack.local', full_name: 'Mohamed Elabsy', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' , bio: 'Third-year Computer Science student at Damanhour University. Backend and cloud focus, currently working through Docker and Kubernetes.'},
   { email: 'employer@huntyourtrack.local', full_name: 'Nadia Fahmy', role: 'employer', faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' , bio: 'Talent acquisition lead hiring for data and backend roles across the region.'},
-  { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' , bio: 'Platform operations and account provisioning for HuntYourTrack.'},
+  { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' , bio: 'Platform operations and account provisioning for HuntYourTrack.', scopes: ADMIN_SCOPES },
 ];
 
 function ensureDemoAccounts() {
@@ -166,6 +202,8 @@ function ensureDemoAccounts() {
       avatar_url: null,
       bio: null,
       email_verified: 1,
+      scopes: Array.isArray(account.scopes) ? account.scopes.slice() : [],
+      status: 'active',
       created_at: new Date().toISOString(),
       last_login_at: null,
       demo: true,
@@ -173,8 +211,21 @@ function ensureDemoAccounts() {
     added.push(email);
     created.push({ email, role: account.role });
   }
+  /* A state file written before scopes were stored has no scopes on the demo administrator.
+     Record the set it already behaves as, once, so the console reads the account instead of
+     falling back to a seat in the browser. An account whose scopes were deliberately emptied
+     has the field and is left alone. */
+  const repaired = [];
+  for (const row of s.users) {
+    if (row.demo && row.role === 'admin' && row.scopes === undefined) {
+      row.scopes = ADMIN_SCOPES.slice();
+      repaired.push(row.email);
+    }
+    if (row.status === undefined) row.status = 'active';
+  }
+  if (added.length || repaired.length) saveState();
+  if (repaired.length) console.log(`[lite] scopes recorded on the existing account(s): ${repaired.join(', ')}`);
   if (added.length) {
-    saveState();
     console.log(`[lite] demo accounts ready: ${added.join(', ')}`);
     // name the password each class of account got, so a run log never suggests the
     // administrator has the one printed in the repository
@@ -410,6 +461,13 @@ router.post('/auth/login', asyncHandler(async (req, res) => {
   if (!user || !bcrypt.compareSync(password, user.password_hash)) {
     throw new ApiError(401, 'Invalid email or password.');
   }
+  /* Checked after the password, so the answer cannot be used to discover which addresses
+     exist. A suspended or removed account is refused here, and its old sessions are dead. */
+  if (!isActive(user)) {
+    throw new ApiError(403, user.status === 'deleted'
+      ? 'This account was removed. Ask an administrator to restore it.'
+      : 'This account is suspended. Ask an administrator to restore access.');
+  }
   res.json({ success: true, ...issueSession(user, req), user: publicUser(user) });
 }));
 
@@ -429,10 +487,16 @@ router.get('/auth/session', requireAuth, (req, res) => {
   });
 });
 
-router.patch('/auth/profile', requireAuth, (req, res) => {
+router.patch('/auth/profile', requireAuth, (req, res, next) => {
   const body = req.body || {};
   const user = req.user;
-  for (const [key, value] of Object.entries({ full_name: body.name || body.fullName, faculty: body.faculty, department: body.department, bio: body.bio, country: body.country, avatar_url: body.avatarUrl })) {
+  /* A name made of spaces is not a name: trimming it to nothing would leave an account with
+     no name on every page that prints one. Refused here, not only in the form. */
+  const askedName = body.name !== undefined ? body.name : body.fullName;
+  if (askedName !== undefined && !String(askedName).trim()) {
+    return next(new ApiError(400, 'A name is required: it cannot be blank or only spaces.'));
+  }
+  for (const [key, value] of Object.entries({ full_name: askedName === undefined ? undefined : String(askedName).trim(), faculty: body.faculty, department: body.department, bio: body.bio, country: body.country, avatar_url: body.avatarUrl })) {
     if (value !== undefined) user[key] = value;
   }
   saveState();
@@ -452,6 +516,8 @@ router.get('/auth/logout', requireAuth, logoutHandler);
 
 router.post('/auth/admin/provision', adminOnly, asyncHandler(async (req, res) => {
   const body = req.body || {};
+  // validated before the account exists, so a bad scope cannot leave a half-created admin
+  const scopes = adminScopesFrom(body);
   const user = createUser({
     email: body.email,
     password: body.password,
@@ -459,6 +525,7 @@ router.post('/auth/admin/provision', adminOnly, asyncHandler(async (req, res) =>
     role: 'admin',
     faculty: body.faculty || null,
     department: body.department || null,
+    scopes,
   });
   res.status(201).json({ success: true, user: publicUser(user) });
 }));
@@ -510,6 +577,8 @@ router.get('/providers', (req, res) => {
   if (q.country && q.country !== 'all') rows = rows.filter((p) => lower(p.country) === lower(q.country));
   if (q.region && q.region !== 'all') rows = rows.filter((p) => lower(p.region) === lower(q.region));
   if (q.hasCourses === '1' || q.hasCourses === 'true') rows = rows.filter((p) => p.has_courses);
+  // the console's status filter: without this the answer ignored the filter it was given
+  if (q.status && q.status !== 'all') rows = rows.filter((p) => lower(p.status || 'active') === lower(q.status));
   rows = sortRows(rows, q.sort || 'name');
   const { page, limit, items } = slice(rows, req);
   res.json(paged(items.map(providerOut), rows.length, page, limit, 'providers'));
@@ -832,7 +901,10 @@ router.post('/messages', requireAuth, (req, res) => {
 // ---------------------------------------------------------------- admin
 router.get('/admin/stats', adminOnly, (req, res) => {
   const s = store();
-  const users = loadState().users;
+  /* A removed account is not an account any more: the users list already leaves it out, so the
+     totals here have to leave it out too or the two panels quote different numbers for the same
+     thing. */
+  const users = loadState().users.filter((u) => String(u.status || 'active') !== 'deleted');
   const byRole = users.reduce((acc, u) => {
     acc[u.role] = (acc[u.role] || 0) + 1;
     return acc;
@@ -868,9 +940,11 @@ router.get('/admin/stats', adminOnly, (req, res) => {
 
 router.get('/admin/users', adminOnly, (req, res) => {
   const q = req.query;
-  let rows = loadState().users;
+  // a removed account is not a row in the table any more; ?status=deleted asks for it by name
+  let rows = loadState().users.filter((u) => (q.status === 'deleted' ? u.status === 'deleted' : u.status !== 'deleted'));
   if (q.q) rows = rows.filter((u) => has(u.email, q.q) || has(u.full_name, q.q));
   if (q.role && q.role !== 'all') rows = rows.filter((u) => u.role === q.role);
+  if (q.status && q.status !== 'all' && q.status !== 'deleted') rows = rows.filter((u) => String(u.status || 'active') === q.status);
   rows = rows.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
   const { page, limit, items } = slice(rows, req);
   res.json(paged(items.map((u) => publicUser(u)), rows.length, page, limit, 'users'));
@@ -887,15 +961,140 @@ router.patch('/admin/users/:id/role', adminOnly, (req, res, next) => {
   res.json({ success: true, user: publicUser(user) });
 });
 
-router.get('/admin/reports', adminOnly, (req, res) => {
-  const rows = loadState().reports;
-  res.json({ success: true, count: rows.length, reports: rows });
+/* Who can still sign in and administer. Used to refuse the one change an access panel must not
+   allow: leaving the platform with no administrator at all. */
+function activeAdmins() {
+  return loadState().users.filter((u) => u.role === 'admin' && isActive(u));
+}
+
+/* Kill the account's live sessions. A suspension that leaves a working token behind is not a
+   suspension: the holder keeps the console until the token expires. */
+function revokeSessions(userId) {
+  const st = loadState();
+  const before = st.sessions.length;
+  st.sessions = st.sessions.filter((s) => s.userId !== userId);
+  return before - st.sessions.length;
+}
+
+router.patch('/admin/users/:id/status', adminOnly, (req, res, next) => {
+  const body = req.body || {};
+  const user = loadState().users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
+  if (!user) return next(new ApiError(404, 'User not found.'));
+  const status = String(body.status || '');
+  if (!['active', 'suspended'].includes(status)) {
+    return next(new ApiError(400, 'status must be active or suspended.'));
+  }
+  if (user.id === req.user.id) {
+    return next(new ApiError(400, 'That is the account you are signed in with. Another administrator has to change it.'));
+  }
+  if (status !== 'active' && user.role === 'admin' && activeAdmins().length <= 1) {
+    return next(new ApiError(409, 'This is the only active administrator. Give another account the administrator role first.'));
+  }
+  user.status = status;
+  const sessionsRevoked = status === 'active' ? 0 : revokeSessions(user.id);
+  saveState();
+  res.json({ success: true, user: publicUser(user), sessionsRevoked, mode: 'lite' });
 });
+
+/* Removing an account is a soft delete: the row stays, the account cannot sign in, and the
+   reports and applications it owns keep pointing at a real account instead of nothing. */
+router.delete('/admin/users/:id', adminOnly, (req, res, next) => {
+  const user = loadState().users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
+  if (!user) return next(new ApiError(404, 'User not found.'));
+  if (user.id === req.user.id) {
+    return next(new ApiError(400, 'You cannot remove the account you are signed in with.'));
+  }
+  if (user.role === 'admin' && activeAdmins().length <= 1) {
+    return next(new ApiError(409, 'This is the only active administrator. Give another account the administrator role first.'));
+  }
+  user.status = 'deleted';
+  user.deleted_at = new Date().toISOString();
+  const sessionsRevoked = revokeSessions(user.id);
+  saveState();
+  res.json({ success: true, deleted: user.uuid || user.id, status: 'deleted', mode: 'soft', sessionsRevoked });
+});
+
+/* What a report is about, in words the panel can print: two opaque ids are not a row an admin
+   can act on. */
+function describeTarget(report) {
+  const s = store();
+  const type = String(report.targetType || '');
+  const id = String(report.targetId || '');
+  if (type === 'course') {
+    const row = s.courseById.get(id) || s.courseById.get(Number(id));
+    return {
+      targetLabel: row ? row.title : id,
+      targetHref: row ? `details.html?type=course&id=${encodeURIComponent(row.external_id || row.id)}` : null,
+    };
+  }
+  if (type === 'provider') {
+    const row = s.bySlug.get(id) || s.providers.find((p) => String(p.id) === id);
+    return {
+      targetLabel: row ? row.name : id,
+      targetHref: row ? `provider.html?id=${encodeURIComponent(row.slug)}` : null,
+    };
+  }
+  if (type === 'internship') {
+    const row = s.internshipById.get(id) || s.internshipById.get(Number(id));
+    return { targetLabel: row ? row.title : id, targetHref: row ? `details.html?type=internship&id=${encodeURIComponent(id)}` : null };
+  }
+  if (type === 'job') {
+    const row = s.jobById.get(id) || s.jobById.get(Number(id));
+    return { targetLabel: row ? row.title : id, targetHref: row ? `details.html?type=job&id=${encodeURIComponent(id)}` : null };
+  }
+  return { targetLabel: id, targetHref: null };
+}
+
+/* The permissions editor writes here. Without it the dialog changed a record in the browser and
+   the account went on holding whatever the server had. A caller may only change scopes if it
+   holds manage_users itself, so a narrowly scoped admin cannot widen its own account. */
+router.patch('/admin/users/:id/scopes', adminOnly, (req, res, next) => {
+  const callerScopes = Array.isArray(req.user.scopes) ? req.user.scopes : [];
+  if (!callerScopes.includes('manage_users')) {
+    return next(new ApiError(403, 'Changing another account\'s permissions needs the manage_users scope.'));
+  }
+  const user = loadState().users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
+  if (!user) return next(new ApiError(404, 'User not found.'));
+  if (user.role !== 'admin') {
+    return next(new ApiError(400, 'Only an administrator account holds permission scopes.'));
+  }
+  user.scopes = adminScopesFrom(req.body || {});
+  saveState();
+  res.json({ success: true, user: publicUser(user), mode: 'lite' });
+});
+
+router.get('/admin/reports', adminOnly, (req, res) => {
+  const st = loadState();
+  const asked = String(req.query.status || 'all');
+  const users = new Map(st.users.map((u) => [u.id, u]));
+  const rows = st.reports
+    .filter((r) => (asked === 'all' ? true : String(r.status || 'open') === asked))
+    .slice()
+    .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
+    .map((r) => {
+      const who = users.get(r.userId) || null;
+      return {
+        ...r,
+        reporter: who ? who.full_name : null,
+        reporterEmail: who ? who.email : null,
+        ...describeTarget(r),
+      };
+    });
+  res.json({ success: true, count: rows.length, openCount: st.reports.filter((r) => (r.status || 'open') === 'open').length, reports: rows });
+});
+
+const REPORT_STATUSES = ['open', 'resolved', 'removed', 'dismissed'];
 
 router.patch('/reports/:id', adminOnly, (req, res, next) => {
   const report = loadState().reports.find((r) => String(r.id) === String(req.params.id));
   if (!report) return next(new ApiError(404, 'Report not found.'));
-  if (req.body && req.body.status) report.status = String(req.body.status);
+  const status = String((req.body && req.body.status) || '');
+  if (!REPORT_STATUSES.includes(status)) {
+    return next(new ApiError(400, `status must be one of ${REPORT_STATUSES.join(', ')}.`));
+  }
+  report.status = status;
+  report.decidedAt = new Date().toISOString();
+  report.decidedBy = req.user.uuid || req.user.id;
   saveState();
   res.json({ success: true, report });
 });
@@ -1004,11 +1203,24 @@ router.get('/admin/sync/status', adminOnly, (req, res) => {
   res.json({ success: true, mode: 'lite', ...syncState.status() });
 });
 
+const PROVIDER_STATUSES = ['active', 'paused', 'blocked'];
+
 router.patch('/providers/:id/status', adminOnly, (req, res, next) => {
   const s = store();
   const provider = s.providers.find((p) => String(p.id) === String(req.params.id) || p.slug === req.params.id);
   if (!provider) return next(new ApiError(404, 'Provider not found.'));
-  provider.status = String((req.body && req.body.status) || 'active');
+  const status = String((req.body && req.body.status) || '');
+  if (!PROVIDER_STATUSES.includes(status)) {
+    return next(new ApiError(400, `status must be one of ${PROVIDER_STATUSES.join(', ')}.`));
+  }
+  /* Recorded before answering: the shipped providers.json is read-only, so the decision lives
+     in the lite state file and is re-applied when the store is built. Without this the route
+     answered success and the next start served the row as active again. */
+  provider.status = status;
+  const st = loadState();
+  st.providerStatus = st.providerStatus || {};
+  st.providerStatus[provider.slug] = status;
+  saveState();
   res.json({ success: true, provider: providerOut(provider), mode: 'lite' });
 });
 
@@ -1190,6 +1402,38 @@ router.get('/opportunities/mine', requireAuth, (req, res) => {
 router.get('/approvals', adminOnly, (req, res) => {
   const s = loadState();
   const api = s.postings.map(postingsLib.toApi);
+  const pending = api.filter((p) => p.approval.status === 'pending');
+  const decided = api.filter((p) => p.approval.status !== 'pending');
+  res.json({
+    success: true,
+    mode: 'lite',
+    count: api.length,
+    pending,
+    decided,
+    counts: {
+      pending: pending.length,
+      approved_permanent: api.filter((p) => p.approval.status === 'approved_permanent').length,
+      approved_once: api.filter((p) => p.approval.status === 'approved_once').length,
+      revoked: api.filter((p) => p.approval.status === 'revoked').length,
+      total: api.length,
+    },
+  });
+});
+
+/* The employer's own decisions, scoped to rows this account owns. The admin queue above stays
+   admin-only: giving an employer admin scope to make a page look right is the wrong shape, and the
+   decision an employer needs to read is the one already recorded on their own posting. */
+router.get('/employer/approvals', requireAuth, (req, res) => {
+  const s = loadState();
+  const mine = s.postings.filter((p) => String(p.employer_user_id) === String(req.user.id));
+  const api = mine.map(postingsLib.toApi);
+  /* The decision names the admin who made it, not just an id: "who approved what" is the question
+     this page exists to answer. */
+  api.forEach((p) => {
+    if (!p.approval || !p.approval.by) return;
+    const who = s.users.find((u) => String(u.id) === String(p.approval.by));
+    p.approval.byName = who ? (who.name || who.email || null) : null;
+  });
   const pending = api.filter((p) => p.approval.status === 'pending');
   const decided = api.filter((p) => p.approval.status !== 'pending');
   res.json({

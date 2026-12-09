@@ -355,10 +355,13 @@
             if (!cleanEmail || !payload.name || !payload.password || payload.password.length < 8) {
                 throw new Error('Valid name, email, and password (8+ characters) are required.');
             }
+            /* The scopes are part of the request, not something the browser adds afterwards: an
+               account the server was never told about cannot hold them. */
+            const scopes = Array.isArray(payload.scopes) ? payload.scopes.slice() : [];
             const res = await apiRequest('/auth/admin/provision', {
                 method: 'POST',
                 auth: true,
-                body: { name: payload.name.trim(), email: cleanEmail, password: payload.password }
+                body: { name: payload.name.trim(), email: cleanEmail, password: payload.password, scopes }
             });
             if (res && res.user) return res.user;
             if (res && res.account) return res.account;
@@ -432,8 +435,20 @@
         },
 
         async getOpportunities(discipline) {
-            const data = await this.getOpportunitiesPaginated({ discipline, page: 1, limit: 100 });
-            return data.opportunities || [];
+            /* One page of 100 was the whole answer for every caller, and the site has 309
+               internships, so two thirds of them never reached a page that asked for all of them. */
+            const all = [];
+            let page = 1;
+            let totalPages = 1;
+            do {
+                const data = await this.getOpportunitiesPaginated({ discipline, page, limit: 100 });
+                const rows = (data && data.opportunities) || [];
+                if (!rows.length) break;
+                all.push(...rows);
+                totalPages = (data && data.totalPages) || 1;
+                page++;
+            } while (page <= totalPages && page <= 50);
+            return all;
         },
 
         /**

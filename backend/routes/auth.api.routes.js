@@ -79,6 +79,16 @@ router.post('/login', asyncHandler(async (req, res) => {
   const ok = await bcrypt.compare(password, row.password_hash);
   if (!ok) throw new ApiError(401, 'Invalid email or password.');
 
+  /* Checked after the password so the answer cannot be used to find which addresses exist.
+     A row from a database that has not run 025_account_status.sql has no status column and is
+     treated as active, so the check cannot break a schema that predates it. */
+  const status = String(row.status || 'active');
+  if (status !== 'active') {
+    throw new ApiError(403, status === 'deleted'
+      ? 'This account was removed. Ask an administrator to restore it.'
+      : 'This account is suspended. Ask an administrator to restore access.');
+  }
+
   const session = await issueSession(row.id, req);
   const user = await userWithScopes(row.id);
   await mongo.logEvent('auth.login', { actorId: row.id, email, role: row.role, ip: req.ip });
@@ -119,10 +129,14 @@ router.patch('/profile', requireAuth, asyncHandler(async (req, res) => {
     name: 'full_name', fullName: 'full_name', faculty: 'faculty', department: 'department',
     avatarUrl: 'avatar_url', bio: 'bio', country: 'country',
   };
+  // a name made of spaces is not a name: it would leave the account nameless on every page
+  if ((body.name !== undefined || body.fullName !== undefined) && !String(body.name || body.fullName).trim()) {
+    throw new ApiError(400, 'A name is required: it cannot be blank or only spaces.');
+  }
   for (const [key, column] of Object.entries(allowed)) {
     if (body[key] !== undefined) {
       fields.push(`${column} = ?`);
-      values.push(body[key]);
+      values.push(column === 'full_name' ? String(body[key]).trim() : body[key]);
     }
   }
   if (!fields.length) throw new ApiError(400, 'No editable fields supplied.');
@@ -133,6 +147,30 @@ router.patch('/profile', requireAuth, asyncHandler(async (req, res) => {
   res.json({ success: true, user });
 }));
 
+/* The seven scopes the console offers, the same list lite mode enforces. */
+const ADMIN_SCOPES = [
+  'approve_posts', 'moderate_reports', 'answer_support',
+  'manage_users', 'manage_catalogue', 'view_numbers', 'manage_settings',
+];
+
+/* Exactly the scopes the form granted. This used to fall back to a default set when none were
+   supplied, which gave a new administrator more access than the form said it was giving. */
+function adminScopesFrom(body) {
+  const asked = Array.isArray(body.scopes) ? body.scopes
+    : Array.isArray(body.permissions) ? body.permissions
+    : [];
+  const out = [];
+  for (const raw of asked) {
+    const key = String(raw === undefined || raw === null ? '' : raw).trim();
+    if (!key) continue;
+    if (!ADMIN_SCOPES.includes(key)) {
+      throw new ApiError(400, `Unknown permission scope "${key}". Known scopes: ${ADMIN_SCOPES.join(', ')}.`);
+    }
+    if (!out.includes(key)) out.push(key);
+  }
+  return out;
+}
+
 router.post('/admin/provision', requireAuth, requireRole('admin'), asyncHandler(async (req, res) => {
   const body = req.body || {};
   const email = String(body.email || '').trim().toLowerCase();
@@ -141,6 +179,8 @@ router.post('/admin/provision', requireAuth, requireRole('admin'), asyncHandler(
   if (!EMAIL_RE.test(email)) throw new ApiError(400, 'A valid email address is required.');
   if (password.length < 8) throw new ApiError(400, 'Password must be at least 8 characters.');
   if (!name) throw new ApiError(400, 'Name is required.');
+  // validated before the row exists, so a bad scope cannot leave a half-created admin
+  const scopes = adminScopesFrom(body);
   if (await one('SELECT id FROM app_users WHERE email = ?', [email])) {
     throw new ApiError(409, 'An account with this email already exists.');
   }
@@ -150,7 +190,6 @@ router.post('/admin/provision', requireAuth, requireRole('admin'), asyncHandler(
      VALUES (?, ?, ?, ?, ?, 'admin', 'administration', 'platform-ops', 1)`,
     [crypto.randomUUID(), await uniqueUsername(email), email, hash, name]
   );
-  const scopes = Array.isArray(body.scopes) && body.scopes.length ? body.scopes : ['moderation', 'catalogue', 'users'];
   await transaction(async (conn) => {
     for (const scope of scopes) {
       await conn.execute(

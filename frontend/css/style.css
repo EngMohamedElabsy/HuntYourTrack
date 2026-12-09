@@ -2079,6 +2079,9 @@ img {
 .hyt-num-tile span { display: block; font-size: .82rem; font-weight: 700; margin-top: .15rem; }
 .hyt-num-tile em { display: block; margin-top: .3rem; font-style: normal; font-size: .76rem; color: var(--color-muted-foreground, #64748B); }
 @media (max-width: 900px) { .hyt-num-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* A phone is one tile wide: two columns at 390 leave about 170px each, where "Courses in the
+   catalogue" breaks over four lines and the Arabic-catalogue subtext over seven. */
+@media (max-width: 560px) { .hyt-num-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* ── Approved partner posts on the jobs board, and posting posters ───────── */
 .hyt-job-approved { margin-bottom: 1.2rem; }

@@ -123,8 +123,8 @@
                     <input type="hidden" id="admin-status-filter" value="all">
                 </div>
 
-                <div class="table-responsive" style="overflow:auto;max-height:62vh;">
-                    <table class="data-table">
+                <div class="table-responsive hyt-users-table-wrap" style="overflow:auto;max-height:62vh;">
+                    <table class="data-table hyt-users-table">
                         <thead>
                             <tr>
                                 <th>User</th>
@@ -137,6 +137,8 @@
                         <tbody id="admin-users-tbody"></tbody>
                     </table>
                 </div>
+                <p class="hyt-scroll-hint" id="admin-users-scroll-hint">Scroll the table sideways for the remaining columns.</p>
+                <div id="admin-users-note" role="status" aria-live="polite" style="font-size:.86rem;font-weight:600;margin:.55rem 0 0;"></div>
                 <div id="admin-users-pagination" class="hyt-pagination-bar"></div>
             </div>
 
@@ -277,7 +279,6 @@
                         <option value="az">Sort: Alphabetical A–Z</option>
                     </select>
                 </div>
-                <div id="admin-provider-detail" style="display:none;margin-bottom:1.25rem;padding:1rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);"></div>
                 <div class="table-responsive" style="overflow:auto;max-height:62vh;">
                     <div id="admin-providers-table"></div>
                 </div>
@@ -289,7 +290,7 @@
                     <div>
                         <h3 style="margin:0;font-size:1.02rem;">Hand-added postings</h3>
                         <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">
-                            Courses, internships and jobs an administrator typed in for providers no collector reaches.
+                            Courses, internships, jobs and providers an administrator typed in for providers no collector reaches.
                             They ship in <code>frontend/data/manual-postings.json</code>, are marked on every card, and are not part of the counts above.
                             Add, edit or remove them with <code>npm run admin:manual</code> on the machine that holds the checkout.
                         </p>
@@ -522,7 +523,7 @@
             </div>
         </section>
 
-        <!-- 8. Admin Profile & System Settings -->
+        <!-- the no-access state: shown when a signed-in account lacks a section's scope -->
         <section class="hyt-ws-section" data-ws-section="__denied">
             <div class="hyt-perm-denied">
                 <div class="hyt-perm-denied-icon">
@@ -531,8 +532,8 @@
                 <h2>You do not have access to this section</h2>
                 <p id="hyt-perm-denied-copy">This section needs a permission your admin account does not hold.</p>
                 <p class="hyt-perm-denied-who" id="hyt-perm-denied-who"></p>
-                <div class="hyt-perm-denied-switch">
-                    <label for="hyt-perm-denied-switch">Continue as</label>
+                <div class="hyt-perm-denied-switch" id="hyt-perm-denied-switch-wrap" hidden>
+                    <label for="hyt-perm-denied-switch">Demo: continue as</label>
                     <select id="hyt-perm-denied-switch" class="form-control" onchange="HYT_PERMS.setCurrent(this.value)"></select>
                 </div>
             </div>
@@ -684,7 +685,7 @@
 
         function setUsersPage(p) { _usersPage = p; renderAdminUsersTable(); }
         function setCatalogPage(p) { _catalogPage = p; renderAdminCatalogTable(); }
-        function setProvidersPage(p) { _providersPage = p; renderAdminProvidersTable(); }
+
 
         function filterUsersByRole(role) {
             document.getElementById('admin-role-filter').value = role;
@@ -724,6 +725,9 @@
         // the row itself carries. An account with no record is not called permissionless.
         function permsForUser(u) {
             if (!u) return [];
+            /* A server account's scopes are the server's answer. A record kept in this browser
+               is a cache of them, and when the two disagree the server decides. */
+            if (u.serverId && Array.isArray(u.scopes)) return u.scopes;
             const acct = window.HYT_PERMS ? window.HYT_PERMS.accountForEmail(u.email) : null;
             const fromAcct = window.HYT_PERMS ? window.HYT_PERMS.permsOf(acct) : [];
             if (fromAcct.length) return fromAcct;
@@ -742,22 +746,39 @@
             try { return sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token') || ''; } catch (e) { return ''; }
         }
 
+        /* Is there a server to ask? The switch says the page was pointed at one; a successful
+           /admin/users read says one answered. Either way a decision about an account belongs on
+           the server, so both count, and with neither the panel says the change stays here. */
+        function adminServerOn() {
+            return !!(window.HYT_ADMIN_SERVER_USERS || (window.HYT_SERVER && window.HYT_SERVER.on()));
+        }
+
         function loadServerAccounts() {
             const token = adminToken();
             if (!token) return Promise.resolve(false);
             const opts = { headers: { Accept: 'application/json', Authorization: 'Bearer ' + token } };
             return Promise.all([
                 fetch(adminApiBase() + '/admin/users?limit=200', opts).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-                fetch(adminApiBase() + '/admin/stats', opts).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+                fetch(adminApiBase() + '/admin/stats', opts).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+                // which mode this server runs in decides which controls can act at all
+                fetch(adminApiBase() + '/health', { headers: { Accept: 'application/json' } }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
             ]).then(function (res) {
                 const users = res[0] && Array.isArray(res[0].users) ? res[0].users : null;
                 if (!users) return false;
+                window.HYT_ADMIN_SERVER_MODE = (res[2] && res[2].mode) || 'full';
+                /* The mode decides which controls can act at all, so a table drawn before the
+                   answer arrived is redrawn now instead of keeping controls the server cannot back. */
+                if (typeof renderAdminProviderDirectory === 'function') {
+                    try { renderAdminProviderDirectory(); } catch (e) { /* the section may not be built yet */ }
+                }
                 window.HYT_ADMIN_SERVER_USERS = users.map(function (u) {
                     return {
                         email: String(u.email || '').toLowerCase(),
                         name: u.name || u.email || '',
                         role: String(u.role || 'student').toLowerCase(),
                         status: u.status || 'active',
+                        // the scopes the server holds for this account, not a guess from the browser
+                        scopes: Array.isArray(u.scopes) ? u.scopes.slice() : [],
                         joined: u.createdAt ? String(u.createdAt).slice(0, 10) : '',
                         serverId: u.id || ''
                     };
@@ -815,18 +836,102 @@
                 };
             });
             (window.HYT_ADMIN_SERVER_USERS || []).forEach((u) => {
-                byEmail[u.email] = Object.assign({}, byEmail[u.email] || {}, u, stateMap[u.email] || {});
+                /* The server's row wins for a real account. A note kept in this browser is only
+                   used for a seat that exists nowhere else, which is what made a suspend look
+                   done while the account still signed in. */
+                byEmail[u.email] = Object.assign({}, byEmail[u.email] || {}, u);
             });
             return Object.values(byEmail);
         }
 
-        function updateAdminUserState(email, patch) {
+        function adminUsersSay(text, colour) {
+            const note = document.getElementById('admin-users-note');
+            if (!note) return;
+            note.textContent = text;
+            note.style.color = colour || '#059669';
+        }
+
+        /* Suspend, activate, change role, remove: each one is the server's decision, and the
+           table is redrawn from what the server answered. This used to write a badge into this
+           browser and leave the account able to sign in. */
+        async function updateAdminUserState(email, patch) {
+            const key = String(email || '').toLowerCase();
+            const row = getAdminUsersList().find((u) => u.email === key) || null;
+            const serverOn = !!adminServerOn();
+            const serverId = row && row.serverId;
+
+            if (serverOn && serverId) {
+                const base = '/admin/users/' + encodeURIComponent(serverId);
+                try {
+                    if (patch.deleted) {
+                        const out = await window.HYT_SERVER.request('DELETE', base);
+                        const how = out && out.mode === 'soft'
+                            ? 'the account is kept but can no longer sign in'
+                            : 'the account was deleted';
+                        adminUsersSay(`${key} was removed on the server — ${how}.`, '#059669');
+                    } else if (patch.status) {
+                        const out = await window.HYT_SERVER.request('PATCH', base + '/status', { status: patch.status });
+                        const ended = out && out.sessionsRevoked ? ` ${out.sessionsRevoked} open session(s) ended.` : '';
+                        adminUsersSay(patch.status === 'suspended'
+                            ? `${key} is suspended on the server and cannot sign in.${ended}`
+                            : `${key} can sign in again.`, '#059669');
+                    } else if (patch.role) {
+                        await window.HYT_SERVER.request('PATCH', base + '/role', { role: patch.role });
+                        adminUsersSay(`${key} now holds the ${patch.role} role on the server.`, '#059669');
+                    }
+                    await loadServerAccounts();
+                    renderAdminUsersTable();
+                    refreshAdminKpis();
+                } catch (err) {
+                    adminUsersSay('The server refused that change, so nothing was changed: ' + String((err && err.message) || err), '#dc2626');
+                }
+                return;
+            }
+
+            /* No server, or an account that only exists in this browser. The change is real for
+               that seat, and the panel says where it lives instead of implying it is stored. */
             const stateMap = JSON.parse(localStorage.getItem(ADMIN_USERS_KEY) || '{}');
-            stateMap[email] = { ...(stateMap[email] || {}), ...patch };
+            stateMap[key] = { ...(stateMap[key] || {}), ...patch };
             localStorage.setItem(ADMIN_USERS_KEY, JSON.stringify(stateMap));
+            adminUsersSay(serverOn
+                ? `${key} is not an account on this server, so that change is kept in this browser only.`
+                : 'No API is running, so that change is kept in this browser only.', '#b45309');
             renderAdminUsersTable();
             refreshAdminKpis();
         }
+
+        /* The permissions editor opens on the account's own record. A save goes to the server for
+           a real account, so the scopes it holds are the scopes stored there and not a note in
+           this browser. */
+        function openAdminPermEditor(email) {
+            const row = getAdminUsersList().find((u) => u.email === String(email).toLowerCase());
+            if (!row) return;
+            const id = window.HYT_PERMS.accountForNew(row.email, row.name);
+            window.HYT_PERMS.setPerms(id, permsForUser(row));
+            window.HYT_PERMS.openEditor(id);
+        }
+
+        window.HYT_ADMIN_SAVE_SCOPES = async function (email, scopes) {
+            const key = String(email || '').toLowerCase();
+            const row = getAdminUsersList().find((u) => u.email === key);
+            if (!row || !row.serverId || !adminServerOn()) {
+                adminUsersSay(`${key} is not an account on this server, so its permissions are kept in this browser only.`, '#b45309');
+                return;
+            }
+            try {
+                const out = await window.HYT_SERVER.request('PATCH', '/admin/users/' + encodeURIComponent(row.serverId) + '/scopes', { scopes });
+                const stored = out && out.user && Array.isArray(out.user.scopes) ? out.user.scopes : scopes;
+                window.HYT_PERMS.setPerms(window.HYT_PERMS.accountForNew(key, row.name), stored);
+                adminUsersSay(`${key} now holds ${stored.length} permission${stored.length === 1 ? '' : 's'} on the server.`, '#059669');
+                await loadServerAccounts();
+                renderAdminUsersTable();
+                refreshAdminKpis();
+            } catch (err) {
+                adminUsersSay('The server refused the permission change, so nothing was changed: ' + String((err && err.message) || err), '#dc2626');
+                await loadServerAccounts();
+                renderAdminUsersTable();
+            }
+        };
 
         function renderAdminUsersTable() {
             const tbody = document.getElementById('admin-users-tbody');
@@ -865,7 +970,10 @@
             const paged = users.slice((_usersPage - 1) * pageSize, _usersPage * pageSize);
 
             if (!paged.length) {
-                tbody.innerHTML = '<tr><td colspan="5" style="padding:1.1rem .9rem;color:var(--color-muted-foreground);font-size:.86rem;">No account matches this filter. Clear the search or pick another role to see the accounts this browser holds.</td></tr>';
+                const where = window.HYT_ADMIN_SERVER_USERS
+                    ? 'the accounts this server holds'
+                    : 'the demo seats this browser holds';
+                tbody.innerHTML = `<tr><td colspan="5" style="padding:1.1rem .9rem;color:var(--color-muted-foreground);font-size:.86rem;">No account matches this filter. Clear the search or pick another role to see ${where}.</td></tr>`;
                 return;
             }
             tbody.innerHTML = paged.map(u => {
@@ -873,15 +981,15 @@
                 const stLabel = u.status === 'suspended' ? 'SUSPENDED' : (u.status === 'pending' ? 'PENDING' : 'ACTIVE');
                 return `
                 <tr>
-                    <td>
+                    <td data-label="User">
                         <div class="user-name" style="font-weight:700;">${u.name}</div>
                         <small class="user-email">${u.email}</small>
                         ${u.role === 'admin' ? `<div class="hyt-perm-chips">${window.HYT_PERMS.chips(permsForUser(u), { max: 3 })}</div>` : ''}
                     </td>
-                    <td class="text-muted" style="font-size:0.82rem;white-space:nowrap;">${u.joined || 'Aug 2026'}</td>
-                    <td><span class="role-tag">${u.role.toUpperCase()}</span></td>
-                    <td><span class="status-badge ${stBadge}">${stLabel}</span></td>
-                    <td>
+                    <td data-label="Joined" class="text-muted" style="font-size:0.82rem;white-space:nowrap;">${u.joined || 'not recorded'}</td>
+                    <td data-label="Role"><span class="role-tag">${u.role.toUpperCase()}</span></td>
+                    <td data-label="Status"><span class="status-badge ${stBadge}">${stLabel}</span></td>
+                    <td data-label="Actions">
                         <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:nowrap;">
                             ${u.status === 'pending' ? `
                                 <button type="button" class="btn btn-primary btn-sm" onclick="updateAdminUserState('${u.email}', { status: 'active' })">Approve</button>
@@ -890,10 +998,11 @@
                             <div class="hyt-kebab-wrap">
                                 <button type="button" class="hyt-kebab-btn" aria-label="User actions" onclick="toggleKebabMenu(this)">⋮</button>
                                 <div class="hyt-kebab-menu">
+                                    ${window.HYT_ADMIN_SERVER_USERS && !u.serverId ? '<div class="hyt-kebab-note">This seat is kept in this browser only: it is not an account on the server.</div>' : ''}
                                     <button type="button" onclick="updateAdminUserState('${u.email}', { role: 'student' })">Set Role: Student</button>
                                     <button type="button" onclick="updateAdminUserState('${u.email}', { role: 'employer' })">Set Role: Employer</button>
                                     <button type="button" onclick="updateAdminUserState('${u.email}', { role: 'admin' })">Set Role: Admin</button>
-                                    ${window.HYT_PERMS.accountForEmail(u.email) ? `<button type="button" onclick="HYT_PERMS.openEditor('${window.HYT_PERMS.accountForEmail(u.email).id}')">Edit permissions</button>` : ''}
+                                    ${u.role === 'admin' ? `<button type="button" onclick="openAdminPermEditor('${u.email}')">Edit permissions</button>` : ''}
                                     <button type="button" onclick="updateAdminUserState('${u.email}', { status: '${u.status === 'suspended' ? 'active' : 'suspended'}' })">${u.status === 'suspended' ? 'Activate access' : 'Suspend access'}</button>
                                     <button type="button" class="danger" onclick="updateAdminUserState('${u.email}', { deleted: true })">Delete account</button>
                                 </div>
@@ -906,7 +1015,19 @@
             renderPaginationBar('admin-users-pagination', users.length, _usersPage, pageSize, 'setUsersPage');
         }
 
-        function renderAdminCatalogTable() {
+        /* The catalogue the console holds and the catalogue the site has are two different numbers
+           while a large read is still arriving. The header says which it is quoting. */
+        function adminCatalogTotals() {
+            if (!window.__hytAdminCatalogTotals) {
+                const get = (window.HYT_FETCH_JSON ? window.HYT_FETCH_JSON('../data/counts.json') : fetch('../data/counts.json').then(r => r.ok ? r.json() : null));
+                window.__hytAdminCatalogTotals = Promise.resolve(get).then(c => (c && typeof c.courses === 'number')
+                    ? { courses: c.courses, internships: typeof c.internships === 'number' ? c.internships : null }
+                    : null).catch(() => null);
+            }
+            return window.__hytAdminCatalogTotals;
+        }
+
+        async function renderAdminCatalogTable() {
             const tbody = document.getElementById('admin-catalog-tbody');
             if (!tbody || !window.HYT_CATALOG) return;
             const q = (document.getElementById('admin-catalog-search').value || '').trim().toLowerCase();
@@ -980,9 +1101,29 @@
             } else if (blockCount) {
                 const nCourses = items.filter(i => i.kind === 'course').length;
                 const nOpps = items.filter(i => i.kind === 'internship').length;
-                blockCount.textContent = items.length.toLocaleString() + ' catalogue rows'
-                    + (nOpps ? ' · ' + nCourses.toLocaleString() + ' courses, ' + nOpps.toLocaleString() + ' internships'
-                             : ' · ' + nCourses.toLocaleString() + ' courses');
+                const held = window.HYT_CATALOG.getAllCourses().filter(c => !(c && c.compact === true)).length;
+                const heldOpps = window.HYT_CATALOG.getAllOpportunities().length;
+                const totals = await adminCatalogTotals();
+                /* The store now says whether it holds everything; the counts comparison stays as a
+                   second opinion for the case where the flag is missing or the files disagree. */
+                const complete = (window.HYT_CATALOG && typeof window.HYT_CATALOG.catalogueComplete === 'function')
+                    ? window.HYT_CATALOG.catalogueComplete() : null;
+                const shortCourses = complete === false || (totals && typeof totals.courses === 'number' && held < totals.courses);
+                const shortOpps = complete === false || (totals && typeof totals.internships === 'number' && heldOpps < totals.internships);
+                if (shortCourses || shortOpps) {
+                    /* Never print a slice as if it were the inventory: an admin reading "3,000 courses"
+                       would believe the catalogue is a third of its size. */
+                    const coursePart = (totals && typeof totals.courses === 'number' && held < totals.courses)
+                        ? held.toLocaleString() + ' of ' + totals.courses.toLocaleString() : held.toLocaleString();
+                    const oppPart = (totals && typeof totals.internships === 'number' && heldOpps < totals.internships)
+                        ? heldOpps.toLocaleString() + ' of ' + totals.internships.toLocaleString() : heldOpps.toLocaleString();
+                    blockCount.textContent = 'Showing ' + coursePart + ' courses, ' + oppPart + ' internships'
+                        + ' · this console has loaded part of the catalogue so far';
+                } else {
+                    blockCount.textContent = items.length.toLocaleString() + ' catalogue rows'
+                        + (nOpps ? ' · ' + nCourses.toLocaleString() + ' courses, ' + nOpps.toLocaleString() + ' internships'
+                                 : ' · ' + nCourses.toLocaleString() + ' courses');
+                }
             }
             renderPaginationBar('admin-catalog-pagination', items.length, _catalogPage, pageSize, 'setCatalogPage');
         }
@@ -996,7 +1137,7 @@
                 const c = window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses().find((x) => x.id === id) : null;
                 const o = window.HYT_CATALOG ? window.HYT_CATALOG.getAllOpportunities().find((x) => x.id === id) : null;
                 const rec = c || o;
-                pushAdminFlagReport(rec ? (rec.title || rec.titleEn) : id, rec ? (rec.provider || rec.orgName) : '');
+                pushAdminFlagReport(rec ? (rec.title || rec.titleEn) : id, rec ? (rec.provider || rec.orgName) : '', null, { type: 'course', id: id });
             }
             renderAdminCatalogTable();
             refreshAdminKpis();
@@ -1021,25 +1162,29 @@
             const name = document.getElementById('prov-admin-name').value.trim();
             const email = document.getElementById('prov-admin-email').value.trim();
             const password = document.getElementById('prov-admin-password').value;
+            const picked = Array.from(document.querySelectorAll('#prov-admin-perms input:checked')).map(i => i.value);
             try {
-                const created = await window.HYT_API.provisionAdmin({ name, email, password });
-                const picked = Array.from(document.querySelectorAll('#prov-admin-perms input:checked')).map(i => i.value);
+                /* The scopes go in the request: the account is created with them, so nothing has
+                   to be granted afterwards and nothing is granted that was not asked for. */
+                const created = await window.HYT_API.provisionAdmin({ name, email, password, scopes: picked });
                 const createdEmail = String(
                     (created && (created.email || (created.user && created.user.email) || (created.account && created.account.email))) || email
                 ).trim();
+                // what the server stored, not what the form asked for
+                const stored = Array.isArray(created && created.scopes) ? created.scopes : picked;
                 const accId = window.HYT_PERMS.accountForNew(createdEmail, name);
-                window.HYT_PERMS.setPerms(accId, picked);
+                window.HYT_PERMS.setPerms(accId, stored);
                 // the row is read from the registry, so the scopes go there too
                 const regKey = createdEmail.toLowerCase();
                 const regUsers = JSON.parse(localStorage.getItem('hyt_registered_users') || '{}');
                 if (regUsers[regKey]) {
-                    regUsers[regKey] = { ...regUsers[regKey], role: 'admin', perms: picked.slice() };
+                    regUsers[regKey] = { ...regUsers[regKey], role: 'admin', perms: stored.slice() };
                     localStorage.setItem('hyt_registered_users', JSON.stringify(regUsers));
                 }
                 statusEl.style.color = '#0284C7';
-                statusEl.textContent = picked.length
-                    ? `Admin account provisioned: ${createdEmail} — ${picked.length} permission${picked.length === 1 ? '' : 's'} (${picked.map(k => window.HYT_PERMS.LABEL[k]).join(', ')})`
-                    : `Admin account provisioned: ${createdEmail} — no permissions yet, so it can open nothing but its own settings.`;
+                statusEl.textContent = stored.length
+                    ? `Admin account provisioned: ${createdEmail} — ${stored.length} permission${stored.length === 1 ? '' : 's'} stored on the account (${stored.map(k => window.HYT_PERMS.LABEL[k] || k).join(', ')})`
+                    : `Admin account provisioned: ${createdEmail} — no permissions, so it can open nothing but its own settings.`;
                 document.getElementById('provision-admin-form').reset();
                 document.querySelectorAll('#prov-admin-perms input').forEach(i => { i.checked = false; });
                 // re-read the server list so the new admin shows up without a page reload
@@ -1054,22 +1199,52 @@
 
         async function handleAdminAvatarChange(input) {
             const file = input.files && input.files[0];
+            const st = document.getElementById('admin-settings-status');
             if (!file) return;
-            pendingAdminAvatar = await window.HYT_WORKSPACE.compressAvatarFile(file);
-            document.getElementById('admin-settings-avatar-preview').innerHTML = `<img src="${pendingAdminAvatar}" alt="Admin Avatar" />`;
+            try {
+                pendingAdminAvatar = await window.HYT_WORKSPACE.compressAvatarFile(file);
+                document.getElementById('admin-settings-avatar-preview').innerHTML = `<img src="${pendingAdminAvatar}" alt="Admin Avatar" />`;
+                if (st) { st.style.color = '#0284C7'; st.textContent = `${file.name} is ready: it is stored with the profile when you save.`; }
+            } catch (err) {
+                /* A file the browser cannot decode is not a photo. Say which file and why, and
+                   leave the input empty so Save cannot claim a picture that was never taken. */
+                pendingAdminAvatar = '';
+                input.value = '';
+                if (st) {
+                    st.style.color = '#dc2626';
+                    st.textContent = `${file.name} was not used: ${String((err && err.message) || err)} Choose a PNG, JPG or WebP image.`;
+                }
+            }
         }
 
         async function handleAdminSettingsSave(e) {
             e.preventDefault();
-            const name = document.getElementById('admin-settings-name').value.trim();
+            const st = document.getElementById('admin-settings-status');
+            const rawName = document.getElementById('admin-settings-name').value;
+            const name = String(rawName || '').trim();
             const bio = document.getElementById('admin-settings-bio').value.trim();
+            /* Spaces are not a name. Saving one leaves the account nameless on every page that
+               prints it, so it is refused here with the reason. */
+            if (!name) {
+                st.style.color = '#dc2626';
+                st.textContent = 'A name is required: spaces on their own would leave the account nameless. Nothing was saved.';
+                return;
+            }
             const updates = { name, bio };
             if (pendingAdminAvatar) updates.avatarUrl = pendingAdminAvatar;
-            const updated = await window.HYT_API.updateProfile(updates);
-            window.HYT_WORKSPACE.syncUserCluster(updated);
-            const st = document.getElementById('admin-settings-status');
-            st.style.color = '#0284C7';
-            st.textContent = 'Admin profile saved & synced across sessions.';
+            try {
+                const updated = await window.HYT_API.updateProfile(updates);
+                window.HYT_WORKSPACE.syncUserCluster(updated);
+                document.getElementById('admin-settings-name').value = name;
+                st.style.color = '#0284C7';
+                st.textContent = pendingAdminAvatar
+                    ? 'Admin profile saved with the new photo, and it follows you across sessions.'
+                    : 'Admin profile saved and synced across sessions.';
+                pendingAdminAvatar = '';
+            } catch (err) {
+                st.style.color = '#dc2626';
+                st.textContent = 'The profile was not saved: ' + String((err && err.message) || err);
+            }
         }
 
         window.HYT_ADMIN_REFRESH = function () { refreshAdminKpis(); };
@@ -1101,16 +1276,28 @@
         function refreshAdminKpis() {
             const usersList = getAdminUsersList().filter(u => !u.deleted);
             const usersCount = usersList.length;
-            const coursesCount = window.HYT_CATALOG
+            const coursesLoaded = window.HYT_CATALOG
                 ? window.HYT_CATALOG.getAllCourses().filter(c => !(c && c.compact === true)).length
                 : 0;
-            const oppsCount = window.HYT_CATALOG ? window.HYT_CATALOG.getAllOpportunities().length : 0;
+            const oppsLoaded = window.HYT_CATALOG ? window.HYT_CATALOG.getAllOpportunities().length : 0;
+            /* These two cards print what this console has loaded, and on a served build that can be a
+               slice while the server serves the whole catalogue - the card then reads 3,000 beside a
+               10,241 tile on the same screen. api-data.js publishes what the server holds, so the card
+               shows the larger of the two and keeps the loaded count in its title. Neither figure is
+               written down here: both come from the code that measures them. */
+            const servedTotals = (window.HYT_SERVED_TOTALS && typeof window.HYT_SERVED_TOTALS === 'object') ? window.HYT_SERVED_TOTALS : {};
+            const coursesCount = Math.max(coursesLoaded, Number(servedTotals.courses) || 0);
+            const oppsCount = Math.max(oppsLoaded, Number(servedTotals.opportunities) || 0);
             const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
             const flagged = Object.values(modMap).filter(v => v === 'flagged').length;
 
             document.getElementById('kpi-total-users').textContent = usersCount;
-            document.getElementById('kpi-total-courses').textContent = coursesCount.toLocaleString();
-            document.getElementById('kpi-total-opps').textContent = oppsCount;
+            const kpiCourses = document.getElementById('kpi-total-courses');
+            kpiCourses.textContent = coursesCount.toLocaleString();
+            kpiCourses.title = 'This console has ' + coursesLoaded.toLocaleString() + ' loaded';
+            const kpiOpps = document.getElementById('kpi-total-opps');
+            kpiOpps.textContent = oppsCount.toLocaleString();
+            kpiOpps.title = 'This console has ' + oppsLoaded.toLocaleString() + ' loaded';
             document.getElementById('kpi-pending-reviews').textContent = flagged;
 
             const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
@@ -1141,9 +1328,15 @@
             // not true, so the figure reads as unavailable instead
             const figAccEl = document.getElementById('fig-accounts');
             if (figAccEl) {
-                figAccEl.textContent = Number(srvCounts.total).toLocaleString();
+                /* A dash reads like a zero, so a count the server did not answer says so instead. */
+                const totalAccounts = Number(srvCounts && srvCounts.total);
+                figAccEl.textContent = Number.isFinite(totalAccounts) ? totalAccounts.toLocaleString() : 'not counted';
                 const em = figAccEl.parentElement && figAccEl.parentElement.querySelector('em');
-                if (em) em.textContent = 'admins, students, employers' + srcNote;
+                if (em) {
+                    em.textContent = Number.isFinite(totalAccounts)
+                        ? 'admins, students, employers' + srcNote
+                        : 'the server did not answer with an account count';
+                }
             }
             ['kpi-total-users'].forEach(function (id) {
                 var el = document.getElementById(id);
@@ -1573,9 +1766,12 @@
             }
 
             if (window.HYT_CATALOG) await window.HYT_CATALOG.syncCatalog();
-            window.__hytCatalogSynced = true;
             if (window.hytOpportunities) await window.hytOpportunities.syncFromBackend();
-            await loadAdminProvidersRegistry();
+            /* Both halves are in before the "counting" guard lifts. Internships are half of what this
+               table counts, and a readiness flag that goes true before the work it guards has finished
+               is worse than no flag, because everything downstream trusts it. */
+            window.__hytCatalogSynced = true;
+            try { renderAdminCatalogTable(); } catch (e) {}
 
             const me = await window.HYT_API.me().catch(() => null);
             if (me) {
@@ -1589,120 +1785,11 @@
             refreshAdminKpis();
             renderAdminUsersTable();
             renderAdminCatalogTable();
-            renderAdminProvidersTable();
             renderAdminReports();
             renderAdminSupportChats();
         });
 
-        let _adminProviders = [];
-        const PROV_OVR_KEY = 'hyt_providers_override_v1';
         const REMOVED_COURSES_KEY = 'hyt_removed_courses_v1';
-
-        async function loadAdminProvidersRegistry() {
-            try {
-                const res = await fetch('../data/providers-registry.json');
-                if (res.ok) {
-                    const data = await res.json();
-                    _adminProviders = Array.isArray(data.providers) ? data.providers : [];
-                }
-            } catch {}
-            const ovr = JSON.parse(localStorage.getItem(PROV_OVR_KEY) || '{}');
-            _adminProviders = _adminProviders
-                .filter(p => ovr[p.id] !== 'removed')
-                .map(p => ({ ...p, status: ovr[p.id] || p.status || 'active' }));
-        }
-
-        function renderAdminProvidersTable() {
-            const tbody = document.getElementById('admin-providers-tbody');
-            if (!tbody) return;
-            const q = (document.getElementById('admin-provider-search')?.value || '').trim().toLowerCase();
-            const st = document.getElementById('admin-provider-status')?.value || 'all';
-            const sortF = document.getElementById('admin-provider-sort')?.value || 'courses';
-            const list = _adminProviders.filter(p => {
-                if (st !== 'all' && p.status !== st) return false;
-                if (q && !(p.name || '').toLowerCase().includes(q)) return false;
-                return true;
-            });
-            if (sortF === 'az') list.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
-            else list.sort((a, b) => (b.courseCount || 0) - (a.courseCount || 0));
-
-            const pageSize = 25;
-            const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
-            if (_providersPage > totalPages) _providersPage = totalPages;
-            const paged = list.slice((_providersPage - 1) * pageSize, _providersPage * pageSize);
-
-            tbody.innerHTML = paged.map(p => `
-                <tr>
-                    <td><button type="button" style="background:none;border:none;color:var(--color-primary);font-weight:700;cursor:pointer;padding:0;text-align:left;" onclick="openAdminProviderDetail('${p.id}')">${p.name}</button></td>
-                    <td>${p.courseCount || 0}</td>
-                    <td><span class="tag-pill" style="background:${p.status === 'paused' ? 'rgba(245,158,11,0.16)' : 'rgba(16,185,129,0.16)'};color:${p.status === 'paused' ? '#475569' : '#10b981'};font-weight:700;">${p.status === 'paused' ? 'Paused' : 'Active'}</span></td>
-                    <td style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAdminProviderStatus('${p.id}')">${p.status === 'paused' ? 'Resume' : 'Pause'}</button>
-                        <button type="button" class="btn btn-danger btn-sm" onclick="removeAdminProvider('${p.id}')">Remove</button>
-                    </td>
-                </tr>
-            `).join('') || '<tr><td colspan="4" class="text-muted">No matching providers.</td></tr>';
-            renderPaginationBar('admin-providers-pagination', list.length, _providersPage, pageSize, 'setProvidersPage');
-        }
-
-        function openAdminProviderDetail(provId) {
-            const box = document.getElementById('admin-provider-detail');
-            const p = _adminProviders.find(x => x.id === provId);
-            if (!box || !p) return;
-            const removed = new Set(JSON.parse(localStorage.getItem(REMOVED_COURSES_KEY) || '[]'));
-            const courses = (window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses() : [])
-                .filter(c => !removed.has(c.id))
-                .filter(c => (c.provider || '').toLowerCase().includes(p.name.toLowerCase().split(' ')[0]))
-                .slice(0, 12);
-            box.style.display = 'block';
-            box.innerHTML = `
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;flex-wrap:wrap;gap:0.5rem;">
-                    <strong>${p.name} — Courses (${courses.length})</strong>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('admin-provider-detail').style.display='none'">Close</button>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:0.45rem;">
-                    ${courses.map(c => `
-                        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;padding:0.45rem 0.65rem;border:1px solid var(--color-border);border-radius:8px;">
-                            <span style="font-size:0.86rem;font-weight:600;">${c.title}</span>
-                            <button type="button" class="btn btn-danger btn-sm" onclick="deleteProviderCourse('${c.id}', '${p.id}')">Delete Course</button>
-                        </div>
-                    `).join('') || '<span class="text-muted" style="font-size:0.85rem;">No local courses matched this provider yet.</span>'}
-                </div>
-            `;
-        }
-
-        function toggleAdminProviderStatus(provId) {
-            const p = _adminProviders.find(x => x.id === provId);
-            if (!p) return;
-            p.status = p.status === 'paused' ? 'active' : 'paused';
-            const ovr = JSON.parse(localStorage.getItem(PROV_OVR_KEY) || '{}');
-            ovr[provId] = p.status;
-            localStorage.setItem(PROV_OVR_KEY, JSON.stringify(ovr));
-            if (window.HYT_SERVER && window.HYT_SERVER.on()) {
-                window.HYT_SERVER.request('PATCH', '/providers/' + encodeURIComponent(provId) + '/status', { status: p.status })
-                    .catch(() => { if (window.HYT_API_REQUIRED) window.HYT_API_REQUIRED.say('Saving the provider status'); });
-            }
-            renderAdminProvidersTable();
-        }
-
-        function removeAdminProvider(provId) {
-            const ovr = JSON.parse(localStorage.getItem(PROV_OVR_KEY) || '{}');
-            ovr[provId] = 'removed';
-            localStorage.setItem(PROV_OVR_KEY, JSON.stringify(ovr));
-            _adminProviders = _adminProviders.filter(x => x.id !== provId);
-            if (window.HYT_SERVER && window.HYT_SERVER.on()) {
-                window.HYT_SERVER.request('DELETE', '/providers/' + encodeURIComponent(provId))
-                    .catch(() => { if (window.HYT_API_REQUIRED) window.HYT_API_REQUIRED.say('Removing the provider'); });
-            }
-            renderAdminProvidersTable();
-        }
-
-        function deleteProviderCourse(courseId, provId) {
-            const removed = JSON.parse(localStorage.getItem(REMOVED_COURSES_KEY) || '[]');
-            if (!removed.includes(courseId)) removed.push(courseId);
-            localStorage.setItem(REMOVED_COURSES_KEY, JSON.stringify(removed));
-            openAdminProviderDetail(provId);
-        }
 
         const ADMIN_DATA = { cache: null };
         function loadAdminData() {
@@ -1769,25 +1856,74 @@
                 </tr>`).join('')}</tbody></table></div>`;
         }
 
+        /* A provider's status and its flag are the server's decisions. This reads them once (the
+           non-active statuses, and the open reports) so the table shows what is stored instead of
+           a badge this browser painted. */
+        let _providerServerState = { status: {}, flagged: [] };
+        let _providerStateLoaded = false;
+        async function loadProviderServerState() {
+            if (!adminServerOn()) return _providerServerState;
+            const status = {};
+            for (const wanted of ['paused', 'blocked']) {
+                try {
+                    const data = await window.HYT_SERVER.request('GET', '/providers?status=' + wanted + '&limit=200');
+                    ((data && data.providers) || []).forEach((p) => { status[p.slug] = wanted; });
+                } catch (err) { /* then the shipped file is what the table can show */ }
+            }
+            const flagged = [];
+            try {
+                const data = await window.HYT_SERVER.request('GET', '/admin/reports?status=open');
+                ((data && data.reports) || []).forEach((r) => {
+                    if (String(r.targetType) === 'provider') flagged.push(String(r.targetId));
+                });
+            } catch (err) { /* no open-report list, so no flag badge */ }
+            _providerServerState = { status, flagged };
+            return _providerServerState;
+        }
+
+        /* What this build can actually do with a provider row, said once under the table. */
+        function providerServerNote() {
+            if (!adminServerOn()) {
+                return 'Pause, Resume and Flag need the API: with none running this table is the shipped registry and cannot be changed.';
+            }
+            if (window.HYT_ADMIN_SERVER_MODE === 'lite') {
+                return 'Pause, Resume and Flag are stored on this server. Removing a provider needs the full stack (MySQL), so no Remove button is offered here.';
+            }
+            return 'Pause, Resume, Flag and Remove all change the server.';
+        }
+
         function renderAdminProviderDirectory() {
             const root = document.getElementById('admin-providers-table');
             if (!root) return;
-            adminLocalOnlyNote('admin-providers-table', 'Flag, Remove and Restore on this table are kept in this browser only: the API has no endpoint for those decisions, so the server is not changed.');
+            if (!_providerStateLoaded) {
+                _providerStateLoaded = true;
+                loadProviderServerState().then(() => renderAdminProviderDirectory()).catch(() => {});
+            }
+            adminLocalOnlyNote('admin-providers-table', providerServerNote());
             const q = (document.getElementById('admin-provider-search') || document.getElementById('admin-provider-q') || {}).value || '';
             const type = (document.getElementById('admin-provider-type') || {}).value || 'all';
+            const serverOn = !!adminServerOn();
+            /* Only a server that positively said it runs in full mode can delete a provider. An
+               unknown mode used to count as "not lite", so a table drawn before /health answered
+               offered Remove buttons on a server that has no delete endpoint. */
+            const canRemove = serverOn && window.HYT_ADMIN_SERVER_MODE === 'full';
             loadAdminData().then((d) => {
                 const term = q.trim().toLowerCase();
-                const modAll = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
-                const hidAll = JSON.parse(localStorage.getItem('hyt_admin_hidden_providers_v1') || '[]');
-                const stateOf = (p) => hidAll.indexOf(p.slug) >= 0 ? 'removed' : (modAll['provider:' + p.slug] === 'flagged' ? 'flagged' : 'approved');
+                const state = _providerServerState;
+                const statusOf = (p) => state.status[p.slug] || 'active';
+                const isFlagged = (p) => state.flagged.indexOf(String(p.slug)) >= 0;
                 const statusF = (document.getElementById('admin-provider-status') || {}).value || 'all';
                 const rows = d.providers.filter((p) => {
                     const matchesType = type === 'all' || p.type === type;
                     const hay = [p.name, p.country, p.region].join(' ').toLowerCase();
-                    return matchesType && (statusF === 'all' || stateOf(p) === statusF) && (!term || hay.indexOf(term) >= 0);
+                    const stateOfRow = isFlagged(p) ? 'flagged' : statusOf(p);
+                    return matchesType && (statusF === 'all' || stateOfRow === statusF || (statusF === 'approved' && stateOfRow === 'active')) && (!term || hay.indexOf(term) >= 0);
                 });
-                const stateCounts = { approved: 0, flagged: 0, removed: 0 };
-                d.providers.forEach((p) => { stateCounts[stateOf(p)]++; });
+                const stateCounts = { active: 0, paused: 0, blocked: 0, flagged: 0 };
+                d.providers.forEach((p) => {
+                    if (isFlagged(p)) stateCounts.flagged++;
+                    stateCounts[statusOf(p)] = (stateCounts[statusOf(p)] || 0) + 1;
+                });
                 window.__lastProviderRows = rows;
                 window.__providerCourseCounts = {};
                 rows.forEach((r) => { window.__providerCourseCounts[r.slug] = (d.providerCourses[r.slug] || []).length; });
@@ -1795,37 +1931,40 @@
                 if (countEl) countEl.textContent = rows.length.toLocaleString() + ' of ' + d.providers.length.toLocaleString() + ' providers';
                 const blockCount = document.getElementById('admin-provider-block-count');
                 if (blockCount) blockCount.textContent = rows.length.toLocaleString() + ' shown · '
-                    + stateCounts.approved.toLocaleString() + ' approved · '
-                    + stateCounts.flagged.toLocaleString() + ' flagged · '
-                    + stateCounts.removed.toLocaleString() + ' removed';
+                    + stateCounts.active.toLocaleString() + ' active · '
+                    + stateCounts.paused.toLocaleString() + ' paused · '
+                    + stateCounts.blocked.toLocaleString() + ' blocked · '
+                    + stateCounts.flagged.toLocaleString() + ' flagged';
                 const hp = document.getElementById('health-providers-total');
                 if (hp) hp.textContent = d.providers.length.toLocaleString();
-                const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
-                const hiddenProv = JSON.parse(localStorage.getItem('hyt_admin_hidden_providers_v1') || '[]');
                 const normOrg = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\b(inc|ltd|llc|the|group|corporation|company)\b/g, ' ').replace(/\s+/g, ' ').trim();
                 const oppCounts = {};
                 (d.opportunities || []).forEach((o) => {
                     const k = normOrg(o.orgName || o.orgNameEn || o.org || o.company);
                     if (k) oppCounts[k] = (oppCounts[k] || 0) + 1;
                 });
-                window.__providerMeta = { stateOf: stateOf, oppCounts: oppCounts, normOrg: normOrg };
+                window.__providerMeta = {
+                    stateOf: (r) => (isFlagged(r) ? 'flagged' : statusOf(r)),
+                    oppCounts: oppCounts,
+                    normOrg: normOrg
+                };
                 root.innerHTML = `<div class="hyt-table-wrap is-scrollable"><table class="hyt-table hyt-provider-table">
                     <colgroup><col style="width:21%"><col style="width:9%"><col style="width:12%"><col style="width:12%"><col style="width:9%"><col style="width:11%"><col style="width:26%"></colgroup>
                     <thead><tr><th>Provider</th><th>Type</th><th>Country</th><th>Region</th><th class="is-num" title="Courses · internships">Courses</th><th>Status</th><th>Actions</th></tr></thead>
                     <tbody>${rows.slice(0, 60).map((p) => {
                         const n = (d.providerCourses[p.slug] || []).length;
                         const oCount = oppCounts[normOrg(p.name)] || 0;
-                        const removed = hiddenProv.indexOf(p.slug) >= 0;
-                        const flagged = modMap['provider:' + p.slug] === 'flagged';
+                        const status = statusOf(p);
+                        const flagged = isFlagged(p);
                         const href = 'provider.html?id=' + encodeURIComponent(p.slug);
                         const key = JSON.stringify(p.slug).replace(/"/g, '&quot;');
-                        return `<tr class="${removed ? 'hyt-row-removed' : ''}"><td><a class="hyt-row-link" href="${href}" target="_blank" rel="noopener" title="Opens the public provider page in a new tab"><strong>${adminEsc(p.name)}</strong></a>${removed ? ' <span class="status-badge suspended" style="font-size:.68rem;">REMOVED</span>' : (flagged ? ' <span class="status-badge pending" style="font-size:.68rem;">FLAGGED</span>' : '')}</td><td>${adminEsc(p.type || '—')}</td><td>${p.country ? adminEsc(p.country) : '<span class="text-muted">not recorded</span>'}</td><td>${p.region ? adminEsc(p.region) : '<span class="text-muted">no region recorded</span>'}</td><td class="is-num" title="${n} courses · ${oCount} internships"><strong>${n}</strong>${oCount ? ` <span style="color:var(--color-muted-foreground);">· ${oCount} int.</span>` : ''}</td><td><span class="status-badge ${removed ? 'suspended' : (flagged ? 'pending' : 'active')}">${removed ? 'REMOVED' : (flagged ? 'FLAGGED' : 'APPROVED')}</span></td>
+                        const nameKey = JSON.stringify(p.name).replace(/"/g, '&quot;');
+                        return `<tr><td><a class="hyt-row-link" href="${href}" target="_blank" rel="noopener" title="Opens the public provider page in a new tab"><strong>${adminEsc(p.name)}</strong></a>${flagged ? ' <span class="status-badge pending" style="font-size:.68rem;">FLAGGED</span>' : ''}</td><td>${adminEsc(p.type || '—')}</td><td>${p.country ? adminEsc(p.country) : '<span class="text-muted">not recorded</span>'}</td><td>${p.region ? adminEsc(p.region) : '<span class="text-muted">no region recorded</span>'}</td><td class="is-num" title="${n} courses · ${oCount} internships"><strong>${n}</strong>${oCount ? ` <span style="color:var(--color-muted-foreground);">· ${oCount} int.</span>` : ''}</td><td><span class="status-badge ${status === 'active' ? 'active' : 'pending'}">${status === 'paused' ? 'PAUSED' : (status === 'blocked' ? 'BLOCKED' : 'ACTIVE')}</span></td>
                         <td class="hyt-actions-cell"><div class="hyt-row-actions">
                             <a class="btn btn-secondary btn-sm hyt-tip" data-tip="Opens the public provider page in a new tab" title="Opens the public provider page in a new tab" href="${href}" target="_blank" rel="noopener">Open</a>
-                            <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Sends this provider to the reports queue for review" title="Sends this provider to the reports queue for review" onclick="flagAdminProvider(${key}, ${JSON.stringify(p.name).replace(/"/g, '&quot;')})">${flagged ? 'Unflag' : 'Flag'}</button>
-                            ${removed
-                                ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts the provider back in the directory" title="Puts the provider back in the directory" onclick="restoreAdminProvider(${key})">Restore</button>`
-                                : `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Hides the provider from the directory; Restore brings it back" title="Hides the provider from the directory; Restore brings it back" onclick="hideAdminProvider(${key})">Remove</button>`}
+                            <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="${status === 'paused' ? 'Lets this provider be listed again' : 'Stops this provider being listed; the decision is stored on the server'}" title="${status === 'paused' ? 'Lets this provider be listed again' : 'Stops this provider being listed; the decision is stored on the server'}" onclick="setAdminProviderStatus(${key}, '${status === 'paused' ? 'active' : 'paused'}')">${status === 'paused' ? 'Resume' : 'Pause'}</button>
+                            <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="${flagged ? 'Closes the open report on this provider' : 'Files a report on this provider for review'}" title="${flagged ? 'Closes the open report on this provider' : 'Files a report on this provider for review'}" onclick="flagAdminProvider(${key}, ${nameKey})">${flagged ? 'Unflag' : 'Flag'}</button>
+                            ${canRemove ? `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Deletes this provider on the server" title="Deletes this provider on the server" onclick="removeAdminProvider(${key})">Remove</button>` : ''}
                         </div></td></tr>`;
                     }).join('')}</tbody></table></div>
                     <p class="hyt-scroll-hint">Scroll the table sideways for the remaining columns.</p>
@@ -1833,29 +1972,86 @@
             });
         }
 
-        function flagAdminProvider(slug, name) {
+        /* Pause and Resume: the server stores the decision, then the table is redrawn from what
+           it answered. The row used to flip in this browser and nowhere else. */
+        async function setAdminProviderStatus(slug, status) {
+            if (!adminServerOn()) {
+                adminLocalOnlyNote('admin-providers-table', 'No API is running, so this table cannot be changed.');
+                return;
+            }
+            try {
+                await window.HYT_SERVER.request('PATCH', '/providers/' + encodeURIComponent(slug) + '/status', { status });
+                await loadProviderServerState();
+                renderAdminProviderDirectory();
+            } catch (err) {
+                adminLocalOnlyNote('admin-providers-table', 'The server refused that change: ' + String((err && err.message) || err));
+            }
+        }
+
+        /* Flag files a real report, and Unflag closes the open one: the badge then means the
+           queue holds something, which is what an admin reading it needs it to mean. */
+        async function flagAdminProvider(slug, name) {
+            const flagged = _providerServerState.flagged.indexOf(String(slug)) >= 0;
+            if (adminServerOn()) {
+                try {
+                    if (flagged) {
+                        const data = await window.HYT_SERVER.request('GET', '/admin/reports?status=open');
+                        const open = ((data && data.reports) || []).filter((r) => String(r.targetType) === 'provider' && String(r.targetId) === String(slug));
+                        for (const report of open) {
+                            await window.HYT_SERVER.request('PATCH', '/reports/' + encodeURIComponent(report.id), { status: 'resolved' });
+                        }
+                    } else {
+                        await window.HYT_SERVER.request('POST', '/reports', {
+                            entityType: 'provider',
+                            entityId: slug,
+                            reason: 'flagged-by-admin',
+                            details: `${name || slug} was flagged from the provider table for review.`
+                        });
+                    }
+                    await loadProviderServerState();
+                    renderAdminProviderDirectory();
+                    if (typeof renderAdminReports === 'function') renderAdminReports();
+                    if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
+                } catch (err) {
+                    adminLocalOnlyNote('admin-providers-table', 'The server refused that flag: ' + String((err && err.message) || err));
+                }
+                return;
+            }
             const map = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
-            const was = map['provider:' + slug] === 'flagged';
-            map['provider:' + slug] = was ? 'ok' : 'flagged';
+            map['provider:' + slug] = flagged ? 'ok' : 'flagged';
             localStorage.setItem(ADMIN_MOD_KEY, JSON.stringify(map));
-            if (!was) pushAdminFlagReport(name || slug, name || '');
             renderAdminProviderDirectory();
         }
-        function hideAdminProvider(slug) {
-            const list = JSON.parse(localStorage.getItem('hyt_admin_hidden_providers_v1') || '[]');
-            if (list.indexOf(slug) < 0) list.push(slug);
-            localStorage.setItem('hyt_admin_hidden_providers_v1', JSON.stringify(list));
-            renderAdminProviderDirectory();
-        }
-        function restoreAdminProvider(slug) {
-            const list = JSON.parse(localStorage.getItem('hyt_admin_hidden_providers_v1') || '[]').filter((x) => x !== slug);
-            localStorage.setItem('hyt_admin_hidden_providers_v1', JSON.stringify(list));
-            renderAdminProviderDirectory();
+
+        async function removeAdminProvider(slug) {
+            try {
+                await window.HYT_SERVER.request('DELETE', '/providers/' + encodeURIComponent(slug));
+                await loadProviderServerState();
+                renderAdminProviderDirectory();
+            } catch (err) {
+                adminLocalOnlyNote('admin-providers-table', 'The provider was not removed: ' + String((err && err.message) || err));
+            }
         }
 
         let _coursePage = 1;
         function setCoursePage(p) { _coursePage = p; renderAdminCourseDirectory(); }
-        function pushAdminFlagReport(title, provider, reason) {
+        /* A flag is a report. With a server it goes into the server's queue, so the moderation
+           panel reads it back; with none it is kept in this browser, which the note under the
+           table says. */
+        async function pushAdminFlagReport(title, provider, reason, entity) {
+            if (adminServerOn() && entity && entity.type && entity.id) {
+                try {
+                    await window.HYT_SERVER.request('POST', '/reports', {
+                        entityType: entity.type,
+                        entityId: String(entity.id),
+                        reason: reason || 'flagged-by-admin',
+                        details: `${title}${provider ? ' · ' + provider : ''} — flagged from the admin console`
+                    });
+                } catch (err) { /* nothing was filed, and the panel shows no new row */ }
+                if (typeof renderAdminReports === 'function') renderAdminReports();
+                if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
+                return;
+            }
             const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
             if (reports.some((r) => r.courseTitle === title && (r.status || 'open') === 'open')) return;
             reports.unshift({
@@ -1871,12 +2067,12 @@
             if (typeof renderAdminReports === 'function') renderAdminReports();
             if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
         }
-        function flagAdminCourse(title, provider) {
+        function flagAdminCourse(title, provider, courseId) {
             const map = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
             const wasFlagged = map['course:' + title] === 'flagged';
             map['course:' + title] = wasFlagged ? 'ok' : 'flagged';
             localStorage.setItem(ADMIN_MOD_KEY, JSON.stringify(map));
-            if (!wasFlagged) pushAdminFlagReport(title, provider);
+            if (!wasFlagged) pushAdminFlagReport(title, provider, null, { type: 'course', id: courseId });
             renderAdminCourseDirectory();
             if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
         }
@@ -1944,11 +2140,13 @@
                         const flagged = modMap['course:' + r.title] === 'flagged';
                         const removed = hidden.indexOf(r.title) >= 0;
                         const key = JSON.stringify(r.title).replace(/"/g, '&quot;');
+                        const idKey = JSON.stringify(r.id || r.title).replace(/"/g, '&quot;');
+                        const provKey = JSON.stringify(r.provider || '').replace(/"/g, '&quot;');
                         const href = 'details.html?type=course&id=' + encodeURIComponent(r.id || r.title) + '&title=' + encodeURIComponent(r.title);
                         return `<tr class="${removed ? 'hyt-row-removed' : ''}"><td><a class="hyt-row-link" href="${href}" target="_blank" rel="noopener" title="Opens the public course page in a new tab"><strong>${adminEsc(r.title)}</strong></a>${removed ? ' <span class="status-badge pending" style="font-size:.68rem;">REMOVED</span>' : (flagged ? ' <span class="status-badge pending" style="font-size:.68rem;">FLAGGED</span>' : '')}</td><td>${adminEsc(r.provider || '—')}</td><td>${adminEsc(String(r.track || '—').replace(/-/g, ' '))}</td><td>${adminEsc(r.lang)}</td><td>${adminEsc(r.file)}</td>
                         <td class="hyt-actions-cell"><div class="hyt-row-actions">
                             <a class="btn btn-secondary btn-sm hyt-tip" data-tip="Opens the public course page in a new tab" title="Opens the public course page in a new tab" href="${href}" target="_blank" rel="noopener">Open</a>
-                            <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Sends this course to the reports queue for review" title="Sends this course to the reports queue for review" onclick="flagAdminCourse(${key})">${flagged ? 'Unflag' : 'Flag'}</button>
+                            <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Sends this course to the reports queue for review" title="Sends this course to the reports queue for review" onclick="flagAdminCourse(${key}, ${provKey}, ${idKey})">${flagged ? 'Unflag' : 'Flag'}</button>
                             ${removed
                                 ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts the course back in the catalogue" title="Puts the course back in the catalogue" onclick="restoreAdminCourse(${key})">Restore</button>`
                                 : `<button type="button" class="btn btn-sm hyt-btn-soft-danger hyt-tip" data-tip="Hides the course from the catalogue; Restore brings it back" title="Hides the course from the catalogue; Restore brings it back" onclick="hideAdminCourse(${key})">Remove</button>`}
@@ -1969,19 +2167,58 @@
         function renderAdminNumbers() {
             const root = document.getElementById('admin-numbers');
             if (!root) return;
+            /* A cold load left this panel a blank white card for about two seconds, which reads
+               as "there is nothing to show". It says it is counting instead. */
+            if (!root.querySelector('.hyt-num-tile:not(.is-loading)')) {
+                root.setAttribute('aria-busy', 'true');
+                root.innerHTML = `<div class="hyt-num-grid">${Array.from({ length: 8 }).map(() => `
+                    <div class="hyt-num-tile is-loading">
+                        <span class="hyt-num-label">Reading the catalogue…</span>
+                        <strong class="hyt-num-value hyt-num-skeleton" aria-hidden="true"></strong>
+                        <em class="hyt-num-skeleton-line" aria-hidden="true"></em>
+                    </div>`).join('')}</div>
+                    <p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Counting the catalogue and the provider registry…</p>`;
+            }
             // the tiles read data/counts.json, the same file the home band reads, so the two
             // pages cannot quote different numbers for the same thing
             const countsP = fetch('../data/counts.json').then(r => r.ok ? r.json() : null).catch(() => null);
             Promise.all([loadAdminData(), countsP]).then(([d, counts]) => {
                 const byType = d.providers.reduce((acc, p) => { acc[p.type || 'unknown'] = (acc[p.type || 'unknown'] || 0) + 1; return acc; }, {});
+                /* This counted the distinct country values and then removed four that are regions or
+                   disputed areas, printing 196 where the provider directory's own country filter
+                   offers 200. An admin tool that silently reclassifies where a provider is, is the
+                   same defect as one that drops rows: the tile now counts what the data says, and the
+                   label says it is counting countries and regions. If one of those values is wrong it
+                   belongs in the data with a reason, not in a Set inside this page. */
                 const countries = new Set(d.providers.map((p) => p.country).filter(Boolean));
-                // four values in the data are regions or disputed areas, not countries
-                const NOT_A_COUNTRY = new Set(['Europe', 'Somaliland', 'Democratic Autonomous Administration of North and East Syria', "Donetsk People's Republic"]);
-                const realCountries = [...countries].filter((c) => !NOT_A_COUNTRY.has(c)).length;
+                const countryCount = countries.size;
                 const withCountry = d.providers.filter((p) => p.country).length;
                 const withCourses = Object.keys(d.providerCourses).length;
                 const mapped = Object.values(d.providerCourses).reduce((n, ids) => n + (ids ? ids.length : 0), 0);
                 const logos = d.providers.filter((p) => p.logo_url).length;
+                /* Every row has a type, so every row belongs in a bucket. The note under this tile
+                   used to name three buckets and stop, so its own subtext added up to 5,277 beside a
+                   headline of 5,297: the twenty rows typed "other" were in the number and missing from
+                   the sentence. The buckets are derived from the data now, so a type nobody anticipated
+                   still gets counted and named instead of vanishing. */
+                const TYPE_BUCKETS = [
+                    { match: 'university', one: 'university', many: 'universities' },
+                    { match: 'company', one: 'company', many: 'companies' },
+                    { match: 'individual', one: 'individual', many: 'individuals' }
+                ];
+                const inBucket = (b) => Object.keys(byType)
+                    .filter((k) => String(k || '').toLowerCase().indexOf(b.match) === 0)
+                    .reduce((sum, k) => sum + byType[k], 0);
+                const restTypes = Object.keys(byType).filter((k) => !TYPE_BUCKETS.some((b) => String(k || '').toLowerCase().indexOf(b.match) === 0));
+                const typeNote = (() => {
+                    const parts = TYPE_BUCKETS
+                        .map((b) => ({ n: inBucket(b), label: inBucket(b) === 1 ? b.one : b.many }))
+                        .filter((c) => c.n > 0)
+                        .map((c) => c.n.toLocaleString() + ' ' + c.label);
+                    const restTotal = restTypes.reduce((sum, k) => sum + byType[k], 0);
+                    if (restTotal > 0) parts.push(restTotal.toLocaleString() + ' ' + (restTypes.length === 1 ? String(restTypes[0]).replace(/_/g, ' ') : 'other'));
+                    return { parts, total: parts.length ? TYPE_BUCKETS.reduce((n, b) => n + inBucket(b), 0) + restTotal : 0 };
+                })();
                 const tracks = counts && counts.trackFamilies ? counts.trackFamilies : new Set(d.catalog.map((c) => c.track).filter(Boolean)).size;
                 const ICONS = {
                     courses: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
@@ -1997,14 +2234,19 @@
                 root.innerHTML = `<div class="hyt-num-grid">
                     <div class="hyt-num-tile"><div class="hyt-num-icon is-blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><span class="hyt-num-label">Registered accounts</span><strong class="hyt-num-value" id="fig-accounts">—</strong><em>admins, students, employers</em></div>
                     ${tile('Courses in the catalogue', (counts ? counts.courses : d.catalog.length).toLocaleString(), (counts ? counts.coursesWithLocalisations.toLocaleString() + ' records with the Arabic catalogue (' + counts.localisations.toLocaleString() + ' localisations)' : d.catalog.length.toLocaleString() + ' main · ' + d.arabic.length.toLocaleString() + ' Arabic'), 'courses', 'is-blue')}
-                    ${tile('Providers', d.providers.length.toLocaleString(), (d.providers.filter((x) => String(x.type || '').toLowerCase().indexOf('university') === 0).length).toLocaleString() + ' universities · ' + (d.providers.filter((x) => String(x.type || '').toLowerCase().indexOf('company') === 0).length).toLocaleString() + ' companies · ' + (d.providers.filter((x) => String(x.type || '').toLowerCase().indexOf('individual') === 0).length).toLocaleString() + ' individuals · ' + (mapped / Math.max(1, withCourses)).toFixed(1) + ' courses each', 'providers', 'is-teal')}
+                    ${tile('Providers', d.providers.length.toLocaleString(), typeNote.parts.join(' · ') + ' · ' + (mapped / Math.max(1, withCourses)).toFixed(1) + ' courses each', 'providers', 'is-teal')}
                     ${tile('Providers with courses', (counts ? counts.providersWithCourses : withCourses).toLocaleString(), mapped.toLocaleString() + ' course links mapped', 'links', 'is-indigo')}
                     ${tile('Course track tags', String(tracks), 'distinct labels in use across the catalogue', 'tags', 'is-slate')}
                     ${tile('Internships & opportunities', d.opportunities.length.toLocaleString(), 'live in the opportunities catalogue', 'internships', 'is-amber')}
-                    ${tile('Countries with a pin', realCountries.toLocaleString(), 'countries represented across provider records', 'countries', 'is-blue')}
+                    ${tile('Countries and regions', countryCount.toLocaleString(), 'countries and regions represented across provider records', 'countries', 'is-blue')}
                     ${tile('Provider marks on file', (counts ? counts.logos : logos).toLocaleString(), 'distinct provider marks on file', 'marks', 'is-teal')}
                 </div>
                 <p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Figures refresh from the current catalogue.</p>`;
+                root.removeAttribute('aria-busy');
+                /* The rebuild above replaced the tile that carries the account figure, so it is
+                   filled again here from the same source the role panel reads. Without this the
+                   loaded panel showed a dash next to a role panel that already knew the number. */
+                if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
             });
         }
 
@@ -2139,22 +2381,49 @@
             });
         }
 
-        function renderAdminReports() {
+        /* The moderation panel reads the server's report queue. It used to render a list kept in
+           this browser, so a real open report was invisible and a decision was painted onto a row
+           the server had never heard of. */
+        async function renderAdminReports() {
             const root = document.getElementById('admin-reports-list');
             if (!root) return;
-            const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
-            if (reports.length === 0) {
+            const serverOn = !!adminServerOn();
+            let reports = [];
+            let failure = '';
+            if (serverOn) {
+                try {
+                    const data = await window.HYT_SERVER.request('GET', '/admin/reports');
+                    reports = (data && data.reports) || [];
+                } catch (err) {
+                    failure = String((err && err.message) || err);
+                }
+            } else {
+                reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
+            }
+            if (failure) {
+                root.innerHTML = `<div class="hyt-empty"><div>
+                    <h3>The report queue could not be read</h3>
+                    <p>${adminEsc(failure)}. Nothing is listed rather than a queue that may be out of date.</p>
+                </div></div>`;
+                return;
+            }
+            // open first, then what has been decided, so the queue reads top-down
+            const order = { open: 0, resolved: 1, dismissed: 2, removed: 3 };
+            const shown = reports.slice().sort((a, b) => (order[String(a.status || 'open')] ?? 9) - (order[String(b.status || 'open')] ?? 9));
+            if (!shown.length) {
                 root.innerHTML = `
                     <div class="hyt-empty">
                         <div class="hyt-empty-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
                         <div>
                             <h3>No course reports are open</h3>
-                            <p>Nothing is waiting on you. A report arrives here when a student flags a course from its details page, and each row carries the reporter, the reason and the course link so you can act on it in place.</p>
+                            <p>Nothing is waiting on you. ${serverOn
+                                ? 'This is the server\'s report queue, so a report a student files on a course appears here on the next load.'
+                                : 'No API is running, so this list is what this browser holds.'} Each row carries the reporter, the reason and a link to the record so you can act on it in place.</p>
                         </div>
                         <div class="hyt-empty-steps">
-                            <div class="hyt-empty-step"><b>1 · Verify link</b><span>Open the course URL and confirm it still resolves to the provider's own page.</span></div>
+                            <div class="hyt-empty-step"><b>1 · Open it</b><span>Open the reported record and confirm it still resolves to the provider's own page.</span></div>
                             <div class="hyt-empty-step"><b>2 · Resolve</b><span>Close the report when the listing is correct and the issue was a misread.</span></div>
-                            <div class="hyt-empty-step"><b>3 · Remove</b><span>Pull the course out of the catalog when the link is dead or the page changed hands.</span></div>
+                            <div class="hyt-empty-step"><b>3 · Remove</b><span>Pull the course out of the catalogue when the link is dead or the page changed hands.</span></div>
                         </div>
                         <div class="hyt-empty-actions">
                             <a class="btn btn-secondary btn-sm" href="courses.html">Open the catalog</a>
@@ -2163,57 +2432,76 @@
                     </div>`;
                 return;
             }
-            root.innerHTML = reports.map(r => `
+            root.innerHTML = shown.map((r) => {
+                const label = r.targetLabel || r.courseTitle || r.targetId || 'a record';
+                const status = String(r.status || 'open');
+                const who = r.reporter || r.reporterEmail || 'an account that is no longer listed';
+                const when = r.createdAt ? new Date(r.createdAt).toLocaleString() : (r.at ? new Date(r.at).toLocaleString() : '');
+                const href = r.targetHref || null;
+                const typeLabel = String(r.targetType || r.kind || 'record');
+                return `
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;padding:0.9rem;border:1px solid var(--color-border);border-radius:12px;">
                     <div>
-                        <div style="font-weight:700;">${r.courseTitle} <span class="tag-pill" style="font-size:0.72rem;">${r.reason}</span></div>
-                        <small class="text-muted">Reported by ${r.reporter || r.userName || 'Anonymous'} (${r.reporterEmail || r.userEmail || '—'}) · Status: <strong>${r.status || 'open'}</strong></small>
-                        <div style="font-size:0.85rem;margin-top:0.35rem;">${r.detail || r.message || ''}</div>
+                        <div style="font-weight:700;">${adminEsc(label)}
+                            <span class="tag-pill" style="font-size:0.72rem;">${adminEsc(r.reason || 'other')}</span>
+                            <span class="status-badge ${status === 'open' ? 'pending' : 'active'}" style="font-size:0.68rem;">${adminEsc(status.toUpperCase())}</span>
+                        </div>
+                        <small class="text-muted">Reported by ${adminEsc(who)}${r.reporterEmail && r.reporter ? ' (' + adminEsc(r.reporterEmail) + ')' : ''} · ${adminEsc(typeLabel)}${when ? ' · ' + adminEsc(when) : ''}</small>
+                        <div style="font-size:0.85rem;margin-top:0.35rem;">${adminEsc(r.details || r.detail || r.message || '')}</div>
                     </div>
                     <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="verifyReportedLink('${r.id}', '${r.courseUrl || ''}')">Verify Link</button>
-                        <button type="button" class="btn btn-primary btn-sm" onclick="updateReportStatus('${r.id}', 'resolved')">Resolve</button>
-                        <button type="button" class="btn btn-danger btn-sm" onclick="removeReportedCourse('${r.id}', '${r.courseId}')">Remove Course</button>
+                        ${href ? `<a class="btn btn-secondary btn-sm" href="${adminEsc(href)}" target="_blank" rel="noopener">Open the ${adminEsc(typeLabel)}</a>` : ''}
+                        ${status === 'open'
+                            ? `<button type="button" class="btn btn-primary btn-sm" onclick="updateReportStatus('${r.id}', 'resolved')">Resolve</button>
+                               <button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus('${r.id}', 'dismissed')">Dismiss</button>
+                               <button type="button" class="btn btn-danger btn-sm" onclick="removeReportedCourse('${r.id}', '${r.targetId || ''}')">Remove Course</button>`
+                            : `<button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus('${r.id}', 'open')">Reopen</button>`}
                     </div>
-                </div>
-            `).join('');
+                </div>`;
+            }).join('');
         }
 
-        function verifyReportedLink(repId, url) {
-            alert(url ? `Link check queued for: ${url}` : 'No external URL attached to this record.');
-        }
-
-        /* The report list itself is kept in this browser. The status change goes to the
-           API as well, with the session token, and a refusal is printed instead of being
-           swallowed: a 401 used to leave the row looking decided. */
-        function updateReportStatus(repId, status) {
-            const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
-            const r = reports.find(x => x.id === repId);
-            if (r) r.status = status;
-            localStorage.setItem('hyt_course_reports_v1', JSON.stringify(reports));
-            renderAdminReports();
-
+        /* The decision is the server's. The row only changes when the server answers that it
+           recorded it; a refusal is printed instead of being swallowed. */
+        async function updateReportStatus(repId, status) {
             const note = document.getElementById('admin-report-status-note');
             const say = (text, colour) => {
                 if (!note) return;
                 note.textContent = text;
                 note.style.color = colour;
             };
-            if (!(window.HYT_SERVER && window.HYT_SERVER.on())) {
-                say('This report list is kept in this browser: with no API running, nothing was sent to the server.', '#b45309');
+            if (!adminServerOn()) {
+                const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
+                const r = reports.find((x) => String(x.id) === String(repId));
+                if (r) r.status = status;
+                localStorage.setItem('hyt_course_reports_v1', JSON.stringify(reports));
+                say('No API is running, so that decision is kept in this browser only.', '#b45309');
+                renderAdminReports();
                 return;
             }
-            say('Sending the status change to the server...', '#0284C7');
-            window.HYT_SERVER.request('PATCH', '/reports/' + encodeURIComponent(repId), { status })
-                .then(() => say('The server recorded that status change.', '#059669'))
-                .catch((err) => say('The server did not record that status change: ' + String((err && err.message) || err), '#dc2626'));
+            say('Sending the decision to the server...', '#0284C7');
+            try {
+                const out = await window.HYT_SERVER.request('PATCH', '/reports/' + encodeURIComponent(repId), { status });
+                const stored = out && out.report ? String(out.report.status) : status;
+                say(`The server recorded report ${repId} as ${stored}.`, '#059669');
+            } catch (err) {
+                say('The server did not record that change, so the report is unchanged: ' + String((err && err.message) || err), '#dc2626');
+            }
+            renderAdminReports();
         }
 
-        function removeReportedCourse(repId, courseId) {
+        /* Taking a reported course out of the catalogue is a decision the API has no endpoint
+           for, so the report is resolved on the server and the course is hidden in this browser.
+           The note says exactly that, instead of implying the catalogue changed. */
+        async function removeReportedCourse(repId, courseId) {
             const removed = JSON.parse(localStorage.getItem(REMOVED_COURSES_KEY) || '[]');
             if (courseId && !removed.includes(courseId)) removed.push(courseId);
             localStorage.setItem(REMOVED_COURSES_KEY, JSON.stringify(removed));
-            updateReportStatus(repId, 'removed');
+            await updateReportStatus(repId, 'resolved');
+            const note = document.getElementById('admin-report-status-note');
+            if (note && adminServerOn()) {
+                note.textContent += ' The course is hidden from the catalogue in this browser only: the API has no endpoint for that decision.';
+            }
         }
 
         function renderAdminSupportChats() {
@@ -2284,24 +2572,49 @@
             .catch(function () { return { rows: [] }; })
             .then(function (doc) {
                 var rows = (doc && doc.rows) || [];
-                var tally = { course: 0, internship: 0, job: 0 };
-                rows.forEach(function (r) { tally[r.kind] = (tally[r.kind] || 0) + 1; });
-                if (counter) counter.textContent = rows.length + ' row(s): ' + tally.course + ' course(s), ' + tally.internship + ' internship(s), ' + tally.job + ' job(s)';
+                /* A hand-added row can be a course, an internship, a job or a provider. The
+                   provider rows used to be printed as if they were courses: an empty title, a
+                   provider of "undefined" and a link to "undefined". Each kind now says which
+                   field holds its name, its organisation and its link. */
+                var KINDS = {
+                    course:     { label: 'Course',     title: function (r) { return r.title; }, org: function (r) { return r.provider; }, url: function (r) { return r.enrollmentUrl; } },
+                    internship: { label: 'Internship', title: function (r) { return r.title; }, org: function (r) { return r.orgName; },  url: function (r) { return r.applyUrl; } },
+                    job:        { label: 'Job',        title: function (r) { return r.title; }, org: function (r) { return r.company; },  url: function (r) { return r.apply_url; } },
+                    provider:   { label: 'Provider',   title: function (r) { return r.name; },  org: function (r) { return r.type; },     url: function (r) { return r.website; } }
+                };
+                var counts = {};
+                rows.forEach(function (r) { var k = String(r.kind || 'unknown'); counts[k] = (counts[k] || 0) + 1; });
+                /* The tally is built from the rows themselves, so it always adds up to the count
+                   and can never say 459 rows while listing 457. */
+                var parts = Object.keys(counts).sort().map(function (k) {
+                    var one = counts[k] === 1;
+                    var name = KINDS[k] ? KINDS[k].label.toLowerCase() : k;
+                    return counts[k].toLocaleString() + ' ' + name + (one ? '' : 's');
+                });
+                if (counter) counter.textContent = rows.length.toLocaleString() + ' row(s): ' + (parts.join(', ') || 'none');
                 if (!rows.length) {
                     tbody.innerHTML = '<tr><td colspan="7" class="text-muted">Nothing has been added by hand yet.</td></tr>';
                     return;
                 }
                 tbody.innerHTML = rows.map(function (row) {
+                    var spec = KINDS[String(row.kind)] || null;
                     var prov = row.manual || {};
                     var check = row.verification || {};
+                    var title = spec ? spec.title(row) : (row.title || row.name || row.id);
+                    var org = spec ? spec.org(row) : '';
+                    var url = spec ? spec.url(row) : '';
+                    var label = spec ? spec.label : String(row.kind || 'row');
                     return '<tr>'
-                        + '<td>' + esc(row.kind) + '</td>'
-                        + '<td><strong>' + esc(row.title) + '</strong></td>'
-                        + '<td>' + esc(providerOf(row)) + '</td>'
-                        + '<td><a href="' + esc(urlOf(row)) + '" target="_blank" rel="noopener noreferrer">' + esc(String(urlOf(row)).slice(0, 48)) + '</a></td>'
-                        + '<td>' + esc(prov.addedBy || '') + '<br><span class="text-muted" style="font-size:0.78rem;">' + esc(prov.addedAt || '') + '</span></td>'
-                        + '<td class="text-muted" style="font-size:0.8rem;">' + esc(prov.factsReadFrom || '') + '</td>'
-                        + '<td>HTTP ' + esc(check.status || '') + '<br><span class="text-muted" style="font-size:0.78rem;">' + esc(check.checkedAt || '') + '</span></td>'
+                        + '<td>' + esc(label) + '</td>'
+                        + '<td><strong>' + esc(title || '\u2014') + '</strong></td>'
+                        + '<td>' + esc(org || '\u2014') + '</td>'
+                        + '<td>' + (url
+                            ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(String(url).slice(0, 48)) + '</a>'
+                            : '<span class="text-muted">no link recorded</span>') + '</td>'
+                        + '<td>' + esc(prov.addedBy || '\u2014') + '<br><span class="text-muted" style="font-size:0.78rem;">' + esc(prov.addedAt || '') + '</span></td>'
+                        + '<td class="text-muted" style="font-size:0.8rem;">' + esc(prov.factsReadFrom || '\u2014') + '</td>'
+                        + '<td>' + (check.status ? 'HTTP ' + esc(check.status) : '<span class="text-muted">not checked</span>')
+                        + '<br><span class="text-muted" style="font-size:0.78rem;">' + esc(check.checkedAt || '') + '</span></td>'
                         + '</tr>';
                 }).join('');
             });
