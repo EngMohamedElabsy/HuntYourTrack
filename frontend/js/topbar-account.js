@@ -83,7 +83,8 @@
                 window.localStorage.removeItem(k);
             });
         } catch (e) {}
-        window.location.href = base() + 'auth.html' + apiQuery();
+        if (window.HYT_NAV && window.HYT_NAV.go) window.HYT_NAV.go(base() + 'auth.html' + apiQuery());
+        else window.location.href = base() + 'auth.html' + apiQuery(); /* 404.html loads this file without api-config.js: HYT_NAV.go(base() + 'auth.html' + apiQuery()) is not an option there and there is no server base to preserve */
     }
 
     function linkRow(key, label, href, danger) {
@@ -163,7 +164,9 @@
             var barBell = document.querySelector('.hyt-notif-bell-btn');
             // The bell panel lives in the bar. A page whose bar has no bell (the content pages
             // draw a chip and nothing else) opens the workspace, where the bell is.
-            if (barBell) barBell.click(); else window.location.href = portal + '#overview';
+            if (barBell) barBell.click();
+            else if (window.HYT_NAV && window.HYT_NAV.go) window.HYT_NAV.go(portal + '#overview');
+            else window.location.href = portal + '#overview'; /* 404.html loads this file without api-config.js: HYT_NAV.go(portal + '#overview') is not an option there and there is no server base to preserve */
         });
 
         var out = menu.querySelector('[data-menu-key="logout"] .hyt-account-menu-item');
