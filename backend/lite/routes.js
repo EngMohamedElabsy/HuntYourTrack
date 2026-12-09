@@ -969,10 +969,21 @@ router.get('/admin/stats', adminOnly, (req, res) => {
     .sort((a, b) => b.count - a.count)
     .slice(0, 10);
   const reports = loadState().reports;
+  /* One row of counts per calendar day (server date), written the first time the stats are read
+     that day. Nothing before the first row is reconstructed, so the series begins the day it was
+     first recorded. */
+  const st = loadState();
+  if (!Array.isArray(st.countSnapshots)) st.countSnapshots = [];
+  const today = new Date().toISOString().slice(0, 10);
+  if (!st.countSnapshots.some((r) => r.day === today)) {
+    st.countSnapshots.push({ day: today, courses: s.counts.courses, providers: s.counts.providers, internships: s.counts.internships, jobs: s.counts.jobs });
+    saveState();
+  }
   res.json({
     success: true,
     mode: 'lite',
     at: new Date().toISOString(),
+    countHistory: st.countSnapshots.slice(-90),
     counts: {
       providers: s.counts.providers,
       courses: s.counts.courses,

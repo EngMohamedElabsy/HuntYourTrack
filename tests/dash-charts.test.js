@@ -35,3 +35,13 @@ test('bars scale to the largest value and print each value', () => {
 test('no hex colour is set by the chart module', () => {
   assert.ok(!/#[0-9a-fA-F]{3,6}\b/.test(fs.readFileSync(path.join(__dirname, '../frontend/js/dash-charts.js'), 'utf8')));
 });
+
+test('trend needs two real points and points the way the last step went', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'frontend/js/dash-charts.js'), 'utf8');
+  const win = {}; new Function('window', 'document', src)(win, {});
+  const C = win.HYT_CHARTS;
+  assert.match(C.trend([{ label: 'a', value: 3 }]), /Not enough real points/);
+  assert.match(C.trend([{ label: 'a', value: 3 }, { label: 'b', value: 9 }]), /Last step up/);
+  assert.match(C.trend([{ label: 'a', value: 9 }, { label: 'b', value: 3 }]), /Last step down/);
+  assert.match(C.lollipop([{ label: 'x', value: 4 }]), /hyt-lolli/);
+});
