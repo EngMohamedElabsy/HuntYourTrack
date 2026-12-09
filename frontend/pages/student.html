@@ -70,6 +70,10 @@
       flex-wrap: wrap;
       margin-bottom: 1.15rem;
     }
+
+    /* The settings heading is a banner above the two columns, not a cell beside the first
+       card: as a cell it left the whole left half of the row empty beside the profile card. */
+    .hyt-ws-section[data-ws-section="settings"] > .hyt-section-head { grid-column: 1 / -1; }
     .hyt-section-head h1, .hyt-section-head h2 {
       margin: 0;
       font-size: 1.35rem;
@@ -424,7 +428,7 @@
         <form id="student-settings-form">
           <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;">
             <div class="hyt-avatar-preview" id="settings-avatar-preview">ST</div>
-            <div class="hyt-field" style="flex:1;min-width:220px;">
+            <div class="hyt-field hyt-avatar-field">
               <label for="settings-avatar-file">Profile Photo (PNG / JPG / WebP)</label>
               <input type="file" id="settings-avatar-file" accept="image/*" />
             </div>
