@@ -991,6 +991,7 @@
         const roleLabel = config.roleLabel || (role.charAt(0).toUpperCase() + role.slice(1));
 
         // Remove any legacy/duplicate headers or docks before mounting the canonical shell
+        if (window.HYT_MNAV && window.HYT_MNAV.unmount) { try { window.HYT_MNAV.unmount(); } catch (e) {} }
         document.querySelectorAll('#hyt-shared-topbar, header.hyt-ws-topbar, header.navbar, aside#hyt-side-dock, #hyt-dock-mobile-toggle, #hyt-rail-panel').forEach((el) => el.remove());
 
         const wrapper = document.createElement('div');
@@ -1053,6 +1054,8 @@
         if (window.HYT_NOTIFICATIONS && typeof window.HYT_NOTIFICATIONS.refreshBadges === 'function') {
             window.HYT_NOTIFICATIONS.refreshBadges();
         }
+        /* the phone dock reads the workspace dock's items, so it mounts once they exist */
+        if (window.HYT_MNAV && window.HYT_MNAV.mount) { try { window.HYT_MNAV.mount(); } catch (e) {} }
     }
 
     window.HYT_SHARED_SHELL = {
