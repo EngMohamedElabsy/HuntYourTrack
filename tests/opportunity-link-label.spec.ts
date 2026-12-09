@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 /* An opportunity card's button has to say where the link goes. The rule lives in
    js/opportunity-label.js and is three-way: a site root says "Visit their site", an authentication
    or enrolment gate says "Log in to view", a URL carrying an application token says "Apply Now",
-   and everything else says "View programme". This spec used to pin the older two-way version,
+   and everything else says "Programme". This spec used to pin the older two-way version,
    where any URL with a path kept the action, which labelled MLH's /seasons/2026/events page
    "Apply Now" on a page that describes an event rather than taking an application.
 
@@ -40,6 +40,6 @@ test('a card button says where its link goes, in all three directions', async ({
   }
 
   const labels = rows.map((r) => r.label);
-  expect(labels, 'a page that describes a programme keeps the neutral label').toContain('View programme →');
+  expect(labels, 'a page that describes a programme keeps the neutral label').toContain('Programme →');
   expect(labels, 'a real application route still says so').toContain('Apply Now →');
 });
