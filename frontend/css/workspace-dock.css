@@ -2,8 +2,12 @@
   /* One clock for the theme swap. Every layer that carries a theme colour - the page wash, the
      cards, the text and the controls - runs these two values while html.hyt-theme-anim is set, so
      no layer reaches its endpoint before the others. The reveal uses the same pair. */
-  --hyt-theme-dur: 280ms;
-  --hyt-theme-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  /* A theme change is the one moment the whole page changes at once, so it is the one place worth
+     spending time on: 1.5s, on a curve that leaves fast and settles, rather than 280ms on a linear
+     ease that reads as a flicker. Nothing else in the shell uses these two values, and every layer
+     below derives from them, so the length is this pair and not a rewrite. */
+  --hyt-theme-dur: 1500ms;
+  --hyt-theme-ease: cubic-bezier(0.16, 1, 0.3, 1);
   /* The chrome does not ride the full sweep. The bar fades over 43% of it and starts immediately,
      because the wave begins inside the bar at the theme control. The dock and the panel wait until
      55% of the sweep, so they resolve as the wave reaches the left side instead of before it. Both
@@ -1976,8 +1980,23 @@ html.hyt-reveal-sweep::view-transition-new(root) {
   ::view-transition-old(hyt-chrome-panel), ::view-transition-new(hyt-chrome-panel) { animation-duration: 0.001ms; }
 }
 /* The mask above is the whole reveal, so there is no clip-path rule to fight it for the animation. */
+/* Fade is the same clock with no geometry: the two snapshots cross-fade for the full duration on
+   the same settling curve, so switching between Sweep and Fade changes the shape of the change and
+   never its length. */
+html.hyt-reveal-fade::view-transition-old(root),
+html.hyt-reveal-fade::view-transition-new(root) {
+  animation-duration: var(--hyt-theme-dur, 1500ms);
+  animation-timing-function: var(--hyt-theme-ease, cubic-bezier(0.16, 1, 0.3, 1));
+  animation-fill-mode: both;
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  /* The reveal rules above are more specific than the line above, so they have to be switched off
+     by name: without this the sweep ran at full length for a person who asked the system for no
+     motion, which is the one case where a slow transition is not a nicety but a fault. */
+  html.hyt-reveal-sweep::view-transition-new(root),
+  html.hyt-reveal-fade::view-transition-old(root),
+  html.hyt-reveal-fade::view-transition-new(root) { animation: none !important; }
 }
 /* ---------------------------------------------------------------------------
    The expanding rail (ref 5)
