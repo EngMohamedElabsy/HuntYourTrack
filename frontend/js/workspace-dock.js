@@ -451,7 +451,7 @@
   var CLOSE_MS = 240;     // slower than opening, so a pointer on the edge does not strobe
   var OPEN_MS = 180;
 
-  var rail = null, panel = null, state = 'closed', pinned = false;
+  var rail = null, panel = null, state = 'closed', pinned = false, mode = 'rail';
   var openTimer = 0, closeTimer = 0, settleTimer = 0;
   var overRail = false, overPanel = false;
 
@@ -459,6 +459,48 @@
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  var MODE_KEY = 'hyt_dock_mode';
+
+  /* The mode is one thing: a name, the key it is stored under, and one control that switches
+     it. What a mode looks like is a row here plus the CSS keyed off data-dock-mode on <html>,
+     so a mode can be replaced or a third one added (a bottom bar on a narrow screen, say) by
+     writing its row and its styles, without touching the switch, the key or the storage. The
+     key is named for the concept, not for either shape. */
+  var MODES = {
+    rail:   { label: 'Collapse the dock to the account circle', next: 'circle', pinOpensPanel: true },
+    circle: { label: 'Expand the dock to the menu', next: 'rail', pinOpensPanel: false }
+  };
+
+  function modePolicy() { return MODES[mode] || MODES.rail; }
+
+  function storedMode() {
+    try { var v = localStorage.getItem(MODE_KEY); return MODES[v] ? v : 'rail'; } catch (e) { return 'rail'; }
+  }
+
+  /* The dock has two modes. 'rail' is the column and its menu; 'circle' collapses it to the
+     account circle with the mode arrow beside it, so the column leaves the screen. The panel is
+     the same panel in both: hovering the circle still opens it over the page with the same
+     clip-path, the same blur and the same rows. One key, so the settings panel can own a row
+     for it later without a second preference existing. */
+  function setMode(next, opts) {
+    mode = MODES[next] ? next : 'rail';
+    var policy = modePolicy();
+    document.documentElement.setAttribute('data-dock-mode', mode);
+    if (!opts || !opts.silent) { try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} }
+    var b = rail && rail.querySelector('.hyt-rail-mode');
+    if (b) {
+      /* the control names the state it goes to, and says both to a screen reader: its label,
+         the panel it controls, and whether the collapsed mode is on */
+      b.setAttribute('aria-label', policy.label);
+      b.title = policy.label;
+      b.setAttribute('aria-expanded', mode === 'rail' ? 'true' : 'false');
+      b.setAttribute('aria-pressed', mode === 'rail' ? 'false' : 'true');
+      b.classList.toggle('is-circle', mode === 'circle');
+    }
+    if (!policy.pinOpensPanel && state !== 'closed') closeNow();
+    if (rail && rail._magnifyInvalidate) rail._magnifyInvalidate();
   }
 
   function storedPin() {
@@ -510,17 +552,17 @@
   function closeNow() {
     clearTimeout(openTimer);
     clearTimeout(closeTimer);
-    if (pinned || state === 'closed' || state === 'closing') return;
+    if ((pinned && modePolicy().pinOpensPanel) || state === 'closed' || state === 'closing') return;
     setState('closing');
     clearTimeout(settleTimer);
     settleTimer = setTimeout(function () { if (state === 'closing') setState('closed'); }, CLOSE_MS);
   }
 
   function scheduleClose() {
-    if (pinned) return;
+    if (pinned && modePolicy().pinOpensPanel) return;
     clearTimeout(closeTimer);
     closeTimer = setTimeout(function () {
-      if (pinned || overRail || overPanel) return;
+      if ((pinned && modePolicy().pinOpensPanel) || overRail || overPanel) return;
       if (panel && panel.contains(document.activeElement)) return;
       closeNow();
     }, CLOSE_MS);
@@ -540,7 +582,10 @@
         pinBtn.classList.toggle('is-on', pinned);
       }
     }
-    if (pinned) openNow();
+    /* the collapsed mode's pin reserves the circle's own width and nothing else: the menu stays
+       an overlay that opens on hover or click, so a pinned circle does not put it on screen for
+       good the way a pinned column does */
+    if (pinned) { if (modePolicy().pinOpensPanel) openNow(); }
     else closeNow();
   }
 
@@ -690,6 +735,10 @@
          there opens nothing while the person waits for a page to load */
       if (!window.matchMedia('(min-width: 960px)').matches) return;
       var btn = e.target.closest && e.target.closest('.hyt-dock-btn');
+      /* the account circle and the mode arrow carry their own click handlers, and this one runs
+         in the capture phase, so without this the pin toggled first and their handler toggled
+         it straight back: the circle was a no-op and the arrow pinned instead of switching. */
+      if (e.target.closest && e.target.closest('.hyt-rail-handle, .hyt-rail-mode')) return;
       if (e.pointerType === 'mouse' || e.pointerType == null) {
         if (!btn) setPinned(!pinned);
         return;
@@ -745,7 +794,7 @@
     function onFocusOut() {
       setTimeout(function () {
         if (rail.contains(document.activeElement) || panel.contains(document.activeElement)) return;
-        if (overRail || overPanel || pinned) return;
+        if (overRail || overPanel || (pinned && modePolicy().pinOpensPanel)) return;
         closeNow();
       }, 0);
     }
@@ -755,7 +804,7 @@
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
       if (state === 'closed' && !pinned) return;
-      if (pinned) setPinned(false);
+      if (pinned && modePolicy().pinOpensPanel) setPinned(false);
       else closeNow();
       if (rail.contains(document.activeElement)) document.activeElement.blur();
     });
@@ -763,7 +812,7 @@
     document.addEventListener('pointerdown', function (e) {
       if (state === 'closed') return;
       if (rail.contains(e.target) || panel.contains(e.target)) return;
-      if (pinned) setPinned(false);
+      if (pinned && modePolicy().pinOpensPanel) setPinned(false);
       else closeNow();
     }, true);
 
@@ -812,20 +861,42 @@
       handle.addEventListener('click', function (e) {
         e.preventDefault();
         e.stopPropagation();
-        setPinned(!pinned);
+        /* collapsed, the circle is the way into the menu rather than a pin switch: the pin lives
+           in the panel foot and in this mode only reserves the circle's width */
+        if (!modePolicy().pinOpensPanel) openNow();
+        else setPinned(!pinned);
       });
       rail.insertBefore(handle, rail.firstChild);
+    }
+
+    /* the mode arrow: one control, always on screen in both modes. At rest in rail mode it
+       sits in the empty foot slot of the column; collapsed, it sits beside the circle. */
+    if (!rail.querySelector('.hyt-rail-mode')) {
+      var modeBtn = document.createElement('button');
+      modeBtn.type = 'button';
+      modeBtn.className = 'hyt-rail-mode';
+      modeBtn.setAttribute('aria-controls', 'hyt-rail-panel');
+      modeBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+      modeBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        setMode(modePolicy().next);
+      });
+      rail.insertBefore(modeBtn, rail.firstChild);
     }
 
     panel = buildPanel(dock);
     syncRows();
     wire();
     setState('closed');
+    setMode(storedMode(), { silent: true });
     if (storedPin()) setPinned(true);
   }
 
   window.HYT_RAIL = {
     mount: mount,
+    setMode: setMode,
+    mode: function () { return document.documentElement.getAttribute('data-dock-mode') || 'rail'; },
     setActive: setActive,
     setUser: setUser,
     syncRows: syncRows,
