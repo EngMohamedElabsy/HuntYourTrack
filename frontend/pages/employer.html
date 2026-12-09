@@ -172,7 +172,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
           </div>
           <div class="hyt-kpi-value" id="emp-kpi-active">0</div>
-          <div class="hyt-kpi-label">Active Postings</div>
+          <div class="hyt-kpi-label">Live postings</div>
         </div>
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge purple" aria-hidden="true">
@@ -220,6 +220,7 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('post')">Post Opportunity →</button>
         </div>
         <div id="emp-approval-card"></div>
+        <p class="text-muted" style="margin:.75rem 0 0;font-size:.84rem;">Approved once covers a posting until it is edited; approved permanently covers it until it is revoked.</p>
       </div>
 
       <div class="hyt-panel-card" style="margin-bottom:1rem;">
@@ -573,7 +574,9 @@
       // One state, one name. The stored value stays "Pending review" because the filter and the
       // server row key on it; what the employer reads is the same phrase the admin queue prints.
       function postingStatusLabel(status) {
-        return status === 'Pending review' ? 'Awaiting review' : status;
+        if (status === 'Pending review') return 'Awaiting review';
+        if (status === 'Active') return 'Live';
+        return status;
       }
 
       function approvalBadge(p) {
@@ -733,7 +736,7 @@
           const feed = notifs.length
             ? notifs.map((n) => ({ text: n.title + (n.body ? ` — ${n.body}` : ''), time: 'Recent', color: '#0EA5E9' }))
             : [
-                { text: `${postings.filter((p) => p.status === 'Active').length} active postings live in catalog`, time: 'Now', color: '#10B981' },
+                { text: `${postings.filter((p) => p.status === 'Active').length} live postings in the catalog`, time: 'Now', color: '#10B981' },
                 { text: `${applicants.length} total candidates screened via ATS`, time: 'Today', color: '#0284C7' },
                 // an empty follower list says nothing rather than printing 0 followers
               ];

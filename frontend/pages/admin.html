@@ -480,13 +480,14 @@
                 </div>
             </div>
             <div class="hyt-appr-strip" style="margin-bottom:1rem;">
-                <div><strong id="appr-kpi-pending">0</strong><span>Waiting for review</span></div>
+                <div><strong id="appr-kpi-pending">0</strong><span>Awaiting review</span></div>
                 <div><strong id="appr-kpi-perm">0</strong><span>Approved permanently</span></div>
                 <div><strong id="appr-kpi-once">0</strong><span>Approved once</span></div>
                 <div><strong id="appr-kpi-revoked">0</strong><span>Revoked</span></div>
             </div>
             <div class="panel-card" style="margin-bottom:1rem;">
-                <h3 style="margin:0 0 .85rem;font-size:1.02rem;">Queue</h3>
+                <h3 style="margin:0 0 .35rem;font-size:1.02rem;">Queue</h3>
+                <p class="text-muted" style="margin:0 0 .85rem;font-size:.84rem;">Approved once covers this posting until it is edited; approved permanently covers it until it is revoked.</p>
                 <div id="admin-approvals-queue" style="display:flex;flex-direction:column;gap:.85rem;"></div>
             </div>
             <div class="panel-card">
@@ -1756,12 +1757,12 @@
                 <div><span>Seats posting</span><strong>${rows.length}</strong></div>
                 <div><span>Posts</span><strong>${totals.total}</strong></div>
                 <div><span>Live</span><strong>${totals.live}</strong></div>
-                <div><span>Waiting for review</span><strong>${totals.waiting}</strong></div>
+                <div><span>Awaiting review</span><strong>${totals.waiting}</strong></div>
                 <div><span>Revoked</span><strong>${totals.revoked}</strong></div>
             </div>
             <p class="text-muted" style="margin:.85rem 0 .75rem;font-size:.84rem;">${rows.length} ${seatWord} with at least one post, counted from the posts stored on this device.</p>
             <div class="hyt-table-wrap"><table class="hyt-table">
-                <thead><tr><th>Seat</th><th>Type</th><th>Posts</th><th>Live</th><th>Waiting</th><th>Revoked</th></tr></thead>
+                <thead><tr><th>Seat</th><th>Type</th><th>Posts</th><th>Live</th><th>Awaiting review</th><th>Revoked</th></tr></thead>
                 <tbody>${rows.map((r) => `<tr>
                     <td><strong>${adminEsc(r.org)}</strong></td>
                     <td>${adminEsc(r.seat)}</td>
@@ -2012,7 +2013,7 @@
             const map = {
                 approved_permanent: ['hyt-appr-pill is-ok', 'Approved permanently'],
                 approved_once: ['hyt-appr-pill is-once', 'Approved once'],
-                revoked: ['hyt-appr-pill is-bad', 'Revoked'],
+                revoked: ['hyt-appr-pill is-bad', 'Approval revoked'],
                 pending: ['hyt-appr-pill is-wait', 'Awaiting review']
             };
             const [cls, text] = map[status] || map.pending;
