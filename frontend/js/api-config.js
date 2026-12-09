@@ -21,12 +21,13 @@
    * the page URL, or call HYT_API.use('http://localhost:3000') in the console. The
    * value may be an origin, or an origin plus /api/v1. HYT_API.off() puts the page
    * back on the shipped JSON. */
-  var chosen = '';
+  var fromUrl = '';
   try {
-    chosen = new URLSearchParams(window.location.search).get('api') || '';
+    fromUrl = new URLSearchParams(window.location.search).get('api') || '';
   } catch (err) {
-    chosen = '';
+    fromUrl = '';
   }
+  var chosen = fromUrl;
   if (!chosen) {
     try {
       chosen = window.localStorage.getItem('hytApiBase') || '';
@@ -41,6 +42,22 @@
     baseUrl = override;
   }
 
+  /* A ?api= in the URL is a choice for this browser, not for this one page.
+   *
+   * It is written down here, in the same key HYT_API.use() writes, because every page
+   * navigates with a bare filename: the sign-in redirect, the sign-out redirect and the
+   * guard's bounce all build their target from a page name, so a base that lived only in
+   * the query string was gone one click later. The visitor stayed signed in and every
+   * account surface fell back to the static preview. HYT_API.off() still clears it, and a
+   * page opened without ?api= still uses the stored value. */
+  if (fromUrl && override) {
+    try {
+      window.localStorage.setItem('hytApiBase', String(chosen));
+    } catch (err) {
+      /* storage blocked: guard.js and auth.js carry the base on their redirects instead */
+    }
+  }
+
   window.HYT_API_CONFIG = {
     baseUrl: baseUrl,
     timeoutMs: 6000,
@@ -50,6 +67,38 @@
     useServer: !!override
   };
   window.HYT_API_BASE = window.HYT_API_CONFIG.useServer ? window.HYT_API_CONFIG.baseUrl : '';
+
+  /* One owner for the API base on a navigation.
+   *
+   * The base is chosen once per browser - ?api= or the stored key - and every page navigates
+   * with a bare filename, so a destination built by hand loses it and the next page opens on
+   * the shipped JSON: the static-preview gate instead of the account, a Sign In header
+   * instead of the workspace. That has already happened three times (the sign-in redirect,
+   * the sign-out redirect, both onboarding exits), each time fixed by copying this little
+   * append into another file. It lives here now, every navigation goes through it, and
+   * tests/navigation-api-base.test.js fails when one does not.
+   *
+   * Absolute URLs, protocol-relative URLs and same-page hashes are left alone; a destination
+   * that already carries an api parameter is left alone too. The query goes before the hash,
+   * so a page that opens on #overview still does. */
+  function withApiBase(dest) {
+    var target = String(dest == null ? '' : dest);
+    if (!target) return target;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.indexOf('//') === 0) return target;
+    var config = window.HYT_API_CONFIG;
+    if (!config || !config.useServer || !config.baseUrl) return target;
+    if (/[?&]api=/.test(target)) return target;
+    var hashAt = target.indexOf('#');
+    var hash = hashAt >= 0 ? target.slice(hashAt) : '';
+    var head = hashAt >= 0 ? target.slice(0, hashAt) : target;
+    return head + (head.indexOf('?') >= 0 ? '&' : '?') + 'api=' + encodeURIComponent(config.baseUrl) + hash;
+  }
+
+  window.HYT_NAV = {
+    withApiBase: withApiBase,
+    /* Navigate, keeping the base. The only place a page should assign location. */
+    go: function (dest) { window.location.href = withApiBase(dest); }
+  };
 
   window.HYT_API = {
     use: function (url) {

@@ -46,8 +46,13 @@
         const params = new URLSearchParams();
         params.set('redirect', pageName);
         if (errorCode) params.set('error', errorCode);
+        // The base the visitor pointed this page at travels with the bounce. Storage is the
+        // first choice (api-config.js writes the same key), but it can be blocked, and a
+        // sign-in form that comes back with the API switched off cannot sign anyone in.
+        const apiBase = (window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer) ? window.HYT_API_CONFIG.baseUrl : '';
+        if (apiBase) params.set('api', apiBase);
 
-        window.location.replace(`auth.html?${params.toString()}`);
+        window.location.replace(window.HYT_NAV.withApiBase(`auth.html?${params.toString()}`));
     }
 
     const surfaceName = (script && script.getAttribute('data-surface')) || 'This page';
