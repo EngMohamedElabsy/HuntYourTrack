@@ -67,13 +67,16 @@
         }).catch(() => {});
     })();
 
+    // Every lookup below returns the mark together with the name it belongs to. The name is
+    // not decoration: when the institution has no mark the slot draws the platform's, and the
+    // alt, the initials and the colour have to name the mark that is actually there.
     function localLogoFor(provider, platform) {
         const byName = window.HYT_LOGO_FILES.byName || {};
         const key = String(provider || '').trim().toLowerCase();
-        if (key && byName[key]) return `${getAssetPrefix()}assets/logos/${byName[key]}`;
+        if (key && byName[key]) return { src: `${getAssetPrefix()}assets/logos/${byName[key]}`, name: String(provider || '').trim() };
         const plat = String(platform || '').trim().toLowerCase();
-        if (plat && byName[plat]) return `${getAssetPrefix()}assets/logos/${byName[plat]}`;
-        return '';
+        if (plat && byName[plat]) return { src: `${getAssetPrefix()}assets/logos/${byName[plat]}`, name: String(platform || '').trim() };
+        return null;
     }
 
     // Logos come from the shipped manifest: a slug with a file renders that file, a slug
@@ -104,10 +107,14 @@
     function manifestLogoFor(provider, platform) {
         const map = LOGO_MANIFEST.byKey;
         if (!map) { loadLogoManifest(); return null; }
-        const keys = [logoKey(provider), logoKey(platform), logoKey(provider) + logoKey(platform)];
-        for (let i = 0; i < keys.length; i++) {
-            const file = keys[i] && map[keys[i]];
-            if (file) return `${getAssetPrefix()}assets/logos/${file}`;
+        const candidates = [
+            [logoKey(provider), provider],
+            [logoKey(platform), platform],
+            [logoKey(provider) + logoKey(platform), provider || platform]
+        ];
+        for (let i = 0; i < candidates.length; i++) {
+            const file = candidates[i][0] && map[candidates[i][0]];
+            if (file) return { src: `${getAssetPrefix()}assets/logos/${file}`, name: String(candidates[i][1] || '').trim() };
         }
         return null;
     }
@@ -116,17 +123,24 @@
         else loadLogoManifest();
     }
 
-    function getLogoForProvider(provider, platform) {
-        // Two sources, both explicit: the shipped manifest entry for this provider, then the
-        // shipped byName/bySlug maps. Nothing is invented from a name or a slug, because a
-        // substring match is not an identification: "nti" is inside Santiago and "cisco" is
-        // inside San Francisco, and the card drew the wrong brand for 57 providers that way.
-        // A provider with no entry is a monogram by design.
+    // Two sources, both explicit: the shipped manifest entry for this provider, then the
+    // shipped byName/bySlug maps. Nothing is invented from a name or a slug, because a
+    // substring match is not an identification: "nti" is inside Santiago and "cisco" is
+    // inside San Francisco, and the card drew the wrong brand for 57 providers that way.
+    // A provider with no entry is a monogram by design.
+    //
+    // A resolver that decides something has to report what it decided. This one returns the
+    // mark and the name of the organisation it belongs to, and every caller prints that name.
+    function resolveMark(provider, platform) {
         const fromManifest = manifestLogoFor(provider, platform);
         if (fromManifest) return fromManifest;
         const local = localLogoFor(provider, platform);
         if (local) return local;
-        return '';
+        return { src: '', name: String(provider || platform || '').trim() };
+    }
+
+    function getLogoForProvider(provider, platform) {
+        return resolveMark(provider, platform).src;
     }
 
     function getWordmarkLogoForProvider(provider, platform) {
@@ -151,9 +165,12 @@
     }
 
     function renderLogoBox(provider, platform, size = 24) {
-        const name = String(provider || platform || 'Partner');
-        const logoSrc = getLogoForProvider(provider, platform);
-        const mono = getMonogramText(provider || platform);
+        // the name comes from the mark, not from the arguments: a card can draw the platform's
+        // mark for an institution that has none, and the alt must not claim the other one
+        const mark = resolveMark(provider, platform);
+        const logoSrc = mark.src;
+        const name = String(mark.name || provider || platform || 'Partner');
+        const mono = getMonogramText(name);
         const safeName = name.replace(/"/g, '&quot;');
         const hue = getMonogramHue(name);
         const fontPx = Math.max(8, Math.round(size * 0.34));
@@ -161,14 +178,17 @@
             // The initials are always in the slot; a mark that loads covers them. A missing or
             // broken file therefore leaves initials, never an empty box.
             // A wordmark carries the name inside the mark: give it a wide slot and let it
-            // stand alone, while a square mark keeps the name printed beside it.
+            // stand alone, while a square mark keeps the name printed beside it. That only
+            // holds when the mark spells the name printed beside it: a card drawing the
+            // platform's wordmark for an institution that has none keeps its own line.
             const kind = window.hytLogoKind ? window.hytLogoKind(logoSrc) : null;
+            const sameOrg = !provider || String(provider).trim().toLowerCase() === name.trim().toLowerCase();
             // a file with no stored classification keeps the name and drops the mark
             if (window.HYT_LOGO_KIND && window.HYT_LOGO_KIND.ready && kind === 'ambiguous') {
                 return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
             }
-            const shape = kind === 'wordmark' ? 'wide' : (kind === 'symbol' ? 'square' : '');
-            return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" data-shape="${shape}" data-logo-file="${String(logoSrc).split('/').pop()}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" onerror="var p=this.parentElement;if(p)p.dataset.shape='square';this.remove();" /></span>`;
+            const shape = (kind === 'wordmark' && sameOrg) ? 'wide' : (kind === 'symbol' ? 'square' : '');
+            return `<span class="hyt-logo-box" data-logo-name="${safeName}" title="${safeName}" data-shape="${shape}" data-mark-owner="${sameOrg ? 'self' : 'other'}" data-logo-file="${String(logoSrc).split('/').pop()}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}<img src="${logoSrc}" alt="${safeName}" onerror="var p=this.parentElement;if(p)p.dataset.shape='square';this.remove();" /></span>`;
         }
         return `<span class="hyt-logo-box hyt-logo-monogram" data-logo-name="${safeName}" title="${safeName}" style="--mono-h:${hue};width:${size}px;height:${size}px;font-size:${fontPx}px;">${mono}</span>`;
     }
@@ -195,7 +215,14 @@
         scope.querySelectorAll('.hyt-card-prov > .hyt-logo-box img').forEach((img) => {
             if (window.hytLogoKind(img.getAttribute('src') || '') !== 'wordmark') return;
             const nameEl = img.parentElement.parentElement.querySelector(':scope > strong');
-            if (nameEl) { nameEl.hidden = true; nameEl.style.display = 'none'; }
+            if (!nameEl) return;
+            // a wordmark spells a name, and the line steps aside only when it is the same name.
+            // A card drawing the platform's wordmark still has to print the institution.
+            const markName = String(img.getAttribute('alt') || '').trim().toLowerCase();
+            const lineName = String(nameEl.textContent || '').trim().toLowerCase();
+            if (!markName || markName !== lineName) return;
+            nameEl.hidden = true;
+            nameEl.style.display = 'none';
         });
         scope.querySelectorAll('.hyt-card-org-row .hyt-logo-box img').forEach((img) => {
             const row = img.closest('.hyt-card-org-row');
@@ -1127,7 +1154,7 @@
                     ${isBannerOrLogoThumb ? `
                     <div class="hyt-card-media hyt-card-clean-cover is-loaded${thumb ? '' : ' is-nocover'}" style="${coverStyle}">
                         <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
-                        <div class="hyt-clean-cover-badge">${renderLogoBox(provider, '', 40)}<span>${escapeHtml(provider)}</span></div>
+                        <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 40)}<span>${escapeHtml(provider)}</span></div>
                         ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                     </div>` : `
                     <div class="hyt-card-media has-cover-base${thumb ? '' : ' is-nocover'}">
@@ -1138,7 +1165,7 @@
                         ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" onload="this.parentElement.classList.add('is-loaded');" onerror="var p=this.parentElement; this.remove(); if(p)p.classList.add('is-nocover');" />` : ''}
                     </div>`}
                     <div class="hyt-card-body">
-                        <div class="hyt-card-prov">${renderLogoBox(provider, '', 26)}<strong title="${escapeHtml(creditLabel)}">${escapeHtml(creditLabel)}</strong>${isCourse ? '' : `<span class="hyt-kind-chip">${oppChip(item.type)}</span>`}<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button></div>
+                        <div class="hyt-card-prov">${renderLogoBox(provider, item.platform, 26)}<strong title="${escapeHtml(creditLabel)}">${escapeHtml(creditLabel)}</strong>${isCourse ? '' : `<span class="hyt-kind-chip">${oppChip(item.type)}</span>`}<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button></div>
                         <div class="hyt-card-tags">
                             ${window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : ''}
                             ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}
