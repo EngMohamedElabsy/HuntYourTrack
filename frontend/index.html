@@ -1648,6 +1648,9 @@
             // a guided project is not a course: the catalogue total is split so neither number is a lie
             var guidedProjects = c.guidedProjects || 0;
             setCount('courses', (c.courses || 0) - guidedProjects); setCount('guided', guidedProjects);
+            // providers comes from counts.json alone: the export derives that figure from the length
+            // of the provider list it just wrote, so this file is the build's own number and no page
+            // recomputes it from a second source.
             setCount('providers', c.providers); setCount('tracks', c.trackFamilies);
             setCount('internships', c.internships); setCount('marks', c.logos); setCount('provmap', c.providersWithCourses);
             setCount('countries', c.countries); setCount('withcountry', c.providersWithCountry);
@@ -1701,7 +1704,6 @@
             var tracks = {};
             base.forEach(function (c) { if (c.track) tracks[c.track] = 1; });
             setCount('courses', courses);
-            setCount('providers', providers.length);
             setCount('internships', opps.length);
             setCount('arabic', arabic.length);
             // localisations are not extra courses: the Arabic editions are their own catalogue
