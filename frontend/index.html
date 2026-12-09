@@ -1701,9 +1701,16 @@
             var providers = Array.isArray(res[2]) ? res[2] : [];
             var opps = Array.isArray(res[3]) ? res[3] : [];
             var courses = base.length; // course records; Arabic localisations are not extra courses
+            // a guided project is not a course: the counts.json pass above splits them, and this pass
+            // has to split them the same way, or the band's course count changes as the catalogue loads
+            // (it read 10,080 first and 10,241 once these rows arrived, both under the word "courses")
+            var guidedRows = base.filter(function (c) {
+                return String((c && c.type) || '').trim().toLowerCase() === 'guided project';
+            }).length;
             var tracks = {};
             base.forEach(function (c) { if (c.track) tracks[c.track] = 1; });
-            setCount('courses', courses);
+            setCount('courses', courses - guidedRows);
+            setCount('guided', guidedRows);
             setCount('internships', opps.length);
             setCount('arabic', arabic.length);
             // localisations are not extra courses: the Arabic editions are their own catalogue
