@@ -405,8 +405,10 @@
           options: [['on', 'On'], ['off', 'Off']] },
         { key: 'toast', label: 'Message position', caption: 'Where the small confirmations appear.',
           options: [['bottom', 'Bottom right'], ['top', 'Top right']] },
-        { key: 'tables', label: 'Table rows', caption: 'Sticky header and striped rows on the admin tables, with the cells a little tighter.',
-          options: [['compact', 'Tighter'], ['comfortable', 'Striped']] },
+        { key: 'tables', label: 'Sticky header and stripes', caption: 'The admin tables keep their header in view and stripe their rows.',
+          options: [['compact', 'Off'], ['comfortable', 'On']] },
+        { key: 'dockLabels', label: 'Dock labels', caption: 'The names beside the dock icons.',
+          options: [['on', 'Shown'], ['off', 'Hidden']] },
         { key: 'motion', label: 'Motion', caption: 'Animation across the site, including the canvases.',
           options: [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']] },
         { key: 'highContrast', label: 'High contrast', caption: 'Stronger ink and borders.',
@@ -416,7 +418,7 @@
         theme: 'light', accentColor: 'blue', typeface: 'sora', typeScale: 'normal',
         material: 'flat', glassTint: 'neutral', motion: 'full', highContrast: 'off', themeTransition: 'sweep',
         themeCustom: '#f8fafc', accentCustom: '#0284c7',
-        palette: 'slate', focusRing: 'default', selection: 'default',         transparency: 'on', cardLift: 'lift', shimmer: 'on', toast: 'bottom', tables: 'compact'
+        palette: 'slate', focusRing: 'default', selection: 'default',         transparency: 'on', cardLift: 'lift', shimmer: 'on', toast: 'bottom', tables: 'compact', dockLabels: 'on'
     };
     var SPECIMENS = {
         sora: { name: 'Sora', display: "'Sora', 'Inter', 'Cairo', sans-serif", weight: 600, chips: 'Display 600 / Body 400' },
@@ -430,7 +432,19 @@
         Object.keys(APPEARANCE_DEFAULTS).forEach(function (k) {
             out[k] = raw[k] === undefined ? APPEARANCE_DEFAULTS[k] : raw[k];
         });
+        // The dock's label key is the storage for this row, and the rail pages own a checkbox that
+        // writes it too. So the key wins at boot and the row shows what the dock is actually doing,
+        // rather than the row's default quietly overwriting a choice made on the page.
+        var storedLabels = dockLabelsStored();
+        if (storedLabels !== null) out.dockLabels = storedLabels ? 'on' : 'off';
         return out;
+    }
+    function dockLabelsStored() {
+        try {
+            var v = localStorage.getItem('hyt_dock_labels');
+            if (v === null) return null;
+            return v === '1';
+        } catch (e) { return null; }
     }
     // The theme row reveals the new palette as a circle growing out of the top bar's theme button.
     // Everything else swaps immediately; the reveal is skipped for reduced motion and for browsers
@@ -529,6 +543,15 @@
         root.setAttribute('data-shimmer', prefs.shimmer);
         root.setAttribute('data-toast', prefs.toast);
         root.setAttribute('data-tables', prefs.tables);
+        // The dock's own label key is the storage for this row: the panel adopts it at boot and
+        // writes it only when the row actually changes, so it never creates the key for a user who
+        // has not touched this row and never overrides the page's own checkbox.
+        var wantLabels = prefs.dockLabels !== 'off';
+        var haveLabels = dockLabelsStored();
+        if (haveLabels === null ? !wantLabels : haveLabels !== wantLabels) {
+            try { localStorage.setItem('hyt_dock_labels', wantLabels ? '1' : '0'); } catch (e) {}
+        }
+        applyDockLabelPref();
         root.setAttribute('data-material', prefs.material);
         root.setAttribute('data-glass-tint', prefs.glassTint);
         root.setAttribute('data-contrast', prefs.highContrast === 'on' ? 'high' : 'normal');
@@ -765,6 +788,9 @@
             var v = localStorage.getItem('hyt_dock_labels');
             var on = v === null ? true : v === '1';
             document.body.classList.toggle('hyt-dock-labels-off', !on);
+            // The rail pages carry their own checkbox for this; it reads the same key, so it shows
+            // the same state as the panel row instead of drifting from it.
+            document.querySelectorAll('.dock-labels-toggle').forEach(function (t) { t.checked = on; });
         } catch (e) {}
     }
 
