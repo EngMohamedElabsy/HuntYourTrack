@@ -40,16 +40,52 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return '';
   }
 
-  function rowHtml(p) {
+  // The image a row can draw, if it can draw one: the shipped file for this slug, else the
+  // provider's own logo_url. The rank below asks the same question the row asks, so a row
+  // cannot be ranked as marked and then drawn as a monogram.
+  function markSrc(p) {
     var localFile = (window.HYT_LOGO_FILES && window.HYT_LOGO_FILES.bySlug && window.HYT_LOGO_FILES.bySlug[p.slug]) || '';
-    var logoSrc = localFile ? ('../assets/logos/' + localFile) : (p.logo_url || '');
+    return localFile ? ('../assets/logos/' + localFile) : (p.logo_url || '');
+  }
+
+  // How many courses this provider fills. The listing map ships each listing's published ids
+  // as an array, and a bare number is read as a count; a row that arrives before the map does
+  // (the first paint) still carries its own course_count, so the two answers agree.
+  function courseCount(p) {
+    var raw = COURSE_COUNTS[p.slug];
+    if (Array.isArray(raw)) return raw.length;
+    if (typeof raw === 'number') return raw;
+    if (typeof raw === 'string' && /^\d+$/.test(raw.trim())) return parseInt(raw, 10);
+    var own = Number(p && p.course_count);
+    return isFinite(own) && own > 0 ? Math.floor(own) : 0;
+  }
+
+  // 100+ courses, 30-99, 10-29, 4-9, 1-3, none. The band is what keeps a provider with a big
+  // catalogue from falling behind a one-course provider that happens to have a logo.
+  function sizeBand(n) { return n >= 100 ? 0 : n >= 30 ? 1 : n >= 10 ? 2 : n >= 4 ? 3 : n >= 1 ? 4 : 5; }
+
+  // The order a visitor meets first: biggest catalogue band first, and inside a band the rows
+  // we can draw a mark for, because a mark is what is recognised at a glance; then the bigger
+  // catalogue, then the name.
+  function byFame(a, b) {
+    var band = sizeBand(courseCount(a)) - sizeBand(courseCount(b));
+    if (band) return band;
+    var mark = (markSrc(a) ? 0 : 1) - (markSrc(b) ? 0 : 1);
+    if (mark) return mark;
+    var courses = courseCount(b) - courseCount(a);
+    if (courses) return courses;
+    return String(a.name || '').localeCompare(String(b.name || '')) ||
+      String(a.slug || '').localeCompare(String(b.slug || ''));
+  }
+
+  function rowHtml(p) {
+    var logoSrc = markSrc(p);
     var initials = String(p.name || '?').replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || '?';
     var logo = '<span class="hyt-prov-logo-slot' + (logoSrc ? '' : ' is-mono') + '">' + (logoSrc
       ? '<img class="hyt-prov-logo" src="' + esc(logoSrc) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="var p=this.parentElement;this.remove();if(p)p.classList.add(\'is-mono\');">'
       : '') + '<span class="hyt-prov-mono" aria-hidden="true">' + esc(initials) + '</span></span>';
 
-    var raw = COURSE_COUNTS[p.slug];
-    var n = Array.isArray(raw) ? raw.length : (typeof raw === 'number' ? raw : (typeof raw === 'string' && /^\d+$/.test(raw.trim()) ? parseInt(raw, 10) : 0));
+    var n = courseCount(p);
     return '<article class="hyt-prov-row">' +
       logo +
       '<div class="hyt-prov-body">' +
@@ -116,7 +152,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     // full 5,300-row file is still in flight, so the page is never blank
     fetch(HYT_DATA_BASE + 'providers-first.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (slice) {
       if (!Array.isArray(slice) || !slice.length || !els.list) return;
-      var head = slice.slice(0, 12);
+      // the slice is ranked with the same comparator the full file is, so the first paint
+      // shows the head of the final order instead of a different order of the same rows
+      var head = slice.slice().sort(byFame).slice(0, 12);
       els.list.innerHTML = head.map(rowHtml).join('');
       if (els.count) els.count.textContent = 'First ' + head.length + ' providers while the full registry loads…';
     }).catch(function () {});
@@ -134,14 +172,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       // left out of every count: counts.json still describes what the collectors found.
       var handAdded = ((both[3] && both[3].rows) || []).filter(function (row) { return row && row.kind === 'provider'; });
       ALL = ALL.concat(handAdded);
-      // A visitor who clicks a provider at random should land somewhere with courses. The
-      // registry order is by rank, so providers we have catalogued are pulled to the front
-      // and the rest follow alphabetically: nobody has to page through empty rows.
-      ALL = ALL.slice().sort(function (a, b) {
-        var ha = (COURSE_COUNTS[a.slug] || 0) > 0 ? 0 : 1, hb = (COURSE_COUNTS[b.slug] || 0) > 0 ? 0 : 1;
-        if (ha !== hb) return ha - hb;
-        return String(a.name || '').localeCompare(String(b.name || ''));
-      });
+      // The directory is ranked, not alphabetical: byFame puts the biggest catalogue bands
+      // first and, inside a band, the providers we can draw a mark for. A visitor meets the
+      // providers they are most likely to recognise, and the rows with nothing behind them
+      // fall to the last pages. The shipped file keeps its harvest order; the order a page
+      // shows is this page's decision, so no data file has to be re-exported to change it.
+      ALL = ALL.slice().sort(byFame);
       var counts = ALL.reduce(function (m, p) { m[p.type] = (m[p.type] || 0) + 1; return m; }, {});
       fill(els.type, ['company', 'university', 'individual_publisher'].filter(function (t) { return counts[t]; }));
       Array.prototype.forEach.call(els.type.options, function (o) { if (o.value) o.textContent = typeLabel(o.value) + ' (' + counts[o.value].toLocaleString() + ')'; });
