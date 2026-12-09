@@ -1805,6 +1805,19 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* a badge name that does not fit wraps to a second line instead of losing its end */
+.hyt-unified-grid .hyt-card-clean-cover > .hyt-clean-cover-badge > span:not(.hyt-logo-box) {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  text-overflow: clip;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.2;
+}
 .hyt-card-clean-cover > .hyt-clean-cover-track {
   position: relative;
   z-index: 1;
@@ -2971,7 +2984,9 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 [data-theme="dark"] .explore-header-banner,
 [data-theme="dark"] .explore-header,
 [data-theme="dark"] .hyt-page-band {
-  background: var(--color-background) !important;
+  /* transparent, not a second dark fill: a filled band sits as a lighter
+     rectangle inside the page and reads as a stray panel */
+  background: transparent !important;
   background-image: none !important;
   border-bottom: 1px solid var(--color-border);
 }
@@ -3710,3 +3725,37 @@ body { overflow-x: clip; }
    the meta row under the name at 560px and under, so the head row keeps its height and nothing is
    lost. It sits at the start of that row and takes the tag pill's metrics. */
 .hyt-card-tags .hyt-kind-chip { margin-left: 0; padding: .18rem .5rem; font-size: .66rem; letter-spacing: 0; text-transform: none; }
+
+/* narrow widths: nothing a thumb has to hit is smaller than 44px.
+   controls inside a card keep their drawn size and grow only their hit area,
+   so a card does not get taller and nothing in the row moves. */
+@media (max-width: 500px) {
+  .hyt-page-btn { min-width: 44px; min-height: 44px; }
+  #hyt-job-q, #hyt-prov-q, #hyt-topbar-search-input, #hyt-ws-search-input { min-height: 44px; }
+  .hyt-follow-btn, .hyt-flip-trigger, .hyt-icon-sq-btn { position: relative; }
+  .hyt-follow-btn::after,
+  .hyt-flip-trigger::after,
+  .hyt-icon-sq-btn::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+  }
+  /* two square buttons side by side sit 6-7px apart: 42 keeps the two hit
+     areas from overlapping, 44 would make the boundary ambiguous */
+  .hyt-icon-sq-btn:not(:only-of-type)::after { width: max(100%, 42px); height: max(100%, 42px); }
+}
+
+/* a provider name in a search result row wraps to two lines instead of
+   always ending in an ellipsis */
+.hyt-search-org-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
