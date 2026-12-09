@@ -389,8 +389,6 @@
           options: [['default', 'Default'], ['strong', 'Strong']] },
         { key: 'selection', label: 'Text selection', caption: 'The colour behind text when you drag across it.',
           options: [['default', 'Default'], ['accent', 'Accent tint']] },
-        { key: 'linkStyle', label: 'Link style', caption: 'Inline links in text: underlined, or bold with no line.',
-          options: [['underline', 'Underlined'], ['plain', 'Plain']] },
         { key: 'transparency', label: 'Transparency', caption: 'Solid makes every translucent surface opaque.',
           options: [['on', 'Translucent'], ['solid', 'Solid']] },
         { key: 'typeScale', label: 'Type scale', caption: 'Body text size across the app.',
@@ -401,6 +399,14 @@
           options: [['neutral', 'Neutral'], ['cool', 'Cool'], ['warm', 'Warm']] },
         { key: 'themeTransition', label: 'Theme change', caption: 'How a new theme arrives. Sweep is a circle from the theme control.',
           options: [['sweep', 'Sweep'], ['fade', 'Fade'], ['none', 'None']] },
+        { key: 'cardLift', label: 'Card hover', caption: 'Cards rise on hover, or hold still.',
+          options: [['lift', 'Lift'], ['still', 'Hold still']] },
+        { key: 'shimmer', label: 'Loading shimmer', caption: 'Placeholders pulse while a list loads.',
+          options: [['on', 'On'], ['off', 'Off']] },
+        { key: 'toast', label: 'Message position', caption: 'Where the small confirmations appear.',
+          options: [['bottom', 'Bottom right'], ['top', 'Top right']] },
+        { key: 'tables', label: 'Table comfort', caption: 'Sticky header, striped rows and taller rows on the admin tables.',
+          options: [['compact', 'Compact'], ['comfortable', 'Comfortable']] },
         { key: 'motion', label: 'Motion', caption: 'Animation across the site, including the canvases.',
           options: [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']] },
         { key: 'highContrast', label: 'High contrast', caption: 'Stronger ink and borders.',
@@ -410,8 +416,7 @@
         theme: 'light', accentColor: 'blue', typeface: 'sora', typeScale: 'normal',
         material: 'flat', glassTint: 'neutral', motion: 'full', highContrast: 'off', themeTransition: 'sweep',
         themeCustom: '#f8fafc', accentCustom: '#0284c7',
-        palette: 'slate', focusRing: 'default', selection: 'default', linkStyle: 'underline',
-        transparency: 'on'
+        palette: 'slate', focusRing: 'default', selection: 'default',         transparency: 'on', cardLift: 'lift', shimmer: 'on', toast: 'bottom', tables: 'compact'
     };
     var SPECIMENS = {
         sora: { name: 'Sora', display: "'Sora', 'Inter', 'Cairo', sans-serif", weight: 600, chips: 'Display 600 / Body 400' },
@@ -519,8 +524,11 @@
         root.setAttribute('data-palette', prefs.palette);
         root.setAttribute('data-focus-ring', prefs.focusRing);
         root.setAttribute('data-selection', prefs.selection);
-        root.setAttribute('data-link-style', prefs.linkStyle);
         root.setAttribute('data-transparency', prefs.transparency);
+        root.setAttribute('data-card-lift', prefs.cardLift);
+        root.setAttribute('data-shimmer', prefs.shimmer);
+        root.setAttribute('data-toast', prefs.toast);
+        root.setAttribute('data-tables', prefs.tables);
         root.setAttribute('data-material', prefs.material);
         root.setAttribute('data-glass-tint', prefs.glassTint);
         root.setAttribute('data-contrast', prefs.highContrast === 'on' ? 'high' : 'normal');
