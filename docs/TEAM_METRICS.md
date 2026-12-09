@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 09:49:09 UTC`
+**Generated At:** `2026-12-09 09:51:20 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **30** | 🔵 **0** | ⚪ **0** | **100%** |
+| **30** | 🟢 **29** | 🔵 **0** | ⚪ **1** | **97%** |
 
 ```
-Sprint Completion Velocity: [████████████████████] 100%
+Sprint Completion Velocity: [███████████████████░] 97%
 ```
 
 ---
@@ -24,11 +24,12 @@ Sprint Completion Velocity: [█████████████████
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **30 Done** (100%) · 🔵 **0 In Progress** · ⚪ **0 Todo**
-- **Engineering Badge:** 🌟 Early Completion Champion (100%)
+- **Completion Status:** 🟢 **29 Done** (97%) · 🔵 **0 In Progress** · ⚪ **1 Todo**
+- **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#639** | US267: a mouse drag on a home-page card scrolls the row it sits in | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#637** | US266: a sideways swipe on a home-page card scrolls the row it sits in | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#635** | US265: the courses page shows a loading state, and says so when the catalogue does not load | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#633** | US264: the catalogue store no longer reads 11.7 MB on pages that list no courses | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -58,7 +59,6 @@ Sprint Completion Velocity: [█████████████████
 | **#580** | US239: the admin health panel, with the manager and the services API behind it | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#578** | US238: npm run demo:admin creates an administrator with a generated password | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#576** | US237: carry the job labels from the feed to the database and back | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#574** | US236: lite mode stops creating an administrator with the published demo password | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
