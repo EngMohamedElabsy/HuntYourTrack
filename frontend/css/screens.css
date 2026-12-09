@@ -3095,7 +3095,6 @@ body { overflow-x: clip; }
 @media (min-width: 1200px) and (max-width: 1499px) {
   .landing-nav .nav-menu { gap: 0.1rem; }
   .landing-nav .nav-link { padding: 0.35rem 0.42rem; font-size: 0.89rem; }
-  .landing-nav .nav-link .nav-ico { width: 14px; height: 14px; }
 }
 @media (min-width: 1200px) and (max-width: 1499px) {
   .landing-nav .brand-title { font-size: 1.1rem; }
@@ -3110,10 +3109,57 @@ body { overflow-x: clip; }
 .hyt-view-toggle .hyt-view-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 34px; padding: 0; }
 .hyt-view-toggle .hyt-view-btn svg { display: block; }
 @media (min-width: 900px) {
-  .landing-nav .nav-txt { display: inline-block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width .2s ease, opacity .16s ease; }
-  .landing-nav .nav-link:hover .nav-txt, .landing-nav .nav-link:focus-visible .nav-txt { max-width: 150px; opacity: 1; }
-  .landing-nav .nav-link { gap: 0; }
-  .landing-nav .nav-link:hover, .landing-nav .nav-link:focus-visible { gap: 0.4rem; }
+  /* The row beside the search box is icon only, and at 14px the icons were too small to read or to
+     aim at. They are 28px in a ~42px box now. The name is a floating tooltip under the icon, the
+     way VS Code and GitHub do it: it is the same .nav-txt span, so the accessible name does not
+     change, and because it floats nothing in the row shifts when a name appears. */
+  .landing-nav .nav-link { gap: 0; position: relative; padding: 0.4rem 0.42rem; }
+  .landing-nav .nav-link .nav-ico { width: 28px; height: 28px; }
+  .landing-nav .nav-txt {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    display: block;
+    width: max-content;
+    max-width: none;
+    overflow: visible;
+    transform: translate(-50%, -4px);
+    padding: 0.3rem 0.55rem;
+    border-radius: 7px;
+    background: #0F172A;
+    color: #FFFFFF;
+    font-size: 0.72rem;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.55);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+    z-index: 1001;
+  }
+  .landing-nav .nav-txt::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-bottom-color: #0F172A;
+  }
+  .landing-nav .nav-link:hover .nav-txt,
+  .landing-nav .nav-link:focus-visible .nav-txt { opacity: 1; transform: translate(-50%, 0); }
+  [data-theme="dark"] .landing-nav .nav-txt,
+  [data-theme="abyss"] .landing-nav .nav-txt,
+  [data-theme="reef"] .landing-nav .nav-txt,
+  [data-theme="nebula"] .landing-nav .nav-txt,
+  [data-theme="ember"] .landing-nav .nav-txt { background: #F8FAFC; color: #0F172A; }
+  [data-theme="dark"] .landing-nav .nav-txt::before,
+  [data-theme="abyss"] .landing-nav .nav-txt::before,
+  [data-theme="reef"] .landing-nav .nav-txt::before,
+  [data-theme="nebula"] .landing-nav .nav-txt::before,
+  [data-theme="ember"] .landing-nav .nav-txt::before { border-bottom-color: #F8FAFC; }
   /* The lockup is what gives the mark scale. Collapsing the wordmark to zero on desktop left a
      single tile floating in an empty header, which is why the mark kept reading as small however
      large the tile grew. It now stays beside the mark at every width above 900px. */
