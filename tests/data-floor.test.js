@@ -106,7 +106,12 @@ test('raising the floor never lowers it', () => {
     assert.equal(out.status, 0, out.stderr);
     const after = JSON.parse(fs.readFileSync(t.floor, 'utf-8'));
     assert.equal(after.counts.courses.floor, before.counts.courses.floor, `a short run must not lower the floor (${kept} rows)`);
-    assert.match(out.stdout, /floor unchanged/);
+    // The subject here is the courses count, which the run is short of. A raise moves every count
+    // that is above its floor, so other counts may legitimately move up; none may move down.
+    assert.doesNotMatch(out.stdout, /courses \d+ ->/, 'a short run must not raise the floor either');
+    for (const name of Object.keys(before.counts)) {
+        assert.ok(after.counts[name].floor >= before.counts[name].floor, `${name} floor went down`);
+    }
 });
 
 test('raising the floor moves it up on a fuller run, and keeps the tolerances', () => {
