@@ -147,11 +147,13 @@ const FLOORS = [
   { name: 'skill-courses.json', rows: (v) => Object.keys((v && v.skills) || {}).length, floor: 80 },
   { name: 'country-courses.json', rows: (v) => Object.keys(v || {}).length, floor: 137 },
   { name: 'tracks-hierarchy.json', rows: (v) => (v && Array.isArray(v.trackTitles) ? v.trackTitles.length : 0), floor: 2536 },
-  // 1,917: the mark pass deleted 54 files whose content was another organisation's mark, a
+  // 1,924: the mark pass deleted 54 files whose content was another organisation's mark, a
   // photograph or a badge, and 0011 dropped the bySlug, byName and kindByFile entries that still
-  // named them, so this file holds 54 fewer names than the 1,971 it shipped with. The floor is what
-  // the site is known to ship; the commit that lowers it says why, and this is that commit.
-  { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 1917 },
+  // named them, which took this file from the 1,971 names it shipped with to 1,917. The stale-key
+  // sweep then removed six more names, five of them byName keys in title case that the seed's
+  // lowercased lookup could never have matched, so the file holds 1,924. The floor is what the site
+  // is known to ship; the commit that moves it says why, and this is that commit.
+  { name: 'provider-logos.json', rows: (v) => Object.keys((v && v.byName) || {}).length, floor: 1924 },
 ];
 
 /** the description shards are the one output that is a directory, so they are counted both ways */

@@ -22,30 +22,6 @@
    "width": 96,
    "height": 50
   },
-  "Etisalat-Logo": {
-   "file": "Etisalat-Logo.png",
-   "source": "repo:pre-existing",
-   "width": 3840,
-   "height": 2160
-  },
-  "FreeCodeCamp_logo": {
-   "file": "FreeCodeCamp_logo.png",
-   "source": "repo:pre-existing",
-   "width": 920,
-   "height": 376
-  },
-  "Logo_oracle": {
-   "file": "Logo_oracle.jpg",
-   "source": "repo:pre-existing",
-   "width": 480,
-   "height": 360
-  },
-  "Orange_Egypt-Logo.wine": {
-   "file": "Orange_Egypt-Logo.wine.png",
-   "source": "repo:pre-existing",
-   "width": 3000,
-   "height": 2000
-  },
   "aalborg-business-college": {
    "file": "aalborg-business-college-official.jpg",
    "source": "content verified: the row records no source for this file",
@@ -905,12 +881,6 @@
    "verified": "2026-12-09",
    "verifiedBy": "logo lane (task agent)"
   },
-  "aws-logo": {
-   "file": "aws-logo.svg",
-   "source": "repo:pre-existing",
-   "width": 0,
-   "height": 0
-  },
   "axa": {
    "file": "axa.png",
    "source": "repo:pre-existing",
@@ -1132,13 +1102,6 @@
    "height": 40,
    "verified": "2026-12-09",
    "verifiedBy": "logo lane (task agent)"
-  },
-  "berklee": {
-   "file": "berklee.png",
-   "source": "repo:pre-existing",
-   "width": 192,
-   "height": 42,
-   "attributionChanges": "; redrawn from the same source at 192x42 (was 96x21)"
   },
   "berklee-college-of-music": {
    "file": "berklee-college-of-music.png",
@@ -2025,12 +1988,6 @@
    "height": 27,
    "attributionChanges": "redrawn from the same source at 960x136 (was 96x13); redrawn from the same source at 192x27 (was 96x13)"
   },
-  "coursera-logo": {
-   "file": "coursera-logo.webp",
-   "source": "repo:pre-existing",
-   "width": 211,
-   "height": 240
-  },
   "courtauld-institute-of-art": {
    "file": "courtauld-institute-of-art.png",
    "source": "repo:pre-existing",
@@ -2180,12 +2137,6 @@
    "height": 58,
    "attributionChanges": "; redrawn from the same source at 192x58 (was 96x29)"
   },
-  "databricks": {
-   "file": "databricks.png",
-   "source": "repo:pre-existing",
-   "width": 128,
-   "height": 128
-  },
   "datadog": {
    "file": "datadog-official.jpg",
    "source": "content verified: the row records no source for this file",
@@ -2257,12 +2208,6 @@
    "verified": "2026-12-09",
    "verifiedBy": "logo lane (task agent)"
   },
-  "dell-technologies": {
-   "file": "dell-technologies.png",
-   "source": "repo:pre-existing",
-   "width": 96,
-   "height": 12
-  },
   "deloitte": {
    "file": "deloitte.png",
    "source": "repo:pre-existing",
@@ -2280,12 +2225,6 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 16
-  },
-  "depi logo": {
-   "file": "depi logo.png",
-   "source": "repo:pre-existing",
-   "width": 161,
-   "height": 148
   },
   "deutsche-bank": {
    "file": "deutsche-bank.png",
@@ -2501,12 +2440,6 @@
    "width": 192,
    "height": 108,
    "attributionChanges": "; redrawn from the same source at 192x108 (was 96x54)"
-  },
-  "edx-logo": {
-   "file": "edx-logo.svg",
-   "source": "repo:pre-existing",
-   "width": 0,
-   "height": 0
   },
   "ege-university": {
    "file": "ege-university.png",
@@ -2769,12 +2702,6 @@
    "height": 51,
    "verified": "2026-12-09",
    "verifiedBy": "logo lane (task agent)"
-  },
-  "fawry-logo": {
-   "file": "fawry-logo.webp",
-   "source": "repo:pre-existing",
-   "width": 158,
-   "height": 51
   },
   "federal-college-of-education-katsina": {
    "file": "federal-college-of-education-katsina-official.jpg",
@@ -3339,19 +3266,6 @@
    "verified": "2026-12-09",
    "verifiedBy": "logo lane (task agent)"
   },
-  "google-cloud-icon-logo": {
-   "file": "google-cloud-icon-logo.svg",
-   "source": "repo:pre-existing",
-   "width": 0,
-   "height": 0
-  },
-  "google-cloud-platform": {
-   "file": "google-cloud-platform.png",
-   "source": "repo:pre-existing",
-   "width": 192,
-   "height": 29,
-   "attributionChanges": "; redrawn from the same source at 192x29 (was 96x14)"
-  },
   "google-digital-garage": {
    "file": "google-logo.svg",
    "source": "repo:pre-existing",
@@ -3552,12 +3466,6 @@
    "width": 192,
    "height": 52,
    "attributionChanges": "; redrawn from the same source at 192x52 (was 96x26)"
-  },
-  "harvard-university-logo-horizontal": {
-   "file": "harvard-university-logo-horizontal.svg",
-   "source": "repo:pre-existing",
-   "width": 0,
-   "height": 0
   },
   "hashemite-university": {
    "file": "hashemite-university.png",
@@ -3831,12 +3739,6 @@
    "width": 96,
    "height": 16
   },
-  "huawei-logo": {
-   "file": "huawei-logo.webp",
-   "source": "repo:pre-existing",
-   "width": 980,
-   "height": 980
-  },
   "hue-university": {
    "file": "hue-university.png",
    "source": "repo:pre-existing",
@@ -3911,12 +3813,6 @@
    "width": 192,
    "height": 71,
    "attributionChanges": "redrawn from the same source at 960x359 (was 96x35); redrawn from the same source at 192x71 (was 96x35)"
-  },
-  "ibm-logo": {
-   "file": "ibm-logo.svg",
-   "source": "repo:pre-existing",
-   "width": 0,
-   "height": 0
   },
   "icahn-school-of-medicine-at-mount-sinai": {
    "file": "icahn-school-of-medicine-at-mount-sinai.jpg",
@@ -4006,12 +3902,6 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 96
-  },
-  "information-technology-institute-iti": {
-   "file": "information-technology-institute-iti.png",
-   "source": "repo:pre-existing",
-   "width": 120,
-   "height": 120
   },
   "instituci-n-universitaria-americana": {
    "file": "instituci-n-universitaria-americana.png",
@@ -4640,12 +4530,6 @@
    "height": 16,
    "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone",
    "rendered": false
-  },
-  "khan academy logo": {
-   "file": "khan academy logo.jpg",
-   "source": "repo:pre-existing",
-   "width": 148,
-   "height": 148
   },
   "khan-academy": {
    "file": "khan-academy.png",
@@ -5288,12 +5172,6 @@
    "width": 96,
    "height": 31
   },
-  "major-league-hacking-mlh": {
-   "file": "major-league-hacking-mlh.png",
-   "source": "repo:pre-existing",
-   "width": 32,
-   "height": 32
-  },
   "makemytrip": {
    "file": "makemytrip.png",
    "source": "repo:pre-existing",
@@ -5409,12 +5287,6 @@
    "source": "repo:frontend/assets/logos/mit-logo-horizontal.svg",
    "width": 1200,
    "height": 277
-  },
-  "massachusetts-institute-of-technology-w": {
-   "file": "massachusetts-institute-of-technology-w.png",
-   "source": "repo:pre-existing",
-   "width": 960,
-   "height": 539
   },
   "massey-university": {
    "file": "massey-university.png",
@@ -5536,18 +5408,6 @@
    "verified": "2026-12-09",
    "verifiedBy": "logo lane (task agent)"
   },
-  "meta logo": {
-   "file": "meta logo.jpg",
-   "source": "repo:pre-existing",
-   "width": 191,
-   "height": 148
-  },
-  "meta-platforms": {
-   "file": "meta-platforms.png",
-   "source": "repo:pre-existing",
-   "width": 96,
-   "height": 19
-  },
   "metropolitan-university": {
    "file": "metropolitan-university-official.png",
    "source": "content verified: the row records no source for this file",
@@ -5583,18 +5443,6 @@
    "width": 192,
    "height": 41,
    "attributionChanges": "redrawn from the same source at 960x205 (was 96x20); redrawn from the same source at 192x41 (was 96x20)"
-  },
-  "microsoft-learn": {
-   "file": "microsoft-learn.png",
-   "source": "https://learn.microsoft.com/en-us/media/open-graph-image.png",
-   "width": 1200,
-   "height": 630
-  },
-  "microsoft-logo": {
-   "file": "microsoft-logo.svg",
-   "source": "repo:pre-existing",
-   "width": 0,
-   "height": 0
   },
   "middle-east-technical-university": {
    "file": "middle-east-technical-university.png",
@@ -5642,12 +5490,6 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 17
-  },
-  "mit-logo-horizontal": {
-   "file": "mit-logo-horizontal.svg",
-   "source": "repo:pre-existing",
-   "width": 0,
-   "height": 0
   },
   "mittelhessen-university-of-applied-sciences": {
    "file": "mittelhessen-university-of-applied-sciences.png",
@@ -5703,12 +5545,6 @@
    "source": "repo:pre-existing",
    "width": 64,
    "height": 64
-  },
-  "mooc-arab-world": {
-   "file": "mooc-arab-world.png",
-   "source": "repo:pre-existing",
-   "width": 96,
-   "height": 96
   },
   "moodle": {
    "file": "moodle.png",
@@ -6589,12 +6425,6 @@
    "height": 35,
    "attributionChanges": "; redrawn from the same source at 192x35 (was 96x17)"
   },
-  "nvidia-logo": {
-   "file": "nvidia-logo.svg",
-   "source": "repo:pre-existing",
-   "width": 0,
-   "height": 0
-  },
   "nyenrode-business-university": {
    "file": "nyenrode-business-university-official.png",
    "source": "content verified: the row records no source for this file",
@@ -7294,12 +7124,6 @@
    "verified": "2026-12-09",
    "verifiedBy": "logo lane (task agent)"
   },
-  "pwc-logo": {
-   "file": "pwc-logo.svg",
-   "source": "repo:pre-existing",
-   "width": 0,
-   "height": 0
-  },
   "q1468607": {
    "file": "q1468607.png",
    "source": "repo:pre-existing",
@@ -7932,12 +7756,6 @@
    "width": 95,
    "height": 17
   },
-  "shalakany-law-logo": {
-   "file": "shalakany-law-logo.png",
-   "source": "repo:pre-existing",
-   "width": 425,
-   "height": 311
-  },
   "shanghai-jiao-tong-university": {
    "file": "shanghai-jiao-tong-university.jpg",
    "source": "repo:pre-existing",
@@ -7993,12 +7811,6 @@
    "width": 192,
    "height": 30,
    "attributionChanges": "; redrawn from the same source at 192x30 (was 96x15)"
-  },
-  "siemens-energy-logo": {
-   "file": "siemens-energy-logo.png",
-   "source": "repo:pre-existing",
-   "width": 4320,
-   "height": 2430
   },
   "silpakorn-university": {
    "file": "silpakorn-university.png",
@@ -8334,23 +8146,11 @@
    "width": 96,
    "height": 37
   },
-  "stanford-online": {
-   "file": "stanford-online.png",
-   "source": "repo:pre-existing",
-   "width": 64,
-   "height": 64
-  },
   "stanford-university": {
    "file": "stanford-university.png",
    "source": "repo:pre-existing",
    "width": 96,
    "height": 20
-  },
-  "stanford-university-logo": {
-   "file": "stanford-university-logo.svg",
-   "source": "repo:pre-existing",
-   "width": 0,
-   "height": 0
   },
   "starbucks": {
    "file": "starbucks.jpg",
@@ -8457,12 +8257,6 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 74
-  },
-  "stripe": {
-   "file": "stripe.png",
-   "source": "repo:pre-existing",
-   "width": 128,
-   "height": 128
   },
   "studium-biblicum-franciscanum": {
    "file": "studium-biblicum-franciscanum.png",
@@ -9103,12 +8897,6 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 96
-  },
-  "tu-delft-logo": {
-   "file": "tu-delft-logo.jpg",
-   "source": "repo:pre-existing",
-   "width": 995,
-   "height": 389
   },
   "tu-wien": {
    "file": "tu-wien.png",
@@ -12185,12 +11973,6 @@
    "verified": "2026-12-09",
    "verifiedBy": "logo lane (task agent)"
   },
-  "valeo-logo": {
-   "file": "valeo-logo.png",
-   "source": "repo:pre-existing",
-   "width": 160,
-   "height": 72
-  },
   "vanderbilt-university": {
    "file": "vanderbilt-university.png",
    "source": "repo:pre-existing",
@@ -12332,12 +12114,6 @@
    "height": 0,
    "verified": "2026-12-09",
    "verifiedBy": "logo lane (task agent)"
-  },
-  "vodafone-icon": {
-   "file": "vodafone-icon.svg",
-   "source": "repo:pre-existing",
-   "width": 0,
-   "height": 0
   },
   "volkswagen-group": {
    "file": "volkswagen-group.png",
@@ -12510,12 +12286,6 @@
    "width": 32,
    "height": 32
   },
-  "wharton-logo": {
-   "file": "wharton-logo.svg",
-   "source": "repo:pre-existing",
-   "width": 0,
-   "height": 0
-  },
   "whizlabs": {
    "file": "whizlabs.png",
    "source": "https://media.whizlabs.com/website/2019/03/07/meta_image.jpg (the site's own share image)",
@@ -12561,12 +12331,6 @@
    "source": "repo:pre-existing",
    "width": 96,
    "height": 59
-  },
-  "world-health-organization": {
-   "file": "world-health-organization.png",
-   "source": "repo:pre-existing",
-   "width": 128,
-   "height": 128
   },
   "wrexham-university": {
    "file": "wrexham-university.png",
@@ -12616,12 +12380,6 @@
    "width": 192,
    "height": 125,
    "attributionChanges": "; redrawn from the same source at 192x125 (was 96x62)"
-  },
-  "yale-logo": {
-   "file": "yale-logo.jpg",
-   "source": "repo:pre-existing",
-   "width": 447,
-   "height": 447
   },
   "yale-university": {
    "file": "yale-university.png",
