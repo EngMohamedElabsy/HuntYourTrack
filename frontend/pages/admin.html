@@ -177,7 +177,7 @@
             </div>
 
             <div class="panel-card" style="max-width: 560px;">
-                <form id="provision-admin-form" onsubmit="handleProvisionAdminSubmit(event)" style="display:flex;flex-direction:column;gap:1rem;">
+                <form id="provision-admin-form" onsubmit="handleProvisionAdminSubmit(event)" novalidate style="display:flex;flex-direction:column;gap:1rem;">
                     <div class="form-group">
                         <label for="prov-admin-name">Full Name</label>
                         <input id="prov-admin-name" type="text" class="form-control" placeholder="Platform Administrator" required>
@@ -1198,6 +1198,24 @@
             const email = document.getElementById('prov-admin-email').value.trim();
             const password = document.getElementById('prov-admin-password').value;
             const picked = Array.from(document.querySelectorAll('#prov-admin-perms input:checked')).map(i => i.value);
+            /* An empty submit used to leave the screen exactly as it was: the browser's own
+               required-field bubble is not part of the page, and a screenshot of this screen
+               showed nothing at all. The panel says what is missing, and the first empty field
+               takes focus. */
+            const missing = [];
+            if (!name) missing.push('a full name');
+            if (!email) missing.push('a work email');
+            else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) missing.push('a work email that looks like one');
+            if (!password) missing.push('a temporary password');
+            else if (password.length < 8) missing.push('a temporary password of 8 characters or more');
+            if (!picked.length) missing.push('at least one permission scope');
+            if (missing.length) {
+                statusEl.style.color = '#EF4444';
+                statusEl.textContent = 'Nothing was submitted. Add ' + missing.join(', ') + '.';
+                const firstEmpty = !name ? 'prov-admin-name' : (!email ? 'prov-admin-email' : (!password ? 'prov-admin-password' : ''));
+                if (firstEmpty) { const f = document.getElementById(firstEmpty); if (f) f.focus(); }
+                return;
+            }
             try {
                 /* The scopes go in the request: the account is created with them, so nothing has
                    to be granted afterwards and nothing is granted that was not asked for. */
