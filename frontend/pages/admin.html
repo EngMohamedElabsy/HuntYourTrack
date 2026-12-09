@@ -288,7 +288,7 @@
                     <div>
                         <h3 style="margin:0;font-size:1.02rem;">Hand-added postings</h3>
                         <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">
-                            Courses, internships and jobs an administrator typed in for providers no collector reaches.
+                            Courses, internships, jobs and providers an administrator typed in for providers no collector reaches.
                             They ship in <code>frontend/data/manual-postings.json</code>, are marked on every card, and are not part of the counts above.
                             Add, edit or remove them with <code>npm run admin:manual</code> on the machine that holds the checkout.
                         </p>
@@ -2431,24 +2431,49 @@
             .catch(function () { return { rows: [] }; })
             .then(function (doc) {
                 var rows = (doc && doc.rows) || [];
-                var tally = { course: 0, internship: 0, job: 0 };
-                rows.forEach(function (r) { tally[r.kind] = (tally[r.kind] || 0) + 1; });
-                if (counter) counter.textContent = rows.length + ' row(s): ' + tally.course + ' course(s), ' + tally.internship + ' internship(s), ' + tally.job + ' job(s)';
+                /* A hand-added row can be a course, an internship, a job or a provider. The
+                   provider rows used to be printed as if they were courses: an empty title, a
+                   provider of "undefined" and a link to "undefined". Each kind now says which
+                   field holds its name, its organisation and its link. */
+                var KINDS = {
+                    course:     { label: 'Course',     title: function (r) { return r.title; }, org: function (r) { return r.provider; }, url: function (r) { return r.enrollmentUrl; } },
+                    internship: { label: 'Internship', title: function (r) { return r.title; }, org: function (r) { return r.orgName; },  url: function (r) { return r.applyUrl; } },
+                    job:        { label: 'Job',        title: function (r) { return r.title; }, org: function (r) { return r.company; },  url: function (r) { return r.apply_url; } },
+                    provider:   { label: 'Provider',   title: function (r) { return r.name; },  org: function (r) { return r.type; },     url: function (r) { return r.website; } }
+                };
+                var counts = {};
+                rows.forEach(function (r) { var k = String(r.kind || 'unknown'); counts[k] = (counts[k] || 0) + 1; });
+                /* The tally is built from the rows themselves, so it always adds up to the count
+                   and can never say 459 rows while listing 457. */
+                var parts = Object.keys(counts).sort().map(function (k) {
+                    var one = counts[k] === 1;
+                    var name = KINDS[k] ? KINDS[k].label.toLowerCase() : k;
+                    return counts[k].toLocaleString() + ' ' + name + (one ? '' : 's');
+                });
+                if (counter) counter.textContent = rows.length.toLocaleString() + ' row(s): ' + (parts.join(', ') || 'none');
                 if (!rows.length) {
                     tbody.innerHTML = '<tr><td colspan="7" class="text-muted">Nothing has been added by hand yet.</td></tr>';
                     return;
                 }
                 tbody.innerHTML = rows.map(function (row) {
+                    var spec = KINDS[String(row.kind)] || null;
                     var prov = row.manual || {};
                     var check = row.verification || {};
+                    var title = spec ? spec.title(row) : (row.title || row.name || row.id);
+                    var org = spec ? spec.org(row) : '';
+                    var url = spec ? spec.url(row) : '';
+                    var label = spec ? spec.label : String(row.kind || 'row');
                     return '<tr>'
-                        + '<td>' + esc(row.kind) + '</td>'
-                        + '<td><strong>' + esc(row.title) + '</strong></td>'
-                        + '<td>' + esc(providerOf(row)) + '</td>'
-                        + '<td><a href="' + esc(urlOf(row)) + '" target="_blank" rel="noopener noreferrer">' + esc(String(urlOf(row)).slice(0, 48)) + '</a></td>'
-                        + '<td>' + esc(prov.addedBy || '') + '<br><span class="text-muted" style="font-size:0.78rem;">' + esc(prov.addedAt || '') + '</span></td>'
-                        + '<td class="text-muted" style="font-size:0.8rem;">' + esc(prov.factsReadFrom || '') + '</td>'
-                        + '<td>HTTP ' + esc(check.status || '') + '<br><span class="text-muted" style="font-size:0.78rem;">' + esc(check.checkedAt || '') + '</span></td>'
+                        + '<td>' + esc(label) + '</td>'
+                        + '<td><strong>' + esc(title || '\u2014') + '</strong></td>'
+                        + '<td>' + esc(org || '\u2014') + '</td>'
+                        + '<td>' + (url
+                            ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(String(url).slice(0, 48)) + '</a>'
+                            : '<span class="text-muted">no link recorded</span>') + '</td>'
+                        + '<td>' + esc(prov.addedBy || '\u2014') + '<br><span class="text-muted" style="font-size:0.78rem;">' + esc(prov.addedAt || '') + '</span></td>'
+                        + '<td class="text-muted" style="font-size:0.8rem;">' + esc(prov.factsReadFrom || '\u2014') + '</td>'
+                        + '<td>' + (check.status ? 'HTTP ' + esc(check.status) : '<span class="text-muted">not checked</span>')
+                        + '<br><span class="text-muted" style="font-size:0.78rem;">' + esc(check.checkedAt || '') + '</span></td>'
                         + '</tr>';
                 }).join('');
             });

@@ -28,6 +28,9 @@ function emptyState() {
     postings: [],
     // rows a pull brought in: the shipped catalogue file is written by the export and by nothing else
     pulledCourses: [],
+    // an admin's provider decision (paused / active) per slug. The shipped providers.json is
+    // read-only, so a pause that is not recorded here would answer success and be forgotten.
+    providerStatus: {},
     approvalLog: [],
     seq: 1,
   };
