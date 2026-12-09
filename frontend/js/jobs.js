@@ -260,8 +260,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var skills = (j.skills || []).slice(0, 6).map(function (s) { return '<span class="hyt-job-chip">' + esc(s) + '</span>'; }).join('');
     var jid = String(j.__jid || '');
     var isSaved = savedJobs().has(jid);
-    var meta = [j.location ? esc(j.location) : '', esc(titleCase(j.employment_type)), esc(workplaceOf(j))]
-      .filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(' \u00b7 ');
+    // location only: the type and the workplace are in the facts panel below, and printing them
+    // twice on one card made the card look fuller without saying anything more
+    var meta = j.location ? esc(j.location) : '';
     var front = '<div class="hyt-job-face hyt-job-face--front">'
       + coverOf(j)
       + '<div class="hyt-job-card-body">'
