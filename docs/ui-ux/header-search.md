@@ -31,3 +31,30 @@ Below the nav breakpoint the header control is collapsed by the layout, so the s
 mirrored into the hamburger drawer (`.hyt-drawer-search`, 46px tall) with the same callbacks.
 It filters in place on jobs and providers and navigates everywhere else, exactly like the
 header box.
+
+## Shared modules a page must load
+
+A card's button label comes from shared code, so any page that renders cards has to load two
+files, in this order:
+
+- `js/opportunity-label.js`, which holds the rule as `window.HYT_OPP_LABEL`
+- `js/catalog-store.js`, which builds the cards and calls the rule
+
+A page that loads only the second still renders, and every card quietly falls back to the old
+two-way label. That is how courses.html shipped for a day with the rule merged and never applied:
+the test passed, the patch was in, and the page where a course card actually renders had no
+script tag for it. The failure is silent, so check the tags rather than the cards.
+
+The check, from the repo root:
+
+    grep -L 'opportunity-label.js' $(grep -l 'catalog-store.js' frontend/pages/*.html frontend/index.html)
+
+That prints every page that builds cards without the rule. It should print nothing. A new page
+that renders cards needs both tags added, and this command run again before the patch goes out.
+
+## Which catalogue a measurement was taken on
+
+A local build serves a small seed catalogue - 5 courses from four providers, no MaharaTech - while
+the deployed site serves 10,241. Any number reported about the courses page has to say which set it
+came from, because "Showing 1-5 of 5 records" and "Showing 1-12 of 10,241" describe different
+sites and neither tells you which one you measured.
