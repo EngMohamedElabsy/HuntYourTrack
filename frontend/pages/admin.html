@@ -1568,7 +1568,7 @@
                         '</tr></thead><tbody>' + body + '</tbody></table></div>';
                 })
                 .catch((err) => {
-                    el.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">The source terms could not be read: ' + esc(err.message) + '</p>';
+                    el.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">' + esc(adminUnreadableMessage('The source terms', err.message)) + '</p>';
                 });
         }
 
@@ -1617,7 +1617,7 @@
                     el.innerHTML = html;
                 })
                 .catch((err) => {
-                    el.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">The last check could not be read: ' + esc(err.message) + '</p>';
+                    el.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">' + esc(adminUnreadableMessage('The last check', err.message)) + '</p>';
                 });
         }
 
@@ -1661,8 +1661,23 @@
                             : '<p class="text-muted" style="margin:0;font-size:.86rem;">No messages yet. Ask for a password reset and the link will appear here.</p>');
                 })
                 .catch((err) => {
-                    el.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">The mail transport could not be read: ' + esc(err.message) + '</p>';
+                    el.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">' + esc(adminUnreadableMessage('The mail transport', err.message)) + '</p>';
                 });
+        }
+
+        /* The admin API is mounted only on the full stack (backend/app.js mounts adminRoutes in
+           full mode), so on a dataset build the connector registry, the source terms, the last
+           check and the mail transport do not exist to read. Each of them used to answer every
+           load with a red "could not be read: HTTP 404" inside a panel that otherwise works.
+           Absence is not a failure: name the build, not an error code. */
+        function adminFullStackOnly(detail) {
+            return window.HYT_ADMIN_SERVER_MODE === 'lite' || /404/.test(String(detail || ''));
+        }
+        function adminUnreadableMessage(what, detail) {
+            return adminFullStackOnly(detail)
+                ? what + ' ' + (what === 'The source terms' || what === 'The messages' ? 'are' : 'is')
+                    + ' read from the full stack, which this build does not run on.'
+                : what + ' could not be read: ' + detail;
         }
 
         function renderAdminConnectors() {
@@ -1728,7 +1743,15 @@
                     }
                 })
                 .catch((err) => {
-                    summaryEl.textContent = 'The connector list could not be read (' + err.message + ').';
+                    /* The admin API is mounted only on the full stack (backend/app.js mounts
+                       adminRoutes in full mode), so on a dataset build /admin/connectors does not
+                       exist and this panel answered every load and every Refresh with a red
+                       "could not be read (HTTP 404)". Absence is not a failure: say which server
+                       cannot answer, and point at the shipped list that is on the page above. */
+                    const detail = String((err && err.message) || '');
+                    summaryEl.textContent = adminFullStackOnly(detail)
+                        ? 'This build runs on the shipped dataset, so it has no live connector registry to read. The CSV above is the list it ships with; the live table is on the full stack.'
+                        : 'The connector list could not be read (' + detail + ').';
                     rowsEl.innerHTML = '';
                 });
         }
