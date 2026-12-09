@@ -253,7 +253,7 @@
           <select id="emp-postings-filter" aria-label="Filter postings by status">
             <option value="all">All statuses</option>
             <option value="Active">Live</option>
-            <option value="Pending review">Awaiting admin review</option>
+            <option value="Pending review">Awaiting review</option>
             <option value="Closed">Closed</option>
             <option value="Revoked">Revoked</option>
           </select>
@@ -570,6 +570,12 @@
         localStorage.setItem(APPLICANTS_KEY, JSON.stringify(list));
       }
 
+      // One state, one name. The stored value stays "Pending review" because the filter and the
+      // server row key on it; what the employer reads is the same phrase the admin queue prints.
+      function postingStatusLabel(status) {
+        return status === 'Pending review' ? 'Awaiting review' : status;
+      }
+
       function approvalBadge(p) {
         const A = window.HYT_APPROVALS;
         if (!A) return '';
@@ -615,7 +621,7 @@
               <div class="text-muted" style="font-size:0.84rem;">${p.faculty} · ${p.location} · Deadline: ${p.deadline}</div>
             </div>
             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-              <span class="hyt-badge ${p.status === 'Active' ? 'hyt-badge-active' : 'hyt-badge-closed'}">${p.status}</span>
+              <span class="hyt-badge ${p.status === 'Active' ? 'hyt-badge-active' : 'hyt-badge-closed'}">${postingStatusLabel(p.status)}</span>
               ${approvalBadge(p)}
               ${p.image ? '<img class="hyt-posting-thumb" src="' + p.image + '" alt="Poster for ' + (p.title || 'posting') + '" />' : ''}
               ${withActions ? `
@@ -703,7 +709,7 @@
               : (A ? '<span class="hyt-appr-pill ' + (st.status === 'approved_permanent' ? 'is-ok' : st.status === 'approved_once' ? 'is-once' : st.status === 'revoked' ? 'is-bad' : 'is-wait') + '">' + A.label(st.status) + '</span>' : '');
             return '<div class="hyt-glance-row"><div><b>' + (p.title || 'Untitled post') + '</b>'
               + '<span>' + (p.kind || 'internship') + ' · ' + (p.faculty || 'All faculties') + ' · ' + (p.location || 'location not set') + '</span></div>'
-              + '<div class="hyt-glance-right"><span class="hyt-badge ' + (p.status === 'Active' ? 'hyt-badge-active' : 'hyt-badge-closed') + '">' + p.status + '</span>' + pill + '</div></div>';
+              + '<div class="hyt-glance-right"><span class="hyt-badge ' + (p.status === 'Active' ? 'hyt-badge-active' : 'hyt-badge-closed') + '">' + postingStatusLabel(p.status) + '</span>' + pill + '</div></div>';
           }).join('') + '</div>'
             : '<p class="text-muted" style="margin:0;font-size:.88rem;">Nothing posted yet. Publish an internship or a course and its approval state shows here.</p>';
         }
