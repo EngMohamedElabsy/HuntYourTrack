@@ -413,7 +413,7 @@
           options: [['circle', 'Circle'], ['squircle', 'Squircle']] },
         { key: 'shadowDepth', label: 'Shadow depth', caption: 'How far the cards and fields sit off the page.',
           options: [['deep', 'Deep'], ['flat', 'Flat']] },
-        { key: 'dockLabels', label: 'Dock labels', caption: 'The names beside the dock icons.',
+        { key: 'dockLabels', label: 'Dock labels', caption: 'The names on the dock menu. The row under the pointer still names itself.',
           options: [['on', 'Shown'], ['off', 'Hidden']] },
         { key: 'motion', label: 'Motion', caption: 'Animation across the site, including the canvases.',
           options: [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']] },
@@ -440,11 +440,15 @@
         Object.keys(APPEARANCE_DEFAULTS).forEach(function (k) {
             out[k] = raw[k] === undefined ? APPEARANCE_DEFAULTS[k] : raw[k];
         });
-        // The dock's label key is the storage for this row, and the rail pages own a checkbox that
-        // writes it too. So the key wins at boot and the row shows what the dock is actually doing,
-        // rather than the row's default quietly overwriting a choice made on the page.
-        var storedLabels = dockLabelsStored();
-        if (storedLabels !== null) out.dockLabels = storedLabels ? 'on' : 'off';
+        // The dock's label key and the rail pages' checkbox are a second way to set this one value,
+        // so they are a fallback for a choice made there, not an override of a choice made here.
+        // Overriding was the bug: the row wrote Shown, this line replaced it with the key's stale
+        // off before applyAppearance could mirror the key, and the row could turn labels off but
+        // never back on.
+        if (raw.dockLabels === undefined) {
+            var storedLabels = dockLabelsStored();
+            if (storedLabels !== null) out.dockLabels = storedLabels ? 'on' : 'off';
+        }
         return out;
     }
     function dockLabelsStored() {
@@ -855,11 +859,31 @@
         });
     }
 
+    // The rail pages carry their own dock-labels checkbox, which writes the key directly. It keeps
+    // working by writing the store as well, so the panel row shows what the checkbox did.
+    function bindDockLabelToggles() {
+        [].slice.call(document.querySelectorAll('.dock-labels-toggle')).forEach(function (t) {
+            if (t.__hytBound) return;
+            t.__hytBound = true;
+            t.addEventListener('change', function () {
+                var raw = readPrefsRaw();
+                raw.dockLabels = t.checked ? 'on' : 'off';
+                try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(raw)); } catch (e) {}
+                applyDockLabelPref();
+                // the panel row reports the value, so it has to be re-rendered to report the new one
+                renderAppearance();
+            });
+        });
+    }
+
     function applyDockLabelPref() {
         try {
             var v = localStorage.getItem('hyt_dock_labels');
             var on = v === null ? true : v === '1';
             document.body.classList.toggle('hyt-dock-labels-off', !on);
+            // rail-prepaint.js reads the key once in <head> and nothing writes this attribute at
+            // runtime, so without this line the row only reaches the rail after a reload.
+            document.documentElement.setAttribute('data-rail-labels', on ? 'on' : 'off');
             // The rail pages carry their own checkbox for this; it reads the same key, so it shows
             // the same state as the panel row instead of drifting from it.
             document.querySelectorAll('.dock-labels-toggle').forEach(function (t) { t.checked = on; });
@@ -911,6 +935,7 @@
         }
 
         applyDockLabelPref();
+        bindDockLabelToggles();
         syncThemeStore();
         wrapBarThemeButton();
         watchThemeClock();
