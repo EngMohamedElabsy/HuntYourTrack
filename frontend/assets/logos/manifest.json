@@ -4094,8 +4094,9 @@
   "mercer-university": {
    "file": "mercer-university.png",
    "source": "repo:pre-existing",
-   "width": 96,
-   "height": 31
+   "width": 192,
+   "height": 63,
+   "attributionChanges": "; redrawn from the same source at 192x63 (was 96x31)"
   },
   "merck-and-co": {
    "file": "merck-and-co.png",
