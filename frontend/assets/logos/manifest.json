@@ -4892,6 +4892,14 @@
    "verified": "2026-12-09",
    "verifiedBy": "logo lane (task agent)"
   },
+  "l-t-edutech": {
+   "file": "l-t-edutech.svg",
+   "source": "https://commons.wikimedia.org/wiki/File:L%26T_Edutech_Logo.svg (public domain, L&T Edutech)",
+   "width": 512,
+   "height": 220,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "la-fabrique": {
    "file": "la-fabrique.png",
    "source": "repo:pre-existing",
@@ -8031,6 +8039,14 @@
    "width": 96,
    "height": 14
   },
+  "skillshare": {
+   "file": "skillshare.svg",
+   "source": "https://commons.wikimedia.org/wiki/File:Skillshare_logo_2020.svg (public domain, Skillshare, Inc.)",
+   "width": 512,
+   "height": 254,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "skillsoft": {
    "file": "skillsoft-official.png",
    "source": "content verified: the row records no source for this file",
@@ -8765,6 +8781,14 @@
    "width": 96,
    "height": 96
   },
+  "tecnologico-de-monterrey": {
+   "file": "tecnologico-de-monterrey.svg",
+   "source": "https://commons.wikimedia.org/wiki/File:Logo_del_ITESM.svg (public domain, Instituto Tecnologico y de Estudios Superiores de Monterrey)",
+   "width": 2085,
+   "height": 2085,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "teikyo-heisei-university": {
    "file": "teikyo-heisei-university.png",
    "source": "repo:pre-existing",
@@ -9472,6 +9496,14 @@
    "source": "content verified: the row records no source for this file",
    "width": 192,
    "height": 192,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
+  "universidad-nacional-autonoma-de-mexico": {
+   "file": "universidad-nacional-autonoma-de-mexico.svg",
+   "source": "https://commons.wikimedia.org/wiki/File:Escudo-UNAM-escalable.svg (public domain, per the file page, which credits the shield and the motto)",
+   "width": 1024,
+   "height": 1151,
    "verified": "2026-12-09",
    "verifiedBy": "logo lane (task agent)"
   },
@@ -12475,10 +12507,13 @@
    "height": 0
   },
   "whizlabs": {
-   "file": "whizlabs.jpg",
-   "source": "https://media.whizlabs.com/website/2019/03/07/meta_image.jpg",
-   "width": 2084,
-   "height": 2084
+   "file": "whizlabs.png",
+   "source": "https://media.whizlabs.com/website/2019/03/07/meta_image.jpg (the site's own share image)",
+   "width": 192,
+   "height": 110,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)",
+   "attributionChanges": "redrawn from the same source at 192x110 (was 2084x2084): cropped to the mark's ink box and set on a transparent field, because the mark fills 34 per cent of the share image's height and drew at about eight pixels in a 24 px slot"
   },
   "wichita-state-university": {
    "file": "wichita-state-university.png",
