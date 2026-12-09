@@ -110,6 +110,10 @@ test('no typed count sits in text a reader sees', () => {
       if (!hit) continue;
       // an interpolation is where the number is read from the data; the strip test below covers it
       if (hit.index > 0 && text[hit.index - 1] === '\u00a7') continue;
+      /* The appearance panel's typeface specimens are sample text by definition: the point of the
+         card is to show the reader what a sentence looks like in that font, not to state a count.
+         The numbers there are a specimen, so this one line is exempt and nothing else is. */
+      if (file.endsWith('shared-shell.js') && text.includes('hyt-spec-body')) continue;
       findings.push(path.relative(root, file) + ':' + line + '  "' + text.trim().slice(0, 120) + '"');
     }
   }
