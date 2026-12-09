@@ -51,6 +51,13 @@
       '#hyt-auth-overlay .hyt-auth-panel{position:relative;width:100%;max-width:1000px;height:100%;max-height:720px;',
       'display:flex;background:transparent;}',
       '#hyt-auth-overlay iframe{width:100%;height:100%;border:0;background:transparent;display:block;}',
+      '#hyt-auth-overlay .hyt-auth-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;',
+      'align-items:center;justify-content:center;gap:.9rem;border-radius:18px;background:rgba(15,23,42,.55);}',
+      '#hyt-auth-overlay .hyt-auth-spinner{width:34px;height:34px;border-radius:50%;border:3px solid rgba(226,232,240,.35);',
+      'border-top-color:#38bdf8;animation:hyt-auth-spin .8s linear infinite;}',
+      '@keyframes hyt-auth-spin{to{transform:rotate(360deg);}}',
+      '@media (prefers-reduced-motion:reduce){#hyt-auth-overlay .hyt-auth-spinner{animation:none;}}',
+      '#hyt-auth-overlay .hyt-auth-placeholder-text{margin:0;font:inherit;font-size:.9rem;color:#e8eefc;}',
       '#hyt-auth-overlay .hyt-auth-close{position:absolute;top:0.6rem;right:0.6rem;z-index:2;width:36px;height:36px;border-radius:50%;',
       'border:1px solid rgba(148,163,184,.45);background:rgba(255,255,255,.92);color:#0f172a;font-size:1.15rem;line-height:1;cursor:pointer;',
       'display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(2,6,23,.18);}',
@@ -86,12 +93,27 @@
     frame.setAttribute('allow', 'clipboard-write');
     frame.src = src;
 
+    /* The frame's document is a second page load, so on a slow connection the card is missing for
+       over a second after the overlay opens. This sits under the frame and goes as soon as the
+       frame has loaded, so nothing is covered once the real card is there. */
+    var placeholder = document.createElement('div');
+    placeholder.className = 'hyt-auth-placeholder';
+    placeholder.setAttribute('aria-hidden', 'true');
+    var spinner = document.createElement('div');
+    spinner.className = 'hyt-auth-spinner';
+    var loadingText = document.createElement('p');
+    loadingText.className = 'hyt-auth-placeholder-text';
+    loadingText.textContent = 'Loading sign in\u2026';
+    placeholder.appendChild(spinner);
+    placeholder.appendChild(loadingText);
+
     var close = document.createElement('button');
     close.type = 'button';
     close.className = 'hyt-auth-close';
     close.setAttribute('aria-label', 'Close');
     close.textContent = '\u00d7';
 
+    panel.appendChild(placeholder);
     panel.appendChild(frame);
     panel.appendChild(close);
     root.appendChild(backdrop);
@@ -104,6 +126,7 @@
     document.addEventListener('keydown', onKeydown, true);
 
     frame.addEventListener('load', function () {
+      if (placeholder.parentNode) placeholder.remove();
       try {
         var doc = frame.contentDocument;
         var first = doc && doc.querySelector('#login-email');
