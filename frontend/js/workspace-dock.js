@@ -194,7 +194,10 @@
             reducedMotion: false,
             notifyFollows: true,
             notifyOpps: true,
-            notifyMessages: true
+            notifyMessages: true,
+            /* Which account-menu rows the user has shown beside the account. Empty means the bar
+               is the theme switch and the avatar, which is the default. */
+            pinnedBar: []
         };
 
         window.HYT_UI_PREFS = {
