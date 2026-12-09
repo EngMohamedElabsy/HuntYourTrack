@@ -3042,12 +3042,51 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 }
 /* decorative bleeds (aurora, glows) must never create sideways page scroll */
 body { overflow-x: clip; }
-/* dashboard shell: below 1024px the topbar search is dropped so the section
-   nav and the user cluster keep their room instead of being clipped */
+/* dashboard shell: the section nav shrinks, the account cluster never does.
+   The nav row keeps a real shrink limit at every width. Below the width where all six
+   icon-plus-label items fit (1240 measured, with the search field narrowed to 200px) the label
+   becomes the tooltip and the marks stay, so
+   the row degrades instead of pushing the theme, avatar and sign-out buttons off the screen: at
+   1024 the labelled row was 570px and the document grew to 1149 on a 1024 window, with sign-out
+   at 1104-1149, outside the window. The old rule only gave the nav a shrink limit below 1024,
+   which left the row as a scroll strip with no hint at 769-1023 and pushed the cluster out at
+   1024-1279. */
+.hyt-ws-topbar-inner .hyt-ws-nav-links { flex: 0 1 auto; min-width: min-content; flex-wrap: nowrap; }
+.hyt-ws-topbar-inner .hyt-ws-user-cluster { flex: 0 0 auto; }
 @media (max-width: 1023px) {
   .hyt-ws-topbar-inner .hyt-ws-search-form { display: none; }
-  .hyt-ws-topbar-inner .hyt-ws-nav-links { overflow-x: auto; flex-wrap: nowrap; min-width: 0; scrollbar-width: none; }
-  .hyt-ws-topbar-inner .hyt-ws-nav-links::-webkit-scrollbar { display: none; }
+}
+@media (min-width: 1240px) and (max-width: 1319px) {
+  /* the six labels need their room here: the search field gives it up before the nav does */
+  .hyt-ws-topbar-inner .hyt-ws-search-form { flex: 0 1 200px; min-width: 160px; max-width: 240px; }
+}
+@media (max-width: 1239px) {
+  .hyt-ws-topbar-inner .hyt-ws-nav-links a { position: relative; }
+  .hyt-ws-topbar-inner .hyt-ws-nav-links a > span {
+    position: absolute;
+    top: calc(100% + 9px);
+    left: 50%;
+    transform: translate(-50%, -4px);
+    padding: 0.28rem 0.55rem;
+    border-radius: 8px;
+    background: #0F172A;
+    color: #F8FAFC;
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 70;
+    transition: opacity 0.14s ease, transform 0.14s ease;
+  }
+  .hyt-ws-topbar-inner .hyt-ws-nav-links a:hover > span,
+  .hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible > span { opacity: 1; transform: translate(-50%, 0); }
+  [data-theme="dark"] .hyt-ws-topbar-inner .hyt-ws-nav-links a > span,
+  [data-theme="abyss"] .hyt-ws-topbar-inner .hyt-ws-nav-links a > span,
+  [data-theme="reef"] .hyt-ws-topbar-inner .hyt-ws-nav-links a > span,
+  [data-theme="nebula"] .hyt-ws-topbar-inner .hyt-ws-nav-links a > span,
+  [data-theme="ember"] .hyt-ws-topbar-inner .hyt-ws-nav-links a > span { background: #F8FAFC; color: #0F172A; }
 }
 
 /* ── Catalogue: filters move to a right-hand rail, results take the left ──── */
