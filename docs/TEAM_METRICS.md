@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 13:50:19 UTC`
+**Generated At:** `2026-12-09 13:51:37 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -23,8 +23,8 @@ Sprint Completion Velocity: [█████████████░░░░
 
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
-- **Assigned Stories:** **21** Issues
-- **Completion Status:** 🟢 **19 Done** (90%) · 🔵 **0 In Progress** · ⚪ **2 Todo**
+- **Assigned Stories:** **20** Issues
+- **Completion Status:** 🟢 **19 Done** (95%) · 🔵 **0 In Progress** · ⚪ **1 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
@@ -49,7 +49,6 @@ Sprint Completion Velocity: [█████████████░░░░
 | **#657** | US275: the phone bar carries Providers and fits Interns | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#655** | US274: the drag turns the card where it starts and still scrolls the row everywhere else | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#653** | US277: one writer for the provider directory, each listing derived, and jobs carry when they were last seen | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#651** | US273: one writer for the provider directory, and each listing derived from the catalogue | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
