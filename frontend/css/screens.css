@@ -2032,16 +2032,9 @@
 .hyt-job-sum { margin: .4rem 0 .5rem; font-size: .84rem; line-height: 1.45; color: var(--color-foreground, #0F172A); }
 .hyt-job-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
 .hyt-job-chip { font-size: .7rem; font-weight: 600; padding: .1rem .45rem; border-radius: 999px; background: var(--color-muted, #F1F5F9); color: var(--color-muted-foreground, #475569); }
-/* the record's own facts sit on their own surface. Before this the grid ran straight on from the
-   description with six pixels between them, so Type and Workplace read as more of the paragraph. */
-.hyt-job-facts {
-  margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .45rem .8rem; align-content: start;
-  padding: .55rem .7rem; border-radius: 11px;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 20%, var(--color-border, #E2E8F0));
-  background: color-mix(in srgb, var(--color-primary) 7%, transparent);
-}
-.hyt-job-facts dt { font-size: .6rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted-foreground, #94A3B8); }
-.hyt-job-facts dd { margin: .12rem 0 0; font-size: .8rem; font-weight: 700; }
+.hyt-job-facts { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .45rem .8rem; align-content: start; }
+.hyt-job-facts dt { font-size: .62rem; font-weight: 800; letter-spacing: .02em; color: var(--color-muted-foreground, #94A3B8); }
+.hyt-job-facts dd { margin: 0; font-size: .78rem; font-weight: 600; }
 @media (max-width: 900px) { .hyt-job-row { grid-template-columns: minmax(0,1fr); } }
 
 /* ── Arabic compact card variant ─────────────────────────────────────────────
@@ -2449,7 +2442,18 @@ body.gd-mesh-bg {
 .hyt-job-card-body { padding: 0.95rem 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.4rem; }
 .hyt-job-field { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-primary); }
 .hyt-job-card .hyt-job-title { font-size: 1.02rem; margin: 0; }
-.hyt-job-card .hyt-job-facts { gap: 0.45rem 0.7rem; margin: 0.5rem 0 0; }
+/* the jobs page card puts its facts on their own surface. Scoped to this card and nowhere else:
+   the profile's job cards share the .hyt-job-facts class and keep the plain grid. Before this the
+   grid ran straight on from the description with six pixels between them, so Type and Workplace
+   read as more of the paragraph. */
+.hyt-job-card .hyt-job-facts {
+  gap: 0.45rem 0.7rem; margin: 0.5rem 0 0;
+  padding: .55rem .7rem; border-radius: 11px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 20%, var(--color-border, #E2E8F0));
+  background: color-mix(in srgb, var(--color-primary) 7%, transparent);
+}
+.hyt-job-card .hyt-job-facts dt { font-size: .6rem; letter-spacing: .06em; text-transform: uppercase; }
+.hyt-job-card .hyt-job-facts dd { margin: .12rem 0 0; font-size: .8rem; font-weight: 700; }
 .hyt-job-credit { font-size: 0.72rem; color: var(--color-muted-foreground); margin: 0.4rem 0 0; }
 #hyt-job-list.hyt-job-list { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: stretch; }
 #hyt-job-list .hyt-job-card { flex: 0 0 340px; width: 340px; max-width: 340px; }
