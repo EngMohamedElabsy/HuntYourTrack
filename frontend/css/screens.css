@@ -3358,6 +3358,13 @@ body { overflow-x: clip; }
    name has to come back or the card reads as a stray word under the logo. */
 .hyt-card-prov:has(.hyt-logo-box[data-shape="wide"]:has(> img)) > strong,
 .hyt-card-org-row:has(.hyt-logo-box[data-shape="wide"]:has(> img)) .hyt-card-org-name { display: none; }
+/* The rule above nests :has() inside :has(), which CSS does not allow, so the browser drops the
+   whole rule and no wordmark ever hid its printed name. logo-form.js puts is-wide on the box and
+   is-wide-img on the image once a wide image has loaded; this says the same thing in one :has(),
+   so it applies, and it still lets the name come back when the image is removed. Measured: the
+   name beside a wordmark was squeezed to 49-83px and broke mid-word ("MaharaTe / ch"). */
+.hyt-card-prov:has(> .hyt-logo-box.is-wide > img.is-wide-img) > strong,
+.hyt-card-org-row:has(.hyt-logo-box.is-wide > img.is-wide-img) .hyt-card-org-name { display: none; }
 .hyt-card-prov { gap: .5rem; }
 .hyt-card-prov .hyt-kind-chip { margin-left: .15rem; flex: 0 0 auto; }
 .hyt-card-prov strong { overflow: hidden; text-overflow: clip; }
@@ -3583,3 +3590,10 @@ body { overflow-x: clip; }
   .courses-grid .hyt-3d-card, .opportunities-grid .hyt-3d-card { cursor: grab; }
   .is-row-dragging, .is-row-dragging .hyt-3d-card { cursor: grabbing !important; }
 }
+
+/* At phone width the head row holds the logo, the name, the kind chip and the Follow pill in about
+   270px. The name was left 65-78px and broke mid-word ("Organizat/ion", "Databri/cks"). The chip is
+   not hidden (it is the only thing that says Internship vs Course): catalog-store.js moves it into
+   the meta row under the name at 560px and under, so the head row keeps its height and nothing is
+   lost. It sits at the start of that row and takes the tag pill's metrics. */
+.hyt-card-tags .hyt-kind-chip { margin-left: 0; padding: .18rem .5rem; font-size: .66rem; letter-spacing: 0; text-transform: none; }
