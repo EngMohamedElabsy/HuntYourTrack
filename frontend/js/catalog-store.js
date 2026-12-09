@@ -231,8 +231,12 @@
             if (window.hytLogoKind(img.getAttribute('src') || '') !== 'wordmark') return;
             if (!nameEl.dataset.fullText) nameEl.dataset.fullText = nameEl.textContent;
             const left = withoutProviderName(nameEl.dataset.fullText, img.getAttribute('alt') || '');
-            nameEl.textContent = left;
-            nameEl.hidden = !left.trim();
+            // Writing the same string still replaces the text node, and the page-wide observers read
+            // that as a change and re-measure every card. This pass runs on a timer, so a quiet page
+            // paid for that four times a second. Write only what is different.
+            if (nameEl.textContent !== left) nameEl.textContent = left;
+            const hideName = !left.trim();
+            if (nameEl.hidden !== hideName) nameEl.hidden = hideName;
         });
     }
 
@@ -934,17 +938,38 @@
     }
 
     let _timerHandle = null;
+    let _liveVisibilityBound = false;
+    /* The minute countdown only exists where a deadline is printed. A page with none gets no timer,
+       a page whose last deadline leaves stops its timer again, and a hidden tab does not tick at
+       all: it catches up on the way back instead. The text is written only when it changed, so a
+       tick that changes nothing does not wake the observers that re-measure the cards. */
+    function liveCountdownTick() {
+        const nodes = document.querySelectorAll('[data-countdown-end]');
+        if (!nodes.length) {
+            if (_timerHandle) {
+                window.clearInterval(_timerHandle);
+                _timerHandle = null;
+            }
+            return;
+        }
+        nodes.forEach((el) => {
+            const endStr = el.getAttribute('data-countdown-end');
+            const next = formatCountdown(endStr);
+            if (el.textContent !== next) el.textContent = next;
+        });
+    }
     function startLiveTimers() {
-        const update = () => {
-            const nodes = document.querySelectorAll('[data-countdown-end]');
-            nodes.forEach((el) => {
-                const endStr = el.getAttribute('data-countdown-end');
-                el.textContent = formatCountdown(endStr);
+        liveCountdownTick();
+        if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start();
+        if (_timerHandle || !document.querySelectorAll('[data-countdown-end]').length) return;
+        _timerHandle = window.setInterval(() => {
+            if (!document.hidden) liveCountdownTick();
+        }, 60000);
+        if (!_liveVisibilityBound) {
+            _liveVisibilityBound = true;
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) liveCountdownTick();
             });
-        };
-        update();
-        if (!_timerHandle) {
-            _timerHandle = window.setInterval(update, 60000);
         }
     }
 
@@ -1339,7 +1364,8 @@
             const kind = window.hytLogoKind(file);
             if (!kind) return;
             if (kind === 'ambiguous') { img.remove(); return; }
-            box.dataset.shape = kind === 'wordmark' ? 'wide' : 'square';
+            const shape = kind === 'wordmark' ? 'wide' : 'square';
+            if (box.dataset.shape !== shape) box.dataset.shape = shape;
         });
         applyOrgNameRule(scope);
     }
@@ -1508,7 +1534,7 @@
         new MutationObserver(() => {
             if (queued) return;
             queued = true;
-            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); fillAllDescriptionSlack(); });
+            requestAnimationFrame(() => { queued = false; syncAllCardFaces(); syncLogoShapes(); sizeCardsToBacks(); fillAllDescriptionSlack(); if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start(); });
         }).observe(document.documentElement, { childList: true, subtree: true });
     }
 
@@ -1517,7 +1543,10 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => syncLogoShapes());
         else syncLogoShapes();
         window.addEventListener('load', () => { syncLogoShapes(); sizeCardsToBacks(); fillAllDescriptionSlack(); });
-        setInterval(() => syncLogoShapes(), 1200);
+        /* The marks settle once the logo list has loaded, so this pass has nothing left to do after
+           that. It writes only what changed and does nothing at all while the tab is hidden, so a
+           page that is sitting still is not re-measuring itself every 1.2 seconds. */
+        setInterval(() => { if (!document.hidden) syncLogoShapes(); }, 1200);
         let fitTimer = null;
         window.addEventListener('resize', () => {
             clearTimeout(fitTimer);
@@ -3293,23 +3322,47 @@
   else boot();
 })();
 
-// one ticker drives every card timer on the page
-if (typeof window !== 'undefined' && !window.HYT_COUNTDOWN_TICK) {
-    window.HYT_COUNTDOWN_TICK = setInterval(function () {
+// one ticker drives every card timer on the page, and only while the page carries one
+if (typeof window !== 'undefined' && !window.HYT_COUNTDOWN) {
+    var cdHandle = null;
+    var cdTick = function () {
         var nodes = document.querySelectorAll('[data-countdown]');
+        if (!nodes.length) { window.HYT_COUNTDOWN.stop(); return; }
         for (var i = 0; i < nodes.length; i++) {
             var end = Number(nodes[i].getAttribute('data-countdown'));
             var txt = nodes[i].querySelector('.hyt-timer-text');
             if (!end || !txt) continue;
             var left = end - Date.now();
-            if (left <= 0) { txt.textContent = 'Ended'; continue; }
-            var d = Math.floor(left / 86400000);
-            var h = Math.floor((left % 86400000) / 3600000);
-            var m = Math.floor((left % 3600000) / 60000);
-            var sec = Math.floor((left % 60000) / 1000);
-            txt.textContent = d + 'd ' + String(h).padStart(2, '0') + 'h ' + String(m).padStart(2, '0') + 'm ' + String(sec).padStart(2, '0') + 's';
+            var next;
+            if (left <= 0) next = 'Ended';
+            else {
+                var d = Math.floor(left / 86400000);
+                var h = Math.floor((left % 86400000) / 3600000);
+                var m = Math.floor((left % 3600000) / 60000);
+                var sec = Math.floor((left % 60000) / 1000);
+                next = d + 'd ' + String(h).padStart(2, '0') + 'h ' + String(m).padStart(2, '0') + 'm ' + String(sec).padStart(2, '0') + 's';
+            }
+            if (txt.textContent !== next) txt.textContent = next;
         }
-    }, 1000);
+    };
+    /* Nothing in the app renders [data-countdown] today, so this used to wake up once a second on
+       every page to walk an empty list. It now starts with the first timer card that appears, stops
+       when the last one goes, and does not tick in a hidden tab. */
+    window.HYT_COUNTDOWN = {
+        start: function () {
+            if (cdHandle) return;
+            if (!document.querySelectorAll('[data-countdown]').length) return;
+            cdTick();
+            cdHandle = setInterval(function () { if (!document.hidden) cdTick(); }, 1000);
+            window.HYT_COUNTDOWN_TICK = cdHandle;
+        },
+        stop: function () {
+            if (cdHandle) clearInterval(cdHandle);
+            cdHandle = null;
+            window.HYT_COUNTDOWN_TICK = null;
+        }
+    };
+    window.HYT_COUNTDOWN_TICK = null;
 }
 
 // A phone card head row holds the logo, the name, the kind chip and Follow in about 270px, which
