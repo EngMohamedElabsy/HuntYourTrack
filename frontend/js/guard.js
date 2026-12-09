@@ -52,7 +52,7 @@
         const apiBase = (window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer) ? window.HYT_API_CONFIG.baseUrl : '';
         if (apiBase) params.set('api', apiBase);
 
-        window.location.replace(`auth.html?${params.toString()}`);
+        window.location.replace(window.HYT_NAV.withApiBase(`auth.html?${params.toString()}`));
     }
 
     const surfaceName = (script && script.getAttribute('data-surface')) || 'This page';

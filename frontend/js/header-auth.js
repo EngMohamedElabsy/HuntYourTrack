@@ -49,7 +49,7 @@
         window.localStorage.removeItem(k);
       });
     } catch (e) {}
-    window.location.href = base() + 'auth.html' + apiQuery();
+    window.HYT_NAV.go(base() + 'auth.html');
   }
 
   function render() {
