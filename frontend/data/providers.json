@@ -6038,12 +6038,10 @@
     "country": "Sweden",
     "region": "Europe",
     "website": "https://www.umu.se",
-    "logo_url": "../assets/logos/ume-university-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "ume-university-official.png"
+    "site_reachable": true
   },
   {
     "name": "University of Leicester",
@@ -10538,12 +10536,10 @@
     "country": "France",
     "region": "Europe",
     "website": "https://www.ut-capitole.fr/",
-    "logo_url": "../assets/logos/toulouse-capitole-university-official.jpg",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 1,
-    "site_reachable": true,
-    "logo_kind": "ambiguous",
-    "logo_file": "toulouse-capitole-university-official.jpg"
+    "site_reachable": true
   },
   {
     "name": "University of Bari",
@@ -23596,12 +23592,10 @@
     "country": "China",
     "region": "East Asia",
     "website": "http://www.swu.edu.cn/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Swu_38jiao.JPG/500px-Swu_38jiao.JPG",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "southwest-university.jpg"
+    "site_reachable": true
   },
   {
     "name": "State University of Music and Performing Arts Stuttgart",
@@ -33246,12 +33240,10 @@
     "country": "Indonesia",
     "region": "Southeast Asia",
     "website": "https://unej.ac.id",
-    "logo_url": "../assets/logos/universitas-jember-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "universitas-jember-official.png"
+    "site_reachable": true
   },
   {
     "name": "University Akli Mohand Oulhadj Bouira",
@@ -41390,12 +41382,10 @@
     "country": "Iceland",
     "region": "Europe",
     "website": "http://www.melrakki.is/",
-    "logo_url": "https://www.melrakki.is/wp-content/uploads/2020/01/cropped-20190514_124323-scaled-1.jpg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "the-arctic-fox-center.jpg"
+    "site_reachable": true
   },
   {
     "name": "Thunchath Ezhuthachan Malayalam University",
@@ -61387,12 +61377,10 @@
     "country": "Costa Rica",
     "region": "Latin America & Caribbean",
     "website": "http://www.uaca.ac.cr",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/CAMPUS_UACA1.jpg/500px-CAMPUS_UACA1.jpg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "universidad-aut-noma-de-centro-am-rica.jpg"
+    "site_reachable": true
   },
   {
     "name": "Universidad Autónoma de Santa Ana",
@@ -62333,12 +62321,10 @@
     "country": "France",
     "region": "Europe",
     "website": "http://www.uess.fr/",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Forcalquier_-_Couvent_des_Cordeliers.jpg/500px-Forcalquier_-_Couvent_des_Cordeliers.jpg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "universit-europ-enne-des-senteurs-and-saveurs.jpg"
+    "site_reachable": true
   },
   {
     "name": "Université Saint Thomas d'Aquin",
@@ -63900,12 +63886,10 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://www.devforge.com/",
-    "logo_url": "../assets/logos/tim-corey-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "tim-corey-official.png"
+    "site_reachable": true
   },
   {
     "name": "Kafr El-Sheikh University",
@@ -64836,12 +64820,10 @@
     "country": "",
     "region": "Other / not recorded",
     "website": "https://www.scrum.org/",
-    "logo_url": "../assets/logos/scrum-org-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "scrum-org-official.png"
+    "site_reachable": true
   },
   {
     "name": "Scrum Alliance",
