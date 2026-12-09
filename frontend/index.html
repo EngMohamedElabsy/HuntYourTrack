@@ -132,6 +132,12 @@
 
                 <!-- Right Column: Lovable Product Preview Component (with Cosmic Orbit Rings) -->
                 <div class="hero-preview-col">
+                    <!-- a real person in the hero: licensed photography, credited, and never
+                         presented as a customer of this site -->
+                    <figure class="hero-people-card">
+                        <img src="assets/img/people/hero.jpg" srcset="assets/img/sized/hero-620w.jpg 620w, assets/img/people/hero.jpg 1200w" sizes="(max-width: 900px) 92vw, 604px" alt="Two students working through a laptop and a textbook together" width="1200" height="800" decoding="async" loading="eager" fetchpriority="high">
+                        <figcaption class="hero-people-credit">Photograph from Pexels, free to use under the Pexels licence. It shows students at work, not HYT customers.</figcaption>
+                    </figure>
                     <div class="hyt-hero-galaxy">
                         <button type="button" id="hyt-hero-reset" class="hyt-hero-reset" onclick="window.hytHeroReset && window.hytHeroReset()" aria-label="Reset the planet view">Reset view</button>
                         <canvas id="hyt-hero-galaxy-canvas" aria-hidden="true"></canvas>
@@ -244,6 +250,28 @@
                 </div>
             </div>
 
+        <section class="section-wrapper people-band" aria-label="Learning happens with people">
+            <div class="section-head" style="text-align: center; margin-bottom: 1.6rem;">
+                <h2 class="section-title">A track is a start. People are what finish it.</h2>
+                <p class="section-subtitle">Every course and internship here links out to the provider's own page, and the work behind it is done by people: the ones teaching it, and the ones learning it beside you.</p>
+            </div>
+            <div class="people-band-grid">
+                <figure>
+                    <div class="people-band-frame"><img src="assets/img/people/band-1.jpg" srcset="assets/img/sized/band-1-400w.jpg 400w, assets/img/people/band-1.jpg 820w" sizes="(max-width: 900px) 92vw, 398px" alt="Three students reading through a printed assignment together at a table" width="820" height="628" loading="lazy" decoding="async"></div>
+                    <figcaption>Working out the same problem at the same table.</figcaption>
+                </figure>
+                <figure>
+                    <div class="people-band-frame"><img src="assets/img/people/band-2.jpg" srcset="assets/img/sized/band-2-400w.jpg 400w, assets/img/people/band-2.jpg 820w" sizes="(max-width: 900px) 92vw, 398px" alt="A teacher leaning in to help two children at a classroom computer" width="820" height="547" loading="lazy" decoding="async"></div>
+                    <figcaption>Someone who has done it before, leaning in.</figcaption>
+                </figure>
+                <figure>
+                    <div class="people-band-frame"><img src="assets/img/people/band-3.jpg" srcset="assets/img/sized/band-3-400w.jpg 400w, assets/img/people/band-3.jpg 820w" sizes="(max-width: 900px) 92vw, 398px" alt="Two students looking at the same screen in a computer room" width="820" height="547" loading="lazy" decoding="async"></div>
+                    <figcaption>Two screens are better than one.</figcaption>
+                </figure>
+            </div>
+            <p class="people-band-credit">Photographs from Pexels, free to use under the Pexels licence. They show students and teachers at work; they are not HYT customers or partners.</p>
+        </section>
+
         <section class="section-wrapper value-props-section">
             <div class="section-head" style="text-align: center; margin-bottom: 2rem;">
                 <h2 class="section-title" data-i18n="whyHytHeading" style="margin-top: 0.35rem;">Built for students, trusted by faculty.</h2>
@@ -251,24 +279,36 @@
             </div>
             <div class="value-props-grid">
                 <div class="value-prop-card panel">
-                    <div class="value-prop-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
+                    <figure class="value-prop-screen">
+                        <img src="assets/img/screens/roadmap.png" srcset="assets/img/screens/sized/roadmap-560w.png 560w, assets/img/screens/roadmap.png 1180w" sizes="(max-width: 900px) 92vw, 554px" width="1180" height="738" loading="lazy" decoding="async" alt="The roadmap page as this build renders it: a static-preview banner across the top, then five courses stacked in order, from Python foundation to applied production AI, each naming the provider that teaches it.">
+                        <figcaption>The roadmap page in this build. The banner is the static preview saying that saving a track needs the backend.</figcaption>
+                    </figure>
                     <h3 class="value-prop-title" data-i18n="vp1Title">Courses in the order to take them</h3>
                     <p class="value-prop-desc" data-i18n="vp1Desc">Each career track lists its courses in sequence, so you start where you actually are.</p>
                 </div>
                 <div class="value-prop-card panel">
-                    <div class="value-prop-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+                    <figure class="value-prop-screen">
+                        <img src="assets/img/screens/source.png" srcset="assets/img/screens/sized/source-560w.png 560w, assets/img/screens/source.png 1180w" sizes="(max-width: 900px) 92vw, 554px" width="1180" height="738" loading="lazy" decoding="async" alt="A course page as this build renders it: a static-preview banner across the top, the course Introduction to Cybersecurity offered by Cisco Networking Academy, and a button reading Enroll free on Cisco Networking Academy.">
+                        <figcaption>A course page in this build: the provider named under the title, and the button that opens the provider's own page.</figcaption>
+                    </figure>
                     <h3 class="value-prop-title" data-i18n="vp2Title">Every card opens the source</h3>
                     <p class="value-prop-desc" data-i18n="vp2Desc">Each course and internship links to the provider's own page in a new tab, so nothing stands between you and the source.</p>
                 </div>
                 <div class="value-prop-card panel">
-                    <div class="value-prop-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg></div>
-                    <h3 class="value-prop-title" data-i18n="vp3Title">Track every application</h3>
-                    <p class="value-prop-desc" data-i18n="vp3Desc">See status from submission to offer, with deadlines and next steps in one dashboard.</p>
+                    <figure class="value-prop-screen">
+                        <img src="assets/img/screens/tracker.png" srcset="assets/img/screens/sized/tracker-560w.png 560w, assets/img/screens/tracker.png 1180w" sizes="(max-width: 900px) 92vw, 554px" width="1180" height="820" loading="lazy" decoding="async" alt="A student workspace with three courses saved: the heading Welcome back, four counters reading 3 saved items, 0 applied internships, 0 completed certificates and an ATS readiness dash, and a row of recommended courses beneath.">
+                        <figcaption>A student workspace with three courses saved.</figcaption>
+                    </figure>
+                    <h3 class="value-prop-title" data-i18n="vp3Title">Keep what you find</h3>
+                    <p class="value-prop-desc" data-i18n="vp3Desc">Save a course or an internship and it is waiting in your workspace the next time you sign in.</p>
                 </div>
                 <div class="value-prop-card panel">
-                    <div class="value-prop-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg></div>
-                    <h3 class="value-prop-title" data-i18n="vp4Title">Career Radar insights</h3>
-                    <p class="value-prop-desc" data-i18n="vp4Desc">Spot rising skills and in-demand tracks across every faculty before the cycle opens.</p>
+                    <figure class="value-prop-screen">
+                        <img src="assets/img/screens/postings.png" srcset="assets/img/screens/sized/postings-560w.png 560w, assets/img/screens/postings.png 1180w" sizes="(max-width: 900px) 92vw, 554px" width="1180" height="390" loading="lazy" decoding="async" alt="An employer's Manage Postings screen listing one posting, Data Science Intern (Summer 2027) in Cairo, with a red Awaiting review badge beside it.">
+                        <figcaption>An employer's posting, waiting for review before it goes live.</figcaption>
+                    </figure>
+                    <h3 class="value-prop-title" data-i18n="vp4Title">Nothing goes live unchecked</h3>
+                    <p class="value-prop-desc" data-i18n="vp4Desc">Employer postings wait for review before they appear in the catalogue, so what you find here has been looked at.</p>
                 </div>
             </div>
         </section>
@@ -802,13 +842,15 @@
     <script src="js/hero-galaxy.js"></script>
     <script src="js/hero-card-drag.js"></script>
     <script src="js/opportunity-label.js"></script>
+    <script src="js/home-rows.js"></script>
     <script src="js/opportunities.js"></script>
     <script src="js/components.js"></script>
     <script src="js/story-animation.js"></script>
     <script>
         // Verified Courses Catalog (US34 & US53: Show More & Shimmer Skeletons)
         let homeCoursesList = [];
-        let homeCoursesLimit = 4;
+        // the row length lives in js/home-rows.js, so the page and the card renderer cannot disagree
+        let homeCoursesLimit = (window.HYT_HOME_ROWS && window.HYT_HOME_ROWS.lengthFor()) || 4;
 
         async function renderCoursesCatalog(trackFilter = '') {
             const container = document.getElementById('courses-catalog-container');
@@ -835,8 +877,11 @@
             const courses = (!trackFilter || trackFilter === 'all')
                 ? allCourses
                 : allCourses.filter(c => c.track === trackFilter);
-            homeCoursesList = courses || [];
-            homeCoursesLimit = 4;
+            // reviewed cards lead the row, in review order; the rest keep catalogue order behind them
+            homeCoursesList = (window.HYT_HOME_ROWS && typeof window.HYT_HOME_ROWS.arrange === 'function')
+                ? window.HYT_HOME_ROWS.arrange(courses || [], 'course')
+                : (courses || []);
+            homeCoursesLimit = (window.HYT_HOME_ROWS && window.HYT_HOME_ROWS.lengthFor()) || 4;
             renderHomeCoursesSlice();
         }
 
@@ -864,7 +909,7 @@
 
             if (showMoreBtn) {
                 // ten is the end of the row: past that the row hands over to the catalogue page
-                const ceiling = Math.min(10, homeCoursesList.length);
+                const ceiling = Math.min((window.HYT_HOME_ROWS && window.HYT_HOME_ROWS.ceiling) || 10, homeCoursesList.length);
                 if (homeCoursesLimit >= ceiling) {
                     showMoreBtn.style.display = 'none';
                 } else {
@@ -908,7 +953,7 @@
         })();
 
         function loadMoreHomeCourses() {
-            homeCoursesLimit = Math.min(10, homeCoursesLimit + 3);
+            homeCoursesLimit = Math.min((window.HYT_HOME_ROWS && window.HYT_HOME_ROWS.ceiling) || 10, homeCoursesLimit + 3);
             renderHomeCoursesSlice();
         }
 
@@ -935,9 +980,30 @@
 
         function loadMoreHomeOpps() {
             if (!window.hytOpportunities) return;
-            window.hytOpportunities.homeLimit = Math.min(10, (window.hytOpportunities.homeLimit || 3) + 3);
+            window.hytOpportunities.homeLimit = Math.min((window.HYT_HOME_ROWS && window.HYT_HOME_ROWS.ceiling) || 10, (window.hytOpportunities.homeLimit || 3) + 3);
             window.hytOpportunities.renderCatalog('opportunities-catalog-container');
         }
+        /* a row that changes length across the breakpoint repaints when it is crossed */
+        if (window.HYT_HOME_ROWS && typeof window.HYT_HOME_ROWS.watchLength === 'function') {
+            window.HYT_HOME_ROWS.watchLength(function (len) {
+                if (typeof renderCoursesCatalog === 'function') renderCoursesCatalog();
+                if (window.hytOpportunities && typeof window.hytOpportunities.renderCatalog === 'function') {
+                    window.hytOpportunities.homeLimit = len;
+                    window.hytOpportunities.renderCatalog('opportunities-catalog-container');
+                }
+            });
+        }
+
+        /* the curated covers arrive as data, so both rows repaint once they are in */
+        if (window.HYT_HOME_ROWS && typeof window.HYT_HOME_ROWS.load === 'function') {
+            window.HYT_HOME_ROWS.load().then(function () {
+                if (typeof renderCoursesCatalog === 'function') renderCoursesCatalog();
+                if (window.hytOpportunities && typeof window.hytOpportunities.renderCatalog === 'function') {
+                    window.hytOpportunities.renderCatalog('opportunities-catalog-container');
+                }
+            });
+        }
+
         window.hytOppTrackScroll = hytOppTrackScroll;
         window.hytOppTrackSync = hytOppTrackSync;
         window.hytHomeMoreOpps = loadMoreHomeOpps;
