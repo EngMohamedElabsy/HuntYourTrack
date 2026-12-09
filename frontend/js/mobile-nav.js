@@ -89,8 +89,9 @@
     var items = [
       ['index.html', 'Home', '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],
       ['pages/courses.html', 'Courses', '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'],
-      ['pages/internships.html', 'Internships', '<path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>'],
+      ['pages/internships.html', 'Interns', '<path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>'],
       ['pages/jobs.html', 'Jobs', '<rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/>'],
+      ['pages/providers.html', 'Providers', '<path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>'],
       ['pages/student.html', 'My space', '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>']
     ];
     var nav = document.createElement('nav');
