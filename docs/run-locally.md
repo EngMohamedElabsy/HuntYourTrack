@@ -17,11 +17,11 @@ Nothing here costs money, needs an account, or depends on a tunnel staying up.
 | `backend/lite/` | the file-backed layer: the same API without any database |
 | `backend/seed/` | loads `frontend/data/*.json` into MySQL and MongoDB |
 | `database/sql/` | the original five DDL files (users, roles, opportunity_applications, sessions, profiles, catalogue) |
-| `database/sql/core/` | thirteen migrations on top of them, 36 tables in total |
+| `database/sql/core/` | thirteen migrations on top of them, 42 tables in total |
 | `database/registry/`, `database/nosql/`, `frontend/data/` | the dataset the seed reads and the site ships |
 
 Requirements: Node 18 or newer (tested on 22.23.5). Full mode also needs MySQL 8
-and MongoDB 7 (tested on 8.0.36 and 7.0.14). No API keys, no paid services.
+and MongoDB 7 (measured on 8.0.44 and 7.0.21; both minors in the same line work). No API keys, no paid services.
 
 ## What runs today
 
@@ -32,7 +32,7 @@ Verified by running it (lite mode re-checked on 8 Dec 2026 against the files in
   internships, 2,500 live postings and 1,757 Arabic editions from the shipped JSON in
   under 300 ms, answers `/api/v1/health` with `"status":"ok"`, `/api/v1/stats` with
   `courses.total 10241`, and returns a real token from `/api/v1/auth/login`.
-- full mode: MySQL 8.0.36 + MongoDB 7.0.14, 36 tables, seeded from the same JSON,
+- full mode: MySQL 8.0.44 + MongoDB 7.0.21, 42 tables, seeded from the same JSON,
   18 of 18 `/api/v1/data` files identical to the shipped files, `npm run self-test`
   PASS, and `npm test` green: 57 node:test tests, plus the database-backed suite
   when MySQL and MongoDB answer (without them it prints `skipped`, and the stack
@@ -97,8 +97,11 @@ exercised. Two ways to get the databases:
 # a) Docker (nothing else to install)
 docker compose up -d mysql mongodb
 
-# b) installed locally: MySQL 8.0.36 and MongoDB 7.0.14, both listening on
+# b) installed locally: MySQL 8.0.44 and MongoDB 7.0.21, both listening on
 #    127.0.0.1, with a database and a user for the app
+#    On a bare-metal Ubuntu, mysqld also needs libaio.so.1 and without it exits
+#    with nothing but "error while loading shared libraries": apt-get install -y
+#    libaio1, or libaio1t64 on 24.04.
 ```
 
 The app never creates the database or its user, and `npm run migrate` connects with
@@ -123,10 +126,14 @@ export MYSQL_USER=hyt_app MYSQL_PASSWORD='<the password you set>'
 export MONGO_URI='mongodb://127.0.0.1:27017' MONGO_DB_NAME=huntyourtrack_catalog
 export TOKEN_SECRET='<any long random string>'
 
-npm run migrate    # 36 tables: the original five DDL files, then the thirteen migrations
+npm run migrate    # 42 tables: the original five DDL files, then the thirteen migrations
 npm run seed       # 10,241 courses, 5,297 providers, 309 internships, 2,500 live postings
 npm start
 ```
+
+Those `export` lines belong to the shell you type them in. A new terminal starts with
+none of them, and the app then quietly runs in lite mode; either repeat them in every
+new shell, or put the same values in `.env` (below), which every shell picks up.
 
 or `DATABASE_MODE=full sh scripts/dev-up.sh`, which runs migrate and seed first.
 `.env.example` lists every variable the code reads; copy it to `.env` if you
@@ -142,30 +149,49 @@ npm run self-test                             # every dataset file compared to t
 
 ## Pointing a page at a backend
 
-If the page is served by the backend itself (`http://127.0.0.1:3000/`), there is
-nothing to do: the API is the same origin.
+Serve the site from the backend and open it there:
 
-If the page is the deployed GitHub Pages build, add `?api=` to its URL:
-
-```
-https://<user>.github.io/<repo>/?api=http://localhost:3000
+```sh
+npm start
+# then open http://127.0.0.1:3000/
 ```
 
-The value may be an origin or an origin plus `/api/v1`. It is remembered in
-`localStorage`, so it survives navigation, and it turns the API on for that
-browser. From the console you can do the same:
+That is the whole setup. The page asks the server that served it for `/api/v1/health`,
+and an API answering on the same origin is what turns the switch on: no parameter, no
+console line, and the next page works the same way.
+
+A page served from somewhere else - the GitHub Pages build, a file opened from disk,
+any static file server - cannot reach a backend running on your machine, and nothing in
+the page can change that. Chrome refuses the request under its Private Network Access
+rules ("Permission was denied for this request to access the loopback address space"),
+and it refuses it for a stored key exactly as it does for `?api=`. There is no console
+line that makes the Pages build talk to `localhost`.
+
+`?api=` and the stored key are for the other case: an API on a public address. Add it to
+one page load of a site served elsewhere,
+
+```
+https://<user>.github.io/<repo>/?api=https://your-backend.example
+```
+
+or store that origin once, which every page of the site then reads:
 
 ```js
-HYT_API.use('http://localhost:3000');   // switch to a running backend
-HYT_API.current();                      // what is in use right now
-HYT_API.off();                          // back to the shipped JSON
+localStorage.setItem('hytApiBase', 'https://your-backend.example');
+location.reload();
 ```
+
+`?api=` is written to the same stored key on the first visit, so it keeps working after a
+click to another page, and `localStorage.removeItem('hytApiBase')` clears both. Either
+value may be an origin or an origin plus `/api/v1`.
 
 Two things that will bite otherwise:
 
-- **Mixed content.** An `https://` page may call `http://localhost` (browsers
-  treat localhost as a secure context), but it may not call a plain-`http` host
-  on the internet. For a public test you need an `https` backend or a tunnel.
+- **Mixed content and loopback.** An `https://` page may not call a plain-`http`
+  host on the internet, so a public test needs an `https` backend or a tunnel. And a
+  public `https://` page may not reach a loopback address at all: Chrome blocks it as
+  Private Network Access, which is why the Pages build cannot use a backend on your own
+  machine however it is pointed at one.
 - **CORS.** The server answers preflight and reflects the calling origin, so a
   Pages page can call it. Verified:
 
