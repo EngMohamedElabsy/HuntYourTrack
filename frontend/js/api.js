@@ -575,6 +575,9 @@
         }
     };
 
-    window.HYT_API = ApiService;
+    // merge rather than replace: api-config.js put use/off/current on this namespace, and a
+    // plain assignment here took them away on every page that loads this file (docs/run-locally.md
+    // told people to call HYT_API.use, which then did not exist).
+    window.HYT_API = Object.assign(window.HYT_API || {}, ApiService);
 
 })(window);
