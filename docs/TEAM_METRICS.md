@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 18:13:11 UTC`
+**Generated At:** `2026-12-09 18:14:50 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **25** | 🔵 **0** | ⚪ **5** | **83%** |
+| **30** | 🟢 **24** | 🔵 **0** | ⚪ **6** | **80%** |
 
 ```
-Sprint Completion Velocity: [████████████████░░░░] 83%
+Sprint Completion Velocity: [████████████████░░░░] 80%
 ```
 
 ---
@@ -23,12 +23,14 @@ Sprint Completion Velocity: [████████████████░
 
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
-- **Assigned Stories:** **26** Issues
-- **Completion Status:** 🟢 **25 Done** (96%) · 🔵 **0 In Progress** · ⚪ **1 Todo**
+- **Assigned Stories:** **27** Issues
+- **Completion Status:** 🟢 **24 Done** (89%) · 🔵 **0 In Progress** · ⚪ **3 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#776** | US323: glass tint row re-derived per theme | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#774** | US322: content width row, capped where the admin captions still fit | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#772** | US321: density row, and padding belongs to it alone | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#770** | US320: avatar shape and shadow depth rows | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#768** | US318/US319: the rail opens into named rows, and a glass tint with a backdrop to blur | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -54,7 +56,6 @@ Sprint Completion Velocity: [████████████████░
 | **#724** | Eight sprint QA scripts the runner never loaded | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#722** | The home page's four figures have one writer each, so the courses figure stops moving | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#720** | Eleven Egyptian university marks, each from the institution's own site or a licensed file | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#716** | Nine UX defects: wrapping names, 44px targets, two sorts the catalogue cannot answer, and a dark band that is not a second fill | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
