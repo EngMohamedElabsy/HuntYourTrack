@@ -553,7 +553,7 @@
             if (isAuthenticated()) return true;
             const target = redirectPage || (window.location.pathname.split('/').pop() + window.location.search) || 'courses.html';
             const authPath = `${getAssetPrefix()}pages/auth.html`;
-            window.location.href = `${authPath}?error=login_required&redirect=${encodeURIComponent(target)}`;
+            window.HYT_NAV.go(`${authPath}?error=login_required&redirect=${encodeURIComponent(target)}`);
             return false;
         },
 
@@ -812,7 +812,7 @@
                     window.localStorage.removeItem(k);
                 });
             } catch (e) {}
-            window.location.href = `${getAssetPrefix()}pages/auth.html`;
+            window.HYT_NAV.go(`${getAssetPrefix()}pages/auth.html`);
         }
     };
 
@@ -2245,7 +2245,7 @@
                     if (typeof options.onSubmit === 'function') {
                         options.onSubmit(q);
                     } else {
-                        window.location.href = q ? `${searchPageUrl}?q=${encodeURIComponent(q)}` : searchPageUrl;
+                        window.HYT_NAV.go(q ? `${searchPageUrl}?q=${encodeURIComponent(q)}` : searchPageUrl);
                     }
                 } else if (e.key === 'Escape') {
                     closeDropdown();
@@ -2288,7 +2288,7 @@
                     if (typeof options.onSubmit === 'function') {
                         options.onSubmit(term);
                     } else {
-                        window.location.href = `${searchPageUrl}?q=${encodeURIComponent(term)}`;
+                        window.HYT_NAV.go(`${searchPageUrl}?q=${encodeURIComponent(term)}`);
                     }
                 }
             });
