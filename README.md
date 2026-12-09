@@ -16,7 +16,7 @@ The same API answers from MySQL and MongoDB, or from the shipped dataset with no
 | Internships and opportunities | 309 |
 | Live job postings from employers' own ATS feeds | 2,500 |
 | Provider logos | 1,924 |
-| MySQL tables | 33 |
+| MySQL tables | 42 |
 | Pages in `frontend/pages` | 17 |
 
 Counts come from `frontend/data/counts.json`, which the export writes from the database like
@@ -36,13 +36,13 @@ npm start                 # auto: MySQL when it answers, the shipped dataset whe
 
 ```
 [mode] full - MySQL + MongoDB, the shipped dataset is not served
-[mode] mysql connected: 127.0.0.1:3306/huntyourtrack - 36 tables
+[mode] mysql connected: 127.0.0.1:3306/huntyourtrack - 42 tables
 ```
 
 ```bash
 npm run start:lite        # the shipped dataset in frontend/data, no database, no Docker
 npm run start:full        # MySQL + MongoDB, fails loudly if either is missing
-npm run migrate && npm run seed   # create the 36 tables and load the catalogue into them
+npm run migrate && npm run seed   # create the 42 tables and load the catalogue into them
 npm run self-test         # one line per check: databases, migrations, row counts, sign-in, catalogue
 ```
 
