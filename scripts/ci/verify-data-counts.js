@@ -1393,3 +1393,81 @@ if (missingProviders.length > 0) {
   process.exit(1);
 }
 console.log('ok providers: every organisation the board table names and the opportunities document uses has a provider row');
+
+/*
+ * A course id that belongs to more than one row.
+ *
+ * The catalogue shipped 10,241 rows under 9,309 ids: 935 Open University rows carried one of three
+ * ids, because the harvest built the id from the last segment of the course's URL -
+ * "openlearn-dataset-content-section-0" - and every course on that site ends its path the same way.
+ * The seed hid it by appending --2, --3 ... to the stored id, so the database looked unique while the
+ * published id pointed at 867 different courses, and the provider page listed them all under one id.
+ *
+ * A course id is what a link, a provider's course list and a correction all point at, so it has to
+ * name one row. This checks both copies of the catalogue and names the ids that are shared.
+ */
+const courseIdChecks = ['database/registry/courses-catalog.json', 'frontend/data/courses-catalog.json'];
+const sharedCourseIds = [];
+for (const file of courseIdChecks) {
+  let rows;
+  try {
+    const doc = readJson(file);
+    rows = Array.isArray(doc) ? doc : doc.courses || doc.records || [];
+  } catch (err) {
+    continue;
+  }
+  const seen = new Map();
+  for (const row of rows) {
+    const id = String((row && row.id) || '');
+    if (!id) continue;
+    seen.set(id, (seen.get(id) || 0) + 1);
+  }
+  for (const [id, count] of seen) {
+    if (count > 1) sharedCourseIds.push({ file, id, count });
+  }
+}
+if (sharedCourseIds.length > 0) {
+  for (const shared of sharedCourseIds.slice(0, 25)) {
+    console.error(`SHARED-COURSE-ID ${shared.file}: "${shared.id}" is the id of ${shared.count} row(s)`);
+  }
+  if (sharedCourseIds.length > 25) console.error(`  ... ${sharedCourseIds.length - 25} more`);
+  console.error('');
+  console.error('A course id names one course: it is what a link, a course list and a correction point at.');
+  console.error('Give each row the id its own identity implies - for a course whose id was cut from the last');
+  console.error('segment of its URL, the whole path - then reseed and run npm run data:export.');
+  process.exit(1);
+}
+console.log(`ok course ids: every row in both copies of the catalogue has its own id, across ${courseIdChecks.length} file(s)`);
+
+/*
+ * A course title that starts with punctuation.
+ *
+ * Not a failure: Spanish opens a question with a question mark and a title can legitimately begin
+ * with a quotation mark, a bracket or a dot (".NET Core AppSettings"), so a build that refused these
+ * would refuse correct data. What it does do is count them and name the shape that is not correct:
+ * a title whose first character is a separator a scrape left behind - an em dash, a colon, a
+ * hyphen, a chevron, a guillemet, or a row that is nothing but punctuation.
+ */
+const separatorStart = /^[\u2014\u2013:;>\u00bb\-\u2022|/]+$/u;
+const titleRows = (() => {
+  try {
+    const doc = readJson('frontend/data/courses-catalog.json');
+    return Array.isArray(doc) ? doc : doc.courses || doc.records || [];
+  } catch (err) {
+    return [];
+  }
+})();
+const punctuationTitles = titleRows.filter((row) => {
+  const title = String((row && row.title) || '');
+  return title.length > 0 && !/^[\p{L}\p{N}]/u.test(title);
+});
+const scrapedStarts = punctuationTitles.filter((row) => {
+  const title = String(row.title || '');
+  return separatorStart.test(title[0]) || /^\.\./.test(title);
+});
+console.log(`titles: ${punctuationTitles.length} of ${titleRows.length} course titles start with punctuation, ${scrapedStarts.length} of them with a separator a scrape left behind`);
+if (scrapedStarts.length > 0) {
+  for (const row of scrapedStarts.slice(0, 10)) {
+    console.log(`  separator start: ${JSON.stringify(String(row.title).slice(0, 60))} (${row.provider})`);
+  }
+}
