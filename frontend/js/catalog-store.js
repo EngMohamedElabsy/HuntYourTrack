@@ -779,61 +779,25 @@
             safeWriteJson(NOTIF_READ_KEY, ids);
         },
 
+        /* The account area of a content page's bar. It is the same menu the public page and the
+         * workspace draw (js/topbar-account.js): one list of rows, one set of destinations, so a
+         * signed-in reader does not meet a different account area on every page. */
         renderHeaderAuth(containerId) {
             const box = document.getElementById(containerId);
             if (!box) return;
-            const prefix = getAssetPrefix();
-            const renderUser = (user) => {
-                if (user && (user.email || user.role || user.name)) {
-                    const role = (user.role || 'student').toLowerCase();
-                    const dashFile = role === 'admin' ? 'admin.html' : (role === 'employer' ? 'employer.html' : 'student.html');
-                    const dashPage = `${prefix}pages/${dashFile}`;
-                    const fullName = user.name || user.email || 'Account';
-                    const shortName = user.name ? user.name.split(' ')[0] : (user.email ? user.email.split('@')[0] : 'Account');
-                    const initial = escapeHtml((fullName || 'U').trim().charAt(0).toUpperCase());
-                    let avatarHtml = initial;
-                    try {
-                        const savedAvatar = user.avatarUrl || (user.email && window.localStorage.getItem('hyt_avatar_' + user.email.toLowerCase()));
-                        if (savedAvatar) {
-                            avatarHtml = `<img src="${escapeHtml(savedAvatar)}" alt="${escapeHtml(shortName)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
-                        }
-                    } catch (e) {}
-                    const bellHtml = `
-                        <div class="hyt-notif-wrap" style="position:relative;display:inline-flex;">
-                            <button type="button" class="nav-util-btn nav-icon-only-btn hyt-notif-bell-btn" aria-label="Notifications" title="Notifications" onclick="window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.toggleDropdown(this)">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                                <span class="hyt-notif-badge" style="display:none;">0</span>
-                            </button>
-                            <div class="hyt-notif-dropdown" hidden></div>
-                        </div>
-                    `;
-                    box.innerHTML = `
-                        ${bellHtml}
-                        <a href="${dashPage}" class="nav-user-pill hyt-auth-user-pill" title="Open ${escapeHtml(role)} dashboard" style="display:inline-flex;align-items:center;gap:0.45rem;padding:0.28rem 0.7rem 0.28rem 0.32rem;border-radius:999px;border:1px solid var(--color-border);background:var(--color-card);color:var(--color-foreground);text-decoration:none;font-size:0.83rem;font-weight:600;">
-                            <span class="user-avatar-circle" style="width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--color-primary);color:#fff;font-size:0.74rem;font-weight:700;overflow:hidden;flex-shrink:0;">${avatarHtml}</span>
-                            <span>${escapeHtml(shortName)}</span>
-                        </a>
-                        <button type="button" class="nav-util-btn nav-icon-only-btn hyt-signout-btn" title="Sign Out" aria-label="Sign Out" onclick="window.HYT_CATALOG.signOut()">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                        </button>
-                    `;
-                    if (window.HYT_NOTIFICATIONS) {
-                        window.HYT_NOTIFICATIONS.refreshBadges();
-                        window.HYT_NOTIFICATIONS.syncFromServer();
-                    }
-                } else {
-                    box.innerHTML = `<a href="${prefix}pages/auth.html" class="btn btn-primary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">Sign In</a>`;
+            const draw = (user) => {
+                if (!window.HYT_TOPBAR_ACCOUNT) return false;
+                window.HYT_TOPBAR_ACCOUNT.mount(box, user ? { user } : {});
+                if (user && window.HYT_NOTIFICATIONS) {
+                    window.HYT_NOTIFICATIONS.refreshBadges();
+                    window.HYT_NOTIFICATIONS.syncFromServer();
                 }
+                return true;
             };
-
             const user = getCurrentUser();
-            if (isAuthenticated() && user) {
-                renderUser(user);
-            } else if (window.HYT_API && typeof window.HYT_API.me === 'function' && window.HYT_API.getToken && window.HYT_API.getToken()) {
-                renderUser(null);
-                window.HYT_API.me().then((meUser) => { if (meUser) renderUser(meUser); }).catch(() => {});
-            } else {
-                renderUser(null);
+            if (draw(isAuthenticated() && user ? user : null)) return;
+            if (window.HYT_API && typeof window.HYT_API.me === 'function' && window.HYT_API.getToken && window.HYT_API.getToken()) {
+                window.HYT_API.me().then((meUser) => { if (meUser) draw(meUser); }).catch(() => {});
             }
         },
 

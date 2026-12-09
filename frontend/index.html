@@ -855,6 +855,7 @@
     <script src="js/i18n.js"></script>
         <script src="js/manual-postings.js"></script>
 <script src="js/catalog-store.js"></script>
+    <script src="js/topbar-account.js"></script>
     <script src="js/api.js"></script>
     <script src="js/server-mode.js"></script>
     <script src="js/ocean-background.js"></script>
@@ -1241,22 +1242,7 @@
                         </button>
                         <div class="hyt-notif-dropdown" hidden></div>
                     </div>
-                    <div class="user-profile-menu-wrapper" id="user-profile-menu-wrapper">
-                        <button class="nav-user-pill" type="button" onclick="toggleUserDropdown(event)" aria-label="User Menu">
-                            <span class="user-avatar-circle">${avatarCircleHtml}</span>
-                            <span class="user-name-text">${safeDisplayName}</span>
-                            <span class="dropdown-caret">▾</span>
-                        </button>
-                        <div class="user-menu-dropdown" id="user-menu-dropdown">
-                            <div class="user-dropdown-header">
-                                <strong>${safeFullName}</strong>
-                                <span class="user-role-badge">${config.badge}</span>
-                                <small>${safeEmail}</small>
-                            </div>
-                            <a href="${config.target}" class="user-dropdown-item">${config.label}</a>
-                            <button type="button" class="user-dropdown-item signout-item" onclick="hytSignOut()">${signOutLabel}</button>
-                        </div>
-                    </div>
+                    <div class="hyt-account-mount" id="nav-account-mount"></div>
                 `;
 
                 const mobileSessionHtml = `
@@ -1264,7 +1250,14 @@
                     <button onclick="hytSignOut()" class="btn btn-secondary" style="width: 100%;">${signOutLabel}</button>
                 `;
 
-                if (navActions) navActions.innerHTML = sessionHtml;
+                if (navActions) {
+                    navActions.innerHTML = sessionHtml;
+                    // The account menu is one component, the same five rows in the same order as the
+                    // workspace bar and every content page (js/topbar-account.js).
+                    if (window.HYT_TOPBAR_ACCOUNT) {
+                        window.HYT_TOPBAR_ACCOUNT.mount(document.getElementById('nav-account-mount'), { user: session });
+                    }
+                }
                 if (mobileAuthActions) mobileAuthActions.innerHTML = mobileSessionHtml;
             } else {
                 const guestHtml = `<a href="pages/auth.html" class="btn btn-primary nav-auth-btn" data-i18n="navUnifiedAuth">Sign In</a>`;

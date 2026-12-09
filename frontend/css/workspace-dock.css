@@ -2815,3 +2815,13 @@ html.hyt-reveal-fade::view-transition-new(root) {
     overflow: visible !important;
   }
 }
+
+/* ── Rail labels off means every name in the chrome, not only the dock's ───────────────
+   The settings row is one stored preference. Two things kept it from being true: the rail
+   mode sets display:block !important on its tooltip (line 2699), which beat the off rule at
+   line 1002, and the top bar's own hover reveal had no off rule at all. These three rules
+   are the whole fix, and they add to the end of the file rather than editing the rail block. */
+body.hyt-dock-labels-off .hyt-side-dock.hyt-rail .hyt-dock-btn .hyt-dock-tooltip { display: none !important; }
+body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a:hover > span,
+body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible > span,
+body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > span { max-width: 0; margin-left: 0; opacity: 0; }

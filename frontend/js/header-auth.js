@@ -60,23 +60,12 @@
       box.innerHTML = '<a href="' + base() + 'auth.html' + apiQuery() + '" class="btn btn-primary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">Sign In</a>';
       return;
     }
-    var role = String(user.role || 'student').toLowerCase();
-    var file = role === 'admin' ? 'admin.html' : (role === 'employer' ? 'employer.html' : 'student.html');
-    var full = user.name || user.email || 'Account';
-    var short = user.name ? String(user.name).split(' ')[0] : String(user.email || '').split('@')[0];
-    var avatar = esc(String(full).trim().charAt(0).toUpperCase() || 'U');
-    try {
-      var saved = user.avatarUrl || (user.email && window.localStorage.getItem('hyt_avatar_' + String(user.email).toLowerCase()));
-      if (saved) avatar = '<img src="' + esc(saved) + '" alt="' + esc(short) + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">';
-    } catch (e) {}
-    box.innerHTML = `
-      <a href="${base() + file + apiQuery()}" class="nav-user-pill hyt-auth-user-pill" title="Open ${esc(role)} dashboard" style="display:inline-flex;align-items:center;gap:0.45rem;padding:0.28rem 0.7rem 0.28rem 0.32rem;border-radius:999px;border:1px solid var(--color-border);background:var(--color-card);color:var(--color-foreground);text-decoration:none;font-size:0.83rem;font-weight:600;">
-        <span class="user-avatar-circle" style="width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--color-primary);color:#fff;font-size:0.74rem;font-weight:700;overflow:hidden;flex-shrink:0;">${avatar}</span>
-        <span>${esc(short)}</span>
-      </a>
-      <button type="button" class="nav-util-btn nav-icon-only-btn hyt-signout-btn" title="Sign Out" aria-label="Sign Out" onclick="window.HYT_HEADER_AUTH.signOut()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-      </button>`;
+    /* The account menu is one component for the whole site (js/topbar-account.js): the same five
+     * rows in the same order as the public page and the workspace bar, instead of a pill and a
+     * sign-out button that only these two pages carried. */
+    if (window.HYT_TOPBAR_ACCOUNT) {
+      window.HYT_TOPBAR_ACCOUNT.mount(box, { user: user });
+    }
   }
 
   window.HYT_HEADER_AUTH = { render: render, signOut: signOut, currentUser: currentUser };
