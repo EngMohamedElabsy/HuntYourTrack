@@ -59,6 +59,7 @@ const SOURCE_LABELS = {
  * display name and 200 with postings for the real slug. The rule lives in one module so the two
  * sides cannot drift apart on what "empty" means.
  */
+const { JOB_ORDER: JOB_KEY_ORDER } = require(path.join(__dirname, '..', '..', 'backend', 'lib', 'dataset-shapes'));
 const { classifyBoard, statusFromError } = require(path.join(__dirname, '..', '..', 'backend', 'lib', 'board-probe'));
 
 const BOARDS = [
@@ -118,8 +119,35 @@ const BOARDS = [
     { source: 'smartrecruiters', company: 'Virtua Advanced Solution', slug: 'virtuaadvancedsolution' },
     { source: 'recruitee', company: 'Sahl', slug: 'sahl' },
     { source: 'recruitee', company: 'Synapse Analytics', slug: 'synapseanalytics' },
-    { source: 'amazon', company: '', slug: 'search' },
+    // company stays empty, it is the seed's mark of a search feed; label is what the file calls it
+    { source: 'amazon', company: '', slug: 'search', label: 'Amazon' },
 ];
+
+/*
+ * What kind of source a board is. A 'board' lists every posting an employer has open, so a posting
+ * missing from it was taken down. A 'search_feed' answers a query with the newest hundred, so a
+ * posting missing from it is only older than the hundred. The same words the seed puts in
+ * feed_kind. The rule that follows is not a branch anywhere in the ingest, it is the absence of
+ * one: no source's silence closes a row, only the posting's own page does (probeForGone, then
+ * markGoneRows). The kind is written to meta.boards so the rule is readable from the file, and a
+ * test per half pins it for a search feed, where the mistake is cheapest to make.
+ */
+const SEARCH_FEED_SOURCES = new Set(['amazon']);
+function boardKind(source) {
+    return SEARCH_FEED_SOURCES.has(source) ? 'search_feed' : 'board';
+}
+
+/**
+ * The one key a board and its rows share. An employer board is its source plus the employer; a
+ * search feed has no employer of its own (its rows carry whichever employer posted), so the source
+ * is the board. Four places used `${source}|${company}` by hand and the amazon board, whose
+ * company is empty while its rows say "Amazon", matched none of its rows: its size was never found
+ * in the last file's meta, its rows were never counted as what it held before, and its included
+ * count was a run constant.
+ */
+function boardKey(source, company) {
+    return boardKind(source) === 'search_feed' ? String(source) : `${source}|${String(company || '').trim()}`;
+}
 
 const COUNTRY_NAMES = [
     'United Arab Emirates', 'Saudi Arabia', 'Egypt', 'Qatar', 'Kuwait', 'Oman', 'Jordan', 'Bahrain',
@@ -172,16 +200,21 @@ const ISO_COUNTRIES = {
 };
 
 function parseArgs(argv) {
-    const args = { maxPerBoard: 25, maxTotal: 1200, verifyPages: 0, concurrency: 6, refreshOnly: false, staleCheck: STALE_CHECK_LIMIT, staleFull: false };
+    // maxPerBoard is null by default: the per-board limit comes from the allocation below, so the
+    // policy lives here rather than in a flag a workflow can drift from. --max-per-board=N still
+    // overrides it for a one-off run.
+    const args = { maxPerBoard: null, maxTotal: MAX_FILE_ROWS, maxFileRows: MAX_FILE_ROWS, verifyPages: 0, concurrency: 6, refreshOnly: false, staleCheck: STALE_CHECK_LIMIT, staleFull: false };
     for (const raw of argv.slice(2)) {
         const [flag, value] = raw.replace(/^--/, '').split('=');
         if (flag === 'max-per-board') args.maxPerBoard = Number(value);
         else if (flag === 'max-total') args.maxTotal = Number(value);
+        else if (flag === 'max-file-rows') args.maxFileRows = Number(value);
         else if (flag === 'verify-pages') args.verifyPages = Number(value);
         else if (flag === 'concurrency') args.concurrency = Number(value);
         else if (flag === 'refresh-only') args.refreshOnly = true;
         else if (flag === 'stale-check') args.staleCheck = Number(value);
         else if (flag === 'stale-full') args.staleFull = true;
+        else if (flag === 'stale-report') args.staleReport = value;
     }
     return args;
 }
@@ -242,8 +275,16 @@ async function getJson(url) {
  * go through toPlainText(), because a value printed on one line has no structure to keep.
  */
 function stripHtml(html) {
-    return toPlainTextBlocks(html);
+    let text = toPlainTextBlocks(html);
+    // display-text.js decodes a fixed number of layers and never until stable, on purpose. A board
+    // that encodes its markup three times (Binance's "Campaign planning &amp;amp;amp; execution")
+    // leaves one entity behind, which the page prints as written and verify-data-counts refuses.
+    // The file is not allowed to carry an entity in a field a visitor reads, so a result that still
+    // has one gets another pass, at most twice more. Text with no entity left is never touched.
+    for (let pass = 0; pass < 2 && RESIDUAL_ENTITY.test(text); pass += 1) text = toPlainTextBlocks(text);
+    return text;
 }
+const RESIDUAL_ENTITY = /&(?:amp|lt|gt|quot|apos|nbsp|#\d+|#x[0-9a-f]+);/i;
 
 /*
  * The description a card and the details page print is every block the board publishes for the
@@ -559,7 +600,20 @@ const GONE_STATUSES = [404, 410];
 const REFUSAL_STATUSES = [403, 406, 429];
 // An ordinary run asks about a bounded number of rows, oldest verdict first; the weekly sweep asks
 // about every row its feeds did not return.
-const STALE_CHECK_LIMIT = 100;
+// Rows a run may ask about directly. One verdict a week per row means a file of N rows needs
+// N/7 asks a day to keep the claim it makes; 400 covers a file of about 2,800 rows, which is
+// the 2,500 the file may hold plus the slack a run adds before the cap drops what is over.
+const STALE_CHECK_LIMIT = 400;
+// The most rows the file holds, and the budget a run plans to. The owner's decision: up to 2,500.
+// It is one number on purpose, so the plan a run makes and the file it writes cannot disagree.
+const MAX_FILE_ROWS = 2500;
+// Every board gets this many postings before any board gets a second share of the budget.
+const BOARD_FLOOR = 25;
+// A verdict is good for a sweep interval. Re-asking a row that answered yesterday spends a request
+// to learn what the file already says, and the sweep it belongs to is weekly, so a row becomes a
+// candidate again once its own verdict is older than that. A row with no dated verdict has never
+// been judged and is always a candidate.
+const STALE_VERDICT_TTL_DAYS = 7;
 // the Anduril chain is four hops: 301 to job-boards, then the employer's own careers path
 const STALE_PROBE_REDIRECTS = 6;
 
@@ -656,6 +710,30 @@ async function probeForGone(row, options = {}) {
     return { status: 0, finalUrl: current, error: 'chain too long' };
 }
 
+/** The day a row's verdict was recorded, or null when its text carries no date. */
+function verdictDate(row) {
+    const match = /on (\d{4}-\d{2}-\d{2})/.exec(String(row.verification || ''));
+    if (!match) return null;
+    const at = Date.parse(`${match[1]}T00:00:00Z`);
+    return Number.isFinite(at) ? at : null;
+}
+
+/**
+ * The age filter: keep the rows whose last verdict is older than the sweep interval, and say how
+ * many were dropped because they were judged recently. Rows never judged are kept.
+ */
+function ageStaleCandidates(rows, today, days = STALE_VERDICT_TTL_DAYS) {
+    const cutoff = Date.parse(`${today}T00:00:00Z`) - days * 86400000;
+    const kept = [];
+    const dropped = [];
+    for (const row of rows) {
+        const at = verdictDate(row);
+        if (at !== null && at > cutoff) dropped.push(row);
+        else kept.push(row);
+    }
+    return { kept, dropped };
+}
+
 /**
  * Oldest verdict first, rows nobody has looked at leading. A bounded run should spend its requests
  * where they are worth most instead of asking about the same first hundred every time - which is how
@@ -674,6 +752,38 @@ function orderStaleCandidates(rows) {
     });
 }
 
+/**
+ * A marked row has to agree with itself. Two shapes of disagreement reach the file: a row marked
+ * under the old rule still carries the positive line an earlier probe wrote ("page loaded HTTP 200
+ * with the posting title on it") on a row the file now calls stale, and a row whose text records the
+ * landing it saw still points landed_url at the posting. Nobody sees a stale row on the site, but
+ * the file is the source of truth and an admin view or a query reads the contradiction.
+ *
+ * The pass is idempotent: a row whose text already names a landing gets its landed_url corrected, a
+ * row whose text already carries a reason is left alone, and any other marked row gets the one line
+ * that is true about it - the date it was marked, and that the reason was not recorded.
+ */
+function normaliseStaleRows(rows) {
+    let changed = 0;
+    for (const row of rows) {
+        if (row.stale !== true) continue;
+        const text = String(row.verification || '');
+        const landed = /^page landed on (\S+) on (\d{4}-\d{2}-\d{2}), off the posting$/.exec(text);
+        if (landed) {
+            if (row.landed_url !== landed[1]) {
+                row.landed_url = landed[1];
+                changed += 1;
+            }
+            continue;
+        }
+        if (/^page answered HTTP (?:404|410) on \d{4}-\d{2}-\d{2}$/.test(text)) continue;
+        if (/^marked stale on .*; reason not recorded$/.test(text)) continue;
+        row.verification = `marked stale on ${row.stale_since || 'an earlier run'}; reason not recorded`;
+        changed += 1;
+    }
+    return changed;
+}
+
 function markGoneRows(candidates, answers, today) {
     let marked = 0;
     for (const row of candidates) {
@@ -688,6 +798,11 @@ function markGoneRows(candidates, answers, today) {
         row.verification = isGoneStatus(Number(shaped.status))
             ? `page answered HTTP ${Number(shaped.status)} on ${today}`
             : `page landed on ${shaped.finalUrl} on ${today}, off the posting`;
+        // the field that holds where the row actually ended up, so a reader can open the page the
+        // probe saw instead of the posting that is gone
+        row.landed_url = isGoneStatus(Number(shaped.status))
+            ? (shaped.finalUrl || row.apply_url)
+            : shaped.finalUrl;
         marked += 1;
     }
     return marked;
@@ -762,6 +877,11 @@ function makeRow(fields) {
         // a posting as confirmed from the ATS feed when this string carries "ATS feed", and the
         // public total the jobs page prints is that count. Reword it and the number drops to zero.
         verification: `ATS feed returned this posting on ${new Date().toISOString().slice(0, 10)}`,
+        // When this row was last seen alive, and how. A feed returning the posting and a page load
+        // finding it are different kinds of sighting: the first says the board still lists it, the
+        // second says the page still answers. A rule that drops rows on a grace period needs to
+        // know which, so the date lives in a field rather than only inside the sentence above.
+        last_seen: { date: new Date().toISOString().slice(0, 10), how: 'feed' },
     };
 }
 
@@ -1061,8 +1181,179 @@ function readExisting() {
     }
 }
 
+function readExistingMeta() {
+    try {
+        const parsed = JSON.parse(fs.readFileSync(OUT_FILE, 'utf-8'));
+        return (parsed && !Array.isArray(parsed) && parsed.meta) ? parsed.meta : {};
+    } catch (err) {
+        return {};
+    }
+}
+
 function keyOf(row) {
     return row.apply_url || `${row.title || ''}|${row.company || ''}`;
+}
+
+// How many postings each board is allowed to contribute to one run.
+//
+// A flat cap is a floor with a stop, not a sample: at 25 per board the five boards holding 70% of
+// what the file leaves out were cut to the same 25 as a board with 26 postings. This gives every
+// board the floor, and splits what is left of the budget by the square root of what the board
+// offered on the previous run, so a board with 4,500 postings gets more than one with 500 and
+// neither gets everything.
+//
+// The sizes come from the previous document's meta.boards, which is the only place the run can
+// learn a board's size before asking it. A board with no history gets the floor, which is also how
+// a new board enters.
+//
+// The invariant: no board's limit may fall below the number of its rows already in the file. A
+// board that shrank keeps the rows it has, and the allocation never takes one away. When that
+// invariant pushes the total over the budget, the budget is what gives, and the run says so.
+function allocateBoardLimits({ boards, previousMeta, previousByBoard, budget, floor }) {
+    const key = (board) => boardKey(board.source, board.company);
+    const sizes = new Map();
+    for (const entry of (previousMeta && Array.isArray(previousMeta.boards) ? previousMeta.boards : [])) {
+        const k = boardKey(entry.source, entry.company);
+        const offered = (entry.returned || 0) + (entry.truncated || 0);
+        if (offered > sizes.get(k) || !sizes.has(k)) sizes.set(k, offered);
+    }
+    const keys = boards.map(key);
+    const sizeOf = (k) => sizes.get(k) || 0;
+    const floorFor = (k) => { const size = sizeOf(k); return size > 0 && size <= floor ? size : floor; };
+    // The part no allocation may cut: the floor, or the rows the board already holds when that is
+    // more. Everything else is what the budget is divided among.
+    const base = new Map(keys.map((k) => [k, Math.max(floorFor(k), previousByBoard.get(k) || 0)]));
+    const baseTotal = keys.reduce((sum, k) => sum + base.get(k), 0);
+    const rest = Math.max(0, budget - baseTotal);
+    // Largest-remainder split of the rest by sqrt(size), so the total lands on the budget instead of
+    // a few rows over it: an allocation that overshoots the budget puts the run back on the total
+    // cap, and the boards that lose are whichever ones the loop reached last.
+    const weight = (k) => (sizeOf(k) > base.get(k) ? Math.sqrt(sizeOf(k)) : 0);
+    const weightTotal = keys.reduce((sum, k) => sum + weight(k), 0) || 1;
+    const share = new Map(keys.map((k) => {
+        const exact = rest * weight(k) / weightTotal;
+        return [k, Math.floor(exact)];
+    }));
+    let spare = rest - keys.reduce((sum, k) => sum + share.get(k), 0);
+    const byRemainder = keys
+        .map((k) => [k, (rest * weight(k) / weightTotal) - share.get(k)])
+        .sort((a, b) => b[1] - a[1]);
+    for (const [k] of byRemainder) {
+        if (spare <= 0) break;
+        if (weight(k) <= 0) continue;
+        share.set(k, share.get(k) + 1);
+        spare -= 1;
+    }
+    const limits = new Map();
+    let aboveFloor = 0;
+    if (baseTotal > budget) {
+        // The file already holds more rows than the budget allows, so the invariant cannot hold for
+        // every board at once. The budget wins, because an allocation over it hands the decision to
+        // the order the boards are asked in. Every board is cut by the same ratio instead, so what a
+        // board contributes is still a function of its size and nothing else.
+        const ratio = budget / baseTotal;
+        const scaled = keys.map((k) => {
+            const exact = base.get(k) * ratio;
+            return [k, Math.floor(exact), exact - Math.floor(exact)];
+        });
+        let left = budget - scaled.reduce((sum, [, v]) => sum + v, 0);
+        for (const [k, v] of scaled) limits.set(k, v);
+        for (const [k] of scaled.slice().sort((a, b) => b[2] - a[2])) {
+            if (left <= 0) break;
+            limits.set(k, limits.get(k) + 1);
+            left -= 1;
+        }
+    } else {
+        for (const k of keys) {
+            const limit = base.get(k) + share.get(k);
+            limits.set(k, limit);
+        }
+    }
+    for (const k of keys) if (limits.get(k) > floor) aboveFloor += 1;
+    const planned = [...limits.values()].reduce((a, b) => a + b, 0);
+    return { limits, planned, baseTotal, rest, aboveFloor, floor, budget, key };
+}
+
+/**
+ * What leaves the file when it holds more than its cap. Two rules, in this order.
+ *
+ * 1. A row whose own page said gone goes first, oldest stale_since first. It is the only row the
+ *    file has evidence against, and a job page that cannot be opened is worth nothing to a reader.
+ *
+ * 2. Then live rows, but not by comparing last_seen across boards. The boards do not answer alike:
+ *    a full board re-lists every row every run, so its last_seen is always today, while a search
+ *    feed or a capped board only re-lists its newest rows and the rest are refreshed by the page
+ *    ask a week at a time. The oldest last_seen in the file is therefore mostly the slowest
+ *    answerer, which says nothing about whether the posting is open. So each board is given the
+ *    share the allocation would give it from scratch (the floor, then the rest by the square root
+ *    of what it offers: its target), only a board holding more than its target has rows to lose,
+ *    and the rows still to drop are divided among those boards in proportion to how far over
+ *    they are. Inside a board the order is the oldest last_seen first, a row with none before any
+ *    that has one, then the older posted_date, then the url, so a tie is not decided by the order
+ *    the file happened to be in.
+ *
+ * The targets sum to no more than the cap, so the excess over them is always at least what has to
+ * go: the rule can always finish, and no board is pushed below the floor to do it. A big board
+ * whose rows all look equally fresh loses in proportion to its excess, not all at once and not
+ * none: it cannot take the whole budget, and it cannot be emptied either.
+ */
+function dropToFileCap(rows, cap, targets) {
+    const report = { cap, before: rows.length, after: rows.length, dropped: 0, stale: 0, live: 0, boards: [] };
+    if (!(cap > 0) || rows.length <= cap) return { rows, report };
+    const drop = new Set();
+    const by = new Map();
+    const note = (row, why) => {
+        const k = boardKey(row.source, row.company);
+        if (!by.has(k)) by.set(k, { source: row.source, company: row.company, stale: 0, live: 0, oldest: '', newest: '' });
+        const e = by.get(k);
+        e[why] += 1;
+        const seen = row.last_seen && row.last_seen.date ? row.last_seen.date : '';
+        if (why === 'live') {
+            if (!e.oldest || seen < e.oldest) e.oldest = seen;
+            if (!e.newest || seen > e.newest) e.newest = seen;
+        }
+    };
+    let need = rows.length - cap;
+    const stale = rows.filter((r) => r.stale).sort((a, b) =>
+        String(a.stale_since || '').localeCompare(String(b.stale_since || '')) || String(a.apply_url).localeCompare(String(b.apply_url)));
+    for (const row of stale) {
+        if (need <= 0) break;
+        drop.add(row); note(row, 'stale'); need -= 1; report.stale += 1;
+    }
+    if (need > 0) {
+        const groups = new Map();
+        for (const row of rows) {
+            if (drop.has(row)) continue;
+            const k = boardKey(row.source, row.company);
+            if (!groups.has(k)) groups.set(k, []);
+            groups.get(k).push(row);
+        }
+        const excess = [...groups.entries()].map(([k, list]) => [k, Math.max(0, list.length - (targets.get(k) || 0))]);
+        const totalExcess = excess.reduce((sum, [, e]) => sum + e, 0);
+        // largest-remainder split of what is still to drop, by excess, never past a board's excess
+        const exact = excess.map(([k, e]) => [k, e, totalExcess ? need * e / totalExcess : 0]);
+        const take = new Map(exact.map(([k, e, x]) => [k, Math.min(e, Math.floor(x))]));
+        let left = need - [...take.values()].reduce((a, b) => a + b, 0);
+        for (const [k, e, x] of exact.slice().sort((a, b) => (b[2] - Math.floor(b[2])) - (a[2] - Math.floor(a[2])) || String(a[0]).localeCompare(String(b[0])))) {
+            if (left <= 0) break;
+            if (take.get(k) < e) { take.set(k, take.get(k) + 1); left -= 1; }
+        }
+        for (const [k, list] of groups) {
+            const n = take.get(k) || 0;
+            if (!n) continue;
+            const ordered = list.slice().sort((a, b) => {
+                const sa = a.last_seen && a.last_seen.date ? a.last_seen.date : '';
+                const sb = b.last_seen && b.last_seen.date ? b.last_seen.date : '';
+                return sa.localeCompare(sb) || String(a.posted_date || '').localeCompare(String(b.posted_date || '')) || String(a.apply_url).localeCompare(String(b.apply_url));
+            });
+            for (const row of ordered.slice(0, n)) { drop.add(row); note(row, 'live'); report.live += 1; }
+        }
+    }
+    const kept = rows.filter((r) => !drop.has(r));
+    report.after = kept.length;
+    report.dropped = drop.size;
+    report.boards = [...by.values()].sort((a, b) => (b.stale + b.live) - (a.stale + a.live) || String(a.source).localeCompare(String(b.source)));
+    return { rows: kept, report };
 }
 
 function mergeRows(existing, incoming) {
@@ -1111,6 +1402,14 @@ function buildMeta(rows, boardStats = [], runCounts = {}) {
     for (const [key, value] of Object.entries(byCountry).sort((a, b) => b[1] - a[1])) sortedCountries[key] = value;
     return {
         generated: new Date().toISOString().slice(0, 10),
+        // Two questions, two names that cannot be read for each other: how many rows this file
+        // ships, and how many postings the boards offered when the run asked. The old names said
+        // "total" and "total available" for them, which reads as if the second were the larger.
+        rows_shipped: rows.length,
+        postings_the_boards_returned_this_run: boardStats.reduce((sum, b) => sum + (b.returned || 0), 0),
+        rows_left_out_by_the_board_cap: boardStats.reduce((sum, b) => sum + (b.truncated || 0), 0),
+        // kept because the seed stores this block and scripts/ci/recompute-jobs-meta.js round-trips
+        // it; both now have a name above that says which question they answer
         total: rows.length,
         by_country: sortedCountries,
         verified_by_page_load: verifiedByPage,
@@ -1120,6 +1419,25 @@ function buildMeta(rows, boardStats = [], runCounts = {}) {
         sources: Object.values(SOURCE_LABELS),
         total_available: boardStats.reduce((sum, b) => sum + (b.returned || 0), 0),
         capped: boardStats.some((b) => (b.included || 0) < (b.returned || 0)),
+        // What the run planned to take and what it was allowed to ask about directly, so a reader
+        // can check the policy and the verification budget against the file they are holding.
+        board_allocation: runCounts.allocation
+            ? {
+                budget: runCounts.allocation.budget,
+                planned_rows: runCounts.allocation.planned,
+                floor_per_board: runCounts.allocation.floor,
+                rule: 'floor of 25 per board, the remainder by the square root of what the board offered on the previous run, never below the rows a board already holds',
+            }
+            : null,
+        stale_check: runCounts.stale || null,
+        row_budget: runCounts.rowBudget ? { cap: runCounts.rowBudget.cap, before: runCounts.rowBudget.before, after: runCounts.rowBudget.after, dropped: runCounts.rowBudget.dropped, dropped_stale: runCounts.rowBudget.stale, dropped_live: runCounts.rowBudget.live, by_board: runCounts.rowBudget.boards.map((b) => ({ source: b.source, company: b.company, stale: b.stale, live: b.live })) } : null,
+        last_seen: {
+            by_feed: rows.filter((r) => r.last_seen && r.last_seen.how === 'feed').length,
+            by_page: rows.filter((r) => r.last_seen && r.last_seen.how === 'page').length,
+            without_a_date: rows.filter((r) => !r.last_seen || !r.last_seen.date).length,
+            newest: rows.reduce((max, r) => (r.last_seen && r.last_seen.date > max ? r.last_seen.date : max), ''),
+            oldest: rows.reduce((min, r) => (r.last_seen && r.last_seen.date && (!min || r.last_seen.date < min) ? r.last_seen.date : min), ''),
+        },
         by_source: boardStats.reduce((acc, b) => {
             const entry = acc[b.source] || { boards: 0, boards_failed: 0, returned: 0, included: 0 };
             entry.boards += 1;
@@ -1131,7 +1449,8 @@ function buildMeta(rows, boardStats = [], runCounts = {}) {
         }, {}),
         boards: boardStats.map((b) => ({
             source: b.source,
-            company: b.company || b.slug,
+            company: b.company || b.label || b.slug,
+            kind: b.kind || boardKind(b.source),
             returned: b.returned || 0,
             included: b.included || 0,
             dropped: b.dropped || 0,
@@ -1151,47 +1470,119 @@ function buildMeta(rows, boardStats = [], runCounts = {}) {
         dropped_over_total_cap: runCounts.overTotalCap || 0,
         rows_dropped_by_feed_parser: boardStats.reduce((sum, b) => sum + (b.dropped || 0), 0),
         rows_truncated_by_board_cap: boardStats.reduce((sum, b) => sum + (b.truncated || 0), 0),
-        notes: `Every row is a single posting pulled from the employer's own applicant tracking feed and fetched live on ${new Date().toISOString().slice(0, 10)}. Salary only where the posting states one. This file is a capped sample: boards.total_available is how many postings the feeds returned, and boards[].included is how many of each board are in this file.`,
+        notes: `Every row is a single posting pulled from the employer's own applicant tracking feed and fetched live on ${new Date().toISOString().slice(0, 10)}. Salary only where the posting states one. This file is a sample, not a census: rows_shipped is how many postings it holds, postings_the_boards_returned_this_run is how many the boards offered when the run asked, and rows_left_out_by_the_board_cap is what the per-board cap kept out. boards[].included is how many of each board are here.`,
     };
+}
+
+// The file already carries the date a row was last seen, inside its verdict sentence. This reads
+// it back into the field for rows written before the field existed, and leaves it null where the
+// sentence has no date or says something else about the row: a guessed date is worse than a gap,
+// because a drop rule would act on it.
+/**
+ * Rebuilds every row with its keys in the dataset's order (JOB_ORDER from dataset-shapes), with
+ * last_seen last, which is where the export puts it. makeRow, backfillLastSeen and mergeRows each
+ * place the field differently, so a run that re-fetches some rows and carries others would write
+ * two orders, and data:check compares the order. Keys the list does not name keep their relative
+ * order, just before last_seen. Returns new objects; values are untouched.
+ */
+function orderJobRows(rows) {
+    const named = JOB_KEY_ORDER.filter((k) => k !== 'last_seen');
+    return rows.map((row) => {
+        const out = {};
+        for (const k of named) if (Object.prototype.hasOwnProperty.call(row, k)) out[k] = row[k];
+        for (const k of Object.keys(row)) if (k !== 'last_seen' && !(k in out)) out[k] = row[k];
+        if (Object.prototype.hasOwnProperty.call(row, 'last_seen')) out.last_seen = row.last_seen;
+        return out;
+    });
+}
+
+function backfillLastSeen(rows) {
+    let filled = 0;
+    for (const row of rows) {
+        if (row.last_seen && row.last_seen.date) continue;
+        const text = String(row.verification || '');
+        const dated = /on (\d{4}-\d{2}-\d{2})/.exec(text);
+        if (!dated) { row.last_seen = null; continue; }
+        if (/^ATS feed returned/.test(text)) {
+            row.last_seen = { date: dated[1], how: 'feed' };
+            filled += 1;
+        } else if (/^page loaded/.test(text)) {
+            row.last_seen = { date: dated[1], how: 'page' };
+            filled += 1;
+        } else {
+            // a stale mark, or a landing that was not the posting: seen, but not seen alive
+            row.last_seen = null;
+        }
+    }
+    return filled;
 }
 
 async function verifyPages(rows, limit) {
     const targets = rows.slice(0, limit);
     await mapWithConcurrency(targets, 4, async (row) => {
         const res = await request(row.apply_url);
-        if (res.status === 200) row.verification = `page loaded HTTP 200 on ${new Date().toISOString().slice(0, 10)}`;
+        if (res.status === 200) {
+            const day = new Date().toISOString().slice(0, 10);
+            row.verification = `page loaded HTTP 200 on ${day}`;
+            row.last_seen = { date: day, how: 'page' };
+        }
     });
 }
 
 async function main() {
     const args = parseArgs(process.argv);
     loadKeywords();
-    console.log(`--- [ATS Jobs Ingestion] ${BOARDS.length} board(s), max ${args.maxPerBoard} per board, max ${args.maxTotal} total${args.refreshOnly ? ', refresh only' : ''} ---`);
+    console.log(`--- [ATS Jobs Ingestion] ${BOARDS.length} board(s), max ${args.maxPerBoard ? `${args.maxPerBoard} per board` : 'per-board limits from the allocation'}, max ${args.maxTotal} total${args.refreshOnly ? ', refresh only' : ''} ---`);
 
     // A field backfill refreshes the rows the file already holds and adds none. The file's
     // population is what the site's counts and every before-and-after measurement are keyed to,
     // so a run that exists to fill in a field must not change it as a side effect.
     const existing = readExisting();
+    // a row marked before the rule recorded its own account is corrected here, before the merge
+    const normalised = normaliseStaleRows(existing);
+    if (normalised) console.log(`[Jobs] normalised ${normalised} stale row(s): the landing in landed_url, or a reason in place of a positive line`);
+    const seenFilled = backfillLastSeen(existing);
+    if (seenFilled) console.log(`[Jobs] last_seen backfilled on ${seenFilled} row(s) from the verdict sentence; ${existing.filter((r) => !r.last_seen).length} row(s) carry no date and stay null`);
     const known = new Set(existing.map((row) => keyOf(row)));
     // what each board put in the file on an earlier run: an empty answer from a board that offered
     // postings before is a ref to check, not a board that closed
     const previousByBoard = new Map();
     for (const row of existing) {
         if (!row || !row.source) continue;
-        const key = `${row.source}|${String(row.company || '').trim()}`;
+        const key = boardKey(row.source, row.company);
         previousByBoard.set(key, (previousByBoard.get(key) || 0) + 1);
+    }
+
+    const allocation = args.maxPerBoard
+        ? null
+        : allocateBoardLimits({
+            boards: BOARDS,
+            previousMeta: readExistingMeta(),
+            previousByBoard,
+            budget: args.maxTotal,
+            floor: BOARD_FLOOR,
+        });
+    if (allocation) {
+        const top = [...allocation.limits.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+        console.log(`[Jobs] allocation: ${allocation.planned} row(s) planned across ${BOARDS.length} board(s), budget ${allocation.budget}, floor ${allocation.floor} (${allocation.baseTotal} taken by the floor and the rows boards already hold), the rest by the square root of what each board offered last run; ${allocation.aboveFloor} board(s) above the floor, largest ${top.map(([k, v]) => `${k.split('|')[1]} ${v}`).join(', ')}`);
+        if (allocation.baseTotal > allocation.budget) {
+            console.log(`[Jobs] allocation: the file already holds ${allocation.baseTotal} row(s), more than the ${allocation.budget} budget, so the budget wins and every board is cut by the same ratio; a board holding 100 rows contributes ${Math.round(100 * allocation.budget / allocation.baseTotal)}`);
+        } else {
+            console.log(`[Jobs] allocation: planned ${allocation.planned} of ${allocation.budget}, so the budget is the constraint and the order the boards are asked in cannot decide what gets in`);
+        }
     }
 
     const perBoard = await mapWithConcurrency(BOARDS, args.concurrency, async (board) => {
         const fetcher = FETCHERS[board.source];
         if (!fetcher) return { board, rows: [], error: 'no fetcher' };
-        const result = await fetcher(board, { limit: args.maxPerBoard, known: args.refreshOnly ? known : null });
+        const limit = allocation ? allocation.limits.get(allocation.key(board)) : args.maxPerBoard;
+        const result = await fetcher(board, { limit, known: args.refreshOnly ? known : null });
         const rows = result.rows;
         const offered = result.error ? null : (typeof result.raw === 'number' ? result.raw : rows.length);
         const state = classifyBoard({
             status: statusFromError(result.error),
             postings: offered,
-            previousPostings: previousByBoard.get(`${board.source}|${String(board.company || '').trim()}`) || 0,
+            previousPostings: previousByBoard.get(boardKey(board.source, board.company)) || 0,
             // this run fetched the board list's own slug, so the ref is a board the ingest reads
             refKnown: true,
         });
@@ -1241,15 +1632,66 @@ async function main() {
     const { rows, added, updated } = mergeRows(existing, incoming);
     if (args.verifyPages > 0) await verifyPages(rows, args.verifyPages);
 
-    // included is counted off the file rather than off the run: a posting the cap kept out is not
-    // in it, and a refresh run keeps only the rows that were already there.
-    const fileKeys = new Set(rows.map(keyOf));
+
+    // The rows this run did not see from their feed, checked against their own page. The cap keeps
+    // a run to a bounded number of extra requests, and the count is logged so the mark is auditable.
+    const fetchedKeys = new Set(incoming.map((row) => keyOf(row)));
+    const today = new Date().toISOString().slice(0, 10);
+    const allCandidates = orderStaleCandidates(rows.filter((row) => row.apply_url && !row.stale && !fetchedKeys.has(keyOf(row))));
+    const aged = ageStaleCandidates(allCandidates, today);
+    // The skipped rows are written out when asked, because a count cannot be checked and a list
+    // can: a reader can open the file and see which rows were passed over and why.
+    if (args.staleReport) {
+        const lines = ['company,title,board,verdict_date,apply_url'];
+        for (const row of aged.dropped) {
+            const verdict = verdictDate(row);
+            const day = verdict === null ? '' : new Date(verdict).toISOString().slice(0, 10);
+            const cell = (value) => `"${String(value == null ? '' : value).replace(/"/g, '""')}"`;
+            lines.push([cell(row.company), cell(row.title), cell(row.source), cell(day), cell(row.apply_url)].join(','));
+        }
+        fs.mkdirSync(path.dirname(args.staleReport), { recursive: true });
+        fs.writeFileSync(args.staleReport, `${lines.join('\n')}\n`, 'utf-8');
+        console.log(`[Jobs] stale report: ${aged.dropped.length} skipped row(s) written to ${args.staleReport}`);
+    }
+    const staleCandidates = args.staleFull
+        ? aged.kept
+        : (args.staleCheck > 0 ? aged.kept.slice(0, args.staleCheck) : []);
+    const answers = new Map();
+    const probeStats = { requests: 0, skipped: 0 };
+    const refused = new Set();
+    await mapWithConcurrency(staleCandidates, 4, async (row) => {
+        answers.set(row.apply_url, await probeForGone(row, { refused, stats: probeStats }));
+    });
+    const markedGone = markGoneRows(staleCandidates, answers, today);
+    const refusalNote = refused.size
+        ? `, stopped asking ${[...refused].join(', ')} after a refusal${probeStats.skipped ? ` (${probeStats.skipped} row(s) skipped)` : ''}`
+        : '';
+    console.log(`[Jobs] stale check: ${allCandidates.length} row(s) the feeds did not return, ${aged.dropped.length} skipped with a verdict younger than ${STALE_VERDICT_TTL_DAYS} days, ${staleCandidates.length} asked about directly${args.staleFull ? ' (full sweep)' : ''} in ${probeStats.requests} page request(s), ${markedGone} marked stale (404, 410, or a chain that landed off the posting), ${staleCandidates.length - markedGone} left alone${refusalNote}`);
+
+    // The file's cap, applied last so a row this run marked gone is the first to go. The targets
+    // are the allocation run from nothing: what each board would be given if the file were empty.
+    const holdTargets = allocateBoardLimits({ boards: BOARDS, previousMeta: readExistingMeta(), previousByBoard: new Map(), budget: args.maxFileRows, floor: BOARD_FLOOR }).limits;
+    const capped = dropToFileCap(rows, args.maxFileRows, new Map([...holdTargets].map(([k, v]) => [k, v])));
+    rows.length = 0;
+    rows.push(...capped.rows);
+    const rowBudget = capped.report;
+    if (rowBudget.dropped) {
+        console.log(`[Jobs] file cap: ${rowBudget.before} row(s) before, ${rowBudget.after} after, cap ${rowBudget.cap}; dropped ${rowBudget.dropped} (${rowBudget.stale} stale, ${rowBudget.live} live) from ${rowBudget.boards.length} board(s)`);
+        for (const b of rowBudget.boards) console.log(`[Jobs]   ${b.source} ${b.company || 'search'}: ${b.stale} stale, ${b.live} live${b.live ? `, last_seen ${b.oldest || 'none'}..${b.newest || 'none'}` : ''}`);
+    } else {
+        console.log(`[Jobs] file cap: ${rowBudget.before} row(s), under the cap of ${rowBudget.cap}, nothing dropped`);
+    }
     const boardStats = perBoard.map((r) => ({
         source: r.board.source,
         company: r.board.company,
         slug: r.board.slug,
+        kind: boardKind(r.board.source),
+        label: r.board.label || '',
         returned: r.returned || 0,
-        included: r.rows.filter((row) => fileKeys.has(keyOf(row))).length,
+        // what the file holds for this board, counted off the rows that are written: the rows this
+        // run fetched are `returned`, and the file also keeps rows from earlier runs the cap did not
+        // fetch again, so the two differ whenever a board is capped
+        included: rows.filter((row) => boardKey(row.source, row.company) === boardKey(r.board.source, r.board.company)).length,
         // raw - returned - capped is what the feed offered and the fetcher refused: a row with no
         // title or no apply URL. capped is what the per-board cap kept out of this run.
         dropped: Math.max(0, (r.raw || 0) - (r.returned || 0) - (r.capped || 0)),
@@ -1262,32 +1704,20 @@ async function main() {
         state_reason: r.stateReason || '',
     }));
 
-    // The rows this run did not see from their feed, checked against their own page. The cap keeps
-    // a run to a bounded number of extra requests, and the count is logged so the mark is auditable.
-    const fetchedKeys = new Set(incoming.map((row) => keyOf(row)));
-    const today = new Date().toISOString().slice(0, 10);
-    const allCandidates = orderStaleCandidates(rows.filter((row) => row.apply_url && !row.stale && !fetchedKeys.has(keyOf(row))));
-    const staleCandidates = args.staleFull
-        ? allCandidates
-        : (args.staleCheck > 0 ? allCandidates.slice(0, args.staleCheck) : []);
-    const answers = new Map();
-    const probeStats = { requests: 0, skipped: 0 };
-    const refused = new Set();
-    await mapWithConcurrency(staleCandidates, 4, async (row) => {
-        answers.set(row.apply_url, await probeForGone(row, { refused, stats: probeStats }));
-    });
-    const markedGone = markGoneRows(staleCandidates, answers, today);
-    const refusalNote = refused.size
-        ? `, stopped asking ${[...refused].join(', ')} after a refusal${probeStats.skipped ? ` (${probeStats.skipped} row(s) skipped)` : ''}`
-        : '';
-    console.log(`[Jobs] stale check: ${allCandidates.length} row(s) the feeds did not return, ${staleCandidates.length} asked about directly${args.staleFull ? ' (full sweep)' : ''} in ${probeStats.requests} page request(s), ${markedGone} marked stale (404, 410, or a chain that landed off the posting), ${staleCandidates.length - markedGone} left alone${refusalNote}`);
-
     // The file the jobs page loads carries an excerpt per posting; the full text goes to its shard.
     const sharded = shardDescriptions(rows);
-    const output = { meta: buildMeta(sharded.rows, boardStats, { duplicateKeys, overTotalCap, fetchedThisRun: incoming.length }), jobs: sharded.rows };
+    // one key order for every row in the file, whichever path built it (makeRow, a carried-over
+    // row, a backfill, a whole-row replacement in the merge); the export's order is the contract
+    sharded.rows = orderJobRows(sharded.rows);
+    const output = { meta: buildMeta(sharded.rows, boardStats, { duplicateKeys, overTotalCap, fetchedThisRun: incoming.length, allocation, rowBudget, stale: { candidates: allCandidates.length, asked: staleCandidates.length, requests: probeStats.requests, marked: markedGone } }), jobs: sharded.rows };
     writeShards(sharded.shards);
     writeDataset(output);
+    const capLeft = boardStats.reduce((sum, b) => sum + (b.truncated || 0), 0);
     console.log(`[Jobs] ${incoming.length} fetched this run (${added} new, ${updated} updated), ${rows.length} in the file after merge.`);
+    // the cap is the difference between a sample and a census, and it is invisible unless a run says
+    // it: what it protects is a run that finishes - every board is asked, and the file stays small
+    // enough for a page to fetch and a person to read
+    console.log(`[Jobs] board cap: ${capLeft} posting(s) the boards offered are not in this file (${args.maxPerBoard ? `${args.maxPerBoard} per board` : `allocated ${allocation.planned} row(s) across ${BOARDS.length} board(s)`}); the file is a sample, not a census.`);
     if (failures.length) {
         console.warn(`[Jobs] ${failures.length} board(s) failed and kept their previous rows: ${failures.map((f) => `${f.board.source}:${f.board.slug} (${f.error})`).join(', ')}`);
     }
@@ -1301,6 +1731,9 @@ async function main() {
  */
 module.exports = {
     BOARDS,
+    allocateBoardLimits,
+    backfillLastSeen,
+    orderJobRows,
     FETCHERS,
     makeRow,
     TO_ROW,
@@ -1313,7 +1746,17 @@ module.exports = {
     postingId,
     probeForGone,
     orderStaleCandidates,
+    ageStaleCandidates,
+    verdictDate,
+    normaliseStaleRows,
+    STALE_VERDICT_TTL_DAYS,
     markGoneRows,
+    boardKind,
+    boardKey,
+    stripHtml,
+    dropToFileCap,
+    MAX_FILE_ROWS,
+    STALE_CHECK_LIMIT,
     shardKey,
     shardDescriptions,
     skillsFromText,

@@ -1,6 +1,6 @@
 {
   "note": "The lowest each shipped count may fall. scripts/ci/data-floor.js --check compares a run against it before anything is committed, and --raise moves it up on a green run. Only a person lowers a floor, in a commit that says why. The tolerances are per count on purpose: a course that disappears from a catalogue is a defect, while an employer board that closes is Tuesday.",
-  "generated": "2026-12-08",
+  "generated": "2026-12-09",
   "measuredFrom": "frontend/data on the branch rebased onto origin/main df47990 (the jobs series merge), measured by node scripts/ci/data-floor.js after the export; the jobs data refresh re-measures jobs and jobDescriptions",
   "counts": {
     "courses": {
@@ -14,7 +14,7 @@
       "why": "providers arrive in batches and a provider that vanishes takes its courses with it, so a little more room than courses"
     },
     "jobs": {
-      "floor": 1460,
+      "floor": 2500,
       "tolerance": 10,
       "why": "employer boards genuinely open and close, so a quiet week is not a loss"
     },
@@ -34,7 +34,7 @@
       "why": "the full text behind a truncated card: losing one is a detail page that stops mid-sentence"
     },
     "jobDescriptions": {
-      "floor": 1457,
+      "floor": 2498,
       "tolerance": 5,
       "why": "the full text behind every posting: a shard that halves is a broken export, and a row pointing at a shard that is not there is a job page with no description"
     },
