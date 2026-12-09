@@ -1420,6 +1420,38 @@ router.get('/approvals', adminOnly, (req, res) => {
   });
 });
 
+/* The employer's own decisions, scoped to rows this account owns. The admin queue above stays
+   admin-only: giving an employer admin scope to make a page look right is the wrong shape, and the
+   decision an employer needs to read is the one already recorded on their own posting. */
+router.get('/employer/approvals', requireAuth, (req, res) => {
+  const s = loadState();
+  const mine = s.postings.filter((p) => String(p.employer_user_id) === String(req.user.id));
+  const api = mine.map(postingsLib.toApi);
+  /* The decision names the admin who made it, not just an id: "who approved what" is the question
+     this page exists to answer. */
+  api.forEach((p) => {
+    if (!p.approval || !p.approval.by) return;
+    const who = s.users.find((u) => String(u.id) === String(p.approval.by));
+    p.approval.byName = who ? (who.name || who.email || null) : null;
+  });
+  const pending = api.filter((p) => p.approval.status === 'pending');
+  const decided = api.filter((p) => p.approval.status !== 'pending');
+  res.json({
+    success: true,
+    mode: 'lite',
+    count: api.length,
+    pending,
+    decided,
+    counts: {
+      pending: pending.length,
+      approved_permanent: api.filter((p) => p.approval.status === 'approved_permanent').length,
+      approved_once: api.filter((p) => p.approval.status === 'approved_once').length,
+      revoked: api.filter((p) => p.approval.status === 'revoked').length,
+      total: api.length,
+    },
+  });
+});
+
 router.patch('/approvals/:id', adminOnly, (req, res, next) => {
   const decision = String((req.body || {}).decision || '').trim();
   if (!postingsLib.DECISIONS.includes(decision)) {
