@@ -25,12 +25,22 @@ test('served by the app: the API is on with no query parameter and no stored key
   expect(state.form, 'the sign-in form is the page').toBe(true);
 });
 
-test('served by a plain static server: still the static preview', async ({ page }) => {
+test('served by a plain static server: the card is the page, and trying says why it cannot', async ({ page }) => {
   await page.goto('/pages/auth.html');
   const state = await page.evaluate(() => ({
     useServer: (window as any).HYT_API_CONFIG.useServer,
     gate: !!document.getElementById('hyt-api-gate'),
+    card: !!document.getElementById('login-form'),
   }));
   expect(state.useServer, 'python -m http.server answers nothing under /api/v1').toBe(false);
-  expect(state.gate, 'so the card is the honest thing to show').toBe(true);
+  expect(state.gate, 'a notice over a dead page is not the answer any more').toBe(false);
+  expect(state.card, 'the card is the page at every width').toBe(true);
+
+  /* The honest part is not a banner: it is the sentence that arrives when someone tries. */
+  await page.locator('#login-email').fill('someone@example.com');
+  await page.locator('#login-password').fill('Whatever123!');
+  await page.locator('#login-submit-btn').click();
+  const status = page.locator('#auth-status');
+  await expect(status).toContainText('needs the API: this is the static preview, with no server behind it');
+  await expect(status).toContainText('PORT=3000 npm start');
 });

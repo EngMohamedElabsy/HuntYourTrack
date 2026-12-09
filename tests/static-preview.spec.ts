@@ -17,7 +17,6 @@ function message(what: string): string {
 }
 
 const GATED = [
-  { path: '/pages/auth.html', surface: 'Signing in' },
   { path: '/pages/student.html', surface: 'The student dashboard' },
   { path: '/pages/employer.html', surface: 'The employer workspace' },
   { path: '/pages/admin.html', surface: 'The admin console' },
@@ -102,12 +101,33 @@ for (const target of GATED) {
   });
 }
 
-test('the route to the real thing is in the message', async ({ page }) => {
+/* auth.html is not a gated surface any more: it renders the real card with no server behind it,
+ * and the limitation arrives where the attempt happens, in the page's own status line. The old
+ * contract was "explain that this cannot work and point at the real thing"; this one is "let the
+ * person try, and answer them when they do". Both are honest; this one is better. */
+test('the sign-in card is the page, and the limitation arrives when someone tries', async ({ page }) => {
   await page.goto('/pages/auth.html');
-  const text = await page.locator('#hyt-api-gate .hyt-api-gate-text').innerText();
-  expect(text).toContain('?api=http://localhost:3000');
-  expect(text).toContain('PORT=3000 npm start');
-  expect(text).toContain('docs/run-locally.md');
+
+  const card = page.locator('#login-form');
+  await expect(card).toBeVisible();
+  const box = await card.boundingBox();
+  expect(box && box.width > 0 && box.height > 0, 'the card has a box').toBe(true);
+  await expect(page.locator('#hyt-api-gate')).toHaveCount(0);
+
+  // The other tab is a real tab, not a decoration.
+  await page.locator('#btn-signup').click();
+  await expect(page.locator('#signup-form')).toBeVisible();
+  await expect(page.locator('#signup-form input[type="password"]')).toBeVisible();
+  await page.locator('#btn-login').click();
+
+  // And the attempt is answered in the page, with the route out of the preview in the sentence.
+  await page.locator('#login-email').fill('someone@example.com');
+  await page.locator('#login-password').fill('Whatever123!');
+  await page.locator('#login-submit-btn').click();
+  const status = page.locator('#auth-status');
+  await expect(status).toHaveText(message('Signing in'));
+  await expect(status).toHaveClass(/error/);
+  expect(await page.evaluate(() => sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token'))).toBeNull();
 });
 
 test('a browsable page carries the notice and still works', async ({ page }) => {

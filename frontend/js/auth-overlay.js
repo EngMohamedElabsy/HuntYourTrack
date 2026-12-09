@@ -1,0 +1,166 @@
+/* The sign-in card as an overlay, over the page the visitor was already reading.
+ *
+ * One source of truth: the card is auth.html itself, in a frame. Nothing here copies the
+ * form's markup, so the sign-in card cannot drift from the one the page still serves when
+ * JavaScript is off or when someone opens auth.html directly.
+ *
+ * The backdrop really blurs the page behind it (backdrop-filter). Where the browser does
+ * not support that, the same backdrop is drawn denser and flatter instead - see the
+ * @supports block in auth-overlay's stylesheet below - and the overlay still works.
+ */
+(function (window, document) {
+  'use strict';
+
+  var OPEN_CLASS = 'hyt-auth-overlay-open';
+  var trigger = null;
+  var root = null;
+  var frame = null;
+
+  function baseFromPage() {
+    try {
+      return new URLSearchParams(window.location.search).get('api') || '';
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function authUrl(href) {
+    var url;
+    try {
+      url = new URL(href, window.location.href);
+    } catch (err) {
+      return null;
+    }
+    var api = url.searchParams.get('api') || baseFromPage();
+    if (api) url.searchParams.set('api', api);
+    url.searchParams.set('embed', '1');
+    return url.toString();
+  }
+
+  function styles() {
+    if (document.getElementById('hyt-auth-overlay-style')) return;
+    var style = document.createElement('style');
+    style.id = 'hyt-auth-overlay-style';
+    style.textContent = [
+      'html.' + OPEN_CLASS + ', html.' + OPEN_CLASS + ' body{overflow:hidden;}',
+      '#hyt-auth-overlay{position:fixed;inset:0;z-index:9600;display:flex;align-items:center;justify-content:center;padding:1.25rem;}',
+      '#hyt-auth-overlay .hyt-auth-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.34);',
+      '-webkit-backdrop-filter:blur(18px) saturate(115%);backdrop-filter:blur(18px) saturate(115%);}',
+      '@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){',
+      '#hyt-auth-overlay .hyt-auth-backdrop{background:rgba(15,23,42,.82);}}',
+      '#hyt-auth-overlay .hyt-auth-panel{position:relative;width:100%;max-width:1000px;height:100%;max-height:720px;',
+      'display:flex;background:transparent;}',
+      '#hyt-auth-overlay iframe{width:100%;height:100%;border:0;background:transparent;display:block;}',
+      '#hyt-auth-overlay .hyt-auth-close{position:absolute;top:0.6rem;right:0.6rem;z-index:2;width:36px;height:36px;border-radius:50%;',
+      'border:1px solid rgba(148,163,184,.45);background:rgba(255,255,255,.92);color:#0f172a;font-size:1.15rem;line-height:1;cursor:pointer;',
+      'display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(2,6,23,.18);}',
+      '#hyt-auth-overlay .hyt-auth-close:hover{background:#fff;}',
+      '@media (max-width:850px){#hyt-auth-overlay{padding:0.5rem;}',
+      '#hyt-auth-overlay .hyt-auth-panel{max-height:100%;border-radius:18px;}',
+      '#hyt-auth-overlay .hyt-auth-close{top:0.35rem;right:0.35rem;width:34px;height:34px;}}'
+    ].join('');
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function open(href, opener) {
+    if (root) return;
+    var src = authUrl(href || 'auth.html');
+    if (!src) return;
+    styles();
+    trigger = opener || document.activeElement;
+
+    root = document.createElement('div');
+    root.id = 'hyt-auth-overlay';
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'true');
+    root.setAttribute('aria-label', 'Sign in or create an account');
+
+    var backdrop = document.createElement('div');
+    backdrop.className = 'hyt-auth-backdrop';
+
+    var panel = document.createElement('div');
+    panel.className = 'hyt-auth-panel';
+
+    frame = document.createElement('iframe');
+    frame.title = 'Sign in or create an account';
+    frame.setAttribute('allow', 'clipboard-write');
+    frame.src = src;
+
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'hyt-auth-close';
+    close.setAttribute('aria-label', 'Close');
+    close.textContent = '\u00d7';
+
+    panel.appendChild(frame);
+    panel.appendChild(close);
+    root.appendChild(backdrop);
+    root.appendChild(panel);
+    document.body.appendChild(root);
+    document.documentElement.classList.add(OPEN_CLASS);
+
+    close.addEventListener('click', closeOverlay);
+    backdrop.addEventListener('click', closeOverlay);
+    document.addEventListener('keydown', onKeydown, true);
+
+    frame.addEventListener('load', function () {
+      try {
+        var doc = frame.contentDocument;
+        var first = doc && doc.querySelector('#login-email');
+        if (first) first.focus();
+      } catch (err) {
+        /* cross-document focus is best effort */
+      }
+    });
+  }
+
+  function onKeydown(event) {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      closeOverlay();
+    }
+  }
+
+  function closeOverlay() {
+    if (!root) return;
+    document.removeEventListener('keydown', onKeydown, true);
+    root.remove();
+    root = null;
+    frame = null;
+    document.documentElement.classList.remove(OPEN_CLASS);
+    if (trigger && typeof trigger.focus === 'function') trigger.focus();
+    trigger = null;
+  }
+
+  /* Clicks on any link to the sign-in page open the card instead of leaving the page.
+     The link itself is untouched, so middle-click, "open in new tab" and a browser
+     without this script still go to the page. */
+  document.addEventListener('click', function (event) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+    if (!link) return;
+    if (link.target && link.target !== '_self') return;
+    var href = link.getAttribute('href') || '';
+    if (!/(^|\/)auth\.html(\?|$|#)/.test(href)) return;
+    event.preventDefault();
+    open(link.href, link);
+  }, false);
+
+  window.addEventListener('message', function (event) {
+    if (event.origin !== window.location.origin) return;
+    var data = event.data || {};
+    if (data.type === 'hyt-auth-close') { closeOverlay(); return; }
+    if (data.type === 'hyt-auth-done') {
+      var role = String(data.role || 'student');
+      var target = role === 'admin' ? 'pages/admin.html' : (role === 'employer' ? 'pages/employer.html' : 'pages/student.html');
+      closeOverlay();
+      /* the navigation helper owns the API base, so hand it the plain target and let it
+         add the query; the assignment below only runs on a page that has no helper */
+      if (window.HYT_NAV && window.HYT_NAV.go) { window.HYT_NAV.go(target); return; }
+      var api = baseFromPage();
+      window.location.href = target + (api ? '?api=' + encodeURIComponent(api) : ''); /* only reached when there is no HYT_NAV on the page, so HYT_NAV.go(target) is not an option and there is no server base to preserve */
+    }
+  });
+
+  window.HYT_AUTH_OVERLAY = { open: open, close: closeOverlay };
+})(window, document);
