@@ -182,6 +182,7 @@ function parseArgs(argv) {
         else if (flag === 'refresh-only') args.refreshOnly = true;
         else if (flag === 'stale-check') args.staleCheck = Number(value);
         else if (flag === 'stale-full') args.staleFull = true;
+        else if (flag === 'stale-report') args.staleReport = value;
     }
     return args;
 }
@@ -1177,6 +1178,14 @@ function buildMeta(rows, boardStats = [], runCounts = {}) {
     for (const [key, value] of Object.entries(byCountry).sort((a, b) => b[1] - a[1])) sortedCountries[key] = value;
     return {
         generated: new Date().toISOString().slice(0, 10),
+        // Two questions, two names that cannot be read for each other: how many rows this file
+        // ships, and how many postings the boards offered when the run asked. The old names said
+        // "total" and "total available" for them, which reads as if the second were the larger.
+        rows_shipped: rows.length,
+        postings_the_boards_returned_this_run: boardStats.reduce((sum, b) => sum + (b.returned || 0), 0),
+        rows_left_out_by_the_board_cap: boardStats.reduce((sum, b) => sum + (b.truncated || 0), 0),
+        // kept because the seed stores this block and scripts/ci/recompute-jobs-meta.js round-trips
+        // it; both now have a name above that says which question they answer
         total: rows.length,
         by_country: sortedCountries,
         verified_by_page_load: verifiedByPage,
@@ -1217,7 +1226,7 @@ function buildMeta(rows, boardStats = [], runCounts = {}) {
         dropped_over_total_cap: runCounts.overTotalCap || 0,
         rows_dropped_by_feed_parser: boardStats.reduce((sum, b) => sum + (b.dropped || 0), 0),
         rows_truncated_by_board_cap: boardStats.reduce((sum, b) => sum + (b.truncated || 0), 0),
-        notes: `Every row is a single posting pulled from the employer's own applicant tracking feed and fetched live on ${new Date().toISOString().slice(0, 10)}. Salary only where the posting states one. This file is a capped sample: boards.total_available is how many postings the feeds returned, and boards[].included is how many of each board are in this file.`,
+        notes: `Every row is a single posting pulled from the employer's own applicant tracking feed and fetched live on ${new Date().toISOString().slice(0, 10)}. Salary only where the posting states one. This file is a sample, not a census: rows_shipped is how many postings it holds, postings_the_boards_returned_this_run is how many the boards offered when the run asked, and rows_left_out_by_the_board_cap is what the per-board cap kept out. boards[].included is how many of each board are here.`,
     };
 }
 
@@ -1337,6 +1346,20 @@ async function main() {
     const today = new Date().toISOString().slice(0, 10);
     const allCandidates = orderStaleCandidates(rows.filter((row) => row.apply_url && !row.stale && !fetchedKeys.has(keyOf(row))));
     const aged = ageStaleCandidates(allCandidates, today);
+    // The skipped rows are written out when asked, because a count cannot be checked and a list
+    // can: a reader can open the file and see which rows were passed over and why.
+    if (args.staleReport) {
+        const lines = ['company,title,board,verdict_date,apply_url'];
+        for (const row of aged.dropped) {
+            const verdict = verdictDate(row);
+            const day = verdict === null ? '' : new Date(verdict).toISOString().slice(0, 10);
+            const cell = (value) => `"${String(value == null ? '' : value).replace(/"/g, '""')}"`;
+            lines.push([cell(row.company), cell(row.title), cell(row.source), cell(day), cell(row.apply_url)].join(','));
+        }
+        fs.mkdirSync(path.dirname(args.staleReport), { recursive: true });
+        fs.writeFileSync(args.staleReport, `${lines.join('\n')}\n`, 'utf-8');
+        console.log(`[Jobs] stale report: ${aged.dropped.length} skipped row(s) written to ${args.staleReport}`);
+    }
     const staleCandidates = args.staleFull
         ? aged.kept
         : (args.staleCheck > 0 ? aged.kept.slice(0, args.staleCheck) : []);
@@ -1357,7 +1380,12 @@ async function main() {
     const output = { meta: buildMeta(sharded.rows, boardStats, { duplicateKeys, overTotalCap, fetchedThisRun: incoming.length }), jobs: sharded.rows };
     writeShards(sharded.shards);
     writeDataset(output);
+    const capLeft = boardStats.reduce((sum, b) => sum + (b.truncated || 0), 0);
     console.log(`[Jobs] ${incoming.length} fetched this run (${added} new, ${updated} updated), ${rows.length} in the file after merge.`);
+    // the cap is the difference between a sample and a census, and it is invisible unless a run says
+    // it: what it protects is a run that finishes - every board is asked, and the file stays small
+    // enough for a page to fetch and a person to read
+    console.log(`[Jobs] board cap: ${capLeft} posting(s) the boards offered are not in this file (${args.maxPerBoard} per board); the file is a sample, not a census.`);
     if (failures.length) {
         console.warn(`[Jobs] ${failures.length} board(s) failed and kept their previous rows: ${failures.map((f) => `${f.board.source}:${f.board.slug} (${f.error})`).join(', ')}`);
     }
