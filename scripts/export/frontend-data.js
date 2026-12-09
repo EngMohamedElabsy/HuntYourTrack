@@ -116,7 +116,7 @@ const NOT_EXPORTED = {
  * The floor every shipped file has to clear before it may be compared or written.
  *
  * The numbers are what the database held on 2026-12-08, measured after the seed this export was
- * verified against: 10,241 courses, 5,304 providers, 10,180 provider listing entries, 80 skills,
+ * verified against: 10,241 courses, 5,304 providers, 10,241 provider listing entries (one per course), 80 skills,
  * 256 description shards, 2,536 tracks, 2,017 logos.
  *
  * A floor is not a target. It exists because an empty database compares equal to a file that is
@@ -128,7 +128,7 @@ const FLOORS = [
   { name: 'courses-catalog.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 10241 },
   { name: 'providers.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 5304 },
   { name: 'providers-first.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 24 },
-  { name: 'provider-courses.json', rows: (v) => Object.values(v || {}).reduce((n, x) => n + (Array.isArray(x) ? x.length : 0), 0), floor: 10180 },
+  { name: 'provider-courses.json', rows: (v) => Object.values(v || {}).reduce((n, x) => n + (Array.isArray(x) ? x.length : 0), 0), floor: 10241 },
   { name: 'opportunities.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 309 },
   { name: 'jobs-live.json', rows: (v) => (v && Array.isArray(v.jobs) ? v.jobs.length : 0), floor: 512 },
   { name: 'courses-arabic.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 1757 },
