@@ -122,6 +122,20 @@ const BOARDS = [
     { source: 'amazon', company: '', slug: 'search' },
 ];
 
+/*
+ * What kind of source a board is. A 'board' lists every posting an employer has open, so a posting
+ * missing from it was taken down. A 'search_feed' answers a query with the newest hundred, so a
+ * posting missing from it is only older than the hundred. The same words the seed puts in
+ * feed_kind. The rule that follows is not a branch anywhere in the ingest, it is the absence of
+ * one: no source's silence closes a row, only the posting's own page does (probeForGone, then
+ * markGoneRows). The kind is written to meta.boards so the rule is readable from the file, and a
+ * test per half pins it for a search feed, where the mistake is cheapest to make.
+ */
+const SEARCH_FEED_SOURCES = new Set(['amazon']);
+function boardKind(source) {
+    return SEARCH_FEED_SOURCES.has(source) ? 'search_feed' : 'board';
+}
+
 const COUNTRY_NAMES = [
     'United Arab Emirates', 'Saudi Arabia', 'Egypt', 'Qatar', 'Kuwait', 'Oman', 'Jordan', 'Bahrain',
     'Morocco', 'Lebanon', 'Tunisia', 'Algeria', 'Iraq', 'Turkey', 'India', 'Pakistan', 'Nigeria',
@@ -1329,6 +1343,7 @@ function buildMeta(rows, boardStats = [], runCounts = {}) {
         boards: boardStats.map((b) => ({
             source: b.source,
             company: b.company || b.slug,
+            kind: b.kind || boardKind(b.source),
             returned: b.returned || 0,
             included: b.included || 0,
             dropped: b.dropped || 0,
@@ -1517,6 +1532,7 @@ async function main() {
         source: r.board.source,
         company: r.board.company,
         slug: r.board.slug,
+        kind: boardKind(r.board.source),
         returned: r.returned || 0,
         included: r.rows.filter((row) => fileKeys.has(keyOf(row))).length,
         // raw - returned - capped is what the feed offered and the fetcher refused: a row with no
@@ -1613,6 +1629,7 @@ module.exports = {
     normaliseStaleRows,
     STALE_VERDICT_TTL_DAYS,
     markGoneRows,
+    boardKind,
     shardKey,
     shardDescriptions,
     skillsFromText,
