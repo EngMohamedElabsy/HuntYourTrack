@@ -9,6 +9,7 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { uniqueUsername } = require('../lib/accounts');
+const { ADMIN_SCOPES } = require('../lib/admin-scopes');
 const env = require('../config/env');
 const { one, queryAll, transaction, pool } = require('../db/mysql');
 const mongo = require('../db/mongo');
@@ -49,7 +50,7 @@ async function main() {
     userId = result.insertId;
   }
   await transaction(async (conn) => {
-    for (const scope of ['moderation', 'catalogue', 'users']) {
+    for (const scope of ADMIN_SCOPES) {
       await conn.execute('INSERT IGNORE INTO admin_scopes (user_id, scope) VALUES (?, ?)', [userId, scope]);
     }
   });
