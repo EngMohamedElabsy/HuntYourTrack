@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 22:05:50 UTC`
+**Generated At:** `2026-12-09 22:09:25 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **23** | 🔵 **0** | ⚪ **7** | **77%** |
+| **30** | 🟢 **22** | 🔵 **0** | ⚪ **8** | **73%** |
 
 ```
-Sprint Completion Velocity: [███████████████░░░░░] 77%
+Sprint Completion Velocity: [██████████████░░░░░░] 73%
 ```
 
 ---
@@ -24,12 +24,14 @@ Sprint Completion Velocity: [███████████████░░
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **23 Done** (77%) · 🔵 **0 In Progress** · ⚪ **7 Todo**
+- **Completion Status:** 🟢 **22 Done** (73%) · 🔵 **0 In Progress** · ⚪ **8 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
-| **#893** | US386: the lit dock tile follows navigation, and the icons size off the tile | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#897** | chore: ignore the local tool directories and the Playwright output directories | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#895** | US360: the home page fetches nothing from an outside host | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#893** | US386: the lit dock tile follows navigation, and the icons size off the tile | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#891** | US385: the harvest writes the catalogue the way the committed copy is written | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#889** | US384: the workspace dock ships as a paged floating dock under 960px | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#887** | US359: the course row's covers are served from the repo too | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
@@ -57,8 +59,6 @@ Sprint Completion Velocity: [███████████████░░
 | **#842** | US357: the footer lists the pages the header does | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#840** | US356: home rows show reviewed course covers, the hero carries a real photograph, and the page is served at the size it draws | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#838** | US355: the course list stops sending two fields no page reads | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#837** | US353: home page images are sized and the provider strip is served at the size it is drawn | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#834** | US354: the catalogue loads in one request instead of sixty | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
