@@ -1403,6 +1403,27 @@
   color: var(--color-muted-foreground);
 }
 
+/* The header control is collapsed below the nav breakpoint, which left a phone with no search
+   at all on pages that have no filter of their own. The drawer carries the same field: full
+   width of the drawer and 46px tall, so it clears the 44px a thumb needs. */
+.mobile-drawer .hyt-drawer-search {
+  min-width: 0;
+  max-width: none;
+  flex: 0 0 auto;
+  width: 100%;
+  height: 46px;
+  margin: 0 0 0.75rem;
+}
+
+.mobile-drawer .hyt-drawer-search input {
+  min-height: 44px;
+  font-size: 1rem;
+}
+
+.mobile-drawer .hyt-drawer-search .hyt-search-dropdown {
+  min-width: 0;
+}
+
 .hyt-search-dropdown {
   position: absolute;
   top: calc(100% + 8px);
