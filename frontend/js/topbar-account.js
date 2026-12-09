@@ -1,0 +1,218 @@
+/* The account area of the top bar: one menu, on every surface.
+ *
+ * The rows are the workspace bar's five - Notifications, My dashboard, Saved items, Settings,
+ * Log out - in that order, with the same icons and the same class names, so a signed-in person
+ * opens one menu on the public page and in the workspace instead of two menus that only look
+ * alike. Every row goes where it says: the workspace rows are sections of the role's own portal
+ * (#overview, #saved, #settings), and a public page sends a reader who asks for Settings to that
+ * same section, because a public page has no workspace behind it.
+ *
+ * shared-shell.js still draws its own copy of this list in the workspace bar; moving it onto this
+ * module is the follow-up that makes the menu a single source. Until then this file matches it
+ * row for row, and the icon paths below are the ones that file uses.
+ */
+(function (window, document) {
+    'use strict';
+
+    var SESSION_KEYS = ['hyt_session_user', 'hyt_mock_user', 'hyt_user'];
+    var PORTALS = { student: 'student.html', employer: 'employer.html', admin: 'admin.html' };
+    var BADGES = { student: 'Student', employer: 'Partner', admin: 'Admin' };
+
+    var ICONS = {
+        bell: 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9|M13.73 21a2 2 0 0 1-3.46 0',
+        dashboard: 'M3 10.5 12 3l9 7.5|M5 9.5V21h14V9.5',
+        saved: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z',
+        settings: 'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z|M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+        logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4|M16 17l5-5-5-5|M21 12H9'
+    };
+
+    function fromStore(store) {
+        for (var i = 0; i < SESSION_KEYS.length; i++) {
+            try {
+                var raw = store.getItem(SESSION_KEYS[i]);
+                if (!raw) continue;
+                var u = JSON.parse(raw);
+                if (u && (u.email || u.name || u.role)) return u;
+            } catch (e) {}
+        }
+        return null;
+    }
+
+    function currentUser() {
+        try { return fromStore(window.sessionStorage) || fromStore(window.localStorage); } catch (e) { return null; }
+    }
+
+    function token() {
+        try {
+            return window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+        } catch (e) { return ''; }
+    }
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+        });
+    }
+
+    // These pages live in /pages/ on every deployment; resolve it rather than assume.
+    function base() { return /\/pages\/[^/]*$/.test(window.location.pathname) ? '' : 'pages/'; }
+
+    function apiQuery() {
+        var c = window.HYT_API_CONFIG;
+        return c && c.useServer && c.baseUrl ? '?api=' + encodeURIComponent(c.baseUrl) : '';
+    }
+
+    function roleOf(user) {
+        var role = String((user && user.role) || 'student').toLowerCase();
+        return PORTALS[role] ? role : 'student';
+    }
+
+    function icon(paths) {
+        var shapes = String(paths || '').split('|').map(function (d) {
+            return d.charAt(0) === '<' ? d : '<path d="' + d + '"/>';
+        }).join('');
+        return '<svg class="hyt-account-menu-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" '
+            + 'stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" '
+            + 'aria-hidden="true" focusable="false">' + shapes + '</svg>';
+    }
+
+    function signOut() {
+        try {
+            ['hyt_token', 'hyt_mock_user', 'hyt_session_user', 'hyt_user'].forEach(function (k) {
+                window.sessionStorage.removeItem(k);
+                window.localStorage.removeItem(k);
+            });
+        } catch (e) {}
+        window.location.href = base() + 'auth.html' + apiQuery();
+    }
+
+    function linkRow(key, label, href, danger) {
+        return '<div class="hyt-account-menu-row" data-menu-key="' + key + '">'
+            + '<a class="hyt-account-menu-item' + (danger ? ' hyt-account-menu-out' : '') + '" role="menuitem" href="'
+            + href + '">' + icon(ICONS[key]) + '<span>' + esc(label) + '</span></a></div>';
+    }
+
+    function buttonRow(key, label, danger) {
+        return '<div class="hyt-account-menu-row" data-menu-key="' + key + '">'
+            + '<button type="button" class="hyt-account-menu-item' + (danger ? ' hyt-account-menu-out' : '')
+            + '" role="menuitem">' + icon(ICONS[key]) + '<span>' + esc(label) + '</span></button></div>';
+    }
+
+    function menuHtml(role, portal) {
+        var savedHref = role === 'student' ? portal + '#saved' : base() + 'courses.html';
+        return '<div class="hyt-account-menu" role="menu" aria-label="Account" hidden>'
+            + buttonRow('bell', 'Notifications', false)
+            + linkRow('dashboard', 'My dashboard', portal + '#overview', false)
+            + linkRow('saved', 'Saved items', savedHref, false)
+            + linkRow('settings', 'Settings', portal + '#settings', false)
+            + buttonRow('logout', 'Log out', true)
+            + '</div>';
+    }
+
+    function chipHtml(user, role) {
+        var full = user.name || user.email || BADGES[role];
+        var short = user.name ? String(user.name).split(' ')[0] : String(user.email || '').split('@')[0];
+        var avatar = esc(String(full).trim().charAt(0).toUpperCase() || 'U');
+        try {
+            var saved = user.avatarUrl || (user.email && window.localStorage.getItem('hyt_avatar_' + String(user.email).toLowerCase()));
+            if (saved) avatar = '<img src="' + esc(saved) + '" alt="' + esc(short) + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">';
+        } catch (e) {}
+        return '<button type="button" class="nav-user-pill hyt-account-chip" id="hyt-account-chip" '
+            + 'aria-haspopup="menu" aria-expanded="false" aria-label="Account menu" title="Account menu">'
+            + '<span class="user-avatar-circle">' + avatar + '</span>'
+            + '<span class="user-name-text">' + esc(short) + '</span>'
+            + '<span class="dropdown-caret" aria-hidden="true">&#9662;</span>'
+            + '</button>';
+    }
+
+    function bind(host, portal) {
+        if (host.getAttribute('data-bound') === '1') return;
+        host.setAttribute('data-bound', '1');
+        var chip = host.querySelector('.hyt-account-chip');
+        var menu = host.querySelector('.hyt-account-menu');
+        if (!chip || !menu) return;
+
+        function open() {
+            menu.hidden = false;
+            chip.setAttribute('aria-expanded', 'true');
+            var first = menu.querySelector('.hyt-account-menu-item');
+            if (first) first.focus();
+        }
+        function close(returnFocus) {
+            if (menu.hidden) return;
+            menu.hidden = true;
+            chip.setAttribute('aria-expanded', 'false');
+            if (returnFocus) chip.focus();
+        }
+
+        chip.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (menu.hidden) open(); else close(true);
+        });
+        document.addEventListener('click', function (e) {
+            if (!host.contains(e.target)) close(false);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' || e.key === 'Esc') close(true);
+        });
+
+        var bell = menu.querySelector('[data-menu-key="bell"] .hyt-account-menu-item');
+        if (bell) bell.addEventListener('click', function () {
+            close(false);
+            var barBell = document.querySelector('.hyt-notif-bell-btn');
+            // The bell panel lives in the bar. A page whose bar has no bell (the content pages
+            // draw a chip and nothing else) opens the workspace, where the bell is.
+            if (barBell) barBell.click(); else window.location.href = portal + '#overview';
+        });
+
+        var out = menu.querySelector('[data-menu-key="logout"] .hyt-account-menu-item');
+        if (out) out.addEventListener('click', function () {
+            close(false);
+            signOut();
+        });
+    }
+
+    /* Mount the account area into a host element. Signed out, the host gets the Sign In chip the
+     * bar already showed; signed in, it gets the chip and the menu. Safe to call again after the
+     * session changes: it re-renders and binds once. */
+    function mount(host, opts) {
+        if (!host) return null;
+        host.classList.add('hyt-account-mount');
+        // A page that already verified the session (index.html asks the API) hands the user in,
+        // so the menu and the bar cannot disagree about who is signed in.
+        var user = (opts && opts.user) || currentUser();
+        if (!user || (!(opts && opts.user) && !token())) {
+            host.innerHTML = '<a href="' + base() + 'auth.html' + apiQuery() + '" class="btn btn-primary nav-auth-btn" data-i18n="navUnifiedAuth">Sign In</a>';
+            return null;
+        }
+        var role = roleOf(user);
+        var portal = base() + PORTALS[role];
+        host.innerHTML = chipHtml(user, role) + menuHtml(role, portal);
+        bind(host, portal);
+        return host;
+    }
+
+    /* Rail labels is one stored preference (hyt_dock_labels), and the settings row writes it for
+     * the rail. The top bar reveals its own names on hover by the same rule, so it reads the same
+     * key and marks the document; screens.css keys the reveal off that mark, which is what makes
+     * one switch govern both places instead of only the rail. */
+    function applyRailLabels() {
+        var on = true;
+        try { on = window.localStorage.getItem('hyt_dock_labels') !== '0'; } catch (e) {}
+        if (document.documentElement) document.documentElement.classList.toggle('hyt-dock-labels-off', !on);
+        if (document.body) document.body.classList.toggle('hyt-dock-labels-off', !on);
+    }
+    applyRailLabels();
+    window.addEventListener('storage', function (e) {
+        if (!e.key || e.key === 'hyt_dock_labels') applyRailLabels();
+    });
+
+    window.HYT_TOPBAR_ACCOUNT = { mount: mount, signOut: signOut, currentUser: currentUser };
+
+    var auto = document.querySelector('[data-hyt-account-auto]');
+    if (auto) {
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { mount(auto); });
+        else mount(auto);
+    }
+})(window, document);
