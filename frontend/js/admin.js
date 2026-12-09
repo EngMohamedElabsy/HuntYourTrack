@@ -84,7 +84,7 @@ function handleAdminLogout(event) {
             window.sessionStorage.removeItem('hyt_token');
         } catch (err) {}
         window.HYT_SESSION = null;
-        const savedTheme = localStorage.getItem('hyt_theme') || 'dark';
+        const savedTheme = localStorage.getItem('hyt_theme') || 'light';
         const savedLang = localStorage.getItem('hyt_lang') || 'en';
         ['user', 'role', 'user_role', 'user_name', 'user_email', 'faculty', 'department', 'auth_token', 'hyt_auth', 'hyt_user'].forEach((k) => localStorage.removeItem(k));
         localStorage.setItem('hyt_theme', savedTheme);
