@@ -231,9 +231,13 @@ async function buildProviderLogos() {
 /* ------------------------------------------------------------------ derived files */
 
 async function buildCounts() {
+  // The provider figure is the length of the list buildProviders writes, not a second count of
+  // the same table. Two queries over one table are two authors: an alias merge, a filter or an
+  // order added to the file builder and not to the counter ships a page whose count line and
+  // whose lead describe different registries. This reads the list, so the number follows it.
+  const providerRows = await buildProviders();
   const totals = await one(`SELECT
       (SELECT COUNT(*) FROM courses)     AS courses,
-      (SELECT COUNT(*) FROM providers)   AS providers,
       (SELECT COUNT(*) FROM internships) AS internships,
       (SELECT COUNT(DISTINCT listing_slug) FROM courses WHERE listing_slug IS NOT NULL AND listing_slug <> '') AS providersWithCourses,
       (SELECT COUNT(DISTINCT track) FROM courses WHERE track IS NOT NULL AND track <> '')                        AS trackFamilies,
@@ -272,7 +276,7 @@ async function buildCounts() {
     guidedProjects: Number(guided.c),
     localisations,
     coursesWithLocalisations: Number(totals.courses) + localisations,
-    providers: Number(totals.providers),
+    providers: providerRows.length,
     providersWithCourses: Number(totals.providersWithCourses),
     trackFamilies: Number(totals.trackFamilies),
     internships: Number(totals.internships),

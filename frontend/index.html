@@ -1648,14 +1648,10 @@
             // a guided project is not a course: the catalogue total is split so neither number is a lie
             var guidedProjects = c.guidedProjects || 0;
             setCount('courses', (c.courses || 0) - guidedProjects); setCount('guided', guidedProjects);
-            // providers is written once, from the catalogue's own length, when providers.json lands
-            setCount('tracks', c.trackFamilies);
-            // The globe asks for providers.json on the same page load, so this costs no extra bytes
-            // and the band's provider figure is there with the rest instead of waiting for the
-            // 11.7MB catalogue to parse.
-            json('data/providers.json').then(function (p) {
-                if (Array.isArray(p)) setCount('providers', p.length);
-            });
+            // providers comes from counts.json alone: the export derives that figure from the length
+            // of the provider list it just wrote, so this file is the build's own number and no page
+            // recomputes it from a second source.
+            setCount('providers', c.providers); setCount('tracks', c.trackFamilies);
             setCount('internships', c.internships); setCount('marks', c.logos); setCount('provmap', c.providersWithCourses);
             setCount('countries', c.countries); setCount('withcountry', c.providersWithCountry);
             setCount('arabic', c.localisations);
