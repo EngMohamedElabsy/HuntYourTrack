@@ -272,9 +272,10 @@
   },
   "alteryx": {
    "file": "alteryx.png",
-   "source": "repo:pre-existing",
+   "source": "http://www.alteryx.com/favicon.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "amasya-university": {
    "file": "amasya-university.png",
@@ -298,9 +299,10 @@
   },
   "ambrose-alli-university": {
    "file": "ambrose-alli-university.png",
-   "source": "repo:pre-existing",
+   "source": "https://aauekpoma.edu.ng/wp-content/themes/aaue/assets/images/favicon.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "amd": {
    "file": "amd.png",
@@ -316,9 +318,10 @@
   },
   "american-council-on-exercise": {
    "file": "american-council-on-exercise.png",
-   "source": "repo:pre-existing",
+   "source": "https://www.acefitness.org/favicon.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "american-film-institute": {
    "file": "american-film-institute.png",
@@ -341,9 +344,10 @@
   },
   "american-university-of-central-asia": {
    "file": "american-university-of-central-asia.png",
-   "source": "repo:pre-existing",
+   "source": "https://www.auca.kg/favicon.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "american-university-of-kuwait": {
    "file": "american-university-of-kuwait.jpg",
@@ -353,9 +357,10 @@
   },
   "american-university-of-rome": {
    "file": "american-university-of-rome.png",
-   "source": "repo:pre-existing",
+   "source": "https://aur.edu/sites/all/themes/aur/favicon.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "american-university-of-technology": {
    "file": "american-university-of-technology.jpg",
@@ -1914,9 +1919,10 @@
   },
   "epoka-university": {
    "file": "epoka-university.png",
-   "source": "repo:pre-existing",
+   "source": "https://epoka.edu.al/assets/images/favicon.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "eqrem-abej-university-of-gjirokast-r": {
    "file": "eqrem-abej-university-of-gjirokast-r.png",
@@ -2340,9 +2346,10 @@
   },
   "future-university-in-egypt": {
    "file": "future-university-in-egypt.png",
-   "source": "repo:pre-existing",
+   "source": "https://www.fue.edu.eg/images/favicon.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "gallaudet-university": {
    "file": "gallaudet-university.png",
@@ -2749,9 +2756,10 @@
   },
   "hellenic-open-university": {
    "file": "hellenic-open-university.png",
-   "source": "repo:pre-existing",
+   "source": "https://www.eap.gr/wp-content/uploads/2020/10/favicon.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "heroku": {
    "file": "heroku.png",
@@ -3475,9 +3483,10 @@
   },
   "kennesaw-state-university": {
    "file": "kennesaw-state-university.png",
-   "source": "repo:pre-existing",
+   "source": "https://www.kennesaw.edu/webstatic/_omni/images/favicon.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "khan academy logo": {
    "file": "khan academy logo.jpg",
@@ -3807,9 +3816,10 @@
   },
   "lithuanian-sports-university": {
    "file": "lithuanian-sports-university.png",
-   "source": "repo:pre-existing",
+   "source": "https://www.lsu.lt/wp-content/uploads/2017/12/Favicon-1.png",
    "width": 17,
-   "height": 17
+   "height": 17,
+   "attributionChanges": "mark not rendered: the only source is a 17x17 favicon, so the card shows the name alone"
   },
   "lithuanian-university-of-educational-sciences": {
    "file": "lithuanian-university-of-educational-sciences.png",
@@ -4369,9 +4379,10 @@
   },
   "music-and-arts-university-of-the-city-of-vienna": {
    "file": "music-and-arts-university-of-the-city-of-vienna.png",
-   "source": "repo:pre-existing",
+   "source": "https://muk.ac.at/_assets/c95d8d030510cdb73818f2e4a6bcb86b/Img/favicon.ico",
    "width": 22,
-   "height": 22
+   "height": 22,
+   "attributionChanges": "mark not rendered: the only source is a 22x22 favicon, so the card shows the name alone"
   },
   "muteesa-i-royal-university": {
    "file": "muteesa-i-royal-university.png",
@@ -4849,9 +4860,10 @@
   },
   "nord-university": {
    "file": "nord-university.png",
-   "source": "repo:pre-existing",
+   "source": "https://www.nord.no/themes/custom/nord/favicon.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "north-dakota-state-university": {
    "file": "north-dakota-state-university.png",
@@ -5030,9 +5042,10 @@
   },
   "open-university-of-cyprus": {
    "file": "open-university-of-cyprus.png",
-   "source": "repo:pre-existing",
+   "source": "https://www.ouc.ac.cy/templates/ja_teline_v/favicon.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "open-university-of-japan": {
    "file": "open-university-of-japan.png",
@@ -5085,9 +5098,10 @@
   },
   "orenburg-state-university": {
    "file": "orenburg-state-university.png",
-   "source": "repo:pre-existing",
+   "source": "http://osu.ru/img/skins/55years/favicon/icon_16x16.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "orkhon-university": {
    "file": "orkhon-university.jpg",
@@ -5792,9 +5806,10 @@
   },
   "russian-university-of-transport": {
    "file": "russian-university-of-transport.png",
-   "source": "repo:pre-existing",
+   "source": "https://www.miit.ru/favicon.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "rwth-aachen-university": {
    "file": "rwth-aachen-university.png",
@@ -6043,9 +6058,10 @@
   },
   "seoul-national-university-of-science-and-technology": {
    "file": "seoul-national-university-of-science-and-technology.png",
-   "source": "repo:pre-existing",
+   "source": "https://www.seoultech.ac.kr/common/images/favicon.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "sepuluh-nopember-institute-of-technology": {
    "file": "sepuluh-nopember-institute-of-technology.png",
@@ -6927,9 +6943,10 @@
   },
   "tokyo-womans-christian-university": {
    "file": "tokyo-womans-christian-university.png",
-   "source": "repo:pre-existing",
+   "source": "https://www.twcu.ac.jp/main/assets/imgs/favicon.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "tomas-ba-a-university-in-zl-n": {
    "file": "tomas-ba-a-university-in-zl-n.png",
@@ -7064,9 +7081,10 @@
   },
   "tunku-abdul-rahman-university-of-management-and-technology": {
    "file": "tunku-abdul-rahman-university-of-management-and-technology.png",
-   "source": "repo:pre-existing",
+   "source": "https://tarc.edu.my/images/tarIco.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "tuskegee-university": {
    "file": "tuskegee-university.png",
@@ -7276,9 +7294,10 @@
   },
   "universidad-continental": {
    "file": "universidad-continental.png",
-   "source": "repo:pre-existing",
+   "source": "https://ucontinental.edu.pe/images/img/favicon.png",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "universidad-cooperativa-de-colombia": {
    "file": "universidad-cooperativa-de-colombia.png",
@@ -7362,9 +7381,10 @@
   },
   "universidad-t-cnica-particular-de-loja": {
    "file": "universidad-t-cnica-particular-de-loja.png",
-   "source": "repo:pre-existing",
+   "source": "https://utpl.edu.ec/favicon.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "universidad-tecnol-gica-de-m-xico": {
    "file": "universidad-tecnol-gica-de-m-xico.png",
@@ -7580,9 +7600,10 @@
   },
   "university-college-cork": {
    "file": "university-college-cork.png",
-   "source": "repo:pre-existing",
+   "source": "https://www.ucc.ie/en/media/2017siteassets/favicon/favicon-16x16.png",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "university-college-dublin": {
    "file": "university-college-dublin.png",
@@ -8027,9 +8048,10 @@
   },
   "university-of-computer-studies-yangon": {
    "file": "university-of-computer-studies-yangon.png",
-   "source": "repo:pre-existing",
+   "source": "https://www.ucsy.edu.mm/favicon.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "university-of-continuing-education": {
    "file": "university-of-continuing-education.png",
@@ -8095,9 +8117,10 @@
   },
   "university-of-dhaka": {
    "file": "university-of-dhaka.png",
-   "source": "repo:pre-existing",
+   "source": "https://www.du.ac.bd/assets/img/favicon.ico",
    "width": 16,
-   "height": 20
+   "height": 20,
+   "attributionChanges": "mark not rendered: the only source is a 16x20 favicon, so the card shows the name alone"
   },
   "university-of-diffa": {
    "file": "university-of-diffa.jpg",
@@ -8650,9 +8673,10 @@
   },
   "university-of-naples-federico-ii": {
    "file": "university-of-naples-federico-ii.png",
-   "source": "repo:pre-existing",
+   "source": "https://www.unina.it/o/ThemaL74GA66_3/images/favicon.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "university-of-nebraska-lincoln": {
    "file": "university-of-nebraska-lincoln.png",
@@ -9133,9 +9157,10 @@
   },
   "university-of-sydney": {
    "file": "university-of-sydney.png",
-   "source": "repo:pre-existing",
+   "source": "https://www.sydney.edu.au/etc.clientlibs/corporate-commons/clientlibs/foundation/resources/corporate-frontend/assets/img/favicon/favicon-16x16.png",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "university-of-tabriz": {
    "file": "university-of-tabriz.png",
@@ -9336,9 +9361,10 @@
   },
   "university-of-uyo": {
    "file": "university-of-uyo.png",
-   "source": "repo:pre-existing",
+   "source": "https://uniuyo.edu.ng/wp-content/uploads/2021/04/log.png",
    "width": 21,
-   "height": 21
+   "height": 21,
+   "attributionChanges": "mark not rendered: the only source is a 21x21 favicon, so the card shows the name alone"
   },
   "university-of-vale-do-rio-dos-sinos": {
    "file": "university-of-vale-do-rio-dos-sinos.jpg",
@@ -9503,9 +9529,10 @@
   },
   "ural-state-university-of-railway-transport": {
    "file": "ural-state-university-of-railway-transport.png",
-   "source": "repo:pre-existing",
+   "source": "https://www.usurt.ru/assets/front/img/favicon.ico",
    "width": 16,
-   "height": 16
+   "height": 16,
+   "attributionChanges": "mark not rendered: the only source is a 16x16 favicon, so the card shows the name alone"
   },
   "urgench-state-university": {
    "file": "urgench-state-university.png",
