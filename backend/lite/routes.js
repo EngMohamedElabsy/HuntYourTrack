@@ -487,10 +487,16 @@ router.get('/auth/session', requireAuth, (req, res) => {
   });
 });
 
-router.patch('/auth/profile', requireAuth, (req, res) => {
+router.patch('/auth/profile', requireAuth, (req, res, next) => {
   const body = req.body || {};
   const user = req.user;
-  for (const [key, value] of Object.entries({ full_name: body.name || body.fullName, faculty: body.faculty, department: body.department, bio: body.bio, country: body.country, avatar_url: body.avatarUrl })) {
+  /* A name made of spaces is not a name: trimming it to nothing would leave an account with
+     no name on every page that prints one. Refused here, not only in the form. */
+  const askedName = body.name !== undefined ? body.name : body.fullName;
+  if (askedName !== undefined && !String(askedName).trim()) {
+    return next(new ApiError(400, 'A name is required: it cannot be blank or only spaces.'));
+  }
+  for (const [key, value] of Object.entries({ full_name: askedName === undefined ? undefined : String(askedName).trim(), faculty: body.faculty, department: body.department, bio: body.bio, country: body.country, avatar_url: body.avatarUrl })) {
     if (value !== undefined) user[key] = value;
   }
   saveState();
