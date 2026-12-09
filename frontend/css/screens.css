@@ -724,7 +724,10 @@
 
 .hyt-view-btn.active {
   background: var(--color-primary);
-  color: #ffffff;
+  /* same ink as the page and layout chips: in the dark theme --color-primary is #38BDF8, where
+     white reads at 2.14 to 1. The page colour is dark against a light fill and light against a
+     dark one, so one declaration holds in both themes. */
+  color: var(--color-background, #0B0F19);
 }
 
 .hyt-unified-grid.hyt-list-view {
