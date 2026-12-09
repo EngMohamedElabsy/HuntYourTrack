@@ -425,7 +425,7 @@
         </div>
       </div>
       <div class="hyt-panel-card">
-        <form id="student-settings-form">
+        <form id="student-settings-form" onsubmit="return false">
           <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;">
             <div class="hyt-avatar-preview" id="settings-avatar-preview">ST</div>
             <div class="hyt-field hyt-avatar-field">
@@ -933,6 +933,50 @@
       }
 
       document.addEventListener('DOMContentLoaded', async () => {
+        /* The settings form answers for itself even when the rest of this page's setup does
+         * not run: everything below is skipped when the API is off, and the form is still on
+         * screen. onsubmit="return false" on the form is the second half of the guard - a form
+         * with no listener must never navigate. */
+        document.getElementById('settings-avatar-file').addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file || !window.HYT_WORKSPACE || !window.HYT_WORKSPACE.compressAvatarFile) return;
+          pendingAvatarUrl = await window.HYT_WORKSPACE.compressAvatarFile(file);
+          const preview = document.getElementById('settings-avatar-preview');
+          if (preview && pendingAvatarUrl) {
+            preview.innerHTML = `<img src="${pendingAvatarUrl}" alt="Profile avatar" style="width:100%;height:100%;object-fit:cover;" />`;
+          }
+        });
+
+        document.getElementById('student-settings-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const status = document.getElementById('student-settings-status');
+          let updated;
+          try {
+            updated = await window.HYT_API.updateProfile({
+              name: document.getElementById('settings-name').value.trim(),
+              faculty: document.getElementById('settings-faculty').value,
+              department: document.getElementById('settings-department').value.trim(),
+              bio: document.getElementById('settings-bio').value.trim(),
+              avatarUrl: pendingAvatarUrl
+            });
+          } catch (error) {
+            // A save that did not happen must not look like one. The old code let this throw,
+            // so a page with no server behind it showed nothing at all.
+            if (status) {
+              status.textContent = 'Not saved: ' + String((error && error.message) || error);
+              status.style.color = '#dc2626';
+            }
+            return;
+          }
+          currentUser = updated.user || await window.HYT_API.me();
+          syncSettingsForm(currentUser);
+          if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.syncUserCluster) {
+            window.HYT_WORKSPACE.syncUserCluster(currentUser);
+          }
+          status.textContent = 'Profile saved permanently.';
+          status.style.color = '#059669';
+        });
+
         // Without the API there is no session to show: the guard has already put the
         // one sentence on the page, so nothing below runs.
         if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.blocked()) return;
@@ -955,10 +999,23 @@
           }
         });
 
-        currentUser = await window.HYT_API.me();
-        syncSettingsForm(currentUser);
-        if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.syncUserCluster) {
-          window.HYT_WORKSPACE.syncUserCluster(currentUser);
+
+        /* This await used to be bare, and it is the first one in this handler. On a page with
+         * no server behind it the call throws, so everything below it - every listener the rest
+         * of this block attaches, including the settings form's - was never attached. Pressing
+         * "Save Profile Changes" then fell through to the browser's own submit: a GET of the
+         * same page that reloaded it, threw the edit away and said nothing. Caught here, the
+         * rest of the setup always runs, and the save button answers for itself. */
+        try {
+          currentUser = await window.HYT_API.me();
+        } catch (error) {
+          currentUser = null;
+        }
+        if (currentUser) {
+          syncSettingsForm(currentUser);
+          if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.syncUserCluster) {
+            window.HYT_WORKSPACE.syncUserCluster(currentUser);
+          }
         }
 
         if (currentUser && localStorage.getItem(cvDismissKey(currentUser.email)) === '1') {
@@ -1137,34 +1194,6 @@
         document.getElementById('verify-method-select')?.addEventListener('change', (e) => setVerifyMethod(e.target.value));
         document.getElementById('verify-course-search')?.addEventListener('click', searchVerifyCourses);
 
-        document.getElementById('settings-avatar-file').addEventListener('change', async (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file || !window.HYT_WORKSPACE || !window.HYT_WORKSPACE.compressAvatarFile) return;
-          pendingAvatarUrl = await window.HYT_WORKSPACE.compressAvatarFile(file);
-          const preview = document.getElementById('settings-avatar-preview');
-          if (preview && pendingAvatarUrl) {
-            preview.innerHTML = `<img src="${pendingAvatarUrl}" alt="Profile avatar" style="width:100%;height:100%;object-fit:cover;" />`;
-          }
-        });
-
-        document.getElementById('student-settings-form').addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const status = document.getElementById('student-settings-status');
-          const updated = await window.HYT_API.updateProfile({
-            name: document.getElementById('settings-name').value.trim(),
-            faculty: document.getElementById('settings-faculty').value,
-            department: document.getElementById('settings-department').value.trim(),
-            bio: document.getElementById('settings-bio').value.trim(),
-            avatarUrl: pendingAvatarUrl
-          });
-          currentUser = updated.user || await window.HYT_API.me();
-          syncSettingsForm(currentUser);
-          if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.syncUserCluster) {
-            window.HYT_WORKSPACE.syncUserCluster(currentUser);
-          }
-          status.textContent = 'Profile saved permanently.';
-          status.style.color = '#059669';
-        });
       });
 
       function renderStudentSupportChats() {
