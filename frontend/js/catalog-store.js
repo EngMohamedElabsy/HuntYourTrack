@@ -1811,17 +1811,6 @@
 
     // Unified Inline Facebook-Style Topbar Search (Recent Searches + Did You Mean + Live Results)
     const RECENT_SEARCHES_KEY = 'hyt_recent_searches_v1';
-    const TRACK_SUMMARIES = [
-        { id: 'fullstack', title: 'Full-Stack Software Engineering', faculty: 'Computing & AI' },
-        { id: 'ai', title: 'AI & Data Science Engineering', faculty: 'Computing & AI' },
-        { id: 'cyber', title: 'Cybersecurity & Digital Forensics', faculty: 'Computing & AI' },
-        { id: 'cloud', title: 'Cloud Computing & DevOps', faculty: 'Computing & AI' },
-        { id: 'embedded', title: 'Embedded Systems & Automotive', faculty: 'Engineering & Tech' },
-        { id: 'robotics', title: 'Robotics & Intelligent Mechatronics', faculty: 'Engineering & Tech' },
-        { id: 'fintech', title: 'FinTech & Business Intelligence', faculty: 'Business & Finance' },
-        { id: 'bioinfo', title: 'Bioinformatics & Computational Biology', faculty: 'Sciences' },
-        { id: 'cyberlaw', title: 'Digital Law & Smart Contracts', faculty: 'Law & Governance' }
-    ];
 
     window.HYT_TOPBAR_SEARCH = {
         getRecent() {
@@ -1894,10 +1883,6 @@
                 const oppRes = window.HYT_SEARCH.searchWithSuggestion(opps, q);
                 const effectiveQuery = courseRes.suggestion || oppRes.suggestion || q;
                 const suggestion = courseRes.suggestion || oppRes.suggestion;
-                const tracks = TRACK_SUMMARIES.filter(t =>
-                    t.title.toLowerCase().includes(effectiveQuery.toLowerCase()) ||
-                    t.faculty.toLowerCase().includes(effectiveQuery.toLowerCase())
-                ).slice(0, 3);
 
                 let html = '';
                 if (suggestion) {
@@ -1935,28 +1920,14 @@
                     `).join('');
                 }
 
-                if (tracks.length > 0) {
-                    html += `<div class="hyt-sd-section-label">Career Tracks</div>`;
-                    html += tracks.map(t => `
-                        <a class="hyt-sd-item" href="${prefix}index.html#hunter-radar-section">
-                            <span class="hyt-sd-badge is-track">TRACK</span>
-                            <span class="hyt-sd-item-text">
-                                <strong>${escapeHtml(t.title)}</strong>
-                                <small>${escapeHtml(t.faculty)}</small>
-                            </span>
-                        </a>
-                    `).join('');
-                }
-
                 if (!html) {
                     html = `<div class="hyt-sd-empty">No matches for "${escapeHtml(q)}". Press Enter to search all records.</div>`;
-                } else {
-                    html += `
-                        <a class="hyt-sd-footer-link" href="${searchPageUrl}?q=${encodeURIComponent(effectiveQuery)}">
-                            See all results for "${escapeHtml(effectiveQuery)}" →
-                        </a>
-                    `;
                 }
+                html += `
+                    <a class="hyt-sd-footer-link" href="${searchPageUrl}?q=${encodeURIComponent(effectiveQuery)}">
+                        See all results for "${escapeHtml(effectiveQuery)}" →
+                    </a>
+                `;
 
                 dropdown.innerHTML = html;
                 openDropdown();
@@ -2047,6 +2018,33 @@
                     renderDropdown(input.value);
                 }
             });
+
+            // Below the nav breakpoint the header control measures 0x0, which left a phone with no
+            // search at all on pages that have no filter of their own. Mirror the same field into
+            // the mobile drawer with the same options, so Enter does there exactly what it does
+            // above: filter in place on jobs and providers, go to search.html everywhere else.
+            const mirrorIntoDrawer = () => {
+                if (options.hytMobileMirror || !wrap || wrap.getBoundingClientRect().width > 0) return;
+                if (document.querySelector('.hyt-drawer-search')) return;
+                const drawer = document.getElementById('hyt-mobile-drawer') || document.querySelector('.mobile-drawer');
+                if (!drawer) return;
+                const row = document.createElement('div');
+                row.className = 'hyt-topbar-search-wrap hyt-drawer-search';
+                row.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.65;flex-shrink:0;" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>'
+                    + '<input id="hyt-drawer-search-input" type="search" placeholder="Search" autocomplete="off" aria-label="' + (input.getAttribute('aria-label') || 'Search') + '">'
+                    + '<div id="hyt-drawer-search-dropdown" class="hyt-search-dropdown" hidden></div>';
+                drawer.insertBefore(row, drawer.firstChild);
+                this.mount(Object.assign({}, options, {
+                    inputId: 'hyt-drawer-search-input',
+                    dropdownId: 'hyt-drawer-search-dropdown',
+                    hytMobileMirror: true
+                }));
+            };
+            if (!options.hytMobileMirror) {
+                mirrorIntoDrawer();
+                document.addEventListener('DOMContentLoaded', mirrorIntoDrawer, { once: true });
+                window.addEventListener('load', mirrorIntoDrawer, { once: true });
+            }
         }
     };
 
