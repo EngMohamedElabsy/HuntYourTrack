@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 19:42:10 UTC`
+**Generated At:** `2026-12-09 19:42:47 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **24** | 🔵 **0** | ⚪ **6** | **80%** |
+| **30** | 🟢 **23** | 🔵 **0** | ⚪ **7** | **77%** |
 
 ```
-Sprint Completion Velocity: [████████████████░░░░] 80%
+Sprint Completion Velocity: [███████████████░░░░░] 77%
 ```
 
 ---
@@ -24,11 +24,12 @@ Sprint Completion Velocity: [████████████████░
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **24 Done** (80%) · 🔵 **0 In Progress** · ⚪ **6 Todo**
+- **Completion Status:** 🟢 **23 Done** (77%) · 🔵 **0 In Progress** · ⚪ **7 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#840** | US356: home rows show reviewed course covers, the hero carries a real photograph, and the page is served at the size it draws | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#838** | US355: the course list stops sending two fields no page reads | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#837** | US353: home page images are sized and the provider strip is served at the size it is drawn | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#834** | US354: the catalogue loads in one request instead of sixty | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -58,7 +59,6 @@ Sprint Completion Velocity: [████████████████░
 | **#788** | US329: dashboard shape language and charts on honest data | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#786** | US328: the dock labels row works both ways and reaches the rail live | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#784** | US327: the bar's theme button writes through the appearance store | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
-| **#780** | US326: the Courses note and tooltips say what the controls do | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
