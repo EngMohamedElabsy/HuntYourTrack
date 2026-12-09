@@ -1693,19 +1693,6 @@
   display: none;
 }
 
-/* A phone does not have 310px to the left of the bell: anchored to the button it opened off the
-   screen, so the panel is pinned to the viewport instead of the button. */
-@media (max-width: 560px) {
-  .hyt-notif-dropdown {
-    position: fixed;
-    top: calc(env(safe-area-inset-top, 0px) + 62px);
-    left: 12px;
-    right: 12px;
-    width: auto;
-    max-height: 62vh;
-  }
-}
-
 .hyt-nd-header {
   display: flex;
   align-items: center;
