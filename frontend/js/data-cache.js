@@ -52,7 +52,12 @@
       responses[key] = fetch(url, options || { credentials: 'same-origin' })
         .catch(function (err) { delete responses[key]; throw err; });
     }
-    return responses[key].then(function (r) { return r.clone(); });
+    return responses[key].then(function (r) {
+      // Not every layer hands back a real Response: api-data.js answers these files from the API
+      // with a stand-in. Cloning is an optimisation here, and throwing on it took the whole
+      // catalogue down its fallback path, so an object that cannot clone is passed through.
+      return (r && typeof r.clone === 'function') ? r.clone() : r;
+    });
   };
 
   window.HYT_FETCH_JSON = function (url) {
@@ -60,6 +65,8 @@
     var key = keyOf(url);
     if (!parsed[key]) {
       parsed[key] = window.HYT_FETCH_RESP(url).then(function (r) {
+        if (!r) throw new Error(url + ' -> no response');
+        if (typeof r.json !== 'function') return r;
         if (!r.ok) throw new Error(url + ' -> HTTP ' + r.status);
         return r.json();
       }).catch(function (err) { delete parsed[key]; throw err; });
