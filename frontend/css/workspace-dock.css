@@ -2732,8 +2732,24 @@ html.hyt-reveal-fade::view-transition-new(root) {
 
   /* the panel's head and rows have to land on the dock's handle and tiles, and the dock now
      carries its own top padding: without the same padding here every row sat 8px above its
-     icon */
-  .hyt-rail-panel { padding-block: var(--rail-pill-pad); }
+     icon. The extra room at the foot is the chevron's own, so it never lies over a row. */
+  .hyt-rail-panel {
+    padding-block: var(--rail-pill-pad);
+    padding-block-end: calc(var(--rail-pill-pad) + var(--rail-foot));
+  }
+
+  /* The pill floats over the background; the page does not float over the pill. The content
+     column reserves the pill's offset, its width and a real gap, so a heading never sits under
+     the glass at any width instead of clearing it by luck. */
+  .hyt-workspace-main,
+  body.hyt-sidebar-expanded .hyt-workspace-main {
+    padding-inline-start: calc(var(--rail-inset) + var(--rail-w) + 24px);
+  }
+  html[data-rail="pinned"] .hyt-workspace-main,
+  body[data-rail="pinned"] .hyt-workspace-main,
+  body[data-rail="pinned"].hyt-ws-body .hyt-workspace-main {
+    padding-inline-start: calc(var(--rail-inset) + var(--rail-w-expanded) + 24px);
+  }
 
   /* the collapsed circle mode is a small pill, and it needs its children unclipped */
   html[data-dock-mode="circle"] .hyt-side-dock.hyt-rail {
