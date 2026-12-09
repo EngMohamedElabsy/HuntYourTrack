@@ -2071,8 +2071,8 @@
      * course attached. The gate check comes first; the link target itself is unchanged.
      */
     function courseActionLabel(item, url) {
-        if (window.HYT_OPP_LABEL && typeof window.HYT_OPP_LABEL.isGate === 'function' && window.HYT_OPP_LABEL.isGate(url)) {
-            return 'Log in to view →';
+        if (window.HYT_OPP_LABEL && typeof window.HYT_OPP_LABEL.courseLabelFor === 'function') {
+            return window.HYT_OPP_LABEL.courseLabelFor(item, url);
         }
         if (item.type === 'Guided Project') return 'View project →';
         return item.isFree === true ? 'Enroll Free →' : 'View course →';
