@@ -564,9 +564,10 @@ const REFUSAL_STATUSES = [403, 406, 429];
 // An ordinary run asks about a bounded number of rows, oldest verdict first; the weekly sweep asks
 // about every row its feeds did not return.
 // Rows a run may ask about directly. One verdict a week per row means a file of N rows needs
-// N/7 asks a day to keep the claim it makes; 250 covers a file of about 1,750 rows, and the
-// file this budget serves is 1,509. The old 100 covered 700, which the file had already passed.
-const STALE_CHECK_LIMIT = 250;
+// N/7 asks a day to keep the claim it makes; 300 covers a file of about 2,100 rows, which is the
+// row budget being put forward. The 250 queued in the previous patch is superseded on this
+// constant only; the age filter, the normalisation and the meta names are unchanged.
+const STALE_CHECK_LIMIT = 300;
 // Every board gets this many postings before any board gets a second share of the budget.
 const BOARD_FLOOR = 25;
 // A verdict is good for a sweep interval. Re-asking a row that answered yesterday spends a request
@@ -837,6 +838,11 @@ function makeRow(fields) {
         // a posting as confirmed from the ATS feed when this string carries "ATS feed", and the
         // public total the jobs page prints is that count. Reword it and the number drops to zero.
         verification: `ATS feed returned this posting on ${new Date().toISOString().slice(0, 10)}`,
+        // When this row was last seen alive, and how. A feed returning the posting and a page load
+        // finding it are different kinds of sighting: the first says the board still lists it, the
+        // second says the page still answers. A rule that drops rows on a grace period needs to
+        // know which, so the date lives in a field rather than only inside the sentence above.
+        last_seen: { date: new Date().toISOString().slice(0, 10), how: 'feed' },
     };
 }
 
@@ -1303,6 +1309,13 @@ function buildMeta(rows, boardStats = [], runCounts = {}) {
             }
             : null,
         stale_check: runCounts.stale || null,
+        last_seen: {
+            by_feed: rows.filter((r) => r.last_seen && r.last_seen.how === 'feed').length,
+            by_page: rows.filter((r) => r.last_seen && r.last_seen.how === 'page').length,
+            without_a_date: rows.filter((r) => !r.last_seen || !r.last_seen.date).length,
+            newest: rows.reduce((max, r) => (r.last_seen && r.last_seen.date > max ? r.last_seen.date : max), ''),
+            oldest: rows.reduce((min, r) => (r.last_seen && r.last_seen.date && (!min || r.last_seen.date < min) ? r.last_seen.date : min), ''),
+        },
         by_source: boardStats.reduce((acc, b) => {
             const entry = acc[b.source] || { boards: 0, boards_failed: 0, returned: 0, included: 0 };
             entry.boards += 1;
@@ -1338,11 +1351,40 @@ function buildMeta(rows, boardStats = [], runCounts = {}) {
     };
 }
 
+// The file already carries the date a row was last seen, inside its verdict sentence. This reads
+// it back into the field for rows written before the field existed, and leaves it null where the
+// sentence has no date or says something else about the row: a guessed date is worse than a gap,
+// because a drop rule would act on it.
+function backfillLastSeen(rows) {
+    let filled = 0;
+    for (const row of rows) {
+        if (row.last_seen && row.last_seen.date) continue;
+        const text = String(row.verification || '');
+        const dated = /on (\d{4}-\d{2}-\d{2})/.exec(text);
+        if (!dated) { row.last_seen = null; continue; }
+        if (/^ATS feed returned/.test(text)) {
+            row.last_seen = { date: dated[1], how: 'feed' };
+            filled += 1;
+        } else if (/^page loaded/.test(text)) {
+            row.last_seen = { date: dated[1], how: 'page' };
+            filled += 1;
+        } else {
+            // a stale mark, or a landing that was not the posting: seen, but not seen alive
+            row.last_seen = null;
+        }
+    }
+    return filled;
+}
+
 async function verifyPages(rows, limit) {
     const targets = rows.slice(0, limit);
     await mapWithConcurrency(targets, 4, async (row) => {
         const res = await request(row.apply_url);
-        if (res.status === 200) row.verification = `page loaded HTTP 200 on ${new Date().toISOString().slice(0, 10)}`;
+        if (res.status === 200) {
+            const day = new Date().toISOString().slice(0, 10);
+            row.verification = `page loaded HTTP 200 on ${day}`;
+            row.last_seen = { date: day, how: 'page' };
+        }
     });
 }
 
@@ -1358,6 +1400,8 @@ async function main() {
     // a row marked before the rule recorded its own account is corrected here, before the merge
     const normalised = normaliseStaleRows(existing);
     if (normalised) console.log(`[Jobs] normalised ${normalised} stale row(s): the landing in landed_url, or a reason in place of a positive line`);
+    const seenFilled = backfillLastSeen(existing);
+    if (seenFilled) console.log(`[Jobs] last_seen backfilled on ${seenFilled} row(s) from the verdict sentence; ${existing.filter((r) => !r.last_seen).length} row(s) carry no date and stay null`);
     const known = new Set(existing.map((row) => keyOf(row)));
     // what each board put in the file on an earlier run: an empty answer from a board that offered
     // postings before is a ref to check, not a board that closed
@@ -1528,6 +1572,7 @@ async function main() {
 module.exports = {
     BOARDS,
     allocateBoardLimits,
+    backfillLastSeen,
     FETCHERS,
     makeRow,
     TO_ROW,
