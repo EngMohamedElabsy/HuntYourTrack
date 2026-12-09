@@ -357,19 +357,37 @@
                 // catalogue count: counts.json still describes what the collectors fetched
                 const nHandAdded = pool.filter(c => c && (c.source === 'manual' || (c.manual && typeof c.manual === 'object'))).length;
                 const nBase = pool.length - nLocal - nHandAdded;
-                countEl.textContent = `Showing ${total === 0 ? 0 : fmtN(start + 1)}-${fmtN(Math.min(start + slice.length, total))} of ${fmtN(total)} records`;
+                const served = (window.HYT_SERVED_TOTALS && window.HYT_SERVED_TOTALS.courses) || 0;
+                // The catalogue's size comes from the server when the server answered: the records
+                // in this array are a part of it, and the two are named apart so neither is read as
+                // the other. On the shipped file there is no server total and nBase is the whole
+                // catalogue, so the static build keeps printing what it always printed.
+                const catalogueTotal = Math.max(served, nBase);
+                const partial = served > 0 && nBase < served;
+                countEl.textContent = `Showing ${total === 0 ? 0 : fmtN(start + 1)}-${fmtN(Math.min(start + slice.length, total))} of ${fmtN(total)} ${partial ? 'loaded records' : 'records'}`;
                 const noteEl = document.getElementById('courses-count-note');
                 if (noteEl) {
                     // the admin page's framing, so 10,562 is never called a number of courses
                     noteEl.textContent = nLocal
-                        ? `${fmtN(nBase)} courses in the catalogue · ${fmtN(pool.length - nHandAdded)} records with the Arabic catalogue (${fmtN(nLocal)} localisations).`
-                        : `${fmtN(nBase)} courses in the catalogue.`;
+                        ? `${fmtN(catalogueTotal)} courses in the catalogue · ${fmtN(pool.length - nHandAdded)} records with the Arabic catalogue (${fmtN(nLocal)} localisations).`
+                        : `${fmtN(catalogueTotal)} courses in the catalogue.`;
                     if (nHandAdded) noteEl.textContent += ` ${fmtN(nHandAdded)} added by admin, marked on the card.`;
+                    // what the search box and the filters actually read, in plain words
+                    if (partial) noteEl.textContent += ` This page loaded ${fmtN(nBase)} of them, so the search box and the filters cover those ${fmtN(nBase)} records, not the other ${fmtN(served - nBase)}.`;
                 }
             }
 
             if (slice.length === 0) {
-                grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px;">No courses matched your filters. <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="resetCoursesFilters()">Reset Filters</button></div>`;
+                // a search over the loaded part of the catalogue must not answer for the whole of
+                // it: "no courses matched" and "the page never loaded the rest" are two different
+                // answers, and the second one is the truth when the mirror is partial
+                const servedAll = (window.HYT_SERVED_TOTALS && window.HYT_SERVED_TOTALS.courses) || 0;
+                const poolAll = window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses().length : 0;
+                const partialNow = servedAll > 0 && poolAll < servedAll;
+                const emptyCopy = partialNow
+                    ? `No match in the ${fmtN(poolAll)} records this page loaded. The catalogue holds ${fmtN(servedAll)} courses and this page does not search the rest, so the course may still exist.`
+                    : 'No courses matched your filters.';
+                grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px;">${emptyCopy} <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="resetCoursesFilters()">Reset Filters</button></div>`;
                 if (pagEl) pagEl.innerHTML = '';
                 return;
             }
