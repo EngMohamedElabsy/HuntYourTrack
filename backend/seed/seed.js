@@ -124,12 +124,18 @@ async function seedProviders() {
   // providers.json is the shipped directory: rows removed upstream leave the table
   const pruned = await pruneMissing('providers', rows.map((r) => r[0]), 'slug');
   const map = new Map();
+  // the listing is derived from the provider a course names, so the name -> slug map and the
+  // slug set are returned beside the id map and both resolutions use the same two lookups
+  const byNameLower = new Map();
+  const slugs = new Set();
   const all = await queryAll('SELECT id, slug, name FROM providers');
   for (const r of all) {
     map.set(r.slug, r.id);
     map.set(`name:${r.name.toLowerCase()}`, r.id);
+    byNameLower.set(r.name.toLowerCase(), r.slug);
+    slugs.add(r.slug);
   }
-  return { count: rows.length, map, pruned };
+  return { count: rows.length, map, byNameLower, slugs, pruned };
 }
 
 /**
@@ -221,7 +227,8 @@ async function seedSkillIndex() {
   return { count: rows.length };
 }
 
-async function seedCourses(providerMap) {
+async function seedCourses(providers) {
+  const { map: providerMap, byNameLower, slugs: providerSlugs } = providers;
   const courses = readCatalogue().filter((c) => !readCorrections().removed.has(String(c.id)));
   // a row measured against its own page is corrected here, not by hand in the file:
   // the file is the output, and a re-seed must never lose the correction
@@ -240,16 +247,27 @@ async function seedCourses(providerMap) {
   for (const row of readJson('courses-catalog.json')) {
     if (row && row.id) publishedKeys.set(String(row.id), Object.keys(row).join(','));
   }
-  const providerCourses = readJson('provider-courses.json');
-  const courseToSlug = new Map();
+  /*
+   * The provider listing is derived here, not read from frontend/data/provider-courses.json.
+   *
+   * A course belongs to the provider it names. The listing for a provider is therefore the
+   * catalogue's own rows naming it, in catalogue order, and the provider's course count is that
+   * listing's length: one row per course, one provider per row, no third copy. The file used to be
+   * an input as well as an output (the seed read it, run-providers rewrote it after a harvest, and
+   * the export wrote it), so a harvested course could name a provider, appear in no listing, and be
+   * counted by neither. provider-courses.json is an export like the rest now, and the catalogue is
+   * the single input.
+   */
+  const slugForName = (name) => {
+    const raw = String(name || '');
+    const byName = byNameLower.get(raw.toLowerCase());
+    if (byName) return byName;
+    const slugified = slugify(raw);
+    return providerSlugs.has(slugified) ? slugified : null;
+  };
+  const listingBySlug = new Map();
   const listingPosition = new Map();
-  for (const [slug, ids] of Object.entries(providerCourses)) {
-    if (!Array.isArray(ids)) continue;
-    ids.forEach((id, position) => {
-      courseToSlug.set(id, slug);
-      listingPosition.set(id, position);
-    });
-  }
+  const listingCount = new Map();
 
   const seen = new Set();
   const rows = [];
@@ -265,17 +283,20 @@ async function seedCourses(providerMap) {
       externalId = `${externalId}--${n}`;
     }
     seen.add(externalId);
-    let providerId = providerMap.get(`name:${String(c.provider || '').toLowerCase()}`) || null;
-    if (!providerId) {
-      const slug = courseToSlug.get(externalId) || slugify(c.provider || '');
-      providerId = providerMap.get(slug) || null;
-    }
+    const listingSlug = slugForName(c.provider);
+    const providerId = listingSlug ? providerMap.get(listingSlug) || null : null;
     // the listing and its position are keyed by the id the dataset publishes: 932
     // rows repeat one, and their stored ids carry a --2 suffix, so the published id
-    // is the one the provider-courses map knows
+    // is the one the listing holds
     const publishedId = String(c.id || '').trim();
-    const listingSlug = courseToSlug.get(publishedId) || courseToSlug.get(externalId) || null;
-    const listingPos = listingPosition.get(publishedId) || listingPosition.get(externalId) || 0;
+    let listingPos = 0;
+    if (listingSlug) {
+      listingPos = listingCount.get(listingSlug) || 0;
+      listingCount.set(listingSlug, listingPos + 1);
+      if (!listingBySlug.has(listingSlug)) listingBySlug.set(listingSlug, []);
+      listingBySlug.get(listingSlug).push(publishedId);
+      if (!listingPosition.has(publishedId)) listingPosition.set(publishedId, listingPos);
+    }
     const full = c.description === null || c.description === undefined ? null : String(c.description);
     rows.push([
       externalId,
@@ -345,8 +366,7 @@ async function seedCourses(providerMap) {
   // provider listings: a course can sit in more than one, at a position, under an
   // id that repeats. The table is the file's own structure.
   const listingRows = [];
-  for (const [slug, ids] of Object.entries(providerCourses)) {
-    if (!Array.isArray(ids)) continue;
+  for (const [slug, ids] of listingBySlug) {
     ids.forEach((publishedId, position) => {
       const id = String(publishedId);
       listingRows.push([slug, position, id, idMap.get(id) || null]);
@@ -354,6 +374,16 @@ async function seedCourses(providerMap) {
   }
   await queryAll('DELETE FROM course_listings');
   await upsertMany('course_listings', ['listing_slug', 'position', 'published_id', 'course_id'], listingRows, ['published_id', 'course_id']);
+  /*
+   * The count is the listing's length, and it is written here and nowhere else. providers.course_count
+   * used to be copied from providers.json (26 rows disagreed with their own listing), run-providers
+   * recomputed it after a harvest, and the export published it, so three numbers claimed to be the
+   * same fact. The listing is the fact; a provider with no listing is 0.
+   */
+  await queryAll('UPDATE providers SET course_count = 0, has_courses = 0');
+  for (const [slug, ids] of listingBySlug) {
+    await queryAll('UPDATE providers SET course_count = ?, has_courses = ? WHERE slug = ?', [ids.length, ids.length ? 1 : 0, slug]);
+  }
 
   const skillRows = [];
   for (const c of courses) {
@@ -559,12 +589,6 @@ async function seedMongo(courseIdMap, payloadMeta) {
     providersBySlug.set(p.slug, p);
     providersBySlug.set(`name:${p.name.toLowerCase()}`, p);
   }
-  const providerCourses = readJson('provider-courses.json');
-  const courseToSlug = new Map();
-  for (const [slug, ids] of Object.entries(providerCourses)) {
-    if (Array.isArray(ids)) for (const id of ids) courseToSlug.set(id, slug);
-  }
-
   const ops = [];
   const seenDoc = new Set();
   for (const c of courses) {
@@ -578,7 +602,7 @@ async function seedMongo(courseIdMap, payloadMeta) {
     }
     seenDoc.add(externalId);
     const provider = providersBySlug.get(`name:${String(c.provider || '').toLowerCase()}`)
-      || providersBySlug.get(courseToSlug.get(externalId) || slugify(c.provider || ''))
+      || providersBySlug.get(slugify(c.provider || ''))
       || null;
     const doc = {
       externalId,
@@ -660,11 +684,22 @@ async function seedMongo(courseIdMap, payloadMeta) {
     { $set: { _id: 'provider-logos', data: logos, updatedAt: new Date() } },
     { upsert: true }
   );
-  // the order provider-courses.json lists its providers in is the harvest's own
-  // order, not something the courses imply, so it is stored and served back as-is
+  /*
+   * provider-courses.json lists its providers in the harvest's own order, which the courses do not
+   * imply. That order is a registry input (database/registry/provider-course-order.json), not a copy
+   * of the shipped file: a provider the file has never seen is appended in slug order, so an empty
+   * database reproduces the shipped key order instead of a catalogue order that would rewrite every
+   * key of the file on the next export.
+   */
+  const rawOrder = inputs.readRegistry('provider-course-order.json');
+  const storedOrder = (Array.isArray(rawOrder) ? rawOrder : (rawOrder && Array.isArray(rawOrder.order) ? rawOrder.order : []))
+    .map((slug) => String(slug));
+  const listingSlugs = (await queryAll('SELECT DISTINCT listing_slug FROM course_listings')).map((r) => r.listing_slug);
+  const order = storedOrder.filter((slug) => listingSlugs.includes(slug));
+  for (const slug of listingSlugs.filter((s) => !order.includes(s)).sort()) order.push(slug);
   await taxonomies.updateOne(
     { _id: 'provider-course-order' },
-    { $set: { _id: 'provider-course-order', order: Object.keys(providerCourses || {}), updatedAt: new Date() } },
+    { $set: { _id: 'provider-course-order', order, updatedAt: new Date() } },
     { upsert: true }
   );
   // the dataset's own generation date and the jobs file's meta block: the derived
@@ -770,7 +805,7 @@ async function main() {
   const providers = await seedProviders();
   console.log(`[seed] providers upserted: ${providers.count} (pruned: ${providers.pruned})`);
   const skills = await seedSkillIndex();
-  const courses = await seedCourses(providers.map);
+  const courses = await seedCourses(providers);
   console.log(`[seed] skill index: ${skills.count} skill(s) imported from database/registry/skill-list.json`);
   console.log(`[seed] courses upserted: ${courses.count} (skills: ${courses.skills}, source keys: ${courses.attributes}, listing entries: ${courses.listings})`);
   const internships = await seedInternships(providers.map);

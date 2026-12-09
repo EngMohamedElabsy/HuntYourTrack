@@ -51,6 +51,7 @@ const REGISTRY_FILES = [
   'courses-catalog.json',
   'course-corrections.json',
   'skill-list.json',
+  'provider-course-order.json',
 ];
 
 const dataPath = (name) => path.join(env.dataDir, name);

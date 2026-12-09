@@ -8,7 +8,7 @@
     "website": "https://www.coursera.org",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Coursera_logo_%282020%29.svg/500px-Coursera_logo_%282020%29.svg.png",
     "has_courses": true,
-    "course_count": 340,
+    "course_count": 337,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "coursera.png"
@@ -50,7 +50,7 @@
     "website": "https://educba.com/",
     "logo_url": "../assets/logos/educba-official.png",
     "has_courses": true,
-    "course_count": 346,
+    "course_count": 341,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "educba-official.png"
@@ -64,7 +64,7 @@
     "website": "https://www.microsoft.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Microsoft_logo_%282012%29.svg/500px-Microsoft_logo_%282012%29.svg.png",
     "has_courses": true,
-    "course_count": 78,
+    "course_count": 74,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "microsoft.png"
@@ -90,7 +90,7 @@
     "website": "https://www.ibm.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/IBM_logo.svg/500px-IBM_logo.svg.png",
     "has_courses": true,
-    "course_count": 63,
+    "course_count": 59,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "ibm.png"
@@ -118,7 +118,7 @@
     "website": "https://www.colorado.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/UC_Boulder_logo.svg/500px-UC_Boulder_logo.svg.png",
     "has_courses": true,
-    "course_count": 84,
+    "course_count": 87,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "university-of-colorado-boulder.png"
@@ -132,7 +132,7 @@
     "website": "http://www.pearson-ga.com/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 30,
+    "course_count": 28,
     "site_reachable": true
   },
   {
@@ -200,7 +200,7 @@
     "website": "https://www.asu.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Arizona_State_University_logo.svg/500px-Arizona_State_University_logo.svg.png",
     "has_courses": true,
-    "course_count": 46,
+    "course_count": 45,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "arizona-state-university.png"
@@ -214,7 +214,7 @@
     "website": "https://aws.amazon.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Amazon_Web_Services_Logo.svg/500px-Amazon_Web_Services_Logo.svg.png",
     "has_courses": true,
-    "course_count": 83,
+    "course_count": 81,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "amazon-web-services.png"
@@ -366,7 +366,7 @@
     "website": "https://www.deeplearning.ai/",
     "logo_url": "../assets/logos/deeplearning-ai-official.png",
     "has_courses": true,
-    "course_count": 43,
+    "course_count": 45,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "deeplearning-ai-official.png"
@@ -518,7 +518,7 @@
     "website": "https://www.kennesaw.edu/",
     "logo_url": "https://www.kennesaw.edu/webstatic/_omni/images/favicon.ico",
     "has_courses": true,
-    "course_count": 29,
+    "course_count": 28,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "kennesaw-state-university.png"
@@ -546,7 +546,7 @@
     "website": "https://www.epfl.ch/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Logo_EPFL_2019.svg/500px-Logo_EPFL_2019.svg.png",
     "has_courses": true,
-    "course_count": 3,
+    "course_count": 11,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "cole-polytechnique-f-d-rale-de-lausanne.png"
@@ -588,7 +588,7 @@
     "website": "https://ucsd.edu",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/University_of_California%2C_San_Diego_logo.svg/500px-University_of_California%2C_San_Diego_logo.svg.png",
     "has_courses": true,
-    "course_count": 30,
+    "course_count": 36,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "university-of-california-san-diego.png"
@@ -616,7 +616,7 @@
     "website": "https://hkust.edu.hk",
     "logo_url": "../assets/logos/hong-kong-university-of-science-and-technology-official.png",
     "has_courses": true,
-    "course_count": 8,
+    "course_count": 14,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "hong-kong-university-of-science-and-technology-official.png"
@@ -904,7 +904,7 @@
     "website": "https://www.lu.se",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Logotyp_Lunds_universitet_%28vit%29.png/500px-Logotyp_Lunds_universitet_%28vit%29.png",
     "has_courses": true,
-    "course_count": 11,
+    "course_count": 12,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "lund-university.png"
@@ -946,7 +946,7 @@
     "website": "http://www.spjimr.org",
     "logo_url": "https://www.spjimr.org/favicon.ico",
     "has_courses": true,
-    "course_count": 3,
+    "course_count": 7,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "s-p-jain-institute-of-management-and-research.png"
@@ -972,7 +972,7 @@
     "website": "https://www.polytechnique.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/%C3%89cole_polytechnique_signature.svg/500px-%C3%89cole_polytechnique_signature.svg.png",
     "has_courses": true,
-    "course_count": 2,
+    "course_count": 7,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "cole-polytechnique.png"
@@ -1082,7 +1082,7 @@
     "website": "https://www.imperial.ac.uk/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Imperial_College_London_new_logo.png/500px-Imperial_College_London_new_logo.png",
     "has_courses": true,
-    "course_count": 15,
+    "course_count": 14,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "imperial-college-london.png"
@@ -1096,7 +1096,7 @@
     "website": "https://home.dartmouth.edu",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Dartmouth_College_logo.svg/500px-Dartmouth_College_logo.svg.png",
     "has_courses": true,
-    "course_count": 9,
+    "course_count": 10,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "dartmouth-college.png"
@@ -1180,7 +1180,7 @@
     "website": "https://www.suny.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/SUNY_brandmark.svg/500px-SUNY_brandmark.svg.png",
     "has_courses": true,
-    "course_count": 11,
+    "course_count": 14,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "state-university-of-new-york.png"
@@ -1276,7 +1276,7 @@
     "website": "https://www.macmillanlearning.com/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 3,
+    "course_count": 2,
     "site_reachable": true
   },
   {
@@ -1328,7 +1328,7 @@
     "website": "https://www.ku.dk/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Ku-ucph-logo-svg.svg/500px-Ku-ucph-logo-svg.svg.png",
     "has_courses": true,
-    "course_count": 8,
+    "course_count": 9,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-copenhagen.png"
@@ -1397,8 +1397,8 @@
     "region": "East Asia",
     "website": "https://hku.hk",
     "logo_url": "https://www.hku.hk/etc.clientlibs/hkucms/clientlibs/clientlib-site/resources/icon-192x192.png",
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 2,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-hong-kong.png"
@@ -1454,7 +1454,7 @@
     "website": "https://qmul.ac.uk",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Queen_Mary_University_of_London_coat_of_arms.svg/500px-Queen_Mary_University_of_London_coat_of_arms.svg.png",
     "has_courses": true,
-    "course_count": 5,
+    "course_count": 4,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "queen-mary-university-of-london.png"
@@ -1552,7 +1552,7 @@
     "website": "https://www.fredhutch.org/en.html",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Fred_Hutch_logo.svg/500px-Fred_Hutch_logo.svg.png",
     "has_courses": true,
-    "course_count": 4,
+    "course_count": 3,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "fred-hutchinson-cancer-center.png"
@@ -1796,7 +1796,7 @@
     "website": "https://www.london.ac.uk/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 17,
+    "course_count": 24,
     "site_reachable": true
   },
   {
@@ -1808,7 +1808,7 @@
     "website": "https://www.nvidia.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/NVIDIA_logo.svg/500px-NVIDIA_logo.svg.png",
     "has_courses": true,
-    "course_count": 2,
+    "course_count": 3,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "nvidia.png"
@@ -1836,7 +1836,7 @@
     "website": "https://www.u-tokyo.ac.jp/zh/index.html",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/University_of_Tokyo_logo_%282024%29.svg/500px-University_of_Tokyo_logo_%282024%29.svg.png",
     "has_courses": true,
-    "course_count": 1,
+    "course_count": 2,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "university-of-tokyo.png"
@@ -1946,7 +1946,7 @@
     "website": "https://www.uva.nl/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/University_of_Amsterdam_logo.svg/500px-University_of_Amsterdam_logo.svg.png",
     "has_courses": true,
-    "course_count": 8,
+    "course_count": 7,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "university-of-amsterdam.png"
@@ -1988,7 +1988,7 @@
     "website": "https://www.sydney.edu.au/",
     "logo_url": "https://www.sydney.edu.au/etc.clientlibs/corporate-commons/clientlibs/foundation/resources/corporate-frontend/assets/img/favicon/favicon-16x16.png",
     "has_courses": true,
-    "course_count": 9,
+    "course_count": 10,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-sydney.png"
@@ -2016,7 +2016,7 @@
     "website": "https://www.uct.ac.za/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 7,
+    "course_count": 8,
     "site_reachable": true
   },
   {
@@ -2027,8 +2027,8 @@
     "region": "Oceania",
     "website": "https://www.unimelb.edu.au/",
     "logo_url": null,
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 1,
     "site_reachable": true
   },
   {
@@ -2068,7 +2068,7 @@
     "website": "https://www.fudan.edu.cn",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Fudan_University_Logo.svg/500px-Fudan_University_Logo.svg.png",
     "has_courses": true,
-    "course_count": 1,
+    "course_count": 2,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "fudan-university.png"
@@ -2192,7 +2192,7 @@
     "website": "https://www.uwa.edu.au/",
     "logo_url": "https://www.uwa.edu.au/_assets/favicon.ico",
     "has_courses": true,
-    "course_count": 6,
+    "course_count": 5,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-western-australia.png"
@@ -2220,7 +2220,7 @@
     "website": "http://www.open.ac.uk/",
     "logo_url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Open_University_logo.png",
     "has_courses": true,
-    "course_count": 937,
+    "course_count": 936,
     "site_reachable": true,
     "logo_kind": "ambiguous",
     "logo_file": "the-open-university.png"
@@ -2248,7 +2248,7 @@
     "website": "https://www.buffalo.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/University_at_Buffalo_logo.svg/500px-University_at_Buffalo_logo.svg.png",
     "has_courses": true,
-    "course_count": 11,
+    "course_count": 12,
     "site_reachable": true,
     "logo_kind": "ambiguous",
     "logo_file": "university-at-buffalo.png"
@@ -2302,7 +2302,7 @@
     "website": "http://www.fortinet.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Fortinet_logo.svg/500px-Fortinet_logo.svg.png",
     "has_courses": true,
-    "course_count": 2,
+    "course_count": 3,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "fortinet.png"
@@ -2482,7 +2482,7 @@
     "website": "http://www.niit.com/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/NIIT_logo.svg/500px-NIIT_logo.svg.png",
     "has_courses": true,
-    "course_count": 7,
+    "course_count": 6,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "niit.png"
@@ -2522,7 +2522,7 @@
     "website": "https://learn.microsoft.com/fr-fr/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 4,
+    "course_count": 3,
     "site_reachable": true
   },
   {
@@ -2629,8 +2629,8 @@
     "region": "East Asia",
     "website": "http://www.postech.edu/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Postech_Logotype.svg/500px-Postech_Logotype.svg.png",
-    "has_courses": false,
-    "course_count": 0,
+    "has_courses": true,
+    "course_count": 1,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "pohang-university-of-science-and-technology.png"
@@ -5148,7 +5148,7 @@
     "website": "https://www.unil.ch/",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Logo-universit%C3%A9-lausanne-2025.jpg/500px-Logo-universit%C3%A9-lausanne-2025.jpg",
     "has_courses": true,
-    "course_count": 7,
+    "course_count": 6,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "university-of-lausanne.jpg"
@@ -5202,7 +5202,7 @@
     "website": "https://www.worldbank.org/en/home",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Grupo_Banco_Mundial_%28Imagotipo%29.svg/500px-Grupo_Banco_Mundial_%28Imagotipo%29.svg.png",
     "has_courses": true,
-    "course_count": 1,
+    "course_count": 2,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "world-bank-group.png"
@@ -56820,7 +56820,7 @@
     "website": "https://www.uclga.org",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 1,
+    "course_count": 2,
     "site_reachable": true
   },
   {
@@ -64898,7 +64898,7 @@
     "website": "https://www.salesforce.com/?bc=OTH",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 1,
+    "course_count": 2,
     "site_reachable": true
   },
   {
@@ -65442,7 +65442,7 @@
     "website": "https://www.intuit.com/",
     "logo_url": "../assets/logos/intuit-official.png",
     "has_courses": true,
-    "course_count": 2,
+    "course_count": 1,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "intuit-official.png"
@@ -65900,7 +65900,7 @@
     "website": null,
     "logo_url": null,
     "has_courses": true,
-    "course_count": 25,
+    "course_count": 24,
     "site_reachable": false
   },
   {
@@ -66250,7 +66250,7 @@
     "website": null,
     "logo_url": null,
     "has_courses": true,
-    "course_count": 13,
+    "course_count": 12,
     "site_reachable": false
   },
   {
@@ -66766,7 +66766,7 @@
     "website": null,
     "logo_url": null,
     "has_courses": true,
-    "course_count": 167,
+    "course_count": 161,
     "site_reachable": null,
     "coverage_source": "platform-partner"
   },
@@ -66805,7 +66805,7 @@
     "website": null,
     "logo_url": null,
     "has_courses": true,
-    "course_count": 36,
+    "course_count": 34,
     "site_reachable": null,
     "coverage_source": "platform-partner"
   },
@@ -66818,7 +66818,7 @@
     "website": null,
     "logo_url": null,
     "has_courses": true,
-    "course_count": 27,
+    "course_count": 25,
     "site_reachable": null,
     "coverage_source": "platform-partner"
   },
@@ -67687,7 +67687,7 @@
     "website": "https://www.packtpub.com",
     "logo_url": "",
     "has_courses": true,
-    "course_count": 204,
+    "course_count": 203,
     "site_reachable": true
   },
   {
