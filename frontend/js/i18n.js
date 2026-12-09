@@ -567,7 +567,7 @@ window.setAppThemeMode = function(mode) {
 };
 window.hytSignOut = function(e) {
   if (e && e.preventDefault) e.preventDefault();
-  const savedTheme = localStorage.getItem("hyt_theme") || "dark";
+  const savedTheme = localStorage.getItem("hyt_theme") || "light";
   const savedLang = localStorage.getItem("hyt_lang") || "en";
 
   // Clear authentication token from sessionStorage and API client
