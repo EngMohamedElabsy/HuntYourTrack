@@ -1224,3 +1224,166 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
     height: 29px;
   }
 }
+
+/* The top bar is six marks, and a name sits beside its own mark when that mark is hovered or
+   focused, the way the dock reveals its labels: the link widens, the label fades and slides in,
+   and the row's other marks shift along. The search field is what gives up the room, so nothing
+   outside the bar moves and the bar's height never changes. This lives here rather than in
+   screens.css because admin.html does not load that file, and its bar kept permanent labels. */
+.hyt-ws-topbar-inner .hyt-ws-nav-links a { position: relative; padding: 0.3rem 0.4rem; gap: 0; }
+.hyt-ws-topbar-inner .hyt-ws-nav-links a > span {
+  display: inline-block;
+  max-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: max-width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), margin-left 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.14s ease;
+}
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:hover > span,
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible > span {
+  max-width: 160px;
+  margin-left: 0.4rem;
+  opacity: 1;
+}
+/* the row may grow into the search field's room, but it may not squeeze the account cluster */
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:hover,
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible { color: var(--color-primary); }
+
+/* One capsule on a phone: notifications, saved, theme and sign out, the avatar with the account
+   name, and sign out all read as a single rounded control instead of five separate pills sitting
+   next to each other. Every target inside stays 44px; the name takes the room that is left and
+   shortens with an ellipsis, so the capsule never pushes the brand off the bar. */
+@media (max-width: 768px) {
+  .hyt-ws-user-cluster {
+    gap: 0;
+    padding: 3px;
+    flex: 0 1 auto;
+    min-width: 0;
+    /* the brand and the bar's own padding keep their room, so the capsule can never wrap to a
+       second row and double the bar's height; the name inside shortens instead */
+    max-width: calc(100vw - 100px);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-background);
+  }
+  .hyt-ws-user-cluster > * { flex: 0 0 auto; }
+  .hyt-ws-user-cluster .nav-util-btn,
+  .hyt-ws-user-cluster .nav-icon-only-btn {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 999px;
+  }
+  .hyt-ws-user-cluster .nav-icon-only-btn:hover,
+  .hyt-ws-user-cluster .nav-icon-only-btn:active {
+    transform: none;
+    border-color: transparent;
+    box-shadow: none;
+    background: rgba(14, 165, 233, .10);
+  }
+  .hyt-ws-user-cluster .nav-icon-only-btn:hover svg { transform: none; }
+  .hyt-ws-user-cluster .hyt-ws-avatar-chip {
+    flex: 0 1 auto;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    gap: .4rem;
+    padding: 0 .5rem 0 .35rem;
+    border: 0;
+    background: transparent;
+    border-radius: 999px;
+  }
+  .hyt-ws-user-cluster .hyt-ws-avatar-chip:hover { background: rgba(14, 165, 233, .10); }
+  .hyt-ws-user-cluster .hyt-ws-avatar-img { width: 32px; height: 32px; }
+  .hyt-ws-user-cluster .hyt-ws-avatar-chip span:last-child,
+  .hyt-ws-user-cluster #hyt-ws-user-name {
+    display: inline-block;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: none;
+    white-space: nowrap;
+    font-size: .8rem;
+    font-weight: 700;
+  }
+  .hyt-ws-user-cluster .hyt-signout-btn { margin-left: 2px; }
+  /* the capsule sits against the bar's edge with the brand mark at the other end, and the space
+     falls between them rather than around them */
+  .hyt-ws-user-cluster { margin-inline-start: auto; }
+}
+/* Only where the capsule runs out of room does a control leave it, and the order is fixed: the
+   bookmark goes first, because saved items are reachable from the dock, and the theme switch never
+   goes, because a missing theme button reads as a broken app. Below 360 the name would be a stub
+   beside the avatar, so the initials carry the account there. Do not buy these pixels by shrinking
+   the type or the bar padding; the margin would be about 2px and the next font metric would break
+   it silently. */
+@media (max-width: 389px) {
+  .hyt-ws-user-cluster #hyt-ws-bookmarks-btn { display: none; }
+}
+@media (max-width: 359px) {
+  .hyt-ws-user-cluster #hyt-ws-user-name,
+  .hyt-ws-user-cluster .hyt-ws-avatar-chip span:last-child { display: none; }
+}
+
+/* The account menu under the avatar: the phone bar holds the brand, the theme switch, the bell and
+   the avatar, and everything that used to be a separate button (saved items, sign out) lives here.
+   It is a real menu - links with real focus states, Escape and a click outside close it, focus goes
+   back to the avatar when it closes. */
+.hyt-account-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1200;
+  min-width: 208px;
+  padding: 0.3rem;
+  border-radius: 14px;
+  border: 1px solid var(--color-border);
+  background: var(--color-card-solid, #fff);
+  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.28), 0 2px 6px rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.hyt-account-menu[hidden] { display: none; }
+.hyt-account-menu-item {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.hyt-account-menu-item:hover { background: rgba(14, 165, 233, 0.10); }
+.hyt-account-menu-item:focus-visible {
+  outline: 2px solid var(--color-primary, #0284C7);
+  outline-offset: 2px;
+}
+.hyt-account-menu-out { color: #B91C1C; }
+.hyt-account-menu-out:hover { background: rgba(185, 28, 28, 0.10); }
+
+@media (max-width: 768px) {
+  /* brand at the far left, then the space, then the cluster against the right edge */
+  .hyt-ws-user-cluster { position: relative; }
+  /* the theme switch, then the bell, then the avatar with its name */
+  .hyt-ws-user-cluster #hyt-theme-btn { order: 1; }
+  .hyt-ws-user-cluster .hyt-notif-wrap { order: 2; }
+  .hyt-ws-user-cluster #hyt-ws-bookmarks-btn { order: 3; }
+  .hyt-ws-user-cluster .hyt-ws-avatar-chip { order: 4; }
+  /* sign out is a menu item now, not a button in the bar */
+  .hyt-ws-user-cluster #hyt-ws-signout { display: none; }
+}
