@@ -476,6 +476,31 @@
             <span id="student-settings-status" style="font-size:0.88rem;font-weight:600;"></span>
           </div>
         </form>
+
+        <form id="student-password-form" onsubmit="return false" style="margin-top:1.5rem;padding-top:1.35rem;border-top:1px solid var(--color-border);">
+          <h3 style="font-size:1rem;margin:0 0 0.85rem;">Password</h3>
+          <div class="hyt-form-grid">
+            <div class="hyt-field">
+              <label for="settings-current-password">Current Password</label>
+              <input type="password" id="settings-current-password" autocomplete="current-password" />
+            </div>
+            <div class="hyt-field">
+              <label for="settings-new-password">New Password (8+ characters)</label>
+              <input type="password" id="settings-new-password" autocomplete="new-password" />
+            </div>
+          </div>
+          <div style="margin-top:1rem;display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="change-password-btn">Change Password</button>
+            <span id="student-password-status" style="font-size:0.88rem;font-weight:600;"></span>
+          </div>
+        </form>
+      </div>
+
+      <div class="hyt-panel-card" style="margin-top:1.25rem;">
+        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Devices</h2>
+        <p class="text-muted" style="margin-bottom:1rem;">Where this account is signed in right now. Signing a device out ends its session on the server, not just in that browser.</p>
+        <div id="student-devices-list" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
+        <p id="student-devices-status" style="font-size:0.88rem;font-weight:600;margin-top:0.85rem;"></p>
       </div>
 
       <div class="hyt-panel-card" style="margin-top:1.25rem;">
@@ -1010,10 +1035,96 @@
       }
 
       document.addEventListener('DOMContentLoaded', async () => {
+        /* The devices list: one row per live session, the current one marked, and a button
+         * that ends another device's session on the server. */
+        (function wireDevices() {
+          const list = document.getElementById('student-devices-list');
+          const status = document.getElementById('student-devices-status');
+          if (!list) return;
+          const say = (text, ok) => {
+            if (!status) return;
+            status.textContent = text;
+            status.style.color = ok ? '#059669' : '#dc2626';
+          };
+          const when = (value) => {
+            const d = value ? new Date(value) : null;
+            if (!d || isNaN(d.getTime())) return 'unknown';
+            return d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+          };
+          const render = (sessions) => {
+            list.innerHTML = '';
+            if (!sessions.length) {
+              const p = document.createElement('p');
+              p.className = 'text-muted';
+              p.textContent = 'No live sessions.';
+              list.appendChild(p);
+              return;
+            }
+            sessions.forEach((s) => {
+              const row = document.createElement('div');
+              row.style.cssText = 'display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;padding:0.75rem 0.9rem;border:1px solid var(--color-border);border-radius:12px;';
+              const left = document.createElement('div');
+              left.style.cssText = 'flex:1;min-width:200px;';
+              const title = document.createElement('div');
+              title.style.cssText = 'font-weight:700;font-size:0.94rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;';
+              title.textContent = s.label || 'Unknown device';
+              if (s.current) {
+                const chip = document.createElement('span');
+                chip.textContent = 'This device';
+                chip.style.cssText = 'font-size:0.72rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:0.1rem 0.45rem;border-radius:999px;background:#dcfce7;color:#166534;';
+                title.appendChild(chip);
+              }
+              const meta = document.createElement('div');
+              meta.className = 'text-muted';
+              meta.style.cssText = 'font-size:0.82rem;margin-top:0.2rem;';
+              meta.textContent = `Signed in ${when(s.signedInAt)}${s.ip ? ' \u00b7 from ' + s.ip : ''}`;
+              left.appendChild(title);
+              left.appendChild(meta);
+              row.appendChild(left);
+              if (!s.current) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'btn btn-secondary';
+                btn.style.cssText = 'padding:0.4rem 0.8rem;font-size:0.84rem;';
+                btn.textContent = 'Sign out';
+                btn.addEventListener('click', async () => {
+                  btn.disabled = true;
+                  btn.textContent = 'Signing out...';
+                  try {
+                    await window.HYT_API.revokeSession(s.id);
+                  } catch (error) {
+                    btn.disabled = false;
+                    btn.textContent = 'Sign out';
+                    say('Not signed out: ' + String((error && error.message) || error), false);
+                    return;
+                  }
+                  say('That device has been signed out.', true);
+                  load();
+                });
+                row.appendChild(btn);
+              }
+              list.appendChild(row);
+            });
+          };
+          const load = async () => {
+            try {
+              render(await window.HYT_API.sessions());
+            } catch (error) {
+              list.innerHTML = '';
+              const p = document.createElement('p');
+              p.className = 'text-muted';
+              p.textContent = String((error && error.message) || error);
+              list.appendChild(p);
+            }
+          };
+          load();
+        })();
+
         /* The settings form answers for itself even when the rest of this page's setup does
          * not run: everything below is skipped when the API is off, and the form is still on
          * screen. onsubmit="return false" on the form is the second half of the guard - a form
          * with no listener must never navigate. */
+
         document.getElementById('settings-avatar-file').addEventListener('change', async (e) => {
           const file = e.target.files && e.target.files[0];
           if (!file || !window.HYT_WORKSPACE || !window.HYT_WORKSPACE.compressAvatarFile) return;
@@ -1036,6 +1147,7 @@
               bio: document.getElementById('settings-bio').value.trim(),
               avatarUrl: pendingAvatarUrl
             });
+
           } catch (error) {
             // A save that did not happen must not look like one. The old code let this throw,
             // so a page with no server behind it showed nothing at all.
@@ -1280,6 +1392,30 @@
         document.getElementById('verify-method-select')?.addEventListener('change', (e) => setVerifyMethod(e.target.value));
         document.getElementById('verify-course-search')?.addEventListener('click', searchVerifyCourses);
 
+        /* Changing a password is its own small form on the same card, attached here for the
+         * same reason the profile form is: it answers for itself whatever else fails. */
+        document.getElementById('student-password-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const status = document.getElementById('student-password-status');
+          const say = (text, ok) => {
+            if (!status) return;
+            status.textContent = text;
+            status.style.color = ok ? '#059669' : '#dc2626';
+          };
+          const current = document.getElementById('settings-current-password').value;
+          const next = document.getElementById('settings-new-password').value;
+          if (!current) { say('Not changed: your current password is required.', false); return; }
+          if (String(next).length < 8) { say('Not changed: the new password must be at least 8 characters.', false); return; }
+          try {
+            await window.HYT_API.changePassword({ currentPassword: current, newPassword: next });
+          } catch (error) {
+            say('Not changed: ' + String((error && error.message) || error), false);
+            return;
+          }
+          document.getElementById('settings-current-password').value = '';
+          document.getElementById('settings-new-password').value = '';
+          say('Password changed. Use the new one the next time you sign in.', true);
+        });
       });
 
       function renderStudentSupportChats() {
