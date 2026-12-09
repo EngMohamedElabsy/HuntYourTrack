@@ -25,8 +25,19 @@ const files = require('../../backend/lib/dataset-files');
 const { pool } = require('../../backend/db/mysql');
 const mongo = require('../../backend/db/mongo');
 
+const ROOT = path.join(__dirname, '..', '..');
 const OUT_DIR = env.dataDir;
 const SHARDS_DIR = path.join(OUT_DIR, 'descriptions');
+
+/**
+ * One document, two destinations. The registry keeps a copy of the provider directory for the
+ * harvest, and a copy written by hand is a copy that disagrees: the registry held 5,300 rows while
+ * the shipped directory held 5,304, and scripts/sync-registry-data.js copied the older one forward.
+ * The export now writes both, so there is one writer and the comparison covers both.
+ */
+const MIRRORS = {
+  'providers.json': [path.join(ROOT, 'database', 'registry', 'providers.json')],
+};
 
 /**
  * Each file keeps the shape it already ships in, because the export's job is to
@@ -256,6 +267,17 @@ async function main() {
       throw new Error(`[data:export] refusing to write ${name}: it is listed as not exported`);
     }
     if (only && name !== only.slice('--file='.length) && !(name === 'descriptions' && only.includes('descriptions'))) continue;
+    for (const mirror of MIRRORS[name] || []) {
+      const current = readIfPresent(mirror);
+      if (current === text) continue;
+      if (check) {
+        failures += 1;
+        console.error(`DRIFT ${path.relative(ROOT, mirror)}: ${explain(text, current || '')}`);
+      } else {
+        fs.writeFileSync(mirror, text);
+        console.log(`wrote ${path.relative(ROOT, mirror)} (${Buffer.byteLength(text)} bytes)`);
+      }
+    }
     if (name === 'descriptions') {
       fs.mkdirSync(SHARDS_DIR, { recursive: true });
       const existing = fs.existsSync(SHARDS_DIR) ? fs.readdirSync(SHARDS_DIR).filter((f) => f.endsWith('.json')) : [];
@@ -309,7 +331,7 @@ async function main() {
   if (check) console.log('frontend/data matches the database');
 }
 
-module.exports = { FLOORS, DESCRIPTIONS_FLOOR, floorFailures, EXPORTED_FILES: FILES.map((file) => file.name) };
+module.exports = { FLOORS, DESCRIPTIONS_FLOOR, floorFailures, MIRRORS, EXPORTED_FILES: FILES.map((file) => file.name) };
 
 if (require.main === module) {
   main().catch(async (err) => {

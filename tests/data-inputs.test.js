@@ -155,3 +155,39 @@ test('the export covers every file it writes with a floor', () => {
     assert.ok(Array.isArray(names) && names.length >= 12, 'the export names the files it writes');
     for (const name of names) assert.ok(covered.has(name), `${name} has no floor`);
 });
+
+/*
+ * The provider directory has one writer and two destinations.
+ *
+ * database/registry/providers.json used to be maintained by hand and copied forward by
+ * scripts/sync-registry-data.js, so the two copies could disagree: the registry held 5,300 rows
+ * while the shipped directory held 5,304, and the copy step moved the older one over the newer.
+ * The export writes both now. These two cases keep it that way: the export must name the mirror,
+ * and the two files on disk must be the same document.
+ */
+test('the export mirrors the provider directory into the registry copy', () => {
+    const mirrors = exporter.MIRRORS && exporter.MIRRORS['providers.json'];
+    assert.ok(Array.isArray(mirrors) && mirrors.length === 1, 'providers.json must be mirrored to exactly one path');
+    assert.strictEqual(
+        path.relative(ROOT, mirrors[0]).split(path.sep).join('/'),
+        'database/registry/providers.json',
+        'the mirror is the registry copy the harvest reads'
+    );
+});
+
+test('the registry copy of the provider directory is the shipped directory, byte for byte', () => {
+    const shipped = path.join(ROOT, 'frontend', 'data', 'providers.json');
+    const copy = path.join(ROOT, 'database', 'registry', 'providers.json');
+    assert.ok(fs.existsSync(copy), 'database/registry/providers.json is missing');
+    const want = fs.readFileSync(shipped, 'utf8');
+    const have = fs.readFileSync(copy, 'utf8');
+    if (want === have) return;
+    const a = JSON.parse(want);
+    const b = JSON.parse(have);
+    assert.strictEqual(
+        b.length,
+        a.length,
+        `database/registry/providers.json holds ${b.length} row(s), frontend/data/providers.json holds ${a.length}; run npm run data:export`
+    );
+    assert.strictEqual(have, want, 'the registry copy is not the document the export writes; run npm run data:export');
+});
