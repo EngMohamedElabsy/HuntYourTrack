@@ -3746,3 +3746,14 @@ body { overflow-x: clip; }
      areas from overlapping, 44 would make the boundary ambiguous */
   .hyt-icon-sq-btn:not(:only-of-type)::after { width: max(100%, 42px); height: max(100%, 42px); }
 }
+
+/* a provider name in a search result row wraps to two lines instead of
+   always ending in an ellipsis */
+.hyt-search-org-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
