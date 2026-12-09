@@ -1750,7 +1750,9 @@
                 ].filter((it) => window.HYT_PERMS.canSection(it.id)),
                 onSelect: (sec) => {
                     if (sec === 'catalog') { switchAdminCatalogSubtab(); renderAdminProviderDirectory(); checkAdminSystemHealth(); }
-                    if (sec === 'courses') { window.HYT_WORKSPACE.select('catalog'); }
+                    /* Courses has its own section and its own directory below; this used to bounce
+                       to Catalog & Providers, so the twelfth dock mark opened the eleventh page and
+                       the courses icon never took the active state. */
                     if (sec === 'approvals') renderAdminApprovals();
                     if (sec === 'employees') renderAdminEmployees();
                     if (sec === 'providers') renderAdminProviderDirectory();
