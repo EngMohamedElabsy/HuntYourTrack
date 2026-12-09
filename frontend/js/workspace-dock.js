@@ -263,6 +263,7 @@
         var r = b.getBoundingClientRect();
         return { el: b, top: r.top, bottom: r.bottom, cy: r.top + r.height / 2 };
       });
+      clampTips();
     }
 
     function setTip(btn) {
@@ -270,6 +271,7 @@
     }
 
     function reset() {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
       dock.classList.remove('is-magnifying');
       buttons().forEach(function (b) {
         b.style.transform = '';
@@ -280,13 +282,17 @@
       clearTimeout(dock._tipTimer);
     }
 
+    /* from the cached boxes, never from the DOM: this used to read twelve rects on every
+       pointermove, which is a forced layout inside the event, and it is the reason the dock
+       felt sticky. The boxes only move on resize, on open or close, and on scroll, and each
+       of those invalidates the cache. */
     function clampTips() {
       var h = window.innerHeight;
-      buttons().forEach(function (b) {
-        var r = b.getBoundingClientRect();
-        b.classList.toggle('tip-top', r.top < 56);
-        b.classList.toggle('tip-bottom', r.bottom > h - 56);
-      });
+      for (var i = 0; i < rest.length; i++) {
+        var r = rest[i];
+        if (r.top < 56) r.el.classList.add('tip-top'); else r.el.classList.remove('tip-top');
+        if (r.bottom > h - 56) r.el.classList.add('tip-bottom'); else r.el.classList.remove('tip-bottom');
+      }
     }
 
     function pick(y) {
@@ -301,19 +307,37 @@
       measure();
     });
 
-    dock.addEventListener('pointermove', function (e) {
-      clampTips();
-      if (e.pointerType === 'touch') return;   // touch devices tap; see below
-      dock.classList.add('is-magnifying');
+    /* one frame of work per burst of pointermove, not one per event: a sweep across the dock
+       used to write twelve transforms and toggle twelve chips for every event it produced */
+    var raf = 0;
+    var lastY = 0;
+
+    function frame() {
+      raf = 0;
       if (!rest.length) measure();
+      dock.classList.add('is-magnifying');
+      var y = lastY;
       for (var i = 0; i < rest.length; i++) {
-        var d = Math.abs(e.clientY - rest[i].cy);
+        var d = Math.abs(y - rest[i].cy);
         var t = Math.max(0, 1 - d / RANGE);
         var scale = 1 + (MAX - 1) * t * t;
-        rest[i].el.style.transform = 'scale(' + scale.toFixed(3) + ')';
+        var v = 'scale(' + scale.toFixed(3) + ')';
+        if (rest[i].el.style.transform !== v) rest[i].el.style.transform = v;
       }
       // the name belongs to the icon under the pointer, and to no other
-      setTip(pick(e.clientY));
+      setTip(pick(y));
+    }
+
+    /* the panel opening, closing or scrolling moves the icons under the pointer without
+       moving the pointer, so the cached boxes are dropped there and re-measured on the next
+       move rather than on a timer */
+    dock._magnifyInvalidate = function () { rest = []; };
+
+    dock.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;   // touch devices tap; see below
+      lastY = e.clientY;
+      if (!rest.length) measure();
+      if (!raf) raf = requestAnimationFrame(frame);
     });
 
     /* touch has no hover and no mouseleave, so a tap reveals that one name and then
@@ -467,6 +491,9 @@
       panel.setAttribute('aria-hidden', 'true');
     }
     document.body.setAttribute('data-rail-open', open ? '1' : '0');
+    /* open and close move nothing in the column, but they change what paints over it, so the
+       cached icon boxes are dropped and re-measured on the next pointermove */
+    if (rail && rail._magnifyInvalidate) rail._magnifyInvalidate();
     var pinBtn = panel.querySelector('.hyt-rail-pin');
     if (pinBtn) pinBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
@@ -639,6 +666,15 @@
       scheduleClose();
     });
 
+    /* the rows are the menu itself, and they live in the panel rather than in the column, so
+       a pointer over a row body never reached the icon listener above and the row was a dead
+       rectangle that navigated: no name, no highlight. Both stacks now name the same row. */
+    panel.addEventListener('pointerover', function (e) {
+      var row = e.target.closest && e.target.closest('.hyt-rail-row');
+      if (row) setHover(row.getAttribute('data-section'));
+    });
+    panel.addEventListener('pointerleave', function () { setHover(null); });
+
     /* the row under the pointer is the row the icon is on: the icons paint above the panel,
        so the panel cannot hear its own hover */
     rail.addEventListener('pointerover', function (e) {
@@ -669,7 +705,16 @@
        drift off the rows, and the wheel over the icons scrolls the rows */
     var rowsBox = panel.querySelector('.hyt-rail-rows');
     if (rowsBox) {
-      rowsBox.addEventListener('scroll', function () { rail.scrollTop = rowsBox.scrollTop; });
+      /* a write inside a scroll event, so it runs once per frame rather than once per event */
+      var scrollRaf = 0;
+      rowsBox.addEventListener('scroll', function () {
+        if (scrollRaf) return;
+        scrollRaf = requestAnimationFrame(function () {
+          scrollRaf = 0;
+          rail.scrollTop = rowsBox.scrollTop;
+          if (rail._magnifyInvalidate) rail._magnifyInvalidate();
+        });
+      });
       rail.addEventListener('wheel', function (e) {
         if (rail.scrollHeight <= rail.clientHeight + 1) return;
         rail.scrollTop += e.deltaY;
