@@ -2353,9 +2353,11 @@
     window.HYT_CATALOG = CatalogStore;
     window.HYT_CATALOG.jobIdentity = jobIdentity;
     window.HYT_CATALOG.usableJob = usableJob;
-    if (typeof window.fetch === 'function') {
-        hydrateCatalogFromApiOrJson();
-    }
+    // The store does not read the catalogue by itself. Every page that lists course rows asks for
+    // it and waits (courses, provider, details, profile, student, search), and the home page's
+    // radar chips ask through the block at the top of this file. Pages that list something else
+    // (jobs, internships, roadmap, providers, the dashboards) were paying 11.7 MB to hold rows
+    // nothing on them read. A page that needs the rows calls CatalogStore.syncCatalog().
     // ── Follow-driven bell ────────────────────────────────────────────────────
     // A followed provider or company produces real notifications built from the shipped
     // data files: how many catalogue courses that provider carries, or which openings a
