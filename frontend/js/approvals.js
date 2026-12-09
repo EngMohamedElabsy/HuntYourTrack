@@ -16,7 +16,7 @@
   var POSTINGS_KEY = 'hyt_employer_postings_v1';
   var LOG_KEY = 'hyt_approval_log_v1';
   var LABELS = {
-    pending: 'Awaiting admin review',
+    pending: 'Awaiting review',
     approved_permanent: 'Approved permanently',
     approved_once: 'Approved once',
     revoked: 'Revoked'
@@ -90,7 +90,7 @@
       status: a.status || 'pending',
       at: a.at || post.submittedAt || null,
       by: a.by || null,
-      label: LABELS[a.status || 'pending'] || 'Awaiting admin review'
+      label: LABELS[a.status || 'pending'] || 'Awaiting review'
     };
   }
   function isPending(post) { return stateOf(post).status === 'pending'; }
