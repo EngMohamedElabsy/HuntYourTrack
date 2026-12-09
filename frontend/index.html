@@ -30,6 +30,9 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/landing.css">
     <link rel="stylesheet" href="css/screens.css">
+    <!-- The top bar's own rules. Not workspace-dock.css: that file opens with a :root block that
+         redefines the core colour tokens, and the landing page would repaint from it. -->
+    <link rel="stylesheet" href="css/topbar.css">
     <link rel="stylesheet" href="css/galaxy.css">
   <script src="js/api-config.js"></script>
     <link rel="stylesheet" href="css/motion.css">
@@ -86,10 +89,11 @@
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
                 </a>
 
-                <!-- Single-Click Theme Toggle (Zero Tooltip Clutter) -->
-                <button id="hyt-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Toggle Dark/Light Mode" onclick="toggleAppTheme(event)">
-                    <span id="theme-btn-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
-                </button>
+                <!-- The theme toggle that used to sit here is gone. This row is the mobile bar now and
+                     its utility cluster is hidden at every width; the shared bar above carries the one
+                     theme control, and it keeps the id. Two controls with one id, one of them invisible,
+                     is how the shell's own getElementById ended up driving this dead button. On a phone
+                     the theme is the row in the drawer, which calls the same hytI18n.toggleTheme. -->
 
                 <div id="nav-auth-actions" style="display: flex; gap: 0.5rem; align-items: center;">
                     <a href="pages/auth.html" class="btn btn-primary" style="padding: 0.5rem 1.15rem; font-size: 0.88rem;" data-i18n="navSignIn">Sign In</a>
@@ -123,6 +127,44 @@
             </div>
         </div>
     </nav>
+
+    <!-- The same top bar the workspace pages draw, from the same builder: same 18px icons, same
+         geometry, same account chip. Above 768 this is the only header on the page; below 768 it is
+         hidden and the mobile bar and drawer above stay exactly as they were. -->
+    <div id="hyt-public-topbar"></div>
+    <script src="js/shared-shell.js"></script>
+    <script>
+      (function () {
+        var host = document.getElementById('hyt-public-topbar');
+        if (!host || !window.HYT_TOPBAR) return;
+        var signedIn = false;
+        try { signedIn = !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')); } catch (e) {}
+        host.innerHTML = window.HYT_TOPBAR.render('', 'Visitor', {
+          public: true,
+          homeHref: 'index.html',
+          navPrefix: 'pages/',
+          assetPrefix: '',
+          accountHref: 'pages/auth.html',
+          accountName: signedIn ? 'Account' : 'Sign in',
+          accountInitial: 'A',
+          guest: !signedIn
+        });
+      })();
+
+      /* The bar's search field is the same field, so it gets the same behaviour: the module the
+         workspace bars mount, pointed at this bar's input. That module loads later in the page,
+         so this waits for load rather than assuming it is there. */
+      window.addEventListener('load', function () {
+        try {
+          if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
+            window.HYT_TOPBAR_SEARCH.mount({
+              inputId: 'hyt-ws-search-input',
+              dropdownId: 'hyt-ws-search-dropdown'
+            });
+          }
+        } catch (e) {}
+      });
+    </script>
 
     <!-- Main Content -->
     <main>
@@ -1234,6 +1276,19 @@
             };
             const role = session && session.role ? String(session.role).toLowerCase() : '';
             const config = portalConfig[role];
+
+            /* The shared bar's chip, not a second account component: the same element the
+               workspaces use, with the reader's name in it and the portal as its destination. */
+            if (window.HYT_TOPBAR && window.HYT_TOPBAR.updateAccount) {
+                const signedIn = !!(session && config);
+                const display = signedIn ? (session.name ? session.name.split(' ')[0] : (session.email ? session.email.split('@')[0] : config.badge)) : '';
+                window.HYT_TOPBAR.updateAccount({
+                    signedOut: !signedIn,
+                    name: display,
+                    initial: signedIn ? display.charAt(0).toUpperCase() : '?',
+                    href: signedIn ? config.target : 'pages/auth.html'
+                });
+            }
 
             if (session && config) {
                 const fullName = session.name || session.email || config.badge;
