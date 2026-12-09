@@ -240,7 +240,7 @@
                                     <div class="panel" style="padding: 1rem; display: flex; align-items: center; gap: 0.75rem; cursor: pointer;" onclick="document.getElementById('unified-search-input').value='${org.name.replace(/'/g, '')}'; setSearchTab('courses', document.querySelector('[data-search-tab=courses]'));">
                                         ${window.HYT_LOGOS ? window.HYT_LOGOS.renderLogoBox(org.name, '', 36) : ''}
                                         <div style="min-width: 0;">
-                                            <div style="font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${org.name}</div>
+                                            <div class="hyt-search-org-name" style="font-weight: 700; font-size: 0.95rem;">${org.name}</div>
                                             <div style="font-size: 0.78rem; color: var(--color-muted-foreground);">${org.courses} ${org.courses === 1 ? 'course' : 'courses'}${org.internships ? ` · ${org.internships} ${org.internships === 1 ? 'internship' : 'internships'}` : ''}</div>
                                         </div>
                                     </div>
