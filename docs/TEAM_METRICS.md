@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 20:54:38 UTC`
+**Generated At:** `2026-12-09 20:57:18 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **25** | 🔵 **0** | ⚪ **5** | **83%** |
+| **30** | 🟢 **24** | 🔵 **0** | ⚪ **6** | **80%** |
 
 ```
-Sprint Completion Velocity: [████████████████░░░░] 83%
+Sprint Completion Velocity: [████████████████░░░░] 80%
 ```
 
 ---
@@ -24,11 +24,12 @@ Sprint Completion Velocity: [████████████████░
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **25 Done** (83%) · 🔵 **0 In Progress** · ⚪ **5 Todo**
+- **Completion Status:** 🟢 **24 Done** (80%) · 🔵 **0 In Progress** · ⚪ **6 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#869** | US379: the boot loader every page shows is the new one | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#867** | US378: the harvest writes the copy the seed reads, so a synced row survives a restart | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#865** | US376: the dashboard paints its shape while the session resolves | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#863** | US375: one command starts the demo from this checkout and proves what it started | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -58,7 +59,6 @@ Sprint Completion Velocity: [████████████████░
 | **#816** | US344: the injected phone bar is styled on the pages it is injected into | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#814** | US343: the phone bar fades its right edge while there is more to scroll | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#812** | US342: the phone dock is one row, and the mode arrow only exists where it is styled | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#810** | US341: the background canvas samples at 30Hz, parks off-screen, and stills under reduced motion | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
