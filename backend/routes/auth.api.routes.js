@@ -171,6 +171,31 @@ function adminScopesFrom(body) {
   return out;
 }
 
+/* Change your own password. Anyone with a session can use it: a student who registered
+ * here, an account an admin provisioned, an admin themselves. Nothing about the role is
+ * checked, because there is nothing to check - you are proving you are the account holder
+ * with the current password, which is the only credential this route needs. */
+router.post('/password', requireAuth, asyncHandler(async (req, res) => {
+  const body = req.body || {};
+  const current = String(body.currentPassword || '');
+  const next = String(body.newPassword || '');
+  if (!current) throw new ApiError(400, 'Your current password is required.');
+  if (next.length < 8) throw new ApiError(400, 'The new password must be at least 8 characters.');
+
+  const row = await one('SELECT id, password_hash FROM app_users WHERE id = ?', [req.user.id]);
+  if (!row) throw new ApiError(401, 'Your session is no longer valid.');
+  if (!(await bcrypt.compare(current, row.password_hash))) {
+    throw new ApiError(400, 'That is not your current password.');
+  }
+  if (await bcrypt.compare(next, row.password_hash)) {
+    throw new ApiError(400, 'The new password must be different from the current one.');
+  }
+
+  await queryAll('UPDATE app_users SET password_hash = ? WHERE id = ?', [await bcrypt.hash(next, env.auth.bcryptRounds), row.id]);
+  await mongo.logEvent('auth.password.change', { actorId: row.id, ip: req.ip });
+  res.json({ success: true, changed: true });
+}));
+
 router.post('/admin/provision', requireAuth, requireRole('admin'), asyncHandler(async (req, res) => {
   const body = req.body || {};
   const email = String(body.email || '').trim().toLowerCase();
