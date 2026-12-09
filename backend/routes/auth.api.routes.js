@@ -10,6 +10,7 @@ const { userOut } = require('../lib/shapes');
 const { requireAuth, requireRole, sha256 } = require('../middleware/auth');
 const mongo = require('../db/mongo');
 const { uniqueUsername } = require('../lib/accounts');
+const devices = require('../lib/devices');
 
 const router = express.Router();
 
@@ -170,6 +171,43 @@ function adminScopesFrom(body) {
   }
   return out;
 }
+
+/* The devices this account is signed in on. One row per live session: what the browser
+ * said it was, the address it came from, when it signed in and when it expires. No
+ * geo-IP lookup exists here, so no city is invented. */
+router.get('/sessions', requireAuth, asyncHandler(async (req, res) => {
+  const rows = await query(
+    `SELECT id, ip, user_agent, created_at, expires_at, token_hash FROM app_sessions
+      WHERE user_id = ? AND revoked_at IS NULL AND expires_at > NOW()
+      ORDER BY created_at DESC`,
+    [req.user.id]
+  );
+  const currentHash = sha256(req.user.token);
+  res.json({
+    success: true,
+    sessions: rows.map((r) => ({
+      id: r.id,
+      current: r.token_hash === currentHash,
+      ...devices.describe(r.user_agent),
+      ip: r.ip || null,
+      signedInAt: r.created_at,
+      expiresAt: r.expires_at,
+    })),
+  });
+}));
+
+/* End one of your other sessions, on the server. This is the difference between a list
+ * and a control: the row's token stops authenticating on the next request. */
+router.post('/sessions/revoke', requireAuth, asyncHandler(async (req, res) => {
+  const id = String((req.body || {}).id || '');
+  if (!id) throw new ApiError(400, 'A session id is required.');
+  const row = await one('SELECT id, token_hash FROM app_sessions WHERE id = ? AND user_id = ? AND revoked_at IS NULL', [id, req.user.id]);
+  if (!row) throw new ApiError(404, 'That session is not one of yours, or it has already ended.');
+  if (row.token_hash === sha256(req.user.token)) throw new ApiError(400, 'That is this device. Sign out to end it.');
+  await queryAll('UPDATE app_sessions SET revoked_at = NOW() WHERE id = ?', [id]);
+  await mongo.logEvent('auth.session.revoke', { actorId: req.user.id, sessionId: id });
+  res.json({ success: true, revoked: id });
+}));
 
 /* Change your own password. Anyone with a session can use it: a student who registered
  * here, an account an admin provisioned, an admin themselves. Nothing about the role is

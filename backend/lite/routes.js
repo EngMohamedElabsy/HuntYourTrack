@@ -16,6 +16,7 @@ const http = require('../lib/http');
 const shapes = require('../lib/shapes');
 const { store, reload } = require('./store');
 const verification = require('../lib/completion-verification');
+const devices = require('../lib/devices');
 const { syncLive } = require('../sync/live');
 const { writeLog, latestLog } = require('../sync/log');
 const syncState = require('../sync/state');
@@ -506,6 +507,38 @@ router.patch('/auth/profile', requireAuth, (req, res, next) => {
   }
   saveState();
   res.json({ success: true, user: publicUser(user) });
+});
+
+/* The devices this account is signed in on, and ending one of them. Same shape as the
+ * API router: one row per live session, and revoking a row removes it on the server. */
+router.get('/auth/sessions', requireAuth, (req, res) => {
+  const token = bearer(req);
+  const rows = loadState().sessions
+    .filter((s) => s.userId === req.user.id && (!s.expiresAt || new Date(s.expiresAt) > new Date()))
+    .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  res.json({
+    success: true,
+    sessions: rows.map((s) => ({
+      id: s.id,
+      current: s.token === token,
+      ...devices.describe(s.userAgent),
+      ip: s.ip || null,
+      signedInAt: s.createdAt,
+      expiresAt: s.expiresAt,
+    })),
+  });
+});
+
+router.post('/auth/sessions/revoke', requireAuth, (req, res) => {
+  const id = String((req.body || {}).id || '');
+  if (!id) throw new ApiError(400, 'A session id is required.');
+  const st = loadState();
+  const row = st.sessions.find((s) => s.id === id && s.userId === req.user.id);
+  if (!row) throw new ApiError(404, 'That session is not one of yours, or it has already ended.');
+  if (row.token === bearer(req)) throw new ApiError(400, 'That is this device. Sign out to end it.');
+  st.sessions = st.sessions.filter((s) => s.id !== id);
+  saveState();
+  res.json({ success: true, revoked: id });
 });
 
 /* Change your own password. Same refusals, same shape, as the API router's route. */
