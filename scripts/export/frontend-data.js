@@ -131,7 +131,13 @@ const FLOORS = [
   { name: 'providers-first.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 24 },
   { name: 'provider-courses.json', rows: (v) => Object.values(v || {}).reduce((n, x) => n + (Array.isArray(x) ? x.length : 0), 0), floor: 10241 },
   { name: 'opportunities.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 309 },
-  { name: 'jobs-live.json', rows: (v) => (v && Array.isArray(v.jobs) ? v.jobs.length : 0), floor: 512 },
+  // The ingest holds jobs-live.json to MAX_FILE_ROWS (2,500) and never writes more, so the cap bounds
+  // the file above and this bounds it below. The gap between them, a fifth of the cap, is the room a
+  // run has to lose postings legitimately when boards go quiet or close: a file that falls from
+  // 2,500 to 2,100 is a bad week, not a broken run, and must not fail CI, or everyone learns to
+  // bypass the guard. It is not the cap, on purpose. What it catches is the collapse (2,500 to 600),
+  // which the old floor of 512 let through.
+  { name: 'jobs-live.json', rows: (v) => (v && Array.isArray(v.jobs) ? v.jobs.length : 0), floor: 2000 },
   { name: 'courses-arabic.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 1757 },
   { name: 'counts.json', rows: (v) => Number((v && v.courses) || 0), floor: 10241 },
   { name: 'skill-courses.json', rows: (v) => Object.keys((v && v.skills) || {}).length, floor: 80 },
