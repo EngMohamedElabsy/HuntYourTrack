@@ -140,7 +140,7 @@
                 searchForm.addEventListener('submit', (e) => {
                     e.preventDefault();
                     const q = searchInput.value.trim();
-                    window.location.href = q ? `search.html?q=${encodeURIComponent(q)}` : 'search.html';
+                    window.HYT_NAV.go(q ? `search.html?q=${encodeURIComponent(q)}` : 'search.html');
                 });
                 document.addEventListener('keydown', (e) => {
                     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -164,7 +164,7 @@
                 if (window.HYT_API && typeof window.HYT_API.logout === 'function') {
                     window.HYT_API.logout();
                 }
-                window.location.href = 'auth.html';
+                window.HYT_NAV.go('auth.html');
             }
         };
 
