@@ -488,11 +488,6 @@
   border-color: var(--color-primary);
 }
 
-/* ---------- Mobile Bottom App Navigation (375px Mobile) ---------- */
-.mobile-bottom-nav {
-  display: none;
-}
-
 @media (max-width: 960px) {
   .explore-layout-grid,
   .details-grid {
@@ -528,60 +523,6 @@
   .explore-header-banner {
     padding: 1.25rem;
     border-radius: 18px;
-  }
-
-  .mobile-bottom-nav {
-    display: flex;
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 95;
-    background: var(--gd-surface-glass);
-    background: var(--color-background, #ffffff);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border-top: 1px solid var(--gd-border-luminous);
-    padding: 0.45rem 0.5rem;
-    justify-content: space-around;
-    align-items: center;
-  }
-
-  .mobile-bottom-link {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.2rem;
-    font-size: 0.68rem;
-    font-weight: 600;
-    color: var(--color-muted-foreground);
-    text-decoration: none;
-    padding: 0.25rem 0.15rem;
-    min-width: 0;
-    flex: 1 1 0;
-    line-height: 1.15;
-    white-space: nowrap;
-  }
-  .mobile-bottom-link span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-  /* the page ends clear of the bar: the last control on any page can scroll above it */
-  body:has(.mobile-bottom-nav) {
-    padding-bottom: calc(var(--hyt-bar-space, 57px) + env(safe-area-inset-bottom, 0px));
-  }
-
-  .mobile-bottom-link.active {
-    color: var(--color-primary);
-  }
-}
-
-/* The smallest phones: six destinations still have to read whole. Below 350px the label gives up
-   a little size and the cell gives up its side padding, which brings the widest two labels
-   ("Providers", "My space", 50px at the default size) inside the 51px cell a 320px screen gives
-   them. Scoped below 350px so the six-item fit measured at 360 and 390 is untouched. */
-@media (max-width: 349px) {
-  .mobile-bottom-link {
-    font-size: 9.5px;
-    padding: 0.25rem 1px;
   }
 }
 
