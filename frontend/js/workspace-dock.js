@@ -528,7 +528,7 @@
       var labelEl = b.querySelector('.hyt-dock-label');
       var label = (labelEl && labelEl.textContent) || b.getAttribute('aria-label') || id;
       html += '<div class="hyt-rail-row' + (b.classList.contains('active') ? ' is-active' : '') +
-        '" data-section="' + esc(id) + '">' +
+        '" data-section="' + esc(id) + '" title="' + esc(label) + '">' +
         '<span class="hyt-rail-row-icon" aria-hidden="true"></span>' +
         '<span class="hyt-rail-row-label">' + esc(label) + '</span></div>';
     });
@@ -613,6 +613,7 @@
   function wire() {
     rail.addEventListener('pointerenter', function (e) {
       if (e.pointerType === 'touch') return;
+      if (!window.matchMedia('(min-width: 960px)').matches) return;
       overRail = true;
       clearTimeout(closeTimer);
       clearTimeout(openTimer);
@@ -649,6 +650,9 @@
     /* touch has no hover: the first tap opens the panel and does not follow the link,
        the second tap is the navigation the person asked for */
     rail.addEventListener('click', function (e) {
+      /* below 960 there is no panel: the dock is the phone bar, and swallowing the first tap
+         there opens nothing while the person waits for a page to load */
+      if (!window.matchMedia('(min-width: 960px)').matches) return;
       var btn = e.target.closest && e.target.closest('.hyt-dock-btn');
       if (e.pointerType === 'mouse' || e.pointerType == null) {
         if (!btn) setPinned(!pinned);

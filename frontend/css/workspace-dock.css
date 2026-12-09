@@ -1915,7 +1915,7 @@ html.hyt-reveal-sweep::view-transition-new(root) {
 @media (min-width: 960px) {
   :root {
     --rail-w: 64px;
-    --rail-w-expanded: 264px;
+    --rail-w-expanded: 288px;
     --rail-radius: 20px;
     --rail-ease: cubic-bezier(.2, .8, .2, 1);
     --rail-dur-in: 180ms;
@@ -1998,8 +1998,18 @@ html.hyt-reveal-sweep::view-transition-new(root) {
   .hyt-side-dock.hyt-rail { overflow: hidden !important; }
   .hyt-side-dock.hyt-rail .hyt-dock-tooltip { display: none !important; }
 
+  /* open, the column scrolls with the rows, and without this the icons travel up into the
+     head slot and paint behind the account shape. The mask hides everything above the head,
+     so the head is opaque by construction rather than by stacking a second tint on it. */
+  body[data-rail-open="1"] .hyt-side-dock.hyt-rail,
+  html[data-rail="pinned"] .hyt-side-dock.hyt-rail {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0 calc(var(--rail-head) - 1px), #000 var(--rail-head));
+    mask-image: linear-gradient(to bottom, transparent 0 calc(var(--rail-head) - 1px), #000 var(--rail-head));
+  }
+
   /* circular targets, the way a dock reads */
-  .hyt-side-dock.hyt-rail .hyt-dock-btn { border-radius: 50%; }
+  .hyt-side-dock.hyt-rail .hyt-dock-btn { border-radius: 50%; text-decoration: none; }
+  .hyt-side-dock.hyt-rail .hyt-dock-label { text-decoration: none; }
 
   /* the last two icons pin to the bottom of the column, mirroring the last two rows.
      syncRows() marks the pair's first item on both sides, because the dock carries a
@@ -2301,6 +2311,9 @@ html.hyt-reveal-sweep::view-transition-new(root) {
     margin-inline: 64px 6px;
     padding: 0 12px;
     border-radius: 14px;
+    /* the dock's buttons are anchors: a decoration set on the anchor reaches the label, so
+       it is reset here as well as on the label itself */
+    text-decoration: none;
     color: var(--color-muted-foreground);
     font-size: 13px;
     font-weight: 500;
@@ -2317,12 +2330,14 @@ html.hyt-reveal-sweep::view-transition-new(root) {
     opacity: 0;
     transition: opacity .12s ease;
   }
+  /* the touched row still names itself, which is the whole point of hiding the rest */
   html[data-rail-labels="off"] .hyt-rail-row.is-hover .hyt-rail-row-label,
   html[data-rail-labels="off"] .hyt-rail-row:focus-visible .hyt-rail-row-label {
     opacity: 1;
   }
 
   .hyt-rail-row-label {
+    text-decoration: none;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
