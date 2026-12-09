@@ -119,7 +119,8 @@ const BOARDS = [
     { source: 'smartrecruiters', company: 'Virtua Advanced Solution', slug: 'virtuaadvancedsolution' },
     { source: 'recruitee', company: 'Sahl', slug: 'sahl' },
     { source: 'recruitee', company: 'Synapse Analytics', slug: 'synapseanalytics' },
-    { source: 'amazon', company: '', slug: 'search' },
+    // company stays empty, it is the seed's mark of a search feed; label is what the file calls it
+    { source: 'amazon', company: '', slug: 'search', label: 'Amazon' },
 ];
 
 /*
@@ -134,6 +135,18 @@ const BOARDS = [
 const SEARCH_FEED_SOURCES = new Set(['amazon']);
 function boardKind(source) {
     return SEARCH_FEED_SOURCES.has(source) ? 'search_feed' : 'board';
+}
+
+/**
+ * The one key a board and its rows share. An employer board is its source plus the employer; a
+ * search feed has no employer of its own (its rows carry whichever employer posted), so the source
+ * is the board. Four places used `${source}|${company}` by hand and the amazon board, whose
+ * company is empty while its rows say "Amazon", matched none of its rows: its size was never found
+ * in the last file's meta, its rows were never counted as what it held before, and its included
+ * count was a run constant.
+ */
+function boardKey(source, company) {
+    return boardKind(source) === 'search_feed' ? String(source) : `${source}|${String(company || '').trim()}`;
 }
 
 const COUNTRY_NAMES = [
@@ -1186,10 +1199,10 @@ function keyOf(row) {
 // board that shrank keeps the rows it has, and the allocation never takes one away. When that
 // invariant pushes the total over the budget, the budget is what gives, and the run says so.
 function allocateBoardLimits({ boards, previousMeta, previousByBoard, budget, floor }) {
-    const key = (board) => `${board.source}|${String(board.company || '').trim()}`;
+    const key = (board) => boardKey(board.source, board.company);
     const sizes = new Map();
     for (const entry of (previousMeta && Array.isArray(previousMeta.boards) ? previousMeta.boards : [])) {
-        const k = `${entry.source}|${String(entry.company || '').trim()}`;
+        const k = boardKey(entry.source, entry.company);
         const offered = (entry.returned || 0) + (entry.truncated || 0);
         if (offered > sizes.get(k) || !sizes.has(k)) sizes.set(k, offered);
     }
@@ -1342,7 +1355,7 @@ function buildMeta(rows, boardStats = [], runCounts = {}) {
         }, {}),
         boards: boardStats.map((b) => ({
             source: b.source,
-            company: b.company || b.slug,
+            company: b.company || b.label || b.slug,
             kind: b.kind || boardKind(b.source),
             returned: b.returned || 0,
             included: b.included || 0,
@@ -1442,7 +1455,7 @@ async function main() {
     const previousByBoard = new Map();
     for (const row of existing) {
         if (!row || !row.source) continue;
-        const key = `${row.source}|${String(row.company || '').trim()}`;
+        const key = boardKey(row.source, row.company);
         previousByBoard.set(key, (previousByBoard.get(key) || 0) + 1);
     }
 
@@ -1475,7 +1488,7 @@ async function main() {
         const state = classifyBoard({
             status: statusFromError(result.error),
             postings: offered,
-            previousPostings: previousByBoard.get(`${board.source}|${String(board.company || '').trim()}`) || 0,
+            previousPostings: previousByBoard.get(boardKey(board.source, board.company)) || 0,
             // this run fetched the board list's own slug, so the ref is a board the ingest reads
             refKnown: true,
         });
@@ -1525,16 +1538,17 @@ async function main() {
     const { rows, added, updated } = mergeRows(existing, incoming);
     if (args.verifyPages > 0) await verifyPages(rows, args.verifyPages);
 
-    // included is counted off the file rather than off the run: a posting the cap kept out is not
-    // in it, and a refresh run keeps only the rows that were already there.
-    const fileKeys = new Set(rows.map(keyOf));
     const boardStats = perBoard.map((r) => ({
         source: r.board.source,
         company: r.board.company,
         slug: r.board.slug,
         kind: boardKind(r.board.source),
+        label: r.board.label || '',
         returned: r.returned || 0,
-        included: r.rows.filter((row) => fileKeys.has(keyOf(row))).length,
+        // what the file holds for this board, counted off the rows that are written: the rows this
+        // run fetched are `returned`, and the file also keeps rows from earlier runs the cap did not
+        // fetch again, so the two differ whenever a board is capped
+        included: rows.filter((row) => boardKey(row.source, row.company) === boardKey(r.board.source, r.board.company)).length,
         // raw - returned - capped is what the feed offered and the fetcher refused: a row with no
         // title or no apply URL. capped is what the per-board cap kept out of this run.
         dropped: Math.max(0, (r.raw || 0) - (r.returned || 0) - (r.capped || 0)),
@@ -1630,6 +1644,7 @@ module.exports = {
     STALE_VERDICT_TTL_DAYS,
     markGoneRows,
     boardKind,
+    boardKey,
     shardKey,
     shardDescriptions,
     skillsFromText,
