@@ -2536,18 +2536,15 @@ body.gd-mesh-bg {
 .hyt-job-apply { margin-top: auto; align-self: flex-start; }
 .hyt-job-verified { margin: 1rem 0 2rem; font-size: .76rem; line-height: 1.5; color: var(--color-muted-foreground); }
 
-/* provider row: the "View" pill carried the 24px icon box and its text spilled over the
-   neighbour at 390, and the side group pushed past the row edge. Text links size to their
-   text; below 620px the side group drops under the name. */
-.hyt-prov-view { display: inline-flex; align-items: center; height: 24px; padding: 0 .5rem; border-radius: 7px; border: 1px solid var(--color-border, #E2E8F0); font-size: .72rem; font-weight: 600; color: var(--color-muted-foreground, #64748B); text-decoration: none; white-space: nowrap; }
-.hyt-prov-view:hover { color: var(--color-primary, #1F5FE0); border-color: var(--color-primary, #1F5FE0); }
+/* provider row: the name is the link, so the row carries no second control pointing at the
+   same page. What is left on the right edge is the course count, which sizes to its text;
+   below 620px it drops under the name. */
 .hyt-prov-link.is-off { width: auto; height: 24px; padding: 0 .45rem; display: inline-flex; white-space: nowrap; }
 @media (max-width: 620px) {
   .hyt-prov-row { display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-template-areas: "logo body" ". side"; align-items: center; column-gap: .6rem; row-gap: .4rem; }
   .hyt-prov-logo-slot { grid-area: logo; width: 56px; height: 40px; flex: 0 0 56px; }
   .hyt-prov-body { grid-area: body; }
   .hyt-prov-side { grid-area: side; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .4rem; }
-  .hyt-prov-view { display: none; }
   .hyt-prov-meta { white-space: normal; }
   .hyt-prov-logo-slot img.hyt-prov-logo,
   .hyt-prov-logo-slot img.hyt-prov-logo.is-wide-img { max-width: 48px; max-height: 32px; }
