@@ -11,6 +11,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { twinDrift, pairCoverage } = require('../../backend/lib/export-mirrors');
 
 const root = path.join(__dirname, '..', '..');
 
@@ -45,6 +46,26 @@ for (const [name, expected, file] of checks) {
     console.log(`ok ${name}: ${actual}`);
   }
 }
+
+/*
+ * Every file that ships in frontend/data and in database/registry has one direction, and this is
+ * where the pairs a producer other than the export keeps in step are checked. providers.json is the
+ * export's own mirror and is checked before it builds; jobs-live.json, provider-coverage.json and
+ * sync-diff.json are written to both paths by the ingest, the connector generator and the sync
+ * comparison, and nothing compared them. A hand edit to one copy of any of them was a green build:
+ * the seed read the shipped copy, the producer rewrote the other on its next run, and the two
+ * described different pictures. A pair in neither list - mirrored or directional - fails here too,
+ * so a second copy cannot appear without someone saying which way it runs.
+ */
+const pairProblems = [...twinDrift(root), ...pairCoverage(root)];
+if (pairProblems.length) {
+  for (const line of pairProblems) console.error(`PAIR ${line}`);
+  console.error('');
+  console.error(`${pairProblems.length} pair(s) of shipped copies are not in step. A file that ships in two places has one`);
+  console.error('direction: fix the copy its producer writes, and never edit the copy it does not.');
+  process.exit(1);
+}
+console.log('ok pairs: every file that ships in two places is declared, and the mirrored pairs agree');
 
 /*
  * The catalogue ships in three places: frontend/data is what the pages read, database/registry is
@@ -1268,3 +1289,78 @@ if (entityFailures > 0 || markupFailures > 0) {
   process.exit(1);
 }
 console.log(`ok display text: no entity-encoded sequence and no HTML tag in any field a visitor reads, across ${shippedJson('frontend/data', []).length + shippedJson('database/registry', []).length + shippedJson('database/nosql', []).length} shipped file(s)${dataFieldEntities ? ` (${dataFieldEntities} left alone in url fields, which are fetched rather than read)` : ''}`);
+
+/*
+ * A company name that came from a board slug.
+ *
+ * scripts/ingestion/ats-jobs-ingestion.js holds the one table that says what each board slug is
+ * called. The harvest that produced the opportunities document did not have it, so it capitalised
+ * the slug: 63 rows shipped with "Andurilindustries", "Jensenhughes" and "Veeamsoftware". Those rows
+ * read as fine until someone looks at them, which is how one of them reached a search result.
+ *
+ * The document is the input the seed reads and the harvest that wrote it is not in this repository,
+ * so the guard is what keeps it right: a row whose slug the board table knows must carry the name the
+ * table gives it. It covers both documents, because one rule produced the wrong names and the same
+ * harvest could have fed either.
+ */
+const { boardNameMismatches, slugOfOpportunity } = require('../../backend/lib/board-names');
+
+const nameChecks = [
+  { file: 'database/registry/opportunities.json', nameKey: 'orgName', slugOf: slugOfOpportunity },
+  { file: 'frontend/data/opportunities.json', nameKey: 'orgName', slugOf: slugOfOpportunity },
+  { file: 'database/registry/providers.json', nameKey: 'name' },
+  { file: 'frontend/data/providers.json', nameKey: 'name' },
+];
+const nameFailures = [];
+let nameRows = 0;
+for (const check of nameChecks) {
+  let rows;
+  try {
+    const doc = readJson(check.file);
+    rows = Array.isArray(doc) ? doc : doc.providers || doc.opportunities || doc.records || [];
+  } catch (err) {
+    continue;
+  }
+  nameRows += rows.length;
+  for (const mismatch of boardNameMismatches(rows, check)) nameFailures.push({ ...mismatch, file: check.file });
+}
+if (nameFailures.length > 0) {
+  for (const mismatch of nameFailures.slice(0, 25)) {
+    console.error(`SLUG-NAME ${mismatch.file}: ${mismatch.id} is named "${mismatch.name}"; the board table calls ${mismatch.slug} "${mismatch.expected}"`);
+  }
+  if (nameFailures.length > 25) console.error(`  ... ${nameFailures.length - 25} more`);
+  console.error('');
+  console.error(`${nameFailures.length} row(s) carry a company name that is a capitalised board slug. The board table in`);
+  console.error('scripts/ingestion/ats-jobs-ingestion.js already holds the real name for that slug; the document');
+  console.error('was written by a harvest that did not have it. Correct the name in the document the seed reads,');
+  console.error('then reseed and run npm run data:export so the shipped copy follows the database.');
+  process.exit(1);
+}
+console.log(`ok board names: every row whose slug the board table knows carries the name the table gives it, across ${nameRows} row(s) in ${nameChecks.length} file(s)`);
+
+/*
+ * provider-coverage.json states two totals about the provider directory it describes: how many
+ * providers are reached through a platform partner, and how many have their own course pages. The
+ * connector generator rewrites them from the inventory in the same run, but nothing checked them
+ * outside the Docker smoke, so a hand edit to either number shipped - and a page prints the split
+ * the inventory does not support. Recomputed here with the generator's own functions, so the rule
+ * lives in one place, and compared against both copies of the document.
+ */
+const connectorBuilder = require('../../scripts/admin/build-provider-connectors.js');
+const coverageTotals = connectorBuilder.coverageTotals(connectorBuilder.build().rows, connectorBuilder.coverageMap());
+const coverageDrift = [];
+for (const file of ['frontend/data/provider-coverage.json', 'database/registry/provider-coverage.json']) {
+  const doc = readJson(file);
+  for (const [name, value] of Object.entries(coverageTotals)) {
+    if (Number(doc[name]) === value) continue;
+    coverageDrift.push(`${file} says ${name} ${doc[name]}, the connector inventory says ${value}`);
+  }
+}
+if (coverageDrift.length) {
+  for (const line of coverageDrift) console.error(`COVERAGE-TOTAL ${line}`);
+  console.error('');
+  console.error('Run node scripts/admin/build-provider-connectors.js: it rewrites both totals in both copies');
+  console.error('from the inventory, and a number typed by hand is a number the pages cannot back.');
+  process.exit(1);
+}
+console.log(`ok coverage: via_platform_partner ${coverageTotals.via_platform_partner}, own_course_pages ${coverageTotals.own_course_pages} in both copies`);
