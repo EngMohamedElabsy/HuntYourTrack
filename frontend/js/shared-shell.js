@@ -658,12 +658,27 @@
         if (again && again.focus) again.focus();
     }
 
+    // [title, note, weight, keys]. The keys are the rows' own keys, so a row added by another patch
+    // joins a group by adding one string here.
+    var APPEARANCE_GROUPS = [
+        ['Appearance', '', 'lead',
+            ['theme', 'palette', 'accentColor', 'typeface', 'typeScale']],
+        ['Surface', 'What the page sits on, and how far it sits off it.', 'standard',
+            ['transparency', 'glassTint', 'shadowDepth', 'cardLift']],
+        ['Layout', 'Space, size and shape.', 'standard',
+            ['contentWidth', 'density', 'dockLabels', 'avatarShape']],
+        ['Motion', '', 'compact',
+            ['themeTransition', 'motion', 'shimmer']],
+        ['Access', '', 'compact',
+            ['focusRing', 'selection', 'highContrast']],
+        ['Feedback', '', 'compact',
+            ['toast', 'tables']]
+    ];
+
     function renderAppearance(focusRow, focusValue) {
         var host = document.getElementById('hyt-appearance');
         if (!host) return;
         var prefs = appearancePrefs();
-        var html = '<div class="hyt-appear-head"><h2>Appearance</h2>'
-            + '<p>These change the site itself. They follow you from page to page.</p></div>';
         // A row only renders if it can change something visible. Background material and glass tint
         // have no token to write yet - the body wash and --glass belong to the rail and glass lane -
         // and a switch that changes nothing is worse than an absent one.
@@ -678,19 +693,22 @@
         // row of three presets that all paint the same tint is a dead switch. Its real paint is the
         // after-submission item, not tonight's.
         var available = { material: false, glassTint: cssHas('--material-layer') };
+        var rowHtml = {};
+        var rowOrder = [];
         APPEARANCE_ROWS.forEach(function (row) {
             if (available[row.key] === false) return;
             var current = prefs[row.key];
-            html += '<div class="hyt-appear-row" data-row="' + row.key + '">'
+            rowOrder.push(row.key);
+            var rowOut = '<div class="hyt-appear-row" data-row="' + row.key + '">'
                 + '<div class="hyt-appear-copy"><span class="hyt-appear-label">' + row.label + '</span>'
                 + '<span class="hyt-appear-caption">' + row.caption + '</span></div>'
                 + '<div class="hyt-appear-control">';
             if (row.specimen) {
-                html += '<div class="hyt-spec-row" role="radiogroup" aria-label="' + row.label + '">'
+                rowOut += '<div class="hyt-spec-row" role="radiogroup" aria-label="' + row.label + '">'
                     + row.options.map(function (o) { return specimenCard(o[0], prefs); }).join('')
                     + '</div>';
             } else {
-                html += '<div class="hyt-seg" role="radiogroup" aria-label="' + row.label + '">'
+                rowOut += '<div class="hyt-seg" role="radiogroup" aria-label="' + row.label + '">'
                     + row.options.map(function (o) {
                         var on = String(current) === String(o[0]);
                         return '<button type="button" role="radio" aria-checked="' + on + '" class="hyt-seg-btn' + (on ? ' is-on' : '') + '" data-value="' + o[0] + '">' + o[1] + '</button>';
@@ -700,13 +718,44 @@
             if (row.customKey) {
                 var customOn = String(current) === 'custom';
                 var shown = customOn && isHex(prefs[row.customKey]) ? prefs[row.customKey] : (row.key === 'theme' ? '#f8fafc' : '#0284c7');
-                html += '<label class="hyt-color' + (customOn ? ' is-on' : '') + '" data-value="custom">'
+                rowOut += '<label class="hyt-color' + (customOn ? ' is-on' : '') + '" data-value="custom">'
                     + '<input type="color" value="' + shown + '" aria-label="' + row.customLabel + '" aria-checked="' + customOn + '" role="radio" data-custom="' + row.key + '">'
                     + '<span>' + row.customLabel + '</span></label>';
             }
-            html += '</div></div>';
+            rowHtml[row.key] = rowOut + '</div></div>';
         });
-        host.innerHTML = html;
+        // Sections, not one list, and not six equal ones. Appearance leads at full width because it
+        // holds the specimens and the two colour rows; Surface and Layout are the working middle;
+        // Motion, Access and Feedback are short enough to sit quieter, with no rules between rows and
+        // a smaller label. A row's group comes from its key, never from its value, so the panel cannot
+        // rearrange itself while it is being used, and a row nobody has claimed still renders under
+        // Other instead of disappearing.
+        var used = {};
+        var groups = '';
+        APPEARANCE_GROUPS.forEach(function (g) {
+            var keys = g[3].filter(function (k) { return rowHtml[k] !== undefined; });
+            if (!keys.length) return;
+            // The lead group has no heading of its own: the panel's own title is its heading, and a
+            // second "Appearance" directly under it says nothing twice.
+            var titled = g[2] !== 'lead';
+            groups += '<section class="hyt-appear-group is-' + g[2] + '" aria-label="' + g[0] + '">'
+                + (titled ? '<h3 class="hyt-appear-group-title"><span>' + g[0] + '</span></h3>' : '')
+                + (titled && g[1] ? '<p class="hyt-appear-group-note">' + g[1] + '</p>' : '')
+                + '<div class="hyt-appear-group-body">'
+                + keys.map(function (k) { used[k] = 1; return rowHtml[k]; }).join('')
+                + '</div></section>';
+        });
+        var rest = rowOrder.filter(function (k) { return !used[k]; });
+        if (rest.length) {
+            groups += '<section class="hyt-appear-group is-standard" aria-label="Other">'
+                + '<h3 class="hyt-appear-group-title"><span>Other</span></h3>'
+                + '<div class="hyt-appear-group-body">'
+                + rest.map(function (k) { return rowHtml[k]; }).join('')
+                + '</div></section>';
+        }
+        host.innerHTML = '<div class="hyt-appear-head"><h2>Appearance</h2>'
+            + '<p>These change the site itself. They follow you from page to page.</p></div>'
+            + '<div class="hyt-appear-groups">' + groups + '</div>';
         host.querySelectorAll('.hyt-appear-row').forEach(function (rowEl) {
             var key = rowEl.getAttribute('data-row');
             var row = APPEARANCE_ROWS.filter(function (r) { return r.key === key; })[0] || {};

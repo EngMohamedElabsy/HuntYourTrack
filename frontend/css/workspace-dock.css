@@ -1731,17 +1731,104 @@ body.hyt-ws-body { font-size: var(--size-body, 1rem); }
 
 .hyt-appearance { margin-bottom: 1.15rem; }
 .hyt-appear-head h2 { margin: 0 0 0.2rem; font-size: 1.05rem; }
-.hyt-appear-head p { margin: 0 0 0.9rem; color: var(--color-muted-foreground); font-size: 0.84rem; }
+.hyt-appear-head p { margin: 0 0 1rem; color: var(--color-muted-foreground); font-size: 0.84rem; }
+
+/* Grouped, not one long list, and not six equal cards of rows. Appearance leads at full width
+   because it carries the specimens and the two colour rows; Surface and Layout are the working
+   middle, one rule per row; Motion, Access and Feedback are short enough to sit quieter, with no
+   rules between their rows and a smaller label. Each group is sized to its own rows, so nothing is
+   padded out to match a neighbour. */
+.hyt-appear-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.6rem;
+  align-items: start;
+}
+@media (min-width: 1080px) {
+  /* Six columns so three weights can sit on one grid: the lead group across the full width, the two
+     working groups as halves, the three short groups as thirds along the bottom. No cell is left
+     empty and no group is stretched to match a neighbour. */
+  .hyt-appear-groups {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1.9rem 2.5rem;
+  }
+  .hyt-appear-group.is-lead { grid-column: 1 / -1; }
+  .hyt-appear-group.is-standard { grid-column: span 3; }
+  .hyt-appear-group.is-compact { grid-column: span 2; }
+}
+.hyt-appear-group { min-width: 0; }
+.hyt-appear-group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0 0 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+/* The rule fills the rest of the line, so a group heading sits over its own rows instead of floating
+   in the middle of a column. */
+.hyt-appear-group-title::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--color-border);
+}
+.hyt-appear-group-note {
+  margin: 0 0 0.6rem;
+  font-size: 0.8rem;
+  color: var(--color-muted-foreground);
+}
+
+/* Lead: the section's own voice, sentence case, no rule, and the roomiest rows. */
+.is-lead .hyt-appear-group-title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-foreground);
+  margin-bottom: 0.15rem;
+}
+.is-lead .hyt-appear-group-title::after { display: none; }
+.is-lead .hyt-appear-row { padding: 0.85rem 0; }
+/* The type specimens need the width, so that row puts its label above and the cards across the whole
+   panel instead of squeezing three of them into the control column. */
+/* The three specimens keep their own row and their own width: stretched across the full panel their
+   headlines grow with the card and the row gets taller, not shorter. Only where there is width to
+   give, so the cards never get squeezed into a column. */
+@media (min-width: 1080px) {
+  .hyt-appear-row[data-row="typeface"] .hyt-appear-copy { flex: 0 1 260px; }
+}
+
+/* Quiet: short groups, no rules, tighter rhythm, one step down in type. */
+.is-compact .hyt-appear-group-title {
+  font-size: 0.66rem;
+  letter-spacing: 0.11em;
+  margin-bottom: 0.1rem;
+}
+.is-compact .hyt-appear-group-title::after { opacity: 0.55; }
+.is-compact .hyt-appear-row {
+  padding: 0.32rem 0;
+  border-top: 0;
+  gap: 0.35rem 0.8rem;
+}
+.is-compact .hyt-appear-copy { flex: 1 1 140px; }
+.is-compact .hyt-appear-label { font-size: 0.84rem; font-weight: 600; }
+.is-compact .hyt-appear-caption { font-size: 0.74rem; }
+.is-compact .hyt-seg { padding: 0.15rem; }
+
 .hyt-appear-row {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.6rem 1rem;
-  padding: 0.75rem 0;
+  padding: 0.7rem 0;
   border-top: 1px solid var(--color-border);
 }
-.hyt-appear-row:first-of-type { border-top: 0; }
+.hyt-appear-group-body > .hyt-appear-row:first-child { border-top: 0; }
 .hyt-appear-copy { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; flex: 1 1 200px; }
 .hyt-appear-label { font-weight: 700; font-size: 0.9rem; }
 .hyt-appear-caption { font-size: 0.78rem; color: var(--color-muted-foreground); }
@@ -2409,4 +2496,11 @@ html.hyt-reveal-sweep::view-transition-new(root) {
   @media (prefers-reduced-motion: reduce) {
     .hyt-rail-panel { transition: none; }
   }
+}
+
+/* The appearance panel is a grid of groups, not a form column: as one cell of the settings grid it
+   left the right half of a 1440 screen doing nothing and squeezed its own groups into 286px each. */
+.hyt-ws-section[data-ws-section="settings"] > #hyt-appearance {
+  grid-column: 1 / -1;
+  max-width: none;
 }
