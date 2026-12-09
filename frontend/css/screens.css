@@ -3577,3 +3577,9 @@ body { overflow-x: clip; }
 }
 .hyt-job-cover-co { font-size: .92rem; font-weight: 700; color: var(--color-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hyt-job-meta { margin: .15rem 0 .35rem; font-size: .78rem; font-weight: 600; color: var(--color-muted-foreground, #475569); }
+
+/* a row that scrolls sideways can be dragged with a mouse: the grab cursor says so */
+@media (hover: hover) and (pointer: fine) {
+  .courses-grid .hyt-3d-card, .opportunities-grid .hyt-3d-card { cursor: grab; }
+  .is-row-dragging, .is-row-dragging .hyt-3d-card { cursor: grabbing !important; }
+}
