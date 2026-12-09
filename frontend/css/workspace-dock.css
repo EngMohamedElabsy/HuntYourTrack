@@ -1627,3 +1627,126 @@ body.hyt-reduced-motion .hyt-bar-pin-in { animation: none; }
 .hyt-ws-user-cluster > #hyt-theme-btn { order: 1; }
 .hyt-ws-user-cluster > #hyt-bar-pins { order: 2; }
 .hyt-ws-user-cluster > #hyt-ws-profile-chip { order: 3; }
+
+/* ── Appearance panel ──────────────────────────────────────────────────────── */
+/* Three pairings, two tokens each plus the compensation tokens that keep them from looking like
+   one font at three sizes. Plus Jakarta Sans is loaded 600-800 only, so it is a display face. */
+[data-typeface="sora"] {
+  --font-display: 'Sora', 'Inter', 'Cairo', sans-serif;
+  --weight-display: 600;
+  --tracking-display: -0.01em;
+  --size-body: 1.01rem;
+}
+[data-typeface="inter"] {
+  --font-display: 'Inter', 'Cairo', sans-serif;
+  --weight-display: 650;
+  --tracking-display: -0.02em;
+  --size-body: 1rem;
+}
+[data-typeface="jakarta"] {
+  --font-display: 'Plus Jakarta Sans', 'Inter', 'Cairo', sans-serif;
+  --weight-display: 700;
+  --tracking-display: -0.015em;
+  --size-body: 0.98rem;
+}
+[data-type-scale="large"] { --size-body: 1.09rem; }
+body.hyt-ws-body { font-size: var(--size-body, 1rem); }
+.hyt-ws-body h1, .hyt-ws-body h2, .hyt-ws-body h3,
+.hyt-ws-body .hyt-ws-title, .hyt-ws-body .brand-title {
+  font-family: var(--font-display, 'Sora', 'Inter', 'Cairo', sans-serif);
+  font-weight: var(--weight-display, 600);
+  letter-spacing: var(--tracking-display, -0.01em);
+}
+
+/* High contrast raises ink and hairlines without repainting the palette. */
+[data-contrast="high"] {
+  --color-foreground: #000000;
+  --color-muted-foreground: #1f2937;
+  --color-border: rgba(15, 23, 42, 0.65);
+}
+[data-theme="dark"][data-contrast="high"],
+[data-theme="abyss"][data-contrast="high"],
+[data-theme="reef"][data-contrast="high"],
+[data-theme="nebula"][data-contrast="high"],
+[data-theme="ember"][data-contrast="high"] {
+  --color-foreground: #ffffff;
+  --color-muted-foreground: #cbd5e1;
+  --color-border: rgba(226, 232, 240, 0.55);
+}
+
+.hyt-appearance { margin-bottom: 1.15rem; }
+.hyt-appear-head h2 { margin: 0 0 0.2rem; font-size: 1.05rem; }
+.hyt-appear-head p { margin: 0 0 0.9rem; color: var(--color-muted-foreground); font-size: 0.84rem; }
+.hyt-appear-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--color-border);
+}
+.hyt-appear-row:first-of-type { border-top: 0; }
+.hyt-appear-copy { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; flex: 1 1 200px; }
+.hyt-appear-label { font-weight: 700; font-size: 0.9rem; }
+.hyt-appear-caption { font-size: 0.78rem; color: var(--color-muted-foreground); }
+.hyt-appear-control { flex: 0 1 auto; max-width: 100%; }
+.hyt-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-muted);
+}
+.hyt-seg-btn {
+  border: 0;
+  background: none;
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  cursor: pointer;
+  min-height: 34px;
+}
+.hyt-seg-btn.is-on { background: var(--color-primary); color: #ffffff; }
+.hyt-seg-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.hyt-spec-row { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: flex-end; }
+.hyt-spec {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: 176px;
+  min-width: 158px;
+  text-align: left;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  cursor: pointer;
+}
+.hyt-spec.is-selected { border-color: var(--color-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 35%, transparent); }
+.hyt-spec-name { font-size: 19px; line-height: 1.15; }
+.hyt-spec-head { font-size: 14px; line-height: 1.3; }
+.hyt-spec-body { font-size: 13px; color: var(--color-muted-foreground); }
+.hyt-spec-chips span {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 0.15rem 0.4rem;
+  border-radius: 999px;
+  background: var(--color-muted);
+  color: var(--color-muted-foreground);
+}
+.hyt-spec:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+@media (max-width: 700px) {
+  .hyt-appear-row { flex-direction: column; align-items: stretch; }
+  .hyt-appear-control { width: 100%; }
+  .hyt-seg { width: 100%; }
+  .hyt-seg-btn { flex: 1 1 auto; }
+  .hyt-spec { width: 100%; }
+}
