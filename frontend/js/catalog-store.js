@@ -2507,9 +2507,110 @@
     const FOLLOWS_KEY = 'hyt_follows_v1';
     const NOTIFS_KEY = 'hyt_notifications_v1';
 
+    /* The follow button used to paint itself "Following" and then post a request the server
+       refused: no Authorization header, and `target` where the route reads `targetId`. The catch
+       threw the refusal away, so the label said followed while nothing was followed. The account
+       is the record now. A signed-in follow waits for the server and only then changes the button;
+       a refusal puts the button back and says what the server said; a visitor with no session is
+       invited to sign in instead of firing a request that cannot succeed. */
+    function followToken() {
+        try {
+            if (window.HYT_API && typeof window.HYT_API.getToken === 'function') {
+                const t = window.HYT_API.getToken();
+                if (t) return t;
+            }
+            return window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function followApiBase() {
+        return String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
+    }
+
+    function followEmail() {
+        const user = getCurrentUser();
+        return (user && user.email ? user.email : '').toLowerCase();
+    }
+
+    /* One line, in the page, about the follow that just happened or did not. */
+    function followSay(text, action) {
+        if (!document || !document.body) return;
+        let box = document.getElementById('hyt-follow-say');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'hyt-follow-say';
+            box.setAttribute('role', 'status');
+            box.style.cssText = 'position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);z-index:9500;' +
+                'max-width:min(34rem,92vw);padding:.75rem 1rem;border-radius:12px;background:#0f172a;color:#e8eefc;' +
+                'font-size:.9rem;line-height:1.45;box-shadow:0 12px 32px rgba(2,6,23,.35);';
+            document.body.appendChild(box);
+        }
+        box.textContent = text;
+        if (action && action.href) {
+            const a = document.createElement('a');
+            a.href = action.href;
+            a.textContent = ' ' + action.label;
+            a.style.cssText = 'color:#7dd3fc;font-weight:700;text-decoration:underline;';
+            box.appendChild(a);
+        }
+        window.clearTimeout(followSay.timer);
+        followSay.timer = window.setTimeout(() => { if (box.parentElement) box.remove(); }, 9000);
+    }
+
+    function followSignInHref() {
+        const here = window.location.pathname.split('/').pop() + window.location.search + window.location.hash;
+        const prefix = window.location.pathname.indexOf('/pages/') >= 0 ? '' : 'pages/';
+        const url = prefix + 'auth.html?error=login_required&redirect=' + encodeURIComponent(here || 'student.html');
+        return (window.HYT_NAV && typeof window.HYT_NAV.withApiBase === 'function') ? window.HYT_NAV.withApiBase(url) : url;
+    }
+
     window.HYT_FOLLOWS = {
         getAll() {
             return safeReadJson(FOLLOWS_KEY, []);
+        },
+        /* The shape a follow has on either data layer: the full API names the provider, the lite
+           one keeps the name it was given. */
+        fromRow(row) {
+            const name = row.target || row.provider_name || row.track_slug || row.targetId || '';
+            const type = row.targetType || row.entity_type || 'provider';
+            return { target: String(name || ''), targetType: String(type || 'provider'), serverId: row.id == null ? null : row.id };
+        },
+        /* Read the follows the account holds and make this browser's copy match them, so a reload
+           (or another machine) shows the buttons the account already has. */
+        sync() {
+            const token = followToken();
+            const email = followEmail();
+            if (!token || !email) return Promise.resolve(false);
+            const userName = (getCurrentUser() || {}).name || 'Student Explorer';
+            return fetch(followApiBase() + '/follows', {
+                headers: { Accept: 'application/json', Authorization: 'Bearer ' + token },
+                credentials: 'omit'
+            })
+                .then((r) => (r.ok ? r.json() : null))
+                .then((data) => {
+                    const rows = (data && Array.isArray(data.follows)) ? data.follows : [];
+                    const list = this.getAll().filter(f => String(f.userEmail || '').toLowerCase() !== email);
+                    rows.forEach((row) => {
+                        const n = this.fromRow(row);
+                        if (!n.target) return;
+                        list.unshift({ userEmail: email, userName, target: n.target, targetType: n.targetType, serverId: n.serverId, at: row.created_at || row.createdAt || new Date().toISOString() });
+                    });
+                    safeWriteJson(FOLLOWS_KEY, list);
+                    this.repaint();
+                    return true;
+                })
+                .catch(() => false);
+        },
+        repaint() {
+            document.querySelectorAll('.hyt-follow-btn').forEach((b) => {
+                const target = b.getAttribute('data-follow-target') || '';
+                if (!target) return;
+                const on = this.isFollowing(target);
+                b.classList.toggle('is-following', on);
+                b.textContent = on ? 'Following ✓' : '+ Follow';
+            });
         },
         isFollowing(targetName) {
             // Following is account state: with no API there is no account to follow from.
@@ -2525,58 +2626,132 @@
             if (!t) return this.getAll().length;
             return this.getAll().filter(f => f.target.toLowerCase() === t).length;
         },
+        /* The POST: the lite route reads targetId and targetType, the full one reads entityType
+           plus the provider's name or slug. Both are sent, so one button works on either layer. */
+        sendFollow(clean, targetType) {
+            const user = getCurrentUser() || {};
+            const entityType = targetType === 'employer' ? 'company' : (targetType === 'track' ? 'track' : 'provider');
+            const payload = {
+                targetId: clean,
+                targetType,
+                type: targetType,
+                target: clean,
+                entityType,
+                providerName: clean,
+                userEmail: user.email || '',
+                userName: user.name || ''
+            };
+            if (entityType === 'track') payload.trackSlug = clean;
+            return fetch(followApiBase() + '/follows', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + followToken() },
+                credentials: 'omit',
+                body: JSON.stringify(payload)
+            }).then((r) => r.json().catch(() => null).then((data) => {
+                if (r.ok) return (data && data.follow) || null;
+                const err = new Error((data && (data.error || data.message)) || ('the server answered ' + r.status));
+                err.status = r.status;
+                throw err;
+            }));
+        },
+        /* The DELETE: the full API names a follow by its row id, the lite one by its target. */
+        sendUnfollow(clean, targetType) {
+            const email = followEmail();
+            const row = this.getAll().find(f => String(f.userEmail || '').toLowerCase() === email && f.target.toLowerCase() === clean.toLowerCase());
+            const headers = { Accept: 'application/json', Authorization: 'Bearer ' + followToken() };
+            const remove = (path) => fetch(followApiBase() + path, { method: 'DELETE', headers, credentials: 'omit' })
+                .then((r) => {
+                    if (r.ok) return true;
+                    const err = new Error('the server answered ' + r.status);
+                    err.status = r.status;
+                    throw err;
+                });
+            const byTarget = () => remove('/follows/' + encodeURIComponent(targetType) + '/' + encodeURIComponent(clean));
+            if (row && row.serverId != null && String(row.serverId) !== '') {
+                return remove('/follows/' + encodeURIComponent(row.serverId)).catch((err) => {
+                    if (err && err.status === 404) return byTarget();
+                    throw err;
+                });
+            }
+            return byTarget();
+        },
         toggle(targetName, targetType = 'provider', btn) {
             if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.off()) {
                 window.HYT_API_REQUIRED.say('Following a provider');
                 return false;
             }
-            const user = getCurrentUser();
-            const email = (user && user.email ? user.email : 'guest').toLowerCase();
-            const userName = (user && user.name) || 'Student Explorer';
             const clean = String(targetName || '').trim();
             if (!clean) return false;
-            const list = this.getAll();
-            const idx = list.findIndex(f => f.userEmail === email && f.target.toLowerCase() === clean.toLowerCase());
-            let following = false;
-            if (idx >= 0) {
-                list.splice(idx, 1);
-                following = false;
-            } else {
-                list.unshift({ userEmail: email, userName, target: clean, targetType, at: new Date().toISOString() });
-                following = true;
-                if (window.HYT_NOTIFICATIONS) {
-                    window.HYT_NOTIFICATIONS.push({
-                        targetRole: 'student',
-                        targetEmail: email,
-                        title: `Following ${clean}`,
-                        body: `You will receive alerts when ${clean} publishes new opportunities.`
-                    });
-                    window.HYT_NOTIFICATIONS.push({
-                        targetRole: 'employer',
-                        targetOrg: clean,
-                        title: 'New Follower',
-                        body: `${userName} started following ${clean}.`
-                    });
-                }
+            /* No session: a request now would only be refused, so the button says what to do. */
+            if (!followToken()) {
+                followSay('Sign in to follow ' + clean + '.', { href: followSignInHref(), label: 'Sign in' });
+                return false;
             }
-            safeWriteJson(FOLLOWS_KEY, list);
-            if (window.HYT_FOLLOW_FEED && typeof window.HYT_FOLLOW_FEED.sync === 'function') {
-                window.setTimeout(() => { try { window.HYT_FOLLOW_FEED.sync(); } catch (e) {} }, 0);
+            const following = this.isFollowing(clean);
+            const paint = () => {
+                if (!btn) return;
+                btn.disabled = false;
+                btn.setAttribute('aria-busy', 'false');
+                const on = this.isFollowing(clean);
+                btn.classList.toggle('is-following', on);
+                btn.textContent = on ? 'Following ✓' : '+ Follow';
+            };
+            if (btn) {
+                btn.disabled = true;
+                btn.setAttribute('aria-busy', 'true');
+                btn.textContent = 'Saving…';
             }
-            document.querySelectorAll('.hyt-follow-btn').forEach(b => {
-                if ((b.getAttribute('data-follow-target') || '').toLowerCase() === clean.toLowerCase()) {
-                    b.classList.toggle('is-following', following);
-                    b.textContent = following ? 'Following ✓' : '+ Follow';
+            const request = following ? this.sendUnfollow(clean, targetType) : this.sendFollow(clean, targetType);
+            return request.then((row) => {
+                const email = followEmail() || 'guest';
+                const userName = (getCurrentUser() || {}).name || 'Student Explorer';
+                const list = this.getAll();
+                const idx = list.findIndex(f => String(f.userEmail || '').toLowerCase() === email && f.target.toLowerCase() === clean.toLowerCase());
+                if (following) {
+                    if (idx >= 0) list.splice(idx, 1);
+                } else if (idx < 0) {
+                    list.unshift({ userEmail: email, userName, target: clean, targetType, serverId: row && row.id != null ? row.id : null, at: new Date().toISOString() });
+                    if (window.HYT_NOTIFICATIONS) {
+                        window.HYT_NOTIFICATIONS.push({
+                            targetRole: 'student',
+                            targetEmail: email,
+                            title: `Following ${clean}`,
+                            body: `You will receive alerts when ${clean} publishes new opportunities.`
+                        });
+                    }
                 }
+                safeWriteJson(FOLLOWS_KEY, list);
+                paint();
+                this.repaint();
+                if (window.HYT_FOLLOW_FEED && typeof window.HYT_FOLLOW_FEED.sync === 'function') {
+                    window.setTimeout(() => { try { window.HYT_FOLLOW_FEED.sync(); } catch (e) {} }, 0);
+                }
+                followSay(following ? 'No longer following ' + clean + '.' : 'Following ' + clean + '.');
+                return !following;
+            }).catch((err) => {
+                /* The button goes back to what the account actually holds, and the page says why. */
+                paint();
+                this.repaint();
+                followSay((following ? 'Could not stop following ' : 'Could not follow ') + clean + ': ' +
+                    ((err && err.message) ? err.message : 'the server did not accept it'));
+                return following;
             });
-            fetch((window.HYT_API_BASE || '/api/v1') + '/follows', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ userEmail: email, userName, target: clean, targetType })
-            }).catch(() => {});
-            return following;
         }
     };
+
+    /* The account holds the follows, so read them once the page has a session and keep the
+       buttons in step with it. */
+    (function () {
+        const run = () => {
+            try {
+                if (!followToken() || !followEmail()) return;
+                window.HYT_FOLLOWS.sync();
+            } catch (e) {}
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+        else run();
+        document.addEventListener('hyt:session-ready', run);
+    })();
 
     window.HYT_NOTIFICATIONS = {
         getAll() {
