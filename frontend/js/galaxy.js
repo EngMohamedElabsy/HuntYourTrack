@@ -789,6 +789,50 @@
 
     var KIND_LABEL = { field: 'Discipline', subtrack: 'Sub-track', track: 'Track group', course: 'Course', opp: 'Internship' };
 
+    /* A track group names a track value the catalogue carries, so the sheet can open it on the
+     * courses page the way the filter rail does. The map sits on the home page; the courses page is
+     * a sibling of it, and a sibling of the pages/ folder. */
+    function coursesHref(slug) {
+      var base = /\/pages\//.test(location.pathname) ? 'courses.html' : 'pages/courses.html';
+      return base + '?track=' + encodeURIComponent(slug);
+    }
+    function providerNameOf(row) { return String(row.provider || row.platform || '').trim(); }
+    function providersIn(fams) {
+      var count = {}, order = [];
+      fams.forEach(function (fam) {
+        (fam.items || []).forEach(function (row) {
+          var name = providerNameOf(row);
+          if (!name) return;
+          if (!count[name]) { count[name] = 0; order.push(name); }
+          count[name]++;
+        });
+      });
+      return order.map(function (name) { return { name: name, courses: count[name] }; })
+        .sort(function (a, b) { return b.courses - a.courses; });
+    }
+    /* who teaches this corner of the map: three names and the size of the field behind them */
+    function providerLine(fams) {
+      var list = providersIn(fams);
+      if (!list.length) return '';
+      var names = list.slice(0, 3).map(function (p) { return p.name; });
+      var rest = list.length - names.length;
+      return 'Taught by ' + names.join(', ') + (rest > 0 ? ' and ' + num(rest) + ' more' : '') +
+        ' \u00b7 ' + num(list.length) + (list.length === 1 ? ' provider' : ' providers') + '.';
+    }
+    /* the rows the sheet lists, each one openable: a title with no way out of the map is where the
+     * detail had been cut too far */
+    function trackRows(fams, max) {
+      var sorted = byEnrol(fams, enrolOf);
+      var out = sorted.slice(0, max).map(function (fam) {
+        return {
+          label: fam.label + ' \u00b7 ' + num(fam.courses) + (fam.courses === 1 ? ' course' : ' courses'),
+          href: coursesHref(fam.slug)
+        };
+      });
+      if (sorted.length > max) out.push('and ' + num(sorted.length - max) + ' more, each its own point on the map');
+      return out;
+    }
+
     function panelFor(n) {
       var rows = [];
       var fieldName = n.parent ? n.parent.name : (n.ref && n.ref.name) || '';
@@ -801,12 +845,12 @@
         });
         var subs = capped(byEnrol(f.subTracks, function (s) { return subEnrol[s.id] || 0; })
           .map(function (s) { return s.name; }), 9);
-        var fams = capped(byEnrol(f.families, enrolOf)
-          .map(function (fam) { return fam.label + ' · ' + num(fam.courses); }), 6);
+        var fams = trackRows(f.families, 8);
         if (subs.length) rows = subs;
         else rows = fams;
         var isGeneral = f.id === '__general';
-        var sub = num(f.courses) + ' courses in ' + num(f.families.length) + ' track groups';
+        var sub = num(f.courses) + ' courses in ' + num(f.families.length) + ' track groups from ' +
+          num(providersIn(f.families).length) + ' providers';
         if (isGeneral) {
           sub = num(f.courses) + ' courses whose faculty is "general" · ' + num(f.locs) +
             ' Arabic localisations that match no catalogue course';
@@ -821,7 +865,8 @@
             ? 'The catalogue carries this as a faculty value. It is not one of the site\'s disciplines, and nothing here claims it is.'
             : ('tracks-hierarchy.json lists ' + num(f.tracks) + ' tracks for this discipline. The catalogue carries ' +
                num(f.families.length) + ' track group' + (f.families.length === 1 ? '' : 's') + ' of its own here.' +
-               (subs.length ? ' The sub-tracks listed are the hierarchy\'s own grouping.' : '')),
+               (subs.length ? ' The sub-tracks listed are the hierarchy\'s own grouping.' : '') +
+               (providerLine(f.families) ? ' ' + providerLine(f.families) : '')),
           zoomable: true
         };
       }
@@ -831,19 +876,22 @@
         var cnt = inSub.reduce(function (a, fam) { return a + fam.courses; }, 0);
         return {
           kind: 'subtrack', title: st.name,
-          sub: pf.name + ' · ' + num(cnt) + ' courses in ' + num(inSub.length) + ' track groups',
-          list: capped(byEnrol(inSub, enrolOf).map(function (fam) { return fam.label + ' · ' + num(fam.courses); }), 6),
-          listLabel: 'Track groups in this sub-track', note: '', zoomable: true
+          sub: pf.name + ' · ' + num(cnt) + ' courses in ' + num(inSub.length) + ' track groups from ' +
+            num(providersIn(inSub).length) + ' providers',
+          list: trackRows(inSub, 8),
+          listLabel: 'Track groups in this sub-track',
+          note: providerLine(inSub), zoomable: true
         };
       }
       if (n.kind === 'track') {
         var fam = n.ref, ff = n.parent;
         return {
           kind: 'track', title: fam.label,
-          sub: ff.name + ' · ' + num(fam.courses) + ' courses',
+          sub: ff.name + ' · ' + num(fam.courses) + ' courses from ' + num(providersIn([fam]).length) + ' providers',
           list: capped(byEnrol(fam.items, enrol).map(function (c) { return c.title; }), 6),
           listLabel: 'Courses in this track group',
-          note: 'catalogue key: ' + fam.slug, zoomable: true
+          note: 'catalogue key: ' + fam.slug, zoomable: true,
+          url: coursesHref(fam.slug), urlLabel: 'Open all ' + num(fam.courses) + ' on the courses page'
         };
       }
       if (n.kind === 'course') {
@@ -878,7 +926,12 @@
         '<p>' + esc(d.sub) + '</p>';
       if (d.list && d.list.length) {
         html += '<span class="hyt-gx-panel-label">' + esc(d.listLabel) + '</span><ul>' +
-          d.list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+          d.list.map(function (x) {
+            if (x && typeof x === 'object' && x.href) {
+              return '<li><a class="hyt-gx-panel-link hyt-gx-panel-link--row" href="' + esc(x.href) + '">' + esc(x.label) + '</a></li>';
+            }
+            return '<li>' + esc(x) + '</li>';
+          }).join('') + '</ul>';
       }
       if (d.note) html += '<span class="hyt-gx-panel-note">' + esc(d.note) + '</span>';
       if (d.url) html += '<a class="hyt-gx-panel-link" href="' + esc(d.url) + '" target="_blank" rel="noopener">' + esc(d.urlLabel) + ' →</a>';
