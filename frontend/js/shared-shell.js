@@ -465,22 +465,45 @@
         var mode = appearancePrefs().themeTransition;
         return (mode === 'fade' || mode === 'none') ? mode : 'sweep';
     }
+    // The reveal class and the circle's geometry come off when the transition says it is finished -
+    // and on the same clock regardless, because a transition that never reports finished (a browser
+    // that skips the animation, a tab that was hidden mid-swap) would otherwise leave the class on
+    // the document for the rest of the session.
+    function clearOnClock(root, cls, transition, also) {
+        var done = false;
+        var clean = function () {
+            if (done) return;
+            done = true;
+            root.classList.remove(cls);
+            if (typeof also === 'function') also();
+        };
+        if (transition && transition.finished && transition.finished.then) transition.finished.then(clean, clean);
+        var ms = parseInt(getComputedStyle(root).getPropertyValue('--hyt-theme-dur'), 10) || 1500;
+        setTimeout(clean, ms + 120);
+    }
     function revealTheme(mutate) {
         var reduced = appearancePrefs().motion !== 'full';
+        // The panel's own Motion row, and the system setting underneath it: a person who has asked
+        // their machine for no motion should not get a 1.5s reveal because the panel still says Full.
+        var osReduced = false;
+        try { osReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
         var mode = themeTransitionMode();
-        var canAnimate = typeof document.startViewTransition === 'function' && !reduced && mode !== 'none';
+        var canAnimate = typeof document.startViewTransition === 'function' && !reduced && !osReduced && mode !== 'none';
         var btn = document.getElementById('hyt-theme-btn');
         if (!canAnimate || !btn) { mutate(); return false; }
+        var root = document.documentElement;
         if (mode === 'fade') {
-            // A plain cross-fade: the same snapshot, no geometry, same duration.
+            // A plain cross-fade: the same snapshot, no geometry, same clock and curve. The class
+            // carries the duration to the pseudo-elements, which have no other way to read it.
+            root.classList.add('hyt-reveal-fade');
             var tf = document.startViewTransition(mutate);
+            clearOnClock(root, 'hyt-reveal-fade', tf);
             return true;
         }
         var r = btn.getBoundingClientRect();
         var x = r.left + r.width / 2;
         var y = r.top + r.height / 2;
         var far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-        var root = document.documentElement;
         root.style.setProperty('--hyt-reveal-x', x + 'px');
         root.style.setProperty('--hyt-reveal-y', y + 'px');
         root.style.setProperty('--hyt-reveal-r', Math.ceil(far) + 'px');
@@ -493,8 +516,7 @@
             root.classList.add('hyt-reveal-sweep');
             var t = document.startViewTransition(mutate);
             var clean = function () { root.classList.remove('hyt-reveal-sweep'); done(); };
-            if (t && t.finished && t.finished.then) t.finished.then(clean, clean);
-            else setTimeout(clean, 600);
+            clearOnClock(root, 'hyt-reveal-sweep', t, done);
         } catch (e) { root.classList.remove('hyt-reveal-sweep'); done(); mutate(); return false; }
         return true;
     }
