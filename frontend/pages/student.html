@@ -209,6 +209,31 @@
       color: var(--color-primary);
       margin: 0.2rem;
     }
+    /* First paint: guard.js keeps the body hidden until /auth/me answers, so on a slow phone the
+       column is white for about 1.5s after the CSS has already arrived. These rules paint the
+       column's shape instead. The greeting and its buttons are already true, so they stay; the
+       parts whose values are not known yet are drawn as the same shimmer cards the catalogue uses,
+       and the real blocks they stand in for leave the flow so nothing is drawn twice. The 200ms
+       delay means a fast connection never sees a skeleton: the guard has usually revealed the page
+       before the animation starts, and the block is display:none again by then. */
+    #hyt-dash-skeleton { display: none; }
+    html.hyt-auth-pending body.hyt-ws-body { visibility: visible !important; }
+    html.hyt-auth-pending #hyt-kpi-grid,
+    html.hyt-auth-pending #hyt-student-empty,
+    html.hyt-auth-pending #student-followed-updates-card,
+    html.hyt-auth-pending #student-recommended-grid,
+    html.hyt-auth-pending .hyt-panel-card:has(#student-recommended-grid),
+    html.hyt-auth-pending #optional-cv-banner { display: none !important; }
+    html.hyt-auth-pending #hyt-dash-skeleton {
+      display: block;
+      opacity: 0;
+      animation: hyt-dash-skel-in 1ms linear 200ms forwards;
+    }
+    @keyframes hyt-dash-skel-in { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      html.hyt-auth-pending #hyt-dash-skeleton { animation: none; opacity: 1; }
+      #hyt-dash-skeleton .skeleton-shimmer { animation: none; }
+    }
   </style>
     <link rel="stylesheet" href="../css/motion.css">
 </head>
@@ -234,6 +259,70 @@
         Nothing saved yet. Open a course that matches your track and save it, and your saved items,
         applications and CV score will appear here.
       </p>
+
+      <!-- Stands in for the blocks below while the session is still being resolved. -->
+      <div id="hyt-dash-skeleton" aria-hidden="true">
+        <div class="hyt-kpi-grid">
+          <div class="hyt-kpi-card">
+            <div class="skeleton-shimmer skeleton-line" style="width:44px;height:44px;border-radius:12px;margin-bottom:.7rem;"></div>
+            <div class="skeleton-shimmer skeleton-line" style="width:38%;height:26px;margin-bottom:.6rem;"></div>
+            <div class="skeleton-shimmer skeleton-line" style="width:72%;"></div>
+          </div>
+          <div class="hyt-kpi-card">
+            <div class="skeleton-shimmer skeleton-line" style="width:44px;height:44px;border-radius:12px;margin-bottom:.7rem;"></div>
+            <div class="skeleton-shimmer skeleton-line" style="width:38%;height:26px;margin-bottom:.6rem;"></div>
+            <div class="skeleton-shimmer skeleton-line" style="width:78%;"></div>
+          </div>
+          <div class="hyt-kpi-card">
+            <div class="skeleton-shimmer skeleton-line" style="width:44px;height:44px;border-radius:12px;margin-bottom:.7rem;"></div>
+            <div class="skeleton-shimmer skeleton-line" style="width:38%;height:26px;margin-bottom:.6rem;"></div>
+            <div class="skeleton-shimmer skeleton-line" style="width:66%;"></div>
+          </div>
+          <div class="hyt-kpi-card">
+            <div class="skeleton-shimmer skeleton-line" style="width:44px;height:44px;border-radius:12px;margin-bottom:.7rem;"></div>
+            <div class="skeleton-shimmer skeleton-line" style="width:38%;height:26px;margin-bottom:.6rem;"></div>
+            <div class="skeleton-shimmer skeleton-line" style="width:84%;"></div>
+          </div>
+        </div>
+
+        <div class="skeleton-shimmer skeleton-line" style="width:min(520px,86%);height:16px;margin:0 0 1.15rem;"></div>
+
+        <div class="hyt-panel-card" style="margin-bottom:1.15rem;">
+          <div class="skeleton-shimmer skeleton-line" style="width:34%;height:18px;margin-bottom:.95rem;"></div>
+          <div class="skeleton-shimmer skeleton-line" style="width:100%;height:46px;margin-bottom:.5rem;"></div>
+          <div class="skeleton-shimmer skeleton-line" style="width:100%;height:46px;"></div>
+        </div>
+
+        <div class="hyt-panel-card">
+          <div class="skeleton-shimmer skeleton-line" style="width:28%;height:18px;margin-bottom:1rem;"></div>
+          <div class="hyt-cards-grid">
+            <div class="course-card skeleton-card">
+              <div class="skeleton-shimmer skeleton-media"></div>
+              <div class="skeleton-content">
+                <div class="skeleton-shimmer skeleton-line" style="width:75%;height:20px;"></div>
+                <div class="skeleton-shimmer skeleton-line" style="width:90%;"></div>
+                <div class="skeleton-shimmer skeleton-line" style="width:50%;"></div>
+              </div>
+            </div>
+            <div class="course-card skeleton-card">
+              <div class="skeleton-shimmer skeleton-media"></div>
+              <div class="skeleton-content">
+                <div class="skeleton-shimmer skeleton-line" style="width:75%;height:20px;"></div>
+                <div class="skeleton-shimmer skeleton-line" style="width:90%;"></div>
+                <div class="skeleton-shimmer skeleton-line" style="width:50%;"></div>
+              </div>
+            </div>
+            <div class="course-card skeleton-card">
+              <div class="skeleton-shimmer skeleton-media"></div>
+              <div class="skeleton-content">
+                <div class="skeleton-shimmer skeleton-line" style="width:75%;height:20px;"></div>
+                <div class="skeleton-shimmer skeleton-line" style="width:90%;"></div>
+                <div class="skeleton-shimmer skeleton-line" style="width:50%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div class="hyt-kpi-grid" id="hyt-kpi-grid">
         <div class="hyt-kpi-card">
