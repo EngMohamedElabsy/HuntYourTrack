@@ -322,6 +322,162 @@
         });
     }
 
+    // ── Appearance ───────────────────────────────────────────────────────────
+    // Eight rows as a registry, rendered by one loop, so a ninth row is one object rather than a
+    // new block of markup. Each row writes the token it names and nothing else.
+    var APPEARANCE_ROWS = [
+        { key: 'theme', label: 'Theme', caption: 'The surface and the ink on every page.',
+          options: [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']] },
+        { key: 'accentColor', label: 'Accent', caption: 'Buttons, the active pill and links use it.',
+          options: [['blue', 'Ocean Blue (Default)'], ['indigo', 'Indigo'], ['emerald', 'Emerald'],
+                    ['violet', 'Violet'], ['amber', 'Amber'], ['rose', 'Rose']] },
+        { key: 'typeface', label: 'Typeface', caption: 'The pairing used for headings and body text.',
+          options: [['sora', 'Sora + Inter'], ['inter', 'Inter + Inter'], ['jakarta', 'Plus Jakarta Sans + Inter']],
+          specimen: true },
+        { key: 'typeScale', label: 'Type scale', caption: 'Body text size across the app.',
+          options: [['normal', 'Normal'], ['large', 'Large']] },
+        { key: 'material', label: 'Background material', caption: 'What sits behind the page.',
+          options: [['flat', 'Flat'], ['aurora', 'Aurora wash'], ['grid', 'Grid']] },
+        { key: 'glassTint', label: 'Glass tint', caption: 'The hue of the glass surfaces. Blur stays as it is.',
+          options: [['neutral', 'Neutral'], ['cool', 'Cool'], ['warm', 'Warm']] },
+        { key: 'motion', label: 'Motion', caption: 'Animation across the site, including the canvases.',
+          options: [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']] },
+        { key: 'highContrast', label: 'High contrast', caption: 'Stronger ink and borders.',
+          options: [['off', 'Off'], ['on', 'On']] }
+    ];
+    var APPEARANCE_DEFAULTS = {
+        theme: 'light', accentColor: 'blue', typeface: 'sora', typeScale: 'normal',
+        material: 'flat', glassTint: 'neutral', motion: 'full', highContrast: 'off'
+    };
+    var SPECIMENS = {
+        sora: { name: 'Sora', display: "'Sora', 'Inter', 'Cairo', sans-serif", weight: 600, chips: 'Display 600 / Body 400' },
+        inter: { name: 'Inter', display: "'Inter', 'Cairo', sans-serif", weight: 650, chips: 'Display 650 / Body 400' },
+        jakarta: { name: 'Plus Jakarta Sans', display: "'Plus Jakarta Sans', 'Inter', 'Cairo', sans-serif", weight: 700, chips: 'Display 700 / Body 400' }
+    };
+
+    function appearancePrefs() {
+        var raw = readPrefsRaw();
+        var out = {};
+        Object.keys(APPEARANCE_DEFAULTS).forEach(function (k) {
+            out[k] = raw[k] === undefined ? APPEARANCE_DEFAULTS[k] : raw[k];
+        });
+        return out;
+    }
+    function writeAppearance(key, value) {
+        var prefs = readPrefsRaw();
+        prefs[key] = value;
+        try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(prefs)); } catch (e) {}
+        applyAppearance();
+    }
+    function resolvedTheme(theme) {
+        if (theme !== 'system') return theme;
+        try { return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+        catch (e) { return 'light'; }
+    }
+    function applyAppearance() {
+        var prefs = appearancePrefs();
+        var root = document.documentElement;
+        root.setAttribute('data-theme', resolvedTheme(prefs.theme));
+        root.setAttribute('data-accent', prefs.accentColor);
+        root.setAttribute('data-typeface', prefs.typeface);
+        root.setAttribute('data-type-scale', prefs.typeScale);
+        root.setAttribute('data-material', prefs.material);
+        root.setAttribute('data-glass-tint', prefs.glassTint);
+        root.setAttribute('data-contrast', prefs.highContrast === 'on' ? 'high' : 'normal');
+        var reduced = prefs.motion !== 'full';
+        document.body.classList.toggle('hyt-reduced-motion', reduced);
+        if (window.HYT_MOTION && typeof window.HYT_MOTION === 'object') {
+            window.HYT_MOTION.reduced = function () { return reduced; };
+        }
+        // the top bar's own button must agree with the row, System included
+        var themeBtn = document.getElementById('hyt-theme-btn');
+        if (themeBtn) {
+            var label = prefs.theme === 'system' ? 'Theme: System' : ('Theme: ' + prefs.theme.charAt(0).toUpperCase() + prefs.theme.slice(1));
+            themeBtn.setAttribute('aria-label', label);
+            themeBtn.title = label;
+            themeBtn.setAttribute('data-theme-state', prefs.theme);
+        }
+    }
+
+    function specimenCard(key, prefs) {
+        var sp = SPECIMENS[key];
+        return '<button type="button" class="hyt-spec' + (prefs.typeface === key ? ' is-selected' : '') + '" role="radio" aria-checked="' + (prefs.typeface === key) + '" data-value="' + key + '">'
+            + '<span class="hyt-spec-name" style="font-family:' + sp.display + ';font-weight:' + sp.weight + '">' + sp.name + '</span>'
+            + '<span class="hyt-spec-head" style="font-family:' + sp.display + ';font-weight:' + sp.weight + '">Verified internships, matched to your roadmap</span>'
+            + '<span class="hyt-spec-body">1,248 courses · 92% match · EGP 4,500</span>'
+            + '<span class="hyt-spec-chips"><span>' + sp.chips + '</span></span>'
+            + '</button>';
+    }
+
+    function renderAppearance() {
+        var host = document.getElementById('hyt-appearance');
+        if (!host) return;
+        var prefs = appearancePrefs();
+        var html = '<div class="hyt-appear-head"><h2>Appearance</h2>'
+            + '<p>These change the site itself. They follow you from page to page.</p></div>';
+        // A row only renders if it can change something visible. Background material and glass tint
+        // have no token to write yet - the body wash and --glass belong to the rail and glass lane -
+        // and a switch that changes nothing is worse than an absent one.
+        var cssHas = function (name) {
+            try { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() !== ''; } catch (e) { return false; }
+        };
+        var available = { material: cssHas('--material-layer'), glassTint: cssHas('--glass-tint') };
+        APPEARANCE_ROWS.forEach(function (row) {
+            if (available[row.key] === false) return;
+            var current = prefs[row.key];
+            html += '<div class="hyt-appear-row" data-row="' + row.key + '">'
+                + '<div class="hyt-appear-copy"><span class="hyt-appear-label">' + row.label + '</span>'
+                + '<span class="hyt-appear-caption">' + row.caption + '</span></div>'
+                + '<div class="hyt-appear-control">';
+            if (row.specimen) {
+                html += '<div class="hyt-spec-row" role="radiogroup" aria-label="' + row.label + '">'
+                    + row.options.map(function (o) { return specimenCard(o[0], prefs); }).join('')
+                    + '</div>';
+            } else {
+                html += '<div class="hyt-seg" role="radiogroup" aria-label="' + row.label + '">'
+                    + row.options.map(function (o) {
+                        var on = String(current) === String(o[0]);
+                        return '<button type="button" role="radio" aria-checked="' + on + '" class="hyt-seg-btn' + (on ? ' is-on' : '') + '" data-value="' + o[0] + '">' + o[1] + '</button>';
+                    }).join('')
+                    + '</div>';
+            }
+            html += '</div></div>';
+        });
+        host.innerHTML = html;
+        host.querySelectorAll('.hyt-appear-row').forEach(function (rowEl) {
+            var key = rowEl.getAttribute('data-row');
+            rowEl.querySelectorAll('[data-value]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    writeAppearance(key, btn.getAttribute('data-value'));
+                    renderAppearance();
+                });
+            });
+        });
+    }
+
+    function mountAppearance() {
+        var section = document.querySelector('[data-ws-section="settings"]');
+        if (!section) return;
+        var host = document.getElementById('hyt-appearance');
+        if (!host) {
+            host = document.createElement('div');
+            host.id = 'hyt-appearance';
+            host.className = 'hyt-panel-card hyt-appearance';
+            section.insertBefore(host, section.firstChild);
+        }
+        renderAppearance();
+        applyAppearance();
+        if (window.matchMedia) {
+            try {
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+                    if (appearancePrefs().theme === 'system') applyAppearance();
+                });
+            } catch (e) {}
+        }
+    }
+
+    window.HYT_APPEARANCE = { render: renderAppearance, apply: applyAppearance, prefs: appearancePrefs };
+
     function initBarPins() {
         var menu = document.getElementById('hyt-account-menu');
         if (menu) {
@@ -417,6 +573,7 @@
         applyDockLabelPref();
         markActiveNav();
         initBarPins();
+        mountAppearance();
         if (typeof window.HYT_WORKSPACE_INIT === 'function') {
             window.HYT_WORKSPACE_INIT(config);
         }
