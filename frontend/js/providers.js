@@ -153,10 +153,16 @@ function loadJSON(url) {
       country: document.getElementById('hyt-prov-country'), has: document.getElementById('hyt-prov-has'), list: document.getElementById('hyt-prov-list'),
       count: document.getElementById('hyt-prov-count'), more: document.getElementById('hyt-prov-more'), lead: document.getElementById('hyt-prov-lead') };
     if (!els.list) return;
+    /* The slice and the registry are two requests that finish in either order, and the slice used to
+       land after a failed registry: twelve cards under "First 12 providers while the full registry
+       loads..." painted over the sentence saying the load had failed. A claim that something is
+       still loading has to stop the moment the answer is known, so once the registry has answered
+       either way the slice may not paint. */
+    var settled = false;
     // first paint: a small slice of the registry renders the top of the page while the
     // full 5,300-row file is still in flight, so the page is never blank
     loadJSON(HYT_DATA_BASE + 'providers-first.json').then(function (slice) {
-      if (!Array.isArray(slice) || !slice.length || !els.list) return;
+      if (settled || !Array.isArray(slice) || !slice.length || !els.list) return;
       // the slice is ranked with the same comparator the full file is, so the first paint
       // shows the head of the final order instead of a different order of the same rows
       var head = slice.slice().sort(byFame).slice(0, 12);
@@ -168,6 +174,7 @@ function loadJSON(url) {
       loadJSON(HYT_DATA_BASE + 'provider-courses.json').then(function (v) { return v || {}; }).catch(function () { return {}; }),
       fetch(HYT_DATA_BASE + 'manual-postings.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { rows: [] }; }).catch(function () { return { rows: [] }; })
     ]).then(function (both) {
+      settled = true;
       var data = both[0];
       COURSE_COUNTS = both[1] || {};
       ALL = Array.isArray(data) ? data : (data.providers || []);
@@ -175,6 +182,25 @@ function loadJSON(url) {
       // left out of every count: counts.json still describes what the collectors found.
       var handAdded = ((both[2] && both[2].rows) || []).filter(function (row) { return row && row.kind === 'provider'; });
       ALL = ALL.concat(handAdded);
+      /* Present but empty is not the same as missing, and neither is "the live catalogue did not
+         answer so the shipped copy is on screen": the reader gets a different sentence for each,
+         because each one promises something different. An empty list with a 0 of 0 count under the
+         first-paint line, the one that says the head of the registry is on screen while the rest
+         loads, told the reader nothing. */
+      if (!ALL.length) {
+        if (els.count) els.count.textContent = '';
+        if (els.lead) els.lead.textContent = '';
+        if (els.more) els.more.style.display = 'none';
+        els.list.innerHTML = '<p class="hyt-rm-none">The provider file loaded but lists no providers.</p>';
+        return;
+      }
+      var apiExpected = !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer);
+      if (apiExpected && document.documentElement.getAttribute('data-catalogue-source') === 'file') {
+        var note = document.createElement('p');
+        note.className = 'hyt-rm-none';
+        note.textContent = 'Showing the copy of the directory that ships with the site: the live catalogue is not answering right now.';
+        els.list.parentNode.insertBefore(note, els.list);
+      }
       // The directory is ranked, not alphabetical: byFame puts the biggest catalogue bands
       // first and, inside a band, the providers we can draw a mark for. A visitor meets the
       // providers they are most likely to recognise, and the rows with nothing behind them
@@ -210,7 +236,14 @@ function loadJSON(url) {
       filtered = ALL.slice();
       paint(true);
     }).catch(function () {
-      els.list.innerHTML = '<p class="hyt-rm-none">The provider directory could not be loaded. Open the page from the site root, not the file system.</p>';
+      settled = true;
+      /* The file is not there at all. The first-paint line above promised twelve providers while
+         the registry loaded, so it has to go with the rows: leaving it said the opposite of the
+         sentence underneath it. "Open the page from the site root" was advice for a file:// tab
+         and is wrong for a reader on the served site. */
+      if (els.count) els.count.textContent = '';
+      if (els.more) els.more.style.display = 'none';
+      els.list.innerHTML = '<p class="hyt-rm-none">The provider directory could not be loaded just now. Reload the page to try again.</p>';
     });
   });
 })();
