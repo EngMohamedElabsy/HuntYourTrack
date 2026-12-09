@@ -197,7 +197,12 @@
             },
             apply() {
                 const prefs = this.get();
-                document.body.classList.toggle('hyt-sidebar-expanded', prefs.sidebarMode === 'expanded');
+                /* The expanded rail is a desktop layout: its rules live in a min-width:960px block,
+                   and below that the phone dock has its own shape. Setting the class where it means
+                   nothing made a phone dock 60px tall while its buttons still wrapped to two rows,
+                   against the 98px the page had reserved. */
+                const wide = !window.matchMedia || window.matchMedia('(min-width: 960px)').matches;
+                document.body.classList.toggle('hyt-sidebar-expanded', prefs.sidebarMode === 'expanded' && wide);
                 document.body.classList.toggle('hyt-sidebar-compact', prefs.sidebarMode !== 'expanded');
                 document.body.classList.toggle('hyt-liquid-glass', Boolean(prefs.liquidGlass));
                 document.body.classList.toggle('hyt-compact-density', Boolean(prefs.compactDensity));
