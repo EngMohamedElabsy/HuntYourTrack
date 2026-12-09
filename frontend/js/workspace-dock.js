@@ -22,6 +22,23 @@
 
     function syncUserCluster(user) {
         if (!user) return;
+        /* The account name in the phone capsule is never cut with an ellipsis: it is the whole
+           name when that fits, and the first name when it does not. */
+        function fitAccountName() {
+            const el = document.getElementById('hyt-ws-user-name');
+            if (!el) return;
+            const full = el.getAttribute('data-full-name') || el.textContent.trim();
+            if (!full) return;
+            el.setAttribute('data-full-name', full);
+            el.textContent = full;
+            /* whole name, then first name, then the initial: never an ellipsis, never an overflow */
+            if (el.scrollWidth > el.clientWidth + 1) el.textContent = full.split(/\s+/)[0];
+            if (el.scrollWidth > el.clientWidth + 1) el.textContent = full.charAt(0);
+        }
+        window.addEventListener('resize', fitAccountName);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAccountName);
+        setTimeout(fitAccountName, 120);
+
         const avatarEl = document.getElementById('hyt-ws-avatar-box');
         const nameEl = document.getElementById('hyt-ws-user-name');
         if (avatarEl) avatarEl.innerHTML = renderAvatarInner(user);

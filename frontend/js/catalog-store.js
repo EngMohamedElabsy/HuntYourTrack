@@ -2601,6 +2601,11 @@
                 badge.textContent = unread > 9 ? '9+' : String(unread);
                 badge.style.display = unread > 0 ? 'inline-flex' : 'none';
             });
+            // a panel that is already open follows the count, so the badge and the list
+            // never disagree while both are on screen
+            document.querySelectorAll('.hyt-notif-dropdown').forEach(dd => {
+                if (!dd.hidden) this.renderDropdown(dd);
+            });
         },
         toggleDropdown(btn) {
             const wrap = btn && btn.closest('.hyt-notif-wrap');
