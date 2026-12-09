@@ -32,6 +32,8 @@ function emptyState() {
     // read-only, so a pause that is not recorded here would answer success and be forgotten.
     providerStatus: {},
     approvalLog: [],
+    // one row of catalogue counts per calendar day, written when an admin reads /admin/stats
+    countSnapshots: [],
     seq: 1,
   };
 }
