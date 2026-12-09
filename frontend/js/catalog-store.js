@@ -91,6 +91,8 @@
             Object.keys(list).forEach(function (slug) {
                 const entry = list[slug];
                 if (!entry || !entry.file) return;
+                // an entry that says the mark is not rendered is provenance, not a file to draw
+                if (entry.rendered === false) return;
                 map[logoKey(slug)] = entry.file;
                 if (entry.name) map[logoKey(entry.name)] = entry.file;
             });
@@ -115,81 +117,20 @@
     }
 
     function getLogoForProvider(provider, platform) {
+        // Two sources, both explicit: the shipped manifest entry for this provider, then the
+        // shipped byName/bySlug maps. Nothing is invented from a name or a slug, because a
+        // substring match is not an identification: "nti" is inside Santiago and "cisco" is
+        // inside San Francisco, and the card drew the wrong brand for 57 providers that way.
+        // A provider with no entry is a monogram by design.
         const fromManifest = manifestLogoFor(provider, platform);
         if (fromManifest) return fromManifest;
         const local = localLogoFor(provider, platform);
         if (local) return local;
-        const prefix = `${getAssetPrefix()}assets/logos/`;
-        const prov = (provider || '').toLowerCase();
-        const plat = (platform || '').toLowerCase();
-        const p = `${prov} ${plat}`;
-
-        if (p.includes('google cloud')) return `${prefix}google-cloud-icon-logo.svg`;
-        if (p.includes('google')) return `${prefix}google-logo.svg`;
-        if (p.includes('microsoft') || p.includes('azure')) return `${prefix}microsoft-logo.svg`;
-        if (p.includes('cisco') || p.includes('netacad')) return `${prefix}cisco-logo.svg`;
-        if (p.includes('ibm')) return `${prefix}ibm-logo.svg`;
-        if (p.includes('harvard') || p.includes('cs50')) return `${prefix}harvard-university-logo-horizontal.svg`;
-        if (p.includes('stanford')) return `${prefix}stanford-university-logo.svg`;
-        if (p.includes('mit') || p.includes('massachusetts institute')) return `${prefix}mit-logo-horizontal.svg`;
-        if (p.includes('aws') || p.includes('amazon')) return `${prefix}aws-logo.svg`;
-        if (p.includes('deeplearning')) return `${prefix}dlai-logo.webp`;
-        if (p.includes('wharton')) return `${prefix}wharton-logo.svg`;
-        if (p.includes('yale')) return `${prefix}yale-logo.jpg`;
-        if (p.includes('delft')) return `${prefix}tu-delft-logo.jpg`;
-        if (p.includes('michigan')) return `${prefix}Michigan_Wolverines_Block_M.png`;
-        if (p.includes('imperial')) return `${prefix}imperial.jpg`;
-        if (p.includes('meta') || p.includes('facebook')) return `${prefix}meta logo.jpg`;
-        if (p.includes('nvidia')) return `${prefix}nvidia-logo.svg`;
-        if (p.includes('oracle')) return `${prefix}Logo_oracle.jpg`;
-        if (p.includes('huawei')) return `${prefix}huawei-logo.webp`;
-        if (p.includes('linux foundation')) return `${prefix}linux-foundation.svg`;
-        if (p.includes('freecodecamp')) return `${prefix}FreeCodeCamp_logo.png`;
-        if (p.includes('khan academy')) return `${prefix}khan academy logo.jpg`;
-        if (p.includes('vodafone')) return `${prefix}vodafone-icon.svg`;
-        if (p.includes('iti') || p.includes('mahara')) return `${prefix}iti-logo-text.png`;
-        if (p.includes('valeo')) return `${prefix}valeo-logo.png`;
-        if (p.includes('fawry')) return `${prefix}fawry-logo.webp`;
-        if (p.includes('siemens')) return `${prefix}siemens-energy-logo.png`;
-        if (p.includes('creativa')) return `${prefix}creativa-itida-egypt.png`;
-        if (p.includes('mahara')) return `${prefix}mahara-tech-iti.png`;
-        if (p.includes('iti')) return `${prefix}information-technology-institute-iti.png`;
-        if (p.includes('databricks')) return `${prefix}databricks.png`;
-        if (p.includes('cloudflare')) return `${prefix}cloudflare.png`;
-        if (p.includes('stripe')) return `${prefix}stripe.png`;
-        if (p.includes('figma')) return `${prefix}figma.png`;
-        if (p.includes('mit') || p.includes('massachusetts institute')) return `${prefix}massachusetts-institute-of-technology.png`;
-        if (p.includes('harvard') || p.includes('cs50')) return `${prefix}harvard-university-logo-horizontal.svg`;
-        if (p.includes('stanford')) return `${prefix}stanford-university-logo.svg`;
-        if (p.includes('shalakany')) return `${prefix}shalakany-law-logo.png`;
-        if (p.includes('ey') || p.includes('pwc')) return `${prefix}pwc-logo.svg`;
-        if (p.includes('etisalat')) return `${prefix}Etisalat-Logo.png`;
-        if (p.includes('orange')) return `${prefix}Orange_Egypt-Logo.wine.png`;
-        if (p.includes('damanhour')) return `${prefix}damnhour logo.webp`;
-        if (p.includes('depi')) return `${prefix}depi logo.png`;
-        if (p.includes('nti')) return `${prefix}nti logo.jpg`;
-        if (p.includes('pennsylvania') || p.includes('upenn')) return `${prefix}university-of-pennsylvania.png`;
-        if (p.includes('johns hopkins')) return `${prefix}johns-hopkins-university.png`;
-        if (p.includes('toronto')) return `${prefix}university-of-toronto.png`;
-        if (p.includes('duke')) return `${prefix}duke-university.png`;
-        if (p.includes('columbia')) return `${prefix}columbia-university.png`;
-        if (p.includes('princeton')) return `${prefix}princeton-university.png`;
-        if (p.includes('virginia')) return `${prefix}university-of-virginia.png`;
-        if (p.includes('world health') || p.includes('who')) return `${prefix}world-health-organization.png`;
-        if (p.includes('goldman sachs')) return `${prefix}goldman-sachs.png`;
-        if (p.includes('mlh') || p.includes('major league hacking')) return `${prefix}major-league-hacking-mlh.png`;
-        if (p.includes('edx')) return `${prefix}edx-logo.svg`;
-        if (p.includes('coursera')) return `${prefix}coursera-logo.webp`;
         return '';
     }
 
     function getWordmarkLogoForProvider(provider, platform) {
-        const prefix = `${getAssetPrefix()}assets/logos/`;
-        const p = `${provider || ''} ${platform || ''}`.toLowerCase();
-        if (p.includes('harvard')) return `${prefix}harvard-university-logo-horizontal.svg`;
-        if (p.includes('mit') || p.includes('massachusetts institute')) return `${prefix}mit-logo-horizontal.svg`;
-        if (p.includes('stanford')) return `${prefix}stanford-university-logo.svg`;
-        if (p.includes('iti')) return `${prefix}iti-logo-text.png`;
+        // the manifest carries the wordmark entries; a name is never matched by substring here
         return getLogoForProvider(provider, platform);
     }
 
