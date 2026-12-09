@@ -3113,11 +3113,61 @@ body { overflow-x: clip; }
 .hyt-view-toggle .hyt-view-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 34px; padding: 0; }
 .hyt-view-toggle .hyt-view-btn svg { display: block; }
 @media (min-width: 900px) {
-  /* The landing row's icon-only tooltip lived here: 28px marks with the name floating under the
-     icon on hover. The public page now draws the workspace bar (18px marks, the word beside the
-     icon at rest from 1024 up), so the tooltip has no page left to appear on and the rules are
-     gone rather than left dormant. The mobile bar below 768 never used them. */
-
+  /* The row beside the search box is icon only, and at 14px the icons were too small to read or to
+     aim at. They are 28px in a ~42px box now. The name is a floating tooltip under the icon, the
+     way VS Code and GitHub do it: it is the same .nav-txt span, so the accessible name does not
+     change, and because it floats nothing in the row shifts when a name appears.
+     The public page no longer draws this row - it draws the shared bar, with the word beside the
+     icon - but the eleven pages under pages/ still do, so the rules stay for them. This block is
+     what goes the day those pages draw the shared bar too; deleting it while they still use it
+     leaves their labels inline at 15px beside the icon and the row overflows. */
+  .landing-nav .nav-link { gap: 0; position: relative; padding: 0.4rem 0.42rem; }
+  .landing-nav .nav-link .nav-ico { width: 28px; height: 28px; }
+  .landing-nav .nav-txt {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    display: block;
+    width: max-content;
+    max-width: none;
+    overflow: visible;
+    transform: translate(-50%, -4px);
+    padding: 0.3rem 0.55rem;
+    border-radius: 7px;
+    background: #0F172A;
+    color: #FFFFFF;
+    font-size: 0.72rem;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.55);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+    z-index: 1001;
+  }
+  .landing-nav .nav-txt::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-bottom-color: #0F172A;
+  }
+  .landing-nav .nav-link:hover .nav-txt,
+  .landing-nav .nav-link:focus-visible .nav-txt { opacity: 1; transform: translate(-50%, 0); }
+  [data-theme="dark"] .landing-nav .nav-txt,
+  [data-theme="abyss"] .landing-nav .nav-txt,
+  [data-theme="reef"] .landing-nav .nav-txt,
+  [data-theme="nebula"] .landing-nav .nav-txt,
+  [data-theme="ember"] .landing-nav .nav-txt { background: #F8FAFC; color: #0F172A; }
+  [data-theme="dark"] .landing-nav .nav-txt::before,
+  [data-theme="abyss"] .landing-nav .nav-txt::before,
+  [data-theme="reef"] .landing-nav .nav-txt::before,
+  [data-theme="nebula"] .landing-nav .nav-txt::before,
+  [data-theme="ember"] .landing-nav .nav-txt::before { border-bottom-color: #F8FAFC; }
   /* The lockup is what gives the mark scale. Collapsing the wordmark to zero on desktop left a
      single tile floating in an empty header, which is why the mark kept reading as small however
      large the tile grew. It now stays beside the mark at every width above 900px. */
