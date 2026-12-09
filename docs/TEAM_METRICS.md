@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 18:50:40 UTC`
+**Generated At:** `2026-12-09 18:55:02 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -29,7 +29,8 @@ Sprint Completion Velocity: [█████████████████
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
-| **#794** | US333: the dock rows name themselves, and the pointer path stops forcing layout | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#796** | US334: the active dock row keeps its name while labels are off | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#794** | US333: the dock rows name themselves, and the pointer path stops forcing layout | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#792** | US332: the appearance rows grouped by what they change, in three weights | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#790** | US331: the settings panel writes only the rows and attributes that changed | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#788** | US329: dashboard shape language and charts on honest data | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
@@ -58,7 +59,6 @@ Sprint Completion Velocity: [█████████████████
 | **#740** | Manage Postings offers Edit, Reopen and Delete on rows the API cannot change | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#738** | The admin console calls routes a lite server does not have, and its numbers grid is two columns on a phone | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#736** | The API base a visitor picks is forgotten as soon as they leave the page | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#734** | Settings on a phone rendered two columns, and the contact email was cut off inside its own field | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
