@@ -145,7 +145,8 @@
           assetPrefix: '',
           accountHref: 'pages/auth.html',
           accountName: signedIn ? 'Account' : 'Sign in',
-          accountInitial: signedIn ? 'A' : '?'
+          accountInitial: 'A',
+          guest: !signedIn
         });
       })();
 
