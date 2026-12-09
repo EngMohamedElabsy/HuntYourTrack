@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 22:09:25 UTC`
+**Generated At:** `2026-12-09 22:18:54 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **22** | 🔵 **0** | ⚪ **8** | **73%** |
+| **30** | 🟢 **20** | 🔵 **0** | ⚪ **10** | **67%** |
 
 ```
-Sprint Completion Velocity: [██████████████░░░░░░] 73%
+Sprint Completion Velocity: [█████████████░░░░░░░] 67%
 ```
 
 ---
@@ -24,13 +24,18 @@ Sprint Completion Velocity: [██████████████░░░
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **22 Done** (73%) · 🔵 **0 In Progress** · ⚪ **8 Todo**
+- **Completion Status:** 🟢 **20 Done** (67%) · 🔵 **0 In Progress** · ⚪ **10 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
-| **#897** | chore: ignore the local tool directories and the Playwright output directories | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
-| **#895** | US360: the home page fetches nothing from an outside host | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#907** | US168: one vocabulary for posting states across employer and admin | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#903** | US286: the radar sub-track sheet names what it counts and opens the track | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#902** | US285: the band says track families, and a guided project is not called a course | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#901** | US284: the job card's facts sit on their own panel | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#899** | US283: counts read from the data, and one word for what the map counts | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
+| **#897** | chore: ignore the local tool directories and the Playwright output directories | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
+| **#895** | US360: the home page fetches nothing from an outside host | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#893** | US386: the lit dock tile follows navigation, and the icons size off the tile | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#891** | US385: the harvest writes the catalogue the way the committed copy is written | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#889** | US384: the workspace dock ships as a paged floating dock under 960px | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -54,11 +59,6 @@ Sprint Completion Velocity: [██████████████░░░
 | **#854** | US366/US367: Resolve sends the status the API defines, and a flagged internship files as an internship | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#851** | US364/US365: the full API answers /admin/reports, and the route has a test | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#848** | Admin console: Clear clears, an empty provisioning submit says what is missing, Users renders on entry | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#846** | US358: Sign In opens the real card, on the deployed build too | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#844** | US358/US359: change your own password, and sign-out ends the session on the server | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#842** | US357: the footer lists the pages the header does | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#840** | US356: home rows show reviewed course covers, the hero carries a real photograph, and the page is served at the size it draws | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#838** | US355: the course list stops sending two fields no page reads | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
