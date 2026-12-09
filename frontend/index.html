@@ -1236,7 +1236,7 @@
                             <button type="button" onclick="clearRecentSearches()" style="background:none;border:none;color:var(--color-primary);font-size:0.76rem;font-weight:600;cursor:pointer;">Clear</button>
                         </div>
                         ${recents.map(term => `
-                            <div class="cmd-result-item" onclick="window.location.href='pages/search.html?q=' + encodeURIComponent('${term.replace(/'/g, '')}')">
+                            <div class="cmd-result-item" onclick="window.HYT_NAV.go('pages/search.html?q=' + encodeURIComponent('${term.replace(/'/g, '')}'))">
                                 <div style="display:flex;align-items:center;gap:0.65rem;">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.6;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                                     <span style="font-weight:600;font-size:0.92rem;">${term.replace(/</g, '&lt;')}</span>
@@ -1340,11 +1340,11 @@
 
             if (q && html) {
                 html += `
-                    <div class="cmd-result-item" style="border-top: 1px solid var(--color-border); margin-top: 0.35rem;" onclick="window.location.href='pages/courses.html?q=' + encodeURIComponent('${q.replace(/'/g, '')}')">
+                    <div class="cmd-result-item" style="border-top: 1px solid var(--color-border); margin-top: 0.35rem;" onclick="window.HYT_NAV.go('pages/courses.html?q=' + encodeURIComponent('${q.replace(/'/g, '')}'))">
                         <div style="font-weight: 600; font-size: 0.9rem; color: var(--color-primary);">Browse all ${totalCourseMatches} matching Courses for "${q.replace(/</g, '&lt;')}"</div>
                         <span style="font-size: 0.78rem; color: var(--color-primary); font-weight: 600;">Courses →</span>
                     </div>
-                    <div class="cmd-result-item" onclick="window.location.href='pages/internships.html?q=' + encodeURIComponent('${q.replace(/'/g, '')}')">
+                    <div class="cmd-result-item" onclick="window.HYT_NAV.go('pages/internships.html?q=' + encodeURIComponent('${q.replace(/'/g, '')}'))">
                         <div style="font-weight: 600; font-size: 0.9rem; color: #10B981;">Browse all ${totalOppMatches} matching Internships for "${q.replace(/</g, '&lt;')}"</div>
                         <span style="font-size: 0.78rem; color: #10B981; font-weight: 600;">Internships →</span>
                     </div>
@@ -1365,16 +1365,16 @@
             if (q) saveRecentSearch(q);
             closeCommandSearch();
             if (q) {
-                window.location.href = `pages/search.html?q=${encodeURIComponent(q)}`;
+                window.HYT_NAV.go(`pages/search.html?q=${encodeURIComponent(q)}`);
             } else {
-                window.location.href = 'pages/search.html';
+                window.HYT_NAV.go('pages/search.html');
             }
         }
         window.submitCommandSearch = submitCommandSearch;
 
         function selectCommandCourse(courseId) {
             closeCommandSearch();
-            window.location.href = `pages/details.html?type=course&id=${encodeURIComponent(courseId)}`;
+            window.HYT_NAV.go(`pages/details.html?type=course&id=${encodeURIComponent(courseId)}`);
         }
         window.selectCommandCourse = selectCommandCourse;
 
@@ -1440,7 +1440,7 @@
                     );
                 }
                 setTimeout(() => {
-                    window.location.href = 'pages/auth.html?redirect=employer';
+                    window.HYT_NAV.go('pages/auth.html?redirect=employer');
                 }, 1200);
                 return;
             }
