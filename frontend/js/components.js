@@ -395,6 +395,21 @@ function openOpportunityApply(oppId) {
     document.body.appendChild(overlay);
     requestAnimationFrame(() => overlay.classList.add('active'));
 
+    // Escape and a click on the backdrop close it, the way the details dialog does. A send in
+    // flight keeps the dialog up: hiding a dialog that is still writing would leave the visitor
+    // with no answer about whether the application went. The handler lives on the overlay so
+    // closeOpportunityApply can take it off again.
+    overlay._escHandler = (e) => {
+        if (e.key !== 'Escape') return;
+        if (submitInFlight()) return;
+        closeOpportunityApply();
+    };
+    document.addEventListener('keydown', overlay._escHandler);
+    overlay.addEventListener('click', (e) => {
+        if (e.target !== overlay || submitInFlight()) return;
+        closeOpportunityApply();
+    });
+
     // With no API there is no application to send: the modal says so instead of taking a
     // cover note for something that cannot leave the browser.
     if (apiIsOff()) {
@@ -421,11 +436,18 @@ window.hytApplyInApp = function (id, detailsUrl) {
 function closeOpportunityApply() {
     const overlay = document.getElementById('hyt-opp-apply-modal');
     if (overlay) {
+        if (overlay._escHandler) document.removeEventListener('keydown', overlay._escHandler);
         overlay.classList.remove('active');
         setTimeout(() => overlay.remove(), 250);
     }
 }
 window.closeOpportunityApply = closeOpportunityApply;
+
+// a disabled confirm button is the send in progress: the dialog stays up until it answers
+function submitInFlight() {
+    const submit = document.getElementById('confirm-apply-btn');
+    return !!(submit && submit.disabled);
+}
 
 function apiIsOff() {
     if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.off === 'function') {
