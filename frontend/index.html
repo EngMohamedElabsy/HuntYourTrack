@@ -802,13 +802,15 @@
     <script src="js/hero-galaxy.js"></script>
     <script src="js/hero-card-drag.js"></script>
     <script src="js/opportunity-label.js"></script>
+    <script src="js/home-rows.js"></script>
     <script src="js/opportunities.js"></script>
     <script src="js/components.js"></script>
     <script src="js/story-animation.js"></script>
     <script>
         // Verified Courses Catalog (US34 & US53: Show More & Shimmer Skeletons)
         let homeCoursesList = [];
-        let homeCoursesLimit = 4;
+        // the row length lives in js/home-rows.js, so the page and the card renderer cannot disagree
+        let homeCoursesLimit = (window.HYT_HOME_ROWS && window.HYT_HOME_ROWS.lengthFor()) || 4;
 
         async function renderCoursesCatalog(trackFilter = '') {
             const container = document.getElementById('courses-catalog-container');
@@ -835,8 +837,11 @@
             const courses = (!trackFilter || trackFilter === 'all')
                 ? allCourses
                 : allCourses.filter(c => c.track === trackFilter);
-            homeCoursesList = courses || [];
-            homeCoursesLimit = 4;
+            // reviewed cards lead the row, in review order; the rest keep catalogue order behind them
+            homeCoursesList = (window.HYT_HOME_ROWS && typeof window.HYT_HOME_ROWS.arrange === 'function')
+                ? window.HYT_HOME_ROWS.arrange(courses || [], 'course')
+                : (courses || []);
+            homeCoursesLimit = (window.HYT_HOME_ROWS && window.HYT_HOME_ROWS.lengthFor()) || 4;
             renderHomeCoursesSlice();
         }
 
@@ -864,7 +869,7 @@
 
             if (showMoreBtn) {
                 // ten is the end of the row: past that the row hands over to the catalogue page
-                const ceiling = Math.min(10, homeCoursesList.length);
+                const ceiling = Math.min((window.HYT_HOME_ROWS && window.HYT_HOME_ROWS.ceiling) || 10, homeCoursesList.length);
                 if (homeCoursesLimit >= ceiling) {
                     showMoreBtn.style.display = 'none';
                 } else {
@@ -908,7 +913,7 @@
         })();
 
         function loadMoreHomeCourses() {
-            homeCoursesLimit = Math.min(10, homeCoursesLimit + 3);
+            homeCoursesLimit = Math.min((window.HYT_HOME_ROWS && window.HYT_HOME_ROWS.ceiling) || 10, homeCoursesLimit + 3);
             renderHomeCoursesSlice();
         }
 
@@ -935,9 +940,30 @@
 
         function loadMoreHomeOpps() {
             if (!window.hytOpportunities) return;
-            window.hytOpportunities.homeLimit = Math.min(10, (window.hytOpportunities.homeLimit || 3) + 3);
+            window.hytOpportunities.homeLimit = Math.min((window.HYT_HOME_ROWS && window.HYT_HOME_ROWS.ceiling) || 10, (window.hytOpportunities.homeLimit || 3) + 3);
             window.hytOpportunities.renderCatalog('opportunities-catalog-container');
         }
+        /* a row that changes length across the breakpoint repaints when it is crossed */
+        if (window.HYT_HOME_ROWS && typeof window.HYT_HOME_ROWS.watchLength === 'function') {
+            window.HYT_HOME_ROWS.watchLength(function (len) {
+                if (typeof renderCoursesCatalog === 'function') renderCoursesCatalog();
+                if (window.hytOpportunities && typeof window.hytOpportunities.renderCatalog === 'function') {
+                    window.hytOpportunities.homeLimit = len;
+                    window.hytOpportunities.renderCatalog('opportunities-catalog-container');
+                }
+            });
+        }
+
+        /* the curated covers arrive as data, so both rows repaint once they are in */
+        if (window.HYT_HOME_ROWS && typeof window.HYT_HOME_ROWS.load === 'function') {
+            window.HYT_HOME_ROWS.load().then(function () {
+                if (typeof renderCoursesCatalog === 'function') renderCoursesCatalog();
+                if (window.hytOpportunities && typeof window.hytOpportunities.renderCatalog === 'function') {
+                    window.hytOpportunities.renderCatalog('opportunities-catalog-container');
+                }
+            });
+        }
+
         window.hytOppTrackScroll = hytOppTrackScroll;
         window.hytOppTrackSync = hytOppTrackSync;
         window.hytHomeMoreOpps = loadMoreHomeOpps;
