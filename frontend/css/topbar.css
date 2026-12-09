@@ -182,6 +182,35 @@
   color: var(--color-primary);
 }
 
+/* The label geometry: the link keeps its own padding and the name sits at a fixed metric whether
+   it is showing or not, so revealing it widens the link without changing the bar's height. */
+.hyt-ws-topbar-inner .hyt-ws-nav-links a { position: relative; padding: 0.3rem 0.4rem; gap: 0; }
+.hyt-ws-topbar-inner .hyt-ws-nav-links a > span {
+  display: inline-block;
+  max-width: 0;
+  margin-left: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: max-width 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), margin-left 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.14s ease;
+}
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:hover > span,
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible > span {
+  max-width: 160px;
+  margin-left: 0.4rem;
+  opacity: 1;
+}
+.hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > span {
+  max-width: 160px;
+  margin-left: 0.4rem;
+  opacity: 1;
+}
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:hover,
+.hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible { color: var(--color-primary); }
+
 .hyt-ws-search-form {
   position: relative;
   flex: 1 1 260px;
