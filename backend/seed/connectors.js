@@ -166,8 +166,8 @@ async function buildInventory() {
   const feedIdentityOf = (feed) => feed.source;
   const feedLabelOf = (source) => (ATS_SYSTEMS.find((system) => system.source === source) || {}).label || source;
   // The ingest's verdict belongs to the source, not to the employer's name: the name is a label the
-  // feed supplies, and Amazon.jobs writes its one entry as company 'search', which no employer
-  // string would ever match. The company key still wins when it is there, because a source with
+  // feed supplies, and Amazon.jobs's one entry has an empty company in the ingest's BOARDS (the file
+  // labels it 'Amazon', but that label is never the key), which no employer string would ever match. The company key still wins when it is there, because a source with
   // many boards has one verdict per board.
   const verdictOf = (source, company) => (source
     ? boardStates.get(`${source}|${String(company || '').trim()}`) || boardStatesBySource.get(source) || null
