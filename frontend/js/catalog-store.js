@@ -525,9 +525,11 @@
                     const allItems = [];
                     let page = 1;
                     let totalPages = 1;
+                    let servedTotal = 0;
                     do {
                         const res = await window.HYT_API.getCoursesPaginated({ page, limit: 100 });
                         if (!res || !Array.isArray(res.courses) || res.courses.length === 0) break;
+                        if (page === 1) servedTotal = Number(res.total) || 0;
                         allItems.push(...res.courses);
                         totalPages = res.totalPages || 1;
                         page++;
@@ -541,6 +543,16 @@
                         _catalogueLoaded = true;
                         /* Only a loop that consumed every page the API reported holds everything. */
                         _catalogueComplete = page > totalPages;
+                        /* A fallback that stopped short must not look like the whole catalogue: publish
+                           the server's total and what is in hand, the same three facts the paged file
+                           mirror publishes, so the page's own line can say which number it prints and
+                           that search covers only the part it loaded. */
+                        const servedBox = window.HYT_SERVED_TOTALS || (window.HYT_SERVED_TOTALS = {});
+                        const loadedBox = window.HYT_LOADED_TOTALS || (window.HYT_LOADED_TOTALS = {});
+                        const partialBox = window.HYT_MIRROR_PARTIAL || (window.HYT_MIRROR_PARTIAL = {});
+                        if (servedTotal) servedBox.courses = servedTotal;
+                        loadedBox.courses = allItems.length;
+                        partialBox.courses = !!(servedTotal && allItems.length < servedTotal);
                         window.dispatchEvent(new CustomEvent('hyt:catalogUpdated', { detail: { total: allItems.length } }));
                         return _coursesCache;
                     }
