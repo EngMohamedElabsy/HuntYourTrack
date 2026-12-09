@@ -15,7 +15,19 @@
 </head>
 <body class="auth-page">
  <script src="../js/api-required.js"></script>
- <script>window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.pendingGate();</script>
+ <script>
+  /* Opened inside the sign-in overlay: this page shows the card alone, on the host
+     page's blurred backdrop, and tells the parent when it is finished or dismissed. */
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('embed') !== '1') return;
+    window.HYT_AUTH_EMBED = true;
+    document.documentElement.classList.add('hyt-auth-embed');
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') window.parent.postMessage({ type: 'hyt-auth-close' }, window.location.origin);
+    });
+  })();
+ </script>
 
  <!-- Top Navigation Bar -->
  <header class="auth-top-bar">
