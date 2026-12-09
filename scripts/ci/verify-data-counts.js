@@ -1337,3 +1337,30 @@ if (nameFailures.length > 0) {
   process.exit(1);
 }
 console.log(`ok board names: every row whose slug the board table knows carries the name the table gives it, across ${nameRows} row(s) in ${nameChecks.length} file(s)`);
+
+/*
+ * provider-coverage.json states two totals about the provider directory it describes: how many
+ * providers are reached through a platform partner, and how many have their own course pages. The
+ * connector generator rewrites them from the inventory in the same run, but nothing checked them
+ * outside the Docker smoke, so a hand edit to either number shipped - and a page prints the split
+ * the inventory does not support. Recomputed here with the generator's own functions, so the rule
+ * lives in one place, and compared against both copies of the document.
+ */
+const connectorBuilder = require('../../scripts/admin/build-provider-connectors.js');
+const coverageTotals = connectorBuilder.coverageTotals(connectorBuilder.build().rows, connectorBuilder.coverageMap());
+const coverageDrift = [];
+for (const file of ['frontend/data/provider-coverage.json', 'database/registry/provider-coverage.json']) {
+  const doc = readJson(file);
+  for (const [name, value] of Object.entries(coverageTotals)) {
+    if (Number(doc[name]) === value) continue;
+    coverageDrift.push(`${file} says ${name} ${doc[name]}, the connector inventory says ${value}`);
+  }
+}
+if (coverageDrift.length) {
+  for (const line of coverageDrift) console.error(`COVERAGE-TOTAL ${line}`);
+  console.error('');
+  console.error('Run node scripts/admin/build-provider-connectors.js: it rewrites both totals in both copies');
+  console.error('from the inventory, and a number typed by hand is a number the pages cannot back.');
+  process.exit(1);
+}
+console.log(`ok coverage: via_platform_partner ${coverageTotals.via_platform_partner}, own_course_pages ${coverageTotals.own_course_pages} in both copies`);
