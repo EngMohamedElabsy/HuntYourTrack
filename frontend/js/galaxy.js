@@ -875,13 +875,20 @@
         var st = n.ref, pf = n.parent;
         var inSub = pf.families.filter(function (fam) { return fam.subTrack && fam.subTrack.id === st.id; });
         var cnt = inSub.reduce(function (a, fam) { return a + fam.courses; }, 0);
+        // a sub-track the catalogue never matched is not a zero to parade: it says so once and
+        // claims nothing about courses it does not have
+        var emptySub = !inSub.length;
         return {
           kind: 'subtrack', title: st.name,
-          sub: pf.name + ' · ' + num(cnt) + ' courses in ' + num(inSub.length) + ' track groups from ' +
-            num(providersIn(inSub).length) + ' providers',
-          list: trackRows(inSub, 8),
+          sub: emptySub ? pf.name
+            : pf.name + ' · ' + num(cnt) + ' courses in ' + num(inSub.length) + ' track groups from ' +
+              num(providersIn(inSub).length) + ' providers',
+          list: emptySub ? [] : trackRows(inSub, 8),
           listLabel: 'Track groups in this sub-track',
-          note: providerLine(inSub), zoomable: true
+          note: emptySub
+            ? 'No track group in the catalogue is matched to this sub-track, so this sheet claims nothing about it.'
+            : providerLine(inSub),
+          zoomable: true
         };
       }
       if (n.kind === 'track') {
