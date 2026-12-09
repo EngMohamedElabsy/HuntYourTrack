@@ -15,8 +15,12 @@
     'use strict';
 
     /* Short enough not to feel like waiting, long enough that a local load does not flash
-       the overlay on and off. Then a 240ms fade that matches the stylesheet. */
+       the overlay on and off. The lap is what decides when the arrow may go home: see
+       whenLapDone(). Then a 240ms fade. */
     var MIN_VISIBLE_MS = 500;
+    /* The snap home at the end. Not part of the orbit: it starts when the page is ready and
+       the lap has come to rest, and it is the last thing before the fade. */
+    var SNAP_MS = 200;
     var MAX_VISIBLE_MS = 8000;
     var FADE_MS = 240;
 
@@ -115,16 +119,60 @@
         window.setTimeout(remove, FADE_MS + 80);
     }
 
-    /* Called by the load event, by the hard cap, or by anything that wants the page back. */
+    /* The arrow is resting at the end of its lap. Send it home, then fade. */
+    function snapHome() {
+        try {
+            var arrow = overlay && overlay.querySelector ? overlay.querySelector('.hyt-boot-arrow') : null;
+            if (arrow) arrow.className += ' is-homing';
+        } catch (e) {}
+    }
+
+    /* The lap is one gesture and it is never cut short. The stylesheet lands a moment after
+       the overlay, so the revolution does not start when the overlay does; asking the
+       animation when it is done is the only way to be exact about it. */
+    function whenLapDone(done) {
+        var arrow = null;
+        try {
+            arrow = overlay && overlay.querySelector ? overlay.querySelector('.hyt-boot-arrow') : null;
+        } catch (e) {}
+        var anim = null;
+        try {
+            anim = arrow && arrow.getAnimations ? arrow.getAnimations()[0] : null;
+        } catch (e) {}
+        if (!anim || anim.playState !== 'running') {
+            done();
+            return;
+        }
+        var fired = false;
+        var fire = function () {
+            if (fired) return;
+            fired = true;
+            done();
+        };
+        try {
+            anim.finished.then(fire, fire);
+        } catch (e) {
+            fire();
+        }
+        /* Belt and braces: an animation that never reports finished must not hold the page. */
+        window.setTimeout(fire, 5000);
+    }
+
+    /* Called by the load event, by the hard cap, or by anything that wants the page back.
+       If the page is ready early we wait for the revolution to come to rest, then snap home
+       and fade. If the page is late, the arrow has been resting at the end of the lap and the
+       snap starts immediately. */
     function hide() {
         if (state === 'leaving' || state === 'gone' || !overlay) return;
         state = 'leaving';
         var waited = now() - startedAt;
-        if (waited < MIN_VISIBLE_MS) {
-            window.setTimeout(fade, MIN_VISIBLE_MS - waited);
-        } else {
-            fade();
-        }
+        var wait = waited < MIN_VISIBLE_MS ? MIN_VISIBLE_MS - waited : 0;
+        window.setTimeout(function () {
+            whenLapDone(function () {
+                snapHome();
+                window.setTimeout(fade, SNAP_MS);
+            });
+        }, wait);
     }
 
     function show() {
