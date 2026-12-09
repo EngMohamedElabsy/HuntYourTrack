@@ -14,7 +14,7 @@
   var ROOT = null;
   var STAMP = null;
   var timer = null;
-  var REFRESH_MS = 15000;
+  var REFRESH_MS = 60000;
 
   var LABELS = {
     pid: 'pid',
@@ -170,13 +170,18 @@
     if (STAMP) STAMP.textContent = 'not measured on this server';
   }
 
-  function refresh() {
+  /* quiet: a refresh nobody asked for. It keeps the numbers current without putting the block back
+     into its loading state, because the dimming and the "measuring..." line are how the block says
+     it has no current number, and four times a minute is a flicker, not a measurement. */
+  function refresh(quiet) {
     if (!ROOT) ROOT = document.getElementById('admin-system-health');
     if (!ROOT) return Promise.resolve();
-    ROOT.setAttribute('aria-busy', 'true');
-    // the old numbers stay on screen while a probe runs, so they must not read as current
-    ROOT.setAttribute('data-loading', '1');
-    if (STAMP) STAMP.textContent = 'measuring…';
+    if (!quiet) {
+      ROOT.setAttribute('aria-busy', 'true');
+      // the old numbers stay on screen while a probe runs, so they must not read as current
+      ROOT.setAttribute('data-loading', '1');
+      if (STAMP) STAMP.textContent = 'measuring…';
+    }
     return serverMode().then(function (mode) {
       /* '' means /health did not answer, so the mode is unknown: try the report rather than hide a
          working block on one failed probe. */
@@ -215,8 +220,17 @@
     if (timer) clearInterval(timer);
     timer = setInterval(function () {
       if (document.hidden) return;
-      refresh();
+      refresh(true);
     }, REFRESH_MS);
+    /* the interval is a minute, so the block refreshes itself on the way back into the tab and on
+       focus instead of polling faster than a person reads a badge */
+    if (!window.__hytHealthBound) {
+      window.__hytHealthBound = true;
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) refresh(true);
+      });
+      window.addEventListener('focus', function () { refresh(true); });
+    }
   }
 
   window.HYT_HEALTH_REPORT = { refresh: refresh, start: start, stop: function () { if (timer) clearInterval(timer); timer = null; } };
