@@ -9,7 +9,7 @@ const { labelFor, isSiteRoot, isApplyRoute, isGate, courseLabelFor, isVerifiedGa
 
 const VISIT = 'Visit their site →';
 const APPLY = 'Apply Now →';
-const PROGRAMME = 'View programme →';
+const PROGRAMME = 'Programme →';
 const GATE = 'Log in to view →';
 
 const table = [
