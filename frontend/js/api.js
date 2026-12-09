@@ -347,6 +347,36 @@
         },
 
         /**
+         * The devices this account is signed in on, one row per live session.
+         */
+        async sessions() {
+            if (serverIsOff()) throw apiRequired('Showing your signed-in devices');
+            const res = await apiRequest('/auth/sessions', { auth: true });
+            return (res && res.sessions) || [];
+        },
+
+        /**
+         * End another device's session on the server. Not this one: signing out ends this one.
+         */
+        async revokeSession(id) {
+            if (serverIsOff()) throw apiRequired('Signing another device out');
+            const res = await apiRequest('/auth/sessions/revoke', { method: 'POST', auth: true, body: { id } });
+            if (!res || !res.revoked) throw new Error('The server did not confirm that sign-out.');
+            return res.revoked;
+        },
+
+        /**
+         * Change your own password. The current password is the proof; the new one is
+         * refused by the server with the reason it was refused.
+         */
+        async changePassword(payload = {}) {
+            if (serverIsOff()) throw apiRequired('Changing your password');
+            const res = await apiRequest('/auth/password', { method: 'POST', auth: true, body: payload });
+            if (!res || !res.changed) throw new Error('The server did not confirm the change.');
+            return res;
+        },
+
+        /**
          * Provision a new Admin account (strict RBAC: only existing Admins may call)
          */
         async provisionAdmin(payload = {}) {
@@ -372,6 +402,22 @@
          * Discard the session token; theme and language preferences are untouched
          */
         logout() {
+            /* End it on the server first. Clearing local storage alone leaves the session
+             * alive on the server until it expires, which is a sign-out that does not sign
+             * anything out. keepalive keeps the request alive across the navigation that
+             * every caller does immediately afterwards. */
+            const token = getToken();
+            if (token && !serverIsOff() && typeof API_BASE === 'string' && API_BASE) {
+                try {
+                    fetch(`${API_BASE}/auth/logout`, {
+                        method: 'POST',
+                        headers: { Authorization: `Bearer ${token}` },
+                        keepalive: true
+                    }).catch(() => {});
+                } catch (err) {
+                    /* the local session is still cleared below */
+                }
+            }
             clearToken();
             try {
                 const keysToClear = [
