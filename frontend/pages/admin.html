@@ -518,6 +518,28 @@
                     <p>Threads grouped by student/employer account with linked course reports.</p>
                 </div>
             </div>
+            <div class="panel-card" style="margin-bottom:1rem;max-width:640px;">
+                <h3 style="margin:0 0 .35rem;font-size:1rem;">Send a notification</h3>
+                <p class="text-muted" style="margin:0 0 .9rem;font-size:.84rem;">It is stored against the recipient on the server, so it is on their bell after a refresh and on any machine they sign in from. No scheduling, no attachments.</p>
+                <form id="admin-notify-form" style="display:flex;flex-direction:column;gap:.8rem;">
+                    <div class="form-group">
+                        <label for="admin-notify-title">Title</label>
+                        <input id="admin-notify-title" type="text" class="form-control" maxlength="120" placeholder="Catalogue update" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-notify-body">Message</label>
+                        <textarea id="admin-notify-body" class="form-control" rows="3" maxlength="500" placeholder="What the student needs to know." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="admin-notify-recipient">Recipient</label>
+                        <select id="admin-notify-recipient" class="form-control">
+                            <option value="all">Every student</option>
+                        </select>
+                    </div>
+                    <button type="submit" id="admin-notify-send" class="btn btn-primary">Send notification →</button>
+                    <div id="admin-notify-status" role="status" aria-live="polite" style="font-size:0.88rem;font-weight:600;"></div>
+                </form>
+            </div>
             <div class="panel-card">
                 <div id="admin-support-chats-list" style="display:flex;flex-direction:column;gap:1rem;"></div>
             </div>
@@ -2621,6 +2643,81 @@
                         + '</tr>';
                 }).join('');
             });
+    })();
+    </script>
+    <script>
+    /* An admin ping goes to the server, not into this browser's storage: POST /admin/notifications
+       writes one notification row per recipient, and the student's bell reads it back through
+       GET /notifications. The status line prints what the server stored, with the row ids, so the
+       admin can see it landed rather than trusting the form. */
+    (function () {
+        'use strict';
+        function token() {
+            try { return sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token') || ''; } catch (e) { return ''; }
+        }
+        function base() { return String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, ''); }
+
+        function fillRecipients() {
+            var sel = document.getElementById('admin-notify-recipient');
+            if (!sel || sel.dataset.loaded === '1') return;
+            var t = token();
+            if (!t) return;
+            fetch(base() + '/admin/users?role=student&limit=100', { headers: { Accept: 'application/json', Authorization: 'Bearer ' + t }, credentials: 'omit' })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (d) {
+                    var rows = (d && (d.users || d.rows || d.data)) || [];
+                    rows.forEach(function (u) {
+                        if (!u || !u.email) return;
+                        var o = document.createElement('option');
+                        o.value = u.email;
+                        o.textContent = (u.name || u.full_name || u.email) + ' · ' + u.email;
+                        sel.appendChild(o);
+                    });
+                    sel.dataset.loaded = '1';
+                })
+                .catch(function () {});
+        }
+
+        function status(text, isError) {
+            var el = document.getElementById('admin-notify-status');
+            if (!el) return;
+            el.textContent = text;
+            el.style.color = isError ? '#B42318' : '#0E9F6E';
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            fillRecipients();
+            var form = document.getElementById('admin-notify-form');
+            if (!form) return;
+            form.addEventListener('submit', function (ev) {
+                ev.preventDefault();
+                var title = (document.getElementById('admin-notify-title').value || '').trim();
+                var body = (document.getElementById('admin-notify-body').value || '').trim();
+                var recipient = document.getElementById('admin-notify-recipient').value || 'all';
+                if (!title || !body) { status('A title and a message are both required.', true); return; }
+                var btn = document.getElementById('admin-notify-send');
+                btn.disabled = true;
+                status('Sending…');
+                fetch(base() + '/admin/notifications', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: 'Bearer ' + token() },
+                    credentials: 'omit',
+                    body: JSON.stringify({ title: title, body: body, recipient: recipient })
+                }).then(function (r) {
+                    return r.json().then(function (d) { return { ok: r.ok, status: r.status, d: d }; });
+                }).then(function (out) {
+                    if (!out.ok) {
+                        status('The server refused it: ' + ((out.d && (out.d.error || out.d.message)) || ('HTTP ' + out.status)) + '. Nothing was stored.', true);
+                        return;
+                    }
+                    var who = out.d.recipients && out.d.recipients.length ? out.d.recipients.join(', ') : 'the recipient';
+                    status('Stored on the server for ' + out.d.stored + ' recipient' + (out.d.stored === 1 ? '' : 's') + ' (' + who + ') · row ' + (out.d.ids || []).join(', ') + '.');
+                    form.reset();
+                }).catch(function (e) {
+                    status('The server did not answer: ' + e.message + '. Nothing was stored.', true);
+                }).finally(function () { btn.disabled = false; });
+            });
+        });
     })();
     </script>
 </body>
