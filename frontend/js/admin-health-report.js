@@ -147,6 +147,29 @@
     if (STAMP) STAMP.textContent = 'read failed at ' + new Date().toLocaleTimeString();
   }
 
+  /* The report probes the database and the api process, which only exist when the server runs in
+     full mode: a lite server has no /health/report route. Asking anyway put a 404 in the console log
+     on load and again every 15 s for the life of the page, which teaches the next reader to ignore
+     the log. Ask the server which mode it is in first and say so on the block instead. */
+  var modePromise = null;
+  function serverMode() {
+    if (window.HYT_ADMIN_SERVER_MODE) return Promise.resolve(String(window.HYT_ADMIN_SERVER_MODE).toLowerCase());
+    if (!modePromise) {
+      modePromise = fetch(base() + '/health', { cache: 'no-store', headers: { Accept: 'application/json' }, credentials: 'omit' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (h) { return String((h && h.mode) || '').toLowerCase(); })
+        .catch(function () { return ''; });
+    }
+    return modePromise;
+  }
+
+  function notMeasured(mode) {
+    if (ROOT) {
+      ROOT.innerHTML = '<div class="hyt-sync-msg is-fail">This server runs in ' + esc(mode) + ' mode and has no /health/report route, so nothing here can be measured. The block needs the full stack.</div>';
+    }
+    if (STAMP) STAMP.textContent = 'not measured on this server';
+  }
+
   function refresh() {
     if (!ROOT) ROOT = document.getElementById('admin-system-health');
     if (!ROOT) return Promise.resolve();
@@ -154,20 +177,30 @@
     // the old numbers stay on screen while a probe runs, so they must not read as current
     ROOT.setAttribute('data-loading', '1');
     if (STAMP) STAMP.textContent = 'measuring…';
-    return fetch(base() + '/health/report', { cache: 'no-store', headers: { Accept: 'application/json' } })
-      .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status + ' from ' + (base() || 'this origin') + '/health/report');
-        return res.json();
-      })
-      .then(function (report) {
-        if (!report || !Array.isArray(report.components)) throw new Error('the report carried no components');
-        paint(report);
-      })
-      .catch(fail)
-      .finally(function () {
+    return serverMode().then(function (mode) {
+      /* '' means /health did not answer, so the mode is unknown: try the report rather than hide a
+         working block on one failed probe. */
+      if (mode && mode !== 'full') {
+        notMeasured(mode);
         ROOT.removeAttribute('aria-busy');
         ROOT.removeAttribute('data-loading');
-      });
+        return null;
+      }
+      return fetch(base() + '/health/report', { cache: 'no-store', headers: { Accept: 'application/json' } })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status + ' from ' + (base() || 'this origin') + '/health/report');
+          return res.json();
+        })
+        .then(function (report) {
+          if (!report || !Array.isArray(report.components)) throw new Error('the report carried no components');
+          paint(report);
+        })
+        .catch(fail)
+        .finally(function () {
+          ROOT.removeAttribute('aria-busy');
+          ROOT.removeAttribute('data-loading');
+        });
+    });
   }
 
   function start() {
