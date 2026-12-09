@@ -207,6 +207,13 @@
             wrap.querySelector('button').addEventListener('click', function () {
                 if (window.HYT_NOTIFICATIONS && window.HYT_NOTIFICATIONS.toggleDropdown) window.HYT_NOTIFICATIONS.toggleDropdown(this);
             });
+            // Right-click on a pinned mark is the way back into the menu. On a phone the same
+            // toggle is the pin control on that mark's menu row, which stays visible because the
+            // row never leaves the menu.
+            wrap.addEventListener('contextmenu', function (e) {
+                e.preventDefault();
+                togglePin('bell');
+            });
             return wrap;
         }
         var btn = document.createElement('button');
@@ -218,6 +225,11 @@
         btn.innerHTML = wsNavIcon(PIN_ICONS[key]);
         if (key === 'saved') btn.id = 'hyt-ws-bookmarks-btn';
         if (key === 'logout') btn.id = 'hyt-ws-signout';
+        // The way back in, for a pointer: right-click the mark.
+        btn.addEventListener('contextmenu', function (e) {
+            e.preventDefault();
+            togglePin(key);
+        });
         btn.addEventListener('click', function () {
             if (key === 'logout') {
                 if (window.HYT_WORKSPACE) window.HYT_WORKSPACE.signOut();
