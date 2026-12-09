@@ -24,7 +24,7 @@
   });
   if (groups.length < 2 || groups[0].length < 6 || groups[1].length < 6) return;
 
-  var reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduceQuery = window.HYT_MOTION ? { matches: window.HYT_MOTION.reduced() } : (window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null);
   var SPEED = 30;      // px per second, the same on both rows
   var SLOW = 12;       // the same motion, slower, when the device asks for less of it
   var rows = [];

@@ -22,7 +22,7 @@
   var canvas = document.getElementById('hyt-hero-galaxy-canvas');
   if (!canvas || !canvas.getContext) return;
   var ctx = canvas.getContext('2d');
-  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var reduce = window.HYT_MOTION ? window.HYT_MOTION.reduced() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var RAD = Math.PI / 180;
 
   var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);

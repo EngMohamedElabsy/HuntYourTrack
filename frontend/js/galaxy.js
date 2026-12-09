@@ -422,8 +422,7 @@
     var stats = root.querySelector('[data-gx-stats]');
     var lodEl = root.querySelector('[data-gx-lod]');
     var live = root.querySelector('[data-gx-live]');
-    var reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-    var calm = !!(reduceQuery && reduceQuery.matches);
+    var calm = window.HYT_MOTION ? window.HYT_MOTION.reduced() : !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     var graph = null, W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
     var touchMode = false;   // a thumb needs a bigger target than a cursor
