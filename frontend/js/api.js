@@ -355,10 +355,13 @@
             if (!cleanEmail || !payload.name || !payload.password || payload.password.length < 8) {
                 throw new Error('Valid name, email, and password (8+ characters) are required.');
             }
+            /* The scopes are part of the request, not something the browser adds afterwards: an
+               account the server was never told about cannot hold them. */
+            const scopes = Array.isArray(payload.scopes) ? payload.scopes.slice() : [];
             const res = await apiRequest('/auth/admin/provision', {
                 method: 'POST',
                 auth: true,
-                body: { name: payload.name.trim(), email: cleanEmail, password: payload.password }
+                body: { name: payload.name.trim(), email: cleanEmail, password: payload.password, scopes }
             });
             if (res && res.user) return res.user;
             if (res && res.account) return res.account;

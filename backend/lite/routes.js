@@ -39,9 +39,38 @@ const nextId = () => {
 // ---------------------------------------------------------------- auth
 const TTL = env.auth.ttlSeconds || 60 * 60 * 24 * 7;
 
-function publicUser(row, scopes = []) {
-  return userOut(row, scopes);
+function publicUser(row, scopes) {
+  if (Array.isArray(scopes)) return userOut(row, scopes);
+  // an account carries its own scopes: they are stored on the row, not passed in by each caller
+  return userOut(row, Array.isArray(row && row.scopes) ? row.scopes : []);
 }
+
+/* The seven scopes the console offers. Anything else is refused rather than stored, so an
+   account can only ever hold a permission the console knows how to check. */
+const ADMIN_SCOPES = [
+  'approve_posts', 'moderate_reports', 'answer_support',
+  'manage_users', 'manage_catalogue', 'view_numbers', 'manage_settings',
+];
+
+/* Grant exactly what was asked for. No scopes asked for means no scopes: this used to fall
+   back to a default set, which handed a new administrator more than the form said. */
+function adminScopesFrom(body) {
+  const asked = Array.isArray(body.scopes) ? body.scopes
+    : Array.isArray(body.permissions) ? body.permissions
+    : [];
+  const out = [];
+  for (const raw of asked) {
+    const key = String(raw === undefined || raw === null ? '' : raw).trim();
+    if (!key) continue;
+    if (!ADMIN_SCOPES.includes(key)) {
+      throw new ApiError(400, `Unknown permission scope "${key}". Known scopes: ${ADMIN_SCOPES.join(', ')}.`);
+    }
+    if (!out.includes(key)) out.push(key);
+  }
+  return out;
+}
+
+const isActive = (user) => String((user && user.status) || 'active') === 'active';
 
 function issueSession(user, req) {
   const token = mintToken();
@@ -94,7 +123,7 @@ function adminOnly(req, res, next) {
   next();
 }
 
-function createUser({ email, password, name, role = 'student', faculty = null, department = null, country = null }) {
+function createUser({ email, password, name, role = 'student', faculty = null, department = null, country = null, scopes = [] }) {
   loadState();
   const lower = String(email || '').trim().toLowerCase();
   if (!lower || !password) throw new ApiError(400, 'Email and password are required.');
@@ -113,6 +142,9 @@ function createUser({ email, password, name, role = 'student', faculty = null, d
     avatar_url: null,
     bio: null,
     email_verified: 1,
+    // the scopes the form granted, stored on the account itself
+    scopes: Array.isArray(scopes) ? scopes.slice() : [],
+    status: 'active',
     created_at: new Date().toISOString(),
     last_login_at: null,
   };
@@ -135,7 +167,7 @@ const ADMIN_PASSWORD = String(process.env.LITE_ADMIN_PASSWORD || process.env.ADM
 const DEMO_ACCOUNTS = [
   { email: 'student@huntyourtrack.local', full_name: 'Mohamed Elabsy', role: 'student', faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' , bio: 'Third-year Computer Science student at Damanhour University. Backend and cloud focus, currently working through Docker and Kubernetes.'},
   { email: 'employer@huntyourtrack.local', full_name: 'Nadia Fahmy', role: 'employer', faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' , bio: 'Talent acquisition lead hiring for data and backend roles across the region.'},
-  { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' , bio: 'Platform operations and account provisioning for HuntYourTrack.'},
+  { email: 'admin@huntyourtrack.local', full_name: 'Omar Haddad', role: 'admin', faculty: 'administration', department: 'platform-ops', country: 'Egypt' , bio: 'Platform operations and account provisioning for HuntYourTrack.', scopes: ADMIN_SCOPES },
 ];
 
 function ensureDemoAccounts() {
@@ -170,6 +202,8 @@ function ensureDemoAccounts() {
       avatar_url: null,
       bio: null,
       email_verified: 1,
+      scopes: Array.isArray(account.scopes) ? account.scopes.slice() : [],
+      status: 'active',
       created_at: new Date().toISOString(),
       last_login_at: null,
       demo: true,
@@ -177,8 +211,21 @@ function ensureDemoAccounts() {
     added.push(email);
     created.push({ email, role: account.role });
   }
+  /* A state file written before scopes were stored has no scopes on the demo administrator.
+     Record the set it already behaves as, once, so the console reads the account instead of
+     falling back to a seat in the browser. An account whose scopes were deliberately emptied
+     has the field and is left alone. */
+  const repaired = [];
+  for (const row of s.users) {
+    if (row.demo && row.role === 'admin' && row.scopes === undefined) {
+      row.scopes = ADMIN_SCOPES.slice();
+      repaired.push(row.email);
+    }
+    if (row.status === undefined) row.status = 'active';
+  }
+  if (added.length || repaired.length) saveState();
+  if (repaired.length) console.log(`[lite] scopes recorded on the existing account(s): ${repaired.join(', ')}`);
   if (added.length) {
-    saveState();
     console.log(`[lite] demo accounts ready: ${added.join(', ')}`);
     // name the password each class of account got, so a run log never suggests the
     // administrator has the one printed in the repository
@@ -463,6 +510,8 @@ router.get('/auth/logout', requireAuth, logoutHandler);
 
 router.post('/auth/admin/provision', adminOnly, asyncHandler(async (req, res) => {
   const body = req.body || {};
+  // validated before the account exists, so a bad scope cannot leave a half-created admin
+  const scopes = adminScopesFrom(body);
   const user = createUser({
     email: body.email,
     password: body.password,
@@ -470,6 +519,7 @@ router.post('/auth/admin/provision', adminOnly, asyncHandler(async (req, res) =>
     role: 'admin',
     faculty: body.faculty || null,
     department: body.department || null,
+    scopes,
   });
   res.status(201).json({ success: true, user: publicUser(user) });
 }));

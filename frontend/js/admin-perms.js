@@ -48,14 +48,56 @@
   function accounts() { return seed(); }
   function save(list) { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list)); }
 
-  function currentId() { return localStorage.getItem(SESSION_KEY) || 'adm-demo'; }
+  function currentId() { return localStorage.getItem(SESSION_KEY) || ''; }
   function setCurrent(id) {
     localStorage.setItem(SESSION_KEY, id);
     window.location.reload();
   }
+
+  /* The account the server signed in, when this page has a session. The sign-in page writes
+     it, and it is what the console has to obey. */
+  function sessionUser() {
+    const keys = ['hyt_session_user', 'hyt_mock_user'];
+    for (const store of [window.sessionStorage, window.localStorage]) {
+      for (const key of keys) {
+        try {
+          const raw = store.getItem(key);
+          if (!raw) continue;
+          const u = JSON.parse(raw);
+          if (u && u.email) return u;
+        } catch (e) { /* a broken entry is not a session */ }
+      }
+    }
+    return null;
+  }
+
+  function signedIn() { return !!sessionUser(); }
+
+  /* Scopes belong to the account that is signed in. A seat picked in this browser counts only
+     when there is no session at all (the static preview). With a session, an account nobody
+     granted a scope to holds none: falling back to the first demo seat is what made a
+     provisioned admin with two scopes read "Full access — all 7 scopes". */
   function current() {
     const list = accounts();
-    return list.find(a => a.id === currentId()) || list[0];
+    const picked = currentId();
+    if (picked) {
+      const byId = list.find(a => a.id === picked);
+      if (byId) return byId;
+    }
+    const me = sessionUser();
+    if (me && me.email) {
+      const email = String(me.email).toLowerCase();
+      const byEmail = list.find(a => String(a.email).toLowerCase() === email);
+      if (byEmail) return byEmail;
+      return {
+        id: 'srv-' + email,
+        name: me.name || me.email,
+        email: email,
+        perms: Array.isArray(me.scopes) ? me.scopes.slice() : [],
+        server: true
+      };
+    }
+    return list[0];
   }
   function permsOf(acct) { return (acct && Array.isArray(acct.perms)) ? acct.perms : []; }
   function can(perm) { return permsOf(current()).indexOf(perm) !== -1; }
@@ -119,7 +161,7 @@
         <h2>You do not have access to this section</h2>
         <p id="hyt-perm-denied-copy">This section needs a permission your admin account does not hold.</p>
         <p class="hyt-perm-denied-who" id="hyt-perm-denied-who"></p>
-        <div class="hyt-perm-denied-switch">
+        <div class="hyt-perm-denied-switch" id="hyt-perm-denied-switch-wrap" hidden>
           <label for="hyt-perm-denied-switch">Demo: continue as</label>
           <select id="hyt-perm-denied-switch" class="form-control" onchange="HYT_PERMS.setCurrent(this.value)"></select>
         </div>
@@ -140,7 +182,11 @@
         : 'This section needs a permission your admin account does not hold.';
     }
     if (who) who.textContent = `Signed in as ${me.name} · ${me.email} — permissions: ${permsOf(me).map(k => LABEL[k]).join(', ') || 'none'}`;
+    /* The seat switcher is a preview affordance. With a session, changing seat in the browser
+       would hand out scopes the server never granted, so it is not offered at all. */
+    const wrap = document.getElementById('hyt-perm-denied-switch-wrap');
     const sw = document.getElementById('hyt-perm-denied-switch');
+    if (wrap) wrap.hidden = signedIn();
     if (sw) {
       sw.innerHTML = accounts().map(a => `<option value="${a.id}" ${a.id === me.id ? 'selected' : ''}>${a.name} — ${permsOf(a).length} permission${permsOf(a).length === 1 ? '' : 's'}</option>`).join('');
     }
@@ -187,6 +233,12 @@
     closeEditor();
     if (typeof window.renderAdminUsersTable === 'function') window.renderAdminUsersTable();
     if (typeof window.refreshAdminKpis === 'function') window.refreshAdminKpis();
+    /* The account's record here is a cache. When the page can reach a server, the scopes go
+       there too and the answer decides what the account actually holds. */
+    const acct = accounts().find(a => a.id === id);
+    if (acct && typeof window.HYT_ADMIN_SAVE_SCOPES === 'function') {
+      window.HYT_ADMIN_SAVE_SCOPES(acct.email, picked);
+    }
   }
 
   /* ---------- signed-in card in Settings ---------- */
@@ -205,11 +257,13 @@
             ? `<div class="hyt-perm-full">Full access — all ${ALL.length} scopes</div>`
             : `<div class="hyt-perm-chips">${chips(permsOf(me))}</div>`}
       </div>
-      <label class="hyt-perm-session-label" for="hyt-admin-switch">Signed in as</label>
+      ${signedIn()
+        ? `<p class="text-muted" style="margin:.55rem 0 0;font-size:.82rem;">These are the scopes the server holds for <strong>${me.email}</strong>. Another administrator's are theirs; sign in as that account to see or change them.</p>`
+        : `<label class="hyt-perm-session-label" for="hyt-admin-switch">Signed in as</label>
       <select id="hyt-admin-switch" class="form-control" onchange="HYT_PERMS.setCurrent(this.value)">
         ${list.map(a => `<option value="${a.id}" ${a.id === me.id ? 'selected' : ''}>${a.name} — ${permsOf(a).length} permission${permsOf(a).length === 1 ? '' : 's'}</option>`).join('')}
       </select>
-      <p class="text-muted" style="margin:.55rem 0 0;font-size:.82rem;">Switching reloads the dashboard as that account: the rail hides what it cannot open and direct links to those sections show the no-access state.</p>`;
+      <p class="text-muted" style="margin:.55rem 0 0;font-size:.82rem;">No account is signed in, so these are the preview seats kept in this browser. Switching reloads the dashboard as that seat: the rail hides what it cannot open and direct links to those sections show the no-access state.</p>`}`;
   }
   /* ---------- the rail only shows what this account can open ---------- */
   function pruneRail() {

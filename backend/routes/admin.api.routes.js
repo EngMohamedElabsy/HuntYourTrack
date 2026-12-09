@@ -5,7 +5,7 @@
  * catalogue sync check.
  */
 const express = require('express');
-const { queryAll, one, query } = require('../db/mysql');
+const { queryAll, one, query, transaction } = require('../db/mysql');
 const { asyncHandler, ApiError, pagination, paged, likeTerm } = require('../lib/http');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { courseOut, providerOut, userOut } = require('../lib/shapes');
@@ -91,13 +91,32 @@ router.get('/admin/users', ...adminOnly, asyncHandler(async (req, res) => {
     params.push(like, like);
   }
   if (req.query.role && req.query.role !== 'all') { where.push('u.role = ?'); params.push(req.query.role); }
+  /* A removed account drops out of the list, and the list can be filtered by status the way the
+     console's status filter expects. */
+  const wantedStatus = String(req.query.status || '').trim();
+  if (wantedStatus && wantedStatus !== 'all') { where.push('u.status = ?'); params.push(wantedStatus); }
+  else if (!wantedStatus) { where.push("(u.status IS NULL OR u.status <> 'deleted')"); }
   const whereSql = where.join(' AND ');
   const countRow = await one(`SELECT COUNT(*) AS total FROM app_users u WHERE ${whereSql}`, params);
   const rows = await queryAll(
     `SELECT u.* FROM app_users u WHERE ${whereSql} ORDER BY u.created_at DESC LIMIT ${limit} OFFSET ${offset}`,
     params
   );
-  res.json(paged(rows.map((r) => userOut(r)), countRow.total, page, limit, 'users'));
+  /* The scopes are the answer to "what may this admin do", so the listing carries them. It
+     used to call userOut(row) with no scopes at all, which reported every administrator as
+     holding none. */
+  const scopesByUser = new Map();
+  if (rows.length) {
+    const scopeRows = await queryAll(
+      `SELECT user_id, scope FROM admin_scopes WHERE user_id IN (${rows.map(() => '?').join(',')})`,
+      rows.map((r) => r.id)
+    );
+    for (const row of scopeRows) {
+      if (!scopesByUser.has(row.user_id)) scopesByUser.set(row.user_id, []);
+      scopesByUser.get(row.user_id).push(row.scope);
+    }
+  }
+  res.json(paged(rows.map((r) => userOut(r, scopesByUser.get(r.id) || [])), countRow.total, page, limit, 'users'));
 }));
 
 router.patch('/admin/users/:id/role', ...adminOnly, asyncHandler(async (req, res) => {
