@@ -1263,6 +1263,13 @@ body.hyt-sidebar-expanded .hyt-dock-btn .hyt-dock-tooltip { display: none !impor
   margin-left: 0.4rem;
   opacity: 1;
 }
+/* The active page keeps its name: one selector, so turning it off again is one edit rather than a
+   change to the markup. Everything else stays icon-only until hover or focus. */
+.hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > span {
+  max-width: 160px;
+  margin-left: 0.4rem;
+  opacity: 1;
+}
 /* the row may grow into the search field's room, but it may not squeeze the account cluster */
 .hyt-ws-topbar-inner .hyt-ws-nav-links a:hover,
 .hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible { color: var(--color-primary); }
