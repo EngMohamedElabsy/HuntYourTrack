@@ -105,14 +105,19 @@ const SHIPPED_DIR = path.join('frontend', 'data');
 const REGISTRY_DIR = path.join('database', 'registry');
 
 /** the names the export itself writes to both paths; MIRRORS in scripts/export/frontend-data.js must match */
-const EXPORT_WRITTEN = ['providers.json'];
+const EXPORT_WRITTEN = [];
 
 const PAIRS = [
-  { name: 'providers.json', direction: 'mirrored', writer: 'this export' },
+  { name: 'providers.json', direction: 'directional', writer: 'the provider harvest' },
   { name: 'jobs-live.json', direction: 'mirrored', writer: 'scripts/ingestion/ats-jobs-ingestion.js' },
   { name: 'provider-coverage.json', direction: 'mirrored', writer: 'scripts/admin/build-provider-connectors.js' },
   { name: 'sync-diff.json', direction: 'mirrored', writer: 'the sync comparison' },
   { name: 'courses-catalog.json', direction: 'directional', writer: 'the catalogue harvest' },
+  // Nobody generates database/registry/opportunities.json: it is the hand-kept input the seed reads,
+  // and frontend/data/opportunities.json is the export's projection of the internships table built
+  // from it. Declared directional rather than mirrored because the two are not supposed to be equal
+  // at the row level - one is the input, the other is the database's rendering of it.
+  { name: 'opportunities.json', direction: 'directional', writer: 'nobody: hand-kept seed input' },
 ];
 
 function pairPaths(root, name) {

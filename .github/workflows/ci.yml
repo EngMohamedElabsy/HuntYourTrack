@@ -297,10 +297,16 @@ jobs:
       - name: Build the schema
         run: npm run migrate
 
-      - name: Seed the database
+      # The seed reads the ingest's own documents under database/registry, including the jobs
+      # document that scripts/ingestion/ats-jobs-ingestion.js writes. The shipped frontend/data
+      # files are projections of the database, so these two steps are the identity assertion: a
+      # database built from the registry has to rebuild the shipped files byte for byte. It used to
+      # seed from the shipped copies, which made data:check compare the database with the file it
+      # had just been built from. Now a refresh that lands in one copy and not the other fails here.
+      - name: Seed the database from the registry documents
         run: npm run seed
 
-      - name: The shipped data must match the database
+      - name: The shipped data must be what the registry rebuilds
         run: npm run data:check
 
       # The database suites are not a gate anywhere else: `npm test` runs in Stage 3, which has
