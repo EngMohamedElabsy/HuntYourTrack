@@ -666,12 +666,19 @@ router.get(['/internships', '/opportunities'], (req, res) => {
   if (q.region && q.region !== 'all') rows = rows.filter((i) => lower(i.region) === lower(q.region));
   if (q.paid === '1' || q.paid === 'true') rows = rows.filter((i) => !!i.stipend);
   rows = sortRows(rows, q.sort || 'deadline');
-  const { page, limit, items } = slice(rows, req);
-  // Approved employer postings join the same list, so a posting an admin approved
-  // is reachable through the one read path the page already uses.
+  // Approved employer postings join the same list, so a posting an admin approved is reachable
+  // through the one read path the page already uses. They are merged in BEFORE the slice, not
+  // appended to each page after it: appending meant every approved posting came back once per
+  // page, so a row landed twice across a boundary and any count summed from the pages was too
+  // high (measured: 311 rows for 310 ids at limit=200, and one posting three times at limit=100).
   const extra = approvedPostings();
-  const out = items.map((i) => internshipOut(i, i.skills)).concat(extra);
-  res.json(paged(out, rows.length + extra.length, page, limit, 'opportunities'));
+  // Approved postings come first: an employer's posting is the freshest thing in the list and an
+  // admin has just looked at it, so it belongs on the first page rather than behind 300 internships
+  // sorted by a deadline it may not share. Order aside, they are ordinary rows now - paged once.
+  const combined = extra.map((posted) => ({ posted })).concat(rows.map((row) => ({ row })));
+  const { page, limit, items } = slice(combined, req);
+  const out = items.map((it) => (it.posted ? it.posted : internshipOut(it.row, it.row.skills)));
+  res.json(paged(out, combined.length, page, limit, 'opportunities'));
 });
 
 router.get('/internships/:id', (req, res, next) => {
