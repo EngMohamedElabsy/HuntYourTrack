@@ -2357,10 +2357,6 @@
                 sub: rows ? 'Postings listed today, by the month they were posted' : 'Reading the posting dates…',
                 body: rows ? C.trend(rows, { emptyText: note }) + '<p class="text-muted" style="margin:.6rem 0 0;font-size:.78rem;">These are the postings in the catalogue now, so older months are thin because expired postings are gone. It is not a history of the job market.</p>' : C.empty(note),
                 source: 'posted_date of each row in data/jobs-live.json, counted per calendar month over the last 12 months.' });
-            const daysCard = (g, note) => C.card({ id: 'admin-chart-jobs-days', title: 'When postings were posted, by year and month',
-                sub: g ? 'One cell per month, darker means more of today\'s postings' : 'Reading the posting dates…',
-                body: g ? C.heatgrid(g.rows, g.cols) : C.empty(note),
-                source: 'posted_date of each row in data/jobs-live.json, counted per year and month.' });
             const coursesCard = (hist) => {
                 const have = (hist || []).length;
                 const total = counts && counts.courses != null ? counts.courses : d.courses.length;
@@ -2380,7 +2376,6 @@
                 monthsCard(null, 'Reading the posting dates…'),
                 C.card({ title: 'Providers by type', sub: provTotal.toLocaleString() + ' providers in the registry',
                     body: C.stack(typeSegs) + C.legend(typeSegs), source: 'providers.json, field "type", counted over every provider row.' }),
-                daysCard(null, 'Reading the posting dates…'),
                 C.card({ title: 'Jobs by country', sub: jobTotal.toLocaleString() + ' live postings, eight largest shown',
                     body: jobRows.length ? C.lollipop(jobRows.slice(0, 8)) : C.empty('The jobs-by-country counts are not in this build.'),
                     source: 'data/counts.json, "jobsByCountry", written by the database export from each posting\'s country.' }),
@@ -2403,12 +2398,6 @@
                 const out = []; let y = Number(latest.slice(0, 4)), mo = Number(latest.slice(5, 7));
                 for (let i = 0; i < 12; i++) { const k = y + '-' + String(mo).padStart(2, '0'); out.unshift({ label: k, value: by[k] || 0 }); mo -= 1; if (mo < 1) { mo = 12; y -= 1; } }
                 el.outerHTML = monthsCard(out, ''); C.arm(document.getElementById('admin-charts'));
-                const dEl = document.getElementById('admin-chart-jobs-days');
-                if (dEl) {
-                    const ys = Object.keys(by).map((k) => Number(k.slice(0, 4))); const yrs = []; for (let y = Math.min(...ys); y <= Math.max(...ys); y++) yrs.push(String(y));
-                    const rows = yrs.map((y) => ({ label: y, values: Array.from({ length: 12 }, (_, i) => by[y + '-' + String(i + 1).padStart(2, '0')] || 0) }));
-                    dEl.outerHTML = daysCard({ rows, cols: ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'] }, '');
-                }
             }).catch(() => { const el = document.getElementById('admin-chart-jobs-months'); if (el) el.outerHTML = monthsCard(null, 'The posting dates could not be read.'); });
             if (!cfg.baseUrl || !tok) { swap(trackCard(null, 'The server is not answering, so per-track counts are not shown.')); return; }
             fetch(cfg.baseUrl + '/admin/stats', { headers: { Authorization: 'Bearer ' + tok } })
