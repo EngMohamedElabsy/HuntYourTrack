@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 18:55:02 UTC`
+**Generated At:** `2026-12-09 18:57:37 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **26** | 🔵 **0** | ⚪ **4** | **87%** |
+| **30** | 🟢 **25** | 🔵 **0** | ⚪ **5** | **83%** |
 
 ```
-Sprint Completion Velocity: [█████████████████░░░] 87%
+Sprint Completion Velocity: [████████████████░░░░] 83%
 ```
 
 ---
@@ -24,11 +24,12 @@ Sprint Completion Velocity: [█████████████████
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **26 Done** (87%) · 🔵 **0 In Progress** · ⚪ **4 Todo**
+- **Completion Status:** 🟢 **25 Done** (83%) · 🔵 **0 In Progress** · ⚪ **5 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#798** | US335: the dock gains a second mode, the account circle alone | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#796** | US334: the active dock row keeps its name while labels are off | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#794** | US333: the dock rows name themselves, and the pointer path stops forcing layout | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#792** | US332: the appearance rows grouped by what they change, in three weights | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -58,7 +59,6 @@ Sprint Completion Velocity: [█████████████████
 | **#742** | The settings form clips its own file name, cuts the faculty name, and leaves half a row empty | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#740** | Manage Postings offers Edit, Reopen and Delete on rows the API cannot change | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#738** | The admin console calls routes a lite server does not have, and its numbers grid is two columns on a phone | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#736** | The API base a visitor picks is forgotten as soon as they leave the page | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
