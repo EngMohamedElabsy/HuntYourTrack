@@ -322,6 +322,14 @@
    "verified": "2026-12-09",
    "verifiedBy": "logo lane (task agent)"
   },
+  "alexandria-university": {
+   "file": "alexandria-university.webp",
+   "source": "https://alexu.edu.eg/templates/alexandriauniversity/images/logo-alex-en.webp (the header of the university's own site)",
+   "width": 700,
+   "height": 350,
+   "verified": "2026-12-09",
+   "verifiedBy": "logo lane (task agent)"
+  },
   "alexandru-ioan-cuza-university": {
    "file": "alexandru-ioan-cuza-university.png",
    "source": "repo:pre-existing",
