@@ -2928,6 +2928,22 @@
     color: var(--color-muted-foreground);
 }
 
+/* The four frames are not the same shape: the postings screen is a wide strip, the
+   workspace is taller than it is wide. A common floor with the caption pinned to the
+   bottom keeps the four captions and the four headings on one baseline, without
+   stretching or cropping any of the frames. */
+@media (min-width: 900px) {
+    .value-prop-screen {
+        display: flex;
+        flex-direction: column;
+        min-height: 430px;
+    }
+
+    .value-prop-screen figcaption {
+        margin-top: auto;
+    }
+}
+
 /* A phone drops the full-bleed celestial canvas. It is a full-screen rAF loop behind
    everything else, it explains nothing a phone visitor asked for, and the frame cost
    below is why it goes: measured at 390 while scrolling, see the commit message. */
