@@ -14,8 +14,9 @@
  *      false promise this rule exists to remove. A gate is checked before an application route,
  *      so an enrolment path can never read as an application;
  *   4. a URL whose path carries an application-ish token says "Apply Now";
- *   5. everything else says "View programme", the neutral label. It stays one line on the card,
- *      because a button that wraps and orphans its arrow reads as a layout accident.
+ *   5. everything else says "Programme", the neutral label. It is short enough to stay on one
+ *      line inside a card button at phone width, where "View programme" wrapped and orphaned its
+ *      arrow.
  *
  * A neutral label costs one extra tap. A false promise costs a student who thinks they applied.
  */
@@ -87,7 +88,7 @@
     if (isSiteRoot(url)) return 'Visit their site →';
     if (isGate(url)) return 'Log in to view →';
     if (isApplyRoute(url)) return 'Apply Now →';
-    return 'View programme →';
+    return 'Programme →';
   }
 
   return { isSiteRoot: isSiteRoot, isApplyRoute: isApplyRoute, isGate: isGate, isVerifiedGate: isVerifiedGate, finalUrlOf: finalUrlOf, labelFor: labelFor, courseLabelFor: courseLabelFor };
