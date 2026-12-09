@@ -196,7 +196,7 @@ Alupe University,university,Kenya,Sub-Saharan Africa,https://www.au.ac.ke,unknow
 Alzaiem Alazhari University,university,Sudan,Middle East & North Africa,http://aau.edu.sd/aauedu/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 AMA Computer University,university,Philippines,Southeast Asia,http://aravistahomes.weebly.com/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Amasya University,university,Turkey,Middle East & North Africa,http://www.amasya.edu.tr/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
-Amazon,company,United States,North America,https://www.amazon.com/,ats,,amazon,amazon:28 postings,,no,,true,unknown,unknown,unknown,unknown,,
+Amazon,company,United States,North America,https://www.amazon.com/,ats,,amazon,amazon:50 postings,,no,,true,unknown,unknown,unknown,unknown,,
 Amazon Ads,company,,Other / not recorded,https://advertising.amazon.com,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Amazon Web Services,company,United States,North America,https://aws.amazon.com/,platform-partner,site-crawl,platform catalogue,platform catalogue (provider-coverage.json),,unknown,,unknown,unknown,unknown,unknown,unknown,,
 Ambo University,university,Ethiopia,Sub-Saharan Africa,http://www.ambou.edu.et/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
@@ -252,7 +252,7 @@ Andijan State University,university,Uzbekistan,Central Asia,http://www.adu.uz,un
 Andrássy University Budapest,university,Hungary,Europe,http://www.andrassyuni.eu/,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
 André Salifou University of Zinder,university,Niger,Sub-Saharan Africa,https://uas.edu.ne/,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
 Andrés Bello University,university,Chile,Latin America & Caribbean,https://www.unab.cl/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
-Anduril Industries,company,,,,ats,,greenhouse,greenhouse:andurilindustries,andurilindustries,no,,true,unknown,unknown,unknown,unknown,,board has no provider record
+Anduril Industries,other,,,,ats,,greenhouse,greenhouse:andurilindustries,andurilindustries,no,,true,unknown,unknown,unknown,unknown,,
 Angeles University Foundation,university,Philippines,Southeast Asia,http://www.auf.edu.ph/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Angelicum College,university,Philippines,Southeast Asia,http://www.angelicum.edu.ph/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Angelo State University,university,United States,North America,http://www.angelo.edu,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
@@ -508,7 +508,7 @@ Berlin University of the Arts,university,Germany,Europe,https://www.udk-berlin.d
 Berlitz,company,United States,North America,https://www.berlitz.com/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Bernardo O'Higgins University,university,Chile,Latin America & Caribbean,http://www.ubo.cl/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Bertelsmann,company,Germany,Europe,https://www.bertelsmann.de/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
-BESIX,company,,,,ats,,smartrecruiters,smartrecruiters:besix,besix,no,,true,unknown,unknown,unknown,unknown,,board has no provider record
+BESIX,other,,,,ats,,smartrecruiters,smartrecruiters:besix,besix,no,,true,unknown,unknown,unknown,unknown,,
 Bhabha Atomic Research Centre,university,India,South Asia,http://www.barc.gov.in/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Bhandarkar Oriental Research Institute,university,India,South Asia,http://www.bori.ac.in/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Bharat Forge,company,India,South Asia,http://www.bharatforge.com/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
@@ -752,7 +752,7 @@ Centro Universitário de João Pessoa,university,Brazil,Latin America & Caribbea
 Centrum Agrarische Geschiedenis,university,Belgium,Europe,https://www.cagnet.be,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Cequens,company,Egypt,Middle East & North Africa,https://www.cequens.com/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 CERCA Institute,university,Spain,Europe,https://cerca.cat/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
-CertiK,company,,,,ats,,lever,lever:certik,certik,no,,true,unknown,unknown,unknown,unknown,,board has no provider record
+CertiK,other,,,,ats,,lever,lever:certik,certik,no,,true,unknown,unknown,unknown,unknown,,
 CertNexus,company,,Other / not recorded,,platform-partner,,platform catalogue,platform catalogue (provider-coverage.json),,unknown,,unknown,unknown,unknown,unknown,unknown,,
 César Ritz Colleges,university,Switzerland,Europe,https://www.cesarritzcolleges.edu/,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
 CEU San Pablo University,university,Spain,Europe,https://www.uspceu.com,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
@@ -898,6 +898,7 @@ CPA Australia,company,Australia,Oceania,https://www.cpaaustralia.com.au/,unknown
 Cracow School of Art and Fashion Design,university,Poland,Europe,http://www.ksa.edu.pl,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Crandall University,university,Canada,North America,http://www.crandallu.ca/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Cranfield University,university,United Kingdom,Europe,http://www.cranfield.ac.uk/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
+Creativa (MCIT),other,Egypt,Middle East & North Africa,https://creativa.gov.eg/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Creative Time,company,United States,North America,https://creativetime.org/,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
 CreativeLive,company,United States,North America,https://www.creativelive.com/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 CRED,company,India,South Asia,https://cred.club/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
@@ -1095,7 +1096,7 @@ Ecole Nationale d'Administration de Rabat,university,Morocco,Middle East & North
 École polytechnique fédérale de Lausanne,university,Switzerland,Europe,https://www.epfl.ch/,platform-partner,site-crawl,platform catalogue,platform catalogue (provider-coverage.json),,unknown,,unknown,unknown,unknown,unknown,unknown,,
 École pratique des hautes études commerciales,university,Belgium,Europe,http://www.ephec.be,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
 Ecole Supérieure Multinationale des Télécommunications,university,Senegal,Sub-Saharan Africa,http://www.esmt.sn/,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
-eConstruct,company,,,,ats,,lever,lever:econstruct,econstruct,no,,true,unknown,unknown,unknown,unknown,,board has no provider record
+eConstruct,other,,,,ats,,lever,lever:econstruct,econstruct,no,,true,unknown,unknown,unknown,unknown,,
 Edge Hill University,university,United Kingdom,Europe,https://edgehill.ac.uk/,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
 EDHEC Business School,university,,Other / not recorded,,platform-partner,,coursera-catalogue,Coursera partner catalogue,,no,,true,unknown,unknown,unknown,unknown,,
 Edinburgh Napier University,university,United Kingdom,Europe,https://www.napier.ac.uk/,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
@@ -1412,7 +1413,7 @@ Ghana Institute of Management and Public Administration,university,Ghana,Sub-Sah
 Ghana-India Kofi Annan Centre of Excellence in ICT,university,Ghana,Sub-Saharan Africa,https://gi-kace.gov.gh/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Ghazni University,university,Afghanistan,South Asia,http://gu.edu.af/en,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Ghent University,university,Belgium,Europe,https://www.ugent.be/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
-Ghobash Group,company,,,,ats,,smartrecruiters,smartrecruiters:ghobashgroup,ghobashgroup,no,,true,unknown,unknown,unknown,unknown,,board has no provider record
+Ghobash Group,other,,,,ats,,smartrecruiters,smartrecruiters:ghobashgroup,ghobashgroup,no,,true,unknown,unknown,unknown,unknown,,
 Gifu Pharmaceutical University,university,Japan,East Asia,http://www.gifu-pu.ac.jp/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Gifu University,university,Japan,East Asia,https://www.gifu-u.ac.jp/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Girls' Day School Trust,university,United Kingdom,Europe,https://www.gdst.net/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
@@ -1876,6 +1877,7 @@ Istituto di Moda Burgo,university,Italy,Europe,https://www.imb.it/it/,site-crawl
 IT University of Copenhagen,university,Denmark,Europe,https://en.itu.dk,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
 ITC Limited,company,India,South Asia,https://www.itcportal.com/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 IThemba LABS,university,South Africa,Sub-Saharan Africa,http://tlabs.ac.za/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
+ITI (Information Technology Institute),other,Egypt,Middle East & North Africa,https://iti.gov.eg/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 ITU – Interdisciplinary Transformation University Austria,university,Austria,Europe,https://it-u.at/,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
 IUAV University of Venice,university,Italy,Europe,http://www.iuav.it/homepage,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 IVADO,company,Canada,North America,https://ivado.ca/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
@@ -1922,7 +1924,7 @@ Jāzeps Vītols Latvian Academy of Music,university,Latvia,Europe,http://www.jvl
 JD.com,company,China,East Asia,https://jd.com/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Jean Piaget University of Angola,university,Angola,Sub-Saharan Africa,http://www.unipiaget-angola.org/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Jeju National University,university,South Korea,East Asia,http://www.jejunu.ac.kr/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
-Jensen Hughes,company,,,,ats,,greenhouse,greenhouse:jensenhughes,jensenhughes,no,,true,unknown,unknown,unknown,unknown,,board has no provider record
+Jensen Hughes,other,,,,ats,,greenhouse,greenhouse:jensenhughes,jensenhughes,no,,true,unknown,unknown,unknown,unknown,,
 Jeonbuk National University,university,South Korea,East Asia,http://www.jbnu.ac.kr/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Jeonju National University of Education,university,South Korea,East Asia,http://www.jnue.ac.kr/tindex.do,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Jerash University,university,Jordan,Middle East & North Africa,http://www.jpu.edu.jo/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
@@ -2228,7 +2230,7 @@ Leinster School of Music & Drama,university,Ireland,Europe,https://www.griffith.
 Leipzig University,university,Germany,Europe,https://www.uni-leipzig.de/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Lenovo,company,China,East Asia,https://www.lenovo.com/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Leonardo Da Vinci University,university,Peru,Latin America & Caribbean,http://www.upd.edu.pe/,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
-LEONI,company,,,,ats,,smartrecruiters,smartrecruiters:leoni1,leoni1,no,,true,unknown,unknown,unknown,unknown,,board has no provider record
+LEONI,other,,,,ats,,smartrecruiters,smartrecruiters:leoni1,leoni1,no,,true,unknown,unknown,unknown,unknown,,
 Les Canaux,company,France,Europe,http://lescanaux.com,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
 Les Cours Sonou,university,Benin,Sub-Saharan Africa,https://lescoursonou-university.org/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Les Roches International School of Hotel Management,university,Switzerland,Europe,https://www.lesroches.edu/,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
@@ -2481,7 +2483,7 @@ Misr University for Science and Technology,university,Egypt,Middle East & North 
 Misrata University,university,Libya,Middle East & North Africa,http://www.misuratau.edu.ly/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Missing Children Europe,company,Belgium,Europe,https://missingchildreneurope.eu,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Mississippi State University,university,United States,North America,http://www.msstate.edu,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
-Mistral AI,company,,,,ats,,ashby,ashby:mistral.ai,mistral.ai,no,,true,unknown,unknown,unknown,unknown,,board has no provider record
+Mistral AI,other,,,,ats,,ashby,ashby:mistral.ai,mistral.ai,no,,true,unknown,unknown,unknown,unknown,,
 Mittelhessen University of Applied Sciences,university,Germany,Europe,http://www.th-mittelhessen.de/site/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Miyagi University,university,Japan,East Asia,https://www.myu.ac.jp/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Miyagi University of Education,university,Japan,East Asia,http://www.miyakyo-u.ac.jp/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
@@ -2976,7 +2978,7 @@ Pakistan Military Academy,university,Pakistan,South Asia,http://www.pakistanarmy
 Pakistan Naval Academy,university,Pakistan,South Asia,http://www.paknavy.gov.pk/pns-rahbar.htm,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Paktia University,university,Afghanistan,South Asia,http://www.pu.edu.af/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Palacký University Olomouc,university,Czechia,Europe,http://www.upol.cz/en/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
-Palantir,company,,,,ats,,lever,lever:palantir,palantir,no,,true,unknown,unknown,unknown,unknown,,board has no provider record
+Palantir,other,,,,ats,,lever,lever:palantir,palantir,no,,true,unknown,unknown,unknown,unknown,,
 Palawan State University,university,Philippines,Southeast Asia,http://psu.palawan.edu.ph,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Palestine Polytechnic University,university,Palestine,Middle East & North Africa,http://www.ppu.edu,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Palestine Technical University,university,Palestine,Middle East & North Africa,https://www.ptuk.edu.ps,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
@@ -3168,7 +3170,7 @@ Qatar University,university,Qatar,Middle East & North Africa,http://www.qu.edu.q
 Qena University,university,Egypt,Middle East & North Africa,http://www.svu.edu.eg,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Qingdao University,university,China,East Asia,http://www.qdu.edu.cn/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Qingdao University of Science and Technology,university,China,East Asia,http://www.qust.edu.cn/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
-QLUB,company,,,,ats,,ashby,ashby:qlub,qlub,no,,true,unknown,unknown,unknown,unknown,,board has no provider record
+QLUB,other,,,,ats,,ashby,ashby:qlub,qlub,no,,true,unknown,unknown,unknown,unknown,,
 Quaid-i-Azam University,university,Pakistan,South Asia,http://www.qau.edu.pk/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Qualcomm Academy,university,United States,Other / not recorded,https://www.qualcomm.com/,platform-partner,,coursera-catalogue,Coursera partner catalogue,,no,,true,unknown,unknown,unknown,unknown,,
 Quality Council of India,company,India,South Asia,https://qcin.org/,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
@@ -3369,7 +3371,7 @@ Sarjai,company,,,,ats,,ashby,ashby:sarjai,sarjai,no,,true,unknown,unknown,unknow
 SAS,company,United States,North America,https://www.sas.com/en_us/home.geo.html,platform-partner,,platform catalogue,platform catalogue (provider-coverage.json),,unknown,,unknown,unknown,unknown,unknown,unknown,,
 Satbayev University,university,Kazakhstan,Central Asia,https://satbayev.university,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Saudi Aramco,company,Saudi Arabia,Middle East & North Africa,https://www.aramco.com//,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
-Scale AI,company,,,,ats,,greenhouse,greenhouse:scaleai,scaleai,no,,true,unknown,unknown,unknown,unknown,,board has no provider record
+Scale AI,other,,,,ats,,greenhouse,greenhouse:scaleai,scaleai,no,,true,unknown,unknown,unknown,unknown,,
 Scandinavian Airlines,company,Norway,Europe,https://www.sas.se/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Schechter Institute of Jewish Studies,university,Israel,Middle East & North Africa,http://www.schechter.edu/,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
 Schneider Electric,company,France,Europe,https://www.se.com,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
@@ -3521,7 +3523,7 @@ Sorbonne Nouvelle-Paris 3,university,France,Europe,https://www.sorbonne-nouvelle
 Sorbonne Paris North University,university,France,Europe,https://www.univ-spn.fr/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Soroti University,university,Uganda,Sub-Saharan Africa,https://sun.ac.ug/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Sorsogon State University,university,Philippines,Southeast Asia,https://sorsu.edu.ph/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
-Soum,company,,,,ats,,lever,lever:soum,soum,no,,true,unknown,unknown,unknown,unknown,,board has no provider record
+Soum,other,,,,ats,,lever,lever:soum,soum,no,,true,unknown,unknown,unknown,unknown,,
 South Asian University,university,India,South Asia,https://www.sau.int,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
 South China Agricultural University,university,China,East Asia,https://english.scau.edu.cn/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 South China Normal University,university,China,East Asia,http://www.scnu.edu.cn/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
@@ -3661,7 +3663,7 @@ Supinfocom,university,France,Europe,http://www.rubika-edu.com,site-crawl,,provid
 SUPTECH University,university,Tunisia,Middle East & North Africa,https://www.suptech.tn/,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
 Suranaree University of Technology,university,Thailand,Southeast Asia,http://www.sut.ac.th/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 SUSE,company,Germany,Europe,https://www.suse.com/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
-Sutherland,company,,,,ats,,smartrecruiters,smartrecruiters:sutherland,sutherland,no,,true,unknown,unknown,unknown,unknown,,board has no provider record
+Sutherland,other,,,,ats,,smartrecruiters,smartrecruiters:sutherland,sutherland,no,,true,unknown,unknown,unknown,unknown,,
 Sutherland Egypt,company,Egypt,Middle East & North Africa,https://www.sutherlandglobal.com/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Swarthmore College,university,United States,North America,https://swarthmore.edu,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
 Swedish University of Agricultural Sciences,university,Sweden,Europe,https://www.slu.se,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
@@ -3712,7 +3714,7 @@ Tallinn University,university,Estonia,Europe,https://www.tlu.ee/,unknown,,,,,unk
 Tallinn University of Technology,university,Estonia,Europe,https://taltech.ee/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Tally Education and Distribution Services Private Limited,company,,Other / not recorded,,platform-partner,,platform catalogue,platform catalogue (provider-coverage.json),,unknown,,unknown,unknown,unknown,unknown,unknown,,
 Tama Art University,university,Japan,East Asia,http://www.tamabi.ac.jp/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
-Tamara,company,,,,ats,,greenhouse,greenhouse:tamara,tamara,no,,true,unknown,unknown,unknown,unknown,,board has no provider record
+Tamara,other,,,,ats,,greenhouse,greenhouse:tamara,tamara,no,,true,unknown,unknown,unknown,unknown,,
 Tamaulipas Institute of Higher Education,university,Mexico,North America,http://www.iest.edu.mx/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Tamil University,university,India,South Asia,https://www.tamiluniversity.ac.in,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Tampere University,university,Finland,Europe,https://www.tuni.fi,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
@@ -5128,7 +5130,7 @@ VATT Institute for Economic Research,university,Finland,Europe,https://vatt.fi,u
 Vaughn College of Aeronautics and Technology,university,United States,North America,http://www.vaughn.edu,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
 Växjö University,university,Sweden,Europe,http://www.vxu.se/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Vedantu,company,India,South Asia,http://www.vedantu.com,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
-Veeam Software,company,,,,ats,,greenhouse,greenhouse:veeamsoftware,veeamsoftware,no,,true,unknown,unknown,unknown,unknown,,board has no provider record
+Veeam Software,other,,,,ats,,greenhouse,greenhouse:veeamsoftware,veeamsoftware,no,,true,unknown,unknown,unknown,unknown,,
 Veliko Tarnovo University,university,Bulgaria,Europe,http://www.uni-vt.bg/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Ventspils University of Applied Sciences,university,Latvia,Europe,http://venta.lv/,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
 Veracode,company,United States,North America,http://www.veracode.com,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
@@ -5198,7 +5200,7 @@ Webster University in Tashkent,university,Uzbekistan,Central Asia,https://www.we
 Weill Cornell Medical Center,university,United States,North America,https://www.nyp.org/locations/newyork-presbyterian-weill-cornell-medical-center,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Wellesley College,university,United States,North America,https://www.wellesley.edu,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,reached only through the platform catalogue
 Wells Fargo,company,United States,North America,https://www.wellsfargo.com/,site-crawl,,provider site crawl,,,unknown,,unknown,unknown,unknown,unknown,unknown,,
-Welo Global,company,,,,ats,,lever,lever:weloglobal,weloglobal,no,,true,unknown,unknown,unknown,unknown,,board has no provider record
+Welo Global,other,,,,ats,,lever,lever:weloglobal,weloglobal,no,,true,unknown,unknown,unknown,unknown,,
 Wenzao Ursuline University of Languages,university,Taiwan,East Asia,http://www.wzu.edu.tw/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Wesley Junior College,university,Belize,Latin America & Caribbean,http://wjc.edu.bz/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Wesley University,university,Nigeria,Sub-Saharan Africa,http://www.wesleyuni.edu.ng,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
@@ -5237,7 +5239,7 @@ World Bank Group,company,United States,North America,https://www.worldbank.org/e
 World Economic Forum,company,Switzerland,Europe,https://jp.weforum.org/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 World Learning,company,United States,North America,https://www.worldlearning.org/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 WorldQuant,company,,Other / not recorded,https://www.worldquant.com/home/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
-WPP Media,company,,,,ats,,greenhouse,greenhouse:wppmedia,wppmedia,no,,true,unknown,unknown,unknown,unknown,,board has no provider record
+WPP Media,other,,,,ats,,greenhouse,greenhouse:wppmedia,wppmedia,no,,true,unknown,unknown,unknown,unknown,,
 Wrexham University,university,United Kingdom,Europe,http://www.wrexham.ac.uk/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Wrocław University of Environmental and Life Sciences,university,Poland,Europe,https://www.upwr.edu.pl/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 WSP Global,company,Canada,North America,https://www.wsp.com/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
@@ -5305,7 +5307,7 @@ Zaporizhzhia National University,university,Ukraine,Europe,https://www.znu.edu.u
 Zarmed University,university,Uzbekistan,Central Asia,https://zarmeduniver.com/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Zarqa University,university,Jordan,Middle East & North Africa,http://zu.edu.jo/EN/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Zayed University,university,United Arab Emirates,Middle East & North Africa,http://www.zu.ac.ae,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
-Zeeco,company,,,,ats,,lever,lever:zeeco,zeeco,no,,true,unknown,unknown,unknown,unknown,,board has no provider record
+Zeeco,other,,,,ats,,lever,lever:zeeco,zeeco,no,,true,unknown,unknown,unknown,unknown,,
 Zerodha,company,India,South Asia,https://zerodha.com/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 "Zewail City of Science, Technology and Innovation",university,Egypt,Middle East & North Africa,https://www.zewailcity.edu.eg/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it
 Zhanibekov University,university,Kazakhstan,Central Asia,https://auezov.edu.kz/,unknown,,,,,unknown,,unknown,unknown,unknown,unknown,unknown,,listed only; nothing reaches it

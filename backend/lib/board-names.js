@@ -60,4 +60,41 @@ function boardNameMismatches(rows, options) {
   return out;
 }
 
-module.exports = { companyForSlug, slugOfOpportunity, boardNameMismatches, BY_SLUG };
+/**
+ * Organisations the opportunities document names and the provider directory has no row for.
+ *
+ * The seed resolves a provider by name and stores null when there is no match, so an opportunity for
+ * an organisation that is not in the directory carries no provider - and the search page fills the gap
+ * by printing the organisation as a provider result. That is how Palantir showed up as a provider with
+ * twenty-four internships and no provider row behind it.
+ *
+ * The board table is the authority for which organisations exist: a board listed there is a real
+ * employer with a real slug. This returns the boards whose company name the document uses and the
+ * directory does not carry. It is a floor, not a census: an organisation the table does not list is
+ * invisible to it, and that is why the count is stated as a floor wherever it is reported.
+ */
+function missingProviderRows(opportunities, providers) {
+  const providerNames = new Set();
+  const providerSlugs = new Set();
+  for (const row of providers || []) {
+    if (!row) continue;
+    if (row.name) providerNames.add(String(row.name).toLowerCase());
+    if (row.slug) providerSlugs.add(String(row.slug));
+  }
+  const counts = new Map();
+  for (const row of opportunities || []) {
+    const name = String((row && row.orgName) || '').trim();
+    if (!name) continue;
+    counts.set(name.toLowerCase(), (counts.get(name.toLowerCase()) || 0) + 1);
+  }
+  const out = [];
+  for (const board of BOARDS || []) {
+    const key = String(board.company || '').toLowerCase();
+    if (!key || !counts.has(key)) continue;
+    if (providerNames.has(key) || providerSlugs.has(String(board.slug))) continue;
+    out.push({ company: board.company, slug: board.slug, source: board.source, rows: counts.get(key) });
+  }
+  return out;
+}
+
+module.exports = { companyForSlug, slugOfOpportunity, boardNameMismatches, missingProviderRows, BY_SLUG };
