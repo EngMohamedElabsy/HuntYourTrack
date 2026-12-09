@@ -1508,12 +1508,10 @@
     "country": "United States",
     "region": "North America",
     "website": "http://www.nasm.org/",
-    "logo_url": "../assets/logos/national-academy-of-sports-medicine-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 4,
-    "site_reachable": true,
-    "logo_kind": "wordmark",
-    "logo_file": "national-academy-of-sports-medicine-official.png"
+    "site_reachable": true
   },
   {
     "name": "Voxy",
@@ -7242,12 +7240,10 @@
     "country": "Sweden",
     "region": "Europe",
     "website": "https://www.kth.se",
-    "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/KTH_logotype.jpg/500px-KTH_logotype.jpg",
+    "logo_url": null,
     "has_courses": false,
     "course_count": 0,
-    "site_reachable": true,
-    "logo_kind": "ambiguous",
-    "logo_file": "royal-institute-of-technology.jpg"
+    "site_reachable": true
   },
   {
     "name": "Stony Brook University",
@@ -44855,12 +44851,10 @@
     "country": "United States",
     "region": "North America",
     "website": "http://www.menlo.edu",
-    "logo_url": "../assets/logos/menlo-college-official.png",
+    "logo_url": null,
     "has_courses": true,
     "course_count": 2,
-    "site_reachable": true,
-    "logo_kind": "symbol",
-    "logo_file": "menlo-college-official.png"
+    "site_reachable": true
   },
   {
     "name": "Meru University of Science and Technology",
