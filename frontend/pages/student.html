@@ -476,6 +476,24 @@
             <span id="student-settings-status" style="font-size:0.88rem;font-weight:600;"></span>
           </div>
         </form>
+
+        <form id="student-password-form" onsubmit="return false" style="margin-top:1.5rem;padding-top:1.35rem;border-top:1px solid var(--color-border);">
+          <h3 style="font-size:1rem;margin:0 0 0.85rem;">Password</h3>
+          <div class="hyt-form-grid">
+            <div class="hyt-field">
+              <label for="settings-current-password">Current Password</label>
+              <input type="password" id="settings-current-password" autocomplete="current-password" />
+            </div>
+            <div class="hyt-field">
+              <label for="settings-new-password">New Password (8+ characters)</label>
+              <input type="password" id="settings-new-password" autocomplete="new-password" />
+            </div>
+          </div>
+          <div style="margin-top:1rem;display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="change-password-btn">Change Password</button>
+            <span id="student-password-status" style="font-size:0.88rem;font-weight:600;"></span>
+          </div>
+        </form>
       </div>
 
       <div class="hyt-panel-card" style="margin-top:1.25rem;">
@@ -1280,6 +1298,30 @@
         document.getElementById('verify-method-select')?.addEventListener('change', (e) => setVerifyMethod(e.target.value));
         document.getElementById('verify-course-search')?.addEventListener('click', searchVerifyCourses);
 
+        /* Changing a password is its own small form on the same card, attached here for the
+         * same reason the profile form is: it answers for itself whatever else fails. */
+        document.getElementById('student-password-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const status = document.getElementById('student-password-status');
+          const say = (text, ok) => {
+            if (!status) return;
+            status.textContent = text;
+            status.style.color = ok ? '#059669' : '#dc2626';
+          };
+          const current = document.getElementById('settings-current-password').value;
+          const next = document.getElementById('settings-new-password').value;
+          if (!current) { say('Not changed: your current password is required.', false); return; }
+          if (String(next).length < 8) { say('Not changed: the new password must be at least 8 characters.', false); return; }
+          try {
+            await window.HYT_API.changePassword({ currentPassword: current, newPassword: next });
+          } catch (error) {
+            say('Not changed: ' + String((error && error.message) || error), false);
+            return;
+          }
+          document.getElementById('settings-current-password').value = '';
+          document.getElementById('settings-new-password').value = '';
+          say('Password changed. Use the new one the next time you sign in.', true);
+        });
       });
 
       function renderStudentSupportChats() {

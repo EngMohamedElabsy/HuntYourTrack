@@ -508,6 +508,21 @@ router.patch('/auth/profile', requireAuth, (req, res, next) => {
   res.json({ success: true, user: publicUser(user) });
 });
 
+/* Change your own password. Same refusals, same shape, as the API router's route. */
+router.post('/auth/password', requireAuth, (req, res) => {
+  const body = req.body || {};
+  const current = String(body.currentPassword || '');
+  const next = String(body.newPassword || '');
+  if (!current) throw new ApiError(400, 'Your current password is required.');
+  if (next.length < 8) throw new ApiError(400, 'The new password must be at least 8 characters.');
+  const user = req.user;
+  if (!bcrypt.compareSync(current, user.password_hash)) throw new ApiError(400, 'That is not your current password.');
+  if (bcrypt.compareSync(next, user.password_hash)) throw new ApiError(400, 'The new password must be different from the current one.');
+  user.password_hash = bcrypt.hashSync(next, 10);
+  saveState();
+  res.json({ success: true, changed: true });
+});
+
 async function logoutHandler(req, res) {
   const token = bearer(req);
   const st = loadState();

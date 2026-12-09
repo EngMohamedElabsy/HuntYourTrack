@@ -347,6 +347,17 @@
         },
 
         /**
+         * Change your own password. The current password is the proof; the new one is
+         * refused by the server with the reason it was refused.
+         */
+        async changePassword(payload = {}) {
+            if (serverIsOff()) throw apiRequired('Changing your password');
+            const res = await apiRequest('/auth/password', { method: 'POST', auth: true, body: payload });
+            if (!res || !res.changed) throw new Error('The server did not confirm the change.');
+            return res;
+        },
+
+        /**
          * Provision a new Admin account (strict RBAC: only existing Admins may call)
          */
         async provisionAdmin(payload = {}) {
