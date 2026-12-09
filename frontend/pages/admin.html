@@ -1279,9 +1279,15 @@
             // not true, so the figure reads as unavailable instead
             const figAccEl = document.getElementById('fig-accounts');
             if (figAccEl) {
-                figAccEl.textContent = Number(srvCounts.total).toLocaleString();
+                /* A dash reads like a zero, so a count the server did not answer says so instead. */
+                const totalAccounts = Number(srvCounts && srvCounts.total);
+                figAccEl.textContent = Number.isFinite(totalAccounts) ? totalAccounts.toLocaleString() : 'not counted';
                 const em = figAccEl.parentElement && figAccEl.parentElement.querySelector('em');
-                if (em) em.textContent = 'admins, students, employers' + srcNote;
+                if (em) {
+                    em.textContent = Number.isFinite(totalAccounts)
+                        ? 'admins, students, employers' + srcNote
+                        : 'the server did not answer with an account count';
+                }
             }
             ['kpi-total-users'].forEach(function (id) {
                 var el = document.getElementById(id);
@@ -2154,6 +2160,10 @@
                 </div>
                 <p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Figures refresh from the current catalogue.</p>`;
                 root.removeAttribute('aria-busy');
+                /* The rebuild above replaced the tile that carries the account figure, so it is
+                   filled again here from the same source the role panel reads. Without this the
+                   loaded panel showed a dash next to a role panel that already knew the number. */
+                if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
             });
         }
 
