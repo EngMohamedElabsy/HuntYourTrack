@@ -299,7 +299,13 @@
     // It follows the workspace section, not the URL, because the workspace pages are not any of
     // the six destinations. aria-current carries the same fact for a screen reader, and the label
     // span keeps the link's accessible name whether or not it is painted.
+    // One entry per workspace section that genuinely is a nav destination. There is no fallback
+    // and no default: a section that is not in this map lights nothing, because a CV tool or a
+    // saved list is not the Courses page and lighting it would say the user is somewhere they
+    // are not. Adding a destination is one line here.
     var SECTION_NAV = {
+        overview: 'index.html',
+        'for-you': 'courses.html',
         roadmap: 'roadmap.html'
     };
     function markActiveNav(sectionId) {
@@ -307,10 +313,9 @@
         if (!nav) return;
         var section = String(sectionId || (location.hash || '').replace('#', '') || '').toLowerCase();
         var wanted = SECTION_NAV[section] || '';
-        var here = (location.pathname.split('/').pop() || '').toLowerCase();
         nav.querySelectorAll('a').forEach(function (link) {
             var href = (link.getAttribute('href') || '').split('/').pop().split('#')[0].toLowerCase();
-            var active = wanted ? href === wanted : href === here;
+            var active = !!wanted && href === wanted;
             link.classList.toggle('is-active', active);
             if (active) link.setAttribute('aria-current', 'page');
             else link.removeAttribute('aria-current');
