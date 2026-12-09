@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-09 20:53:22 UTC`
+**Generated At:** `2026-12-09 20:54:38 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **26** | 🔵 **0** | ⚪ **4** | **87%** |
+| **30** | 🟢 **25** | 🔵 **0** | ⚪ **5** | **83%** |
 
 ```
-Sprint Completion Velocity: [█████████████████░░░] 87%
+Sprint Completion Velocity: [████████████████░░░░] 83%
 ```
 
 ---
@@ -24,11 +24,12 @@ Sprint Completion Velocity: [█████████████████
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **26 Done** (87%) · 🔵 **0 In Progress** · ⚪ **4 Todo**
+- **Completion Status:** 🟢 **25 Done** (83%) · 🔵 **0 In Progress** · ⚪ **5 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#867** | US378: the harvest writes the copy the seed reads, so a synced row survives a restart | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#865** | US376: the dashboard paints its shape while the session resolves | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#863** | US375: one command starts the demo from this checkout and proves what it started | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#861** | US374: an administrator gets the console real scopes, from one list | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
@@ -58,7 +59,6 @@ Sprint Completion Velocity: [█████████████████
 | **#814** | US343: the phone bar fades its right edge while there is more to scroll | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#812** | US342: the phone dock is one row, and the mode arrow only exists where it is styled | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#810** | US341: the background canvas samples at 30Hz, parks off-screen, and stills under reduced motion | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#808** | US340: the theme change sweeps over 1.5s, and reduced motion still gets none | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
