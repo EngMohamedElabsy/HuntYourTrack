@@ -13,7 +13,7 @@ source stopped answering. If a number here disagrees with the site, the site is 
 | Courses | 9353 | 8789 | +564 |
 | Internships and training | 309 | 309 | +0 |
 | Jobs | 512 | 512 | +0 |
-| Arabic localisations | 1757 | 1757 | +0 |
+| Arabic localizations | 1757 | 1757 | +0 |
 
 A group that grows without bound is a group nothing prunes. A group that shrinks is a
 group something overwrote, because the merge only ever adds.
@@ -72,7 +72,7 @@ the record has neither.
 | description | 409 | 103 | 20.1% |
 | skills | 61 | 451 | 88.1% |
 
-### Arabic localisations (1757 rows)
+### Arabic localizations (1757 rows)
 
 | Field | Filled | Empty | Empty share |
 | --- | --- | --- | --- |
@@ -107,12 +107,12 @@ course. The row is kept, and so is the text, in `database/registry/blanked-descr
 | Courses | 0 | 0 | 6 | 257 | 307 |
 | Internships and training | 11 | 14 | 0 | 10 | 12 |
 | Jobs | 0 | 0 | 0 | 18 | 23 |
-| Arabic localisations | 0 | 0 | 0 | 13 | 13 |
+| Arabic localizations | 0 | 0 | 0 | 13 | 13 |
 
 - Courses: `ai x5`, `mathematics for computer science x5`, `formation continue x5`, `single variable calculus x4`, `community growth and land use planning x4`
 - Internships and training: `2027 area manager intern amazon operations x4`, `software engineer intern 2027 x2`, `software engineer intern 2027 austin tx x2`, `social media intern x2`, `insurance graduate program x2`
 - Jobs: `cost control engineer x3`, `senior data scientist x3`, `structural engineer x3`, `senior planning engineer x3`, `ai voice recording contributor arabic gulf x3`
-- Arabic localisations: `كورس أساليب وفنون القيادة الناجحة x2`, `كورس اكتشف قدراتك وإمكانياتك المرحلة 1 x2`, `كورس كيفية التحضير لمقابلات العمل المرحلة 4 x2`, `كورس كيف تصل إلى فرص العمل المرحلة 3 x2`, `كورس بناء علامتك الشخصية المرحلة 2 x2`
+- Arabic localizations: `كورس أساليب وفنون القيادة الناجحة x2`, `كورس اكتشف قدراتك وإمكانياتك المرحلة 1 x2`, `كورس كيفية التحضير لمقابلات العمل المرحلة 4 x2`, `كورس كيف تصل إلى فرص العمل المرحلة 3 x2`, `كورس بناء علامتك الشخصية المرحلة 2 x2`
 
 ## 4. What the sources returned
 

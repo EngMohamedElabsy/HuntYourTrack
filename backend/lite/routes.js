@@ -22,6 +22,12 @@ const reset = require('../lib/reset');
 const { syncLive } = require('../sync/live');
 const { writeLog, latestLog } = require('../sync/log');
 const syncState = require('../sync/state');
+const pipeline = require('../lib/data-pipeline');
+const pipelineSteps = require('../lib/pipeline-steps');
+const pipelineRunner = require('../lib/pipeline-runner');
+const pipelineGithub = require('../lib/pipeline-github');
+const pipelineGuards = require('../lib/pipeline-guards');
+const pipelineConnections = require('../lib/pipeline-connections');
 
 const ApiError = http.ApiError;
 const asyncHandler = http.asyncHandler || ((fn) => fn);
@@ -1555,6 +1561,77 @@ router.post('/admin/sync', adminOnly, adminScope('manage_catalogue'), asyncHandl
 
 router.get('/admin/sync/status', adminOnly, adminScope('manage_catalogue'), (req, res) => {
   res.json({ success: true, mode: 'lite', ...syncState.status() });
+});
+
+/* The data pipeline. It is the same read in both modes because it is a read of the checkout, not
+   of a database: the stage list comes from .github/workflows/daily-catalog-sync.yml, the counts
+   from the artefact each stage writes, and the two checks run as the repository's own scripts.
+   Lite mode is where most demos run, so leaving this section empty here would be the one thing
+   the console must not do - claim a pipeline it cannot show. */
+router.get('/admin/pipeline', adminOnly, adminScope('manage_catalogue'), (req, res) => {
+  res.json(Object.assign({ success: true, mode: 'lite' }, pipeline.pipelineState()));
+});
+
+router.post('/admin/pipeline/verify', adminOnly, adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const result = await pipeline.runVerify();
+  res.json(Object.assign({ success: true, mode: 'lite' }, result));
+}));
+
+router.get('/admin/pipeline/steps', adminOnly, adminScope('manage_catalogue'), (req, res) => {
+  res.json(Object.assign({ success: true, mode: 'lite' }, pipelineSteps.stepsState(path.join(__dirname, '..', '..'))));
+});
+
+router.post('/admin/pipeline/run', adminOnly, adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const root = path.join(__dirname, '..', '..');
+  const stepId = String((req.body || {}).stepId || '');
+  const step = stepId === 'guards'
+    ? pipelineGuards.guardStep()
+    : pipelineSteps.stepsState(root).steps.find((s) => s.id === stepId);
+  if (!step) throw new ApiError(400, 'No step of the pipeline has that id.');
+  const out = pipelineRunner.start(root, step);
+  if (!out.run) throw new ApiError(400, out.reason || 'That step has nothing to run.');
+  res.json({ success: true, run: out.run, alreadyRunning: out.alreadyRunning });
+}));
+
+router.get('/admin/pipeline/run/:id', adminOnly, adminScope('manage_catalogue'), (req, res) => {
+  const run = pipelineRunner.get(String(req.params.id || ''));
+  if (!run) throw new ApiError(404, 'That run is not in memory. A run is kept while the server is up; the durable record is the run report.');
+  res.json({ success: true, run });
+});
+
+router.get('/admin/pipeline/guards', adminOnly, adminScope('manage_catalogue'), (req, res) => {
+  res.json(Object.assign({ success: true, mode: 'lite' }, { guards: pipelineGuards.guardsState(path.join(__dirname, '..', '..')) }));
+});
+
+router.get('/admin/pipeline/connections', adminOnly, adminScope('manage_catalogue'), (req, res) => {
+  res.json(Object.assign({ success: true, mode: 'lite' }, { connections: pipelineConnections.connectionsState(path.join(__dirname, '..', '..')) }));
+});
+
+router.get('/admin/pipeline/github', adminOnly, adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const root = path.join(__dirname, '..', '..');
+  const [runsOut, historyOut] = await Promise.all([pipelineGithub.runs(root, 8), pipelineGithub.history(root, 8)]);
+  res.json(Object.assign({ success: true }, { runs: runsOut, history: historyOut }));
+}));
+
+router.get('/admin/pipeline/github/jobs', adminOnly, adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const runId = String((req.query && req.query.runId) || '');
+  if (!/^\d+$/.test(runId)) throw new ApiError(400, 'A numeric run id is required.');
+  res.json(Object.assign({ success: true }, await pipelineGithub.jobs(path.join(__dirname, '..', '..'), Number(runId))));
+}));
+
+router.get('/admin/pipeline/github/log', adminOnly, adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const jobId = String((req.query && req.query.jobId) || '');
+  if (!/^\d+$/.test(jobId)) throw new ApiError(400, 'A numeric job id is required.');
+  res.json(Object.assign({ success: true }, await pipelineGithub.jobLog(path.join(__dirname, '..', '..'), Number(jobId))));
+}));
+
+router.get('/admin/pipeline/source', adminOnly, adminScope('manage_catalogue'), (req, res, next) => {
+  const wanted = String((req.query && req.query.path) || '');
+  const found = pipeline.sourceOf(path.join(__dirname, '..', '..'), wanted);
+  if (!found) {
+    return next(new ApiError(404, 'That path is not one of the files this console names. It shows source only for the workflow, the stage scripts and the shipped data files it lists.'));
+  }
+  res.json(Object.assign({ success: true, mode: 'lite' }, found));
 });
 
 const PROVIDER_STATUSES = ['active', 'paused', 'blocked'];
