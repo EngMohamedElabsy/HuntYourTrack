@@ -3,7 +3,8 @@
    tokens, so both themes are the same rules. */
 
 :root {
-  --mnav-h: 64px;
+  /* the role dock reads the same height as the public one (style.css defines it below 768) */
+  --mnav-h: var(--hyt-dock-h, 64px);
   --mnav-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --mnav-dur: 320ms;
   --mnav-safe: env(safe-area-inset-bottom, 0px);
@@ -124,7 +125,7 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
   /* the dock sits centred in the viewport, and All is pinned to the right end inside it */
   left: 50%; transform: translateX(-50%);
   width: auto; max-width: calc(100vw - 24px);
-  bottom: calc(12px + var(--mnav-safe));
+  bottom: calc(var(--hyt-dock-inset, 12px) + var(--mnav-safe));
   height: var(--mnav-h);
   /* the end inset lives on the pill, not the track: overflow clips at the padding box, so a
      neighbouring page kept its sliver visible inside the track's padding */

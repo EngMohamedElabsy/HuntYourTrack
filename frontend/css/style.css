@@ -2761,7 +2761,7 @@ html[data-density] select {
     position: fixed;
     left: 12px;
     right: 12px;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--hyt-dock-inset, 12px) + env(safe-area-inset-bottom, 0px));
     z-index: 95;
     background: var(--gd-surface-glass, var(--color-background, #ffffff));
     background: color-mix(in srgb, var(--color-background, #ffffff) 88%, transparent);
@@ -2831,9 +2831,25 @@ html[data-density] select {
    six. Measured at 390: 366 wide, 64 tall, reserve 82 (64 + 18) against 76 occupied, 6px of
    slack; first and last items clear the pill's curve. */
 @media (max-width: 768px) {
+  /* One source for the phone dock's geometry: the dock, the page's reserve and the toast all
+     read these two numbers, so the toast cannot drift back on top of the dock when the dock
+     changes. Measured at 390 and 349: dock 64 tall, 12 from the viewport edge. */
+  :root {
+    --hyt-dock-h: 64px;
+    --hyt-dock-inset: 12px;
+  }
   .mobile-bottom-nav {
-    min-height: 64px;
+    min-height: var(--hyt-dock-h);
     border-radius: 32px;
+  }
+  /* A toast is bottom-anchored at 1.5rem (style.css, .toast-container) and the dock now floats
+     over the same strip: at 390 the toast covered 52 of the dock's 64 pixels and won on
+     z-index, so the navigation was unreadable and unclickable for as long as it showed. Below
+     768 the toast clears the dock's whole reserve plus a 12px gap. Measured after: toast bottom
+     edge 756, dock top 768, nothing overlapping. The Top-right preference
+     (html[data-toast="top"]) still wins on specificity and keeps its own placement. */
+  .toast-container {
+    bottom: calc(var(--hyt-dock-inset, 12px) + env(safe-area-inset-bottom, 0px) + var(--hyt-dock-h) + 12px);
   }
 }
 
