@@ -166,7 +166,7 @@ Open <http://127.0.0.1:3000>. One process serves the site and the API. With no d
 serves the dataset that ships in `frontend/data`:
 
 ```
-[mode] loaded in 223ms: 5346 providers, 10241 courses, 309 internships, 2500 jobs, 1757 course localizations
+[mode] loaded in 348ms: 5346 providers, 10241 courses, 309 internships, 2500 jobs, 1757 course localizations
 [startup] HuntYourTrack listening on http://0.0.0.0:3000 (development, lite mode)
 ```
 
