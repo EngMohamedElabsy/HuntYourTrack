@@ -71,12 +71,22 @@
         }
     }
 
+    /* The demo session, when this page has no server and this browser can keep one. One
+       question, asked in one place: local-api.js owns the answer (a page served by the app, or
+       pointed at an API with ?api=, never reaches it, and neither does a browser whose storage
+       is blocked). */
+    function demoOn() {
+        return !!(window.HYT_LOCAL_API && typeof window.HYT_LOCAL_API.active === 'function' && window.HYT_LOCAL_API.active());
+    }
+
     async function apiRequest(path, options) {
         // One switch for the whole page: unless the page was pointed at a server
         // (HYT_API_CONFIG.useServer), no call leaves the browser, so a page can
-        // never half-use a server that happens to answer on this origin.
-        if (window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer === false) {
-            const off = new Error('This page is the static preview, so the API is not available here.');
+        // never half-use a server that happens to answer on this origin. With no
+        // server, the call is answered from this browser by local-api.js when the
+        // demo session can run, and refused when it cannot (storage blocked).
+        if (window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer === false && !demoOn()) {
+            const off = new Error('This browser is not keeping a session, so nothing was sent or saved.');
             off.code = 'api-required';
             off.status = 0;
             throw off;
@@ -92,18 +102,26 @@
         }
 
         let response;
-        try {
-            response = await fetch(`${API_BASE}${path}`, {
-                method: config.method || 'GET',
-                headers,
-                body: hasBody ? JSON.stringify(config.body) : undefined
-            });
-        } catch (err) {
-            // The base is named because the two failures are different jobs for the reader:
-            // a server that is down is a server to start, not a page to reload.
-            const networkError = new Error('Unable to reach the server at ' + API_BASE + '. Please try again.');
-            networkError.status = 0;
-            throw networkError;
+        if (demoOn()) {
+            response = await window.HYT_LOCAL_API.send(
+                config.method || 'GET',
+                path,
+                hasBody ? JSON.stringify(config.body) : undefined
+            );
+        } else {
+            try {
+                response = await fetch(`${API_BASE}${path}`, {
+                    method: config.method || 'GET',
+                    headers,
+                    body: hasBody ? JSON.stringify(config.body) : undefined
+                });
+            } catch (err) {
+                // The base is named because the two failures are different jobs for the reader:
+                // a server that is down is a server to start, not a page to reload.
+                const networkError = new Error('Unable to reach the server at ' + API_BASE + '. Please try again.');
+                networkError.status = 0;
+                throw networkError;
+            }
         }
 
         let data = null;
@@ -132,7 +150,7 @@
         const err = new Error(
             (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.message === 'function')
                 ? window.HYT_API_REQUIRED.message(what)
-                : what + ' needs the API: this is the static preview, with no server behind it.'
+                : what + ' needs an account on the full version of the site. Nothing was sent or saved.'
         );
         err.code = 'api-required';
         err.status = 0;
@@ -140,6 +158,7 @@
     }
 
     function serverIsOff() {
+        if (demoOn()) return false;
         if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.off === 'function') {
             return window.HYT_API_REQUIRED.off();
         }
@@ -432,7 +451,15 @@
              * anything out. keepalive keeps the request alive across the navigation that
              * every caller does immediately afterwards. */
             const token = getToken();
-            if (token && !serverIsOff() && typeof API_BASE === 'string' && API_BASE) {
+            if (token && demoOn()) {
+                /* The demo's own session table has to forget this token too, or a token that was
+                   signed out would still open /auth/me from this browser. */
+                try {
+                    window.HYT_LOCAL_API.send('POST', '/auth/logout');
+                } catch (err) {
+                    /* the local session is still cleared below */
+                }
+            } else if (token && !serverIsOff() && typeof API_BASE === 'string' && API_BASE) {
                 try {
                     fetch(`${API_BASE}/auth/logout`, {
                         method: 'POST',

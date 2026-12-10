@@ -285,7 +285,7 @@ function openOpportunityApply(oppId) {
 
             <div id="apply-step-off" class="apply-step" style="display: none;">
                 <h3 style="font-size: 1.2rem; font-weight: 800; margin: 0 0 0.5rem; font-family: var(--font-heading); color: var(--color-foreground);">
-                    Applying needs the API
+                    Applying needs an account
                 </h3>
                 <p id="apply-off-copy" style="font-size: 0.9rem; color: var(--color-muted-foreground); margin: 0 0 1.25rem; line-height: 1.55;"></p>
                 <button type="button" class="btn btn-secondary" onclick="closeOpportunityApply()" style="padding: 0.6rem 1.3rem; font-weight: 700;">
@@ -374,6 +374,12 @@ function apiIsOff() {
     return !(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer);
 }
 
+/* The demo session: no server, but a real account in this browser (local-api.js). The copy
+   below has to say what actually happened, and "the server recorded it" would not be true. */
+function demoSession() {
+    return !!(window.HYT_LOCAL_API && typeof window.HYT_LOCAL_API.active === 'function' && window.HYT_LOCAL_API.active());
+}
+
 function apiOffToast(what) {
     if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.say === 'function') {
         window.HYT_API_REQUIRED.say(what);
@@ -386,7 +392,7 @@ function apiOffMessage(what) {
     if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.message === 'function') {
         return window.HYT_API_REQUIRED.message(what);
     }
-    return what + ' needs the API: this is the static preview, with no server behind it.';
+    return what + ' needs an account on the full version of the site. Nothing was sent or saved.'
 }
 
 async function submitApplication(oppId) {
@@ -428,8 +434,20 @@ async function submitApplication(oppId) {
 
     if (error) {
         if (title) title.textContent = 'The application was not sent';
-        if (copy) copy.textContent = 'The server did not record it: ' + String((error && error.message) || error) + '. Nothing was saved on this device either, so try again once the server answers.';
+        if (copy) {
+            copy.textContent = demoSession()
+                ? 'Nothing was recorded: ' + String((error && error.message) || error) + '. Nothing was saved in this browser either, so try again.'
+                : 'The server did not record it: ' + String((error && error.message) || error) + '. Nothing was saved on this device either, so try again once the server answers.';
+        }
         if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = 'Confirm & Submit'; }
+        return;
+    }
+    if (demoSession()) {
+        /* A demo application is kept in this browser and nowhere else: the employer does not
+           receive it, because there is no server to receive it. The dialog says both halves. */
+        if (title) title.textContent = 'Application saved in this browser';
+        if (copy) copy.textContent = 'Saved in this demo session and listed in your student workspace. It was not sent to the employer: this build has no server, so nothing leaves this browser.';
+        showToast('Application saved in this browser.', 'success');
         return;
     }
     if (title) title.textContent = 'Application sent';

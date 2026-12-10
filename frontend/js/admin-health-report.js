@@ -184,7 +184,7 @@
        requests in the console on every visit to the static preview - on the one page whose own
        banner says it is a preview. The other two consoles gate before they ask; this one does now. */
     if (window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer === false) {
-      ROOT.innerHTML = '<div class="hyt-sync-msg is-fail">This page is running as a static preview, so there is no server to measure. Every figure here needs the full stack.</div>';
+      ROOT.innerHTML = '<div class="hyt-sync-msg is-fail">This browser is not keeping a session, so there is nothing to measure. Every figure here needs an account on the full version of the site.</div>';
       if (STAMP) STAMP.textContent = 'not measured: no server on this page';
       ROOT.removeAttribute('aria-busy');
       ROOT.removeAttribute('data-loading');
