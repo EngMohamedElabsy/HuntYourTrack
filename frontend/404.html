@@ -15,29 +15,25 @@
       (function () {
         var path = window.location.pathname || '/';
         var base = null;
-        // Served as a file (the app's own 404 handler, a project host, or this check), the
-        // page knows its own folder from its address, with no request at all.
-        if (/\/404\.html$/.test(path)) {
-          base = path.replace(/404\.html$/, '');
-        } else {
-          // Served in place of a mistyped address, the folder is not in the address. The
-          // ancestor folders are tried deepest first, and the first one that serves the
-          // design system's stylesheet is the site root. Deepest first because the answer is
-          // usually the deepest folder that is not a page, so this normally costs one request
-          // and never asks about a folder that cannot be the root.
-          var parts = path.split('/').filter(Boolean);
-          var candidates = [];
-          var acc = '/';
-          for (var i = 0; i < parts.length - 1; i++) { acc += parts[i] + '/'; candidates.unshift(acc); }
-          candidates.push('/');
-          for (var j = 0; j < candidates.length; j++) {
-            try {
-              var probe = new XMLHttpRequest();
-              probe.open('HEAD', candidates[j] + 'css/style.css', false);
-              probe.send(null);
-              if (probe.status === 200) { base = candidates[j]; break; }
-            } catch (e) { /* try the next folder up */ }
-          }
+        // The site root is not always the address's own folder. /pages/404.html is a mistyped
+        // address answered by the root 404 page, so taking the folder from the address put the
+        // search form and every link one folder too deep: pages/pages/search.html. The ancestor
+        // folders are tried deepest first and the first one that serves the design system's
+        // stylesheet is the site root, which also answers for this file served at its own
+        // address, because that folder is the first candidate. Deepest first because the answer
+        // is usually the deepest folder that is not a page, so this normally costs one request.
+        var parts = path.split('/').filter(Boolean);
+        var candidates = [];
+        var acc = '/';
+        for (var i = 0; i < parts.length - 1; i++) { acc += parts[i] + '/'; candidates.unshift(acc); }
+        candidates.push('/');
+        for (var j = 0; j < candidates.length; j++) {
+          try {
+            var probe = new XMLHttpRequest();
+            probe.open('HEAD', candidates[j] + 'css/style.css', false);
+            probe.send(null);
+            if (probe.status === 200) { base = candidates[j]; break; }
+          } catch (e) { /* try the next folder up */ }
         }
         if (!base) base = '/';
         document.write('<base href="' + base + '">');
