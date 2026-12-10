@@ -25,6 +25,9 @@
  *
  * Idempotent: on a file whose ids are already unique it prints the summary and writes
  * nothing.
+  *
+ * Run once over the data of 2026-12-08 and not since. Nothing in CI and no npm script calls it: it is
+ * the record of how those ids were fixed, not live code.
  */
 'use strict';
 

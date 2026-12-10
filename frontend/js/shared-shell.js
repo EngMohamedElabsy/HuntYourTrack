@@ -341,7 +341,7 @@
         }
     }
 
-    // Two behaviours, two pieces of state. pinnedBar records only what the user chose. A new
+    // Two behaviors, two pieces of state. pinnedBar records only what the user chose. A new
     // unread arriving while the bell is unpinned sets a transient flag instead, and the bar shows
     // the bell when it is pinned OR that flag is set - so the auto-reveal never overwrites the
     // user's own decision, which is what made a deliberate unpin come back on reload.
@@ -424,11 +424,11 @@
     // Eight rows as a registry, rendered by one loop, so a ninth row is one object rather than a
     // new block of markup. Each row writes the token it names and nothing else.
     var APPEARANCE_ROWS = [
-        { key: 'theme', label: 'Theme', caption: 'The surface and the ink on every page. Pick a preset or your own colour.',
-          customKey: 'themeCustom', customLabel: 'Your colour',
+        { key: 'theme', label: 'Theme', caption: 'The surface and the ink on every page. Pick a preset or your own color.',
+          customKey: 'themeCustom', customLabel: 'Your color',
           options: [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']] },
-        { key: 'accentColor', label: 'Accent', caption: 'Buttons, the active pill and links use it. Pick a preset or your own colour.',
-          customKey: 'accentCustom', customLabel: 'Your colour',
+        { key: 'accentColor', label: 'Accent', caption: 'Buttons, the active pill and links use it. Pick a preset or your own color.',
+          customKey: 'accentCustom', customLabel: 'Your color',
           options: [['blue', 'Ocean Blue (Default)'], ['indigo', 'Indigo'], ['emerald', 'Emerald'],
                     ['violet', 'Violet'], ['amber', 'Amber'], ['rose', 'Rose']] },
         { key: 'typeface', label: 'Typeface', caption: 'The pairing used for headings and body text.',
@@ -438,7 +438,7 @@
           options: [['slate', 'Slate'], ['sand', 'Sand'], ['forest', 'Forest']] },
         { key: 'focusRing', label: 'Focus ring', caption: 'How a keyboard focus looks. Strong is a thicker accent ring.',
           options: [['default', 'Default'], ['strong', 'Strong']] },
-        { key: 'selection', label: 'Text selection', caption: 'The colour behind text when you drag across it.',
+        { key: 'selection', label: 'Text selection', caption: 'The color behind text when you drag across it.',
           options: [['default', 'Default'], ['accent', 'Accent tint']] },
         { key: 'transparency', label: 'Transparency', caption: 'Solid makes every translucent surface opaque.',
           options: [['on', 'Translucent'], ['solid', 'Solid']] },
@@ -580,7 +580,7 @@
         var prefs = readPrefsRaw();
         var before = resolvedTheme(appearancePrefs().theme);
         prefs[key] = value;
-        // A preset and a custom colour are two ways to set the same thing, so choosing the preset
+        // A preset and a custom color are two ways to set the same thing, so choosing the preset
         // removes the stored custom value rather than leaving a stale hex behind it.
         if (clearKey) delete prefs[clearKey];
         var write = function () {
@@ -593,7 +593,7 @@
     }
     function isHex(v) { return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v); }
     // Relative luminance, used only to decide which of the two existing palettes stays readable on a
-    // custom surface. The ink is never derived from the colour itself, so contrast comes from the
+    // custom surface. The ink is never derived from the color itself, so contrast comes from the
     // palette that is already tested rather than from a formula I invented here.
     function luminance(hex) {
         var ch = [1, 3, 5].map(function (i) {
@@ -793,7 +793,7 @@
                 + '<div class="hyt-appear-copy"><span class="hyt-appear-label">' + row.label + '</span>'
                 + '<span class="hyt-appear-caption">' + row.caption + '</span></div>'
                 + '<div class="hyt-appear-control">';
-            /* The custom colour is the last choice in its row, so it belongs inside the same pill
+            /* The custom color is the last choice in its row, so it belongs inside the same pill
                group as the presets. As a sibling it wrapped to a line of its own and read as a
                leftover rather than a fourth option. */
             var customHtml = '';
@@ -819,7 +819,7 @@
             rowHtml[row.key] = rowOut + '</div></div>';
         });
         // Sections, not one list, and not six equal ones. Appearance leads at full width because it
-        // holds the specimens and the two colour rows; Surface and Layout are the working middle;
+        // holds the specimens and the two color rows; Surface and Layout are the working middle;
         // Motion, Access and Feedback are short enough to sit quieter, with no rules between rows and
         // a smaller label. A row's group comes from its key, never from its value, so the panel cannot
         // rearrange itself while it is being used, and a row nobody has claimed still renders under
@@ -857,7 +857,7 @@
             // the same way: one tab stop each, arrows move the choice, and a click writes the value.
             [].slice.call(rowEl.querySelectorAll('[role="radiogroup"]')).forEach(function (group) {
                 var buttons = [].slice.call(group.querySelectorAll('[data-value]'));
-                // When a custom colour is in effect no preset is checked, so the first preset keeps the
+                // When a custom color is in effect no preset is checked, so the first preset keeps the
                 // tab stop; otherwise the presets would be unreachable from the keyboard.
                 var anyChecked = buttons.some(function (b) { return b.getAttribute('aria-checked') === 'true'; });
                 buttons.forEach(function (btn, i) {
@@ -1199,7 +1199,7 @@
      * that one, and the content pages load that one and not this. Two copies is one more than this
      * deserves; it is here so the workspace bar and the public bar cannot draw the marks at two
      * sizes, and it goes when the two bars become one component. The longest side of the drawing
-     * renders at 19px, the stroke at 2.00px, and the drawing is centred in a 24px box. */
+     * renders at 19px, the stroke at 2.00px, and the drawing is centered in a 24px box. */
     function fitNavIcon(svg) {
         if (!svg || svg.getAttribute('data-hyt-fit') === '1') return;
         var bb;

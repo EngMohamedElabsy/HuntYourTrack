@@ -27,9 +27,9 @@ All of these are on the home page, `frontend/index.html`, in the two blocks that
 
 | Slot | Fast pass | Slow pass | Today |
 | --- | --- | --- | --- |
-| `[data-count="courses"]`, three elements | `counts.courses` = **10,241**, through `setCatalogueCourses()` | `courses-catalog.json` length = **10,241**, cross-check only | **one writer since 9 December 2026.** The fast pass used to paint `counts.courses - counts.guidedProjects` = 10,080 and the catalogue pass painted 10,241, so the home page's most visible number changed under the visitor at about 6s. `counts.json` owns it now, and the courses section sentence says "161 of them guided projects" so the subset is named rather than added on top |
-| `#hunter-tracks-counter` | counts.json: `10,080 courses · 21 track families · 5,297 providers` | catalogue plus Arabic: `11,998 courses · 21 · 5,297` | the element no longer exists in the markup, so both passes write to nothing. This is the pair that would show the largest disagreement |
-| `[data-count="tracks"]`, the strip item labelled "track families" | `counts.trackFamilies` = 21, through `setTrackFamilies()` | distinct `track` values in the catalogue = 21, cross-check only | **one writer since 9 December 2026.** `counts.json` owns the figure; the catalogue pass warns in the console when the two differ and does not repaint the slot. The label was "tracks" beside a count of families and now reads "track families" |
+| `[data-count="courses"]`, three elements | `counts.courses` = **10,241**, through `setCatalogueCourses()` | `courses-catalog.json` length = **10,241**, cross-check only | **one writer since 9 December 2026.** The fast pass used to paint `counts.courses - counts.guidedProjects` = 10,080 and the catalog pass painted 10,241, so the home page's most visible number changed under the visitor at about 6s. `counts.json` owns it now, and the courses section sentence says "161 of them guided projects" so the subset is named rather than added on top |
+| `#hunter-tracks-counter` | counts.json: `10,080 courses · 21 track families · 5,297 providers` | catalog plus Arabic: `11,998 courses · 21 · 5,297` | the element no longer exists in the markup, so both passes write to nothing. This is the pair that would show the largest disagreement |
+| `[data-count="tracks"]`, the strip item labeled "track families" | `counts.trackFamilies` = 21, through `setTrackFamilies()` | distinct `track` values in the catalog = 21, cross-check only | **one writer since 9 December 2026.** `counts.json` owns the figure; the catalog pass warns in the console when the two differ and does not repaint the slot. The label was "tracks" beside a count of families and now reads "track families" |
 | `[data-count="arabic"]`, two elements | `counts.localisations` = 1,757 | `courses-arabic.json` length = 1,757 | agree today |
 | `[data-count="internships"]` | `counts.internships` = 309 | `opportunities.json` length = 309 | agree today |
 | `[data-count="provmap"]` | `counts.providersWithCourses` = 1,156 | keys of `provider-courses.json` = 1,156 | agree today |
@@ -45,11 +45,11 @@ Two more of the same shape, outside the home page:
   tile from `counts.json` when it loaded, and from a local recomputation when it did not:
   courses, providers with courses, provider marks, and the track figure. One writer, two sources,
   so a failed `counts.json` silently changes both the figure and what it counts. The track tile is
-  labelled "Course track tags" and prints `counts.trackFamilies`, which is a count of families,
+  labeled "Course track tags" and prints `counts.trackFamilies`, which is a count of families,
   not of tags.
 - **Courses page note**, `frontend/pages/courses.html` around line 361. Read from the code path,
   not exercised. "N courses in the
-  catalogue" is computed from the pool the page lists, minus localisations and hand-added rows,
+  catalog" is computed from the pool the page lists, minus localizations and hand-added rows,
   while the home band states the same sentence from `counts.json`. Two pages, two sources, one
   claim.
 
@@ -59,16 +59,16 @@ Two more of the same shape, outside the home page:
 and two passes wrote that slot: `counts.json` at first paint and `Object.keys(tracks).length` off
 `tracks-hierarchy.json` at about 11s. They agreed on 9 December 2026 (21 and 21) and nothing made them agree.
 
-One writer now, the `counts.json` pass, through `setTrackFamilies()`; the catalogue pass keeps computing the
+One writer now, the `counts.json` pass, through `setTrackFamilies()`; the catalog pass keeps computing the
 figure but only to warn when it differs. The sentence in the same block reads the same variable, so the
 figure and the words cannot drift apart. This is the shape to copy for the rows above: pick the pass that
 paints first and owns the number, and turn the other into a check.
 
 
 The course figure is the same repair and it matters more, because it is the biggest number on the page. The fast
-pass painted `counts.courses - counts.guidedProjects` (10,080) and the catalogue pass painted the catalogue length
+pass painted `counts.courses - counts.guidedProjects` (10,080) and the catalog pass painted the catalog length
 (10,241) at about 6s, so every visitor watched the headline change. `counts.json` owns the figure now through
-`setCatalogueCourses()`; the catalogue pass only warns when the two differ. The courses section sentence read
+`setCatalogueCourses()`; the catalog pass only warns when the two differ. The courses section sentence read
 "10,080 courses and 161 guided projects", which added a subset to its own total once the slot carried 10,241, so it
 now reads "10,241 courses, 161 of them guided projects". Same rule either way: the number and its label describe the
 same rows.
@@ -99,7 +99,7 @@ chosen so the sentence describes the list under it.
 
 `frontend/js/galaxy.js` around line 231 is the only place a disagreement is caught at runtime: it
 computes its own counts and warns to the console when `counts.coursesWithLocalisations` differs
-from what the catalogue and the localisations add up to. Worth keeping in mind as a way to notice
+from what the catalog and the localizations add up to. Worth keeping in mind as a way to notice
 the next one without a person spotting a number change.
 
 ## Finding the next one

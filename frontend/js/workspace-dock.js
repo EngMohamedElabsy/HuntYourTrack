@@ -202,7 +202,7 @@
                     inputId: 'hyt-ws-search-input',
                     dropdownId: 'hyt-ws-search-dropdown'
                 });
-                // the catalogue is 6MB: hydrate it when the search field is first used, not on load
+                // the catalog is 6MB: hydrate it when the search field is first used, not on load
                 if (window.HYT_CATALOG && typeof window.HYT_CATALOG.syncCatalog === 'function') {
                     const hydrate = () => { window.HYT_CATALOG.syncCatalog().catch(() => {}); };
                     searchInput.addEventListener('focus', hydrate, { once: true });
@@ -942,7 +942,7 @@
     rail.style.scrollbarWidth = 'none';
     rail.setAttribute('data-state', 'closed');
 
-    /* the same two rows the panel has, so both columns are centred over the same height and
+    /* the same two rows the panel has, so both columns are centered over the same height and
        every label lands on its icon */
     if (!rail.querySelector('.hyt-rail-spacer')) {
       var head = document.createElement('div');
@@ -956,7 +956,7 @@
     }
 
     /* there is no handle. The dock opens on its first destination, and the only thing that
-       opens the labelled list is the arrow in the foot, which is the dock-to-list toggle; the
+       opens the labeled list is the arrow in the foot, which is the dock-to-list toggle; the
        account itself lives in the top bar's own menu, not in this column. */
 
     /* the mode arrow: one control, always on screen in both modes. At rest in rail mode it
