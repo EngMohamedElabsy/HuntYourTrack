@@ -62,8 +62,10 @@
 /* /css/system.css */
 :root:root { --neutral-0: #ffffff; --neutral-50: #f8fafc; --neutral-100: #f1f5f9; --neutral-200: #e2e8f0; --neutral-300: #cbd5e1; --neutral-400: #94a3b8; --neutral-500: #64748b; --neutral-600: #475569; --neutral-700: #334155; --neutral-800: #1e293b; --neutral-900: #0f172a; --neutral-950: #090d16; --brand-50: #f0f9ff; --brand-100: #e0f2fe; --brand-200: #bae6fd; --brand-300: #7dd3fc; --brand-400: #38bdf8; --brand-500: #0ea5e9; --brand-600: #0284c7; --brand-700: #0369a1; --brand-800: #075985; --brand-900: #0c4a6e; --brand-950: #082f49; --success-50: #ecfdf5; --success-100: #d1fae5; --success-500: #10b981; --success-600: #0e9f6e; --success-700: #047857; --warn-50: #fffbeb; --warn-100: #fef3c7; --warn-500: #f59e0b; --warn-600: #d97706; --warn-700: #b45309; --danger-50: #fef2f2; --danger-200: #fca5a5; --danger-300: #f87171; --danger-100: #fee2e2; --danger-500: #ef4444; --danger-600: #dc2626; --danger-700: #b91c1c; --paper-sand-bg: #faf3e6; --paper-sand-card: #fffdf8; --paper-sand-ink: #6b5f4b; --paper-sand-dark-bg: #171208; --paper-sand-dark-card: #221a11; --paper-sand-dark-ink: #cbbda6; --paper-forest-bg: #f0f6f1; --paper-forest-card: #ffffff; --paper-forest-ink: #4b5f52; --paper-forest-dark-bg: #0a1512; --paper-forest-dark-card: #122019; --paper-forest-dark-ink: #a9c2b4; --mask-opaque: #000; }
 :root:root, html[data-theme="light"]:root:root, html[data-theme="daylight"]:root:root { --brand: var(--brand-700); --brand-strong: var(--brand-800); --brand-soft: var(--brand-50); --brand-ink: var(--neutral-0); --surface: var(--neutral-50); --surface-raised: var(--neutral-0); --surface-sunken: var(--neutral-100); --surface-overlay: var(--neutral-0); --text: var(--neutral-900); --text-muted: var(--neutral-600); --text-subtle: var(--neutral-500); --text-inverse: var(--neutral-0); --border: rgba(15, 23, 42, 0.08); --border-strong: rgba(15, 23, 42, 0.16); --border-brand: var(--brand-600); --state-ok: var(--success-600); --state-ok-soft: var(--success-50); --state-warn: var(--warn-700); --state-warn-soft: var(--warn-50); --state-danger: var(--danger-700); --state-danger-soft: var(--danger-50); --state-info: var(--brand-700); --state-info-soft: var(--brand-50); --ring: rgba(2, 132, 199, 0.35); --scrim: rgba(15, 23, 42, 0.42); --color-primary: var(--brand); --color-primary-dark: var(--brand-strong); --color-accent: var(--brand); --color-secondary: var(--surface-sunken); --color-glow-2: var(--brand-500); --color-glow-3: var(--brand-600); --color-background: var(--surface); --color-foreground: var(--text); --color-card: var(--surface-raised); --color-card-solid: var(--surface-raised); --color-border: var(--border); --color-muted: var(--surface-sunken); --color-muted-foreground: var(--text-muted); --color-ring: var(--ring); --grad-brand: linear-gradient(135deg, var(--brand-800) 0%, var(--brand-700) 55%, var(--brand-900) 100%); --grad-brand-soft: linear-gradient(135deg, var(--brand-700) 0%, var(--brand-600) 55%, var(--brand-800) 100%); --hyt-grad-primary: var(--grad-brand); --hyt-grad-accent: var(--grad-brand-soft); --hyt-ink: var(--text); --hyt-accent: var(--brand-600); --hyt-accent-deep: var(--brand-800); --glass: rgba(255, 255, 255, 0.85); --glass-strong: rgba(255, 255, 255, 0.98); --glass-tint: color-mix(in srgb, var(--neutral-0) 62%, transparent); --glass-tint-strong: color-mix(in srgb, var(--neutral-0) 78%, transparent); --material-layer: var(--glass-tint); --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.75); --glass-border: var(--border); --glass-blur: 22px; --glass-saturate: 180%; }
+html[data-theme="dark"]:root:root, html[data-theme="abyss"]:root:root { --brand: var(--brand-400); --brand-strong: var(--brand-500); --brand-soft: rgba(56, 189, 248, 0.14); --brand-ink: var(--neutral-950); --surface: var(--neutral-950); --surface-raised: #131b2e; --surface-sunken: #1a1e28; --surface-overlay: #131b2e; --text: var(--neutral-50); --text-muted: var(--neutral-400); --text-subtle: var(--neutral-500); --text-inverse: var(--neutral-950); --border: rgba(255, 255, 255, 0.10); --border-strong: rgba(255, 255, 255, 0.18); --border-brand: var(--brand-400); --state-ok: var(--success-500); --state-ok-soft: rgba(16, 185, 129, 0.14); --state-warn: var(--warn-500); --state-warn-soft: rgba(245, 158, 11, 0.14); --state-danger: var(--danger-500); --state-danger-soft: rgba(239, 68, 68, 0.14); --state-info: var(--brand-400); --state-info-soft: rgba(56, 189, 248, 0.14); --ring: rgba(56, 189, 248, 0.40); --scrim: rgba(2, 6, 23, 0.60); --color-secondary: var(--surface-sunken); --color-card: var(--surface-raised); --color-card-solid: var(--surface-raised); --color-muted: rgba(255, 255, 255, 0.06); --color-glow-2: rgba(14, 165, 233, 0.25); --color-glow-3: rgba(2, 132, 199, 0.20); --hyt-grad-primary: var(--grad-brand); --hyt-grad-accent: var(--grad-brand-soft); --hyt-ink: var(--text); --hyt-accent: var(--brand-400); --hyt-accent-deep: var(--brand-600); --glass: rgba(19, 27, 46, 0.78); --glass-strong: rgba(11, 15, 25, 0.95); --glass-tint: color-mix(in srgb, #131b2e 58%, transparent); --glass-tint-strong: color-mix(in srgb, #131b2e 78%, transparent); --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14); }
 :root:root { --font-display: 'Sora', 'Inter', 'Cairo', sans-serif; --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Cairo', sans-serif; --font-arabic: 'Cairo', 'Tajawal', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif; --font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --font-heading: var(--font-display); --font-main: var(--font-sans); --text-2xs: 0.6875rem; --text-xs: 0.75rem; --text-sm: 0.8125rem; --text-md: 0.875rem; --text-base: 0.9375rem; --text-lg: 1.0625rem; --text-xl: 1.25rem; --text-2xl: 1.5rem; --text-3xl: 1.875rem; --text-4xl: 2.25rem; --display-1: clamp(2rem, 1.4rem + 2.4vw, 3.25rem); --display-2: clamp(1.6rem, 1.2rem + 1.6vw, 2.5rem); --weight-regular: 400; --weight-medium: 500; --weight-semi: 600; --weight-bold: 700; --leading-tight: 1.15; --leading-snug: 1.35; --leading-body: 1.6; --tracking-tight: -0.02em; --tracking-wide: 0.04em; }
 :root:root { --space-0: 0; --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem; --space-16: 4rem; --radius-xs: 4px; --radius-sm: 6px; --radius-md: 8px; --radius-lg: 10px; --radius-xl: 12px; --radius-2xl: 16px; --radius-3xl: 24px; --radius-pill: 999px; --radius-circle: 50%; --hyt-tile-radius: var(--radius-2xl); --hyt-panel-radius: var(--radius-2xl); --hyt-squircle: 30%; --border-w: 1px; --border-w-strong: 2px; --border-w-accent: 3px; --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05); --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06); --shadow-md: 0 8px 24px -12px rgba(15, 23, 42, 0.18); --shadow-lg: 0 18px 42px -18px rgba(15, 23, 42, 0.18); --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.06), 0 10px 10px -5px rgba(0, 0, 0, 0.02); --shadow-focus: 0 0 0 3px var(--ring); --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.55); --glass-shadow: var(--shadow-lg); --depth-shadow-sm: var(--shadow-sm); --depth-shadow-md: var(--shadow-md); --depth-shadow-lg: var(--shadow-lg); --focus-ring: 2px solid var(--brand); --focus-offset: 2px; --ease-out: cubic-bezier(0.22, 1, 0.36, 1); --dur-fast: 120ms; --dur-mid: 200ms; --dur-slow: 320ms; }
+html[data-theme="dark"]:root:root, html[data-theme="abyss"]:root:root { --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.40); --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.45); --shadow-md: 0 10px 26px -12px rgba(0, 0, 0, 0.60); --shadow-lg: 0 20px 48px -20px rgba(0, 0, 0, 0.70); --shadow-xl: 0 24px 56px -24px rgba(0, 0, 0, 0.75); --glass-shadow: var(--shadow-lg); --depth-shadow-sm: var(--shadow-sm); --depth-shadow-md: var(--shadow-md); --depth-shadow-lg: var(--shadow-lg); }
 html { text-size-adjust: 100%; }
 body { font-family: var(--font-sans); color: var(--text); background: var(--surface); }
 :where(a) { color: var(--brand-strong); }
@@ -84,6 +86,7 @@ body { font-family: var(--font-sans); color: var(--text); background: var(--surf
 @font-face { font-family: Cairo; font-style: normal; font-weight: 400 700; font-display: swap; src: url("assets/fonts/cairo-latin.woff2") format("woff2"); unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 /* /css/style.css */
 :root, [data-theme="light"], [data-theme="daylight"] { --color-primary: var(--brand-700); --color-primary-dark: var(--brand-800); --color-secondary: var(--neutral-100); --color-accent: var(--brand-600); --color-glow-2: var(--brand-500); --color-glow-3: var(--brand-600); --color-background: var(--neutral-50); --color-foreground: var(--neutral-950); --color-card: var(--neutral-0); --color-card-solid: var(--neutral-0); --color-border: color-mix(in srgb, var(--neutral-950) 8.0%, transparent); --color-muted: color-mix(in srgb, var(--neutral-950) 4.0%, transparent); --color-muted-foreground: var(--neutral-600); --font-heading: 'Sora', 'Inter', 'Cairo', sans-serif; --font-main: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Cairo', sans-serif; --font-arabic: 'Cairo', 'Tajawal', sans-serif; --font-mono: 'Geist Mono', 'JetBrains Mono', monospace; --glass: color-mix(in srgb, var(--neutral-0) 85.0%, transparent); --glass-strong: color-mix(in srgb, var(--neutral-0) 98.0%, transparent); --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.06), 0 10px 10px -5px rgba(0, 0, 0, 0.02); }
+[data-theme="dark"], [data-theme="abyss"] { --color-primary: var(--brand-500); --color-primary-dark: var(--brand-600); --color-secondary: var(--neutral-900); --color-accent: var(--brand-600); --color-glow-2: color-mix(in srgb, var(--brand-500) 25.0%, transparent); --color-glow-3: color-mix(in srgb, var(--brand-600) 20.0%, transparent); --color-background: var(--neutral-950); --color-foreground: var(--neutral-50); --color-card: var(--neutral-900); --color-card-solid: var(--neutral-900); --color-border: color-mix(in srgb, var(--neutral-0) 10.0%, transparent); --color-muted: color-mix(in srgb, var(--neutral-0) 6.0%, transparent); --color-muted-foreground: var(--neutral-400); --glass: rgba(19, 27, 46, 0.78); --glass-strong: rgba(11, 15, 25, 0.95); }
 * { box-sizing: border-box; margin: 0px; padding: 0px; }
 body { font-family: var(--font-main); background-color: var(--color-background); color: var(--color-foreground); overflow-x: hidden; transition: background-color 250ms, color 250ms; }
 [dir="ltr"], [dir="ltr"] body, html[lang="en"], html[lang="en"] body { font-family: var(--font-sans) !important; }
@@ -97,7 +100,12 @@ body { font-family: var(--font-main); background-color: var(--color-background);
 .brand-title { font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.03em; display: inline-flex; unicode-bidi: isolate; align-items: baseline; line-height: 1; flex-direction: row !important; direction: ltr !important; }
 .brand-word-hunt { color: var(--color-foreground); font-weight: 800; }
 .brand-word-your { color: var(--brand-600); font-weight: 600; margin: 0px 1px; }
-.brand-word-track { background-image: ; background-position-x: ; background-position-y: ; background-size: ; background-repeat: ; background-attachment: ; background-origin: ; background-color: ; background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
+.brand-word-track {
+    background: linear-gradient(135deg, var(--brand-300) 0%, var(--brand-600) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+}
 main, footer, .landing-nav, .portal-container, .auth-top-bar, .auth-centered-wrapper, .modal { position: relative; z-index: 1; }
 @keyframes aurora-drift {
   100% { transform: translate3d(0px, -3%, 0px) scale(1.08); }
@@ -111,8 +119,12 @@ main, footer, .landing-nav, .portal-container, .auth-top-bar, .auth-centered-wra
 .btn:disabled, .btn[aria-disabled="true"] { cursor: not-allowed; opacity: 0.55; transform: none; box-shadow: none; }
 .btn-primary { background: var(--brand-700); color: var(--neutral-0); }
 .btn-primary:hover { background: var(--brand-800); color: var(--neutral-0); }
+[data-theme="dark"] .btn-primary, [data-theme="abyss"] .btn-primary, [data-theme="nebula"] .btn-primary, [data-theme="ember"] .btn-primary { background-color: var(--brand-700); color: var(--neutral-0); border: 1px solid color-mix(in srgb, var(--neutral-0) 14.0%, transparent); box-shadow: var(--shadow-md); }
+[data-theme="dark"] .btn-primary:hover, [data-theme="abyss"] .btn-primary:hover, [data-theme="nebula"] .btn-primary:hover, [data-theme="ember"] .btn-primary:hover { background-color: var(--brand-800); border-color: color-mix(in srgb, var(--neutral-0) 28.0%, transparent); color: var(--neutral-0); box-shadow: var(--shadow-md); }
 .btn-secondary { border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-foreground); }
 .btn-secondary:hover { border-color: var(--color-primary); background: var(--color-muted); color: var(--color-foreground); }
+[data-theme="dark"] .btn-secondary, [data-theme="abyss"] .btn-secondary, [data-theme="nebula"] .btn-secondary, [data-theme="ember"] .btn-secondary { background: var(--neutral-900); color: var(--neutral-100); border: 1px solid color-mix(in srgb, var(--neutral-0) 12.0%, transparent); }
+[data-theme="dark"] .btn-secondary:hover { background: var(--neutral-800); border-color: color-mix(in srgb, var(--neutral-0) 25.0%, transparent); color: var(--neutral-0); }
 .btn:active:not(:disabled) { transform: scale(0.97); }
 @keyframes btnSpin {
   100% { transform: rotate(360deg); }
@@ -163,19 +175,24 @@ body, body.hyt-ws-body { padding-bottom: calc(var(--hyt-dock-space, 60px) + env(
 .btn:focus-visible, .form-control:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-primary) 40%, transparent); }
 :root { --glass-tint: color-mix(in srgb, var(--neutral-0) 62%, transparent); --glass-tint-strong: color-mix(in srgb, var(--neutral-0) 78%, transparent); --material-layer: var(--glass-tint); --glass-blur: 22px; --glass-saturate: 180%; --glass-border: var(--color-border); --glass-highlight: inset 0 1px 0 color-mix(in srgb, var(--neutral-0) 75.0%, transparent); --glass-shadow: 0 24px 48px -24px color-mix(in srgb, var(--neutral-900) 30.0%, transparent),
                          0 2px 6px -2px color-mix(in srgb, var(--neutral-900) 10.0%, transparent); --glass-radius: 18px; }
+[data-theme="dark"] { --glass-tint: color-mix(in srgb, var(--neutral-900) 58%, transparent); --glass-tint-strong: color-mix(in srgb, var(--neutral-900) 78%, transparent); --material-layer: var(--glass-tint); --glass-highlight: inset 0 1px 0 color-mix(in srgb, var(--neutral-0) 14.0%, transparent); --glass-shadow: 0 28px 56px -24px rgba(0, 0, 0, 0.60),
+                         0 2px 6px -2px rgba(0, 0, 0, 0.24); }
 body::before { content: ""; position: fixed; inset: 0px; z-index: -1; pointer-events: none; background: radial-gradient(1200px 600px at 12% -10%,
       color-mix(in srgb, var(--color-primary) 16%, transparent), transparent 70%),
     radial-gradient(900px 500px at 100% 0%,
       color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 65%); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
 :root { --glass-tint: color-mix(in srgb, var(--neutral-0) 92%, transparent); --glass-tint-strong: color-mix(in srgb, var(--neutral-0) 96%, transparent); --glass-highlight: inset 0 0 0 0 transparent; }
+[data-theme="dark"] { --glass-tint: color-mix(in srgb, var(--neutral-900) 92%, transparent); --glass-tint-strong: color-mix(in srgb, var(--neutral-900) 96%, transparent); }
 }
 @media (prefers-reduced-transparency: reduce){
 :root { --glass-tint: color-mix(in srgb, var(--neutral-0) 92%, transparent); --glass-tint-strong: color-mix(in srgb, var(--neutral-0) 96%, transparent); --glass-highlight: inset 0 0 0 0 transparent; }
+[data-theme="dark"] { --glass-tint: color-mix(in srgb, var(--neutral-900) 92%, transparent); --glass-tint-strong: color-mix(in srgb, var(--neutral-900) 96%, transparent); }
 }
 .mobile-bottom-nav { display: none; }
 @media (max-width: 768px){
 .mobile-bottom-nav { display: flex; position: fixed; left: 12px; right: 12px; bottom: calc(var(--hyt-dock-inset, 12px) + env(safe-area-inset-bottom, 0px)); z-index: 95; background: var(--neutral-0); backdrop-filter: blur(24px) saturate(1.5); border: 1px solid color-mix(in srgb, var(--neutral-400) 28.0%, transparent); border-radius: var(--radius-3xl); box-shadow: var(--shadow-xs); padding: 0.4rem 0.45rem; justify-content: space-around; align-items: center; }
+[data-theme="dark"] .mobile-bottom-nav { background: var(--neutral-900); }
 .mobile-bottom-link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem; font-size: 10px; font-weight: 600; color: var(--color-muted-foreground); text-decoration: none; padding: 0.25rem 0.15rem; min-width: 0px; flex: 1 1 0px; line-height: 1.15; white-space: nowrap; }
 .mobile-bottom-link span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 body:has(.mobile-bottom-nav) { padding-bottom: calc(var(--hyt-bar-space, 57px) + 18px + env(safe-area-inset-bottom, 0px)) !important; }
@@ -204,6 +221,7 @@ body:has(.mobile-bottom-nav) { padding-bottom: calc(var(--hyt-bar-space, 57px) +
 }
 /* /css/landing.css */
 .landing-nav { background: var(--glass-strong); backdrop-filter: blur(16px); border-bottom: 1px solid var(--color-border); position: sticky; top: 0px; z-index: 1000; transition: background 0.3s, border-color 0.3s, box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+[data-theme="dark"] .landing-nav, [data-theme="abyss"] .landing-nav, [data-theme="reef"] .landing-nav, [data-theme="nebula"] .landing-nav, [data-theme="ember"] .landing-nav { background: var(--glass-strong); border-bottom: 1px solid var(--color-border); }
 .nav-container { max-width: 1400px; margin: 0px auto; padding: 0.75rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: nowrap; }
 .brand-wrapper { display: inline-flex; align-items: center; gap: 0px; text-decoration: none; color: var(--color-foreground); flex-shrink: 0; border-radius: var(--radius-xl); padding: 0.15rem 0.25rem; transition: opacity 0.25s; }
 .brand-wrapper:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
@@ -215,7 +233,12 @@ body:has(.mobile-bottom-nav) { padding-bottom: calc(var(--hyt-bar-space, 57px) +
 .brand-wrapper:hover .brand-title, .brand-wrapper:focus-visible .brand-title, .brand-wrapper.is-expanded .brand-title { max-width: 195px; opacity: 1; margin-inline-start: 0.65rem; transform: translateX(0px); }
 .brand-word-hunt { color: var(--color-foreground); font-weight: 800; }
 .brand-word-your { color: var(--color-foreground); font-weight: 700; margin: 0px 1px; }
-.brand-word-track { background-image: ; background-position-x: ; background-position-y: ; background-size: ; background-repeat: ; background-attachment: ; background-origin: ; background-color: ; background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
+.brand-word-track {
+    background: linear-gradient(135deg, var(--brand-300) 0%, var(--brand-500) 50%, var(--brand-700) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+}
 .nav-menu { display: flex; align-items: center; gap: 1.15rem; list-style: none; flex-shrink: 1; }
 @media (max-width: 1200px){
 .nav-menu { gap: 0.75rem; }
@@ -223,6 +246,8 @@ body:has(.mobile-bottom-nav) { padding-bottom: calc(var(--hyt-bar-space, 57px) +
 }
 .nav-link { font-family: var(--font-heading); font-size: 0.92rem; font-weight: 500; color: var(--color-muted-foreground); text-decoration: none; transition: color 0.2s; display: inline-flex; align-items: center; gap: 0.35rem; }
 .nav-link:hover, .nav-link.active { color: var(--color-primary); }
+[data-theme="dark"] .nav-link, [data-theme="abyss"] .nav-link, [data-theme="reef"] .nav-link, [data-theme="nebula"] .nav-link, [data-theme="ember"] .nav-link { color: var(--color-foreground); opacity: 0.85; }
+[data-theme="dark"] .nav-link:hover, [data-theme="dark"] .nav-link.active, [data-theme="abyss"] .nav-link:hover, [data-theme="abyss"] .nav-link.active, [data-theme="reef"] .nav-link:hover, [data-theme="reef"] .nav-link.active, [data-theme="nebula"] .nav-link:hover, [data-theme="nebula"] .nav-link.active, [data-theme="ember"] .nav-link:hover, [data-theme="ember"] .nav-link.active { color: var(--color-primary); opacity: 1; }
 .nav-cta-group { display: flex; align-items: center; gap: 0.75rem; }
 .mobile-menu-btn { display: none; background: none; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; font-size: 1.5rem; color: var(--color-foreground); cursor: pointer; min-width: 44px; min-height: 44px; padding: 0.5rem; border-radius: var(--radius-md); align-items: center; justify-content: center; touch-action: manipulation; transition: background-color 150ms; }
 .mobile-menu-btn:hover, .mobile-menu-btn:focus-visible { background-color: var(--color-muted); }
@@ -319,6 +344,7 @@ body:has(.mobile-bottom-nav) { padding-bottom: calc(var(--hyt-bar-space, 57px) +
 }
 /* /css/screens.css */
 :root { --gd-mesh-1: radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--brand-500) 14.0%, transparent), transparent 45%); --gd-mesh-2: radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--brand-600) 12.0%, transparent), transparent 42%); --gd-mesh-3: radial-gradient(circle at 50% 85%, rgba(59, 130, 246, 0.10), transparent 50%); --gd-surface-glass: color-mix(in srgb, var(--neutral-0) 78.0%, transparent); --gd-border-luminous: color-mix(in srgb, var(--neutral-900) 9.0%, transparent); --gd-shadow-elevated: 0 20px 50px -12px color-mix(in srgb, var(--neutral-900) 12.0%, transparent); --ms-ease-spring: cubic-bezier(0.16, 1, 0.3, 1); }
+[data-theme="dark"], [data-theme="abyss"], [data-theme="midnight"] { --gd-mesh-1: radial-gradient(circle at 15% 20%, rgba(0, 242, 254, 0.13), transparent 45%); --gd-mesh-2: radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--brand-600) 11.0%, transparent), transparent 42%); --gd-mesh-3: radial-gradient(circle at 50% 85%, color-mix(in srgb, var(--brand-400) 9.0%, transparent), transparent 50%); --gd-surface-glass: rgba(19, 27, 46, 0.82); --gd-border-luminous: color-mix(in srgb, var(--neutral-0) 10.0%, transparent); --gd-shadow-elevated: 0 24px 60px -12px rgba(0, 0, 0, 0.55); }
 .gd-mesh-bg { background-color: var(--color-background); background-image: var(--gd-mesh-1), var(--gd-mesh-2), var(--gd-mesh-3); background-attachment: fixed; min-height: 100vh; }
 @keyframes msFadeUp {
   0% { opacity: 0; transform: translateY(16px); }
@@ -348,6 +374,9 @@ html, body { overflow-x: hidden; }
 body.gd-mesh-bg { background-color: var(--color-background, var(--brand-50)); background-image: radial-gradient(1100px 620px at 12% -8%, color-mix(in srgb, var(--brand-500) 20.0%, transparent), transparent 62%),
     radial-gradient(900px 520px at 92% 2%, rgba(20, 184, 166, 0.16), transparent 60%),
     radial-gradient(820px 620px at 50% 108%, rgba(99, 102, 241, 0.12), transparent 65%); background-attachment: fixed; }
+[data-theme="dark"] body.gd-mesh-bg { background-color: var(--color-background, var(--neutral-950)); background-image: radial-gradient(1100px 620px at 12% -8%, color-mix(in srgb, var(--brand-500) 22.0%, transparent), transparent 62%),
+    radial-gradient(900px 520px at 92% 2%, color-mix(in srgb, var(--brand-600) 16.0%, transparent), transparent 60%),
+    radial-gradient(820px 620px at 50% 108%, rgba(99, 102, 241, 0.18), transparent 65%); }
 .btn-primary { background-image: linear-gradient(135deg, var(--brand-800) 0%, var(--brand-700) 48%, var(--success-700) 100%); box-shadow: var(--shadow-xs); }
 .btn-primary:hover { filter: brightness(1.05); }
 body.gd-mesh-bg { background-image: radial-gradient(1100px 620px at 12% -8%, color-mix(in srgb, var(--brand-500) 28.0%, transparent), transparent 62%),
@@ -445,10 +474,44 @@ body { overflow-x: clip; }
 </style>
 <!-- 404-styles:end -->
     <script>
+      /* The saved theme, resolved here rather than read off the mirror: hyt_theme is whatever was
+         resolved the last time some script applied it, so a reader on System had the previous
+         answer painted on the one page they see when an address is wrong. Same resolution as
+         js/boot-loader.js, inlined because this page takes no stylesheet or script request from
+         an address that may be deep (see the note above the style block). */
       (function () {
         try {
-          var t = localStorage.getItem('hyt_theme');
-          if (t) document.documentElement.setAttribute('data-theme', t);
+          var prefs = {};
+          try { prefs = JSON.parse(localStorage.getItem('hyt_ui_prefs_v1') || '{}') || {}; } catch (e) { prefs = {}; }
+          var theme = prefs.theme, resolved;
+          if (theme === 'dark' || theme === 'light') resolved = theme;
+          else if (theme === 'system') resolved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          else if (theme === 'custom') {
+            var hex = prefs.themeCustom;
+            var dark = true;
+            if (typeof hex === 'string' && /^#[0-9a-f]{6}$/i.test(hex)) {
+              var ch = [1, 3, 5].map(function (i) {
+                var v = parseInt(hex.substr(i, 2), 16) / 255;
+                return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+              });
+              dark = !(0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2] > 0.35);
+            }
+            resolved = dark ? 'dark' : 'light';
+          } else {
+            var mirror = localStorage.getItem('hyt_theme');
+            resolved = mirror === 'dark' || mirror === 'light' ? mirror : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', resolved);
+          localStorage.setItem('hyt_theme', resolved);
+          /* the phone's own chrome, from the same answer: this page carries no loader script,
+             so nothing else would ever tint it */
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (!meta) {
+            meta = document.createElement('meta');
+            meta.setAttribute('name', 'theme-color');
+            document.head.appendChild(meta);
+          }
+          meta.setAttribute('content', resolved === 'dark' ? '#090d16' : '#f8fafc');
         } catch (e) {}
       })();
     </script>
