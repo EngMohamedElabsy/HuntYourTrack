@@ -1700,7 +1700,15 @@ router.get('/approvals', adminOnly, adminScope('approve_posts'), (req, res) => {
 /* The employer's own decisions, scoped to rows this account owns. The admin queue above stays
    admin-only: giving an employer admin scope to make a page look right is the wrong shape, and the
    decision an employer needs to read is the one already recorded on their own posting. */
-router.get('/employer/approvals', requireAuth, (req, res) => {
+/* Same rule as the API router: an employer surface, refused to anyone else. */
+router.get('/employer/approvals', requireAuth, (req, res, next) => {
+  if (!req.user || (req.user.role !== 'employer' && req.user.role !== 'admin')) {
+    return next(new ApiError(403, 'Requires role: employer or admin'));
+  }
+  return employerApprovals(req, res);
+});
+
+function employerApprovals(req, res) {
   const s = loadState();
   const mine = s.postings.filter((p) => String(p.employer_user_id) === String(req.user.id));
   const api = mine.map(postingsLib.toApi);
@@ -1727,7 +1735,7 @@ router.get('/employer/approvals', requireAuth, (req, res) => {
       total: api.length,
     },
   });
-});
+}
 
 router.patch('/approvals/:id', adminOnly, adminScope('approve_posts'), (req, res, next) => {
   const decision = String((req.body || {}).decision || '').trim();
