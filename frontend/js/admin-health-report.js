@@ -145,7 +145,7 @@
 
   function fail(err) {
     if (!ROOT) return;
-    ROOT.innerHTML = '<div class="hyt-sync-msg is-fail">The server did not answer this health read: '
+    ROOT.innerHTML = '<div class="hyt-sync-msg is-fail">The health read did not finish: '
       + esc(err && err.message ? err.message : String(err))
       + '. Nothing below is measured, so no figure is shown.</div>';
     if (STAMP) STAMP.textContent = 'read failed at ' + new Date().toLocaleTimeString();
@@ -169,7 +169,7 @@
 
   function notMeasured(mode) {
     if (ROOT) {
-      ROOT.innerHTML = '<div class="hyt-sync-msg is-fail">This server runs in ' + esc(mode) + ' mode and has no /health/report route, so nothing here can be measured. The block needs the full stack.</div>';
+      ROOT.innerHTML = '<div class="hyt-sync-msg is-fail">This server runs in ' + esc(mode) + ' mode, which has no health report to read, so nothing here can be measured. The block needs the full stack.</div>';
     }
     if (STAMP) STAMP.textContent = 'not measured on this server';
   }
@@ -207,7 +207,11 @@
       }
       return fetch(base() + '/health/report', { cache: 'no-store', headers: { Accept: 'application/json' } })
         .then(function (res) {
-          if (!res.ok) throw new Error('HTTP ' + res.status + ' from ' + (base() || 'this origin') + '/health/report');
+          if (!res.ok) {
+            /* The code belongs in the log, not in the sentence a visitor reads. */
+            try { console.warn('[admin] health report: ' + res.status + ' ' + (base() || 'this origin') + '/health/report'); } catch (e) { /* no console */ }
+            throw new Error(res.status >= 500 ? 'the server did not answer' : 'the server refused the read');
+          }
           return res.json();
         })
         .then(function (report) {
