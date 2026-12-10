@@ -46,17 +46,34 @@ test('the jobs page prints every summary through the shared cut, so no card ends
   const checked = await page.evaluate(async () => {
     const file = await (await fetch('/data/jobs-live.json')).json();
     const flat = (s) => String(s || '').replace(/\s+/g, ' ').trim();
-    const descs = file.jobs.map((j) => flat(j.description)).filter(Boolean);
+    /* The posting's own full text, from the shard the details page reads. The jobs file carries
+       the excerpt the card prints, and that excerpt now ends on its own marker, so comparing a
+       card against it would only prove the card repeats the file. The shard is what says whether
+       the cut fell between two words. */
+    const shards = new Map();
+    for (const row of file.jobs) {
+      if (!row || !row.description_shard || shards.has(row.description_shard)) continue;
+      try { shards.set(row.description_shard, await (await fetch('/data/' + row.description_shard)).json()); } catch (e) { shards.set(row.description_shard, {}); }
+    }
+    const full = (row) => {
+      const held = shards.get(row.description_shard);
+      const text = held && held[row.apply_url];
+      return flat(text || row.description);
+    };
+    const descs = file.jobs.map(full).filter(Boolean);
     const sums = [...document.querySelectorAll('.hyt-job-sum')].map((el) => flat(el.textContent)).filter(Boolean);
     let checked = 0;
     const bad = [];
     for (const s of sums) {
       const cut = s.endsWith('\u2026');
       const body = cut ? s.slice(0, -1).trim() : s;
-      const src = descs.find((d) => d.startsWith(body.slice(0, 30)));
-      if (!src) continue;            // a hand-added post, not in the collected file
+      /* employers repeat their opening word for word (all 68 AECOM rows), so the candidates are
+         every posting that opens the same way and the card has to be a prefix of one of them */
+      const candidates = descs.filter((d) => d.startsWith(body.slice(0, 30)));
+      if (!candidates.length) continue;            // a hand-added post, not in the collected file
       checked += 1;
-      if (!src.startsWith(body)) { bad.push({ body: body.slice(-30), why: 'not a prefix of the posting' }); continue; }
+      const src = candidates.find((d) => d.startsWith(body));
+      if (!src) { bad.push({ body: body.slice(-30), why: 'not a prefix of the posting' }); continue; }
       if (cut) {
         const next = src.charAt(body.length);
         if (next !== ' ' && next !== '') bad.push({ body: body.slice(-30), why: 'cut inside a word, next char ' + JSON.stringify(next) });
