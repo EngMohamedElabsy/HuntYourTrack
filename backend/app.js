@@ -29,6 +29,14 @@ function createApp(options = {}) {
 
   // CORS: reflect the calling origin (never a bare * next to credentials), so a
   // site hosted elsewhere (GitHub Pages, a local dev server) can call the API.
+  //
+  // The default allow-list is the wildcard, and a wildcard next to
+  // Access-Control-Allow-Credentials: true tells every site on the internet that it may
+  // send this browser's cookies to the API. This API has no cookie session at all: it reads
+  // an Authorization: Bearer header, and every frontend call sets credentials:'omit'. So the
+  // wildcard case reflects the origin and advertises no credentials; a deployment that names
+  // its origins (ALLOWED_ORIGINS=https://site.example) still gets the credentialed answer.
+  const wildcardOrigin = env.allowedOrigins.includes('*');
   const corsOptions = {
     origin(origin, callback) {
       // curl, same-origin and server-to-server requests carry no Origin: answer
@@ -38,7 +46,7 @@ function createApp(options = {}) {
       const ok = allowed.includes('*') || allowed.some((o) => o.toLowerCase() === String(origin).toLowerCase());
       return ok ? callback(null, origin) : callback(null, false);
     },
-    credentials: true,
+    credentials: !wildcardOrigin,
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Authorization', 'Content-Type', 'Accept', 'Origin', 'X-Requested-With'],
     exposedHeaders: ['Content-Length', 'X-Total-Count'],
@@ -111,13 +119,25 @@ function createApp(options = {}) {
     next(new ApiError(404, 'Not found'));
   });
 
+  // One refusal shape for every layer of this server. The API routers raise ApiError, body
+  // parser raises its own errors (a body that is not JSON, a body over the limit), and the
+  // lite router answers a few refusals itself; before this, three of those carried
+  // success:false and the rest carried only { error, message, path }, so a client could not
+  // read one shape. Every refusal now has the same four keys.
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
-    const status = err.status || 500;
+    const status = err.status || err.statusCode || 500;
     if (status >= 500) console.error('[error]', err);
+    // a body over the limit is a refusal a person can act on, not a parser message
+    const message = err.type === 'entity.too.large'
+      ? 'That request body is larger than the 1 MB this API accepts.'
+      : (status >= 500 && env.nodeEnv === 'production'
+        ? 'Internal server error'
+        : (err.message || 'Internal server error'));
     res.status(status).json({
-      error: err.message || 'Internal server error',
-      message: err.message || 'Internal server error',
+      success: false,
+      error: message,
+      message,
       ...(err.extra || {}),
       path: req.path,
     });
