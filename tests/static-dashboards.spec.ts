@@ -17,7 +17,7 @@ const DATA = join(__dirname, '..', 'frontend', 'data');
 const counts = JSON.parse(readFileSync(join(DATA, 'counts.json'), 'utf8'));
 const opportunities = JSON.parse(readFileSync(join(DATA, 'opportunities.json'), 'utf8'));
 const liveJobs = JSON.parse(readFileSync(join(DATA, 'jobs-live.json'), 'utf8')).jobs;
-const READ_ONLY_LINE = 'Read-only: shipped data, no server. Writes are off.';
+const READ_ONLY_LINE = 'Preview: shipped data. Sign in to save, apply and keep it in this browser.';
 const n = (value: number) => value.toLocaleString('en-US');
 
 test('the student dashboard renders the shipped catalogue and disables its writes', async ({ page }) => {
@@ -42,7 +42,7 @@ test('the student dashboard renders the shipped catalogue and disables its write
   await expect(save).toHaveAttribute('aria-disabled', 'true');
   const reason = page.locator('#student-settings-form .hyt-readonly-reason').first();
   await expect(reason).toBeVisible();
-  await expect(reason).toHaveText(/needs the server/i);
+  await expect(reason).toHaveText(/needs an account/i);
 
   // Pressing it anyway records nothing and claims nothing.
   await save.dispatchEvent('click');
@@ -76,7 +76,7 @@ test('the admin console counts the export and labels the seats it lists', async 
   const provision = page.locator('#prov-admin-submit');
   await expect(provision).toBeVisible();
   await expect(provision).toBeDisabled();
-  await expect(page.locator('#provision-admin-form .hyt-readonly-reason').first()).toHaveText(/needs the server/i);
+  await expect(page.locator('#provision-admin-form .hyt-readonly-reason').first()).toHaveText(/needs an account/i);
   await provision.dispatchEvent('click');
   await expect(page.locator('#admin-settings-status')).toBeEmpty();
 });
@@ -102,7 +102,7 @@ test('the employer workspace shows the shipped board and invents no postings', a
   await expect(publish).toBeVisible();
   await expect(publish).toBeDisabled();
   await expect(publish).toHaveAttribute('aria-disabled', 'true');
-  await expect(page.locator('#emp-post-form .hyt-readonly-reason').first()).toHaveText(/needs the server/i);
+  await expect(page.locator('#emp-post-form .hyt-readonly-reason').first()).toHaveText(/needs an account/i);
 
   await page.locator('#post-title').fill('A posting that must not be saved');
   await publish.dispatchEvent('click');

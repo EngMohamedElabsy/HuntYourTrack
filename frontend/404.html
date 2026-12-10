@@ -559,7 +559,7 @@ body { overflow-x: clip; }
         })();
         // api-config.js first: it defines window.HYT_NAV, which the search handler above
         // navigates through so a server base set with ?api= survives the jump to results.
-        ['js/api-config.js', 'js/i18n.js', 'js/theme-reveal.js', 'js/header-auth.js', 'js/topbar-account.js',
+        ['js/api-config.js', 'js/local-api.js', 'js/i18n.js', 'js/theme-reveal.js', 'js/header-auth.js', 'js/topbar-account.js',
           'js/mobile-nav.js', 'js/auth-overlay.js'].forEach(function (src) {
           var el = document.createElement('script');
           el.src = base + src;

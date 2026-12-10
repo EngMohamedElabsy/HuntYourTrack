@@ -11,6 +11,7 @@
  <link rel="stylesheet" href="../css/style.css">
  <link rel="stylesheet" href="../css/auth.css">
  <script src="../js/api-config.js"></script>
+ <script src="../js/local-api.js"></script>
  <style>
   .reset-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
   .reset-card { width: 100%; max-width: 460px; padding: 2rem; border: 1px solid var(--color-border, var(--neutral-200)); border-radius: var(--radius-2xl); background: var(--color-surface, var(--neutral-0)); box-shadow: var(--shadow-lg); }
@@ -120,7 +121,7 @@
     var next = pw ? pw.value : '';
     if (!next || next.length < 8) { say('The new password must be at least 8 characters.', 'error'); return; }
     if (confirm && confirm.value !== next) { say('The two passwords do not match.', 'error'); return; }
-    if (serverOff()) { say('Setting a password needs the server. It is not running right now.', 'error'); return; }
+    if (serverOff()) { say('Setting a password needs an account. It is not running right now.', 'error'); return; }
     var api = window.HYT_API;
     if (!api || typeof api.resetPassword !== 'function') { say('The page did not finish loading. Reload it and try again.', 'error'); return; }
 
@@ -150,7 +151,7 @@
     var button = document.getElementById('ask-submit-btn');
     var email = (emailField ? emailField.value : '').trim().toLowerCase();
     if (!email || email.indexOf('@') < 1) { say('Enter the email address for the account.', 'error'); return; }
-    if (serverOff()) { say('Sending the link needs the server. It is not running right now.', 'error'); return; }
+    if (serverOff()) { say('Sending the link needs an account. It is not running right now.', 'error'); return; }
     var api = window.HYT_API;
     if (!api || typeof api.requestPasswordReset !== 'function') { say('The page did not finish loading. Reload it and try again.', 'error'); return; }
     button.disabled = true;
