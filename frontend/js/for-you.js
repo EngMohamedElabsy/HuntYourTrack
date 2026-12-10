@@ -1029,7 +1029,7 @@
       '</div>' +
       '<div class="hyt-fy-tabs" role="tablist" aria-label="What fits you">' +
         TABS.map(function (t, i) {
-          return '<button type="button" class="hyt-fy-tab" role="tab" id="hyt-fy-tab-' + t.id + '" ' +
+          return '<button type="button" class="hyt-fy-tab sys-press" role="tab" id="hyt-fy-tab-' + t.id + '" ' +
             'aria-controls="hyt-fy-panel-' + t.id + '" aria-selected="' + (i === 0 ? 'true' : 'false') + '" ' +
             'tabindex="' + (i === 0 ? '0' : '-1') + '" data-fy-tab="' + t.id + '">' +
             esc(t.label) + '<span class="hyt-fy-tab-count">0</span></button>';
