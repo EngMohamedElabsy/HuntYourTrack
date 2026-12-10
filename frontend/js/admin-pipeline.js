@@ -312,7 +312,7 @@
       '<div class="hyt-pl-tiles">' +
         '<div class="hyt-pl-tile"><b>' + num(c.counts.connected) + '</b><span>sources reading today</span></div>' +
         '<div class="hyt-pl-tile"><b>' + num(c.counts.notConnected) + '</b><span>declared, not connected</span></div>' +
-        '<div class="hyt-pl-tile"><b>' + num(c.counts.unaccountedRows) + '</b><span>catalogue rows no connector here produces</span></div>' +
+        '<div class="hyt-pl-tile"><b>' + num(c.counts.unaccountedRows) + '</b><span>catalogue rows no connector or platform map names</span></div>' +
         '<div class="hyt-pl-tile"><b>' + num(c.counts.catalogueRows) + '</b><span>rows in the shipped catalogue</span></div>' +
       '</div>';
 
@@ -359,7 +359,7 @@
 
     var gaps = c.unaccounted || { list: [], total: 0 };
     var top = (gaps.list || []).slice(0, 12);
-    head += '<h4 class="hyt-pl-h4">Rows no connector here produces</h4>' +
+    head += '<h4 class="hyt-pl-h4">Rows no connector or platform map names</h4>' +
       '<p class="text-muted" style="margin:.2rem 0 .6rem;font-size:.84rem;max-width:80ch;">' + num(gaps.total) + ' of the ' + num(c.counts.catalogueRows) + ' rows in the shipped catalogue belong to none of the sources above: their link is not a curated URL, not on the API&#39;s domain, and their platform is not one a provider connector declares. They came from a harvest that is not in this repository, and they ship until a connector for them exists or they are removed.</p>';
     head += top.length
       ? '<table class="data-table hyt-pl-table"><thead><tr><th>Platform in the shipped rows</th><th>Rows</th></tr></thead><tbody>' +
