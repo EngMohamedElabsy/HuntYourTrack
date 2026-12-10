@@ -15,6 +15,7 @@ const path = require('path');
 const http = require('http');
 const https = require('https');
 const { stripPlatformAnnouncements } = require('./platform-announcements');
+const { readPages } = require('./lib/page-reader');
 const { opportunityTypeFor, isOpportunityType, typeNotice } = require('../../backend/lib/opportunity-type');
 
 const { getMongoDb } = require('../../backend/config/db');
@@ -123,6 +124,11 @@ function getMasterTrackHierarchy() {
 
 const USER_AGENT = 'Mozilla/5.0 (compatible; HuntYourTrack-Ingestor/2.2)';
 const REQUEST_TIMEOUT_MS = 9000;
+// The page reader reads a page as a document: its title, its text, the images it shows and the
+// schema.org record when it publishes one. The shipped path reads the same page as a byte string
+// and takes one field out of it, the og:image. Off by default, so a run keeps the shipped fetch
+// until the reader has been proven on a source; on is one flag, not a rewrite.
+const PAGE_READER = (process.argv.slice(2).find(a => a.startsWith('--page-reader=')) || '').split('=')[1] || '';
 const RATE_LIMIT_DELAY_MS = 250;
 
 // Canonical non-Coursera open university & platform courses (verified live for HTTP 200 + og:image)
@@ -617,9 +623,25 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
 async function verifyCanonicalOpenCourses() {
     const verified = [];
     const stat = statSource('canonical-open-courses');
+    // Seam: with --page-reader=pages the list is read once as documents, and each course takes its
+    // verdict and its image from that record. A record carries the same {status, finalUrl, body}
+    // shape fetchUrl returns, so the rules below stay the ones that already ship: the soft-404 test,
+    // the og:image extraction, the non-stock check. The difference is what the run also gets to keep.
+    const pageReads = PAGE_READER === 'pages'
+        ? await readPages(CANONICAL_OPEN_COURSES.map(c => c.enrollmentUrl), { browser: 'auto' })
+        : new Map();
     for (const course of CANONICAL_OPEN_COURSES) {
         stat.requested += 1;
-        const res = await fetchUrl(course.enrollmentUrl);
+        const read = pageReads.get(course.enrollmentUrl);
+        const res = read || await fetchUrl(course.enrollmentUrl);
+        if (read) {
+            stat.reader = stat.reader || { http: 0, browser: 0, images: 0, imagesWithAlt: 0, titles: 0, texts: 0 };
+            stat.reader[read.tier] = (stat.reader[read.tier] || 0) + 1;
+            stat.reader.images += read.images.length;
+            stat.reader.imagesWithAlt += read.imagesWithAlt;
+            if (read.title) stat.reader.titles += 1;
+            if (read.textChars >= 200) stat.reader.texts += 1;
+        }
         if (res.status === 200 && !isSoft404(res.body, res.finalUrl)) {
             stat.fetched += 1;
             let ogImage = extractOgImage(res.body, res.finalUrl);
@@ -1381,6 +1403,7 @@ if (require.main === module) {
 
 module.exports = {
     runIngestionPipeline,
+    verifyCanonicalOpenCourses,
     verifyAndPruneOpportunities,
     fetchMissingOfficialLogos,
     extractOgImage,
