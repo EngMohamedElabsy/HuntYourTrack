@@ -550,7 +550,7 @@
                     </p>` : ''}
 
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
-                        <a href="${actionUrl || '#'}" target="_blank" rel="noopener noreferrer" id="details-primary-cta" class="btn btn-primary" style="text-align: center; padding: 0.8rem 1rem;" onclick="handlePrimaryAction('${type}', '${item.id}')">
+                        ${actionUrl ? `<a href="${actionUrl}" target="_blank" rel="noopener noreferrer" id="details-primary-cta" class="btn btn-primary" style="text-align: center; padding: 0.8rem 1rem;" onclick="handlePrimaryAction('${type}', '${item.id}')">
                             ${(() => {
                                 // The label names the action, not the provider. "Enroll free on
                                 // Massachusetts Institute of Technology →" measured 346px in this
@@ -561,15 +561,26 @@
                                 // provider stays where the page already says it - the panel header
                                 // and the line directly above this button - and the button keeps
                                 // the wording the card uses for the same action.
-                                const label = isJob ? `Apply on ${provider} ↗`
+                                // A job names the employer in the panel header, and the card names
+                                // it in the cover and the back head. "Apply on Virtua Advanced
+                                // Solution ↗" measured 246px in the 241px button at 320, so the
+                                // button keeps the verb and the arrow that says it leaves the site.
+                                const label = isJob ? 'Apply on their site ↗'
                                     : (isProject ? 'View project →'
                                         : (isCourse ? `${item.isFree === true ? 'Enroll free' : 'View course'} →`
                                             : 'Apply on partner site →'));
                                 return label;
                             })()}
-                        </a>
-                        ${(!isCourse && !isJob && window.hytApplyInApp && window.hytOpportunities && typeof window.hytOpportunities.getById === 'function' && window.hytOpportunities.getById(item.id))
-                            ? `<button type="button" id="details-apply-in-app" class="btn btn-secondary" style="padding: 0.8rem 1rem;" onclick="window.hytApplyInApp('${item.id}', location.href)">Apply through HuntYourTrack</button>`
+                        </a>` : ''}
+                        ${/* An off-site control with no address is a dead button wearing a label that
+                              promises an application: the seeded posting post-demo-data-analyst has
+                              no apply URL, and this page rendered href="#" under "Apply on partner
+                              site →". A record with no address gets no off-site control at all - not
+                              a disabled one, not a different label - and the in-app apply takes the
+                              primary slot it would have had. With neither, the panel offers no
+                              action rather than one that goes nowhere. */
+                          (!isCourse && !isJob && window.hytApplyInApp && window.hytOpportunities && typeof window.hytOpportunities.getById === 'function' && window.hytOpportunities.getById(item.id))
+                            ? `<button type="button" id="details-apply-in-app" class="btn ${actionUrl ? 'btn-secondary' : 'btn-primary'}" style="padding: 0.8rem 1rem;" onclick="window.hytApplyInApp('${item.id}', location.href)">Apply through HuntYourTrack</button>`
                             : ''}
 
                         <button type="button" id="details-fav-btn" class="btn ${isFav ? 'btn-accent' : 'btn-secondary'}" style="padding: 0.7rem 1rem;" onclick="handleDetailsFav('${type}', '${item.id}', this)">
@@ -762,7 +773,9 @@
             if (type === 'course' && window.HYT_CATALOG) {
                 window.HYT_CATALOG.enrollCourse(id);
                 const btn = document.getElementById('details-primary-cta');
-                if (btn) btn.textContent = 'Enrolled · Opening Provider →';
+                // 217px in the 209px content box at 320: the state after a click said more than
+                // the button had room for, so it says the same thing in fewer words.
+                if (btn) btn.textContent = 'Enrolled · Opening site →';
             }
         }
 
