@@ -47,6 +47,12 @@ grants no republication licence gets facts with no description and no image.
 `counts.json` is written by the export and checked by `npm run data:check` before every deploy, so the
 table and the files cannot drift apart without the build failing.
 
+**The catalog is a snapshot as of 10 December 2026**: a row says the collector found that course on the
+provider's site, not that it is still open for enrolment. No course row carries a start date, an end date
+or any other state - 8,741 rows have `startDate` and `endDate` present and empty, 1,500 have no such keys,
+and none carries a real value - so the site cannot know whether a course is still running, and no label on
+it claims that it is.
+
 Six documents ship in both `database/registry/` and `frontend/data/`: the course catalog, `providers.json`,
 `jobs-live.json`, `provider-coverage.json`, `sync-diff.json` and `opportunities.json`. The registry copy is
 the record and the shipped copy is what the site reads. Five of them are written to both sides by one
