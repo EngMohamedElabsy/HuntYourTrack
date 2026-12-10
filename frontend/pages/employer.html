@@ -958,8 +958,12 @@
               + '<td><strong>' + escHtml(a.name) + '</strong>'
               + (fresh ? ' <span class="hyt-badge" style="background:var(--brand-100);color:var(--brand-700);font-size:.7rem;padding:.05rem .4rem;border-radius:var(--radius-sm);vertical-align:middle;">New</span>' : '')
               + (a.postingTitle ? '<div class="text-muted" style="font-size:.78rem;">' + escHtml(a.postingTitle) + '</div>' : '')
+              /* The applicant wrote this note in the apply dialog and the API has been returning it
+                 in coverNote all along; nothing drew it, so the employer decided on a candidate whose
+                 own words were on the server and not on the screen. */
+              + (a.coverNote ? '<div class="hyt-applicant-note" style="font-size:.8rem;color:var(--color-muted-foreground);margin-top:.3rem;max-width:46ch;">' + escHtml(a.coverNote) + '</div>' : '')
               + '</td>'
-              + '<td data-label="Track">' + escHtml(a.track || 'Track not set') + '</td>'
+              + '<td data-label="Track">' + escHtml(a.track ? ((window.HYT_LABELS && window.HYT_LABELS.trackLabel) ? window.HYT_LABELS.trackLabel(a.track) : a.track) : 'Track not set') + '</td>'
               + '<td data-label="Status">' + escHtml(label) + '</td>'
               + '<td class="hyt-applicant-actions"><div style="display:flex;gap:0.4rem;flex-wrap:wrap;">'
               + '<button type="button" class="btn btn-outline btn-sm" data-app-id="' + escHtml(a.id) + '" data-decision="Shortlisted"' + decided('Shortlisted') + '>Shortlist</button>'

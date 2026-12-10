@@ -273,13 +273,6 @@ function openOpportunityApply(oppId) {
                     <textarea id="apply-cover-note" rows="3" class="form-control" style="width: 100%; border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-muted); color: var(--color-foreground); padding: 0.65rem; font-family: inherit; font-size: 0.88rem;" placeholder="Briefly describe your passion and relevant project experiences..."></textarea>
                 </div>
 
-                <div style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.6rem;">
-                    <input type="checkbox" id="apply-cv-attached" checked style="width: 16px; height: 16px; accent-color: var(--color-primary);" />
-                    <label for="apply-cv-attached" style="font-size: 0.82rem; color: var(--color-muted-foreground); cursor: pointer;">
-                        Include my saved profile summary
-                    </label>
-                </div>
-
                 <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
                     <button type="button" class="btn btn-secondary" onclick="closeOpportunityApply()">
                         Cancel
@@ -417,7 +410,11 @@ async function submitApplication(oppId) {
     // failure is reported as a failure.
     let error = null;
     try {
-        await window.HYT_SERVER.applications.add('internship', oppId);
+        // the note is the candidate's own words and the employer screen renders it, so it is sent with
+        // the application instead of being typed into a field that went nowhere
+        const noteEl = document.getElementById('apply-cover-note');
+        const coverNote = noteEl && noteEl.value ? noteEl.value.trim() : '';
+        await window.HYT_SERVER.applications.add('internship', oppId, coverNote || null);
     } catch (e) {
         error = e;
     }
