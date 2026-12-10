@@ -129,19 +129,23 @@
   function initWorkspace(config = {}) {
         const dockEl = document.getElementById('hyt-side-dock');
         const items = Array.isArray(config.items) ? config.items : [];
+        /* An item either names a section of this workspace or a page outside it (the jobs
+           board). A page item is painted like any other destination, but it is not a section:
+           selecting it would hide every section, so it never enters the section list. */
+        const sectionItems = items.filter((i) => !i.href);
         // a section can exist without a dock button: folded routes stay reachable
-        const validIds = new Set(items.map(i => i.id));
+        const validIds = new Set(sectionItems.map(i => i.id));
         document.querySelectorAll('.hyt-ws-section[data-ws-section]').forEach((sec) => {
             validIds.add(sec.getAttribute('data-ws-section'));
         });
         const initialHash = String(window.location.hash || '').replace(/^#/, '');
         let activeId = validIds.has(initialHash)
             ? initialHash
-            : (config.defaultSection || (items[0] && items[0].id) || 'overview');
+            : (config.defaultSection || (sectionItems[0] && sectionItems[0].id) || 'overview');
 
         function selectSection(sectionId, opts = {}) {
-            if (!validIds.has(sectionId) && items.length > 0) {
-                sectionId = config.defaultSection || items[0].id;
+            if (!validIds.has(sectionId) && sectionItems.length > 0) {
+                sectionId = config.defaultSection || sectionItems[0].id;
             }
             activeId = sectionId;
             if (dockEl) {
@@ -173,7 +177,19 @@
         });
 
         if (dockEl && items.length > 0) {
-            dockEl.innerHTML = items.filter((item) => item.hidden !== true).map((item) => `
+            dockEl.innerHTML = items.filter((item) => item.hidden !== true).map((item) => item.href ? `
+                <a class="hyt-dock-btn hyt-dock-page"
+                        href="${escapeHtml(item.href)}"
+                        data-section="${escapeHtml(item.id)}"
+                        data-group="${escapeHtml(item.group || '')}"
+                        data-href="${escapeHtml(item.href)}"
+                        aria-label="${escapeHtml(item.label)}"
+                        title="${escapeHtml(item.label)}">
+                    ${item.icon}
+                    <span class="hyt-dock-label">${escapeHtml(item.label)}</span>
+                    <span class="hyt-dock-tooltip">${escapeHtml(item.label)}</span>
+                </a>
+            ` : `
                 <a class="hyt-dock-btn ${item.id === activeId ? 'active' : ''}"
                         href="#${escapeHtml(item.id)}"
                         data-section="${escapeHtml(item.id)}"
@@ -186,6 +202,20 @@
                     <span class="hyt-dock-tooltip">${escapeHtml(item.label)}</span>
                 </a>
             `).join('');
+        }
+
+        /* A page mark keeps the base as well: the anchor alone would drop ?api= on the hop, and
+           this is the one dock mark whose destination is another document. A modified click is
+           left to the browser, so open-in-new-tab still works. */
+        if (dockEl) {
+            dockEl.addEventListener('click', function (e) {
+                var a = e.target.closest && e.target.closest('.hyt-dock-btn[data-href]');
+                if (!a) return;
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                if (!window.HYT_NAV || !window.HYT_NAV.go) return;
+                e.preventDefault();
+                window.HYT_NAV.go(a.getAttribute('data-href'));
+            });
         }
 
         // The rail's labels live in a fixed panel beside the icon column: one surface that never
@@ -703,9 +733,12 @@
       b.classList.toggle('is-group-start', startsGroup);
       var labelEl = b.querySelector('.hyt-dock-label');
       var label = (labelEl && labelEl.textContent) || b.getAttribute('aria-label') || id;
+      /* a page destination keeps its address in the row too, so the row can leave the workspace */
+      var page = b.getAttribute('data-href') || '';
       html += '<div class="hyt-rail-row' + (b.classList.contains('active') ? ' is-active' : '') +
         (startsGroup ? ' is-group-start' : '') +
-        '" data-section="' + esc(id) + '" data-group="' + esc(group) + '" title="' + esc(label) + '">' +
+        '" data-section="' + esc(id) + '" data-group="' + esc(group) + '"' +
+        (page ? ' data-href="' + esc(page) + '"' : '') + ' title="' + esc(label) + '">' +
         (startsGroup ? '<div class="hyt-rail-bar" role="presentation">' +
           '<span>' + esc(group) + '</span><i aria-hidden="true"></i></div>' : '') +
         '<span class="hyt-rail-row-icon" aria-hidden="true"></span>' +
@@ -882,6 +915,11 @@
       }
       var row = e.target.closest && e.target.closest('.hyt-rail-row');
       if (!row) return;
+      /* a row that names a page goes there: it is a destination outside this workspace, so
+         selecting a section would hide the section you are in and show nothing */
+      var page = row.getAttribute('data-href');
+      /* through HYT_NAV, so the base this tab was opened with survives the hop */
+      if (page) { if (window.HYT_NAV && window.HYT_NAV.go) window.HYT_NAV.go(page); else window.location.href = page; return; }
       var id = row.getAttribute('data-section');
       if (id && window.HYT_WORKSPACE) window.HYT_WORKSPACE.select(id);
     });
