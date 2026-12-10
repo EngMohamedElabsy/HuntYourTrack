@@ -794,7 +794,7 @@
 
     function specimenCard(key, prefs) {
         var sp = SPECIMENS[key];
-        return '<button type="button" class="hyt-spec' + (prefs.typeface === key ? ' is-selected' : '') + '" role="radio" aria-checked="' + (prefs.typeface === key) + '" data-value="' + key + '">'
+        return '<button type="button" class="hyt-spec sys-press' + (prefs.typeface === key ? ' is-selected' : '') + '" role="radio" aria-checked="' + (prefs.typeface === key) + '" data-value="' + key + '">'
             + '<span class="hyt-spec-name" style="font-family:' + sp.display + ';font-weight:' + sp.weight + '">' + sp.name + '</span>'
             + '<span class="hyt-spec-head" style="font-family:' + sp.display + ';font-weight:' + sp.weight + '">Verified internships, matched to your roadmap</span>'
             + '<span class="hyt-spec-body">1,248 courses · 92% match · EGP 4,500</span>'
@@ -889,7 +889,7 @@
                 rowOut += '<div class="hyt-seg" role="radiogroup" aria-label="' + row.label + '">'
                     + row.options.map(function (o) {
                         var on = String(current) === String(o[0]);
-                        return '<button type="button" role="radio" aria-checked="' + on + '" class="hyt-seg-btn' + (on ? ' is-on' : '') + '" data-value="' + o[0] + '">' + o[1] + '</button>';
+                        return '<button type="button" role="radio" aria-checked="' + on + '" class="hyt-seg-btn sys-press' + (on ? ' is-on' : '') + '" data-value="' + o[0] + '">' + o[1] + '</button>';
                     }).join('')
                     + customHtml + '</div>';
             }
@@ -1012,7 +1012,7 @@
             + row.options.map(function (o) {
                 var on = cur === String(o[0]);
                 return '<button type="button" role="radio" aria-checked="' + (on ? 'true' : 'false') + '"'
-                    + ' class="hyt-seg-btn' + (on ? ' is-on' : '') + '" data-value="' + o[0] + '">' + o[1] + '</button>';
+                    + ' class="hyt-seg-btn sys-press' + (on ? ' is-on' : '') + '" data-value="' + o[0] + '">' + o[1] + '</button>';
             }).join('')
             + '</div></div></div>';
     }

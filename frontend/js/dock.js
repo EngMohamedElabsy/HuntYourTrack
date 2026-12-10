@@ -179,7 +179,7 @@
       ? 'href="' + href + '"'
       : 'type="button" data-section="' + item.id + '"';
     var active = onOwnPage(r, item) && ((location.hash || '').replace(/^#/, '') || '') === item.id;
-    return '<' + tag + ' class="hyt-dock-tile' + (active ? ' is-active' : '') + '" data-key="' + entry.key + '"' +
+    return '<' + tag + ' class="hyt-dock-tile sys-press' + (active ? ' is-active' : '') + '" data-key="' + entry.key + '"' +
       (tag === 'a' ? '' : ' data-hyt-dock-section="' + item.id + '"') +
       ' aria-label="' + item.label.replace(/"/g, '&quot;') + '">' +
       '<span class="hyt-dock-ico" aria-hidden="true">' + (item.icon || '') + '</span>' +
@@ -375,7 +375,7 @@
         target = null;                       /* every tile fits: the row is its content */
       } else {
         for (var i = 0; i < rects.length; i++) {
-          if (rects[i].right - base <= avail) target = Math.floor(rects[i].right - base);
+          if (rects[i].right - base <= avail) target = Math.ceil(rects[i].right - base);
           else break;
         }
         if (!target) target = avail;         /* not even one tile fits: the row is the width it has */
