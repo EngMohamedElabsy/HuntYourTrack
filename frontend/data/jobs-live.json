@@ -71,8 +71,8 @@
       "Jordan": 1,
       "Nigeria": 1
     },
-    "verified_by_page_load": 0,
-    "verified_by_ats_api": 2500,
+    "verified_by_page_load": 1,
+    "verified_by_ats_api": 2499,
     "with_salary_stated": 769,
     "with_skills": 2138,
     "sources": [
@@ -1147,7 +1147,7 @@
       "experience_level": "Entry level",
       "remote": false,
       "landed_url": "https://apply.workable.com/j/A6F327CB57",
-      "verification": "ATS feed returned this posting on 2026-12-10",
+      "verification": "page loaded HTTP 200 with the posting title on it",
       "description_shard": "job-descriptions/0a.json",
       "last_seen": {
         "date": "2026-12-10",
