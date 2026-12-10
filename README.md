@@ -30,7 +30,7 @@ links back to the page it came from.
 **Nothing invented.** A field the record does not carry is left blank, not filled in, and a platform that
 grants no republication licence gets facts with no description and no image.
 
-<!-- media: docs/media/track-roadmap.gif | one track drawn as its ordered ladder, with the course it puts at each step -->
+<!-- still: one track drawn as its ordered ladder, with the course it puts at each step | path to come -->
 
 ## What the catalog holds
 
@@ -74,11 +74,11 @@ its own: it waits for an administrator holding the approve-posts permission.
 **The admin console.** Its sections open only for an account holding their permission, from the seven
 defined in `backend/lib/admin-scopes.js`.
 
-<!-- media: docs/media/catalog-search.gif | a search and a filter narrowing the catalog, then one card's source link opening the page it came from -->
+<!-- still: a search and a filter narrowing the catalog, then one card's source link opening the page it came from | path to come -->
 
-<!-- media: docs/media/cv-check.gif | a resume dropped into the CV check, the score it returns, and the catalog skills it matched -->
+<!-- still: a resume dropped into the CV check, the score it returns, and the catalog skills it matched | path to come -->
 
-<!-- media: docs/media/approval-queue.gif | an employer submits a posting, it waits in the queue, and an administrator accepts it -->
+<!-- still: an employer submits a posting, it waits in the queue, and an administrator accepts it | path to come -->
 
 ## How the project is built
 
@@ -167,7 +167,7 @@ data volumes, `down -v` deletes them.
 `.env.example` works as shipped for a local stack. The four values compose refuses to start without
 (`MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `MONGO_INITDB_ROOT_PASSWORD`, `TOKEN_SECRET`) are set in it.
 
-<!-- media: docs/media/docker-up.gif | docker compose up, the three services reaching healthy, and /api/v1/health reporting both databases connected -->
+<!-- still: docker compose up, the three services reaching healthy, and /api/v1/health reporting both databases connected | path to come -->
 
 ### 3. Without Docker, with your own databases
 
@@ -280,9 +280,9 @@ card and excluded from the counts: that is where the 457 comes from.
 The CV check is keyword matching against the catalog's own skill vocabulary in `backend/cv/`, so the
 same CV always scores the same. Only `POST /api/v1/cv/generate` calls Gemini, when `GEMINI_API_KEY` is set.
 
-<!-- media: docs/media/collector-run.gif | one collector run: the sources it read, the rows it dropped, and the counts it published -->
+<!-- still: one collector run: the sources it read, the rows it dropped, and the counts it published | path to come -->
 
-<!-- media: docs/media/data-gate-fail.gif | a run that falls below the floor, the count verifier failing it, and no commit landing -->
+<!-- still: a run that falls below the floor, the count verifier failing it, and no commit landing | path to come -->
 
 ## What is not built yet
 
