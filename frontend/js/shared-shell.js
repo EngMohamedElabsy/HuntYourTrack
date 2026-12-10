@@ -472,7 +472,7 @@
           options: [['comfortable', 'Full'], ['contained', 'Narrower']] }
     ];
     var APPEARANCE_DEFAULTS = {
-        theme: 'light', accentColor: 'blue', typeface: 'sora', typeScale: 'normal',
+        theme: 'light', accentColor: 'blue', typeface: 'inter', typeScale: 'normal',
         glassTint: 'neutral', motion: 'full', highContrast: 'off', themeTransition: 'sweep',
         themeCustom: '#f8fafc', accentCustom: '#0284c7',
         palette: 'slate', focusRing: 'default', selection: 'default',         transparency: 'on', cardLift: 'lift', shimmer: 'on', toast: 'bottom', tables: 'compact', dockLabels: 'on', avatarShape: 'circle', density: 'comfortable', shadowDepth: 'deep', contentWidth: 'comfortable'
