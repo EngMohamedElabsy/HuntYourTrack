@@ -804,10 +804,26 @@
     return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
-  // One posting in the source carries an unfilled template. Bracketed segments are dropped
-  // rather than printed, exactly as the jobs page does.
+  // The stored text carries no bracket markup: the ingestion unwraps a bracketed segment into its
+  // content and drops the ones an employer wrote to a recruiter, so this keeps the words as they
+  // are. A second strip here is how the two surfaces came to disagree.
+  // The card is one line and the stored text is blocks: a header that runs into the sentence under
+  // it has no terminator, and a space there reads as one sentence, so that join is a separator.
+  // A single line break is the same case as a blank line.
+  var TERMINAL = /[.!?:;)\]"'\u2019\u201d]$/;
+  function joinJobBlocks(value) {
+    var blocks = String(value || '').split(/\n+/).map(function (b) { return b.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+    if (blocks.length < 2) return blocks[0] || '';
+    var out = blocks[0];
+    for (var i = 1; i < blocks.length; i += 1) {
+      var endsClean = TERMINAL.test(out);
+      var startsSentence = /^[A-Z\u00c0-\u00de]/.test(blocks[i]);
+      out += (endsClean || !startsSentence ? ' ' : ' \u00b7 ') + blocks[i];
+    }
+    return out;
+  }
   function cleanJobDesc(value) {
-    var out = String(value || '').replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim();
+    var out = joinJobBlocks(String(value || '')).replace(/\s+/g, ' ').trim();
     out = out.replace(/^[·\-\u2013\u2014\s]+/, '').trim();
     return out.length > 12 ? out : '';
   }

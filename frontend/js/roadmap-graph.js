@@ -73,6 +73,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return KEY_PREFIX + '::' + userKey() + '::' + (track || 'all');
   }
 
+  /* Where a roadmap built with nobody signed in lives. Once there is a session the page reads the
+     account's key instead, so that record is never looked at again unless something adopts it. */
+  function guestKey(track) {
+    return KEY_PREFIX + '::guest::' + (track || 'all');
+  }
+
   function readJson(key) {
     try {
       var raw = window.localStorage.getItem(key);
@@ -128,6 +134,24 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     try { window.localStorage.setItem(storeKey(state.track), JSON.stringify(state)); } catch (e) { /* quota or private mode */ }
     setSaveState(remote);
     if (!opts || !opts.localOnly) queueApiPush();
+  }
+
+  /* A roadmap built before signing in is real work, and signing in used to leave it behind under
+   * the guest key while the page showed the account's own (empty) roadmap. Adopt it when the account
+   * has nothing for this track: never when it already holds something, so nothing is overwritten.
+   * The guest record is cleared after the copy is written, so a second sign-in cannot adopt stale
+   * work a second time. */
+  function adoptGuestRoadmap(track) {
+    var guest = readJson(guestKey(track));
+    if (!guest || !Array.isArray(guest.ids) || !guest.ids.length) return false;
+    var incoming = adopt(guest, blank());
+    incoming.track = track || incoming.track || '';
+    incoming.layout = state.layout;
+    state = incoming;
+    save();
+    try { window.localStorage.removeItem(guestKey(track)); } catch (e) { /* nothing to clear */ }
+    render();
+    return true;
   }
 
   function setSaveState(kind) {
@@ -2059,7 +2083,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         announce('Roadmap cleared for this track.', 'Undo', undo);
       });
       apiGet().then(function (remoteDoc) {
-        if (!remoteDoc) { setSaveState('local'); return; }
+        if (!remoteDoc) {
+          // signed in, and the account holds nothing for this track: take the guest copy if there is one
+          if (hasToken() && adoptGuestRoadmap(state.track)) return;
+          setSaveState('local'); return;
+        }
+        var accountEmpty = !(Array.isArray(remoteDoc.ids) && remoteDoc.ids.length);
+        if (accountEmpty && hasToken() && adoptGuestRoadmap(state.track)) return;
         if ((Number(remoteDoc.updatedAt) || 0) <= (state.updatedAt || 0)) { apiPush(); return; }
         var incoming = adopt(remoteDoc, blank());
         incoming.track = state.track || incoming.track;
