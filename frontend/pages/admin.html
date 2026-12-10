@@ -79,6 +79,7 @@
   </style>
     <link rel="stylesheet" href="../css/mobile-shell.css" />
     <link rel="stylesheet" href="../css/dash-shapes.css">
+    <link rel="stylesheet" href="../css/dashboard-surfaces.css">
 
     <script src="../js/rail-prepaint.js"></script>
     <link rel="stylesheet" href="../css/motion.css">
@@ -90,6 +91,7 @@
         <section class="hyt-ws-section" data-ws-section="overview">
 <div class="hyt-ws-header">
                 <div>
+                    <span class="hyt-ws-kicker">Admin console</span>
                     <h1>Platform Executive Overview</h1>
                     <p>Monitor live catalog health, user accounts, and moderation tasks across HuntYourTrack.</p>
                 </div>
@@ -2693,7 +2695,7 @@
             const trackCard = (rows, note) => C.card({ id: 'admin-chart-tracks', title: 'Courses per track',
                 sub: rows ? rows.length + ' largest track labels' : 'Per-track course counts',
                 body: rows ? C.bars(rows) : C.empty(note),
-                source: 'GET /admin/stats "topTracks": courses grouped by their track field across the whole catalog. "No track set" is the courses whose track field is empty.' });
+                source: 'the server\'s per-track count over the whole catalog, not just the rows this page loaded. Courses with no track recorded are counted under "No track set".' });
             const typeSegs = TYPE_BUCKETS.map((b) => ({ label: inBucket(b) === 1 ? b.one : b.many, value: inBucket(b) }))
                 .concat([{ label: 'Other types', value: restTypes.reduce((n, k) => n + byType[k], 0) }])
                 .filter((s) => s.value > 0);
