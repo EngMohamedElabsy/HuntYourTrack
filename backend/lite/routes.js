@@ -1165,10 +1165,21 @@ router.get('/admin/users', adminOnly, adminScope('manage_users'), (req, res) => 
   res.json(paged(items.map((u) => publicUser(u)), rows.length, page, limit, 'users'));
 });
 
+/* A removed account is a tombstone. The row stays so the reports and applications it owns keep
+   pointing at a real account, and nothing writes to it again. Without this the status control
+   brought a deleted administrator back: "activate" set status back to active, the tombstone's
+   password still worked, and the account walked into the console with the scopes it had before. */
+function refuseIfDeleted(user) {
+  if (String(user.status || '') === 'deleted') {
+    throw new ApiError(409, 'That account has been removed. Reload the list.');
+  }
+}
+
 router.patch('/admin/users/:id/role', adminOnly, adminScope('manage_users'), (req, res, next) => {
   const body = req.body || {};
   const user = loadState().users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
   if (!user) return next(new ApiError(404, 'User not found.'));
+  refuseIfDeleted(user);
   const role = String(body.role || '');
   if (!['student', 'employer', 'admin', 'moderator'].includes(role)) throw new ApiError(400, 'Unknown role.');
   user.role = role;
@@ -1195,6 +1206,7 @@ router.patch('/admin/users/:id/status', adminOnly, adminScope('manage_users'), (
   const body = req.body || {};
   const user = loadState().users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
   if (!user) return next(new ApiError(404, 'User not found.'));
+  refuseIfDeleted(user);
   const status = String(body.status || '');
   if (!['active', 'suspended'].includes(status)) {
     return next(new ApiError(400, 'status must be active or suspended.'));
@@ -1216,6 +1228,7 @@ router.patch('/admin/users/:id/status', adminOnly, adminScope('manage_users'), (
 router.delete('/admin/users/:id', adminOnly, adminScope('manage_users'), (req, res, next) => {
   const user = loadState().users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
   if (!user) return next(new ApiError(404, 'User not found.'));
+  refuseIfDeleted(user);
   if (user.id === req.user.id) {
     return next(new ApiError(400, 'You cannot remove the account you are signed in with.'));
   }
@@ -1266,6 +1279,7 @@ function describeTarget(report) {
 router.patch('/admin/users/:id/scopes', adminOnly, adminScope('manage_users'), (req, res, next) => {
   const user = loadState().users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
   if (!user) return next(new ApiError(404, 'User not found.'));
+  refuseIfDeleted(user);
   if (user.role !== 'admin') {
     return next(new ApiError(400, 'Only an administrator account holds permission scopes.'));
   }
