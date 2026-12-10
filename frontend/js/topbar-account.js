@@ -26,6 +26,19 @@
         logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4|M16 17l5-5-5-5|M21 12H9'
     };
 
+    // The pin that marks a row as kept in the bar. Same 16px, 1.9 weight as the row icons.
+    var PIN_GLYPH = 'M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z';
+    var PINNABLE = ['bell', 'dashboard', 'saved', 'settings'];
+    var BAR_ORDER = ['bell', 'dashboard', 'saved', 'settings'];
+    var ROW_LABELS = { bell: 'Notifications', dashboard: 'My dashboard', saved: 'Saved items', settings: 'Settings', logout: 'Log out' };
+
+    function pinButton(key) {
+        if (PINNABLE.indexOf(key) < 0) return '';
+        return '<button type="button" class="hyt-menu-pin" data-pin="' + key + '" aria-pressed="false" '
+            + 'aria-label="Keep ' + esc(ROW_LABELS[key]) + ' in the bar">'
+            + icon(PIN_GLYPH) + '</button>';
+    }
+
     function fromStore(store) {
         for (var i = 0; i < SESSION_KEYS.length; i++) {
             try {
@@ -90,22 +103,21 @@
     function linkRow(key, label, href, danger) {
         return '<div class="hyt-account-menu-row" data-menu-key="' + key + '">'
             + '<a class="hyt-account-menu-item' + (danger ? ' hyt-account-menu-out' : '') + '" role="menuitem" href="'
-            + href + '">' + icon(ICONS[key]) + '<span>' + esc(label) + '</span></a></div>';
+            + href + '">' + icon(ICONS[key]) + '<span>' + esc(label) + '</span></a>'
+            + pinButton(key) + '</div>';
     }
 
     function buttonRow(key, label, danger) {
         return '<div class="hyt-account-menu-row" data-menu-key="' + key + '">'
             + '<button type="button" class="hyt-account-menu-item' + (danger ? ' hyt-account-menu-out' : '')
-            + '" role="menuitem">' + icon(ICONS[key]) + '<span>' + esc(label) + '</span></button></div>';
+            + '" role="menuitem">' + icon(ICONS[key]) + '<span>' + esc(label) + '</span></button>'
+            + pinButton(key) + '</div>';
     }
 
     function menuHtml(role, portal) {
         var savedHref = role === 'student' ? portal + '#saved' : base() + 'courses.html';
         return '<div class="hyt-account-menu" role="menu" aria-label="Account" hidden>'
-            + '<div class="hyt-account-menu-row" data-menu-key="bell">'
-            + '<button type="button" class="hyt-account-menu-item" role="menuitem">'
-            + icon(ICONS.bell) + '<span>Notifications</span></button>'
-            + '<button type="button" class="hyt-menu-pin-text" data-pin="bell" aria-pressed="false">Pin</button></div>'
+            + buttonRow('bell', 'Notifications', false)
             + linkRow('dashboard', 'My dashboard', portal + '#overview', false)
             + linkRow('saved', 'Saved items', savedHref, false)
             + linkRow('settings', 'Settings', portal + '#settings', false)
@@ -143,17 +155,11 @@
                 return api.getForCurrentUser().filter(function (n) { return !n.read; }).length;
             } catch (e) { return 0; }
         }
-        function refreshBellRow() {
-            var label = menu.querySelector('[data-menu-key="bell"] .hyt-account-menu-item span');
-            if (!label) return;
-            var n = unreadCount();
-            label.textContent = n > 0 ? 'Notifications (' + n + ')' : 'Notifications';
-        }
-        // ── Bell pin ────────────────────────────────────────────────────────────
-        // The bar is the theme switch and the avatar. The bell is not one of its standing
-        // controls: it comes out while something is unread, or because the user pinned it from
-        // this row. The choice lives in the same store the workspace bar's pins use, under the
-        // same key, so it survives a reload the way a pinned accent does.
+        // ── Bar pins ────────────────────────────────────────────────────────────
+        // The bar is the theme switch and the account chip. A menu row can be kept in the bar
+        // instead of only living here: the same control, the same store, a different key. The
+        // choice lives in hyt_ui_prefs_v1.pinnedBar, which is the key the workspace bar's own
+        // pins already read, so it survives a reload the way a pinned accent does.
         var PIN_KEY = 'hyt_ui_prefs_v1';
         function readPrefs() {
             try { return JSON.parse(window.localStorage.getItem(PIN_KEY) || '{}') || {}; } catch (e) { return {}; }
@@ -162,44 +168,104 @@
             var list = readPrefs().pinnedBar;
             return Array.isArray(list) ? list.slice() : [];
         }
-        function bellPinned() { return pinnedList().indexOf('bell') >= 0; }
-        function applyPinToBar(on) {
-            var wraps = document.querySelectorAll('.landing-nav .hyt-notif-wrap');
-            for (var i = 0; i < wraps.length; i++) wraps[i].classList.toggle('is-pinned', on);
+        function isPinned(key) { return pinnedList().indexOf(key) >= 0; }
+        function paintRows() {
+            var pinned = pinnedList();
+            for (var i = 0; i < PINNABLE.length; i++) {
+                var key = PINNABLE[i];
+                var label = menu.querySelector('[data-menu-key="' + key + '"] .hyt-account-menu-item span');
+                if (!label) continue;
+                var text = ROW_LABELS[key];
+                if (key === 'bell') {
+                    var n = unreadCount();
+                    if (n > 0) text += ' (' + n + ')';
+                }
+                // The word the icon cannot say on a phone: the row says it in the row's own text.
+                if (pinned.indexOf(key) >= 0) text += ' \u00b7 pinned';
+                label.textContent = text;
+            }
+        }
+        function paintPins() {
+            var pinned = pinnedList();
+            var buttons = menu.querySelectorAll('.hyt-menu-pin');
+            for (var i = 0; i < buttons.length; i++) {
+                var key = buttons[i].getAttribute('data-pin');
+                var on = pinned.indexOf(key) >= 0;
+                buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+                buttons[i].setAttribute('aria-label', on
+                    ? ROW_LABELS[key] + ' is kept in the bar. Press to take it out.'
+                    : 'Keep ' + ROW_LABELS[key] + ' in the bar');
+                buttons[i].title = on ? 'Kept in the bar' : 'Keep in the bar';
+            }
+            paintRows();
+        }
+        function applyPinsToBar() {
             var bar = document.querySelector('.landing-nav');
-            if (bar) bar.classList.toggle('has-bar-pin', on);
+            if (!bar) return;
+            var pinned = pinnedList();
+            // The bar has room for one extra control at these widths. When two rows are pinned
+            // the first in BAR_ORDER is the one the bar shows; the other stays in the menu.
+            var first = null;
+            for (var i = 0; i < BAR_ORDER.length; i++) {
+                if (pinned.indexOf(BAR_ORDER[i]) >= 0) { first = BAR_ORDER[i]; break; }
+            }
+            var wrap = bar.querySelector('.hyt-notif-wrap');
+            if (wrap) wrap.classList.toggle('is-pinned', first === 'bell');
+            bar.classList.toggle('has-bar-pin', !!first);
+            var slot = bar.querySelector('.hyt-bar-pin-slot');
+            if (!slot) {
+                slot = document.createElement('span');
+                slot.className = 'hyt-bar-pin-slot';
+                var host = wrap ? wrap.parentNode : bar.querySelector('.nav-auth-actions');
+                if (!host) return;
+                host.insertBefore(slot, host.firstChild);
+            }
+            slot.innerHTML = '';
+            if (first && first !== 'bell') {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'nav-util-btn nav-icon-only-btn hyt-bar-pin-btn';
+                btn.setAttribute('data-bar-key', first);
+                btn.setAttribute('aria-label', ROW_LABELS[first]);
+                btn.title = ROW_LABELS[first];
+                btn.innerHTML = icon(ICONS[first]);
+                (function (key) {
+                    btn.addEventListener('click', function () {
+                        var section = key === 'saved' ? 'saved' : (key === 'dashboard' ? 'overview' : 'settings');
+                        if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.select) window.HYT_WORKSPACE.select(section);
+                        else if (window.HYT_NAV && window.HYT_NAV.go) window.HYT_NAV.go(portal + '#' + section);
+                        else window.location.href = portal + '#' + section; /* 404.html loads this file without api-config.js: HYT_NAV.go(portal + '#' + section) is not an option there and there is no server base to preserve */
+                    });
+                })(first);
+                slot.appendChild(btn);
+            }
         }
-        function paintPin() {
-            var btn = menu.querySelector('[data-pin="bell"]');
-            if (!btn) return;
-            var on = bellPinned();
-            btn.textContent = on ? 'Pinned' : 'Pin';
-            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-            btn.setAttribute('aria-label', on
-                ? 'The bell stays in the bar. Press to hide it again.'
-                : 'Keep the bell in the bar even when nothing is unread.');
-        }
-        function setBellPinned(on) {
-            var list = pinnedList().filter(function (k) { return k !== 'bell'; });
-            if (on) list.push('bell');
+        function setPinned(key, on) {
+            var list = pinnedList().filter(function (k) { return k !== key; });
+            if (on) list.push(key);
             var prefs = readPrefs();
             prefs.pinnedBar = list;
             try { window.localStorage.setItem(PIN_KEY, JSON.stringify(prefs)); } catch (e) {}
-            applyPinToBar(on);
-            paintPin();
+            applyPinsToBar();
+            paintPins();
         }
-        var pinBtn = menu.querySelector('[data-pin="bell"]');
-        if (pinBtn) pinBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            setBellPinned(!bellPinned());
-        });
-        paintPin();
-        applyPinToBar(bellPinned());
+        var pinButtons = menu.querySelectorAll('.hyt-menu-pin');
+        for (var pb = 0; pb < pinButtons.length; pb++) {
+            (function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    var key = btn.getAttribute('data-pin');
+                    setPinned(key, !isPinned(key));
+                });
+            })(pinButtons[pb]);
+        }
+        paintPins();
+        applyPinsToBar();
 
         function open() {
             menu.hidden = false;
-            refreshBellRow();
+            paintRows();
             chip.setAttribute('aria-expanded', 'true');
             var first = menu.querySelector('.hyt-account-menu-item');
             if (first) first.focus();
