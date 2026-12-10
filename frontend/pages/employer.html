@@ -821,7 +821,73 @@
         submitted: 'Pending', in_review: 'Shortlisted', accepted: 'Accepted', rejected: 'Rejected', withdrawn: 'Withdrawn'
       };
       const APPLICANT_DECISION_STATUS = { Shortlisted: 'in_review', Accepted: 'accepted', Rejected: 'rejected' };
-      const applicantState = { rows: [], counts: null, error: '', loaded: false };
+      const applicantState = { rows: [], counts: null, error: '', loaded: false, busy: false, newIds: new Set() };
+
+      /* The line under the table: what the last action did, or that an application just landed. */
+      function applicantSay(msg, bad) {
+        const el = document.getElementById('emp-applicants-status');
+        if (!el) return;
+        el.textContent = msg || '';
+        el.style.color = bad ? '#dc2626' : '#059669';
+      }
+
+      /* The employer is watching for the application to land, so the list refreshes itself while it
+         is on screen. Same shape as the admin services panel (js/admin-services.js): a timer that
+         does nothing while the page is hidden, plus an immediate refresh when the tab comes back.
+         Nothing here runs while the panel is off screen. */
+      const APPLICANT_POLL_MS = 10000;
+      let applicantPollTimer = null;
+
+      function applicantsSectionVisible() {
+        const sec = document.querySelector('.hyt-ws-section[data-ws-section="applicants"]');
+        return !!sec && sec.classList.contains('active');
+      }
+
+      /* A compose row is a draft and a decision in flight is a row the employer is mid-way through.
+         A poll that repainted over either would destroy work, so it waits for the next tick. */
+      function applicantInteractionInFlight() {
+        return applicantState.busy || !!document.querySelector('.emp-msg-compose-row');
+      }
+
+      async function refreshApplicantsQuietly() {
+        if (!(window.HYT_SERVER && window.HYT_SERVER.on())) return;
+        if (!applicantState.loaded || applicantInteractionInFlight()) return;
+        if (!applicantsSectionVisible() || document.hidden) return;
+        let data;
+        try {
+          data = await window.HYT_SERVER.employerApplicants.list();
+        } catch (err) {
+          return; // a poll that fails changes nothing and says nothing
+        }
+        const rows = (data && data.applicants) || [];
+        const known = new Set(applicantState.rows.map((a) => String(a.id)));
+        const arrived = rows.filter((a) => !known.has(String(a.id)));
+        const before = JSON.stringify(applicantState.rows);
+        applicantState.rows = rows;
+        applicantState.counts = (data && data.counts) || null;
+        if (arrived.length) {
+          arrived.forEach((a) => applicantState.newIds.add(String(a.id)));
+          renderApplicants();
+          applicantSay(arrived.length === 1
+            ? 'A new application just arrived from ' + arrived[0].name + '.'
+            : arrived.length + ' new applications just arrived.');
+        } else if (before !== JSON.stringify(rows)) {
+          renderApplicants();
+        }
+      }
+
+      function startApplicantPoll() {
+        if (applicantPollTimer) return;
+        applicantPollTimer = window.setInterval(() => { refreshApplicantsQuietly(); }, APPLICANT_POLL_MS);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshApplicantsQuietly(); });
+        /* Switching back to the panel is the other way it comes into view, so that refreshes now
+           rather than on the next tick. */
+        const sec = document.querySelector('.hyt-ws-section[data-ws-section="applicants"]');
+        if (sec && window.MutationObserver) {
+          new MutationObserver(() => { if (sec.classList.contains('active')) refreshApplicantsQuietly(); })
+            .observe(sec, { attributes: true, attributeFilter: ['class'] });
+        }
+      }
 
       function escHtml(v) {
         return String(v == null ? '' : v).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -872,8 +938,13 @@
           tbody.innerHTML = rows.map((a) => {
             const label = APPLICANT_STATUS_LABEL[a.status] || a.status;
             const decided = (s) => (a.status === APPLICANT_DECISION_STATUS[s] ? ' disabled aria-disabled="true"' : '');
-            return '<tr data-applicant-id="' + escHtml(a.id) + '">'
+            /* A row that arrived while the panel was open says so on itself: the count changing in a
+               card is easy to miss, and a row appearing under the cursor with no mark reads as a
+               glitch. The mark goes when the employer acts on the row. */
+            const fresh = applicantState.newIds.has(String(a.id));
+            return '<tr data-applicant-id="' + escHtml(a.id) + '"' + (fresh ? ' style="background:rgba(14,165,233,.08);"' : '') + '>'
               + '<td><strong>' + escHtml(a.name) + '</strong>'
+              + (fresh ? ' <span class="hyt-badge" style="background:#E0F2FE;color:#0369A1;font-size:.7rem;padding:.05rem .4rem;border-radius:6px;vertical-align:middle;">New</span>' : '')
               + (a.postingTitle ? '<div class="text-muted" style="font-size:.78rem;">' + escHtml(a.postingTitle) + '</div>' : '')
               + '</td>'
               + '<td data-label="Track">' + escHtml(a.track || 'Track not set') + '</td>'
@@ -1231,6 +1302,7 @@
 
         renderPostings();
         loadApplicants();
+        startApplicantPoll();
         initEmpUiPrefs();
 
         document.getElementById('quick-post-btn').addEventListener('click', () => {
@@ -1528,13 +1600,6 @@
         /* A decision is a write to the application row on the server, and the row is re-read after
            it, so what the table shows is what the server holds. Nothing is changed in this browser
            alone: that was the defect this replaced. */
-        function applicantSay(msg, bad) {
-          const el = document.getElementById('emp-applicants-status');
-          if (!el) return;
-          el.textContent = msg || '';
-          el.style.color = bad ? '#dc2626' : '#059669';
-        }
-
         document.getElementById('emp-applicants-tbody').addEventListener('click', async (e) => {
           const row = e.target.closest('tr[data-applicant-id]');
           if (!row) return;
@@ -1593,14 +1658,18 @@
           }
           const buttons = row.querySelectorAll('button');
           buttons.forEach((b) => { b.disabled = true; });
+          applicantState.busy = true;
           applicantSay('Saving the decision...');
           try {
             await window.HYT_SERVER.employerApplicants.decide(appId, status);
           } catch (err) {
+            applicantState.busy = false;
             buttons.forEach((b) => { b.disabled = false; });
             applicantSay('Not saved: ' + String((err && err.message) || err), true);
             return;
           }
+          applicantState.busy = false;
+          applicantState.newIds.delete(String(appId));
           await loadApplicants();
           applicantSay('Decision saved on the server.');
         });
