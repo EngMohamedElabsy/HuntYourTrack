@@ -457,11 +457,19 @@
                 </div>
 
                 <aside class="details-sticky-card ms-fade-up">
-                    ${isJob ? '' : `<div style="border-radius: 14px; overflow: hidden; height: 175px; margin-bottom: 1.15rem; background: var(--color-muted);">
-                        ${(thumb || (window.HYT_LOGOS && window.HYT_LOGOS.getLogoForProvider(provider, item.platform)))
-                            ? `<img src="${thumb || window.HYT_LOGOS.getLogoForProvider(provider, item.platform)}" alt="${title}" style="width: 100%; height: 100%; object-fit: cover; display: block;">`
-                            : `<div style="height:100%;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--color-muted-foreground);">${provider}</div>`}
-                    </div>`}
+                    ${isJob ? '' : (() => {
+                        // The sidebar picture is a provider mark as often as it is a photo, and a mark is not a
+                        // photo: covering a 3.69:1 Harvard wordmark into a 310x175 box cut it to "HARVA /
+                        // UNIVERS", and a near-square Microsoft mark lost 44% of its height the same way. The
+                        // image is contained and the box follows its own ratio, so nothing is cropped at any
+                        // width; a 16:9 source picture still fills the same 310x175 box it did before.
+                        const mark = window.HYT_LOGOS && window.HYT_LOGOS.getLogoForProvider ? window.HYT_LOGOS.getLogoForProvider(provider, item.platform) : '';
+                        const pic = thumb || mark;
+                        if (pic) return `<div style="border-radius: 14px; margin-bottom: 1.15rem; padding: 0.55rem 0.7rem; background: var(--color-muted); display: flex; align-items: center; justify-content: center;">
+                            <img src="${pic}" alt="${title}" style="display: block; width: 100%; height: auto; max-height: 175px; object-fit: contain;">
+                        </div>`;
+                        return `<div style="border-radius: 14px; height: 175px; margin-bottom: 1.15rem; background: var(--color-muted); display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--color-muted-foreground);">${provider}</div>`;
+                    })()}
 
                     <div style="display:flex;flex-wrap:wrap;gap:.35rem .9rem;font-size:.82rem;color:var(--color-muted-foreground);margin:0 0 .7rem;">
                     </div>
