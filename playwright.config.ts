@@ -1,5 +1,30 @@
 import { defineConfig } from '@playwright/test';
 
+/* The browser the gate runs is part of the surface under test, not a detail behind it.
+ *
+ * Both Playwright packages are pinned to an exact version on purpose. @playwright/test
+ * 1.65.2 bundles Chromium 159, and that build crashes the renderer while it paints the
+ * sign-in card inside the overlay frame at phone width: tests/auth-overlay-redirect.spec.ts
+ * died at the overlay assertion with "Target crashed" on the mobile project and nothing in
+ * the site was at fault. Measured on 85a8f98a, one variable at a time, on a quiet machine:
+ *
+ *   Chromium 159 (1.65.2), 375x812, overlay opened from pages/provider.html: 6 of 6 crashed
+ *   Chromium 159, 1440x900:                                                    0 of 6
+ *   Google Chrome 157, same page, same click, 375x812:                          0 of 8
+ *   auth.html opened directly at 375x812 (not framed):                          0 of 6
+ *   the overlay framing a trivial page instead of the card:                     0 of 6
+ *
+ * The renderer died by SIGTRAP with no CHECK line printed, and total browser memory was
+ * 480 MB of 2 GB, so it was neither an out-of-memory kill nor a JS exception. No single
+ * product file was the trigger: removing the ocean canvas, auth.js, the boot loader,
+ * auth.css, or every filter and blend mode in the frame left the crash in place.
+ *
+ * So when you bump either Playwright package, run this spec on the mobile project first.
+ * A mobile-width renderer crash after a bump is the bump, not the product, and the way to
+ * tell the two apart is to run the same click in a browser that is not the bundled one.
+ * 1.64.1 bundles Chromium 156, which is clean here.
+ */
+
 // The port is the suite's own and it is never reused. With reuseExistingServer
 // the suite silently attached to whatever already answered on 8080 and ran every
 // spec against a 404 page: 14 tests "passed" by measuring an empty document and
