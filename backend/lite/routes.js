@@ -1274,7 +1274,7 @@ router.patch('/admin/users/:id/scopes', adminOnly, adminScope('manage_users'), (
   res.json({ success: true, user: publicUser(user), mode: 'lite' });
 });
 
-router.get('/admin/reports', adminOnly, (req, res) => {
+router.get('/admin/reports', adminOnly, adminScope('moderate_reports'), (req, res) => {
   const st = loadState();
   const asked = String(req.query.status || 'all');
   const users = new Map(st.users.map((u) => [u.id, u]));
@@ -1300,7 +1300,7 @@ router.get('/admin/reports', adminOnly, (req, res) => {
    survived. Kept identical to the enum so a page that speaks the schema works on both. */
 const REPORT_STATUSES = ['open', 'triaged', 'actioned', 'dismissed'];
 
-router.patch('/reports/:id', adminOnly, (req, res, next) => {
+router.patch('/reports/:id', adminOnly, adminScope('moderate_reports'), (req, res, next) => {
   const report = loadState().reports.find((r) => String(r.id) === String(req.params.id));
   if (!report) return next(new ApiError(404, 'Report not found.'));
   const status = String((req.body && req.body.status) || '');
@@ -1662,7 +1662,7 @@ router.delete('/opportunities/:id', requireAuth, (req, res, next) => {
   res.json({ success: true, mode: 'lite', deleted: found.row.posting_id });
 });
 
-router.get('/approvals', adminOnly, (req, res) => {
+router.get('/approvals', adminOnly, adminScope('approve_posts'), (req, res) => {
   const s = loadState();
   const api = s.postings.map(postingsLib.toApi);
   const pending = api.filter((p) => p.approval.status === 'pending');
@@ -1715,7 +1715,7 @@ router.get('/employer/approvals', requireAuth, (req, res) => {
   });
 });
 
-router.patch('/approvals/:id', adminOnly, (req, res, next) => {
+router.patch('/approvals/:id', adminOnly, adminScope('approve_posts'), (req, res, next) => {
   const decision = String((req.body || {}).decision || '').trim();
   if (!postingsLib.DECISIONS.includes(decision)) {
     return next(new ApiError(400, `decision must be one of ${postingsLib.DECISIONS.join(', ')}`));
