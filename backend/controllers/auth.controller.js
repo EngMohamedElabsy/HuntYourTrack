@@ -368,6 +368,10 @@ async function resolveAuthUser(req) {
     return user;
 }
 
+/* The most a logo may be, in characters of the value that is stored. The same number and the
+ * same sentences are used by the API router and the lite router. */
+const AVATAR_MAX_CHARS = 200000;
+
 async function handleUpdateProfile(req, res, body) {
     const user = await resolveAuthUser(req);
     if (!user) {
@@ -379,7 +383,17 @@ async function handleUpdateProfile(req, res, body) {
         const nextFaculty = typeof payload.faculty === 'string' ? payload.faculty.trim().slice(0, 80) : user.faculty;
         const nextDept = typeof payload.department === 'string' ? payload.department.trim().slice(0, 80) : user.department;
         const nextBio = typeof payload.bio === 'string' ? payload.bio.trim().slice(0, 500) : (user.bio || '');
-        const nextAvatar = typeof payload.avatarUrl === 'string' ? payload.avatarUrl.slice(0, 350000) : (user.avatarUrl || '');
+        /* A slice is not a refusal: cutting a data URL mid-base64 stores a picture that renders
+         * as a broken image while the page says it saved. Anything too large, or not an image,
+         * is refused with the same words the API route uses. */
+        const askedAvatar = typeof payload.avatarUrl === 'string' ? payload.avatarUrl : (user.avatarUrl || '');
+        if (askedAvatar && askedAvatar.length > AVATAR_MAX_CHARS) {
+            return sendJSON(res, 400, { error: `That image is too large to save (${Math.round(askedAvatar.length / 1024)} KB). Use one under 150 KB.` }, { 'Cache-Control': 'no-store' });
+        }
+        if (askedAvatar && !/^(https:\/\/[^\s]+|data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+)$/i.test(askedAvatar)) {
+            return sendJSON(res, 400, { error: 'A logo must be an image file (PNG, JPG or WebP) or an https:// link to one.' }, { 'Cache-Control': 'no-store' });
+        }
+        const nextAvatar = askedAvatar;
         const nextIndustry = typeof payload.industry === 'string' ? payload.industry.trim().slice(0, 120) : (user.industry || '');
         const nextWebsite = typeof payload.website === 'string' ? payload.website.trim().slice(0, 200) : (user.website || '');
 

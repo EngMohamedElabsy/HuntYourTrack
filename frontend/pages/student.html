@@ -546,7 +546,9 @@
             <div class="hyt-avatar-preview" id="settings-avatar-preview">ST</div>
             <div class="hyt-field hyt-avatar-field">
               <label for="settings-avatar-file">Profile Photo (PNG / JPG / WebP)</label>
-              <input type="file" id="settings-avatar-file" accept="image/*" />
+              <input type="file" id="settings-avatar-file" accept="image/png,image/jpeg,image/webp" />
+              <p class="text-muted" style="margin:.35rem 0 0;font-size:.8rem;">Up to 2 MB. It is scaled down to fit and saved with your account.</p>
+              <div id="settings-avatar-error" style="display:none;margin-top:.4rem;font-size:.8rem;font-weight:600;color:#B91C1C;"></div>
             </div>
           </div>
           <div class="hyt-form-grid">
@@ -1239,7 +1241,21 @@
         document.getElementById('settings-avatar-file').addEventListener('change', async (e) => {
           const file = e.target.files && e.target.files[0];
           if (!file || !window.HYT_WORKSPACE || !window.HYT_WORKSPACE.compressAvatarFile) return;
-          pendingAvatarUrl = await window.HYT_WORKSPACE.compressAvatarFile(file);
+          const errBox = document.getElementById('settings-avatar-error');
+          if (file.size > 2 * 1024 * 1024) {
+            pendingAvatarUrl = '';
+            if (errBox) { errBox.style.display = 'block'; errBox.textContent = 'That photo is ' + (file.size / 1048576).toFixed(1) + ' MB. The limit is 2 MB.'; }
+            e.target.value = '';
+            return;
+          }
+          try {
+            pendingAvatarUrl = await window.HYT_WORKSPACE.compressAvatarFile(file);
+          } catch (error) {
+            pendingAvatarUrl = '';
+            if (errBox) { errBox.style.display = 'block'; errBox.textContent = String((error && error.message) || error); }
+            return;
+          }
+          if (errBox) { errBox.style.display = 'none'; errBox.textContent = ''; }
           const preview = document.getElementById('settings-avatar-preview');
           if (preview && pendingAvatarUrl) {
             preview.innerHTML = `<img src="${pendingAvatarUrl}" alt="Profile avatar" style="width:100%;height:100%;object-fit:cover;" />`;
@@ -1268,12 +1284,12 @@
             }
             return;
           }
-          currentUser = updated.user || await window.HYT_API.me();
+          currentUser = updated;
           syncSettingsForm(currentUser);
           if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.syncUserCluster) {
             window.HYT_WORKSPACE.syncUserCluster(currentUser);
           }
-          status.textContent = 'Profile saved permanently.';
+          status.textContent = 'Profile saved.';
           status.style.color = '#059669';
         });
 
