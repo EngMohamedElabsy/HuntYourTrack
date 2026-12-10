@@ -4,6 +4,7 @@
     <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
     <!-- One visual system: tokens and component shapes first, page styles after. -->
     <link rel="stylesheet" href="../css/system.css">
+    <link rel="stylesheet" href="../css/dock.css">
     <link rel="stylesheet" href="../css/boot-loader.css">
     <script src="../js/boot-loader.js"></script>
     <meta charset="UTF-8">
@@ -166,5 +167,9 @@
       });
     </script>
     <script src="../js/auth-overlay.js"></script>
+    <!-- One dock on every page: the list, then the renderer. Both stand down on a page
+         that draws its own bar, and the renderer keeps the public five when the session is unknown. -->
+    <script src="../js/dock-model.js"></script>
+    <script src="../js/dock.js"></script>
 </body>
 </html>
