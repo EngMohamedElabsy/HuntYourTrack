@@ -18,6 +18,7 @@ const counts = JSON.parse(readFileSync(join(DATA, 'counts.json'), 'utf8'));
 const opportunities = JSON.parse(readFileSync(join(DATA, 'opportunities.json'), 'utf8'));
 const liveJobs = JSON.parse(readFileSync(join(DATA, 'jobs-live.json'), 'utf8')).jobs;
 const READ_ONLY_LINE = 'Preview: shipped data. Sign in to save, apply and keep it in this browser.';
+const ADMIN_PREVIEW_LINE = 'Preview: shipped data. Admin provisioning is off in this demo.';
 const n = (value: number) => value.toLocaleString('en-US');
 
 test('the student dashboard renders the shipped catalogue and disables its writes', async ({ page }) => {
@@ -53,7 +54,7 @@ test('the student dashboard renders the shipped catalogue and disables its write
 
 test('the admin console counts the export and labels the seats it lists', async ({ page }) => {
   await page.goto('/pages/admin.html');
-  await expect(page.locator('#hyt-readonly-bar')).toHaveText(READ_ONLY_LINE);
+  await expect(page.locator('#hyt-readonly-bar')).toHaveText(ADMIN_PREVIEW_LINE);
 
   // The numbers on the overview are the export's own counts.
   const body = await page.evaluate(() => document.body.innerText);
@@ -76,7 +77,7 @@ test('the admin console counts the export and labels the seats it lists', async 
   const provision = page.locator('#prov-admin-submit');
   await expect(provision).toBeVisible();
   await expect(provision).toBeDisabled();
-  await expect(page.locator('#provision-admin-form .hyt-readonly-reason').first()).toHaveText(/needs an account/i);
+  await expect(page.locator('#provision-admin-form .hyt-readonly-reason').first()).toHaveText('This is preview data, so admin provisioning is off in the demo.');
   await provision.dispatchEvent('click');
   await expect(page.locator('#admin-settings-status')).toBeEmpty();
 });

@@ -288,6 +288,7 @@
      nobody is signed in yet, and the line says how to change that instead of implying the
      product has no account at all. */
   var READ_ONLY_LINE_DEMO = 'Preview: shipped data. Sign in to save, apply and keep it in this browser.';
+  var READ_ONLY_LINE_ADMIN_DEMO = 'Preview: shipped data. Admin provisioning is off in this demo.';
   var READ_ONLY_STYLE_ID = 'hyt-readonly-style';
 
   function injectReadOnlyStyles() {
@@ -307,7 +308,7 @@
   }
 
   function readOnly(kind) {
-    var line = kind === 'demo' ? READ_ONLY_LINE_DEMO : READ_ONLY_LINE;
+    var line = kind === 'admin-demo' ? READ_ONLY_LINE_ADMIN_DEMO : kind === 'demo' ? READ_ONLY_LINE_DEMO : READ_ONLY_LINE;
     whenBody(function () {
       if (document.getElementById('hyt-readonly-bar')) return;
       injectReadOnlyStyles();
@@ -424,6 +425,7 @@
     sayLine: sayLine,
     readOnly: readOnly,
     readOnlyDemoLine: READ_ONLY_LINE_DEMO,
+    readOnlyAdminDemoLine: READ_ONLY_LINE_ADMIN_DEMO,
     reason: reason,
     muteControl: muteControl,
     watchWrites: watchWrites,
