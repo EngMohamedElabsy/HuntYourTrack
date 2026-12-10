@@ -19,6 +19,7 @@
  *   GET    /auth/me                  -> { success, user }
  *   POST   /auth/logout              -> { success, loggedOut }
  *   PATCH  /auth/profile             -> { success, user }
+ *   PUT    /auth/onboarding          -> { success, onboarding, user }
  *   GET    /auth/sessions            -> { success, sessions: [{ id, current, label, signedInAt }] }
  *   POST   /auth/sessions/revoke     -> { success, revoked }
  *   POST   /auth/password            -> { success, changed }
@@ -213,6 +214,18 @@
 
   /* ── the account ────────────────────────────────────────────────────────── */
 
+  /* The wizard's three answers, read off the demo user in the same shape the server answers
+     with ({ path, careerTrack, skills } or null), so the settings block reads one field whether
+     the page is talking to the API or to this browser. */
+  function onboardingOf(user) {
+    if (!user || !user.onboarding_path) return null;
+    return {
+      path: String(user.onboarding_path),
+      careerTrack: user.career_track ? String(user.career_track) : '',
+      skills: Array.isArray(user.detected_skills_json) ? user.detected_skills_json.map(String) : []
+    };
+  }
+
   function publicUser(user) {
     return {
       id: user.id,
@@ -229,7 +242,8 @@
       createdAt: user.createdAt,
       lastLoginAt: user.lastLoginAt || null,
       status: 'active',
-      scopes: []
+      scopes: [],
+      onboarding: onboardingOf(user)
     };
   }
 
@@ -445,6 +459,31 @@
     });
     write(doc);
     return reply(200, { success: true, user: publicUser(user) });
+  }
+
+  /* The onboarding answers, with the server's own rules: a path the real API refuses is
+     refused here too, so the demo can never store an answer the site would not accept. */
+  function onboardingPut(body, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var path = String((body && body.path) || '').trim();
+    if (path !== 'beginner' && path !== 'experienced') {
+      return fail(400, 'The starting path must be beginner or experienced.');
+    }
+    var asked = body && Array.isArray(body.skills) ? body.skills : [];
+    var skills = [];
+    for (var i = 0; i < asked.length; i++) {
+      var skill = String(asked[i] === undefined || asked[i] === null ? '' : asked[i]).trim().slice(0, 60);
+      if (!skill || skills.indexOf(skill) !== -1) continue;
+      skills.push(skill);
+      if (skills.length >= 20) break;
+    }
+    user.onboarding_path = path;
+    user.career_track = String((body && body.careerTrack) || '').trim().slice(0, 100);
+    user.detected_skills_json = skills;
+    write(doc);
+    return reply(200, { success: true, onboarding: onboardingOf(user), user: publicUser(user) });
   }
 
   function sessionsList(token) {
@@ -754,6 +793,9 @@
     }
     if (target.path === '/auth/profile' && (m === 'PATCH' || m === 'PUT')) {
       return Promise.resolve(profilePatch(body || {}, token));
+    }
+    if (target.path === '/auth/onboarding' && m === 'PUT') {
+      return Promise.resolve(onboardingPut(body || {}, token));
     }
     if (target.path === '/auth/sessions' && m === 'GET') return Promise.resolve(sessionsList(token));
     if (target.path === '/auth/sessions/revoke' && m === 'POST') return Promise.resolve(sessionRevoke(body || {}, token));
