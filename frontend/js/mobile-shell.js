@@ -242,7 +242,10 @@
      read from the viewport rather than fixed: a 344px budget was wider than the 366px a 390
      phone allows and far wider than the 336px a 360 one does, so a page with four tiles put
      the All tile under the bar's own overflow clip at both widths. */
-  var TILE = 58, TGAP = 4, PADX = 14, ALLW = 58, DIVW = 13; /* All and the divider are outside the paging track */
+  /* All and the divider sit outside the paging track. The divider's real footprint is 5px -
+     1px wide with a 2px margin either side - and that is what DIVW has to be: it was 13, so
+     every bar was 8px wider than its content and All floated 8px off the end inset. */
+  var TILE = 58, TGAP = 4, PADX = 14, ALLW = 58, DIVW = 5;
   function maxRow() {
     var barMax = Math.min(366, Math.max(240, window.innerWidth - 24));
     return barMax - PADX * 2 - ALLW - DIVW;
@@ -257,11 +260,6 @@
   function pageTiles(bar, i) {
     var pg = bar.querySelector('.mnav-page[data-page="' + i + '"]');
     return pg ? pg.querySelectorAll('.mnav-tab').length : 0;
-  }
-  /* the divider plus its 2px margins either side, on top of the row's 4px gap, cost 5px */
-  function pageDividers(bar, i) {
-    var pg = bar.querySelector('.mnav-page[data-page="' + i + '"]');
-    return pg ? pg.querySelectorAll('.mnav-div').length : 0;
   }
   function trackWidth(bar, i) { return geomFor(pageTiles(bar, i)).row; }
   function pageWidth(bar, i) { return PADX * 2 + ALLW + DIVW + trackWidth(bar, i); }
