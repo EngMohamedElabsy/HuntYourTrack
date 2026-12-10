@@ -78,11 +78,9 @@ function registryRoutes(req, res, pathname, query, body) {
     }
 
     // Course Issue Reports API
-    if (pathname === '/api/v1/reports' && req.method === 'GET') {
-        const reports = readJson(REPORTS_FILE, []);
-        sendJSON(res, 200, { total: reports.length, reports });
-        return true;
-    }
+    /* GET /api/v1/reports used to answer here with the contents of a JSON file, to anyone,
+       including a signed-out caller. The API owns that surface (an admin-only list in full mode,
+       /admin/reports in lite mode), so this read is gone rather than guarded twice. */
 
     if (pathname === '/api/v1/reports' && req.method === 'POST') {
         const payload = parseBody(body);
@@ -139,14 +137,9 @@ function registryRoutes(req, res, pathname, query, body) {
     }
 
     // Student <-> Admin Support Chat API
-    if (pathname === '/api/v1/messages' && req.method === 'GET') {
-        const chats = readJson(MESSAGES_FILE, []);
-        const list = query.email
-            ? chats.filter(c => String(c.userEmail || '').toLowerCase() === String(query.email).toLowerCase())
-            : chats;
-        sendJSON(res, 200, { total: list.length, threads: list });
-        return true;
-    }
+    /* GET /api/v1/messages answered anyone who asked, and took ?email= to pick whose messages to
+       return. A thread list is account data: the API serves it behind a session (/threads), and
+       this read is gone. */
 
     if (pathname === '/api/v1/messages' && req.method === 'POST') {
         const payload = parseBody(body);
