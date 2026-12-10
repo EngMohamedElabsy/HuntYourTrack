@@ -67,7 +67,7 @@
         const assetPrefix = (typeof opts.assetPrefix === 'string' && opts.assetPrefix) ? opts.assetPrefix : assetBase();
         const publicMode = !!opts.public;
         const roadmapsHref = navPrefix + 'roadmap.html';
-        const savedHref = publicMode ? (opts.accountHref || navPrefix + 'profile.html') : (role === 'student' ? '#saved' : 'courses.html');
+        const savedHref = publicMode ? (opts.accountHref || navPrefix + 'student.html#saved') : (role === 'student' ? '#saved' : 'courses.html');
         const navHref = (page) => navPrefix + page;
         /* Signed out, the public bar's chip is a link to the sign-in page and must stay one.
            Signed in it is the account menu's handle, like the workspace chip, so the marker

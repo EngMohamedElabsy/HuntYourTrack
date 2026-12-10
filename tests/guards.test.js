@@ -268,7 +268,6 @@ const PUBLIC_PAGES = {
   'search.html': 'the public search',
   'explore.html': 'the public catalogue',
   'splash.html': 'the entry splash',
-  'cv.html': 'the CV checker reads what the visitor pastes and calls no account endpoint',
   'roadmap.html': 'draws this browser\'s plan, calls no account endpoint',
   'onboarding.html': 'draws this browser\'s choices and calls the public keyword parser',
 };
@@ -289,7 +288,6 @@ const ACCOUNT_PAGES = {
   'student.html': 'student',
   'employer.html': 'employer',
   'admin.html': 'admin',
-  'profile.html': 'student,employer,admin',
 };
 
 test('every account surface loads the guard, with the roles it accepts', () => {
