@@ -34,6 +34,7 @@ const {
   verdictDate,
   normaliseStaleRows,
   markGoneRows,
+  mergeRows,
   loadKeywords,
   skillsFromText,
   keywordForms,
@@ -431,6 +432,32 @@ test('a marked row carries the landing it saw and never a positive line', () => 
   assert.strictEqual(rows[2].verification, 'page answered HTTP 404 on 2026-12-08');
   assert.strictEqual(rows[3].verification, 'page loaded HTTP 200 on 2026-12-08', 'a live row keeps its own line');
   assert.strictEqual(normaliseStaleRows(rows), 0, 'the pass is idempotent');
+});
+
+test('a feed re-return does not erase the verdict a page load put on the row', () => {
+  // the refresh asks the feeds and nothing else, so every row it sees comes back holding the
+  // weaker sentence. A row an earlier run opened and found answering keeps its page-load verdict,
+  // because the feed proves the posting is listed and the page proved it resolves.
+  const existing = [
+    { apply_url: 'https://apply.workable.com/j/A6F327CB57', company: 'Dopay', title: 'Engineering Manager', verification: 'page loaded HTTP 200 with the posting title on it', last_seen: null },
+    { apply_url: 'https://boards.example/j/2', company: 'Example', title: 'Engineer', verification: 'page answered HTTP 404 on 2026-12-08', stale: true, stale_since: '2026-12-08' },
+  ];
+  const incoming = [
+    { apply_url: 'https://apply.workable.com/j/A6F327CB57', company: 'Dopay', title: 'Engineering Manager', salary_range: 'EGP 90k', verification: 'ATS feed returned this posting on 2026-12-10', last_seen: { date: '2026-12-10', how: 'feed' } },
+    { apply_url: 'https://boards.example/j/2', company: 'Example', title: 'Engineer', verification: 'ATS feed returned this posting on 2026-12-10', last_seen: { date: '2026-12-10', how: 'feed' } },
+    { apply_url: 'https://boards.example/j/3', company: 'Example', title: 'New', verification: 'ATS feed returned this posting on 2026-12-10' },
+  ];
+  const { rows, added, updated } = mergeRows(existing, incoming);
+  assert.deepStrictEqual({ added, updated }, { added: 1, updated: 2 });
+  assert.strictEqual(rows[0].verification, 'page loaded HTTP 200 with the posting title on it',
+    'the page-load verdict survives a run that only asked the feed');
+  assert.strictEqual(rows[0].salary_range, 'EGP 90k');
+  assert.deepStrictEqual(rows[0].last_seen, { date: '2026-12-10', how: 'feed' },
+    'last_seen is the newest sighting, which this run was');
+  assert.strictEqual(rows[1].verification, 'ATS feed returned this posting on 2026-12-10');
+  assert.strictEqual(rows[2].verification, 'ATS feed returned this posting on 2026-12-10');
+  assert.strictEqual(existing[0].verification, 'page loaded HTTP 200 with the posting title on it');
+  assert.strictEqual(existing.length, 2);
 });
 
 test('a row judged inside the sweep interval is not asked again', () => {

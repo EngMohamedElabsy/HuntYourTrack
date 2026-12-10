@@ -1468,6 +1468,29 @@ function capFileRows(rows, cap, targets) {
     return capped.report;
 }
 
+/*
+ * A feed sighting does not outrank a page load.
+ *
+ * Every row carries one sentence saying how it was last confirmed, and the two sentences answer
+ * different questions: "ATS feed returned this posting on <day>" says the board still lists the
+ * posting, and "page loaded HTTP 200 ..." says the page itself still answered. A refresh run only
+ * asks the feeds, so it arrives holding the weaker sentence for every row it sees - including a
+ * row an earlier run opened and found answering. Replacing the row wholesale therefore erased the
+ * stronger sighting, and the public stats, which count the page-load sentence
+ * (backend/lite/store.js, and verified_by_page_load in the file's own meta), fell to zero on a run
+ * that changed nothing about the posting. The feed still described the row, so the feed's fields
+ * win; only the verdict stays at its strongest.
+ *
+ * A stale mark is not carried: a posting the feed returns again after its page said it was gone is
+ * a posting that came back, and the feed is the newer answer.
+ */
+function keepStrongerVerdict(previous, incoming) {
+    const before = String((previous && previous.verification) || '');
+    const after = String((incoming && incoming.verification) || '');
+    if (!before.startsWith('page loaded') || !after.startsWith('ATS feed returned')) return incoming;
+    return Object.assign({}, incoming, { verification: previous.verification });
+}
+
 function mergeRows(existing, incoming) {
     const out = existing.slice();
     const index = new Map();
@@ -1477,7 +1500,7 @@ function mergeRows(existing, incoming) {
     for (const row of incoming) {
         const key = keyOf(row);
         if (!key) continue;
-        if (index.has(key)) { out[index.get(key)] = row; updated += 1; }
+        if (index.has(key)) { out[index.get(key)] = keepStrongerVerdict(out[index.get(key)], row); updated += 1; }
         else { index.set(key, out.length); out.push(row); added += 1; }
     }
     return { rows: out, added, updated };
