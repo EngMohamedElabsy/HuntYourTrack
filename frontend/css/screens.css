@@ -3738,3 +3738,32 @@ body { overflow-x: clip; }
   box-shadow: 0 10px 30px -18px rgba(15, 23, 42, 0.35), 0 1px 2px rgba(15, 23, 42, 0.05);
 }
 .landing-nav .nav-container { padding: 0.4rem 0.9rem; }
+
+/* ── The phone bar carries what the desktop bar carries ────────────────────────────────
+   Below 768 the landing nav's control row is display:none (landing.css, @media max-width 768),
+   which left the home page's phone bar with a brand, a menu button and nothing else: no theme
+   control and no way to sign in from the bar, while the workspace bar at the same width has
+   both. The row comes back with the two controls the desktop bar has and without the two that
+   do not fit a 390 bar - the search field and the saved button, both of which live on the pages
+   the dock leads to. Measured at 390: brand 42, wordmark 146, theme 38, sign-in 97, menu 44,
+   which is 367 plus gaps inside 390 - so the wordmark gives way first, at 430 and below, the
+   way a lockup does on a phone. */
+@media (max-width: 768px) {
+  .landing-nav .nav-cta-group { display: flex; align-items: center; gap: 0.35rem; }
+  .landing-nav #nav-search-bar,
+  .landing-nav #hyt-fav-nav-btn { display: none !important; }
+  .landing-nav #nav-auth-actions { display: flex !important; }
+  .landing-nav #nav-auth-actions .nav-auth-btn { padding: 0.42rem 0.8rem; font-size: 0.8rem; }
+}
+@media (max-width: 430px) {
+  .landing-nav .brand-title { display: none; }
+}
+/* The menu button leaves the phone bar: with the theme control and the account entry in the bar,
+   the drawer behind it held nothing a reader cannot reach by scrolling this page or by using the
+   dock. What is left of the row sits at the right edge, where the desktop bar puts it. */
+@media (max-width: 768px) {
+  .landing-nav #mobile-toggle,
+  .landing-nav .mobile-menu-btn { display: none !important; }
+  .landing-nav .nav-container { justify-content: space-between; }
+  .landing-nav .nav-cta-group { margin-left: auto; }
+}
