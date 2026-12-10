@@ -180,7 +180,7 @@
       : 'type="button" data-section="' + item.id + '"';
     var active = onOwnPage(r, item) && ((location.hash || '').replace(/^#/, '') || '') === item.id;
     return '<' + tag + ' class="hyt-dock-tile' + (active ? ' is-active' : '') + '" data-key="' + entry.key + '"' +
-      (tag === 'a' ? '' : ' data-hyt-dock-section="' + item.id + '"') +
+      ' ' + attrs +
       ' aria-label="' + item.label.replace(/"/g, '&quot;') + '">' +
       '<span class="hyt-dock-ico" aria-hidden="true">' + (item.icon || '') + '</span>' +
       '<span class="hyt-dock-name">' + (m && m.shortOf ? m.shortOf(item.label) : item.label) + '</span>' +
@@ -523,7 +523,9 @@
     nav.addEventListener('click', function (e) {
       var all = e.target.closest && e.target.closest('.hyt-dock-all');
       if (all) { toggleSheet(); return; }
-      if (state.track && state.track.dataset.dragged) return;
+      /* a drag that ended on a tile is not a tap: the tile is a real anchor now, so the
+         default has to be stopped here or a drag would navigate to whatever it finished on */
+      if (state.track && state.track.dataset.dragged) { e.preventDefault(); return; }
       var tile = e.target.closest && e.target.closest('.hyt-dock-tile');
       if (!tile) return;
       var sec = tile.getAttribute('data-hyt-dock-section');
@@ -552,6 +554,9 @@
         }
         return;
       }
+      /* the press that opened the sheet lands on the All control and then bubbles to here:
+         without this the same gesture closed the sheet again and the sheet could not be opened */
+      if (e.target.closest && e.target.closest('.hyt-dock-all')) return;
       closeSheet();
     });
 
