@@ -355,7 +355,27 @@
     }
 
     function setTip(btn) {
-      buttons().forEach(function (b) { b.classList.toggle('tip-active', b === btn); });
+      /* The chip is a name a reader will try to click, and it sits inside the icon's own
+         anchor, so a click on it should do what the icon does. The stylesheet keeps it
+         pointer-events: none so a label can never cover the page, and that also let a click
+         aimed at the name fall through to whatever card was behind it. The chip that is
+         showing takes the click; every other one, and every chip while the list is unfolded,
+         keeps the stylesheet's none, so this adds a target and never a dead zone. */
+      /* read off the panel itself: `state` is declared further down this file, so a
+         reference here would be hoisted and undefined on the first pointermove */
+      var panelEl = document.getElementById('hyt-rail-panel');
+      var listOpen = !panelEl || panelEl.getAttribute('data-state') !== 'closed';
+      buttons().forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('tip-active', on);
+        var tip = b.querySelector('.hyt-dock-tooltip');
+        /* !important, because css/screens.css keeps the chip out of the way with
+           `pointer-events: none !important` and an inline rule alone loses to that */
+        if (tip) {
+          if (on && !listOpen) tip.style.setProperty('pointer-events', 'auto', 'important');
+          else tip.style.removeProperty('pointer-events');
+        }
+      });
     }
 
     function reset() {
