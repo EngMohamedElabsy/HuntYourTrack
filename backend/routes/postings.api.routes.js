@@ -151,9 +151,12 @@ router.get('/employer/approvals', requireAuth, requireRole('employer', 'admin'),
   /* The decision names the admin who made it, not just an id. */
   const deciderIds = [...new Set(api.map((p) => p.approval && p.approval.by).filter(Boolean).map(String))];
   const deciders = deciderIds.length
-    ? await queryAll(`SELECT id, name, email FROM users WHERE id IN (${deciderIds.map(() => '?').join(',')})`, deciderIds)
+    /* `users` is the compatibility view over `accounts` (database/sql/core/016_accounts.sql) and it
+       has full_name, not name: the old column name made this read an error whenever a decision
+       existed, which is every row on the page after the first approval. */
+    ? await queryAll(`SELECT id, full_name, email FROM users WHERE id IN (${deciderIds.map(() => '?').join(',')})`, deciderIds)
     : [];
-  const nameOf = new Map(deciders.map((u) => [String(u.id), u.name || u.email || null]));
+  const nameOf = new Map(deciders.map((u) => [String(u.id), u.full_name || u.email || null]));
   api.forEach((p) => { if (p.approval && p.approval.by) p.approval.byName = nameOf.get(String(p.approval.by)) || null; });
   const pending = api.filter((p) => p.approval.status === 'pending');
   const decided = api.filter((p) => p.approval.status !== 'pending');

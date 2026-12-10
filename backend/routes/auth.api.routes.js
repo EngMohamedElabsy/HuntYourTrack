@@ -7,7 +7,7 @@ const env = require('../config/env');
 const { one, query, queryAll, transaction } = require('../db/mysql');
 const { asyncHandler, ApiError } = require('../lib/http');
 const { userOut } = require('../lib/shapes');
-const { requireAuth, requireRole, sha256 } = require('../middleware/auth');
+const { requireAuth, requireRole, requireScope, sha256 } = require('../middleware/auth');
 const mongo = require('../db/mongo');
 const { uniqueUsername } = require('../lib/accounts');
 const devices = require('../lib/devices');
@@ -234,7 +234,9 @@ router.post('/reset', asyncHandler(async (req, res) => {
 
 /* What the mail transport did, for the admin console. With the development transport this is
  * where the link can be read and the flow demonstrated without an inbox. */
-router.get('/dev-mailbox', requireAuth, requireRole('admin'), asyncHandler(async (req, res) => {
+/* The development outbox holds every password-reset link that has been minted, so the role is not
+ * enough: an administrator holding no scope is refused here exactly as lite mode refuses them. */
+router.get('/dev-mailbox', requireAuth, requireRole('admin'), requireScope('manage_settings'), asyncHandler(async (req, res) => {
   res.json({ success: true, transport: mail.describe(), messages: mail.recent() });
 }));
 

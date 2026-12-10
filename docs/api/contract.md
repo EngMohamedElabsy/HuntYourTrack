@@ -1,0 +1,201 @@
+# The API contract
+
+What the backend accepts, what it answers, and what it refuses. Written from the code on
+`main` (85a8f98) during the backend audit, so a frontend lane can read one page instead of six
+routers. Paths are relative to `/api/v1`. Every response is JSON.
+
+Two data layers answer these paths with the same shapes: **full** (MySQL + MongoDB) and **lite**
+(the shipped dataset in `frontend/data`, which is what the demo and the GitHub Pages build run).
+Where the two disagree, §6 says so and says which one this page treats as the contract.
+
+## 1. Calling it
+
+- **Base:** `/api/v1` on the same origin that serves the site (`frontend/js/api-config.js` decides
+  whether the page calls the server at all).
+- **Auth:** `Authorization: Bearer <token>` from `POST /auth/register` or `POST /auth/login`.
+  There is no cookie session; every frontend call sends `credentials: 'omit'`.
+- **Body:** JSON, `Content-Type: application/json`. The limit is **1 MB**; a larger body is a 413.
+  The only other accepted bodies are `multipart/form-data` on `POST /cv/analyze` (one file, 5 MB)
+  and `application/json` on `PUT /roadmap` (which refuses anything else with 415).
+- **CORS:** the origin is reflected, so a page hosted elsewhere may call the API. When
+  `ALLOWED_ORIGINS` is the default `*`, no `Access-Control-Allow-Credentials` header is sent,
+  because this API has no cookie to send. Name your origins in `ALLOWED_ORIGINS` to get it.
+- **Paging:** `?page=` (1-based) and `?limit=` (1-200, default 20) on every list. A paged answer is
+  `{ success, page, limit, total, totalPages, count, <collection>: [] }`. `?all=1` returns every
+  row in one page (`page` is 1 and `limit` is the row count).
+
+## 2. Refusals — one shape
+
+Every refusal from every layer of the server has these four keys:
+
+```json
+{ "success": false, "error": "Course not found.", "message": "Course not found.", "path": "/api/v1/courses/x" }
+```
+
+`error` and `message` are the same sentence (older clients read one or the other). Extra keys are
+added where they help: `mode` on a lite 501, `runId` on a sync 409.
+
+| Status | Means |
+| --- | --- |
+| 400 | The request is wrong: a missing field, a field of the wrong type, an unknown enum value, a body that is not JSON. The sentence says which. |
+| 401 | No session, or the token is expired, revoked, or belongs to a suspended or removed account. |
+| 403 | A session, but not this role, or an admin without the scope the route names. |
+| 404 | No such row, or a row that is not yours (the answer does not tell you which). |
+| 409 | The state refuses: an email already registered, a sync already running, the last administrator. |
+| 413 | Body over 1 MB (or the CV file over 5 MB). |
+| 415 | `PUT /roadmap` with a body that is not JSON. |
+| 422 | `POST /courses/:id/verify` when the evidence does not verify. The body still carries `success:false` and `verification`. |
+| 501 | The route needs the full stack and this server is lite. `mode: "lite"` is in the body. |
+
+A 5xx never carries an internal message in production; in development it carries the error's own
+sentence so a demo can be debugged.
+
+## 3. Public reads
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/health` | lite answers 200 always; full answers 200 when MySQL and MongoDB answer, 503 otherwise. |
+| GET | `/stats` | Public totals, computed per request, `no-store`. |
+| GET | `/courses` | Filters: `q, track, faculty, level, language, region, provider, free=1, minRating, skill, sort=rating\|popular\|newest\|title`, `all=1`. Hidden and removed courses and blocked providers never appear. |
+| GET | `/courses/:id` | Numeric id or `external_id`. 404 when not visible. |
+| GET | `/providers`, `/providers/:slug` | |
+| GET | `/tracks`, `/meta/facets` | |
+| GET | `/search?q=` | 400 without `q`. Full mode honours `limit` (1-50, default 10); lite returns up to 20 per kind and ignores `limit`. |
+| GET | `/internships` (alias `/opportunities`) | Approved employer postings are merged into this list. |
+| GET | `/internships/:id`, `/jobs`, `/jobs/:id` | |
+| GET | `/data/:file` | The dataset mirrors. `[a-z0-9._-]+\.json` only. |
+| GET | `/cv/sample`, `/cv/sample.txt`, `/cv/ats-keywords` | |
+| POST | `/cv/analyze`, `/cv/parse-keywords`, `/cv/generate` | No session: these are analysis on the text you send. |
+
+## 4. Account
+
+| Method | Path | Auth | Body | Success |
+| --- | --- | --- | --- | --- |
+| POST | `/auth/register` | — | `email, password (8+), name, role? (student\|employer), faculty?, department?, country?` | 201 `{success, token, sessionId, expiresIn, user}` |
+| POST | `/auth/login` | — | `email, password` | 200 same body as register |
+| POST | `/auth/logout` | session | — | 200 `{loggedOut:true}`. GET also answers, for old links. |
+| GET | `/auth/me` | session | — | 200 `{user}` |
+| GET | `/auth/session` | session | — | 200 `{user, session}` |
+| PATCH | `/auth/profile` | session | any of `name, fullName, faculty, department, avatarUrl, bio, country` | 200 `{user}`. A blank name is 400; `avatarUrl` must be `https://…` or `data:image/(png\|jpeg\|webp);base64,…` under 200 000 characters. |
+| GET | `/auth/sessions` | session | — | 200 `{sessions:[{id, current, ip, signedInAt, expiresAt, browser, os, device}]}` |
+| POST | `/auth/sessions/revoke` | session | `id` | 200 `{revoked:id}`. Another account's id is 404; the current session is 400. |
+| POST | `/auth/password` | session | `currentPassword, newPassword (8+)` | 200 `{changed:true}` |
+| POST | `/auth/forgot` | — | `email` | 200 `{sent:true}` whether or not the address exists. |
+| POST | `/auth/reset` | — | `token, newPassword (8+)` | 200 `{reset:true}`; every session of that account ends. |
+| GET | `/auth/dev-mailbox` | admin + `manage_settings` | — | 200 `{transport, messages}` — the development outbox, which holds reset links. |
+| POST | `/auth/admin/provision` | admin + `manage_users` | `email, password (8+), name, scopes[]` | 201 `{user}`. Unknown scope names are 400 before any row is written. |
+
+A registration that asks for `role:"admin"` is **400** `Admin accounts cannot be self-registered.`
+An unknown role is **400** `Invalid role specified.` A caller that leaves `role` out gets a student.
+
+## 5. Student, employer, admin
+
+**Student** (session unless noted)
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET / PUT | `/roadmap?track=` | `PUT` needs `application/json` and `{track, roadmap}`; 64 KB cap on the payload; one row per account per track. |
+| GET | `/applications` | Your own rows, newest first. |
+| POST | `/applications` | `{targetType: course\|internship\|job, id}`. The target must exist (an approved employer posting counts as an internship target). A second application to the same target answers 200 `{alreadyApplied:true}` with the existing row. |
+| PATCH | `/applications/:id/status` | full only. `status` in `draft, submitted, in_review, accepted, rejected, withdrawn`; your own row or an admin. |
+| GET / POST | `/follows` | `{targetType\|entityType: provider\|company\|employer\|track, targetId\|id\|target\|providerName\|providerSlug\|trackSlug}`. `employer` and `company` are the same target and both layers accept the same names (`backend/lib/follows.js`). A company that has no provider row is still followable: full mode keeps it under its slug. |
+| DELETE | `/follows/:id` (full) / `/follows/:targetType/:targetId` (lite) | 404 when it is not yours. |
+| GET / POST | `/saves` | `{itemType: course\|internship\|job\|provider, id, note?}`. The target must exist. |
+| DELETE | `/saves/:id`, and `/saves/:targetType/:targetId` (lite) | 404 when it is not yours. |
+| GET | `/saved-searches` | full: your saved payloads; lite: always `{count:0}`. |
+| GET | `/notifications`, POST `/notifications/read-all` | Your own rows only. |
+| POST | `/reports` | `{entityType: course\|provider\|internship\|job\|message\|user, entityId, reason?, details?}` |
+| GET / POST | `/threads` | `{subject?, category?, participantEmail?, participantId?, message?}` |
+| GET | `/threads/:id`, `/threads/:id/messages` | 403 unless you are a participant or an admin. A thread that does not exist is 404 on both. |
+| POST | `/messages` | `{threadId, text}` (also `body`/`message`). 403 unless you are a participant or an admin. |
+| POST | `/threads/:id/read` | Marks the other side's messages read. |
+| GET | `/courses/:id/quiz` | Issues a signed quiz for the signed-in account. |
+| POST | `/courses/:id/verify` | `{verificationType, answers\|evidenceUrl}`; 200 verified, 422 not. |
+
+**Employer** (session + role `employer` or `admin`)
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| POST | `/opportunities` | `{title (required), org, kind, faculty, location, deadline (YYYY-MM-DD), url, description, seat}`. Stored `pending`. |
+| GET | `/opportunities/mine` | Your own postings, any status. |
+| PATCH / DELETE | `/opportunities/:id` | Your own posting (or an admin). An edit returns it to `pending`. |
+| GET | `/employer/approvals` | Your own postings with the decision and who made it. |
+| GET | `/employer/applicants` | Who applied to your postings, with counts. `score` is always null. |
+| PATCH | `/employer/applicants/:id` | `status` in `submitted, in_review, accepted, rejected`. 404 unless the application is to your posting. |
+
+**Admin.** The role is not the permission: each route names one of the seven scopes
+(`approve_posts, moderate_reports, answer_support, manage_users, manage_catalogue, view_numbers,
+manage_settings`). An admin holding none is refused everywhere.
+
+| Method | Path | Scope |
+| --- | --- | --- |
+| GET | `/admin/stats` | view_numbers |
+| GET | `/admin/users`, `/admin/applications` | manage_users |
+| PATCH | `/admin/users/:id/role` | manage_users — `student\|employer\|admin` |
+| PATCH | `/admin/users/:id/status`, `/admin/users/:id/scopes` | manage_users |
+| DELETE | `/admin/users/:id` | manage_users (soft delete; the tombstone cannot be revived) |
+| GET | `/admin/reports`, PATCH `/reports/:id` | moderate_reports |
+| GET | `/moderation/queue`, POST `/moderation/:id/decision` | moderate_reports (full only) |
+| GET | `/admin/courses`, `/admin/providers`, `/admin/connectors`, `/admin/verifications`, `/admin/sources` | manage_catalogue |
+| PATCH | `/providers/:id/status` (active\|paused\|blocked), DELETE `/providers/:id` | manage_catalogue |
+| POST | `/admin/sync`, GET `/admin/sync/status`, `/admin/sync/latest` | manage_catalogue |
+| GET | `/admin/services`, POST `/admin/services/:service/ping\|restart\|stop` | manage_catalogue (full only) |
+| GET | `/admin/pipeline`, `/admin/pipeline/steps`, `/guards`, `/connections`, `/github*`, `/source?path=` | manage_catalogue |
+| POST | `/admin/pipeline/verify`, `/admin/pipeline/run` | manage_catalogue |
+| GET | `/approvals`, PATCH `/approvals/:id` | approve_posts — `approved_permanent\|approved_once\|revoked` |
+| POST | `/admin/notifications` | answer_support — `{title (120), body (500), recipient: 'all'\|email}` |
+
+## 6. Where the two layers differ
+
+These are real differences on 85a8f98. The first group was fixed by this audit; the second is
+left alone because the fix would change a shape a page already sends.
+
+Fixed: registration validation (email format, 8-character password, 120-character name) in lite;
+the application and save target must exist in lite; `PATCH /admin/users/:id/role` accepts only the
+three roles in lite; `GET /threads/:id/messages` 404s for a missing thread in lite; every refusal
+has the one shape; the wildcard CORS answer no longer advertises credentials; a registration that
+asks for an admin is refused rather than downgraded.
+
+Fixed after the audit, both layers now agreeing:
+
+- `POST /follows` — one vocabulary (`backend/lib/follows.js`). `frontend/js/catalog-store.js` sends
+  `targetType` **and** `entityType`; either is read, `employer` normalises to `company`, and a
+  company with no provider row is followable in full mode instead of a 404.
+- `GET /auth/dev-mailbox` — full mode now requires `manage_settings`, the scope lite already asked
+  for. The outbox holds every password-reset link.
+- `POST /threads/:id/read` — full mode now makes the same ownership check as `GET /threads/:id`.
+- `GET /employer/approvals` — full mode read `SELECT id, name, email FROM users`; the `users` view
+  (`database/sql/core/016_accounts.sql`) has `full_name`, so the decider name errored whenever a
+  decision existed. It reads `full_name` now.
+- The legacy registry bridge (`backend/routes/registry.routes.js`) no longer answers the
+  unauthenticated writes and private reads it used to hold — `PATCH|DELETE /providers/:id`,
+  `POST /reports`, `PATCH /reports/:id`, `POST /messages`, `GET|POST /follows`,
+  `GET /notifications`, `POST /notifications/read-all`, `POST /admin/sync`. The API answers every
+  one of those paths with a session and the scope it names; the second copy is gone rather than
+  guarded twice.
+
+Open, and what a frontend lane should assume:
+
+- `POST /opportunities/apply` (legacy) — the applicant is the session now, not `applicantEmail` in
+  the body: 401 without a token, 501 in lite (no application store), 410 for a posting id. The write
+  the pages use is `POST /applications`.
+- `PATCH /applications/:id/status`, `GET /saved-searches` POST, `/moderation/*`, `/admin/services/*`,
+  `/admin/applications`, `/admin/reports` in full mode — no lite counterpart, or the other way
+  round. A page that needs one of these is full-stack only.
+- `GET /search?limit=` — honoured in full mode, ignored in lite.
+- No rate limit on `/auth/login`, `/auth/register` or `/auth/forgot`. The only limiter in the tree
+  (`backend/middleware/rate-limit.middleware.js`, 120/min) runs inside the legacy bridge and keys on
+  the client-supplied `X-Forwarded-For`.
+
+## 7. Checking it
+
+```bash
+DATABASE_MODE=lite PORT=4399 SEED_DEMO_ADMIN=true LITE_ADMIN_PASSWORD='<8+ chars>' node backend/server.js
+node tests/backend-modular-api.test.js
+node --test --test-force-exit tests/lite.test.js tests/admin-scopes.test.js tests/guards.test.js tests/roadmap.test.js tests/follows-vocabulary.test.js
+```
+
+`tests/auth-security-test.js` is red on `main` and stays red: §1-§4 pass, §5 asserts the pre-rewrite
+16 KB body limit (the API accepts 1 MB on purpose) and §6 asserts a 403 for an origin it does not
+list (the API reflects origins on purpose, for the GitHub Pages build). Do not use it as a gate
+until it is rewritten.
