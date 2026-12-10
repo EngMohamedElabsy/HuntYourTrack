@@ -42,6 +42,7 @@
         } catch (e) {}
       })();
     </script>
+  <script src="../js/appearance-boot.js"></script>
     <meta name="theme-color" content="#EEF2FF">
     <title>HuntYourTrack · Admin Console</title>
     <link rel="stylesheet" href="../css/fonts.css">
@@ -755,7 +756,7 @@
 
             <div class="panel-card" style="margin-top:1.25rem;">
               <h3 style="font-size:1.1rem;margin-bottom:0.35rem;">Behaviour</h3>
-              <p class="text-muted" style="margin-bottom:0.5rem;">How the workspace moves, spaces itself and labels its rail. Motion and Density are the same two settings as the Appearance panel above, not a second copy of them.</p>
+              <p class="text-muted" style="margin-bottom:0.5rem;">How the workspace moves, spaces itself and labels its rail. Motion is the same setting as the Appearance panel above, not a second copy of it.</p>
               <div id="adm-pref-rows"></div>
             </div>
 
@@ -1977,16 +1978,14 @@
             const ac = document.getElementById('admin-pref-accent');
             const gl = document.getElementById('admin-pref-glass');
             const rm = document.getElementById('admin-pref-motion');
-            const dn = document.getElementById('admin-pref-density');
-            const nf = document.getElementById('admin-pref-notify-follows');
+                const nf = document.getElementById('admin-pref-notify-follows');
             const no = document.getElementById('admin-pref-notify-opps');
             const nm = document.getElementById('admin-pref-notify-msgs');
             if (sb) sb.value = p.sidebarMode || 'compact';
             if (ac) ac.value = p.accentColor || 'blue';
             if (gl) gl.checked = !!p.liquidGlass;
             if (rm) rm.checked = !!p.reducedMotion;
-            if (dn) dn.checked = !!p.compactDensity;
-            if (nf) nf.checked = p.notifyFollows !== false;
+                if (nf) nf.checked = p.notifyFollows !== false;
             if (no) no.checked = p.notifyOpps !== false;
             if (nm) nm.checked = p.notifyMessages !== false;
         }
@@ -1998,7 +1997,6 @@
                 accentColor: document.getElementById('admin-pref-accent')?.value || 'blue',
                 liquidGlass: !!document.getElementById('admin-pref-glass')?.checked,
                 reducedMotion: !!document.getElementById('admin-pref-motion')?.checked,
-                compactDensity: !!document.getElementById('admin-pref-density')?.checked,
                 notifyFollows: !!document.getElementById('admin-pref-notify-follows')?.checked,
                 notifyOpps: !!document.getElementById('admin-pref-notify-opps')?.checked,
                 notifyMessages: !!document.getElementById('admin-pref-notify-msgs')?.checked

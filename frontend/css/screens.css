@@ -776,6 +776,26 @@
   gap: 0.55rem;
 }
 
+/* Density on the catalogue cards. The panel's Density row is the one control and
+   html[data-density] is the one signal, so a card's own metrics are a function of the same
+   --hyt-density-y token the panel cards, the table rows and the fields already read. Comfortable
+   is today's card to a tenth of a rem (0.78 / 0.85 padding, 0.55 gap), so the default card does
+   not move; Compact and Spacious are the same card with less or more air, and the cover plate
+   keeps its proportion to the card instead of swallowing the saving. The token is read with the
+   comfortable value as its fallback so a page that never sets the attribute is unchanged.
+   The token drives the vertical air and the gap only. Driving the horizontal padding from it too
+   narrowed the content box by 0.032px a side, and one long description that sits exactly on the
+   wrap boundary tipped from two lines to three, which made one card in a stretched grid row 18.6px
+   taller and every card beside it with it. The left and right padding stay the card's own, so no
+   card can re-wrap because of this preference. */
+html[data-density] .hyt-card-body {
+  padding-top: calc(var(--hyt-density-y, 0.85rem) * 0.92);
+  padding-bottom: var(--hyt-density-y, 0.85rem);
+  gap: calc(var(--hyt-density-y, 0.85rem) * 0.65);
+}
+html[data-density="compact"] .hyt-card-media { aspect-ratio: 16 / 8; }
+html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
+
 .hyt-card-org-row {
   display: flex;
   align-items: center;

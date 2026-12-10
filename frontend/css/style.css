@@ -2735,10 +2735,15 @@ html[data-density="compact"] { --hyt-density-y: 0.5rem; }
 html[data-density="comfortable"] { --hyt-density-y: 0.85rem; }
 html[data-density="spacious"] { --hyt-density-y: 1.25rem; }
 html[data-density] .hyt-panel-card,
-html[data-density] .hyt-3d-card {
+html[data-density] .hyt-3d-card:not(.hyt-unified-card) {
     padding-top: var(--hyt-density-y);
     padding-bottom: var(--hyt-density-y);
 }
+/* The catalogue card is not padded on the article: its cover bleeds to the card's edge and its
+   real padding is .hyt-card-body's, which screens.css now drives from the same token. Padding the
+   article instead inset the cover by 13.6px at the top while leaving it flush at the sides. The
+   rule did not show on the catalogue pages while they had no data-density attribute; it does now
+   that the attribute is applied everywhere, so the card is named out of it. */
 html[data-density] table td,
 html[data-density] table th {
     padding-top: calc(var(--hyt-density-y) * 0.8);
