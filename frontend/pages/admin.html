@@ -2110,7 +2110,7 @@
                     host.parentNode.insertBefore(p, after ? host.nextSibling : host);
                 };
                 [
-                    ['prov-admin-submit', 'Provisioning an admin needs an account.'],
+                    ['prov-admin-submit', 'This is preview data, so admin provisioning is off in the demo.'],
                     ['admin-notify-send', 'Sending a notification needs an account.']
                 ].forEach(([id, text]) => {
                     const el = document.getElementById(id);
@@ -2132,7 +2132,7 @@
                    row it sits in; Manage Users is left live, because it only opens the table. */
                 const provisionBtn = document.getElementById('provision-admin-btn');
                 if (provisionBtn) {
-                    const why = 'Provisioning an admin needs an account, so this is off here.';
+                    const why = 'This is preview data, so admin provisioning is off in the demo.';
                     if (ro && ro.muteControl) ro.muteControl(provisionBtn, why);
                     if (ro && ro.reason) ro.reason(provisionBtn, why);
                 }
