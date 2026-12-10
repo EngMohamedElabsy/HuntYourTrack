@@ -670,3 +670,24 @@ html[data-transparency="solid"] {
 @media (prefers-reduced-motion: reduce) {
   .sys-press.sys-press { transition-duration: 0.001ms !important; }
 }
+
+/* ── 9. The button frame ──────────────────────────────────────────────────
+   One set of numbers for the frame of a .btn, because there were two: style.css
+   drew the site's button 44px tall with a 13.6px gap above the label and 28px
+   beside it and no border in light, workspace-dock.css drew the workspace's 44px
+   tall with a 9.3px gap, a 16.8px side and a transparent border in both themes -
+   and the dark theme added a real border to the first one, so the same button
+   changed size when the theme changed. The label sat 2px high inside the
+   workspace button because its line box was not the thing being centred.
+
+   Both rules now read these, so the frame cannot drift again. --btn-line is 1 so
+   the line box is the label's own box: flex centring is then exact, and the
+   measured gap above and below the label matches. */
+:root:root {
+  --btn-h: 44px;                 /* the touch minimum, and the height the site already used */
+  --btn-pad-y: var(--space-3);   /* 12 */
+  --btn-pad-x: var(--space-5);   /* 20 */
+  --btn-line: 1;
+  --btn-gap: var(--space-2);
+  --btn-border: var(--border-w);
+}
