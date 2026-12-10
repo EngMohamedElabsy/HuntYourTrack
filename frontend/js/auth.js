@@ -210,6 +210,12 @@ function setAuthStatus(message, state) {
     status.textContent = message || '';
     status.classList.remove('error', 'success');
     if (state === 'error' || state === 'success') status.classList.add(state);
+    /* The phone dock floats over the bottom of the page, so a long message can end up behind it.
+       The panel carries the dock's reserve; this scrolls the line into the space above it. */
+    if (!message) return;
+    const reserve = window.matchMedia('(max-width: 850px)').matches ? 84 : 0;
+    const hidden = status.getBoundingClientRect().bottom - (window.innerHeight - reserve);
+    if (hidden > 0) window.scrollBy(0, hidden + 8);
 }
 
 function setFormBusy(button, busy) {
@@ -350,14 +356,12 @@ async function handleLoginSubmit(e) {
     const validationError = validateCredentials(email, password);
     if (validationError) {
         setAuthStatus(validationError, 'error');
-        showToast(validationError, 'danger');
         return;
     }
 
     if (apiIsOff()) {
         const offMessage = apiOffMessage('Signing in');
         setAuthStatus(offMessage, 'error');
-        showToast(offMessage, 'danger');
         return;
     }
 
@@ -365,7 +369,6 @@ async function handleLoginSubmit(e) {
     if (!api) {
         const unavailableMessage = 'Authentication service is unavailable. Please reload the page.';
         setAuthStatus(unavailableMessage, 'error');
-        showToast(unavailableMessage, 'danger');
         return;
     }
 
@@ -381,12 +384,10 @@ async function handleLoginSubmit(e) {
         }
         saveEmail(email);
         setAuthStatus('Signed in successfully. Redirecting...', 'success');
-        showToast(`Welcome back, ${user.name || email}.`, 'success');
         setTimeout(() => redirectAfterAuth(role), 600);
     } catch (error) {
         const message = error && error.message ? error.message : 'Sign in failed. Please try again.';
         setAuthStatus(message, 'error');
-        showToast(message, 'danger');
     } finally {
         authRequestInFlight = false;
         setFormBusy(submitButton, false);
@@ -416,28 +417,24 @@ async function handleSignupSubmit(e) {
     if (!name || name.length > 120) {
         const nameError = 'Please enter your full name (max 120 characters).';
         setAuthStatus(nameError, 'error');
-        showToast(nameError, 'danger');
         return;
     }
 
     const validationError = validateCredentials(email, password);
     if (validationError) {
         setAuthStatus(validationError, 'error');
-        showToast(validationError, 'danger');
         return;
     }
 
     if (role !== 'student' && role !== 'employer') {
         const roleError = 'Admin accounts are provisioned by the platform and cannot be self-registered.';
         setAuthStatus(roleError, 'error');
-        showToast(roleError, 'danger');
         return;
     }
 
     if (apiIsOff()) {
         const offMessage = apiOffMessage('Creating an account');
         setAuthStatus(offMessage, 'error');
-        showToast(offMessage, 'danger');
         return;
     }
 
@@ -445,7 +442,6 @@ async function handleSignupSubmit(e) {
     if (!api) {
         const unavailableMessage = 'Authentication service is unavailable. Please reload the page.';
         setAuthStatus(unavailableMessage, 'error');
-        showToast(unavailableMessage, 'danger');
         return;
     }
 
@@ -458,12 +454,10 @@ async function handleSignupSubmit(e) {
         const userRole = user && user.role ? user.role : 'student';
         saveEmail(email);
         setAuthStatus('Account created successfully. Redirecting...', 'success');
-        showToast(`Welcome, ${user.name || name}.`, 'success');
         setTimeout(() => redirectAfterAuth(userRole), 600);
     } catch (error) {
         const message = error && error.message ? error.message : 'Account creation failed. Please try again.';
         setAuthStatus(message, 'error');
-        showToast(message, 'danger');
     } finally {
         authRequestInFlight = false;
         setFormBusy(submitButton, false);
