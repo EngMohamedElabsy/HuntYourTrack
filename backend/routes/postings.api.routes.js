@@ -168,6 +168,23 @@ router.get('/employer/approvals', requireAuth, requireRole('employer', 'admin'),
   });
 }));
 
+/* The employer's applicants, the read the Hiring Hub needs. Same paths and the same body as
+ * backend/lite/routes.js answers, so the page is wired to one shape in both data layers.
+ *
+ * In this layer it answers 501 instead of a zero, and that is deliberate. `applications` carries an
+ * internship_id foreign key into internships, so an application can never point at a posting; the
+ * only table where a posting id could sit is the legacy opportunity_applications, written by
+ * POST /opportunities/apply, and nothing here reads it. A zero would claim nobody applied, and this
+ * layer cannot know that. Wiring it means giving the applications model a posting target first.
+ */
+router.get('/employer/applicants', requireAuth, requireRole('employer', 'admin'), asyncHandler(async (req, res) => {
+  throw new ApiError(501, 'Applicant tracking is not wired to the MySQL data layer yet: an application has no way to point at a posting here.');
+}));
+
+router.patch('/employer/applicants/:id', requireAuth, requireRole('employer', 'admin'), asyncHandler(async (req, res) => {
+  throw new ApiError(501, 'Applicant decisions are not wired to the MySQL data layer yet: an application has no way to point at a posting here.');
+}));
+
 router.patch('/approvals/:id', requireAuth, requireRole('admin'), requireScope('approve_posts'), asyncHandler(async (req, res) => {
   const decision = String((req.body || {}).decision || '').trim();
   if (!postings.DECISIONS.includes(decision)) {
