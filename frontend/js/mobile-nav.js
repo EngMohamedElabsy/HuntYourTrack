@@ -93,13 +93,18 @@
     if (document.querySelector('#hyt-side-dock')) return;
     /* the workspace phone dock owns navigation on the role pages; never paint two */
     if (window.HYT_MNAV && document.documentElement.classList.contains('hyt-mnav-on')) return;
+    /* The same six destinations, in the same order, with the same names as the desktop top bar
+       (js/shared-shell.js renderTopbar: Home, Courses, Internships, Jobs, Roadmap, Providers), then
+       the account, which is the desktop bar's chip and goes where it goes: the role page. One
+       name per destination - the dock used to call Internships "Interns" and the account "My
+       space" while the bar above called them something else. */
     var items = [
       ['index.html', 'Home', '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],
       ['pages/courses.html', 'Courses', '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'],
-      ['pages/internships.html', 'Interns', '<path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>'],
+      ['pages/internships.html', 'Internships', '<path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>'],
       ['pages/jobs.html', 'Jobs', '<rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/>'],
-      ['pages/providers.html', 'Providers', '<path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>'],
-      ['pages/student.html', 'My space', '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>']
+      ['pages/roadmap.html', 'Roadmap', '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'],
+      ['pages/providers.html', 'Providers', '<path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>']
     ];
     var nav = document.createElement('nav');
     nav.className = 'mobile-bottom-nav';

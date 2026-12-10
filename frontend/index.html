@@ -95,6 +95,14 @@
                      is how the shell's own getElementById ended up driving this dead button. On a phone
                      the theme is the row in the drawer, which calls the same hytI18n.toggleTheme. -->
 
+                <!-- The phone bar carries what the desktop bar carries. Below 768 this row was
+                     display:none, so a reader on a phone had no theme control and no account entry
+                     on the home page at all - the one bar in the product that dropped both. The id
+                     is its own: the shared bar above 768 already owns hyt-theme-btn, and two
+                     controls with one id is how this shell once drove a dead button. -->
+                <button id="hyt-mobile-theme-btn" class="nav-util-btn nav-icon-only-btn" type="button" aria-label="Switch to dark theme" onclick="window.hytI18n && window.hytI18n.toggleTheme()">
+                    <span id="hyt-mobile-theme-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+                </button>
                 <div id="nav-auth-actions" style="display: flex; gap: 0.5rem; align-items: center;">
                     <a href="pages/auth.html" class="btn btn-primary" style="padding: 0.5rem 1.15rem; font-size: 0.88rem;" data-i18n="navSignIn">Sign In</a>
                 </div>
@@ -1273,6 +1281,34 @@
         updateNavSession();
         window.addEventListener('hyt:langChanged', updateNavSession);
 
+        /* The phone bar's theme control says what the current state is and follows any toggle -
+           the drawer row, the shared bar above 768, or a settings page - because it repaints from
+           the document's own data-theme rather than from whoever clicked it. */
+        const paintMobileTheme = () => {
+            const btn = document.getElementById('hyt-mobile-theme-btn');
+            const ico = document.getElementById('hyt-mobile-theme-ico');
+            if (!btn || !ico) return;
+            const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+            btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+            btn.title = btn.getAttribute('aria-label');
+            ico.innerHTML = dark
+                ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+                : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+        };
+        paintMobileTheme();
+        if (window.MutationObserver) {
+            new MutationObserver(paintMobileTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        }
+        /* A sign-in or a sign-out writes the session; the bar repaints from it without a reload.
+           The storage event covers another tab, visibility covers coming back to this one. */
+        window.addEventListener('storage', (e) => {
+            if (!e.key || e.key.indexOf('hyt_') === 0) { updateNavSession(); paintMobileTheme(); }
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) { updateNavSession(); paintMobileTheme(); }
+        });
+        window.HYT_NAV_SESSION = { refresh: () => { updateNavSession(); paintMobileTheme(); } };
+
         // Command Palette Search Catalog & Logic
         const COMMAND_TRACKS = [
             { id: 'fullstack', title: 'Full-Stack Software Engineering', faculty: 'Computing & AI', icon: '' },
@@ -1939,7 +1975,10 @@
     })();
     </script>
 
-    <!-- Mobile tab bar: same four icons the inner pages carry -->
+    <!-- Mobile dock: the desktop bar's six destinations, in the desktop bar's order and words
+         (js/shared-shell.js renderTopbar: Home, Courses, Internships, Jobs, Roadmap, Providers).
+         The account is not a destination and lives in the bar above; js/mobile-nav.js builds the
+         same six for the pages that do not ship this markup. -->
     <nav class="mobile-bottom-nav" aria-label="Mobile App Navigation">
         <a href="index.html" class="mobile-bottom-link active" aria-current="page">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
@@ -1951,19 +1990,19 @@
         </a>
         <a href="pages/internships.html" class="mobile-bottom-link">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
-            <span>Interns</span>
+            <span>Internships</span>
         </a>
         <a href="pages/jobs.html" class="mobile-bottom-link">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg>
             <span>Jobs</span>
         </a>
+        <a href="pages/roadmap.html" class="mobile-bottom-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>
+            <span>Roadmap</span>
+        </a>
         <a href="pages/providers.html" class="mobile-bottom-link">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg>
             <span>Providers</span>
-        </a>
-        <a href="pages/student.html" class="mobile-bottom-link">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <span>My space</span>
         </a>
     </nav>
     <script src="js/auth-overlay.js"></script>
