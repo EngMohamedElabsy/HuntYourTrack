@@ -249,8 +249,8 @@ const readPage = (f) => fs.readFileSync(path.join(PAGE_DIR, f), 'utf8');
 /* Endpoints that only answer a session. A page that calls one of these is an account surface.
  *
  * HYT_SERVER is the second door onto the same endpoints (server-mode.js: saves, follows, roadmap,
- * applications). This detector named only HYT_API.* and profile.html reached the account through
- * HYT_SERVER.saves.list(), so the page was classified public on a check that could not see it. */
+ * applications). This detector named only HYT_API.*, and a page reached the account through
+ * HYT_SERVER.saves.list() while being classified public by a check that could not see it. */
 const ACCOUNT_CALLS = /HYT_SERVER\s*[.&|]|HYT_API\.(me|sessions|revokeSession|changePassword|updateProfile|logout|saves|follows|threads|messages|applications|roadmap|apply|saveProvider|followProvider|markAllNotificationsRead)\s*\(/;
 
 /* Deliberately public, with the reason. A page that reads only this browser's storage, or a
@@ -268,10 +268,32 @@ const PUBLIC_PAGES = {
   'search.html': 'the public search',
   'explore.html': 'the public catalogue',
   'splash.html': 'the entry splash',
-  'cv.html': 'the CV checker reads what the visitor pastes and calls no account endpoint',
   'roadmap.html': 'draws this browser\'s plan, calls no account endpoint',
   'onboarding.html': 'draws this browser\'s choices and calls the public keyword parser',
 };
+
+/* The two maps above say what each page is for. The directory says which pages exist, and until
+ * this check ran they could disagree: the public list named a page that had been deleted and
+ * nothing noticed, while a deleted account page only threw a raw ENOENT if someone happened to
+ * run this file. Both directions are checked now, so the build fails with the page named and the
+ * only fixes are the deliberate ones - delete the row with the page, or restore the page. */
+const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
+/* the landing page sits at the site root, every other page one directory down */
+const pageFile = (page) => [path.join(PAGE_DIR, page), path.join(FRONTEND_DIR, page)].find((f) => fs.existsSync(f));
+
+test('every page the guard names exists, and every guarded page is named', () => {
+  for (const page of Object.keys(PUBLIC_PAGES)) {
+    assert.ok(pageFile(page), `${page} is on the public list but no such page exists: delete the row with the page`);
+  }
+  for (const page of Object.keys(ACCOUNT_PAGES)) {
+    assert.ok(pageFile(page), `${page} is on the account list but no such page exists: delete the row with the page`);
+  }
+  for (const page of pages) {
+    const html = readPage(page);
+    if (!/<script src="\.\.\/js\/guard\.js"/.test(html)) continue;
+    assert.ok(ACCOUNT_PAGES[page], `${page} loads guard.js and is not on the account list: add it with the roles it allows`);
+  }
+});
 
 test('every page that calls an account endpoint loads the guard', () => {
   for (const page of pages) {
@@ -289,7 +311,6 @@ const ACCOUNT_PAGES = {
   'student.html': 'student',
   'employer.html': 'employer',
   'admin.html': 'admin',
-  'profile.html': 'student,employer,admin',
 };
 
 test('every account surface loads the guard, with the roles it accepts', () => {
