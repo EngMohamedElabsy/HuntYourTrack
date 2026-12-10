@@ -8,7 +8,7 @@ const assert = require('node:assert');
 const { labelFor, isSiteRoot, isApplyRoute, isGate, courseLabelFor, isVerifiedGate } = require('../frontend/js/opportunity-label.js');
 
 const VISIT = 'Visit their site →';
-const APPLY = 'Apply Now →';
+const APPLY = "Apply on the employer's site";
 const PROGRAM = 'Program →';
 const GATE = 'Log in to view →';
 const DETAILS = 'View details →';
