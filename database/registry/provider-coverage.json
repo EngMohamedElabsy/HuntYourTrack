@@ -3,7 +3,8 @@
  "total_providers": 5300,
  "total_courses": 7876,
  "with_courses": 1117,
- "via_platform_partner": 236,
+ "via_platform_partner": 302,
+ "via_platform_partner_derivation": "Counted over the provider directory as the rows typed platform-partner: 236 of them because this record's verdict says platform-partner or both, and 66 because their verdict records no source (63 say none, 3 have no record), they have no job board and no job search feed, and every course row the catalogue holds for them names a platform (1164 course rows). backend/lib/platform-catalogue.js holds that rule, and scripts/admin/build-provider-connectors.js and backend/seed/connectors.js both call it, so this number, the shipped file and the provider_connectors table are one derivation. Those 66 were typed unknown on both sides until 2026-12-10, when this total moved from 236 to 302. own_course_pages counts the verdicts alone.",
  "own_course_pages": 892,
  "gap_reasons": {
   "ok": 1630,
