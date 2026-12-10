@@ -724,7 +724,11 @@
         if (!rowEl) { renderAppearance(key, value); return; }
         [].slice.call(rowEl.querySelectorAll('[data-value]')).forEach(function (b) {
             var on = b.getAttribute('data-value') === value;
-            if (b.getAttribute('aria-checked') === (on ? 'true' : 'false')) return;
+            /* The lit pill is the only thing that tells a person their press landed. It used to be
+               written at render time only, so the value applied to the page while the highlight sat
+               on the old choice until a reload. Move it with the value. */
+            var litClass = b.classList.contains('hyt-spec') ? 'is-selected' : 'is-on';
+            b.classList.toggle(litClass, on);
             b.setAttribute('aria-checked', on ? 'true' : 'false');
             b.tabIndex = on ? 0 : -1;
         });
@@ -777,6 +781,17 @@
                 + '<div class="hyt-appear-copy"><span class="hyt-appear-label">' + row.label + '</span>'
                 + '<span class="hyt-appear-caption">' + row.caption + '</span></div>'
                 + '<div class="hyt-appear-control">';
+            /* The custom colour is the last choice in its row, so it belongs inside the same pill
+               group as the presets. As a sibling it wrapped to a line of its own and read as a
+               leftover rather than a fourth option. */
+            var customHtml = '';
+            if (row.customKey) {
+                var customOn0 = String(current) === 'custom';
+                var shown0 = customOn0 && isHex(prefs[row.customKey]) ? prefs[row.customKey] : (row.key === 'theme' ? '#f8fafc' : '#0284c7');
+                customHtml = '<label class="hyt-color' + (customOn0 ? ' is-on' : '') + '" data-value="custom">'
+                    + '<input type="color" value="' + shown0 + '" aria-label="' + row.customLabel + '" aria-checked="' + customOn0 + '" role="radio" data-custom="' + row.key + '">'
+                    + '<span>' + row.customLabel + '</span></label>';
+            }
             if (row.specimen) {
                 rowOut += '<div class="hyt-spec-row" role="radiogroup" aria-label="' + row.label + '">'
                     + row.options.map(function (o) { return specimenCard(o[0], prefs); }).join('')
@@ -787,14 +802,7 @@
                         var on = String(current) === String(o[0]);
                         return '<button type="button" role="radio" aria-checked="' + on + '" class="hyt-seg-btn' + (on ? ' is-on' : '') + '" data-value="' + o[0] + '">' + o[1] + '</button>';
                     }).join('')
-                    + '</div>';
-            }
-            if (row.customKey) {
-                var customOn = String(current) === 'custom';
-                var shown = customOn && isHex(prefs[row.customKey]) ? prefs[row.customKey] : (row.key === 'theme' ? '#f8fafc' : '#0284c7');
-                rowOut += '<label class="hyt-color' + (customOn ? ' is-on' : '') + '" data-value="custom">'
-                    + '<input type="color" value="' + shown + '" aria-label="' + row.customLabel + '" aria-checked="' + customOn + '" role="radio" data-custom="' + row.key + '">'
-                    + '<span>' + row.customLabel + '</span></label>';
+                    + customHtml + '</div>';
             }
             rowHtml[row.key] = rowOut + '</div></div>';
         });
@@ -880,7 +888,25 @@
         }
     }
 
+    /* The theme has two writers: this panel stores the whole appearance object, and the i18n theme
+       dropdown knows only the hyt_theme key. Every apply mirrors the resolved theme into that key,
+       so when the two disagree the key is the later write. Adopt it once at boot, before the first
+       apply, or the stored default repaints the page light over a dark choice already made and the
+       mirror is overwritten with it. A custom surface and the system choice cannot be expressed in
+       the key (it holds what they resolved to), so those two are left alone. */
+    function adoptThemeKey() {
+        var key = null;
+        try { key = localStorage.getItem('hyt_theme'); } catch (e) { return; }
+        if (!key) return;
+        var prefs = readPrefsRaw();
+        if (prefs.theme === 'custom' || prefs.theme === 'system') return;
+        if (prefs.theme === key) return;
+        prefs.theme = key;
+        try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(prefs)); } catch (e) {}
+    }
+
     function mountAppearance() {
+        adoptThemeKey();
         var section = document.querySelector('[data-ws-section="settings"]');
         if (!section) return;
         var host = document.getElementById('hyt-appearance');
