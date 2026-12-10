@@ -144,13 +144,15 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
   transition: width 260ms var(--mnav-ease);
   display: flex; flex-direction: row; align-items: center;
   border-radius: 26px;
-  border: 1px solid var(--color-border);
+  /* no border: a dock is a material sitting on the page, not a box drawn on it. The edge is
+     the shadow's job now, so the shadow carries a little more weight than it did when a
+     hairline was doing the outlining. */
   /* a dock content passes under has to be a surface, not a wash: the page behind it must not
      be readable through it, in either theme */
   background: #fdfefe;
   backdrop-filter: blur(24px) saturate(1.5);
   -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.20), 0 3px 10px rgba(15, 23, 42, 0.12),
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.26), 0 4px 12px rgba(15, 23, 42, 0.16),
               inset 0 1px 0 rgba(255, 255, 255, 0.7);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   /* the gesture: vertical drags belong to the page, horizontal ones to the dock */
@@ -161,7 +163,7 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
 }
 [data-theme="dark"] #hyt-mnav-bar {
   background: #121a2b;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.68), 0 3px 12px rgba(0, 0, 0, 0.5),
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.74), 0 4px 14px rgba(0, 0, 0, 0.56),
               inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 /* a 320dp phone is narrower than the dock's own content. At the 17px end inset the bar is
