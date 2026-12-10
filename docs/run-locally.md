@@ -55,15 +55,16 @@ Two things that will bite:
 
   `ALLOWED_ORIGINS` takes a comma-separated list when you want to lock it down to your own Pages origin.
 
-## The address baked into `frontend/js/api-config.js`
+## No address is baked into `frontend/js/api-config.js`
 
-`frontend/js/api-config.js` falls back to one fixed origin for pages served from `github.io` or from disk.
-It is a Cloudflare quick tunnel from an earlier test, and it is dead: it answered nothing at all on
-`/api/v1/health` when checked on 10 Dec 2026. A quick tunnel gets a new address every time it starts and
-stops answering when the process ends, which is why a baked-in one cannot stay alive.
+The site never carries a fixed backend origin. A page served over http(s) talks to `/api/v1` on its own
+origin, which is the only address that follows the deployment. A page served from `github.io` or from disk
+has no backend on its origin at all: `useServer` stays false and every read comes from the shipped JSON.
 
-If you have a backend on a stable address, put that address in `FIXED_ORIGIN` in that file. Otherwise leave
-it as it is and pass a temporary one with `?api=`. Nothing else in the site reads that constant.
+Earlier versions of this file fell back to one Cloudflare quick tunnel. A quick tunnel gets a new address
+every time it starts and stops answering when that process ends, so the one baked in there died and was
+still being shipped. It is gone. `?api=` and `HYT_API.use()` remain the two ways to point a page at a
+backend without editing this file.
 
 ## Credentials
 
