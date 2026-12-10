@@ -174,7 +174,7 @@ function createUser({ email, password, name, role = 'student', faculty = null, d
   if (!EMAIL_RE.test(lower)) throw new ApiError(400, 'A valid email address is required.');
   if (secret.length < 8) throw new ApiError(400, 'Password must be at least 8 characters.');
   if (fullName.length > 120) throw new ApiError(400, 'Name must be 120 characters or fewer.');
-  if (loadState().users.some((u) => u.email === lower)) throw new ApiError(409, 'An account with that email already exists.');
+  if (loadState().users.some((u) => u.email === lower)) throw new ApiError(409, 'An account with this email already exists.');
   const id = nextId();
   const row = {
     id,
@@ -541,11 +541,15 @@ router.post('/auth/register', asyncHandler(async (req, res) => {
   /* A request that asks for an administrator is refused, not quietly answered with a student
      account: a 201 to a request the server did not honour is a lie the caller can quote, and the
      account it got is one they did not ask for. An unknown role is refused for the same reason.
-     The two sentences are the ones the original controller uses and tests/auth-security-test.js
-     asserts (that suite's §5 and §6 predate the 1 MB body limit and the reflected origin, so the
-     file is not a gate as it stands; see docs/api/contract.md). */
+
+     The administrator refusal is the API router's, status and sentence both
+     (backend/routes/auth.api.routes.js:82). The same request has to get the same answer whichever
+     mode the client hit: lite used to answer 400 "cannot be self-registered" where the API answers
+     403 "can only be provisioned by an existing admin", so the status alone told a caller which
+     layer it was talking to, and a client that handled one got the other wrong. 403 is the right
+     one: the request was understood and refused on authorization, not malformed. */
   const askedRole = body.role === undefined || body.role === null ? '' : String(body.role).trim().toLowerCase();
-  if (askedRole === 'admin') throw new ApiError(400, 'Admin accounts cannot be self-registered.');
+  if (askedRole === 'admin') throw new ApiError(403, 'Admin accounts can only be provisioned by an existing admin.');
   if (askedRole && askedRole !== 'student' && askedRole !== 'employer') throw new ApiError(400, 'Invalid role specified.');
   const user = createUser({
     email: body.email,
