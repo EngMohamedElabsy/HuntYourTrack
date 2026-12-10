@@ -436,6 +436,32 @@
         } catch (e) {}
     }
 
+    /* ── one store for saves ────────────────────────────────────────────────────
+       A save used to live in two places: the account (GET /saves) and a key in this
+       browser, scoped by whoever happened to be signed in when the page ran. The
+       dashboard drew its saved grid from the account while every card drew its own
+       bookmark from the browser key, so a saved course could sit in the saved grid
+       with an unsaved bookmark on it, and the same save was read under a different
+       key on a page that had not loaded the session yet. With the server on, the
+       account is the record: it is loaded into this one object and every card, every
+       grid and every toggle reads it. The browser key stays as the mirror the static
+       build and a signed-out visitor use. */
+    let _serverFavs = null;
+
+    function favListsFromRows(rows) {
+        const courses = [];
+        const opportunities = [];
+        (Array.isArray(rows) ? rows : []).forEach((row) => {
+            if (!row) return;
+            const external = row.course_external || row.internship_external || row.job_external;
+            const key = String(external || row.id);
+            const type = row.item_type || row.itemType;
+            if (type === 'course') courses.push(key);
+            else if (type === 'internship' || type === 'job') opportunities.push(key);
+        });
+        return { courses, opportunities };
+    }
+
     // Hand-added courses and internships, read once and shared. They ship beside the catalog.
     const _handAddedPromise = {};
     function loadHandAdded(kind) {
@@ -630,6 +656,9 @@
         },
 
         getFavorites() {
+            // The account is the record once its rows are in: the dashboard grid, the
+            // catalogue cards and every bookmark read this same object.
+            if (_serverFavs) return _serverFavs;
             // Saves are account state. With no API there is no account, so there is
             // nothing saved to show: a list left in this browser is not a save.
             if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.off()) {
@@ -649,6 +678,49 @@
             const favs = this.getFavorites();
             const bucket = type === 'internship' || type === 'opportunity' ? favs.opportunities : favs.courses;
             return bucket.includes(id);
+        },
+
+        /* Install the account's saves as the one store. A page that has already read
+           them (the dashboard does) hands them in, so its grid and its cards cannot be
+           drawn from two different lists. */
+        setServerFavorites(lists) {
+            if (!lists) return null;
+            _serverFavs = {
+                courses: Array.isArray(lists.courses) ? lists.courses.slice() : [],
+                opportunities: Array.isArray(lists.opportunities) ? lists.opportunities.slice() : []
+            };
+            safeWriteJson(getUserScopedKey(FAVORITES_KEY), _serverFavs);
+            this.syncFavButtons(document);
+            return _serverFavs;
+        },
+
+        /* Load the account's saves. With the server off, or nobody signed in, this
+           returns null and every reader stays on the browser mirror. */
+        async refreshFavorites() {
+            if (!(window.HYT_SERVER && window.HYT_SERVER.on())) return null;
+            try {
+                const rows = await window.HYT_SERVER.saves.list();
+                return this.setServerFavorites(favListsFromRows(rows));
+            } catch (e) {
+                return null;
+            }
+        },
+
+        /* Repaint every bookmark already in the page from the store. The catalogue draws
+           its cards before the account's saves are in, so without this a card keeps the
+           state it was drawn with. */
+        syncFavButtons(root) {
+            const scope = root && root.querySelectorAll ? root : document;
+            if (!scope || !scope.querySelectorAll) return;
+            scope.querySelectorAll('.hyt-fav-toggle[data-fav-id]').forEach((b) => {
+                const type = b.getAttribute('data-fav-type') || 'course';
+                const fav = this.isFavorite(type, b.getAttribute('data-fav-id'));
+                b.classList.toggle('active', fav);
+                b.setAttribute('aria-pressed', fav ? 'true' : 'false');
+                b.title = fav ? 'Saved to Favorites' : 'Save to Favorites';
+                const svg = b.querySelector('svg');
+                if (svg) svg.setAttribute('fill', fav ? 'currentColor' : 'none');
+            });
         },
 
         toggleFavorite(type, id) {
@@ -1026,7 +1098,7 @@
             ${compactVerified ? `<span class="hyt-compact-note">${compactVerified}</span>` : ''}
             <div class="hyt-compact-actions">
                 <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Enrol</a>
-                <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" title="Save to Favorites" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('course', '${escapeHtml(item.id)}', this)">
+                <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="course" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('course', '${escapeHtml(item.id)}', this)">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
                 </button>
             </div>
@@ -1255,7 +1327,7 @@
                                 ? `<a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">View details &amp; apply</a>`
                                 : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl)}</a>`}
                             ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details">${infoIconSvg}</a>`}
-                            <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
+                            <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                         <div class="hyt-card-org-row hyt-card-org-row--actions">
                             ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-details-pill" title="Open the details page">
@@ -1316,7 +1388,7 @@
                                 ? `<a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">View details &amp; apply</a>`
                                 : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl)}</a>`}
                             ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details">${infoIconSvg}</a>`}
-                            <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
+                            <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                     </div>
                 </div>
@@ -2511,6 +2583,9 @@
             const safeId = (window.CSS && typeof window.CSS.escape === 'function') ? window.CSS.escape(id) : String(id).replace(/"/g, '\\"');
             scope.querySelectorAll(`.hyt-fav-toggle[data-fav-id="${safeId}"]`).forEach((b) => {
                 b.classList.toggle('active', added);
+                // The class is only paint. A toggle button has to say which state it is in,
+                // or a screen reader reads the same "Save to Favorites" whether it is saved.
+                b.setAttribute('aria-pressed', added ? 'true' : 'false');
                 b.title = added ? 'Saved to Favorites' : 'Save to Favorites';
                 const svg = b.querySelector('svg');
                 if (svg) svg.setAttribute('fill', added ? 'currentColor' : 'none');
@@ -3053,6 +3128,12 @@
     CatalogStore.clipText = clipText;
 
     window.HYT_CATALOG = CatalogStore;
+
+    /* The account's saves, once, for every page that draws a bookmark. A failure leaves
+       the browser mirror in charge, which is what the static build runs on. */
+    if (window.HYT_SERVER && window.HYT_SERVER.on()) {
+        Promise.resolve().then(() => CatalogStore.refreshFavorites()).catch(() => {});
+    }
     window.HYT_CATALOG.jobIdentity = jobIdentity;
     window.HYT_CATALOG.usableJob = usableJob;
     // The store does not read the catalog by itself. Every page that lists course rows asks for

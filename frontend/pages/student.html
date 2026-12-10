@@ -904,6 +904,10 @@
         const appsEl = document.getElementById('student-applications-list');
         if (!window.HYT_CATALOG) return;
         const fromServer = serverFavoriteIds();
+        // The account's rows are the one store here too: hand them to the catalogue before a
+        // card is drawn, so the bookmark on a card in this grid cannot say "not saved" about
+        // the item the grid is showing because it is saved.
+        if (fromServer && window.HYT_CATALOG.setServerFavorites) window.HYT_CATALOG.setServerFavorites(fromServer);
         const favObj = fromServer || (window.HYT_CATALOG.getFavorites ? window.HYT_CATALOG.getFavorites() : { courses: [], opportunities: [] });
         const favCourses = Array.isArray(favObj && favObj.courses) ? favObj.courses : [];
         const favOpps = Array.isArray(favObj && favObj.opportunities) ? favObj.opportunities : [];
