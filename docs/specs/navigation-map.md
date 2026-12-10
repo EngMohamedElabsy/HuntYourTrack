@@ -15,15 +15,12 @@ Public
 ├── pages/explore.html            legacy entry, redirects to the catalog
 ├── pages/splash.html             first-visit splash
 ├── pages/auth.html               sign in, sign up, demo role switcher
-├── pages/reset.html              set a new password from an emailed link
-└── pages/cv.html                 CV keyword check: reads the pasted text, stores nothing,
-                                  calls no account endpoint, so it needs no session
+└── pages/reset.html              set a new password from an emailed link
 
 Student
 ├── pages/student.html            workspace: overview, saved, applications, settings
 ├── pages/onboarding.html         beginner and experienced paths
-├── pages/roadmap.html            roadmap per track, saved per account
-└── pages/profile.html            profile and saved items
+└── pages/roadmap.html            roadmap per track, saved per account
 
 Employer
 └── pages/employer.html           workspace: postings, applicants, followers, settings
