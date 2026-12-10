@@ -242,7 +242,7 @@
      read from the viewport rather than fixed: a 344px budget was wider than the 366px a 390
      phone allows and far wider than the 336px a 360 one does, so a page with four tiles put
      the All tile under the bar's own overflow clip at both widths. */
-  var TILE = 58, TGAP = 4, PADX = 15, ALLW = 58, DIVW = 13; /* All and the divider are outside the paging track */
+  var TILE = 58, TGAP = 4, PADX = 14, ALLW = 58, DIVW = 13; /* All and the divider are outside the paging track */
   function maxRow() {
     var barMax = Math.min(366, Math.max(240, window.innerWidth - 24));
     return barMax - PADX * 2 - ALLW - DIVW;
