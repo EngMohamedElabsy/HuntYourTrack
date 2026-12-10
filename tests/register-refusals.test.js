@@ -5,16 +5,21 @@
  *   npx node --test tests/register-refusals.test.js
  *
  * The question each case answers is not "was the request refused" but "could a client tell which
- * mode it is talking to from the answer". The two backends answer POST /auth/register from
- * different code - backend/routes/auth.api.routes.js for the MySQL stack, backend/lite/routes.js
- * for the file-backed one - and they used to disagree on four of these: an unknown role was
- * refused in one and silently turned into a student in the other, a missing name was refused in
- * one and invented from the email address in the other, a 121-character name was refused in one
- * and accepted in the other, and an empty field was answered with two different sentences.
+ * implementation it is talking to from the answer". Three of them answer POST /auth/register: the
+ * API router for the MySQL stack, the lite router for the file-backed one, and the demo session
+ * the static build runs in the browser. They used to disagree on four of these - an unknown role
+ * refused in one and silently turned into a student in the others, a missing name refused in two
+ * and invented from the email address in the third, a 121-character name refused in one and
+ * accepted in the rest, and an empty field answered with two different sentences.
  *
- * This suite runs lite mode, because that is the mode a test can boot here. The same table is the
- * contract the API router has to meet: every sentence below appears in both files, so a change to
- * one that is not made to the other fails here rather than in a judge's browser.
+ * The table lives in tests/fixtures/register-refusal-cases.js because it is the contract all
+ * three have to meet, not this suite's private expectation: the demo is checked against the same
+ * file by a browser run, so a sentence cannot drift in one implementation without the other
+ * failing.
+ *
+ * This suite boots lite mode, because that is the mode a test can start here. The API router's
+ * path is the same table, read rather than run: it needs MySQL, and its four sentences are in
+ * backend/routes/auth.api.routes.js next to the checks.
  */
 const test = require('node:test');
 const assert = require('node:assert');
@@ -26,6 +31,7 @@ process.env.DATABASE_MODE = 'lite';
 process.env.LITE_STATE_FILE = path.join(os.tmpdir(), `hyt-register-refusals-${process.pid}.json`);
 
 const { createApp } = require('../backend/app');
+const { CASES } = require('./fixtures/register-refusal-cases');
 
 let server;
 let base;
@@ -60,49 +66,9 @@ async function register(body) {
   return { status: res.status, error: json && json.error, user: json && json.user };
 }
 
-const CASES = [
-  {
-    name: 'an administrator is refused on authorization, not on syntax',
-    body: { name: 'Attacker Admin', email: () => freshEmail(), password: 'Password123!', role: 'admin' },
-    status: 403,
-    error: 'Admin accounts can only be provisioned by an existing admin.',
-  },
-  {
-    name: 'a role the product does not have is refused, never quietly downgraded to student',
-    body: { name: 'Invalid Role', email: () => freshEmail(), password: 'Password123!', role: 'superadmin' },
-    status: 400,
-    error: 'Invalid role specified.',
-  },
-  {
-    name: 'a missing name is refused, never invented from the address',
-    body: { email: () => freshEmail(), password: 'Password123!', role: 'student' },
-    status: 400,
-    error: 'Your name is required.',
-  },
-  {
-    name: 'a name past the limit is refused',
-    body: { name: 'n'.repeat(121), email: () => freshEmail(), password: 'Password123!', role: 'student' },
-    status: 400,
-    error: 'Name must be 120 characters or fewer.',
-  },
-  {
-    name: 'an empty address is refused with the address sentence, not a combined one',
-    body: { name: 'No Address', email: () => '', password: 'Password123!', role: 'student' },
-    status: 400,
-    error: 'A valid email address is required.',
-  },
-  {
-    name: 'a short password is refused with the password sentence',
-    body: { name: 'Short Password', email: () => freshEmail(), password: 'short', role: 'student' },
-    status: 400,
-    error: 'Password must be at least 8 characters.',
-  },
-];
-
 for (const testCase of CASES) {
   test(testCase.name, async () => {
-    const body = { ...testCase.body, email: testCase.body.email() };
-    const answer = await register(body);
+    const answer = await register(testCase.body(freshEmail()));
     assert.equal(answer.status, testCase.status, `${testCase.name}: status`);
     assert.equal(answer.error, testCase.error, `${testCase.name}: sentence, word for word`);
     assert.equal(answer.user, undefined, `${testCase.name}: no account may be created`);
