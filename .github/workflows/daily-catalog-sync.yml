@@ -6,8 +6,13 @@ name: Daily Catalog & Internship Sync
 #      a record that a green run raises and only a person lowers. It reads the files the fetch just
 #      wrote, so it cannot compare the run against itself.
 #   2. The fetched tree is copied aside before anything else. After the database is seeded from it
-#      and the export writes the projection, data-diff.js compares the two, so a harvest that changed
-#      the shape of what it writes fails here instead of shipping.
+#      and the export writes the projection, data-diff.js compares the two by row identity, so a
+#      harvest that lost a row, or a database that invented one, fails here instead of shipping.
+#      It compares rows rather than bytes because the two sides are written to different contracts:
+#      the harvest carries the registry's full description text and every row course-corrections.json
+#      has not removed yet, while the export writes the card's 300 character excerpt, the corrections
+#      applied, and each provider's course_count. A byte comparison fails on all of that every night
+#      the harvest writes anything, which is why it stopped the run before it reached the commit.
 #   3. npm run data:check ends the run the way CI does: the shipped files must be what the database
 #      produces, not what a script decided to write.
 #   4. Nothing is committed unless every step above is green, and the floor is raised in the same
@@ -126,7 +131,7 @@ jobs:
         run: npm run data:export
 
       - name: The fetch and the database must agree
-        run: node scripts/ci/data-diff.js --fetched /tmp/fetched --shipped frontend/data --allow counts.json
+        run: node scripts/ci/data-diff.js --fetched /tmp/fetched --shipped frontend/data --allow counts.json --identities --allow-removed database/registry/course-corrections.json
 
       - name: The shipped data must match the database
         run: npm run data:check
