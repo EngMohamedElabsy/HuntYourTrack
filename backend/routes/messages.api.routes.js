@@ -163,10 +163,16 @@ router.post('/messages', requireAuth, asyncHandler(async (req, res) => {
   });
 }));
 
+/* Marking a conversation read is an act on someone else's messages, so the same check GET
+ * /threads/:id makes applies here: the thread must exist and be yours (an admin may touch any). */
 router.post('/threads/:id/read', requireAuth, asyncHandler(async (req, res) => {
+  const thread = await one('SELECT * FROM message_threads WHERE id = ?', [String(req.params.id)]);
+  if (!thread) throw new ApiError(404, 'Thread not found.');
+  const mine = thread.participant_a === req.user.id || thread.participant_b === req.user.id;
+  if (!mine && req.user.role !== 'admin') throw new ApiError(403, 'Not your conversation.');
   const result = await queryAll(
     'UPDATE messages SET read_at = NOW() WHERE thread_id = ? AND read_at IS NULL AND sender_id <> ?',
-    [String(req.params.id), req.user.id]
+    [thread.id, req.user.id]
   );
   res.json({ success: true, markedRead: result.affectedRows });
 }));
