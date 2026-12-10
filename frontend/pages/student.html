@@ -22,6 +22,7 @@
       } catch (e) {}
     })();
   </script>
+  <script src="../js/appearance-boot.js"></script>
   <title>HuntYourTrack · Student Workspace</title>
   <link rel="stylesheet" href="../css/fonts.css">
   <script src="../js/data-cache.js"></script>
@@ -620,7 +621,7 @@
 
       <div class="hyt-panel-card" style="margin-top:1.25rem;">
         <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Behaviour</h2>
-        <p class="text-muted" style="margin-bottom:0.5rem;">How the workspace moves, spaces itself and labels its rail. Motion and Density are the same two settings as the Appearance panel above, not a second copy of them.</p>
+        <p class="text-muted" style="margin-bottom:0.5rem;">How the workspace moves, spaces itself and labels its rail. Motion is the same setting as the Appearance panel above, not a second copy of it.</p>
         <div id="stu-pref-rows"></div>
       </div>
 
@@ -756,7 +757,6 @@
         const ac = document.getElementById('stu-pref-accent');
         const gl = document.getElementById('stu-pref-glass');
         const rm = document.getElementById('stu-pref-motion');
-        const dn = document.getElementById('stu-pref-density');
         const nf = document.getElementById('stu-pref-notify-follows');
         const no = document.getElementById('stu-pref-notify-opps');
         const nm = document.getElementById('stu-pref-notify-msgs');
@@ -764,7 +764,6 @@
         if (ac) ac.value = p.accentColor || 'blue';
         if (gl) gl.checked = !!p.liquidGlass;
         if (rm) rm.checked = !!p.reducedMotion;
-        if (dn) dn.checked = !!p.compactDensity;
         if (nf) nf.checked = p.notifyFollows !== false;
         if (no) no.checked = p.notifyOpps !== false;
         if (nm) nm.checked = p.notifyMessages !== false;
@@ -774,12 +773,11 @@
           accentColor: ac?.value || 'blue',
           liquidGlass: !!gl?.checked,
           reducedMotion: !!rm?.checked,
-          compactDensity: !!dn?.checked,
           notifyFollows: !!nf?.checked,
           notifyOpps: !!no?.checked,
           notifyMessages: !!nm?.checked
         });
-        [sb, ac, gl, rm, dn, nf, no, nm].forEach((el) => el && el.addEventListener('change', save));
+        [sb, ac, gl, rm, nf, no, nm].forEach((el) => el && el.addEventListener('change', save));
       }
 
       function renderRecommended() {
