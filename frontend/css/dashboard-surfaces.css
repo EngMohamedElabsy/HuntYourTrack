@@ -1,0 +1,437 @@
+/* Dashboard surfaces — the student, employer and admin workspaces.
+ *
+ * The catalogue pages already have a language: a card surface with a real edge for the page
+ * header, a coloured chip above the title, one strong heading, muted support text, and colour
+ * that means something (a state, a domain, a primary action). The three dashboards shipped as
+ * text on the page background with translucent panels whose fill sat within a couple of points
+ * of the page behind them, so they read as one flat grey sheet next to the catalogue.
+ *
+ * This file is that language, applied to the dashboard shell. It adds no new palette: every
+ * colour is a token from system.css or a color-mix of one, every corner is a --radius-*, and
+ * every shadow is a --shadow-*. The appearance preferences keep working on top of it: Solid
+ * still forces --color-card-solid, density still moves the padding, and dark takes the dark
+ * ramp because the tokens it reads are the dark ones there.
+ *
+ * Loaded after dash-shapes.css on all three dashboards, and after each page's own <style>, so
+ * the rules here are written with the extra specificity they need to win (a page's own
+ * .hyt-section-head h1 must not out-rank the shared treatment).
+ */
+
+/* ── 1. Each section opens on its own surface ────────────────────────────────
+   The catalogue header (.explore-header) is a card: solid surface, one border, the same
+   corner as the cards under it, the smallest shadow, text inset from the edge. The dashboard
+   headings were bare text on the page background, which is most of why the two read as
+   different products. Same treatment here, plus one accent rule along the top edge so a
+   section announces which surface it is before the title is read. */
+.hyt-ws-body .hyt-ws-section > .hyt-section-head,
+.hyt-ws-body .hyt-ws-section > .hyt-ws-header {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-4);
+    padding: var(--space-5) var(--space-6);
+    background-color: var(--glass-tint-strong);
+    background-image:
+        radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--brand-500) 10%, transparent) 0%, transparent 62%);
+    border: var(--border-w) solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+/* The front page is the one destination the rail files under no group, so the dock writes no
+   eyebrow for it. It gets the same chip from the page's own markup (span.hyt-ws-kicker), which
+   the dock does not touch, so every section opens with the same three ranks: chip, title,
+   sentence. */
+.hyt-ws-body .hyt-ws-section .hyt-ws-kicker {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 0 var(--space-2);
+    padding: 0.14rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--brand-500) 14%, transparent);
+    color: var(--state-info);
+    font-family: var(--font-main);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    line-height: 1.5;
+    text-transform: uppercase;
+}
+[data-theme="dark"] .hyt-ws-body .hyt-ws-section .hyt-ws-kicker {
+    background: color-mix(in srgb, var(--brand-500) 22%, transparent);
+    color: var(--brand-300);
+}
+
+/* the accent edge: the same brand-to-emerald sweep the primary button uses, so the two
+   surfaces are visibly the same system */
+.hyt-ws-body .hyt-ws-section > .hyt-section-head::before,
+.hyt-ws-body .hyt-ws-section > .hyt-ws-header::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: var(--border-w-accent);
+    background-image: linear-gradient(90deg, var(--brand-700) 0%, var(--brand-500) 52%, var(--success-600) 100%);
+}
+
+.hyt-ws-body .hyt-ws-section > .hyt-section-head > div:first-child,
+.hyt-ws-body .hyt-ws-section > .hyt-ws-header > div:first-child {
+    min-width: 0;
+}
+
+/* The group label the dock already writes into every bar (workspace-dock.js syncSectionBars)
+   becomes the chip the catalogue puts above its title. It reads from the rail, so the chip and
+   the rail cannot disagree. */
+.hyt-ws-body .hyt-ws-section .hyt-sec-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin: 0 0 var(--space-2);
+    padding: 0.14rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--brand-500) 14%, transparent);
+    color: var(--state-info);
+    font-family: var(--font-main);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    line-height: 1.5;
+    text-transform: uppercase;
+}
+
+.hyt-ws-body .hyt-ws-section > .hyt-section-head h1,
+.hyt-ws-body .hyt-ws-section > .hyt-section-head h2,
+.hyt-ws-body .hyt-ws-section > .hyt-ws-header h1,
+.hyt-ws-body .hyt-ws-section > .hyt-ws-header h2 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--color-foreground);
+}
+
+.hyt-ws-body .hyt-ws-section > .hyt-section-head p,
+.hyt-ws-body .hyt-ws-section > .hyt-ws-header p {
+    margin: var(--space-2) 0 0;
+    max-width: 68ch;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--color-muted-foreground);
+}
+
+/* sec-bar.css draws a rule under the bar to divide it from the section. The bar is a card
+   now, so that rule would be a line across the inside of the card. */
+body[data-secbar="1"] .hyt-ws-body .hyt-ws-section > .hyt-sec-bar {
+    border-bottom: 0;
+}
+
+@media (max-width: 700px) {
+    .hyt-ws-body .hyt-ws-section > .hyt-section-head,
+    .hyt-ws-body .hyt-ws-section > .hyt-ws-header {
+        padding: var(--space-4);
+        border-radius: var(--radius-xl);
+    }
+    .hyt-ws-body .hyt-ws-section .hyt-sec-eyebrow,
+    .hyt-ws-body .hyt-ws-section .hyt-ws-kicker {
+        font-size: 0.62rem;
+        letter-spacing: 0.08em;
+    }
+}
+
+/* ── 2. Stat tiles that carry a domain colour ────────────────────────────────
+   Every tile has an icon badge in one of four domain hues. The tiles themselves were one
+   grey, so the badge was the only colour on the page and it was the wrong colour: student and
+   employer mark their badges "blue"/"purple", the stylesheet only knows ".is-blue"/".is-purple",
+   and every badge therefore fell through to the neutral default. Both spellings are mapped
+   here, the tile takes its accent from the badge it holds (:has), and the number is ranked
+   above the label so the eye lands on the figure first. */
+.hyt-ws-body .hyt-kpi-card,
+.hyt-ws-body .hyt-ws-kpi-card,
+.hyt-ws-body .hyt-num-tile {
+    --tile-accent: var(--brand-600);
+    --tile-accent-soft: color-mix(in srgb, var(--brand-500) 13%, transparent);
+    position: relative;
+    overflow: hidden;
+    padding: 1.2rem 1.3rem;
+    background-color: var(--glass-tint-strong);
+    background-image: radial-gradient(130% 100% at 0% 0%, var(--tile-accent-soft) 0%, transparent 58%);
+    box-shadow: var(--shadow-sm);
+}
+
+.hyt-ws-body .hyt-kpi-card::after,
+.hyt-ws-body .hyt-ws-kpi-card::after,
+.hyt-ws-body .hyt-num-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: var(--border-w-accent);
+    background: var(--tile-accent);
+}
+
+/* the domain hues, from the badge each tile holds */
+.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.blue),
+.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.blue),
+.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.is-blue),
+.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.is-blue) {
+    --tile-accent: var(--brand-600);
+    --tile-accent-soft: color-mix(in srgb, var(--brand-500) 14%, transparent);
+}
+.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.purple),
+.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.purple),
+.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.is-purple),
+.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.is-purple),
+.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.is-indigo),
+.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.is-indigo) {
+    --tile-accent: var(--brand-800);
+    --tile-accent-soft: color-mix(in srgb, var(--brand-800) 13%, transparent);
+}
+.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.green),
+.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.green),
+.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.is-green),
+.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.is-green),
+.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.is-teal),
+.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.is-teal) {
+    --tile-accent: var(--success-600);
+    --tile-accent-soft: color-mix(in srgb, var(--success-500) 15%, transparent);
+}
+.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.amber),
+.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.amber),
+.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.is-amber),
+.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.is-amber) {
+    --tile-accent: var(--warn-700);
+    --tile-accent-soft: color-mix(in srgb, var(--warn-500) 16%, transparent);
+}
+.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.red),
+.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.red),
+.hyt-ws-body .hyt-kpi-card:has(.hyt-kpi-icon-badge.is-red),
+.hyt-ws-body .hyt-ws-kpi-card:has(.hyt-kpi-icon-badge.is-red) {
+    --tile-accent: var(--danger-600);
+    --tile-accent-soft: color-mix(in srgb, var(--danger-500) 13%, transparent);
+}
+
+/* the badge itself: filled in its hue, white ink on it, so the colour reads at a glance */
+.hyt-ws-body .hyt-kpi-icon-badge.blue,
+.hyt-ws-body .hyt-kpi-icon-badge.is-blue {
+    background: var(--brand-600);
+    color: var(--neutral-0);
+}
+.hyt-ws-body .hyt-kpi-icon-badge.purple,
+.hyt-ws-body .hyt-kpi-icon-badge.is-purple,
+.hyt-ws-body .hyt-kpi-icon-badge.is-indigo {
+    background: var(--brand-800);
+    color: var(--neutral-0);
+}
+.hyt-ws-body .hyt-kpi-icon-badge.green,
+.hyt-ws-body .hyt-kpi-icon-badge.is-green,
+.hyt-ws-body .hyt-kpi-icon-badge.is-teal {
+    background: var(--success-600);
+    color: var(--neutral-0);
+}
+.hyt-ws-body .hyt-kpi-icon-badge.amber,
+.hyt-ws-body .hyt-kpi-icon-badge.is-amber {
+    background: var(--warn-600);
+    color: var(--neutral-0);
+}
+.hyt-ws-body .hyt-kpi-icon-badge.red,
+.hyt-ws-body .hyt-kpi-icon-badge.is-red {
+    background: var(--danger-600);
+    color: var(--neutral-0);
+}
+.hyt-ws-body .hyt-kpi-icon-badge.slate,
+.hyt-ws-body .hyt-kpi-icon-badge.is-slate {
+    background: var(--neutral-600);
+    color: var(--neutral-0);
+}
+
+/* rank: the figure is the tile, the label is its caption */
+.hyt-ws-body .hyt-kpi-value,
+.hyt-ws-body .hyt-ws-kpi-value,
+.hyt-ws-body .hyt-kpi-card b,
+.hyt-ws-body .hyt-ws-kpi-card b {
+    font-family: var(--font-heading);
+    font-size: clamp(1.7rem, 2.4vw, 2.15rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--color-foreground);
+}
+
+.hyt-ws-body .hyt-kpi-label,
+.hyt-ws-body .hyt-ws-kpi-label {
+    margin-top: 0.3rem;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1.45;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+}
+
+/* A tile that could not be filled says why, and that reason is a warning, not body text. */
+.hyt-ws-body .hyt-kpi-note {
+    margin: 0.35rem 0 0.4rem;
+    padding: 0.4rem 0.55rem;
+    border-left: var(--border-w-accent) solid var(--state-warn);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--warn-500) 10%, transparent);
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: var(--color-muted-foreground);
+}
+
+/* ── 3. Panels: one layer above the page, and a heading that ranks ───────────
+   The panel fill was --glass-tint, 62% white over a near-white page: a couple of points of
+   separation, which is why a dashboard read as one grey sheet. Stronger tint, a real edge and
+   the smallest shadow give the layer an edge in both themes, and the panel's own title gets a
+   rule under it so the panel's name and its contents are two ranks, not one. */
+.hyt-ws-body .hyt-panel-card,
+.hyt-ws-body .panel-card {
+    background-color: var(--glass-tint-strong);
+    border: var(--border-w) solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+    padding: 1.25rem 1.35rem;
+    margin-bottom: var(--space-4);
+}
+
+.hyt-ws-body .hyt-panel-card > h2:first-child,
+.hyt-ws-body .hyt-panel-card > h3:first-child,
+.hyt-ws-body .hyt-panel-card > .hyt-section-head:first-child,
+.hyt-ws-body .panel-card > h2:first-child {
+    padding-bottom: 0.7rem;
+    margin-bottom: 0.95rem;
+    border-bottom: var(--border-w) solid var(--color-border);
+    font-family: var(--font-heading);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+/* the title inside a panel header carries the section's accent, the actions stay quiet */
+.hyt-ws-body .hyt-panel-card > .hyt-section-head:first-child h2,
+.hyt-ws-body .hyt-panel-card > .hyt-section-head:first-child h3 {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+/* ── 3b. The overview composes, it does not stack ────────────────────────────
+   Each section is its own destination behind the dock, and the front one is the dashboard's
+   front page: a title surface, the figures, then the panels. Stacked one under another at 1440
+   every panel had the same width and the same weight, so the page read as a scroll rather than
+   a board. On a wide screen the panels that stand alone share a row, and anything carrying a
+   table or a card grid keeps the full width. Below 1100 they go back to one column, and the
+   phone is untouched. */
+@media (min-width: 1100px) {
+    .hyt-ws-body .hyt-ws-section[data-ws-section="overview"].active {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-4);
+        align-items: start;
+    }
+    .hyt-ws-body .hyt-ws-section[data-ws-section="overview"] > * {
+        grid-column: 1 / -1;
+        margin-bottom: 0;
+        min-width: 0;
+    }
+    .hyt-ws-body .hyt-ws-section[data-ws-section="overview"] > .hyt-panel-card:not(:has(table)):not(:has(.hyt-cards-grid)),
+    .hyt-ws-body .hyt-ws-section[data-ws-section="overview"] > .hyt-dismiss-banner {
+        grid-column: span 1;
+    }
+}
+
+/* ── 4. Empty and optional states are surfaces too ───────────────────────────
+   The big white bar that says "Nothing saved yet" was the largest thing on the student's
+   first screen: a blank panel with one muted sentence. It becomes a tinted note with a rule
+   down its edge, the way the catalogue marks its snapshot caveat. */
+.hyt-ws-body .hyt-student-empty,
+.hyt-ws-body .hyt-empty-note {
+    padding: 0.95rem 1.1rem;
+    border: var(--border-w) solid color-mix(in srgb, var(--brand-500) 26%, var(--color-border));
+    border-left: var(--border-w-accent) solid var(--brand-600);
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--brand-500) 8%, transparent);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--color-foreground);
+}
+
+.hyt-ws-body .hyt-dismiss-banner {
+    border-left: var(--border-w-accent) solid var(--brand-600);
+    background: color-mix(in srgb, var(--brand-500) 7%, transparent);
+}
+
+/* a panel whose whole body is one muted sentence is an empty state, not a card with a hole */
+.hyt-ws-body .hyt-panel-card > p.text-muted:only-child,
+.hyt-ws-body .hyt-panel-card > p.text-muted:last-child:first-child {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--color-foreground) 4%, transparent);
+    color: var(--color-muted-foreground);
+}
+
+/* ── 5. Tables: a header that reads as a header, and a row that answers the cursor ── */
+.hyt-ws-body .hyt-ws-section table thead th {
+    background: color-mix(in srgb, var(--brand-500) 7%, transparent);
+    color: var(--color-muted-foreground);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.hyt-ws-body .hyt-ws-section tbody tr:hover {
+    background: color-mix(in srgb, var(--brand-500) 5%, transparent);
+}
+
+/* ── 6. A disabled write control says why, in the warning colour ──────────── */
+.hyt-ws-body .hyt-readonly-reason {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    align-self: flex-start;
+    margin: 0 0 var(--space-3);
+    padding: 0.32rem 0.6rem;
+    /* a rounded box, not a pill: this sentence wraps to two lines on a phone and a pill
+       around two lines reads as a lozenge */
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--warn-500) 14%, transparent);
+    color: var(--state-warn);
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+/* ── 7. Dark theme: the panel steps up from the page, the chip stays legible ── */
+[data-theme="dark"] .hyt-ws-body .hyt-panel-card,
+[data-theme="dark"] .hyt-ws-body .panel-card,
+[data-theme="dark"] .hyt-ws-body .hyt-kpi-card,
+[data-theme="dark"] .hyt-ws-body .hyt-ws-kpi-card {
+    box-shadow: var(--shadow-sm), inset 0 1px 0 color-mix(in srgb, var(--neutral-0) 6%, transparent);
+}
+[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.blue,
+[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.is-blue,
+[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.purple,
+[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.is-purple,
+[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.is-indigo,
+[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.green,
+[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.is-green,
+[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.is-teal,
+[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.amber,
+[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.is-amber,
+[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.red,
+[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.is-red,
+[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.slate,
+[data-theme="dark"] .hyt-ws-body .hyt-kpi-icon-badge.is-slate {
+    color: var(--neutral-950);
+}
+[data-theme="dark"] .hyt-ws-body .hyt-ws-section .hyt-sec-eyebrow {
+    background: color-mix(in srgb, var(--brand-500) 22%, transparent);
+    color: var(--brand-300);
+}
+[data-theme="dark"] .hyt-ws-body .hyt-student-empty,
+[data-theme="dark"] .hyt-ws-body .hyt-empty-note {
+    background: color-mix(in srgb, var(--brand-500) 12%, transparent);
+}
