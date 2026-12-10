@@ -68,6 +68,19 @@ function findJobPosting(value, depth = 0) {
     return null;
 }
 
+const LANDMARKS = ['main', 'article', 'header', 'footer', 'nav', 'aside'];
+
+/** The nearest landmark an image sits inside, so a header banner can be told from a page picture. */
+function regionOf(node) {
+    let region = '';
+    node.parents().each((_, parent) => {
+        if (region) return;
+        const tag = String(parent.tagName || '').toLowerCase();
+        if (LANDMARKS.includes(tag)) region = tag;
+    });
+    return region;
+}
+
 function textOf(value) {
     if (value === null || value === undefined) return '';
     if (typeof value === 'string') return value;
@@ -140,7 +153,10 @@ function parsePage(html, url) {
             src,
             alt: (node.attr('alt') || '').trim(),
             width: Number(node.attr('width')) || 0,
-            height: Number(node.attr('height')) || 0
+            height: Number(node.attr('height')) || 0,
+            // Where on the page the image sat, nearest landmark first: a cover is chosen from main
+            // content, and a banner or a logo in the header is not a picture of the posting.
+            region: regionOf(node)
         });
     });
     // The page's own order is kept. An og:image the markup does not repeat is added at the end,
