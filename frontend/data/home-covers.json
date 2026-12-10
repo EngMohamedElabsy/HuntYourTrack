@@ -166,13 +166,13 @@
       "provider": "Vodafone",
       "src": "assets/home-covers/vodafone-2027-680.jpg",
       "page": "https://careers.vodafone.com/",
-      "sourceKind": "careers page",
-      "shows": "a climber on a network mast, careers photography",
-      "measured": "680x383 rendition of 1024x540 original, 99KB",
+      "sourceKind": "local brand mark card",
+      "shows": "Vodafone symbol centered on a light blue background",
+      "measured": "680x383 full-bleed JPEG, Vodafone SVG symbol at 240x240 over #EAF3FB",
       "httpStatus": 200,
-      "original": "https://careers.vodafone.com/wp-content/uploads/2024/09/133-1024x540.jpg",
-      "rendition": "680x383 crop of the original, 99KB",
-      "note": "stored in the repo: a hotlinked cover needs a live third-party host at the moment it is shown, so the card serves the file instead"
+      "original": "frontend/assets/logos/vodafone-egypt.svg",
+      "rendition": "680x383 JPEG generated from the existing local Vodafone SVG mark, centered on the site palette background #EAF3FB",
+      "note": "replaces the prior careers-site photograph, whose source image contained a red circle annotation"
     },
     {
       "id": "opp-ibm-2027",
