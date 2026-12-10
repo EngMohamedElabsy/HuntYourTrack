@@ -38,6 +38,26 @@
     var accent = prefs.accentColor || DEFAULTS.accentColor;
     root.setAttribute('data-accent', accent);
     if (accent === 'custom' && hex(prefs.accentCustom)) root.style.setProperty('--color-primary', prefs.accentCustom);
+    /* Density, before the first stylesheet applies. The panel's Density row is the only control
+       and html[data-density] is the only signal; the three role pages used to apply it after the
+       shell had loaded, so the page painted at one density and jumped to the other, and the
+       catalogue pages never received it at all. Read here, in <head>, so a saved choice is the
+       one the first paint uses.
+       The retired "Compact Table & Card Density" checkbox wrote compactDensity into this same
+       key and workspace-dock.js painted a second body class from it, which is how one page could
+       carry data-density="comfortable" and the compact class at once. A stored checkbox choice
+       is adopted as the Compact row once and the old key is removed, so the two can never
+       disagree again and a choice someone already made is not thrown away. */
+    var DENSITY = { compact: 1, comfortable: 1, spacious: 1 };
+    var density = prefs.density;
+    if (!DENSITY[density]) density = 'comfortable';
+    if (Object.prototype.hasOwnProperty.call(prefs, 'compactDensity')) {
+        if (prefs.density === undefined && prefs.compactDensity === true) density = 'compact';
+        prefs.density = density;
+        delete prefs.compactDensity;
+        try { localStorage.setItem('hyt_ui_prefs_v1', JSON.stringify(prefs)); } catch (e) {}
+    }
+    root.setAttribute('data-density', density);
     // i18n.js runs after this script on these pages, reads hyt_theme and calls applyTheme, so the
     // mirror has to carry the resolved theme or it overwrites the attribute set above. Writing it is
     // what shared-shell's applyAppearance already does on every apply; the store itself is never written.
