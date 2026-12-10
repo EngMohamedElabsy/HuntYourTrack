@@ -18,6 +18,7 @@ const { stripPlatformAnnouncements } = require('./platform-announcements');
 const { opportunityTypeFor, isOpportunityType, typeNotice } = require('../../backend/lib/opportunity-type');
 
 const { getMongoDb } = require('../../backend/config/db');
+const { mongoUpsertLine } = require('../../backend/lib/ingest-log');
 
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
 const CATALOG_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'courses-catalog.json');
@@ -1337,7 +1338,9 @@ async function runIngestionPipeline(options = {}) {
             opportunitiesKept: oppStats.kept,
             opportunitiesPruned: oppStats.pruned
         }).catch(() => {});
-        console.log(`[MongoDB] Upserted ${merged.length} verified courses into huntyourtrack_catalog.courses.`);
+        // the name comes from the handle: a run pointed at another database wrote there and used to
+        // say it had written to huntyourtrack_catalog, which reads as proof of something that did not happen
+        console.log(mongoUpsertLine(merged.length, db.databaseName));
     }
 
     console.log('--- [Multi-Provider Ingestion Pipeline] Completed successfully ---');
