@@ -60,6 +60,20 @@ The posting file is a sample with a fixed budget, not a census: its run found 13
 boards, collected 2,479 and left 11,417 outside the request. The `meta` block records the rows dropped per
 board, so the number is auditable rather than asserted.
 
+### The 6,718 rows that no connector explains
+
+We counted the part of the catalogue that no source connector explains: 6,718 of the 10,241 course rows. On
+10 December 2026 we requested each row's own URL, followed redirects and kept the address that answered, and
+compared the page's title with the row's title. A title matches when it is the same words, or when the two
+share 0.8 of their words, which allows for a renamed course. 6,405 of the 6,718 answered with their own
+title. We re-requested the 308 that did not, from a browser that runs JavaScript, and 30 more answered with
+their title, for 6,435 of 6,718. 111 pages answered 200 and did not carry the title. 167 could not be
+fetched at all. Five answered 404 on both attempts. A source that refused the request, with 403, 429 or
+503, or that timed out, is recorded once as a refusing source rather than as a missing page, and no row was
+removed for a refusal or a timeout. The check establishes that a page exists and names the course. It does
+not establish that the course is still open for enrolment, that its price is unchanged, or that the rest of
+the page agrees with the rest of the row.
+
 ## The four surfaces
 
 **The public catalog.** No account. Courses, internships, jobs and providers are separate pages over the
