@@ -451,6 +451,7 @@ async function handleSignupSubmit(e) {
 
     try {
         const user = await api.register({ name, email, password, role, faculty, department });
+        await pushPendingOnboarding();
         const userRole = user && user.role ? user.role : 'student';
         saveEmail(email);
         setAuthStatus('Account created successfully. Redirecting...', 'success');
@@ -463,6 +464,49 @@ async function handleSignupSubmit(e) {
         setFormBusy(submitButton, false);
     }
 }
+/* The onboarding wizard is answered before anyone signs in, so its answers wait in this browser
+ * under the key catalog-store.js writes (hyt_onboarding_pending_v1). Sign-up is the moment an
+ * account exists to own them, so they are sent here, before the redirect that leaves this page.
+ * A send that fails keeps the pending copy: student.html retries it on the next visit, and the
+ * sign-up itself is never turned into an error by it. */
+const PENDING_ONBOARDING_KEY = 'hyt_onboarding_pending_v1';
+
+async function pushPendingOnboarding() {
+    let pending = null;
+    try {
+        const raw = window.localStorage.getItem(PENDING_ONBOARDING_KEY);
+        pending = raw ? JSON.parse(raw) : null;
+    } catch (error) {
+        return null;
+    }
+    if (!pending || !pending.path) return null;
+    let token = '';
+    try {
+        token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+    } catch (error) {
+        token = '';
+    }
+    if (!token) return null;
+    try {
+        const base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
+        const res = await fetch(base + '/auth/onboarding', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+            body: JSON.stringify({
+                path: pending.path,
+                careerTrack: pending.recommendedTrack || '',
+                skills: Array.isArray(pending.skills) ? pending.skills : []
+            })
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        try { window.localStorage.removeItem(PENDING_ONBOARDING_KEY); } catch (error) {}
+        return (data && data.onboarding) || pending;
+    } catch (error) {
+        return null;
+    }
+}
+
 window.handleSignupSubmit = handleSignupSubmit;
 
 function showToast(message, type = 'info') {
