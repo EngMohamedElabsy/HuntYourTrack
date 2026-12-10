@@ -315,6 +315,20 @@
   }
 
   /* ---------------------------------------------------------------------- panel */
+
+  /* A page with no API behind it keeps the local store, and a message written there reaches
+     nobody: no admin reads this browser. The rest of the site says that in one sentence
+     (js/api-required.js), so the panel says the same one instead of accepting the message
+     and implying it was delivered. */
+  function previewNote() {
+    if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.message === 'function') {
+      return window.HYT_API_REQUIRED.message('Sending a support message');
+    }
+    return 'Sending a support message needs the API: this is the static preview, with no server'
+      + ' behind it, so nothing was sent. Run the backend locally (docs/run-locally.md:'
+      + ' PORT=3000 npm start) and open the site from it at http://localhost:3000 to use it.';
+  }
+
   function composeHtml(viewer) {
     return `
       <form class="hyt-msg-compose" data-compose>
@@ -322,6 +336,7 @@
           <strong>${viewer === 'student' ? 'Message the HuntYourTrack team' : 'Message the platform admin'}</strong>
           <span class="text-muted">Replies come back to this thread in your workspace.</span>
         </div>
+        ${serverOn() ? '' : `<p class="text-muted" data-preview-note style="font-size:.82rem;margin:.4rem 0 0;">${esc(previewNote())}</p>`}
         <input type="text" data-subject placeholder="Subject" aria-label="Subject" />
         <textarea data-body rows="3" placeholder="Write your message..." aria-label="Message" required></textarea>
         <div class="hyt-msg-compose-actions">
@@ -440,7 +455,11 @@
           subject: subject.value, body: body.value
         };
         var done = function () {
-          if (status) status.textContent = 'Sent to the platform admin.';
+          if (status) {
+            status.textContent = serverOn()
+              ? 'Sent to the platform admin.'
+              : 'Kept in this browser only: this page has no server behind it, so the platform admin will not receive it.';
+          }
           if (host.__hytRerender) host.__hytRerender(); else location.reload();
         };
         if (!serverOn()) { create(payload); done(); return; }
