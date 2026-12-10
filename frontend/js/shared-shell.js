@@ -1211,13 +1211,17 @@
         var r = function (n) { return Math.round(n * 1000) / 1000; };
         svg.setAttribute('viewBox', [r(cx - side / 2), r(cy - side / 2), r(side), r(side)].join(' '));
         svg.setAttribute('stroke-width', r(2 / perUnit));
+        /* inline as well as the attribute: the dock's own sheets set stroke-width on these
+           svgs by CSS, and CSS beats a presentation attribute. Inline style beats the sheet,
+           so the optical weight the fit just computed is the one that renders. */
+        svg.style.strokeWidth = r(2 / perUnit) + 'px';
         svg.setAttribute('width', 24);
         svg.setAttribute('height', 24);
         svg.setAttribute('data-hyt-fit', '1');
     }
 
     function fitNavIcons(root) {
-        var marks = (root || document).querySelectorAll('.hyt-ws-nav-links a > svg, .landing-nav .nav-link > svg');
+        var marks = (root || document).querySelectorAll('.hyt-ws-nav-links a > svg, .landing-nav .nav-link > svg, .mobile-bottom-nav .mobile-bottom-link > svg, #hyt-mnav-bar .mnav-tab > svg');
         for (var i = 0; i < marks.length; i++) fitNavIcon(marks[i]);
     }
     if (!window.HYT_NAV_FIT) window.HYT_NAV_FIT = { fit: fitNavIcons, one: fitNavIcon };
