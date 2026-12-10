@@ -209,6 +209,17 @@
       '</' + tag + '>';
   }
 
+  /* The tile for the section that is showing is the one marked active. selectSection
+     pushes the hash with pushState, which fires no hashchange, so the dock would keep
+     pointing at whichever section it drew on load: it paints the state itself. */
+  function paintActive(sec) {
+    document.querySelectorAll('.hyt-dock-tile[data-section]').forEach(function (t) {
+      var on = t.getAttribute('data-section') === sec;
+      t.classList.toggle('is-active', on);
+      if (on) { t.setAttribute('aria-current', 'true'); } else { t.removeAttribute('aria-current'); }
+    });
+  }
+
   function sheetRow(r, item) {
     var key = keyOf(r, item);
     var pinned = pins().indexOf(key) !== -1;
@@ -575,10 +586,11 @@
       }
       var tile = e.target.closest && e.target.closest('.hyt-dock-tile');
       if (!tile) return;
-      var sec = tile.getAttribute('data-hyt-dock-section');
+      var sec = tile.getAttribute('data-section');
       if (sec && window.HYT_WORKSPACE && window.HYT_WORKSPACE.select) {
         e.preventDefault();
         window.HYT_WORKSPACE.select(sec);
+        paintActive(sec);
       }
     });
 
@@ -596,6 +608,7 @@
           if (sec && window.HYT_WORKSPACE && window.HYT_WORKSPACE.select) {
             e.preventDefault();
             window.HYT_WORKSPACE.select(sec);
+            paintActive(sec);
           }
           return;
         }
