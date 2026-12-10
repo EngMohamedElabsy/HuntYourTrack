@@ -1,0 +1,90 @@
+name: Page verification (every page, a real browser)
+
+# One command, the same one a developer runs locally:
+#   node scripts/ci/verify-pages.js
+#
+# It walks every HTML page the repository ships, plus each workspace section behind a
+# hash route, in headless Chrome, and fails on what a visitor would see go wrong: a
+# broken same-origin image, a 4xx/5xx for a script or stylesheet, a console error, an
+# uncaught exception, or a page that renders empty where its landmark should be.
+#
+# No database. The site is served as it ships (static files, scripts/serve-frontend.js,
+# 404 on a missing path) and the /api/ requests that no server answers are reported as
+# such instead of being counted as passes.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'frontend/**'
+      - 'scripts/serve-frontend.js'
+      - 'scripts/ci/verify-pages.js'
+      - '.github/workflows/page-verify.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'frontend/**'
+      - 'scripts/serve-frontend.js'
+      - 'scripts/ci/verify-pages.js'
+      - '.github/workflows/page-verify.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-pages:
+    name: Every page loads in a real browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js Runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # The only dependency the check needs is playwright itself.
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install the browser the check drives
+        run: npx playwright install chromium --with-deps
+
+      # The 404 page carries its styles inline so it can never arrive unstyled, and this is what
+      # keeps that copy level with the stylesheets it was cut from.
+      - name: The 404 page's inlined styles are current
+        run: node scripts/ci/inline-404-styles.js --check
+
+      # The full report goes to a file as well as the log: the log is admin-only on a
+      # private repository, and a reader who cannot open the log cannot see which URL
+      # failed. The step summary repeats the report so it is on the run page itself.
+      - name: Verify every page
+        run: |
+          set -o pipefail
+          node scripts/ci/verify-pages.js --report page-verify-report.json 2>&1 | tee page-verify.txt
+
+      - name: Put the report on the run page
+        if: always()
+        run: |
+          {
+            echo '## Page verification'
+            echo ''
+            echo '```'
+            cat page-verify.txt 2>/dev/null || echo 'the check produced no output'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the report when the run fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: page-verify-report
+          path: |
+            page-verify-report.json
+            page-verify.txt
+          retention-days: 7
