@@ -36,6 +36,14 @@ const END = '<!-- 404-styles:end -->';
    stylesheet link, so the token table has to travel inside the page with the rules. */
 const SHEETS = ['system.css', 'fonts.css', 'style.css', 'landing.css', 'screens.css', 'motion.css'];
 
+/* The authored text of those sheets, keyed by the href the page will load them as. The CSSOM
+   cannot serialize a shorthand whose value contains var() - it emits the longhands with empty
+   values - so a rule that arrives that way is replaced by the block a person actually wrote. */
+const AUTHORED = {};
+for (const name of SHEETS) {
+  AUTHORED['/css/' + name] = fs.readFileSync(path.join(ROOT, 'frontend', 'css', name), 'utf8');
+}
+
 function freePort() {
   return new Promise((resolve, reject) => {
     const srv = net.createServer();
@@ -103,7 +111,9 @@ async function collectStyles(page) {
     return sheets.map((href) => '/css/' + href);
   }, SHEETS);
 
-  const css = await page.evaluate((hrefs) => {
+  const css = await page.evaluate((payload) => {
+    const hrefs = payload.hrefs;
+    const authored = payload.authored;
     const PSEUDO_ELEMENT = /::?(before|after|placeholder|selection|marker|first-line|first-letter|backdrop|file-selector-button)\b/g;
     const PSEUDO_CLASS = /:(hover|focus-visible|focus-within|focus|active|visited|link|target|disabled|enabled|checked|indeterminate|invalid|valid|required|optional|read-only|read-write|empty|first-child|last-child|only-child|first-of-type|last-of-type|only-of-type|nth-child|nth-last-child|nth-of-type|nth-last-of-type|not|is|where)\b(\([^()]*\))?/g;
 
@@ -115,23 +125,59 @@ async function collectStyles(page) {
           if (!sel) continue;
           try {
             if (document.querySelector(sel)) return true;
+            /* A theme block only matches while its own theme is on the document, so testing the
+               page in the one theme it happened to load in dropped every rule under
+               html[data-theme="dark"]: the token table inlined without a dark half, and a reader
+               who had saved dark got a white 404 with white ink on it. Ask each theme in turn. */
+            const root = document.documentElement;
+            const was = root.getAttribute('data-theme');
+            for (const theme of ['dark', 'light']) {
+              root.setAttribute('data-theme', theme);
+              if (document.querySelector(sel)) { root.setAttribute('data-theme', was); return true; }
+            }
+            root.setAttribute('data-theme', was);
           } catch (e) { /* not a selector once the pseudo bits are gone */ }
         }
       }
       return false;
     }
 
+    /* A serialized rule with an empty value has lost something. `background: linear-gradient(...,
+       var(--brand-300), ...)` cannot be serialized while the var() is unresolved, so the CSSOM
+       hands back `background-image: ; background-position-x: ; ...` and keeps only the longhands it
+       could read - `background-clip: text` and a transparent fill - which paints the word over
+       nothing. The authored text still has the shorthand, so that is what goes in instead. */
+    const EMPTY_VALUE = /:[ \t]*;/;
+
+    function authoredBlock(href, selectorText) {
+      const text = authored[href];
+      if (!text) return '';
+      const want = selectorText.replace(/\s+/g, ' ').trim();
+      const re = /([^{}]+)\{([^{}]*)\}/g;
+      let m;
+      while ((m = re.exec(text))) {
+        if (m[1].replace(/\s+/g, ' ').trim() === want) return m[0].trim();
+      }
+      return '';
+    }
+
     // Everything that is not a style rule is kept whole: @font-face, @keyframes, @supports,
     // @property. They are small, and the kept rules name them.
-    function walk(rules, out) {
+    function walk(rules, out, href) {
       for (const rule of rules) {
         if (rule.type === CSSRule.STYLE_RULE) {
-          if (used(rule.selectorText)) out.push(rule.cssText);
+          if (!used(rule.selectorText)) continue;
+          let text = rule.cssText;
+          if (EMPTY_VALUE.test(text)) {
+            const block = authoredBlock(href, rule.selectorText);
+            if (block) text = block;
+          }
+          out.push(text);
           continue;
         }
         if (rule.type === CSSRule.MEDIA_RULE || rule.type === CSSRule.SUPPORTS_RULE) {
           const inner = [];
-          walk(rule.cssRules, inner);
+          walk(rule.cssRules, inner, href);
           if (!inner.length) continue;
           const head = rule.type === CSSRule.MEDIA_RULE ? '@media ' + rule.conditionText : '@supports ' + rule.conditionText;
           out.push(head + '{\n' + inner.join('\n') + '\n}');
@@ -147,14 +193,14 @@ async function collectStyles(page) {
       const sheet = Array.from(document.styleSheets).find((s) => s.href && s.href.endsWith(href));
       if (!sheet) continue;
       out.push('/* ' + href + ' */');
-      walk(sheet.cssRules, out);
+      walk(sheet.cssRules, out, href);
     }
     /* The rules come from files in css/, so their url() paths climb out of that folder
        (../assets/fonts/...). They now live in a page whose base is the site root, where
        that climb would leave the site, so the leading ../ is dropped. Trailing spaces are
        trimmed too, so a diff of this block only ever shows rules that actually changed. */
     return out.join('\n').replace(/url\((['"]?)\.\.\//g, 'url($1').replace(/[ \t]+$/gm, '');
-  }, sources);
+  }, { hrefs: sources, authored: AUTHORED });
 
   return css;
 }

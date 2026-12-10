@@ -51,6 +51,43 @@ The interface is built strictly upon CSS custom properties defined in `frontend/
 
 ---
 
+### Known gap: two of the four palettes cannot be reached
+
+`css/system.css` and `css/style.css` ship three paper palettes: the default slate, `sand` and
+`forest`, each with a light and a dark variant, selected by `data-palette` on `<html>`. Nothing
+in the product sets that attribute from a control. The appearance panel (`APPEARANCE_ROWS` in
+`js/shared-shell.js`) has a Theme row, an Accent row and twenty-one others, and no Palette row;
+`js/appearance-boot.js` reads `prefs.palette` on the public pages and the three shell pages
+never read it at all. So two palettes are reachable only by writing the store by hand, and they
+disagree between public and shell pages when you do.
+
+What it would take to close it, in one pass, when it is a decision rather than a surprise:
+
+1. a Palette row in `APPEARANCE_ROWS` (slate / sand / forest), writing `prefs.palette`, which
+   the panel's writer already persists for every other row;
+2. `applyAppearance()` in `js/shared-shell.js` setting `data-palette` beside the other
+   `setRootAttr` calls, so the three shell pages follow the row;
+3. the pre-paint block in `js/boot-loader.js` setting `data-palette` from the same store read it
+   already does for `data-theme`, or the first frame of every shell page paints slate before the
+   shell applies the choice;
+4. a contrast pass on `sand` and `forest` against the ink, the glass and the state colours before
+   either is offered, because neither has been looked at on a real page since the row was
+   removed.
+
+Until then: the two palettes are dead configuration, not a feature, and the theme system should
+be described as light / dark / system / custom, not as four palettes.
+
+### The rule the theme code now follows
+
+The theme is resolved once, before the first paint, from the saved preference (`hyt_ui_prefs_v1`),
+never from the mirror: `system` against the OS, `custom` by the luminance of the chosen colour,
+`dark` and `light` as stored. `js/boot-loader.js` does that in the head of every page and then
+writes the resolved answer to `hyt_theme`, so the scripts that read the mirror later
+(`js/i18n.js` at DOMContentLoaded, `js/appearance-boot.js`, `applyAppearance` in
+`js/shared-shell.js`) apply the same answer instead of an older one. A page that resolves the
+theme on its own must copy that resolution rather than read `hyt_theme` (404.html does, inline).
+Anything that applies a theme after the first paint is a bug unless it is a person's own click.
+
 ## 3. Structural Wireframes (Low-Fidelity Blueprints)
 
 ### Blueprint A: Product Landing & Unified Shell (`index.html`)

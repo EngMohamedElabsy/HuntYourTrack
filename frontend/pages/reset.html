@@ -8,15 +8,25 @@
  <!-- One visual system: tokens and component shapes first, page styles after. -->
  <link rel="stylesheet" href="../css/system.css">
     <link rel="stylesheet" href="../css/dock.css">
+ <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready.
+      This page was the one surface with no theme resolution at all: a reader who had saved dark got a light
+      page here, and there was nothing on it that could ever turn it dark. Same two tags, same order, as the
+      other pages. -->
+ <link rel="stylesheet" href="../css/boot-loader.css">
+ <script src="../js/boot-loader.js"></script>
  <link rel="stylesheet" href="../css/style.css">
  <link rel="stylesheet" href="../css/auth.css">
  <script src="../js/api-config.js"></script>
  <script src="../js/local-api.js"></script>
  <style>
   .reset-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
-  .reset-card { width: 100%; max-width: 460px; padding: 2rem; border: 1px solid var(--color-border, var(--neutral-200)); border-radius: var(--radius-2xl); background: var(--color-surface, var(--neutral-0)); box-shadow: var(--shadow-lg); }
+  /* --color-surface is not a token this site declares, so the card was always --neutral-0:
+     a white card in either theme. That was invisible while the page could only be light; now
+     that it reads the saved theme it put white ink on a white card. --color-card and
+     --color-muted-foreground are the tokens every other card uses, and they follow the theme. */
+  .reset-card { width: 100%; max-width: 460px; padding: 2rem; border: 1px solid var(--color-border, var(--neutral-200)); border-radius: var(--radius-2xl); background: var(--color-card, var(--neutral-0)); box-shadow: var(--shadow-lg); }
   .reset-card h1 { margin: 0 0 0.5rem; font-size: 1.45rem; }
-  .reset-lede { margin: 0 0 1.25rem; font-size: 0.92rem; color: var(--color-text-muted, var(--neutral-500)); }
+  .reset-lede { margin: 0 0 1.25rem; font-size: 0.92rem; color: var(--color-muted-foreground, var(--neutral-500)); }
   .reset-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.25rem; }
   .reset-foot { margin: 1.25rem 0 0; font-size: 0.88rem; }
   .reset-foot a { color: var(--color-primary, var(--brand-600)); font-weight: 600; text-decoration: none; }
