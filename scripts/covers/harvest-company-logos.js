@@ -16,6 +16,9 @@
  *   node scripts/covers/harvest-company-logos.js --plan
  *   node scripts/covers/harvest-company-logos.js --run
  *   node scripts/covers/harvest-company-logos.js --report
+  *
+ * Run by hand during the jobs harvest of 2026-12-10, once per batch of boards. No workflow calls it: it is
+ * the record of how those marks were read, not live code.
  */
 const fs = require('fs');
 const path = require('path');

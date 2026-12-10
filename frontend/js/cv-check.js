@@ -95,11 +95,11 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
             var interns = Number(c.internships) || 0;
             var line = (jobs && interns)
                 ? 'Matching against ' + num(jobs) + ' jobs and ' + num(interns) + ' internships…'
-                : 'Matching against the postings in the catalogue…';
+                : 'Matching against the postings in the catalog…';
             timers.push(setTimeout(function () {
                 if (el.progress.hidden) return;
                 el.progressLine.textContent = line;
-                addStep('Your CV was read. Comparing it with every posting the catalogue holds.');
+                addStep('Your CV was read. Comparing it with every posting the catalog holds.');
             }, 900));
         });
         timers.push(setTimeout(function () {
@@ -150,8 +150,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     function noSkillsBody(payload) {
         var chars = textSeen(payload);
         if (chars === 0) return 'The service found no text in this document, so there was nothing to score. A scan or a photo needs a text layer: export a text-based PDF (or a DOCX) and try again.';
-        if (typeof chars === 'number' && chars > 0) return 'The service read ' + num(chars) + ' characters of this document and recognised none of the skills it looks for. Nothing is shown rather than a made-up score.';
-        return 'The service read this document but recognised none of the skills it looks for. Nothing is shown rather than a made-up score.';
+        if (typeof chars === 'number' && chars > 0) return 'The service read ' + num(chars) + ' characters of this document and recognized none of the skills it looks for. Nothing is shown rather than a made-up score.';
+        return 'The service read this document but recognized none of the skills it looks for. Nothing is shown rather than a made-up score.';
     }
 
     function serviceWhere() {
@@ -165,7 +165,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         return (typeof m === 'string' && m.trim()) ? m.trim() : fallback;
     }
 
-    // ---- normalising whatever the service sends ----------------------------
+    // ---- normalizing whatever the service sends ----------------------------
     function asList(v) {
         if (!v) return [];
         if (Array.isArray(v)) return v;
@@ -293,7 +293,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         // skills
         el.skills.innerHTML = '';
         if (result.skills.length) {
-            el.skillNote.textContent = 'These are the skills the service recognised in the document.';
+            el.skillNote.textContent = 'These are the skills the service recognized in the document.';
             result.skills.forEach(function (s) {
                 var chip = document.createElement('span');
                 chip.className = 'hyt-cv-chip';
@@ -301,15 +301,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
                 el.skills.appendChild(chip);
             });
         } else {
-            el.skillNote.textContent = 'The service did not name any skills it recognised in this document.';
+            el.skillNote.textContent = 'The service did not name any skills it recognized in this document.';
         }
 
         // matches
         el.matches.innerHTML = '';
         if (!result.matches.length) {
-            el.matchNote.textContent = 'No posting in the catalogue came back with a working apply link for this CV, so nothing is listed rather than shown as a placeholder.';
+            el.matchNote.textContent = 'No posting in the catalog came back with a working apply link for this CV, so nothing is listed rather than shown as a placeholder.';
         } else {
-            el.matchNote.textContent = 'Scored by the matching service against the postings in the catalogue. Every row opens the application in a new tab.';
+            el.matchNote.textContent = 'Scored by the matching service against the postings in the catalog. Every row opens the application in a new tab.';
             result.matches.forEach(function (m, i) {
                 var li = document.createElement('li');
                 li.className = 'hyt-cv-match';
@@ -351,7 +351,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
             el.learnBlock.hidden = true;
         } else {
             el.learnBlock.hidden = false;
-            el.learnNote.textContent = 'One course from the catalogue for each skill the postings asked for and your CV did not show.';
+            el.learnNote.textContent = 'One course from the catalog for each skill the postings asked for and your CV did not show.';
             var paint = function () {
                 el.learn.innerHTML = '';
                 plan.forEach(function (l) {
@@ -365,7 +365,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
                     } else if (c && c.title) {
                         right = '<span class="hyt-cv-learn-course">' + esc(c.title) + '</span><span class="hyt-cv-learn-prov">' + esc(c.provider || '') + '</span>';
                     } else {
-                        right = '<span class="hyt-cv-learn-none">No course in the catalogue lists this skill yet.</span>';
+                        right = '<span class="hyt-cv-learn-none">No course in the catalog lists this skill yet.</span>';
                     }
                     row.innerHTML = '<span class="hyt-cv-learn-skill">' + esc(l.skill || 'Skill') + '</span><span class="hyt-cv-learn-right">' + right + '</span>';
                     el.learn.appendChild(row);
@@ -410,8 +410,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
                 var result = normalize(payload);
                 if (!result.skills.length) {
                     var msg = serverMessage(payload, '');
-                    fail('No skills we recognise',
-                        (msg ? msg + ' ' : '') + 'The CV was read (' + num(read.text.length) + ' characters) and the service recognised none of the skills it looks for. Nothing is shown rather than a made-up score.',
+                    fail('No skills we recognize',
+                        (msg ? msg + ' ' : '') + 'The CV was read (' + num(read.text.length) + ' characters) and the service recognized none of the skills it looks for. Nothing is shown rather than a made-up score.',
                         { noSample: false });
                     return;
                 }

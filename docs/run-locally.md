@@ -4,7 +4,7 @@ The site on GitHub Pages is static files only. Pages cannot run a database or a 
 served from `github.io` answers every read from the JSON in `frontend/data` unless you point it at an API
 somewhere else. This document is about that pointer.
 
-How to run the API itself is in the [README](../README.md#run-it-locally): the no-database path, MySQL and
+How to run the API itself is in the [README](../README.md#run-it): the no-database path, MySQL and
 MongoDB installed on your machine, and the whole stack in Docker, each with the commands that were run on a
 clean checkout.
 
@@ -78,6 +78,5 @@ backend without editing this file.
 
 ## What is not covered
 
-- The tunnel URL in `frontend/js/api-config.js` does not answer; treat it as a placeholder.
 - A public backend with TLS, a domain and an address that stays put is not part of this repository.
 - The Kubernetes manifests in `k8s/` have never been applied to a cluster.

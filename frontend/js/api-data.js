@@ -1,4 +1,4 @@
-/* Catalogue data comes from the server first, the shipped JSON mirror second.
+/* Catalog data comes from the server first, the shipped JSON mirror second.
  *
  * The pages keep their own render code: this file sits in front of window.fetch and
  * answers a request for one of the mirror files from the API instead, in the same
@@ -10,11 +10,11 @@
  *   GET /providers                   -> { providers: [...], total, totalPages }
  *   GET /opportunities?limit=&page=  -> { opportunities: [...], total, totalPages }
  *
- * What this file loads can be a part of the catalogue: paged() stops after PAGE_CAP pages so a
+ * What this file loads can be a part of the catalog: paged() stops after PAGE_CAP pages so a
  * first paint never walks 103 of them. So it publishes two facts instead of one. HYT_SERVED_TOTALS
  * carries the server's own total from the first response, and HYT_LOADED_TOTALS carries what is
  * actually in the array the page got; HYT_MIRROR_PARTIAL says where the two differ. A page that
- * prints the loaded count as the catalogue count tells a student the catalogue is smaller than it
+ * prints the loaded count as the catalog count tells a student the catalog is smaller than it
  * is, and a search over the loaded part reports "no match" for records that exist. The pages read
  * these three to say which number they are printing and what the search covers.
  */
@@ -114,7 +114,7 @@
 
   /* One request for the whole set. The store paginates locally after that, so walking
      PAGE_CAP pages of 100 spends round trips to arrive at the same rows, and stops short of
-     the catalogue when the server holds more than the cap: the page then loads 6,000 of
+     the catalog when the server holds more than the cap: the page then loads 6,000 of
      10,241 and says so. A server that does not know all=1 hands back one page, and the walk
      above takes over unchanged. */
   function whole(path, key) {
