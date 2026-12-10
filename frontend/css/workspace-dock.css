@@ -2614,6 +2614,76 @@ html.hyt-reveal-fade::view-transition-new(root) {
      lands on its icon. */
   .hyt-rail-row.is-pair-start { margin-block-start: var(--rail-pair-gap); }
 
+  /* ---- the group bar ----------------------------------------------------------------
+     A flat list of ten sections is a list, not a map. The list is divided into named groups
+     and each group is announced by a bar: a label and a rule that runs to the edge. The bar
+     is not a link and it does not fold, so the number of destinations on screen never
+     changes; it only says which of them belong together.
+
+     The icon column keeps the same boundary as one hairline, because the words are gone
+     there.
+
+     The boundary is a margin on the pair, not a block inserted into either stack. The row
+     that opens a group and the icon that opens it both take --rail-group-h, so the two
+     columns gain the same height at the same index by construction. Inserted blocks came
+     apart in practice: anything that rebuilt or reordered the dock took the icon column's
+     spacers with the old children and left the panel's bars standing, and every row past the
+     first boundary sat one bar - 37px at the compact metrics - off its icon. A margin on the
+     pair cannot be lost without the pair. */
+  .hyt-side-dock.hyt-rail,
+  .hyt-rail-panel { --rail-group-h: 34px; }
+
+  .hyt-rail-row.is-group-start,
+  .hyt-side-dock.hyt-rail .hyt-dock-btn.is-group-start {
+    /* the bar's own height plus the gap the list already leaves under it, so a boundary keeps
+       the same 3px of air below the rule that a plain row has above it */
+    margin-block-start: calc(var(--rail-group-h) + var(--rail-gap));
+  }
+
+  /* the bar is drawn inside the margin its own row opened, so the words and the space kept
+     for them cannot separate */
+  .hyt-rail-row.is-group-start { position: relative; }
+  .hyt-rail-bar {
+    position: absolute;
+    inset-block-start: calc((var(--rail-group-h) + var(--rail-gap)) * -1);
+    inset-inline: 12px;
+    block-size: var(--rail-group-h);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    pointer-events: none;
+  }
+  .hyt-rail-bar span {
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+    white-space: nowrap;
+  }
+  .hyt-rail-bar i {
+    flex: 1 1 auto;
+    min-inline-size: 12px;
+    block-size: 1px;
+    background: color-mix(in srgb, var(--color-foreground) 14%, transparent);
+  }
+  /* with the labels off the list names one item at a time; a standing group name would be the
+     only text on the sheet, so it leaves with them and the margin keeps its height */
+  html[data-rail-labels="off"] .hyt-rail-bar { opacity: 0; }
+
+  /* one hairline across the same margin, so the icons keep the clusters the words name */
+  .hyt-side-dock.hyt-rail .hyt-dock-btn.is-group-start::before {
+    content: '';
+    position: absolute;
+    inset-block-start: calc((var(--rail-group-h) + var(--rail-gap)) * -0.5);
+    inset-inline-start: 50%;
+    inline-size: 26px;
+    block-size: 1px;
+    margin-inline-start: -13px;
+    background: color-mix(in srgb, var(--color-foreground) 14%, transparent);
+  }
+
   /* one row per icon, the same height and the same gap, so every label lands on its icon */
   .hyt-rail-row {
     display: flex;
