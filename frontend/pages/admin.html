@@ -365,7 +365,7 @@
                         <h3 style="margin:0;font-size:1.02rem;">Hand-added postings</h3>
                         <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">
                             Courses, internships, jobs and providers an administrator typed in for providers no collector reaches.
-                            They ship in <code>frontend/data/manual-postings.json</code>, are marked on every card, and are not part of the counts above.
+                            They ship with the app, are marked on every card, and are not part of the counts above.
                             Add, edit or remove them with <code>npm run admin:manual</code> on the machine that holds the checkout.
                         </p>
                     </div>
@@ -388,7 +388,7 @@
                     <div>
                         <h3 style="margin:0;font-size:1.02rem;">Provider and connector picture</h3>
                         <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">
-                            Every provider with its type, how it is reached, the board or endpoint that reaches it, whether a credential is registered
+                            Every provider with its type, how it is reached, the board or route that reaches it, whether a credential is registered
                             (by name only, never a value), and what the last check said. Built from the same registry the backend seed reads.
                         </p>
                     </div>
@@ -415,7 +415,7 @@
                         <button type="button" class="btn btn-secondary btn-sm" onclick="renderAdminConnectors()">Refresh</button>
                     </span>
                 </div>
-                <p class="text-muted" style="margin:0 0 .75rem;font-size:.86rem;">How each provider's data can be read, and whether the last check worked, read live from the <code>provider_connectors</code> table rather than from the shipped file above. One row per provider, with the ATS board it also runs on that row. A connector holds the <em>name</em> of a secret, never the key: no credential is stored in the database.</p>
+                <p class="text-muted" style="margin:0 0 .75rem;font-size:.86rem;">How each provider's data can be read, and whether the last check worked, read live from the connector registry rather than from the shipped file above. One row per provider, with the ATS board it also runs on that row. A connector holds the <em>name</em> of a secret, never the key: no credential is stored in the database.</p>
                 <div id="admin-connector-summary" class="text-muted" style="font-size:.86rem;margin-bottom:.6rem;">Loading…</div>
                 <div id="admin-source-licences" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);"></div>
                 <div id="admin-dev-mailbox" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);"></div>
@@ -928,7 +928,8 @@
             return Promise.all([
                 fetch(adminApiBase() + '/admin/users?limit=200', opts).then(function (r) {
                     if (r.ok) return r.json();
-                    usersFailure = 'HTTP ' + r.status;
+                    try { console.warn('[admin] account list failed: ' + r.status + ' ' + (r.url || '')); } catch (e) { /* no console */ }
+                    usersFailure = 'the read did not answer';
                     return null;
                 }).catch(function () { usersFailure = 'the request did not complete'; return null; }),
                 fetch(adminApiBase() + '/admin/stats', opts).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
@@ -1314,7 +1315,7 @@
                 `;
             }).join('');
             window.__lastCatalogItems = items;
-            adminLocalOnlyNote('admin-catalog-tbody', 'Flag and Restore on this table are kept in this browser only: the API has no endpoint for those decisions, so the server is not changed. Remove is turned off for the same reason: the endpoint it needs does not exist.');
+            adminLocalOnlyNote('admin-catalog-tbody', 'Flag and Restore on this table are kept in this browser only, and Remove is turned off, because the platform does not store those decisions yet. A change made here stays in this browser and does not reach the server.');
             const blockCount = document.getElementById('admin-catalog-block-count');
             if (blockCount && !window.__hytCatalogSynced) {
                 // the cache is still filling: a count taken now is a count of half the catalog
@@ -1677,7 +1678,7 @@
             const headers = token ? { Authorization: 'Bearer ' + token } : {};
             el.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">Reading the sources and their terms…</p>';
             fetch(base + '/admin/sources', { headers })
-                .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+                .then((r) => (r.ok ? r.json() : adminReadFailure(r, 'panel read')))
                 .then((data) => {
                     const s = data.summary || {};
                     const rows = data.sources || [];
@@ -1712,7 +1713,7 @@
                         '</tr></thead><tbody>' + body + '</tbody></table></div>';
                 })
                 .catch((err) => {
-                    el.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">' + esc(adminUnreadableMessage('The source terms', err.message)) + '</p>';
+                    el.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">' + esc(adminUnreadableMessage('The source terms', err)) + '</p>';
                 });
         }
 
@@ -1727,7 +1728,7 @@
             const token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
             const headers = token ? { Authorization: 'Bearer ' + token } : {};
             fetch(base + '/admin/verifications', { headers })
-                .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+                .then((r) => (r.ok ? r.json() : adminReadFailure(r, 'panel read')))
                 .then((data) => {
                     const latest = data.latest;
                     const sources = data.sources || [];
@@ -1761,7 +1762,7 @@
                     el.innerHTML = html;
                 })
                 .catch((err) => {
-                    el.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">' + esc(adminUnreadableMessage('The last check', err.message)) + '</p>';
+                    el.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">' + esc(adminUnreadableMessage('The last check', err)) + '</p>';
                 });
         }
 
@@ -1779,7 +1780,7 @@
             const headers = token ? { Authorization: 'Bearer ' + token } : {};
             el.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">Reading the mail transport…</p>';
             fetch(base + '/auth/dev-mailbox', { headers })
-                .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+                .then((r) => (r.ok ? r.json() : adminReadFailure(r, 'panel read')))
                 .then((data) => {
                     const transport = data.transport || {};
                     const messages = data.messages || [];
@@ -1805,7 +1806,7 @@
                             : '<p class="text-muted" style="margin:0;font-size:.86rem;">No messages yet. Ask for a password reset and the link will appear here.</p>');
                 })
                 .catch((err) => {
-                    el.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">' + esc(adminUnreadableMessage('The mail transport', err.message)) + '</p>';
+                    el.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">' + esc(adminUnreadableMessage('The mail transport', err)) + '</p>';
                 });
         }
 
@@ -1814,14 +1815,29 @@
            check and the mail transport do not exist to read. Each of them used to answer every
            load with a red "could not be read: HTTP 404" inside a panel that otherwise works.
            Absence is not a failure: name the build, not an error code. */
-        function adminFullStackOnly(detail) {
-            return window.HYT_ADMIN_SERVER_MODE === 'lite' || /404/.test(String(detail || ''));
+        function adminFullStackOnly(status) {
+            /* A static host answers 501 for a route it does not serve, and 404 is the full stack
+               saying the same about a path it has no handler for. Both mean this build has no
+               admin API, which is not a failure of the page that asked. */
+            return window.HYT_ADMIN_SERVER_MODE === 'lite' || [404, 405, 501, 502].indexOf(Number(status || 0)) >= 0;
         }
-        function adminUnreadableMessage(what, detail) {
-            return adminFullStackOnly(detail)
+        /* A failed read is described to the person reading the panel, not in the vocabulary of
+           HTTP. The status and the URL go to the log once, and the error keeps the status so the
+           panel can still tell "this build has no admin API" from "the read failed". */
+        function adminReadFailure(r, what) {
+            try { console.warn('[admin] ' + (what || 'read') + ' failed: ' + r.status + ' ' + (r.url || '')); } catch (e) { /* no console */ }
+            const err = new Error('no answer');
+            err.status = r.status;
+            return Promise.reject(err);
+        }
+        function adminUnreadableMessage(what, err) {
+            const detail = String((err && err.message) || err || '');
+            const status = (err && typeof err === 'object' && err.status) || 0;
+            try { console.warn('[admin] ' + what + ': ' + (status || '') + ' ' + detail); } catch (e) { /* no console */ }
+            return adminFullStackOnly(status)
                 ? what + ' ' + (what === 'The source terms' || what === 'The messages' ? 'are' : 'is')
                     + ' read from the full stack, which this build does not run on.'
-                : what + ' could not be read: ' + detail;
+                : what + ' could not be read just now. Reloading the page may clear it.';
         }
 
         function renderAdminConnectors() {
@@ -1842,7 +1858,7 @@
             const query = '?limit=50&page=' + _connectorPage + '&type=' + encodeURIComponent(type) + (boardsOnly ? '&boards=1' : '');
             summaryEl.textContent = 'Loading…';
             fetch(base + '/admin/connectors' + query, { headers })
-                .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+                .then((r) => (r.ok ? r.json() : adminReadFailure(r, 'panel read')))
                 .then((data) => {
                     const s = data.summary || {};
                     // the summary describes the whole registry, not the filtered page, so it says so
@@ -1893,9 +1909,10 @@
                        "could not be read (HTTP 404)". Absence is not a failure: say which server
                        cannot answer, and point at the shipped list that is on the page above. */
                     const detail = String((err && err.message) || '');
-                    summaryEl.textContent = adminFullStackOnly(detail)
+                    try { console.warn('[admin] connector list: ' + ((err && err.status) || '') + ' ' + detail); } catch (e) { /* no console */ }
+                    summaryEl.textContent = adminFullStackOnly(err && err.status)
                         ? 'This build runs on the shipped dataset, so it has no live connector registry to read. The CSV above is the list it ships with; the live table is on the full stack.'
-                        : 'The connector list could not be read (' + detail + ').';
+                        : 'The connector list could not be read just now. Reloading the page may clear it.';
                     rowsEl.innerHTML = '';
                 });
         }
@@ -3263,7 +3280,7 @@
                     return r.json().then(function (d) { return { ok: r.ok, status: r.status, d: d }; });
                 }).then(function (out) {
                     if (!out.ok) {
-                        status('The server refused it: ' + ((out.d && (out.d.error || out.d.message)) || ('HTTP ' + out.status)) + '. Nothing was stored.', true);
+                        status('The server refused it: ' + ((out.d && (out.d.error || out.d.message)) || 'the request did not answer') + '. Nothing was stored.', true);
                         return;
                     }
                     var who = out.d.recipients && out.d.recipients.length ? out.d.recipients.join(', ') : 'the recipient';

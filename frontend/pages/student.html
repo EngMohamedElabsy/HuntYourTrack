@@ -852,7 +852,7 @@
           const segs = Object.keys(kinds).map((k) => ({ label: kinds[k], value: saves.filter((r) => (r.item_type || r.itemType) === k).length })).filter((x) => x.value > 0);
           cards.push(C.card({ title: 'What you saved', sub: saves.length + ' saved item' + (saves.length === 1 ? '' : 's'),
             body: '<p style="margin:0 0 .6rem;"><b style="font-size:1.8rem;">' + saves.length + '</b> <span class="text-muted">saved</span></p>' + C.stack(segs) + C.legend(segs),
-            source: 'the item_type of each row in your saved list (GET /saves).' }));
+            source: 'what you saved, split by kind: courses, internships, jobs and providers. Counted from your own saved list.' }));
           // last 14 calendar days, local time; a day with no saves is a real zero
           const days = [];
           const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -870,7 +870,7 @@
             const rows = days.map((dt, i) => ({ axis: i % 3 === 0 ? String(dt.getDate()) : '', value: per[key(dt)] || 0,
               tip: dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ': ' + (per[key(dt)] || 0) + ' saved' }));
             cards.push(C.card({ title: 'Saved per day', sub: 'Last 14 days, ' + dated + ' of your saves carry a date',
-              body: C.columns(rows), source: 'created_at of each saved row (GET /saves), counted per local calendar day.' }));
+              body: C.columns(rows), source: 'when you saved them, counted per calendar day across the last two weeks. A day with no saves is a real zero.' }));
           }
         }
         const apps = serverLists.applications;
@@ -881,7 +881,7 @@
             body: (() => { const segs = Object.keys(by).map((k) => ({ label: k, value: by[k] })); const kind = {}; apps.forEach((a) => { const k = String(a.targetType || a.target_type || '').toLowerCase(); if (k) kind[k] = (kind[k] || 0) + 1; });
               const ksegs = Object.keys(kind).map((k) => ({ label: k + (kind[k] === 1 ? '' : 's') + ' applied to', value: kind[k] }));
               return C.stack(segs) + C.legend(segs) + (ksegs.length ? '<div style="height:.9rem"></div>' + C.stack(ksegs) + C.legend(ksegs) : ''); })(),
-            source: 'the status and target type of each application (GET /applications).' }));
+            source: 'every application on your account, by status, and by the kind of thing you applied to.' }));
         }
         const ats = window.HYT_LAST_ATS;
         if (ats && ats.score != null && ats.max > 0) {
@@ -891,7 +891,7 @@
               '<p class="text-muted" style="margin:0 0 .7rem;font-size:.84rem;">' + C.esc(ats.basis || '') + '</p>' +
               C.legend([{ label: 'skills recognized in the CV', value: ats.skills || 0 }, { label: 'postings scored against them', value: ats.postings || 0 }].filter((r) => r.value > 0)) +
               '</div></div>',
-            source: 'atsScore and atsScoreMax returned by POST /cv/analyze, with the count of skills and scored postings in the same result. The score is the average fit of the postings listed with it.' }));
+            source: 'the skills recognized in your CV and the postings scored against them, from your last CV check. The score is the average fit of those postings.' }));
         }
         host.style.display = cards.length ? '' : 'none';
         host.innerHTML = cards.join('');
