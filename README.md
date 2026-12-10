@@ -1,42 +1,120 @@
 # HuntYourTrack
 
-A course, internship and job discovery platform for university students. The catalogue is built from
-provider data, the cards are the product surface, and every value printed on a card is either a real
-field from the record or not printed at all.
+HuntYourTrack is a catalogue of real courses, internships and job postings for university students, built
+around one idea: a track. A track is a short ordered list of real courses, in the order to take them, that
+leads to a job somebody is actually hiring for. Every course and every posting on the site is a record
+collected from the provider's own page or the employer's own job feed, or added by an administrator from a
+page they read and badged as such, and every card links back to the page it came from. Nothing on a card is invented: a field the record does not carry is left blank rather
+than filled in. It is built for students in Egypt and the wider region who are deciding what to study next,
+and for the employers and universities on the other side of that decision.
 
-The site runs as static files on GitHub Pages and the API runs as one Node process on one port.
-The same API answers from MySQL and MongoDB, or from the shipped dataset with no database at all.
+![The HuntYourTrack landing page](docs/screenshots/01-landing.png)
 
-**Live site:** <https://engmohamedelabsy.github.io/HuntYourTrack/>
+## Read this before you click the live site
 
-| What ships today | Count |
-| --- | --- |
-| Courses (free and paid, 21 tracks) | 10,241 (161 guided projects) |
-| Providers | 5,297 |
-| Internships and opportunities | 309 |
-| Live job postings from employers' own ATS feeds | 2,500 |
-| Provider logos | 1,924 |
-| MySQL tables | 43 (+2 views) |
-| Pages in `frontend/pages` | 17 |
+The deployment at <https://engmohamedelabsy.github.io/HuntYourTrack/> is a static preview. GitHub Pages
+serves the `frontend/` folder and nothing else, so there is no API on that origin.
 
-Counts come from `frontend/data/counts.json`, which the export writes from the database like
-`courses-catalog.json` itself (`npm run data:export`), and `npm run data:check` verifies against the
-database before every deploy.
+- **What works there:** the public catalogue, with the real data. 10,241 courses, 309 internships, 2,500
+  postings, search, filters, sort, and every card linking to its source.
+- **What does not work there:** anything that needs an account. Sign-in, saving a course, applying,
+  the student workspace, the employer workspace and the admin console all render a card that says
+  "Static preview" instead of the product, because those surfaces read the API.
+
+To see the product rather than a preview, run it locally. It takes two commands and needs no database;
+see [Run it locally](#run-it-locally). This is worth knowing before a demonstration, not after one.
+
+## What is in the catalogue today
+
+| What | Count | Where the number comes from |
+| --- | --- | --- |
+| Courses, free and paid, across 21 track families | 10,241 | `frontend/data/counts.json` |
+| Guided projects among those courses | 161 | same |
+| Arabic editions of courses | 1,757 | same |
+| Course providers | 5,297 | same |
+| Internships and opportunities | 309 | same |
+| Live postings read from employers' own ATS feeds | 2,500 | `frontend/data/jobs-live.json` |
+| Employers' job boards behind those postings | 57, over 7 ATS systems | same file, `meta.boards` |
+| Countries represented in the course catalogue | 200 | `counts.json` |
+| Cards added by an administrator and badged as such | 457 | `frontend/data/manual-postings.json` |
+
+The counts file is written by the export from the database and checked by `npm run data:check` before
+every deploy, so the number in this table and the number of rows in the file cannot drift apart without
+the build failing.
+
+### What the posting file actually is
+
+The 2,500 postings are a sample with a fixed budget, not a census. The numbers below are from the file's own
+`meta` block, written by the run that produced it.
+
+- The boards were offering 13,882 postings when the run asked. The run collected 2,448 of them (2,439
+  fetched, 9 duplicate URLs that collapse into rows the file already had) and the per-board cap kept the
+  other 11,434 out of the request entirely. 13,882 is the file's own arithmetic: returned plus truncated.
+- The allocation rule behind the cap is a floor of 25 rows per board and the remainder shared out by the
+  square root of what each board offered, so a large board cannot crowd out a small one and the total stays
+  inside the budget.
+- The total is held at 2,500 by dropping rows as rows are added. The last run started at 2,725 and ended at
+  2,500: it dropped 225 rows, of which 223 were live postings the cap pushed out and 2 had gone stale. Every
+  dropped row is recorded per board in the file, so the number is auditable rather than asserted.
+- Nine of the 2,500 are typed Internship, because that is what those employer boards return. Nothing was
+  filtered out to reach that number. The 309 internships in the table above are a separate catalogue of
+  verified internship programmes, not a subset of the 2,500.
+- Of the 2,500, 739 state a salary and 2,146 carry skills taken from the posting's own words. 1,005 state no
+  employment type at all, and the ones that do use 32 different spellings, which is why nothing here is
+  grouped by it.
+- 2,421 of the rows were confirmed by their employer's feed on 2026-12-09 and 78 on the previous day; one was
+  confirmed by loading its page and finding the posting title on it.
+
+## The four surfaces
+
+### 1. The public catalogue
+
+Anyone, no account. Courses, internships, jobs and providers are separate pages over the same data, each
+with search, filters, sort and a details page per record. A card shows the provider, the language, the
+level, the duration and the link out; a course whose provider forbids republication carries facts only,
+with no description and no image from that provider. The order inside a track is our recommendation, not a
+provider's stated prerequisite, and the data file says so.
+
+![Courses across every discipline](docs/screenshots/02-catalogue.png)
+
+### 2. The student workspace
+
+Sign in as a student and the catalogue becomes a plan: saved courses, applications, a CV check that
+scores a resume against the catalogue's own skill vocabulary, and a roadmap page that draws a track as an
+ordered ladder of courses.
+
+![The student workspace](docs/screenshots/03-student.png)
+
+### 3. The employer workspace
+
+An employer posts an internship or a vacancy and reviews applicants ranked against the posting. Nothing an
+employer posts goes live on its own: it waits in the approval queue until an administrator with the
+approve-posts permission accepts it, either once or permanently.
+
+![The employer workspace, with a posting waiting for approval](docs/screenshots/04-employer.png)
+
+### 4. The admin console
+
+The console is split into twelve sections behind seven permissions, and an account only sees the sections
+it holds: numbers, accounts and provisioning, the catalogue, approvals, reports and moderation, support
+messages, and settings. The overview is the running totals the rest of this README quotes.
+
+![The admin console overview](docs/screenshots/05-admin.png)
+
+### On a phone
+
+The four surfaces are one responsive site. The catalogue at 390 pixels wide:
+
+<img src="docs/screenshots/06-mobile.png" alt="The catalogue on a 390 pixel viewport" width="300">
+
+All six screenshots are from a fresh local install of this repository on 10 December 2026, signed in with
+the demo accounts described below. The student frame has a few saved courses and follows in it and the
+employer frame has one submitted posting, so the panels are not empty. They are screenshots, not mockups.
 
 ## Run it locally
 
-Everything below starts from a fresh clone and ends at the same site on <http://127.0.0.1:3000>. Pick the
-one that matches what you have installed. The commands are the ones that were run on a clean checkout on
-10 Dec 2026 (Node 22.23.5, MySQL 8.0.36, MongoDB 7.0.14, Linux), and the output quoted under each step is
-what came back.
-
-You need **Node 18 or newer** for all three. The second and third also need MySQL 8 and MongoDB 7,
-either installed or in Docker.
-
-### 1. No database at all (lite mode)
-
-The catalogue ships in `frontend/data`, so this path needs nothing but Node. Use it to work on the
-frontend or the API, or to look at the site before you touch a database.
+You need Node 18 or newer. This was run on Node 22.23.5 and npm 10.9.9 on Linux. Nothing else is required
+for the path below: no MySQL, no MongoDB, no Docker.
 
 ```bash
 git clone https://github.com/EngMohamedElabsy/HuntYourTrack.git
@@ -45,8 +123,9 @@ npm install
 npm start
 ```
 
-`npm start` serves the site and the API on <http://127.0.0.1:3000>. With no database answering it says so
-and serves the shipped dataset:
+Open <http://127.0.0.1:3000>. The site and the API are one process on one port.
+
+With no database answering, the server says so and serves the dataset that ships in `frontend/data`:
 
 ```
 [lite] demo accounts ready: student@huntyourtrack.local, employer@huntyourtrack.local
@@ -54,127 +133,40 @@ and serves the shipped dataset:
 [mode] lite — no MySQL, no MongoDB, no Docker needed
 [mode] MySQL unreachable at 127.0.0.1:3306 (ECONNREFUSED)
 [mode] dataset: <your checkout>/frontend/data
-[mode] loaded in <n>ms: 5297 providers, 10241 courses, 309 internships, 2500 jobs, 1757 course localisations
+[mode] loaded in 337ms: 5297 providers, 10241 courses, 309 internships, 2500 jobs, 1757 course localisations
 [startup] HuntYourTrack listening on http://0.0.0.0:3000 (development, lite mode)
 ```
 
-The millisecond figure changes per run; the counts do not.
+That is the real output of the run this README was written against. The millisecond figure changes; the
+counts do not.
 
-Writes land in `.data/lite-state.json`, so the accounts and applications you make survive a restart.
-Delete that file for a clean slate. `sh scripts/dev-up.sh` does the same and also prints the URLs and the
-demo accounts once the server answers.
+### Accounts
 
-### 2. MySQL and MongoDB installed on your machine
-
-This path uses the real tables: 43 tables and 2 views in MySQL, the course documents in MongoDB, the same
-API and the same data as lite mode.
-
-Install MySQL 8 and MongoDB 7, both listening on 127.0.0.1 (this was run on 8.0.36 and 7.0.14, the
-versions the Docker images pin). Then:
-
-**a. Create the database and the app user, once, as the MySQL root user.** The app never creates either,
-and `npm run migrate` connects to a database that has to exist already.
-
-```bash
-mysql -u root -p
-```
-
-```sql
-CREATE DATABASE huntyourtrack CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'hyt_app'@'127.0.0.1' IDENTIFIED BY 'local-app-password';
-GRANT ALL ON huntyourtrack.* TO 'hyt_app'@'127.0.0.1';
-```
-
-MongoDB needs no setup: the app creates its database on the first write.
-
-**b. Point the app at them.** `cp .env.example .env` and set `MYSQL_PASSWORD` to the password you used
-above. The rest of `.env.example` already points at `127.0.0.1:3306` and `mongodb://127.0.0.1:27017`, and
-`DATABASE_MODE=auto` means "MySQL when it answers, the shipped dataset when it does not", which is what
-you want on a machine where you sometimes run without the databases.
-
-**c. Create the tables, load the catalogue, start it.**
-
-```bash
-npm install
-npm run migrate     # 43 tables and 2 views; running it again applies only what is new
-npm run seed        # 10,241 courses, 5,297 providers, 309 internships, 2,500 jobs, 1,757 Arabic editions
-npm start
-```
-
-`npm start` now reports the full stack instead of the dataset:
-
-```
-[mode] full — MySQL + MongoDB, the shipped dataset is not served
-[mode] MySQL answered at 127.0.0.1:3306
-[mode] mongodb connected: mongodb://127.0.0.1:27017/huntyourtrack_catalog
-[mode] mysql connected: 127.0.0.1:3306/huntyourtrack — 43 tables
-```
-
-`npm run reset` drops every table and seeds again from `frontend/data`.
-
-### 3. The whole stack in Docker
-
-Three services: `app` (`Dockerfile.app`, Node 20 on port 3000), `mysql` (8.0.36) and `mongodb` (7.0.14).
-The app container waits for both database health checks before it starts, then runs
-`scripts/docker-entrypoint.sh` (wait, migrate, seed on first boot) and serves the site and `/api/v1`.
-
-```bash
-git clone https://github.com/EngMohamedElabsy/HuntYourTrack.git
-cd HuntYourTrack
-cp .env.example .env
-docker compose up -d --build      # build the image, then start the three services in the background
-docker compose ps                 # what is running, and whether the health checks passed
-```
-
-Then open <http://localhost:3000>. To stop it:
-
-```bash
-docker compose down               # remove the containers and the network
-docker compose down -v            # the same, and delete the two database volumes
-```
-
-Ports, and where the data lives:
-
-| What | Default | Set by |
+| Account | Password | What it is |
 | --- | --- | --- |
-| site and API | `http://localhost:3000` | `APP_PORT_PUBLISHED` |
-| MySQL, from a client on your machine | `127.0.0.1:3307` | `MYSQL_PORT_PUBLISHED` |
-| MongoDB, from a client on your machine | `127.0.0.1:27018` | `MONGO_PORT_PUBLISHED` |
-| MySQL data | volume `mysql-data` at `/var/lib/mysql` | `docker-compose.yml` |
-| MongoDB data | volume `mongo-data` at `/data/db` | `docker-compose.yml` |
+| `student@huntyourtrack.local` | `HuntYourTrack2026!` | a demo student, created on first run |
+| `employer@huntyourtrack.local` | `HuntYourTrack2026!` | a demo employer, created on first run |
+| `admin@huntyourtrack.local` | none by default | not created unless you ask for it, see below |
 
-The host ports are 3307 and 27018 so a MySQL and a MongoDB already installed on your machine keep 3306
-and 27017. Inside the compose network the app reaches them as `mysql:3306` and `mongodb:27017`, and those
-two are never published. From your machine, MySQL is on 127.0.0.1:3307 as `hyt_app` with the password in
-`.env`; MongoDB is on 127.0.0.1:27018 and needs the root user from `.env` with `authSource=admin`.
+The two demo accounts are rows with a published password, so no administrator is seeded by default. To get
+one, run:
 
-What to change for your own environment, all of it in `.env` rather than in the compose file:
+```bash
+npm run demo:admin
+```
 
-| Variable | Default | What it changes |
-| --- | --- | --- |
-| `APP_PORT_PUBLISHED` | `3000` | the port the site and the API are published on |
-| `MYSQL_PORT_PUBLISHED`, `MONGO_PORT_PUBLISHED` | `3307`, `27018` | the host ports for the two databases |
-| `COMPOSE_PROJECT_NAME` | `huntyourtrack` | prefix on the container and network names, so a second checkout of this repository can run beside the first |
-| `APP_IMAGE` | `huntyourtrack/app:2.0.0` | the tag `docker compose build` writes |
-| `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `MONGO_INITDB_ROOT_PASSWORD`, `TOKEN_SECRET` | placeholders in `.env.example` | the credentials. They work as shipped for a local stack; change them if the published ports are reachable by anyone else |
+That generates a random password on your machine, starts the server with `SEED_DEMO_ADMIN=true`, creates
+`admin@huntyourtrack.local` with all seven console permissions, signs in once to prove it works, and prints
+the address and the password. It changes no existing account. `npm run create-admin -- --email you@example.com`
+creates a real administrator under any address in the database-backed modes.
 
-`.github/workflows/stack-smoke.yml` runs this same command on GitHub's runners: it writes a throwaway
-`.env`, checks `docker compose config`, brings the stack up with `docker compose up -d --build --wait`,
-then fails unless `/api/v1/health` reports both databases connected, `/api/v1/stats` and the two
-databases answer the seeded counts, the connector registry holds its boards, `/api/v1/admin/connectors`
-answers 401 to an anonymous caller, and the database-backed test suite runs instead of skipping.
+Writes land in `.data/lite-state.json`, so the saves, follows, postings and accounts you make survive a
+restart. Delete that file for a clean slate. `sh scripts/dev-up.sh` starts the server and prints the URLs
+and demo accounts once it answers.
 
-`docker-compose.legacy.yml` keeps the earlier five-service stack (with nginx and a separate ingestion
-worker) unchanged. This stack does not use it, and it publishes 3306, 27017 and 8080, so do not run both
-at the same time.
+### Check that it works
 
-`k8s/` holds manifests for the same stack. They have not been applied to a cluster; see
-[k8s/README.md](k8s/README.md) for what each file creates and the apply order.
-
-### How to know it worked
-
-These three checks answer on both the database and the no-database paths. Run them in a second terminal
-while the server is up:
+Three requests, in a second terminal, answer on every mode:
 
 ```bash
 curl -s http://127.0.0.1:3000/api/v1/health
@@ -184,223 +176,206 @@ curl -s -X POST http://127.0.0.1:3000/api/v1/auth/login \
   -d '{"email":"student@huntyourtrack.local","password":"HuntYourTrack2026!"}'
 ```
 
-What you are looking for: `"status":"ok"`, and on the database path `"connected":true` for both `mysql`
-and `mongodb`; `"courses":{"total":10241}` and `"jobs":{"total":2500}` in the stats; and a `token` in the
-sign-in reply. The site itself is <http://127.0.0.1:3000/>.
+`"status":"ok"` from the first, `"courses":{"total":10241}` and `"jobs":{"total":2500}` from the second,
+and a `token` from the third. `npm run self-test` is the fuller check: one line per check for the
+databases, the migrations, the row counts, sign-in, the CV endpoints and the dataset files, and it passes
+in both modes.
 
-`npm run self-test` is the fuller check: one line per check for the databases, the migrations, the row
-counts, sign-in, the CV endpoints and all eighteen dataset files. It passes in both modes.
+### The environment variables
 
-Demo accounts (lite mode creates them on first run, `npm run seed` creates them in full mode):
-`student@huntyourtrack.local` and `employer@huntyourtrack.local`, both with the password
-`HuntYourTrack2026!`. They are demo rows with a known password, not real users. No administrator is
-created by default: seeding one needs `SEED_DEMO_ADMIN=true` and `ADMIN_PASSWORD`, because the demo
-password is published in this repository. `npm run create-admin` makes a real administrator under any
-address.
+Nothing has to be set for the path above. `.env.example` lists every variable the code reads, with the
+defaults and a comment on each; copy it to `.env` when you want to change something.
 
-### Things that will bite
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `PORT`, `HOST` | `3000`, `0.0.0.0` | where the one process listens |
+| `DATABASE_MODE` | `auto` | `auto` uses MySQL when it answers and the shipped dataset when it does not; `full` fails loudly without both databases; `lite` never touches them |
+| `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DB`, `MYSQL_USER`, `MYSQL_PASSWORD` | `127.0.0.1`, `3306`, `huntyourtrack`, `hyt_app` | the relational store |
+| `MONGO_URI`, `MONGO_DB_NAME` | `mongodb://127.0.0.1:27017`, `huntyourtrack_catalog` | the course documents |
+| `TOKEN_SECRET`, `TOKEN_TTL_SECONDS`, `BCRYPT_ROUNDS` | placeholder, `604800`, `10` | bearer token signing and password hashing |
+| `DEMO_PASSWORD` | `HuntYourTrack2026!` | the password the two demo accounts are created with |
+| `SEED_DEMO_ADMIN`, `LITE_ADMIN_PASSWORD` | off, unset | create the administrator; the password must be at least 8 characters |
+| `LITE_STATE_FILE` | `.data/lite-state.json` | where lite mode keeps its writes |
+| `DATA_DIR` | `frontend/data` | where the dataset is read from |
+| `ALLOWED_ORIGINS` | `http://localhost:3000` | CORS allow list for the API |
+| `MAIL_HTTP_URL`, `MAIL_HTTP_TOKEN`, `MAIL_FROM` | unset | password-reset delivery. With no provider configured the message goes to the server log and the console's outbox, labelled as the development transport, so the flow is demonstrable without an inbox |
+| `GEMINI_API_KEY` | unset | optional, for the CV summary only. Without it that endpoint returns a fixed template |
 
-- **`libaio.so.1` on Ubuntu.** A locally installed `mysqld` exits at once with
-  `error while loading shared libraries: libaio.so.1` on a minimal Ubuntu, because the package is not
-  installed by default. `apt-get install -y libaio1` fixes it (on 24.04 the package is `libaio1t64`).
-  The MySQL image carries it, so this only hits the installed-databases path.
-- **Ports 3306 and 27017 already taken.** A MySQL or MongoDB you already run keeps 3306 and 27017, which
-  is why the stack publishes 3307 and 27018. If those are taken too, change `MYSQL_PORT_PUBLISHED` and
-  `MONGO_PORT_PUBLISHED` in `.env`.
-- **A new terminal has none of your `export`s.** If you set `MYSQL_*` in one shell instead of in `.env`,
-  the next shell starts in `auto` mode and quietly serves the shipped dataset. Put the values in `.env`.
-- **`DATABASE_MODE=full` fails loudly, on purpose.** It is what the app container runs. For a local shell
-  `auto` is friendlier: it uses the databases when they answer and the dataset when they do not.
-- **The compose databases are not the ones on 3306 and 27017.** Reaching them from your machine needs
-  port 3307 (MySQL) and port 27018 plus credentials (MongoDB). Without the port, a client finds nothing
-  there, or finds a different database.
-- **The stack needs `.env` to exist.** `docker compose` refuses to start and names the variable it is
-  missing, rather than starting a database with an empty password.
-- **These commands were run on Linux.** The npm and Docker commands are the same on macOS and Windows.
-  The install steps for a locally installed MySQL and MongoDB are not; use the vendor's installer there,
-  or `docker compose` and install neither.
+### The database-backed path
 
-## What the data pipeline does
-
-One nightly run, started by the cron in `.github/workflows/daily-catalog-sync.yml`. There is no
-orchestrator service and no model call anywhere in this path.
-
-1. **Source registry.** `database/registry/providers/providers.json` (with `status: paused` providers
-   skipped), the board list in `scripts/ingestion/ats-jobs-ingestion.js`, the verified internship
-   sources, and the canonical open-course list.
-2. **Fetch.** `scripts/ingestion/reverse-api-ingestion.js` pages the public Coursera catalogue API,
-   resolves partner names, verifies each canonical open-course page over HTTP, and reads the
-   internship boards. `scripts/ingestion/ats-jobs-ingestion.js` reads each employer's own ATS feed:
-   Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Amazon.jobs. HTTP only; no browser.
-3. **Normalise.** `backend/lib/shapes.js`, `toRow()` and `makeRow()` put every source into one row
-   shape. HTML is stripped, dates parsed, skills taken only from the posting's own words, country read
-   from the location text, salary only where the posting states one.
-4. **Gate.** A record with no canonical URL or image, an unsplash placeholder, a soft-404 page, or a
-   title that is not a genuine posting is dropped and counted, never published.
-5. **Dedupe and publish.** Rows are merged on the canonical URL (`apply_url` for jobs). A refetched row
-   replaces its previous copy; a row not fetched tonight keeps the copy it had, so a thin night cannot
-   shrink the catalogue. Output goes to `frontend/data/`, `database/nosql/` and `database/registry/`
-   in one run, plus `frontend/assets/logos/`.
-   The jobs document goes to both `frontend/data/jobs-live.json`, which the site serves, and
-   `database/registry/jobs-live.json`, which the seed reads: one `writeDataset()` call in
-   `scripts/ingestion/ats-jobs-ingestion.js` writes the same bytes to both. The registry copy is
-   tracked so a fresh clone can seed before any ingest has run, and neither copy is hand-edited.
-
-6. **Report.** Per-source run stats (`returned`, `included`, `outcome`) land in the `meta` block of
-   `jobs-live.json`, in the console, and in MongoDB (`ingestion_logs`, `sync_log`).
-7. **Guard.** `scripts/ci/verify-data-counts.js` compares the files with `counts.json` and with each
-   other, checks the description shards, checks one id per posting, refuses fabricated fields, and
-   fails the run on a floor breach or on a drop past the no-regression ratchet. The floors are not
-   written here: each count and its tolerance are recorded in `database/registry/data-floor.json`,
-   and the run reads them from there rather than carrying its own copy. A failed run commits
-   nothing, so the site keeps the last good data.
-
-The connector registry (`backend/seed/connectors.js`, tables `provider_connectors` and
-`provider_connector_runs`) records, for every provider, how its data can be read, or why it cannot: one
-row per provider, classified from `frontend/data/provider-coverage.json` as platform-partner,
-provider-site, both, or unknown with the reason. The ATS board a provider also runs sits on that row
-(`ats_name`, `board_ref`), and a board whose employer never published a course gets a row of its own.
-On today's data that is 246 providers read through a platform, 904 with course pages of their own, and
-56 boards over 6 ATS systems. `secret_ref` holds the name of a secret, never the secret: every feed
-behind these connectors is public, so it is empty today. `GET /api/v1/admin/connectors` lists them and
-is admin-only.
-
-In full mode `npm run sync` additionally reconciles MySQL: new rows are inserted, changed rows updated,
-and rows that vanished from the dataset are marked `stale = 1` rather than deleted. Each run writes one
-`sync_log` document and appends to `.data/sync-log.json`.
-
-## Adding a course or a job by hand
-
-Some providers will never be reachable from a collector. An administrator adds those rows by hand:
+For MySQL and MongoDB, use the container stack. It runs the app on 3000, MySQL 8.0.36 on 3307 and
+MongoDB 7.0.14 on 27018, with health checks that gate the app's start:
 
 ```bash
-npm run admin:manual        # a form at http://127.0.0.1:4400
+cp .env.example .env          # the credentials in it work as shipped for a local stack
+docker compose up -d --build
+docker compose ps             # three services, all healthy
 ```
 
-The screen builds the row with the pipeline's own normalisation (a job goes through the jobs
-ingestion's `makeRow()`), runs the rules in `scripts/ci/manual-checks.js` that the build guard also
-runs, opens the link and records its HTTP status, and writes exactly one file:
-`frontend/data/manual-postings.json`. Publishing runs the guard, then commits that file and pushes
-it, which is what the Pages deploy picks up. A course card for a provider whose terms forbid
-republication carries facts only - the title, the provider, the language, the level, the subject and
-the link out - and never their description or their image.
+The app container waits for both databases, runs the migrations, seeds on first boot, and then serves the
+same site and API. `docker compose down -v` removes the containers and both data volumes.
+`npm run migrate`, `npm run seed` and `npm run reset` do the same work against databases installed on your
+own machine. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) has the variables, the four deployment shapes and the
+verification commands for each.
 
-A hand-added row is marked `source: "manual"`, names who added it and when and which page its facts
-were read from, and is badged `Added by admin` on every card. It is not part of `counts.json`: the
-counts are built from the collected files alone, the guard fails if a manual marker ever appears
-inside one of them, and it fails if a count ever includes the manual rows.
-The same screen imports a CSV of cards (`npm run admin:manual -- --import cards.csv --as you@example.com`),
-all or nothing, with every line reported, so a lane that produces hundreds of factual cards does not
-have to be typed in. It also shows and downloads the provider and connector picture as
-`frontend/data/provider-connectors.csv`, one row per provider with the best route to it and every
-other route it is reachable by. [docs/manual-postings.md](docs/manual-postings.md) has the whole story.
+## How the system is put together
 
-## Where things live
+One static site, one Node process, one nightly collector.
 
-```
-HuntYourTrack/
-├── README.md                  this file
-├── frontend/                  static site, no build step
-│   ├── index.html             landing page
-│   ├── pages/                 17 pages: auth, courses, internships, jobs, search, details,
-│   │                          student, employer, admin, roadmap, cv, profile, provider(s),
-│   │                          explore, onboarding, splash
-│   ├── js/                    45 modules: shell, guards, API client, canvas engines
-│   ├── css/                   9 stylesheets (design tokens in style.css)
-│   ├── data/                  the shipped dataset the site and the API both read
-│   ├── tools/                 build-logo-order.js, build-skill-courses.js
-│   └── assets/                logos, images, fonts, favicon
-├── backend/                   one Node process: site + /api/v1
-│   ├── server.js, app.js      Express app, CORS, static files, 404, error handler
-│   ├── mode.js                DATABASE_MODE=auto|full|lite, probes MySQL
-│   ├── routes/                *.api.routes.js plus legacy.bridge.js for the first endpoints
-│   ├── controllers/, middleware/, lib/, cv/
-│   ├── db/                    mysql.js, mongo.js, migrate.js
-│   ├── lite/                  the file-backed layer (store, routes, state)
-│   ├── seed/                  seed.js, connectors.js, create-admin.js
-│   └── sync/                  run.js, live.js, reconcile.js, datasets.js, log.js
-├── database/
-│   ├── sql/                   the original 8 tables (001..005), still queried by the legacy routers
-│   ├── sql/core/              the migrations the app runs, 001..025
-│   ├── registry/              provider, track and course registry the ingestion reads and writes
-│   └── nosql/                 the ingestion's own catalogue mirror
-├── scripts/
-│   ├── ingestion/             the two collectors and their README
-│   ├── ci/                    verify-data-counts.js, the gate before every deploy
-│   ├── dev-up.sh, self-test.js, wait-for.js, needs-seed.js, docker-entrypoint.sh
-│   └── build-master-registry.js, serve-frontend.js, generate-team-metrics.js
-├── tests/                     27 Node and Playwright suites
-├── docs/                      architecture, designs, requirements, UI/UX, deployment, project history
-├── k8s/                       manifests (not applied) + README
-├── .github/workflows/         ci.yml, stack-smoke.yml, deploy.yml, daily-catalog-sync.yml,
-│                              team-metrics.yml, sprint-monitor.yml
-├── Dockerfile.app             the image docker compose runs
-├── docker-compose.yml         app + mysql + mongodb
-└── .env.example               every variable the code reads, with defaults
+```mermaid
+flowchart LR
+  subgraph browser["Browser"]
+    direction TB
+    cat["Public catalogue"]
+    stu["Student workspace"]
+    emp["Employer workspace"]
+    adm["Admin console"]
+  end
+
+  api["One Node process<br/>Express, /api/v1, static files"]
+
+  subgraph pipe["Nightly collector"]
+    direction TB
+    src["Sources<br/>Coursera API, open course pages,<br/>57 ATS boards over 7 systems"]
+    norm["Normalise, gate, dedupe"]
+    guard["Verify counts, publish"]
+  end
+
+  mysql[("MySQL<br/>41 tables, 2 views")]
+  mongo[("MongoDB<br/>course documents")]
+  data["Shipped dataset<br/>frontend/data, 32 files"]
+  pages["GitHub Pages<br/>frontend only, no API"]
+  compose["docker compose<br/>app + MySQL + MongoDB"]
+
+  browser --> api
+  api --> mysql
+  api --> mongo
+  api --> data
+  src --> norm --> guard --> data
+  data --> pages
+  compose --> api
 ```
 
-### Tools that regenerate data
+The short version:
 
-Each of these rewrites a file the site or the API reads. They are run by hand when the thing behind
-them changes, which is why they are not npm scripts. `counts.json` used to be one of them; it is
-written by the export from the database now, because a counts file built from the same fetch that
-filled the catalogue can only ever agree with it.
+- **`frontend/`** is the product. 18 pages, 61 JavaScript modules and 15 stylesheets with no build step:
+  the files are what ships.
+- **`backend/`** is one Express process serving the site and `/api/v1` from three interchangeable data
+  layers: MySQL, MongoDB, or the shipped JSON. All three produce the same row shapes, so the response
+  mappers are shared and a surface cannot tell which one answered.
+- **`scripts/ingestion/`** is the collector. It reads provider and employer sources over HTTP, normalises
+  every record into one row shape, drops anything it cannot verify, dedupes on the canonical URL, and
+  writes the dataset the site and the API both read.
+- **`scripts/ci/verify-data-counts.js`** is the gate. It compares the files with the recorded counts and
+  with each other, and fails the run on a floor breach, so a bad night commits nothing and the site keeps
+  the last good data.
+- **GitHub Pages** publishes `frontend/` only, which is why the hosted site is the catalogue and not the
+  product.
 
-| Tool | What it rewrites | When to run it |
-| --- | --- | --- |
-| `frontend/tools/build-logo-order.js` | `frontend/data/provider-logo-order.json`, the ordered list the home provider strip reads | after a catalogue harvest, when logos are added or reordered |
-| `frontend/tools/build-skill-courses.js` | `frontend/data/skill-courses.json`, the best course per skill, read by the CV page | when the skill vocabulary or the catalogue changes |
-| `scripts/build-master-registry.js` | `database/registry/` (providers, tracks, courses, internships) from `providers_1000.txt` and `tracks_master.txt` | when either source list changes. It is the only record of where that registry came from, so it stays even though nothing wires it up. |
-| `scripts/ci/verify-data-counts.js` | nothing; it fails the build | before every deploy, and the nightly sync runs it before it commits |
+The long version, with the component, deployment, ERD and ingestion diagrams and the tables behind each
+one, is [docs/architecture/README.md](docs/architecture/README.md).
+
+## What the collector does, and what it does not
+
+One run a night, started by the cron in `.github/workflows/daily-catalog-sync.yml`. There is no model call
+anywhere in this path, and no orchestrator service.
+
+1. Read the source registry: the provider list, the ATS board list, and the canonical open-course list.
+2. Fetch. `scripts/ingestion/reverse-api-ingestion.js` pages the public Coursera catalogue API, resolves
+   partner names, and verifies each open-course page over HTTP. `scripts/ingestion/ats-jobs-ingestion.js`
+   reads each employer's own board: Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee and
+   Amazon.jobs. HTTP only, no browser.
+3. Normalise into one row shape, strip HTML, take skills only from the posting's own words, read the
+   country from the location text, and keep a salary only where the posting states one.
+4. Gate. A record with no canonical URL, a placeholder image, a soft 404 page, or a title that is not a
+   genuine posting is dropped and counted, never published.
+5. Dedupe on the canonical URL and publish to `frontend/data/`, the seed input, and the logo folder in one
+   run.
+6. Report per-source run statistics into the `meta` block of `jobs-live.json`, the console, and the
+   database logs.
+7. Guard. The count verifier runs before the commit; a failed run commits nothing.
+
+Providers that no collector can reach are added by hand through `npm run admin:manual`, a form that runs
+the pipeline's own normalisation and the same checks, then writes exactly one file. Those rows are marked
+`source: "manual"`, badged on the card, and excluded from the counts. That is where the 457 in the table
+above comes from.
+
+The CV check is keyword matching against the catalogue's own skill vocabulary in `backend/cv/`, so the same
+CV and the same catalogue always give the same score. One endpoint is different: `POST /api/v1/cv/generate`
+writes a two-sentence CV summary and calls Gemini when `GEMINI_API_KEY` is set. With no key it returns a
+fixed template instead, which is what a local run does by default. Nothing in the nightly catalogue
+pipeline calls a model.
+
+## What is not built yet
+
+- **The hosted site has no API.** It is the first thing this README says after the introduction, so a
+  judge does not discover it on the day.
+- **The Kubernetes manifests in `k8s/` have not been applied to a cluster.** They describe the same stack
+  as `docker compose`; `k8s/README.md` gives the apply order and says so.
+- **The 2,500 postings are capped per board.** 11,434 postings the boards offered are not in the
+  catalogue, because a fixed budget keeps the nightly run inside its time limit. The file says so itself in
+  its `meta` block, and so does the section above.
+- **Coverage is uneven.** 1,156 of the 5,297 providers have courses mapped to them, and 4,141 do not.
+- **Search on the catalogue is hidden below 768 pixels wide.** The filters and the sort control do work at
+  that width; the search field does not fit the bar and is removed there on purpose.
+- **Nothing is scraped behind a login, and no source is read through a browser.** If a board starts
+  requiring authentication, its postings stop arriving rather than being worked around.
+
+## Tests
+
+```bash
+npm test              # the API, lite mode, the guards and the data checks, then the database suites if one answers
+npm run test:lite     # no database needed
+npm run test:backend  # the modular API only
+npm run self-test     # one line per check, both modes
+```
+
+`tests/` holds 42 Node test files and 17 Playwright specs. `npm test` runs 34 of the Node files plus the
+data-count verifier, and adds the database-backed suites when MySQL answers. The Playwright specs cover
+guards, navigation, responsive layout, security and the static preview, and run under `npx playwright test`.
+
+## Repository layout
+
+```
+frontend/            the site: pages, js, css, data, assets, tools
+backend/             one Express process: routes, controllers, db, lite, cv, seed, sync
+database/            sql migrations, the provider and track registry, the collector's own mirror
+scripts/             ingestion, ci guards, dev and self-test helpers
+docs/                architecture, requirements, designs, ui-ux, project history, screenshots
+tests/               Node suites and Playwright specs
+k8s/                 manifests, not applied
+.github/workflows/   ci, deploy, nightly sync, stack smoke, team metrics, sprint monitor
+docker-compose.yml   app, MySQL and MongoDB
+.env.example         every variable the code reads
+```
+
+Counted from the tree on 10 December 2026: 18 pages in `frontend/pages`, 61 modules in `frontend/js`, 15
+stylesheets in `frontend/css`, 32 data files in `frontend/data`, 33 migration files in `database/sql`
+(5 first-generation, 28 under `core/`), 41 tables and 2 views after replaying those migrations.
 
 ## Documentation
 
 | Document | What is in it |
 | --- | --- |
-| [docs/README.md](docs/README.md) | index of everything under `docs/` |
-| [docs/architecture/README.md](docs/architecture/README.md) | components, deployment shapes, stores, the ingestion pipeline, the ERD, how to regenerate the diagrams |
-| [docs/designs/README.md](docs/designs/README.md) | use case, domain model and state diagrams |
+| [docs/architecture/README.md](docs/architecture/README.md) | components, deployment shapes, the stores, the ERD, the ingestion pipeline, and how to regenerate the diagrams |
+| [docs/run-locally.md](docs/run-locally.md) | how to point a page at a backend on another address, and why no address is baked into the frontend |
 | [docs/requirements/REQUIREMENTS.md](docs/requirements/REQUIREMENTS.md) | functional and non-functional requirements with traceability |
 | [docs/ui-ux/UI_UX_DESIGN.md](docs/ui-ux/UI_UX_DESIGN.md) | design tokens, layout system, screens |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | environment variables and the container deployment |
-| [docs/run-locally.md](docs/run-locally.md) | pointing the deployed site at a backend, and the address baked into `api-config.js` |
-| [scripts/ingestion/README.md](scripts/ingestion/README.md) | the collectors, their flags and their output |
-| [k8s/README.md](k8s/README.md) | the manifests and their apply order |
+| [docs/manual-postings.md](docs/manual-postings.md) | adding a course or a job by hand, and why those rows are counted separately |
 | [docs/project/project-log.md](docs/project/project-log.md) | version log, one row per unit of work |
-| [docs/project/project-state.md](docs/project/project-state.md) | where the project stands |
-| [docs/project/concept-and-tools.md](docs/project/concept-and-tools.md) | problem, solution, personas, stack |
-| [docs/project/demo-script.md](docs/project/demo-script.md) | the three-account demo |
-| [docs/specs/navigation-map.md](docs/specs/navigation-map.md) | the page map |
-| [docs/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md](docs/roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md) | the track hierarchy the roadmap pages read |
-
-## Tests
-
-```bash
-npm test              # backend API, lite mode, roadmap, fallback, then the DB suites if a DB answers
-npm run test:lite     # no database needed
-npm run test:audit    # the 9-section end-to-end audit
-npm run test:backend  # the modular API only
-```
-
-`tests/` also holds the Playwright specs (`guards.spec.ts`, `navigation.spec.ts`,
-`responsive.spec.ts`, `security.spec.ts`, `motion.spec.ts`) and the sprint QA specs that shipped with
-each unit of work.
-
-`npm test` skips one test, "reset runs twice on a schema that contains views", when the MySQL user may
-not create a database: the statements in [Run it locally](#run-it-locally) grant `hyt_app` rights on
-`huntyourtrack.*` only, and that test wants to create a probe schema of its own. Everything else runs.
 
 ## Academic context
 
-Course project for the Software Engineering course, academic year 2025-2026, Faculty of Computers and
-Information, Damanhour University.
+Graduation project, Damanhour University, Faculty of Computers and Information, academic year 2025-2026.
 
-- **Mohamed Yasser Elabsy** ([@EngMohamedElabsy](https://github.com/EngMohamedElabsy)), Computer Science, project lead and architect
-- **Hager Khaled** ([@hager678](https://github.com/hager678)), Information Systems, student experience and auth
-- **Abdulrahman Masoud** ([@abdulrhman-masoud](https://github.com/abdulrhman-masoud)), Information Technology, employer experience and opportunities
+- **Mohamed Yasser Elabsy** ([@EngMohamedElabsy](https://github.com/EngMohamedElabsy)), Computer Science:
+  project lead and architect
+- **Hager Khaled** ([@hager678](https://github.com/hager678)), Information Systems: student experience and
+  authentication
+- **Abdulrahman Masoud** ([@abdulrhman-masoud](https://github.com/abdulrhman-masoud)), Information
+  Technology: employer experience and opportunities
 
 Design files: [Figma UI](https://www.figma.com/design/1IRQUalpMLnDSrWdByB0uW) and
-[FigJam architecture board](https://www.figma.com/board/LZD5TcXR4hOkupzCyXfzoq). Technical Q&A lives in
-[Discussions](https://github.com/EngMohamedElabsy/HuntYourTrack/discussions).
-
-Developed for educational and academic evaluation.
+[FigJam architecture board](https://www.figma.com/board/LZD5TcXR4hOkupzCyXfzoq). Built for educational and
+academic evaluation.

@@ -1,13 +1,13 @@
 # Architecture
 
-HuntYourTrack is one static site, one Node process, and one nightly collector. The site is what a
-visitor loads from GitHub Pages. The process serves the same site locally and answers `/api/v1` from
-MySQL and MongoDB, or from the shipped dataset when no database is reachable. The collector writes the
-dataset the site and the API both read.
+HuntYourTrack is one static site, one Node process, and one nightly collector. The site is what a visitor
+loads. The process serves the same site locally and answers `/api/v1` from MySQL and MongoDB, or from the
+shipped dataset when no database is reachable. The collector writes the dataset that the site and the API
+both read. The catalogue pipeline makes no model call. The one endpoint that can is
+`POST /api/v1/cv/generate`, which writes a two-sentence CV summary and calls Gemini when `GEMINI_API_KEY` is
+set, falling back to a fixed template when it is not.
 
-The three diagrams below are generated from the sources in this folder. Each `.puml` is the source of
-truth; the `.png` and `.svg` next to it are renders committed so the images display on GitHub without a
-PlantUML server.
+This document is the long version. The README carries a one-screen summary and a diagram.
 
 ## Component view
 
@@ -15,50 +15,54 @@ PlantUML server.
 
 [PlantUML source](component.puml) | [SVG](component.svg)
 
-What the picture says, in words:
-
 | Component | Folder | Responsibility |
 | --- | --- | --- |
-| Static site | `frontend/` | 17 pages, 45 JS modules, 9 stylesheets, the shipped dataset, logos and images. No build step: the files are the product. |
-| API process | `backend/server.js` -> `backend/app.js` | Express app: CORS, compression, request log, static files, `/api/v1`, the site's own 404 page, one error handler. |
+| Static site | `frontend/` | 18 pages, 61 JavaScript modules, 15 stylesheets, 32 data files, logos and images. No build step: the files are the product. |
+| API process | `backend/server.js`, `backend/app.js` | Express app: CORS, compression, request log, static files, `/api/v1`, the site's own 404 page, one error handler. |
 | Mode resolver | `backend/mode.js` | `DATABASE_MODE=auto` probes MySQL and serves `full` when it answers, `lite` when it does not. `full` and `lite` pin the layer. |
 | API routers | `backend/routes/*.api.routes.js` | health, auth, catalog, opportunities, social, messages, trust, admin, roadmap, cv, data, postings. |
-| Legacy bridge | `backend/routes/legacy.bridge.js` | Hands anything the new routers do not answer to the first-generation routers (`auth`, `courses`, `opportunities`, `cv`, `registry`), unchanged, with the original 16 KB body limit and rate limiter. |
-| Data access | `backend/db/mysql.js`, `backend/db/mongo.js`, `backend/lite/` | MySQL pool, MongoDB collections, and the in-memory dataset layer. All three produce the same row shapes, so the response mappers are shared. |
-| CV engine | `backend/cv/` | Deterministic keyword match against the catalogue's own skill vocabulary. No model call. |
+| Legacy bridge | `backend/routes/legacy.bridge.js` | Anything the current routers do not answer falls through to the first-generation routers, unchanged. |
+| Data access | `backend/db/mysql.js`, `backend/db/mongo.js`, `backend/lite/` | MySQL pool, MongoDB collections, and the file-backed dataset layer. All three produce the same row shapes, so the response mappers are shared. |
+| CV engine | `backend/cv/` | Deterministic keyword match against the catalogue's own skill vocabulary, so the same CV and the same catalogue give the same score. The separate CV summary endpoint can call Gemini when a key is configured, and returns a fixed template when it is not. |
 | Collector | `scripts/ingestion/`, `scripts/ci/`, `backend/sync/` | Fetch, normalise, gate, dedupe, publish, report, and the guard that fails a bad run. |
 | Delivery | `.github/workflows/`, `Dockerfile.app`, `docker-compose.yml`, `k8s/` | Pages deploy, nightly cron, CI, the container stack, and manifests that have not been applied. |
 
-### API surface
+## The four surfaces
 
-`/api/v1` answers: `health`, `auth/*` (sign in, sign up, profile, logout), `courses`, `providers`,
-`tracks`, `search`, `meta/facets`, `internships`, `jobs`, `applications`, `follows`, `saves`,
-`saved-searches`, `notifications`, `threads`, `messages`, `reports`, `moderation`, `roadmap`,
-`admin/*`, `cv/analyze`, `cv/sample`, `cv/parse-keywords`, `cv/ats-keywords`, `cv/generate`,
-`data/<file>.json`, `opportunities` (employer postings), `approvals`, and `/api/health` as an alias.
+| Surface | Pages | Data it needs |
+| --- | --- | --- |
+| Public catalogue | `index.html`, `courses`, `internships`, `jobs`, `providers`, `provider`, `details`, `search`, `explore`, `roadmap` | the dataset only. Works with no API, which is why the hosted site is browsable. |
+| Sign in and account recovery | `auth`, `reset` | the API. These are the first surfaces that stop working on a static host. |
+| Student workspace | `student`, `cv`, `profile`, `onboarding` | the dataset plus an account: saves, follows, applications, CV checks, roadmaps |
+| Employer workspace | `employer` | an employer account: postings, applicants, approval state |
+| Admin console | `admin` | an administrator account and one or more of the seven console permissions |
 
-## Deployment view
+Everything that needs an account goes through `frontend/js/api-config.js` and
+`frontend/js/api-required.js`. On a page served by this process the API is the same origin and is used
+directly. On GitHub Pages or from `file://` there is no API on that origin, so `useServer` stays false,
+reads come from the shipped JSON, and a surface that needs an account renders a card labelled "Static
+preview" instead of pretending. A `?api=` query parameter or `HYT_API.use()` points a page at a backend
+without editing any file, which is how the deployed site can be demonstrated against a local server.
 
-![Deployment diagram](deployment.png)
+## The API
 
-[PlantUML source](deployment.puml) | [SVG](deployment.svg)
+One process, one port, one prefix. `/api/v1` answers health, auth (sign in, sign up, profile, password
+reset, logout), courses, providers, tracks, search, facets, internships, jobs, applications, follows,
+saves, saved searches, notifications, message threads, reports and moderation, roadmap, the CV endpoints,
+employer opportunities and approvals, the admin routes, and `data/<file>.json`. There are 167 route
+registrations across the routers and the lite layer, counted by grepping `router.get|post|put|patch|delete`
+in `backend/routes/*.api.routes.js` and `backend/lite/routes.js`.
 
-Three shapes ship, and the first two are in use:
+Authentication is a bearer token signed with `TOKEN_SECRET`, valid for `TOKEN_TTL_SECONDS` (seven days by
+default). The token names a session row, and the session row is what actually authenticates a request, so
+revoking a session ends the token. Passwords are hashed with bcrypt at `BCRYPT_ROUNDS` (10 by default).
 
-1. **GitHub Pages** serves `frontend/` (and the data files the site reads) as a static artifact.
-   `.github/workflows/deploy.yml` verifies the data counts, stamps asset versions, uploads the artifact
-   and deploys.
-2. **docker compose** runs three containers: `app` from `Dockerfile.app` on port 3000, `mysql:8.0.36`
-   published on 3307, `mongo:7.0.14` published on 27018, on one bridge network, with health checks that
-   gate the app's start. One process serves the site and the API, so there is no nginx and no separate
-   frontend service. `docker-compose.legacy.yml` keeps the earlier five-service stack unchanged.
-3. **k8s/** holds manifests for the same stack: namespace, ConfigMap, Secret template, MySQL and MongoDB
-   Deployments with PVCs, the app Deployment (2 replicas) and Service, an Ingress, an ingestion CronJob
-   and a migrate Job. Nothing here has been applied to a cluster; `k8s/README.md` says so and gives the
-   apply order.
-
-The fourth way to run it is a plain machine: `npm start` (auto), `npm run start:full`, or
-`npm run start:lite` with no database at all.
+Authorisation has two levels. A route needs an account, or it needs an administrator. Inside the console
+each of the twelve sections maps to one of seven permissions (`view_numbers`, `manage_users`,
+`manage_catalogue`, `approve_posts`, `moderate_reports`, `answer_support`, `manage_settings`), and the
+console hides every section an account does not hold. That is where the section permissions are enforced:
+they decide what an administrator is shown and offered. They do not yet decide what every API route
+accepts.
 
 ## Data stores
 
@@ -66,32 +70,34 @@ The fourth way to run it is a plain machine: `npm start` (auto), `npm run start:
 
 [PlantUML source](erd.puml) | [SVG](erd.svg) | [generator](tools/make-erd.py)
 
-**MySQL** (`huntyourtrack`) holds 31 tables, and they come from two generations of schema that both
-still answer:
+**MySQL** holds the relational side, and it comes from two generations of schema that both still answer.
 
-- `database/sql/001..005` create 8 tables (`roles`, `users`, `student_profiles`, `sessions`,
+- `database/sql/001..005` create the first eight tables (`roles`, `users`, `student_profiles`, `sessions`,
   `opportunity_applications`, `courses_catalog`, `student_course_enrollments`,
-  `completion_verifications`). The first-generation routers behind `legacy.bridge.js` query these, so a
-  full-mode install needs them.
-- `database/sql/core/001_schema.sql` creates 20 tables (`app_users`, `admin_scopes`, `app_sessions`,
-  `providers`, `courses`, `course_skills`, `course_completions`, `internships`, `internship_skills`,
-  `jobs`, `job_skills`, `applications`, `follows`, `saved_items`, `message_threads`, `messages`,
-  `reports`, `moderation_queue`, `notifications`, `seed_runs`), and `007_user_roadmaps.sql` and
-  `010_employer_postings.sql` add two more.
-- `schema_migrations` is written by `backend/db/migrate.js` itself: one row per applied file.
+  `completion_verifications`). The first-generation routers behind `legacy.bridge.js` still query these.
+- `database/sql/core/001..026` create the current schema: accounts and sessions, providers, courses,
+  skills, internships, jobs, applications, follows, saves, message threads, reports and the moderation
+  queue, notifications, roadmaps, employer postings, the connector registry, record verifications, service
+  actions and the skill index.
+- `016_accounts.sql` reconciles the two: it renames the old `users` table aside, creates `accounts` as the
+  one account table, and exposes `app_users` and `users` as views over it, so both generations keep reading
+  the names they know.
+- `schema_migrations` is written by `backend/db/migrate.js` itself, one row per applied file.
 
-That is 31. The ERD is generated from those files, in the order the migrator applies them, so it cannot
-drift from the schema unless someone forgets to rerun the generator.
+Replaying the `CREATE TABLE`, `DROP TABLE` and `RENAME TABLE` statements across the 33 migration files
+leaves 40 tables, plus `schema_migrations`, and the two views above. That is 41 tables and 2 views. The
+count is reproducible with the files; a hand-written total in a document is not, which is why this
+paragraph says how it was counted.
 
-**MongoDB** (`huntyourtrack_catalog`) holds what is not relational: `course_details`,
-`course_localizations`, `message_threads`, `event_log`, `saved_searches`, `taxonomies`, plus the
-collector's `courses`, `opportunities`, `sync_log` and `ingestion_logs`. Note the overlap: MySQL also has
-a `message_threads` table and a `courses` table. The relational copy is the one the API reads in full
-mode; the Mongo copies are the collector's own record and the log.
+**MongoDB** holds what is not relational: course details, course localisations, message threads, the event
+log, saved searches, taxonomies, and the collector's own `courses`, `opportunities`, `sync_log` and
+`ingestion_logs`. MySQL also has a `courses` table and a `message_threads` table; the relational copy is the
+one the API reads in full mode, and the Mongo copies are the collector's record and the log.
 
 **The shipped dataset** in `frontend/data` is the third store and the one the site reads directly. It is
-written by the collector and served as static files, which is why the site works on Pages with no API at
-all.
+written by the collector and served as static files, which is why the catalogue works on Pages with no API
+at all. It is 32 files: the course catalogue, jobs, internships, providers, provider coverage, logos,
+Arabic editions, track ladders, skill courses, the description shards, and `counts.json`.
 
 ## The ingestion pipeline
 
@@ -99,79 +105,88 @@ all.
 
 [PlantUML source](ingestion-sequence.puml) | [SVG](ingestion-sequence.svg)
 
-One run, as `daily-catalog-sync.yml` executes it: **registry -> connectors -> normaliser -> gate ->
-dedupe -> publish -> report -> guard**. The stages map onto files like this:
+One run, as `.github/workflows/daily-catalog-sync.yml` executes it:
+
+**registry -> connectors -> normaliser -> gate -> dedupe -> publish -> report -> guard**
 
 | Stage | Where it lives | What it does |
 | --- | --- | --- |
 | Source registry | `database/registry/providers/providers.json`, the lists at the top of the two collectors | Which providers and boards are read, and which are paused |
 | Connectors | `scripts/ingestion/reverse-api-ingestion.js`, `scripts/ingestion/ats-jobs-ingestion.js` | One function per source family, each with its own paging and its own failure mode |
 | Normaliser | `backend/lib/shapes.js`, `toRow()`, `makeRow()` | One row shape for every source; nothing invented |
-| Gate | `isSoft404()`, the HTTP 200 and `og:image` checks, `isGenuineInternshipTitle()`, `scripts/ci/verify-data-counts.js` | A record that fails is counted and dropped, never published |
+| Gate | the HTTP 200 and image checks, `isSoft404()`, `isGenuineInternshipTitle()`, `scripts/ci/verify-data-counts.js` | A record that fails is counted and dropped, never published |
 | Dedupe | `normaliseUrl()`, `slugOfUrl()`, `backend/lib/job-identity.js` | One posting, one canonical URL, one row |
-| Publish | the write block in `reverse-api-ingestion.js`, then `npm run data:export` from the database | All three catalogue copies in one run; `counts.json` is written by the export, not by the fetch, so the numbers and the rows have one producer |
+| Publish | the write block in `reverse-api-ingestion.js`, then `npm run data:export` | All catalogue copies in one run; `counts.json` is written by the export, not by the fetch, so the numbers and the rows have one producer |
 | Report | `meta.boards` in `jobs-live.json`, `ingestion_logs`, `sync_log`, `.data/sync-log.json` | Per-source run history, so a broken source is visible the morning after |
-| MySQL sync | `backend/sync/run.js` -> `live.js` -> `reconcile.js` | Insert, update, mark `stale = 1`; never delete |
+| MySQL sync | `backend/sync/run.js`, `live.js`, `reconcile.js` | Insert, update, mark `stale = 1`; never delete |
 
-### Connector contract
+The numbers from the run shipped in this repository: 57 boards across 7 ATS systems were offering 13,882
+postings, 2,448 came back, and the per-board cap kept the other 11,434 out of the request. The published
+file holds 2,500 rows because a posting not fetched that night keeps the copy it had. 739 of those rows state a salary and 2,146 carry
+skills taken from the posting's own words.
 
-The contract we want is Airbyte's four verbs, `spec` / `discover` / `read` / `state`: each connector
-declares the fields it can produce, pages with its own cursor, and keeps its own incremental state. This
-is what exists today against that contract:
+The connector registry (`backend/seed/connectors.js`, tables `provider_connectors` and
+`provider_connector_runs`) records, for every provider, how its data can be read or why it cannot: one row
+per provider, classified from `frontend/data/provider-coverage.json`. The ATS board a provider also runs
+sits on that row. `secret_ref` holds the name of a secret, never the secret; every feed behind these
+connectors is public, so it is empty today. `GET /api/v1/admin/connectors` lists them and is admin-only.
 
-| Connector | Read with | Emits | State kept |
-| --- | --- | --- | --- |
-| Coursera `courses.v1` | `start`/`limit` paging, 100 per page, up to `--max-pages`, 250 ms between calls | Course rows (`toRow`) | No cursor between runs; the merge key against the shipped file is what stops duplicate work |
-| Coursera `partners.v1` | Ids in batches of 40 | Partner names only; a missing name never drops a course | None |
-| Canonical open courses | Fixed list in code, each page fetched | Verified course rows with `og:image` | The list itself |
-| Internship boards | Fixed list in code, plus expiry pruning | Internship rows | Rows are pruned when the deadline has passed |
-| ATS boards (Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Amazon.jobs) | Per board slug, capped per board | Job rows (`makeRow`) | Per-board `returned` / `included` / `outcome` in `meta.boards`; a failed board keeps the rows it contributed last time |
+## Deployment shapes
 
-Two parts of the contract are not implemented yet, and are listed under known gaps below: a persisted
-per-source cursor, and a machine-readable `spec` per connector.
+![Deployment diagram](deployment.png)
 
-### Two decisions the diagrams encode
+[PlantUML source](deployment.puml) | [SVG](deployment.svg)
 
-- **No orchestrator service.** The schedule is the cron in `.github/workflows/daily-catalog-sync.yml`.
-  There is also an optional `k8s/07-ingestion-cronjob.yaml` and the collector's own `--daemon` interval.
-  No queue, no scheduler daemon, no worker pool service is deployed.
-- **No model in the nightly path.** Nothing in the collector, the normaliser, the gate or the publish
-  step calls a model provider. The CV feature is a deterministic keyword match. The tooling survey in
-  [references.md](references.md) is explicit that a model in the nightly path would mean paying to
-  re-derive the same result every night.
+Three shapes ship.
 
-## Known gaps
+1. **GitHub Pages** serves `frontend/` as a static artifact. `.github/workflows/deploy.yml` verifies the data
+   counts, stamps asset versions, uploads the artifact and deploys. There is no API on that origin: the
+   catalogue is real and the account surfaces render the static-preview card. This is a deliberate shape,
+   not a broken deployment, and the README says so before it offers the link.
+2. **docker compose** runs three containers on one bridge network: the app from `Dockerfile.app` on 3000,
+   `mysql:8.0.36` published on 3307, `mongo:7.0.14` published on 27018, with health checks that gate the
+   app's start. The app container waits for both, runs the migrations, seeds on first boot, then serves the
+   site and `/api/v1`. `.github/workflows/stack-smoke.yml` runs the same command on GitHub's runners and
+   fails unless health reports both databases connected and the seeded counts answer.
+3. **k8s/** holds manifests for the same stack: namespace, ConfigMap, Secret template, MySQL and MongoDB
+   deployments with persistent volume claims, the app deployment, an ingress, an ingestion CronJob and a
+   migrate Job. Nothing here has been applied to a cluster, and `k8s/README.md` says so and gives the apply
+   order.
 
-These are true today and are recorded rather than papered over:
+The fourth way is a plain machine: `npm start` in auto mode, `npm run start:full`, or `npm run start:lite`
+with no database at all.
 
-- **No per-source cursor.** Each run re-reads the first N pages of the Coursera catalogue. The merge
-  against the shipped file prevents damage but not wasted work.
-- **No `spec` declaration.** A connector's field coverage is implicit in its row builder, not declared.
-- **Three catalogue copies.** `frontend/data`, `database/nosql` and `database/registry` hold the same
-  rows. The collector writes all three in one run and `verify-data-counts.js` compares them, which is
-  what keeps them honest, but it is still three files.
-- **Two schema generations.** 8 legacy tables exist only for the first-generation routers. They cannot
-  be removed until those routers are.
-- **k8s manifests are unapplied.** They parse and reference only names the repository defines, but no
-  cluster has run them.
-- **`message_threads` and `courses` exist in both stores.** The relational copy is authoritative in full
-  mode; the Mongo copies are the collector's record.
+## Cross-cutting decisions
+
+**Three data layers, one shape.** Every response mapper is shared, so a page cannot tell whether MySQL,
+MongoDB or the shipped JSON answered. That is what lets the same frontend run on a laptop with no database,
+on a container stack, and on Pages as a static catalogue.
+
+**A card shows only what the record carries.** A missing field is left blank rather than filled with a
+plausible value. A course whose provider forbids republication carries facts only: title, provider,
+language, level, subject and the link out, with no description and no image from that provider.
+
+**Hand-added rows are counted separately.** A row an administrator adds is marked `source: "manual"`, badged
+on its card, and excluded from `counts.json`. The count verifier fails the build if a manual marker appears
+inside a collected file or if a count ever includes the manual rows.
+
+**The guard runs before the commit.** A nightly run that breaches a data floor, drops past the
+no-regression ratchet, or fails the count comparison commits nothing, so the site keeps the last good data.
+
+**What is not automated.** Nothing is scraped behind a login, and no source is read through a browser. If a
+board starts requiring authentication, its postings stop arriving rather than being worked around.
 
 ## Regenerating the diagrams
 
-PlantUML and Graphviz are needed once, locally. The jar is not committed.
+Each `.puml` file in this folder is the source of truth; the `.png` and `.svg` next to it are committed
+renders so the images display on GitHub without a PlantUML server. Regenerate them after editing a source:
 
 ```bash
-# PlantUML 1.2024.7 or newer; Graphviz `dot` must be on PATH for the ERD
-curl -sSLo plantuml.jar https://repo1.maven.org/maven2/net/sourceforge/plantuml/plantuml/1.2024.7/plantuml-1.2024.7.jar
-
-# ERD first: it is generated from the migrations
-python3 docs/architecture/tools/make-erd.py
-
-cd docs/architecture
-java -DPLANTUML_LIMIT_SIZE=20000 -jar ../../plantuml.jar -tpng -Sdpi=110 *.puml
-java -DPLANTUML_LIMIT_SIZE=20000 -jar ../../plantuml.jar -tsvg *.puml
+# with PlantUML on the classpath, from this folder
+java -jar plantuml.jar component.puml deployment.puml ingestion-sequence.puml
 ```
 
-`make-erd.py --check` fails when `erd.puml` no longer matches `database/sql`, so it can be wired into CI
-as-is.
+The ERD is generated from the migration files in the order the migrator applies them, so it cannot drift
+from the schema unless someone forgets to rerun the generator: `python3 tools/make-erd.py`.
+
+`references.md` in this folder lists the sources behind the shapes chosen here.
