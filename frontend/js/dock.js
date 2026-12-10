@@ -8,8 +8,9 @@
    The dock is a row of icon tiles that fits what the screen holds and scrolls
    sideways by dragging for the rest, so nothing is truncated and no tile is
    shrunk to fit. The control at the right end opens the sheet: every destination
-   in the model, grouped, each row with a pin. A pinned destination joins the
-   dock, in front of the defaults, in the order it was pinned.
+   in the model, grouped, each row with a pin. A pinned destination moves to the
+   right end of the dock, in the order it was pinned, and keeps a red pin badge
+   there that unpins it when pressed.
 
    What this replaces: js/mobile-nav.js used to paint .mobile-bottom-nav with six
    hardcoded entries on the public pages, and js/mobile-shell.js painted a paged
@@ -32,6 +33,11 @@
   var ROLE_FALLBACK_MS = 1400;   /* a stored session can land after first paint */
 
   var PIN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg>';
+
+  /* the pinned badge on a dock tile. Inline, so the dock's stylesheet stays with its own lane */
+  var BADGE_STYLE = ' style="position:absolute;top:0;right:0;width:19px;height:19px;padding:0;margin:0;' +
+    'display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;' +
+    'background:#dc2626;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,0.28);cursor:pointer;z-index:3;line-height:0"';
 
   function model() { return window.HYT_DOCK_MODEL || null; }
 
@@ -105,23 +111,27 @@
 
   function allFor(r) { return dedupe(publicItems().concat(roleItems(r))); }
 
-  /* the dock's contents: pinned first, in pin order, then the defaults */
+  /* the dock's contents: the defaults in model order, then the pinned destinations
+     at the right end, in the order they were pinned. A pin is the reader asking to
+     keep a destination at the far end of the row, so it arrives there instead of
+     pushing the row sideways from the left. */
   function dockItems(r) {
     var all = allFor(r), defaults = dedupe(defaultsFor(r));
     var byKey = {};
     all.forEach(function (i) { byKey[keyOf(r, i)] = i; });
+    var pinList = pins();
     var out = [], seen = {};
-    pins().forEach(function (k) {
+    defaults.forEach(function (i) {
+      var k = keyOf(r, i);
+      if (seen[k] || pinList.indexOf(k) !== -1) return;
+      seen[k] = true;
+      out.push({ key: k, item: i, pinned: false });
+    });
+    pinList.forEach(function (k) {
       var item = byKey[k];
       if (!item || seen[k]) return;
       seen[k] = true;
-      out.push({ key: k, item: item });
-    });
-    defaults.forEach(function (i) {
-      var k = keyOf(r, i);
-      if (seen[k]) return;
-      seen[k] = true;
-      out.push({ key: k, item: i });
+      out.push({ key: k, item: item, pinned: true });
     });
     return out;
   }
@@ -179,11 +189,23 @@
       ? 'href="' + href + '"'
       : 'type="button" data-section="' + item.id + '"';
     var active = onOwnPage(r, item) && ((location.hash || '').replace(/^#/, '') || '') === item.id;
-    return '<' + tag + ' class="hyt-dock-tile' + (active ? ' is-active' : '') + '" data-key="' + entry.key + '"' +
+    var label = item.label.replace(/"/g, '&quot;');
+    /* a pinned destination says so on the tile itself: a red pin in its active state,
+       pressable, so it can be unpinned from the dock without opening the sheet */
+    /* a span, not a button: a button inside the tile's own button or anchor is invalid
+       nesting, and the parser lifts it out of the tile. The press is handled by the dock's
+       click listener, which cancels the tile's navigation first. */
+    var badge = entry.pinned
+      ? '<span class="hyt-dock-pin-badge" role="button" tabindex="0" data-pin-key="' + entry.key + '" aria-pressed="true"' +
+        ' aria-label="Unpin ' + label + '" title="Pinned - press to unpin"' + BADGE_STYLE + '>' + PIN_ICON + '</span>'
+      : '';
+    return '<' + tag + ' class="hyt-dock-tile' + (active ? ' is-active' : '') + (entry.pinned ? ' is-pinned' : '') + '"' + ' data-key="' + entry.key + '"' +
       ' ' + attrs +
-      ' aria-label="' + item.label.replace(/"/g, '&quot;') + '">' +
+      (entry.pinned ? ' style="position:relative;"' : '') +
+      ' aria-label="' + label + '">' +
       '<span class="hyt-dock-ico" aria-hidden="true">' + (item.icon || '') + '</span>' +
       '<span class="hyt-dock-name">' + (m && m.shortOf ? m.shortOf(item.label) : item.label) + '</span>' +
+      badge +
       '</' + tag + '>';
   }
 
@@ -252,6 +274,13 @@
   }
 
   /* the tile set changed: re-render the row in place and let it arrive */
+  /* the pinned destinations sit at the right end of the row, so the row rests showing that
+     end: a destination the reader pinned is always on screen instead of scrolled past */
+  function revealPinned(track) {
+    if (!track || !pins().length) return;
+    track.scrollLeft = track.scrollWidth;
+  }
+
   function rerender(animate) {
     var nav = document.getElementById('hyt-dock');
     if (!nav) return;
@@ -268,6 +297,7 @@
     Array.prototype.forEach.call(track.querySelectorAll('svg'), fitIcon);
     renderSheet(r);
     fitRow();
+    revealPinned(track);
     if (!animate) return;
     /* FLIP: each tile that survived slides from where it was, each new one arrives
        scaled down and settles. Staggered, so the row reads as a set rearranging
@@ -277,8 +307,10 @@
       var key = el.getAttribute('data-key');
       var now = el.getBoundingClientRect();
       var old = before[key];
-      var dx = old ? old.x - now.left : 0;
-      var from = old ? 0.94 : 0.72;
+      /* a tile that survived slides from where it was; a new pin arrives from the right
+         end of the row, which is where it now lives */
+      var dx = old ? old.x - now.left : 26;
+      var from = old ? 0.94 : 0.86;
       el.style.transition = 'none';
       el.style.transform = 'translateX(' + dx + 'px) scale(' + from + ')';
       el.style.opacity = old ? '1' : '0';
@@ -437,6 +469,13 @@
     else list.splice(at, 1);
     writePins(list);
     rerender(true);
+    /* a pin lands at the right end of the row: bring that end into view so the arrival
+       is on screen rather than scrolled past */
+    if (list.indexOf(key) !== -1) {
+      var nav = document.getElementById('hyt-dock');
+      var track = nav && nav.querySelector('.hyt-dock-track');
+      if (track) window.setTimeout(function () { track.scrollLeft = track.scrollWidth; }, 60);
+    }
     var row = state.sheet && state.sheet.querySelector('.hyt-dock-sheet-row[data-key="' + key + '"] .hyt-dock-pin');
     if (row) {
       var on = list.indexOf(key) !== -1;
@@ -517,6 +556,7 @@
     document.body.appendChild(nav);
     state.track = nav.querySelector('.hyt-dock-track');
     nav.querySelectorAll('svg').forEach(fitIcon);
+    revealPinned(state.track);
     wireDrag(state.track);
     state.track.addEventListener('scroll', syncEdges, { passive: true });
 
@@ -526,6 +566,13 @@
       /* a drag that ended on a tile is not a tap: the tile is a real anchor now, so the
          default has to be stopped here or a drag would navigate to whatever it finished on */
       if (state.track && state.track.dataset.dragged) { e.preventDefault(); return; }
+      var badge = e.target.closest && e.target.closest('.hyt-dock-pin-badge');
+      if (badge) {
+        e.preventDefault();
+        e.stopPropagation();
+        togglePin(badge.getAttribute('data-pin-key'));
+        return;
+      }
       var tile = e.target.closest && e.target.closest('.hyt-dock-tile');
       if (!tile) return;
       var sec = tile.getAttribute('data-hyt-dock-section');
