@@ -1,23 +1,26 @@
 import { test, expect } from '@playwright/test';
 
-// The portals live under /pages/ and they are account surfaces. They sat at the site
-// root when this suite was written, so the old paths ('/admin.html', '/student.html')
-// matched the 404 page and the assertion could not fail for the reason it was written
-// for. Then they redirected to the door whenever the API was unreachable, which on the
-// static host is always; that redirect is gone, because a sign-in page cannot sign
-// anyone in without a server. Then they were replaced by a whole-page card, which was a
-// dead gate: a reader could see nothing of what the product does. What is left to check
-// here is the honest state: the page stays, it renders the rows that ship with the site,
-// and one line says it is read-only. The role check against a real session lives in
-// lite-on-path.spec.ts, where there is a backend to check it against.
+/* The account surfaces on the static host.
+ *
+ * Two states, and the difference between them is the whole point of the demo session:
+ *
+ *   no session: the page is the shipped export, its writes are off, and one line at the top
+ *   says to sign in. It used to be a redirect to a card that could not sign anyone in; it used
+ *   to be a whole-page gate before that. Neither is a page a visitor can read.
+ *
+ *   a session: frontend/js/local-api.js keeps one in this browser, the guard resolves it the
+ *   same way it resolves a server session, and the page is the account's own.
+ */
+const PREVIEW_LINE = 'Preview: shipped data. Sign in to save, apply and keep it in this browser.';
+
 const protectedRoutes = [
-  { path: '/pages/admin.html', surface: 'The admin console' },
-  { path: '/pages/student.html', surface: 'The student dashboard' },
-  { path: '/pages/employer.html', surface: 'The employer workspace' },
+  { path: '/pages/admin.html' },
+  { path: '/pages/student.html' },
+  { path: '/pages/employer.html' },
 ];
 
 for (const route of protectedRoutes) {
-  test(`no session and no API: ${route.path} renders read-only and says so`, async ({ page, context }) => {
+  test(`no session: ${route.path} is the shipped preview, with the way in at the top`, async ({ page, context }) => {
     await context.clearCookies();
     await page.goto(route.path);
     await page.evaluate(() => {
@@ -26,16 +29,42 @@ for (const route of protectedRoutes) {
     });
     await page.goto(route.path);
 
-    // It stays on its own URL instead of bouncing to a door that cannot open.
+    // It stays on its own URL: no card, no gate, no bounce.
     expect(new URL(page.url()).pathname).toBe(route.path);
-
-    // And it is the page, not a card about the page: one line says what it runs on.
     await expect(page.locator('#hyt-api-gate')).toHaveCount(0);
-    await expect(page.locator('#hyt-readonly-bar')).toHaveText('Read-only: shipped data, no server. Writes are off.');
+    await expect(page.locator('#hyt-readonly-bar')).toHaveText(PREVIEW_LINE);
     await expect(page.locator('.hyt-ws-section.active')).toBeVisible();
 
     // Nothing was stored to make it look signed in.
-    const stored = await page.evaluate(() => sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token'));
-    expect(stored).toBeNull();
+    expect(await page.evaluate(() => sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token'))).toBeNull();
   });
 }
+
+test('a demo account created from the card reaches the dashboard it was going to', async ({ page }) => {
+  await page.goto('/pages/auth.html?redirect=student');
+  await page.locator('#btn-signup').click();
+  await page.locator('#signup-name').fill('Returning Visitor');
+  await page.locator('#signup-email').fill('returning.visitor@example.com');
+  await page.locator('#signup-password').fill('HuntYourTrack2026!');
+  await page.locator('#signup-submit-btn').click();
+
+  await page.waitForURL(/\/pages\/student\.html/, { timeout: 15000 });
+  await expect(page.locator('h1').first()).toContainText('Returning Visitor');
+  await expect(page.locator('#hyt-readonly-bar')).toHaveCount(0);
+});
+
+test('a session for the wrong kind of account is refused, and says which', async ({ page }) => {
+  await page.goto('/pages/auth.html');
+  await page.locator('#btn-signup').click();
+  await page.locator('#signup-name').fill('Student Not Employer');
+  await page.locator('#signup-email').fill('student.not.employer@example.com');
+  await page.locator('#signup-password').fill('HuntYourTrack2026!');
+  await page.locator('#signup-role').selectOption('student');
+  await page.locator('#signup-submit-btn').click();
+  await page.waitForURL(/\/pages\/student\.html/, { timeout: 15000 });
+
+  await page.goto('/pages/admin.html');
+  await page.waitForURL(/auth\.html/, { timeout: 10000 });
+  expect(new URL(page.url()).searchParams.get('error')).toBe('unauthorized');
+  await expect(page.locator('#auth-status')).toContainText('that page belongs to a different kind of account');
+});
