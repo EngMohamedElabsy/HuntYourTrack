@@ -944,7 +944,7 @@
             const fresh = applicantState.newIds.has(String(a.id));
             return '<tr data-applicant-id="' + escHtml(a.id) + '"' + (fresh ? ' style="background:rgba(14,165,233,.08);"' : '') + '>'
               + '<td><strong>' + escHtml(a.name) + '</strong>'
-              + (fresh ? ' <span class="hyt-badge" style="background:#E0F2FE;color:#0369A1;font-size:.7rem;padding:.05rem .4rem;border-radius:6px;vertical-align:middle;">New</span>' : '')
+              + (fresh ? ' <span class="hyt-badge" style="background:var(--brand-100);color:var(--brand-700);font-size:.7rem;padding:.05rem .4rem;border-radius:var(--radius-sm);vertical-align:middle;">New</span>' : '')
               + (a.postingTitle ? '<div class="text-muted" style="font-size:.78rem;">' + escHtml(a.postingTitle) + '</div>' : '')
               + '</td>'
               + '<td data-label="Track">' + escHtml(a.track || 'Track not set') + '</td>'
