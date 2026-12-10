@@ -2317,6 +2317,8 @@ html.hyt-reveal-fade::view-transition-new(root) {
     .hyt-rail-rows,
     .hyt-rail-foot,
     .hyt-rail-handle,
+    .hyt-rail-mode,
+    .hyt-rail-mode svg,
     .hyt-dock-btn {
       transition: none !important;
       transform: none !important;
@@ -2328,6 +2330,8 @@ html.hyt-reveal-fade::view-transition-new(root) {
   body.hyt-reduced-motion .hyt-rail-rows,
   body.hyt-reduced-motion .hyt-rail-foot,
   body.hyt-reduced-motion .hyt-rail-handle,
+  body.hyt-reduced-motion .hyt-rail-mode,
+  body.hyt-reduced-motion .hyt-rail-mode svg,
   body.hyt-reduced-motion .hyt-dock-btn {
     transition: none !important;
     transform: none !important;
@@ -2434,6 +2438,15 @@ html.hyt-reveal-fade::view-transition-new(root) {
     background: color-mix(in srgb, var(--color-primary) 12%, transparent);
   }
   .hyt-rail-pin.is-on svg { transform: rotate(180deg); }
+  /* One control, not two. Where the foot arrow exists the pin was a second chevron beside it
+     doing the same thing: the arrow opens the list and the list mode already keeps it open
+     across a page change, so the panel's own pin repeated the arrow's job two centimetres to its
+     right - and two chevrons pointing different ways at the bottom of the same column read as
+     two different actions. Below 960 the arrow is not drawn at all (the dock is the phone bar
+     there), so the pin stays as the way to hold the list open. */
+  @media (min-width: 960px) {
+    .hyt-rail-pin { display: none; }
+  }
   .hyt-rail-pin:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
