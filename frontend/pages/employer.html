@@ -230,7 +230,7 @@
           <div class="hyt-kpi-icon-badge amber" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           </div>
-          <div class="hyt-kpi-value" id="emp-kpi-followers">0</div>
+          <div class="hyt-kpi-note" id="emp-kpi-followers">No follower count is kept on the server yet.</div>
           <div class="hyt-kpi-label">Followers</div>
         </div>
       </div>
@@ -892,10 +892,11 @@
 
       function renderEmployerExecutiveOverview() {
         const postings = readPostings();
-        const orgName = (currentUser && currentUser.name) ? currentUser.name : 'Employer';
-        const followerCount = window.HYT_FOLLOWS ? window.HYT_FOLLOWS.getFollowersCount(orgName) : 0;
-        const folEl = document.getElementById('emp-kpi-followers');
-        if (folEl) folEl.textContent = String(followerCount);
+        /* Followers is not counted here, and the card says so. What this browser can see is its own
+           follow list: HYT_FOLLOWS.getFollowersCount counts rows in localStorage, which are follows
+           this browser made, not people who follow this employer. The server's /follows answers the
+           caller's own follows and has no count of who follows a target, so there is no number to
+           print. */
 
         const pendingEl = document.getElementById('emp-pending-applicants-summary');
         if (pendingEl) {
