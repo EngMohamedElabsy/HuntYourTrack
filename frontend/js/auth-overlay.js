@@ -24,6 +24,15 @@
     }
   }
 
+  /* The sign-in card lives in pages/, so the destination it answers with is relative to pages/.
+     This page is not always there: index.html and 404.html sit at the root. The prefix is added
+     here, once, from the page the overlay was opened on. Without it a sign-in started from any
+     page inside pages/ asked for pages/student.html and the browser resolved that against the
+     current directory, landing on pages/pages/student.html and a 404. */
+  function pagePrefix() {
+    return /\/pages\/[^/]*$/.test(window.location.pathname) ? '' : 'pages/';
+  }
+
   function authUrl(href) {
     var url;
     try {
@@ -175,7 +184,8 @@
     if (data.type === 'hyt-auth-close') { closeOverlay(); return; }
     if (data.type === 'hyt-auth-done') {
       var role = String(data.role || 'student');
-      var target = role === 'admin' ? 'pages/admin.html' : (role === 'employer' ? 'pages/employer.html' : 'pages/student.html');
+      var page = role === 'admin' ? 'admin.html' : (role === 'employer' ? 'employer.html' : 'student.html');
+      var target = pagePrefix() + page;
       closeOverlay();
       /* the navigation helper owns the API base, so hand it the plain target and let it
          add the query; the assignment below only runs on a page that has no helper */
