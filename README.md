@@ -108,7 +108,7 @@ Twenty units, each with one job.
 | 6 | Tracks and roadmaps | the provider and track registry the roadmap pages read | `database/registry/`, `frontend/data/track-ladders.json` |
 | 7 | The API | one Express process serving `/api/v1` and the site on one port | `backend/routes/`, `backend/controllers/` |
 | 8 | Three interchangeable data layers | MySQL, MongoDB, or the shipped JSON, behind identical response shapes | `backend/db/`, `backend/lite/` |
-| 9 | The schema | 33 migrations in two generations, both still answering | `database/sql/` |
+| 9 | The schema | 36 migrations in two generations, both still answering | `database/sql/` |
 | 10 | The document copies | the JSON the API falls back to when MongoDB does not answer: the catalog, the opportunities, the Arabic editions, and the ATS keyword and skill lists | `database/nosql/` |
 | 11 | The seeder | loads the registry into MySQL and MongoDB, and refuses to run without a file it needs | `backend/seed/` |
 | 12 | Keeping the stores in step | inserts and updates MySQL against the shipped data, marks a row stale, never deletes | `backend/sync/` |
