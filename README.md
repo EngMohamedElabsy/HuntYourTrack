@@ -259,6 +259,8 @@ flowchart LR
 `/api/v1` from three interchangeable layers with the same row shapes. Diagrams, and the tables behind
 them, are in [docs/architecture/README.md](docs/architecture/README.md).
 
+What the app keeps on the server, and what it only keeps in this browser, is one table with the rule above it: [docs/persistence.md](docs/persistence.md).
+
 ## The collector
 
 One run at a time, on demand: `.github/workflows/daily-catalog-sync.yml`, which is `workflow_dispatch`
