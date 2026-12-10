@@ -26,7 +26,7 @@ measured on main at 349 and 360:
 Both clear the page end. Neither is broken. They were aligned on appearance (patch
 `p7-legacy-bar-surface-and-labels.patch`: opaque surface, the workspace border and shadow, a
 fixed 10px label) so that moving between the home page and the dashboard does not visibly swap
-the furniture. Migrating the catalogue pages onto the shell is a real unit - the shell needs
+the furniture. Migrating the catalog pages onto the shell is a real unit - the shell needs
 nav items, pins and a grouped sheet that a public page has no data for - and it is deliberately
 not done. That migration is the follow-up.
 

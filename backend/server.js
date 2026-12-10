@@ -57,7 +57,7 @@ async function start() {
         console.log(`[mode] dataset: ${env.dataDir}`);
         console.log(
             `[mode] loaded in ${s.loadMs}ms: ${s.counts.providers} providers, ${s.counts.courses} courses, ` +
-            `${s.counts.internships} internships, ${s.counts.jobs} jobs, ${s.counts.localizations} course localisations`
+            `${s.counts.internships} internships, ${s.counts.jobs} jobs, ${s.counts.localizations} course localizations`
         );
     } else {
         const mongo = require('./db/mongo');

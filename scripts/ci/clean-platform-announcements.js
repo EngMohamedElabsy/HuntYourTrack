@@ -11,6 +11,9 @@
  * frontend/data/descriptions/, so a cleaned row takes its excerpt from the cleaned full text when
  * there is one. Rewriting the whole file would reformat every row, so each description is replaced
  * where it sits, in document order.
+  *
+ * Written for the rows that predate the collector's own strip, and run once. No workflow calls it: it is
+ * the record of that cleanup, not live code.
  */
 const fs = require('fs');
 const path = require('path');

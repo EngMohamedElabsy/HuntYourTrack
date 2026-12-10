@@ -8,7 +8,7 @@
  * one sentence in api-required.js. Nothing here mints a token the server never issued, and
  * nothing writes a local success.
  *
- * The catalogue reads below (courses, opportunities) still fall back to the shipped JSON, and the
+ * The catalog reads below (courses, opportunities) still fall back to the shipped JSON, and the
  * CV helpers (parseCvKeywords, generateDynamicCv) still work with no server: they are analysis on
  * this device, and they say so where the page shows their result.
  */

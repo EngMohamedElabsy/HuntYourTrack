@@ -1,3 +1,7 @@
+/*
+ * Historical: the Playwright config picks up .spec.ts files only, so this .spec.js file is not run by
+ * `npx playwright test`. It is kept as the record of the Sprint 13 QA run, not as a suite that runs.
+ */
 const assert = require('assert');
 const http = require('http');
 const fs = require('fs');

@@ -13,7 +13,7 @@
 [![Kubernetes](https://img.shields.io/badge/Kubernetes-manifests-326CE5?logo=kubernetes&logoColor=white)](k8s/README.md)
 [![Playwright](https://img.shields.io/badge/Playwright-tested-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev/)
 
-A catalogue of real courses, internships and job postings for university students in Egypt and the wider
+A catalog of real courses, internships and job postings for university students in Egypt and the wider
 region, built around one idea: a track. A track is a short ordered list of real courses, in the order to
 take them, that leads to a job somebody is actually hiring for. Every record comes from the provider's
 own page or the employer's own feed, or is added by an administrator from a page they read and badged as
@@ -28,7 +28,7 @@ posting are inert there, and the dashboards say so on a bar. To use the product 
 
 ![The HuntYourTrack landing page](docs/screenshots/01-landing.png)
 
-## What the catalogue holds
+## What the catalog holds
 
 | What | Count | Where the number comes from |
 | --- | --- | --- |
@@ -43,13 +43,22 @@ posting are inert there, and the dashboards say so on a bar. To use the product 
 `counts.json` is written by the export and checked by `npm run data:check` before every deploy, so this
 table and the files cannot drift apart without the build failing.
 
+Six documents ship in both `database/registry/` and `frontend/data/`: the course catalog, `providers.json`,
+`jobs-live.json`, `provider-coverage.json`, `sync-diff.json` and `opportunities.json`. The registry copy is
+the record and the shipped copy is what the site reads. Five of them are written to both sides by one
+producer and have to stay byte-identical; `opportunities.json` is the hand-kept input, and its shipped copy
+is the export's rendering of the internships table built from it. `backend/lib/export-mirrors.js` stops the
+export when a pair has already drifted apart, and `tests/export-mirror-guard.test.js` proves the refusal.
+The catalog's third copy, `database/nosql/courses-catalog.json`, is the one the API answers from when no
+MongoDB is running.
+
 The posting file is a sample with a fixed budget, not a census: its run found 13,896 postings on those 57
 boards, collected 2,479 and left 11,417 outside the request. The `meta` block records the rows dropped per
 board, so the number is auditable rather than asserted.
 
 ## The four surfaces
 
-- **The public catalogue.** No account: courses, internships, jobs and providers, each with search,
+- **The public catalog.** No account: courses, internships, jobs and providers, each with search,
   filters, sort and a details page.
 - **The student workspace.** Saved courses, applications, a CV check, a roadmap drawn as an ordered ladder.
 - **The employer workspace.** Post a vacancy, review ranked applicants. Nothing goes live until an
@@ -65,42 +74,47 @@ board, so the number is auditable rather than asserted.
 
 ![The admin console overview](docs/screenshots/05-admin.png)
 
-<img src="docs/screenshots/06-mobile.png" alt="The catalogue on a 390 pixel viewport" width="300">
+<img src="docs/screenshots/06-mobile.png" alt="The catalog on a 390 pixel viewport" width="300">
 
 All six screenshots are from a local install of this repository on 10 December 2026, signed in with the
 demo accounts below. They are screenshots, not mockups.
 
 ## How the project is built
 
-Sixteen units. Each is one folder or one script, and each has one job.
+Twenty units, each with one job.
 
 | # | Unit | What it is | Where |
 | --- | --- | --- | --- |
 | 1 | The shipped dataset | the JSON the site and the API both read | `frontend/data/`, written by `scripts/export/frontend-data.js` |
-| 2 | Course collection | pages Coursera's public catalogue API and verifies each open course page over HTTP | `scripts/ingestion/reverse-api-ingestion.js` |
+| 2 | Course collection | pages Coursera's public catalog API and verifies each open course page over HTTP | `scripts/ingestion/reverse-api-ingestion.js` |
 | 3 | Employer feeds | reads 57 employer boards over 7 ATS APIs, HTTP only | `scripts/ingestion/ats-jobs-ingestion.js` |
 | 4 | Manual postings | a form for providers no collector can reach: the pipeline's own checks, one file out, rows badged and counted apart | `scripts/admin/manual-admin.js` |
 | 5 | The data gate | compares the files with the recorded counts and with each other, and fails the run on a floor breach | `scripts/ci/verify-data-counts.js` |
-| 6 | The API | one Express process serving `/api/v1` and the site on one port | `backend/routes/`, `backend/controllers/` |
-| 7 | Three interchangeable data layers | MySQL, MongoDB, or the shipped JSON, behind identical response shapes | `backend/db/`, `backend/lite/` |
-| 8 | Identity and permissions | bearer tokens, three roles, seven admin scopes | `backend/middleware/auth.js`, `backend/lib/admin-scopes.js` |
-| 9 | Student workspace | saved courses, applications, the CV check, the roadmap | `frontend/pages/student.html`, `backend/cv/` |
-| 10 | Employer workspace | postings, applicants, the approval queue | `frontend/pages/employer.html`, `backend/routes/postings.api.routes.js` |
-| 11 | Admin console | accounts, catalogue, approvals, reports, support, settings, each behind a scope | `frontend/pages/admin.html` |
-| 12 | Tracks and roadmaps | the provider and track registry the roadmap pages read | `database/registry/`, `frontend/data/track-ladders.json` |
-| 13 | The static site | 18 pages, 62 modules, 16 stylesheets, no build step | `frontend/pages/`, `frontend/js/`, `frontend/css/` |
-| 14 | Tests | the Node suites and the Playwright specs | `tests/` |
-| 15 | Delivery | CI, the Pages deploy, the sync workflow, compose, the manifests | `.github/workflows/`, `Dockerfile.app`, `docker-compose.yml`, `k8s/` |
-| 16 | Documentation | architecture, requirements, UI/UX, the project log | `docs/` |
+| 6 | Tracks and roadmaps | the provider and track registry the roadmap pages read | `database/registry/`, `frontend/data/track-ladders.json` |
+| 7 | The API | one Express process serving `/api/v1` and the site on one port | `backend/routes/`, `backend/controllers/` |
+| 8 | Three interchangeable data layers | MySQL, MongoDB, or the shipped JSON, behind identical response shapes | `backend/db/`, `backend/lite/` |
+| 9 | The schema | 33 migrations in two generations, both still answering | `database/sql/` |
+| 10 | The document copies | the JSON the API falls back to when MongoDB does not answer: the catalog, the opportunities, the Arabic editions, and the ATS keyword and skill lists | `database/nosql/` |
+| 11 | The seeder | loads the registry into MySQL and MongoDB, and refuses to run without a file it needs | `backend/seed/` |
+| 12 | Keeping the stores in step | inserts and updates MySQL against the shipped data, marks a row stale, never deletes | `backend/sync/` |
+| 13 | Identity and permissions | bearer tokens, three roles, seven admin scopes | `backend/middleware/auth.js`, `backend/lib/admin-scopes.js` |
+| 14 | Student workspace | saved courses, applications, the CV check, the roadmap | `frontend/pages/student.html`, `backend/cv/` |
+| 15 | Employer workspace | postings, applicants, the approval queue | `frontend/pages/employer.html`, `backend/routes/postings.api.routes.js` |
+| 16 | Admin console | accounts, catalog, approvals, reports, support, settings, each behind a scope | `frontend/pages/admin.html` |
+| 17 | The static site | 18 pages, 62 modules, 16 stylesheets, no build step | `frontend/pages/`, `frontend/js/`, `frontend/css/` |
+| 18 | Tests | the Node suites and the Playwright specs | `tests/` |
+| 19 | Delivery | CI, the Pages deploy, the sync workflow, compose, the manifests | `.github/workflows/`, `Dockerfile.app`, `docker-compose.yml`, `k8s/` |
+| 20 | Documentation | architecture, requirements, UI/UX, the project log | `docs/` |
 
 The units divide the work in four bands.
 
-- **The data path (1 to 5, 12) decides what is allowed to exist.** Nothing reaches the site except
-  through a collector or the manual form, and the gate runs before the commit.
-- **The API and stores (6 to 8) decide who may read and write it.** The response mappers are shared, so a
-  surface cannot tell which layer answered.
-- **The surface (9 to 11, 13) decides what a student, an employer and an administrator see.**
-- **Proof and delivery (14 to 16) decide that what shipped is what was verified.**
+- **The data path (1 to 6) decides what is allowed to exist.** Nothing reaches the site except through a
+  collector or the manual form, and the gate runs before the commit.
+- **The API and stores (7 to 13) decide who may read and write it.** The response mappers are shared, so a
+  surface cannot tell which layer answered; the schema, the document copies, the seeder and the sync are
+  what make those layers hold the same rows.
+- **The surface (14 to 17) decides what a student, an employer and an administrator see.**
+- **Proof and delivery (18 to 20) decide that what shipped is what was verified.**
 
 The three-person split follows the same shape: project lead and architect on the data path, the API and
 delivery; student experience and authentication; employer experience and opportunities. Names are in
@@ -125,7 +139,7 @@ Open <http://127.0.0.1:3000>. The site and the API are one process on one port. 
 answering, the server says so and serves the dataset that ships in `frontend/data`:
 
 ```
-[mode] loaded in 223ms: 5297 providers, 10241 courses, 309 internships, 2500 jobs, 1757 course localisations
+[mode] loaded in 223ms: 5297 providers, 10241 courses, 309 internships, 2500 jobs, 1757 course localizations
 [startup] HuntYourTrack listening on http://0.0.0.0:3000 (development, lite mode)
 ```
 
@@ -214,7 +228,7 @@ One static site, one Node process, one collector.
 ```mermaid
 flowchart LR
   subgraph browser["Browser"]
-    cat["Public catalogue"]
+    cat["Public catalog"]
     stu["Student workspace"]
     emp["Employer workspace"]
     adm["Admin console"]
@@ -222,7 +236,7 @@ flowchart LR
   api["One Node process<br/>Express, /api/v1, static files"]
   subgraph pipe["Collector"]
     src["Sources<br/>Coursera API, open course pages,<br/>57 ATS boards over 7 APIs"]
-    norm["Normalise, gate, dedupe"]
+    norm["Normalize, gate, dedupe"]
     guard["Verify counts, publish"]
   end
   mysql[("MySQL 8.0")]
@@ -251,17 +265,17 @@ only. Its 04:00 UTC schedule is commented out in the file, with the reason writt
 call anywhere in this path, and no orchestrator service.
 
 1. Read the source registry: the provider list, the ATS board list, the open-course list.
-2. Fetch Coursera's public catalogue API, and each employer's own board (Greenhouse, Lever, Ashby,
+2. Fetch Coursera's public catalog API, and each employer's own board (Greenhouse, Lever, Ashby,
    Workable, SmartRecruiters, Recruitee, Amazon.jobs). HTTP only, no browser.
-3. Normalise into one row shape, strip HTML, take skills from the posting's own words, keep a salary only
+3. Normalize into one row shape, strip HTML, take skills from the posting's own words, keep a salary only
    where one is stated. A record with no canonical URL, a placeholder image, a soft 404 page or a title
    that is not a genuine posting is dropped and counted, never published.
 4. Dedupe on the canonical URL, publish to `frontend/data/`, run the count verifier before the commit.
 
 Providers no collector can reach are added by hand through `npm run admin:manual`, which runs the same
-normalisation and checks and writes one file. Those rows are marked `source: "manual"`, badged on the
+normalization and checks and writes one file. Those rows are marked `source: "manual"`, badged on the
 card and excluded from the counts: that is where the 457 comes from. The CV check is keyword matching
-against the catalogue's own skill vocabulary in `backend/cv/`, so the same CV always scores the same; only
+against the catalog's own skill vocabulary in `backend/cv/`, so the same CV always scores the same; only
 `POST /api/v1/cv/generate` calls Gemini, when `GEMINI_API_KEY` is set.
 
 ## What is not built yet
@@ -270,12 +284,12 @@ against the catalogue's own skill vocabulary in `backend/cv/`, so the same CV al
   that changes something needs a local run. That is the first thing this file says after the
   introduction, so a judge does not discover it on the day.
 - **The nightly refresh is paused.** `daily-catalog-sync.yml` keeps its schedule commented out and runs
-  only when someone starts it, because the run commits the same files the site reads. The catalogue here
+  only when someone starts it, because the run commits the same files the site reads. The catalog here
   is the data of 10 December 2026.
 - **The Kubernetes manifests in `k8s/` have not been applied to a cluster.** They describe the same stack
   as `docker compose`; `k8s/README.md` gives the apply order and says so.
 - **The 2,500 postings are capped per board.** 11,417 postings the boards offered are not in the
-  catalogue, because a fixed budget keeps the run inside its time limit. The file says so itself in its
+  catalog, because a fixed budget keeps the run inside its time limit. The file says so itself in its
   `meta` block, and so does the section above.
 - **Coverage is uneven.** 1,156 of the 5,297 providers have courses mapped to them, and 4,141 do not.
 - **The workspace top bar drops its search field below 1024 pixels wide.** It is there on a desktop and
@@ -287,7 +301,7 @@ against the catalogue's own skill vocabulary in `backend/cv/`, so the same CV al
 
 ```bash
 npm test              # the API suites, the data checks, then the database suites when MySQL answers
-npm run test:lite     # no database needed
+npm run test:lite     # the lite suite, no database needed
 npm run self-test     # one line per check, both modes
 ```
 

@@ -8,7 +8,7 @@
     { key: 'moderate_reports',  label: 'Moderate reports' },
     { key: 'answer_support',    label: 'Answer support' },
     { key: 'manage_users',      label: 'Manage users' },
-    { key: 'manage_catalogue',  label: 'Manage catalogue' },
+    { key: 'manage_catalogue',  label: 'Manage catalog' },
     { key: 'view_numbers',      label: 'View numbers' },
     { key: 'manage_settings',   label: 'Manage settings' }
   ];

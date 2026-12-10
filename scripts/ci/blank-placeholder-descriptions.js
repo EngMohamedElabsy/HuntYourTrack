@@ -12,6 +12,9 @@
  *
  * This is not the announcement cleanup. An announcement can be removed to reveal the course's own
  * text underneath; a placeholder has nothing underneath, so the row is blanked and written down.
+  *
+ * Run once, on 2026-12-08, over the ten RWTH Aachen rows. No npm script and no workflow calls it: it is
+ * the record of that fix, not live code.
  */
 const fs = require('fs');
 const path = require('path');

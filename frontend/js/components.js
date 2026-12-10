@@ -226,7 +226,7 @@ function openOpportunityApply(oppId) {
     const orgName = opp.orgNameEn || opp.orgName || '';
 
     // Identity comes exclusively from the session the server accepted. The guard's copy is the
-    // first source; the public catalogues are not behind guard.js, so there it is the session
+    // first source; the public catalogs are not behind guard.js, so there it is the session
     // api.js stored from /auth/me at login. Without the second source this dialog told a
     // signed-in visitor "Not signed in" and then filed the application under their account.
     const session = window.HYT_SESSION

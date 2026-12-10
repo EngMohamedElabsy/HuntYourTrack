@@ -273,10 +273,10 @@
                 const askedId = String(id || '').replace(/[<>&"]/g, '');
                 const root0 = document.getElementById('details-root');
                 if (root0) {
-                    const head = askedId ? 'That record is not in the catalogue' : 'No course or internship is open';
+                    const head = askedId ? 'That record is not in the catalog' : 'No course or internship is open';
                     const sub = askedId
                         ? `Nothing matches id <code>${askedId}</code>. It may have been removed, or the link may be mistyped.`
-                        : 'This page shows one course or internship. Pick one from the catalogue and its details will appear here.';
+                        : 'This page shows one course or internship. Pick one from the catalog and its details will appear here.';
                     root0.innerHTML = `<article class="details-hero-card"><h1 style="font-size:1.4rem;margin:0 0 0.5rem;">${head}</h1><p style="color:var(--color-muted-foreground);margin:0 0 1rem;">${sub}</p><div style="display:flex;gap:.6rem;flex-wrap:wrap;"><a class="btn btn-primary" href="courses.html">Browse all courses</a><a class="btn btn-secondary" href="internships.html">Browse internships</a></div></article>`;
                 }
                 document.title = (askedId ? 'Not found' : 'Nothing open') + ' · HuntYourTrack';
@@ -398,7 +398,7 @@
                         <h2 style="font-size: 1.25rem; margin: 0 0 0.85rem;">${isCourse ? 'About This Course &amp; Outcomes' : (((item.desc || item.descEn || '') === desc) ? 'At a Glance' : (isJob ? 'About This Role' : 'Program Overview'))}</h2>
                         ${(isCourse || (item.desc || item.descEn || '') !== desc) ? `<p style="color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.15rem;">
                             ${isCourse
-                                ? `Offered by <strong>${credit}</strong>${item.platform && item.platform !== provider ? ` via <strong>${item.platform}</strong>` : ''}.${item.attribution ? `</p><p class="details-attribution">${item.attribution}${item.licenseUrl ? ` (deed: <a href="${item.licenseUrl}" target="_blank" rel="noopener noreferrer">${item.licenseUrl}</a>)` : ''}.${item.attributionChanges ? ` ${item.attributionChanges}` : ''}` : (item.license ? ` Licensed ${item.licenseUrl ? `<a href="${item.licenseUrl}" target="_blank" rel="noopener noreferrer">${item.license}</a>` : item.license}, and reused here under the same licence.` : '')}`
+                                ? `Offered by <strong>${credit}</strong>${item.platform && item.platform !== provider ? ` via <strong>${item.platform}</strong>` : ''}.${item.attribution ? `</p><p class="details-attribution">${item.attribution}${item.licenseUrl ? ` (deed: <a href="${item.licenseUrl}" target="_blank" rel="noopener noreferrer">${item.licenseUrl}</a>)` : ''}.${item.attributionChanges ? ` ${item.attributionChanges}` : ''}` : (item.license ? ` Licensed ${item.licenseUrl ? `<a href="${item.licenseUrl}" target="_blank" rel="noopener noreferrer">${item.license}</a>` : item.license}, and reused here under the same license.` : '')}`
                                 : `${item.desc || item.descEn || ''}`}
                         </p>` : ''}
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem;">

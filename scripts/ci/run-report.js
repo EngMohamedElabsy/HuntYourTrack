@@ -92,7 +92,7 @@ const GROUPS = [
     },
     {
         key: 'localisations',
-        label: 'Arabic localisations',
+        label: 'Arabic localizations',
         file: 'courses-arabic.json',
         rowsOf: (doc) => (Array.isArray(doc) ? doc : []),
         idOf: (row) => row.id,

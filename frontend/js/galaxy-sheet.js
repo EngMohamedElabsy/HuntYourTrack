@@ -153,7 +153,7 @@
     return {
       name: disc.name,
       chain: [{ label: 'All fields', kind: 'root' }, { label: disc.name, kind: 'field', id: disc.id }],
-      line: 'A field in the catalogue, split into ' + (disc.subTracks || []).length + ' sub-fields.',
+      line: 'A field in the catalog, split into ' + (disc.subTracks || []).length + ' sub-fields.',
       count: disc.trackCount,
       countLabel: 'tracks under this field',
       list: subs,
@@ -171,7 +171,7 @@
         { label: disc ? disc.name : 'Field', kind: 'field', id: disc ? disc.id : '' },
         { label: sub.name, kind: 'sub', id: sub.id, parentId: disc ? disc.id : '' }
       ],
-      line: disc ? ('A sub-field of ' + disc.name + '.') : 'A sub-field of the catalogue.',
+      line: disc ? ('A sub-field of ' + disc.name + '.') : 'A sub-field of the catalog.',
       count: (sub.sampleTracks || []).length,
       countLabel: 'tracks shown under this sub-field',
       list: tracks,

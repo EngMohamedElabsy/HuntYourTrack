@@ -78,12 +78,12 @@ function loadJSON(url) {
   }
 
   // 100+ courses, 30-99, 10-29, 4-9, 1-3, none. The band is what keeps a provider with a big
-  // catalogue from falling behind a one-course provider that happens to have a logo.
+  // catalog from falling behind a one-course provider that happens to have a logo.
   function sizeBand(n) { return n >= 100 ? 0 : n >= 30 ? 1 : n >= 10 ? 2 : n >= 4 ? 3 : n >= 1 ? 4 : 5; }
 
-  // The order a visitor meets first: biggest catalogue band first, and inside a band the rows
-  // we can draw a mark for, because a mark is what is recognised at a glance; then the bigger
-  // catalogue, then the name.
+  // The order a visitor meets first: biggest catalog band first, and inside a band the rows
+  // we can draw a mark for, because a mark is what is recognized at a glance; then the bigger
+  // catalog, then the name.
   function byFame(a, b) {
     var band = sizeBand(courseCount(a)) - sizeBand(courseCount(b));
     if (band) return band;
@@ -192,7 +192,7 @@ function loadJSON(url) {
       // left out of every count: counts.json still describes what the collectors found.
       var handAdded = ((both[2] && both[2].rows) || []).filter(function (row) { return row && row.kind === 'provider'; });
       ALL = ALL.concat(handAdded);
-      /* Present but empty is not the same as missing, and neither is "the live catalogue did not
+      /* Present but empty is not the same as missing, and neither is "the live catalog did not
          answer so the shipped copy is on screen": the reader gets a different sentence for each,
          because each one promises something different. An empty list with a 0 of 0 count under the
          first-paint line, the one that says the head of the registry is on screen while the rest
@@ -208,12 +208,12 @@ function loadJSON(url) {
       if (apiExpected && document.documentElement.getAttribute('data-catalogue-source') === 'file') {
         var note = document.createElement('p');
         note.className = 'hyt-rm-none';
-        note.textContent = 'Showing the copy of the directory that ships with the site: the live catalogue is not answering right now.';
+        note.textContent = 'Showing the copy of the directory that ships with the site: the live catalog is not answering right now.';
         els.list.parentNode.insertBefore(note, els.list);
       }
-      // The directory is ranked, not alphabetical: byFame puts the biggest catalogue bands
+      // The directory is ranked, not alphabetical: byFame puts the biggest catalog bands
       // first and, inside a band, the providers we can draw a mark for. A visitor meets the
-      // providers they are most likely to recognise, and the rows with nothing behind them
+      // providers they are most likely to recognize, and the rows with nothing behind them
       // fall to the last pages. The shipped file keeps its harvest order; the order a page
       // shows is this page's decision, so no data file has to be re-exported to change it.
       ALL = ALL.slice().sort(byFame);
@@ -241,7 +241,7 @@ function loadJSON(url) {
       if (els.lead) {
         var withCourses = ALL.filter(function (p) { return courseCount(p) > 0; }).length;
         els.lead.textContent = ALL.length.toLocaleString() + ' providers, ' +
-          withCourses.toLocaleString() + ' with courses in the catalogue.';
+          withCourses.toLocaleString() + ' with courses in the catalog.';
       }
       ['input', 'change'].forEach(function (ev) {
         [els.q, els.type, els.region, els.country, els.has].forEach(function (el) { el.addEventListener(ev, apply); });

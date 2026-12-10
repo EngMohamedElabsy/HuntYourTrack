@@ -6,7 +6,7 @@ cannot do.
 
 ## Why it is a local screen and not a page on the site
 
-The deployed site is static files on GitHub Pages and the API origin it points at does not resolve,
+The deployed site is static files on GitHub Pages with no API on its origin,
 so a form on the site has nowhere to write: a row saved into MySQL would change nothing a visitor
 sees. What reaches a visitor is a file in this repository, because Pages serves the repository.
 The screen therefore runs on the machine that holds the checkout and writes the real file:
@@ -25,7 +25,7 @@ npm run admin:manual -- --remove manual-course-1a2b3c4d5e
 npm run admin:manual -- --publish -m "Add the MaharaTech Java course"
 ```
 
-## What he actually clicks
+## What the administrator does
 
 1. `npm run admin:manual` prints a localhost address. Opening it shows the form and every row that
    currently ships.
@@ -41,7 +41,7 @@ npm run admin:manual -- --publish -m "Add the MaharaTech Java course"
 For a course the form asks for the title, the provider, the link out, and optionally the language,
 the level, the subject and the price. It does **not** ask for a description or an image, and the row
 it builds carries neither: the Egypt research found no Egyptian or Arab platform that grants a
-republication licence, so a card for those providers is facts we read plus a link to their page,
+republication license, so a card for those providers is facts we read plus a link to their page,
 never their prose or their artwork. The description field, when used for an internship or a job, is
 capped at 600 characters and is meant to be the administrator's own sentence, not a paste.
 
@@ -55,7 +55,7 @@ Every row records where it came from: `manual.addedBy`, `manual.addedAt`,
 it, so a row cannot be saved that the build would reject:
 
 - a title, a provider and an `http(s)` URL that resolves when the row is saved;
-- the catalogue's own rules: no field the source never stated (a rating, an enrolment count, a
+- the catalog's own rules: no field the source never stated (a rating, an enrolment count, a
   start date, a verification tick), a region only from the list a provider record carries, no
   workplace word in a pay field;
 - `source: "manual"`, an id beginning `manual-`, and the provenance above;
@@ -99,7 +99,7 @@ redeploy, so a row is live in about a minute rather than instantly.
 ## Providers
 
 A provider is added the same way, and it is the one kind where a hand-added row carries no
-catalogue counts of its own: `course_count` is 0, `has_courses` is false and `coverage_source` is
+catalog counts of its own: `course_count` is 0, `has_courses` is false and `coverage_source` is
 `manual`, because nobody has collected a course from it yet. It appears in the provider directory
 with the same "Hand-added" badge, and it is not linked to a provider page that does not exist.
 Fields: name, provider type (university, company, individual publisher, platform, other), country,
@@ -126,16 +126,16 @@ Columns, and what each one actually means:
 
 | column | meaning |
 | --- | --- |
-| Provider, Provider slug, Provider type | the provider as the catalogue holds it |
+| Provider, Provider slug, Provider type | the provider as the catalog holds it |
 | Country, Region, Website | its own record; region uses the site's region names |
-| Connector type | the best route to the provider, most specific first: `ats` (a company's board on an applicant tracking system), then `platform-partner` (through a platform's own catalogue), then `site-crawl` (our crawler hits the provider's own pages), then `unknown` (nothing in the repository reaches it) |
-| Also reachable via | every other route the harvest records for that provider, semicolon-separated; empty when there is only one. A provider reached both through a catalogue and from its own pages reads `platform-partner` above and `site-crawl` here, so one value never loses a fact |
+| Connector type | the best route to the provider, most specific first: `ats` (a company's board on an applicant tracking system), then `platform-partner` (through a platform's own catalog), then `site-crawl` (our crawler hits the provider's own pages), then `unknown` (nothing in the repository reaches it) |
+| Also reachable via | every other route the harvest records for that provider, semicolon-separated; empty when there is only one. A provider reached both through a catalog and from its own pages reads `platform-partner` above and `site-crawl` here, so one value never loses a fact |
 | Source / board reference | for an ATS board, `source:slug`; for a platform connector, the platform and connector name |
 | Endpoint, Auth | the address and the auth style the connector declares |
 | Secret registered | `yes`, `no` or `unknown`. **Never a value.** `unknown` means nothing is attached, so the question is unanswered |
 | Secret name | the name of the variable a connector reads, at most. Never a value, never a fragment of one |
 | Last checked at, Last status, Consecutive failures, Next check at, Next status | the run history, or `unknown` where no run has been recorded |
-| Reason source unknown | why the connector type is unknown: `listed only; nothing reaches it` or `reached only through the platform catalogue` |
+| Reason source unknown | why the connector type is unknown: `listed only; nothing reaches it` or `reached only through the platform catalog` |
 
 Two things the file says out loud rather than hiding:
 

@@ -31,7 +31,7 @@
 </head>
 <body class="gd-mesh-bg">
  <script src="../js/api-required.js"></script>
- <script>window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.notice('Checking a CV against the catalogue');</script>
+ <script>window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.notice('Checking a CV against the catalog');</script>
     <nav class="landing-nav" id="main-nav">
         <div class="nav-container">
             <a href="../index.html" class="brand-wrapper" aria-label="HuntYourTrack Home">
@@ -84,7 +84,7 @@
         <header class="hyt-cv-head">
             <p class="hyt-cv-eyebrow">CV check</p>
             <h1>See which internships and jobs you can actually apply for.</h1>
-            <p class="hyt-cv-lede">Upload your CV. We read the skills in it, score them against the postings in the catalogue, and show you what to learn for the ones you are missing.</p>
+            <p class="hyt-cv-lede">Upload your CV. We read the skills in it, score them against the postings in the catalog, and show you what to learn for the ones you are missing.</p>
         </header>
 
         <section class="hyt-cv-drop" id="hyt-cv-drop" aria-label="Upload your CV">
@@ -133,7 +133,7 @@
 
             <section class="hyt-cv-block">
                 <h2 class="hyt-cv-block-title">Best matches</h2>
-                <p class="hyt-cv-block-note" id="hyt-cv-match-note">Scored by the matching service against the postings in the catalogue. Every row opens the application in a new tab.</p>
+                <p class="hyt-cv-block-note" id="hyt-cv-match-note">Scored by the matching service against the postings in the catalog. Every row opens the application in a new tab.</p>
                 <ol class="hyt-cv-matches" id="hyt-cv-matches"></ol>
             </section>
 
@@ -163,7 +163,7 @@
           window.HYT_TOPBAR_SEARCH.mount({ inputId: 'hyt-topbar-search-input', dropdownId: 'hyt-topbar-search-dropdown' });
           return;
         }
-        /* this page does not load the catalogue store, so the search box gets a direct
+        /* this page does not load the catalog store, so the search box gets a direct
            hand-off to the unified search page instead of sitting there doing nothing */
         var input = document.getElementById('hyt-topbar-search-input');
         if (!input) return;

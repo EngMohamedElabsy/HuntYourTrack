@@ -31,7 +31,7 @@
         link.classList.add('is-pending');
         var shell = document.querySelector('#hyt-shared-topbar') || bar;
         shell.setAttribute('aria-busy', 'true');
-        /* A click that never becomes a navigation - a cancelled load, a download, a link the page
+        /* A click that never becomes a navigation - a canceled load, a download, a link the page
            intercepts - must not leave the bar spinning for ever. */
         timer = setTimeout(clear, 10000);
     }

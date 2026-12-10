@@ -40,22 +40,22 @@
   var providerCount = {};    // country -> providers
   var jobCount = {};         // country -> job postings
   var courseCount = {};      // country -> courses
-  var countryDots = [];      // { country, lat, lon, count } one per country with catalogue rows
+  var countryDots = [];      // { country, lat, lon, count } one per country with catalog rows
   var maxDot = 1;
   var unplacedRows = [];     // countries with rows but no shape on the map, reported not drawn
 
   var active = null;         // the country under the pointer or tapped
   var pointer = null;        // { x, y } in css pixels
-  var centre = null;         // the country at the centre of the disc, found as the globe turns
-  var centreAt = 0;          // last time the centre was tested
-  var flight = null;         // a rotation that carries a clicked country round to the centre
+  var center = null;         // the country at the center of the disc, found as the globe turns
+  var centreAt = 0;          // last time the center was tested
+  var flight = null;         // a rotation that carries a clicked country round to the center
   var dragging = false, dragMoved = 0, lastX = 0, lastY = 0, lastT = 0;
   var pinch = 0;
   var idleAt = 0;
   var painted = false;
   var lastChip = null, lastRail = null;   // the two canvas-drawn boxes, for the probe
 
-  // Natural Earth names against the names the catalogue uses
+  // Natural Earth names against the names the catalog uses
   var ALIAS = {
     'united states of america': 'united states', 'russian federation': 'russia',
     'korea': 'south korea', 'republic of korea': 'south korea', 'dem. rep. korea': 'north korea',
@@ -65,7 +65,7 @@
     'bolivia': 'plurinational state of bolivia', 'venezuela': 'bolivarian republic of venezuela',
     'moldova': 'republic of moldova', 'taiwan': 'province of china taiwan',
     'united kingdom': 'united kingdom', 'uae': 'united arab emirates',
-    // the same country under two catalogue labels, and the pin list's Türkiye
+    // the same country under two catalog labels, and the pin list's Türkiye
     't rkiye': 'turkey', 'democratic republic of the congo': 'dr congo',
     'republic of the congo': 'congo', 'the gambia': 'gambia'
   };
@@ -264,7 +264,7 @@
     ctx.beginPath();
     for (var i = 0; i < world.countries.length; i++) {
       var c = world.countries[i];
-      // skip countries entirely behind the camera: every ring's centre is enough here
+      // skip countries entirely behind the camera: every ring's center is enough here
       var cp = project(c.cx, c.cy);
       if (cp.z < -0.35) continue;
       for (var r = 0; r < c.r.length; r++) ringPath(c.r[r]);
@@ -274,7 +274,7 @@
 
     // one country is lit at a time: the one under the pointer if there is one, otherwise the one
     // the drift has carried to the middle of the disc
-    var litCountry = active || centre;
+    var litCountry = active || center;
     if (litCountry) {
       ctx.beginPath();
       for (var r2 = 0; r2 < litCountry.r.length; r2++) ringPath(litCountry.r[r2]);
@@ -287,7 +287,7 @@
   }
 
   function drawDots() {
-    var focusDot = active || centre;
+    var focusDot = active || center;
     var lit = focusDot ? norm(focusDot.n) : '';
     for (var i = 0; i < countryDots.length; i++) {
       var d = countryDots[i];
@@ -315,9 +315,9 @@
   }
 
   /* The lit country's outline again, over the dots: on a phone card the sphere is small and the
-     biggest job dot sits on the country's own centre, so the fill alone can be hidden. */
+     biggest job dot sits on the country's own center, so the fill alone can be hidden. */
   function drawSelectionEdge() {
-    var litCountry = active || centre;
+    var litCountry = active || center;
     if (!litCountry) return;
     ctx.beginPath();
     for (var r = 0; r < litCountry.r.length; r++) ringPath(litCountry.r[r]);
@@ -347,14 +347,14 @@
 
   function drawChip() {
     lastChip = null;
-    var focus = active || centre;
+    var focus = active || center;
     if (!focus) return;
     // with a pointer the chip follows the cursor; with nothing under the pointer the country is
-    // the one at the centre of the disc, so the chip sits in a fixed place instead
+    // the one at the center of the disc, so the chip sits in a fixed place instead
     var atCentre = !(active && pointer);
     var c = countsFor(focus.n);
     var name = shortName(focus.n);
-    var sub = countLine(c) || 'nothing in the catalogue yet';
+    var sub = countLine(c) || 'nothing in the catalog yet';
     ctx.font = '700 12px system-ui, -apple-system, "Segoe UI", sans-serif';
     var wName = ctx.measureText(name).width;
     ctx.font = '600 11px system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -425,7 +425,7 @@
     ctx.font = '700 10px system-ui, -apple-system, "Segoe UI", sans-serif';
     for (var i = 0; i < top.length; i++) {
       var r = top[i];
-      var focusRail = active || centre;
+      var focusRail = active || center;
       var on = focusRail && norm(focusRail.n) === norm(r.country);
       ctx.fillStyle = on ? T.label : T.muted;
       var rowText = shortName(r.country) + ' · ' + num(r.count);
@@ -457,7 +457,7 @@
     drawSelectionEdge();
     drawRail();
     drawChip();
-    if (window.__hytGlobeProbe) window.__hytGlobeProbe({ centre: centre ? centre.n : null, active: active ? active.n : null, flying: !!flight, chip: lastChip, rail: lastRail, W: W, H: H, cx: cx, cy: cy, R: R });
+    if (window.__hytGlobeProbe) window.__hytGlobeProbe({ center: center ? center.n : null, active: active ? active.n : null, flying: !!flight, chip: lastChip, rail: lastRail, W: W, H: H, cx: cx, cy: cy, R: R });
     if (!painted) { painted = true; window.__hytGlobeFirstPaint = Math.round(performance.now()); }
   }
 
@@ -467,7 +467,7 @@
     var dt = Math.min(64, now - (lastT || now));
     lastT = now;
     if (flight) {
-      // a click carries its country round to the centre of the disc, then stops there
+      // a click carries its country round to the center of the disc, then stops there
       var fp = Math.min(1, (now - flight.t0) / flight.dur);
       var fe = 1 - Math.pow(1 - fp, 3);
       lon0 = flight.fromLon + flight.dLon * fe;
@@ -493,16 +493,16 @@
 
   /* The country under the middle of the disc. The drift keeps turning the globe, so this changes
      on its own and the highlight follows it. Tested about ten times a second, which is far more
-     often than the drift can move a country across the centre. */
+     often than the drift can move a country across the center. */
   function trackCentre(now) {
     if (!world) return;
     if (now - centreAt < 90) return;
     centreAt = now;
     var c = countryAt(cx, cy);
-    if (c !== centre) centre = c;
+    if (c !== center) center = c;
   }
 
-  /* Bring a clicked country to the centre of the disc by the shortest way round. */
+  /* Bring a clicked country to the center of the disc by the shortest way round. */
   function flyTo(c) {
     if (!c) return;
     var toLat = Math.max(-LAT_LIMIT, Math.min(LAT_LIMIT, c.cy));
@@ -670,7 +670,7 @@
     }).catch(function () { render(); });
   }
 
-  /* One dot per country that has catalogue rows: providers based there, courses, and job
+  /* One dot per country that has catalog rows: providers based there, courses, and job
      postings. The rows are joined on norm(), the same key the chip uses, so "DR Congo" and
      "Democratic Republic of the Congo" land on one dot instead of two. A country with no
      rows gets no dot at all, which is how the disc says "nothing here yet"; a country with
@@ -709,7 +709,7 @@
       countries: world && world.countries ? world.countries.length : 0,
       courses: Object.keys(courseCount).length, providers: Object.keys(providerCount).length,
       dots: countryDots.length, unplaced: unplacedRows.map(function (r) { return r.country; }),
-      centre: centre ? centre.n : null, active: active ? active.n : null, flying: !!flight,
+      center: center ? center.n : null, active: active ? active.n : null, flying: !!flight,
       lon0: Math.round(lon0 * 10) / 10, lat0: Math.round(lat0 * 10) / 10, reduce: reduce };
   };
 
@@ -725,7 +725,7 @@
   window.hytHeroReset = function () {
     lon0 = HOME.lon; lat0 = HOME.lat; zoom = 1;
     velLon = velLat = 0;
-    flight = null; centre = null; centreAt = 0;
+    flight = null; center = null; centreAt = 0;
     setActive(null, 0, 0);
     size();
     syncResetChip();
