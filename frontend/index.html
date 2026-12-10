@@ -932,7 +932,7 @@
             const note = document.getElementById('home-courses-count-note');
             const listed = homeCoursesList ? homeCoursesList.length : 0;
             const published = Number(window.HYT_COURSES_PUBLISHED) || 0;
-            if (label && listed) label.textContent = 'See all ' + listed.toLocaleString() + ' courses →';
+            if (label && published) label.textContent = 'See all ' + published.toLocaleString() + ' courses →';
             if (!note) return;
             const byHand = (published && listed > published) ? listed - published : 0;
             note.textContent = byHand
