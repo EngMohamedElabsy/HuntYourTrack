@@ -3755,8 +3755,49 @@ body { overflow-x: clip; }
   .landing-nav #nav-auth-actions { display: flex !important; }
   .landing-nav #nav-auth-actions .nav-auth-btn { padding: 0.42rem 0.8rem; font-size: 0.8rem; }
 }
+/* The bar is never wider than the viewport, whatever the chip wants to say. Signed in, the row is
+   brand + theme + account chip, and the chip keeps its avatar, its name and its caret at every
+   width: the avatar is the identity and the caret is the affordance that opens the menu, so
+   neither of those shrinks. Everything that has to give comes out of the name, which truncates
+   with an ellipsis, and out of the wordmark's reveal, which is an overlay and never widens the
+   bar. The bell is not a bar control: it lives in the account menu and only comes out beside the
+   avatar while something is unread. */
+.landing-nav .hyt-notif-wrap { display: none; }
+.landing-nav .hyt-notif-wrap.has-unread { display: inline-flex; }
+@media (max-width: 768px) {
+  .landing-nav .nav-container,
+  .landing-nav .nav-cta-group { min-width: 0; }
+  .landing-nav .hyt-account-chip { min-width: 0; max-width: min(9.5rem, calc(100vw - 244px)); }
+  .landing-nav .hyt-account-chip .user-avatar-circle,
+  .landing-nav .hyt-account-chip .dropdown-caret { flex: 0 0 auto; }
+  .landing-nav .hyt-account-chip .user-name-text {
+    min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .landing-nav .brand-wrapper { position: relative; flex: 0 0 auto; min-width: 0; }
+  /* three classes so this beats the later landing.css lockup rule on specificity */
+  .landing-nav .brand-wrapper .brand-title {
+    position: absolute; left: calc(100% + 0.5rem); top: 50%; transform: translateY(-50%);
+    display: inline-flex; max-width: 0; opacity: 0; margin-inline-start: 0; overflow: hidden;
+    white-space: nowrap; pointer-events: none;
+    transition: max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease;
+  }
+  .landing-nav .brand-wrapper:hover .brand-title,
+  .landing-nav .brand-wrapper:focus .brand-title,
+  .landing-nav .brand-wrapper:focus-visible .brand-title,
+  .landing-nav .brand-wrapper.is-expanded .brand-title { max-width: 195px; opacity: 1; }
+}
+/* The reveal opens into the gap between the mark and the controls, and that gap is what gives
+   way when the name needs the room: at 11px the wordmark clears the theme button at 360, 390
+   and 349 while the chip keeps about five characters of the name at 360. */
 @media (max-width: 430px) {
-  .landing-nav .brand-title { display: none; }
+  .landing-nav .brand-wrapper .brand-title { font-size: 11px; }
+}
+/* At 360 and below the name needs a few more characters than the 11px reveal leaves, and the
+   reveal is the thing that gives way: the chip takes 12px back from it, which is "Moham..." at
+   360 and "Moha..." at 349 instead of "Moh..." and "Mo...". */
+@media (max-width: 360px) {
+  .landing-nav .hyt-account-chip { max-width: min(9.5rem, calc(100vw - 238px)); }
+  .landing-nav .brand-wrapper .brand-title { font-size: 10px; }
 }
 /* The menu button leaves the phone bar: with the theme control and the account entry in the bar,
    the drawer behind it held nothing a reader cannot reach by scrolling this page or by using the

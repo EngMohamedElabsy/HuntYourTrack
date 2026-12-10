@@ -133,8 +133,22 @@
         var menu = host.querySelector('.hyt-account-menu');
         if (!chip || !menu) return;
 
+        function unreadCount() {
+            try {
+                var api = window.HYT_NOTIFICATIONS;
+                if (!api || typeof api.getForCurrentUser !== 'function') return 0;
+                return api.getForCurrentUser().filter(function (n) { return !n.read; }).length;
+            } catch (e) { return 0; }
+        }
+        function refreshBellRow() {
+            var label = menu.querySelector('[data-menu-key="bell"] .hyt-account-menu-item span');
+            if (!label) return;
+            var n = unreadCount();
+            label.textContent = n > 0 ? 'Notifications (' + n + ')' : 'Notifications';
+        }
         function open() {
             menu.hidden = false;
+            refreshBellRow();
             chip.setAttribute('aria-expanded', 'true');
             var first = menu.querySelector('.hyt-account-menu-item');
             if (first) first.focus();
