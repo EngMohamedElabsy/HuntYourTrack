@@ -38,14 +38,15 @@ grants no republication licence gets facts with no description and no image.
 | --- | --- | --- |
 | Courses, free and paid, across 21 track families | 10,241 | `frontend/data/counts.json` |
 | Arabic editions of courses | 1,757 | same |
-| Course providers | 5,297 | same |
+| Course providers | 5,346 | same |
 | Internships and opportunities | 309 | same |
 | Live postings read from employers' own ATS feeds | 2,500 | `frontend/data/jobs-live.json` |
 | Employers' boards behind those postings | 57, over 7 ATS APIs | same file, counted from its rows |
 | Cards added by an administrator and badged as such | 457 | `frontend/data/manual-postings.json` |
 
-`counts.json` is written by the export and checked by `npm run data:check` before every deploy, so the
-table and the files cannot drift apart without the build failing.
+`counts.json` is written by the export, and `npm run data:check` fails the deploy when a data file
+disagrees with it. The table above is a copy of that file, not a second source: where the two differ,
+`counts.json` is right.
 
 **The catalog is a snapshot as of 10 December 2026**: a row says the collector found that course on the
 provider's site, not that it is still open for enrolment. No course row carries a start date, an end date
@@ -122,7 +123,7 @@ Twenty units, each with one job.
 | 14 | Student workspace | saved courses, applications, the CV check, the roadmap | `frontend/pages/student.html`, `backend/cv/` |
 | 15 | Employer workspace | postings, applicants, the approval queue | `frontend/pages/employer.html`, `backend/routes/postings.api.routes.js` |
 | 16 | Admin console | accounts, catalog, approvals, reports, support, settings, each behind a scope | `frontend/pages/admin.html` |
-| 17 | The static site | 18 pages, 62 modules, 16 stylesheets, no build step | `frontend/pages/`, `frontend/js/`, `frontend/css/` |
+| 17 | The static site | 18 pages, 58 modules, 17 stylesheets, no build step | `frontend/pages/`, `frontend/js/`, `frontend/css/` |
 | 18 | Tests | the Node suites and the Playwright specs | `tests/` |
 | 19 | Delivery | CI, the Pages deploy, the sync workflow, compose, the manifests | `.github/workflows/`, `Dockerfile.app`, `docker-compose.yml`, `k8s/` |
 | 20 | Documentation | architecture, requirements, UI/UX, the project log | `docs/` |
@@ -165,7 +166,7 @@ Open <http://127.0.0.1:3000>. One process serves the site and the API. With no d
 serves the dataset that ships in `frontend/data`:
 
 ```
-[mode] loaded in 223ms: 5297 providers, 10241 courses, 309 internships, 2500 jobs, 1757 course localizations
+[mode] loaded in 223ms: 5346 providers, 10241 courses, 309 internships, 2500 jobs, 1757 course localizations
 [startup] HuntYourTrack listening on http://0.0.0.0:3000 (development, lite mode)
 ```
 
