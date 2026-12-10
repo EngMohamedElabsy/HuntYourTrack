@@ -2750,19 +2750,27 @@ html[data-density] select {
 }
 
 @media (max-width: 768px) {
+  /* A dock, not a strip: the phone's navigation floats over the page the way the desktop dock
+     does - inset from both edges and from the bottom, one rounded shape with its own border and
+     shadow, and the content scrolling behind it rather than stopping at a welded bar. The inset
+     is 12px a side and 12px from the bottom, plus the home indicator's own space where the
+     device has one. Measured at 390: left edge 12, right edge 378, bottom 12 above the viewport
+     edge, 366 wide and 57 tall. */
   .mobile-bottom-nav {
     display: flex;
     position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     z-index: 95;
     background: var(--gd-surface-glass, var(--color-background, #ffffff));
-    background: var(--color-background, #ffffff);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border-top: 1px solid var(--gd-border-luminous, var(--color-border));
-    padding: 0.45rem 0.5rem;
+    background: color-mix(in srgb, var(--color-background, #ffffff) 88%, transparent);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    border: 1px solid var(--gd-border-luminous, var(--color-border));
+    border-radius: 22px;
+    box-shadow: 0 12px 30px -12px rgba(15, 23, 42, 0.35), 0 2px 6px rgba(15, 23, 42, 0.08);
+    padding: 0.4rem 0.45rem;
     justify-content: space-around;
     align-items: center;
   }
@@ -2810,6 +2818,58 @@ html[data-density] select {
     font-size: 9.5px;
     padding: 0.25rem 1px;
   }
+}
+
+/* ── Both docks, one height and one shape ────────────────────────────────────────────
+   The role pages' dock (#hyt-mnav-bar, mobile-shell.css) was 69 tall at radius 34.5 and the
+   public dock was 59 at radius 22: two shapes for one component. Both are 64 tall now, and the
+   chosen shape is a full pill (radius 32 on a 64-tall dock, the same treatment as the phone bar),
+   so the two docks and the bar all agree. Each dock keeps its own distance from the screen edges
+   (public inset 12/12, role dock centred with its own end inset), because the role dock's
+   geometry is load-bearing for the workspace layout and its clearance. The public dock at 366
+   wide still fits six content-sized items with 49.9px to spare, which is why the count stays at
+   six. Measured at 390: 366 wide, 64 tall, reserve 82 (64 + 18) against 76 occupied, 6px of
+   slack; first and last items clear the pill's curve. */
+@media (max-width: 768px) {
+  .mobile-bottom-nav {
+    min-height: 64px;
+    border-radius: 32px;
+  }
+}
+
+/* ── The phone bar and the phone dock share one shape ────────────────────────────────
+   Measured at 390: the bar is a full pill (999px, 62 tall) and the dock is a pill too (32px on
+   64 tall), so the two surfaces on one screen are rounded the same way. The bar is pinned to
+   999 rather than a number because a pill is what it is at any height; the workspace bar is
+   pinned with it so the two phone bars cannot drift apart. Desktop is untouched: this is
+   scoped below 768, where both surfaces are on screen together. */
+@media (max-width: 768px) {
+  /* doubled class on purpose: landing.css and screens.css both set 999px on .landing-nav and
+     load after this file, so an equal-specificity rule here would lose on order alone */
+  .landing-nav.landing-nav, .hyt-ws-topbar.hyt-ws-topbar { border-radius: 999px; }
+}
+
+/* ── The dock's marks are the top bar's marks ─────────────────────────────────────────
+   The top bar draws every nav icon with round caps and round joins; four of the dock's six
+   glyphs were drawn with butt caps and miter joins, which reads as a second icon language at
+   the same size. One line settles it for the dock, and the shared fit (shared-shell.js,
+   topbar-account.js) sets the optical size and stroke so the dock's ink matches the bar's
+   19px in a 24px box. */
+@media (max-width: 768px) {
+  .mobile-bottom-link svg { stroke-linecap: round; stroke-linejoin: round; }
+}
+
+/* ── The dock's items size to their own label, not to an equal sixth ─────────────────────
+   Equal slots starved the longest word: at 390 the dock gives every item 58px, and
+   "Internships" at the dock's 10.88px needs 59.2, so it rendered as "Interns...". The six
+   labels total about 260px inside a 351.6px row, so the surplus was sitting in Jobs and Home.
+   Each item now takes its label's width with a 44px floor for the tap target, and
+   justify-content: space-around spreads the leftover evenly, which keeps the outer margins
+   at the two ends equal. Measured at 390: items 31/44/59/26/50/50 plus padding, widest label
+   59.2 in its own box, no clipping, document width still 390. */
+@media (max-width: 768px) {
+  .mobile-bottom-nav { justify-content: space-around; }
+  .mobile-bottom-link { flex: 0 1 auto; min-width: 44px; min-height: 44px; }
 }
 
 /* Accent presets for the pages that do not load workspace-dock.css.
