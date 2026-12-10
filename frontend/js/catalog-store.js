@@ -1107,6 +1107,15 @@
         // Only where the apply flow is on the page: components.js owns it, and a page that does not
         // load it would render a control that cannot open anything.
         const canApplyInApp = typeof window.hytApplyInApp === 'function';
+        // An in-app application only reaches somebody when an employer account owns the posting:
+        // the employer's Hiring Hub reads applications joined to its own postings, so an application
+        // to a catalogue internship is recorded, shown to the student as submitted, and delivered to
+        // nobody. Only rows the API marks source:'employer' are owned; everything else keeps the
+        // link to the employer's own site as its one action.
+        const employerOwned = !!item && item.source === 'employer';
+        const applyLabel = (!isCourse && !employerOwned && item.applyUrl)
+            ? "Apply on the employer's site"
+            : null;
         const applyButton = (extraClass) => `<button type="button" class="hyt-icon-sq-btn hyt-apply-in-app${extraClass ? ' ' + extraClass : ''}" title="Apply through HuntYourTrack" aria-label="Apply through HuntYourTrack" onclick="window.hytApplyInApp('${escapeHtml(item.id)}', '${escapeHtml(detailsUrl)}')">${applyIconSvg}</button>`;
         // a course that never stated a level says nothing here rather than claiming "All Levels"
         // level is a constant in the data, so it is not printed as if it were assessed
@@ -1191,8 +1200,8 @@
                         </div>` : ''}
                         <div class="hyt-card-skills">${skills.slice(0, 4).map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</div>
                         <div class="hyt-card-actions opp-footer-actions">
-                            <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl)}</a>
-                            ${(isCourse || !canApplyInApp) ? '' : applyButton('')}
+                            <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : (applyLabel || opportunityLabel(item, actionUrl))}</a>
+                            ${(isCourse || !canApplyInApp || !employerOwned) ? '' : applyButton('')}
                             <a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details">${infoIconSvg}</a>
                             <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
@@ -1251,8 +1260,8 @@
                             </div>` : ''}
                         </div>
                         <div class="hyt-back-actions">
-                            <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl)}</a>
-                            ${(isCourse || !canApplyInApp) ? '' : applyButton('')}
+                            <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : (applyLabel || opportunityLabel(item, actionUrl))}</a>
+                            ${(isCourse || !canApplyInApp || !employerOwned) ? '' : applyButton('')}
                             <a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details">${infoIconSvg}</a>
                             <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
