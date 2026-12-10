@@ -7,10 +7,10 @@
 .hyt-fy-box {
   background: var(--color-card);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-2xl);
   padding: 1.1rem 1.2rem;
   margin-bottom: 1.1rem;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  box-shadow: var(--shadow-xs);
 }
 
 .hyt-fy-eyebrow {
@@ -70,7 +70,7 @@
   align-items: center;
   gap: 0.3rem;
   padding: 0.24rem 0.6rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 0.76rem;
   font-weight: 600;
   background: var(--color-muted);
@@ -79,13 +79,13 @@
 }
 
 .hyt-fy-pill.is-key {
-  background: rgba(14, 165, 233, 0.12);
-  border-color: rgba(14, 165, 233, 0.28);
-  color: #0369a1;
+  background: color-mix(in srgb, var(--brand-500) 12.0%, transparent);
+  border-color: color-mix(in srgb, var(--brand-500) 28.0%, transparent);
+  color: var(--brand-700);
 }
 
 [data-theme="dark"] .hyt-fy-pill.is-key {
-  color: #7dd3fc;
+  color: var(--brand-300);
 }
 
 .hyt-fy-profile-body {
@@ -129,7 +129,7 @@
   font: inherit;
   font-size: 0.87rem;
   padding: 0.5rem 0.6rem;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
   background: var(--color-card-solid, var(--color-card));
   color: var(--color-foreground);
@@ -140,7 +140,7 @@
 .hyt-fy-field select:focus,
 .hyt-fy-toolbar input:focus,
 .hyt-fy-toolbar select:focus {
-  outline: 2px solid rgba(14, 165, 233, 0.45);
+  outline: 2px solid color-mix(in srgb, var(--brand-500) 45.0%, transparent);
   outline-offset: 1px;
 }
 
@@ -171,17 +171,17 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.22rem 0.4rem 0.22rem 0.6rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 0.78rem;
   font-weight: 600;
-  background: rgba(14, 165, 233, 0.12);
-  color: #0369a1;
-  border: 1px solid rgba(14, 165, 233, 0.22);
+  background: color-mix(in srgb, var(--brand-500) 12.0%, transparent);
+  color: var(--brand-700);
+  border: 1px solid color-mix(in srgb, var(--brand-500) 22.0%, transparent);
 }
 
 [data-theme="dark"] .hyt-fy-chip {
-  color: #7dd3fc;
-  background: rgba(14, 165, 233, 0.18);
+  color: var(--brand-300);
+  background: color-mix(in srgb, var(--brand-500) 18.0%, transparent);
 }
 
 .hyt-fy-chip button {
@@ -216,7 +216,7 @@
   align-items: center;
   gap: 0.35rem;
   border: 1.5px dashed var(--color-border);
-  border-radius: 14px;
+  border-radius: var(--radius-xl);
   padding: 1rem;
   text-align: center;
   font-size: 0.85rem;
@@ -230,7 +230,7 @@
 .hyt-fy-drop:hover,
 .hyt-fy-drop.is-over {
   border-color: var(--color-primary);
-  background: rgba(14, 165, 233, 0.09);
+  background: color-mix(in srgb, var(--brand-500) 9.0%, transparent);
   color: var(--color-foreground);
 }
 
@@ -253,9 +253,9 @@
   padding: 0.3rem;
   margin: 0 0 0.9rem;
   border: 1px solid var(--color-border);
-  border-radius: 14px;
+  border-radius: var(--radius-xl);
   background: var(--color-card);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  box-shadow: var(--shadow-xs);
 }
 
 .hyt-fy-tab {
@@ -266,7 +266,7 @@
   gap: 0.45rem;
   padding: 0.58rem 0.85rem;
   border: 0;
-  border-radius: 11px;
+  border-radius: var(--radius-lg);
   background: transparent;
   color: var(--color-muted-foreground);
   font: inherit;
@@ -283,20 +283,20 @@
 
 .hyt-fy-tab[aria-selected="true"] {
   background: var(--color-primary);
-  color: #ffffff;
-  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.28);
+  color: var(--neutral-0);
+  box-shadow: var(--shadow-md);
 }
 
 .hyt-fy-tab-count {
   font-size: 0.72rem;
   font-weight: 700;
   padding: 0.06rem 0.4rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgba(2, 6, 23, 0.09);
 }
 
 .hyt-fy-tab[aria-selected="true"] .hyt-fy-tab-count {
-  background: rgba(255, 255, 255, 0.26);
+  background: color-mix(in srgb, var(--neutral-0) 26.0%, transparent);
 }
 
 /* ── the toolbar above each tab's results ───────────────────────────────── */
@@ -308,7 +308,7 @@
   margin-bottom: 0.85rem;
   padding: 0.85rem 0.9rem;
   border: 1px solid var(--color-border);
-  border-radius: 14px;
+  border-radius: var(--radius-xl);
   background: var(--color-card);
 }
 
@@ -329,7 +329,7 @@
 
 .hyt-fy-empty {
   border: 1px dashed var(--color-border);
-  border-radius: 14px;
+  border-radius: var(--radius-xl);
   padding: 1.6rem 1.2rem;
   text-align: center;
   background: var(--color-card);
@@ -358,7 +358,7 @@
   min-width: 34px;
   height: 34px;
   padding: 0 0.5rem;
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background: var(--color-card);
   color: var(--color-foreground);
@@ -371,7 +371,7 @@
 .hyt-fy-page-btn[aria-current="true"] {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: #ffffff;
+  color: var(--neutral-0);
 }
 
 .hyt-fy-page-btn:disabled {
@@ -382,12 +382,12 @@
 /* ── the mark on a catalogue card ───────────────────────────────────────── */
 .hyt-fy-fit {
   font-weight: 700;
-  background: rgba(14, 165, 233, 0.16);
-  color: #0369a1;
+  background: color-mix(in srgb, var(--brand-500) 16.0%, transparent);
+  color: var(--brand-700);
 }
 
 [data-theme="dark"] .hyt-fy-fit {
-  color: #7dd3fc;
+  color: var(--brand-300);
 }
 
 .hyt-fy-fit.is-none {
@@ -405,18 +405,18 @@
   align-items: center;
   gap: 0.3rem;
   padding: 0.24rem 0.58rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.01em;
-  background: rgba(255, 255, 255, 0.95);
-  color: #0369a1;
-  box-shadow: 0 2px 10px rgba(2, 6, 23, 0.2);
+  background: color-mix(in srgb, var(--neutral-0) 95.0%, transparent);
+  color: var(--brand-700);
+  box-shadow: var(--shadow-sm);
 }
 
 [data-theme="dark"] .hyt-fy-ribbon {
   background: rgba(11, 15, 25, 0.92);
-  color: #7dd3fc;
+  color: var(--brand-300);
 }
 
 .hyt-fy-ribbon svg {
@@ -432,14 +432,14 @@
   gap: 0.34rem;
   margin: 0.1rem 0 0;
   padding: 0.34rem 0.5rem;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--color-primary) 9%, transparent);
   font-size: 0.73rem;
   line-height: 1.35;
   font-weight: 600;
 }
 .hyt-fy-job-why svg { flex: 0 0 auto; margin-top: 1px; color: var(--color-accent); }
-[data-theme="dark"] .hyt-fy-job-why { background: rgba(125, 211, 252, 0.13); }
+[data-theme="dark"] .hyt-fy-job-why { background: color-mix(in srgb, var(--brand-300) 13.0%, transparent); }
 
 .hyt-fy-card {
   position: relative;
@@ -511,15 +511,15 @@
   align-items: center;
   gap: 0.3rem;
   padding: 0.16rem 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 0.7rem;
   font-weight: 700;
-  background: rgba(14, 165, 233, 0.16);
-  color: #0369a1;
+  background: color-mix(in srgb, var(--brand-500) 16.0%, transparent);
+  color: var(--brand-700);
 }
 
 [data-theme="dark"] .hyt-fy-job-fit {
-  color: #7dd3fc;
+  color: var(--brand-300);
 }
 
 .hyt-fy-job-fit.is-none {
@@ -533,7 +533,7 @@
   align-items: center;
   gap: 0.45rem;
   padding: 0.48rem 0.85rem;
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
   background: var(--color-card);
   color: var(--color-foreground);
@@ -544,19 +544,19 @@
 }
 
 .hyt-fy-toggle[aria-pressed="true"] {
-  background: rgba(14, 165, 233, 0.14);
-  border-color: rgba(14, 165, 233, 0.45);
-  color: #0369a1;
+  background: color-mix(in srgb, var(--brand-500) 14.0%, transparent);
+  border-color: color-mix(in srgb, var(--brand-500) 45.0%, transparent);
+  color: var(--brand-700);
 }
 
 [data-theme="dark"] .hyt-fy-toggle[aria-pressed="true"] {
-  color: #7dd3fc;
+  color: var(--brand-300);
 }
 
 .hyt-fy-toggle .hyt-fy-toggle-dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   background: var(--color-muted-foreground);
 }
 
