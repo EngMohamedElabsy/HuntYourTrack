@@ -385,6 +385,25 @@
                 const d = new Date(v);
                 return isNaN(d.getTime()) ? String(v) : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
             };
+            /* Signed out, the apply dialog offers a form it cannot submit: it reads "Candidate:
+               Not signed in" and still shows a live Confirm & Submit. So a stranger is never sent
+               into it. The primary says what it does - "Sign in to apply" - and the sign-in page
+               returns to this posting, which auth.js already supports through its redirect
+               parameter (details.html is on its allowed list for every role). The target is what
+               keeps that return path: auth-overlay.js turns any plain link to auth.html into an
+               in-page card, and the card finishes on the role's landing page, which drops the
+               posting. It leaves a link alone when the link names a target, so the whole sign-in
+               page runs and its redirect parameter brings the visitor back here. */
+            const signedIn = (() => {
+                try {
+                    return !!(window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token'));
+                } catch (e) {
+                    return false;
+                }
+            })();
+            const apiParam = new URLSearchParams(window.location.search).get('api') || '';
+            const backToPosting = `details.html?type=${encodeURIComponent(type)}&id=${encodeURIComponent(item.id)}${apiParam ? '&api=' + encodeURIComponent(apiParam) : ''}`;
+            const signInHref = `auth.html?redirect=${encodeURIComponent(backToPosting)}${apiParam ? '&api=' + encodeURIComponent(apiParam) : ''}`;
             const isFav = store.isFavorite(type, item.id);
             const isEnrolled = isCourse ? store.isEnrolled(item.id) : false;
 
@@ -580,7 +599,9 @@
                               primary slot it would have had. With neither, the panel offers no
                               action rather than one that goes nowhere. */
                           (!isCourse && !isJob && window.hytApplyInApp && window.hytOpportunities && typeof window.hytOpportunities.getById === 'function' && window.hytOpportunities.getById(item.id))
-                            ? `<button type="button" id="details-apply-in-app" class="btn ${actionUrl ? 'btn-secondary' : 'btn-primary'}" style="padding: 0.8rem 1rem;" onclick="window.hytApplyInApp('${item.id}', location.href)">Apply through HuntYourTrack</button>`
+                            ? (signedIn
+                                ? `<button type="button" id="details-apply-in-app" class="btn ${actionUrl ? 'btn-secondary' : 'btn-primary'}" style="padding: 0.8rem 1rem;" onclick="window.hytApplyInApp('${item.id}', location.href)">Apply through HuntYourTrack</button>`
+                                : `<a id="details-apply-signin" class="btn ${actionUrl ? 'btn-secondary' : 'btn-primary'}" style="text-align: center; padding: 0.8rem 1rem;" href="${signInHref}" target="_top">Sign in to apply</a>`)
                             : ''}
 
                         <button type="button" id="details-fav-btn" class="btn ${isFav ? 'btn-accent' : 'btn-secondary'}" style="padding: 0.7rem 1rem;" onclick="handleDetailsFav('${type}', '${item.id}', this)">
