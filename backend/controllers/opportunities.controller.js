@@ -10,6 +10,7 @@ const path = require('path');
 const { getMongoDb, getMysqlPool } = require('../config/db');
 const postingsLib = require('../lib/postings');
 const { sendJSON, handleError, handleNotFound, handleBadRequest } = require('../middleware/error.middleware');
+const { resolveUser } = require('../middleware/auth');
 
 const OPPORTUNITIES_PATH = path.join(__dirname, '..', '..', 'database', 'nosql', 'opportunities.json');
 
@@ -128,48 +129,68 @@ async function getOpportunityById(req, res, id) {
     }
 }
 
+/* Applying is an act a signed-in account takes about itself. This legacy endpoint used to file an
+   application for whatever applicantEmail the caller typed into the body, with no session at all:
+   in full mode that is an application in someone else's name, and in lite mode it was a 201 for a
+   row no read can ever show. It now asks for the session and takes the applicant from it, so the
+   only thing a caller can choose is which posting they apply to. POST /api/v1/applications is the
+   same write with the same rule, and is the path the pages use. */
 async function handleApply(req, res, body) {
     try {
-        const payload = JSON.parse(body || '{}');
-        const { opportunityId, applicantEmail, opportunityTitle, companyName, resumeUrl, notes } = payload;
+        const pool = await getMysqlPool();
+        if (!pool) {
+            return sendJSON(res, 501, {
+                success: false,
+                mode: 'lite',
+                error: 'Applications need the full stack (MySQL). Lite mode serves the shipped dataset only.',
+                message: 'Applications need the full stack (MySQL). Lite mode serves the shipped dataset only.'
+            });
+        }
 
-        if (!opportunityId || !applicantEmail) {
-            return handleBadRequest(res, 'opportunityId and applicantEmail are required');
+        const user = await resolveUser(req);
+        if (!user) {
+            return sendJSON(res, 401, {
+                success: false,
+                error: 'Authentication required.',
+                message: 'Authentication required.'
+            });
+        }
+
+        const payload = JSON.parse(body || '{}');
+        const { opportunityId, opportunityTitle, companyName, resumeUrl, notes } = payload;
+
+        if (!opportunityId) {
+            return handleBadRequest(res, 'opportunityId is required');
+        }
+
+        /* A posting id is not an opportunity id in this table's sense. opportunity_applications
+           has no foreign key and would take one, and nothing in this project reads that table,
+           so a posting filed here would be an application no read can show. POST /applications
+           is the one write path for a posting (applications.posting_id, migration 027), and this
+           endpoint says so instead of filing a row nobody will see. */
+        let postingRows = [];
+        try {
+            const [postings] = await pool.execute('SELECT posting_id FROM employer_postings WHERE posting_id = ? LIMIT 1', [String(opportunityId)]);
+            postingRows = postings;
+        } catch (err) {
+            /* a database that has not run the employer_postings migration holds no postings */
+            postingRows = [];
+        }
+        if (postingRows.length > 0) {
+            return sendJSON(res, 410, {
+                success: false,
+                error: 'Postings are applied to through POST /applications.',
+                message: 'This endpoint no longer files an application to an employer posting. Apply through POST /applications with the posting id.'
+            });
         }
 
         const applicationId = `app_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
-        const pool = await getMysqlPool();
-        if (pool) {
-            /* A posting id is not an opportunity id in this table's sense. opportunity_applications
-               has no foreign key and would take one, and nothing in this project reads that table,
-               so a posting filed here would be an application no read can show. POST /applications
-               is the one write path for a posting (applications.posting_id, migration 027), and this
-               endpoint says so instead of filing a row nobody will see. */
-            let postingRows = [];
-            try {
-                const [postings] = await pool.execute('SELECT posting_id FROM employer_postings WHERE posting_id = ? LIMIT 1', [String(opportunityId)]);
-                postingRows = postings;
-            } catch (err) {
-                /* a database that has not run the employer_postings migration holds no postings */
-                postingRows = [];
-            }
-            if (postingRows.length > 0) {
-                return sendJSON(res, 410, {
-                    success: false,
-                    error: 'Postings are applied to through POST /applications.',
-                    message: 'This endpoint no longer files an application to an employer posting. Apply through POST /applications with the posting id.'
-                });
-            }
-            const [users] = await pool.execute('SELECT id FROM users WHERE email = ? LIMIT 1', [String(applicantEmail).trim().toLowerCase()]);
-            if (users.length > 0) {
-                await pool.execute(
-                    `INSERT INTO opportunity_applications (id, user_id, opportunity_id, opportunity_title, company_name, status, resume_url, notes)
-                     VALUES (?, ?, ?, ?, ?, 'submitted', ?, ?)
-                     ON DUPLICATE KEY UPDATE status = 'submitted', updated_at = CURRENT_TIMESTAMP`,
-                    [applicationId, users[0].id, opportunityId, opportunityTitle || opportunityId, companyName || 'Partner Organization', resumeUrl || null, notes || null]
-                );
-            }
-        }
+        await pool.execute(
+            `INSERT INTO opportunity_applications (id, user_id, opportunity_id, opportunity_title, company_name, status, resume_url, notes)
+             VALUES (?, ?, ?, ?, ?, 'submitted', ?, ?)
+             ON DUPLICATE KEY UPDATE status = 'submitted', updated_at = CURRENT_TIMESTAMP`,
+            [applicationId, user.id, opportunityId, opportunityTitle || opportunityId, companyName || 'Partner Organization', resumeUrl || null, notes || null]
+        );
 
         return sendJSON(res, 201, {
             success: true,
@@ -177,7 +198,7 @@ async function handleApply(req, res, body) {
             application: {
                 id: applicationId,
                 opportunityId,
-                applicantEmail,
+                applicantEmail: user.email,
                 status: 'submitted',
                 submittedAt: new Date().toISOString()
             }
