@@ -161,7 +161,7 @@ None of them answered as gone.
 | PASS | Printed counts match the data files | counts.json agrees with all three files |
 | PASS | Every source that was called returned something we could keep | 0 sources answered, 57 job boards answered |
 | PASS | Hand-written source links still resolve | all 857 hand-written links answered (761 alive, 0 behind a bot wall, 96 unknown) |
-| PASS | Coursera rows carry language and duration | 4178 Coursera rows, 0 with no language, 896 with no duration |
+| WARN | Coursera rows carry language and duration | 4178 Coursera rows, 0 with no language, 896 with no duration |
 | WARN | Every track is one the current code can produce | 6182 rows carry 14 track(s) no current code path returns: data-science x323, web-development x170, software-engineering x255, health x894, engineering x445, networking x57, business x637, mobile-development x20 |
 | PASS | The platform field names a platform | no provider names found in platform |
 | PASS | Jobs carry the fields the card shows | 2500 rows: 362 with no skills, 1731 with no salary, 0 with no description |
