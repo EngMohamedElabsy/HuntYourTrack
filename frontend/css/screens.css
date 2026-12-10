@@ -674,6 +674,17 @@
   background: var(--color-muted);
 }
 
+/* The cover is a target. A thumb goes for the picture, and the picture had no anchor, so the
+   card's largest surface did nothing. The anchor covers the plate - a photographed cover and a
+   designed one alike - and it sits out of the tab order with the title as the card's one route,
+   so a keyboard user meets the destination once and not twice. */
+.hyt-card-media-link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+}
+
 @keyframes hytThumbShimmer {
   to { background-position-x: -200%; }
 }
