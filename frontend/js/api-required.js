@@ -17,9 +17,12 @@
  * notice(what)  a banner at the top of a page that still works (catalogue, details,
  *               providers, search, roadmap): says what needs the API before a visitor
  *               starts a flow. Dismissible for the session.
- * gate(what)    a whole-page panel for an account surface (sign in, student dashboard,
- *               employer workspace, admin console): the page itself is not usable
- *               without the API, so it says so instead of showing empty screens.
+ * gate(what)    a whole-page panel for a surface that has nothing to show without the API
+ *               (sign in). The account surfaces no longer use it: they render the shipped
+ *               export in read-only mode, which readOnly() below owns.
+ * readOnly()    one quiet line at the top of an account surface that renders the shipped
+ *               export, and the short reason a disabled write control carries. The page is
+ *               shown, nothing is written, and no handler claims a write that did not happen.
  * say(what)     the same sentence as a short-lived toast, for an action pressed on a
  *               page that is otherwise usable.
  */
@@ -233,6 +236,128 @@
     return true;
   }
 
+  /* Read-only mode: the account surfaces render the shipped export.
+   *
+   * The static host has no server, so these pages used to be replaced by a whole-page card.
+   * A reader could see nothing of what the product does. They now render the rows that ship
+   * with the site, and this file owns the two things that keep that honest: one quiet line at
+   * the top saying what the reader is looking at, and the short reason a disabled control
+   * carries in the page itself. Nothing here writes, and no handler shows a success for a
+   * write that did not happen. */
+  var READ_ONLY_LINE = 'Read-only: shipped data, no server. Writes are off.';
+  var READ_ONLY_STYLE_ID = 'hyt-readonly-style';
+
+  function injectReadOnlyStyles() {
+    if (document.getElementById(READ_ONLY_STYLE_ID)) return;
+    var style = document.createElement('style');
+    style.id = READ_ONLY_STYLE_ID;
+    style.textContent = [
+      '#hyt-readonly-bar{position:sticky;top:0;z-index:9200;padding:.42rem 1rem;background:#0f172a;',
+      'color:#e8eefc;border-bottom:1px solid rgba(148,163,184,.45);font-family:inherit;',
+      'font-size:.8rem;line-height:1.3;text-align:center;letter-spacing:.01em;}',
+      '.hyt-readonly-reason{margin:.45rem 0 0;font-size:.82rem;line-height:1.45;color:#b45309;font-weight:600;}',
+      '.hyt-readonly-off{opacity:.42 !important;filter:grayscale(.5);cursor:not-allowed;box-shadow:none !important;}',
+      '.hyt-readonly-off:hover{transform:none !important;}',
+      'button[disabled],input[disabled],select[disabled],textarea[disabled]{cursor:not-allowed;opacity:.62;}'
+    ].join('');
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function readOnly() {
+    whenBody(function () {
+      if (document.getElementById('hyt-readonly-bar')) return;
+      injectReadOnlyStyles();
+      var bar = document.createElement('div');
+      bar.id = 'hyt-readonly-bar';
+      bar.className = 'hyt-readonly-bar';
+      bar.setAttribute('role', 'status');
+      bar.textContent = READ_ONLY_LINE;
+      document.body.insertBefore(bar, document.body.firstChild);
+      document.documentElement.setAttribute('data-read-only', 'true');
+    });
+    return true;
+  }
+
+  /* Mute a control that would write: the disabled look, the accessible state, and a click that
+     answers instead of doing nothing. A control that merely sits there looking live is the one
+     thing a read-only page must not do. */
+  function muteControl(el, text) {
+    if (!el || el.getAttribute('data-readonly-muted') === '1') return;
+    el.setAttribute('data-readonly-muted', '1');
+    el.setAttribute('aria-disabled', 'true');
+    el.classList.add('hyt-readonly-off');
+    if (text) el.title = text;
+    if (el.tagName === 'BUTTON' || el.tagName === 'INPUT') el.disabled = true;
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      sayLine(el.title || 'That needs the server.');
+    }, true);
+  }
+
+  /* Mute a page's write controls, now and after every render that adds more: the tables and
+     queues on these dashboards are redrawn long after the page is set up, and a control that
+     arrives muted-late still looked live for the first second. */
+  function watchWrites(selectors, text) {
+    var list = [].concat(selectors || []);
+    function run() {
+      list.forEach(function (sel) {
+        var nodes;
+        try { nodes = document.querySelectorAll(sel); } catch (e) { nodes = []; }
+        Array.prototype.forEach.call(nodes, function (el) { muteControl(el, text); });
+      });
+    }
+    whenBody(function () {
+      run();
+      if (typeof MutationObserver !== 'function') return;
+      var queued = false;
+      var observer = new MutationObserver(function () {
+        if (queued) return;
+        queued = true;
+        window.requestAnimationFrame(function () { queued = false; run(); });
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
+    return true;
+  }
+
+  /* The reason a disabled control carries, written into the page beside it, not only into a
+     tooltip: a reader who cannot press the button has to be able to read why. */
+  function reason(control, text) {
+    if (!control || !text) return null;
+    var box = document.createElement('p');
+    box.className = 'hyt-readonly-reason';
+    box.textContent = String(text);
+    var parent = control.parentNode;
+    if (!parent) return null;
+    var rowish = false;
+    try {
+      var cs = window.getComputedStyle(parent);
+      rowish = cs.display === 'flex' && !/column/.test(cs.flexDirection || 'row');
+    } catch (e) { rowish = false; }
+    if (rowish && parent.parentNode) parent.parentNode.insertBefore(box, parent.nextSibling);
+    else parent.insertBefore(box, control.nextSibling);
+    return box;
+  }
+
+  /* One short line for a write this page refused. Not the long sentence: the control already
+     says why, and this is the answer to pressing it anyway. */
+  function sayLine(text) {
+    whenBody(function () {
+      injectStyles();
+      var old = document.getElementById('hyt-api-say');
+      if (old) old.remove();
+      var box = document.createElement('div');
+      box.id = 'hyt-api-say';
+      box.className = 'hyt-api-say';
+      box.setAttribute('role', 'status');
+      box.textContent = String(text || 'That needs the server, so nothing was changed.');
+      document.body.appendChild(box);
+      window.setTimeout(function () { if (box.parentElement) box.remove(); }, 8000);
+    });
+    return true;
+  }
+
   /* A line for a control whose change really is kept in this browser: it says so. */
   function note(text) {
     var p = document.createElement('p');
@@ -249,6 +374,12 @@
     gate: gate,
     pendingGate: pendingGate,
     say: say,
+    sayLine: sayLine,
+    readOnly: readOnly,
+    reason: reason,
+    muteControl: muteControl,
+    watchWrites: watchWrites,
+    readOnlyLine: READ_ONLY_LINE,
     note: note,
     blocked: function () { return gated; }
   };
