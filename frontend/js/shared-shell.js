@@ -526,6 +526,13 @@
         if (raw.motion === undefined && typeof raw.reducedMotion === 'boolean') {
             out.motion = raw.reducedMotion ? 'reduced' : 'full';
         }
+        // Density had a second writer for the same concept too: the retired "Compact Table & Card
+        // Density" checkbox stored compactDensity and workspace-dock.js painted a body class from
+        // it, while this row stores density. appearance-boot.js adopts that choice once and takes
+        // the key out; this is the same adoption for a page the boot script has not reached.
+        if (raw.density === undefined && typeof raw.compactDensity === 'boolean') {
+            out.density = raw.compactDensity ? 'compact' : 'comfortable';
+        }
         return out;
     }
     function dockLabelsStored() {
@@ -601,12 +608,12 @@
         var prefs = readPrefsRaw();
         var before = resolvedTheme(appearancePrefs().theme);
         prefs[key] = value;
-        // Motion and Density are one field each. The settings card writes these same keys through
-        // the same store, and the dock and the canvas readers still ask for the boolean, so the
-        // boolean is kept as a projection of the field: whichever surface writes it, every reader
-        // sees the same choice, and neither control can drift from the other.
+        // Motion is one field. The settings card writes this same key through the same store, and
+        // the dock and the canvas readers still ask for the boolean, so the boolean is kept as a
+        // projection of the field: whichever surface writes it, every reader sees the same choice.
+        // Density is not projected onto a boolean any more: it has one field, one attribute and
+        // one control, and the compactDensity key it used to write is retired.
         if (key === 'motion') prefs.reducedMotion = value !== 'full';
-        if (key === 'density') prefs.compactDensity = value === 'compact';
         // A preset and a custom color are two ways to set the same thing, so choosing the preset
         // removes the stored custom value rather than leaving a stale hex behind it.
         if (clearKey) delete prefs[clearKey];
@@ -1043,11 +1050,6 @@
             options: [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']],
             current: function () { return appearancePrefs().motion; },
             write: function (v) { writeAppearance('motion', v); } });
-        rows.push({ key: 'density', label: 'Density',
-            caption: 'How much air the cards, the fields and the table rows get.',
-            options: [['compact', 'Compact'], ['comfortable', 'Comfortable'], ['spacious', 'Spacious']],
-            current: function () { return appearancePrefs().density; },
-            write: function (v) { writeAppearance('density', v); } });
         rows.push({ key: 'dockLabels', label: 'Rail labels',
             caption: 'The name of a rail icon on hover. On by default, on every workspace rail on this device.',
             options: [['on', 'Shown'], ['off', 'Hidden']],
@@ -1063,11 +1065,14 @@
                 current: function () { return boolKey(n[0], true) ? 'on' : 'off'; },
                 write: function (v) { var st = ui(); var o = {}; o[n[0]] = v === 'on'; if (st) st.save(o); } });
         });
+        // Density is not a row here: the Appearance panel above carries the one Density control,
+        // and a second one on the same page is the duplication this card was rebuilt to end.
+        var PREF_ROW_COUNT = rows.length - (spec.notify || []).length;
         var draw = function () {
             var host = document.getElementById(spec.rowsHost);
-            if (host) host.innerHTML = rows.slice(0, 5).map(prefRowHtml).join('');
+            if (host) host.innerHTML = rows.slice(0, PREF_ROW_COUNT).map(prefRowHtml).join('');
             var nh = document.getElementById(spec.notifyHost);
-            if (nh) nh.innerHTML = rows.slice(5).map(prefRowHtml).join('');
+            if (nh) nh.innerHTML = rows.slice(PREF_ROW_COUNT).map(prefRowHtml).join('');
         };
         var pick = function (e) {
             var btn = e.target && e.target.closest ? e.target.closest('.hyt-seg-btn') : null;
