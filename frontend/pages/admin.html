@@ -3197,7 +3197,11 @@
                     tbody.innerHTML = '<tr><td colspan="7" class="text-muted">Nothing has been added by hand yet.</td></tr>';
                     return;
                 }
-                tbody.innerHTML = rows.map(function (row) {
+                /* 457 rows went into the DOM at once, inside a 40vh scroll box: this one table
+                   was most of the 7,759 elements the catalogue section carried. The first 50
+                   paint, and the rest are one click away, so every row is still reachable. */
+                var SHOWN = 50;
+                function manualRow(row) {
                     var spec = KINDS[String(row.kind)] || null;
                     var prov = row.manual || {};
                     var check = row.verification || {};
@@ -3217,7 +3221,25 @@
                         + '<td>' + (check.status ? 'HTTP ' + esc(check.status) : '<span class="text-muted">not checked</span>')
                         + '<br><span class="text-muted" style="font-size:0.78rem;">' + esc(adminWhen(check.checkedAt)) + '</span></td>'
                         + '</tr>';
-                }).join('');
+                }
+                tbody.innerHTML = rows.slice(0, SHOWN).map(manualRow).join('');
+                if (rows.length > SHOWN) {
+                    var more = document.createElement('tr');
+                    var moreCell = document.createElement('td');
+                    moreCell.colSpan = 7;
+                    moreCell.className = 'text-muted';
+                    moreCell.appendChild(document.createTextNode('Showing the first ' + SHOWN + ' of ' + rows.length.toLocaleString() + ' rows. '));
+                    var showAll = document.createElement('button');
+                    showAll.type = 'button';
+                    showAll.className = 'btn btn-secondary btn-sm';
+                    showAll.textContent = 'Show all ' + rows.length.toLocaleString();
+                    showAll.addEventListener('click', function () {
+                        tbody.innerHTML = rows.map(manualRow).join('');
+                    });
+                    moreCell.appendChild(showAll);
+                    more.appendChild(moreCell);
+                    tbody.appendChild(more);
+                }
             });
     })();
     </script>
