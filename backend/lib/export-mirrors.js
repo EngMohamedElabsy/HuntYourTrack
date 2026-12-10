@@ -113,6 +113,11 @@ const PAIRS = [
   { name: 'provider-coverage.json', direction: 'mirrored', writer: 'scripts/admin/build-provider-connectors.js' },
   { name: 'sync-diff.json', direction: 'mirrored', writer: 'the sync comparison' },
   { name: 'courses-catalog.json', direction: 'directional', writer: 'the catalogue harvest' },
+  // The run report's snapshot ships in both trees from one string: the registry copy is what the
+  // next run diffs against, and the frontend copy is what the admin console's Data pipeline section
+  // reads when no server is running. A copy that stopped changing would leave the console showing a
+  // pipeline that is not the one on disk, so the two are held to being identical here.
+  { name: 'run-report.json', direction: 'mirrored', writer: 'scripts/ci/run-report.js' },
   // Nobody generates database/registry/opportunities.json: it is the hand-kept input the seed reads,
   // and frontend/data/opportunities.json is the export's projection of the internships table built
   // from it. Declared directional rather than mirrored because the two are not supposed to be equal
