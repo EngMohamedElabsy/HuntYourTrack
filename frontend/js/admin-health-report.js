@@ -119,7 +119,7 @@
     return '<div class="hyt-health-card ' + tone + '">'
       + '<div class="hyt-health-card-head"><span class="hyt-health-dot"></span>'
       + '<span class="hyt-health-label">' + esc(c.label || c.key) + '</span>'
-      + '<span class="hyt-health-state">' + esc(c.status) + '</span></div>'
+      + '<span class="hyt-health-state">' + esc(window.HYT_LABELS ? window.HYT_LABELS.statusLabel(c.status) : c.status) + '</span></div>'
       + measuresHtml(c.measures)
       + err + note
       + '<div class="hyt-health-time">measured ' + esc(whenText(c.measuredAt))
@@ -131,7 +131,7 @@
     if (!ROOT) return;
     var overall = report.status === 'ok' ? 'is-up' : (report.status === 'down' ? 'is-down' : 'is-stale');
     var head = '<div class="hyt-health-head ' + overall + '">'
-      + '<div class="hyt-health-overall"><span class="hyt-health-dot"></span><b>' + esc(report.status) + '</b>'
+      + '<div class="hyt-health-overall"><span class="hyt-health-dot"></span><b>' + esc(window.HYT_LABELS ? window.HYT_LABELS.statusLabel(report.status) : report.status) + '</b>'
       + '<span class="hyt-health-sub">measured ' + esc(whenText(report.generatedAt)) + ' · the whole report took ' + esc(report.latencyMs) + ' ms</span></div>'
       + '<div class="hyt-health-source">every figure below came from a probe run for this read; a stale run is marked stale after ' + esc(report.staleAfterHours) + ' h</div>'
       + '</div>';

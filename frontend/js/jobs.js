@@ -13,12 +13,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var SHOW_FIRST = 6, SHOW_STEP = 18, shownCount = {};
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]; }); }
-  function titleCase(s) {
-    s = String(s || '').trim();
-    if (!s) return 'Not stated';
-    if (/^fulltime$/i.test(s.replace(/[-_\s]/g, ''))) return 'Full-time';
-    if (/^parttime$/i.test(s.replace(/[-_\s]/g, ''))) return 'Part-time';
-    return s.charAt(0).toUpperCase() + s.slice(1);
+  /* The words a stored value prints as. The stored spellings of a type are the database's business
+     ("fulltime_permanent", "FullTime", "Contract Full time" are one kind of work), and the rule that
+     turns them into words lives in js/labels.js, where the course cards, the search results and the
+     details page read it too. This page used to capitalise the first letter and print the rest
+     as it arrived, which is how a card came to say "Fulltime_permanent" beside "Full-time". */
+  function L() { return window.HYT_LABELS; }
+  function typeText(raw) {
+    return L() ? L().jobTypeLabel(raw) : '';
   }
   // The stored text is already the words a visitor reads: the ingestion unwraps a bracketed
   // segment into its content ("[Dammam]" is the city the role is open to) and drops only the ones
@@ -121,20 +123,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return out.length > 12 ? out : '';
   }
 
-  // The source's 21 raw employment types are database values. A person reads seven groups;
-  // the raw value stays on the option so the filter can still match it exactly.
-  var TYPE_GROUPS = [
-    ['Full-time', /full[\s_-]*time|permanent|salaried/i],
-    ['Part-time', /part[\s_-]*time/i],
-    ['Contract', /contract|fixed[\s_-]*term|temporary|temp\b/i],
-    ['Internship', /intern/i],
-    ['Freelance', /freelance|consult/i],
-    ['Remote', /remote/i]
-  ];
+  // The source's 32 raw employment types are database values. A person reads seven groups, and the
+  // groups themselves live in js/labels.js so this filter, the "for you" cards and the search
+  // results count and print the same seven. The raw value stays on the option, so the filter still
+  // matches it exactly.
   function typeGroup(raw) {
-    var v = String(raw || '').trim();
-    if (!v) return 'Not stated';
-    for (var i = 0; i < TYPE_GROUPS.length; i++) if (TYPE_GROUPS[i][1].test(v)) return TYPE_GROUPS[i][0];
+    if (L()) return L().jobTypeGroup(raw) || 'Not stated';
     return 'Not stated';
   }
 
@@ -149,7 +143,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var k = String(v || '').toLowerCase();
     return SOURCE_LABEL[k] || (k ? k.charAt(0).toUpperCase() + k.slice(1) : '');
   }
-  function workplaceOf(j) { return j.remote ? 'Remote' : 'On site'; }
+  /* Where the work happens, when the posting says. A hand-added row that carries no workplace
+     prints nothing rather than claiming "On site". */
+  function workplaceOf(j) {
+    if (L()) return L().workplace(j && j.remote);
+    return j && j.remote ? 'Remote' : 'On site';
+  }
+  /* The filter's own vocabulary: every row is either remote or not, so both answers are offered
+     and neither drops a row out of reach. The words a card prints are the same two. */
+  function workplaceKey(j) {
+    return j && j.remote ? 'Remote' : 'On site';
+  }
   /* A hand-added posting says so, and says who added it and when its link was opened. */
   function handNote(j) {
     if (!window.HYT_MANUAL) return 'Added by an administrator';
@@ -223,7 +227,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      the front says what it is, the back carries the facts, the work and the skills. */
   function jobBack(j) {
     var facts = [
-      ['Type', titleCase(j.employment_type)],
+      ['Type', typeText(j.employment_type)],
       ['Workplace', workplaceOf(j)],
       /* no posting in the live feed states a salary (0 of 512, and 0 of the hand-added rows),
          so the row is left out rather than printed as "Not stated" on every card in the feed */
@@ -295,7 +299,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var skills = (j.skills || []).slice(0, 6).map(function (s) { return '<span class="hyt-job-chip">' + esc(s) + '</span>'; }).join('');
     var jid = String(j.__jid || '');
     var isSaved = savedJobs().has(jid);
-    var meta = [j.location ? esc(j.location) : '', esc(titleCase(j.employment_type)), esc(workplaceOf(j))]
+    var meta = [j.location ? esc(j.location) : '', esc(typeText(j.employment_type)), esc(workplaceOf(j))]
       .filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(' \u00b7 ');
     var front = '<div class="hyt-job-face hyt-job-face--front">'
       + coverOf(j)
@@ -311,7 +315,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
       + (skills ? '<div class="hyt-job-chips">' + skills + '</div>' : '')
       + '<dl class="hyt-job-facts">'
-      + '<div><dt>Type</dt><dd>' + esc(titleCase(j.employment_type)) + '</dd></div>'
+      + '<div><dt>Type</dt><dd>' + esc(typeText(j.employment_type)) + '</dd></div>'
       + '<div><dt>Workplace</dt><dd>' + esc(workplaceOf(j)) + '</dd></div>'
       + (j.salary_range ? '<div><dt>Salary</dt><dd>' + esc(j.salary_range) + '</dd></div>' : '')
       + (j.posted_date ? '<div><dt>Posted</dt><dd>' + esc(postedOf(j)) + '</dd></div>' : '')
@@ -477,7 +481,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         if (hay.indexOf(q) < 0) return false;
       }
       if (els.country.value && countryOf(j) !== els.country.value) return false;
-      if (els.remote.value && workplaceOf(j) !== els.remote.value) return false;
+      if (els.remote.value && workplaceKey(j) !== els.remote.value) return false;
       if (els.type.value && typeGroup(j.employment_type) !== els.type.value) return false;
       if (els.company.value && j.company !== els.company.value) return false;
       if (els.skill.value && (j.skills || []).indexOf(els.skill.value) < 0) return false;
@@ -633,11 +637,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         });
       })();
       fillSelect(els.country, distinct(countryOf));
-      fillSelect(els.remote, distinct(workplaceOf));
+      fillSelect(els.remote, distinct(workplaceKey));
       (function fillTypes() {
         var tally = {};
         ALL.forEach(function (j) { var g = typeGroup(j.employment_type); tally[g] = (tally[g] || 0) + 1; });
         var order = ['Full-time', 'Part-time', 'Contract', 'Internship', 'Freelance', 'Remote', 'Not stated'];
+        /* a group the board states that this list has not met yet still gets its own option, so a
+           count can never be in the tally with no way to filter by it */
+        Object.keys(tally).sort().forEach(function (g) { if (order.indexOf(g) < 0) order.push(g); });
         els.type.innerHTML = '<option value="">Any type</option>' + order.filter(function (g) { return tally[g]; })
           .map(function (g) { return '<option value="' + g + '">' + g + ' (' + tally[g].toLocaleString() + ')</option>'; }).join('');
       })();
