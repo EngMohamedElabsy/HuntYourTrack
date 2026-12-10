@@ -321,6 +321,7 @@ same CV always scores the same. Only `POST /api/v1/cv/generate` calls Gemini, wh
   catalog, because a fixed budget keeps the run inside its time limit. The file says so itself in its
   `meta` block, and so does the section above.
 - **Coverage is uneven.** 1,156 of the 5,346 providers have courses mapped to them, and 4,190 do not.
+- **Track filtering has a known gap.** 6,182 course rows carry 14 track values that the current code path does not return, so filtering by those values will not work. The detailed warning and counts are in [the data run report, section 6](docs/DATA_RUN_REPORT.md#6-the-eight-things-that-break).
 - **The workspace top bar drops its search field below 1024 pixels wide.** It is there on a desktop and
   not on a phone; `frontend/css/screens.css` removes it on purpose.
 - **Nothing is scraped behind a login, and no source is read through a browser.** If a board starts
