@@ -322,7 +322,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
                         '<span class="hyt-cv-rank">' + (i + 1) + '</span>' +
                         '<div class="hyt-cv-match-id">' +
                             '<a class="hyt-cv-match-title" href="' + esc(m.url) + '" target="_blank" rel="noopener noreferrer">' + esc(m.title) + '</a>' +
-                            '<p class="hyt-cv-match-meta">' + [esc(m.company), esc(m.location), esc(m.kind)].filter(Boolean).join(' · ') + '</p>' +
+                            '<p class="hyt-cv-match-meta">' + [esc(m.company), esc(m.location), esc(window.HYT_LABELS ? window.HYT_LABELS.text(m.kind) : m.kind)].filter(Boolean).join(' · ') + '</p>' +
                         '</div>' +
                         '<div class="hyt-cv-score' + (pct === null ? ' is-unknown' : '') + '">' +
                             '<span class="hyt-cv-score-num">' + (pct === null ? '—' : pct + '%') + '</span>' +
