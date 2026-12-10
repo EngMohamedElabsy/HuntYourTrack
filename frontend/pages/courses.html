@@ -390,10 +390,23 @@
                 const noteEl = document.getElementById('courses-count-note');
                 if (noteEl) {
                     // the admin page's framing, so 10,562 is never called a number of courses
-                    noteEl.textContent = nLocal
-                        ? `${fmtN(catalogueTotal)} courses in the catalog · ${fmtN(pool.length - nHandAdded)} records with the Arabic catalog (${fmtN(nLocal)} localizations).`
-                        : `${fmtN(catalogueTotal)} courses in the catalog.`;
-                    if (nHandAdded) noteEl.textContent += ` ${fmtN(nHandAdded)} added by admin, marked on the card.`;
+                    if (nHandAdded) {
+                        // the sentence has to add up on sight: the catalog, the localizations when
+                        // there are any, and the rows an administrator added, closing on the number
+                        // of records this page can page to. The totals themselves do not move; when
+                        // the mirror is partial the first term is what this page loaded, not the
+                        // catalog's size, because those are the rows behind the result line.
+                        const parts = [partial
+                            ? `${fmtN(nBase)} of the ${fmtN(catalogueTotal)} courses in the catalog (the rest did not load)`
+                            : `${fmtN(catalogueTotal)} courses in the catalog`];
+                        if (nLocal) parts.push(`${fmtN(nLocal)} Arabic localizations`);
+                        parts.push(`${fmtN(nHandAdded)} added by admin, marked on the card`);
+                        noteEl.textContent = `${parts.join(' + ')} = ${fmtN(pool.length)} records in all.`;
+                    } else {
+                        noteEl.textContent = nLocal
+                            ? `${fmtN(catalogueTotal)} courses in the catalog · ${fmtN(pool.length - nHandAdded)} records with the Arabic catalog (${fmtN(nLocal)} localizations).`
+                            : `${fmtN(catalogueTotal)} courses in the catalog.`;
+                    }
                     // what the search box and the filters actually read, in plain words
                     if (partial) noteEl.textContent += ` This page loaded ${fmtN(nBase)} of them, so the search box and the filters cover those ${fmtN(nBase)} records, not the other ${fmtN(served - nBase)}.`;
                 }
