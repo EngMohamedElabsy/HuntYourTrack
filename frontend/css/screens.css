@@ -3765,19 +3765,29 @@ body { overflow-x: clip; }
 .landing-nav .hyt-notif-wrap { display: none; }
 .landing-nav .hyt-notif-wrap.has-unread,
 .landing-nav .hyt-notif-wrap.is-pinned { display: inline-flex; }
-/* The pin on the Notifications row says what it does in words, because a phone has no hover to
-   carry a tooltip. Pin means the bell stays in the bar whether or not anything is unread. */
-.hyt-menu-pin-text {
-  flex: 0 0 auto; margin-inline-start: auto; padding: 0.18rem 0.5rem;
-  font: inherit; font-size: 0.72rem; font-weight: 600; line-height: 1.2;
+/* The pin is a drawn glyph at the same 16px and 1.9 weight as the row icons: outline at rest,
+   filled and accented when the row is kept in the bar. The state word lives in the row's own
+   text, because a phone has no hover to carry it. */
+.hyt-menu-pin {
+  flex: 0 0 auto; margin-inline-start: auto; width: 28px; height: 28px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
   color: var(--color-muted-foreground, #5B6572);
-  background: transparent; border: 1px solid var(--color-border, #D8DEE6);
-  border-radius: 9999px; cursor: pointer; white-space: nowrap;
+  background: transparent; border: 1px solid transparent; border-radius: 8px; cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
-.hyt-menu-pin-text[aria-pressed="true"] {
-  color: #FFFFFF; background: var(--color-primary, #0284C7); border-color: var(--color-primary, #0284C7);
+.hyt-menu-pin:hover { color: var(--color-primary, #0284C7); background: rgba(2, 132, 199, 0.08); }
+.hyt-menu-pin[aria-pressed="true"] {
+  color: var(--color-primary, #0284C7); border-color: var(--color-primary, #0284C7);
+  background: rgba(2, 132, 199, 0.10);
 }
-.hyt-menu-pin-text:focus-visible { outline: 2px solid var(--color-primary, #0284C7); outline-offset: 2px; }
+.hyt-menu-pin[aria-pressed="true"] svg path { fill: currentColor; }
+.hyt-menu-pin:focus-visible { outline: 2px solid var(--color-primary, #0284C7); outline-offset: 2px; }
+/* A row whose text grew the word "pinned" shortens with an ellipsis instead of pushing the pin out. */
+.hyt-account-menu-row .hyt-account-menu-item span {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hyt-bar-pin-slot { display: inline-flex; align-items: center; }
+.hyt-bar-pin-slot:empty { display: none; }
 @media (max-width: 768px) {
   .landing-nav .nav-container,
   .landing-nav .nav-cta-group { min-width: 0; }
