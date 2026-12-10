@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-10 03:48:12 UTC`
+**Generated At:** `2026-12-10 03:48:48 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **25** | 🔵 **0** | ⚪ **5** | **83%** |
+| **30** | 🟢 **22** | 🔵 **0** | ⚪ **8** | **73%** |
 
 ```
-Sprint Completion Velocity: [████████████████░░░░] 83%
+Sprint Completion Velocity: [██████████████░░░░░░] 73%
 ```
 
 ---
@@ -24,11 +24,14 @@ Sprint Completion Velocity: [████████████████░
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **25 Done** (83%) · 🔵 **0 In Progress** · ⚪ **5 Todo**
+- **Completion Status:** 🟢 **22 Done** (73%) · 🔵 **0 In Progress** · ⚪ **8 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#1015** | US440: the employer dashboard card headers wrap at 360 | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#1014** | US439: the search card headers wrap instead of squeezing their buttons | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#1012** | US438: the student card header wraps instead of squeezing its button | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#1010** | US437: a README a judge can read | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#1008** | US436: a cut job description says it was cut | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#1006** | US435: an administrator holding no scopes holds no permission | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -56,9 +59,6 @@ Sprint Completion Velocity: [████████████████░
 | **#959** | US413: the remaining public pages apply the stored theme too | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#957** | US412: the public pages apply the stored theme before first paint | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#955** | US410: the primary button and the active tile paint the chosen accent | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#953** | US409: the appearance panel tells the truth about motion, headings and its own rows | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#951** | US408: the sign-in chip never draws a text underline | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#949** | US407: the arrow points the way the list moves, and says so once | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
