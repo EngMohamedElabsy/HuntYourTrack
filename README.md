@@ -12,17 +12,19 @@ and for the employers and universities on the other side of that decision.
 
 ## Read this before you click the live site
 
-The deployment at <https://engmohamedelabsy.github.io/HuntYourTrack/> is a static preview. GitHub Pages
-serves the `frontend/` folder and nothing else, so there is no API on that origin.
+The deployment at <https://engmohamedelabsy.github.io/HuntYourTrack/> is the frontend served as static
+files. GitHub Pages publishes the `frontend/` folder and nothing else, so there is no API on that origin.
 
-- **What works there:** the public catalogue, with the real data. 10,241 courses, 309 internships, 2,500
-  postings, search, filters, sort, and every card linking to its source.
-- **What does not work there:** anything that needs an account. Sign-in, saving a course, applying,
-  the student workspace, the employer workspace and the admin console all render a card that says
-  "Static preview" instead of the product, because those surfaces read the API.
+- **What works there:** the public catalogue with the real data, which is the counts, search, filters, sort
+  and every card linking to its source; and the three account dashboards, which draw their real panels from
+  the shipped export in read-only mode, with a bar across the top of each page that says "Read-only:
+  shipped data, no server. Writes are off."
+- **What does not work there:** anything that writes. Signing in, saving a course, applying, posting an
+  internship and provisioning an administrator all need the API, so those controls are inert.
 
-To see the product rather than a preview, run it locally. It takes two commands and needs no database;
-see [Run it locally](#run-it-locally). This is worth knowing before a demonstration, not after one.
+A visitor can therefore see the product and cannot change it. To use it rather than look at it, run it
+locally: two commands, no database, see [Run it locally](#run-it-locally). This is worth knowing before a
+demonstration, not after one.
 
 ## What is in the catalogue today
 
@@ -270,8 +272,8 @@ The short version:
 - **`scripts/ci/verify-data-counts.js`** is the gate. It compares the files with the recorded counts and
   with each other, and fails the run on a floor breach, so a bad night commits nothing and the site keeps
   the last good data.
-- **GitHub Pages** publishes `frontend/` only, which is why the hosted site is the catalogue and not the
-  product.
+- **GitHub Pages** publishes `frontend/` only, which is why the hosted site can be read but not written:
+  the catalogue and the three dashboards render from the shipped export, and every write needs the API.
 
 The long version, with the component, deployment, ERD and ingestion diagrams and the tables behind each
 one, is [docs/architecture/README.md](docs/architecture/README.md).
@@ -309,8 +311,9 @@ pipeline calls a model.
 
 ## What is not built yet
 
-- **The hosted site has no API.** It is the first thing this README says after the introduction, so a
-  judge does not discover it on the day.
+- **The hosted site has no API, so it cannot write.** The dashboards are read-only there and every action
+  that changes something needs a local run. That is the first thing this README says after the
+  introduction, so a judge does not discover it on the day.
 - **The Kubernetes manifests in `k8s/` have not been applied to a cluster.** They describe the same stack
   as `docker compose`; `k8s/README.md` gives the apply order and says so.
 - **The 2,500 postings are capped per board.** 11,434 postings the boards offered are not in the
@@ -333,7 +336,8 @@ npm run self-test     # one line per check, both modes
 
 `tests/` holds 42 Node test files and 17 Playwright specs. `npm test` runs 34 of the Node files plus the
 data-count verifier, and adds the database-backed suites when MySQL answers. The Playwright specs cover
-guards, navigation, responsive layout, security and the static preview, and run under `npx playwright test`.
+guards, navigation, responsive layout, security and the static build's read-only mode, and run under
+`npx playwright test`.
 
 ## Repository layout
 
