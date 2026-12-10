@@ -1,0 +1,112 @@
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+/* The three dashboards on the static host.
+ *
+ * They render the rows that ship in frontend/data, and one quiet line says so. What these
+ * tests hold:
+ *   - real rows from the export are on screen, with the export's own numbers;
+ *   - nothing is invented: a list the export does not carry is empty and says why;
+ *   - every write control is disabled, carries its reason in the page, and records nothing.
+ *
+ * The numbers are read out of the shipped files, not written here, so a stale fixture cannot
+ * pass by agreeing with itself.
+ */
+const DATA = join(__dirname, '..', 'frontend', 'data');
+const counts = JSON.parse(readFileSync(join(DATA, 'counts.json'), 'utf8'));
+const opportunities = JSON.parse(readFileSync(join(DATA, 'opportunities.json'), 'utf8'));
+const liveJobs = JSON.parse(readFileSync(join(DATA, 'jobs-live.json'), 'utf8')).jobs;
+const READ_ONLY_LINE = 'Read-only: shipped data, no server. Writes are off.';
+const n = (value: number) => value.toLocaleString('en-US');
+
+test('the student dashboard renders the shipped catalogue and disables its writes', async ({ page }) => {
+  await page.goto('/pages/student.html');
+  await expect(page.locator('#hyt-readonly-bar')).toHaveText(READ_ONLY_LINE);
+  await expect(page.locator('#hyt-api-gate')).toHaveCount(0);
+
+  // Real rows, from the catalogue the site ships: not a fixture, and not empty.
+  const cards = page.locator('#student-recommended-grid > *');
+  await expect.poll(async () => cards.count()).toBeGreaterThan(0);
+  await expect(cards.first()).toBeVisible();
+
+  // The account's own lists are empty here, and the page says why rather than filling them.
+  await expect(page.locator('#kpi-saved-count')).toHaveText('0');
+  await expect(page.locator('#kpi-applied-count')).toHaveText('0');
+
+  // A write control: disabled, marked, and its reason is a sentence in the page.
+  await page.evaluate(() => (window as any).HYT_WORKSPACE.select('settings'));
+  const save = page.locator('#save-student-settings-btn');
+  await expect(save).toBeVisible();
+  await expect(save).toBeDisabled();
+  await expect(save).toHaveAttribute('aria-disabled', 'true');
+  const reason = page.locator('#student-settings-form .hyt-readonly-reason').first();
+  await expect(reason).toBeVisible();
+  await expect(reason).toHaveText(/needs the server/i);
+
+  // Pressing it anyway records nothing and claims nothing.
+  await save.dispatchEvent('click');
+  await expect(page.locator('#student-settings-status')).toHaveText('');
+  const stored = await page.evaluate(() => localStorage.getItem('hyt_mock_user') || sessionStorage.getItem('hyt_mock_user'));
+  expect(stored).toBeNull();
+});
+
+test('the admin console counts the export and labels the seats it lists', async ({ page }) => {
+  await page.goto('/pages/admin.html');
+  await expect(page.locator('#hyt-readonly-bar')).toHaveText(READ_ONLY_LINE);
+
+  // The numbers on the overview are the export's own counts.
+  const body = await page.evaluate(() => document.body.innerText);
+  expect(body).toContain(n(counts.courses));
+  expect(body).toContain(n(counts.providers));
+  expect(body).toContain(n(counts.internships));
+
+  // The user list is this browser's seats, and the line that says so is above the table.
+  await page.evaluate(() => (window as any).HYT_WORKSPACE.select('users'));
+  const note = page.locator('#admin-users-tbody-source-note');
+  await expect(note).toBeVisible();
+  await expect(note).toHaveText("These are this browser's demo seats. The server account list needs npm start.");
+  await expect(page.locator('#admin-users-tbody tr').first()).toBeVisible();
+  const noteBox = await note.boundingBox();
+  const tableBox = await page.locator('.hyt-users-table-wrap').boundingBox();
+  expect(noteBox && tableBox && noteBox.y + noteBox.height <= tableBox.y + 1).toBe(true);
+
+  // Provisioning an admin is a write, so it is disabled with its reason on the page.
+  await page.evaluate(() => (window as any).HYT_WORKSPACE.select('provision'));
+  const provision = page.locator('#prov-admin-submit');
+  await expect(provision).toBeVisible();
+  await expect(provision).toBeDisabled();
+  await expect(page.locator('#provision-admin-form .hyt-readonly-reason').first()).toHaveText(/needs the server/i);
+  await provision.dispatchEvent('click');
+  await expect(page.locator('#admin-settings-status')).toBeEmpty();
+});
+
+test('the employer workspace shows the shipped board and invents no postings', async ({ page }) => {
+  await page.goto('/pages/employer.html');
+  await expect(page.locator('#hyt-readonly-bar')).toHaveText(READ_ONLY_LINE);
+
+  // The board is the platform's, from the export, and says whose it is not.
+  const rows = page.locator('#emp-board-tbody tr');
+  await expect.poll(async () => rows.count()).toBeGreaterThan(0);
+  await expect(page.locator('#emp-board-summary')).toContainText(n(opportunities.length) + ' internships and ' + n(liveJobs.length) + ' live jobs');
+  await expect(page.locator('#emp-board-summary')).toContainText('None of them belong to this seat.');
+
+  // This seat's own postings are empty, and the page says where they live.
+  await page.evaluate(() => (window as any).HYT_WORKSPACE.select('postings'));
+  await expect(page.locator('#emp-manage-postings-list')).toContainText('held on the server');
+  await expect(page.locator('#emp-postings-count')).toHaveText('0 of 0 postings');
+
+  // Publishing is a write: disabled, with the reason in the page, and nothing recorded.
+  await page.evaluate(() => (window as any).HYT_WORKSPACE.select('post'));
+  const publish = page.locator('#emp-publish-btn');
+  await expect(publish).toBeVisible();
+  await expect(publish).toBeDisabled();
+  await expect(publish).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('#emp-post-form .hyt-readonly-reason').first()).toHaveText(/needs the server/i);
+
+  await page.locator('#post-title').fill('A posting that must not be saved');
+  await publish.dispatchEvent('click');
+  const stored = await page.evaluate(() => localStorage.getItem('hyt_employer_postings_v1'));
+  expect(stored).toBeNull();
+  await expect(page.locator('#emp-post-status')).toHaveText('');
+});
