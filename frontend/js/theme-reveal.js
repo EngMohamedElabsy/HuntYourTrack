@@ -29,12 +29,20 @@
     'use strict';
 
     var SWEEP_CLASS = 'hyt-reveal-sweep';
-    /* The arc travels the same distance whatever the width, so the same 520ms that reads clearly on
-       a 390px phone crosses a 1440px desktop in a blink. Above the app's own 960px breakpoint it
-       runs 1.8x longer; below it nothing changed. */
-    var PHONE_MS = 520;
-    var DESKTOP_MS = 940;
-    function durationMs() { return window.innerWidth > 960 ? DESKTOP_MS : PHONE_MS; }
+    /* 520ms below the shell breakpoint broke up on a phone: the leading edge travels the same number
+       of pixels per frame, and on a 390px screen that is 6.9% of the width against 1.9% on a desktop,
+       so the soft edge landed in visible steps. A phone now runs the desktop's 940ms, which puts it at
+       3.8%. The tablet band keeps the 520 it has always had, because that width is the one surface
+       that was reported as reading correctly and there is no reason to move it while fixing another. */
+    var PHONE_MS = 940;    /* up to 640: a phone in portrait */
+    var TABLET_MS = 520;   /* 641 to 960: the band that already read as smooth */
+    var DESKTOP_MS = 940;  /* above 960 */
+    function durationMs() {
+        var w = window.innerWidth;
+        if (w <= 640) return PHONE_MS;
+        if (w <= 960) return TABLET_MS;
+        return DESKTOP_MS;
+    }
     var lastControl = null;
 
     function prefs() {
