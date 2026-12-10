@@ -2126,6 +2126,39 @@
       '<p class="hyt-fy-sub">' + esc(line) + '</p></div></div></div>';
   }
 
+  /* Signed out, the dock still offers this section, so it has to say why it is not showing
+     anything. An empty box under a heading reads as broken; a box that says the feed needs an
+     account, and what it will show once there is one, is the truth. The button opens the same
+     sign-in card the other pages open, in the overlay, so the visitor never leaves the page
+     they were on; a page without the overlay falls back to auth.html itself. */
+  function signedOutNote(host) {
+    if (!host) return;
+    host.innerHTML =
+      '<div class="hyt-fy-box"><div class="hyt-fy-profile-head"><div>' +
+        '<span class="hyt-fy-eyebrow">For you</span>' +
+        '<h2 class="hyt-fy-h2">What fits you</h2>' +
+        '<p class="hyt-fy-sub">This feed is built from your own profile: your track, your city and the ' +
+          'role you are aiming at, matched against the catalog. It needs an account.</p>' +
+        '<p class="hyt-fy-sub">Sign in and this section lists the courses, internships and jobs that fit ' +
+          'you, and why each one matched.</p>' +
+        '<button type="button" class="btn btn-primary" data-fy-signin>Sign in</button>' +
+      '</div></div></div>';
+
+    var button = host.querySelector('[data-fy-signin]');
+    if (!button) return;
+    button.addEventListener('click', function () {
+      // auth.html is a sibling of this page: the section only exists on the student page
+      var target = 'auth.html';
+      // the overlay carries the ?api= base over by itself (js/auth-overlay.js); a page without
+      // it navigates through HYT_NAV, which is the only sanctioned way to keep that base
+      if (window.HYT_AUTH_OVERLAY && typeof window.HYT_AUTH_OVERLAY.open === 'function') {
+        window.HYT_AUTH_OVERLAY.open(target, button);
+        return;
+      }
+      if (window.HYT_NAV && typeof window.HYT_NAV.go === 'function') window.HYT_NAV.go(target);
+    });
+  }
+
   function boot() {
     var host = document.querySelector('[data-ws-section="for-you"]');
     var signedIn = Boolean(currentUserId());
@@ -2135,6 +2168,9 @@
     if (host && signedIn && S.mounted) return;
 
     window.__hytForYouBooted = true;
+    // signed out with the section on the page: say what it is and what it needs, then keep going
+    // so the rest of the page's cards are still wired
+    if (host && !signedIn) signedOutNote(host);
     if (host && signedIn) sectionNote(host, 'Loading the catalog to match it against your profile…');
 
     loadData().then(function () {
