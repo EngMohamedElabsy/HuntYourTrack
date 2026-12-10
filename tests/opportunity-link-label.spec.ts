@@ -41,5 +41,5 @@ test('a card button says where its link goes, in all three directions', async ({
 
   const labels = rows.map((r) => r.label);
   expect(labels, 'a page that describes a programme keeps the neutral label').toContain('Program →');
-  expect(labels, 'a real application route still says so').toContain('Apply Now →');
+  expect(labels, 'a real application route says where the application happens').toContain("Apply on the employer's site");
 });
