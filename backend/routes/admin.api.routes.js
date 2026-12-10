@@ -447,7 +447,7 @@ router.get('/admin/connectors', ...adminScope('manage_catalogue'), asyncHandler(
             SUM(feed_kind = 'search_feed') AS searchFeeds,
             COUNT(DISTINCT ats_name) AS systems,
             SUM(secret_ref IS NOT NULL) AS secretRefs,
-            SUM(provider_id IS NOT NULL AND JSON_UNQUOTE(JSON_EXTRACT(config, '$.coverage')) IN ('platform-partner','both')) AS viaPlatformPartner,
+            SUM(provider_id IS NOT NULL AND connector_type = 'platform-partner') AS viaPlatformPartner,
             SUM(provider_id IS NOT NULL AND JSON_UNQUOTE(JSON_EXTRACT(config, '$.coverage')) IN ('provider-site','both')) AS withOwnCoursePages,
             SUM(connector_type = 'unknown') AS unknown,
             SUM(consecutive_failures > 0) AS failing,
@@ -465,7 +465,12 @@ router.get('/admin/connectors', ...adminScope('manage_catalogue'), asyncHandler(
       // from the boards rather than as one of them
       searchFeeds: Number(totals.searchFeeds || 0),
       systems: Number(totals.systems || 0),
-      // the coverage record's two answers, each counting the providers covered by both
+      // The coverage record's two answers, and each one is counted from the fact it names. A
+      // provider is reached through a platform partner when its row is typed platform-partner: the
+      // seed derives that type from the coverage verdict, and, where the verdict found no source,
+      // from the catalogue's platform column (backend/lib/platform-catalogue.js), which is the rule
+      // the record's own note states. A provider has course pages of its own when the verdict says
+      // so, which is a fact no row type carries on its own.
       platformPartner: Number(totals.viaPlatformPartner || 0),
       ownCoursePages: Number(totals.withOwnCoursePages || 0),
       unknown: Number(totals.unknown || 0),
