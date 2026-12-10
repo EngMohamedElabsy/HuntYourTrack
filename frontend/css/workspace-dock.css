@@ -72,14 +72,16 @@ html.hyt-theme-anim body * {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
+  gap: var(--btn-gap);
   font-family: inherit;
   font-weight: 600;
   font-size: 0.88rem;
-  line-height: 1.2;
-  padding: 0.58rem 1.05rem;
+  /* the frame comes from the tokens in system.css, the same ones style.css reads */
+  min-height: var(--btn-h);
+  line-height: var(--btn-line);
+  padding: var(--btn-pad-y) var(--btn-pad-x);
   border-radius: 10px;
-  border: 1px solid transparent;
+  border: var(--btn-border) solid transparent;
   cursor: pointer;
   text-decoration: none;
   transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
