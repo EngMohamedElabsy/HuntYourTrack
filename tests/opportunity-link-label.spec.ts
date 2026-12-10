@@ -163,6 +163,39 @@ test('the in-app apply is a real action, and the off-site link is a real link', 
   expect(Buffer.compare(before, await page.screenshot()), 'the in-app apply changes the page').not.toBe(0);
 });
 
+test('signed out, the posting sends the visitor to sign in and brings them back', async ({ page }) => {
+  // the form behind the in-app apply asks for a candidate and an email, and a visitor with no
+  // session has neither: it read "Candidate: Not signed in" and still offered Confirm & Submit.
+  // So the page offers sign-in instead, with this posting as the place to come back to.
+  await page.goto(`${LITE}/pages/details.html?type=internship&id=opp-microsoft-2027&api=${LITE}`);
+  await expect(page.locator('#details-apply-signin')).toBeAttached({ timeout: 20000 });
+
+  const state = await page.evaluate(() => {
+    const link = document.getElementById('details-apply-signin') as HTMLAnchorElement | null;
+    return {
+      inApp: !!document.getElementById('details-apply-in-app'),
+      modal: !!document.getElementById('hyt-opp-apply-modal'),
+      href: link ? link.getAttribute('href') || '' : '',
+      text: link ? (link.textContent || '').replace(/\s+/g, ' ').trim() : '',
+    };
+  });
+
+  expect(state.inApp, 'no form behind a button a stranger cannot submit').toBe(false);
+  expect(state.modal, 'and no dialog is built for them').toBe(false);
+  expect(state.text, 'the control names what it does').toBe('Sign in to apply');
+
+  const target = new URL(state.href, `${LITE}/pages/details.html`);
+  expect(target.pathname, 'the control goes to the site sign-in page').toContain('/pages/auth.html');
+  const redirect = target.searchParams.get('redirect') || '';
+  expect(redirect, 'carrying this posting as the return path').toContain('details.html?type=internship&id=opp-microsoft-2027');
+
+  // the sign-in page's own resolver is what decides whether that return path survives, so ask it
+  await page.goto(state.href.startsWith('http') ? state.href : `${LITE}/pages/${state.href}`);
+  await expect(page.locator('#login-form')).toBeVisible({ timeout: 20000 });
+  const resolved = await page.evaluate(() => (window as any).getSafeRedirectTarget('student.html', 'student'));
+  expect(resolved, 'signing in returns to the posting, not the dashboard').toContain('details.html?type=internship&id=opp-microsoft-2027');
+});
+
 test('a posting with no apply URL offers no off-site control at all', async ({ page }) => {
   await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
   await page.fill('#login-email', 'student@huntyourtrack.local');
