@@ -1224,6 +1224,12 @@
         // destination, and two stops for one page is one stop too many. A screen reader meets the
         // card once, as the title, and a pointer meets the picture it aimed at.
         const coverLink = `<a class="hyt-card-media-link" href="${detailsUrl}" tabindex="-1" aria-hidden="true"></a>`;
+        // The same rule covers the View Details icon and the small Details pill that used to sit
+        // under the primary: one destination is one Tab stop. The icon stays where the design puts
+        // it and answers a pointer, out of the tab order and out of the accessibility tree; the
+        // pill is gone, because a third route to the page a title already opens is a control a
+        // keyboard user walks past twice and a screen reader announces twice. The title is the
+        // card's one stop per face, which is why it keeps its name and its focus ring.
         const favIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
         const infoIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
         // ── where an application starts ────────────────────────────────────────
@@ -1336,14 +1342,10 @@
                             ${inAppApply
                                 ? `<a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">View details &amp; apply</a>`
                                 : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl)}</a>`}
-                            ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details">${infoIconSvg}</a>`}
+                            ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details" tabindex="-1" aria-hidden="true">${infoIconSvg}</a>`}
                             <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                         <div class="hyt-card-org-row hyt-card-org-row--actions">
-                            ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-details-pill" title="Open the details page">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
-                                <span class="hyt-flip-label">Details</span>
-                            </a>`}
                             <button type="button" class="hyt-flip-trigger" title="Flip the card for the other side" aria-label="Flip the card for the other side" onclick="window.HYT_CARDS.toggleFlip(this)">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>
                                 <span class="hyt-flip-label">Flip</span>
@@ -1397,7 +1399,7 @@
                             ${inAppApply
                                 ? `<a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">View details &amp; apply</a>`
                                 : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl)}</a>`}
-                            ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details">${infoIconSvg}</a>`}
+                            ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details" tabindex="-1" aria-hidden="true">${infoIconSvg}</a>`}
                             <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" data-fav-type="${normalizedKind}" aria-pressed="${isFav ? 'true' : 'false'}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                     </div>
