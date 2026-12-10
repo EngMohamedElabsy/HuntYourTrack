@@ -322,6 +322,24 @@ async function buildSkillCourses() {
   return { generated: meta.generated || '', skills };
 }
 
+/**
+ * A region label that is not a country a visitor can choose.
+ *
+ * The catalogue's region field carries three different things: a country ("Turkey"), a region of
+ * the world ("North America"), and the label the harvest writes when it could not name either
+ * ("Other / not recorded"). The counts builder already drops that label when it counts provider
+ * countries; country-courses.json counted it as a country and the page printed it as one, which
+ * is how 911 courses came to sit under "Other / not recorded". The labels are matched whole and
+ * case-insensitively, and "other / not recorded" is one entry because that is the string the
+ * catalogue writes: splitting it into words would let "other" through on its own and still miss
+ * the pair.
+ */
+const NON_COUNTRY_LABELS = new Set(['', 'global', 'other', 'not recorded', 'other / not recorded']);
+function isCountryLabel(value) {
+  const label = value === null || value === undefined ? '' : String(value).trim();
+  return !NON_COUNTRY_LABELS.has(label.toLowerCase());
+}
+
 async function buildCountryCourses() {
   // courses per region as the dataset publishes it: "USA" is folded into
   // "United States", empty regions and "Global" are left out, and the key order is
@@ -332,7 +350,9 @@ async function buildCountryCourses() {
   for (const row of rows) {
     const raw = row.region === null || row.region === undefined ? '' : String(row.region);
     const country = alias[raw] || raw;
-    if (!country || country === 'Global') continue;
+    // a region of the world or the harvest's "could not name it" label is not a country, and a
+    // visitor cannot choose it: the course stays in the catalogue and simply has no country chip
+    if (!isCountryLabel(country)) continue;
     counts.set(country, (counts.get(country) || 0) + 1);
   }
   // the dataset lists the biggest first, ties in the order they first appear
@@ -362,4 +382,5 @@ module.exports = {
   buildCounts,
   buildSkillCourses,
   buildCountryCourses,
+  isCountryLabel,
 };
