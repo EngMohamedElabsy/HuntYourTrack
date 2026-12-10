@@ -492,9 +492,25 @@ router.get('/auth/session', requireAuth, (req, res) => {
   });
 });
 
+/* The same avatar rule as the API router: a picture or a link to one, under a size the page
+ * can keep. Without it the lite path would accept what MySQL refuses. */
+const AVATAR_MAX_CHARS = 200000;
+
+function checkAvatar(value) {
+  if (value === undefined || value === null || value === '') return;
+  const avatar = String(value);
+  if (avatar.length > AVATAR_MAX_CHARS) {
+    throw new ApiError(400, `That image is too large to save (${Math.round(avatar.length / 1024)} KB). Use one under 150 KB.`);
+  }
+  if (!/^(https:\/\/[^\s]+|data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+)$/i.test(avatar)) {
+    throw new ApiError(400, 'A logo must be an image file (PNG, JPG or WebP) or an https:// link to one.');
+  }
+}
+
 router.patch('/auth/profile', requireAuth, (req, res, next) => {
   const body = req.body || {};
   const user = req.user;
+  if (body.avatarUrl !== undefined) checkAvatar(body.avatarUrl);
   /* A name made of spaces is not a name: trimming it to nothing would leave an account with
      no name on every page that prints one. Refused here, not only in the form. */
   const askedName = body.name !== undefined ? body.name : body.fullName;
