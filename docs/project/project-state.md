@@ -7,7 +7,7 @@ reorganised 2026-12-08)
 
 ## Current state (2026-12-10)
 
-- 10,241 courses, 5,297 providers, 309 internships, 2,500 live job postings, 21 track families,
+- 10,241 courses, 5,346 providers, 309 internships, 2,500 live job postings, 21 track families,
   1,937 provider marks.
   These are the numbers in `frontend/data/counts.json`, and `scripts/ci/verify-data-counts.js` fails a
   deploy that disagrees with them.
