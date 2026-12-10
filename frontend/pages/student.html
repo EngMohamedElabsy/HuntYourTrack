@@ -26,7 +26,7 @@
   <script src="../js/api-data.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/server-mode.js"></script>
-  <script src="../js/guard.js" data-allowed-roles="student" data-surface="The student dashboard"></script>
+  <script src="../js/guard.js" data-allowed-roles="student" data-surface="The student dashboard" data-static-render="true"></script>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/screens.css" />
   <link rel="stylesheet" href="../css/workspace-dock.css" />
@@ -1103,6 +1103,14 @@
       }
 
       async function submitCourseVerification() {
+        if (window.HYT_READ_ONLY) {
+          const out = document.getElementById('verify-status-msg');
+          if (out) {
+            out.textContent = 'Not recorded: saving a completion needs the server.';
+            out.style.color = '#dc2626';
+          }
+          return;
+        }
         const method = document.getElementById('verify-method-select')?.value || 'certificate_url';
         const previewEl = document.getElementById('dynamic-portfolio-preview');
         let res;
@@ -1155,6 +1163,12 @@
           const list = document.getElementById('student-devices-list');
           const status = document.getElementById('student-devices-status');
           if (!list) return;
+          /* Read-only: the list and the sign-out button are the server's, so the card says that
+             once instead of printing a failed request as if it were an empty device list. */
+          if (window.HYT_READ_ONLY) {
+            if (status) status.textContent = 'Device sessions are held on the server: this preview cannot list or end them.';
+            return;
+          }
           const say = (text, ok) => {
             if (!status) return;
             status.textContent = text;
@@ -1266,6 +1280,13 @@
         document.getElementById('student-settings-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const status = document.getElementById('student-settings-status');
+          if (window.HYT_READ_ONLY) {
+            if (status) {
+              status.textContent = 'Not saved: this preview has no server behind it.';
+              status.style.color = '#dc2626';
+            }
+            return;
+          }
           let updated;
           try {
             updated = await window.HYT_API.updateProfile({
@@ -1297,6 +1318,27 @@
         // Without the API there is no session to show: the guard has already put the
         // one sentence on the page, so nothing below runs.
         if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.blocked()) return;
+
+        /* Read-only: the page is rendering the shipped export, so the controls that write to an
+           account are disabled here and each one carries its reason in the page. The handlers
+           below refuse as well, because a disabled attribute is not a rule. */
+        if (window.HYT_READ_ONLY) {
+          const ro = window.HYT_API_REQUIRED;
+          [
+            ['save-student-settings-btn', 'Saving a profile needs the server, so this form is read-only here.'],
+            ['change-password-btn', 'Changing a password needs the server.'],
+            ['submit-verify-btn', 'Recording a completion needs the server.'],
+            ['settings-avatar-file', 'A photo is saved with your account, which needs the server.']
+          ].forEach(([id, text]) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.disabled = true;
+            el.setAttribute('aria-disabled', 'true');
+            el.title = text;
+            if (ro && ro.reason) ro.reason(el, text);
+          });
+        }
+
         window.HYT_SHARED_SHELL.mount({
           role: 'student',
           roleLabel: 'Student',
@@ -1532,6 +1574,7 @@
           };
           const current = document.getElementById('settings-current-password').value;
           const next = document.getElementById('settings-new-password').value;
+          if (window.HYT_READ_ONLY) { say('Not changed: this preview has no server behind it.', false); return; }
           if (!current) { say('Not changed: your current password is required.', false); return; }
           if (String(next).length < 8) { say('Not changed: the new password must be at least 8 characters.', false); return; }
           try {
