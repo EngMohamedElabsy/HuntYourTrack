@@ -21,6 +21,8 @@ const { seedConnectorSources } = require('./connector-sources');
 const inputs = require('../lib/data-inputs');
 const { canonicalProviderName } = require('../lib/provider-names');
 const { ADMIN_SCOPES } = require('../lib/admin-scopes');
+const { opportunityTypeFor, isOpportunityType, typeNotice } = require('../lib/opportunity-type');
+const { describeInsertFailure } = require('../lib/insert-failure');
 
 /** ISO string -> the UTC wall clock a DATETIME(3) column stores, milliseconds kept */
 const dbStamp = (value) => (value ? new Date(value).toISOString().slice(0, 23).replace('T', ' ') : null);
@@ -44,7 +46,13 @@ async function upsertMany(table, columns, rows, updateColumns, chunkSize = 400) 
   let written = 0;
   for (const chunk of chunks(rows, chunkSize)) {
     const sql = `INSERT INTO ${table} (${columns.join(',')}) VALUES ${chunk.map(() => placeholders).join(',')} ON DUPLICATE KEY UPDATE ${updates}`;
-    await queryAll(sql, chunk.flat());
+    try {
+      await queryAll(sql, chunk.flat());
+    } catch (err) {
+      // The driver names a column and a position inside this statement; the row, its identity and
+      // the value that broke it are what a person needs, and they are here at the point of failure.
+      throw await describeInsertFailure({ table, columns, rows: chunk, error: err, query: queryAll });
+    }
     written += chunk.length;
   }
   return written;
@@ -66,7 +74,11 @@ async function insertIgnoreMany(table, columns, rows, chunkSize = 800) {
   let written = 0;
   for (const chunk of chunks(rows, chunkSize)) {
     const sql = `INSERT IGNORE INTO ${table} (${columns.join(',')}) VALUES ${chunk.map(() => placeholders).join(',')}`;
-    await queryAll(sql, chunk.flat());
+    try {
+      await queryAll(sql, chunk.flat());
+    } catch (err) {
+      throw await describeInsertFailure({ table, columns, rows: chunk, error: err, query: queryAll });
+    }
     written += chunk.length;
   }
   return written;
@@ -408,6 +420,11 @@ async function seedInternships(providerMap) {
   const seen = new Set();
   const rows = [];
   const rowExternalIds = [];
+  // One line per distinct value the vocabulary did not hold, naming the first row that carries it
+  // and how many rows carry it in all. The ingest maps a board's contract label away before it
+  // writes an opportunity (scripts/ingestion/reverse-api-ingestion.js), so a value here came from
+  // a hand-kept registry document: it is worth saying out loud, and worth keeping the row for.
+  const typeNotices = new Map();
   for (const o of items) {
     // upstream ids were truncated to 51 chars, so 14 rows repeat an id (Amazon
     // and SmartRecruiters city variants). The dataset keeps every row and repeats
@@ -424,6 +441,16 @@ async function seedInternships(providerMap) {
     }
     seen.add(externalId);
     rowExternalIds.push(externalId);
+    // `type` holds the opportunity's own kind, which the site renders as Internship or Training /
+    // Fellowship (lib/opportunity-type.js). A value outside that vocabulary is stored as the group
+    // the page would have shown for it, and named here, rather than lost to the column width.
+    const rawType = o.type === null || o.type === undefined ? '' : String(o.type).trim();
+    const storedType = opportunityTypeFor(rawType);
+    if (rawType && !isOpportunityType(rawType)) {
+      const entry = typeNotices.get(rawType) || { rowIds: [], recorded: storedType };
+      entry.rowIds.push(externalId);
+      typeNotices.set(rawType, entry);
+    }
     rows.push([
       externalId,
       String(o.id || '').trim(),
@@ -431,7 +458,7 @@ async function seedInternships(providerMap) {
       providerMap.get(`name:${String(o.orgName || '').toLowerCase()}`) || null,
       o.orgName || 'Unknown organisation',
       text(o.orgLogoText),
-      o.type || 'internship',
+      storedType,
       text(o.discipline),
       text(o.facultyTrack),
       text(o.targetFaculty),
@@ -458,6 +485,14 @@ async function seedInternships(providerMap) {
       'localFallbackThumbnail' in o ? text(o.localFallbackThumbnail) : null,
       Object.keys(o).join(','),
     ]);
+  }
+  // The values the vocabulary did not hold are named here, before the rows are written, so the
+  // run's output says what the database is about to store and why.
+  for (const [value, entry] of typeNotices) {
+    const rowsLabel = entry.rowIds.length === 1
+      ? entry.rowIds[0]
+      : `${entry.rowIds[0]} (and ${entry.rowIds.length - 1} more row${entry.rowIds.length === 2 ? '' : 's'})`;
+    console.warn(`[seed] ${typeNotice({ source: 'opportunities.json', row: rowsLabel, field: 'type', value, recorded: entry.recorded })}`);
   }
   await upsertMany(
     'internships',
