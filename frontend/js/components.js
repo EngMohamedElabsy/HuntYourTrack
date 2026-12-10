@@ -241,7 +241,7 @@ function openOpportunityApply(oppId) {
     overlay.id = 'hyt-opp-apply-modal';
     overlay.className = 'opp-modal-overlay';
     overlay.innerHTML = `
-        <div class="opp-modal-dialog" style="max-width: 540px;" role="dialog" aria-modal="true">
+        <div class="opp-modal-dialog" style="max-width: 540px;" role="dialog" aria-modal="true" aria-labelledby="hyt-apply-dialog-title">
             <button type="button" class="opp-modal-close-btn" onclick="closeOpportunityApply()" aria-label="Close">&times;</button>
             
             <div id="apply-step-form" class="apply-step active">
@@ -249,7 +249,7 @@ function openOpportunityApply(oppId) {
                     <div class="opp-brand-logo" style="width: 44px; height: 44px;">${opp.orgLogoText || (opp.organization ? opp.organization.charAt(0) : 'H')}</div>
                     <div>
                         <span style="font-size: 0.8rem; font-weight: 600; color: var(--color-muted-foreground);">${orgName}</span>
-                        <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; font-family: var(--font-heading); color: var(--color-foreground);">
+                        <h3 id="hyt-apply-dialog-title" style="margin: 0; font-size: 1.15rem; font-weight: 800; font-family: var(--font-heading); color: var(--color-foreground);">
                             ${title}
                         </h3>
                     </div>
@@ -310,8 +310,16 @@ function openOpportunityApply(oppId) {
         </div>
     `;
 
+    // Where the focus came from, so closing puts it back where the reader left it instead of
+    // dropping them at the top of the page.
+    overlay._returnFocus = document.activeElement;
     document.body.appendChild(overlay);
     requestAnimationFrame(() => overlay.classList.add('active'));
+
+    // A dialog that opens with the focus still on the button behind it reads as if nothing
+    // happened. The close button is always in the markup, whatever step the dialog opens on.
+    const openFocus = overlay.querySelector('.opp-modal-close-btn');
+    if (openFocus) openFocus.focus();
 
     // Escape and a click on the backdrop close it, the way the details dialog does. A send in
     // flight keeps the dialog up: hiding a dialog that is still writing would leave the visitor
@@ -323,6 +331,28 @@ function openOpportunityApply(oppId) {
         closeOpportunityApply();
     };
     document.addEventListener('keydown', overlay._escHandler);
+
+    // Tab stays inside an open dialog: without this the reader walks out of it into the page
+    // behind, which is still there and still reachable by keyboard.
+    overlay._trapHandler = (e) => {
+        if (e.key !== 'Tab') return;
+        const dialog = overlay.querySelector('.opp-modal-dialog');
+        if (!dialog) return;
+        const focusables = Array.from(dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+            .filter((el) => el.offsetParent !== null);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey && (active === first || !dialog.contains(active))) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && (active === last || !dialog.contains(active))) {
+            e.preventDefault();
+            first.focus();
+        }
+    };
+    document.addEventListener('keydown', overlay._trapHandler);
     overlay.addEventListener('click', (e) => {
         if (e.target !== overlay || submitInFlight()) return;
         closeOpportunityApply();
@@ -355,8 +385,11 @@ function closeOpportunityApply() {
     const overlay = document.getElementById('hyt-opp-apply-modal');
     if (overlay) {
         if (overlay._escHandler) document.removeEventListener('keydown', overlay._escHandler);
+        if (overlay._trapHandler) document.removeEventListener('keydown', overlay._trapHandler);
+        const back = overlay._returnFocus;
         overlay.classList.remove('active');
         setTimeout(() => overlay.remove(), 250);
+        if (back && typeof back.focus === 'function' && document.contains(back)) back.focus();
     }
 }
 window.closeOpportunityApply = closeOpportunityApply;
