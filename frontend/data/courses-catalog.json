@@ -58633,7 +58633,7 @@
   },
   {
     "id": "course-ochanomizu-university-213eb4",
-    "title": "æè²ã»ç ç©¶",
+    "title": "教育・研究",
     "provider": "Ochanomizu University",
     "platform": "",
     "track": "general",
@@ -62425,7 +62425,7 @@
   },
   {
     "id": "course-kyoto-seika-university-b1514d",
-    "title": "å­¦é¨å ±éç§ç®",
+    "title": "学部共通科目",
     "provider": "Kyoto Seika University",
     "platform": "",
     "track": "general",
@@ -63721,7 +63721,7 @@
   },
   {
     "id": "course-kobe-shoin-university-e42caf",
-    "title": "å å®è ï¼åæ¥­çãã¤ã¹ï½å­¦é¨ã»å¤§å­¦é¢ï½ç¥æ¸æ¾è­å¤§å­¦",
+    "title": "内定者＆卒業生ボイス｜学部・大学院｜神戸松蔭大学",
     "provider": "Kobe Shoin University",
     "platform": "",
     "track": "general",
@@ -63745,7 +63745,7 @@
   },
   {
     "id": "course-kagawa-university-f521a7",
-    "title": "å ¬éè¬åº§ãç§ç®ç­å±¥ä¿®ç",
+    "title": "公開講座、科目等履修生",
     "provider": "Kagawa University",
     "platform": "",
     "track": "general",
@@ -63769,7 +63769,7 @@
   },
   {
     "id": "course-kagawa-university-fdef83",
-    "title": "å ¬éè¬åº§ã»ãµãã©ã¤ããªãã£ã¹ã»ãªã«ã¬ã³ãå°éè¬åº§",
+    "title": "公開講座・サテライトオフィス・リカレント専門講座",
     "provider": "Kagawa University",
     "platform": "",
     "track": "general",
@@ -63841,7 +63841,7 @@
   },
   {
     "id": "course-sapporo-medical-universi-475c15",
-    "title": "å½å®¶è©¦é¨ã®åæ ¼ç¶æ³",
+    "title": "国家試験の合格状況",
     "provider": "Sapporo Medical University",
     "platform": "",
     "track": "general",
@@ -84387,7 +84387,7 @@
   },
   {
     "id": "course-national-chung-hsing-uni-e339d6",
-    "title": "116ç¢©å£«ç­èè©¦æç 11/24~12/8å ±å",
+    "title": "116碩士班考試招生 11/24~12/8報名",
     "provider": "National Chung Hsing University",
     "platform": "",
     "track": "general",
@@ -85419,7 +85419,7 @@
   },
   {
     "id": "course-iwate-university-6154ed",
-    "title": "å¤§å­¦é¢å­¦çä¾¿è¦§ã»ç ç©¶æå°æ¦è¦",
+    "title": "大学院学生便覧・研究指導概要",
     "provider": "Iwate University",
     "platform": "",
     "track": "general",
@@ -85539,7 +85539,7 @@
   },
   {
     "id": "course-national-graduate-instit-b22d4d",
-    "title": "ç ä¿®äºæ¥­",
+    "title": "研修事業",
     "provider": "National Graduate Institute for Policy Studies",
     "platform": "",
     "track": "general",
@@ -85563,7 +85563,7 @@
   },
   {
     "id": "course-national-graduate-instit-3300ea",
-    "title": "ç­æå¹¹é¨ç ä¿®ãã­ã°ã©ã",
+    "title": "短期幹部研修プログラム",
     "provider": "National Graduate Institute for Policy Studies",
     "platform": "",
     "track": "general",
@@ -85587,7 +85587,7 @@
   },
   {
     "id": "course-national-graduate-instit-31251f",
-    "title": "å½å åãç­æç ä¿®ãã­ã°ã©ã",
+    "title": "国内向け短期研修プログラム",
     "provider": "National Graduate Institute for Policy Studies",
     "platform": "",
     "track": "general",
@@ -100954,7 +100954,7 @@
   },
   {
     "id": "course-learnquest-eb95dc",
-    "title": "AI ìê³ ë¦¬ì¦ ëª¨ë¸ê³¼ íê³ì ",
+    "title": "AI 알고리즘 모델과 한계점",
     "provider": "LearnQuest",
     "platform": "Coursera",
     "track": "ai-deeplearning",
@@ -103407,7 +103407,7 @@
   },
   {
     "id": "course-national-taiwan-universi-75075f",
-    "title": "äººå·¥æºæ §ï¼æ©å¨å­¸ç¿èçè«åºç¤ (Artificial Intelligence - Learning & Theory)",
+    "title": "人工智慧：機器學習與理論基礎 (Artificial Intelligence - Learning & Theory)",
     "provider": "National Taiwan University",
     "platform": "Coursera",
     "track": "ai-deeplearning",
