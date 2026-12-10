@@ -97,3 +97,37 @@ test('summarise counts what was filled, not what was attempted', () => {
     assert.equal(summary.images, 2);
     assert.equal(summary.readByBrowser, 1);
 });
+
+test('an image records the landmark it sits in', () => {
+    const html = '<html><body><header><img src="/brand.png" alt="Brand"></header>'
+        + '<main><img src="/photo.jpg" alt="A workshop"></main>'
+        + '<footer><img src="/foot.png" alt="Footer mark"></footer></body></html>';
+    const record = parsePage(html, 'https://x.example/p/1');
+    const bySrc = Object.fromEntries(record.images.map(i => [i.src.split('/').pop(), i.region]));
+    assert.equal(bySrc['brand.png'], 'header');
+    assert.equal(bySrc['photo.jpg'], 'main');
+    assert.equal(bySrc['foot.png'], 'footer');
+});
+
+test('the cover rule takes a main-content picture and refuses furniture', () => {
+    const { chooseCover } = require('../scripts/ingestion/lib/cover-image');
+    const record = parsePage('<html><body>'
+        + '<header><img src="/logo.png" alt="Acme" width="600" height="200"></header>'
+        + '<main>'
+        + '<img src="/assets/share-badge.png" alt="Share" width="900" height="900">'
+        + '<img src="/photos/workshop.jpg" alt="Engineers at a workbench" width="1200" height="800">'
+        + '<img src="/photos/small.jpg" alt="A small shot" width="120" height="80">'
+        + '<img src="/photos/named.jpg" alt="Acme" width="1400" height="900">'
+        + '</main></body></html>', 'https://x.example/p/1');
+    const cover = chooseCover(record, { orgNames: ['Acme'] });
+    assert.equal(cover.src, 'https://x.example/photos/workshop.jpg');
+    assert.match(cover.rule, /1200x800/);
+});
+
+test('the cover rule finds nothing rather than inventing one', () => {
+    const { chooseCover } = require('../scripts/ingestion/lib/cover-image');
+    const record = parsePage('<html><body><header><img src="/logo.png" alt="Acme" width="900" height="300"></header>'
+        + '<main><img src="/icon-arrow.png" alt="Next" width="800" height="800"></main></body></html>',
+    'https://x.example/p/1');
+    assert.equal(chooseCover(record, { orgNames: ['Acme'] }), null);
+});
