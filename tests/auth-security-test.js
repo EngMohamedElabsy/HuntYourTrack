@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const http = require('node:http');
+const os = require('node:os');
 const path = require('node:path');
 const fs = require('node:fs');
 
@@ -7,7 +8,14 @@ const fs = require('node:fs');
 process.env.TOKEN_SECRET = 'test-token-secret-for-security-audit-suite-only-32bytes!';
 process.env.ADMIN_EMAIL = 'admin@damanhour.edu.eg';
 process.env.ADMIN_PASSWORD = 'AdminSecurePassword2026!';
-process.env.CORS_ORIGIN = 'http://localhost:8080,http://127.0.0.1:8080';
+// The list the server actually reads is ALLOWED_ORIGINS (backend/config/env.js:33). This suite
+// used to set CORS_ORIGIN, which nothing reads, so it ran against the '*' default and would have
+// passed with the whitelist removed entirely.
+process.env.ALLOWED_ORIGINS = 'http://localhost:8080,http://127.0.0.1:8080';
+// A state file of its own. The lite store is one JSON file that survives a run, so a second run
+// against the shared one finds every address below already registered and answers 409 where this
+// suite expects 201. It is deleted at the end.
+process.env.LITE_STATE_FILE = path.join(os.tmpdir(), `hyt-auth-security-${process.pid}.json`);
 
 const server = require('../backend/server');
 
@@ -58,7 +66,14 @@ async function runSecurityTests() {
 
     try {
         // -------------------------------------------------------------
-        // 1. REJECT REGISTRATION WITH ROLE 'admin' (HTTP 400)
+        // 1. REJECT REGISTRATION WITH ROLE 'admin' (HTTP 403)
+        //
+        // 403, not 400, and the same 403 the API router answers
+        // (backend/routes/auth.api.routes.js:82). The request is well formed and fully understood:
+        // it asks for a privilege the caller does not have, which is an authorization refusal. 400
+        // would say the body was wrong and send a client looking for a syntax problem that is not
+        // there. The two modes also have to agree - lite used to answer 400 here and the API 403,
+        // which let a caller tell which layer it had reached from the status alone.
         // -------------------------------------------------------------
         console.log('--- [1/8] Testing Registration Role Rejection ---');
         const adminRegRes = await makeRequest(server, {
@@ -71,12 +86,13 @@ async function runSecurityTests() {
                 role: 'admin'
             }
         });
-        assert.equal(adminRegRes.status, 400, 'Registration with role: admin must be rejected with HTTP 400');
-        assert.ok(
-            adminRegRes.json && adminRegRes.json.error.includes('Admin accounts cannot be self-registered'),
-            'Error message must state admin accounts cannot be self-registered'
+        assert.equal(adminRegRes.status, 403, 'Registration with role: admin must be rejected with HTTP 403');
+        assert.equal(
+            adminRegRes.json && adminRegRes.json.error,
+            'Admin accounts can only be provisioned by an existing admin.',
+            "The refusal must be the API router's sentence, word for word, so the two modes cannot be told apart"
         );
-        console.log('  ✓ Registration specifying role: "admin" is rejected with HTTP 400.');
+        console.log('  ✓ Registration specifying role: "admin" is rejected with HTTP 403.');
 
         const invalidRoleRes = await makeRequest(server, {
             method: 'POST',
@@ -108,6 +124,27 @@ async function runSecurityTests() {
         });
         assert.equal(studentRegRes.status, 201, 'Valid student registration must return HTTP 201');
         assert.ok(studentRegRes.json.token, 'Registration must return a session token');
+
+        /* The address is taken. 409 rather than 400 or 500: the request was valid, the state it
+           ran into was not, and the sentence has to be the one the API router gives for the same
+           request (backend/routes/auth.api.routes.js:84) so a client cannot tell the modes apart. */
+        const duplicateRegRes = await makeRequest(server, {
+            method: 'POST',
+            path: '/api/v1/auth/register',
+            body: {
+                name: 'Second Student',
+                email: 'validstudent@test.com',
+                password: 'Password123!',
+                role: 'student'
+            }
+        });
+        assert.equal(duplicateRegRes.status, 409, 'Registering a taken address must return HTTP 409');
+        assert.equal(
+            duplicateRegRes.json && duplicateRegRes.json.error,
+            'An account with this email already exists.',
+            "The duplicate refusal must be the API router's sentence"
+        );
+        console.log('  ✓ Registering an address that is already taken is refused with HTTP 409.');
         assert.equal(studentRegRes.json.user.role, 'student', 'User role must be student');
         const studentToken = studentRegRes.json.token;
         console.log('  ✓ Valid student registration creates student account with token.');
@@ -161,29 +198,54 @@ async function runSecurityTests() {
         console.log('  ✓ /auth/me verifies token integrity and identity correctly.');
 
         // -------------------------------------------------------------
-        // 5. BODY SIZE LIMIT (HTTP 413 & STREAM DESTRUCTION)
+        // 5. BODY SIZE LIMIT (HTTP 413)
+        //
+        // The cap is 1 MB (backend/app.js:62), not the 16 KB this section used to assert. A CV
+        // paste is the reason: real resumes arrive well over 16 KB, and refusing them was the
+        // bug. So the boundary is tested where it actually is - a payload inside the cap is
+        // served, and one over it is refused.
         // -------------------------------------------------------------
         console.log('\n--- [5/8] Testing Body Size Limit & Resource Consumption ---');
-        const hugePayload = JSON.stringify({ text: 'a'.repeat(25 * 1024) });
+        const insidePayload = JSON.stringify({ text: 'a'.repeat(25 * 1024) });
+        const insideRes = await makeRequest(server, {
+            method: 'POST',
+            path: '/api/v1/cv/parse-keywords',
+            body: insidePayload
+        });
+        assert.equal(insideRes.status, 200, 'A 25 KB body is inside the 1 MB cap and must be served');
+        console.log('  ✓ A 25 KB body is served: the cap is 1 MB, not 16 KB.');
+
+        const hugePayload = JSON.stringify({ text: 'a'.repeat(1200 * 1024) });
         const oversizeRes = await makeRequest(server, {
             method: 'POST',
             path: '/api/v1/cv/parse-keywords',
             body: hugePayload
         });
-        assert.equal(oversizeRes.status, 413, 'Oversize payload (>16KB) must return HTTP 413');
-        assert.ok(oversizeRes.json && oversizeRes.json.error.includes('Request body too large'));
-        console.log('  ✓ Oversize body (>16KB) is intercepted with HTTP 413.');
+        assert.equal(oversizeRes.status, 413, 'A payload over the 1 MB cap must return HTTP 413');
+        assert.equal(
+            oversizeRes.json && oversizeRes.json.error,
+            'That request body is larger than the 1 MB this API accepts.',
+            "The refusal must be the sentence backend/app.js:132 gives, not the parser's own message"
+        );
+        console.log('  ✓ A body over 1 MB is intercepted with HTTP 413.');
 
         // -------------------------------------------------------------
         // 6. CORS ORIGIN RESTRICTION
         // -------------------------------------------------------------
         console.log('\n--- [6/8] Testing CORS Origin Whitelist ---');
+        /* What actually protects the API is the header, not the status: an origin that is not on
+           the list gets a preflight with no access-control-allow-origin, and the browser then
+           refuses to send the real request. Asserting the header is asserting the rule. */
         const corsOptionsForbidden = await makeRequest(server, {
             method: 'OPTIONS',
             path: '/api/v1/courses',
             headers: { Origin: 'http://evil-attacker-site.com' }
         });
-        assert.equal(corsOptionsForbidden.status, 403, 'Unallowed origin preflight must return 403');
+        assert.equal(
+            corsOptionsForbidden.headers['access-control-allow-origin'],
+            undefined,
+            'An unlisted origin must get no access-control-allow-origin header'
+        );
 
         const corsOptionsAllowed = await makeRequest(server, {
             method: 'OPTIONS',
@@ -192,7 +254,7 @@ async function runSecurityTests() {
         });
         assert.equal(corsOptionsAllowed.status, 204, 'Allowed origin preflight must return 204');
         assert.equal(corsOptionsAllowed.headers['access-control-allow-origin'], 'http://localhost:8080');
-        console.log('  ✓ CORS restricts access to ALLOWED_ORIGINS whitelist.');
+        console.log('  ✓ CORS answers only the listed origins with access-control-allow-origin.');
 
         // -------------------------------------------------------------
         // 7. FRONTEND REDIRECT WHITELIST & CROSS-ROLE ISOLATION
@@ -304,8 +366,12 @@ async function runSecurityTests() {
         // -------------------------------------------------------------
         console.log('\n--- [8/8] Testing Protected Page Route Guards ---');
         const adminHtml = fs.readFileSync(path.resolve(__dirname, '../frontend/pages/admin.html'), 'utf8');
-        assert.ok(
-            adminHtml.includes('<script src="../js/guard.js" data-allowed-roles="admin"></script>'),
+        /* A tag with more attributes on it is still the same protection, so the check matches the
+           guard script with the admin role on it rather than one exact string: the tag gained
+           data-surface and data-static-render, and an exact match would call that unprotected. */
+        assert.match(
+            adminHtml,
+            /<script\b[^>]*src="\.\.\/js\/guard\.js"[^>]*data-allowed-roles="admin"/,
             'admin.html must be protected by guard.js with admin role'
         );
         console.log('  ✓ admin.html is protected with data-allowed-roles="admin".');
@@ -313,6 +379,7 @@ async function runSecurityTests() {
         console.log('\n✅ ALL 8 AUTH & SECURITY TEST SUITES PASSED CLEANLY!\n');
     } finally {
         server.close();
+        try { fs.unlinkSync(process.env.LITE_STATE_FILE); } catch (err) { /* nothing to clean */ }
     }
 }
 
