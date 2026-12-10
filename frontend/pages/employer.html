@@ -673,7 +673,9 @@
           approval: p.approval,
           source: 'server'
         })));
+        postingsSynced = true;
         renderPostings();
+        if (applicantState.loaded) renderApplicants();
         // The approval card and the history read the same rows from this browser copy, so a
         // posting deleted on the server has to leave those two panels as well.
         if (typeof renderEmployerApprovals === 'function') renderEmployerApprovals();
@@ -822,6 +824,9 @@
       };
       const APPLICANT_DECISION_STATUS = { Shortlisted: 'in_review', Accepted: 'accepted', Rejected: 'rejected' };
       const applicantState = { rows: [], counts: null, error: '', loaded: false, busy: false, newIds: new Set() };
+      /* True once this visit has read the employer's postings from the server. The applicants
+         table uses it to tell "nothing published yet" apart from "published, no applicants yet". */
+      let postingsSynced = false;
 
       /* The line under the table: what the last action did, or that an application just landed. */
       function applicantSay(msg, bad) {
@@ -931,9 +936,16 @@
         } else if (applicantState.error) {
           tbody.innerHTML = '<tr><td colspan="4" class="text-muted">' + escHtml(applicantState.error) + '</td></tr>';
         } else if (!rows.length) {
+          /* Two different empty pages: an account that has published nothing, and one whose
+             postings simply have no applicants yet. The postings mirror is read from the server on
+             the same visit, so the page says which one this is instead of one sentence that fits
+             neither. */
+          const noPostings = postingsSynced && readPostings().length === 0;
           tbody.innerHTML = '<tr><td colspan="4" class="text-muted">' + (applicantState.rows.length
             ? 'No candidate matches that filter.'
-            : 'Nobody has applied to one of your postings yet. A student application lands here with the posting it is for.') + '</td></tr>';
+            : (noPostings
+              ? 'You have not published a posting yet, so nobody can apply to you. A posting you publish appears on the internships page once an administrator approves it, and every application to it lands here.'
+              : 'Nobody has applied to one of your postings yet. A student application lands here with the posting it is for.')) + '</td></tr>';
         } else {
           tbody.innerHTML = rows.map((a) => {
             const label = APPLICANT_STATUS_LABEL[a.status] || a.status;
