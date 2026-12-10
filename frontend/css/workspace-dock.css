@@ -470,8 +470,8 @@ html.hyt-theme-anim body * {
   padding: 0.55rem 0.45rem;
   border-radius: 20px;
   background: var(--color-card);
-  border: 1px solid var(--color-border);
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+  /* no border: a dock is a material lying on the page, not a box drawn on it */
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.20), 0 2px 8px rgba(15, 23, 42, 0.08);
   backdrop-filter: blur(18px);
   transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
   view-transition-name: hyt-side-dock;
@@ -479,8 +479,7 @@ html.hyt-theme-anim body * {
 
 [data-theme="dark"] .hyt-side-dock {
   background: rgba(19, 27, 46, 0.92);
-  border-color: rgba(148, 163, 184, 0.22);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.28);
 }
 
 .hyt-dock-btn {
@@ -671,15 +670,14 @@ body.hyt-liquid-glass .hyt-side-dock {
   background: linear-gradient(155deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.28));
   backdrop-filter: blur(24px) saturate(190%);
   -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  border: 0;
+  box-shadow: 0 20px 46px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.65);
 }
 
 [data-theme="dark"] body.hyt-liquid-glass .hyt-side-dock,
 body.hyt-liquid-glass[data-theme="dark"] .hyt-side-dock {
   background: linear-gradient(155deg, rgba(30, 41, 59, 0.64), rgba(15, 23, 42, 0.42));
-  border-color: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 /* Accent Presets. Emerald was the real defect: "Emerald Green" set #0284C7, which is the sky
@@ -2331,6 +2329,12 @@ html.hyt-reveal-fade::view-transition-new(root) {
     border-color: var(--glass-border, rgba(255, 255, 255, .10));
   }
 
+  /* Closed, the panel is clipped to the pill's 64px strip and sits 1px proud of it on every
+     side, so its own edge peeks above and below the borderless pill as a hairline. The edge
+     belongs to the pill at rest and to the panel once it opens, so it is transparent until
+     the panel opens rather than being drawn twice. */
+  .hyt-rail-panel[data-state="closed"] { border-color: transparent; }
+
   .hyt-rail-panel[data-state="opening"],
   .hyt-rail-panel[data-state="open"],
   .hyt-rail-panel[data-state="pinned"] {
@@ -2843,8 +2847,12 @@ html.hyt-reveal-fade::view-transition-new(root) {
     transform: none;
     inline-size: var(--rail-w);
     max-block-size: calc(100dvh - var(--rail-top) - var(--rail-inset));
+    /* no painted edge: the pill is a material on the page, not a box drawn on it. The 1px is
+       still spent on a transparent border, because it is layout, not paint: it keeps the pill's
+       box and its icons exactly where they were (rowOnIcon stays 0), and the panel's own edge
+       is made transparent below so nothing shows through the ring. */
     padding: var(--rail-pill-pad) 0;
-    border: 1px solid var(--glass-border, rgba(255, 255, 255, .60));
+    border: 1px solid transparent;
     border-radius: var(--rail-radius);
     background: var(--rail-tint);
     /* The dock is the one surface on the page that has to read as an object lying on it, and
@@ -2853,7 +2861,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
        nothing. The second layer is the contact shadow the pill was missing, and it is added
        here rather than to the token so every other glass card keeps the shadow it has. */
     box-shadow: var(--glass-shadow, var(--rail-shadow)),
-                0 3px 10px -2px rgba(15, 23, 42, .16),
+                0 4px 12px -2px rgba(15, 23, 42, .22),
                 var(--glass-highlight, inset 0 1px 0 rgba(255, 255, 255, .75));
     backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-saturate, 180%));
     -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-saturate, 180%));

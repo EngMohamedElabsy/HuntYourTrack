@@ -3,8 +3,10 @@
    tokens, so both themes are the same rules. */
 
 :root {
-  /* the role dock reads the same height as the public one (style.css defines it below 768) */
-  --mnav-h: var(--hyt-dock-h, 64px);
+  /* the phone bar is its own surface now: 52px, not the 64px the legacy dock used. At 64 the
+     bar was a card with a 24px mark and a 12px label floating in 28px of slack; at 52 the same
+     mark and label sit in 16px of slack, which is what makes it read as a bar. */
+  --mnav-h: 52px;
   --mnav-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --mnav-dur: 320ms;
   --mnav-safe: env(safe-area-inset-bottom, 0px);
@@ -138,17 +140,19 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
   height: var(--mnav-h);
   /* the end inset lives on the pill, not the track: overflow clips at the padding box, so a
      neighbouring page kept its sliver visible inside the track's padding */
-  padding: 0 17px;
+  padding: 0 14px;
   transition: width 260ms var(--mnav-ease);
   display: flex; flex-direction: row; align-items: center;
-  border-radius: 32px;
-  border: 1px solid var(--color-border);
+  border-radius: 26px;
+  /* no border: a dock is a material sitting on the page, not a box drawn on it. The edge is
+     the shadow's job now, so the shadow carries a little more weight than it did when a
+     hairline was doing the outlining. */
   /* a dock content passes under has to be a surface, not a wash: the page behind it must not
      be readable through it, in either theme */
   background: #fdfefe;
   backdrop-filter: blur(24px) saturate(1.5);
   -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.20), 0 3px 10px rgba(15, 23, 42, 0.12),
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.26), 0 4px 12px rgba(15, 23, 42, 0.16),
               inset 0 1px 0 rgba(255, 255, 255, 0.7);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   /* the gesture: vertical drags belong to the page, horizontal ones to the dock */
@@ -159,7 +163,7 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
 }
 [data-theme="dark"] #hyt-mnav-bar {
   background: #121a2b;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.68), 0 3px 12px rgba(0, 0, 0, 0.5),
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.74), 0 4px 14px rgba(0, 0, 0, 0.56),
               inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 /* a 320dp phone is narrower than the dock's own content. At the 17px end inset the bar is
@@ -191,10 +195,10 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
 }
 /* All is the fixed tail of the dock, pinned at the right end and never paged */
 #hyt-mnav-bar > .mnav-all {
-  flex: 0 0 65px; width: 65px; height: 100%;
+  flex: 0 0 58px; width: 58px; height: 100%;
 }
 #hyt-mnav-bar .mnav-tab {
-  flex: 0 0 var(--mnav-tile, 65px); width: var(--mnav-tile, 65px); min-width: 0; overflow: hidden;
+  flex: 0 0 var(--mnav-tile, 58px); width: var(--mnav-tile, 58px); min-width: 0; overflow: hidden;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   background: none; border: 0; cursor: pointer; font: inherit;
   color: var(--color-muted-foreground); padding: 0 3px 2px;
@@ -202,7 +206,7 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
 }
 /* the icon is sized off the tile so it grows with the dock instead of being pinned at 20px;
    the flex-basis has to move with it or the bigger glyph gets clipped */
-#hyt-mnav-bar { --mnav-icon: clamp(20px, calc(var(--mnav-tile, 65px) * 0.47), 32px); }
+#hyt-mnav-bar { --mnav-icon: clamp(20px, calc(var(--mnav-tile, 58px) * 0.47), 32px); }
 #hyt-mnav-bar .mnav-tab svg { width: var(--mnav-icon); height: var(--mnav-icon); flex: 0 0 var(--mnav-icon); }
 /* press magnify: the tile lifts under the finger the way a dock icon does on launch */
 #hyt-mnav-bar .mnav-tab { transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1); }
