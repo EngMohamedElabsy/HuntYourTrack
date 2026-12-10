@@ -22,6 +22,11 @@ count different things.
 
 ## The list, on `main` at 08dca48, 9 December 2026
 
+The figures below are that commit's, read from `counts.json` at 08dca48: 5,297 providers and 1,970
+marks. `counts.json` on main has moved since, to 5,346 providers and 1,937 marks, and the rest of this
+file records what two passes wrote on that day rather than what they write now. Where a figure here and
+the file disagree, the file is right.
+
 All of these are on the home page, `frontend/index.html`, in the two blocks that begin at
 `json('data/counts.json')` (line ~1646) and `startHeavyLoads()` (line ~1690).
 
