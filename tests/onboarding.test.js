@@ -1,0 +1,119 @@
+'use strict';
+/**
+ * The onboarding answers, end to end through the API: what the wizard collects has to reach the
+ * account and come back on /auth/me, in lite mode as well as full mode (the same three names ride
+ * on student_profiles there and on the user row here).
+ *
+ *   npx node --test tests/onboarding.test.js
+ *
+ * Issues #699/#700: the wizard asked for a starting path, a track and skills, and nothing showed
+ * them anywhere. This is the round trip that makes them worth collecting.
+ */
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+process.env.DATABASE_MODE = 'lite';
+process.env.LITE_STATE_FILE = path.join(os.tmpdir(), `hyt-onboarding-test-${process.pid}.json`);
+
+const { createApp } = require('../backend/app');
+
+let server;
+let base;
+
+test.before(async () => {
+  const app = createApp({ mode: 'lite' });
+  await new Promise((resolve) => {
+    server = app.listen(0, '127.0.0.1', resolve);
+  });
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+
+test.after(async () => {
+  await new Promise((resolve) => server.close(resolve));
+  try { fs.unlinkSync(process.env.LITE_STATE_FILE); } catch (err) { /* nothing to clean */ }
+});
+
+async function json(pathname, options) {
+  const res = await fetch(base + pathname, options);
+  return { status: res.status, body: await res.json() };
+}
+
+function authed(token) {
+  return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token };
+}
+
+async function newStudent(tag) {
+  const email = `${tag}-${process.pid}-${Date.now()}@hyt.test`;
+  const { status, body } = await json('/api/v1/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'Nour Hany',
+      email,
+      password: 'StudentPass2026!',
+      role: 'student',
+      faculty: 'computers',
+      department: 'CS',
+    }),
+  });
+  assert.equal(status, 201, 'a student account registers');
+  return { token: body.token, user: body.user };
+}
+
+test('a new account answers null, not an empty object, before the wizard', async () => {
+  const { token } = await newStudent('fresh');
+  const me = await json('/api/v1/auth/me', { headers: authed(token) });
+  assert.equal(me.status, 200);
+  assert.equal(me.body.user.onboarding, null, 'not answered is null: a page has to be able to say so');
+});
+
+test('the answers are stored on the account and read back on /auth/me', async () => {
+  const { token } = await newStudent('answered');
+  const save = await json('/api/v1/auth/onboarding', {
+    method: 'PUT',
+    headers: authed(token),
+    body: JSON.stringify({ path: 'experienced', careerTrack: 'Data Engineering', skills: ['Python', 'SQL', 'Python', ''] }),
+  });
+  assert.equal(save.status, 200);
+  assert.deepEqual(save.body.onboarding, {
+    path: 'experienced',
+    careerTrack: 'Data Engineering',
+    skills: ['Python', 'SQL'],
+  }, 'duplicates and blanks are dropped, and the answer is echoed back');
+
+  const me = await json('/api/v1/auth/me', { headers: authed(token) });
+  assert.deepEqual(me.body.user.onboarding, save.body.onboarding, 'the account is the record, not the browser');
+
+  const again = await json('/api/v1/auth/onboarding', {
+    method: 'PUT',
+    headers: authed(token),
+    body: JSON.stringify({ path: 'beginner', careerTrack: '', skills: [] }),
+  });
+  assert.equal(again.status, 200);
+  const reread = await json('/api/v1/auth/me', { headers: authed(token) });
+  assert.equal(reread.body.user.onboarding.path, 'beginner', 'answering again replaces the answers');
+});
+
+test('a path the product does not have is refused, not stored', async () => {
+  const { token } = await newStudent('badpath');
+  const bad = await json('/api/v1/auth/onboarding', {
+    method: 'PUT',
+    headers: authed(token),
+    body: JSON.stringify({ path: 'expert', careerTrack: 'x', skills: ['Python'] }),
+  });
+  assert.equal(bad.status, 400);
+  const me = await json('/api/v1/auth/me', { headers: authed(token) });
+  assert.equal(me.body.user.onboarding, null, 'a refused answer leaves the account unanswered');
+});
+
+test('answering needs a session', async () => {
+  const anonymous = await json('/api/v1/auth/onboarding', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path: 'beginner' }),
+  });
+  assert.equal(anonymous.status, 401);
+});

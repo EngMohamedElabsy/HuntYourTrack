@@ -610,6 +610,12 @@
         </form>
       </div>
 
+      <div class="hyt-panel-card" style="margin-top:1.25rem;">
+        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Your Starting Point</h2>
+        <p class="text-muted" style="margin-bottom:0.85rem;">What you picked in the onboarding wizard. It is saved with your account, so it follows you to another browser.</p>
+        <div id="settings-onboarding-answers"></div>
+      </div>
+
       <div id="hyt-appearance-slot"></div>
 
       <div class="hyt-panel-card" style="margin-top:1.25rem;">
@@ -974,6 +980,72 @@
         el.value = match ? match.value : 'computers';
       }
 
+      /* The three answers the wizard collects, drawn from the account. `user.onboarding` is null
+       * when the wizard has never been answered, and that is drawn as its own state with the way
+       * back to it - an empty block would read as a page that lost the answers. Built as nodes
+       * rather than innerHTML because a track name is the student's own text. */
+      function renderOnboardingAnswers(user) {
+        const box = document.getElementById('settings-onboarding-answers');
+        if (!box) return;
+        box.textContent = '';
+        const answers = user && user.onboarding ? user.onboarding : null;
+        if (!answers) {
+          const p = document.createElement('p');
+          p.className = 'text-muted';
+          p.style.margin = '0';
+          p.textContent = 'You have not answered the onboarding wizard yet. ';
+          const link = document.createElement('a');
+          link.href = 'onboarding.html';
+          link.style.fontWeight = '600';
+          link.style.textDecoration = 'underline';
+          link.textContent = 'Answer it now';
+          p.appendChild(link);
+          p.appendChild(document.createTextNode(' and your starting path, track and skills will show here.'));
+          box.appendChild(p);
+          return;
+        }
+        /* The track comes back from the API as a track key (ai-deeplearning), which is the
+         * catalogue's own vocabulary, so it is drawn through the same label map the rest of the
+         * workspace uses. An unknown key still falls back to the key itself. */
+        const trackText = answers.careerTrack
+          ? ((window.HYT_LABELS && window.HYT_LABELS.trackLabel && window.HYT_LABELS.trackLabel(answers.careerTrack)) || answers.careerTrack)
+          : 'Not named';
+        const rows = [
+          ['Starting path', answers.path === 'experienced' ? 'Experienced · pasting CV keywords' : 'Beginner · guided roadmap'],
+          ['Recommended track', trackText],
+          ['Skills', Array.isArray(answers.skills) && answers.skills.length ? answers.skills.join(', ') : 'None picked']
+        ];
+        const list = document.createElement('dl');
+        list.style.margin = '0';
+        list.style.display = 'grid';
+        list.style.gridTemplateColumns = 'auto 1fr';
+        list.style.gap = '0.4rem 1.1rem';
+        rows.forEach(([label, value]) => {
+          const dt = document.createElement('dt');
+          dt.textContent = label;
+          dt.style.fontSize = '0.82rem';
+          dt.style.fontWeight = '600';
+          dt.style.color = 'var(--color-muted-foreground)';
+          const dd = document.createElement('dd');
+          dd.textContent = value;
+          dd.style.margin = '0';
+          dd.style.fontSize = '0.9rem';
+          list.appendChild(dt);
+          list.appendChild(dd);
+        });
+        box.appendChild(list);
+        const again = document.createElement('p');
+        again.style.margin = '0.85rem 0 0';
+        const link = document.createElement('a');
+        link.href = 'onboarding.html';
+        link.style.fontSize = '0.85rem';
+        link.style.fontWeight = '600';
+        link.style.textDecoration = 'underline';
+        link.textContent = 'Change these answers';
+        again.appendChild(link);
+        box.appendChild(again);
+      }
+
       function syncSettingsForm(user) {
         if (!user) return;
         document.getElementById('student-welcome-heading').textContent = `Welcome back, ${user.name || 'Student'}`;
@@ -982,6 +1054,7 @@
         setFacultySelect('settings-faculty', user.faculty);
         document.getElementById('settings-department').value = user.department || '';
         document.getElementById('settings-bio').value = user.bio || '';
+        renderOnboardingAnswers(user);
         setFacultySelect('student-faculty-select', user.faculty);
         document.getElementById('student-dept-input').value = user.department || '';
         pendingAvatarUrl = user.avatarUrl || '';
@@ -1330,6 +1403,11 @@
          * "Save Profile Changes" then fell through to the browser's own submit: a GET of the
          * same page that reloaded it, threw the edit away and said nothing. Caught here, the
          * rest of the setup always runs, and the save button answers for itself. */
+        /* An answer given before sign-up is still in this browser. Send it to the account first,
+         * then read the account, so the block below draws what the server actually holds. */
+        if (window.HYT_CATALOG && window.HYT_CATALOG.getOnboardingPrefs && window.HYT_CATALOG.getOnboardingPrefs()) {
+          try { await window.HYT_CATALOG.pushOnboarding(); } catch (error) {}
+        }
         try {
           currentUser = await window.HYT_API.me();
         } catch (error) {
