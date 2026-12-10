@@ -95,6 +95,9 @@ function tree(files) {
 const jobs = (count) => JSON.stringify({ meta: { total: count }, jobs: new Array(count).fill({ title: 'Analyst' }) }, null, 2);
 const coverage = JSON.stringify({ via_platform_partner: 236, own_course_pages: 892, providers: {} }, null, 2);
 const diff = JSON.stringify({ added: [], removed: [] }, null, 2);
+/* the report snapshot ships twice: the registry copy is what the next run diffs against, the
+   frontend copy is what the admin console's Data pipeline section reads with no server running */
+const report = JSON.stringify({ generatedAt: '2026-12-10T00:00:00.000Z', groups: {}, pipeline: { stages: [] } }, null, 1);
 
 /** every mirrored pair in step, so a test only has to change the one it is about */
 const inStep = () => ({
@@ -104,6 +107,8 @@ const inStep = () => ({
   'database/registry/provider-coverage.json': coverage,
   'frontend/data/sync-diff.json': diff,
   'database/registry/sync-diff.json': diff,
+  'frontend/data/run-report.json': report,
+  'database/registry/run-report.json': report,
   'frontend/data/courses-catalog.json': JSON.stringify([{ title: 'A', description: 'short' }]),
   'database/registry/courses-catalog.json': JSON.stringify([{ title: 'A', description: 'a much longer text' }, { title: 'B' }]),
 });
@@ -131,6 +136,18 @@ test('a mirrored pair with one copy missing is reported, because nothing else wr
 
 test('a directional pair is allowed to differ', () => {
   assert.deepStrictEqual(twinDrift(tree(inStep())), []);
+});
+
+/* The console's offline record is the frontend copy of the run report. A copy that stopped
+   changing would leave the Data pipeline section describing a pipeline that is not on disk, which
+   is the failure this pair exists to catch. */
+test('the run report ships twice and a copy that stopped changing is reported', () => {
+  assert.deepStrictEqual(twinDrift(tree(inStep())), []);
+  const stale = JSON.stringify({ generatedAt: '2026-12-08T00:00:00.000Z', groups: {}, pipeline: { stages: [] } }, null, 1);
+  const lines = twinDrift(tree({ ...inStep(), 'frontend/data/run-report.json': stale }));
+  assert.strictEqual(lines.length, 1);
+  assert.match(lines[0], /run-report\.json/);
+  assert.match(lines[0], /scripts\/ci\/run-report\.js writes both/);
 });
 
 test('a file that appears in both trees and is declared nowhere fails the run', () => {

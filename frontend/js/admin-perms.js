@@ -22,6 +22,7 @@
     provision: 'manage_users',
     employees: 'manage_users',
     catalog: 'manage_catalogue',
+    pipeline: 'manage_catalogue',
     courses: 'manage_catalogue',
     providers: 'manage_catalogue',
     approvals: 'approve_posts',

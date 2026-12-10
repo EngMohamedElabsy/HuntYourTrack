@@ -5,6 +5,7 @@
  * catalogue sync check.
  */
 const express = require('express');
+const path = require('path');
 const { queryAll, one, query, transaction } = require('../db/mysql');
 const { asyncHandler, ApiError, pagination, paged, likeTerm } = require('../lib/http');
 const { requireAuth, requireRole } = require('../middleware/auth');
@@ -14,6 +15,12 @@ const { runReconcile, latestRun } = require('../sync/reconcile');
 const { buildHealth } = require('./health.api.routes');
 const managed = require('../services/managed');
 const syncState = require('../sync/state');
+const pipeline = require('../lib/data-pipeline');
+const steps = require('../lib/pipeline-steps');
+const runner = require('../lib/pipeline-runner');
+const github = require('../lib/pipeline-github');
+const guards = require('../lib/pipeline-guards');
+const connections = require('../lib/pipeline-connections');
 
 const router = express.Router();
 /* Which administrator, not only whether one.
@@ -739,6 +746,94 @@ router.get('/admin/sync/latest', ...adminScope('manage_catalogue'), asyncHandler
     staleNow: latest.staleNow,
     failedSources: (latest.sources || []).filter((s) => (s.errors || []).length).map((s) => s.source),
   });
+}));
+
+/* The data pipeline, as the pipeline itself records it.
+ *
+ * The console's Data pipeline section reads these three routes and nothing else. They are a read of
+ * the checkout the server runs from: the stage list is parsed from
+ * .github/workflows/daily-catalog-sync.yml, the counts come from the artefact each stage writes,
+ * and a stage that leaves no record says so. Nothing here is a number the console supplies.
+ *
+ * verify runs the two stages that are checks rather than writers - the counts check and the floor
+ * check - as the repository's own scripts, against the files on this machine, and returns what
+ * they printed. It is the only route in this file that starts a process, and the command and its
+ * arguments are fixed in backend/lib/data-pipeline.js: no path, flag or file name comes from the
+ * request.
+ */
+router.get('/admin/pipeline', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  res.json(Object.assign({ success: true }, pipeline.pipelineState()));
+}));
+
+router.post('/admin/pipeline/verify', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const result = await pipeline.runVerify();
+  res.json(Object.assign({ success: true }, result));
+}));
+
+router.get('/admin/pipeline/source', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const wanted = String((req.query && req.query.path) || '');
+  const found = pipeline.sourceOf(path.join(__dirname, '..', '..'), wanted);
+  if (!found) {
+    throw new ApiError(404, 'That path is not one of the files this console names. It shows source only for the workflow, the stage scripts and the shipped data files it lists.');
+  }
+  res.json(Object.assign({ success: true }, found));
+}));
+
+/* The pipeline as numbered steps, and the two runners.
+ *
+ * The local runner executes the commands the workflow declares for that step's stages, in the
+ * checkout the server was started from. The request names a step id and nothing else: no command,
+ * path or argument travels from the browser. The GitHub runner reads the workflow's runs back from
+ * the API, and says which variable is missing when there is no token rather than showing a stub. */
+const PIPELINE_ROOT = path.join(__dirname, '..', '..');
+
+router.get('/admin/pipeline/steps', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  res.json(Object.assign({ success: true }, steps.stepsState(PIPELINE_ROOT)));
+}));
+
+router.post('/admin/pipeline/run', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const stepId = String((req.body || {}).stepId || '');
+  const step = stepId === 'guards'
+    ? guards.guardStep()
+    : steps.stepsState(PIPELINE_ROOT).steps.find((s) => s.id === stepId);
+  if (!step) throw new ApiError(400, 'No step of the pipeline has that id.');
+  const out = runner.start(PIPELINE_ROOT, step);
+  if (!out.run) throw new ApiError(400, out.reason || 'That step has nothing to run.');
+  res.json({ success: true, run: out.run, alreadyRunning: out.alreadyRunning });
+}));
+
+router.get('/admin/pipeline/run/:id', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const run = runner.get(String(req.params.id || ''));
+  if (!run) throw new ApiError(404, 'That run is not in memory. A run is kept while the server is up; the durable record is the run report.');
+  res.json({ success: true, run });
+}));
+
+router.get('/admin/pipeline/guards', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  res.json(Object.assign({ success: true }, { guards: guards.guardsState(PIPELINE_ROOT) }));
+}));
+
+router.get('/admin/pipeline/connections', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  res.json(Object.assign({ success: true }, { connections: connections.connectionsState(PIPELINE_ROOT) }));
+}));
+
+router.get('/admin/pipeline/github', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const [runsOut, historyOut] = await Promise.all([
+    github.runs(PIPELINE_ROOT, 8),
+    github.history(PIPELINE_ROOT, 8),
+  ]);
+  res.json(Object.assign({ success: true }, { runs: runsOut, history: historyOut }));
+}));
+
+router.get('/admin/pipeline/github/jobs', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const runId = String((req.query && req.query.runId) || '');
+  if (!/^\d+$/.test(runId)) throw new ApiError(400, 'A numeric run id is required.');
+  res.json(Object.assign({ success: true }, await github.jobs(PIPELINE_ROOT, Number(runId))));
+}));
+
+router.get('/admin/pipeline/github/log', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const jobId = String((req.query && req.query.jobId) || '');
+  if (!/^\d+$/.test(jobId)) throw new ApiError(400, 'A numeric job id is required.');
+  res.json(Object.assign({ success: true }, await github.jobLog(PIPELINE_ROOT, Number(jobId))));
 }));
 
 // Provider moderation endpoints used by the existing admin page.

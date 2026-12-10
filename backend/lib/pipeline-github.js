@@ -1,0 +1,177 @@
+'use strict';
+
+/**
+ * The GitHub runner: what the workflow did, read back from GitHub itself.
+ *
+ * The nightly workflow is the other way to run this pipeline. This module asks GitHub for the
+ * recent runs of that workflow, the jobs inside the newest one, and the shipped counts recorded at
+ * each run's own commit, so the page can show a real history rather than a drawn line.
+ *
+ * Nothing here is a stub: with a token it returns GitHub's own answer, and without one it says
+ * which variable is missing. It never invents a run, a date or a count.
+ */
+
+const fs = require('fs');
+const path = require('path');
+
+const WORKFLOW_FILE = 'daily-catalog-sync.yml';
+const CACHE_MS = 120000;
+const cache = new Map();
+
+function repoOf(root) {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+    const raw = pkg.repository && (pkg.repository.url || pkg.repository);
+    const m = String(raw || '').match(/github\.com[/:]([^/]+)\/([^/.#]+)/);
+    if (m) return m[1] + '/' + m[2];
+  } catch (e) { /* no package.json, or no repository field */ }
+  try {
+    const config = fs.readFileSync(path.join(root, '.git', 'config'), 'utf8');
+    const m = config.match(/url\s*=\s*\S*github\.com[/:]([^/\s]+)\/([^/.\s]+)/);
+    if (m) return m[1] + '/' + m[2];
+  } catch (e) { /* not a checkout, or no remote */ }
+  return null;
+}
+
+function token() {
+  return process.env.GITHUB_TOKEN || process.env.GH_TOKEN || process.env.GITHUB_API_TOKEN || '';
+}
+
+async function ask(url, accept) {
+  const headers = { Accept: accept || 'application/vnd.github+json', 'User-Agent': 'hunt-yourtrack-admin' };
+  const t = token();
+  if (t) headers.Authorization = 'Bearer ' + t;
+  const res = await fetch(url, { headers });
+  const text = await res.text();
+  if (!res.ok) {
+    const err = new Error('GitHub answered ' + res.status + ' for ' + url.replace('https://api.github.com', '') + (text ? ': ' + text.slice(0, 200) : ''));
+    err.status = res.status;
+    throw err;
+  }
+  return { text, json: (() => { try { return JSON.parse(text); } catch (e) { return null; } })() };
+}
+
+async function cached(key, fn) {
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.value;
+  const value = await fn();
+  cache.set(key, { at: Date.now(), value });
+  return value;
+}
+
+/** The last few runs of the workflow, newest first. */
+async function runs(root, limit) {
+  const repo = repoOf(root);
+  if (!repo) return { configured: false, reason: 'This checkout names no GitHub repository in package.json, so there is nothing to ask.', runs: [] };
+  const want = Math.min(Math.max(limit || 8, 1), 20);
+  try {
+    const body = await cached('runs:' + repo + ':' + want, async () => {
+      const out = await ask(`https://api.github.com/repos/${repo}/actions/workflows/${WORKFLOW_FILE}/runs?per_page=${want}`);
+      return out.json;
+    });
+    const list = body && Array.isArray(body.workflow_runs) ? body.workflow_runs : [];
+    return {
+      configured: true,
+      repo,
+      workflow: WORKFLOW_FILE,
+      runs: list.map((r) => ({
+        id: r.id,
+        number: r.run_number,
+        event: r.event,
+        status: r.status,
+        conclusion: r.conclusion,
+        branch: r.head_branch,
+        sha: r.head_sha,
+        createdAt: r.created_at,
+        updatedAt: r.updated_at,
+        url: r.html_url,
+      })),
+      token: Boolean(token()),
+      note: (list.length ? `Read from GitHub, ${list.length} run(s) of ${WORKFLOW_FILE}.` : `GitHub has no run of ${WORKFLOW_FILE} yet.`)
+        + (token() ? '' : ' Read without a token: the public API answers for a public repository. A token adds the raw job log.'),
+    };
+  } catch (e) {
+    return { configured: true, repo, runs: [], error: e.message };
+  }
+}
+
+/** The jobs and their steps inside one run. */
+async function jobs(root, runId) {
+  const repo = repoOf(root);
+  if (!repo || !runId) return { configured: false, jobs: [], reason: 'This needs a GitHub repository and a run id.' };
+  try {
+    const body = await cached('jobs:' + repo + ':' + runId, async () => {
+      const out = await ask(`https://api.github.com/repos/${repo}/actions/runs/${runId}/jobs?per_page=20`);
+      return out.json;
+    });
+    const list = body && Array.isArray(body.jobs) ? body.jobs : [];
+    return {
+      configured: true,
+      jobs: list.map((j) => ({
+        id: j.id,
+        name: j.name,
+        status: j.status,
+        conclusion: j.conclusion,
+        startedAt: j.started_at,
+        completedAt: j.completed_at,
+        url: j.html_url,
+        steps: (j.steps || []).map((s) => ({ number: s.number, name: s.name, status: s.status, conclusion: s.conclusion })),
+      })),
+    };
+  } catch (e) {
+    return { configured: true, jobs: [], error: e.message };
+  }
+}
+
+/** One job's log, as GitHub serves it: plain text. */
+async function jobLog(root, jobId) {
+  const repo = repoOf(root);
+  if (!repo || !jobId) return { configured: false, text: '', reason: 'This needs a GitHub repository and a job id.' };
+  if (!token()) return { configured: false, text: '', reason: 'The raw job log is the one thing GitHub will not serve without a token. Setting GITHUB_TOKEN in the server environment reads it. Runs, their state and their jobs are public and are read without one.' };
+  try {
+    const out = await ask(`https://api.github.com/repos/${repo}/actions/jobs/${jobId}/logs`, 'application/vnd.github+json');
+    return { configured: true, text: String(out.text || '').slice(-40000) };
+  } catch (e) {
+    return { configured: true, text: '', error: e.message };
+  }
+}
+
+/**
+ * The counts recorded at each run's own commit.
+ *
+ * The run commits the projection it produced, so the counts file at that commit is what the site
+ * served after that run. Reading it back gives a real history: one reading per run, with the date
+ * GitHub recorded for that run. A run whose commit has no counts file is left out rather than
+ * filled in.
+ */
+async function history(root, limit) {
+  const list = await runs(root, limit || 8);
+  if (!list.configured || !list.runs.length) return Object.assign({}, list, { history: [] });
+  const repo = list.repo;
+  const out = [];
+  for (const run of list.runs) {
+    if (!run.sha) continue;
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      const body = await cached('counts:' + repo + ':' + run.sha, async () => {
+        const res = await ask(`https://api.github.com/repos/${repo}/contents/frontend/data/counts.json?ref=${run.sha}`);
+        if (!res.json || !res.json.content) return null;
+        return JSON.parse(Buffer.from(res.json.content, 'base64').toString('utf8'));
+      });
+      if (!body) continue;
+      out.push({
+        runId: run.id,
+        number: run.number,
+        at: run.createdAt,
+        conclusion: run.conclusion,
+        counts: { courses: body.courses, providers: body.providers, internships: body.internships, jobs: body.jobs, localisations: body.localisations, trackFamilies: body.trackFamilies },
+        generated: body.generated || null,
+      });
+    } catch (e) {
+      // a commit without the file is not a reading; say nothing rather than a zero
+    }
+  }
+  return Object.assign({}, list, { history: out.sort((a, b) => (a.at < b.at ? -1 : 1)) });
+}
+
+module.exports = { runs, jobs, jobLog, history, repoOf, token };
