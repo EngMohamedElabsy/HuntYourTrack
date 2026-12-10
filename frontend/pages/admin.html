@@ -749,65 +749,34 @@
                 </form>
             </div>
 
-            <div class="panel-card" style="max-width: 620px; margin-top: 1.25rem;">
-                <h3 style="margin:0 0 0.75rem;">UI, Layout &amp; Notification Preferences</h3>
-                <div style="display:flex;flex-direction:column;gap:0.85rem;">
-                    <div class="form-group">
-                        <label for="admin-pref-sidebar">Sidebar Navigation Style</label>
-                        <select id="admin-pref-sidebar" class="form-control" onchange="saveAdminUiPrefs()">
-                            <option value="compact">Compact Floating Icon Dock (Default)</option>
-                            <option value="expanded">Expanded Sidebar (Labels + Online Status)</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="admin-pref-accent">Accent Color</label>
-                        <select id="admin-pref-accent" class="form-control" onchange="saveAdminUiPrefs()">
-                            <option value="blue">Ocean Blue (Default)</option>
-                            <option value="indigo">Indigo</option>
-                            <option value="emerald">Emerald Green</option>
-                            <option value="violet">Royal Violet</option>
-                            <option value="amber">Solar Amber</option>
-                            <option value="rose">Rose</option>
-                        </select>
-                    </div>
-                    <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
-                        <input type="checkbox" id="admin-pref-glass" onchange="saveAdminUiPrefs()">
-                        <span>Liquid Glass Dock Effect (macOS Frosted Blur)</span>
-                    </label>
-                    <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
-                        <input type="checkbox" id="admin-pref-motion" onchange="saveAdminUiPrefs()">
-                        <span>Reduced Motion</span>
-                    </label>
-                    <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
-                        <input type="checkbox" id="admin-pref-density" onchange="saveAdminUiPrefs()">
-                        <span>Compact Table &amp; Card Density</span>
-                    </label>
-                    <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
-                        <input type="checkbox" id="admin-pref-notify-follows" onchange="saveAdminUiPrefs()">
-                        <span>Notify on new follower &amp; provider events</span>
-                    </label>
-                    <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
-                        <input type="checkbox" id="admin-pref-notify-opps" onchange="saveAdminUiPrefs()">
-                        <span>Notify on pending catalog &amp; internship reviews</span>
-                    </label>
-                    <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
-                        <input type="checkbox" id="admin-pref-notify-msgs" onchange="saveAdminUiPrefs()">
-                        <span>Notify on support chat messages</span>
-                    </label>
-                </div>
+            <div id="hyt-appearance-slot"></div>
+
+            <div class="panel-card" style="margin-top:1.25rem;">
+              <h3 style="font-size:1.1rem;margin-bottom:0.35rem;">Behaviour</h3>
+              <p class="text-muted" style="margin-bottom:0.5rem;">How the workspace moves, spaces itself and labels its rail. Motion and Density are the same two settings as the Appearance panel above, not a second copy of them.</p>
+              <div id="adm-pref-rows"></div>
             </div>
+
+            <div class="panel-card" style="margin-top:1.25rem;">
+              <h3 style="font-size:1.1rem;margin-bottom:0.35rem;">Notifications</h3>
+              <p class="text-muted" style="margin-bottom:0.5rem;">What this account is told about. These are stored on this device.</p>
+              <div id="adm-notify-rows"></div>
+            </div>
+
+            <script>
+              document.addEventListener('DOMContentLoaded', function () {
+                if (window.HYT_SETTINGS_CARD) window.HYT_SETTINGS_CARD.mount({
+                  rowsHost: 'adm-pref-rows',
+                  notifyHost: 'adm-notify-rows',
+                  notify: [["notifyFollows", "New follower and provider events", "A provider follows, unfollows, or changes hands."], ["notifyOpps", "Catalog and internship reviews", "A posting is waiting for a review decision."], ["notifyMessages", "Support chat messages", "A student or employer writes to the support inbox."]]
+                });
+              });
+            </script>
+
                     <div class="panel-card" style="margin-top:1rem;">
                 <h3 style="margin:0 0 .6rem;font-size:1.02rem;">Signed-in admin</h3>
                 <p class="text-muted" style="margin:0 0 .6rem;font-size:.85rem;">Sections, rail items and message routing follow the signed-in account's permission scopes.</p>
                 <div id="admin-session-card"></div>
-            </div>
-                    <div class="panel-card" style="margin-top:1rem;">
-                <h3 style="margin:0 0 .6rem;font-size:1.02rem;">Rail labels</h3>
-                <label style="display:flex;align-items:center;gap:.6rem;font-size:.9rem;cursor:pointer;">
-                    <input type="checkbox" id="dock-labels-toggle" onchange="saveDockLabelPref(this.checked)" checked />
-                    <span>Show the name of a rail icon on hover</span>
-                </label>
-                <p class="text-muted" style="margin:.5rem 0 0;font-size:.82rem;">On by default. Applies to the admin, student and employer rails on this device.</p>
             </div>
 </section>
     </main>
