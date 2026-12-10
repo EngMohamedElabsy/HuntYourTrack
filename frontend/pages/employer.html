@@ -163,6 +163,30 @@
       border-collapse: collapse;
       font-size: 0.9rem;
     }
+    /* A phone shows the candidate and the decision, nothing else. The table is 640px wide at its
+       narrowest and the actions sat off the right edge behind a swipe, which made the one action
+       this page exists for invisible at rest. */
+    @media (max-width: 640px) {
+      [data-ws-section="applicants"] .hyt-swipe-hint { display: none; }
+      #emp-applicants-table { min-width: 0; width: 100%; }
+      #emp-applicants-table thead { display: none; }
+      #emp-applicants-table tbody tr { display: block; padding: 0.75rem 0; border-bottom: 1px solid var(--color-border); }
+      #emp-applicants-table tbody tr:last-child { border-bottom: 0; }
+      #emp-applicants-table tbody td {
+        display: block;
+        width: auto;
+        border: 0;
+        padding: 0.12rem 0;
+        white-space: normal;
+        text-align: left;
+      }
+      #emp-applicants-table tbody td[data-label]::before {
+        content: attr(data-label) ": ";
+        font-weight: 700;
+        color: var(--color-muted-foreground);
+      }
+      #emp-applicants-table tbody td.hyt-applicant-actions { padding-top: 0.55rem; }
+    }
     .hyt-table th, .hyt-table td {
       text-align: left;
       padding: 0.75rem 0.85rem;
@@ -398,7 +422,7 @@
       <div class="hyt-panel-card">
         <p class="hyt-swipe-hint">Swipe the table sideways for Shortlist, Accept, Reject and Message.</p>
         <div class="hyt-table-wrap">
-          <table class="hyt-table">
+          <table class="hyt-table" id="emp-applicants-table">
             <thead>
               <tr>
                 <th>Candidate</th>
@@ -850,9 +874,9 @@
               + '<td><strong>' + escHtml(a.name) + '</strong>'
               + (a.postingTitle ? '<div class="text-muted" style="font-size:.78rem;">' + escHtml(a.postingTitle) + '</div>' : '')
               + '</td>'
-              + '<td>' + escHtml(a.track || 'Track not set') + '</td>'
-              + '<td>' + escHtml(label) + '</td>'
-              + '<td><div style="display:flex;gap:0.4rem;flex-wrap:wrap;">'
+              + '<td data-label="Track">' + escHtml(a.track || 'Track not set') + '</td>'
+              + '<td data-label="Status">' + escHtml(label) + '</td>'
+              + '<td class="hyt-applicant-actions"><div style="display:flex;gap:0.4rem;flex-wrap:wrap;">'
               + '<button type="button" class="btn btn-outline btn-sm" data-app-id="' + escHtml(a.id) + '" data-decision="Shortlisted"' + decided('Shortlisted') + '>Shortlist</button>'
               + '<button type="button" class="btn btn-primary btn-sm" data-app-id="' + escHtml(a.id) + '" data-decision="Accepted"' + decided('Accepted') + '>Accept</button>'
               + '<button type="button" class="btn btn-outline btn-sm" data-app-id="' + escHtml(a.id) + '" data-decision="Rejected"' + decided('Rejected') + '>Reject</button>'
