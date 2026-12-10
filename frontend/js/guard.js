@@ -116,7 +116,7 @@
             if (rendersWithoutServer && window.HYT_LOCAL_API
                 && typeof window.HYT_LOCAL_API.active === 'function' && window.HYT_LOCAL_API.active()) {
                 window.HYT_READ_ONLY = true;
-                if (window.HYT_API_REQUIRED) window.HYT_API_REQUIRED.readOnly('demo');
+                if (window.HYT_API_REQUIRED) window.HYT_API_REQUIRED.readOnly(surfaceName === 'The admin console' ? 'admin-demo' : 'demo');
                 document.dispatchEvent(new CustomEvent('hyt:read-only', { detail: { surface: surfaceName } }));
                 revealPage();
                 return null;
