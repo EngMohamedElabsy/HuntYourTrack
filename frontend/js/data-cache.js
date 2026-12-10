@@ -1,7 +1,7 @@
 /**
  * One request and one parse per data file per page load.
  *
- * The home page reads the same JSON from several scripts: the catalogue was fetched
+ * The home page reads the same JSON from several scripts: the catalog was fetched
  * three times (11.5 MB parsed three times) and provider-logos, counts, opportunities
  * and tracks-hierarchy twice each. This cache keys on the resolved URL, so one caller
  * pays and the rest await the same promise.
@@ -54,8 +54,8 @@
     }
     return responses[key].then(function (r) {
       // Not every layer hands back a real Response: api-data.js answers these files from the API
-      // with a stand-in. Cloning is an optimisation here, and throwing on it took the whole
-      // catalogue down its fallback path, so an object that cannot clone is passed through.
+      // with a stand-in. Cloning is an optimization here, and throwing on it took the whole
+      // catalog down its fallback path, so an object that cannot clone is passed through.
       return (r && typeof r.clone === 'function') ? r.clone() : r;
     });
   };
