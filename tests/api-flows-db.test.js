@@ -571,6 +571,9 @@ test('jobs: one posting on one id, and the table matches the shipped file', asyn
  *   provider-site               -> one row of type 'site-crawl'
  *   both                        -> one row of type 'both', which counts in both answers below
  *   an employer board           -> ats_name and board_ref on that provider's row
+ *   no source, no board, and every course row in the catalogue naming a platform
+ *                               -> one row of type 'platform-partner': the platform is what read
+ *                                  those courses, and backend/lib/platform-catalogue.js is the rule
  *   no source and no board      -> one row of type 'unknown' carrying the reason
  *
  * A board whose employer is not a course provider gets a row of its own with a null provider_id:
@@ -638,6 +641,24 @@ test('connectors: one row per provider, the coverage split, and every board on a
   }
   const providerByName = new Map(providers.map((provider) => [normalise(provider.name), provider]));
 
+  // The catalogue's platform column is the second piece of evidence the type comes from. Counted
+  // here from the shipped catalogue, without calling backend/lib/platform-catalogue.js, so a rule
+  // that drifted away from the evidence would fail here instead of agreeing with itself.
+  const catalogueRows = JSON.parse(fs.readFileSync(path.join(dataDir, 'courses-catalog.json'), 'utf8'));
+  const coursesByProvider = new Map();
+  for (const course of Array.isArray(catalogueRows) ? catalogueRows : catalogueRows.courses || []) {
+    const name = String(course.provider || '').trim().toLowerCase();
+    if (!name) continue;
+    if (!coursesByProvider.has(name)) coursesByProvider.set(name, { rows: 0, named: 0 });
+    const counted = coursesByProvider.get(name);
+    counted.rows += 1;
+    if (String(course.platform || '').trim()) counted.named += 1;
+  }
+  const everyCourseFromAPlatform = (name) => {
+    const counted = coursesByProvider.get(String(name || '').trim().toLowerCase());
+    return Boolean(counted && counted.rows && counted.named === counted.rows);
+  };
+
   const expected = { 'platform-partner': 0, 'site-crawl': 0, both: 0, ats: 0, unknown: 0 };
   for (const provider of providers) {
     const entry = coverage[provider.slug];
@@ -653,7 +674,8 @@ test('connectors: one row per provider, the coverage split, and every board on a
       : source === 'platform-partner' ? 'platform-partner'
         : source === 'provider-site' ? 'site-crawl'
           : source === 'both' ? 'platform-partner'
-            : 'unknown';
+            : everyCourseFromAPlatform(provider.name) ? 'platform-partner'
+              : 'unknown';
     expected[type] += 1;
     assert.equal(row.connector_type, type, `${provider.slug} is '${source || 'no source'}' and its row says ${row.connector_type}`);
     // Every provider that ships postings says which kind of source they come from, and a provider
@@ -708,14 +730,18 @@ test('connectors: one row per provider, the coverage split, and every board on a
     assert.equal(counted[type], expected[type], `${type} rows: the table holds ${counted[type]}, the files imply ${expected[type]}`);
   }
 
-  // the two answers the coverage record gives, each counting the providers covered by both
+  // The two totals the coverage record states about this directory. via_platform_partner counts
+  // what the table types platform-partner: the verdicts that say so, and the providers the
+  // catalogue's platform column labels, which is the derivation the record's own note gives.
+  // own_course_pages counts the verdicts alone, because a catalogue row says nothing about whether
+  // a provider publishes course pages of its own.
   const verdict = { 'platform-partner': 0, 'site-crawl': 0, both: 0 };
   for (const provider of providers) {
     const entry = coverage[provider.slug];
     const source = entry && entry.source ? entry.source : null;
     if (source === 'platform-partner' || source === 'provider-site' || source === 'both') verdict[source === 'provider-site' ? 'site-crawl' : source] += 1;
   }
-  const platformPartner = verdict['platform-partner'] + verdict.both;
+  const platformPartner = expected['platform-partner'];
   const ownCoursePages = verdict['site-crawl'] + verdict.both;
   assert.equal(platformPartner, coverageDoc.via_platform_partner, `platform-partner providers ${platformPartner}, the coverage record says ${coverageDoc.via_platform_partner}`);
   assert.equal(ownCoursePages, coverageDoc.own_course_pages, `providers with their own course pages ${ownCoursePages}, the coverage record says ${coverageDoc.own_course_pages}`);

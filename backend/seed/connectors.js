@@ -36,6 +36,15 @@
  * frontend/data/provider-connectors.json from the same file; when it lands this seed should read
  * that file instead, so the page and the table cannot drift.
  *
+ * The coverage file is not the only evidence. A provider whose every course row in the catalogue
+ * names a platform was read through that platform even when the harvest's verdict for it says
+ * none, because that harvest looks for course pages on the provider's own site and does not
+ * consider the platform's catalogue. 66 providers are in that position, with 1,164 of their
+ * courses in the catalogue, and they are typed platform-partner from the catalogue's platform
+ * column rather than left 'unknown' beside those courses. backend/lib/platform-catalogue.js holds
+ * that rule, and the generator of frontend/data/provider-connectors.json calls the same functions,
+ * so the table and the shipped file derive one label from one piece of evidence.
+ *
  * No key is stored or read: secret_ref holds the NAME of a secret kept outside the database, and
  * today no source needs one, because every feed behind these connectors is public. It stays null
  * until a source that needs one exists.
@@ -73,6 +82,7 @@ const SEARCH_SOURCES = ATS_SYSTEMS.filter((system) => system.searchFeed).map((sy
 const normalise = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 const inputs = require('../lib/data-inputs');
+const { readCatalogue, platformRows, reachFor, labelOf } = require('../lib/platform-catalogue');
 
 function readCoverage() {
   // The coverage record is what every row's source is built from: an absent file used to leave the
@@ -101,6 +111,33 @@ function connectorTypeOf(entry) {
   return null; // 'none' and anything unrecognised mean "no source recorded"
 }
 
+/**
+ * The type a row carries, in precedence order, from the evidence a row can have.
+ *
+ * A board is one company's own openings, so it is the most specific route and wins. The coverage
+ * verdict comes next: it says which route the harvest found. The catalogue's platform column comes
+ * last, and only when the verdict found no source at all: every course row naming a platform is
+ * evidence that a platform read those courses, which is what 'platform-partner' means here.
+ *
+ * Pure, and exported, so scripts/verify/connector-seed-proof.js can replay this exact decision over
+ * every row without a database, and the shipped file and the table cannot be proved against two
+ * different rules.
+ */
+function connectorTypeFor({ board, feed, entry, platformReach }) {
+  const coverageType = connectorTypeOf(entry);
+  let type = board ? 'ats' : coverageType;
+  // a search feed is a jobs source we know about, so the row is not 'unknown': it is the same
+  // 'ats' bucket an employer board without a course source uses, and feed_kind says which kind
+  if (!type && feed) type = 'ats';
+  // one vocabulary with the file the admin page ships: a provider read both through a platform and
+  // from its own site is typed platform-partner, and the second route is the fact that says so
+  if (type === 'both') type = 'platform-partner';
+  // no verdict and no jobs source, but the catalogue says a platform read every one of its courses
+  if (!type && platformReach) type = 'platform-partner';
+  if (!type) type = 'unknown';
+  return type;
+}
+
 /** the reason a provider has no source, in the order that makes it most useful */
 function unknownReason(provider, hasCoverageEntry) {
   if (!hasCoverageEntry) return 'no coverage record: the harvest never looked at this provider';
@@ -116,6 +153,9 @@ function unknownReason(provider, hasCoverageEntry) {
 async function buildInventory() {
   const providers = await queryAll('SELECT id, slug, name, has_courses, site_reachable FROM providers ORDER BY id');
   const coverage = readCoverage();
+  // the catalogue's platform column, read from the registry copy the seed inserts: the same file
+  // scripts/admin/build-provider-connectors.js labels the shipped rows from
+  const catalogueByProvider = platformRows(readCatalogue(inputs.registryPath('courses-catalog.json')));
   const { verdicts: boardStates, bySource: boardStatesBySource, generated: boardStatesAt } = readBoardStates();
   const boardRows = await queryAll(
     `SELECT source, company, COUNT(*) AS postings FROM jobs
@@ -246,15 +286,9 @@ async function buildInventory() {
     // precedence frontend/data/provider-connectors.json uses, so the table and the shipped file
     // cannot describe different pictures.
     const coverageType = connectorTypeOf(entry);
-    let type = board ? 'ats' : coverageType;
-    // a search feed is a jobs source we know about, so the row is not 'unknown': it is the same
-    // 'ats' bucket an employer board without a course source uses, and feed_kind says which kind
-    if (!type && feed) type = 'ats';
-    // one vocabulary with the file the admin page ships: a provider read both through a platform
-    // and from its own site is typed platform-partner, and the second route is the fact that says
-    // so. The stored type never carries a value the file does not have.
-    if (type === 'both') type = 'platform-partner';
-    if (!type) type = 'unknown';
+    // the platform evidence, when every course row the catalogue holds for this provider names one
+    const catalogueReach = reachFor(catalogueByProvider, provider.name);
+    const type = connectorTypeFor({ board, feed, entry, platformReach: catalogueReach });
 
     // A row keeps everything it knows: the board it runs and the coverage verdict, never one
     // instead of the other. Thndr is the case that matters: it runs an Ashby board and publishes
@@ -280,6 +314,12 @@ async function buildInventory() {
       config.coverage = entry.source || null; // the coverage file's own word: provider-site
       config.courses = Number(entry.courses || 0);
       config.note = entry.note || '';
+    }
+    if (catalogueReach) {
+      // the label's own evidence, kept on the row: which platform(s) read these courses and how
+      // many of the provider's rows each one covers, so the label can be checked against the data
+      config.platform_catalogue = labelOf(catalogueReach);
+      config.platform_courses = catalogueReach.rows;
     }
     // The second route, in the shipped file's vocabulary and without the type the row already
     // carries: the rule build-provider-connectors.js applies. Both spellings live on the row, so
@@ -469,4 +509,4 @@ async function projectConnectorHealth() {
   return { projected: latest.length };
 }
 
-module.exports = { seedProviderConnectors, projectConnectorHealth, buildInventory, ATS_SYSTEMS, BOARD_SOURCES, SEARCH_SOURCES };
+module.exports = { seedProviderConnectors, projectConnectorHealth, buildInventory, connectorTypeFor, connectorTypeOf, ATS_SYSTEMS, BOARD_SOURCES, SEARCH_SOURCES };
