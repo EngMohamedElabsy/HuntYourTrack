@@ -46,6 +46,10 @@
         if (window.HYT_RAIL) window.HYT_RAIL.setUser(user);
     }
 
+    /* The most the page will hand to the server for a logo. The server refuses anything over
+       200,000 characters; this leaves headroom and keeps a normal save to a few KB. */
+    const AVATAR_MAX_CHARS = 60000;
+
     function compressAvatarFile(file) {
         return new Promise((resolve, reject) => {
             if (!file || !file.type.startsWith('image/')) {
@@ -55,16 +59,30 @@
             reader.onload = () => {
                 const img = new Image();
                 img.onload = () => {
-                    const maxDim = 160;
-                    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-                    const w = Math.max(1, Math.round(img.width * scale));
-                    const h = Math.max(1, Math.round(img.height * scale));
-                    const canvas = document.createElement('canvas');
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-                    resolve(canvas.toDataURL('image/jpeg', 0.82));
+                    /* The avatar is stored with the account, so what goes to the server has to
+                     * fit what the server keeps: the page encodes, measures, and steps down
+                     * until the data URL is inside the budget, instead of handing over whatever
+                     * the canvas produced and finding out at the database. */
+                    const steps = [
+                        [160, 0.82], [160, 0.7], [128, 0.72], [128, 0.6], [96, 0.6], [64, 0.55],
+                    ];
+                    let best = '';
+                    for (const [maxDim, quality] of steps) {
+                        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                        const w = Math.max(1, Math.round(img.width * scale));
+                        const h = Math.max(1, Math.round(img.height * scale));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        best = canvas.toDataURL('image/jpeg', quality);
+                        if (best.length <= AVATAR_MAX_CHARS) break;
+                    }
+                    if (best.length > AVATAR_MAX_CHARS) {
+                        return reject(new Error('That image could not be reduced enough to save. Try a simpler picture, or paste a link to the logo instead.'));
+                    }
+                    resolve(best);
                 };
                 img.onerror = () => reject(new Error('Could not decode image file.'));
                 img.src = reader.result;

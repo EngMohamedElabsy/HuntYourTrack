@@ -431,10 +431,11 @@
             <div class="hyt-field hyt-avatar-field">
               <label for="emp-avatar-file">Organization Logo / Avatar</label>
               <input type="file" id="emp-avatar-file" accept="image/png,image/jpeg,image/webp" />
+              <p class="text-muted" style="margin:.35rem 0 0;font-size:.8rem;">It is scaled down to fit and saved with your account.</p>
               <input type="url" id="emp-avatar-url" placeholder="...or paste a logo URL (https://...)" style="margin-top:.5rem;" />
               <div id="emp-avatar-error" style="display:none;margin-top:.4rem;font-size:.8rem;font-weight:600;color:#B91C1C;"></div>
               <span class="text-muted" style="font-size:.78rem;">PNG, JPG or WebP up to 2 MB, or a direct image URL. Square works best.</span>
-              <span class="text-muted" style="font-size:.78rem;">Your logo is kept in this browser only, so students do not see it yet.</span>
+              <span class="text-muted" style="font-size:.78rem;">The logo is saved with your account, so it shows on your profile and your postings.</span>
             </div>
           </div>
           <div class="hyt-form-grid">
@@ -1167,8 +1168,11 @@
           if (TYPES.indexOf(f.type) < 0) { fail('That file is ' + (f.type || 'an unknown type') + '. Use PNG, JPG or WebP.'); ev.target.value = ''; return; }
           if (f.size > MAX) { fail('That logo is ' + (f.size / 1048576).toFixed(1) + ' MB. The limit is 2 MB.'); ev.target.value = ''; return; }
           fail('');
+          /* The preview paints from the file, but the file itself is not kept here: the save
+             sends a scaled copy to the account, and a full-size copy in this browser would
+             outlive a failed save and hide it. */
           const r = new FileReader();
-          r.onload = () => { const d = String(r.result || ''); paint(d); try { localStorage.setItem('hyt_employer_logo_v1', d); } catch (e) {} };
+          r.onload = () => { paint(String(r.result || '')); };
           r.readAsDataURL(f);
         });
         if (urlInput) urlInput.addEventListener('input', () => {
@@ -1180,7 +1184,7 @@
         });
         try {
           const saved = localStorage.getItem('hyt_employer_logo_v1');
-          if (saved) paint(saved);
+          if (saved && /^https:\/\//i.test(saved)) paint(saved);
         } catch (e) {}
       })();
 
@@ -1344,7 +1348,15 @@
         document.getElementById('emp-avatar-file').addEventListener('change', async (e) => {
           const file = e.target.files && e.target.files[0];
           if (!file || !window.HYT_WORKSPACE || !window.HYT_WORKSPACE.compressAvatarFile) return;
-          pendingAvatarUrl = await window.HYT_WORKSPACE.compressAvatarFile(file);
+          const errBox = document.getElementById('emp-avatar-error');
+          try {
+            pendingAvatarUrl = await window.HYT_WORKSPACE.compressAvatarFile(file);
+          } catch (error) {
+            pendingAvatarUrl = '';
+            if (errBox) { errBox.style.display = 'block'; errBox.textContent = String((error && error.message) || error); }
+            return;
+          }
+          if (errBox) { errBox.style.display = 'none'; errBox.textContent = ''; }
           const preview = document.getElementById('emp-avatar-preview');
           if (preview && pendingAvatarUrl) {
             preview.innerHTML = `<img src="${pendingAvatarUrl}" alt="Organization logo" style="width:100%;height:100%;object-fit:cover;" />`;
@@ -1354,18 +1366,33 @@
         document.getElementById('emp-settings-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const status = document.getElementById('emp-settings-status');
-          const updated = await window.HYT_API.updateProfile({
-            name: document.getElementById('emp-org-name').value.trim(),
-            bio: document.getElementById('emp-org-bio').value.trim(),
-            avatarUrl: pendingAvatarUrl
-          });
-          currentUser = updated.user || await window.HYT_API.me();
+          let updated;
+          try {
+            updated = await window.HYT_API.updateProfile({
+              name: document.getElementById('emp-org-name').value.trim(),
+              bio: document.getElementById('emp-org-bio').value.trim(),
+              avatarUrl: pendingAvatarUrl
+            });
+          } catch (error) {
+            /* A save that did not happen must not look like one. The old code let this throw,
+               so an oversized logo left the form silent and the picture only in this browser. */
+            if (status) {
+              status.textContent = 'Not saved: ' + String((error && error.message) || error);
+              status.style.color = '#dc2626';
+            }
+            return;
+          }
+          currentUser = updated;
           syncSettingsForm(currentUser);
           if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.syncUserCluster) {
             window.HYT_WORKSPACE.syncUserCluster(currentUser);
           }
-          status.textContent = 'Organization profile saved permanently.';
-          status.style.color = '#059669';
+          /* the account holds the logo now, so this browser's copy of an older one goes */
+          try { window.localStorage.removeItem('hyt_employer_logo_v1'); } catch (err) {}
+          if (status) {
+            status.textContent = 'Organization profile saved.';
+            status.style.color = '#059669';
+          }
         });
       });
     })();
