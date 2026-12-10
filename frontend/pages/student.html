@@ -1125,7 +1125,7 @@
         } else {
           const url = (document.getElementById('verify-evidence-input')?.value || '').trim();
           if (!url) { verifyStatus('Enter a certificate or GitHub repository URL.', false); return; }
-          res = await window.HYT_API.verifyCourseCompletion('course-ai-02', { verificationType: method, evidenceUrl: url });
+          res = await window.HYT_API.verifyCourseCompletion(verifyState.courseId, { verificationType: method, evidenceUrl: url });
         }
 
         verifyStatus(res.message || (res.verified ? 'Recorded.' : 'Not recorded.'), !!res.verified);
