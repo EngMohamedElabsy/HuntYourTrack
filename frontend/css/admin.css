@@ -1108,7 +1108,7 @@
   .hyt-ws-section div:has(> table) {
     animation: hyt-table-edge linear both;
     animation-timeline: scroll(self inline);
-    -webkit-mask-image: linear-gradient(to right, var(--neutral-950) 0, var(--neutral-950) calc(100% - var(--hyt-table-fade)), transparent 100%);
-    mask-image: linear-gradient(to right, var(--neutral-950) 0, var(--neutral-950) calc(100% - var(--hyt-table-fade)), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, var(--mask-opaque) 0, var(--mask-opaque) calc(100% - var(--hyt-table-fade)), transparent 100%);
+    mask-image: linear-gradient(to right, var(--mask-opaque) 0, var(--mask-opaque) calc(100% - var(--hyt-table-fade)), transparent 100%);
   }
 }
