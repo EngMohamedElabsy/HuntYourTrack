@@ -1,11 +1,31 @@
 # HuntYourTrack — the full stack in three services.
 #
-#   cp .env.example .env        # once, then edit the three passwords
-#   docker compose up -d --build
-#   open http://localhost:3000
+#   cp .env.example .env              # once. Every value in it already works locally.
+#   docker compose up -d --build      # build the image and start all three; the app waits for both databases
+#   docker compose ps                 # what is running
+#   docker compose down               # stop and remove the containers; the data stays
+#   docker compose down -v            # the same, and delete the two database volumes
 #
-# Pinned to the versions this application was proven against on the development
-# machine: MySQL 8.0.36, MongoDB 7.0.14, Node 20 (LTS) in the app image.
+# Ports this publishes on your machine. Change them in .env, not in this file:
+#   3000   the site and the API        APP_PORT_PUBLISHED
+#   3307   MySQL                       MYSQL_PORT_PUBLISHED
+#   27018  MongoDB                     MONGO_PORT_PUBLISHED
+# The databases are published so a client on your machine (MySQL Workbench,
+# mongosh, the database-backed tests) can reach them. Inside the compose network
+# the app talks to them by service name on 3306 / 27017 instead, and those two
+# are never published. 3307 and 27018 are the defaults so a MySQL and a MongoDB
+# already installed on your machine keep 3306 and 27017.
+#
+# Data lives in two named volumes, mysql-data and mongo-data, and survives
+# `docker compose down`. `down -v` deletes them and the next `up` seeds the
+# catalogue again from frontend/data.
+#
+# Nothing here is tied to one machine: the project name (COMPOSE_PROJECT_NAME),
+# the image tag (APP_IMAGE) and the three host ports are variables with working
+# defaults, so a second checkout of this repository can run its own copy.
+#
+# Pinned to the versions this application was proven against: MySQL 8.0.36,
+# MongoDB 7.0.14, Node 20 (LTS) in the app image.
 #
 # The earlier five-service file (mysql, mongodb, backend, ingestion-worker and an
 # nginx frontend) is kept unchanged in docker-compose.legacy.yml. It is not used
@@ -13,13 +33,12 @@
 # there is no second web server and no proxy to configure.
 #
 # Every variable below is the name the code already reads (backend/config/env.js).
-# The host ports are published on 3307 / 27018 so a MySQL or MongoDB already
-# installed on the machine keeps 3306 / 27017.
+
+name: ${COMPOSE_PROJECT_NAME:-huntyourtrack}
 
 services:
   mysql:
     image: mysql:8.0.36
-    container_name: hyt-mysql
     restart: unless-stopped
     command:
       - --character-set-server=utf8mb4
@@ -44,7 +63,6 @@ services:
 
   mongodb:
     image: mongo:7.0.14
-    container_name: hyt-mongodb
     restart: unless-stopped
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-hyt}
@@ -67,8 +85,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.app
-    image: huntyourtrack/app:2.0.0
-    container_name: hyt-app
+    image: ${APP_IMAGE:-huntyourtrack/app:2.0.0}
     restart: unless-stopped
     depends_on:
       mysql:
@@ -90,14 +107,16 @@ services:
       MONGO_DB_NAME: ${MONGO_DB_NAME:-huntyourtrack_catalog}
       TOKEN_SECRET: ${TOKEN_SECRET:?set TOKEN_SECRET in .env}
       TOKEN_TTL_SECONDS: ${TOKEN_TTL_SECONDS:-604800}
-      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:${APP_PORT_PUBLISHED:-3000}}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-HuntYourTrack2026!}
       # first = seed only when the database is empty; always = re-seed on every boot
       HYT_SEED_ON_BOOT: ${HYT_SEED_ON_BOOT:-first}
     ports:
-      - "3000:3000"
+      - "${APP_PORT_PUBLISHED:-3000}:3000"
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      # the same route Dockerfile.app checks; PORT is read from the container's own
+      # environment, so changing the port above does not need a change here
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
       timeout: 5s
       retries: 3
