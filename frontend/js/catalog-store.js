@@ -2898,7 +2898,14 @@
             const panel = this.panel();
             this.renderDropdown(panel);
             panel.hidden = false;
-            const box = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
+            /* A row in the account menu is measured after the menu has been hidden, so it
+               reports a zero rect. Anchoring to that put the panel's right edge at the
+               viewport width and pushed the whole card off the left edge: the standing way
+               back into the history, once the bell leaves the bar, opened a panel nobody
+               could see. A zero rect means "no anchor", and the fallback below pins it to
+               the right edge of the page. */
+            const measured = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
+            const box = measured && (measured.width || measured.height) ? measured : null;
             const narrow = window.innerWidth <= 700;
             panel.style.position = 'fixed';
             panel.style.top = Math.round((box ? box.bottom : 64) + 8) + 'px';
