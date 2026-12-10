@@ -22,6 +22,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const bcrypt = require('bcryptjs');
 const { uniqueUsername } = require('../backend/lib/accounts');
+const { ADMIN_SCOPES } = require('../backend/lib/admin-scopes');
 
 const { createApp } = require('../backend/app');
 const mongo = require('../backend/db/mongo');
@@ -72,6 +73,14 @@ async function makeUser(role = 'student') {
     [crypto.randomUUID(), await uniqueUsername(email), email, hash, `Flow ${role}`, role]
   );
   const id = result.insertId;
+  /* An administrator always holds scopes: both seeds grant the same seven from
+     backend/lib/admin-scopes.js, so inserting one without them models an account no real
+     path can create, and the admin routes refuse it. */
+  if (role === 'admin') {
+    for (const scope of ADMIN_SCOPES) {
+      await queryAll('INSERT IGNORE INTO admin_scopes (user_id, scope) VALUES (?, ?)', [id, scope]);
+    }
+  }
   createdUsers.push({ id, email });
   const login = await api('/auth/login', {
     method: 'POST',
@@ -109,6 +118,7 @@ test.after(async () => {
     }
     await queryAll('DELETE FROM reports WHERE reporter_id = ?', [id]).catch(() => {});
     await queryAll('DELETE FROM app_sessions WHERE user_id = ?', [id]).catch(() => {});
+    await queryAll('DELETE FROM admin_scopes WHERE user_id = ?', [id]).catch(() => {});
     await queryAll('DELETE FROM app_users WHERE id = ?', [id]).catch(() => {});
     if (db) {
       await db.collection('saved_searches').deleteMany({ user_id: id }).catch(() => {});
