@@ -300,8 +300,10 @@ test('the schema widens jobs.location to what the collector may send', () => {
 test('the full posting goes to a shard and the row keeps the excerpt the card needs', () => {
   const full = `${'The role builds and runs the platform. '.repeat(20)}And the closing line.`;
   const { rows, shards } = shardDescriptions([{ apply_url: 'https://example.com/1', description: full }], new Map());
-  assert.ok(rows[0].description.length <= EXCERPT_CHARS, 'the file carries no more than the card needs');
-  assert.ok(full.startsWith(rows[0].description), 'the excerpt is the start of the posting, not a rewrite of it');
+  const excerpt = rows[0].description;
+  assert.ok(excerpt.endsWith('\u2026'), 'the excerpt says it is one: without the marker the card reads as a sentence that ran out of page');
+  assert.ok(excerpt.length <= EXCERPT_CHARS + 1, 'the file carries no more than the card needs, plus the marker');
+  assert.ok(full.startsWith(excerpt.slice(0, -1)), 'the excerpt is the start of the posting, not a rewrite of it');
   const name = shardKey('https://example.com/1');
   assert.match(rows[0].description_shard, /^job-descriptions\/[0-9a-f]{2}\.json$/);
   assert.strictEqual(rows[0].description_shard, `job-descriptions/${name}.json`);
@@ -556,7 +558,7 @@ test('a category code becomes words, and a phrase is left alone', () => {
   assert.strictEqual(categoryLabel(undefined), '');
 });
 
-test('the excerpt a card prints stops between words, not inside one', () => {
+test('the excerpt a card prints stops between words, not inside one, and says it is an excerpt', () => {
   // Every shipped row used to carry a bare slice of the posting: 504 of 511 excerpts ended inside a
   // word ("...and nearly 55"), which is what a visitor read on the jobs page. This posting is built
   // so that a slice at the budget lands inside "millions".
@@ -565,8 +567,13 @@ test('the excerpt a card prints stops between words, not inside one', () => {
   assert.ok(posting.length > EXCERPT_CHARS);
   const { rows } = shardDescriptions([{ apply_url: 'https://example.com/9', description: posting }], new Map());
   const excerpt = rows[0].description;
-  assert.ok(excerpt.length <= EXCERPT_CHARS, 'the file still carries no more than the card needs');
-  assert.ok(posting.startsWith(excerpt), 'the excerpt is a prefix of the posting, nothing invented');
-  assert.strictEqual(posting[excerpt.length], ' ', `the excerpt ends at a word boundary, not mid-word: ${JSON.stringify(excerpt.slice(-24))}`);
-  assert.ok(excerpt.length > EXCERPT_CHARS * 0.6, 'the boundary sits close to the budget, not at the start of the text');
+  assert.ok(excerpt.endsWith('\u2026'), 'the card ends on a marker rather than on a word that looks like the end');
+  const body = excerpt.slice(0, -1);
+  assert.ok(body.length <= EXCERPT_CHARS, 'the file still carries no more than the card needs');
+  assert.ok(posting.startsWith(body), 'the excerpt is a prefix of the posting, nothing invented');
+  assert.strictEqual(posting[body.length], ' ', `the excerpt ends at a word boundary, not mid-word: ${JSON.stringify(body.slice(-24))}`);
+  assert.ok(body.length > EXCERPT_CHARS * 0.6, 'the boundary sits close to the budget, not at the start of the text');
+  // a posting shorter than the budget is the posting itself, with no marker bolted on
+  const short = shardDescriptions([{ apply_url: 'https://example.com/10', description: 'A short posting.' }], new Map());
+  assert.strictEqual(short.rows[0].description, 'A short posting.');
 });
