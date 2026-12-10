@@ -475,6 +475,115 @@
             </div>
         </section>
 
+        <!-- The nightly catalogue run, as the pipeline itself records it: every stage in the order
+             .github/workflows/daily-catalog-sync.yml runs it, the file that performs it, when it last
+             ran, what it produced and what its record says. Every value is read from the run's own
+             files (backend/lib/data-pipeline.js); a stage that leaves no record says so, and the two
+             checks that leave nothing behind are run on demand from here. -->
+        <section class="hyt-ws-section" data-ws-section="pipeline">
+            <div class="hyt-ws-header">
+                <div>
+                    <h2>Data pipeline</h2>
+                    <p>The nightly run, step by step. Every number on this page is read from the file that step wrote, and each step can be run here or on GitHub without the other.</p>
+                </div>
+            </div>
+
+            <style>
+                /* Scoped to this section by the hyt-pl- prefix. The tones are the same three the rest
+                   of the console uses for a verdict, and every one of them is a word as well as a
+                   colour, so the state survives a monochrome screen. */
+                .hyt-pl-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:0 0 1rem}
+                .hyt-pl-tile{border:1px solid var(--color-border);border-radius:12px;padding:.7rem .8rem;background:var(--color-background)}
+                .hyt-pl-tile b{display:block;font-size:1.3rem;line-height:1.2}
+                .hyt-pl-tile span{display:block;font-size:.78rem;color:var(--color-muted-foreground);margin-top:.2rem}
+                .hyt-pl-table{min-width:760px}
+                .hyt-pl-table td{vertical-align:top}
+                /* A phone cannot swipe to the verdict, and the verdict is what this panel is for.
+                   Under 700px each row becomes a card: the column names go above their values and
+                   nothing needs scrolling sideways. Desktop keeps the table exactly as it is. */
+                @media (max-width: 700px){
+                    .hyt-pl-table{min-width:0;width:100%}
+                    .hyt-pl-table thead{display:none}
+                    .hyt-pl-table,.hyt-pl-table tbody,.hyt-pl-table tr,.hyt-pl-table td{display:block;width:auto}
+                    .hyt-pl-table tr{border:1px solid var(--color-border);border-radius:12px;background:var(--color-background);padding:.6rem .8rem;margin:0 0 .75rem}
+                    .hyt-pl-table td{border:0;padding:.35rem 0}
+                    .hyt-pl-table td::before{content:attr(data-label);display:block;font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:var(--color-muted-foreground);margin-bottom:.2rem}
+                    .hyt-pl-table td.hyt-pl-num{display:none}
+                }
+                .hyt-pl-num{color:var(--color-muted-foreground);font-variant-numeric:tabular-nums}
+                .hyt-pl-name{font-weight:600}
+                .hyt-pl-what{font-size:.84rem;color:var(--color-muted-foreground);margin-top:.15rem;max-width:44ch}
+                .hyt-pl-cmd{margin-top:.3rem}
+                .hyt-pl-cmd code{font-size:.74rem;word-break:break-word}
+                .hyt-pl-from{font-size:.76rem;color:var(--color-muted-foreground);margin-top:.2rem}
+                .hyt-pl-counts{display:flex;flex-wrap:wrap;gap:.15rem .7rem;max-width:32ch}
+                .hyt-pl-count{font-size:.8rem;white-space:nowrap}
+                .hyt-pl-count b{font-variant-numeric:tabular-nums}
+                .hyt-pl-pill{display:inline-block;border:1px solid;border-radius:999px;padding:.05rem .45rem;font-size:.68rem;font-weight:700;letter-spacing:.03em}
+                .hyt-pl-note{font-size:.78rem;color:var(--color-muted-foreground);margin-top:.3rem;max-width:34ch}
+                .hyt-pl-missing{color:#B42318;font-size:.78rem}
+                .hyt-pl-link{background:none;border:0;padding:0;cursor:pointer;text-align:left;color:inherit;font:inherit}
+                .hyt-pl-link code{border-bottom:1px dotted var(--color-muted-foreground)}
+                .hyt-pl-source{margin-top:.35rem;max-height:260px;overflow:auto;border:1px solid var(--color-border);border-radius:8px;padding:.5rem;font-size:.72rem;white-space:pre-wrap;word-break:break-word;background:var(--color-background)}
+                .hyt-pl-stamp{font-size:.82rem;color:var(--color-muted-foreground);margin:0 0 .9rem;padding:.6rem .75rem;border:1px solid var(--color-border);border-radius:10px;background:var(--color-background)}
+                .hyt-pl-stamp.is-live{border-left:3px solid #0E9F6E}
+                .hyt-pl-stamp.is-shipped{border-left:3px solid #B54708}
+                .hyt-pl-verify-line{font-size:.86rem;margin:.2rem 0 .6rem}
+                .hyt-pl-verify-line.is-pass{color:#0E9F6E}
+                .hyt-pl-verify-line.is-fail{color:#B42318}
+                .hyt-pl-verify-line.is-warn{color:#B54708}
+                .hyt-pl-check{border-top:1px solid var(--color-border);padding:.6rem 0 0;margin-top:.6rem}
+                .hyt-pl-check-head{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;font-size:.84rem}
+                .hyt-pl-pre{margin:.45rem 0 0;padding:.6rem .7rem;border:1px solid var(--color-border);border-radius:8px;background:var(--color-background);font-size:.74rem;line-height:1.45;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto}
+                /* The steps strip: one chip per step, numbered, with its state, so a run's shape is
+                   readable before anything else on the page is read. */
+                .hyt-pl-strip{display:flex;flex-wrap:nowrap;gap:0;margin:0 0 .9rem;border:1px solid var(--color-border);border-radius:10px;overflow-x:auto;background:var(--color-card)}
+                .hyt-pl-chip{display:flex;align-items:center;gap:.22rem;border:0;border-right:1px solid var(--color-border);background:transparent;border-radius:0;padding:.34rem .3rem;cursor:pointer;font:inherit;font-size:.73rem;white-space:nowrap;color:inherit}
+                .hyt-pl-chip:last-child{border-right:0}
+                .hyt-pl-chip:hover{background:color-mix(in srgb, var(--color-foreground) 5%, transparent)}
+                .hyt-pl-chip.is-on{background:#0B4F86;color:#fff}
+                .hyt-pl-chip.is-on .hyt-pl-chip-num{background:rgba(255,255,255,.22);color:#fff}
+                .hyt-pl-chip.is-on .hyt-pl-dot{box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+                .hyt-pl-chip-num{display:inline-flex;align-items:center;justify-content:center;width:1.15rem;height:1.15rem;border-radius:5px;background:color-mix(in srgb, var(--color-foreground) 8%, transparent);font-weight:700;font-size:.7rem}
+                .hyt-pl-chip-title{font-weight:600}
+                .hyt-pl-dot{width:.45rem;height:.45rem;border-radius:999px;display:inline-block}
+                .hyt-pl-dot.is-ok{background:#0E9F6E}
+                .hyt-pl-dot.is-warn{background:#B54708}
+                .hyt-pl-dot.is-bad{background:#B42318}
+                .hyt-pl-dot.is-none{background:color-mix(in srgb, var(--color-foreground) 30%, transparent)}
+                .hyt-pl-details summary{cursor:pointer;font-size:.74rem;color:var(--color-muted-foreground)}
+                .hyt-pl-details[open] summary{margin-bottom:.25rem}
+                .hyt-pl-figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:0 0 .9rem}
+                .hyt-pl-figure{border:1px solid var(--color-border);border-radius:10px;background:var(--color-background);padding:.55rem .7rem}
+                .hyt-pl-figure-label{font-size:.72rem;color:var(--color-muted-foreground);text-transform:uppercase;letter-spacing:.04em}
+                .hyt-pl-figure-value{font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25;margin-top:.1rem}
+                .hyt-pl-figure-note{font-size:.74rem;color:var(--color-muted-foreground);margin-top:.15rem}
+                .hyt-pl-h4{font-size:.86rem;margin:1.1rem 0 .5rem;letter-spacing:.01em}
+                .hyt-pl-lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.75rem;margin:0 0 .9rem}
+                .hyt-pl-listblock{border:1px solid var(--color-border);border-radius:10px;padding:.55rem .7rem;background:var(--color-background)}
+                .hyt-pl-listtitle{font-size:.8rem;font-weight:600;margin-bottom:.35rem}
+                .hyt-pl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.2rem}
+                .hyt-pl-list li{display:flex;justify-content:space-between;gap:.6rem;font-size:.78rem;border-top:1px solid color-mix(in srgb, var(--color-border) 60%, transparent);padding-top:.2rem}
+                .hyt-pl-list li:first-child{border-top:0;padding-top:0}
+                .hyt-pl-runners{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.75rem}
+                .hyt-pl-runner{border:1px solid var(--color-border);border-radius:10px;padding:.6rem .75rem;background:var(--color-background)}
+                .hyt-pl-runner-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+                .hyt-pl-logline{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.72rem;line-height:1.45}
+                .hyt-pl-logline.is-err{color:#B42318}
+                .hyt-pl-logline.is-meta{color:var(--color-muted-foreground)}
+                .hyt-pl-pill.is-ok{color:#0E9F6E;border-color:#0E9F6E}
+                .hyt-pl-pill.is-warn{color:#B54708;border-color:#B54708}
+                .hyt-pl-pill.is-bad{color:#B42318;border-color:#B42318}
+                .hyt-pl-pill.is-none{color:var(--color-muted-foreground);border-color:var(--color-border)}
+                .hyt-pl-pre.is-err{color:#B42318}
+                .hyt-pl-source-host{margin-top:.4rem}
+            </style>
+
+            <div id="admin-pipeline-root">
+                <div class="hyt-sync-msg">Reading the pipeline…</div>
+            </div>
+        </section>
+
         <!-- 6. Reported Courses Moderation Queue -->
         <!-- Directory views the owner asked for by name: employees, providers, courses, numbers -->
         <section class="hyt-ws-section" data-ws-section="employees">
@@ -1926,6 +2035,7 @@
                 defaultSection: 'overview',
                 items: [
                                                             { id: 'overview', label: 'Dashboard Overview', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>' },
+                    { id: 'pipeline', label: 'Data Pipeline', group: 'Catalog', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>' },
                     { id: 'catalog', label: 'Catalog & Providers', group: 'Catalog', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg>' },
                     { id: 'courses', label: 'Courses', group: 'Catalog', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
                     { id: 'approvals', label: 'Post Approvals', group: 'Moderation', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>' },
@@ -3008,6 +3118,7 @@
   <script src="../js/admin-health-report.js"></script>
   <script src="../js/admin-health.js"></script>
   <script src="../js/admin-services.js"></script>
+  <script src="../js/admin-pipeline.js"></script>
     <script src="../js/mobile-nav.js"></script>
     <script>
     /* The hand-added rows ship in the data folder, so this panel reads the same file the cards do. */
