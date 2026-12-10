@@ -87,3 +87,19 @@ test('a removed account cannot be brought back from a stale row', async () => {
     try { require('node:fs').unlinkSync(stateFile); } catch (e) { /* nothing to clean */ }
   }
 });
+
+/*
+ * The same hole in the full-mode router cannot be executed here (no MySQL), so it is held
+ * statically: every account route there reads the row's status and refuses a tombstone. If
+ * someone adds a route that writes to an account without that check, this fails.
+ */
+test('the full-mode account routes refuse a removed account too', () => {
+  const fs = require('node:fs');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'backend/routes/admin.api.routes.js'), 'utf8');
+  const bodies = src.split(/^router\./m).slice(1).filter((chunk) => /^\s*(patch|delete)\('\/admin\/users\/:id/.test(chunk));
+  assert.ok(bodies.length >= 4, 'the full-mode router still declares its account routes');
+  for (const body of bodies) {
+    const head = body.split('\n')[0].trim().slice(0, 60);
+    assert.match(body, /has been removed/, `${head} refuses a removed account`);
+  }
+});
