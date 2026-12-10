@@ -443,7 +443,7 @@ package "Learner activity" {
   entity "applications" as applications {
     * id : bigint
     + user_id : bigint
-      target_type : enum('course','internship','job')
+      target_type : enum('course','internship','job','posting')
     + course_id : bigint
     + internship_id : bigint
     + job_id : bigint
@@ -451,6 +451,8 @@ package "Learner activity" {
       cover_note : text
       submitted_at : datetime
       updated_at : datetime
+      posting_id : varchar(64)
+      target_key : varchar(80)
   }
   entity "follows" as follows {
     * id : bigint
