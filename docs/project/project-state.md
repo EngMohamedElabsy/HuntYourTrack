@@ -2,17 +2,20 @@
 
 **Current Phase:** Production Ready (Sprint 14 complete; documentation and folder structure
 reorganised 2026-12-08)
-**Last Updated:** 2026-12-08
+**Last Updated:** 2026-12-10
 **Git Branch:** `main`
 
-## Current state (2026-12-08)
+## Current state (2026-12-10)
 
-- 10,241 courses, 5,297 providers, 309 internships, 2,500 live job postings, 21 tracks, 1,924 logos.
+- 10,241 courses, 5,297 providers, 309 internships, 2,500 live job postings, 21 track families,
+  1,937 provider marks.
   These are the numbers in `frontend/data/counts.json`, and `scripts/ci/verify-data-counts.js` fails a
   deploy that disagrees with them.
-- 31 MySQL tables (8 first-generation, 22 current, plus `schema_migrations`), 10 MongoDB collections.
-- The nightly collector is `scripts/ingestion/`, run by `.github/workflows/daily-catalog-sync.yml` at
-  04:00 UTC. Architecture and diagrams: `docs/architecture/`.
+- 41 MySQL tables and 2 views (8 first-generation, 32 current, plus `schema_migrations`), 10 MongoDB
+  collections. The count and how it was reached are in `docs/architecture/README.md`.
+- The collector is `scripts/ingestion/`, run by `.github/workflows/daily-catalog-sync.yml` on
+  `workflow_dispatch` only: the 04:00 UTC schedule is commented out in the file, and the reason is
+  written above it. Architecture and diagrams: `docs/architecture/`.
 - The sprint log below is history. Where it names a file that has since moved, the path is the one the
   file had at that sprint.
 
@@ -30,7 +33,9 @@ reorganised 2026-12-08)
   - Added `docs/DEPLOYMENT.md` and passed all QA, Playwright DOM/logo, zero-Arabic, and `gitleaks` checks; **Checkpoint 7B approved**.
 
 ## Active Rules & Constraints
-1. **100% English Only:** Zero Arabic text anywhere in the repository.
+1. **English-only interface:** the interface is English and left to right, with no translated chrome.
+   The catalog still ships 1,757 Arabic-language editions, because those are course titles a provider
+   published in Arabic: the rule is about the interface, not about the rows.
 2. **Zero Mock Data / Zero Fake Media:** All courses & internships use verified `HTTP 200` URLs & authentic thumbnails.
 3. **Strict Logo Policy:** All curated partner logos preserved (`frontend/assets/logos/`).
 4. **Mandatory Pre-Push Security Gate:** `.env`, `.env.*`, `local-credentials.csv`, and `backend/node_modules/` remain gitignored; `git status` and `git diff --cached` audited before every push.

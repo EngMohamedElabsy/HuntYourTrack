@@ -22,7 +22,7 @@
     try { prefs = JSON.parse(localStorage.getItem('hyt_ui_prefs_v1') || '{}') || {}; } catch (e) { prefs = {}; }
     var theme = prefs.theme;
     if (!theme) {
-        // no store yet: keep the old public-page behaviour, which followed the mirror
+        // no store yet: keep the old public-page behavior, which followed the mirror
         try { theme = localStorage.getItem('hyt_theme') || DEFAULTS.theme; } catch (e) { theme = DEFAULTS.theme; }
     }
     var resolved = theme;

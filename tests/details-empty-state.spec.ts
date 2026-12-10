@@ -10,7 +10,7 @@ test.describe('details empty state', () => {
 
     await page.goto('/pages/details.html?id=no-such-record-0001');
 
-    await expect(page.locator('#details-root')).toContainText('not in the catalogue', { timeout: 20000 });
+    await expect(page.locator('#details-root')).toContainText('not in the catalog', { timeout: 20000 });
     await expect.poll(() => page.title(), { timeout: 20000 }).toContain('Not found');
     expect(errors).toEqual([]);
   });
