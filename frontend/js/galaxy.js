@@ -1,8 +1,8 @@
 /* HuntYourTrack · the field map (galaxy)
    A vanilla port of the reference component taken from the project's own hosted live model
-   (Galaxy.tsx + galaxy.css). The silhouette, its seats, the colours, the node radii, the
+   (Galaxy.tsx + galaxy.css). The silhouette, its seats, the colors, the node radii, the
    filament rules, the hover tip, the panel and the legend are the reference's values.
-   The content comes from the real catalogue at load time; nothing here invents a name,
+   The content comes from the real catalog at load time; nothing here invents a name,
    a count or a course.
 
    Levels, and where each one comes from:
@@ -25,7 +25,7 @@
     [0.74, 0.58], [0.28, 0.30], [0.55, 0.84], [0.14, -0.04]
   ];
 
-  /* The catalogue's faculty value and the hierarchy's discipline id are two vocabularies.
+  /* The catalog's faculty value and the hierarchy's discipline id are two vocabularies.
      These are the joins between them. A value with no discipline of its own is "general"
      and gets its own field node rather than being pushed into a field it does not claim. */
   var FACULTY_FIELD = {
@@ -71,7 +71,7 @@
     qa: 'QA', cad: 'CAD', bim: 'BIM', erp: 'ERP', crm: 'CRM', plc: 'PLC', gis: 'GIS', '3d': '3D', devops: 'DevOps',
     saas: 'SaaS', 'c++': 'C++', 'c#': 'C#' };
 
-  /* A track slug is the catalogue's own key. Where the site already names it we keep the
+  /* A track slug is the catalog's own key. Where the site already names it we keep the
      site's name; otherwise we only title-case the slug's own words. The raw slug stays
      visible in the panel so the label can always be traced back. */
   // the site already names four of these in its own filter buttons and i18n strings
@@ -121,7 +121,7 @@
     });
 
     function generalField() {
-      var f = { id: '__general', name: 'General', subtitle: 'the catalogue\'s own faculty value, not a discipline',
+      var f = { id: '__general', name: 'General', subtitle: 'the catalog\'s own faculty value, not a discipline',
         tracks: 0, subTracks: [], courses: 0, families: [], opps: 0, locs: 0 };
       fieldById.__general = f;
       fields.push(f);
@@ -155,8 +155,8 @@
       fam.items.push(c);
     });
 
-    // Arabic localisations: the compact rows carry no field and no track, so each one is
-    // hung on the catalogue course it points at; the rest sit on General, unsaid otherwise
+    // Arabic localizations: the compact rows carry no field and no track, so each one is
+    // hung on the catalog course it points at; the rest sit on General, unsaid otherwise
     var urlIndex = {};
     courses.forEach(function (c) {
       var u = String(c.enrollmentUrl || '').trim().replace(/\/+$/, '').toLowerCase();
@@ -220,14 +220,14 @@
         families: families,
         subTracks: fields.reduce(function (n, f) { return n + f.subTracks.length; }, 0),
         courses: courses.length,
-        // a guided project is not a course: the catalogue labels them by its own type field, and
+        // a guided project is not a course: the catalog labels them by its own type field, and
         // the home card splits the same total, so the map's summary counts courses the same way
         guidedProjects: (counts && counts.guidedProjects) || 0,
         placedCourses: placed,
         opps: oppRows.length,
         providers: (providers && providers.length) || 0,
         entries: courses.length + locs.length,
-        localisations: locs.length,
+        localizations: locs.length,
         locMatched: locMatched,
         locUnmatched: locs.length - locMatched,
         declared: (counts && counts.coursesWithLocalisations) || null
@@ -237,7 +237,7 @@
     if (counts && counts.coursesWithLocalisations && counts.coursesWithLocalisations !== model.counts.entries) {
       if (window.console && console.warn) {
         console.warn('[galaxy] data/counts.json says ' + counts.coursesWithLocalisations +
-          ' course entries; the catalogue and the localisations add up to ' + model.counts.entries);
+          ' course entries; the catalog and the localizations add up to ' + model.counts.entries);
       }
     }
 
@@ -265,7 +265,7 @@
     left.forEach(function (f, i) { seat(f, -1, i); });
     right.forEach(function (f, i) { seat(f, 1, i); });
 
-    // fields with no catalogue courses go out on the rim, spread evenly, so they do not sit
+    // fields with no catalog courses go out on the rim, spread evenly, so they do not sit
     // as anonymous discs in the middle of the populated clusters
     var emptyFields = fields.filter(function (f) { return f.courses === 0 && f.opps === 0; });
     emptyFields.forEach(function (f, i) {
@@ -350,7 +350,7 @@
     addCloud(courseRows, 'course');
     addCloud(model.oppRows, 'opp');
 
-    // Arabic localisations: a tight orbit on the course they point at, else the General cloud
+    // Arabic localizations: a tight orbit on the course they point at, else the General cloud
     var generalFieldObj = null;
     fields.forEach(function (f) { if (f.id === '__general') generalFieldObj = f; });
     model.locs.forEach(function (l) {
@@ -789,7 +789,7 @@
 
     var KIND_LABEL = { field: 'Discipline', subtrack: 'Sub-track', track: 'Track group', course: 'Course', opp: 'Internship' };
 
-    /* A track group names a track value the catalogue carries, so the sheet can open it on the
+    /* A track group names a track value the catalog carries, so the sheet can open it on the
      * courses page the way the filter rail does. The map sits on the home page; the courses page is
      * a sibling of it, and a sibling of the pages/ folder. */
     function coursesHref(slug) {
@@ -853,17 +853,17 @@
           num(providersIn(f.families).length) + ' providers';
         if (isGeneral) {
           sub = num(f.courses) + ' courses whose faculty is "general" · ' + num(f.locs) +
-            ' Arabic localisations that match no catalogue course';
+            ' Arabic localizations that match no catalog course';
         } else if (f.courses === 0 && f.opps === 0) {
-          sub = 'No courses in the catalogue yet';
+          sub = 'No courses in the catalog yet';
         }
         return {
           kind: 'field', kindLabel: isGeneral ? 'Faculty value' : 'Discipline',
           title: f.name, sub: sub, list: rows,
           listLabel: subs.length ? 'Sub-tracks in this discipline' : 'Track groups in this discipline',
           note: isGeneral
-            ? 'The catalogue carries this as a faculty value. It is not one of the site\'s disciplines, and nothing here claims it is.'
-            : ('tracks-hierarchy.json lists ' + num(f.tracks) + ' tracks for this discipline. The catalogue carries ' +
+            ? 'The catalog carries this as a faculty value. It is not one of the site\'s disciplines, and nothing here claims it is.'
+            : ('tracks-hierarchy.json lists ' + num(f.tracks) + ' tracks for this discipline. The catalog carries ' +
                num(f.families.length) + ' track group' + (f.families.length === 1 ? '' : 's') + ' of its own here.' +
                (subs.length ? ' The sub-tracks listed are the hierarchy\'s own grouping.' : '') +
                (providerLine(f.families) ? ' ' + providerLine(f.families) : '')),
@@ -874,7 +874,7 @@
         var st = n.ref, pf = n.parent;
         var inSub = pf.families.filter(function (fam) { return fam.subTrack && fam.subTrack.id === st.id; });
         var cnt = inSub.reduce(function (a, fam) { return a + fam.courses; }, 0);
-        // a sub-track the catalogue never matched is not a zero to parade: it says so once and
+        // a sub-track the catalog never matched is not a zero to parade: it says so once and
         // claims nothing about courses it does not have
         var emptySub = !inSub.length;
         return {
@@ -885,7 +885,7 @@
           list: emptySub ? [] : trackRows(inSub, 8),
           listLabel: 'Track groups in this sub-track',
           note: emptySub
-            ? 'No track group in the catalogue is matched to this sub-track, so this sheet claims nothing about it.'
+            ? 'No track group in the catalog is matched to this sub-track, so this sheet claims nothing about it.'
             : providerLine(inSub),
           zoomable: true
         };
@@ -897,19 +897,19 @@
           sub: ff.name + ' · ' + num(fam.courses) + ' courses from ' + num(providersIn([fam]).length) + ' providers',
           list: capped(byEnrol(fam.items, enrol).map(function (c) { return c.title; }), 6),
           listLabel: 'Courses in this track group',
-          note: 'catalogue key: ' + fam.slug, zoomable: true,
+          note: 'catalog key: ' + fam.slug, zoomable: true,
           url: coursesHref(fam.slug), urlLabel: 'Open all ' + num(fam.courses) + ' on the courses page'
         };
       }
       if (n.kind === 'course') {
         var r = n.ref;
-        // the catalogue labels a guided project by its own type field; the map says so rather than
+        // the catalog labels a guided project by its own type field; the map says so rather than
         // calling it a course and leaving 161 points wearing a word the data does not use
         var guided = String(r.type || '').trim().toLowerCase() === 'guided project';
         var parts = [(n.family ? n.family.label : ''), fieldName, r.level || '', r.duration || ''].filter(Boolean);
-        if (n.loc) parts = ['Arabic localisation', r.language || 'Arabic', fieldName].filter(Boolean);
+        if (n.loc) parts = ['Arabic localization', r.language || 'Arabic', fieldName].filter(Boolean);
         var localised = r.__locs || 0;
-        if (localised) parts.push(num(localised) + (localised === 1 ? ' Arabic localisation' : ' Arabic localisations'));
+        if (localised) parts.push(num(localised) + (localised === 1 ? ' Arabic localization' : ' Arabic localizations'));
         return {
           kind: 'course', title: r.title || '', kindLabel: guided ? 'Guided project' : 'Course',
           sub: r.provider || r.platform || '',
@@ -1181,13 +1181,13 @@
       var hint = root.querySelector('[data-gx-hint]');
       if (hint) {
         var cc = model.counts;
-        hint.innerHTML = 'Every point is a catalogue entry: <b>' + num(cc.courses) +
+        hint.innerHTML = 'Every point is a catalog entry: <b>' + num(cc.courses) +
           '</b> courses, plus <b>' + num(cc.localisations) + '</b> Arabic editions, and <b>' +
           num(cc.opps) + '</b> internships.' + (cc.providersWithCourses
             ? ' <b>' + num(cc.providersWithCourses) + '</b> of the <b>' + num(cc.providers) + '</b> providers tracked have courses.'
             : '');
         if (window.console && console.info) {
-          console.info('[galaxy] ' + cc.courses + ' catalogue courses + ' + cc.localisations +
+          console.info('[galaxy] ' + cc.courses + ' catalog courses + ' + cc.localisations +
             ' Arabic-language editions (' + cc.locMatched + ' hung on their course, ' + cc.locUnmatched +
             ' on General) = ' + cc.entries + ' course entries; ' + cc.opps + ' internships.');
         }
@@ -1252,7 +1252,7 @@
       var box = root.querySelector('[data-gx-error]');
       if (box) {
         box.hidden = false;
-        box.textContent = 'The catalogue could not be read, so the map is empty rather than invented. (' + err.message + ')';
+        box.textContent = 'The catalog could not be read, so the map is empty rather than invented. (' + err.message + ')';
       }
       if (window.console && console.warn) console.warn('[galaxy]', err);
     });
@@ -1292,7 +1292,7 @@
         window.hytGalaxyFocus(s);
       };
     }
-    // the page's dock passes its own ids; accept those and the catalogue's faculty values
+    // the page's dock passes its own ids; accept those and the catalog's faculty values
     var FAC_ALIAS = {
       computing: 'computers-ai', 'computing-ai': 'computers-ai', computers: 'computers-ai',
       'computer-science': 'computers-ai', 'pure-science': 'science', 'pure-applied-sciences': 'science',

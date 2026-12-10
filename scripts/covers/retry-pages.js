@@ -1,6 +1,9 @@
 // The pages that failed a plain fetch, fetched again with a browser's own headers and a hard
 // 10s ceiling per page. Nothing is judged here: this only asks each page which image it names.
 // The verdicts are written by harvest-covers.js --import-browser, under the same rules as always.
+//
+// A one-off from the cover harvest of 2026-12-10: it writes a working file for
+// harvest-covers.js --import-browser to read. Nothing calls it and it is not part of a run.
 const fs = require('fs');
 const path = require('path');
 

@@ -1,7 +1,7 @@
 /* The shape of a home row lives here and nowhere else.
  *
  * A row shows `length` cards. At `ceiling` the row stops growing and the button under it
- * hands over to the catalogue page instead of appending another card. The page that slices
+ * hands over to the catalog page instead of appending another card. The page that slices
  * the list and the renderer that draws each card both read those numbers from here, so a row
  * cannot disagree with itself about how long it is.
  *
@@ -45,7 +45,7 @@ window.HYT_HOME_ROWS = (function () {
         return covers[id] || null;
     }
 
-    /* reviewed cards first, in review order; everything else keeps catalogue order behind them */
+    /* reviewed cards first, in review order; everything else keeps catalog order behind them */
     function arrange(list, kind) {
         var ids = order[kind] || [];
         if (!ids.length || !list || !list.length) return list;

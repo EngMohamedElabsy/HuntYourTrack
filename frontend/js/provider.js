@@ -1,7 +1,7 @@
 /* HuntYourTrack · one provider's page
    Reads data/providers.json + data/provider-courses.json. Facts shown are only the ones the
    directory carries: type, country, region, official website, and the courses his own
-   catalogue holds for that provider. No logo placeholder is ever drawn. */
+   catalog holds for that provider. No logo placeholder is ever drawn. */
 (function () {
 /* data lives beside the page tree: pages/*.html sit one level down, root pages do not */
 var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? '../data/' : 'data/'; })();
@@ -90,12 +90,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         fact('Official website', (p.site_reachable === false || !p.website)
           ? '<span class="hyt-prov-unreachable">Not reachable from our network, so no link is shown</span>'
           : '<a href="' + esc(p.website) + '" target="_blank" rel="noopener noreferrer">' + esc(p.website.replace(/^https?:\/\//, '')) + '</a>') +
-        fact('Courses in the catalogue', ids.length ? ids.length.toLocaleString() : ((p.course_count || 0) > 0 ? (p.course_count.toLocaleString() + ' recorded, list still being mapped') : 'None yet'));
+        fact('Courses in the catalog', ids.length ? ids.length.toLocaleString() : ((p.course_count || 0) > 0 ? (p.course_count.toLocaleString() + ' recorded, list still being mapped') : 'None yet'));
 
       document.getElementById('hyt-provider-actions').innerHTML =
         (p.site_reachable === false || !p.website ? '' : '<a class="btn btn-primary" href="' + esc(p.website) + '" target="_blank" rel="noopener noreferrer">Open the official website ↗</a>') +
 
-        '<a class="btn btn-secondary" id="hyt-provider-catalog-link" href="courses.html?q=' + encodeURIComponent(p.name) + '">Search the catalogue for ' + esc(p.name) + '</a>';
+        '<a class="btn btn-secondary" id="hyt-provider-catalog-link" href="courses.html?q=' + encodeURIComponent(p.name) + '">Search the catalog for ' + esc(p.name) + '</a>';
 
       (function addFollowButton() {
         var acts = document.getElementById('hyt-provider-actions');
@@ -117,10 +117,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       var grid = document.getElementById('hyt-provider-courses');
 
       if (!ids.length) {
-        titleEl.textContent = 'Courses in the catalogue';
+        titleEl.textContent = 'Courses in the catalog';
         countEl.textContent = '';
         if ((p.course_count || 0) > 0) {
-          // The directory records a course count for this provider, but the catalogue rows are
+          // The directory records a course count for this provider, but the catalog rows are
           // filed under a name variant that has not been mapped to this slug yet. Say that
           // plainly instead of showing a count with nothing under it.
           grid.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">' + esc(p.name) + ' is recorded in the directory as publishing ' + p.course_count.toLocaleString() + ' courses. That course list is still being mapped to this provider, so it is not listed here yet.</p>';
@@ -128,7 +128,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           // the coverage file carries a plain sentence for this case; the machine reason is never shown
           var why = (covered.note || '').trim();
           grid.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">We have not read ' + esc(p.name) +
-            '\u2019s catalogue yet, so there is nothing of theirs to show here. ' +
+            '\u2019s catalog yet, so there is nothing of theirs to show here. ' +
             esc(why || '') + '</p>' +
             '<p class="hyt-rm-none" style="grid-column:1/-1;margin-top:.6rem;">' +
             (p.website && p.site_reachable !== false
@@ -137,7 +137,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
               : '') +
             'Meanwhile, here is the largest track we do have.</p>' +
             '<div id="hyt-provider-elsewhere" style="grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem;"></div>';
-          // the nearest real thing: three courses from the biggest track in the catalogue
+          // the nearest real thing: three courses from the biggest track in the catalog
           if (window.HYT_CATALOG && window.HYT_CATALOG.syncCatalog) {
             window.HYT_CATALOG.syncCatalog().then(function () {
               var box = document.getElementById('hyt-provider-elsewhere');
@@ -163,16 +163,16 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         return;
       }
 
-      titleEl.textContent = 'Courses from ' + p.name + ' in the catalogue';
+      titleEl.textContent = 'Courses from ' + p.name + ' in the catalog';
       window.HYT_CATALOG.syncCatalog().then(function () {
         var courses = ids.map(function (cid) { return window.HYT_CATALOG.getCourseById(cid); }).filter(Boolean);
         // The count is the mapping's length, which equals the directory's course_count for all
         // 1,117 providers. Counting the rendered cards printed 0 whenever a row failed to resolve.
         var total = Math.max(ids.length, courses.length);
         countEl.textContent = total.toLocaleString() + (total === 1 ? ' course' : ' courses');
-        // The registry and the catalogue file 14 providers under different display names
-        // (Packt Publishing Ltd. vs Packt, Wiley vs John Wiley & Sons). Point the catalogue
-        // search at the name the catalogue rows actually carry.
+        // The registry and the catalog file 14 providers under different display names
+        // (Packt Publishing Ltd. vs Packt, Wiley vs John Wiley & Sons). Point the catalog
+        // search at the name the catalog rows actually carry.
         (function () {
           var link = document.getElementById('hyt-provider-catalog-link');
           if (!link) return;
@@ -181,7 +181,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           var best = Object.keys(tally).sort(function (a, b) { return tally[b] - tally[a]; })[0];
           if (best) link.setAttribute('href', 'courses.html?q=' + encodeURIComponent(best));
         })();
-        // A platform-partner provider teaches on someone else's catalogue, so its course links
+        // A platform-partner provider teaches on someone else's catalog, so its course links
         // leave for that platform. Say so above the cards instead of letting a judge think the
         // link is wrong. The platform named is the one the course rows themselves carry.
         var note = '';
@@ -198,7 +198,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
             || String(p.name || '').toLowerCase().indexOf(where.toLowerCase()) === 0;
           note = '<div class="hyt-prov-platform-note"><span class="hyt-prov-partner-badge">Platform delivery</span>'
             + (sameAsPlatform
-              ? 'Courses delivered on ' + esc(where) + ', which is the platform\'s own catalogue.'
+              ? 'Courses delivered on ' + esc(where) + ', which is the platform\'s own catalog.'
               : 'Courses delivered on ' + esc(where) + '. The links open on ' + esc(where)
                 + ', not on ' + esc(p.name) + '&#39;s own site.')
             + '</div>';
@@ -258,7 +258,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       title.textContent = 'Internships & opportunities from ' + provider.name;
       count.textContent = mine.length ? (mine.length.toLocaleString() + (mine.length === 1 ? ' internship' : ' internships')) : '';
       if (!mine.length) {
-        root.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">' + esc(provider.name) + ' carries no internships in the catalogue. ' +
+        root.innerHTML = '<p class="hyt-rm-none" style="grid-column:1/-1;">' + esc(provider.name) + ' carries no internships in the catalog. ' +
           (courseIds && courseIds.length ? 'It publishes ' + courseIds.length.toLocaleString() + ' courses, listed above.' : 'It carries neither courses nor internships yet; it is in the directory because its official website was verified.') + '</p>';
         return;
       }

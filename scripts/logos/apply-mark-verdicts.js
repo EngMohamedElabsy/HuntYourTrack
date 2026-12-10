@@ -29,6 +29,9 @@
  * the mark came from, and what the deleted file was.
  *
  * Run: node scripts/logos/apply-mark-verdicts.js
+  *
+ * Run by hand whenever scripts/logos/mark-verdicts.json changes. No workflow and no npm script calls it, so
+ * a fresh clone does not run it on its own.
  */
 const fs = require('fs');
 const path = require('path');

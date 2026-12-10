@@ -4,7 +4,7 @@
  * Loaded from <head> of every page, before the stylesheets, so two things happen before
  * the first paint: the saved theme is put on <html> (the same one key and the same
  * attribute the rest of the app uses, see 404.html), and the overlay is in the document
- * with the right surface colour already resolved. No flash of the wrong theme, and no
+ * with the right surface color already resolved. No flash of the wrong theme, and no
  * second frame where the page is briefly naked.
  *
  * It never blocks anything and it never stays: the overlay goes when the document has
@@ -19,7 +19,7 @@
        whenLapDone(). Then a 240ms fade. */
     var MIN_VISIBLE_MS = 500;
     /* The entry. It is the last quarter of the same revolution, at the speed the lap was
-       already travelling: the last 90deg of the same spiral, 200ms against the orbit's
+       already traveling: the last 90deg of the same spiral, 200ms against the orbit's
        0.45deg/ms, radius closing to zero. No beat and no change of speed at the handover. */
     var SNAP_MS = 260;
     /* One revolution of the loop the arrow flies if the page outlasts the lap, so it keeps

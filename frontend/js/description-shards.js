@@ -1,10 +1,10 @@
-/* Full course descriptions live outside the catalogue.
+/* Full course descriptions live outside the catalog.
  *
  * frontend/data/courses-catalog.json carries a 300 character excerpt of each description, because
  * the card shows 130 characters on the front and 220 on the back and nothing else on that page
  * needs more. The full text sits in frontend/data/descriptions/<shard>.json, one file per shard,
  * keyed by a hash of the course id, so the detail page fetches one small file rather than a
- * catalogue three megabytes heavier.
+ * catalog three megabytes heavier.
  *
  * If the shard does not load, the excerpt already on the page stays. A short description is better
  * than an empty one, and the guard in scripts/ci/verify-data-counts.js proves every excerpt has its

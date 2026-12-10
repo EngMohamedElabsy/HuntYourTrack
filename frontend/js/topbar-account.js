@@ -349,7 +349,7 @@
      * and Providers 12x20. Rendered at one box size they came out between 13.5 and 15 pixels of ink
      * with the stroke falling with the scale, which is why the row read as uneven. So each mark is
      * measured and fitted instead of being trusted to fill its viewBox: the longest side of the
-     * drawing renders at 19px, the stroke at 2.00px, and the drawing is centred in a 24px box. Both
+     * drawing renders at 19px, the stroke at 2.00px, and the drawing is centered in a 24px box. Both
      * bars run this - the shared bar's marks and the content pages' .nav-ico - so the two surfaces
      * cannot drift apart again, and the rule lives in one place rather than in 12 files of markup.
      */

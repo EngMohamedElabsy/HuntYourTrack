@@ -77,12 +77,12 @@ const HYT_TRANSLATIONS = {
  vp3Title:"Keep what you find",
  vp3Desc:"Save a course or an internship and it is waiting in your workspace the next time you sign in.",
  vp4Title:"Nothing goes live unchecked",
- vp4Desc:"Employer postings wait for review before they appear in the catalogue, so what you find here has been looked at.",
+ vp4Desc:"Employer postings wait for review before they appear in the catalog, so what you find here has been looked at.",
 
  // Hunter Canvas Visual Section
  hunterBadge:"Visual Motion Identity",
  hunterHeadline:"Track Hunter Interactive Radar",
- hunterSub:"The whole catalogue on one map. Each dot is a real course. Tap a cluster to see what is inside, or a dot to open it.",
+ hunterSub:"The whole catalog on one map. Each dot is a real course. Tap a cluster to see what is inside, or a dot to open it.",
  hunterRadarStatus:"Continuous Radar Sweep Active",
  hunterPhysicsStatus:"12 Accredited Career Tracks · Click any node to hook & view roadmap",
  hunterLiveStat:"Field map",
@@ -99,7 +99,7 @@ const HYT_TRANSLATIONS = {
  oppBadge:"Who is hiring?",
  oppHeading:"Internships",
  oppSub:"Published directly by corporate partners and organizations with live deadline countdown timers.",
- postOpportunityBtn:"Post Opportunity (Employers & Organizers)",
+ postOpportunityBtn:"Post an Opportunity (Employers & Organizations)",
  targetFacultiesLabel:"Target Faculties:",
  stipendLabel:"Benefits & Stipend:",
  datesLabel:"Dates:",
@@ -186,7 +186,7 @@ const HYT_TRANSLATIONS = {
  step1Title:"Select Faculty & Track",
  step1Desc:"Choose your faculty and academic department to filter tailored roadmaps and the highest-demand technical tracks.",
  step2Title:"Upload Resume & Hunt",
- step2Desc:"Submit your CV/Resume and let AI algorithms detect your skill strengths and fill your competency gaps.",
+ step2Desc:"Submit your CV and the check matches its skills against the catalog's own vocabulary, then shows the gap to close for the role you want.",
  step3Title:"Master Production Milestones",
  step3Desc:"Build real production projects and record every milestone in your profile.",
  step4Title:"Apply for Internships",
@@ -194,7 +194,7 @@ const HYT_TRANSLATIONS = {
 
  // Employers Banner
  empBadge:"Corporate Gateway",
- empHeading:"Are You an Employer Seeking Top Engineering Talent?",
+ empHeading:"Are you an employer looking for engineering talent?",
  empSub:"Partner with Damanhour University to publish summer internships and certified training tracks. Receive pre-screened, skills-matched applicant profiles.",
  empDashboardBtn:"Employer / Partner Portal",
  empPostBtn:"Post Internship Now",
@@ -304,7 +304,7 @@ const HYT_TRANSLATIONS = {
  modalOppEndLabel:"Application Deadline:",
  modalOppLinkLabel:"Official Application URL:",
  modalCancelBtn:"Cancel",
- modalSubmitBtn:"Authorize & Publish Opportunity Immediately",
+ modalSubmitBtn:"Submit for review",
 
  // Auth Visual Features & Footer
  authFeature1:"AI-driven alignment for Software & Machine Learning tracks",
@@ -613,7 +613,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /* A place is printed as a country name, never a code. The data carries both: opportunities keep
-   lower-case ISO codes inside their own location string, and a few hundred catalogue rows say
+   lower-case ISO codes inside their own location string, and a few hundred catalog rows say
    "USA" where the rest say "United States". One table, used everywhere a place is printed. */
 (function () {
   var NAMES = {

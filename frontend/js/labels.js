@@ -15,7 +15,7 @@
  *      language code, approval state). A map is exhaustive over the values the data actually
  *      holds; a value nobody anticipated falls through to the rules below rather than printing raw.
  *   2. A stored token (`fulltime_permanent`, `ai-deeplearning`, `computers-ai`) is split into
- *      words and title-cased, with the acronyms and joined-up words the catalogue really uses.
+ *      words and title-cased, with the acronyms and joined-up words the catalog really uses.
  *   3. Text a person already wrote ("Mid-Senior Level", "North America") is left alone.
  *   4. A value that means "there is nothing here" (`null`, `undefined`, `N/A`, `not recorded`,
  *      `Other / not recorded`, an empty string) becomes an empty string, so the caller omits the
@@ -54,7 +54,7 @@
     return isBlank(s) ? '' : s;
   }
 
-  /* Acronyms and joined-up words the catalogue really uses. Everything else is title-cased word by
+  /* Acronyms and joined-up words the catalog really uses. Everything else is title-cased word by
      word, so `fulltime_permanent` reads "Fulltime permanent" rather than "Fulltime_permanent". */
   var LABEL_WORDS = {
     ai: 'AI', ml: 'ML', nlp: 'NLP', sql: 'SQL', api: 'API', apis: 'APIs', ui: 'UI', ux: 'UX',

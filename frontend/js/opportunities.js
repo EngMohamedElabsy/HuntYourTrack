@@ -134,8 +134,8 @@ const DEFAULT_OPPORTUNITIES = [
     },
     {
         "id": "opp-who-2027",
-        "title": "World Health Organization (WHO) Internship Programme",
-        "titleEn": "World Health Organization (WHO) Internship Programme",
+        "title": "World Health Organization (WHO) Internship Program",
+        "titleEn": "World Health Organization (WHO) Internship Program",
         "orgName": "World Health Organization",
         "orgNameEn": "World Health Organization",
         "orgLogoText": "WHO",
@@ -563,7 +563,7 @@ class OpportunitiesManager {
             const inPages = typeof window !== 'undefined' && window.location.pathname.includes('/pages/');
             const ceiling = (window.HYT_HOME_ROWS && window.HYT_HOME_ROWS.ceiling) || 10;
             const homeLimit = Math.min(ceiling, this.homeLimit || 3);
-            // reviewed cards lead the row, in review order; the rest keep catalogue order behind them
+            // reviewed cards lead the row, in review order; the rest keep catalog order behind them
             const ordered = (inPages || !window.HYT_HOME_ROWS || typeof window.HYT_HOME_ROWS.arrange !== 'function')
                 ? filtered
                 : window.HYT_HOME_ROWS.arrange(filtered, 'internship');

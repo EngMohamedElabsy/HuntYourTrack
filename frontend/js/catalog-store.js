@@ -12,7 +12,7 @@
     const ONBOARDING_KEY = 'hyt_onboarding_prefs_v1';
 
     // One formatter decides what a stored value looks like as words, and it lives in js/labels.js
-    // so the catalogue, the jobs board, the provider directory and the admin console cannot drift
+    // so the catalog, the jobs board, the provider directory and the admin console cannot drift
     // apart again. These two names stay because the cards already call them.
     const LABELS = window.HYT_LABELS;
     function labelCase(value) {
@@ -52,7 +52,7 @@
 
     // Every lookup below returns the mark together with the name it belongs to. The name is
     // not decoration: when the institution has no mark the slot draws the platform's, and the
-    // alt, the initials and the colour have to name the mark that is actually there.
+    // alt, the initials and the color have to name the mark that is actually there.
     function localLogoFor(provider, platform) {
         const byName = window.HYT_LOGO_FILES.byName || {};
         const key = String(provider || '').trim().toLowerCase();
@@ -113,7 +113,7 @@
     // A provider with no entry is a monogram by design.
     //
     // A resolver that decides something has to report what it decided. This one returns the
-    // mark and the name of the organisation it belongs to, and every caller prints that name.
+    // mark and the name of the organization it belongs to, and every caller prints that name.
     function resolveMark(provider, platform) {
         const fromManifest = manifestLogoFor(provider, platform);
         if (fromManifest) return fromManifest;
@@ -138,8 +138,8 @@
         return (words[0] || 'HYT').slice(0, 2).toUpperCase();
     }
 
-    // Deterministic hue per organisation so a logo-less mark looks deliberate and stays
-    // recognisable between visits instead of reading as a grey placeholder.
+    // Deterministic hue per organization so a logo-less mark looks deliberate and stays
+    // recognizable between visits instead of reading as a grey placeholder.
     function getMonogramHue(name) {
         const text = String(name || 'HYT');
         let hash = 0;
@@ -365,8 +365,8 @@
     }
 
     let _coursesCache = VERIFIED_CORE_SEED.slice();
-    // The seed is what the store holds before the catalogue arrives, and what it keeps if the read
-    // fails. A page can tell the two apart instead of printing five records as the catalogue.
+    // The seed is what the store holds before the catalog arrives, and what it keeps if the read
+    // fails. A page can tell the two apart instead of printing five records as the catalog.
     let _catalogueLoaded = false;
     let _tracksCache = [];
     let _jobsCache = null;
@@ -427,7 +427,7 @@
         } catch (e) {}
     }
 
-    // Hand-added courses and internships, read once and shared. They ship beside the catalogue.
+    // Hand-added courses and internships, read once and shared. They ship beside the catalog.
     const _handAddedPromise = {};
     function loadHandAdded(kind) {
         if (_handAddedPromise[kind]) return _handAddedPromise[kind];
@@ -437,7 +437,7 @@
         return _handAddedPromise[kind];
     }
 
-    /* True only when the store holds the whole catalogue. A surface that prints a count reads this
+    /* True only when the store holds the whole catalog. A surface that prints a count reads this
        instead of comparing against counts.json on its own. */
     let _catalogueComplete = false;
 
@@ -467,7 +467,7 @@
                 .catch(() => {});
 
             // On the home page the globe is the first thing a visitor sees. Hold the 6.7 MB
-            // catalogue until it has painted, so parsing never competes with the first frame.
+            // catalog until it has painted, so parsing never competes with the first frame.
             await new Promise(function (res) {
                 if (!document.getElementById('hyt-hero-galaxy-canvas') || window.__hytGlobeFirstPaint) return res();
                 var n = 0;
@@ -488,12 +488,12 @@
                 // Arabic-language courses ship as a compact card variant: the source only
                 // carries title, provider, language and the enrolment URL, so no track,
                 // level, duration or skills are invented to fill the full card shape.
-                // The catalogue is English only for now. The Arabic set stays loaded and intact
+                // The catalog is English only for now. The Arabic set stays loaded and intact
                 // behind this flag and comes back together with the language switch; showing it
                 // before that switch exists left a second card shape in the same grid.
                 const SHOW_ARABIC_CATALOGUE = false;
                 const arabic = SHOW_ARABIC_CATALOGUE ? await loadArabicCompactCourses() : [];
-                // A course an administrator added by hand is listed with the catalogue and marked
+                // A course an administrator added by hand is listed with the catalog and marked
                 // on its card. It is not in counts.json: the home band counts only what a
                 // collector fetched, so one hand-added row cannot hide a collector's bad night.
                 const handAddedCourses = await loadHandAdded('course');
@@ -520,7 +520,7 @@
                         allItems.push(...res.courses);
                         totalPages = res.totalPages || 1;
                         page++;
-                    /* 30 pages was 3,000 courses, a third of the catalogue, and the store then
+                    /* 30 pages was 3,000 courses, a third of the catalog, and the store then
                        reported itself as loaded. Page to the end the API reports, with a guard so a
                        runaway totalPages cannot loop forever. */
                     } while (page <= totalPages && page <= 200);
@@ -530,7 +530,7 @@
                         _catalogueLoaded = true;
                         /* Only a loop that consumed every page the API reported holds everything. */
                         _catalogueComplete = page > totalPages;
-                        /* A fallback that stopped short must not look like the whole catalogue: publish
+                        /* A fallback that stopped short must not look like the whole catalog: publish
                            the server's total and what is in hand, the same three facts the paged file
                            mirror publishes, so the page's own line can say which number it prints and
                            that search covers only the part it loaded. */
@@ -571,12 +571,12 @@
         },
 
         // False means the rows in hand are VERIFIED_CORE_SEED: a placeholder the store keeps when
-        // the catalogue could not be read, never a small catalogue.
+        // the catalog could not be read, never a small catalog.
         catalogueLoaded() {
             return _catalogueLoaded;
         },
 
-        // True when the store holds the whole catalogue. False means it holds a slice, and any page
+        // True when the store holds the whole catalog. False means it holds a slice, and any page
         // that prints a count has to say so rather than presenting the slice as the inventory.
         catalogueComplete() {
             return !!_catalogueComplete;
@@ -812,7 +812,7 @@
         return d.getUTCFullYear() === new Date().getFullYear() ? label : label + ', ' + d.getUTCFullYear();
     }
 
-    // The catalogue stores faculty as a slug. The screen never shows the slug: one map,
+    // The catalog stores faculty as a slug. The screen never shows the slug: one map,
     // used by the course filter and by anything else that names a discipline.
     // The faculty names the discipline filter shows live beside the track names in js/labels.js, so a
     // card and the filter that produced it never disagree about what a faculty is called.
@@ -843,7 +843,7 @@
     }
 
     function computeDatesAndCount(item, kind) {
-        // Enrolment and applicant numbers are not shown: the catalogue's own values are
+        // Enrolment and applicant numbers are not shown: the catalog's own values are
         // templated (one rating, one review count, a hashed enrolment), so printing them
         // would be presenting a made-up figure as a measurement. A card that says nothing
         // is honest; a card that says 1,145 enrolled when nobody counted is not.
@@ -947,7 +947,7 @@
         const prefix = window.location.pathname.includes('/pages/') ? '../' : '';
         const isFav = CatalogStore.isFavorite('course', item.id);
         // A compact record can carry a cover too. Without one the tile keeps the initials on the
-        // organisation's own hue, so a compact card is the same shape whether or not it has a
+        // organization's own hue, so a compact card is the same shape whether or not it has a
         // photograph, and a row that mixes both never steps in height.
         let compactThumb = item.thumbnail || item.imageUrl || '';
         if (compactThumb && !compactThumb.startsWith('http') && !compactThumb.startsWith('data:')) {
@@ -1044,7 +1044,7 @@
         const isBannerOrLogoThumb = (curatedCover && curatedCover.src) ? false
             : (opts.coverOnly === true || !thumb || (/assets\/logos\/|fav-?icons?|system-icons|logo|og-image|wordmark|sprite|mlhcomsocialog/i.test(thumb)));
         const { startDate, endDate, count } = computeDatesAndCount(item, normalizedKind);
-        // an opportunity that is a training programme or a fellowship says so on the chip; a row
+        // an opportunity that is a training program or a fellowship says so on the chip; a row
         // with no type reads as an internship rather than an empty chip
         const oppChip = (raw) => (window.HYT_OPP_TYPE && typeof window.HYT_OPP_TYPE.chip === 'function')
             ? window.HYT_OPP_TYPE.chip(raw)
@@ -1092,7 +1092,7 @@
         // ── the cover a card wears when the provider published no photograph ──
         // Drawn from the record itself: the provider's own initial set huge and cropped by the
         // cover's edge, and a hue hashed from the provider's name so two cards side by side are not
-        // the same block of colour. It is typography and code-art, not a picture of anything.
+        // the same block of color. It is typography and code-art, not a picture of anything.
         const coverGlyph = String(provider || title || '?').trim()
             .split(/[\s.]+/).filter(Boolean).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join('');
         let coverHue = 7;
@@ -1118,7 +1118,7 @@
         const learnBullets = [];
         if (backDesc.length > 15) learnBullets.push(backDesc);
         // ── who it is for, what it gives you, where it leads ───────────────────
-        // All three are read off fields the record carries, and the catalogue is thin here: of
+        // All three are read off fields the record carries, and the catalog is thin here: of
         // 10,243 courses 2,584 state an academic level, 1,950 state a certificate and 1,717 are
         // placed on one of our authored roadmaps; of 309 internships every row names a target
         // faculty and 61 state a stipend. A record without the field prints no block, and none of
@@ -1136,7 +1136,7 @@
             ? stageLabel.replace(/\s*&\s*/g, ' and ')
             : (window.hytLabelCase ? window.hytLabelCase(tidyFaculties(item.targetFaculty || item.targetFacultyEn || '')) : tidyFaculties(item.targetFaculty || item.targetFacultyEn || ''));
         const givesLine = isCourse ? String(item.certificate || '').trim() : String(item.stipend || item.stipendEn || '').trim();
-        // "General" is the catalogue's way of saying it filed the row nowhere, so it is not
+        // "General" is the catalog's way of saying it filed the row nowhere, so it is not
         // printed as a field: a student learns nothing from it, and the same word fills 3,783 rows.
         // The faculty label is printed as one value and never split, because the label already
         // names several subjects ("Engineering (Civil, Mechanical, Electrical)") and splitting it
@@ -1246,7 +1246,7 @@
                                 </ul>
                             </div>` : ''}
                             ${ownSkills.length ? `<div class="hyt-back-block">
-                                <strong>${isCourse ? "What you'll practise" : 'What this gets you'}</strong>
+                                <strong>${isCourse ? "What you'll practice" : 'What this gets you'}</strong>
                                 <span class="hyt-back-outcome">${escapeHtml(ownSkills.slice(0, 3).join(', ').replace(/, ([^,]*)$/, ' and $1'))}.</span>
                             </div>` : ''}
                         </div>
@@ -1510,7 +1510,7 @@
         let rowEl = null;
         let rowStartScroll = 0;
         let rowDragging = false;
-        // the card the row drag started on, and how far it travelled: a drag that ends past a
+        // the card the row drag started on, and how far it traveled: a drag that ends past a
         // quarter of one card's pitch moves the row on by a card instead of springing back
         let rowDragCard = null;
         let rowDragDx = 0;
@@ -1584,16 +1584,16 @@
             const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
             const pitch = (card.getBoundingClientRect().width || 1) + gap;
             if (!pitch) return;
-            // how far the row actually travelled, whatever moved it: the browser's own scroll on
+            // how far the row actually traveled, whatever moved it: the browser's own scroll on
             // touch, or this code's scrollLeft on a mouse. The band is deliberate:
             //   under a fifth of a card    -> too small, leave it to the snap to go back
             //   a fifth to a half          -> the pull that used to spring back: move one card on
             //   past a half                -> the row is already going there, do not interfere,
             //                                 which is what keeps a flick on a free row a flick
-            const travelled = row.scrollLeft - rowStartScroll;
-            const size = Math.abs(travelled);
+            const traveled = row.scrollLeft - rowStartScroll;
+            const size = Math.abs(traveled);
             if (size < pitch * 0.2 || size >= pitch * 0.5) return null;
-            const dir = travelled < 0 ? -1 : 1;
+            const dir = traveled < 0 ? -1 : 1;
             const max = row.scrollWidth - row.clientWidth;
             return Math.max(0, Math.min(max, rowStartScroll + dir * pitch));
         }
@@ -1691,7 +1691,7 @@
 
         document.addEventListener('pointermove', (e) => {
             // A gesture that moves is a drag, never a hold. This runs before any drag has been
-            // recognised, so a sparse pointer stream (some rows deliver a single move and then
+            // recognized, so a sparse pointer stream (some rows deliver a single move and then
             // nothing) can never leave the 320ms press alive to turn a body drag into a flip.
             // The top band is exempt: its flip is decided by where the gesture starts, not by a
             // hold, so movement there belongs to the card and must not cancel anything.
@@ -2341,7 +2341,7 @@
 
     /*
      * A row whose link has no path - https://careers.vodafone.com/ - does not open that posting; it
-     * opens the organisation's own site. "Apply Now" then promises an application form that is not
+     * opens the organization's own site. "Apply Now" then promises an application form that is not
      * there. Six opportunity rows are like this: three are programme-level (NTI, ITI, Mahara-Tech)
      * and three are employer careers portals (Vodafone, Creativa, Fawry), so the label is one phrase
      * that fits a government portal and a careers site alike rather than a word invented per row.
@@ -2986,14 +2986,14 @@
     window.HYT_CATALOG = CatalogStore;
     window.HYT_CATALOG.jobIdentity = jobIdentity;
     window.HYT_CATALOG.usableJob = usableJob;
-    // The store does not read the catalogue by itself. Every page that lists course rows asks for
+    // The store does not read the catalog by itself. Every page that lists course rows asks for
     // it and waits (courses, provider, details, profile, student, search), and the home page's
     // radar chips ask through the block at the top of this file. Pages that list something else
     // (jobs, internships, roadmap, providers, the dashboards) were paying 11.7 MB to hold rows
     // nothing on them read. A page that needs the rows calls CatalogStore.syncCatalog().
     // ── Follow-driven bell ────────────────────────────────────────────────────
     // A followed provider or company produces real notifications built from the shipped
-    // data files: how many catalogue courses that provider carries, or which openings a
+    // data files: how many catalog courses that provider carries, or which openings a
     // company has. Nothing is seeded, so the bell is empty until something is followed.
     const FOLLOW_FEED_KEY = 'hyt_follow_feed_v1';
     function followDataBase() {
@@ -3007,7 +3007,7 @@
             const follows = window.HYT_FOLLOWS.getAll().filter(f => f.userEmail === email);
             if (!follows.length) return;
             const base = followDataBase();
-            // through the shared cache: this path asks for the same catalogue the card
+            // through the shared cache: this path asks for the same catalog the card
             // path already asked for, and it must not parse it a second time
             const load = (file) => (window.HYT_FETCH_JSON
                 ? window.HYT_FETCH_JSON(base + file)
@@ -3030,7 +3030,7 @@
                     const ids = pcourses[prov.slug];
                     count = ids.length;
                     const names = ids.slice(0, 3).map(id => titleById.get(id)).filter(Boolean);
-                    if (count) body = count + (count === 1 ? ' course' : ' courses') + ' in the catalogue' + (names.length ? ': ' + names.join(', ') : '') + '.';
+                    if (count) body = count + (count === 1 ? ' course' : ' courses') + ' in the catalog' + (names.length ? ': ' + names.join(', ') : '') + '.';
                 }
                 if (!count) {
                     const mine = (opps || []).filter(o => String(o.orgName || '').toLowerCase() === key);
@@ -3193,7 +3193,7 @@
 
 /* The roadmap's Clear button wipes a saved plan in one click. The page's own handler is in
    the frozen canvas script, so the confirmation is installed here, in the capture phase,
-   before that handler runs. Cancelling stops the click from reaching it. */
+   before that handler runs. Canceling stops the click from reaching it. */
 (function () {
   'use strict';
   if (typeof document === 'undefined') return;
@@ -3218,7 +3218,7 @@
 })();
 
 /* The radar chips print how many courses sit behind them. Those numbers are counted from
-   the catalogue at load, never typed: a harvest that adds courses must not leave a chip
+   the catalog at load, never typed: a harvest that adds courses must not leave a chip
    claiming the old total. */
 (function () {
   'use strict';
@@ -3235,7 +3235,7 @@
       if (!m) return;
       var key = m[1];
       var base = chip.textContent.replace(/\s*\([\d,]+\)\s*$/, '').trim();
-      /* The all chip carries no count: the page beside it prints the published catalogue total,
+      /* The all chip carries no count: the page beside it prints the published catalog total,
          and two numbers for what looks like the same thing make a reader work out why. */
       if (key === 'all') { chip.textContent = base; return; }
       var n = tally[key] || 0;
@@ -3243,7 +3243,7 @@
     });
   }
   // relabel() already returns when there is no chip to label, but the fetch happened before that
-  // answer. Only the home page carries these chips, and the catalogue is 11.7 MB: a page without
+  // answer. Only the home page carries these chips, and the catalog is 11.7 MB: a page without
   // one has nothing to count, so it must not pay for the count.
   var started = false;
   function ensureCounts() {

@@ -9,15 +9,15 @@ const { labelFor, isSiteRoot, isApplyRoute, isGate, courseLabelFor, isVerifiedGa
 
 const VISIT = 'Visit their site →';
 const APPLY = 'Apply Now →';
-const PROGRAMME = 'Programme →';
+const PROGRAM = 'Program →';
 const GATE = 'Log in to view →';
 
 const table = [
-  // the row that started this: a programme page with no application link in its markup
-  ['NTI Egypt', 'https://www.nti.sci.eg/summertraining/', PROGRAMME],
-  ['Mahara-Tech (ITI)', 'https://maharatech.gov.eg/mod/page/view.php?id=14187', PROGRAMME],
-  ['Major League Hacking (MLH)', 'https://www.mlh.com/seasons/2026/events', PROGRAMME],
-  ['Food and Agriculture Organization (FAO)', 'https://www.fao.org/employment/young-talent-programme/internship-programme/en', PROGRAMME],
+  // the row that started this: a program page with no application link in its markup
+  ['NTI Egypt', 'https://www.nti.sci.eg/summertraining/', PROGRAM],
+  ['Mahara-Tech (ITI)', 'https://maharatech.gov.eg/mod/page/view.php?id=14187', PROGRAM],
+  ['Major League Hacking (MLH)', 'https://www.mlh.com/seasons/2026/events', PROGRAM],
+  ['Food and Agriculture Organization (FAO)', 'https://www.fao.org/employment/young-talent-programme/internship-programme/en', PROGRAM],
   // roots: the button opens the organisation, not a posting
   ['Information Technology Institute (ITI)', 'https://iti.gov.eg/', VISIT],
   ['Vodafone', 'https://careers.vodafone.com/', VISIT],
@@ -45,7 +45,7 @@ test('the label matches the table', () => {
 
 test('a per-row override wins over the rule', () => {
   assert.strictEqual(labelFor({ actionLabel: 'Apply through NTI →' }, 'https://www.nti.sci.eg/summertraining/'), 'Apply through NTI →');
-  assert.strictEqual(labelFor({ actionLabel: '' }, 'https://www.nti.sci.eg/summertraining/'), PROGRAMME);
+  assert.strictEqual(labelFor({ actionLabel: '' }, 'https://www.nti.sci.eg/summertraining/'), PROGRAM);
 });
 
 test('a course row whose link lands on a login wall says so, and the URL cannot tell you', () => {
