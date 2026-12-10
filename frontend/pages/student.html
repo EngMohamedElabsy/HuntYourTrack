@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/screens.css" />
   <link rel="stylesheet" href="../css/workspace-dock.css" />
+  <link rel="stylesheet" href="../css/sec-bar.css" />
   <link rel="stylesheet" href="../css/mobile-shell.css" />
   <link rel="stylesheet" href="../css/dash-shapes.css" />
 
@@ -253,7 +254,7 @@
   </style>
     <link rel="stylesheet" href="../css/motion.css">
 </head>
-<body class="hyt-ws-body">
+<body class="hyt-ws-body" data-secbar="1">
   <main class="hyt-workspace-main" id="student-workspace-main">
     <!-- For you: the profile, then the three tabs that only show what fits it (js/for-you.js) -->
     <section class="hyt-ws-section" data-ws-section="for-you" id="hyt-for-you-section"></section>
@@ -763,7 +764,7 @@
         }
         listEl.innerHTML = follows.slice(0, 5).map((f) => `
           <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
-            <span><strong>${f.targetName}</strong> · <span class="text-muted">${f.targetType || 'provider'}</span></span>
+            <span><strong>${f.target}</strong> · <span class="text-muted">${f.targetType || 'provider'}</span></span>
             <span class="hyt-badge" style="background:rgba(16,185,129,0.12);color:#10B981;font-size:0.75rem;padding:0.15rem 0.5rem;border-radius:999px;">Following</span>
           </div>
         `).join('');

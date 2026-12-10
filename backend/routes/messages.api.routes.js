@@ -96,7 +96,8 @@ router.post('/threads', requireAuth, asyncHandler(async (req, res) => {
 router.get('/threads', requireAuth, asyncHandler(async (req, res) => {
   const isAdmin = req.user.role === 'admin';
   const rows = await queryAll(
-    `SELECT t.*, ua.full_name AS participant_a_name, ub.full_name AS participant_b_name
+    `SELECT t.*, ua.full_name AS participant_a_name, ub.full_name AS participant_b_name,
+            ua.email AS participant_a_email, ub.email AS participant_b_email
        FROM message_threads t
        LEFT JOIN app_users ua ON ua.id = t.participant_a
        LEFT JOIN app_users ub ON ub.id = t.participant_b

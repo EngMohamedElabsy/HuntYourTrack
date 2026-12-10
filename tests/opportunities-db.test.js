@@ -18,6 +18,7 @@ const assert = require('node:assert');
 const crypto = require('node:crypto');
 const { createApp } = require('../backend/app');
 const mongo = require('../backend/db/mongo');
+const { ADMIN_SCOPES } = require('../backend/lib/admin-scopes');
 const { pool, queryAll } = require('../backend/db/mysql');
 
 let server;
@@ -42,8 +43,14 @@ async function account(role) {
   assert.equal(created.status, 201, `register ${role}: ${JSON.stringify(created.body)}`);
   emails.push(email);
   if (role === 'admin') {
-    // Admins are only ever provisioned, so the account is promoted directly.
+    // Admins are only ever provisioned, so the account is promoted directly - and, like every
+    // administrator either seed creates, it holds the seven scopes from backend/lib/admin-scopes.js.
+    // An account holding no scopes is refused by the admin routes, which is the rule US430 holds.
     await queryAll('UPDATE app_users SET role = ? WHERE email = ?', ['admin', email]);
+    const promoted = await queryAll('SELECT id FROM app_users WHERE email = ?', [email]);
+    for (const scope of ADMIN_SCOPES) {
+      await queryAll('INSERT IGNORE INTO admin_scopes (user_id, scope) VALUES (?, ?)', [promoted[0].id, scope]);
+    }
   }
   const login = await call('/auth/login', {
     method: 'POST',

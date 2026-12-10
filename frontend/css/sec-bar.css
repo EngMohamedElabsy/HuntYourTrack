@@ -1,0 +1,45 @@
+/* HuntYourTrack — the section bar.
+ *
+ * Every dashboard section announces itself in the same three places: the group it belongs to
+ * above its own title, a line saying what the section is for, and its actions on the right,
+ * with one rule under the bar dividing the bar from the section itself.
+ *
+ * The bar adds two things to a header the page already has: the eyebrow above the title, and
+ * the rule under the whole header. It never moves, rewrites or restyles the page's own heading,
+ * description or buttons, so a section keeps the words it had.
+ *
+ * Opt-in per page with data-secbar="1" on <body>, so the bar can land on one dashboard at a
+ * time and a page that has not opted in is untouched.
+ */
+
+body[data-secbar="1"] .hyt-sec-bar {
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* The eyebrow is a label, not a link and not a breadcrumb: it names the group the rail has this
+   section under. Small, spaced, and in the muted colour so it sits above the title without
+   competing with it. */
+body[data-secbar="1"] .hyt-sec-eyebrow {
+  display: block;
+  margin: 0 0 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+/* A phone gets the same bar, one step smaller, so the eyebrow does not wrap into two lines and
+   push the title down on every section. */
+@media (max-width: 700px) {
+  body[data-secbar="1"] .hyt-sec-bar {
+    padding-bottom: 0.75rem;
+  }
+  body[data-secbar="1"] .hyt-sec-eyebrow {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.3rem;
+  }
+}

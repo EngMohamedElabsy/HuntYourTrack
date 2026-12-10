@@ -14,13 +14,14 @@ Public
 ├── pages/search.html             unified search: all, courses, internships, organisations
 ├── pages/explore.html            legacy entry, redirects to the catalogue
 ├── pages/splash.html             first-visit splash
-└── pages/auth.html               sign in, sign up, demo role switcher
+├── pages/auth.html               sign in, sign up, demo role switcher
+└── pages/cv.html                 CV keyword check: reads the pasted text, stores nothing,
+                                  calls no account endpoint, so it needs no session
 
 Student
 ├── pages/student.html            workspace: overview, saved, applications, settings
 ├── pages/onboarding.html         beginner and experienced paths
 ├── pages/roadmap.html            roadmap per track, saved per account
-├── pages/cv.html                 CV upload, keyword match, ranked postings
 └── pages/profile.html            profile and saved items
 
 Employer

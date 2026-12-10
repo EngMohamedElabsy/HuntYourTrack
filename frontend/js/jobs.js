@@ -6,7 +6,11 @@
 /* data lives beside the page tree: pages/*.html sit one level down, root pages do not */
 var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? '../data/' : 'data/'; })();
   'use strict';
-  var ALL = [], VIEW = [], els = {}, page = 1, PAGE_SIZE = 12;
+  var ALL = [], VIEW = [], SECTIONS = [], els = {};
+  /* how much of a section is drawn at rest, and how much each press adds: 2,500 cards in the
+     document at once is a slow page on a phone, so a section opens with its first six and
+     grows on demand */
+  var SHOW_FIRST = 6, SHOW_STEP = 18, shownCount = {};
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]; }); }
   function titleCase(s) {
@@ -16,9 +20,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (/^parttime$/i.test(s.replace(/[-_\s]/g, ''))) return 'Part-time';
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
-  // One posting in the source carries an unfilled template ("Full-time · [City / Remote] ·
-  // Reports to the [CTO / VP Engineering]"). Bracketed segments are dropped; if nothing
-  // readable is left, the card shows no description rather than the template.
+  // The stored text is already the words a visitor reads: the ingestion unwraps a bracketed
+  // segment into its content ("[Dammam]" is the city the role is open to) and drops only the ones
+  // an employer wrote to a recruiter. Nothing here removes brackets: deleting the segment on the
+  // way to the page is what printed "Full-time · · Reports to the" and "(e.g., )" on a card.
   // Feed rows carry the ATS's own field metadata in the description text: "Work Week: Sunday -
   // Thursday Work Timings: 9 AM - 6 PM", or a colon-less run like "TYPE Full time - permanent
   // WORKPLACE On site POSTED Nov 24, 2026". Those are labels, not prose, so the card drops a
@@ -90,8 +95,28 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return out.replace(/\s+/g, ' ').replace(/^[·\-–\s]+/, '').trim();
   }
 
+  /* The card is one line and the stored text is blocks, so the blocks are joined here. Prose ends
+     in a full stop and keeps the plain space it has always had. A header that runs into the
+     sentence under it ("... Reports to the CTO / VP Engineering" then "You lead a team") has no
+     terminator on its left, and a space there reads as one sentence, so that join is a separator.
+     A single line break is the same case: the card is one line either way, so a header on its own
+     line runs into the sentence under it exactly as a header on its own block does.
+     It is a separator, not punctuation: nothing is added to the words and nothing is removed. */
+  var TERMINAL = /[.!?:;)\]"'\u2019\u201d]$/;
+  function joinBlocks(text) {
+    var blocks = String(text || '').split(/\n+/).map(function (b) { return b.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+    if (blocks.length < 2) return blocks[0] || '';
+    var out = blocks[0];
+    for (var i = 1; i < blocks.length; i += 1) {
+      var endsClean = TERMINAL.test(out);
+      var startsSentence = /^[A-Z\u00c0-\u00de]/.test(blocks[i]);
+      out += (endsClean || !startsSentence ? ' ' : ' \u00b7 ') + blocks[i];
+    }
+    return out;
+  }
+
   function cleanDesc(v) {
-    var out = stripFeedMeta(String(v || '').replace(/\[[^\]]*\]/g, ' '));
+    var out = stripFeedMeta(joinBlocks(String(v || '')));
     out = out.replace(/^[·\-–—\s]+/, '').trim();
     return out.length > 12 ? out : '';
   }
@@ -250,7 +275,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var mark = (window.HYT_CARDS && typeof window.HYT_CARDS.renderLogoBox === 'function')
       ? window.HYT_CARDS.renderLogoBox(j.company, '', 40)
       : '<span class="hyt-job-cover-mark">' + esc(monogramOf(j)) + '</span>';
-    return '<div class="hyt-job-cover hyt-job-cover--post">'
+    /* a posting that carries its own picture keeps the full band and shows it; the band is only
+       a mark plate when there is nothing to show, and that is what is-nocover says */
+    var picture = typeof j.image === 'string' ? j.image : (typeof j.poster === 'string' ? j.poster : '');
+    if (picture) {
+      return '<div class="hyt-job-cover hyt-job-cover--post has-cover">'
+        + '<img class="hyt-job-cover-img" src="' + esc(picture) + '" alt="" loading="lazy" decoding="async"'
+        + ' onerror="var p=this.parentElement;this.remove();if(p){p.classList.remove(\'has-cover\');p.classList.add(\'is-nocover\');}">'
+        + '<span class="hyt-job-kind">Job</span>'
+        + '</div>';
+    }
+    return '<div class="hyt-job-cover hyt-job-cover--post is-nocover">'
       + '<span class="hyt-job-kind">Job</span>'
       + '<div class="hyt-job-cover-brand">' + mark + '<span class="hyt-job-cover-co">' + esc(j.company) + '</span></div>'
       + '</div>';
@@ -305,6 +340,134 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (back && front) { back.inert = !card.classList.contains('is-flipped'); front.inert = card.classList.contains('is-flipped'); }
   };
 
+  /* ── the board is divided into sections, not one long scroll ────────────────
+     Every posting lands in exactly one section on the axis the reader picks, and both axes
+     are read straight off the posting. A section with nothing in it is not drawn at all. */
+  var PLACES = [
+    { key: 'egypt', label: 'Egypt', note: 'Located in Egypt.' },
+    { key: 'remote', label: 'Remote and worldwide', note: 'The posting says remote, distributed or worldwide instead of naming one country.' },
+    { key: 'mena', label: 'Middle East and North Africa', note: 'Located in the Gulf, the Levant or North Africa.' },
+    { key: 'europe', label: 'Europe', note: 'Located in Europe.' },
+    { key: 'north-america', label: 'North America', note: 'Located in the United States or Canada.' },
+    { key: 'asia', label: 'Asia', note: 'Located in Asia.' },
+    { key: 'africa', label: 'Africa outside Egypt', note: 'Located in Africa, outside Egypt.' },
+    { key: 'latam', label: 'Latin America', note: 'Located in Latin America.' },
+    { key: 'oceania', label: 'Oceania', note: 'Located in Australia or New Zealand.' },
+    { key: 'unstated', label: 'Country not stated', note: 'The posting names a place but the source carries no country for it, so it is not filed under one.' },
+    { key: 'other', label: 'Other countries', note: 'A country this board has not filed under a region.' }
+  ];
+  var COUNTRY_PLACE = {
+    'United Arab Emirates': 'mena', 'Saudi Arabia': 'mena', 'Oman': 'mena', 'Kuwait': 'mena',
+    'Qatar': 'mena', 'Bahrain': 'mena', 'Jordan': 'mena', 'Lebanon': 'mena', 'Israel': 'mena',
+    'Tunisia': 'mena', 'Morocco': 'mena', 'Turkey': 'mena',
+    'United Kingdom': 'europe', 'France': 'europe', 'Belgium': 'europe', 'Germany': 'europe',
+    'Netherlands': 'europe', 'Ukraine': 'europe', 'Poland': 'europe', 'Italy': 'europe',
+    'Bulgaria': 'europe', 'Spain': 'europe', 'Sweden': 'europe', 'Ireland': 'europe',
+    'Slovakia': 'europe', 'Czechia': 'europe', 'Romania': 'europe', 'Switzerland': 'europe',
+    'Greece': 'europe', 'Denmark': 'europe', 'Finland': 'europe', 'Norway': 'europe',
+    'Portugal': 'europe', 'Hungary': 'europe', 'Estonia': 'europe', 'Croatia': 'europe',
+    'Lithuania': 'europe', 'Serbia': 'europe', 'Austria': 'europe', 'Latvia': 'europe',
+    'United States': 'north-america', 'Canada': 'north-america',
+    'Singapore': 'asia', 'India': 'asia', 'Philippines': 'asia', 'Japan': 'asia',
+    'South Korea': 'asia', 'Malaysia': 'asia', 'Thailand': 'asia', 'Indonesia': 'asia',
+    'Pakistan': 'asia', 'Vietnam': 'asia', 'China': 'asia',
+    'South Africa': 'africa',
+    'Mexico': 'latam', 'Colombia': 'latam', 'Brazil': 'latam', 'Argentina': 'latam', 'Chile': 'latam',
+    'Australia': 'oceania', 'New Zealand': 'oceania'
+  };
+  /* A posting with no country is two different things, and the board keeps them apart: a posting
+     that says it is remote belongs under Remote, and one that names a real place the collector
+     could not attach a country to belongs under "Country not stated". Filing the second as
+     remote would be a claim the posting never made. */
+  var REMOTE_WORDS = /remote|distributed|worldwide|anywhere|global|emea|apac|latam|hybrid/i;
+  function placeKey(j) {
+    var c = String(j.country || '').trim();
+    if (!c) return REMOTE_WORDS.test(String(j.location || '')) ? 'remote' : 'unstated';
+    if (c === 'Egypt') return 'egypt';
+    return COUNTRY_PLACE[c] || 'other';
+  }
+  /* the seven groups a reader already meets in the Type filter, in the same order */
+  var TYPES = [
+    { key: 'full-time', label: 'Full-time', match: 'Full-time' },
+    { key: 'part-time', label: 'Part-time', match: 'Part-time' },
+    { key: 'contract', label: 'Contract', match: 'Contract' },
+    { key: 'internship', label: 'Internship', match: 'Internship' },
+    { key: 'freelance', label: 'Freelance', match: 'Freelance' },
+    { key: 'remote', label: 'Remote', match: 'Remote' },
+    { key: 'not-stated', label: 'Type not stated', match: 'Not stated' }
+  ];
+  function typeKey(j) {
+    var g = typeGroup(j.employment_type);
+    for (var i = 0; i < TYPES.length; i++) if (TYPES[i].match === g) return TYPES[i].key;
+    return 'not-stated';
+  }
+  function stamp(j) {
+    var t = j.posted_date ? new Date(j.posted_date + 'T00:00:00').getTime() : NaN;
+    return isNaN(t) ? -Infinity : t;
+  }
+  function byName(a, b) {
+    return String(a.company || '').localeCompare(String(b.company || ''))
+      || String(a.title || '').localeCompare(String(b.title || ''));
+  }
+  /* The board's own statement of the level, and the only thing a student-first order reads.
+     A row whose board says Entry, Associate or Internship is a role a student can apply for, and
+     it is the employer who said so: nothing here decides what a good job is. A row whose board
+     states no level keeps the date order it had, and that is most of the file. */
+  var STUDENT_LEVEL = /^(entry|associate|intern)/i;
+  function levelTier(j) {
+    return STUDENT_LEVEL.test(String(j.experience_level || '').trim()) ? 0 : 1;
+  }
+  /* One employer may not own the first screen of a section. The reader meets at most two rows of
+     the same company among the first twelve, and everything the cap holds back follows in the
+     order it already had. Nothing is dropped: the count on the section head is the whole section. */
+  var HEAD_CARDS = 12, HEAD_PER_EMPLOYER = 2;
+  function interleave(rows) {
+    if (rows.length < 3) return rows;
+    var head = [], held = [], seen = {};
+    for (var i = 0; i < rows.length; i += 1) {
+      var co = String(rows[i].company || '');
+      if (head.length < HEAD_CARDS && (seen[co] || 0) < HEAD_PER_EMPLOYER) {
+        head.push(rows[i]);
+        seen[co] = (seen[co] || 0) + 1;
+      } else {
+        held.push(rows[i]);
+      }
+    }
+    return head.concat(held);
+  }
+  /* the order inside a section: a role the board calls entry level first, then newest posting
+     first, because a board's value is freshness; or by employer, for a reader who came looking
+     for one, and that reader gets the employers together rather than interleaved */
+  function orderWithin(rows) {
+    var mode = (els.order && els.order.value) === 'company' ? 'company' : 'newest';
+    if (mode === 'company') {
+      return rows.slice().sort(function (a, b) { return byName(a, b) || (stamp(b) - stamp(a)); });
+    }
+    return interleave(rows.slice().sort(function (a, b) {
+      return (levelTier(a) - levelTier(b)) || (stamp(b) - stamp(a)) || byName(a, b);
+    }));
+  }
+  function sectionsFor(rows) {
+    var axis = (els.divide && els.divide.value) === 'type' ? 'type' : 'place';
+    var order = axis === 'type' ? TYPES : PLACES;
+    var buckets = {};
+    rows.forEach(function (j) {
+      var k = axis === 'type' ? typeKey(j) : placeKey(j);
+      (buckets[k] = buckets[k] || []).push(j);
+    });
+    return order.filter(function (g) { return buckets[g.key] && buckets[g.key].length; })
+      .map(function (g) {
+        return {
+          key: g.key,
+          label: g.label,
+          note: g.note || (g.key === 'not-stated'
+            ? 'The posting does not state an employment type.'
+            : 'Postings whose employment type reads ' + g.label + '.'),
+          rows: orderWithin(buckets[g.key])
+        };
+      });
+  }
+
   function filters() {
     var q = (els.q.value || '').trim().toLowerCase();
     return ALL.filter(function (j) {
@@ -322,23 +485,71 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
   }
 
+  function sectionHtml(s) {
+    var shown = Math.min(s.rows.length, shownCount[s.key] || SHOW_FIRST);
+    var left = s.rows.length - shown;
+    var id = 'hyt-job-sec-' + s.key;
+    return '<section class="hyt-job-section" id="' + esc(id) + '" aria-labelledby="hyt-job-h-' + esc(s.key) + '">'
+      + '<div class="hyt-job-section-head">'
+      + '<div><h2 id="hyt-job-h-' + esc(s.key) + '">' + esc(s.label) + ' <em>' + s.rows.length.toLocaleString() + '</em></h2>'
+      + '<p>' + esc(s.note) + '</p></div>'
+      + '<span class="hyt-job-section-shown">' + (left > 0
+        ? 'Showing ' + shown.toLocaleString() + ' of ' + s.rows.length.toLocaleString()
+        : 'All ' + s.rows.length.toLocaleString() + ' shown') + '</span>'
+      + '</div>'
+      + '<div class="hyt-job-grid">' + s.rows.slice(0, shown).map(card).join('') + '</div>'
+      + (left > 0
+        ? '<button type="button" class="hyt-job-more" data-more="' + esc(s.key) + '">Show ' + Math.min(SHOW_STEP, left)
+          + ' more in ' + esc(s.label) + ' \u00b7 ' + left.toLocaleString() + ' left</button>'
+        : '')
+      + '</section>';
+  }
+
+  function drawnCount() {
+    var n = 0;
+    SECTIONS.forEach(function (s) { n += Math.min(s.rows.length, shownCount[s.key] || SHOW_FIRST); });
+    return n;
+  }
+
+  function countLine() {
+    var total = VIEW.length;
+    if (!total) return 'No postings match';
+    return 'Showing ' + drawnCount().toLocaleString() + ' of ' + total.toLocaleString()
+      + ' live ' + (total === 1 ? 'posting' : 'postings')
+      + ' in ' + SECTIONS.length + (SECTIONS.length === 1 ? ' section' : ' sections');
+  }
+
   function render() {
     VIEW = filters();
-    var total = VIEW.length;
-    var pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-    if (page > pages) page = pages;
-    var from = total ? (page - 1) * PAGE_SIZE + 1 : 0;
-    var to = Math.min(page * PAGE_SIZE, total);
-    els.list.innerHTML = total
-      ? VIEW.slice(from - 1, to).map(card).join('')
+    SECTIONS = sectionsFor(VIEW);
+    els.list.innerHTML = VIEW.length
+      ? SECTIONS.map(sectionHtml).join('')
       : '<p class="hyt-rm-none">No posting matches those filters. Clear one and try again.</p>';
-    els.count.textContent = total
-      ? 'Showing ' + from + '–' + to + ' of ' + total + ' live ' + (total === 1 ? 'posting' : 'postings')
-      : 'No postings match';
-    els.pager.hidden = pages <= 1;
-    els.pageno.textContent = 'Page ' + page + ' of ' + pages;
-    els.prev.disabled = page <= 1;
-    els.next.disabled = page >= pages;
+    els.index.innerHTML = VIEW.length
+      ? SECTIONS.map(function (s) {
+          return '<button type="button" class="hyt-job-index-chip" data-jump="' + esc(s.key) + '">'
+            + esc(s.label) + ' <em>' + s.rows.length.toLocaleString() + '</em></button>';
+        }).join('')
+      : '';
+    /* one section is not a division: the bar only appears when there is something to move
+       between */
+    els.index.hidden = SECTIONS.length < 2;
+    els.count.textContent = countLine();
+  }
+
+  /* re-render one section in place, so the reader keeps their place in the page and the
+     focus lands on the control they just pressed (or on the heading when it is gone) */
+  function expand(key) {
+    var s = SECTIONS.filter(function (x) { return x.key === key; })[0];
+    var sec = document.getElementById('hyt-job-sec-' + key);
+    if (!s || !sec) return;
+    shownCount[key] = Math.min(s.rows.length, (shownCount[key] || SHOW_FIRST) + SHOW_STEP);
+    sec.outerHTML = sectionHtml(s);
+    var again = document.querySelector('[data-more="' + key + '"]');
+    var head = document.getElementById('hyt-job-h-' + key);
+    if (again) { again.focus({ preventScroll: true }); }
+    else if (head) { head.setAttribute('tabindex', '-1'); head.focus({ preventScroll: true }); }
+    els.count.textContent = countLine();
   }
 
   /* Approved partner posts live in the posting store that the employer workspace writes
@@ -396,9 +607,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       remote: document.getElementById('hyt-job-remote'), type: document.getElementById('hyt-job-type'),
       company: document.getElementById('hyt-job-company'), skill: document.getElementById('hyt-job-skill'),
       list: document.getElementById('hyt-job-list'), count: document.getElementById('hyt-job-count'),
-      pager: document.getElementById('hyt-job-pager'), pageno: document.getElementById('hyt-job-pageno'),
-      prev: document.getElementById('hyt-job-prev'), next: document.getElementById('hyt-job-next'),
-      reset: document.getElementById('hyt-job-reset')
+      index: document.getElementById('hyt-job-index'), divide: document.getElementById('hyt-job-divide'),
+      order: document.getElementById('hyt-job-order'), reset: document.getElementById('hyt-job-reset')
     };
     if (!els.list) return;
     renderApprovedPosts();
@@ -443,23 +653,39 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           + (handCount ? ' ' + handCount + (handCount === 1 ? ' posting was' : ' postings were') + ' added by an administrator and is marked as such.' : '');
       }
       [els.q, els.country, els.remote, els.type, els.company, els.skill].forEach(function (el) {
-        el.addEventListener('input', function () { page = 1; render(); });
-        el.addEventListener('change', function () { page = 1; render(); });
+        el.addEventListener('input', function () { shownCount = {}; render(); });
+        el.addEventListener('change', function () { shownCount = {}; render(); });
       });
-      els.prev.addEventListener('click', function () { if (page > 1) { page--; render(); window.scrollTo({ top: els.list.offsetTop - 120, behavior: 'smooth' }); } });
-      els.next.addEventListener('click', function () { page++; render(); window.scrollTo({ top: els.list.offsetTop - 120, behavior: 'smooth' }); });
+      /* the axis and the order are a different view of the same postings, so they redraw the
+         sections from the top instead of leaving a half-expanded section behind */
+      [els.divide, els.order].forEach(function (el) {
+        if (!el) return;
+        el.addEventListener('change', function () { shownCount = {}; render(); });
+      });
+      if (els.index) {
+        els.index.addEventListener('click', function (e) {
+          var chip = e.target && e.target.closest ? e.target.closest('[data-jump]') : null;
+          if (!chip) return;
+          var sec = document.getElementById('hyt-job-sec-' + chip.getAttribute('data-jump'));
+          if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+      els.list.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-more]') : null;
+        if (btn) expand(btn.getAttribute('data-more'));
+      });
       // arriving from the home globe: ?country=Egypt preselects the country filter
       try {
         var want = new URLSearchParams(location.search).get('country');
         if (want) {
           var opts = Array.prototype.map.call(els.country.options, function (o) { return o.value; });
           var match = opts.filter(function (v) { return v.toLowerCase() === want.toLowerCase(); })[0];
-          if (match) { els.country.value = match; page = 1; }
+          if (match) { els.country.value = match; shownCount = {}; }
         }
       } catch (e) {}
       if (els.reset) els.reset.addEventListener('click', function () {
         [els.q, els.country, els.remote, els.type, els.company, els.skill].forEach(function (el) { el.value = ''; });
-        page = 1; render();
+        shownCount = {}; render();
       });
       render();
     }).catch(function () {

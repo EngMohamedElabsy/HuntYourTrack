@@ -140,16 +140,35 @@
     approvals: {
       list: async function () {
         needSession();
-        /* The decisions that belong to this account live on a scoped route. /approvals is the admin
-           queue and refuses everyone else, so this page used to render an empty state for a 403 and an
-           employer could never see who approved what or when. A server that has only the admin queue
-           still answers that, so the fallback stays for an admin reading this same page. */
+        /* Two routes answer this, and they are not interchangeable. /employer/approvals is scoped to
+           the signed-in employer and answers 200 with an empty list for an admin; /approvals is the
+           admin queue and refuses everyone else. The page used to try the employer route first for
+           every role, so an admin read an empty queue while the server held pending posts - the
+           employer was told the post had been sent for approval and the queue said nothing was
+           waiting. The role decides the route now, and the fallback stays for a server that carries
+           only one of them. */
+        var session = window.HYT_SESSION || {};
+        var role = String(session.role || (session.user && session.user.role) || '');
         var data = null;
-        try {
-          data = await request('GET', '/employer/approvals');
-        } catch (err) {
-          if (!err || (err.status !== 404 && err.status !== 403)) throw err;
+        if (/^admin$/i.test(role)) {
           data = await request('GET', '/approvals');
+        } else if (/^employer$/i.test(role)) {
+          try {
+            data = await request('GET', '/employer/approvals');
+          } catch (err) {
+            if (!err || (err.status !== 404 && err.status !== 403)) throw err;
+            data = await request('GET', '/approvals');
+          }
+        } else {
+          /* The role is not known yet on the first call: guard.js fills the session after it asks
+             the server who this is, and this sync can run before that. Ask the admin queue first -
+             it refuses a non-admin with 403 - and fall back to the scoped route. */
+          try {
+            data = await request('GET', '/approvals');
+          } catch (err) {
+            if (!err || (err.status !== 404 && err.status !== 403)) throw err;
+            data = await request('GET', '/employer/approvals');
+          }
         }
         return {
           pending: (data && data.pending) || [],

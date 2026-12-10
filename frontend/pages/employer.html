@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/screens.css" />
   <link rel="stylesheet" href="../css/workspace-dock.css" />
+  <link rel="stylesheet" href="../css/sec-bar.css" />
   <link rel="stylesheet" href="../css/mobile-shell.css" />
   <link rel="stylesheet" href="../css/dash-shapes.css" />
 
@@ -175,7 +176,7 @@
   </style>
     <link rel="stylesheet" href="../css/motion.css">
 </head>
-<body class="hyt-ws-body">
+<body class="hyt-ws-body" data-secbar="1">
   <main class="hyt-workspace-main" id="employer-workspace-main">
     <!-- Section 1: Overview & Hiring Analytics -->
     <section class="hyt-ws-section active" data-ws-section="overview">
@@ -1220,6 +1221,16 @@
             submittedAt: new Date().toISOString(),
             approval: { status: 'pending', at: new Date().toISOString(), by: null }
           };
+          /* type=url accepts javascript: and data: URLs, so a link an employer types is checked here
+             as well as at render time: nothing but http(s) is stored, on either route. */
+          if (!/^https?:\/\//i.test(payload.url)) {
+            const us = document.getElementById('emp-post-status');
+            us.textContent = 'The apply link has to start with http:// or https://.';
+            us.style.color = '#dc2626';
+            const uf = document.getElementById('post-url');
+            if (uf) uf.focus();
+            return;
+          }
           // Server mode: the posting is recorded on the server first, and it only
           // appears on the board once an admin approves it there. If the server
           // refuses, nothing is claimed as sent. An edit is a real PATCH: the row stays,
@@ -1321,10 +1332,24 @@
               if (!text) return;
               const org = (currentUser && currentUser.name) || 'Employer';
               if (window.HYT_MESSAGES && window.HYT_MESSAGES.startWith) {
-                window.HYT_MESSAGES.startWith({
+                const notice = tr.querySelector('.text-muted');
+                const openMessages = () => {
+                  if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.select) window.HYT_WORKSPACE.select('messages');
+                  renderEmployerMessages();
+                };
+                /* With an API on the page the thread is a server row: it exists when the server
+                   says it does, and a candidate with no account comes back as an error instead
+                   of a thread only this browser can see. */
+                Promise.resolve(window.HYT_MESSAGES.startWith({
                   name: app.name, email: app.email || '', org: org, fromName: org,
                   subject: 'Message from ' + org, body: text
+                })).then(() => {
+                  tr.remove();
+                  openMessages();
+                }).catch((err) => {
+                  if (notice) notice.textContent = 'Not sent: ' + String((err && err.message) || err);
                 });
+                return;
               }
               tr.remove();
               if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.select) window.HYT_WORKSPACE.select('messages');

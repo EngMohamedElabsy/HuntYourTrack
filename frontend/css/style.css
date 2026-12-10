@@ -1998,6 +1998,12 @@ img {
 .hyt-msg-thread-head strong { font-size: .98rem; }
 .hyt-msg-thread-meta { margin-top: .25rem; font-size: .8rem; color: var(--color-muted-foreground, #64748B); display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
 .hyt-msg-thread-when { font-size: .78rem; color: var(--color-muted-foreground, #64748B); white-space: nowrap; }
+.hyt-msg-unread {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px; margin-left: .4rem;
+  border-radius: 999px; background: #dc2626; color: #fff;
+  font-size: .72rem; font-weight: 800; line-height: 1; vertical-align: middle;
+}
 .hyt-msg-body { display: flex; flex-direction: column; gap: .5rem; margin-bottom: .75rem; }
 .hyt-msg-bubble { padding: .55rem .75rem; border-radius: 12px; background: var(--color-background); border: 1px solid var(--color-border); font-size: .88rem; max-width: 92%; }
 .hyt-msg-bubble.is-own { align-self: flex-end; background: color-mix(in srgb, var(--color-primary) 8%, var(--color-card)); border-color: color-mix(in srgb, var(--color-primary) 25%, var(--color-border)); }
@@ -2763,17 +2769,23 @@ html[data-density] select {
     right: 12px;
     bottom: calc(var(--hyt-dock-inset, 12px) + env(safe-area-inset-bottom, 0px));
     z-index: 95;
-    background: var(--gd-surface-glass, var(--color-background, #ffffff));
-    background: color-mix(in srgb, var(--color-background, #ffffff) 88%, transparent);
-    backdrop-filter: blur(18px) saturate(1.4);
-    -webkit-backdrop-filter: blur(18px) saturate(1.4);
-    border: 1px solid var(--gd-border-luminous, var(--color-border));
+    /* one surface, two bars. The workspace dock below 960 is opaque, and its own rule says why:
+       a dock that content passes under has to be a surface, not a wash, because the page behind
+       it must not be readable through it. This bar was an 88% wash, so moving between the home
+       page and the dashboard changed the furniture under the thumb. It now paints the same
+       surface, border and shadow as the workspace dock, in both themes. */
+    background: #fdfefe;
+    backdrop-filter: blur(24px) saturate(1.5);
+    -webkit-backdrop-filter: blur(24px) saturate(1.5);
+    border: 1px solid rgba(148, 163, 184, 0.28);
     border-radius: 22px;
-    box-shadow: 0 12px 30px -12px rgba(15, 23, 42, 0.35), 0 2px 6px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 16px 38px rgba(15, 23, 42, 0.20), 0 3px 10px rgba(15, 23, 42, 0.12);
     padding: 0.4rem 0.45rem;
     justify-content: space-around;
     align-items: center;
   }
+
+  [data-theme="dark"] .mobile-bottom-nav { background: #121a2b; }
 
   .mobile-bottom-link {
     display: flex;
@@ -2781,7 +2793,11 @@ html[data-density] select {
     align-items: center;
     justify-content: center;
     gap: 0.2rem;
-    font-size: 0.68rem;
+    /* the label was sized by the page's root font size, so it read 10.88px at 360 and 9.5px at
+       349: it shrank exactly where it had the least room and grew where it had the most. One
+       size now, and only the 320dp phone - where six labels genuinely need the space - keeps
+       the smaller one, because below that it stops being a label and starts being a smudge. */
+    font-size: 10px;
     font-weight: 600;
     color: var(--color-muted-foreground);
     text-decoration: none;
@@ -2809,8 +2825,9 @@ html[data-density] select {
   }
 }
 
-/* The smallest phones: six destinations still have to read whole. Below 350px the label gives up
-   a little size and the cell gives up its side padding, which brings the widest two labels
+/* The smallest phones: six destinations still have to read whole. This is also the floor under
+   the dock's 10px: above 350 every label is 10px, and here the label gives up a little size and
+   the cell gives up its side padding, which brings the widest two labels
    ("Providers", "My space", 50px at the default size) inside the 51px cell a 320px screen gives
    them. Scoped below 350px so the six-item fit measured at 360 and 390 is untouched. */
 @media (max-width: 349px) {
