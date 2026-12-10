@@ -6,14 +6,23 @@
  * every page keeps exactly the behavior it has on the static host: the shipped
  * JSON, localStorage, no network.
  *
+ * The one exception is the demo session: on a page with no server, local-api.js keeps
+ * a sign-in, a saved list and an application list in this browser, and request() below
+ * hands the call to it instead of the network. The answer is handled by exactly the same
+ * code either way, so a page cannot tell the two apart and the server path is unchanged.
+ *
  * Every call is the same one the page would make locally, just recorded on the
  * server: a save, an application, a roadmap, a posting, an approval decision.
  */
 (function () {
   'use strict';
 
+  function demoOn() {
+    return !!(window.HYT_LOCAL_API && typeof window.HYT_LOCAL_API.active === 'function' && window.HYT_LOCAL_API.active());
+  }
+
   function on() {
-    return !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer);
+    return !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer) || demoOn();
   }
 
   function base() {
@@ -41,7 +50,11 @@
   async function request(method, path, body) {
     var opts = { method: method, headers: headers(body === undefined ? {} : { 'Content-Type': 'application/json' }) };
     if (body !== undefined) opts.body = JSON.stringify(body);
-    var res = await fetch(base() + path, opts);
+    /* No server behind this page: the demo session answers, with the same shape and the same
+       status codes, so everything below runs unchanged. */
+    var res = demoOn()
+      ? await window.HYT_LOCAL_API.send(method, path, opts.body)
+      : await fetch(base() + path, opts);
     var json = null;
     try { json = await res.json(); } catch (e) { json = null; }
     if (!res.ok) {
