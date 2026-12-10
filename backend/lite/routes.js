@@ -1939,6 +1939,90 @@ function employerApprovals(req, res) {
   });
 }
 
+/* ------------------------------------------------------- employer applicants
+ * The read the Hiring Hub needs: who applied to what this seat published.
+ *
+ * GET /applications answers "what did I apply to" and is scoped to the caller's own rows, so an
+ * employer calling it gets their own (usually none). This answers the other question and scopes it
+ * through employer_postings ownership instead, so neither endpoint has to widen the other.
+ *
+ * A row carries no match score: nothing computes one for an application. `score` is null and the
+ * page prints "Not scored" rather than inventing a number, and counts.scored says how many rows
+ * actually have one, so a caller can tell "none are high-match" from "nothing is scored".
+ */
+const APPLICANT_STATUSES = ['submitted', 'in_review', 'accepted', 'rejected', 'withdrawn'];
+/* What an employer may set. 'withdrawn' belongs to the student who applied. */
+const EMPLOYER_DECISIONS = ['submitted', 'in_review', 'accepted', 'rejected'];
+
+function employerApplicantRows(s, user) {
+  const mine = (s.postings || []).filter((p) => String(p.employer_user_id) === String(user.id));
+  const byPosting = new Map(mine.map((p) => [String(p.posting_id), p]));
+  return (s.applications || [])
+    .filter((a) => a.target_type === 'internship' && byPosting.has(String(a.target_id)))
+    .map((a) => {
+      const posting = byPosting.get(String(a.target_id));
+      const student = (s.users || []).find((u) => String(u.id) === String(a.user_id)) || null;
+      return {
+        id: a.id,
+        name: (student && (student.full_name || student.name)) || 'Candidate',
+        email: (student && student.email) || null,
+        track: (student && (student.faculty || student.department)) || null,
+        status: APPLICANT_STATUSES.includes(a.status) ? a.status : 'submitted',
+        appliedAt: a.submitted_at || null,
+        postingId: posting.posting_id,
+        postingTitle: posting.title || null,
+        coverNote: a.cover_note || null,
+        score: null,
+      };
+    })
+    .sort((a, b) => String(b.appliedAt).localeCompare(String(a.appliedAt)));
+}
+
+function applicantCounts(rows) {
+  const by = (status) => rows.filter((r) => r.status === status).length;
+  const scored = rows.filter((r) => typeof r.score === 'number').length;
+  return {
+    total: rows.length,
+    submitted: by('submitted'),
+    in_review: by('in_review'),
+    accepted: by('accepted'),
+    rejected: by('rejected'),
+    withdrawn: by('withdrawn'),
+    scored,
+    highMatch: rows.filter((r) => typeof r.score === 'number' && r.score >= 85).length,
+  };
+}
+
+router.get('/employer/applicants', requireAuth, (req, res, next) => {
+  if (!req.user || (req.user.role !== 'employer' && req.user.role !== 'admin')) {
+    return next(new ApiError(403, 'Requires role: employer or admin'));
+  }
+  const rows = employerApplicantRows(loadState(), req.user);
+  res.json({ success: true, mode: 'lite', count: rows.length, counts: applicantCounts(rows), applicants: rows });
+});
+
+router.patch('/employer/applicants/:id', requireAuth, (req, res, next) => {
+  if (!req.user || (req.user.role !== 'employer' && req.user.role !== 'admin')) {
+    return next(new ApiError(403, 'Requires role: employer or admin'));
+  }
+  const status = String((req.body || {}).status || '').trim();
+  if (!EMPLOYER_DECISIONS.includes(status)) {
+    return next(new ApiError(400, `status must be one of ${EMPLOYER_DECISIONS.join(', ')}`));
+  }
+  const s = loadState();
+  const mine = new Set(employerApplicantRows(s, req.user).map((r) => String(r.id)));
+  if (!mine.has(String(req.params.id))) {
+    return next(new ApiError(404, 'No application to one of your postings has that id.'));
+  }
+  const row = s.applications.find((a) => String(a.id) === String(req.params.id));
+  row.status = status;
+  row.decided_by = req.user.id;
+  row.decided_at = new Date().toISOString();
+  saveState();
+  const updated = employerApplicantRows(s, req.user).find((r) => String(r.id) === String(req.params.id));
+  res.json({ success: true, mode: 'lite', applicant: updated });
+});
+
 router.patch('/approvals/:id', adminOnly, adminScope('approve_posts'), (req, res, next) => {
   const decision = String((req.body || {}).decision || '').trim();
   if (!postingsLib.DECISIONS.includes(decision)) {
