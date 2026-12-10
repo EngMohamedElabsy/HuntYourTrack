@@ -3816,14 +3816,25 @@ body { overflow-x: clip; }
 /* With the bell pinned at these widths the row has room for the mark, the theme control, the bell
    and a chip carrying the avatar, the name and the caret, and nothing left for the wordmark: 82px
    of the bar's 323 is all that is left for the name and the reveal together, and "Mohamed" alone
-   takes 65 of it. The name wins, because the name is the account and the reveal is decoration. */
+   takes 65 of it. So the name keeps the row and the reveal paints over the controls instead of
+   pushing them: it is already absolutely positioned, it gets the bar's own surface so the wordmark
+   is legible on top of them, and it stops before the account chip and inside the bar's edge. The
+   logo is never a dead tap. */
 @media (max-width: 430px) {
   .landing-nav.has-bar-pin .hyt-account-chip { max-width: min(9.5rem, calc(100vw - 199px)); }
-  .landing-nav.has-bar-pin .brand-wrapper .brand-title,
+  .landing-nav.has-bar-pin .brand-wrapper { z-index: 3; }
+  .landing-nav.has-bar-pin .brand-wrapper .brand-title {
+    box-sizing: border-box; z-index: 4; padding: 0.15rem 0.4rem; border-radius: 8px;
+    background: var(--color-card, #FFFFFF);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.10);
+    font-size: clamp(9px, calc((100vw - 271px) * 0.1366), 12px);
+  }
   .landing-nav.has-bar-pin .brand-wrapper:hover .brand-title,
   .landing-nav.has-bar-pin .brand-wrapper:focus .brand-title,
   .landing-nav.has-bar-pin .brand-wrapper:focus-visible .brand-title,
-  .landing-nav.has-bar-pin .brand-wrapper.is-expanded .brand-title { max-width: 0; opacity: 0; }
+  .landing-nav.has-bar-pin .brand-wrapper.is-expanded .brand-title {
+    max-width: calc(100vw - 258px); opacity: 1;
+  }
 }
 /* The menu button leaves the phone bar: with the theme control and the account entry in the bar,
    the drawer behind it held nothing a reader cannot reach by scrolling this page or by using the
