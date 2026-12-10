@@ -2,6 +2,8 @@
 <html lang="en" dir="ltr" data-theme="light">
 <head>
     <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
+    <!-- One visual system: tokens and component shapes first, page styles after. -->
+    <link rel="stylesheet" href="../css/system.css">
     <link rel="stylesheet" href="../css/boot-loader.css">
     <script src="../js/boot-loader.js"></script>
     <meta charset="UTF-8">
@@ -342,7 +344,7 @@
                 const msg = inverted
                     ? 'This deadline range cannot match anything: the "after" date is later than the "before" date. Swap the two dates, or clear one of them.'
                     : 'No internships matched your filters.';
-                grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px;">${msg} <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="resetOppFilters()">Reset Filters</button></div>`;
+                grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-2xl);">${msg} <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="resetOppFilters()">Reset Filters</button></div>`;
                 if (pagEl) pagEl.innerHTML = '';
                 return;
             }

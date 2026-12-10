@@ -2,6 +2,8 @@
 <html lang="en" dir="ltr" data-theme="light">
 <head>
     <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
+    <!-- One visual system: tokens and component shapes first, page styles after. -->
+    <link rel="stylesheet" href="../css/system.css">
     <link rel="stylesheet" href="../css/boot-loader.css">
     <script src="../js/boot-loader.js"></script>
     <meta charset="UTF-8">
@@ -31,7 +33,7 @@
     <header class="landing-nav" style="position: sticky; top: 0; z-index: 90;">
         <div class="nav-container" style="display: flex; align-items: center; justify-content: space-between;">
             <a href="../index.html" class="brand-wrapper" aria-label="HuntYourTrack Home">
-                <span class="brand-mark" style="width: 32px; height: 32px; border-radius: 9px;">
+                <span class="brand-mark" style="width: 32px; height: 32px; border-radius: var(--radius-md);">
                     <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
                         <defs>
                             <linearGradient id="hytNavL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22F5EA"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
@@ -139,7 +141,7 @@
                 </div>
 
                 <div id="experienced-cv-box" style="display: none; margin-bottom: 1rem;">
-                    <textarea id="onboarding-cv-text" rows="3" class="form-control" style="width: 100%; padding: 0.7rem; border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-foreground);" placeholder="Paste key skills or resume summary (e.g., Python, PyTorch, Docker, React, SQL)..."></textarea>
+                    <textarea id="onboarding-cv-text" rows="3" class="form-control" style="width: 100%; padding: 0.7rem; border-radius: var(--radius-lg); border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-foreground);" placeholder="Paste key skills or resume summary (e.g., Python, PyTorch, Docker, React, SQL)..."></textarea>
                 </div>
 
                 <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1rem 0 1.75rem;" id="skills-picker">
