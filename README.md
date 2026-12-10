@@ -1,32 +1,36 @@
 # HuntYourTrack
 
-[![CI](https://github.com/EngMohamedElabsy/HuntYourTrack/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/EngMohamedElabsy/HuntYourTrack/actions/workflows/ci.yml)
-[![Deploy static frontend](https://github.com/EngMohamedElabsy/HuntYourTrack/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/EngMohamedElabsy/HuntYourTrack/actions/workflows/deploy.yml)
+[![Frontend CI](https://github.com/EngMohamedElabsy/HuntYourTrack/actions/workflows/ci.yml/badge.svg)](https://github.com/EngMohamedElabsy/HuntYourTrack/actions/workflows/ci.yml)
+[![GitHub Pages Deployment](https://github.com/EngMohamedElabsy/HuntYourTrack/actions/workflows/deploy.yml/badge.svg)](https://github.com/EngMohamedElabsy/HuntYourTrack/actions/workflows/deploy.yml)
+[![E2E Audits](https://img.shields.io/badge/Playwright%20E2E-suite-10B981?style=flat&logo=playwright)](tests/)
+[![Node Runtime](https://img.shields.io/badge/Node.js-20-339933?style=flat&logo=node.js)](package.json)
+
+[![Live demo](https://img.shields.io/badge/Live%20demo-GitHub%20Pages-2ea44f?style=flat&logo=githubpages)](https://engmohamedelabsy.github.io/HuntYourTrack/)
 [![Full stack smoke](https://github.com/EngMohamedElabsy/HuntYourTrack/actions/workflows/stack-smoke.yml/badge.svg?branch=main)](https://github.com/EngMohamedElabsy/HuntYourTrack/actions/workflows/stack-smoke.yml)
+[![Express 4](https://img.shields.io/badge/Express-4-000000?style=flat&logo=express)](https://expressjs.com/)
+[![MySQL 8.0](https://img.shields.io/badge/MySQL-8.0-4479A1?style=flat&logo=mysql)](https://dev.mysql.com/doc/)
+[![MongoDB 7.0](https://img.shields.io/badge/MongoDB-7.0-47A248?style=flat&logo=mongodb)](https://www.mongodb.com/docs/)
+[![Courses](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FEngMohamedElabsy%2FHuntYourTrack%2Fmain%2Ffrontend%2Fdata%2Fcounts.json&query=%24.courses&label=courses&style=flat&color=2E7D32)](frontend/data/counts.json)
 
-[![Node.js 20](https://img.shields.io/badge/Node.js-20-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![Express 4](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)](https://expressjs.com/)
-[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
-[![MySQL 8.0](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)](https://dev.mysql.com/doc/)
-[![MongoDB 7.0](https://img.shields.io/badge/MongoDB-7.0-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/docs/)
-[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
-[![Kubernetes](https://img.shields.io/badge/Kubernetes-manifests-326CE5?logo=kubernetes&logoColor=white)](k8s/README.md)
-[![Playwright](https://img.shields.io/badge/Playwright-tested-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev/)
+A catalog of real courses, internships and job postings for students in Egypt and the wider region.
 
-A catalog of real courses, internships and job postings for university students in Egypt and the wider
-region, built around one idea: a track. A track is a short ordered list of real courses, in the order to
-take them, that leads to a job somebody is actually hiring for. Every record comes from the provider's
-own page or the employer's own feed, or is added by an administrator from a page they read and badged as
-such, and every card links back to the page it came from. A field the record does not carry is left
-blank, not filled in.
-
-**Live site:** <https://engmohamedelabsy.github.io/HuntYourTrack/>, which is `frontend/` served by GitHub
-Pages. There is no API on that origin, so it reads and does not write: signing in, saving, applying and
-posting are inert there, and the dashboards say so on a bar. To use the product rather than look at it,
-[run it locally](#1-on-your-machine-no-database). The other limits are in
+**Live site:** <https://engmohamedelabsy.github.io/HuntYourTrack/>. It is `frontend/` served by GitHub
+Pages with no API behind it, so it reads and does not write: signing in, saving, applying and posting
+need a server. [Run it locally](#run-it) to use it rather than look at it. The other limits are in
 [What is not built yet](#what-is-not-built-yet).
 
-![The HuntYourTrack landing page](docs/screenshots/01-landing.png)
+## The idea
+
+**A track.** A track is a short ordered list of real courses, in the order to take them, that leads to a
+job somebody is actually hiring for.
+
+**A card.** One card is one record, taken from a provider's own page or an employer's own feed, and it
+links back to the page it came from.
+
+**Nothing invented.** A field the record does not carry is left blank, not filled in, and a platform that
+grants no republication licence gets facts with no description and no image.
+
+<!-- media: docs/media/track-roadmap.gif | one track drawn as its ordered ladder, with the course it puts at each step -->
 
 ## What the catalog holds
 
@@ -40,7 +44,7 @@ posting are inert there, and the dashboards say so on a bar. To use the product 
 | Employers' boards behind those postings | 57, over 7 ATS APIs | same file, counted from its rows |
 | Cards added by an administrator and badged as such | 457 | `frontend/data/manual-postings.json` |
 
-`counts.json` is written by the export and checked by `npm run data:check` before every deploy, so this
+`counts.json` is written by the export and checked by `npm run data:check` before every deploy, so the
 table and the files cannot drift apart without the build failing.
 
 Six documents ship in both `database/registry/` and `frontend/data/`: the course catalog, `providers.json`,
@@ -58,26 +62,23 @@ board, so the number is auditable rather than asserted.
 
 ## The four surfaces
 
-- **The public catalog.** No account: courses, internships, jobs and providers, each with search,
-  filters, sort and a details page.
-- **The student workspace.** Saved courses, applications, a CV check, a roadmap drawn as an ordered ladder.
-- **The employer workspace.** Post a vacancy, review ranked applicants. Nothing goes live until an
-  administrator holding the approve-posts permission accepts it.
-- **The admin console.** Sections open only for an account holding their permission, from the seven in
-  `backend/lib/admin-scopes.js`.
+**The public catalog.** No account. Courses, internships, jobs and providers are separate pages over the
+same data, each with search, filters, sort and a details page.
 
-![Courses across every discipline](docs/screenshots/02-catalogue.png)
+**The student workspace.** Saved courses, applications, a CV check against the catalog's own skill
+vocabulary, and a roadmap that draws a track as an ordered ladder.
 
-![The student workspace](docs/screenshots/03-student.png)
+**The employer workspace.** Post a vacancy and review applicants ranked against it. Nothing goes live on
+its own: it waits for an administrator holding the approve-posts permission.
 
-![The employer workspace, with a posting waiting for approval](docs/screenshots/04-employer.png)
+**The admin console.** Its sections open only for an account holding their permission, from the seven
+defined in `backend/lib/admin-scopes.js`.
 
-![The admin console overview](docs/screenshots/05-admin.png)
+<!-- media: docs/media/catalog-search.gif | a search and a filter narrowing the catalog, then one card's source link opening the page it came from -->
 
-<img src="docs/screenshots/06-mobile.png" alt="The catalog on a 390 pixel viewport" width="300">
+<!-- media: docs/media/cv-check.gif | a resume dropped into the CV check, the score it returns, and the catalog skills it matched -->
 
-All six screenshots are from a local install of this repository on 10 December 2026, signed in with the
-demo accounts below. They are screenshots, not mockups.
+<!-- media: docs/media/approval-queue.gif | an employer submits a posting, it waits in the queue, and an administrator accepts it -->
 
 ## How the project is built
 
@@ -124,6 +125,11 @@ delivery; student experience and authentication; employer experience and opportu
 
 Three paths. The first needs nothing but Node.
 
+Where a write lands: with MySQL, a saved course and a roadmap are rows against your account, so they
+follow you to another device; in the no-database path they go to `.data/lite-state.json`. The done ticks
+on a roadmap and the UI settings (theme, view mode, recent searches) live in your browser only, on every
+path.
+
 ### 1. On your machine, no database
 
 Node 18 or newer, and nothing else: no MySQL, no MongoDB, no Docker.
@@ -135,17 +141,15 @@ npm install
 npm start
 ```
 
-Open <http://127.0.0.1:3000>. The site and the API are one process on one port. With no database
-answering, the server says so and serves the dataset that ships in `frontend/data`:
+Open <http://127.0.0.1:3000>. One process serves the site and the API. With no database answering, it
+serves the dataset that ships in `frontend/data`:
 
 ```
 [mode] loaded in 223ms: 5297 providers, 10241 courses, 309 internships, 2500 jobs, 1757 course localizations
 [startup] HuntYourTrack listening on http://0.0.0.0:3000 (development, lite mode)
 ```
 
-That is the real output of the run this file was written against. The millisecond figure changes; the
-counts do not. Writes land in `.data/lite-state.json`, so what you save survives a restart; delete that
-file for a clean slate.
+Real output of the run this file was written against; the millisecond figure changes, the counts do not.
 
 ### 2. With Docker, the full stack
 
@@ -155,15 +159,15 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Three services: the app (`Dockerfile.app`, Node 20), MySQL 8.0.36 and MongoDB 7.0.14, each with a health
-check that gates the app's start. The app waits for both, migrates, seeds on first boot, and serves the
-site and the API on <http://localhost:3000>. Compose publishes MySQL on 3307 and MongoDB on 27018 so a
-client on your machine can reach them; inside the network the app uses the service names on 3306 and
-27017. `docker compose down` stops the stack and keeps the two data volumes, `down -v` deletes them.
+Three services: the app (`Dockerfile.app`, Node 20), MySQL 8.0.36 and MongoDB 7.0.14, all health checked,
+and the app starts only once both databases answer. It migrates, seeds on first boot and serves on
+<http://localhost:3000>. MySQL publishes on 3307 and MongoDB on 27018. `docker compose down` keeps the two
+data volumes, `down -v` deletes them.
 
 `.env.example` works as shipped for a local stack. The four values compose refuses to start without
-(`MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `MONGO_INITDB_ROOT_PASSWORD`, `TOKEN_SECRET`) are set in it;
-change them before this leaves your machine.
+(`MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `MONGO_INITDB_ROOT_PASSWORD`, `TOKEN_SECRET`) are set in it.
+
+<!-- media: docs/media/docker-up.gif | docker compose up, the three services reaching healthy, and /api/v1/health reporting both databases connected -->
 
 ### 3. Without Docker, with your own databases
 
@@ -177,9 +181,9 @@ npm run seed              # loads frontend/data into MySQL and MongoDB
 npm run start:full        # DATABASE_MODE=full: fails loudly if either database is missing
 ```
 
-The database and the user have to exist first, because `npm run migrate` connects to `MYSQL_DB` rather
-than creating it. The container creates that pair from `MYSQL_DB`, `MYSQL_USER` and `MYSQL_PASSWORD`; on
-a local install, the same three values:
+`npm run migrate` connects to `MYSQL_DB` rather than creating it, so the database and the user come first.
+The container creates that pair from `MYSQL_DB`, `MYSQL_USER` and `MYSQL_PASSWORD`; on a local install,
+the same three values:
 
 ```sql
 CREATE DATABASE huntyourtrack CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -188,9 +192,7 @@ GRANT ALL PRIVILEGES ON huntyourtrack.* TO 'hyt_app'@'localhost';
 ```
 
 `npm start` with no `DATABASE_MODE` is `auto`: MySQL when it answers, the shipped dataset when it does
-not. `npm run reset` drops the tables, replays every migration and seeds again, and `npm run self-test`
-prints one line per check: the databases, the migrations, the row counts, sign-in, the CV endpoints and
-the dataset files. Every other variable is in `.env.example` with its default and a comment.
+not. `npm run reset` drops the tables, replays every migration and seeds again.
 
 ### Check that it works
 
@@ -205,7 +207,8 @@ curl -s -X POST http://127.0.0.1:3000/api/v1/auth/login \
 ```
 
 `"status":"ok"` from the first, `"courses":{"total":10241}` and `"jobs":{"total":2500}` from the second,
-and a `token` from the third.
+and a `token` from the third. `npm run self-test` is the fuller check: one line per database, migration,
+row count, sign-in, CV endpoint and dataset file.
 
 ### Accounts
 
@@ -216,10 +219,9 @@ and a `token` from the third.
 | `admin@huntyourtrack.local` | none by default | not created unless you ask for it |
 
 The demo accounts carry a published password, so no administrator is seeded by default.
-`npm run demo:admin` generates a random password, creates the administrator with all seven console
-permissions, signs in once to prove it works, and prints the address and the password;
-`npm run create-admin -- --email you@example.com` does the same for any address in the database-backed
-modes.
+`npm run demo:admin` creates one with a random password and all seven console permissions, signs in once
+to prove it works, and prints the address and the password; `npm run create-admin -- --email
+you@example.com` does the same for any address in the database-backed modes.
 
 ## Architecture
 
@@ -254,9 +256,8 @@ flowchart LR
 ```
 
 `frontend/` is static files with no build step. `backend/` is one Express process serving the site and
-`/api/v1` from three interchangeable layers with the same row shapes, and `scripts/ingestion/` writes the
-dataset both of them read. Diagrams, and the tables behind them, are in
-[docs/architecture/README.md](docs/architecture/README.md).
+`/api/v1` from three interchangeable layers with the same row shapes. Diagrams, and the tables behind
+them, are in [docs/architecture/README.md](docs/architecture/README.md).
 
 ## The collector
 
@@ -274,9 +275,14 @@ call anywhere in this path, and no orchestrator service.
 
 Providers no collector can reach are added by hand through `npm run admin:manual`, which runs the same
 normalization and checks and writes one file. Those rows are marked `source: "manual"`, badged on the
-card and excluded from the counts: that is where the 457 comes from. The CV check is keyword matching
-against the catalog's own skill vocabulary in `backend/cv/`, so the same CV always scores the same; only
-`POST /api/v1/cv/generate` calls Gemini, when `GEMINI_API_KEY` is set.
+card and excluded from the counts: that is where the 457 comes from.
+
+The CV check is keyword matching against the catalog's own skill vocabulary in `backend/cv/`, so the
+same CV always scores the same. Only `POST /api/v1/cv/generate` calls Gemini, when `GEMINI_API_KEY` is set.
+
+<!-- media: docs/media/collector-run.gif | one collector run: the sources it read, the rows it dropped, and the counts it published -->
+
+<!-- media: docs/media/data-gate-fail.gif | a run that falls below the floor, the count verifier failing it, and no commit landing -->
 
 ## What is not built yet
 
