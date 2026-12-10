@@ -508,7 +508,7 @@ class OpportunitiesManager {
                     Filter by Discipline:
                 </span>
                 ${facultyOptions.map(opt => `
-                    <button type="button" class="opp-filter-chip ${this.facultyFilter === opt.id ? "active" : ""}"
+                    <button type="button" class="opp-filter-chip ${this.facultyFilter === opt.id ? "active" : ""}" aria-pressed="${this.facultyFilter === opt.id ? "true" : "false"}"
                             onclick="window.hytOpportunities.setFilter('${opt.id}', undefined)">
                         ${opt.label}
                     </button>

@@ -934,6 +934,7 @@
         });
     }
     function startLiveTimers() {
+        syncAllCardFaces();
         liveCountdownTick();
         if (window.HYT_COUNTDOWN) window.HYT_COUNTDOWN.start();
         if (_timerHandle || !document.querySelectorAll('[data-countdown-end]').length) return;
@@ -1019,7 +1020,7 @@
                 ${renderLogoBox(provider, provider, 14)}
                 <span class="hyt-compact-org-name">${escapeHtml(item.credit || provider)}</span>
             </div>
-            <h3 class="hyt-compact-title"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)}</a></h3>
+            <h2 class="hyt-compact-title"><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)}</a></h2>
             <div class="hyt-compact-meta">
                 <span class="hyt-tag-pill">${escapeHtml(langLabel)}</span>
             </div>
@@ -1240,7 +1241,7 @@
                             ${ratingPill}
                             ${isCourse && (item.platform || item.license) ? `<span class="hyt-tag-pill hyt-attr-pill">${item.platform ? escapeHtml(item.platform) : ''}${item.platform && item.license ? ' · ' : ''}${item.license ? (item.licenseUrl ? `<a href="${escapeHtml(item.licenseUrl)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;">${escapeHtml(item.license)}</a>` : escapeHtml(item.license)) : ''}</span>` : ''}
                         </div>
-                        <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
+                        <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
                         ${desc ? `<p class="hyt-card-desc">${escapeHtml(desc)}</p>` : ''}
                         ${schedHas ? `<div class="hyt-card-schedule">
                             <div class="hyt-sched-row">
@@ -1286,7 +1287,7 @@
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>
                             </button>
                         </div>
-                        <h3 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h3>
+                        <h2 class="hyt-card-title"><a href="${detailsUrl}">${escapeHtml(title)}</a></h2>
                         <div class="hyt-back-blocks">
                             ${backFacts.length ? `<div class="hyt-back-facts">
                                 ${backFacts.map(([k, v]) => `<span class="hyt-back-fact"><em>${escapeHtml(k)}</em><b>${escapeHtml(v)}</b></span>`).join('')}
@@ -1348,6 +1349,13 @@
         const back = card.querySelector('.hyt-3d-back');
         if (front) front.inert = flipped;
         if (back) back.inert = !flipped;
+    }
+    // A card is born with both faces in the document, so until this runs the hidden face is in
+    // the accessibility tree too and its title is read a second time, on every card, on every
+    // page. The flip already keeps the two in step; this is the same rule applied at birth.
+    function syncAllCardFaces(root) {
+        const scope = root && root.querySelectorAll ? root : document;
+        scope.querySelectorAll('.hyt-3d-card').forEach(syncCardFaces);
     }
     // Cached images never fire their inline onload, so the wide/skinny decision is made
     // again here for anything that is already decoded when the card hits the page.
@@ -2483,13 +2491,13 @@
             pagEl.innerHTML = `
                 <div class="hyt-pagination-bar" style="width:100%;">
                     <span class="hyt-page-info">Showing ${start}–${end} of ${fmtCount(total)} records</span>
-                    <div class="hyt-page-btns">
-                        <button type="button" class="hyt-page-btn" ${currentPage <= 1 ? 'disabled' : ''} onclick="${onPageFnName}(${currentPage - 1}); window.scrollTo({top:0,behavior:'smooth'})">&lt;</button>
+                    <div class="hyt-page-btns" role="group" aria-label="Pages">
+                        <button type="button" class="hyt-page-btn" aria-label="Previous page" ${currentPage <= 1 ? 'disabled' : ''} onclick="${onPageFnName}(${currentPage - 1}); window.scrollTo({top:0,behavior:'smooth'})">&lt;</button>
                         ${pages.map(p => p === '...'
                             ? `<span class="hyt-page-ellipsis">…</span>`
-                            : `<button type="button" class="hyt-page-btn ${p === currentPage ? 'active' : ''}" onclick="${onPageFnName}(${p}); window.scrollTo({top:0,behavior:'smooth'})">${p}</button>`
+                            : `<button type="button" class="hyt-page-btn ${p === currentPage ? 'active' : ''}"${p === currentPage ? ' aria-current="page"' : ''} aria-label="Page ${p}" onclick="${onPageFnName}(${p}); window.scrollTo({top:0,behavior:'smooth'})">${p}</button>`
                         ).join('')}
-                        <button type="button" class="hyt-page-btn" ${currentPage >= totalPages ? 'disabled' : ''} onclick="${onPageFnName}(${currentPage + 1}); window.scrollTo({top:0,behavior:'smooth'})">&gt;</button>
+                        <button type="button" class="hyt-page-btn" aria-label="Next page" ${currentPage >= totalPages ? 'disabled' : ''} onclick="${onPageFnName}(${currentPage + 1}); window.scrollTo({top:0,behavior:'smooth'})">&gt;</button>
                     </div>
                 </div>
             `;
