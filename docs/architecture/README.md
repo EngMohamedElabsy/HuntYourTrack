@@ -3,7 +3,7 @@
 HuntYourTrack is one static site, one Node process, and one nightly collector. The site is what a visitor
 loads. The process serves the same site locally and answers `/api/v1` from MySQL and MongoDB, or from the
 shipped dataset when no database is reachable. The collector writes the dataset that the site and the API
-both read. The catalogue pipeline makes no model call. The one endpoint that can is
+both read. The catalog pipeline makes no model call. The one endpoint that can is
 `POST /api/v1/cv/generate`, which writes a two-sentence CV summary and calls Gemini when `GEMINI_API_KEY` is
 set, falling back to a fixed template when it is not.
 
@@ -17,21 +17,21 @@ This document is the long version. The README carries a one-screen summary and a
 
 | Component | Folder | Responsibility |
 | --- | --- | --- |
-| Static site | `frontend/` | 18 pages, 61 JavaScript modules, 15 stylesheets, 32 data files, logos and images. No build step: the files are the product. |
+| Static site | `frontend/` | 18 pages, 62 JavaScript modules, 16 stylesheets, 32 data files, logos and images. No build step: the files are the product. |
 | API process | `backend/server.js`, `backend/app.js` | Express app: CORS, compression, request log, static files, `/api/v1`, the site's own 404 page, one error handler. |
 | Mode resolver | `backend/mode.js` | `DATABASE_MODE=auto` probes MySQL and serves `full` when it answers, `lite` when it does not. `full` and `lite` pin the layer. |
 | API routers | `backend/routes/*.api.routes.js` | health, auth, catalog, opportunities, social, messages, trust, admin, roadmap, cv, data, postings. |
 | Legacy bridge | `backend/routes/legacy.bridge.js` | Anything the current routers do not answer falls through to the first-generation routers, unchanged. |
 | Data access | `backend/db/mysql.js`, `backend/db/mongo.js`, `backend/lite/` | MySQL pool, MongoDB collections, and the file-backed dataset layer. All three produce the same row shapes, so the response mappers are shared. |
-| CV engine | `backend/cv/` | Deterministic keyword match against the catalogue's own skill vocabulary, so the same CV and the same catalogue give the same score. The separate CV summary endpoint can call Gemini when a key is configured, and returns a fixed template when it is not. |
-| Collector | `scripts/ingestion/`, `scripts/ci/`, `backend/sync/` | Fetch, normalise, gate, dedupe, publish, report, and the guard that fails a bad run. |
+| CV engine | `backend/cv/` | Deterministic keyword match against the catalog's own skill vocabulary, so the same CV and the same catalog give the same score. The separate CV summary endpoint can call Gemini when a key is configured, and returns a fixed template when it is not. |
+| Collector | `scripts/ingestion/`, `scripts/ci/`, `backend/sync/` | Fetch, normalize, gate, dedupe, publish, report, and the guard that fails a bad run. |
 | Delivery | `.github/workflows/`, `Dockerfile.app`, `docker-compose.yml`, `k8s/` | Pages deploy, nightly cron, CI, the container stack, and manifests that have not been applied. |
 
 ## The four surfaces
 
 | Surface | Pages | Data it needs |
 | --- | --- | --- |
-| Public catalogue | `index.html`, `courses`, `internships`, `jobs`, `providers`, `provider`, `details`, `search`, `explore`, `roadmap` | the dataset only. Works with no API, which is why the hosted site is browsable. |
+| Public catalog | `index.html`, `courses`, `internships`, `jobs`, `providers`, `provider`, `details`, `search`, `explore`, `roadmap` | the dataset only. Works with no API, which is why the hosted site is browsable. |
 | Sign in and account recovery | `auth`, `reset` | the API. These are the first surfaces that stop working on a static host. |
 | Student workspace | `student`, `cv`, `profile`, `onboarding` | the dataset plus an account: saves, follows, applications, CV checks, roadmaps |
 | Employer workspace | `employer` | an employer account: postings, applicants, approval state |
@@ -91,14 +91,14 @@ leaves 40 tables, plus `schema_migrations`, and the two views above. That is 41 
 count is reproducible with the files; a hand-written total in a document is not, which is why this
 paragraph says how it was counted.
 
-**MongoDB** holds what is not relational: course details, course localisations, message threads, the event
+**MongoDB** holds what is not relational: course details, course localizations, message threads, the event
 log, saved searches, taxonomies, and the collector's own `courses`, `opportunities`, `sync_log` and
 `ingestion_logs`. MySQL also has a `courses` table and a `message_threads` table; the relational copy is the
 one the API reads in full mode, and the Mongo copies are the collector's record and the log.
 
 **The shipped dataset** in `frontend/data` is the third store and the one the site reads directly. It is
-written by the collector and served as static files, which is why the catalogue works on Pages with no API
-at all. It is 32 files: the course catalogue, jobs, internships, providers, provider coverage, logos,
+written by the collector and served as static files, which is why the catalog works on Pages with no API
+at all. It is 32 files: the course catalog, jobs, internships, providers, provider coverage, logos,
 Arabic editions, track ladders, skill courses, the description shards, and `counts.json`.
 
 ## The ingestion pipeline
@@ -109,16 +109,16 @@ Arabic editions, track ladders, skill courses, the description shards, and `coun
 
 One run, as `.github/workflows/daily-catalog-sync.yml` executes it:
 
-**registry -> connectors -> normaliser -> gate -> dedupe -> publish -> report -> guard**
+**registry -> connectors -> normalizer -> gate -> dedupe -> publish -> report -> guard**
 
 | Stage | Where it lives | What it does |
 | --- | --- | --- |
 | Source registry | `database/registry/providers/providers.json`, the lists at the top of the two collectors | Which providers and boards are read, and which are paused |
 | Connectors | `scripts/ingestion/reverse-api-ingestion.js`, `scripts/ingestion/ats-jobs-ingestion.js` | One function per source family, each with its own paging and its own failure mode |
-| Normaliser | `backend/lib/shapes.js`, `toRow()`, `makeRow()` | One row shape for every source; nothing invented |
+| Normalizer | `backend/lib/shapes.js`, `toRow()`, `makeRow()` | One row shape for every source; nothing invented |
 | Gate | the HTTP 200 and image checks, `isSoft404()`, `isGenuineInternshipTitle()`, `scripts/ci/verify-data-counts.js` | A record that fails is counted and dropped, never published |
 | Dedupe | `normaliseUrl()`, `slugOfUrl()`, `backend/lib/job-identity.js` | One posting, one canonical URL, one row |
-| Publish | the write block in `reverse-api-ingestion.js`, then `npm run data:export` | All catalogue copies in one run; `counts.json` is written by the export, not by the fetch, so the numbers and the rows have one producer |
+| Publish | the write block in `reverse-api-ingestion.js`, then `npm run data:export` | All catalog copies in one run; `counts.json` is written by the export, not by the fetch, so the numbers and the rows have one producer |
 | Report | `meta.boards` in `jobs-live.json`, `ingestion_logs`, `sync_log`, `.data/sync-log.json` | Per-source run history, so a broken source is visible the morning after |
 | MySQL sync | `backend/sync/run.js`, `live.js`, `reconcile.js` | Insert, update, mark `stale = 1`; never delete |
 
@@ -143,7 +143,7 @@ Three shapes ship.
 
 1. **GitHub Pages** serves `frontend/` as a static artifact. `.github/workflows/deploy.yml` verifies the data
    counts, stamps asset versions, uploads the artifact and deploys. There is no API on that origin, so the
-   site is read-only there: the catalogue and the three dashboards render from the shipped export behind
+   site is read-only there: the catalog and the three dashboards render from the shipped export behind
    the read-only bar, and nothing can be written. This is a deliberate shape, not a broken deployment, and
    the README says so before it offers the link.
 2. **docker compose** runs three containers on one bridge network: the app from `Dockerfile.app` on 3000,
@@ -163,7 +163,7 @@ with no database at all.
 
 **Three data layers, one shape.** Every response mapper is shared, so a page cannot tell whether MySQL,
 MongoDB or the shipped JSON answered. That is what lets the same frontend run on a laptop with no database,
-on a container stack, and on Pages as a static catalogue.
+on a container stack, and on Pages as a static catalog.
 
 **A card shows only what the record carries.** A missing field is left blank rather than filled with a
 plausible value. A course whose provider forbids republication carries facts only: title, provider,

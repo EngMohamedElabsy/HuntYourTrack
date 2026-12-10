@@ -15,11 +15,11 @@
       primary: ['overview', 'roadmap', 'saved']
     },
     admin: {
-      order: ['Watch', 'People', 'Catalogue', 'Queue', 'Account'],
+      order: ['Watch', 'People', 'Catalog', 'Queue', 'Account'],
       of: {
         overview: 'Watch', numbers: 'Watch', reports: 'Watch',
         users: 'People', employees: 'People', provision: 'People',
-        catalog: 'Catalogue', courses: 'Catalogue', providers: 'Catalogue',
+        catalog: 'Catalog', courses: 'Catalog', providers: 'Catalog',
         approvals: 'Queue', messages: 'Queue',
         settings: 'Account'
       },
@@ -207,7 +207,7 @@
       '<span class="mnav-div" aria-hidden="true"></span>' +
       allBtn;
     document.body.appendChild(bar);
-    /* The dock's marks are the top bar's marks: the shared fit normalises each glyph to the
+    /* The dock's marks are the top bar's marks: the shared fit normalizes each glyph to the
        same 19px optical ink in a 24px box with a 2px stroke. Called here because the bar is
        built after the shared shell has already run its own pass. */
     try { window.HYT_NAV_FIT && window.HYT_NAV_FIT.fit(); } catch (e) {}

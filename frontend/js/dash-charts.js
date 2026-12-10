@@ -12,7 +12,7 @@
  *   HYT_CHARTS.stack(segments)                           -> one stacked bar
  *   HYT_CHARTS.arm(root)                                 -> plays the grow-in once, unless motion is reduced
  *
- * Colours are the page's palette tokens mixed with the card colour; nothing here sets a hex.
+ * Colors are the page's palette tokens mixed with the card color; nothing here sets a hex.
  */
 (function (window, document) {
   'use strict';

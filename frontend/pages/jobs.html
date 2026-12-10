@@ -111,11 +111,11 @@
 
         <div class="hyt-job-statusbar">
             <p id="hyt-job-count" class="hyt-prov-count"></p>
-            <!-- The board is divided, so the two controls that decide the division sit with the
+            <!-- The board is grouped, so the two controls that decide the grouping sit with the
                  count they change: which axis the sections follow, and the order inside each. -->
             <div class="hyt-job-view-controls">
-                <label class="hyt-job-view-field"><span>Divide by</span>
-                    <select id="hyt-job-divide" aria-label="Divide the postings by">
+                <label class="hyt-job-view-field"><span>Group by</span>
+                    <select id="hyt-job-divide" aria-label="Group the postings by">
                         <option value="place">Place</option>
                         <option value="type">Type of work</option>
                     </select>
@@ -162,7 +162,7 @@
     <script>
       /* The header box searches what the page is showing, the way the courses and internships pages
          already do. It used to mount with no callbacks, so Enter left for the unified search page,
-         which answers with courses: on the jobs page that is the wrong catalogue, and the query a
+         which answers with courses: on the jobs page that is the wrong catalog, and the query a
          visitor typed was thrown away. The job filter reads #hyt-job-q, so the header writes there
          and lets the page's own listener re-render. */
       document.addEventListener('DOMContentLoaded', function () {

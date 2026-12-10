@@ -953,7 +953,7 @@ if (connectorFailures > 0) {
 }
 
 /*
- * counts.json is regenerated from the data by frontend/tools/build-counts.js, which the nightly
+ * counts.json is regenerated from the data by scripts/export/frontend-data.js, which the nightly
  * sync now runs before this guard. That makes the three comparisons above a file compared with
  * itself, so they can no longer catch a collapse. These two checks do not read counts.json at
  * all: absolute floors, and a no-regression test against the last committed numbers. Together

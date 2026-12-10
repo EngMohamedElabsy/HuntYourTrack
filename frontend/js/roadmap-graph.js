@@ -1382,12 +1382,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (targetId && targetId !== from) ok = addEdge(from, targetId);
     cleanupLink();
     if (!ok && !moved) connectKey(from);
-    else if (!ok && moved) announce('Arrow cancelled. Drop the dot on another box to join them.');
+    else if (!ok && moved) announce('Arrow canceled. Drop the dot on another box to join them.');
   }
 
   function cancelLink() {
     cleanupLink();
-    announce('Arrow cancelled.');
+    announce('Arrow canceled.');
   }
 
   function cleanupLink() {
@@ -1418,7 +1418,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function cancelConnect(quiet) {
     if (connectFrom && nodeEls[connectFrom]) nodeEls[connectFrom].classList.remove('connecting');
     connectFrom = null;
-    if (!quiet) announce('Connection cancelled.');
+    if (!quiet) announce('Connection canceled.');
   }
 
   /* ── the two flow layouts he already had: vertical tree, horizontal chain ── */
@@ -1694,7 +1694,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!sel) return;
     /* A record that names no track must not become a track. Building the set from Object.keys() of
        every record turned a missing track into the key "undefined", which printed as an option
-       labelled "Undefined" (and a blank one from ""), and choosing either drew an empty roadmap.
+       labeled "Undefined" (and a blank one from ""), and choosing either drew an empty roadmap.
        The set is built from the records that actually name one. */
     var tracks = Object.keys(CATALOG.reduce(function (m, c) {
       var t = (c && typeof c.track === 'string') ? c.track.trim() : '';
@@ -1706,7 +1706,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var wanted = state.track && state.track !== 'undefined' && state.track !== 'null' ? state.track : '';
     if (wanted && tracks.indexOf(wanted) < 0) tracks.unshift(wanted);
     if (!tracks.length) {
-      sel.innerHTML = '<option value="" selected>No track in the catalogue</option>';
+      sel.innerHTML = '<option value="" selected>No track in the catalog</option>';
       sel.disabled = true;
       return;
     }
@@ -2101,7 +2101,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       });
     }).catch(function () {
       var host = document.getElementById('hyt-graph');
-      if (host) host.innerHTML = '<div class="hyt-graph-empty"><p>The catalogue could not be loaded, so the roadmap cannot draw. Open the page from the site root, not the file system.</p></div>';
+      if (host) host.innerHTML = '<div class="hyt-graph-empty"><p>The catalog could not be loaded, so the roadmap cannot draw. Open the page from the site root, not the file system.</p></div>';
     });
   }
 
