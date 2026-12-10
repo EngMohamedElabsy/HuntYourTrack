@@ -166,13 +166,20 @@ function createUser({ email, password, name, role = 'student', faculty = null, d
   const lower = String(email || '').trim().toLowerCase();
   const secret = password === undefined || password === null ? '' : String(password);
   const fullName = String(name === undefined || name === null ? '' : name).trim();
-  if (!lower || !secret) throw new ApiError(400, 'Email and password are required.');
+  /* The API router's two sentences, not a combined one of our own: an empty address and a short
+     password are two different refusals, and the words have to be the same in both modes or a
+     client matching the sentence can tell which layer it reached. */
   /* The same two rules the API router and the original controller apply, in the same words.
      Without them this layer created an account for "not-an-email" with a 1-character password:
      the page checks the form, but the API is the boundary, and anything that is not the page
      (a script, another site, a test) could register one and sign in with it. */
   if (!EMAIL_RE.test(lower)) throw new ApiError(400, 'A valid email address is required.');
   if (secret.length < 8) throw new ApiError(400, 'Password must be at least 8 characters.');
+  /* A name is required, and it is not invented. This used to fall back to the part of the address
+     before the @, which put a name on the account that nobody typed - a field filled in on the
+     person's behalf is still a field that is wrong. The API router already refuses this request
+     with the same 400, so lite answers it the same way. */
+  if (!fullName) throw new ApiError(400, 'Your name is required.');
   if (fullName.length > 120) throw new ApiError(400, 'Name must be 120 characters or fewer.');
   if (loadState().users.some((u) => u.email === lower)) throw new ApiError(409, 'An account with this email already exists.');
   const id = nextId();
@@ -180,7 +187,7 @@ function createUser({ email, password, name, role = 'student', faculty = null, d
     id,
     uuid: crypto.randomUUID(),
     email: lower,
-    full_name: fullName || lower.split('@')[0],
+    full_name: fullName,
     password_hash: bcrypt.hashSync(secret, 10),
     role,
     faculty,
