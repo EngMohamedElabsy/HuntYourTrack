@@ -1180,8 +1180,18 @@ console.log('no card repeats another card description, and no description carrie
  * field a visitor reads, and an entity in one of those is left alone and counted in the line this
  * check prints. That is the whole allowlist: it is by field name in display-text.js, and a new
  * display field is covered without being added here.
+ *
+ * The third fault in the family is a misread encoding, and it is the one this check is really for.
+ * Two upstreams handed this repository text whose bytes had been decoded as ISO-8859-1 instead of
+ * UTF-8: thirteen Japanese, Taiwanese and Korean course titles that arrived that way in the first
+ * import of the catalogue, and four job postings whose own board publishes the misread. Nothing
+ * failed on either, for weeks, because a misread field is still letters and every check here asked
+ * whether the letters were escaped or tagged, never whether they were the right letters. So this
+ * guard is not here because this repository broke those rows. It is here because a source we do not
+ * control can hand us text that looks like words, and a boundary check is the only thing that
+ * catches that.
  */
-const { findEntities, findMarkup, isDataField } = require(path.join(root, 'backend', 'lib', 'display-text.js'));
+const { findEntities, findMarkup, findControls, isDataField } = require(path.join(root, 'backend', 'lib', 'display-text.js'));
 
 const SHIPPED_DIRS = ['frontend/data', 'database/registry', 'database/nosql'];
 
@@ -1211,8 +1221,10 @@ function rowsOfShipped(doc) {
 
 let entityFailures = 0;
 let markupFailures = 0;
+let controlFailures = 0;
 const encodedRows = [];
 const markupRows = [];
+const controlRows = [];
 let dataFieldEntities = 0;
 
 function checkValue(value, field, id, file) {
@@ -1222,7 +1234,10 @@ function checkValue(value, field, id, file) {
     // the page as text, so the visitor reads the tag. Only tag-shaped sequences count - a bare "<"
     // is text ("revenue < 5m"), and a check that failed on it would be a check people switch off.
     const tags = findMarkup(value);
-    if (!found.length && !tags.length) return;
+    // A C1 control is the third fault in the same family: text whose bytes were read as ISO-8859-1
+    // instead of UTF-8 carries them where the multi-byte characters were. See display-text.js.
+    const controls = findControls(value);
+    if (!found.length && !tags.length && !controls.length) return;
     if (isDataField(field)) {
       dataFieldEntities += found.length + tags.length;
       return;
@@ -1234,6 +1249,11 @@ function checkValue(value, field, id, file) {
     if (tags.length) {
       markupFailures += 1;
       markupRows.push({ file, field, id, count: tags.length, sample: tags.slice(0, 3).join(' ') });
+    }
+    if (controls.length) {
+      controlFailures += 1;
+      const points = controls.slice(0, 3).map((c) => 'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'));
+      controlRows.push({ file, field, id, count: controls.length, sample: points.join(' ') });
     }
     return;
   }
@@ -1265,7 +1285,7 @@ for (const file of shippedJson('frontend/data', []).concat(shippedJson('database
   }
 }
 
-if (entityFailures > 0 || markupFailures > 0) {
+if (entityFailures > 0 || markupFailures > 0 || controlFailures > 0) {
   for (const row of encodedRows.slice(0, 25)) {
     console.error(`ENTITY-ENCODED ${row.file}: ${row.id} carries ${row.count} entity-encoded sequence(s) in ${row.field} (${row.sample})`);
   }
@@ -1274,6 +1294,10 @@ if (entityFailures > 0 || markupFailures > 0) {
     console.error(`TAG-ENCODED ${row.file}: ${row.id} carries ${row.count} tag(s) in ${row.field} (${row.sample})`);
   }
   if (markupRows.length > 25) console.error(`  ... ${markupRows.length - 25} more`);
+  for (const row of controlRows.slice(0, 25)) {
+    console.error(`MISDECODED ${row.file}: ${row.id} carries ${row.count} C1 control character(s) in ${row.field} (${row.sample})`);
+  }
+  if (controlRows.length > 25) console.error(`  ... ${controlRows.length - 25} more`);
   console.error('');
   if (entityFailures > 0) {
     console.error(`${entityFailures} row(s) carry an entity-encoded sequence in a field a visitor reads. The page`);
@@ -1286,9 +1310,15 @@ if (entityFailures > 0 || markupFailures > 0) {
     console.error('prints, so the student sees the tag. Strip it with backend/lib/display-text.js, or fix the');
     console.error('collector that stored the feed markup as text.');
   }
+  if (controlFailures > 0) {
+    console.error(`${controlFailures} row(s) carry a C1 control character in a field a visitor reads. A field whose`);
+    console.error('bytes were decoded as ISO-8859-1 instead of UTF-8 turns every multi-byte character into two');
+    console.error('to four of these, so the page prints the misread bytes as letters. Recover the field from its');
+    console.error('source page, or fix the collector that read the bytes: nothing downstream can undo it.');
+  }
   process.exit(1);
 }
-console.log(`ok display text: no entity-encoded sequence and no HTML tag in any field a visitor reads, across ${shippedJson('frontend/data', []).length + shippedJson('database/registry', []).length + shippedJson('database/nosql', []).length} shipped file(s)${dataFieldEntities ? ` (${dataFieldEntities} left alone in url fields, which are fetched rather than read)` : ''}`);
+console.log(`ok display text: no entity-encoded sequence, no HTML tag and no C1 control character in any field a visitor reads, across ${shippedJson('frontend/data', []).length + shippedJson('database/registry', []).length + shippedJson('database/nosql', []).length} shipped file(s)${dataFieldEntities ? ` (${dataFieldEntities} left alone in url fields, which are fetched rather than read)` : ''}`);
 
 /*
  * A company name that came from a board slug.
