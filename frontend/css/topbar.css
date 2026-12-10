@@ -318,6 +318,17 @@
   font-weight: 700;
   color: var(--color-foreground);
 }
+/* A chip is a control, not a link inside a sentence: it never draws a text underline, in any
+   state. The public bar's chip is an <a> and nothing cleared the browser's own underline rule,
+   so the one underlined thing in the whole bar was "Sign in". What it keeps instead is a focus
+   ring, because a keyboard user still has to see where they are - that is the state that must
+   not be traded away. */
+.hyt-ws-avatar-chip,
+.hyt-ws-avatar-chip:hover,
+.hyt-ws-avatar-chip:focus,
+.hyt-ws-avatar-chip:active { text-decoration: none; }
+.hyt-ws-avatar-chip:focus-visible { outline: 2px solid var(--color-primary, #0284C7); outline-offset: 2px; }
+
 
 .hyt-ws-avatar-img {
   width: 28px;
