@@ -18,7 +18,7 @@
         } catch (e) {}
       })();
     </script>
-    <title>HuntYourTrack · Unified Search Results</title>
+    <title>HuntYourTrack · Search Results</title>
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
   <script src="../js/appearance-boot.js"></script>
     <link rel="stylesheet" href="../css/fonts.css">
@@ -86,12 +86,12 @@
     <main class="explore-shell">
         <header class="explore-header">
             <div>
-                <span class="tag-pill" style="margin-bottom: 0.5rem; display: inline-block;">Unified Search · Courses, Internships, Jobs &amp; Providers</span>
+                <span class="tag-pill" style="margin-bottom: 0.5rem; display: inline-block;">Search · courses, internships, jobs and providers</span>
                 <h1 id="search-page-title" style="margin: 0; font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800; letter-spacing: -0.02em;">
                     Search Results
                 </h1>
                 <p id="search-page-sub" style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
-                    Use keywords like <strong>AI</strong>, <strong>Python</strong>, or <strong>@Harvard</strong> / <strong>@Databricks</strong> to find courses, internships, and providers.
+                    Use keywords like <strong>AI</strong>, <strong>Python</strong>, or <strong>@Harvard</strong> / <strong>@Databricks</strong> to find courses, internships, jobs and providers.
                 </p>
             </div>
             <div style="min-width: min(380px, 100%); flex: 1; max-width: 480px; display: flex; gap: 0.5rem;">
@@ -233,7 +233,7 @@
 
             const titleEl = document.getElementById('search-page-title');
             if (titleEl) {
-                titleEl.textContent = rawInput ? `Results for "${rawInput}"` : 'Unified Search';
+                titleEl.textContent = rawInput ? `Results for "${rawInput}"` : 'Search';
             }
 
             const root = document.getElementById('search-results-root');
@@ -277,8 +277,8 @@
                     html += `
                         <div style="margin-bottom: 2.25rem;">
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-                                <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Courses (${matchedCourses.length})</h2>
-                                ${currentTab === 'all' && matchedCourses.length > 12 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="setSearchTab('courses', document.querySelector('[data-search-tab=courses]'))">See all ${matchedCourses.length} courses →</button>` : ''}
+                                <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Courses (${matchedCourses.length.toLocaleString('en-US')})</h2>
+                                ${currentTab === 'all' && matchedCourses.length > 12 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="setSearchTab('courses', document.querySelector('[data-search-tab=courses]'))">See all ${matchedCourses.length.toLocaleString('en-US')} courses →</button>` : ''}
                             </div>
                             <div class="${viewClass}">
                                 ${courseSlice.map(c => window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true })).join('')}
@@ -294,8 +294,8 @@
                     html += `
                         <div style="margin-bottom: 2rem;">
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-                                <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Internships &amp; Programs (${matchedOpps.length})</h2>
-                                ${currentTab === 'all' && matchedOpps.length > 12 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="setSearchTab('internships', document.querySelector('[data-search-tab=internships]'))">See all ${matchedOpps.length} internships →</button>` : ''}
+                                <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Internships &amp; Programs (${matchedOpps.length.toLocaleString('en-US')})</h2>
+                                ${currentTab === 'all' && matchedOpps.length > 12 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="setSearchTab('internships', document.querySelector('[data-search-tab=internships]'))">See all ${matchedOpps.length.toLocaleString('en-US')} internships →</button>` : ''}
                             </div>
                             <div class="${viewClass}">
                                 ${oppSlice.map(o => window.HYT_CARDS.renderUnifiedCard(o, 'internship', { inPages: true })).join('')}
@@ -314,8 +314,8 @@
                     html += `
                         <div style="margin-bottom: 2rem;">
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-                                <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Jobs (${matchedJobs.length})</h2>
-                                ${currentTab === 'all' && matchedJobs.length > 12 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="setSearchTab('jobs', document.querySelector('[data-search-tab=jobs]'))">See all ${matchedJobs.length} jobs →</button>` : ''}
+                                <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Jobs (${matchedJobs.length.toLocaleString('en-US')})</h2>
+                                ${currentTab === 'all' && matchedJobs.length > 12 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="setSearchTab('jobs', document.querySelector('[data-search-tab=jobs]'))">See all ${matchedJobs.length.toLocaleString('en-US')} jobs →</button>` : ''}
                             </div>
                             <div class="hyt-unified-grid">
                                 ${jobSlice.map(j => {

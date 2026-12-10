@@ -72,7 +72,7 @@ demo accounts below. They are screenshots, not mockups.
 
 ## How the project is built
 
-Sixteen units. Each is one folder or one script, and each has one job.
+Sixteen units, each with one job.
 
 | # | Unit | What it is | Where |
 | --- | --- | --- | --- |
@@ -287,7 +287,7 @@ against the catalogue's own skill vocabulary in `backend/cv/`, so the same CV al
 
 ```bash
 npm test              # the API suites, the data checks, then the database suites when MySQL answers
-npm run test:lite     # no database needed
+npm run test:lite     # the lite suite, no database needed
 npm run self-test     # one line per check, both modes
 ```
 

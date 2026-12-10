@@ -99,7 +99,7 @@ const HYT_TRANSLATIONS = {
  oppBadge:"Who is hiring?",
  oppHeading:"Internships",
  oppSub:"Published directly by corporate partners and organizations with live deadline countdown timers.",
- postOpportunityBtn:"Post Opportunity (Employers & Organizers)",
+ postOpportunityBtn:"Post an Opportunity (Employers & Organizations)",
  targetFacultiesLabel:"Target Faculties:",
  stipendLabel:"Benefits & Stipend:",
  datesLabel:"Dates:",
@@ -194,7 +194,7 @@ const HYT_TRANSLATIONS = {
 
  // Employers Banner
  empBadge:"Corporate Gateway",
- empHeading:"Are You an Employer Seeking Top Engineering Talent?",
+ empHeading:"Are you an employer looking for engineering talent?",
  empSub:"Partner with Damanhour University to publish summer internships and certified training tracks. Receive pre-screened, skills-matched applicant profiles.",
  empDashboardBtn:"Employer / Partner Portal",
  empPostBtn:"Post Internship Now",
@@ -304,7 +304,7 @@ const HYT_TRANSLATIONS = {
  modalOppEndLabel:"Application Deadline:",
  modalOppLinkLabel:"Official Application URL:",
  modalCancelBtn:"Cancel",
- modalSubmitBtn:"Authorize & Publish Opportunity Immediately",
+ modalSubmitBtn:"Submit for review",
 
  // Auth Visual Features & Footer
  authFeature1:"AI-driven alignment for Software & Machine Learning tracks",

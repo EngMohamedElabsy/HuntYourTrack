@@ -11,10 +11,11 @@ Public
 ├── pages/providers.html          provider directory
 ├── pages/provider.html           one provider and its catalogue
 ├── pages/details.html            one course, internship or job
-├── pages/search.html             unified search: all, courses, internships, organisations
+├── pages/search.html             unified search: courses, internships, jobs and providers
 ├── pages/explore.html            legacy entry, redirects to the catalogue
 ├── pages/splash.html             first-visit splash
 ├── pages/auth.html               sign in, sign up, demo role switcher
+├── pages/reset.html              set a new password from an emailed link
 └── pages/cv.html                 CV keyword check: reads the pasted text, stores nothing,
                                   calls no account endpoint, so it needs no session
 

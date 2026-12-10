@@ -17,7 +17,7 @@ This document is the long version. The README carries a one-screen summary and a
 
 | Component | Folder | Responsibility |
 | --- | --- | --- |
-| Static site | `frontend/` | 18 pages, 61 JavaScript modules, 15 stylesheets, 32 data files, logos and images. No build step: the files are the product. |
+| Static site | `frontend/` | 18 pages, 62 JavaScript modules, 16 stylesheets, 32 data files, logos and images. No build step: the files are the product. |
 | API process | `backend/server.js`, `backend/app.js` | Express app: CORS, compression, request log, static files, `/api/v1`, the site's own 404 page, one error handler. |
 | Mode resolver | `backend/mode.js` | `DATABASE_MODE=auto` probes MySQL and serves `full` when it answers, `lite` when it does not. `full` and `lite` pin the layer. |
 | API routers | `backend/routes/*.api.routes.js` | health, auth, catalog, opportunities, social, messages, trust, admin, roadmap, cv, data, postings. |

@@ -74,7 +74,7 @@ health checks, runs `scripts/docker-entrypoint.sh` (wait, migrate, seed on first
 
 The published host ports, the two data volumes and the variables that move them (`APP_PORT_PUBLISHED`,
 `MYSQL_PORT_PUBLISHED`, `MONGO_PORT_PUBLISHED`, `COMPOSE_PROJECT_NAME`, `APP_IMAGE`) are listed in the
-README's [Run it locally](../README.md#run-it-locally) section, together with the up and down commands.
+README's [Run it locally](../README.md#run-it) section, together with the up and down commands.
 
 `docker-compose.legacy.yml` keeps the earlier five-service stack (nginx frontend, backend, ingestion
 worker, MySQL, MongoDB) unchanged. It is not used by the current stack.
@@ -106,7 +106,7 @@ npm run self-test                 # verifies databases, migrations, counts, sign
 
 | Where | How |
 | --- | --- |
-| GitHub Actions | `daily-catalog-sync.yml`, cron `0 4 * * *`, then commits the data files |
+| GitHub Actions | `daily-catalog-sync.yml`, `workflow_dispatch` only: the `0 4 * * *` schedule is commented out in the file. A run commits the data files |
 | Kubernetes | `k8s/07-ingestion-cronjob.yaml` |
 | Any host | `node scripts/ingestion/reverse-api-ingestion.js --max-pages=10`, or the same script with `--daemon` for an interval inside the process |
 | MySQL sync | `npm run sync` (or `npm run sync:reconcile`) after the data files change |

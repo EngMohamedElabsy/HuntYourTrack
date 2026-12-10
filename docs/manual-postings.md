@@ -6,7 +6,7 @@ cannot do.
 
 ## Why it is a local screen and not a page on the site
 
-The deployed site is static files on GitHub Pages and the API origin it points at does not resolve,
+The deployed site is static files on GitHub Pages with no API on its origin,
 so a form on the site has nowhere to write: a row saved into MySQL would change nothing a visitor
 sees. What reaches a visitor is a file in this repository, because Pages serves the repository.
 The screen therefore runs on the machine that holds the checkout and writes the real file:
@@ -25,7 +25,7 @@ npm run admin:manual -- --remove manual-course-1a2b3c4d5e
 npm run admin:manual -- --publish -m "Add the MaharaTech Java course"
 ```
 
-## What he actually clicks
+## What the administrator does
 
 1. `npm run admin:manual` prints a localhost address. Opening it shows the form and every row that
    currently ships.

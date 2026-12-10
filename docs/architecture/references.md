@@ -37,6 +37,5 @@ capture tools are recorded here because they are how a new connector gets writte
   the optional `k8s/07-ingestion-cronjob.yaml` and the script's own `--daemon` interval. That is
   deliberate: adding an orchestrator before the connectors are worth orchestrating is how these projects
   stall.
-- **What is still missing**, and named as a gap in
-  [README.md](README.md#known-gaps): a persisted per-source cursor (the `state` verb of the Airbyte
+- **What is still missing:** a persisted per-source cursor (the `state` verb of the Airbyte
   contract) and a formal `spec`/`discover` declaration per connector.
