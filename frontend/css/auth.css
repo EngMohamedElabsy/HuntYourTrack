@@ -353,6 +353,9 @@ body.auth-page {
 
 .auth-status-line.error { color: var(--danger-600); }
 .auth-status-line.success { color: var(--success-600); }
+/* Why the card opened, when nothing went wrong: the muted colour the rest of the page uses for
+   an explanation, not the red it uses for a failure. */
+.auth-status-line.notice { color: var(--color-muted-foreground); }
 
 /* Responsive Mobile & Tablet Rules */
 @media (max-width: 850px) {
