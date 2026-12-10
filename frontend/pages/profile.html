@@ -28,10 +28,18 @@
     <link rel="stylesheet" href="../css/screens.css">
   <script src="../js/data-cache.js"></script>
   <script src="../js/api-config.js"></script>
+  <script src="../js/api-required.js"></script>
+  <script src="../js/api-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/server-mode.js"></script>
+  <!-- Saved items are an account surface: it reads GET /saves for the signed-in account. Without
+       this the page drew its own shell, titled "Your Saved Favorites", for a visitor with no
+       account at all. Same guard, same roles as its siblings (auth.js already returns all three
+       roles to this page after sign-in). -->
+  <script src="../js/guard.js" data-allowed-roles="student,employer,admin" data-surface="Your saved items"></script>
     <link rel="stylesheet" href="../css/motion.css">
 </head>
 <body class="gd-mesh-bg">
- <script src="../js/api-required.js"></script>
  <script>window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.notice('Showing your saved items');</script>
     <nav class="landing-nav" id="main-nav">
         <div class="nav-container">
@@ -120,9 +128,6 @@
         </a>
     </nav>
 
-    <script src="../js/api-data.js"></script>
-    <script src="../js/api.js"></script>
-    <script src="../js/server-mode.js"></script>
     <script src="../js/logo-form.js"></script>
     <script src="../js/i18n.js"></script>
     <script src="../js/theme-reveal.js"></script>
