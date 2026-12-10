@@ -41,7 +41,7 @@ function mysqlFake({ fail = null, seedRuns = true, verificationRuns = true } = {
         if (!verificationRuns) return null;
         return {
           id: 2, started_at: new Date(Date.now() - 30 * MINUTE), finished_at: new Date(Date.now() - 29 * MINUTE),
-          checked: 40, ok_count: 31, mismatch_count: 5, missing_count: 3, error_count: 1,
+          records_total: 40, checked: 40, ok_count: 31, mismatch_count: 5, missing_count: 3, error_count: 1,
           status: 'partial', note: '9 record(s) did not verify',
         };
       }
@@ -50,7 +50,12 @@ function mysqlFake({ fail = null, seedRuns = true, verificationRuns = true } = {
     async queryAll(sql) {
       if (fail) boom();
       if (/GROUP BY connector_type/.test(sql)) return [{ type: 'unknown', c: 4181 }, { type: 'ats', c: 61 }];
-      if (/FROM record_verifications/.test(sql)) return [{ status: 'ok', c: 31 }, { status: 'mismatch', c: 5 }, { status: 'missing', c: 3 }, { status: 'error', c: 1 }];
+      if (/GROUP BY status/.test(sql)) return [{ status: 'ok', c: 31 }, { status: 'mismatch', c: 5 }, { status: 'missing', c: 3 }, { status: 'error', c: 1 }];
+      if (/FROM record_verifications/.test(sql)) {
+        return [
+          { record_kind: 'course', record_id: 'course-ai-02', status: 'missing', http_status: 404, url: 'https://cs50.harvard.edu/ai/' },
+        ];
+      }
       throw new Error(`unexpected query in test: ${sql.slice(0, 60)}`);
     },
   };
@@ -90,6 +95,13 @@ test('every component answers with the value its probe measured', async () => {
   assert.strictEqual(byKey(report, 'connectors').measures.total, 5358);
   assert.strictEqual(byKey(report, 'verification').measures.ok, 31);
   assert.strictEqual(byKey(report, 'verification').measures.mismatch, 5);
+  // a run is a sample, and the panel has to say so and name what did not verify
+  const v = byKey(report, 'verification');
+  assert.strictEqual(v.measures.recordsTotal, 40);
+  assert.strictEqual(v.measures.catalogueRows, 10243);
+  assert.strictEqual(v.measures.runScope, '40 of 10243 catalogue rows');
+  assert.ok(v.measures.notVerified.some((line) => /course-ai-02/.test(line)), 'the panel must name the record that did not verify');
+  assert.match(v.note, /samples the catalogue/);
 });
 
 test('a database that cannot be reached reports down with its error, never a default', async () => {
