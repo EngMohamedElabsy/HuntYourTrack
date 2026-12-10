@@ -7,13 +7,18 @@
      ease that reads as a flicker. Nothing else in the shell uses these two values, and every layer
      below derives from them, so the length is this pair and not a rewrite. */
   --hyt-theme-dur: 1500ms;
-  --hyt-theme-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Even, not eased out. The old curve was cubic-bezier(0.16, 1, 0.3, 1): it covered 49% of the
+     distance in the first 10% of the clock and 97% by half, then crawled the last 3% for the other
+     half - the "fast, then slow" reading. A radius that grows linearly puts the leading edge at a
+     constant speed across the page, so the sweep arrives evenly and every layer below finishes on
+     the same frame. */
+  --hyt-theme-ease: linear;
   /* The chrome does not ride the full sweep. The bar fades over 43% of it and starts immediately,
      because the wave begins inside the bar at the theme control. The dock and the panel wait until
      55% of the sweep, so they resolve as the wave reaches the left side instead of before it. Both
      are fractions of the one clock, so a stretched capture keeps the same geometry. */
-  --hyt-chrome-dur: calc(var(--hyt-theme-dur) * 0.43);
-  --hyt-chrome-delay-dock: calc(var(--hyt-theme-dur) * 0.55);
+  --hyt-chrome-dur: var(--hyt-theme-dur);
+  --hyt-chrome-delay-dock: 0ms;
 }
 html.hyt-theme-anim body,
 html.hyt-theme-anim body * {
