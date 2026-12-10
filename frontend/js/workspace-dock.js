@@ -363,6 +363,9 @@
          keeps the stylesheet's none, so this adds a target and never a dead zone. */
       /* read off the panel itself: `state` is declared further down this file, so a
          reference here would be hoisted and undefined on the first pointermove */
+      /* a name arriving cancels a release that was already scheduled for the last one, and
+         takes the slow exit back off, so the enter is always the same one beat */
+      if (btn) { clearTimeout(dock._leaveTimer); dock.classList.remove('is-tip-release'); }
       var panelEl = document.getElementById('hyt-rail-panel');
       var listOpen = !panelEl || panelEl.getAttribute('data-state') !== 'closed';
       buttons().forEach(function (b) {
@@ -378,7 +381,30 @@
       });
     }
 
+    /* The one place a name is taken away, and the only exit that fades. A tap holds the name
+       and then releases it here; a pointer that leaves the dock releases it here after a
+       linger, so a pointer crossing the dock on its way somewhere else does not flash a word
+       and take it back in the same glance. The enter is untouched. */
+    var RELEASE_MS = 420;   /* how long the name stays after the pointer has gone */
+    var FADE_MS = 800;      /* how long the slow exit is armed for: the .34s fade plus room */
+    function releaseTip() {
+      dock.classList.add('is-tip-release');
+      setTip(null);
+      setTimeout(function () { dock.classList.remove('is-tip-release'); }, FADE_MS);
+    }
+
+    /* the pointer has left: the marks stop growing at once, and the name lingers */
+    function lingerOut() {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      dock.classList.remove('is-magnifying');
+      buttons().forEach(function (b) { b.style.transform = ''; });
+      clearTimeout(dock._tipTimer);
+      clearTimeout(dock._leaveTimer);
+      dock._leaveTimer = setTimeout(releaseTip, RELEASE_MS);
+    }
+
     function reset() {
+      clearTimeout(dock._leaveTimer);
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
       dock.classList.remove('is-magnifying');
       buttons().forEach(function (b) {
@@ -449,7 +475,12 @@
     });
 
     /* touch has no hover and no mouseleave, so a tap reveals that one name and then
-       takes it away again: the timer is the release, not the pointer leaving */
+       takes it away again: the timer is the release, not the pointer leaving.
+       The hold is a reading time, not a beat: the finger is off the screen before the
+       chip has been read, so a name that left at 1.8s left before the eye got to it.
+       3.5s is the hold, and the chip then fades over the stylesheet's .34s instead of
+       being switched off, so the exit reads as a fade rather than a cut. A pointer is
+       untouched by this: it still leaves with the pointer. */
     dock.addEventListener('click', function (e) {
       var btn = e.target.closest && e.target.closest('.hyt-dock-btn');
       if (!btn) return;
@@ -459,7 +490,7 @@
       clearTimeout(dock._tipTimer);
       // the tap navigates, and the navigation would otherwise wipe the name it just chose
       dock._tapHold = Date.now();
-      dock._tipTimer = setTimeout(function () { setTip(null); dock._tapHold = 0; }, 1800);
+      dock._tipTimer = setTimeout(function () { releaseTip(); dock._tapHold = 0; }, 3500);
     }, { passive: true });
 
     /* keyboard: the focused icon is the one being named */
@@ -471,15 +502,17 @@
       setTimeout(function () { if (!dock.contains(document.activeElement)) setTip(null); }, 0);
     });
 
-    dock.addEventListener('mouseleave', reset);
+    dock.addEventListener('mouseleave', lingerOut);
     dock.addEventListener('pointerleave', function (e) {
       if (e && e.pointerType === 'touch') return;   // a lifted finger is not a pointer leaving
-      reset();
+      lingerOut();
     });
     window.addEventListener('blur', reset);
     window.addEventListener('scroll', reset, { passive: true });
     // the navigation a tap starts must not clear the name the tap just asked for
-    var tapHold = function () { return dock._tapHold && Date.now() - dock._tapHold < 1600; };
+    /* the window the name is protected from a navigation clearing it: the same hold the
+       chip gets above, so a page that lands inside it does not wipe the name early */
+    var tapHold = function () { return dock._tapHold && Date.now() - dock._tapHold < 3400; };
     window.addEventListener('popstate', function () { if (!tapHold()) reset(); });
     window.addEventListener('hashchange', function () { if (!tapHold()) reset(); });
     window.addEventListener('resize', function () { rest = []; });
