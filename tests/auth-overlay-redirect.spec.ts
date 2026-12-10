@@ -11,6 +11,13 @@ import { test, expect } from '@playwright/test';
  * which is the one a visitor actually takes, hit it every time.
  *
  * The root pages were always fine, and the second case here keeps them that way.
+ *
+ * What the card answers changed once more after that: it used to send every sign-in to the role's
+ * dashboard, even when the person had pressed Sign In on a course they were reading. The card is a
+ * frame over that page, so the answer is now the page it covers, handed to the frame as the same
+ * redirect the standalone sign-in page already takes and validated by that page before it comes
+ * back. A message with no target (the first case) still lands on the dashboard, which is the
+ * fallback for a page the role cannot open.
  */
 
 const LITE = 'http://127.0.0.1:4322';
@@ -45,10 +52,11 @@ test('a sign-in from inside pages/ lands on the destination once, and one from t
   expect(fromRoot, 'a sign-in from the root did not reach the dashboard').toBe('/pages/student.html');
 });
 
-test('the real card, opened from a page inside pages/, lands on the dashboard once', async ({ page }) => {
+test('the real card, opened from a page inside pages/, puts you back on that page signed in', async ({ page }) => {
   /* The journey a person takes: open a provider page, press Sign In, sign in. The overlay frames
      the real card and the real session is created against the lite server, so this covers the
-     message, the frame and the navigation together rather than the message alone. */
+     message, the frame and the navigation together rather than the message alone. The page comes
+     back signed in: the same provider page, not the dashboard, and its header says so. */
   await page.goto(`/pages/provider.html?api=${encodeURIComponent(LITE)}`);
 
   const signIn = page.locator('#subpage-auth-actions a[href*="auth.html"]').first();
@@ -60,11 +68,14 @@ test('the real card, opened from a page inside pages/, lands on the dashboard on
   await card.locator('#login-email').fill('student@huntyourtrack.local');
   await card.locator('#login-password').fill(DEMO_PASSWORD);
   await Promise.all([
-    page.waitForURL((url) => url.pathname !== '/pages/provider.html', { waitUntil: 'domcontentloaded', timeout: 20000 }),
+    page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => null),
     card.locator('#login-submit-btn').click(),
   ]);
+  await expect(page.locator('#hyt-auth-overlay')).toHaveCount(0);
 
-  expect(new URL(page.url()).pathname, 'the real sign-in landed on a doubled path').toBe('/pages/student.html');
+  expect(new URL(page.url()).pathname, 'the sign-in did not return to the page it was opened on').toBe('/pages/provider.html');
   const token = await page.evaluate(() => sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token'));
   expect(token, 'the sign-in did not create a session').toBeTruthy();
+  /* and the header on that page agrees, without anyone reloading it by hand */
+  await expect(page.locator('#subpage-auth-actions a[href*="auth.html"]')).toHaveCount(0);
 });

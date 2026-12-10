@@ -717,7 +717,17 @@
             if (opener) { opener.textContent = 'Report Issue'; opener.removeAttribute('title'); }
             const user = window.HYT_CATALOG && window.HYT_CATALOG.getCurrentUser ? window.HYT_CATALOG.getCurrentUser() : null;
             if (!user) {
-                window.HYT_NAV.go(`auth.html?error=login_required&redirect=${encodeURIComponent('details.html' + window.location.search)}`);
+                /* Every other way into an account on this page is the card over the page, so this
+                   one is too: leaving for the sign-in page threw away the course the person was
+                   reading a report about. The card is handed the page as the redirect it already
+                   understands, and the same error the full page was given, so it opens on the
+                   sentence that says why it is there. */
+                const here = 'details.html' + window.location.search + window.location.hash;
+                if (window.HYT_AUTH_OVERLAY && typeof window.HYT_AUTH_OVERLAY.open === 'function') {
+                    window.HYT_AUTH_OVERLAY.open('auth.html?error=login_required&redirect=' + encodeURIComponent(here));
+                    return;
+                }
+                window.HYT_NAV.go(`auth.html?error=login_required&redirect=${encodeURIComponent(here)}`);
                 return;
             }
             const old = document.getElementById('hyt-report-modal');

@@ -730,6 +730,19 @@
                 window.HYT_API_REQUIRED.say(type === 'course' ? 'Saving a course' : 'Saving an internship');
                 return null;
             }
+            /* Signed out there is no account to save to, so this is not a save. It used to write
+               the id into a guest list in this browser and let the button say "Saved in
+               Favorites" while the header still said Sign In: the account never heard about it,
+               and the save was gone the moment the person signed in. The card opens instead, the
+               line under the control says what pressing it needs, and null keeps every caller
+               from painting a saved state for something that did not happen. */
+            if (!isAuthenticated()) {
+                var here = window.location.pathname + window.location.search + window.location.hash;
+                if (window.HYT_AUTH_OVERLAY && typeof window.HYT_AUTH_OVERLAY.open === 'function') {
+                    window.HYT_AUTH_OVERLAY.open('auth.html?error=save_requires_account&redirect=' + encodeURIComponent(here));
+                }
+                return null;
+            }
             const favs = this.getFavorites();
             const isOpp = type === 'internship' || type === 'opportunity';
             const list = isOpp ? favs.opportunities : favs.courses;
