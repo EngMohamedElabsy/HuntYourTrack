@@ -11,7 +11,7 @@
     <script src="../js/api-data.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/server-mode.js"></script>
-    <script src="../js/guard.js" data-allowed-roles="admin" data-surface="The admin console"></script>
+    <script src="../js/guard.js" data-allowed-roles="admin" data-surface="The admin console" data-static-render="true"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script>
@@ -77,7 +77,7 @@
                     <p>Monitor live catalog health, user accounts, and moderation tasks across HuntYourTrack.</p>
                 </div>
                 <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-primary btn-sm" onclick="window.HYT_WORKSPACE.select('provision')">+ Provision Admin</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="provision-admin-btn" onclick="window.HYT_WORKSPACE.select('provision')">+ Provision Admin</button>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="window.HYT_WORKSPACE.select('users')">Manage Users</button>
                 </div>
             </div>
@@ -180,7 +180,7 @@
                                 <th>Joined</th>
                                 <th>Role</th>
                                 <th>Status</th>
-                                <th>Actions</th>
+                                <th id="admin-users-actions-th">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="admin-users-tbody"></tbody>
@@ -922,22 +922,29 @@
 
         /* What the rows on screen are, when the server did not answer: the same admission the
            catalogue table carries. It is removed by the next read that does answer, so a section
-           that recovers stops apologising. */
+           that recovers stops apologising.
+
+           In read-only mode there is never a server to answer, so the line is always there, and
+           it sits directly above the table rather than under it: a reader has to be able to see
+           what the rows are in the same glance as the rows. */
         function adminUsersSourceNote(failure) {
             const host = document.getElementById('admin-users-tbody');
             if (!host) return;
             const id = 'admin-users-tbody-source-note';
             const existing = document.getElementById(id);
-            if (!failure) { if (existing) existing.remove(); return; }
-            const text = 'The server did not return the account list (' + failure + '), so the rows below are the accounts this browser holds, not the server\'s. A change to one of those rows stays in this browser.';
+            const readOnly = !!window.HYT_READ_ONLY;
+            if (!failure && !readOnly) { if (existing) existing.remove(); return; }
+            const text = readOnly
+                ? 'These are this browser\'s demo seats. The server account list needs npm start.'
+                : 'The server did not return the account list (' + failure + '), so the rows below are the accounts this browser holds, not the server\'s. A change to one of those rows stays in this browser.';
             if (existing) { existing.textContent = text; return; }
             const p = document.createElement('p');
             p.id = id;
             p.className = 'hyt-api-local-note';
-            p.style.cssText = 'margin:.55rem 0 0;font-size:.82rem;line-height:1.5;color:#b45309;';
+            p.style.cssText = 'margin:0 0 .6rem;font-size:.84rem;line-height:1.45;color:#b45309;font-weight:600;';
             p.textContent = text;
             const anchor = host.closest('.hyt-table-wrap, .table-responsive') || host;
-            anchor.parentNode.insertBefore(p, anchor.nextSibling);
+            anchor.parentNode.insertBefore(p, readOnly ? anchor : anchor.nextSibling);
         }
 
         function adminUsersSay(text, colour) {
@@ -1098,7 +1105,7 @@
                     <td data-label="Joined" class="text-muted" style="font-size:0.82rem;white-space:nowrap;">${u.joined || 'not recorded'}</td>
                     <td data-label="Role"><span class="role-tag">${u.role.toUpperCase()}</span></td>
                     <td data-label="Status"><span class="status-badge ${stBadge}">${stLabel}</span></td>
-                    <td data-label="Actions">
+                    <td data-label="Actions"${window.HYT_READ_ONLY ? ' hidden' : ''}>
                         <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:nowrap;">
                             ${u.status === 'pending' ? `
                                 <button type="button" class="btn btn-primary btn-sm" onclick="updateAdminUserState('${u.email}', { status: 'active' })">Approve</button>
@@ -1995,6 +2002,77 @@
             renderAdminCatalogTable();
             renderAdminReports();
             renderAdminSupportChats();
+
+            /* Read-only: the console renders the shipped export, so every control that would
+               change an account, a provider, a report or a posting is muted - the disabled look,
+               the accessible state, and a click that answers instead of doing nothing. The tables
+               and queues are redrawn long after this runs, so the muting is watched rather than
+               done once, and each area carries one visible line saying why its buttons are off.
+               Controls that only navigate or filter are left alone: they still work. */
+            if (window.HYT_READ_ONLY) {
+                const ro = window.HYT_API_REQUIRED;
+                const line = (host, text, after) => {
+                    if (!host || !host.parentNode) return;
+                    const p = document.createElement('p');
+                    p.className = 'hyt-readonly-reason';
+                    p.textContent = text;
+                    host.parentNode.insertBefore(p, after ? host.nextSibling : host);
+                };
+                [
+                    ['prov-admin-submit', 'Provisioning an admin needs the server.'],
+                    ['admin-notify-send', 'Sending a notification needs the server.']
+                ].forEach(([id, text]) => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.disabled = true;
+                    el.setAttribute('aria-disabled', 'true');
+                    el.title = text;
+                    if (ro && ro.reason) ro.reason(el, text);
+                });
+                document.querySelectorAll('#admin-settings-form button[type="submit"]').forEach((el) => {
+                    const text = 'Saving an admin profile needs the server.';
+                    el.disabled = true;
+                    el.setAttribute('aria-disabled', 'true');
+                    el.title = text;
+                    if (ro && ro.reason) ro.reason(el, text);
+                });
+
+                /* The header button that opens provisioning is muted with its reason under the
+                   row it sits in; Manage Users is left live, because it only opens the table. */
+                const provisionBtn = document.getElementById('provision-admin-btn');
+                if (provisionBtn) {
+                    const why = 'Provisioning an admin needs the server, so this is off here.';
+                    if (ro && ro.muteControl) ro.muteControl(provisionBtn, why);
+                    if (ro && ro.reason) ro.reason(provisionBtn, why);
+                }
+
+                /* The user table has no action column here at all: every row action changes an
+                   account, and a per-row "needs the server" line would be eight of them. */
+                const actionsTh = document.getElementById('admin-users-actions-th');
+                if (actionsTh) actionsTh.hidden = true;
+
+                /* One line per area whose buttons write to the server. */
+                const catalogWrap = document.getElementById('admin-catalog-tbody');
+                if (catalogWrap) line(catalogWrap.closest('.table-responsive') || catalogWrap, 'Flagging and removing need the server, so those buttons are off here.');
+                line(document.getElementById('admin-providers-table'), 'Pausing, flagging and removing a provider need the server, so those buttons are off here.');
+                line(document.getElementById('admin-courses-table'), 'Flagging and restoring a course need the server, so those buttons are off here.');
+                line(document.getElementById('admin-approvals-queue'), 'An approval decision needs the server.');
+                line(document.getElementById('admin-reports-list'), 'Resolving or dismissing a report needs the server.');
+                line(document.getElementById('admin-run-sync-btn'), 'A sync run needs the server, so this is off here.', true);
+
+                if (ro && ro.watchWrites) {
+                    ro.watchWrites([
+                        '#provision-admin-btn',
+                        '#admin-run-sync-btn',
+                        '#admin-users-tbody button',
+                        '#admin-approvals-queue button[data-appr]',
+                        '#admin-reports-list button',
+                        '#admin-providers-table button',
+                        '#admin-catalog-tbody button',
+                        '#admin-courses-table button[onclick*="AdminCourse"]'
+                    ], 'That needs the server. This console is read-only here.');
+                }
+            }
         });
 
         const ADMIN_DATA = { cache: null };
@@ -2484,7 +2562,7 @@
                 };
                 const tile = (label, value, note, icon, hue) => `<div class="hyt-num-tile"><div class="hyt-num-icon ${hue || 'is-blue'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[icon] || ICONS.ratio}</svg></div><span class="hyt-num-label">${label}</span><strong class="hyt-num-value">${value}</strong>${note ? `<em>${note}</em>` : ''}</div>`;
                 root.innerHTML = `<div class="hyt-num-grid">
-                    <div class="hyt-num-tile"><div class="hyt-num-icon is-blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><span class="hyt-num-label">Registered accounts</span><strong class="hyt-num-value" id="fig-accounts">—</strong><em>admins, students, employers</em></div>
+                    <div class="hyt-num-tile"><div class="hyt-num-icon is-blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><span class="hyt-num-label">${window.HYT_READ_ONLY ? 'Seats on this device' : 'Registered accounts'}</span><strong class="hyt-num-value" id="fig-accounts">—</strong><em>admins, students, employers</em></div>
                     ${tile('Courses in the catalogue', (counts ? counts.courses : d.catalog.length).toLocaleString(), (counts ? counts.coursesWithLocalisations.toLocaleString() + ' records with the Arabic catalogue (' + counts.localisations.toLocaleString() + ' localisations)' : d.catalog.length.toLocaleString() + ' main · ' + d.arabic.length.toLocaleString() + ' Arabic'), 'courses', 'is-blue')}
                     ${tile('Providers', d.providers.length.toLocaleString(), typeNote.parts.join(' · ') + ' · ' + (mapped / Math.max(1, withCourses)).toFixed(1) + ' courses each', 'providers', 'is-teal')}
                     ${tile('Providers with courses', (counts ? counts.providersWithCourses : withCourses).toLocaleString(), mapped.toLocaleString() + ' course links mapped', 'links', 'is-indigo')}
@@ -2571,7 +2649,7 @@
                 for (let i = 0; i < 12; i++) { const k = y + '-' + String(mo).padStart(2, '0'); out.unshift({ label: k, value: by[k] || 0 }); mo -= 1; if (mo < 1) { mo = 12; y -= 1; } }
                 el.outerHTML = monthsCard(out, ''); C.arm(document.getElementById('admin-charts'));
             }).catch(() => { const el = document.getElementById('admin-chart-jobs-months'); if (el) el.outerHTML = monthsCard(null, 'The posting dates could not be read.'); });
-            if (!cfg.baseUrl || !tok) { swap(trackCard(null, 'The server is not answering, so per-track counts are not shown.')); return; }
+            if (!cfg.baseUrl || !tok) { swap(trackCard(null, window.HYT_READ_ONLY ? 'This preview has no server, so per-track counts are not shown.' : 'The server is not answering, so per-track counts are not shown.')); return; }
             fetch(cfg.baseUrl + '/admin/stats', { headers: { Authorization: 'Bearer ' + tok } })
                 .then((r) => (r.ok ? r.json() : null))
                 .then((j) => {
@@ -2580,7 +2658,7 @@
                     const oldC = document.getElementById('admin-chart-courses'); if (oldC) { oldC.outerHTML = coursesCard(j.countHistory || (j.data && j.data.countHistory) || []); C.arm(document.getElementById('admin-charts')); }
                     swap(trackCard(t.map((r) => ({ label: /^other$/i.test(r.track) || !r.track ? 'No track set' : String(r.track).replace(/-/g, ' '), value: Number(r.count) || 0, muted: /^other$/i.test(r.track) || !r.track })), ''));
                 })
-                .catch(() => swap(trackCard(null, 'The server is not answering, so per-track counts are not shown.')));
+                .catch(() => swap(trackCard(null, window.HYT_READ_ONLY ? 'This preview has no server, so per-track counts are not shown.' : 'The server is not answering, so per-track counts are not shown.')));
         }
 
         function approvalPill(status) {
