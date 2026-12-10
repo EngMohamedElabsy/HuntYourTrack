@@ -177,6 +177,7 @@
                 <a class="hyt-dock-btn ${item.id === activeId ? 'active' : ''}"
                         href="#${escapeHtml(item.id)}"
                         data-section="${escapeHtml(item.id)}"
+                        data-group="${escapeHtml(item.group || '')}"
                         aria-label="${escapeHtml(item.label)}"
                         ${item.id === activeId ? 'aria-current="true"' : ''}
                         onclick="window.HYT_WORKSPACE.select('${escapeHtml(item.id)}')">
@@ -675,14 +676,38 @@
     if (!panel || !rail) return;
     var rows = panel.querySelector('.hyt-rail-rows');
     if (!rows) return;
+    var buttons = Array.prototype.slice.call(rail.querySelectorAll('.hyt-dock-btn'));
+
+    /* Both columns are built in this one pass and the group boundary is a margin the row and
+       its icon take from the same variable, so there is no block on either side that the
+       other can lose. The earlier shape of this - a bar element in the panel and a spacer
+       element in the dock - came apart when anything rebuilt or reordered the dock: the
+       spacers went with the old children, the bars stayed, and every row past the first
+       boundary sat one bar (37px at the compact metrics) off its icon. Rebuilding on every
+       call, rather than only when the sections change, is what lets a rebuilt dock repair
+       itself instead of keeping the rows from the previous one. */
     var html = '';
-    Array.prototype.forEach.call(rail.querySelectorAll('.hyt-dock-btn'), function (b) {
+    var lastGroup = null;
+    var grouped = false;
+    buttons.forEach(function (b) {
       var id = b.getAttribute('data-section');
-      if (!id) return;
+      if (!id) { b.classList.remove('is-group-start'); return; }
+      var group = b.getAttribute('data-group') || '';
+      if (group) grouped = true;
+      /* A group bar: a label and a rule that runs to the edge. It is not a link and it does
+         not fold, so the number of destinations on screen never changes. A group whose
+         sections this account may not open has no buttons, so it draws no bar. */
+      var startsGroup = !!group && group !== lastGroup;
+      if (group) lastGroup = group;
+      /* the same flag on the button and on the row, set here and nowhere else */
+      b.classList.toggle('is-group-start', startsGroup);
       var labelEl = b.querySelector('.hyt-dock-label');
       var label = (labelEl && labelEl.textContent) || b.getAttribute('aria-label') || id;
       html += '<div class="hyt-rail-row' + (b.classList.contains('active') ? ' is-active' : '') +
-        '" data-section="' + esc(id) + '" title="' + esc(label) + '">' +
+        (startsGroup ? ' is-group-start' : '') +
+        '" data-section="' + esc(id) + '" data-group="' + esc(group) + '" title="' + esc(label) + '">' +
+        (startsGroup ? '<div class="hyt-rail-bar" role="presentation">' +
+          '<span>' + esc(group) + '</span><i aria-hidden="true"></i></div>' : '') +
         '<span class="hyt-rail-row-icon" aria-hidden="true"></span>' +
         '<span class="hyt-rail-row-label">' + esc(label) + '</span></div>';
     });
@@ -690,10 +715,13 @@
 
     /* the last two items pin to the bottom of both stacks. Marking the pair's first item on
        each side keeps the two columns in lockstep without counting children, because the dock
-       carries a status element and a foot spacer after its buttons. */
+       carries a status element and a foot spacer after its buttons. A page that names its
+       groups does not need it: the last bar is the separation, and a second gap under it would
+       read as a group with no label. */
+    buttons.forEach(function (b) { b.classList.remove('is-pair-start'); });
+    if (grouped) return;
     var rowEls = rows.querySelectorAll('.hyt-rail-row');
-    var btnEls = rail.querySelectorAll('.hyt-dock-btn');
-    Array.prototype.forEach.call(btnEls, function (b) { b.classList.remove('is-pair-start'); });
+    var btnEls = buttons;
     if (rowEls.length > 1) {
       rowEls[rowEls.length - 2].classList.add('is-pair-start');
       if (btnEls.length === rowEls.length) btnEls[btnEls.length - 2].classList.add('is-pair-start');
