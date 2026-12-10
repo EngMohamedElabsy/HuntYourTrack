@@ -16,61 +16,180 @@ The same API answers from MySQL and MongoDB, or from the shipped dataset with no
 | Internships and opportunities | 309 |
 | Live job postings from employers' own ATS feeds | 2,500 |
 | Provider logos | 1,924 |
-| MySQL tables | 42 |
+| MySQL tables | 43 (+2 views) |
 | Pages in `frontend/pages` | 17 |
 
 Counts come from `frontend/data/counts.json`, which the export writes from the database like
 `courses-catalog.json` itself (`npm run data:export`), and `npm run data:check` verifies against the
 database before every deploy.
 
-## Run it
+## Run it locally
 
-Node 18 or newer. Nothing else is required for the first two commands.
+Everything below starts from a fresh clone and ends at the same site on <http://127.0.0.1:3000>. Pick the
+one that matches what you have installed. The commands are the ones that were run on a clean checkout on
+10 Dec 2026 (Node 22.23.5, MySQL 8.0.36, MongoDB 7.0.14, Linux), and the output quoted under each step is
+what came back.
+
+You need **Node 18 or newer** for all three. The second and third also need MySQL 8 and MongoDB 7,
+either installed or in Docker.
+
+### 1. No database at all (lite mode)
+
+The catalogue ships in `frontend/data`, so this path needs nothing but Node. Use it to work on the
+frontend or the API, or to look at the site before you touch a database.
+
+```bash
+git clone https://github.com/EngMohamedElabsy/HuntYourTrack.git
+cd HuntYourTrack
+npm install
+npm start
+```
+
+`npm start` serves the site and the API on <http://127.0.0.1:3000>. With no database answering it says so
+and serves the shipped dataset:
+
+```
+[lite] demo accounts ready: student@huntyourtrack.local, employer@huntyourtrack.local
+[lite] demo password for student@huntyourtrack.local, employer@huntyourtrack.local: HuntYourTrack2026!
+[mode] lite — no MySQL, no MongoDB, no Docker needed
+[mode] MySQL unreachable at 127.0.0.1:3306 (ECONNREFUSED)
+[mode] dataset: <your checkout>/frontend/data
+[mode] loaded in <n>ms: 5297 providers, 10241 courses, 309 internships, 2500 jobs, 1757 course localisations
+[startup] HuntYourTrack listening on http://0.0.0.0:3000 (development, lite mode)
+```
+
+The millisecond figure changes per run; the counts do not.
+
+Writes land in `.data/lite-state.json`, so the accounts and applications you make survive a restart.
+Delete that file for a clean slate. `sh scripts/dev-up.sh` does the same and also prints the URLs and the
+demo accounts once the server answers.
+
+### 2. MySQL and MongoDB installed on your machine
+
+This path uses the real tables: 43 tables and 2 views in MySQL, the course documents in MongoDB, the same
+API and the same data as lite mode.
+
+Install MySQL 8 and MongoDB 7, both listening on 127.0.0.1 (this was run on 8.0.36 and 7.0.14, the
+versions the Docker images pin). Then:
+
+**a. Create the database and the app user, once, as the MySQL root user.** The app never creates either,
+and `npm run migrate` connects to a database that has to exist already.
+
+```bash
+mysql -u root -p
+```
+
+```sql
+CREATE DATABASE huntyourtrack CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'hyt_app'@'127.0.0.1' IDENTIFIED BY 'local-app-password';
+GRANT ALL ON huntyourtrack.* TO 'hyt_app'@'127.0.0.1';
+```
+
+MongoDB needs no setup: the app creates its database on the first write.
+
+**b. Point the app at them.** `cp .env.example .env` and set `MYSQL_PASSWORD` to the password you used
+above. The rest of `.env.example` already points at `127.0.0.1:3306` and `mongodb://127.0.0.1:27017`, and
+`DATABASE_MODE=auto` means "MySQL when it answers, the shipped dataset when it does not", which is what
+you want on a machine where you sometimes run without the databases.
+
+**c. Create the tables, load the catalogue, start it.**
 
 ```bash
 npm install
-npm start                 # auto: MySQL when it answers, the shipped dataset when it does not
+npm run migrate     # 43 tables and 2 views; running it again applies only what is new
+npm run seed        # 10,241 courses, 5,297 providers, 309 internships, 2,500 jobs, 1,757 Arabic editions
+npm start
 ```
 
-`npm start` serves the site and the API on <http://localhost:3000> and prints which layer it picked:
+`npm start` now reports the full stack instead of the dataset:
 
 ```
-[mode] full - MySQL + MongoDB, the shipped dataset is not served
-[mode] mysql connected: 127.0.0.1:3306/huntyourtrack - 42 tables
+[mode] full — MySQL + MongoDB, the shipped dataset is not served
+[mode] MySQL answered at 127.0.0.1:3306
+[mode] mongodb connected: mongodb://127.0.0.1:27017/huntyourtrack_catalog
+[mode] mysql connected: 127.0.0.1:3306/huntyourtrack — 43 tables
 ```
+
+`npm run reset` drops every table and seeds again from `frontend/data`.
+
+### 3. The whole stack in Docker
+
+Three services: `app` (`Dockerfile.app`, Node 20 on port 3000), `mysql` (8.0.36) and `mongodb` (7.0.14).
+The app container waits for both database health checks before it starts, then runs
+`scripts/docker-entrypoint.sh` (wait, migrate, seed on first boot) and serves the site and `/api/v1`.
 
 ```bash
-npm run start:lite        # the shipped dataset in frontend/data, no database, no Docker
-npm run start:full        # MySQL + MongoDB, fails loudly if either is missing
-npm run migrate && npm run seed   # create the 42 tables and load the catalogue into them
-npm run self-test         # one line per check: databases, migrations, row counts, sign-in, catalogue
+git clone https://github.com/EngMohamedElabsy/HuntYourTrack.git
+cd HuntYourTrack
+cp .env.example .env
+docker compose up -d --build      # build the image, then start the three services in the background
+docker compose ps                 # what is running, and whether the health checks passed
 ```
 
-The full stack in containers (this is the supported deployment):
+Then open <http://localhost:3000>. To stop it:
 
 ```bash
-cp .env.example .env      # set MYSQL_ROOT_PASSWORD, MYSQL_PASSWORD, MONGO_INITDB_ROOT_PASSWORD, TOKEN_SECRET
-docker compose up -d --build
+docker compose down               # remove the containers and the network
+docker compose down -v            # the same, and delete the two database volumes
 ```
 
-`.github/workflows/stack-smoke.yml` runs the same checks on GitHub's runners: it builds the image,
-brings the stack up with `docker compose up -d --build --wait`, and fails unless `/api/v1/health`
-reports both databases connected and `/api/v1/stats` and the two databases answer the seeded counts
-(10,241 courses, 5,297 providers of which 1,156 have courses, 309 internships, 2,500 live
-postings, 1,757 localisations), the connector registry holds its 56 boards, and `/api/v1/admin/connectors` answers 401
-to an anonymous caller.
+Ports, and where the data lives:
 
-Three services: `app` (`Dockerfile.app`, Node 20, port 3000), `mysql` (8.0.36, published on 3307) and
-`mongodb` (7.0.14, published on 27018). The app waits for both health checks, applies migrations, seeds
-on first boot, then serves the site and `/api/v1`. `docker-compose.legacy.yml` keeps the earlier
-five-service stack (with nginx and a separate ingestion worker) unchanged.
+| What | Default | Set by |
+| --- | --- | --- |
+| site and API | `http://localhost:3000` | `APP_PORT_PUBLISHED` |
+| MySQL, from a client on your machine | `127.0.0.1:3307` | `MYSQL_PORT_PUBLISHED` |
+| MongoDB, from a client on your machine | `127.0.0.1:27018` | `MONGO_PORT_PUBLISHED` |
+| MySQL data | volume `mysql-data` at `/var/lib/mysql` | `docker-compose.yml` |
+| MongoDB data | volume `mongo-data` at `/data/db` | `docker-compose.yml` |
+
+The host ports are 3307 and 27018 so a MySQL and a MongoDB already installed on your machine keep 3306
+and 27017. Inside the compose network the app reaches them as `mysql:3306` and `mongodb:27017`, and those
+two are never published. From your machine, MySQL is on 127.0.0.1:3307 as `hyt_app` with the password in
+`.env`; MongoDB is on 127.0.0.1:27018 and needs the root user from `.env` with `authSource=admin`.
+
+What to change for your own environment, all of it in `.env` rather than in the compose file:
+
+| Variable | Default | What it changes |
+| --- | --- | --- |
+| `APP_PORT_PUBLISHED` | `3000` | the port the site and the API are published on |
+| `MYSQL_PORT_PUBLISHED`, `MONGO_PORT_PUBLISHED` | `3307`, `27018` | the host ports for the two databases |
+| `COMPOSE_PROJECT_NAME` | `huntyourtrack` | prefix on the container and network names, so a second checkout of this repository can run beside the first |
+| `APP_IMAGE` | `huntyourtrack/app:2.0.0` | the tag `docker compose build` writes |
+| `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `MONGO_INITDB_ROOT_PASSWORD`, `TOKEN_SECRET` | placeholders in `.env.example` | the credentials. They work as shipped for a local stack; change them if the published ports are reachable by anyone else |
+
+`.github/workflows/stack-smoke.yml` runs this same command on GitHub's runners: it writes a throwaway
+`.env`, checks `docker compose config`, brings the stack up with `docker compose up -d --build --wait`,
+then fails unless `/api/v1/health` reports both databases connected, `/api/v1/stats` and the two
+databases answer the seeded counts, the connector registry holds its boards, `/api/v1/admin/connectors`
+answers 401 to an anonymous caller, and the database-backed test suite runs instead of skipping.
+
+`docker-compose.legacy.yml` keeps the earlier five-service stack (with nginx and a separate ingestion
+worker) unchanged. This stack does not use it, and it publishes 3306, 27017 and 8080, so do not run both
+at the same time.
 
 `k8s/` holds manifests for the same stack. They have not been applied to a cluster; see
 [k8s/README.md](k8s/README.md) for what each file creates and the apply order.
 
-The deployed Pages site is static files only. To point a page at a backend somewhere else, add
-`?api=<origin>` to the URL or call `HYT_API.use('<origin>')` in the console. No file has to change.
-[docs/run-locally.md](docs/run-locally.md) covers the free ways to stand that backend up.
+### How to know it worked
+
+These three checks answer on both the database and the no-database paths. Run them in a second terminal
+while the server is up:
+
+```bash
+curl -s http://127.0.0.1:3000/api/v1/health
+curl -s http://127.0.0.1:3000/api/v1/stats
+curl -s -X POST http://127.0.0.1:3000/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"student@huntyourtrack.local","password":"HuntYourTrack2026!"}'
+```
+
+What you are looking for: `"status":"ok"`, and on the database path `"connected":true` for both `mysql`
+and `mongodb`; `"courses":{"total":10241}` and `"jobs":{"total":2500}` in the stats; and a `token` in the
+sign-in reply. The site itself is <http://127.0.0.1:3000/>.
+
+`npm run self-test` is the fuller check: one line per check for the databases, the migrations, the row
+counts, sign-in, the CV endpoints and all eighteen dataset files. It passes in both modes.
 
 Demo accounts (lite mode creates them on first run, `npm run seed` creates them in full mode):
 `student@huntyourtrack.local` and `employer@huntyourtrack.local`, both with the password
@@ -78,6 +197,28 @@ Demo accounts (lite mode creates them on first run, `npm run seed` creates them 
 created by default: seeding one needs `SEED_DEMO_ADMIN=true` and `ADMIN_PASSWORD`, because the demo
 password is published in this repository. `npm run create-admin` makes a real administrator under any
 address.
+
+### Things that will bite
+
+- **`libaio.so.1` on Ubuntu.** A locally installed `mysqld` exits at once with
+  `error while loading shared libraries: libaio.so.1` on a minimal Ubuntu, because the package is not
+  installed by default. `apt-get install -y libaio1` fixes it (on 24.04 the package is `libaio1t64`).
+  The MySQL image carries it, so this only hits the installed-databases path.
+- **Ports 3306 and 27017 already taken.** A MySQL or MongoDB you already run keeps 3306 and 27017, which
+  is why the stack publishes 3307 and 27018. If those are taken too, change `MYSQL_PORT_PUBLISHED` and
+  `MONGO_PORT_PUBLISHED` in `.env`.
+- **A new terminal has none of your `export`s.** If you set `MYSQL_*` in one shell instead of in `.env`,
+  the next shell starts in `auto` mode and quietly serves the shipped dataset. Put the values in `.env`.
+- **`DATABASE_MODE=full` fails loudly, on purpose.** It is what the app container runs. For a local shell
+  `auto` is friendlier: it uses the databases when they answer and the dataset when they do not.
+- **The compose databases are not the ones on 3306 and 27017.** Reaching them from your machine needs
+  port 3307 (MySQL) and port 27018 plus credentials (MongoDB). Without the port, a client finds nothing
+  there, or finds a different database.
+- **The stack needs `.env` to exist.** `docker compose` refuses to start and names the variable it is
+  missing, rather than starting a database with an empty password.
+- **These commands were run on Linux.** The npm and Docker commands are the same on macOS and Windows.
+  The install steps for a locally installed MySQL and MongoDB are not; use the vendor's installer there,
+  or `docker compose` and install neither.
 
 ## What the data pipeline does
 
@@ -180,7 +321,7 @@ HuntYourTrack/
 │   └── sync/                  run.js, live.js, reconcile.js, datasets.js, log.js
 ├── database/
 │   ├── sql/                   the original 8 tables (001..005), still queried by the legacy routers
-│   ├── sql/core/              25 tables + the migrations 002..011 the app runs
+│   ├── sql/core/              the migrations the app runs, 001..025
 │   ├── registry/              provider, track and course registry the ingestion reads and writes
 │   └── nosql/                 the ingestion's own catalogue mirror
 ├── scripts/
@@ -222,7 +363,7 @@ filled the catalogue can only ever agree with it.
 | [docs/requirements/REQUIREMENTS.md](docs/requirements/REQUIREMENTS.md) | functional and non-functional requirements with traceability |
 | [docs/ui-ux/UI_UX_DESIGN.md](docs/ui-ux/UI_UX_DESIGN.md) | design tokens, layout system, screens |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | environment variables and the container deployment |
-| [docs/run-locally.md](docs/run-locally.md) | running the API for free and pointing the site at it |
+| [docs/run-locally.md](docs/run-locally.md) | pointing the deployed site at a backend, and the address baked into `api-config.js` |
 | [scripts/ingestion/README.md](scripts/ingestion/README.md) | the collectors, their flags and their output |
 | [k8s/README.md](k8s/README.md) | the manifests and their apply order |
 | [docs/project/project-log.md](docs/project/project-log.md) | version log, one row per unit of work |
@@ -244,6 +385,10 @@ npm run test:backend  # the modular API only
 `tests/` also holds the Playwright specs (`guards.spec.ts`, `navigation.spec.ts`,
 `responsive.spec.ts`, `security.spec.ts`, `motion.spec.ts`) and the sprint QA specs that shipped with
 each unit of work.
+
+`npm test` skips one test, "reset runs twice on a schema that contains views", when the MySQL user may
+not create a database: the statements in [Run it locally](#run-it-locally) grant `hyt_app` rights on
+`huntyourtrack.*` only, and that test wants to create a probe schema of its own. Everything else runs.
 
 ## Academic context
 
