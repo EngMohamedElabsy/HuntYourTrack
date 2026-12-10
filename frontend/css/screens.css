@@ -3763,7 +3763,21 @@ body { overflow-x: clip; }
    bar. The bell is not a bar control: it lives in the account menu and only comes out beside the
    avatar while something is unread. */
 .landing-nav .hyt-notif-wrap { display: none; }
-.landing-nav .hyt-notif-wrap.has-unread { display: inline-flex; }
+.landing-nav .hyt-notif-wrap.has-unread,
+.landing-nav .hyt-notif-wrap.is-pinned { display: inline-flex; }
+/* The pin on the Notifications row says what it does in words, because a phone has no hover to
+   carry a tooltip. Pin means the bell stays in the bar whether or not anything is unread. */
+.hyt-menu-pin-text {
+  flex: 0 0 auto; margin-inline-start: auto; padding: 0.18rem 0.5rem;
+  font: inherit; font-size: 0.72rem; font-weight: 600; line-height: 1.2;
+  color: var(--color-muted-foreground, #5B6572);
+  background: transparent; border: 1px solid var(--color-border, #D8DEE6);
+  border-radius: 9999px; cursor: pointer; white-space: nowrap;
+}
+.hyt-menu-pin-text[aria-pressed="true"] {
+  color: #FFFFFF; background: var(--color-primary, #0284C7); border-color: var(--color-primary, #0284C7);
+}
+.hyt-menu-pin-text:focus-visible { outline: 2px solid var(--color-primary, #0284C7); outline-offset: 2px; }
 @media (max-width: 768px) {
   .landing-nav .nav-container,
   .landing-nav .nav-cta-group { min-width: 0; }
@@ -3798,6 +3812,18 @@ body { overflow-x: clip; }
 @media (max-width: 360px) {
   .landing-nav .hyt-account-chip { max-width: min(9.5rem, calc(100vw - 238px)); }
   .landing-nav .brand-wrapper .brand-title { font-size: 10px; }
+}
+/* With the bell pinned at these widths the row has room for the mark, the theme control, the bell
+   and a chip carrying the avatar, the name and the caret, and nothing left for the wordmark: 82px
+   of the bar's 323 is all that is left for the name and the reveal together, and "Mohamed" alone
+   takes 65 of it. The name wins, because the name is the account and the reveal is decoration. */
+@media (max-width: 430px) {
+  .landing-nav.has-bar-pin .hyt-account-chip { max-width: min(9.5rem, calc(100vw - 199px)); }
+  .landing-nav.has-bar-pin .brand-wrapper .brand-title,
+  .landing-nav.has-bar-pin .brand-wrapper:hover .brand-title,
+  .landing-nav.has-bar-pin .brand-wrapper:focus .brand-title,
+  .landing-nav.has-bar-pin .brand-wrapper:focus-visible .brand-title,
+  .landing-nav.has-bar-pin .brand-wrapper.is-expanded .brand-title { max-width: 0; opacity: 0; }
 }
 /* The menu button leaves the phone bar: with the theme control and the account entry in the bar,
    the drawer behind it held nothing a reader cannot reach by scrolling this page or by using the
