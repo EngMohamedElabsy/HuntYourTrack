@@ -1059,19 +1059,25 @@
         if (thumb && !thumb.startsWith('http') && !thumb.startsWith('data:') && !thumb.startsWith('../') && opts.inPages) {
             thumb = `../${thumb.replace(/^\/+/, '')}`;
         }
-        // the home grid shows one cover treatment for every card: the designed logo cover.
-        // Inner pages keep the course photograph where the provider publishes one.
-        // a row that mixes cards has to read as one row: opts.coverOnly pins every card in it
-        // to the designed cover instead of one card opening on a photograph
-        // A home row card can only show a photograph the curated list has reviewed: the entry
-        // comes from data/home-covers.json and carries the page it came from, so a record with
-        // no entry keeps the designed jacket, exactly as it does today.
+        // Every card shows the photograph its own source publishes for the item, on a home row
+        // and on an inner page alike. data/home-covers.json is still the first choice, because
+        // those entries were reviewed by hand and are served from this repository rather than
+        // hotlinked; a record with no reviewed entry falls back to the image its source publishes.
+        // A card with neither keeps the designed jacket.
+        //
+        // A row that mixes cards has to read as one row: opts.coverOnly pins every card in it
+        // to the designed cover instead of one card opening on a photograph.
+        //
+        // A provider's own brand mark is not a picture of the course. Where the source published
+        // only its logo or a favicon, the record keeps that URL - it is what the source said - and
+        // the card declines to paint a brand mark in a photograph slot, so it falls back to the
+        // designed cover. That is why the pattern below matches a mark by name.
         const curatedCover = (!opts.inPages && !opts.coverOnly && window.HYT_HOME_ROWS && typeof window.HYT_HOME_ROWS.coverFor === 'function')
             ? window.HYT_HOME_ROWS.coverFor(item.id)
             : null;
         if (curatedCover && curatedCover.src) thumb = curatedCover.src;
         const isBannerOrLogoThumb = (curatedCover && curatedCover.src) ? false
-            : (opts.coverOnly === true || !thumb || !opts.inPages || (/assets\/logos\/|fav-?icons?|system-icons|logo|og-image|mlhcomsocialog/i.test(thumb)));
+            : (opts.coverOnly === true || !thumb || (/assets\/logos\/|fav-?icons?|system-icons|logo|og-image|wordmark|sprite|mlhcomsocialog/i.test(thumb)));
         const { startDate, endDate, count } = computeDatesAndCount(item, normalizedKind);
         // an opportunity that is a training programme or a fellowship says so on the chip; a row
         // with no type reads as an internship rather than an empty chip
