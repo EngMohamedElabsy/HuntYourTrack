@@ -440,6 +440,7 @@ html.hyt-auth-embed body.auth-page {
 
 html.hyt-auth-embed .auth-top-bar,
 html.hyt-auth-embed #ocean-bg-container,
+html.hyt-auth-embed #hyt-dock,
 html.hyt-auth-embed .mobile-bottom-nav {
     display: none !important;
 }
