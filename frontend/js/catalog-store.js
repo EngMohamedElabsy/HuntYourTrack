@@ -1113,7 +1113,11 @@
         // nobody. Only rows the API marks source:'employer' are owned; everything else keeps the
         // link to the employer's own site as its one action.
         const employerOwned = !!item && item.source === 'employer';
-        const applyLabel = (!isCourse && !employerOwned && item.applyUrl)
+        // The rule already says where an external application happens. This override stands in only
+        // for an answer the rule would have given as an apply label: a programme page, a site root,
+        // our own details page and a login gate keep exactly the label the rule chose for them.
+        const ruleLabel = isCourse ? '' : opportunityLabel(item, actionUrl);
+        const applyLabel = (!isCourse && !employerOwned && item.applyUrl && /^Apply\b/.test(ruleLabel))
             ? "Apply on the employer's site"
             : null;
         const applyButton = (extraClass) => `<button type="button" class="hyt-icon-sq-btn hyt-apply-in-app${extraClass ? ' ' + extraClass : ''}" title="Apply through HuntYourTrack" aria-label="Apply through HuntYourTrack" onclick="window.hytApplyInApp('${escapeHtml(item.id)}', '${escapeHtml(detailsUrl)}')">${applyIconSvg}</button>`;
