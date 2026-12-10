@@ -241,9 +241,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (!reduce) requestAnimationFrame(draw);
   }
 
-  /* ---------- levels 1 and 2: a parent at the centre, its children in a phyllotaxis cluster ---------- */
+  /* ---------- levels 1 and 2: a parent at the center, its children in a phyllotaxis cluster ---------- */
   // Even ring placement rather than a phyllotaxis spiral: a spiral is lopsided at nine nodes,
-  // which read as a cluster drifting off centre. One ring up to fourteen children, two beyond.
+  // which read as a cluster drifting off center. One ring up to fourteen children, two beyond.
   function phyll(i, n, radius) {
     if (n > 14) {
       var per = Math.ceil(n / 2), ring = i < per ? 0 : 1, k = ring ? i - per : i, cnt = ring ? n - per : per;
@@ -256,7 +256,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return [Math.cos(th) * r, Math.sin(th) * r * 0.92, 0];
   }
   function nodeColor(i, n) {
-    // one blue-to-teal ramp, so each node keeps its own colour and the field stays one family
+    // one blue-to-teal ramp, so each node keeps its own color and the field stays one family
     var f = n > 1 ? i / (n - 1) : 0;
     var hue = 206 - f * 22, sat = 78 - f * 8, lig = 52 + f * 6;
     return 'hsl(' + hue.toFixed(0) + ',' + sat.toFixed(0) + '%,' + lig.toFixed(0) + '%)';
@@ -283,29 +283,29 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var parent = pathNodes[pathNodes.length - 1];
     var fade = Math.max(0, Math.min(1, (t - fadeT0) / fadeMs));
     var grow = 0.72 + 0.28 * (fade * fade * (3 - 2 * fade));
-    var centre = proj([0, 0, 0]);
+    var center = proj([0, 0, 0]);
     // fit the cluster to the card: measure the projected radius of the outermost node, then
     // scale every node so the cluster fills the space instead of floating as a small disc
     var targetR = Math.min(W * 0.40, H * 0.42);
     var maxR = 1;
     nodes.forEach(function (n) {
       var p0 = project([n.pos[0] * grow, n.pos[1] * grow, 0], 1, 0);
-      var r0 = Math.hypot(p0.x - centre.x, p0.y - centre.y);
+      var r0 = Math.hypot(p0.x - center.x, p0.y - center.y);
       if (r0 > maxR) maxR = r0;
     });
     var fill = Math.max(1, Math.min(4, targetR / maxR));
 
-    // the parent sits at the centre, drawn into the graph with its own name above it
+    // the parent sits at the center, drawn into the graph with its own name above it
     var ringR = 10 + 6 * fade;
-    ctx.beginPath(); ctx.arc(centre.x, centre.y, ringR, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(center.x, center.y, ringR, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(' + T.field + ',0.9)'; ctx.fill();
-    ctx.beginPath(); ctx.arc(centre.x, centre.y, ringR + 6, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(center.x, center.y, ringR + 6, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(' + T.field + ',0.35)'; ctx.lineWidth = 1; ctx.stroke();
 
     // spokes out to each child, so the cluster reads as one parent with children
     nodes.forEach(function (n) {
       var p = project([n.pos[0] * grow * fill, n.pos[1] * grow * fill, 0], Math.cos(0), Math.sin(0));
-      ctx.beginPath(); ctx.moveTo(centre.x, centre.y); ctx.lineTo(p.x, p.y);
+      ctx.beginPath(); ctx.moveTo(center.x, center.y); ctx.lineTo(p.x, p.y);
       ctx.strokeStyle = 'rgba(120,170,255,' + (0.07 + 0.10 * fade).toFixed(3) + ')';
       ctx.lineWidth = 1; ctx.stroke();
     });
@@ -322,7 +322,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       ctx.beginPath(); ctx.arc(p.x, p.y, r * 3.4, 0, Math.PI * 2); ctx.fillStyle = glow; ctx.fill();
       ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fillStyle = n.color; ctx.fill();
       if (isSel) {
-        // the selected node keeps its own colour and takes a white ring, drawn into the graph
+        // the selected node keeps its own color and takes a white ring, drawn into the graph
         ctx.beginPath(); ctx.arc(p.x, p.y, r + 4, 0, Math.PI * 2);
         ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.4; ctx.stroke();
         ctx.beginPath(); ctx.arc(p.x, p.y, r + 8.5, 0, Math.PI * 2);
@@ -335,7 +335,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (parent) {
       ctx.font = '700 11px system-ui, sans-serif';
       var pw0 = ctx.measureText(String(parent.name || '')).width + 16;
-      placed.push({ x: Math.min(Math.max(centre.x - pw0 / 2, 4), W - pw0 - 4), y: centre.y - 34, w: pw0, h: 19, isParent: true });
+      placed.push({ x: Math.min(Math.max(center.x - pw0 / 2, 4), W - pw0 - 4), y: center.y - 34, w: pw0, h: 19, isParent: true });
     }
     nodes.forEach(function (n) {
       if (n._sx == null) return;
@@ -376,15 +376,15 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       ctx.globalAlpha = 1;
     });
 
-    // parent name above the centre node, so the level always says what it is inside
+    // parent name above the center node, so the level always says what it is inside
     if (parent) {
       ctx.font = '700 11px system-ui, sans-serif';
       var pn = String(parent.name || '');
       var pw = ctx.measureText(pn).width + 16;
-      var px = Math.min(Math.max(centre.x - pw / 2, 4), W - pw - 4);
+      var px = Math.min(Math.max(center.x - pw / 2, 4), W - pw - 4);
       ctx.fillStyle = T.chip; ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(px, centre.y - 34, pw, 19, 5); else ctx.rect(px, centre.y - 34, pw, 19);
-      ctx.fill(); ctx.fillStyle = T.label; ctx.fillText(pn, px + 8, centre.y - 21);
+      if (ctx.roundRect) ctx.roundRect(px, center.y - 34, pw, 19, 5); else ctx.rect(px, center.y - 34, pw, 19);
+      ctx.fill(); ctx.fillStyle = T.label; ctx.fillText(pn, px + 8, center.y - 21);
     }
     var legend = level === 1 ? 'Sub-fields' : 'Tracks';
     ctx.font = '600 10px system-ui, sans-serif';
@@ -605,7 +605,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     setGalaxyLabel(d.name);
     openSheet(crumbsHtml([{ name: 'All faculties' }, { name: d.name }]) +
       '<h3 class="hyt-galaxy-sheet-title">' + d.name + '</h3>' +
-      '<p class="hyt-galaxy-sheet-line">A faculty in the catalogue, and one of the sixteen this site is organised by.</p>' +
+      '<p class="hyt-galaxy-sheet-line">A faculty in the catalog, and one of the sixteen this site is organized by.</p>' +
       '<ul class="hyt-galaxy-sheet-list">' + rows.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul>' +
       deeper);
     flyTo(function () {

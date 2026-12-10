@@ -14,7 +14,7 @@
  *      http://localhost:3000, or point this preview at a local API with
  *      ?api=http://localhost:3000.
  *
- * notice(what)  a banner at the top of a page that still works (catalogue, details,
+ * notice(what)  a banner at the top of a page that still works (catalog, details,
  *               providers, search, roadmap): says what needs the API before a visitor
  *               starts a flow. Dismissible for the session.
  * gate(what)    a whole-page panel for a surface that has nothing to show without the API
@@ -208,7 +208,7 @@
       var home = document.createElement('a');
       home.className = 'hyt-api-gate-link';
       home.href = /\/pages\/[^/]*$/.test(window.location.pathname) ? '../index.html' : 'index.html';
-      home.textContent = 'Browse the catalogue';
+      home.textContent = 'Browse the catalog';
 
       card.append(tag, title, text, note, home);
       panel.appendChild(card);
