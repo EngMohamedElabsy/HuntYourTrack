@@ -39,10 +39,12 @@ This document is the long version. The README carries a one-screen summary and a
 
 Everything that needs an account goes through `frontend/js/api-config.js` and
 `frontend/js/api-required.js`. On a page served by this process the API is the same origin and is used
-directly. On GitHub Pages or from `file://` there is no API on that origin, so `useServer` stays false,
-reads come from the shipped JSON, and a surface that needs an account renders a card labelled "Static
-preview" instead of pretending. A `?api=` query parameter or `HYT_API.use()` points a page at a backend
-without editing any file, which is how the deployed site can be demonstrated against a local server.
+directly. On GitHub Pages or from `file://` there is no API on that origin, so `useServer` stays false and
+every read comes from the shipped JSON. The account surfaces then render in read-only mode: the real
+panels are drawn from the export, a bar at the top of the page says "Read-only: shipped data, no server.
+Writes are off.", and each control that would write is disabled and answers with the reason instead of
+pretending. A `?api=` query parameter or `HYT_API.use()` points a page at a backend without editing any
+file, which is how the deployed site can be demonstrated against a local server.
 
 ## The API
 
@@ -140,9 +142,10 @@ connectors is public, so it is empty today. `GET /api/v1/admin/connectors` lists
 Three shapes ship.
 
 1. **GitHub Pages** serves `frontend/` as a static artifact. `.github/workflows/deploy.yml` verifies the data
-   counts, stamps asset versions, uploads the artifact and deploys. There is no API on that origin: the
-   catalogue is real and the account surfaces render the static-preview card. This is a deliberate shape,
-   not a broken deployment, and the README says so before it offers the link.
+   counts, stamps asset versions, uploads the artifact and deploys. There is no API on that origin, so the
+   site is read-only there: the catalogue and the three dashboards render from the shipped export behind
+   the read-only bar, and nothing can be written. This is a deliberate shape, not a broken deployment, and
+   the README says so before it offers the link.
 2. **docker compose** runs three containers on one bridge network: the app from `Dockerfile.app` on 3000,
    `mysql:8.0.36` published on 3307, `mongo:7.0.14` published on 27018, with health checks that gate the
    app's start. The app container waits for both, runs the migrations, seeds on first boot, then serves the
