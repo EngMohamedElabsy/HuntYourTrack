@@ -834,8 +834,52 @@ async function seedDemoAccounts() {
   return out;
 }
 
+/* One demo posting and one application to it. A freshly seeded database otherwise gives the
+ * employer account a Hiring Hub that answers correctly and shows nothing: no posting to apply to,
+ * so no application either, and the page cannot tell that apart from a quiet week. The posting
+ * belongs to the seeded employer and is stored approved, because the seed creates no admin by
+ * default and a pending row would sit in a queue nobody on this machine can clear. The application
+ * is the seeded student's, with the note a person would actually type.
+ *
+ * Both rows are keyed so a re-seed never duplicates them: the posting by its posting_id, the
+ * application by (user_id, target_key). On a re-seed the existing rows are left alone, so a
+ * decision someone recorded while demonstrating is not quietly reset to submitted.
+ */
+const DEMO_POSTING_ID = 'post-demo-data-analyst';
+const DEMO_POSTING = {
+  title: 'Data Analyst Intern',
+  org: 'Nile Analytics',
+  description: 'A demo posting that ships with the seed: six months in Cairo, building dashboards ' +
+    'and reporting on operational data. It is here so a fresh database has one posting and one ' +
+    'application to look at, not as a real vacancy.',
+  coverNote: 'I built three dashboards in Python and led a four-person analytics project. ' +
+    'I would like to work on your reporting pipeline.'
+};
+
+async function seedDemoHiring() {
+  const employer = await one('SELECT id, full_name FROM app_users WHERE email = ?', ['employer@huntyourtrack.local']);
+  const student = await one('SELECT id FROM app_users WHERE email = ?', ['student@huntyourtrack.local']);
+  if (!employer || !student) return { skipped: 'the demo accounts are not in this database' };
+  const admin = await one('SELECT id FROM app_users WHERE email = ?', ['admin@huntyourtrack.local']);
+  await insertIgnoreMany('employer_postings',
+    ['posting_id', 'employer_user_id', 'employer_name', 'title', 'org', 'kind', 'faculty', 'location', 'description', 'status', 'decided_by', 'decided_at'],
+    [[DEMO_POSTING_ID, employer.id, employer.full_name, DEMO_POSTING.title, DEMO_POSTING.org, 'internship',
+      'computers-ai', 'Cairo', DEMO_POSTING.description, 'approved_permanent', admin ? admin.id : null, new Date()]]);
+  const posting = await one('SELECT posting_id FROM employer_postings WHERE posting_id = ?', [DEMO_POSTING_ID]);
+  if (!posting) return { skipped: 'the demo posting could not be written' };
+  /* target_key is generated from the target columns, so only the target is written here. */
+  await insertIgnoreMany('applications',
+    ['user_id', 'target_type', 'posting_id', 'status', 'cover_note'],
+    [[student.id, 'posting', posting.posting_id, 'submitted', DEMO_POSTING.coverNote]]);
+  const application = await one(
+    "SELECT id FROM applications WHERE user_id = ? AND target_type = 'posting' AND posting_id = ?",
+    [student.id, posting.posting_id]
+  );
+  return { posting: posting.posting_id, applicant: 'student@huntyourtrack.local', application: application ? application.id : null };
+}
+
 async function mysqlCounts() {
-  const tables = ['app_users', 'app_sessions', 'providers', 'courses', 'course_attributes', 'arabic_courses', 'course_skills', 'internships', 'internship_skills', 'jobs', 'job_skills', 'applications', 'follows', 'saved_items', 'message_threads', 'messages', 'reports', 'moderation_queue', 'admin_scopes', 'notifications', 'course_completions', 'provider_connectors', 'provider_connector_runs', 'connector_sources'];
+  const tables = ['app_users', 'app_sessions', 'providers', 'courses', 'course_attributes', 'arabic_courses', 'course_skills', 'internships', 'internship_skills', 'jobs', 'job_skills', 'applications', 'employer_postings', 'follows', 'saved_items', 'message_threads', 'messages', 'reports', 'moderation_queue', 'admin_scopes', 'notifications', 'course_completions', 'provider_connectors', 'provider_connector_runs', 'connector_sources'];
   const out = {};
   for (const t of tables) {
     const row = await one(`SELECT COUNT(*) AS c FROM ${t}`);
@@ -895,6 +939,10 @@ async function main() {
   const demo = await seedDemoAccounts();
   for (const d of demo) console.log(`[seed] demo ${d.role.padEnd(8)} ${d.email} (${d.status})`);
   console.log(`[seed] demo password: ${DEMO_PASSWORD}`);
+  const hiring = await seedDemoHiring();
+  console.log(hiring.skipped
+    ? `[seed] demo hiring skipped: ${hiring.skipped}`
+    : `[seed] demo hiring: posting ${hiring.posting} (approved), application ${hiring.application} from ${hiring.applicant}`);
 
   const counts = await mysqlCounts();
   await queryAll('INSERT INTO seed_runs (source, rows_json) VALUES (?, ?)', [
