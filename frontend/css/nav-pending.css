@@ -1,0 +1,67 @@
+/* A move between the six destinations is a full page load. Until the next page paints, this is the
+   only thing on screen that says the click landed: a 2px line along the bottom edge of the bar, and
+   the pressed destination lit with its name showing. Nothing here moves or resizes anything; the
+   line is fixed to the viewport at the bar's measured bottom edge. */
+
+.hyt-nav-pending-line {
+  position: fixed;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  z-index: 2147483000;
+  pointer-events: none;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-primary, #0ea5e9) 26%, transparent);
+}
+
+.hyt-nav-pending-line::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: var(--color-primary, #0ea5e9);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--color-primary, #0ea5e9) 60%, transparent);
+  animation: hyt-nav-pending-sweep 1.05s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+@keyframes hyt-nav-pending-sweep {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(260%); }
+}
+
+/* Slower, not gone: a sweeping line is the only feedback in this state. */
+@media (prefers-reduced-motion: reduce) {
+  .hyt-nav-pending-line::after { animation-duration: 2.4s; }
+}
+
+/* The pressed destination stays lit and keeps its name, at every width, so the frozen half second
+   reads as "going to Courses" rather than an idle bar. The id is here because the bar's own link
+   rules are three levels deep and a class pair loses to them. */
+#hyt-shared-topbar .hyt-ws-nav-links a.is-pending,
+.hyt-ws-nav-links a.is-pending {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 34%, transparent);
+  border-radius: 999px;
+}
+
+.hyt-ws-nav-links a.is-pending .hyt-ws-nav-ico { opacity: 1; }
+
+.hyt-ws-nav-links a.is-pending > span {
+  max-width: 160px;
+  margin-left: 0.4rem;
+  opacity: 1;
+  /* The word itself carries the colour: something upstream pins the anchor's colour, and the
+     label is what a person reads anyway. */
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* The same for the row the pages under pages/ still draw. */
+.landing-nav .nav-link.is-pending { color: var(--color-primary); }
+.landing-nav .nav-link.is-pending .nav-txt {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
