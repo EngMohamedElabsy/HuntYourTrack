@@ -6,6 +6,8 @@
  *   PATCH  /opportunities/:id    employer: change a posting they wrote, back to pending
  *   DELETE /opportunities/:id    employer: take their own posting down
  *   GET    /opportunities/mine   the employer's own postings, whatever their status
+ *   GET    /employer/applicants  employer: who applied to this seat's postings, and the counts
+ *   PATCH  /employer/applicants/:id  employer: submitted | in_review | accepted | rejected
  *   GET    /approvals            admin: the queue, pending first, plus what was decided
  *   PATCH  /approvals/:id        admin: approved_permanent | approved_once | revoked
  *
@@ -18,6 +20,8 @@ const { query, queryAll, one } = require('../db/mysql');
 const { asyncHandler, ApiError } = require('../lib/http');
 const {requireAuth, requireRole, requireScope } = require('../middleware/auth');
 const postings = require('../lib/postings');
+const applicantsLib = require('../lib/applicants');
+const mongo = require('../db/mongo');
 
 const router = express.Router();
 
@@ -168,21 +172,80 @@ router.get('/employer/approvals', requireAuth, requireRole('employer', 'admin'),
   });
 }));
 
-/* The employer's applicants, the read the Hiring Hub needs. Same paths and the same body as
+/* The employer's applicants, the read the Hiring Hub needs. Same path and the same body as
  * backend/lite/routes.js answers, so the page is wired to one shape in both data layers.
  *
- * In this layer it answers 501 instead of a zero, and that is deliberate. `applications` carries an
- * internship_id foreign key into internships, so an application can never point at a posting; the
- * only table where a posting id could sit is the legacy opportunity_applications, written by
- * POST /opportunities/apply, and nothing here reads it. A zero would claim nobody applied, and this
- * layer cannot know that. Wiring it means giving the applications model a posting target first.
+ * The rows come from `applications` and only from it: `applications.posting_id`
+ * (database/sql/core/027_application_posting_target.sql) is where a posting application lives, and
+ * POST /applications is the only thing that writes one. The legacy opportunity_applications table is
+ * not unioned in: nothing in this project reads it, the shipped pages never write it, and the legacy
+ * endpoint that does now refuses a posting id (backend/controllers/opportunities.controller.js).
+ * Migration 029 moved the posting rows that were already in it.
+ *
+ * A row carries no match score: nothing computes one for an application, so `score` is null and the
+ * page prints "Not scored". counts.scored says how many rows actually have one, so a caller can tell
+ * "none are high-match" from "nothing is scored".
  */
+function isoAt(value) {
+  if (!value) return null;
+  if (value instanceof Date) return value.toISOString();
+  /* mysql2 is configured with dateStrings, so a DATETIME arrives as 'YYYY-MM-DD HH:MM:SS' in UTC. */
+  return new Date(`${String(value).replace(' ', 'T')}Z`).toISOString();
+}
+
+async function employerApplicantRows(user) {
+  const rows = await queryAll(
+    `SELECT a.id, a.status, a.submitted_at, a.cover_note, a.posting_id,
+            u.full_name AS name, u.email, u.faculty AS track,
+            p.title AS posting_title
+       FROM applications a
+       JOIN employer_postings p ON p.posting_id = a.posting_id
+       JOIN app_users u ON u.id = a.user_id
+      WHERE p.employer_user_id = ?
+        AND a.status <> 'draft'
+      ORDER BY a.submitted_at DESC, a.id DESC`,
+    [user.id]
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name || 'Candidate',
+    email: r.email || null,
+    track: r.track || null,
+    status: applicantsLib.STATUSES.includes(r.status) ? r.status : 'submitted',
+    appliedAt: isoAt(r.submitted_at),
+    postingId: r.posting_id,
+    postingTitle: r.posting_title || null,
+    coverNote: r.cover_note || null,
+    score: null,
+  }));
+}
+
 router.get('/employer/applicants', requireAuth, requireRole('employer', 'admin'), asyncHandler(async (req, res) => {
-  throw new ApiError(501, 'Applicant tracking is not wired to the MySQL data layer yet: an application has no way to point at a posting here.');
+  const rows = await employerApplicantRows(req.user);
+  res.json({ success: true, mode: 'mysql', count: rows.length, counts: applicantsLib.counts(rows), applicants: rows });
 }));
 
 router.patch('/employer/applicants/:id', requireAuth, requireRole('employer', 'admin'), asyncHandler(async (req, res) => {
-  throw new ApiError(501, 'Applicant decisions are not wired to the MySQL data layer yet: an application has no way to point at a posting here.');
+  const status = String((req.body || {}).status || '').trim();
+  if (!applicantsLib.DECISIONS.includes(status)) {
+    throw new ApiError(400, `status must be one of ${applicantsLib.DECISIONS.join(', ')}`);
+  }
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) throw new ApiError(404, 'No application to one of your postings has that id.');
+  /* The row has to be an application to a posting this seat owns. Anything else is a 404, never a
+     write: the same ownership guard the lite layer applies before it touches the row. */
+  const row = await one(
+    `SELECT a.id, p.posting_id
+       FROM applications a
+       JOIN employer_postings p ON p.posting_id = a.posting_id
+      WHERE a.id = ? AND p.employer_user_id = ? AND a.status <> 'draft'`,
+    [id, req.user.id]
+  );
+  if (!row) throw new ApiError(404, 'No application to one of your postings has that id.');
+  await query('UPDATE applications SET status = ? WHERE id = ?', [status, id]);
+  await mongo.logEvent('application.decision', { actorId: req.user.id, applicationId: id, postingId: row.posting_id, status });
+  const updated = (await employerApplicantRows(req.user)).find((a) => String(a.id) === String(id)) || null;
+  res.json({ success: true, mode: 'mysql', applicant: updated });
 }));
 
 router.patch('/approvals/:id', requireAuth, requireRole('admin'), requireScope('approve_posts'), asyncHandler(async (req, res) => {
