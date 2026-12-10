@@ -12242,7 +12242,7 @@
     "course-ochanomizu-university-213eb4": {
       "kind": "course",
       "id": "course-ochanomizu-university-213eb4",
-      "title": "æè²ã»ç ç©¶",
+      "title": "教育・研究",
       "provider": "Ochanomizu University",
       "page": "https://www.ocha.ac.jp/program/index.html",
       "verdict": "none",
@@ -15526,7 +15526,7 @@
     "course-kobe-shoin-university-e42caf": {
       "kind": "course",
       "id": "course-kobe-shoin-university-e42caf",
-      "title": "å å®è ï¼åæ¥­çãã¤ã¹ï½å­¦é¨ã»å¤§å­¦é¢ï½ç¥æ¸æ¾è­å¤§å­¦",
+      "title": "内定者＆卒業生ボイス｜学部・大学院｜神戸松蔭大学",
       "provider": "Kobe Shoin University",
       "page": "https://www.shoin.ac.jp/academics/course/voice.html",
       "verdict": "none",
@@ -15621,7 +15621,7 @@
     "course-kagawa-university-f521a7": {
       "kind": "course",
       "id": "course-kagawa-university-f521a7",
-      "title": "å ¬éè¬åº§ãç§ç®ç­å±¥ä¿®ç",
+      "title": "公開講座、科目等履修生",
       "provider": "Kagawa University",
       "page": "https://www.kagawa-u.ac.jp/cooperation-community/course/",
       "verdict": "none",
@@ -15640,7 +15640,7 @@
     "course-kagawa-university-fdef83": {
       "kind": "course",
       "id": "course-kagawa-university-fdef83",
-      "title": "å ¬éè¬åº§ã»ãµãã©ã¤ããªãã£ã¹ã»ãªã«ã¬ã³ãå°éè¬åº§",
+      "title": "公開講座・サテライトオフィス・リカレント専門講座",
       "provider": "Kagawa University",
       "page": "https://www.kagawa-u.ac.jp/cooperation-community/course/regional/",
       "verdict": "none",
@@ -27510,7 +27510,7 @@
     "course-national-chung-hsing-uni-e339d6": {
       "kind": "course",
       "id": "course-national-chung-hsing-uni-e339d6",
-      "title": "116ç¢©å£«ç­èè©¦æç 11/24~12/8å ±å",
+      "title": "116碩士班考試招生 11/24~12/8報名",
       "provider": "National Chung Hsing University",
       "page": "https://recruit.nchu.edu.tw/grade-exam/master/index-master.aspx?examc=B",
       "verdict": "none",
@@ -27567,7 +27567,7 @@
     "course-iwate-university-6154ed": {
       "kind": "course",
       "id": "course-iwate-university-6154ed",
-      "title": "å¤§å­¦é¢å­¦çä¾¿è¦§ã»ç ç©¶æå°æ¦è¦",
+      "title": "大学院学生便覧・研究指導概要",
       "provider": "Iwate University",
       "page": "https://www.iwate-u.ac.jp/campus/course/post-20.html",
       "verdict": "sourced",
