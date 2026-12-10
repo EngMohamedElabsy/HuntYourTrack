@@ -56,17 +56,23 @@
     var style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = [
-      '#hyt-api-notice{position:relative;z-index:9000;display:flex;gap:.9rem;align-items:flex-start;',
-      'justify-content:space-between;padding:.7rem 1rem;background:#0f172a;color:#e8eefc;',
-      'border-bottom:1px solid rgba(148,163,184,.45);font-family:inherit;}',
-      '#hyt-api-notice .hyt-api-notice-body{max-width:78ch;}',
-      '#hyt-api-notice .hyt-api-notice-tag{display:inline-block;margin:0 .55rem 0 0;padding:.1rem .45rem;',
-      'border-radius:999px;background:#facc15;color:#1e293b;font-size:.7rem;font-weight:800;',
-      'letter-spacing:.04em;text-transform:uppercase;vertical-align:.05rem;}',
-      '#hyt-api-notice .hyt-api-notice-text{display:inline;margin:0;font-size:.85rem;line-height:1.5;}',
-      '#hyt-api-notice .hyt-api-notice-close{flex:0 0 auto;background:none;border:1px solid rgba(226,232,240,.4);',
-      'color:#e8eefc;border-radius:8px;width:28px;height:28px;font-size:1rem;line-height:1;cursor:pointer;}',
-      '#hyt-api-notice .hyt-api-notice-close:hover{background:rgba(226,232,240,.15);}',
+      '#hyt-api-notice{position:relative;z-index:9000;display:flex;gap:.55rem;align-items:center;',
+      'justify-content:space-between;padding:.3rem .7rem;background:#f8fafc;color:#475569;',
+      'border-bottom:1px solid #e2e8f0;font-family:inherit;font-size:.75rem;line-height:1.2;}',
+      '#hyt-api-notice .hyt-api-notice-body{min-width:0;display:flex;align-items:center;gap:.55rem;}',
+      '#hyt-api-notice .hyt-api-notice-text{margin:0;white-space:nowrap;font-size:.75rem;line-height:1.2;}',
+      '#hyt-api-notice summary{display:block;}',
+      '#hyt-api-notice .hyt-api-notice-details{position:relative;flex:0 0 auto;}',
+      '#hyt-api-notice .hyt-api-notice-details summary{cursor:pointer;color:#64748b;white-space:nowrap;}',
+      '#hyt-api-notice .hyt-api-notice-full-text{position:fixed;z-index:9001;top:2rem;left:1rem;width:min(78ch,calc(100vw - 2rem));',
+      'margin:0;padding:.75rem .9rem;background:#fff;color:#334155;border:1px solid #cbd5e1;border-radius:6px;',
+      'box-shadow:0 4px 14px rgba(15,23,42,.12);font-size:.82rem;line-height:1.5;white-space:normal;}',
+      '#hyt-api-notice .hyt-api-notice-close{flex:0 0 auto;background:none;border:0;',
+      'color:#64748b;border-radius:4px;width:22px;height:22px;padding:0;font-size:1rem;line-height:1;cursor:pointer;}',
+      '#hyt-api-notice .hyt-api-notice-close:hover{background:#e2e8f0;color:#334155;}',
+      '@media(max-width:420px){#hyt-api-notice{gap:.35rem;padding:.25rem .45rem;font-size:.7rem;}',
+      '#hyt-api-notice .hyt-api-notice-body{gap:.35rem;}#hyt-api-notice .hyt-api-notice-text{font-size:.7rem;}',
+      '#hyt-api-notice .hyt-api-notice-full-text{top:2rem;left:1rem;}}',
       'body.hyt-api-gated > *:not(#hyt-api-gate){display:none !important;}',
       '#hyt-api-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;',
       'padding:clamp(1.25rem,4vw,3rem);background:var(--color-background,#0b1220);}',
@@ -115,7 +121,7 @@
     try { window.sessionStorage.setItem(DISMISS_KEY, '1'); } catch (e) { /* storage blocked */ }
   }
 
-  /* A banner at the top of a page that still works without the API. */
+  /* A compact, dismissible mode notice on pages that still work without the API. */
   function notice(what) {
     if (!off() || dismissed()) return null;
     var bar = null;
@@ -129,13 +135,19 @@
 
       var body = document.createElement('div');
       body.className = 'hyt-api-notice-body';
-      var tag = document.createElement('span');
-      tag.className = 'hyt-api-notice-tag';
-      tag.textContent = 'Static preview';
       var text = document.createElement('p');
       text.className = 'hyt-api-notice-text';
-      text.textContent = message(what);
-      body.append(tag, text);
+      text.textContent = 'Static preview - nothing is saved here.';
+
+      var details = document.createElement('details');
+      details.className = 'hyt-api-notice-details';
+      var summary = document.createElement('summary');
+      summary.textContent = 'Details';
+      var fullText = document.createElement('p');
+      fullText.className = 'hyt-api-notice-full-text';
+      fullText.textContent = message(what);
+      details.append(summary, fullText);
+      body.append(text, details);
 
       var close = document.createElement('button');
       close.type = 'button';
