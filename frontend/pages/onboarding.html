@@ -63,13 +63,12 @@
     <main class="onboarding-shell">
         <div class="onboarding-card ms-fade-up">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
-                <span class="section-badge" id="step-label">Step 1 of 3 · Your Discipline</span>
+                <span class="section-badge" id="step-label">Step 1 of 2 · Your Discipline</span>
             </div>
 
             <div class="onboarding-stepper" aria-hidden="true">
                 <div class="step-dot-pill active" id="dot-1"></div>
                 <div class="step-dot-pill" id="dot-2"></div>
-                <div class="step-dot-pill" id="dot-3"></div>
             </div>
 
             <!-- Step 1: Discipline -->
@@ -105,34 +104,8 @@
                 </div>
             </section>
 
-            <!-- Step 2: Career Goal -->
+            <!-- Step 2: Experience Path, Skills & Launch -->
             <section id="step-2" class="onboarding-step" style="display: none;">
-                <h1 style="font-size: 1.65rem; margin: 0 0 0.5rem;">What is your primary goal right now?</h1>
-                <p style="color: var(--color-muted-foreground); margin: 0;">HuntYourTrack pairs verified courses with real internship pipelines.</p>
-
-                <div class="choice-grid" id="goal-choices">
-                    <button type="button" class="choice-card selected" data-value="Free MOOCs & Certificates" onclick="selectGoal(this)">
-                        <strong>Learn with MOOCs</strong>
-                        <small style="color: var(--color-muted-foreground);">Discover courses from Harvard, Stanford &amp; Google</small>
-                    </button>
-                    <button type="button" class="choice-card" data-value="Summer Internships" onclick="selectGoal(this)">
-                        <strong>Land an Internship</strong>
-                        <small style="color: var(--color-muted-foreground);">Apply to verified corporate training &amp; internships</small>
-                    </button>
-                    <button type="button" class="choice-card" data-value="Full Career Roadmap" onclick="selectGoal(this)">
-                        <strong>Follow a Career Track</strong>
-                        <small style="color: var(--color-muted-foreground);">Step-by-step skill roadmap from beginner to job-ready</small>
-                    </button>
-                </div>
-
-                <div style="display: flex; justify-content: space-between; gap: 0.75rem;">
-                    <button type="button" class="btn btn-secondary" onclick="goStep(1)">← Back</button>
-                    <button type="button" class="btn btn-primary" onclick="goStep(3)">Continue →</button>
-                </div>
-            </section>
-
-            <!-- Step 3: Experience Path, Skills & Launch -->
-            <section id="step-3" class="onboarding-step" style="display: none;">
                 <h1 style="font-size: 1.65rem; margin: 0 0 0.5rem;">Choose your starting path &amp; skills</h1>
                 <p style="color: var(--color-muted-foreground); margin: 0;">Pick skills for a tailored beginner roadmap, or paste CV highlights for instant ATS matching.</p>
 
@@ -158,7 +131,7 @@
                 </div>
 
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
-                    <button type="button" class="btn btn-secondary" onclick="goStep(2)">← Back</button>
+                    <button type="button" class="btn btn-secondary" onclick="goStep(1)">← Back</button>
                     <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
                         <button type="button" class="btn btn-secondary" onclick="finishOnboarding('auth')">Sign In / Create Account</button>
                         <button type="button" class="btn btn-primary" id="onboarding-finish-btn" onclick="finishOnboarding('explore')">Explore Courses &amp; Internships →</button>
@@ -185,7 +158,6 @@
 <script src="../js/topbar-account.js"></script>
     <script>
         let selectedFaculty = 'computers-ai';
-        let selectedGoal = 'Free MOOCs & Certificates';
         let onboardingPath = 'beginner';
 
         function setOnboardingPath(pathMode) {
@@ -201,18 +173,12 @@
             selectedFaculty = btn.dataset.value;
         }
 
-        function selectGoal(btn) {
-            document.querySelectorAll('#goal-choices .choice-card').forEach(c => c.classList.remove('selected'));
-            btn.classList.add('selected');
-            selectedGoal = btn.dataset.value;
-        }
-
         function toggleSkill(btn) {
             btn.classList.toggle('selected');
         }
 
         function goStep(step) {
-            [1, 2, 3].forEach(n => {
+            [1, 2].forEach(n => {
                 const el = document.getElementById('step-' + n);
                 const dot = document.getElementById('dot-' + n);
                 if (el) el.style.display = (n === step) ? 'block' : 'none';
@@ -222,9 +188,8 @@
                 }
             });
             const labels = {
-                1: 'Step 1 of 3 · Your Discipline',
-                2: 'Step 2 of 3 · Career Goal',
-                3: 'Step 3 of 3 · Skills & Personalization'
+                1: 'Step 1 of 2 · Your Discipline',
+                2: 'Step 2 of 2 · Path & Skills'
             };
             const lbl = document.getElementById('step-label');
             if (lbl) lbl.textContent = labels[step];
@@ -246,7 +211,6 @@
             if (window.HYT_CATALOG) {
                 window.HYT_CATALOG.saveOnboardingPrefs({
                     faculty: selectedFaculty,
-                    goal: selectedGoal,
                     path: onboardingPath,
                     recommendedTrack,
                     skills
