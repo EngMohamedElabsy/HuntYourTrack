@@ -3,7 +3,7 @@
  * Some providers will never be reachable from a collector, so an administrator adds those rows by
  * hand through the local admin screen (npm run admin:manual). They ship in their own file,
  * data/manual-postings.json, and are read here beside the collected data. Nothing in this file
- * touches a catalogue file, and counts.json is still built from the collected files alone, so a
+ * touches a catalog file, and counts.json is still built from the collected files alone, so a
  * hand-added row can never pass itself off as something a collector fetched.
  *
  * A row is marked on the page wherever it appears: it carries source "manual" and the block that

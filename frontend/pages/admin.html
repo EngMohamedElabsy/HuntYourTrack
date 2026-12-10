@@ -39,14 +39,14 @@
       })();
     </script>
     <meta name="theme-color" content="#EEF2FF">
-    <title>HuntYourTrack · Executive Admin Workspace</title>
+    <title>HuntYourTrack · Admin Console</title>
     <link rel="stylesheet" href="../css/fonts.css">
     
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/admin.css">
     <link rel="stylesheet" href="../css/workspace-dock.css">
     <link rel="stylesheet" href="../css/sec-bar.css">
-  <!-- Narrow screens, two bounded fixes in the catalogue section.
+  <!-- Narrow screens, two bounded fixes in the catalog section.
        The search field is forced to a 260px minimum by an inline style, so on a 360px phone it
        could never be narrower than the row and its placeholder was cut mid-word; here it takes
        the whole row, and the placeholder text is short enough to end on its own words.
@@ -107,7 +107,7 @@
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
                     </div>
                     <div class="hyt-ws-kpi-value" id="kpi-total-courses">0</div>
-                    <div class="hyt-ws-kpi-label">Courses in Catalogue</div>
+                    <div class="hyt-ws-kpi-label">Courses in Catalog</div>
                 </div>
                 <div class="hyt-ws-kpi-card">
                     <div class="hyt-kpi-icon-badge is-indigo" aria-hidden="true">
@@ -129,7 +129,7 @@
                 <div id="admin-numbers"></div>
             </div>
 
-            <div class="hyt-chart-grid" id="admin-charts" aria-label="Catalogue charts"></div>
+            <div class="hyt-chart-grid" id="admin-charts" aria-label="Catalog charts"></div>
 
             <div class="hyt-exec-grid-2">
                 <div class="panel-card">
@@ -164,7 +164,7 @@
             <div class="hyt-ws-header">
                 <div>
                     <h2>Admin Team &amp; Access</h2>
-                    <p>Who can administer the platform: each admin account, its permission scopes, and whether its access is active. Student and employer accounts sit in their own block below, labelled by role.</p>
+                    <p>Who can administer the platform: each admin account, its permission scopes, and whether its access is active. Student and employer accounts sit in their own block below, labeled by role.</p>
                 </div>
             </div>
 
@@ -208,7 +208,7 @@
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.85rem;">
                     <div style="padding:0.9rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
                         <strong style="color:#0284C7;">Admin</strong>
-                        <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Full platform governance, RBAC provisioning, catalogue and provider moderation, and catalogue sync control.</p>
+                        <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Full platform governance, RBAC provisioning, catalog and provider moderation, and catalog sync control.</p>
                     </div>
                     <div style="padding:0.9rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
                         <strong style="color:#0EA5E9;">Student</strong>
@@ -252,7 +252,7 @@
                             <label class="hyt-perm-option"><input type="checkbox" value="moderate_reports"><span>Moderate reports</span></label>
                             <label class="hyt-perm-option"><input type="checkbox" value="answer_support"><span>Answer support</span></label>
                             <label class="hyt-perm-option"><input type="checkbox" value="manage_users"><span>Manage users</span></label>
-                            <label class="hyt-perm-option"><input type="checkbox" value="manage_catalogue"><span>Manage catalogue</span></label>
+                            <label class="hyt-perm-option"><input type="checkbox" value="manage_catalogue"><span>Manage catalog</span></label>
                             <label class="hyt-perm-option"><input type="checkbox" value="view_numbers"><span>View numbers</span></label>
                             <label class="hyt-perm-option"><input type="checkbox" value="manage_settings"><span>Manage settings</span></label>
                         </div>
@@ -269,7 +269,7 @@
             <div class="hyt-ws-header">
                 <div>
                     <h2>Catalog &amp; Providers</h2>
-                    <p>Audit live courses and internships, manage the provider registry, and watch the catalogue sync.</p>
+                    <p>Audit live courses and internships, manage the provider registry, and watch the catalog sync.</p>
                 </div>
             </div>
 
@@ -282,7 +282,7 @@
 
             <div class="panel-card" id="admin-catalog-subpanel-items">
                 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.85rem;">
-                    <h3 style="margin:0;font-size:1.02rem;">Catalogue items</h3>
+                    <h3 style="margin:0;font-size:1.02rem;">Catalog items</h3>
                     <span style="display:flex;align-items:center;gap:.75rem;">
                         <span class="text-muted" id="admin-catalog-block-count" style="font-size:.84rem;"></span>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="exportAdminCatalogue()">Export this filtered view (CSV)</button>
@@ -439,8 +439,8 @@
             <div class="panel-card" id="admin-catalog-subpanel-health" style="margin-top:1rem;">
                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
                     <div>
-                        <h3 style="margin:0;">Catalogue sync</h3>
-                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">What the last ingestion run did to the catalogue: what it added, updated, marked stale, and where a source failed.</p>
+                        <h3 style="margin:0;">Catalog sync</h3>
+                        <p class="text-muted" style="margin:0.25rem 0 0;font-size:0.86rem;">What the last ingestion run did to the catalog: what it added, updated, marked stale, and where a source failed.</p>
                     </div>
                     <button type="button" class="btn btn-primary btn-sm" id="admin-run-sync-btn">Sync now</button>
                 </div>
@@ -491,7 +491,7 @@
             <div class="hyt-ws-header">
                 <div>
                     <h2>Courses</h2>
-                    <p id="admin-courses-subtitle">Every catalogue course with its provider and track, read from the shipped catalogue files.</p>
+                    <p id="admin-courses-subtitle">Every catalog course with its provider and track, read from the shipped catalog files.</p>
                 </div>
             </div>
             <div class="panel-card">
@@ -499,8 +499,8 @@
                     <input type="search" id="admin-course-q" placeholder="Search courses by title or provider" aria-label="Search courses" />
                     <select id="admin-course-source" aria-label="Filter courses by source file">
                         <option value="all">All courses</option>
-                        <option value="english">Main catalogue</option>
-                        <option value="arabic">Arabic catalogue</option>
+                        <option value="english">Main catalog</option>
+                        <option value="arabic">Arabic catalog</option>
                     </select>
                     <span class="hyt-list-count" id="admin-course-count"></span>
                 </div>
@@ -539,7 +539,7 @@
             <div class="hyt-ws-header">
                 <div>
                     <h2>Reported Courses Moderation</h2>
-                    <p>Review flagged courses, verify external link health, and decide each report: resolve it or dismiss it. Taking a course out of the catalogue is not a decision this console can make.</p>
+                    <p>Review flagged courses, verify external link health, and decide each report: resolve it or dismiss it. Taking a course out of the catalog is not a decision this console can make.</p>
                 </div>
             </div>
             <div class="panel-card">
@@ -562,7 +562,7 @@
                 <form id="admin-notify-form" style="display:flex;flex-direction:column;gap:.8rem;">
                     <div class="form-group">
                         <label for="admin-notify-title">Title</label>
-                        <input id="admin-notify-title" type="text" class="form-control" maxlength="120" placeholder="Catalogue update" required>
+                        <input id="admin-notify-title" type="text" class="form-control" maxlength="120" placeholder="Catalog update" required>
                     </div>
                     <div class="form-group">
                         <label for="admin-notify-body">Message</label>
@@ -933,7 +933,7 @@
         }
 
         /* What the rows on screen are, when the server did not answer: the same admission the
-           catalogue table carries. It is removed by the next read that does answer, so a section
+           catalog table carries. It is removed by the next read that does answer, so a section
            that recovers stops apologising.
 
            In read-only mode there is never a server to answer, so the line is always there, and
@@ -959,11 +959,11 @@
             anchor.parentNode.insertBefore(p, readOnly ? anchor : anchor.nextSibling);
         }
 
-        function adminUsersSay(text, colour) {
+        function adminUsersSay(text, color) {
             const note = document.getElementById('admin-users-note');
             if (!note) return;
             note.textContent = text;
-            note.style.color = colour || '#059669';
+            note.style.color = color || '#059669';
         }
 
         /* Suspend, activate, change role, remove: each one is the server's decision, and the
@@ -1143,7 +1143,7 @@
             renderPaginationBar('admin-users-pagination', users.length, _usersPage, pageSize, 'setUsersPage');
         }
 
-        /* The catalogue the console holds and the catalogue the site has are two different numbers
+        /* The catalog the console holds and the catalog the site has are two different numbers
            while a large read is still arriving. The header says which it is quoting. */
         function adminCatalogTotals() {
             if (!window.__hytAdminCatalogTotals) {
@@ -1163,7 +1163,7 @@
             const sortF = document.getElementById('admin-catalog-sort')?.value || 'newest';
             const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
 
-            // Arabic records are localisations of courses already in this table, not separate
+            // Arabic records are localizations of courses already in this table, not separate
             // items: counting them moderates the same course twice and inflates the total.
             const isLocalisation = (c) => !!(c && c.compact === true);
             const courses = (kindF === 'all' || kindF === 'course')
@@ -1213,7 +1213,7 @@
                                 <a class="btn btn-secondary btn-sm hyt-tip" data-tip="Opens the public ${item.kind} page in a new tab" title="Opens the public ${item.kind} page in a new tab" href="${detailsHref}" target="_blank" rel="noopener">Open</a>
                                 <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Sends this ${item.kind} to the reports queue for review" title="Sends this ${item.kind} to the reports queue for review" onclick="toggleCatalogModeration('${item.id}', '${item.kind}')">${status === 'flagged' ? 'Unflag' : 'Flag'}</button>
                                 ${removed
-                                    ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts it back in the catalogue" title="Puts it back in the catalogue" onclick="restoreCatalogItem('${item.id}')">Restore</button>`
+                                    ? `<button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="Puts it back in the catalog" title="Puts it back in the catalog" onclick="restoreCatalogItem('${item.id}')">Restore</button>`
                                     : `<span class="hyt-tip hyt-tip--end" style="display:inline-flex" data-tip="Needs a server endpoint that does not exist yet" title="Remove needs a server endpoint that does not exist yet, so it is turned off. Nothing is deleted anywhere."><button type="button" class="btn btn-sm hyt-btn-soft-danger" disabled aria-disabled="true">Remove</button></span>`}
                             </div>
                         </td>
@@ -1224,8 +1224,8 @@
             adminLocalOnlyNote('admin-catalog-tbody', 'Flag and Restore on this table are kept in this browser only: the API has no endpoint for those decisions, so the server is not changed. Remove is turned off for the same reason: the endpoint it needs does not exist.');
             const blockCount = document.getElementById('admin-catalog-block-count');
             if (blockCount && !window.__hytCatalogSynced) {
-                // the cache is still filling: a count taken now is a count of half the catalogue
-                blockCount.textContent = 'Counting catalogue rows…';
+                // the cache is still filling: a count taken now is a count of half the catalog
+                blockCount.textContent = 'Counting catalog rows…';
             } else if (blockCount) {
                 const nCourses = items.filter(i => i.kind === 'course').length;
                 const nOpps = items.filter(i => i.kind === 'internship').length;
@@ -1240,15 +1240,15 @@
                 const shortOpps = complete === false || (totals && typeof totals.internships === 'number' && heldOpps < totals.internships);
                 if (shortCourses || shortOpps) {
                     /* Never print a slice as if it were the inventory: an admin reading "3,000 courses"
-                       would believe the catalogue is a third of its size. */
+                       would believe the catalog is a third of its size. */
                     const coursePart = (totals && typeof totals.courses === 'number' && held < totals.courses)
                         ? held.toLocaleString() + ' of ' + totals.courses.toLocaleString() : held.toLocaleString();
                     const oppPart = (totals && typeof totals.internships === 'number' && heldOpps < totals.internships)
                         ? heldOpps.toLocaleString() + ' of ' + totals.internships.toLocaleString() : heldOpps.toLocaleString();
                     blockCount.textContent = 'Showing ' + coursePart + ' courses, ' + oppPart + ' internships'
-                        + ' · this console has loaded part of the catalogue so far';
+                        + ' · this console has loaded part of the catalog so far';
                 } else {
-                    blockCount.textContent = items.length.toLocaleString() + ' catalogue rows'
+                    blockCount.textContent = items.length.toLocaleString() + ' catalog rows'
                         + (nOpps ? ' · ' + nCourses.toLocaleString() + ' courses, ' + nOpps.toLocaleString() + ' internships'
                                  : ' · ' + nCourses.toLocaleString() + ' courses');
                 }
@@ -1257,7 +1257,7 @@
         }
 
         /* The row's own kind travels with the id: a report is filed against a record, and filing
-           every catalogue row as a 'course' put internship and job flags in the wrong bucket of
+           every catalog row as a 'course' put internship and job flags in the wrong bucket of
            reports.entity_type, which is an ENUM that names all three. */
         function toggleCatalogModeration(id, kind) {
             const modMap = JSON.parse(localStorage.getItem(ADMIN_MOD_KEY) || '{}');
@@ -1430,7 +1430,7 @@
                 : 0;
             const oppsLoaded = window.HYT_CATALOG ? window.HYT_CATALOG.getAllOpportunities().length : 0;
             /* These two cards print what this console has loaded, and on a served build that can be a
-               slice while the server serves the whole catalogue - the card then reads 3,000 beside a
+               slice while the server serves the whole catalog - the card then reads 3,000 beside a
                10,241 tile on the same screen. api-data.js publishes what the server holds, so the card
                shows the larger of the two and keeps the loaded count in its title. Neither figure is
                written down here: both come from the code that measures them. */
@@ -1471,7 +1471,7 @@
                 ].filter(r => window.HYT_PERMS.can(r.perm));
                 attnRoot.innerHTML = attnRows.map(r => `<button type="button" class="hyt-pending-row" onclick="window.HYT_WORKSPACE.select('${r.to}')" style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.65rem .85rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;">
                     <span style="display:flex;flex-direction:column;gap:.15rem;"><span>${r.label}</span><span class="hyt-pending-route">routed to ${window.HYT_PERMS.recipientsLabel(r.perm)}</span></span><strong style="font-variant-numeric:tabular-nums;">${r.value}</strong></button>`).join('') || '<p class="text-muted" style="margin:0;font-size:.86rem;">Nothing needs your attention under your permissions.</p>';
-                if (srcNote) attnRoot.insertAdjacentHTML('beforeend', '<p class="text-muted" style="margin:.5rem 0 0;font-size:.76rem;">Counted from the demo accounts and items stored on this device' + srcNote + '. The seeded posts, reports and support threads are invented demo records, labelled as such.</p>');
+                if (srcNote) attnRoot.insertAdjacentHTML('beforeend', '<p class="text-muted" style="margin:.5rem 0 0;font-size:.76rem;">Counted from the demo accounts and items stored on this device' + srcNote + '. The seeded posts, reports and support threads are invented demo records, labeled as such.</p>');
             }
             // with no server there is no account count: a zero here would state a fact that is
             // not true, so the figure reads as unavailable instead
@@ -1588,9 +1588,9 @@
                 .then((data) => {
                     const s = data.summary || {};
                     const rows = data.sources || [];
-                    const head = ['Source', 'Kind', 'Licence', 'Terms we may show', 'Terms read', 'Records', 'Last check'];
+                    const head = ['Source', 'Kind', 'License', 'Terms we may show', 'Terms read', 'Records', 'Last check'];
                     const body = rows.map((row) => {
-                        const licence = row.licence_status === 'licensed'
+                        const license = row.licence_status === 'licensed'
                             ? '<strong>' + esc(row.licence_name || 'licensed') + '</strong>'
                             : '<span class="text-muted">' + esc(row.licence_status) + '</span>';
                         const terms = row.terms_display ? esc(row.terms_display)
@@ -1603,7 +1603,7 @@
                             '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);white-space:nowrap;">' + esc(row.label) +
                                 (row.source_key && row.source_key !== row.label ? ' <span class="text-muted" style="font-size:.78rem;">(' + esc(row.source_key) + ')</span>' : '') + '</td>' +
                             '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);">' + esc(row.kind) + '</td>' +
-                            '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);">' + licence + '</td>' +
+                            '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);">' + license + '</td>' +
                             '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);font-size:.84rem;max-width:38rem;">' + terms + '</td>' +
                             '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);white-space:nowrap;">' + esc(row.terms_checked_at || '') + '</td>' +
                             '<td style="padding:.35rem .6rem;border-bottom:1px solid var(--color-border);">' + esc(records) + '</td>' +
@@ -1849,7 +1849,7 @@
             const rows = A.pending().concat(A.decided ? A.decided() : []);
             const cols = [
                 { key: 'posting_title', value: (p) => p.title || '' },
-                { key: 'organisation', value: (p) => p.org || '' },
+                { key: 'organization', value: (p) => p.org || '' },
                 { key: 'seat', value: (p) => p.seat || '' },
                 { key: 'kind', value: (p) => p.kind || '' },
                 { key: 'location', value: (p) => p.location || '' },
@@ -1926,8 +1926,8 @@
                 defaultSection: 'overview',
                 items: [
                                                             { id: 'overview', label: 'Dashboard Overview', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>' },
-                    { id: 'catalog', label: 'Catalog & Providers', group: 'Catalogue', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg>' },
-                    { id: 'courses', label: 'Courses', group: 'Catalogue', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
+                    { id: 'catalog', label: 'Catalog & Providers', group: 'Catalog', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg>' },
+                    { id: 'courses', label: 'Courses', group: 'Catalog', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
                     { id: 'approvals', label: 'Post Approvals', group: 'Moderation', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>' },
                     { id: 'reports', label: 'Reported Courses', group: 'Moderation', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>' },
                     { id: 'users', label: 'Admin Team & Access', group: 'People & access', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' },
@@ -2390,7 +2390,7 @@
             renderAdminCourseDirectory();
         }
         /* Flag / Remove / Restore on these tables is kept in this browser. The API has no
-           endpoint that takes a course title, a catalogue id or a provider slug for those
+           endpoint that takes a course title, a catalog id or a provider slug for those
            decisions (POST /moderation/:id/decision needs a queue item), so nothing here is
            sent to the server, and the line below says so instead of implying it was. */
         function adminLocalOnlyNote(hostId, text) {
@@ -2424,10 +2424,10 @@
                 const term = q.trim().toLowerCase();
                 const hits = visible.filter((r) => !term || [r.title, r.provider, r.track].join(' ').toLowerCase().indexOf(term) >= 0);
                 /* The rows here are what this console holds, which on a served build is a part of
-                   the catalogue: api-data.js answers the catalogue file from the API in pages and
+                   the catalog: api-data.js answers the catalog file from the API in pages and
                    publishes both totals. The count line says what the table holds, the note under
-                   it names the catalogue total beside it, so neither number reads as the other and
-                   the header stops promising the whole catalogue when the mirror is partial. */
+                   it names the catalog total beside it, so neither number reads as the other and
+                   the header stops promising the whole catalog when the mirror is partial. */
                 const servedCourses = Number(window.HYT_SERVED_TOTALS && window.HYT_SERVED_TOTALS.courses) || 0;
                 const arabicRecords = d.arabic.length;
                 const catalogueTotal = Math.max(servedCourses, d.catalog.length);
@@ -2436,8 +2436,8 @@
                 const countEl = document.getElementById('admin-course-count');
                 if (countEl) countEl.textContent = hits.length.toLocaleString() + ' of ' + rows.length.toLocaleString() + (mirrorPartial ? ' loaded records' : ' records') + (hidden.length ? ' · ' + hidden.length + ' marked removed' : '');
                 /* One sentence, and it has to agree with the count line above it: the table holds the
-                   loaded catalogue courses and every Arabic record, so the note names both and the
-                   missing number is the catalogue courses that were never loaded. At phone width the
+                   loaded catalog courses and every Arabic record, so the note names both and the
+                   missing number is the catalog courses that were never loaded. At phone width the
                    note collapses to one line that says how much is loaded, because nine lines of
                    prose above the first course is not an honest trade for the honesty. */
                 const poolRecords = d.catalog.length + arabicRecords;
@@ -2449,13 +2449,13 @@
                 const noteEl = document.getElementById('admin-course-count-note');
                 if (noteEl) {
                     const shortLine = mirrorPartial
-                        ? d.catalog.length.toLocaleString() + ' of ' + catalogueTotal.toLocaleString() + ' catalogue courses loaded'
-                        : catalogueTotal.toLocaleString() + ' catalogue courses loaded';
-                    let full = catalogueTotal.toLocaleString() + ' courses in the catalogue';
-                    if (arabicRecords) full += ' · ' + arabicRecords.toLocaleString() + ' records with the Arabic catalogue';
+                        ? d.catalog.length.toLocaleString() + ' of ' + catalogueTotal.toLocaleString() + ' catalog courses loaded'
+                        : catalogueTotal.toLocaleString() + ' catalog courses loaded';
+                    let full = catalogueTotal.toLocaleString() + ' courses in the catalog';
+                    if (arabicRecords) full += ' · ' + arabicRecords.toLocaleString() + ' records with the Arabic catalog';
                     full += mirrorPartial
-                        ? '. This console loaded ' + d.catalog.length.toLocaleString() + ' of the ' + catalogueTotal.toLocaleString() + ' catalogue courses' + arabicClause + ', so the search box and this table cover those ' + poolRecords.toLocaleString() + ' records and not the other ' + (catalogueTotal - d.catalog.length).toLocaleString() + ' catalogue courses.'
-                        : '. Every catalogue course and Arabic record is on this table: ' + poolRecords.toLocaleString() + ' rows.';
+                        ? '. This console loaded ' + d.catalog.length.toLocaleString() + ' of the ' + catalogueTotal.toLocaleString() + ' catalog courses' + arabicClause + ', so the search box and this table cover those ' + poolRecords.toLocaleString() + ' records and not the other ' + (catalogueTotal - d.catalog.length).toLocaleString() + ' catalog courses.'
+                        : '. Every catalog course and Arabic record is on this table: ' + poolRecords.toLocaleString() + ' rows.';
                     if (phone) {
                         noteEl.innerHTML = '<details><summary style="cursor:pointer;">' + adminEsc(shortLine) + '</summary><span>' + adminEsc(full) + '</span></details>';
                     } else {
@@ -2469,8 +2469,8 @@
                 }
                 const subEl = document.getElementById('admin-courses-subtitle');
                 if (subEl) subEl.textContent = (mirrorPartial && !phone)
-                    ? 'Catalogue courses with their provider and track. ' + d.catalog.length.toLocaleString() + ' of the ' + catalogueTotal.toLocaleString() + ' are loaded here' + arabicClause.replace(' and all ', ', plus all ') + '.'
-                    : (mirrorPartial ? 'Catalogue courses with their provider and track.' : 'Every catalogue course with its provider and track.');
+                    ? 'Catalog courses with their provider and track. ' + d.catalog.length.toLocaleString() + ' of the ' + catalogueTotal.toLocaleString() + ' are loaded here' + arabicClause.replace(' and all ', ', plus all ') + '.'
+                    : (mirrorPartial ? 'Catalog courses with their provider and track.' : 'Every catalog course with its provider and track.');
                 const pageSize = 25;
                 const totalPages = Math.max(1, Math.ceil(hits.length / pageSize));
                 if (_coursePage > totalPages) _coursePage = totalPages;
@@ -2515,11 +2515,11 @@
                 root.setAttribute('aria-busy', 'true');
                 root.innerHTML = `<div class="hyt-num-grid">${Array.from({ length: 8 }).map(() => `
                     <div class="hyt-num-tile is-loading">
-                        <span class="hyt-num-label">Reading the catalogue…</span>
+                        <span class="hyt-num-label">Reading the catalog…</span>
                         <strong class="hyt-num-value hyt-num-skeleton" aria-hidden="true"></strong>
                         <em class="hyt-num-skeleton-line" aria-hidden="true"></em>
                     </div>`).join('')}</div>
-                    <p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Counting the catalogue and the provider registry…</p>`;
+                    <p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Counting the catalog and the provider registry…</p>`;
             }
             // the tiles read data/counts.json, the same file the home band reads, so the two
             // pages cannot quote different numbers for the same thing
@@ -2578,15 +2578,15 @@
                 const tile = (label, value, note, icon, hue) => `<div class="hyt-num-tile"><div class="hyt-num-icon ${hue || 'is-blue'}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[icon] || ICONS.ratio}</svg></div><span class="hyt-num-label">${label}</span><strong class="hyt-num-value">${value}</strong>${note ? `<em>${note}</em>` : ''}</div>`;
                 root.innerHTML = `<div class="hyt-num-grid">
                     <div class="hyt-num-tile"><div class="hyt-num-icon is-blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><span class="hyt-num-label">${window.HYT_READ_ONLY ? 'Seats on this device' : 'Registered accounts'}</span><strong class="hyt-num-value" id="fig-accounts">—</strong><em>admins, students, employers</em></div>
-                    ${tile('Courses in the catalogue', (counts ? counts.courses : d.catalog.length).toLocaleString(), (counts ? counts.coursesWithLocalisations.toLocaleString() + ' records with the Arabic catalogue (' + counts.localisations.toLocaleString() + ' localisations)' : d.catalog.length.toLocaleString() + ' main · ' + d.arabic.length.toLocaleString() + ' Arabic'), 'courses', 'is-blue')}
+                    ${tile('Courses in the catalog', (counts ? counts.courses : d.catalog.length).toLocaleString(), (counts ? counts.coursesWithLocalisations.toLocaleString() + ' records with the Arabic catalog (' + counts.localisations.toLocaleString() + ' localizations)' : d.catalog.length.toLocaleString() + ' main · ' + d.arabic.length.toLocaleString() + ' Arabic'), 'courses', 'is-blue')}
                     ${tile('Providers', d.providers.length.toLocaleString(), typeNote.parts.join(' · ') + ' · ' + (mapped / Math.max(1, withCourses)).toFixed(1) + ' courses each', 'providers', 'is-teal')}
                     ${tile('Providers with courses', (counts ? counts.providersWithCourses : withCourses).toLocaleString(), mapped.toLocaleString() + ' course links mapped', 'links', 'is-indigo')}
-                    ${tile('Course track tags', String(tracks), 'distinct labels in use across the catalogue', 'tags', 'is-slate')}
-                    ${tile('Internships & opportunities', d.opportunities.length.toLocaleString(), 'live in the opportunities catalogue', 'internships', 'is-amber')}
+                    ${tile('Course track tags', String(tracks), 'distinct labels in use across the catalog', 'tags', 'is-slate')}
+                    ${tile('Internships & opportunities', d.opportunities.length.toLocaleString(), 'live in the opportunities catalog', 'internships', 'is-amber')}
                     ${tile('Countries and regions', countryCount.toLocaleString(), 'countries and regions represented across provider records', 'countries', 'is-blue')}
                     ${tile('Provider marks on file', (counts ? counts.logos : logos).toLocaleString(), 'distinct provider marks on file', 'marks', 'is-teal')}
                 </div>
-                <p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Figures refresh from the current catalogue.</p>`;
+                <p class="text-muted" style="margin:.9rem 0 0;font-size:.84rem;">Figures refresh from the current catalog.</p>`;
                 root.removeAttribute('aria-busy');
                 renderAdminCharts(d, counts, byType, TYPE_BUCKETS, inBucket, restTypes);
                 /* The rebuild above replaced the tile that carries the account figure, so it is
@@ -2597,19 +2597,19 @@
         }
 
         /* Charts on the overview. Every figure is read from data this page already loaded for
-           the tiles above (the course catalogue, the provider registry, data/counts.json), so a
+           the tiles above (the course catalog, the provider registry, data/counts.json), so a
            chart cannot disagree with a tile. Each card names the field it plots. */
         function renderAdminCharts(d, counts, byType, TYPE_BUCKETS, inBucket, restTypes) {
             const host = document.getElementById('admin-charts');
             const C = window.HYT_CHARTS;
             if (!host || !C) return;
             /* Per-track counts come from the server (GET /admin/stats, topTracks: courses grouped
-               by track over the whole table). The browser holds only the pages of the catalogue it
+               by track over the whole table). The browser holds only the pages of the catalog it
                loaded, so counting there would print a smaller number than the tile above. */
             const trackCard = (rows, note) => C.card({ id: 'admin-chart-tracks', title: 'Courses per track',
                 sub: rows ? rows.length + ' largest track labels' : 'Per-track course counts',
                 body: rows ? C.bars(rows) : C.empty(note),
-                source: 'GET /admin/stats "topTracks": courses grouped by their track field across the whole catalogue. "No track set" is the courses whose track field is empty.' });
+                source: 'GET /admin/stats "topTracks": courses grouped by their track field across the whole catalog. "No track set" is the courses whose track field is empty.' });
             const typeSegs = TYPE_BUCKETS.map((b) => ({ label: inBucket(b) === 1 ? b.one : b.many, value: inBucket(b) }))
                 .concat([{ label: 'Other types', value: restTypes.reduce((n, k) => n + byType[k], 0) }])
                 .filter((s) => s.value > 0);
@@ -2620,7 +2620,7 @@
             const jobTotal = jobRows.reduce((n, r) => n + r.value, 0);
             const monthsCard = (rows, note) => C.card({ id: 'admin-chart-jobs-months', title: 'Jobs posted per month',
                 sub: rows ? 'Postings listed today, by the month they were posted' : 'Reading the posting dates…',
-                body: rows ? C.trend(rows, { emptyText: note }) + '<p class="text-muted" style="margin:.6rem 0 0;font-size:.78rem;">These are the postings in the catalogue now, so older months are thin because expired postings are gone. It is not a history of the job market.</p>' : C.empty(note),
+                body: rows ? C.trend(rows, { emptyText: note }) + '<p class="text-muted" style="margin:.6rem 0 0;font-size:.78rem;">These are the postings in the catalog now, so older months are thin because expired postings are gone. It is not a history of the job market.</p>' : C.empty(note),
                 source: 'posted_date of each row in data/jobs-live.json, counted per calendar month over the last 12 months.' });
             const coursesCard = (hist) => {
                 const have = (hist || []).length;
@@ -2632,8 +2632,8 @@
                     : '<p style="margin:0 0 .9rem;"><b style="font-size:3.4rem;line-height:1;">' + Number(total).toLocaleString() + '</b> <span class="text-muted">courses today</span></p>' +
                       C.legend([{ label: 'Arabic-language editions on top', value: counts && counts.localisations != null ? counts.localisations : 0 }, { label: 'track families', value: counts && counts.trackFamilies != null ? counts.trackFamilies : 0 }].filter((r) => r.value > 0)) +
                       '<p class="text-muted" style="margin:0;font-size:.82rem;">The course file carries no date per course, so there is no past to draw. The count is recorded once a day from now' + (have ? ' (' + have + ' day' + (have === 1 ? '' : 's') + ' so far, since ' + (HYT_LABELS.date(hist[0].day) || hist[0].day) + ')' : '') + ', and a line appears after 7 days.</p>';
-                return C.card({ id: 'admin-chart-courses', title: 'Courses in the catalogue', sub: 'The running total',
-                    body: body, source: 'data/counts.json "courses", "localisations" and "trackFamilies" for today; the daily series is "countHistory" from GET /admin/stats, one row per day.' });
+                return C.card({ id: 'admin-chart-courses', title: 'Courses in the catalog', sub: 'The running total',
+                    body: body, source: 'data/counts.json "courses", "localizations" and "trackFamilies" for today; the daily series is "countHistory" from GET /admin/stats, one row per day.' });
             };
             host.innerHTML = [
                 trackCard(null, 'Reading the per-track counts from the server…'),
@@ -2644,7 +2644,7 @@
                 C.card({ title: 'Jobs by country', sub: jobTotal.toLocaleString() + ' live postings, eight largest shown',
                     body: jobRows.length ? C.lollipop(jobRows.slice(0, 8)) : C.empty('The jobs-by-country counts are not in this build.'),
                     source: 'data/counts.json, "jobsByCountry", written by the database export from each posting\'s country.' }),
-                C.card({ title: 'Providers with courses', sub: 'How much of the registry the catalogue reaches',
+                C.card({ title: 'Providers with courses', sub: 'How much of the registry the catalog reaches',
                     body: '<div class="hyt-ring-wrap">' + C.ring({ value: withCourses, total: provTotal, small: 'of providers' }) +
                         C.legend([{ label: 'with courses', value: withCourses }, { label: 'without courses yet', value: Math.max(0, provTotal - withCourses), color: 'color-mix(in srgb, var(--color-muted-foreground) 40%, var(--color-card))' }]) + '</div>',
                     source: 'data/counts.json "providersWithCourses" over the provider registry count; the same two figures as the tiles above.' })
@@ -2863,7 +2863,7 @@
                         <div class="hyt-empty-steps">
                             <div class="hyt-empty-step"><b>1 · Open it</b><span>Open the reported record and confirm it still resolves to the provider's own page.</span></div>
                             <div class="hyt-empty-step"><b>2 · Resolve</b><span>Close the report when the listing is correct and the issue was a misread.</span></div>
-                            <div class="hyt-empty-step"><b>3 · Remove</b><span>Pull the course out of the catalogue when the link is dead or the page changed hands.</span></div>
+                            <div class="hyt-empty-step"><b>3 · Remove</b><span>Pull the course out of the catalog when the link is dead or the page changed hands.</span></div>
                         </div>
                         <div class="hyt-empty-actions">
                             <a class="btn btn-secondary btn-sm" href="courses.html">Open the catalog</a>
@@ -2903,10 +2903,10 @@
            recorded it; a refusal is printed instead of being swallowed. */
         async function updateReportStatus(repId, status) {
             const note = document.getElementById('admin-report-status-note');
-            const say = (text, colour) => {
+            const say = (text, color) => {
                 if (!note) return;
                 note.textContent = text;
-                note.style.color = colour;
+                note.style.color = color;
             };
             if (!adminServerOn()) {
                 const reports = JSON.parse(localStorage.getItem('hyt_course_reports_v1') || '[]');
@@ -2929,12 +2929,12 @@
         }
 
         /* There is no "Remove Course" button here any more, and there is no removeReportedCourse().
-           Removing a course from the catalogue is not something this console can do: the API has
+           Removing a course from the catalog is not something this console can do: the API has
            no endpoint for it (backend/routes/admin.api.routes.js has no course delete or status
            route), and the handler that used to sit here pushed the id into a localStorage list
            that nothing reads, then resolved the report - which the Resolve button beside it
            already does. So it resolved a report, claimed on screen that the course was hidden,
-           and the catalogue was untouched. A control that cannot do what its label says is worse
+           and the catalog was untouched. A control that cannot do what its label says is worse
            than no control: a report is decided, and a course is not removed from here. */
 
         /* The count the panel already reads, put where an admin actually looks. Nothing has ever
@@ -3042,7 +3042,7 @@
                 /* A hand-added row can be a course, an internship, a job or a provider. The
                    provider rows used to be printed as if they were courses: an empty title, a
                    provider of "undefined" and a link to "undefined". Each kind now says which
-                   field holds its name, its organisation and its link. */
+                   field holds its name, its organization and its link. */
                 var KINDS = {
                     course:     { label: 'Course',     title: function (r) { return r.title; }, org: function (r) { return r.provider; }, url: function (r) { return r.enrollmentUrl; } },
                     internship: { label: 'Internship', title: function (r) { return r.title; }, org: function (r) { return r.orgName; },  url: function (r) { return r.applyUrl; } },

@@ -73,7 +73,7 @@
   document.addEventListener('hyt:logo-kinds', function () { measure(); });
 
   function measure() {
-    // a crest or a square mark cannot be recognised on its own, so it keeps its provider name
+    // a crest or a square mark cannot be recognized on its own, so it keeps its provider name
     // beside it; a wordmark-shaped logo is already the name and stays alone
     var kindsReady = !!(window.HYT_LOGO_KIND && window.HYT_LOGO_KIND.ready);
     if (kindsReady) {
