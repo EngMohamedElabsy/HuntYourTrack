@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09",
+  "generated": "2026-12-10",
   "note": "One row per provider: what it is, how it is reached, which board or endpoint that is, whether a credential is registered (by name only - never a value), and what the last check said. Columns that nothing records yet read \"unknown\" rather than blank, so a blank always means \"not applicable\".",
   "last_catalogue_run": "2026-12-09",
   "connector_state_source": "unknown until provider_connector_runs is seeded; the columns are present and marked unknown",
@@ -16569,8 +16569,8 @@
       "website": "https://dopay.com/",
       "connector_type": "ats",
       "connector_name": "workable",
-      "source_ref": "workable:dopay",
-      "board_ref": "dopay",
+      "source_ref": "workable:dopay-8",
+      "board_ref": "dopay-8",
       "feed_kind": "board",
       "secret_registered": "no",
       "enabled": true,

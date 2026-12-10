@@ -104,7 +104,7 @@ const BOARDS = [
     { source: 'ashby', company: 'Ziina', slug: 'ziina' },
     { source: 'workable', company: 'AHS Properties', slug: 'ahsproperties' },
     { source: 'workable', company: 'Akeed', slug: 'akeed' },
-    { source: 'workable', company: 'Dopay', slug: 'dopay' },
+    { source: 'workable', company: 'Dopay', slug: 'dopay-8' },
     { source: 'workable', company: 'Jasara PMC', slug: 'jasarapmc' },
     { source: 'workable', company: 'UXBERT Labs', slug: 'uxbert-labs-1' },
     { source: 'smartrecruiters', company: 'AECOM', slug: 'aecom2' },
