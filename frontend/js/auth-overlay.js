@@ -53,6 +53,17 @@
     style.textContent = [
       'html.' + OPEN_CLASS + ', html.' + OPEN_CLASS + ' body{overflow:hidden;}',
       '#hyt-auth-overlay{position:fixed;inset:0;z-index:9600;display:flex;align-items:center;justify-content:center;padding:1.25rem;}',
+      /* The dock is position:fixed with z-index 60, but it also carries a backdrop-filter and a
+         drag transform, so the browser composites it as its own layer and paints it over this
+         overlay on a phone even though 60 is far below 9600: at 390x844 the Home/Courses/
+         Internships/Jobs/Roadmap bar sat across the bottom of the sign-in card. Raising this
+         overlay's number does not win that fight, because the numbers are not what lost it.
+         So while the overlay is open the bar is taken out of the page. display, not visibility:
+         measured at 390x844, hiding it with visibility left its composited layer painting over
+         the card, because the layer is not invalidated when only visibility changes. The rule
+         exists only while the open class is on the root, so the bar comes back untouched when
+         the overlay closes; the inline drag transform and the z-index survive the toggle. */
+      'html.' + OPEN_CLASS + ' #hyt-dock,html.' + OPEN_CLASS + ' .mobile-bottom-nav{display:none !important;}',
       '#hyt-auth-overlay .hyt-auth-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.34);',
       '-webkit-backdrop-filter:blur(18px) saturate(115%);backdrop-filter:blur(18px) saturate(115%);}',
       '@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){',
