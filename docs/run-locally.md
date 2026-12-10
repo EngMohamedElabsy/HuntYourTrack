@@ -76,6 +76,22 @@ backend without editing this file.
   nothing that belongs to a real deployment, and the Kubernetes Secret is a template with placeholders.
 - The demo accounts and the admin button exist for testing. The project is not live for real use yet.
 
+## The employer Hiring Hub on a local full stack
+
+`GET /api/v1/employer/applicants` reads MySQL's `applications` table joined to `employer_postings` and the
+`app_users` view (`backend/routes/postings.api.routes.js`), and the Hiring Hub renders whatever comes back
+(`frontend/pages/employer.html`). The seed writes neither of the two tables that read needs: it creates the
+demo accounts, the catalog, the providers and the connector registry, and no `employer_postings` row and no
+application.
+
+So on a freshly seeded full stack the employer account signs in to a Hiring Hub with no applicants, and
+nothing on the page explains why. The list fills only after an employer posts a seat, an administrator
+approves it, and a student applies to it, which are the writes that put a row in front of that read. Lite
+mode answers the same route with the same body shape from the shipped data, so the page has rows there.
+
+If you are checking the employer flow, run it in lite mode first and move to the full stack once there is a
+posting and an application in the database.
+
 ## What is not covered
 
 - A public backend with TLS, a domain and an address that stays put is not part of this repository.
