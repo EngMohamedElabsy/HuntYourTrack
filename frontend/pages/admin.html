@@ -2969,8 +2969,14 @@
             if (!root || !window.HYT_MESSAGES) return;
             root.__hytRerender = renderAdminSupportChats;
             /* The panel reads the server, so the count is known only once the read is done.
-               Read before it is drawn, the badge would be the previous render's number. */
-            await window.HYT_MESSAGES.mount(root, { viewer: 'admin', name: 'HuntYourTrack Admin' });
+               Read before it is drawn, the badge would be the previous render's number. The
+               poll the panel runs while it is open calls onUpdate, so a message that arrives
+               moves the count without a reload. */
+            await window.HYT_MESSAGES.mount(root, {
+                viewer: 'admin',
+                name: 'HuntYourTrack Admin',
+                onUpdate: function () { setAdminUnreadBadge(window.HYT_MESSAGES.unreadMessages('admin')); }
+            });
             setAdminUnreadBadge(window.HYT_MESSAGES.unreadMessages('admin'));
         }
 

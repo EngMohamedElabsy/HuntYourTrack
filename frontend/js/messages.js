@@ -262,6 +262,10 @@
       courseTitle: '',
       createdAt: row.created_at,
       updatedAt: row.last_message_at || row.created_at,
+      /* what the list row says about the transcript, so a poll can tell whether it has to
+         read the messages again: a quiet tick is one request, not one per thread */
+      messageCount: row.message_count,
+      lastMessageAt: row.last_message_at || row.created_at,
       readByAdmin: !waitingForAdmin,
       readByUser: !waitingForUser,
       messages: list
@@ -271,11 +275,18 @@
   /* One list read, then the transcript of each thread. The count is small (the API caps the
      list at 100), and a thread rendered without its messages would show an empty
      conversation, so a detail that fails fails the read rather than drawing a blank. */
-  function loadThreads() {
+  function loadThreads(previous) {
+    var known = {};
+    (previous || []).forEach(function (t) { known[String(t.id)] = t; });
     return send('GET', '/threads').then(function (data) {
       var rows = (data && data.threads) || [];
       return Promise.all(rows.map(function (row) {
-        return send('GET', '/threads/' + encodeURIComponent(row.id)).then(function (detail) {
+        var id = String(row.id);
+        var was = known[id];
+        /* The list row already carries the count and the last message time, so a thread that
+           has not moved keeps the transcript it was drawn with. */
+        if (was && was.messageCount === row.message_count && was.lastMessageAt === row.last_message_at) return was;
+        return send('GET', '/threads/' + encodeURIComponent(id)).then(function (detail) {
           return toThread(row, (detail && detail.messages) || []);
         });
       }));
@@ -417,12 +428,103 @@
     if (retry) retry.addEventListener('click', function () { if (host.__hytRerender) host.__hytRerender(); });
   }
 
+  /* ------------------------------------------------------------------- polling
+     A panel that is open reads the thread again on a short interval, so a message the other
+     side writes appears without a reload. It reads nothing while the page is hidden or the
+     panel is off screen, it does nothing when the read came back the same, and a re-render
+     puts a draft back where it was: text, focus and caret. */
+  var POLL_MS = 10000;
+
+  function panelVisible(host) {
+    if (document.hidden) return false;
+    if (!host || !host.isConnected) return false;
+    return host.offsetParent !== null;
+  }
+
+  function draftsOf(host) {
+    var snap = { compose: null, replies: {}, focus: null, caret: null };
+    var compose = host.querySelector('[data-compose]');
+    if (compose) {
+      var subject = compose.querySelector('[data-subject]');
+      var body = compose.querySelector('[data-body]');
+      if ((subject && subject.value) || (body && body.value)) {
+        snap.compose = { subject: subject ? subject.value : '', body: body ? body.value : '' };
+      }
+    }
+    Array.prototype.forEach.call(host.querySelectorAll('[data-reply]'), function (form) {
+      var input = form.querySelector('input');
+      if (input && input.value) snap.replies[form.getAttribute('data-reply')] = input.value;
+    });
+    var active = document.activeElement;
+    if (active && host.contains(active)) {
+      if (active.matches('[data-compose] [data-subject]')) snap.focus = 'compose-subject';
+      else if (active.matches('[data-compose] [data-body]')) snap.focus = 'compose-body';
+      else if (active.matches('[data-reply] input')) snap.focus = 'reply:' + active.closest('[data-reply]').getAttribute('data-reply');
+      if (snap.focus && typeof active.selectionStart === 'number') snap.caret = active.selectionStart;
+    }
+    return snap;
+  }
+
+  function restoreDrafts(host, snap) {
+    if (!snap) return;
+    if (snap.compose) {
+      var compose = host.querySelector('[data-compose]');
+      if (compose) {
+        var subject = compose.querySelector('[data-subject]');
+        var body = compose.querySelector('[data-body]');
+        if (subject) subject.value = snap.compose.subject;
+        if (body) body.value = snap.compose.body;
+      }
+    }
+    Object.keys(snap.replies).forEach(function (threadId) {
+      var input = host.querySelector('[data-reply="' + threadId + '"] input');
+      if (input) input.value = snap.replies[threadId];
+    });
+    if (!snap.focus) return;
+    var el = snap.focus === 'compose-subject' ? host.querySelector('[data-compose] [data-subject]')
+      : snap.focus === 'compose-body' ? host.querySelector('[data-compose] [data-body]')
+        : host.querySelector('[data-reply="' + snap.focus.slice(6) + '"] input');
+    if (!el) return;
+    el.focus();
+    if (snap.caret != null && typeof el.setSelectionRange === 'function') {
+      try { el.setSelectionRange(snap.caret, snap.caret); } catch (e) { /* not a text field */ }
+    }
+  }
+
+  function stopPolling(host) {
+    if (!host) return;
+    if (host.__hytPoll) { clearInterval(host.__hytPoll); host.__hytPoll = null; }
+    if (host.__hytWake) { document.removeEventListener('visibilitychange', host.__hytWake); host.__hytWake = null; }
+  }
+
+  function startPolling(host, opts, viewer, who) {
+    stopPolling(host);
+    var tick = function () {
+      if (!panelVisible(host) || host.__hytBusy) return;
+      host.__hytBusy = true;
+      loadThreads(cachedThreads()).then(function (threads) {
+        host.__hytBusy = false;
+        if (!panelVisible(host)) return;
+        if (JSON.stringify(threads) === JSON.stringify(cachedThreads())) return;
+        var snap = draftsOf(host);
+        cache = { viewer: viewer, email: who.email || '', threads: threads };
+        render(host, viewer, who, threads);
+        restoreDrafts(host, snap);
+        if (typeof opts.onUpdate === 'function') opts.onUpdate(threads);
+      }).catch(function () { host.__hytBusy = false; });
+    };
+    host.__hytPoll = setInterval(tick, POLL_MS);
+    host.__hytWake = tick;
+    document.addEventListener('visibilitychange', host.__hytWake);
+  }
+
   function mount(host, opts) {
     if (!host) return Promise.resolve();
     var viewer = opts.viewer || 'student';
     var who = { name: opts.name || '', email: opts.email || '', org: opts.org || '' };
     if (!host.__hytRerender) host.__hytRerender = function () { return mount(host, opts); };
     if (!serverOn()) {
+      stopPolling(host);
       render(host, viewer, who, mine(viewer, who));
       return Promise.resolve();
     }
@@ -431,13 +533,15 @@
     var warm = cache.viewer === viewer && cache.threads.length > 0;
     if (warm) render(host, viewer, who, cache.threads);
     else renderNote(host, 'Loading the conversation…');
-    return loadThreads().then(function (threads) {
+    return loadThreads(cache.viewer === viewer ? cache.threads : null).then(function (threads) {
       cache = { viewer: viewer, email: who.email || '', threads: threads };
       render(host, viewer, who, threads);
     }).catch(function (err) {
       renderNote(host,
         'The conversation could not be read from the server: ' + esc(reason(err)) +
         ' <button type="button" class="btn btn-secondary btn-sm" data-retry>Try again</button>');
+    }).then(function () {
+      startPolling(host, opts, viewer, who);
     });
   }
 
