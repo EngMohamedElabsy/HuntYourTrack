@@ -1076,30 +1076,155 @@ router.post('/reports', requireAuth, (req, res, next) => {
   });
 });
 
+/* Threads and messages, in the shapes backend/routes/messages.api.routes.js answers, so the
+   support panel is one panel in both modes: a student's message is a row the admin reads, on
+   another machine and after a reload, and a reply comes back to the student. Everything lives
+   in the state file, so a restart keeps the conversation. */
+const THREAD_CATEGORIES = new Set(['student_employer', 'student_admin', 'employer_admin', 'provider_admin', 'support']);
+
+function threadMessages(threadId) {
+  return loadState().messages.filter((m) => String(m.threadId) === String(threadId));
+}
+
+/* The state file keeps the rows the way they were first written (threadId, text, createdAt).
+   The API answers the field names the MySQL router answers, because the panel reads one shape. */
+function threadMessageRow(m) {
+  return {
+    id: m.id,
+    thread_id: m.threadId,
+    sender_id: m.senderId,
+    sender_role: m.senderRole || 'student',
+    sender_name: m.senderName || null,
+    body: m.body != null ? m.body : m.text,
+    created_at: m.createdAt,
+    read_at: m.readAt || null,
+  };
+}
+
+function threadRow(t) {
+  const messages = threadMessages(t.id);
+  const last = messages.length ? messages[messages.length - 1].createdAt : t.createdAt;
+  return {
+    id: t.id,
+    subject: t.subject,
+    category: t.category || 'support',
+    routed_to: 'admin',
+    status: t.status || 'open',
+    participant_a: t.userId,
+    participant_b: t.participantId || null,
+    participant_a_name: t.userName || null,
+    participant_b_name: t.participantName || null,
+    participant_a_email: t.userEmail || null,
+    participant_b_email: t.participantEmail || null,
+    message_count: messages.length,
+    last_message_at: last,
+    created_at: t.createdAt,
+  };
+}
+
+/* A conversation belongs to the two people in it, and to an administrator, which is who every
+   category is routed to. Nothing else can read or write it. */
+function canSeeThread(user, t) {
+  return user.role === 'admin' || t.userId === user.id || (t.participantId && t.participantId === user.id);
+}
+
 router.get('/threads', requireAuth, (req, res) => {
-  const rows = loadState().threads.filter((t) => t.userId === req.user.id);
+  const rows = loadState().threads
+    .filter((t) => canSeeThread(req.user, t))
+    .map(threadRow)
+    .sort((a, b) => String(b.last_message_at || b.created_at).localeCompare(String(a.last_message_at || a.created_at)));
   res.json({ success: true, count: rows.length, threads: rows });
 });
 
-router.get('/threads/:id/messages', requireAuth, (req, res) => {
-  const rows = loadState().messages.filter((m) => String(m.threadId) === String(req.params.id));
+router.post('/threads', requireAuth, (req, res, next) => {
+  const body = req.body || {};
+  const text = String(body.message || body.text || '').trim();
+  const category = THREAD_CATEGORIES.has(body.category) ? body.category : 'support';
+  const state = loadState();
+  let participant = null;
+  if (body.participantEmail) {
+    participant = state.users.find((u) => String(u.email || '').toLowerCase() === String(body.participantEmail).toLowerCase()) || null;
+    if (!participant) return next(new ApiError(404, 'That participant has no account.'));
+  }
+  const thread = {
+    id: nextId(),
+    subject: String(body.subject || 'New conversation').slice(0, 255),
+    category,
+    status: 'open',
+    userId: req.user.id,
+    userName: req.user.full_name,
+    userEmail: req.user.email,
+    participantId: participant ? participant.id : null,
+    participantName: participant ? participant.full_name : null,
+    participantEmail: participant ? participant.email : null,
+    createdAt: new Date().toISOString(),
+  };
+  state.threads.push(thread);
+  if (text) {
+    state.messages.push({
+      id: nextId(),
+      threadId: thread.id,
+      senderId: req.user.id,
+      senderRole: req.user.role,
+      senderName: req.user.full_name,
+      body: text.slice(0, 8000),
+      createdAt: new Date().toISOString(),
+      readAt: null,
+    });
+  }
+  saveState();
+  res.status(201).json({ success: true, thread: threadRow(thread) });
+});
+
+router.get('/threads/:id', requireAuth, (req, res, next) => {
+  const thread = loadState().threads.find((t) => String(t.id) === String(req.params.id));
+  if (!thread) return next(new ApiError(404, 'Thread not found.'));
+  if (!canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.'));
+  res.json({ success: true, thread: threadRow(thread), messages: threadMessages(thread.id).map(threadMessageRow) });
+});
+
+router.get('/threads/:id/messages', requireAuth, (req, res, next) => {
+  const thread = loadState().threads.find((t) => String(t.id) === String(req.params.id));
+  if (thread && !canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.'));
+  const rows = threadMessages(req.params.id).map(threadMessageRow);
   res.json({ success: true, count: rows.length, messages: rows });
 });
 
-router.post('/messages', requireAuth, (req, res) => {
+router.post('/messages', requireAuth, (req, res, next) => {
   const body = req.body || {};
-  loadState();
+  const threadId = String(body.threadId || body.thread_id || '');
+  const text = String(body.text || body.body || body.message || '').trim();
+  if (!threadId) return next(new ApiError(400, 'threadId is required.'));
+  if (!text) return next(new ApiError(400, 'Message text is required.'));
+  const thread = loadState().threads.find((t) => String(t.id) === threadId);
+  if (!thread) return next(new ApiError(404, 'Thread not found.'));
+  if (!canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.'));
   const message = {
     id: nextId(),
-    threadId: body.threadId || body.thread_id || null,
+    threadId,
     senderId: req.user.id,
-    senderName: body.senderName || req.user.full_name,
-    text: String(body.text || ''),
+    senderRole: req.user.role,
+    senderName: req.user.full_name,
+    body: text.slice(0, 8000),
     createdAt: new Date().toISOString(),
+    readAt: null,
   };
   loadState().messages.push(message);
   saveState();
-  res.status(201).json({ success: true, message });
+  res.status(201).json({ success: true, message: threadMessageRow(message) });
+});
+
+router.post('/threads/:id/read', requireAuth, (req, res, next) => {
+  const thread = loadState().threads.find((t) => String(t.id) === String(req.params.id));
+  if (!thread) return next(new ApiError(404, 'Thread not found.'));
+  if (!canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.'));
+  const now = new Date().toISOString();
+  let markedRead = 0;
+  threadMessages(thread.id).forEach((m) => {
+    if (!m.readAt && m.senderId !== req.user.id) { m.readAt = now; markedRead += 1; }
+  });
+  saveState();
+  res.json({ success: true, markedRead });
 });
 
 // ---------------------------------------------------------------- admin
