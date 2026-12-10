@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-10 00:49:41 UTC`
+**Generated At:** `2026-12-10 00:54:01 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **27** | 🔵 **0** | ⚪ **3** | **90%** |
+| **30** | 🟢 **29** | 🔵 **0** | ⚪ **1** | **97%** |
 
 ```
-Sprint Completion Velocity: [██████████████████░░] 90%
+Sprint Completion Velocity: [███████████████████░] 97%
 ```
 
 ---
@@ -24,13 +24,13 @@ Sprint Completion Velocity: [█████████████████
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **27 Done** (90%) · 🔵 **0 In Progress** · ⚪ **3 Todo**
+- **Completion Status:** 🟢 **29 Done** (97%) · 🔵 **0 In Progress** · ⚪ **1 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
-| **#955** | US410: the primary button and the active tile paint the chosen accent | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
-| **#953** | US409: the appearance panel tells the truth about motion, headings and its own rows | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#955** | US410: the primary button and the active tile paint the chosen accent | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
+| **#953** | US409: the appearance panel tells the truth about motion, headings and its own rows | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#951** | US408: the sign-in chip never draws a text underline | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#949** | US407: the arrow points the way the list moves, and says so once | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#947** | US406: the courses page CLS trade is written down | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
