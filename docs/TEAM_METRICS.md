@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-10 04:28:00 UTC`
+**Generated At:** `2026-12-10 04:28:52 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **22** | 🔵 **0** | ⚪ **8** | **73%** |
+| **30** | 🟢 **21** | 🔵 **0** | ⚪ **9** | **70%** |
 
 ```
-Sprint Completion Velocity: [██████████████░░░░░░] 73%
+Sprint Completion Velocity: [██████████████░░░░░░] 70%
 ```
 
 ---
@@ -24,11 +24,12 @@ Sprint Completion Velocity: [██████████████░░░
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **22 Done** (73%) · 🔵 **0 In Progress** · ⚪ **8 Todo**
+- **Completion Status:** 🟢 **21 Done** (70%) · 🔵 **0 In Progress** · ⚪ **9 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#1032** | The static-preview notice is one quiet line, with the detail behind a disclosure | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#1030** | 21 more courses show the picture their own page names, read in a browser after the plain fetch was refused | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#1028** | The employer rail is divided into named groups | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#1027** | The student rail is divided into named groups | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -58,7 +59,6 @@ Sprint Completion Velocity: [██████████████░░░
 | **#982** | US423: the first tap on the logo opens the wordmark instead of reloading | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#980** | US422: a toast clears the phone dock instead of covering it | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#978** | US421: the pin is a drawn glyph and works on every menu row | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#976** | US420: a saved logo comes back from the account | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
