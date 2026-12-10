@@ -13,7 +13,6 @@ the ones in bold below.
 | Build a roadmap | `user_roadmaps` (`PUT /roadmap`) | `hyt_roadmap::<user>::<track>` | yes | yes | yes, when signed in |
 | Apply to an opportunity | `opportunity_applications` | - | yes | yes | yes |
 | Report a course | `reports`, `moderation_queue` (`POST /reports`) | `hyt_course_reports_v1` | yes | yes | yes, when signed in |
-| Tick a course done on a track ladder | **nothing** | `hyt_roadmap_done_<trackId>` | yes | yes | **no** |
 | Theme, language, dock and rail settings | **nothing** | `hyt_theme`, `hyt_lang`, `hyt_ui_prefs_v1`, `hyt_dock_mode`, `hyt_dock_labels`, `hyt_rail_pinned` | yes | yes | **no** |
 | A CV uploaded for ATS checking | **nothing**: the file never leaves the browser | `hyt_cv_file_name` | yes | yes | **no** |
 | Recent searches, support chats, admin hidden rows | **nothing** | `hyt_recent_searches_v1`, `hyt_support_chats_v1`, `hyt_admin_*` | yes | yes | **no** |
@@ -30,6 +29,7 @@ at fca1c924: `PUT /api/v1/roadmap` as the demo student wrote `user_roadmaps`, th
 `GET /api/v1/roadmap` returned the same payload with the same `updatedAt`; `POST /api/v1/saves` then
 `GET /api/v1/saves` returned the row it had written.
 
-The one to remember for a demo on another machine: a roadmap moves with the account, and its done ticks
-do not. They are `hyt_roadmap_done_<trackId>` in `frontend/js/hunter-canvas.js` and nothing writes them
-to the server.
+The one to remember for a demo on another machine: a roadmap moves with the account, and the per-course
+done ticks that used to sit beside it do not. They were `hyt_roadmap_done_<trackId>` in the browser,
+written by a script no page loaded, and that script has since been deleted: nothing reads or writes that
+key now, so a demo shows the roadmap record and nothing else.

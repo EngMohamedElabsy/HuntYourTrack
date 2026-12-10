@@ -75,7 +75,7 @@ test('no code path mints a session when the API is off', async ({ page }) => {
 test('no shipped script contains a fabricated session', async ({ page }) => {
   const scripts = [
     '/js/api.js', '/js/auth.js', '/js/api-required.js', '/js/guard.js', '/js/server-mode.js',
-    '/js/catalog-store.js', '/js/components.js', '/js/jobs.js', '/js/hunter-canvas.js',
+    '/js/catalog-store.js', '/js/components.js', '/js/jobs.js', '/js/galaxy.js',
   ];
   for (const src of scripts) {
     const response = await page.request.get(src);
