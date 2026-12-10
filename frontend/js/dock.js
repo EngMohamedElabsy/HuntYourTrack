@@ -1,0 +1,628 @@
+/* HuntYourTrack · the dock, on every page, from one list
+   ---------------------------------------------------------------------------
+   One dock, drawn from js/dock-model.js, on every page of the site:
+
+     signed out   the five public destinations
+     signed in    those five, then the destinations of that account's dashboard
+
+   The dock is a row of icon tiles that fits what the screen holds and scrolls
+   sideways by dragging for the rest, so nothing is truncated and no tile is
+   shrunk to fit. The control at the right end opens the sheet: every destination
+   in the model, grouped, each row with a pin. A pinned destination joins the
+   dock, in front of the defaults, in the order it was pinned.
+
+   What this replaces: js/mobile-nav.js used to paint .mobile-bottom-nav with six
+   hardcoded entries on the public pages, and js/mobile-shell.js painted a paged
+   dock from the workspace markup on the three dashboard pages. The two were
+   mutually exclusive, so a signed-in reader on the catalog had a dock that knew
+   nothing about their dashboard. Both now stand down when this file has drawn
+   the dock (see the two early returns added there).
+
+   State lives in hyt_ui_prefs_v1, the store the settings rows already read and
+   write: this file adds one field, dockPins, and never rewrites the object. The
+   two rows that must keep working read the same store - sidebarMode (Sidebar
+   style) and dockLabels (Dock labels) - and this dock honours dockLabels by
+   showing or hiding the tile names.
+*/
+(function (window, document) {
+  'use strict';
+
+  var PREFS_KEY = 'hyt_ui_prefs_v1';
+  var PINS_FIELD = 'dockPins';
+  var ROLE_FALLBACK_MS = 1400;   /* a stored session can land after first paint */
+
+  var PIN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg>';
+
+  function model() { return window.HYT_DOCK_MODEL || null; }
+
+  /* ── the store ──────────────────────────────────────────────────────────── */
+  function readPrefs() {
+    try {
+      var raw = localStorage.getItem(PREFS_KEY);
+      return raw ? (JSON.parse(raw) || {}) : {};
+    } catch (e) { return {}; }
+  }
+  function readPrefsSafe() { var p = readPrefs(); return p && typeof p === 'object' ? p : {}; }
+
+  function pins() {
+    var list = readPrefsSafe()[PINS_FIELD];
+    return Array.isArray(list) ? list.filter(function (k) { return typeof k === 'string'; }) : [];
+  }
+
+  /* read-modify-write, so a pin never drops a field the settings panel wrote */
+  function writePins(list) {
+    var prefs = readPrefsSafe();
+    prefs[PINS_FIELD] = list;
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+
+  function labelsOn() {
+    var v = readPrefsSafe().dockLabels;
+    return v === undefined || v === null || v === 'on' || v === true;
+  }
+
+  /* ── the list ───────────────────────────────────────────────────────────── */
+  function role() { var m = model(); return m ? m.role() : ''; }
+
+  function publicItems() { var m = model(); return m ? m.public.slice() : []; }
+  function roleItems(r) { var m = model(); return m && r ? tagRole(m.items(r)) : []; }
+
+  /* A role item is keyed by its role even when it carries an href: the student's Jobs
+     entry is a section of their dashboard that happens to open jobs.html, and keying it
+     as a site entry made the sheet list Jobs twice and let one pin hide the other. */
+  function keyOf(r, item) { return (r && item.__role ? r : 'site') + ':' + item.id; }
+
+  /* role items are tagged with their role when the list is read, so keyOf does not have
+     to guess from the shape of the item */
+  function tagRole(items) {
+    return items.map(function (i) { var c = {}; for (var k in i) c[k] = i[k]; c.__role = true; return c; });
+  }
+
+  /* a role entry that opens the same page as a public entry is the same destination */
+  function hrefKey(href) { return String(href || '').replace(/^(\.\.\/)+/, '').replace(/^pages\//, ''); }
+  function dedupe(list) {
+    var seenHref = {};
+    return list.filter(function (i) {
+      if (!i.href) return true;
+      var k = hrefKey(i.href);
+      if (seenHref[k]) return false;
+      seenHref[k] = true;
+      return true;
+    });
+  }
+
+  /* The defaults are what a reader gets before pinning anything: the five public
+     destinations, and when a session is known, the dashboard's own first four,
+     which are the ones its phone dock already carried. Everything else is one
+     pin away, which is what makes the pin panel worth opening. */
+  function defaultsFor(r) {
+    var list = publicItems();
+    if (!r) return list;
+    var mine = roleItems(r);
+    var primary = mine.filter(function (i) { return i.id !== 'settings' && i.group !== 'Account'; }).slice(0, 4);
+    return list.concat(primary);
+  }
+
+  function allFor(r) { return dedupe(publicItems().concat(roleItems(r))); }
+
+  /* the dock's contents: pinned first, in pin order, then the defaults */
+  function dockItems(r) {
+    var all = allFor(r), defaults = dedupe(defaultsFor(r));
+    var byKey = {};
+    all.forEach(function (i) { byKey[keyOf(r, i)] = i; });
+    var out = [], seen = {};
+    pins().forEach(function (k) {
+      var item = byKey[k];
+      if (!item || seen[k]) return;
+      seen[k] = true;
+      out.push({ key: k, item: item });
+    });
+    defaults.forEach(function (i) {
+      var k = keyOf(r, i);
+      if (seen[k]) return;
+      seen[k] = true;
+      out.push({ key: k, item: i });
+    });
+    return out;
+  }
+
+  /* ── paths ──────────────────────────────────────────────────────────────── */
+  function inPages() {
+    if (window.HYT_SITE_ROOT) return false;
+    return /\/pages\//.test(location.pathname);
+  }
+  function here() { return location.pathname.split('/').pop() || 'index.html'; }
+
+  /* a destination's address from the page we are on, and the section it names */
+  function targetOf(r, item) {
+    var m = model();
+    if (item.href) return inPages() ? (item.href.indexOf('pages/') === 0 ? item.href.slice(6) : '../' + item.href) : item.href;
+    var page = m ? m.pageOf(r) : '';
+    if (!page) return '#';
+    var file = page.slice(6);
+    if (here() === file) return '#' + item.id;
+    return inPages() ? file + '#' + item.id : page + '#' + item.id;
+  }
+  function onOwnPage(r, item) {
+    var m = model();
+    if (!m || item.href) return false;
+    return here() === m.pageOf(r).slice(6);
+  }
+
+  /* ── icons ──────────────────────────────────────────────────────────────── */
+  function fitIcon(svg) {
+    if (!svg || svg.getAttribute('data-hyt-fit') === '1') return;
+    var bb;
+    try { bb = svg.getBBox(); } catch (e) { return; }
+    var longest = Math.max(bb.width, bb.height);
+    if (!(longest > 1)) return;
+    var perUnit = 19 / longest, side = 24 / perUnit;
+    var cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2;
+    var r = function (n) { return Math.round(n * 1000) / 1000; };
+    svg.setAttribute('viewBox', [r(cx - side / 2), r(cy - side / 2), r(side), r(side)].join(' '));
+    svg.setAttribute('stroke-width', r(2 / perUnit));
+    svg.style.strokeWidth = r(2 / perUnit) + 'px';
+    svg.setAttribute('width', 24);
+    svg.setAttribute('height', 24);
+    svg.setAttribute('data-hyt-fit', '1');
+  }
+
+  /* ── render ─────────────────────────────────────────────────────────────── */
+  var state = { sheet: null, all: null, track: null, animating: false, drag: null };
+
+  function tileHtml(r, entry) {
+    var m = model();
+    var item = entry.item;
+    var href = targetOf(r, item);
+    var tag = onOwnPage(r, item) ? 'button' : 'a';
+    var attrs = tag === 'a'
+      ? 'href="' + href + '"'
+      : 'type="button" data-section="' + item.id + '"';
+    var active = onOwnPage(r, item) && ((location.hash || '').replace(/^#/, '') || '') === item.id;
+    return '<' + tag + ' class="hyt-dock-tile' + (active ? ' is-active' : '') + '" data-key="' + entry.key + '"' +
+      (tag === 'a' ? '' : ' data-hyt-dock-section="' + item.id + '"') +
+      ' aria-label="' + item.label.replace(/"/g, '&quot;') + '">' +
+      '<span class="hyt-dock-ico" aria-hidden="true">' + (item.icon || '') + '</span>' +
+      '<span class="hyt-dock-name">' + (m && m.shortOf ? m.shortOf(item.label) : item.label) + '</span>' +
+      '</' + tag + '>';
+  }
+
+  function sheetRow(r, item) {
+    var key = keyOf(r, item);
+    var pinned = pins().indexOf(key) !== -1;
+    var href = targetOf(r, item);
+    var tag = onOwnPage(r, item) ? 'button' : 'a';
+    return '<div class="hyt-dock-sheet-row" data-key="' + key + '">' +
+      '<' + tag + ' class="hyt-dock-sheet-go"' + (tag === 'a' ? ' href="' + href + '"' : ' type="button" data-section="' + item.id + '"') + '>' +
+        '<span class="hyt-dock-ico" aria-hidden="true">' + (item.icon || '') + '</span>' +
+        '<span class="hyt-dock-sheet-label">' + item.label + '</span>' +
+      '</' + tag + '>' +
+      '<button type="button" class="hyt-dock-pin" data-pin-key="' + key + '" aria-pressed="' + (pinned ? 'true' : 'false') + '"' +
+        ' aria-label="' + (pinned ? 'Unpin ' : 'Pin ') + item.label.replace(/"/g, '&quot;') + '"' +
+        ' title="' + (pinned ? 'On the dock' : 'Pin to the dock') + '">' + PIN_ICON + '</button>' +
+      '</div>';
+  }
+
+  function groupsFor(r) {
+    var out = [{ name: 'Site', items: publicItems() }];
+    if (r) {
+      var seenHref = {};
+      publicItems().forEach(function (i) { if (i.href) seenHref[hrefKey(i.href)] = true; });
+      var mine = roleItems(r).filter(function (i) { return !(i.href && seenHref[hrefKey(i.href)]); }), order = [], map = {};
+      mine.forEach(function (i) {
+        var g = i.group || 'Dashboard';
+        if (!map[g]) { map[g] = { name: g, items: [] }; order.push(map[g]); }
+        map[g].items.push(i);
+      });
+      out = out.concat(order);
+    }
+    return out.filter(function (g) { return g.items.length; });
+  }
+
+  function renderSheet(r) {
+    var host = state.sheet;
+    if (!host) return;
+    var html = '<div class="hyt-dock-sheet-head"><h2>All destinations</h2>' +
+      '<button type="button" class="hyt-dock-sheet-close" aria-label="Close">&times;</button></div>' +
+      '<div class="hyt-dock-sheet-body">' +
+      groupsFor(r).map(function (g) {
+        return '<div class="hyt-dock-sheet-group"><h3>' + g.name + '</h3>' +
+          g.items.map(function (i) { return sheetRow(r, i); }).join('') + '</div>';
+      }).join('') + '</div>';
+    host.innerHTML = html;
+    host.querySelectorAll('svg').forEach(fitIcon);
+  }
+
+  function buildDock() {
+    var r = role();
+    var items = dockItems(r);
+    var nav = document.createElement('nav');
+    nav.id = 'hyt-dock';
+    nav.className = 'hyt-dock';
+    nav.setAttribute('aria-label', 'Site dock');
+    nav.innerHTML =
+      '<div class="hyt-dock-row">' +
+        '<div class="hyt-dock-track" role="list">' + items.map(function (e) { return tileHtml(r, e); }).join('') + '</div>' +
+      '</div>' +
+      '<button type="button" class="hyt-dock-all" aria-expanded="false" aria-label="All destinations">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>' +
+        '<span class="hyt-dock-name">All</span>' +
+      '</button>';
+    return nav;
+  }
+
+  /* the tile set changed: re-render the row in place and let it arrive */
+  function rerender(animate) {
+    var nav = document.getElementById('hyt-dock');
+    if (!nav) return;
+    var r = role();
+    var track = nav.querySelector('.hyt-dock-track');
+    if (!track) return;
+    var before = {};
+    Array.prototype.forEach.call(track.children, function (el, i) {
+      var b = el.getBoundingClientRect();
+      before[el.getAttribute('data-key')] = { x: b.left, y: b.top, w: b.width };
+    });
+    var items = dockItems(r);
+    track.innerHTML = items.map(function (e) { return tileHtml(r, e); }).join('');
+    Array.prototype.forEach.call(track.querySelectorAll('svg'), fitIcon);
+    renderSheet(r);
+    fitRow();
+    if (!animate) return;
+    /* FLIP: each tile that survived slides from where it was, each new one arrives
+       scaled down and settles. Staggered, so the row reads as a set rearranging
+       rather than a cut. A drag cancels this (see cancelAnimation). */
+    state.animating = true;
+    Array.prototype.forEach.call(track.children, function (el, i) {
+      var key = el.getAttribute('data-key');
+      var now = el.getBoundingClientRect();
+      var old = before[key];
+      var dx = old ? old.x - now.left : 0;
+      var from = old ? 0.94 : 0.72;
+      el.style.transition = 'none';
+      el.style.transform = 'translateX(' + dx + 'px) scale(' + from + ')';
+      el.style.opacity = old ? '1' : '0';
+      window.setTimeout(function () {
+        el.style.transition = 'transform 260ms cubic-bezier(0.22,1,0.36,1) ' + (i * 14) + 'ms, opacity 200ms linear ' + (i * 14) + 'ms';
+        el.style.transform = 'translateX(0) scale(1)';
+        el.style.opacity = '1';
+      }, 16);
+    });
+    window.clearTimeout(state.animTimer);
+    state.animTimer = window.setTimeout(function () {
+      state.animating = false;
+      Array.prototype.forEach.call(track.children, function (el) {
+        el.style.transition = '';
+        el.style.transform = '';
+        el.style.opacity = '';
+      });
+    }, 420 + items.length * 14);
+  }
+
+  function cancelAnimation() {
+    var nav = document.getElementById('hyt-dock');
+    if (!nav) return;
+    var track = nav.querySelector('.hyt-dock-track');
+    if (!track) return;
+    window.clearTimeout(state.animTimer);
+    state.animating = false;
+    Array.prototype.forEach.call(track.children, function (el) {
+      el.style.transition = '';
+      el.style.transform = '';
+      el.style.opacity = '';
+    });
+  }
+
+  /* ── the row's edges ───────────────────────────────────────────────────── */
+  /* Two jobs, both about the row not lying to the eye.
+
+     fitRow sets the row's width so it ends on a tile boundary. A tile sliced in half
+     at rest does not read as "there is more, drag"; it reads as the dock clipping a
+     bug. So the row is as wide as the whole tiles that fit, and the rest are one drag
+     away.
+
+     syncEdges marks the end that is scrolled off, so the row still says there is
+     more: a fade at that end, over the tile that continues under the All control. */
+  function rowParts() {
+    var nav = document.getElementById('hyt-dock');
+    if (!nav) return null;
+    return {
+      nav: nav,
+      row: nav.querySelector('.hyt-dock-row'),
+      track: nav.querySelector('.hyt-dock-track'),
+      all: nav.querySelector('.hyt-dock-all')
+    };
+  }
+
+  function syncEdges() {
+    var p = rowParts();
+    if (!p || !p.row || !p.track) return;
+    var t = p.track;
+    var more = t.scrollWidth - t.clientWidth;
+    var hasMore = more > 1;
+    p.row.classList.toggle('has-more-left', hasMore && t.scrollLeft > 1);
+    p.row.classList.toggle('has-more-right', hasMore && t.scrollLeft < more - 1);
+  }
+
+  function fitRow() {
+    var p = rowParts();
+    if (!p || !p.row || !p.track || !p.all) return;
+    var nav = p.nav, track = p.track;
+    var cs = window.getComputedStyle(nav);
+    var padL = parseFloat(cs.paddingLeft) || 0;
+    var padR = parseFloat(cs.paddingRight) || 0;
+    var gap = parseFloat(cs.columnGap || cs.gap) || 0;
+    /* the width the dock is allowed, not the width it happens to have: it shrinks to
+       its content, so measuring its own box would let it shed a tile at a time */
+    var maxW = parseFloat(cs.maxWidth) || window.innerWidth;
+    var avail = Math.floor(maxW - padL - padR - p.all.offsetWidth - gap);
+    var kids = Array.prototype.slice.call(track.children);
+    if (!kids.length) return;
+
+    /* Two things make this a loop rather than one measurement. A tile is as wide as
+       its label, labels land on fractions of a pixel, and the first layout of a page
+       can settle a label a pixel wider than the pass before it - so a width computed
+       from one read can be a whole tile out. Each pass measures every tile once and
+       sets the row to the right edge of the last tile that fits; the loop stops as
+       soon as a pass would set the width it already has, which means the layout has
+       stopped moving. */
+    for (var pass = 0; pass < 4; pass++) {
+      var rects = kids.map(function (el) { return el.getBoundingClientRect(); });
+      var base = rects[0].left;
+      var total = rects[rects.length - 1].right - base;
+      var target = null;
+      if (total <= avail) {
+        target = null;                       /* every tile fits: the row is its content */
+      } else {
+        for (var i = 0; i < rects.length; i++) {
+          if (rects[i].right - base <= avail) target = Math.floor(rects[i].right - base);
+          else break;
+        }
+        if (!target) target = avail;         /* not even one tile fits: the row is the width it has */
+      }
+      var current = track.style.width;
+      if (target === null) {
+        if (!current) break;                 /* already its content */
+        track.style.flex = '';
+        track.style.width = '';
+        track.scrollLeft = 0;
+        continue;
+      }
+      if (current === target + 'px') break;
+      track.style.flex = '0 0 auto';
+      track.style.width = target + 'px';
+    }
+    syncEdges();
+  }
+
+  /* ── the sheet ──────────────────────────────────────────────────────────── */
+  function openSheet() {
+    var r = role();
+    if (!state.sheet) {
+      state.sheet = document.createElement('section');
+      state.sheet.id = 'hyt-dock-sheet';
+      state.sheet.className = 'hyt-dock-sheet';
+      state.sheet.setAttribute('role', 'dialog');
+      state.sheet.setAttribute('aria-modal', 'true');
+      state.sheet.setAttribute('aria-label', 'All destinations');
+      state.sheet.hidden = true;
+      document.body.appendChild(state.sheet);
+    }
+    renderSheet(r);
+    state.sheet.hidden = false;
+    document.body.classList.add('hyt-dock-sheet-open');
+    var all = document.getElementById('hyt-dock') && document.getElementById('hyt-dock').querySelector('.hyt-dock-all');
+    if (all) all.setAttribute('aria-expanded', 'true');
+    var first = state.sheet.querySelector('.hyt-dock-pin');
+    if (first) first.focus({ preventScroll: true });
+  }
+
+  function closeSheet() {
+    if (!state.sheet) return;
+    state.sheet.hidden = true;
+    document.body.classList.remove('hyt-dock-sheet-open');
+    var all = document.getElementById('hyt-dock') && document.getElementById('hyt-dock').querySelector('.hyt-dock-all');
+    if (all) all.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleSheet() {
+    if (state.sheet && !state.sheet.hidden) closeSheet();
+    else openSheet();
+  }
+
+  function togglePin(key) {
+    var list = pins();
+    var at = list.indexOf(key);
+    if (at === -1) list.push(key);
+    else list.splice(at, 1);
+    writePins(list);
+    rerender(true);
+    var row = state.sheet && state.sheet.querySelector('.hyt-dock-sheet-row[data-key="' + key + '"] .hyt-dock-pin');
+    if (row) {
+      var on = list.indexOf(key) !== -1;
+      row.setAttribute('aria-pressed', on ? 'true' : 'false');
+      row.title = on ? 'On the dock' : 'Pin to the dock';
+    }
+  }
+
+  /* ── drag scroll ────────────────────────────────────────────────────────── */
+  function wireDrag(track) {
+    var startX = 0, startLeft = 0, dragging = false, moved = 0;
+
+    track.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dragging = true; moved = 0;
+      startX = e.clientX;
+      startLeft = track.scrollLeft;
+      cancelAnimation();
+      track.classList.add('is-dragging');
+    });
+
+    track.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) moved = 1;
+      track.scrollLeft = startLeft - dx;
+      if (moved && e.cancelable) e.preventDefault();
+    });
+
+    function end(e) {
+      if (!dragging) return;
+      dragging = false;
+      track.classList.remove('is-dragging');
+      /* a drag that ends on a tile is not a tap on it */
+      if (moved) {
+        track.dataset.dragged = '1';
+        window.setTimeout(function () { delete track.dataset.dragged; }, 260);
+      }
+    }
+    track.addEventListener('pointerup', end);
+    track.addEventListener('pointercancel', end);
+    track.addEventListener('pointerleave', end);
+
+    /* the wheel scrolls the row sideways when the row has somewhere to go, and the
+       page otherwise: a horizontal track under a vertical wheel is otherwise dead */
+    track.addEventListener('wheel', function (e) {
+      if (!track.scrollWidth || track.scrollWidth <= track.clientWidth) return;
+      var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!d) return;
+      var atStart = track.scrollLeft <= 0 && d < 0;
+      var atEnd = track.scrollLeft >= track.scrollWidth - track.clientWidth - 1 && d > 0;
+      if (atStart || atEnd) return;
+      e.preventDefault();
+      cancelAnimation();
+      track.scrollLeft += d;
+    }, { passive: false });
+  }
+
+  /* ── mount ──────────────────────────────────────────────────────────────── */
+  /* An older bar can already be in the DOM when this file runs: the home page carries
+     its own .mobile-bottom-nav in its markup, and the workspace shell can build the
+     paged dock before this script executes. Two docks on one page is the outcome the
+     owner's request rules out, so this one takes the page and the older ones go. */
+  function clearOlderBars() {
+    ['hyt-mnav-bar', 'hyt-mnav-sheet', 'hyt-mnav-scrim', 'hyt-mnav-menu-btn', 'hyt-mnav-handle'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.remove();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.mobile-bottom-nav'), function (el) { el.remove(); });
+    if (window.HYT_MNAV && window.HYT_MNAV.unmount) { try { window.HYT_MNAV.unmount(); } catch (e) {} }
+  }
+
+  function mount() {
+    if (document.getElementById('hyt-dock')) return;
+    if (document.body.classList.contains('hyt-splash')) return;
+    clearOlderBars();
+    var nav = buildDock();
+    document.body.appendChild(nav);
+    state.track = nav.querySelector('.hyt-dock-track');
+    nav.querySelectorAll('svg').forEach(fitIcon);
+    wireDrag(state.track);
+    state.track.addEventListener('scroll', syncEdges, { passive: true });
+
+    nav.addEventListener('click', function (e) {
+      var all = e.target.closest && e.target.closest('.hyt-dock-all');
+      if (all) { toggleSheet(); return; }
+      if (state.track && state.track.dataset.dragged) return;
+      var tile = e.target.closest && e.target.closest('.hyt-dock-tile');
+      if (!tile) return;
+      var sec = tile.getAttribute('data-hyt-dock-section');
+      if (sec && window.HYT_WORKSPACE && window.HYT_WORKSPACE.select) {
+        e.preventDefault();
+        window.HYT_WORKSPACE.select(sec);
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!state.sheet || state.sheet.hidden) return;
+      if (e.target.closest && e.target.closest('#hyt-dock-sheet')) {
+        var close = e.target.closest('.hyt-dock-sheet-close');
+        if (close) { closeSheet(); return; }
+        var pin = e.target.closest('.hyt-dock-pin');
+        if (pin) { togglePin(pin.getAttribute('data-pin-key')); return; }
+        var go = e.target.closest('.hyt-dock-sheet-go');
+        if (go) {
+          closeSheet();
+          var sec = go.getAttribute('data-section');
+          if (sec && window.HYT_WORKSPACE && window.HYT_WORKSPACE.select) {
+            e.preventDefault();
+            window.HYT_WORKSPACE.select(sec);
+          }
+          return;
+        }
+        return;
+      }
+      closeSheet();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && state.sheet && !state.sheet.hidden) closeSheet();
+    });
+
+    /* the dock labels row in settings, and anything else that writes the store */
+    window.addEventListener('storage', function (e) {
+      if (e.key === PREFS_KEY) { rerender(false); applyLabels(); }
+    });
+    applyLabels();
+    fitRow();
+    measure();
+    var refit = function () { fitRow(); measure(); };
+    window.addEventListener('resize', refit);
+    window.addEventListener('orientationchange', refit);
+    /* the names are what set a tile's width, so a face that lands late is a refit;
+       the timers cover the rest of a first paint settling (icons sized, labels
+       measured), and fitRow is cheap and idempotent */
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(refit);
+    }
+    [0, 120, 400, 1200].forEach(function (ms) { window.setTimeout(refit, ms); });
+    /* a section change is a dock change: the active tile moves */
+    window.addEventListener('hashchange', function () { rerender(false); });
+  }
+
+  function applyLabels() {
+    document.body.classList.toggle('hyt-dock-names-off', !labelsOn());
+    fitRow();
+  }
+
+  /* the page reserves the dock's height, measured rather than assumed */
+  function measure() {
+    var nav = document.getElementById('hyt-dock');
+    var root = document.documentElement;
+    if (!nav) return;
+    var h = Math.round(nav.getBoundingClientRect().height);
+    if (h) root.style.setProperty('--hyt-dock-space', h + 'px');
+  }
+
+  /* the role can land after first paint (a stored session, or /auth/me resolving):
+     re-draw when it does, and once more on a timer for the case where nothing
+     announces it */
+  function watchRole() {
+    var drawn = role();
+    function check() {
+      if (role() === drawn) return;
+      drawn = role();
+      rerender(true);
+    }
+    document.addEventListener('hyt:session-ready', check);
+    window.setTimeout(check, ROLE_FALLBACK_MS);
+    window.setTimeout(check, 3000);
+    window.addEventListener('focus', check);
+  }
+
+  function boot() {
+    mount();
+    watchRole();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.HYT_DOCK = {
+    fit: fitRow,
+    rerender: rerender,
+    open: openSheet,
+    close: closeSheet,
+    pins: pins
+  };
+})(window, document);
