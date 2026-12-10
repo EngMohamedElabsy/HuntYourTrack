@@ -497,12 +497,10 @@
     if (!opts || !opts.silent) { try { localStorage.setItem(MODE_KEY, mode); } catch (e) {} }
     var b = rail && rail.querySelector('.hyt-rail-mode');
     if (b) {
-      /* the control names the state it goes to, and says both to a screen reader: its label,
-         the panel it controls, and whether the collapsed mode is on */
+      /* the control names the state it goes to, and its expanded state comes from the panel it
+         opens, in one place: syncModeExpanded() */
       b.setAttribute('aria-label', policy.label);
       b.title = policy.label;
-      b.setAttribute('aria-expanded', mode === 'rail' ? 'true' : 'false');
-      b.setAttribute('aria-pressed', mode === 'rail' ? 'false' : 'true');
       b.classList.toggle('is-list', mode === 'list');
     }
     /* the list is the panel held open: choosing it pins it, so it survives a page change, and
@@ -510,7 +508,22 @@
     if (mode === 'list') { if (!pinned) setPinned(true); }
     else if (pinned && !(opts && opts.keepPin)) setPinned(false);
     if (!policy.pinOpensPanel && state !== 'closed') closeNow();
+    syncModeExpanded();
     if (rail && rail._magnifyInvalidate) rail._magnifyInvalidate();
+  }
+
+  /* The arrow is a disclosure, not a toggle button. What it says about itself has to be whether
+     the list it opens is on screen: it carried aria-expanded from the mode instead, so a screen
+     reader heard "expanded" while the panel was closed and inert, and "collapsed" while it was
+     open and pinned - the state was the other way round, and aria-pressed said the same thing a
+     second way. One function reads the panel's own state, and every path that moves it calls
+     this: the mode switch, the pin, and open/close. */
+  function syncModeExpanded() {
+    var b = rail && rail.querySelector('.hyt-rail-mode');
+    if (!b) return;
+    var open = pinned || state === 'open' || state === 'opening';
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    b.removeAttribute('aria-pressed');
   }
 
   function storedPin() {
@@ -543,6 +556,7 @@
       panel.setAttribute('aria-hidden', 'true');
     }
     document.body.setAttribute('data-rail-open', open ? '1' : '0');
+    syncModeExpanded();
     /* open and close move nothing in the column, but they change what paints over it, so the
        cached icon boxes are dropped and re-measured on the next pointermove */
     if (rail && rail._magnifyInvalidate) rail._magnifyInvalidate();
@@ -595,6 +609,7 @@
     /* the collapsed mode's pin reserves the circle's own width and nothing else: the menu stays
        an overlay that opens on hover or click, so a pinned circle does not put it on screen for
        good the way a pinned column does */
+    syncModeExpanded();
     if (pinned) { if (modePolicy().pinOpensPanel) openNow(); }
     else closeNow();
   }
@@ -872,7 +887,12 @@
         modeBtn.type = 'button';
         modeBtn.className = 'hyt-rail-mode';
         modeBtn.setAttribute('aria-controls', 'hyt-rail-panel');
-        modeBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+        /* The glyph points the way the list will go: at rest the list opens to the right, so the
+           chevron points right, and the .is-list rotation in the stylesheet turns it to point
+           left once the list is out and the only thing left to do is fold it back. It pointed
+           left at rest before, which read as "close" against an accessible name that says
+           "Open the navigation as a list". */
+        modeBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
         modeBtn.addEventListener('click', function (e) {
           e.preventDefault();
           e.stopPropagation();
