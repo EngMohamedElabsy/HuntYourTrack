@@ -124,6 +124,22 @@ async function logout(req, res) {
 router.post('/logout', requireAuth, asyncHandler(logout));
 router.get('/logout', requireAuth, asyncHandler(logout));
 
+/* What a logo may be: an image the browser made, or a link to one. The length limit is the
+ * client's budget with room to spare; the column holds far more than this, so an oversized
+ * image is refused with a sentence instead of failing at the database. */
+const AVATAR_MAX_CHARS = 200000;
+
+function checkAvatar(value) {
+  if (value === undefined || value === null || value === '') return;
+  const avatar = String(value);
+  if (avatar.length > AVATAR_MAX_CHARS) {
+    throw new ApiError(400, `That image is too large to save (${Math.round(avatar.length / 1024)} KB). Use one under 150 KB.`);
+  }
+  if (!/^(https:\/\/[^\s]+|data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+)$/i.test(avatar)) {
+    throw new ApiError(400, 'A logo must be an image file (PNG, JPG or WebP) or an https:// link to one.');
+  }
+}
+
 router.patch('/profile', requireAuth, asyncHandler(async (req, res) => {
   const body = req.body || {};
   const fields = [];
@@ -136,6 +152,7 @@ router.patch('/profile', requireAuth, asyncHandler(async (req, res) => {
   if ((body.name !== undefined || body.fullName !== undefined) && !String(body.name || body.fullName).trim()) {
     throw new ApiError(400, 'A name is required: it cannot be blank or only spaces.');
   }
+  if (body.avatarUrl !== undefined) checkAvatar(body.avatarUrl);
   for (const [key, column] of Object.entries(allowed)) {
     if (body[key] !== undefined) {
       fields.push(`${column} = ?`);
