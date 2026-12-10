@@ -15,7 +15,7 @@ flowchart LR
         A(("Admin"))
     end
     subgraph platform["HuntYourTrack"]
-        U1(["Browse and search the catalogue"])
+        U1(["Browse and search the catalog"])
         U2(["Filter by track, provider, region, price"])
         U3(["Save an item, follow a provider or track"])
         U4(["Apply to a course, internship or job"])
@@ -44,7 +44,7 @@ flowchart LR
     A --> U12
 ```
 
-Each use case maps to an endpoint that exists: the catalogue routes (`/courses`, `/providers`,
+Each use case maps to an endpoint that exists: the catalog routes (`/courses`, `/providers`,
 `/tracks`, `/search`), the social routes (`/saves`, `/follows`, `/saved-searches`, `/notifications`),
 the application routes (`/applications`), the CV routes (`/cv/analyze`, `/cv/parse-keywords`,
 `/cv/ats-keywords`, `/cv/generate`), the roadmap routes, the posting routes (`/opportunities`,
@@ -252,8 +252,8 @@ stateDiagram-v2
     rejected --> [*]
 ```
 
-**Catalogue rows.** The collector never deletes a row it stopped seeing. It marks it stale, so a
-provider that answers 503 for a night does not erase its catalogue.
+**Catalog rows.** The collector never deletes a row it stopped seeing. It marks it stale, so a
+provider that answers 503 for a night does not erase its catalog.
 
 ```mermaid
 stateDiagram-v2
@@ -283,7 +283,7 @@ sequenceDiagram
     Page->>API: multipart upload
     API->>Text: extract text (pdf-parse, mammoth)
     Text-->>API: plain text
-    API->>Source: catalogue rows
+    API->>Source: catalog rows
     Source->>Store: courses, internships, jobs, skills
     Store-->>Source: rows in the shared shape
     Source-->>API: skill vocabulary and postings

@@ -10,7 +10,7 @@ and measure the filter box and the count line, not just the URL.
 | index, courses, internships, roadmap, profile, details | Goes to `pages/search.html?q=<term>`. | These pages have no list filter of their own, so the unified search page is the answer. |
 
 `tests/jobs-header-search.spec.ts` and `tests/providers-header-search.spec.ts` assert the
-filter-in-place behaviour. Do not change those specs to make the header navigate; that
+filter-in-place behavior. Do not change those specs to make the header navigate; that
 inverts a decision made for the visitor's sake.
 
 ## How to measure it without fooling yourself
@@ -46,7 +46,7 @@ the test passed, the patch was in, and the page where a course card actually ren
 script tag for it. The failure is silent, so check the tags rather than the cards.
 
 A third file sits under the same rule: `js/data-cache.js`, which defines `window.HYT_FETCH_JSON`
-and `window.HYT_FETCH_RESP`. `catalog-store.js` reads the catalogue through those two functions and
+and `window.HYT_FETCH_RESP`. `catalog-store.js` reads the catalog through those two functions and
 swallows the failure if they are missing, so a page without the tag shows the five-course
 `VERIFIED_CORE_SEED` and never asks for `data/courses-catalog.json` at all. It has to load before
 the other scripts.
@@ -60,15 +60,15 @@ Each prints every page that builds cards without that module. Both should print 
 page that renders cards needs all three tags, and these commands run again before the patch goes
 out.
 
-## Which catalogue a measurement was taken on
+## Which catalog a measurement was taken on
 
 Both the local build and the deployed site serve the same file: 10,241 rows in
 `frontend/data/courses-catalog.json`. The five-course set is `VERIFIED_CORE_SEED`, the constant
 inside `catalog-store.js` that the store keeps when it cannot read the file. It is not a smaller
-catalogue for local work, and seeing it is a symptom rather than a difference between the two
+catalog for local work, and seeing it is a symptom rather than a difference between the two
 sites.
 
 Any number reported about the courses page still has to say what produced it, because
 "Showing 1-5 of 5 records" and "Showing 1-24 of 10,698 records" are the same file read two ways:
-5 is the seed the page falls back to, 10,698 is the 10,241 catalogue rows plus the 457 hand-added
+5 is the seed the page falls back to, 10,698 is the 10,241 catalog rows plus the 457 hand-added
 courses. A count without that distinction does not tell you which one you measured.

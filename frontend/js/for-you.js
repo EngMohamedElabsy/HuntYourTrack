@@ -222,8 +222,8 @@
 
       return coursesReady.then(function () {
         var all = (store && typeof store.getAllCourses === 'function') ? store.getAllCourses() : [];
-        // the catalogue is English only: a compact (Arabic) record carries no skills and is
-        // kept out of the catalogue store, so it is kept out here too, never re-added
+        // the catalog is English only: a compact (Arabic) record carries no skills and is
+        // kept out of the catalog store, so it is kept out here too, never re-added
         DATA.courses = (Array.isArray(all) ? all : []).filter(function (c) {
           return c && c.compact !== true;
         });
@@ -269,7 +269,7 @@
     return DATA_PROMISE;
   }
 
-  /* ── the skill vocabulary, built from the catalogue itself ────────────── */
+  /* ── the skill vocabulary, built from the catalog itself ────────────── */
   var VOCAB = null;
 
   function buildVocab() {
@@ -284,7 +284,7 @@
         if (!name) return;
         var low = name.toLowerCase();
         freq[low] = (freq[low] || 0) + 1;
-        // the spelling the data uses most wins, so the chip prints the catalogue's own word
+        // the spelling the data uses most wins, so the chip prints the catalog's own word
         if (!canonical[low] || name.length < canonical[low].length) canonical[low] = name;
       });
     }
@@ -293,7 +293,7 @@
     DATA.opps.forEach(function (o) { add(o && o.skills); });
     DATA.jobs.forEach(function (j) { add(j && j.skills); });
 
-    // Spellings a CV uses for a skill the catalogue names differently. An alias only counts
+    // Spellings a CV uses for a skill the catalog names differently. An alias only counts
     // when its target really is in the vocabulary; nothing new is introduced here.
     var ALIASES = {
       js: 'JavaScript', nodejs: 'Node.js', node: 'Node.js', py: 'Python', python3: 'Python',
@@ -344,7 +344,7 @@
   }
 
   /* ── what the profile points at ───────────────────────────────────────── */
-  // The profile says a role and some skills. Those are turned into the catalogue's own
+  // The profile says a role and some skills. Those are turned into the catalog's own
   // vocabulary here: which tracks the role reads like, and which tracks carry the skills.
   // Everything else in this file compares records against that, so there is one place to
   // look when a match looks wrong.
@@ -583,8 +583,8 @@
   }
 
   /* ── the course a missing skill can be learned in ─────────────────────── */
-  // data/skill-courses.json already maps 80 of the catalogue's skills to a course. When a
-  // skill is not in it, the link opens the catalogue's own search for that word instead of
+  // data/skill-courses.json already maps 80 of the catalog's skills to a course. When a
+  // skill is not in it, the link opens the catalog's own search for that word instead of
   // pointing at a course chosen by guesswork.
   function gapCourseFor(skillName) {
     var sc = DATA.skillCourses || {};
@@ -734,7 +734,7 @@
   /* ── a job card, in the shape the jobs page uses ──────────────────────── */
   // The public jobs page builds its own cards inside js/jobs.js. This is the same markup
   // with the site's own classes, so a job looks the same in the student tabs as it does in
-  // the catalogue. The only addition is the fit chip and the why block.
+  // the catalog. The only addition is the fit chip and the why block.
   // The groups live in js/labels.js: this card and the public jobs board have to print the same
   // word for the same stored value, and two copies of the list is how they came to disagree.
   function jobTypeGroup(raw) {
@@ -980,7 +980,7 @@
           '<div>' +
             '<span class="hyt-fy-eyebrow">For you</span>' +
             '<h2 class="hyt-fy-h2">What fits you</h2>' +
-            '<p class="hyt-fy-sub">These three tabs search the same catalogue as the public pages and show only what fits this profile. ' +
+            '<p class="hyt-fy-sub">These three tabs search the same catalog as the public pages and show only what fits this profile. ' +
             'It is kept in this browser under your account, and nothing in it is uploaded.</p>' +
             '<div class="hyt-fy-summary" id="hyt-fy-summary"></div>' +
           '</div>' +
@@ -1005,11 +1005,11 @@
             '<span class="hyt-fy-label">Skills you already have</span>' +
             '<div class="hyt-fy-chips" id="hyt-fy-skills"></div>' +
             '<div class="hyt-fy-add">' +
-              '<input id="hyt-fy-skill-input" list="hyt-fy-skill-options" autocomplete="off" dir="auto" placeholder="Type a skill the catalogue uses, then press Enter">' +
+              '<input id="hyt-fy-skill-input" list="hyt-fy-skill-options" autocomplete="off" dir="auto" placeholder="Type a skill the catalog uses, then press Enter">' +
               '<datalist id="hyt-fy-skill-options"></datalist>' +
               '<button type="button" class="btn btn-outline btn-sm" id="hyt-fy-skill-add">Add</button>' +
             '</div>' +
-            '<p class="hyt-fy-hint">The list is the catalogue\'s own vocabulary, so a skill it never tags cannot be matched.</p>' +
+            '<p class="hyt-fy-hint">The list is the catalog\'s own vocabulary, so a skill it never tags cannot be matched.</p>' +
           '</div>' +
           '<label class="hyt-fy-check"><input type="checkbox" id="hyt-fy-remote"> Remote work is fine for me</label>' +
           '<div class="hyt-fy-field">' +
@@ -1216,7 +1216,7 @@
     if (!host) return;
     var placeholders = {
       courses: 'Search these courses by title, provider, skill or track',
-      internships: 'Search these internships by role, organisation or skill',
+      internships: 'Search these internships by role, organization or skill',
       jobs: 'Search these jobs by role, company, skill or city'
     };
     var html = '<div class="hyt-fy-field is-search">' +
@@ -1319,7 +1319,7 @@
   var POOL_CACHE = { key: '', byTab: {} };
 
   /* an opportunity's type is read through the one mapping the site shares, so a training
-     programme is never silently treated as an internship and a row with no type never throws */
+     program is never silently treated as an internship and a row with no type never throws */
   function oppTypeGroup(raw) {
     if (window.HYT_OPP_TYPE && typeof window.HYT_OPP_TYPE.group === 'function') return window.HYT_OPP_TYPE.group(raw);
     return String(raw == null ? '' : raw).toLowerCase().indexOf('train') >= 0 ? 'training' : 'internship';
@@ -1359,7 +1359,7 @@
         var needle = q.toLowerCase();
         out = out.filter(function (m) { return jobHaystack(m.record).indexOf(needle) >= 0; });
       } else if (window.HYT_SEARCH && typeof window.HYT_SEARCH.searchAndRank === 'function') {
-        // the catalogue's own ranking, so a search here behaves like the one on the public page
+        // the catalog's own ranking, so a search here behaves like the one on the public page
         var byId = {};
         out.forEach(function (m) { byId[String(m.record.id)] = m; });
         var ranked = window.HYT_SEARCH.searchAndRank(out.map(function (m) { return m.record; }), q);
@@ -1450,12 +1450,12 @@
     var pager = document.getElementById('hyt-fy-pager-' + tab);
     if (!grid) return;
 
-    /* Nothing has been read yet: say that, rather than "nothing fits" about a catalogue that has
+    /* Nothing has been read yet: say that, rather than "nothing fits" about a catalog that has
        not arrived. */
     if (!DATA.loaded) {
       if (countEl) countEl.textContent = '';
       if (pager) pager.innerHTML = '';
-      grid.innerHTML = '<div class="hyt-fy-empty" style="grid-column:1/-1;">Loading the catalogue…</div>';
+      grid.innerHTML = '<div class="hyt-fy-empty" style="grid-column:1/-1;">Loading the catalog…</div>';
       return;
     }
 
@@ -1493,7 +1493,7 @@
       grid.innerHTML = '<div class="hyt-fy-empty" style="grid-column:1/-1;"><strong>Nothing here fits yet.</strong>' +
         (pool.length
           ? 'No ' + esc(src.noun) + ' in this view match those filters.'
-          : 'Nothing in the catalogue matches this profile yet. Add a skill or a target role and try again.') +
+          : 'Nothing in the catalog matches this profile yet. Add a skill or a target role and try again.') +
         ' <button type="button" class="btn btn-outline btn-sm" data-fy-reset="' + esc(tab) + '">Clear the filters</button></div>';
       if (pager) pager.innerHTML = '';
       return;
@@ -1747,7 +1747,7 @@
     Object.keys(v.canonical).forEach(function (low) {
       var name = v.canonical[low];
       // a one or two letter skill ("R", "Go") is a word in ordinary prose, so it only counts
-      // when it is written the way the catalogue writes it
+      // when it is written the way the catalog writes it
       var strict = name.replace(/[^A-Za-z0-9]/g, '').length <= 2;
       var found = hay.match(skillPattern(name, strict));
       if (!found) return;
@@ -1784,7 +1784,7 @@
   }
 
   // The target role is taken from the first lines of the CV: a short line that names a role
-  // word and reads like one of the catalogue's own tracks. It is only a suggestion, and the
+  // word and reads like one of the catalog's own tracks. It is only a suggestion, and the
   // field stays editable, because a CV header is not a reliable place to read a job title.
   function guessRole(text) {
     var vocab = trackVocabularyTokens();
@@ -1895,15 +1895,15 @@
       for (var j = 0; j < marks.length; j++) marks[j].parentNode.removeChild(marks[j]);
     }
     decorateAll(document);
-    if (CATALOGUE && CATALOGUE.on) renderRecommendedView();
+    if (CATALOG && CATALOGUE.on) renderRecommendedView();
   }
 
-  /* ── the public catalogue, for someone who is signed in ───────────────── */
-  // Two things happen on the catalogue pages: every card that fits the signed-in visitor is
+  /* ── the public catalog, for someone who is signed in ───────────────── */
+  // Two things happen on the catalog pages: every card that fits the signed-in visitor is
   // marked with its reason, and a "Recommended for me" switch narrows the listing to those
   // records. The switch reads the page's own filter controls and applies the page's own
   // rules, so the recommended view is the same search with one more condition on it.
-  var CATALOGUE = { on: false, state: { page: 1 } };
+  var CATALOG = { on: false, state: { page: 1 } };
 
   function cataloguePage() {
     if (document.getElementById('courses-results-grid')) return 'courses';
@@ -2117,7 +2117,7 @@
   }
 
   /* ── boot ─────────────────────────────────────────────────────────────── */
-  /* What the section says while the catalogue is still being read, and what it says if that read
+  /* What the section says while the catalog is still being read, and what it says if that read
      fails. Either way it says something: an empty box under a heading reads as broken. */
   function sectionNote(host, line) {
     if (!host) return;
@@ -2135,7 +2135,7 @@
     if (host && signedIn && S.mounted) return;
 
     window.__hytForYouBooted = true;
-    if (host && signedIn) sectionNote(host, 'Loading the catalogue to match it against your profile…');
+    if (host && signedIn) sectionNote(host, 'Loading the catalog to match it against your profile…');
 
     loadData().then(function () {
       buildVocab();
@@ -2147,7 +2147,7 @@
       mountCatalogue();
     }).catch(function (err) {
       if (host && signedIn && !S.mounted) {
-        sectionNote(host, 'This could not be built: ' + ((err && err.message) ? err.message : 'the catalogue did not load') +
+        sectionNote(host, 'This could not be built: ' + ((err && err.message) ? err.message : 'the catalog did not load') +
           '. Reload the page to try again.');
       }
       if (window.console && typeof console.warn === 'function') {

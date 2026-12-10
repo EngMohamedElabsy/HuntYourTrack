@@ -263,7 +263,7 @@
             this.expandedId = disc.id;
             this.focusedSubTrackId = null;
             this.targetZoom = 1.42;
-            // screen = centre + pan + world * zoom, so this puts the node under the middle
+            // screen = center + pan + world * zoom, so this puts the node under the middle
             this.targetPanX = -disc.x * this.targetZoom;
             this.targetPanY = -disc.y * this.targetZoom;
             this.renderBreadcrumb(disc, null);
@@ -625,7 +625,7 @@
             const el = document.getElementById('hyt-typewriter');
             if (!el) return;
             const msgs = [
-                'Obsidian Neural Track Galaxy: every field, sub-field and track in the catalogue...',
+                'Obsidian Neural Track Galaxy: every field, sub-field and track in the catalog...',
                 'Zoom in or click any discipline to reveal Sub-Tracks & Learning Layers...',
                 'Smart Damerau-Levenshtein Search & Cross-Domain Skill Roadmaps...'
             ];
