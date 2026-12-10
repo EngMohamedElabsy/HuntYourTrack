@@ -523,6 +523,15 @@ async function importBrowser(rec, row, ctx) {
   };
   const label = 'browser read (' + (row.from || 'og:image') + ')';
   const c = { url: row.image, from: label, alt: null, cls: null, w: 0, h: 0, rank: 0 };
+  // a file named for the provider rather than for the item is the provider's own mark, however
+  // large it is: "Fond_sombre_CentraleLille_RVB" is a logo lockup, not a picture of a course
+  const flat = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+  const fname = flat(decodeURIComponent((c.url.split('?')[0].split('/').pop() || '')));
+  const providerWords = String(rec.provider || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter((t) => t.length >= 5);
+  if (fname && providerWords.length && providerWords.some((t) => fname.includes(t))) {
+    verdict.reason = 'the file is named for the provider rather than the item, so it is a mark and not a picture ' + c.url;
+    return verdict;
+  }
   const why = preReject(c, ctx);
   if (why) {
     verdict.reason = 'the page read in a browser names an image, but ' + why;
@@ -702,7 +711,14 @@ async function main() {
   if (flag('import-browser')) {
     const rows = readJson(opt('import-browser', ''));
     const ctx = buildContext();
-    const byPage = new Map(gapSet().map((r) => [r.page, r]));
+    // every record, not only the ones still missing an image: a page read again must be able to
+    // overturn an earlier verdict, including one this same importer wrote
+    const cat = catalogue();
+    const all = [
+      ...cat.courses.map((c) => ({ kind: 'course', id: c.id, title: c.title, provider: c.provider, page: c.source_url || c.enrollmentUrl || null })),
+      ...cat.opps.map((o) => ({ kind: 'opportunity', id: o.id, title: o.title, provider: o.orgName || o.orgNameEn || '', page: o.applyUrl || null })),
+    ];
+    const byPage = new Map(all.filter((r) => r.page).map((r) => [r.page, r]));
     let imported = 0;
     let sourced = 0;
     const skipped = [];
@@ -801,6 +817,11 @@ function applyVerdicts(covers) {
       const before = String(c.thumbnail || '').trim();
       if (v.verdict === 'sourced' && v.image) {
         if (before !== v.image) { c.thumbnail = v.image; if (list === regCourses) coursesSet++; }
+      } else if (v.verdict === 'none' && before && hasImage({ thumbnail: before }, 'course') && String(v.reason || '').includes(before)) {
+        // this thumbnail was written by an earlier verdict of this same harvester and the same
+        // rules now refuse it: it is ours, not the source's, so it comes back out
+        c.thumbnail = '';
+        if (list === regCourses) coursesCleared++;
       } else if (v.verdict === 'none' && before && !hasImage({ thumbnail: before }, 'course')) {
         // A logo or a favicon is the source's own mark standing in for a picture of the course.
         // It is left exactly as the source published it: the record keeps what the source said,
@@ -820,6 +841,11 @@ function applyVerdicts(covers) {
       if (v.verdict === 'sourced' && v.image) {
         if (String(o.imageUrl || '') !== v.image) { o.imageUrl = v.image; if (list === regOpps) oppsSet++; }
         if (String(o.thumbnail || '') !== v.image) o.thumbnail = v.image;
+      } else if (v.verdict === 'none' && hasImage({ imageUrl: String(o.imageUrl || o.thumbnail || '').trim() }, 'opportunity') && String(v.reason || '').includes(String(o.imageUrl || o.thumbnail || '').trim())) {
+        const mine = String(o.imageUrl || o.thumbnail || '').trim();
+        o.imageUrl = '';
+        if (String(o.thumbnail || '').trim() === mine) o.thumbnail = '';
+        if (list === regOpps) oppsCleared++;
       } else if (v.verdict === 'none') {
         const cur = String(o.imageUrl || o.thumbnail || '').trim();
         if (cur && !hasImage({ imageUrl: cur }, 'opportunity') && list === regOpps) oppsBrandMark++;
