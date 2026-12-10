@@ -186,6 +186,12 @@ Open, and what a frontend lane should assume:
 - No rate limit on `/auth/login`, `/auth/register` or `/auth/forgot`. The only limiter in the tree
   (`backend/middleware/rate-limit.middleware.js`, 120/min) runs inside the legacy bridge and keys on
   the client-supplied `X-Forwarded-For`.
+- A refusal from the browser demo session carries two keys, not four. `fail()` in
+  `frontend/js/local-api.js` (line 302 today) answers `{ success: false, error }`; the server's error
+  handler (`backend/app.js`, lines 128-144 today) answers `{ success, error, message, path }`. A
+  caller that reads `.message` or `.path` works against the server and reads `undefined` in the
+  static build. This is every refusal the demo makes, not only registration, so each page that reads
+  a refusal body needs a look at the same time as the function changes.
 
 ## 7. Checking it
 
@@ -195,7 +201,14 @@ node tests/backend-modular-api.test.js
 node --test --test-force-exit tests/lite.test.js tests/admin-scopes.test.js tests/guards.test.js tests/roadmap.test.js tests/follows-vocabulary.test.js
 ```
 
-`tests/auth-security-test.js` is red on `main` and stays red: §1-§4 pass, §5 asserts the pre-rewrite
-16 KB body limit (the API accepts 1 MB on purpose) and §6 asserts a 403 for an origin it does not
-list (the API reflects origins on purpose, for the GitHub Pages build). Do not use it as a gate
-until it is rewritten.
+`tests/auth-security-test.js` was red on `main` for a while and is green again since the suite was
+rewritten against what the server actually answers: §1 asserts the admin refusal as the 403 the API
+gives (not the 400 lite used to give), §2 adds the 409 for a taken address, §5 tests the 1 MB body
+limit instead of the pre-rewrite 16 KB, §6 sets `ALLOWED_ORIGINS` (the variable the server reads)
+and asserts the missing `access-control-allow-origin` header rather than a 403 preflight, and §8
+matches the `admin.html` guard tag with its attributes. Run it as `node tests/auth-security-test.js`;
+it is not part of `npm test`, so nothing runs it for you.
+
+`tests/register-refusals.test.js` is the table of registration refusals that the API router, the
+lite router and the demo session all have to answer the same way, word for word; the cases live in
+`tests/fixtures/register-refusal-cases.js` so the demo can be checked against the same file.
