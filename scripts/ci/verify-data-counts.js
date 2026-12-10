@@ -1219,9 +1219,26 @@ function rowsOfShipped(doc) {
   return null;
 }
 
+/** how many U+FFFD a string carries: a decoder's record of bytes it could not read */
+function countReplacement(value) {
+  let count = 0;
+  for (const ch of value) if (ch === '\uFFFD') count += 1;
+  return count;
+}
+
+/** the text either side of the first U+FFFD, so the reader sees which word lost a letter */
+function excerptAroundReplacement(value) {
+  const at = value.indexOf('\uFFFD');
+  const from = Math.max(0, at - 12);
+  const to = Math.min(value.length, at + 14);
+  return (from > 0 ? '...' : '') + value.slice(from, to) + (to < value.length ? '...' : '');
+}
+
 let entityFailures = 0;
 let markupFailures = 0;
 let controlFailures = 0;
+let replacementFailures = 0;
+const replacementRows = [];
 const encodedRows = [];
 const markupRows = [];
 const controlRows = [];
@@ -1229,6 +1246,15 @@ let dataFieldEntities = 0;
 
 function checkValue(value, field, id, file) {
   if (typeof value === 'string') {
+    // U+FFFD is the fourth fault in this family and the only one that cannot be undone downstream:
+    // it is what a decoder writes in place of a byte sequence it could not read. It is checked in
+    // every field, URLs included, because a replacement character in a URL is as wrong as one in a
+    // title. A field the source page can be re-read from is recoverable; a guess is not.
+    const replacements = countReplacement(value);
+    if (replacements) {
+      replacementFailures += 1;
+      replacementRows.push({ file, field, id, count: replacements, sample: excerptAroundReplacement(value) });
+    }
     const found = findEntities(value);
     // Tag-shaped markup is the same fault one layer down: "<br/>" in a description is written into
     // the page as text, so the visitor reads the tag. Only tag-shaped sequences count - a bare "<"
@@ -1285,6 +1311,20 @@ for (const file of shippedJson('frontend/data', []).concat(shippedJson('database
   }
 }
 
+if (replacementFailures > 0) {
+  for (const row of replacementRows.slice(0, 25)) {
+    console.error(`REPLACEMENT-CHARACTER ${row.file}: ${row.id} carries ${row.count} U+FFFD in ${row.field} ("${row.sample}")`);
+  }
+  if (replacementRows.length > 25) console.error(`  ... ${replacementRows.length - 25} more`);
+  console.error('');
+  console.error(`${replacementFailures} field(s) in the shipped data carry U+FFFD, the character a decoder writes`);
+  console.error('where it could not read a byte sequence. Two of them in a row is usually one two-byte');
+  console.error('character decoded in two pieces (the bytes of a single Arabic or Hebrew letter, split).');
+  console.error('Nothing downstream can undo it: recover the field from its source page, or fix the collector');
+  console.error('that read the bytes.');
+  process.exit(1);
+}
+
 if (entityFailures > 0 || markupFailures > 0 || controlFailures > 0) {
   for (const row of encodedRows.slice(0, 25)) {
     console.error(`ENTITY-ENCODED ${row.file}: ${row.id} carries ${row.count} entity-encoded sequence(s) in ${row.field} (${row.sample})`);
@@ -1318,7 +1358,7 @@ if (entityFailures > 0 || markupFailures > 0 || controlFailures > 0) {
   }
   process.exit(1);
 }
-console.log(`ok display text: no entity-encoded sequence, no HTML tag and no C1 control character in any field a visitor reads, across ${shippedJson('frontend/data', []).length + shippedJson('database/registry', []).length + shippedJson('database/nosql', []).length} shipped file(s)${dataFieldEntities ? ` (${dataFieldEntities} left alone in url fields, which are fetched rather than read)` : ''}`);
+console.log(`ok display text: no entity-encoded sequence, no HTML tag, no C1 control character and no U+FFFD in any field a visitor reads, across ${shippedJson('frontend/data', []).length + shippedJson('database/registry', []).length + shippedJson('database/nosql', []).length} shipped file(s)${dataFieldEntities ? ` (${dataFieldEntities} left alone in url fields, which are fetched rather than read)` : ''}`);
 
 /*
  * A company name that came from a board slug.
