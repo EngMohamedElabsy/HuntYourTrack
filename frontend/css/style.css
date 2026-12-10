@@ -138,7 +138,11 @@ html[lang="en"] body {
 [dir="ltr"] h6,
 [dir="ltr"] .hero-headline,
 [dir="ltr"] .brand-title {
-    font-family: 'Inter', sans-serif !important;
+    /* The display face the settings panel picks. It reads the token when the shell has set one
+       (data-typeface on <html>) and falls back to Inter exactly as before on every page that
+       has no token, so nothing moves until someone chooses a typeface. This rule is !important,
+       which is why the panel's own --font-display rule could never reach a heading. */
+    font-family: var(--font-display, 'Inter', sans-serif) !important;
     letter-spacing: -0.02em;
 }
 

@@ -444,8 +444,6 @@
           options: [['on', 'Translucent'], ['solid', 'Solid']] },
         { key: 'typeScale', label: 'Type scale', caption: 'Body text size across the app.',
           options: [['normal', 'Normal'], ['large', 'Large']] },
-        { key: 'material', label: 'Background material', caption: 'What sits behind the page.',
-          options: [['flat', 'Flat'], ['aurora', 'Aurora wash'], ['grid', 'Grid']] },
         { key: 'glassTint', label: 'Glass tint', caption: 'The hue of the glass surfaces. Blur stays as it is.',
           options: [['neutral', 'Neutral'], ['cool', 'Cool'], ['warm', 'Warm']] },
         { key: 'themeTransition', label: 'Theme change', caption: 'How a new theme arrives. Sweep is a circle from the theme control.',
@@ -456,7 +454,7 @@
           options: [['on', 'On'], ['off', 'Off']] },
         { key: 'toast', label: 'Message position', caption: 'Where the small confirmations appear.',
           options: [['bottom', 'Bottom right'], ['top', 'Top right']] },
-        { key: 'tables', label: 'Sticky header and stripes', caption: 'The admin tables keep their header in view and stripe their rows.',
+        { key: 'tables', label: 'Table stripes', caption: 'The admin tables stripe every other row.',
           options: [['compact', 'Off'], ['comfortable', 'On']] },
         { key: 'density', label: 'Density', caption: 'How much air the cards, the fields and the table rows get.',
           options: [['compact', 'Compact'], ['comfortable', 'Comfortable'], ['spacious', 'Spacious']] },
@@ -475,7 +473,7 @@
     ];
     var APPEARANCE_DEFAULTS = {
         theme: 'light', accentColor: 'blue', typeface: 'sora', typeScale: 'normal',
-        material: 'flat', glassTint: 'neutral', motion: 'full', highContrast: 'off', themeTransition: 'sweep',
+        glassTint: 'neutral', motion: 'full', highContrast: 'off', themeTransition: 'sweep',
         themeCustom: '#f8fafc', accentCustom: '#0284c7',
         palette: 'slate', focusRing: 'default', selection: 'default',         transparency: 'on', cardLift: 'lift', shimmer: 'on', toast: 'bottom', tables: 'compact', dockLabels: 'on', avatarShape: 'circle', density: 'comfortable', shadowDepth: 'deep', contentWidth: 'comfortable'
     };
@@ -675,7 +673,6 @@
         setRootAttr('data-shadow', prefs.shadowDepth);
         setRootAttr('data-width', prefs.contentWidth);
         applyDockLabelPref();
-        setRootAttr('data-material', prefs.material);
         setRootAttr('data-glass-tint', prefs.glassTint);
         setRootAttr('data-contrast', prefs.highContrast === 'on' ? 'high' : 'normal');
         // The body class is the app switch as far as js/motion-pref.js is concerned, and that
@@ -757,20 +754,20 @@
         var host = document.getElementById('hyt-appearance');
         if (!host) return;
         var prefs = appearancePrefs();
-        // A row only renders if it can change something visible. Background material and glass tint
-        // have no token to write yet - the body wash and --glass belong to the rail and glass lane -
-        // and a switch that changes nothing is worse than an absent one.
+        // A row only renders if it can change something visible. Glass tint has no token of its
+        // own until the dock lane's stylesheet is loaded, and a switch that changes nothing is
+        // worse than an absent one.
         var cssHas = function (name) {
             try { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() !== ''; } catch (e) { return false; }
         };
         // --glass-tint is written by this panel, so testing it would be self-fulfilling: the row
         // would appear the first time it painted its own token. The gate is the dock lane's own
         // alias, which only exists once its stylesheet is loaded and actually paints the glass.
-        // Background material stays hidden on purpose: --material-layer in the dock lane's patch is an
-        // alias for --glass-tint with one value per theme, there is no [data-material] selector, and a
-        // row of three presets that all paint the same tint is a dead switch. Its real paint is the
-        // after-submission item, not tonight's.
-        var available = { material: false, glassTint: cssHas('--material-layer') };
+        // Background material was a record here and never a feature: --material-layer is an alias
+        // for --glass-tint with one value per theme, no stylesheet ever read a [data-material]
+        // selector, and the three presets would all have painted the same tint. The record is gone
+        // rather than gated, so the registry and the page carry the same number.
+        var available = { glassTint: cssHas('--material-layer') };
         var rowHtml = {};
         var rowOrder = [];
         APPEARANCE_ROWS.forEach(function (row) {
@@ -907,6 +904,11 @@
 
     function mountAppearance() {
         adoptThemeKey();
+        // The tokens go on <html> and the motion class on <body>, so they are the page's, not the
+        // panel's. Applying them before the section is looked for means a stored choice paints on
+        // every page, including the ones whose settings section is drawn later or never exists.
+        // Before this, a stored Reduced motion was lost on reload until the panel was opened.
+        applyAppearance();
         var section = document.querySelector('[data-ws-section="settings"]');
         if (!section) return;
         var host = document.getElementById('hyt-appearance');
@@ -917,7 +919,6 @@
             section.insertBefore(host, section.firstChild);
         }
         renderAppearance();
-        applyAppearance();
         if (window.matchMedia) {
             try {
                 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
