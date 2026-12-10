@@ -3,14 +3,27 @@
      student  → messages the platform admin
      employer → messages the platform admin
      provider → messages route to the platform admin as well
-   Threads live in localStorage next to the roadmap and the approvals queue, so a thread
-   written in one workspace is the same thread the admin reads in another.
-   Nothing is seeded: the lists start empty and fill the moment someone writes. */
+
+   Two stores, one panel.
+
+   On a page served by our own API (window.HYT_SERVER.on() is true) the threads are the
+   server's: GET /threads, GET /threads/:id, POST /threads, POST /messages, POST
+   /threads/:id/read. A message a student writes is the row the admin reads, on another
+   machine, and a reply comes back to the student after a reload. Nothing is kept in the
+   browser, so two people are looking at the same conversation.
+
+   On the static preview (github.io, file://) there is no API on that origin, so the panel
+   keeps the local store it has always had, under hyt_threads_v1: threads next to the
+   roadmap and the approvals queue, written in one workspace and read in another.
+
+   The markup, the thread shape and the unread rules are the same in both stores, so the
+   three pages that mount this file are unchanged. */
 (function () {
   'use strict';
   var KEY = 'hyt_threads_v1';
   var ROLES = { student: 'Student', employer: 'Employer', provider: 'Provider', admin: 'Admin' };
 
+  /* ---------------------------------------------------------------- local store */
   function all() {
     var list;
     try {
@@ -70,7 +83,11 @@
     if (diff < 1440) return Math.round(diff / 60) + ' h ago';
     return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   }
+  function reason(err) {
+    return String((err && err.message) || err || 'unknown error');
+  }
   function mine(viewer, who) {
+    if (serverOn()) return cachedThreads();
     return all().filter(function (t) {
       if (viewer === 'admin') return true;
       var email = String(who.email || '').toLowerCase();
@@ -80,6 +97,7 @@
     });
   }
   function create(p) {
+    if (serverOn()) return serverCreate(p);
     var list = all();
     var now = new Date().toISOString();
     var thread = {
@@ -103,6 +121,7 @@
   /* An employer opening a thread with a candidate. The thread belongs to the candidate, so
      it shows in their workspace, and it stays in the employer's panel through the org. */
   function startWith(p) {
+    if (serverOn()) return serverStartWith(p);
     var list = all();
     var now = new Date().toISOString();
     var email = String(p.email || '').toLowerCase();
@@ -138,6 +157,7 @@
   }
 
   function reply(threadId, p) {
+    if (serverOn()) return serverReply(threadId, p);
     var list = all();
     for (var i = 0; i < list.length; i++) {
       if (list[i].id !== threadId) continue;
@@ -156,11 +176,36 @@
     }
     return null;
   }
-  function unreadForAdmin() { return all().filter(function (t) { return !t.readByAdmin; }).length; }
+  function unreadForAdmin() {
+    if (serverOn()) return unreadIn(cachedThreads(), 'admin');
+    return all().filter(function (t) { return !t.readByAdmin; }).length;
+  }
   function unreadFor(viewer, who) {
-    return mine(viewer, who).filter(function (t) { return viewer === 'admin' ? !t.readByAdmin : !t.readByUser; }).length;
+    return unreadIn(mine(viewer, who), viewer);
+  }
+  function unreadIn(threads, viewer) {
+    return threads.filter(function (t) { return viewer === 'admin' ? !t.readByAdmin : !t.readByUser; }).length;
+  }
+  /* One number for the dock, in the same unit as the pill on a row: messages waiting, when the
+     server keeps a receipt per message. The local store has no receipts, so there it counts
+     threads with something waiting. */
+  function unreadMessages(viewer, who) {
+    var threads = mine(viewer, who || {});
+    var counted = threads.some(function (t) {
+      return t.messages.some(function (m) { return typeof m.read === 'boolean'; });
+    });
+    if (!counted) return unreadIn(threads, viewer);
+    var total = 0;
+    threads.forEach(function (t) {
+      t.messages.forEach(function (m) {
+        if (m.read) return;
+        if (viewer === 'admin' ? m.from !== 'admin' : m.from === 'admin') total += 1;
+      });
+    });
+    return total;
   }
   function markRead(threadId, viewer) {
+    if (serverOn()) return serverMarkRead(threadId);
     var list = all();
     for (var i = 0; i < list.length; i++) {
       if (list[i].id !== threadId) continue;
@@ -169,13 +214,109 @@
     }
   }
 
-  /* One renderer for all three workspaces. */
-  function mount(host, opts) {
-    if (!host) return;
-    var viewer = opts.viewer || 'student';
-    var who = { name: opts.name || '', email: opts.email || '', org: opts.org || '' };
-    var threads = mine(viewer, who);
-    var compose = viewer === 'admin' ? '' : `
+  /* --------------------------------------------------------------- server store
+     The same panel over the API. Every call is the one the panel would have made to
+     localStorage, so a thread created here is the row the admin reads, and a reply is
+     the row the student reads back. */
+  var CATEGORY_FOR = { student: 'student_admin', employer: 'employer_admin', provider: 'provider_admin', admin: 'support' };
+  var ROLE_FOR_CATEGORY = {
+    student_admin: 'student', employer_admin: 'employer', provider_admin: 'provider',
+    support: 'student', student_employer: 'student'
+  };
+  var cache = { viewer: null, email: '', threads: [] };
+
+  function serverOn() {
+    return !!(window.HYT_SERVER && typeof window.HYT_SERVER.on === 'function' && window.HYT_SERVER.on());
+  }
+  function send(method, path, body) { return window.HYT_SERVER.request(method, path, body); }
+  function cachedThreads() { return cache.threads || []; }
+
+  /* A message row (messages table) as the renderer expects it: from is the side that
+     wrote, name is the account, at is the server's timestamp. read is kept so the unread
+     rules below can be the same ones the local store uses. */
+  function toMessage(row) {
+    return {
+      id: String(row.id),
+      from: row.sender_role === 'admin' ? 'admin' : 'user',
+      name: row.sender_name || (row.sender_role === 'admin' ? 'HuntYourTrack Admin' : 'Account'),
+      role: row.sender_role || 'student',
+      text: row.body || '',
+      at: row.created_at,
+      read: !!row.read_at
+    };
+  }
+
+  /* A thread row plus its messages as the renderer expects it. readByAdmin is "no incoming
+     message is waiting for the admin", which is what the local store means by it too. */
+  function toThread(row, messages) {
+    var list = (messages || []).map(toMessage);
+    var waitingForAdmin = list.some(function (m) { return m.from !== 'admin' && !m.read; });
+    var waitingForUser = list.some(function (m) { return m.from === 'admin' && !m.read; });
+    return {
+      id: String(row.id),
+      subject: row.subject || 'Message to the HuntYourTrack team',
+      role: ROLE_FOR_CATEGORY[row.category] || 'student',
+      name: row.participant_a_name || row.participant_b_name || 'Account',
+      email: row.participant_a_email || row.participant_b_email || '',
+      org: '',
+      courseTitle: '',
+      createdAt: row.created_at,
+      updatedAt: row.last_message_at || row.created_at,
+      readByAdmin: !waitingForAdmin,
+      readByUser: !waitingForUser,
+      messages: list
+    };
+  }
+
+  /* One list read, then the transcript of each thread. The count is small (the API caps the
+     list at 100), and a thread rendered without its messages would show an empty
+     conversation, so a detail that fails fails the read rather than drawing a blank. */
+  function loadThreads() {
+    return send('GET', '/threads').then(function (data) {
+      var rows = (data && data.threads) || [];
+      return Promise.all(rows.map(function (row) {
+        return send('GET', '/threads/' + encodeURIComponent(row.id)).then(function (detail) {
+          return toThread(row, (detail && detail.messages) || []);
+        });
+      }));
+    });
+  }
+
+  function serverCreate(p) {
+    var subject = String(p.subject || '').trim().slice(0, 120) || 'Message to the HuntYourTrack team';
+    return send('POST', '/threads', {
+      subject: subject,
+      category: CATEGORY_FOR[p.role] || 'support',
+      message: String(p.body || '').trim()
+    });
+  }
+
+  function serverStartWith(p) {
+    var payload = {
+      subject: String(p.subject || '').trim().slice(0, 120) || ('Message to ' + (p.name || 'a candidate')),
+      category: 'student_employer',
+      message: String(p.body || '').trim()
+    };
+    if (p.email) payload.participantEmail = String(p.email).toLowerCase();
+    return send('POST', '/threads', payload);
+  }
+
+  function serverReply(threadId, p) {
+    return send('POST', '/messages', { threadId: threadId, text: String(p.text || '').trim() }).then(function (out) {
+      /* The reply is in. Marking the other side's messages read is what the local store does
+         on a reply, and a failure there must not turn a sent reply into an error the writer
+         sees: the message is already stored. */
+      return serverMarkRead(threadId).catch(function () { return out; }).then(function () { return out; });
+    });
+  }
+
+  function serverMarkRead(threadId) {
+    return send('POST', '/threads/' + encodeURIComponent(threadId) + '/read');
+  }
+
+  /* ---------------------------------------------------------------------- panel */
+  function composeHtml(viewer) {
+    return `
       <form class="hyt-msg-compose" data-compose>
         <div class="hyt-msg-compose-head">
           <strong>${viewer === 'student' ? 'Message the HuntYourTrack team' : 'Message the platform admin'}</strong>
@@ -188,6 +329,11 @@
           <span class="text-muted" data-status style="font-size:.82rem;"></span>
         </div>
       </form>`;
+  }
+
+  /* One renderer for all three workspaces. */
+  function render(host, viewer, who, threads) {
+    var compose = viewer === 'admin' ? '' : composeHtml(viewer);
 
     if (!threads.length) {
       host.innerHTML = compose + `
@@ -209,13 +355,18 @@
     }
 
     host.innerHTML = compose + threads.map(function (t) {
-      var last = t.messages[t.messages.length - 1] || {};
       var unread = viewer === 'admin' ? !t.readByAdmin : !t.readByUser;
+      /* How many messages are waiting, where the server keeps a read flag per message. The
+         local store has no per-message receipts, so there it stays the "new reply" word alone. */
+      var counted = t.messages.some(function (m) { return typeof m.read === 'boolean'; });
+      var waiting = counted ? t.messages.filter(function (m) {
+        return !m.read && (viewer === 'admin' ? m.from !== 'admin' : m.from === 'admin');
+      }).length : 0;
       return `
         <article class="hyt-msg-thread${unread ? ' is-unread' : ''}" data-thread="${t.id}">
           <header class="hyt-msg-thread-head">
             <div>
-              <strong>${esc(t.subject)}</strong>
+              <strong>${esc(t.subject)}</strong>${waiting ? `<span class="hyt-msg-unread" aria-label="${waiting} unread">${waiting}</span>` : ''}
               <div class="hyt-msg-thread-meta">
                 ${viewer === 'admin' ? `<span class="hyt-appr-pill is-once">${ROLES[t.role] || 'Student'}</span> ${esc(t.name || 'Account')}${t.email ? ' · ' + esc(t.email) : ''}${t.org && t.org !== t.name ? ' · ' + esc(t.org) : ''}` : 'With the HuntYourTrack team'}
                 ${t.courseTitle ? ' · ' + esc(t.courseTitle) : ''}
@@ -236,10 +387,43 @@
           <form class="hyt-msg-reply" data-reply="${t.id}">
             <input type="text" placeholder="${viewer === 'admin' ? 'Reply to ' + esc(t.name || 'this account') + '...' : 'Write a reply...'}" aria-label="Reply" required />
             <button type="submit" class="btn btn-primary btn-sm">Send</button>
+            <span class="text-muted" data-status style="font-size:.82rem;"></span>
           </form>
         </article>`;
     }).join('');
     wire(host, viewer, who);
+  }
+
+  /* The panel while the server answers, and the panel when it does not. Both keep the
+     thread area the page already has, so nothing on the page moves. */
+  function renderNote(host, html) {
+    host.innerHTML = `<div class="hyt-empty" style="margin-top:1rem;"><div><p>${html}</p></div></div>`;
+    var retry = host.querySelector('[data-retry]');
+    if (retry) retry.addEventListener('click', function () { if (host.__hytRerender) host.__hytRerender(); });
+  }
+
+  function mount(host, opts) {
+    if (!host) return Promise.resolve();
+    var viewer = opts.viewer || 'student';
+    var who = { name: opts.name || '', email: opts.email || '', org: opts.org || '' };
+    if (!host.__hytRerender) host.__hytRerender = function () { return mount(host, opts); };
+    if (!serverOn()) {
+      render(host, viewer, who, mine(viewer, who));
+      return Promise.resolve();
+    }
+    /* A panel that has drawn once keeps its threads on screen while the next read is in
+       flight: a reply must not blank the conversation it belongs to. */
+    var warm = cache.viewer === viewer && cache.threads.length > 0;
+    if (warm) render(host, viewer, who, cache.threads);
+    else renderNote(host, 'Loading the conversation…');
+    return loadThreads().then(function (threads) {
+      cache = { viewer: viewer, email: who.email || '', threads: threads };
+      render(host, viewer, who, threads);
+    }).catch(function (err) {
+      renderNote(host,
+        'The conversation could not be read from the server: ' + esc(reason(err)) +
+        ' <button type="button" class="btn btn-secondary btn-sm" data-retry>Try again</button>');
+    });
   }
 
   function wire(host, viewer, who) {
@@ -251,32 +435,48 @@
         var body = compose.querySelector('[data-body]');
         var status = compose.querySelector('[data-status]');
         if (!body.value.trim()) return;
-        create({
+        var payload = {
           role: viewer, name: who.name, email: who.email, org: who.org,
           subject: subject.value, body: body.value
+        };
+        var done = function () {
+          if (status) status.textContent = 'Sent to the platform admin.';
+          if (host.__hytRerender) host.__hytRerender(); else location.reload();
+        };
+        if (!serverOn()) { create(payload); done(); return; }
+        if (status) status.textContent = 'Sending…';
+        Promise.resolve(create(payload)).then(done).catch(function (err) {
+          if (status) status.textContent = 'Not sent: ' + reason(err);
         });
-        if (status) status.textContent = 'Sent to the platform admin.';
-        if (host.__hytRerender) host.__hytRerender(); else location.reload();
       });
     }
     Array.prototype.forEach.call(host.querySelectorAll('[data-reply]'), function (form) {
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         var input = form.querySelector('input');
+        var status = form.querySelector('[data-status]');
         var text = (input.value || '').trim();
         if (!text) return;
-        reply(form.getAttribute('data-reply'), {
+        var payload = {
           from: viewer === 'admin' ? 'admin' : 'user',
           name: viewer === 'admin' ? 'HuntYourTrack Admin' : (who.name || 'Account'),
           text: text
+        };
+        var threadId = form.getAttribute('data-reply');
+        var done = function () { if (host.__hytRerender) host.__hytRerender(); else location.reload(); };
+        if (!serverOn()) { reply(threadId, payload); done(); return; }
+        if (status) status.textContent = 'Sending…';
+        Promise.resolve(reply(threadId, payload)).then(done).catch(function (err) {
+          if (status) status.textContent = 'Not sent: ' + reason(err);
         });
-        if (host.__hytRerender) host.__hytRerender(); else location.reload();
       });
     });
   }
 
   window.HYT_MESSAGES = {
     KEY: KEY, all: all, mine: mine, create: create, reply: reply, startWith: startWith, mount: mount,
-    unreadFor: unreadFor, unreadForAdmin: unreadForAdmin, markRead: markRead, when: when, roles: ROLES
+    unreadFor: unreadFor, unreadForAdmin: unreadForAdmin, unreadMessages: unreadMessages,
+    markRead: markRead, when: when, roles: ROLES,
+    serverMode: serverOn
   };
 })();
