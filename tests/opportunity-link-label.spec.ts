@@ -53,7 +53,10 @@ test('an internship card opens the details page, where the application starts', 
         id,
         href: action ? action.getAttribute('href') || '' : '',
         label: action ? (action.textContent || '').replace(/\s+/g, ' ').trim() : '',
-        detailsRoutes: front ? front.querySelectorAll('a[href*="details.html"]').length : -1,
+        // tab stops that lead to the details page: the cover's anchor is deliberately out of the
+        // tab order, so it is a pointer target and not a third stop for the same page
+        detailsRoutes: front ? front.querySelectorAll('a[href*="details.html"]:not([tabindex="-1"])').length : -1,
+        coverTarget: !!(front && front.querySelector('.hyt-card-media a.hyt-card-media-link[href*="details.html"]')),
         pill: !!(front && front.querySelector('.hyt-details-pill')),
         inStore: !!(store && typeof store.getById === 'function' && store.getById(id)),
       };
@@ -69,8 +72,10 @@ test('an internship card opens the details page, where the application starts', 
       .toBe(`details.html?type=internship&id=${encodeURIComponent(row.id)}`);
     expect(row.label, `${row.id} names what the click does`).toBe('View details & apply');
     expect(row.pill, `${row.id} carries one route to the details page, not two`).toBe(false);
-    // the title and the button, and nothing else, are the two ways in
+    // the title and the button are the two keyboard routes in; the cover is a third way for a
+    // pointer, and it is out of the tab order so a keyboard user still meets the page twice
     expect(row.detailsRoutes, `${row.id} routes to the details page from the title and the button`).toBe(2);
+    expect(row.coverTarget, `${row.id} lets a thumb tap its cover`).toBe(true);
   }
 });
 
