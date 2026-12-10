@@ -5,10 +5,12 @@
  *                data-surface="The student dashboard"></script>
  * Resolves the session with /auth/me before revealing the page.
  *
- * With the API off there is nothing to resolve: the page is an account surface and the
- * site is the static preview, so the guard shows what the page needs (api-required.js)
- * instead of revealing a portal with no account behind it. It never trusts a locally
- * stored role, because nothing local is a session.
+ * With the API off there is nothing to resolve. A surface marked data-static-render="true"
+ * renders the rows that ship with the site in read-only mode: the page is revealed, one quiet
+ * line says so (api-required.js readOnly), and window.HYT_READ_ONLY tells every write handler
+ * on the page that it must refuse. Any other account surface is replaced by the card that says
+ * what it needs. The guard never trusts a locally stored role, because nothing local is a
+ * session: read-only mode creates no session either.
  */
 
 (function () {
@@ -57,6 +59,11 @@
 
     const surfaceName = (script && script.getAttribute('data-surface')) || 'This page';
 
+    /* Account surfaces that render the shipped export on the static host. They are shown, not
+       replaced: the export is real data, and a dashboard a reader can inspect is worth more
+       than a card explaining that it cannot be shown. */
+    const rendersWithoutServer = !!(script && script.getAttribute('data-static-render') === 'true');
+
     function apiIsOff() {
         if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.off === 'function') {
             return window.HYT_API_REQUIRED.off();
@@ -67,13 +74,22 @@
     async function enforceGuard() {
         const api = window.HYT_API;
 
-        // No API: there is no account to resolve. Say what this page needs instead of
-        // showing it empty, or bouncing to a sign-in form that cannot sign anyone in.
+        // No API: there is no account to resolve. A surface that renders the export says so
+        // in one line and carries on; anything else says what it needs instead of showing an
+        // empty portal, or bouncing to a sign-in form that cannot sign anyone in.
         if (apiIsOff()) {
             revealPage();
+            if (rendersWithoutServer) {
+                window.HYT_READ_ONLY = true;
+                if (window.HYT_API_REQUIRED) window.HYT_API_REQUIRED.readOnly();
+                document.dispatchEvent(new CustomEvent('hyt:read-only', { detail: { surface: surfaceName } }));
+                return null;
+            }
             if (window.HYT_API_REQUIRED) window.HYT_API_REQUIRED.gate(surfaceName);
             return null;
         }
+
+        window.HYT_READ_ONLY = false;
 
         if (!api || typeof api.me !== 'function' || !api.getToken()) {
             redirectToAuth('login_required');
