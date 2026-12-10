@@ -32,6 +32,22 @@
     });
   }
 
+  /* One hand-added row by id, from this file alone.
+   *
+   * A hand-added course is in neither courses-catalog.json nor its shards: it ships here. The detail
+   * page asks for it before it reaches for the catalogue, so a course an administrator added costs
+   * this file (28 KB gzipped) instead of the 1.77 MB catalogue and its 10,241-record parse. */
+  function byId(id) {
+    if (id === undefined || id === null || String(id) === '') return Promise.resolve(null);
+    var wanted = String(id);
+    return load().then(function (rows) {
+      for (var i = 0; i < rows.length; i += 1) {
+        if (rows[i] && String(rows[i].id) === wanted) return rows[i];
+      }
+      return null;
+    });
+  }
+
   function urlOf(row) {
     if (!row) return '';
     if (row.kind === 'job') return row.apply_url || '';
@@ -101,6 +117,7 @@
   window.HYT_MANUAL = {
     load: load,
     forKind: forKind,
+    byId: byId,
     merge: merge,
     badge: badge,
     note: note,
