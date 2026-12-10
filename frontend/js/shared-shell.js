@@ -431,7 +431,7 @@
           customKey: 'accentCustom', customLabel: 'Your color',
           options: [['blue', 'Ocean Blue (Default)'], ['indigo', 'Indigo'], ['emerald', 'Emerald'],
                     ['violet', 'Violet'], ['amber', 'Amber'], ['rose', 'Rose']] },
-        { key: 'typeface', label: 'Typeface', caption: 'The pairing used for headings and body text.',
+        { key: 'typeface', label: 'Typeface', caption: 'The face the headings are set in, with the weight and tracking that go with it.',
           options: [['sora', 'Sora + Inter'], ['inter', 'Inter + Inter'], ['jakarta', 'Plus Jakarta Sans + Inter']],
           specimen: true },
         { key: 'palette', label: 'Palette', caption: 'The paper and the cards under everything, independent of light or dark.',
@@ -448,10 +448,8 @@
           options: [['neutral', 'Neutral'], ['cool', 'Cool'], ['warm', 'Warm']] },
         { key: 'themeTransition', label: 'Theme change', caption: 'How a new theme arrives. Sweep is a circle from the theme control.',
           options: [['sweep', 'Sweep'], ['fade', 'Fade'], ['none', 'None']] },
-        { key: 'cardLift', label: 'Card hover', caption: 'Cards rise on hover, or hold still.',
+        { key: 'cardLift', label: 'Card hover', caption: 'The cards rise under the pointer, or hold still.',
           options: [['lift', 'Lift'], ['still', 'Hold still']] },
-        { key: 'shimmer', label: 'Loading shimmer', caption: 'Placeholders pulse while a list loads.',
-          options: [['on', 'On'], ['off', 'Off']] },
         { key: 'toast', label: 'Message position', caption: 'Where the small confirmations appear.',
           options: [['bottom', 'Bottom right'], ['top', 'Top right']] },
         { key: 'tables', label: 'Table stripes', caption: 'The admin tables stripe every other row.',
@@ -469,13 +467,29 @@
         { key: 'highContrast', label: 'High contrast', caption: 'Stronger ink and borders.',
           options: [['off', 'Off'], ['on', 'On']] },
         { key: 'contentWidth', label: 'Content width', caption: 'Narrower takes 80px off the column cap, so the table and the cards step in.',
-          options: [['comfortable', 'Full'], ['contained', 'Narrower']] }
+          options: [['comfortable', 'Full'], ['contained', 'Narrower']] },
+        { key: 'radius', label: 'Corners', caption: 'How round the cards, the buttons and the fields are.',
+          options: [['soft', 'Soft'], ['sharp', 'Sharp']] },
+        { key: 'cardEdge', label: 'Card edge', caption: 'The hairline around every card. Strong doubles it, None takes it off.',
+          options: [['hairline', 'Hairline'], ['strong', 'Strong'], ['none', 'None']] },
+        { key: 'lineHeight', label: 'Line height', caption: 'The space between the lines of body text.',
+          options: [['normal', 'Normal'], ['airy', 'Airy']] },
+        { key: 'headingScale', label: 'Heading size', caption: 'Section headings at their own size, or a size up.',
+          options: [['normal', 'Normal'], ['large', 'Large']] },
+        { key: 'headingInk', label: 'Heading color', caption: 'Headings in the page ink, or in your accent color.',
+          options: [['ink', 'Ink'], ['accent', 'Accent']] },
+        { key: 'readingBar', label: 'Reading bar', caption: 'A thin accent bar at the top edge that fills as you scroll.',
+          options: [['off', 'Off'], ['on', 'On']] },
+        { key: 'topbar', label: 'Top bar', caption: 'Keep the top bar in place while you scroll, or let it go.',
+          options: [['sticky', 'Stays'], ['scroll', 'Scrolls away']] }
     ];
     var APPEARANCE_DEFAULTS = {
         theme: 'light', accentColor: 'blue', typeface: 'inter', typeScale: 'normal',
         glassTint: 'neutral', motion: 'full', highContrast: 'off', themeTransition: 'sweep',
         themeCustom: '#f8fafc', accentCustom: '#0284c7',
-        palette: 'slate', focusRing: 'default', selection: 'default',         transparency: 'on', cardLift: 'lift', shimmer: 'on', toast: 'bottom', tables: 'compact', dockLabels: 'on', avatarShape: 'circle', density: 'comfortable', shadowDepth: 'deep', contentWidth: 'comfortable'
+        palette: 'slate', focusRing: 'default', selection: 'default',         transparency: 'on', cardLift: 'lift', toast: 'bottom', tables: 'compact', dockLabels: 'on', avatarShape: 'circle', density: 'comfortable', shadowDepth: 'deep', contentWidth: 'comfortable',
+        radius: 'soft', cardEdge: 'hairline', lineHeight: 'normal', headingScale: 'normal',
+        headingInk: 'ink', readingBar: 'off', topbar: 'sticky'
     };
     var SPECIMENS = {
         sora: { name: 'Sora', display: "'Sora', 'Inter', 'Cairo', sans-serif", weight: 600, chips: 'Display 600 / Body 400' },
@@ -636,6 +650,36 @@
         if (root.getAttribute(name) !== v) root.setAttribute(name, v);
     }
 
+    // The reading bar is one element that the shell owns: On creates it and paints it from the
+    // scroll position, Off takes it out of the page again. It carries nothing when the row is Off,
+    // which is the difference between a feature and a decoration every page has to pay for.
+    function applyReadingBar(mode) {
+        var on = mode !== 'off';
+        var bar = document.getElementById('hyt-reading-bar');
+        if (!on) {
+            if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+            return;
+        }
+        if (bar) return;
+        bar = document.createElement('div');
+        bar.id = 'hyt-reading-bar';
+        bar.setAttribute('role', 'progressbar');
+        bar.setAttribute('aria-label', 'Reading position');
+        bar.setAttribute('aria-valuemin', '0');
+        bar.setAttribute('aria-valuemax', '100');
+        var paint = function () {
+            var doc = document.documentElement;
+            var max = doc.scrollHeight - window.innerHeight;
+            var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+            bar.style.width = pct.toFixed(2) + '%';
+            bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+        };
+        document.body.appendChild(bar);
+        paint();
+        window.addEventListener('scroll', paint, { passive: true });
+        window.addEventListener('resize', paint);
+    }
+
     function applyAppearance() {
         var prefs = appearancePrefs();
         var raw = readPrefsRaw();
@@ -665,7 +709,6 @@
         setRootAttr('data-selection', prefs.selection);
         setRootAttr('data-transparency', prefs.transparency);
         setRootAttr('data-card-lift', prefs.cardLift);
-        setRootAttr('data-shimmer', prefs.shimmer);
         setRootAttr('data-toast', prefs.toast);
         setRootAttr('data-tables', prefs.tables);
         // The dock's own label key is the storage for this row: the panel adopts it at boot and
@@ -683,6 +726,13 @@
         applyDockLabelPref();
         setRootAttr('data-glass-tint', prefs.glassTint);
         setRootAttr('data-contrast', prefs.highContrast === 'on' ? 'high' : 'normal');
+        setRootAttr('data-radius', prefs.radius);
+        setRootAttr('data-card-edge', prefs.cardEdge);
+        setRootAttr('data-line-height', prefs.lineHeight);
+        setRootAttr('data-heading-scale', prefs.headingScale);
+        setRootAttr('data-heading-ink', prefs.headingInk);
+        setRootAttr('data-topbar', prefs.topbar);
+        applyReadingBar(prefs.readingBar);
         // The body class is the app switch as far as js/motion-pref.js is concerned, and that
         // file ORs it with the device preference, re-reading both every time it is asked. Do not
         // replace HYT_MOTION.reduced with the app value here: that dropped the device preference
@@ -752,13 +802,13 @@
     // joins a group by adding one string here.
     var APPEARANCE_GROUPS = [
         ['Appearance', '', 'lead',
-            ['theme', 'palette', 'accentColor', 'typeface', 'typeScale']],
+            ['theme', 'palette', 'accentColor', 'typeface', 'typeScale', 'headingScale', 'headingInk']],
         ['Surface', 'What the page sits on, and how far it sits off it.', 'standard',
-            ['transparency', 'glassTint', 'shadowDepth', 'cardLift']],
+            ['transparency', 'glassTint', 'shadowDepth', 'cardLift', 'cardEdge', 'radius']],
         ['Layout', 'Space, size and shape.', 'standard',
-            ['contentWidth', 'density', 'dockLabels', 'avatarShape']],
+            ['contentWidth', 'density', 'lineHeight', 'dockLabels', 'avatarShape', 'topbar', 'readingBar']],
         ['Motion', '', 'compact',
-            ['themeTransition', 'motion', 'shimmer']],
+            ['themeTransition', 'motion']],
         ['Access', '', 'compact',
             ['focusRing', 'selection', 'highContrast']],
         ['Feedback', '', 'compact',
@@ -783,6 +833,10 @@
         // selector, and the three presets would all have painted the same tint. The record is gone
         // rather than gated, so the registry and the page carry the same number.
         var available = { glassTint: cssHas('--material-layer') };
+        // Table stripes only renders where there is a table to stripe. The pages that carry the
+        // panel are not all tables - the student workspace has none - and a row that changes
+        // nothing on the page it is standing on is the one thing this panel must not do.
+        available.tables = !!document.querySelector('table');
         var rowHtml = {};
         var rowOrder = [];
         APPEARANCE_ROWS.forEach(function (row) {
