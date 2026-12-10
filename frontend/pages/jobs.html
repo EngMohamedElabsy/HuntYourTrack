@@ -110,13 +110,25 @@
 
         <div class="hyt-job-statusbar">
             <p id="hyt-job-count" class="hyt-prov-count"></p>
-            <div class="hyt-job-pager" id="hyt-job-pager" hidden>
-                <button type="button" id="hyt-job-prev" class="hyt-job-arrow" aria-label="Previous page">←</button>
-                <span id="hyt-job-pageno" class="hyt-job-pageno"></span>
-                <button type="button" id="hyt-job-next" class="hyt-job-arrow" aria-label="Next page">→</button>
+            <!-- The board is divided, so the two controls that decide the division sit with the
+                 count they change: which axis the sections follow, and the order inside each. -->
+            <div class="hyt-job-view-controls">
+                <label class="hyt-job-view-field"><span>Divide by</span>
+                    <select id="hyt-job-divide" aria-label="Divide the postings by">
+                        <option value="place">Place</option>
+                        <option value="type">Type of work</option>
+                    </select>
+                </label>
+                <label class="hyt-job-view-field"><span>Order</span>
+                    <select id="hyt-job-order" aria-label="Order the postings inside each section">
+                        <option value="newest">Newest first</option>
+                        <option value="company">Company A–Z</option>
+                    </select>
+                </label>
             </div>
         </div>
-        <section id="hyt-job-list" class="hyt-job-grid" aria-live="polite"></section>
+        <nav class="hyt-job-index" id="hyt-job-index" aria-label="Job sections" hidden></nav>
+        <div id="hyt-job-list" class="hyt-job-sections" aria-live="polite"></div>
         <section id="hyt-job-approved" class="hyt-job-grid hyt-job-approved" aria-live="polite" hidden></section>
         <p class="hyt-job-verified" id="hyt-job-verified"></p>
     </main>

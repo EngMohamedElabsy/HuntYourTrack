@@ -181,7 +181,13 @@
         ? `“${SECTION_PERM[section] ? LABEL[need] : 'This section'}” is required and your account does not hold it.`
         : 'This section needs a permission your admin account does not hold.';
     }
-    if (who) who.textContent = `Signed in as ${me.name} · ${me.email} — permissions: ${permsOf(me).map(k => LABEL[k]).join(', ') || 'none'}`;
+    if (who) {
+      /* A scope the console has no label for used to join as an empty string, so an account
+         holding three unknown scopes read "permissions: , ," - punctuation standing where words
+         should be. Each entry now names itself even without a label, and no entry reads "none". */
+      const held = permsOf(me).map((k) => LABEL[k] || String(k || '').replace(/_/g, ' ').trim()).filter(Boolean);
+      who.textContent = `Signed in as ${me.name} · ${me.email} — permissions: ${held.length ? held.join(', ') : 'none'}`;
+    }
     /* The seat switcher is a preview affordance. With a session, changing seat in the browser
        would hand out scopes the server never granted, so it is not offered at all. */
     const wrap = document.getElementById('hyt-perm-denied-switch-wrap');

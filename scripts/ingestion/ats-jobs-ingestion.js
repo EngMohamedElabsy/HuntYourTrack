@@ -305,6 +305,76 @@ function joinSections(parts) {
     return kept.join('\n\n');
 }
 
+/*
+ * Brackets in a posting are markup, and the words inside them are content.
+ *
+ * A board writes "[Dammam]" and a reader needs "Dammam": the city the role is open to. The same
+ * is true of "[Preferred]", "[Bonus]", "minimum [1-3] years", "graduating between [December 2027
+ * and June 2028]" and "(e.g., [NX, SolidWorks])". A surface that deletes the segment instead of
+ * unwrapping it prints a hole in a sentence, and a header like Dopay's "Full-time · [City /
+ * Remote] · Reports to the [CTO / VP Engineering]" collapses into "Full-time · · Reports to the".
+ *
+ * The one exception is a segment the employer wrote to a recruiter rather than to a reader: an
+ * unfilled instruction, not a value. "[Confirm wording with recruiting.]" is a note; "[City /
+ * Remote]" is not. A note is dropped, everything else keeps its words. When a segment is
+ * ambiguous it is unwrapped, because a slightly odd phrase is survivable and a hole is not: length
+ * alone does not make a note, since "[specific industry or technology, e.g., aerospace,
+ * telecommunications]" is a real qualification and dropping it left "Experience in ." on the page.
+ */
+const NOTE_WORDS = /\b(confirm|check|update|verify|review|insert|replace|remove|edit|rewrite|wording|tbd|tba|todo)\b/i;
+
+function unwrapBrackets(value) {
+    return String(value == null ? '' : value).replace(/\[([^\]]*)\]/g, (whole, inner) => {
+        const text = String(inner).trim();
+        if (!text) return '';
+        // an instruction the employer meant for the hiring team, or a sentence: not a value
+        const isNote = NOTE_WORDS.test(text) || (/[.!?]$/.test(text) && text.split(/\s+/).length >= 3);
+        return isNote ? '' : text;
+    }).replace(/[ \t]{2,}/g, ' ').replace(/[ \t]+\n/g, '\n').trim();
+}
+
+/*
+ * What a stored description may not look like.
+ *
+ * The defect is invisible in the feed and obvious on the page: a separator with nothing on one
+ * side of it, or a bracketed segment that reached a visitor. Nothing downstream can tell an empty
+ * field from one the board never sent, so the check reads the text that is about to be written and
+ * the run stops instead of shipping it. The last clause is the one that catches the bracket
+ * defect, and it catches it by being absent from the output rather than by pattern-matching the
+ * input.
+ */
+function descriptionDefect(value) {
+    const text = String(value == null ? '' : value);
+    if (!text.trim()) return '';
+    if (/\s\u00b7\s*\u00b7(\s|$)/.test(text)) return 'two separators with nothing between them';
+    if (/^\s*\u00b7\s/.test(text)) return 'a separator with nothing before it';
+    if (/\s\u00b7\s*$/.test(text)) return 'a separator with nothing after it';
+    for (const line of text.split('\n')) {
+        const trimmed = line.trim();
+        // a bullet line opens with its marker; that is a list, not a separator
+        if (!trimmed || /^\u00b7/.test(trimmed)) continue;
+        const fields = trimmed.split(/\s+\u00b7\s+/);
+        if (fields.some((field, index) => index > 0 && !field.trim())) return 'an empty field between separators';
+    }
+    if (/\[[^\]]*\]/.test(text)) return 'a bracketed segment reached the stored text';
+    return '';
+}
+
+function assertDescriptionShape(rows, label) {
+    const offenders = [];
+    let count = 0;
+    for (const row of rows || []) {
+        const reason = descriptionDefect(row && row.description);
+        if (!reason) continue;
+        count += 1;
+        if (offenders.length < 5) {
+            offenders.push(`${row.company || '?'} / ${row.title || '?'} (${row.source || '?'}): ${reason}`);
+        }
+    }
+    if (!count) return count;
+    throw new Error(`${label} would ship ${count} description(s) that do not read as text: ${offenders.join('; ')}`);
+}
+
 function isoDate(value) {
     if (!value) return '';
     if (typeof value === 'number') return new Date(value).toISOString().slice(0, 10);
@@ -830,7 +900,9 @@ function clip(value, max) {
  */
 function excerptClip(value, max) {
     const text = String(value == null ? '' : value).trim();
-    const clipped = clip(text, max);
+    // a cut that lands right after a list marker leaves the card reading "-…": the marker is not a
+    // word, and the marker that follows it already says the text goes on
+    const clipped = clip(text, max).replace(/[\s\u00b7\u2022*\-\u2013\u2014]+$/, '');
     return clipped.length < text.length ? `${clipped}\u2026` : text;
 }
 
@@ -864,9 +936,11 @@ function categoryLabel(value) {
 function makeRow(fields) {
     // A board that publishes a posting in more than one field hands the blocks in as parts, and the
     // join keeps them apart with a blank line so the details page can print them as paragraphs.
-    const stripped = Array.isArray(fields.descriptionParts)
+    const composed = Array.isArray(fields.descriptionParts)
         ? joinSections(fields.descriptionParts)
         : stripHtml(fields.description || '').trim();
+    // the board's brackets are markup: see unwrapBrackets() for what stays and what goes
+    const stripped = unwrapBrackets(composed);
     const description = stripped.length >= MIN_DESCRIPTION_CHARS ? stripped : '';
     const tagSkills = (Array.isArray(fields.tags) ? fields.tags : []).map(knownSkill).filter(Boolean);
     const skills = tagSkills.length
@@ -1740,7 +1814,16 @@ async function main() {
     }));
 
     // The file the jobs page loads carries an excerpt per posting; the full text goes to its shard.
+    // Nothing is written before the text is known to read as text: the rows carried over from the
+    // file are in `rows` too, and a row whose excerpt is short keeps its words in a shard, so the
+    // check runs over the rows and then over what the shards will hold.
+    assertDescriptionShape(rows, 'the file');
     const sharded = shardDescriptions(rows);
+    assertDescriptionShape(sharded.rows, 'the excerpts');
+    assertDescriptionShape(
+        Object.entries(sharded.shards).flatMap(([name, doc]) => Object.entries(doc).map(([url, text]) => ({ company: '', title: url, source: `shard ${name}`, description: text }))),
+        'the shards',
+    );
     // one key order for every row in the file, whichever path built it (makeRow, a carried-over
     // row, a backfill, a whole-row replacement in the merge); the export's order is the contract
     sharded.rows = orderJobRows(sharded.rows);
@@ -1773,6 +1856,10 @@ module.exports = {
     makeRow,
     TO_ROW,
     joinSections,
+    unwrapBrackets,
+    descriptionDefect,
+    assertDescriptionShape,
+    excerptClip,
     MAX_LOCATION_CHARS,
     EXCERPT_CHARS,
     isGoneStatus,

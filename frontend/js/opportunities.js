@@ -681,7 +681,7 @@ class OpportunitiesManager {
                             </div>
 
                             <div class="opp-footer-actions" style="display: flex; align-items: center; gap: 0.5rem;">
-                                <a href="${opp.applyUrl || '#'}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex: 1; font-size: 0.88rem; font-weight: 700; padding: 0.45rem 1rem; text-align: center; text-decoration: none;">
+                                <a href="${/^https?:\/\//i.test(String(opp.applyUrl || '')) ? opp.applyUrl : '#'}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex: 1; font-size: 0.88rem; font-weight: 700; padding: 0.45rem 1rem; text-align: center; text-decoration: none;">
                                     ${(window.HYT_OPP_LABEL && typeof window.HYT_OPP_LABEL.labelFor === 'function')
                                         ? window.HYT_OPP_LABEL.labelFor(opp, opp.applyUrl)
                                         : ((window.HYT_CATALOG && typeof window.HYT_CATALOG.isSiteRoot === 'function')
