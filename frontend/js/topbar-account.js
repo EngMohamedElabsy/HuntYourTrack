@@ -102,7 +102,10 @@
     function menuHtml(role, portal) {
         var savedHref = role === 'student' ? portal + '#saved' : base() + 'courses.html';
         return '<div class="hyt-account-menu" role="menu" aria-label="Account" hidden>'
-            + buttonRow('bell', 'Notifications', false)
+            + '<div class="hyt-account-menu-row" data-menu-key="bell">'
+            + '<button type="button" class="hyt-account-menu-item" role="menuitem">'
+            + icon(ICONS.bell) + '<span>Notifications</span></button>'
+            + '<button type="button" class="hyt-menu-pin-text" data-pin="bell" aria-pressed="false">Pin</button></div>'
             + linkRow('dashboard', 'My dashboard', portal + '#overview', false)
             + linkRow('saved', 'Saved items', savedHref, false)
             + linkRow('settings', 'Settings', portal + '#settings', false)
@@ -146,6 +149,54 @@
             var n = unreadCount();
             label.textContent = n > 0 ? 'Notifications (' + n + ')' : 'Notifications';
         }
+        // ── Bell pin ────────────────────────────────────────────────────────────
+        // The bar is the theme switch and the avatar. The bell is not one of its standing
+        // controls: it comes out while something is unread, or because the user pinned it from
+        // this row. The choice lives in the same store the workspace bar's pins use, under the
+        // same key, so it survives a reload the way a pinned accent does.
+        var PIN_KEY = 'hyt_ui_prefs_v1';
+        function readPrefs() {
+            try { return JSON.parse(window.localStorage.getItem(PIN_KEY) || '{}') || {}; } catch (e) { return {}; }
+        }
+        function pinnedList() {
+            var list = readPrefs().pinnedBar;
+            return Array.isArray(list) ? list.slice() : [];
+        }
+        function bellPinned() { return pinnedList().indexOf('bell') >= 0; }
+        function applyPinToBar(on) {
+            var wraps = document.querySelectorAll('.landing-nav .hyt-notif-wrap');
+            for (var i = 0; i < wraps.length; i++) wraps[i].classList.toggle('is-pinned', on);
+            var bar = document.querySelector('.landing-nav');
+            if (bar) bar.classList.toggle('has-bar-pin', on);
+        }
+        function paintPin() {
+            var btn = menu.querySelector('[data-pin="bell"]');
+            if (!btn) return;
+            var on = bellPinned();
+            btn.textContent = on ? 'Pinned' : 'Pin';
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            btn.setAttribute('aria-label', on
+                ? 'The bell stays in the bar. Press to hide it again.'
+                : 'Keep the bell in the bar even when nothing is unread.');
+        }
+        function setBellPinned(on) {
+            var list = pinnedList().filter(function (k) { return k !== 'bell'; });
+            if (on) list.push('bell');
+            var prefs = readPrefs();
+            prefs.pinnedBar = list;
+            try { window.localStorage.setItem(PIN_KEY, JSON.stringify(prefs)); } catch (e) {}
+            applyPinToBar(on);
+            paintPin();
+        }
+        var pinBtn = menu.querySelector('[data-pin="bell"]');
+        if (pinBtn) pinBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            setBellPinned(!bellPinned());
+        });
+        paintPin();
+        applyPinToBar(bellPinned());
+
         function open() {
             menu.hidden = false;
             refreshBellRow();
