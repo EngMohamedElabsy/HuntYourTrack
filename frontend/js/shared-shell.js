@@ -498,6 +498,13 @@
             var storedLabels = dockLabelsStored();
             if (storedLabels !== null) out.dockLabels = storedLabels ? 'on' : 'off';
         }
+        // Motion has a second writer for the same concept: the rail's checkbox and the canvas
+        // readers store a boolean under reducedMotion, and workspace-dock.js paints the body class
+        // from it. The panel's row stores motion. Adopt the boolean when the row has never been
+        // touched, so a choice made on either control is the choice the page paints.
+        if (raw.motion === undefined && typeof raw.reducedMotion === 'boolean') {
+            out.motion = raw.reducedMotion ? 'reduced' : 'full';
+        }
         return out;
     }
     function dockLabelsStored() {
@@ -631,6 +638,7 @@
 
     function applyAppearance() {
         var prefs = appearancePrefs();
+        var raw = readPrefsRaw();
         var root = document.documentElement;
         var customSurface = prefs.theme === 'custom' && isHex(prefs.themeCustom) ? prefs.themeCustom : '';
         setRootAttr('data-theme', customSurface ? (luminance(customSurface) > 0.35 ? 'light' : 'dark') : resolvedTheme(prefs.theme));
@@ -680,7 +688,14 @@
         // replace HYT_MOTION.reduced with the app value here: that dropped the device preference
         // for every canvas on the page, and with it the listener that reacts when someone changes
         // it in their settings while the page is open.
-        document.body.classList.toggle('hyt-reduced-motion', prefs.motion !== 'full');
+        var wantReduced = prefs.motion !== 'full';
+        document.body.classList.toggle('hyt-reduced-motion', wantReduced);
+        // Mirror it into the boolean the canvases and the rail checkbox read, so one press of the
+        // row reaches them and so the choice is still there on the next page load.
+        if (typeof raw.reducedMotion !== 'boolean' || raw.reducedMotion !== wantReduced) {
+            raw.reducedMotion = wantReduced;
+            try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(raw)); } catch (e) {}
+        }
         // the top bar's own button must agree with the row, System included
         var themeBtn = document.getElementById('hyt-theme-btn');
         if (themeBtn) {
