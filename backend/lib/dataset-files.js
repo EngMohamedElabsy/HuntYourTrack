@@ -51,7 +51,7 @@ async function buildCourses() {
   const rows = await queryAll("SELECT c.* FROM courses c WHERE c.visibility = 'visible' ORDER BY c.id");
   const skills = await skillsByOwner('course_skills', 'course_id');
   // the source's own keys (topics, courseNumber, license ...): 21,167 of them over
-  // 4,942 courses, kept per course in the order the record lists them
+  // 3,706 courses, kept per course in the order the record lists them
   const attributeRows = await queryAll('SELECT course_id, name, value_json FROM course_attributes ORDER BY course_id, position, name');
   const attributes = new Map();
   for (const row of attributeRows) {
