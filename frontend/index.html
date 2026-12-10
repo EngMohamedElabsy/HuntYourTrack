@@ -375,13 +375,13 @@
 
                 <!-- Quick-Hook Interactive Track Chips -->
                 <div class="hunter-quick-chips" style="display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; margin-top: 0.75rem;">
-                    <button type="button" class="hunter-quick-chip active" onclick="hookQuickChip('all', this)" data-i18n="hunterChipAll">All disciplines</button>
-                    <button type="button" class="hunter-quick-chip" onclick="hookQuickChip('ai-deeplearning', this)" data-i18n="hunterChipAI">AI &amp; Deep Learning (484)</button>
-                    <button type="button" class="hunter-quick-chip" onclick="hookQuickChip('cloud-devops', this)" data-i18n="hunterChipCloud">Cloud &amp; DevOps (321)</button>
-                    <button type="button" class="hunter-quick-chip" onclick="hookQuickChip('cybersecurity', this)" data-i18n="hunterChipSec">Cybersecurity (214)</button>
-                    <button type="button" class="hunter-quick-chip" onclick="hookQuickChip('fintech', this)" data-i18n="hunterChipFintech">FinTech (519)</button>
-                    <button type="button" class="hunter-quick-chip" onclick="hookQuickChip('software-engineering', this)" data-i18n="hunterChipSWE">Software Engineering (206)</button>
-                    <button type="button" class="hunter-quick-chip" onclick="hookQuickChip('bioinformatics', this)" data-i18n="hunterChipBio">Bioinformatics (22)</button>
+                    <button type="button" class="hunter-quick-chip active" aria-pressed="true" onclick="hookQuickChip('all', this)" data-i18n="hunterChipAll">All disciplines</button>
+                    <button type="button" class="hunter-quick-chip" aria-pressed="false" onclick="hookQuickChip('ai-deeplearning', this)" data-i18n="hunterChipAI">AI &amp; Deep Learning (484)</button>
+                    <button type="button" class="hunter-quick-chip" aria-pressed="false" onclick="hookQuickChip('cloud-devops', this)" data-i18n="hunterChipCloud">Cloud &amp; DevOps (321)</button>
+                    <button type="button" class="hunter-quick-chip" aria-pressed="false" onclick="hookQuickChip('cybersecurity', this)" data-i18n="hunterChipSec">Cybersecurity (214)</button>
+                    <button type="button" class="hunter-quick-chip" aria-pressed="false" onclick="hookQuickChip('fintech', this)" data-i18n="hunterChipFintech">FinTech (519)</button>
+                    <button type="button" class="hunter-quick-chip" aria-pressed="false" onclick="hookQuickChip('software-engineering', this)" data-i18n="hunterChipSWE">Software Engineering (206)</button>
+                    <button type="button" class="hunter-quick-chip" aria-pressed="false" onclick="hookQuickChip('bioinformatics', this)" data-i18n="hunterChipBio">Bioinformatics (22)</button>
                 </div>
             </div>
 
@@ -443,11 +443,11 @@
 
             <!-- Course Track Filter Chips -->
             <div class="courses-filter-bar" id="courses-filter-chips">
-                <button type="button" class="course-filter-btn active" data-track="" onclick="filterCoursesByTrack('', this)">All Tracks</button>
-                <button type="button" class="course-filter-btn" data-track="ai-deeplearning" onclick="filterCoursesByTrack('ai-deeplearning', this)">AI & Deep Learning</button>
-                <button type="button" class="course-filter-btn" data-track="cybersecurity" onclick="filterCoursesByTrack('cybersecurity', this)">Cybersecurity SOC</button>
-                <button type="button" class="course-filter-btn" data-track="cloud-devops" onclick="filterCoursesByTrack('cloud-devops', this)">Cloud & DevOps</button>
-                <button type="button" class="course-filter-btn" data-track="fullstack-web" onclick="filterCoursesByTrack('fullstack-web', this)">Full-Stack Web</button>
+                <button type="button" class="course-filter-btn active" aria-pressed="true" data-track="" onclick="filterCoursesByTrack('', this)">All Tracks</button>
+                <button type="button" class="course-filter-btn" aria-pressed="false" data-track="ai-deeplearning" onclick="filterCoursesByTrack('ai-deeplearning', this)">AI & Deep Learning</button>
+                <button type="button" class="course-filter-btn" aria-pressed="false" data-track="cybersecurity" onclick="filterCoursesByTrack('cybersecurity', this)">Cybersecurity SOC</button>
+                <button type="button" class="course-filter-btn" aria-pressed="false" data-track="cloud-devops" onclick="filterCoursesByTrack('cloud-devops', this)">Cloud & DevOps</button>
+                <button type="button" class="course-filter-btn" aria-pressed="false" data-track="fullstack-web" onclick="filterCoursesByTrack('fullstack-web', this)">Full-Stack Web</button>
             </div>
 
             <!-- Courses Grid Container -->
@@ -820,12 +820,12 @@
         <footer class="landing-footer">
         <div class="footer-container">
             <div class="footer-col">
-                <h4 style="display: flex; align-items: center; gap: 0.5rem;" data-i18n="footerAboutTitle">HuntYourTrack</h4>
+                <h3 style="display: flex; align-items: center; gap: 0.5rem;" data-i18n="footerAboutTitle">HuntYourTrack</h3>
                 <p style="margin-bottom: 1rem; line-height: 1.6;" data-i18n="footerAboutText">Graduation Project 2026 · Faculty of Computers and Information, Damanhour University (CS Department).</p>
-                <p style="color: var(--neutral-500); font-size: 0.8rem;" data-i18n="footerLeadText">HuntYourTrack · Damanhour University</p>
+                <p style="color: var(--neutral-400); font-size: 0.8rem;" data-i18n="footerLeadText">HuntYourTrack · Damanhour University</p>
             </div>
             <div class="footer-col">
-                <h4 data-i18n="footerPlatformHeading">Platform</h4>
+                <h3 data-i18n="footerPlatformHeading">Platform</h3>
                 <ul>
                     <li><a href="pages/courses.html">Courses</a></li>
                     <li><a href="pages/internships.html">Internships</a></li>
@@ -837,7 +837,7 @@
                 </ul>
             </div>
             <div class="footer-col">
-                <h4 data-i18n="footerPortalsHeading">Your workspace</h4>
+                <h3 data-i18n="footerPortalsHeading">Your workspace</h3>
                 <ul>
                     <li><a href="pages/student.html" data-i18n="footerStudentHubLink">Student workspace</a></li>
                     <li><a href="pages/employer.html">Employer workspace</a></li>
@@ -846,7 +846,7 @@
                 </ul>
             </div>
             <div class="footer-col">
-                <h4>Resources</h4>
+                <h3>Resources</h3>
                 <ul>
                     <li><a href="pages/student.html#saved">Saved courses and internships</a></li>
                     <li><a href="pages/onboarding.html">Choose your track</a></li>
@@ -1091,8 +1091,10 @@
         window.toggleCourseFavorite = toggleCourseFavorite;
 
         function filterCoursesByTrack(track, btn) {
-            document.querySelectorAll('.course-filter-btn').forEach(b => b.classList.remove('active'));
-            if (btn) btn.classList.add('active');
+            // the class paints the chip, aria-pressed tells a screen reader the same thing: one
+            // state, written in the same place so the two cannot disagree
+            document.querySelectorAll('.course-filter-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
+            if (btn) { btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true'); }
             renderCoursesCatalog(track);
         }
         window.filterCoursesByTrack = filterCoursesByTrack;
@@ -1731,8 +1733,8 @@
         window.selectHunterTrack = selectHunterTrack;
 
         function hookQuickChip(trackId, chipBtn) {
-            document.querySelectorAll('.hunter-quick-chip').forEach(c => c.classList.remove('active'));
-            if (chipBtn) chipBtn.classList.add('active');
+            document.querySelectorAll('.hunter-quick-chip').forEach(c => { c.classList.remove('active'); c.setAttribute('aria-pressed', 'false'); });
+            if (chipBtn) { chipBtn.classList.add('active'); chipBtn.setAttribute('aria-pressed', 'true'); }
             const input = document.getElementById('hunter-quick-search');
             if (input) input.value = '';
             const dropdown = document.getElementById('hunter-autocomplete-dropdown');
