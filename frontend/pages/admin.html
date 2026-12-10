@@ -2724,7 +2724,7 @@
             const monthsCard = (rows, note) => C.card({ id: 'admin-chart-jobs-months', title: 'Jobs posted per month',
                 sub: rows ? 'Postings listed today, by the month they were posted' : 'Reading the posting dates…',
                 body: rows ? C.trend(rows, { emptyText: note }) + '<p class="text-muted" style="margin:.6rem 0 0;font-size:.78rem;">These are the postings in the catalog now, so older months are thin because expired postings are gone. It is not a history of the job market.</p>' : C.empty(note),
-                source: 'posted_date of each row in data/jobs-live.json, counted per calendar month over the last 12 months.' });
+                source: 'the posting date on each live posting in the catalog, counted by calendar month over the last 12 months.' });
             const coursesCard = (hist) => {
                 const have = (hist || []).length;
                 const total = counts && counts.courses != null ? counts.courses : d.courses.length;
@@ -2736,21 +2736,21 @@
                       C.legend([{ label: 'Arabic-language editions on top', value: counts && counts.localisations != null ? counts.localisations : 0 }, { label: 'track families', value: counts && counts.trackFamilies != null ? counts.trackFamilies : 0 }].filter((r) => r.value > 0)) +
                       '<p class="text-muted" style="margin:0;font-size:.82rem;">The course file carries no date per course, so there is no past to draw. The count is recorded once a day from now' + (have ? ' (' + have + ' day' + (have === 1 ? '' : 's') + ' so far, since ' + (HYT_LABELS.date(hist[0].day) || hist[0].day) + ')' : '') + ', and a line appears after 7 days.</p>';
                 return C.card({ id: 'admin-chart-courses', title: 'Courses in the catalog', sub: 'The running total',
-                    body: body, source: 'data/counts.json "courses", "localizations" and "trackFamilies" for today; the daily series is "countHistory" from GET /admin/stats, one row per day.' });
+                    body: body, source: 'the exported catalog counts for today: courses, Arabic-language editions and track families. The daily line only appears where the server keeps a day-by-day record, one row per day.' });
             };
             host.innerHTML = [
                 trackCard(null, 'Reading the per-track counts from the server…'),
                 coursesCard(null),
                 monthsCard(null, 'Reading the posting dates…'),
                 C.card({ title: 'Providers by type', sub: provTotal.toLocaleString() + ' providers in the registry',
-                    body: C.stack(typeSegs) + C.legend(typeSegs), source: 'providers.json, field "type", counted over every provider row.' }),
+                    body: C.stack(typeSegs) + C.legend(typeSegs), source: 'the type recorded on every provider in the registry, counted across all of them.' }),
                 C.card({ title: 'Jobs by country', sub: jobTotal.toLocaleString() + ' live postings, eight largest shown',
                     body: jobRows.length ? C.lollipop(jobRows.slice(0, 8)) : C.empty('The jobs-by-country counts are not in this build.'),
-                    source: 'data/counts.json, "jobsByCountry", written by the database export from each posting\'s country.' }),
+                    source: 'live postings per country, taken from the country each posting names.' }),
                 C.card({ title: 'Providers with courses', sub: 'How much of the registry the catalog reaches',
                     body: '<div class="hyt-ring-wrap">' + C.ring({ value: withCourses, total: provTotal, small: 'of providers' }) +
                         C.legend([{ label: 'with courses', value: withCourses }, { label: 'without courses yet', value: Math.max(0, provTotal - withCourses), color: 'color-mix(in srgb, var(--color-muted-foreground) 40%, var(--color-card))' }]) + '</div>',
-                    source: 'data/counts.json "providersWithCourses" over the provider registry count; the same two figures as the tiles above.' })
+                    source: 'how much of the provider registry the catalog reaches, from the same export as the two tiles above.' })
             ].join('');
             C.arm(host);
             const cfg = window.HYT_API_CONFIG || {};
