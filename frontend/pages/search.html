@@ -278,7 +278,7 @@
                         <div style="margin-bottom: 2.25rem;">
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
                                 <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Courses (${matchedCourses.length.toLocaleString('en-US')})</h2>
-                                ${currentTab === 'all' && matchedCourses.length > 12 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="setSearchTab('courses', document.querySelector('[data-search-tab=courses]'))">See all ${matchedCourses.length.toLocaleString('en-US')} courses →</button>` : ''}
+                                ${currentTab === 'all' && matchedCourses.length > 12 ? `<a class="btn btn-secondary btn-sm" href="courses.html${cleanQuery ? '?q=' + encodeURIComponent(cleanQuery) : ''}">See all ${matchedCourses.length.toLocaleString('en-US')} courses →</a>` : ''}
                             </div>
                             <div class="${viewClass}">
                                 ${courseSlice.map(c => window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true })).join('')}
@@ -295,7 +295,7 @@
                         <div style="margin-bottom: 2rem;">
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
                                 <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Internships &amp; Programs (${matchedOpps.length.toLocaleString('en-US')})</h2>
-                                ${currentTab === 'all' && matchedOpps.length > 12 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="setSearchTab('internships', document.querySelector('[data-search-tab=internships]'))">See all ${matchedOpps.length.toLocaleString('en-US')} internships →</button>` : ''}
+                                ${currentTab === 'all' && matchedOpps.length > 12 ? `<a class="btn btn-secondary btn-sm" href="internships.html${cleanQuery ? '?q=' + encodeURIComponent(cleanQuery) : ''}">See all ${matchedOpps.length.toLocaleString('en-US')} internships →</a>` : ''}
                             </div>
                             <div class="${viewClass}">
                                 ${oppSlice.map(o => window.HYT_CARDS.renderUnifiedCard(o, 'internship', { inPages: true })).join('')}
