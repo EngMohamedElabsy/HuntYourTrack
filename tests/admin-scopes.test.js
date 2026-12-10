@@ -153,3 +153,18 @@ test('a scoped administrator is refused on a route whose scope it does not hold'
     fs.rmSync(stateFile, { force: true });
   }
 });
+
+test('every admin route names the scope it belongs to', () => {
+  /* The guard this keeps: a new admin route added without a scope is a route the console hides
+     and the API answers. This reads the route lines in both layers, so it holds in full mode too,
+     where there is no database in CI to send a request against. */
+  for (const rel of ['backend/lite/routes.js', 'backend/routes/admin.api.routes.js']) {
+    const src = read(rel);
+    const adminLines = src.split('\n').filter((line) => /^router\.(get|post|patch|put|delete)\(/.test(line)
+      && /adminOnly|adminScope/.test(line));
+    assert.ok(adminLines.length >= 10, `${rel} still declares its admin routes`);
+    for (const line of adminLines) {
+      assert.match(line, /adminScope\('/, `${rel}: ${line.trim().slice(0, 80)} names a scope`);
+    }
+  }
+});
