@@ -37,6 +37,10 @@
         }
         if (!base) base = '/';
         document.write('<base href="' + base + '">');
+        // The nav this page loads at run time works out its /pages/ prefix from the address,
+        // and on a mistyped address that is the one thing that cannot be trusted. It reads the
+        // root worked out here instead, so there is one answer to where the site root is.
+        window.HYT_SITE_ROOT = base;
         // The icon is added here, not written as a <link>, so the preload scanner cannot
         // request it against the mistyped address before the base exists.
         var icon = document.createElement('link');
@@ -483,7 +487,7 @@ body { overflow-x: clip; }
             <div class="nav-cta-group">
                 <form class="hyt-topbar-search-wrap" id="nav-search-bar" action="pages/search.html" method="get" role="search">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.65;flex-shrink:0;" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input id="hyt-topbar-search-input" type="search" name="q" placeholder="Search" autocomplete="off" aria-label="Search courses, skills, internships and jobs" required>
+                    <input id="hyt-topbar-search-input" type="search" name="q" placeholder="Search" autocomplete="off" aria-label="Search courses, skills, internships and jobs">
                 </form>
                 <a href="pages/student.html#saved" class="nav-util-btn nav-icon-only-btn" aria-label="Saved Favorites" title="Saved Favorites">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
@@ -506,7 +510,7 @@ body { overflow-x: clip; }
         </p>
 
         <form action="pages/search.html" method="get" role="search" style="display:flex;gap:.6rem;margin:0 auto 2rem;max-width:460px;">
-            <input type="search" name="q" required placeholder="Search courses, internships or jobs" aria-label="Search the catalog"
+            <input type="search" name="q" placeholder="Search courses, internships or jobs" aria-label="Search the catalog"
                    style="flex:1;min-width:0;padding:.8rem 1rem;border-radius:var(--radius-xl);border:1px solid var(--color-border);background:var(--color-card);color:var(--color-foreground);font-size:.95rem;">
             <button type="submit" class="btn btn-primary" style="padding:.8rem 1.2rem;">Search</button>
         </form>
@@ -526,6 +530,30 @@ body { overflow-x: clip; }
         // static src is fetched by the preload scanner against the mistyped address first,
         // and a 404 page that 404s its own scripts is not a page anyone can trust.
         var base = document.baseURI;
+        /* Two search fields and one button between them. The button belongs to the field under
+           the heading, so a reader who typed in the top bar's field and pressed it submitted an
+           empty form and nothing happened. Whichever field holds the query is the one searched,
+           and an empty submit opens the search page itself instead of going nowhere. The
+           inputs no longer carry `required`: it stopped the empty submit before any handler
+           could send the reader somewhere useful. */
+        (function () {
+          var forms = Array.prototype.slice.call(document.querySelectorAll('main form[role="search"], #nav-search-bar'));
+          if (!forms.length) return;
+          forms.forEach(function (form) {
+            form.addEventListener('submit', function (e) {
+              e.preventDefault();
+              var typed = '';
+              forms.forEach(function (f) {
+                if (typed) return;
+                var input = f.querySelector('input[name="q"]');
+                if (input && input.value.trim()) typed = input.value.trim();
+              });
+              var url = new URL(form.getAttribute('action') || 'pages/search.html', document.baseURI);
+              if (typed) url.searchParams.set('q', typed); else url.searchParams.delete('q');
+              window.location.href = url.href;
+            });
+          });
+        })();
         ['js/i18n.js', 'js/theme-reveal.js', 'js/header-auth.js', 'js/topbar-account.js',
           'js/mobile-nav.js', 'js/auth-overlay.js'].forEach(function (src) {
           var el = document.createElement('script');

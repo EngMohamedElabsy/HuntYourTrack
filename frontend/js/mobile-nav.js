@@ -11,7 +11,9 @@
      file, so the measurement still runs. */
   var hasMenu = !!document.querySelector('.mobile-menu-btn');
 
-  var inPages = /\/pages\//.test(location.pathname);
+  /* A page that knows its own site root (the 404 page does, from the folder that serves
+     css/style.css) is never "in pages": its entries are already written from the root. */
+  var inPages = window.HYT_SITE_ROOT ? false : /\/pages\//.test(location.pathname);
   var here = location.pathname.split('/').pop() || 'index.html';
 
   /* A page under /pages/ reaches its siblings by file name and the home page by ../index.html.

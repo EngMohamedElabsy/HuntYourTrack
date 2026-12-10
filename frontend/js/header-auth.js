@@ -31,7 +31,10 @@
     });
   }
   // this page lives in /pages/ on every deployment, but resolve it rather than assume
-  function base() { return /\/pages\/[^/]*$/.test(window.location.pathname) ? '' : 'pages/'; }
+  /* The site root, when the page worked it out for itself: the 404 page is served at whatever
+     address was mistyped, so its address says nothing about where /pages/ is. Every other page
+     leaves HYT_SITE_ROOT unset and keeps the address rule. */
+  function base() { if (window.HYT_SITE_ROOT) return window.HYT_SITE_ROOT + 'pages/'; return /\/pages\/[^/]*$/.test(window.location.pathname) ? '' : 'pages/'; }
 
   /* The API base this page was pointed at, as a query string. Every link here is a bare
    * filename, and a page that comes back without the base is a static preview: signing out
