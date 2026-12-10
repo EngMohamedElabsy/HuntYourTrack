@@ -36,6 +36,11 @@ reorganised 2026-12-08)
 4. **Mandatory Pre-Push Security Gate:** `.env`, `.env.*`, `local-credentials.csv`, and `backend/node_modules/` remain gitignored; `git status` and `git diff --cached` audited before every push.
 5. **A grid of labels is an instrument that lies:** reading marks off a crowded contact sheet made the logo lane name the French government marque on Clayton Christensen Institute when it was on Clermont Auvergne University. The mistake was caught by the per-file sheet, where the provider name is printed under each file, and it is recorded rather than quietly fixed: marks are judged one file at a time, every verdict carries a date and who checked it (`scripts/logos/mark-verdicts.json`), and a mark is drawn only when its source is named or its content was checked against the institution.
 
+### Known accepted trades
+- **The courses page carries about 0.025 of CLS at mobile**, from the sticky bar reserving its height after
+  first paint. That is under every threshold that matters, so it ships as it is; it is written down here
+  rather than left to be rediscovered, and it is worth a proper look after the submission.
+
 - [x] **Sprint 5 (Merged PR #164, Closed Issue #163):**
   - Fixed static/online login persistence in `frontend/js/api.js`, fixed `frontend/pages/details.html` async hydration, created dedicated `pages/courses.html` & `pages/internships.html` with Discipline/Region/Language filters, unified card layout (`window.HYT_CARDS`) with live `1s` countdowns & banned `cc-logo.webp` fallback, and added Soft-404 + missing logo fetcher (`1,978` courses, `9` internships, `12` new logos).
 - [x] **Sprint 6 (Merged PR #166, Closed Issue #165):**
