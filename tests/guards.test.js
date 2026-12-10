@@ -369,3 +369,18 @@ test('a page that needs no session is on the public list, with a reason', () => 
     assert.ok(PUBLIC_PAGES[page], `${page} loads no guard and is not on the public list: either guard it or say why it is public`);
   }
 });
+
+/* A bounce is the guard saying "this browser holds no session", and it has to leave the browser
+   in the state a sign out leaves it in. api.js writes the token into both stores and the user
+   object into both under two names, so a bounce that cleared only this tab's token left the
+   browser signed in to a session the server had already ended: the account pill and the account
+   menu kept drawing a removed account on every page that never asks the server. */
+test('a bounce clears every key a session lives in, in both stores', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'js', 'guard.js'), 'utf8');
+  const list = /LOCAL_SESSION_KEYS\s*=\s*\[([^\]]*)\]/.exec(src);
+  assert.ok(list, 'guard.js no longer names the keys a session lives in');
+  for (const key of ['hyt_token', 'hyt_mock_user', 'hyt_session_user', 'hyt_user']) {
+    assert.ok(list[1].includes("'" + key + "'"), 'the bounce stopped clearing ' + key + ', so a removed account stays signed in on this browser');
+  }
+  assert.match(src, /\[window\.sessionStorage, window\.localStorage\]/, 'the bounce clears one store and not the other, and api.js writes both');
+});

@@ -35,12 +35,28 @@
         if (style) style.remove();
     }
 
-    function redirectToAuth(errorCode) {
-        try {
-            window.sessionStorage.removeItem('hyt_token');
-        } catch (err) {
-            // Session storage may be unavailable; redirect still applies.
-        }
+    /* Every key a session lives in. api.js writes the token into both stores and the user
+     * object into both under two names, so a bounce that removed only this tab's copy of the
+     * token left the browser signed in to a session the server had already ended: the account
+     * pill and the account menu kept drawing a removed account on every page that does not ask
+     * the server. The list is the one api.js's logout, the catalog store's signOut and the top
+     * bar's menu clear, so a bounce and a sign out leave the browser in the same state. */
+    const LOCAL_SESSION_KEYS = ['hyt_token', 'hyt_mock_user', 'hyt_session_user', 'hyt_user'];
+
+    function clearLocalSession() {
+        [window.sessionStorage, window.localStorage].forEach((store) => {
+            LOCAL_SESSION_KEYS.forEach((key) => {
+                try { store.removeItem(key); } catch (err) { /* storage blocked: nothing to clear */ }
+            });
+        });
+    }
+
+    /* `sessionEnded` is the difference between "this browser holds no session" and "this
+     * browser holds one that cannot open this page". Someone bounced off another role's page,
+     * or off a page while the server was unreachable, still holds a session that may be fine,
+     * and signing them out of it would be the guard's mistake, not their account's state. */
+    function redirectToAuth(errorCode, sessionEnded) {
+        if (sessionEnded) clearLocalSession();
 
         let pageName = window.location.pathname.split('/').pop() || 'index.html';
         pageName = pageName.replace(/\.html?$/i, '') || 'index';
@@ -105,7 +121,7 @@
                 revealPage();
                 return null;
             }
-            redirectToAuth('login_required');
+            redirectToAuth('login_required', true);
             return null;
         }
 
@@ -124,14 +140,14 @@
         } catch (err) {
             // The session cannot be verified, so it is not a session. A role read out of
             // local storage would be a page shown to nobody's account.
-            if (err && err.status === 401) { redirectToAuth('session_expired'); return null; }
-            redirectToAuth('auth_unavailable');
+            if (err && err.status === 401) { redirectToAuth('session_expired', true); return null; }
+            redirectToAuth('auth_unavailable', false);
             return null;
         }
 
         const role = user && user.role ? String(user.role).toLowerCase() : '';
         if (!user || !allowedRoles.includes(role)) {
-            redirectToAuth('unauthorized');
+            redirectToAuth('unauthorized', false);
             return null;
         }
 
