@@ -236,13 +236,16 @@
         var r = function (n) { return Math.round(n * 1000) / 1000; };
         svg.setAttribute('viewBox', [r(cx - side / 2), r(cy - side / 2), r(side), r(side)].join(' '));
         svg.setAttribute('stroke-width', r(ICON_STROKE / perUnit));
+        /* inline as well as the attribute: the dock's sheets set stroke-width on these svgs by
+           CSS, and CSS beats a presentation attribute */
+        svg.style.strokeWidth = r(ICON_STROKE / perUnit) + 'px';
         svg.setAttribute('width', ICON_BOX);
         svg.setAttribute('height', ICON_BOX);
         svg.setAttribute('data-hyt-fit', '1');
     }
 
     function fitNavIcons(root) {
-        var marks = (root || document).querySelectorAll('.hyt-ws-nav-links a > svg, .landing-nav .nav-link > svg');
+        var marks = (root || document).querySelectorAll('.hyt-ws-nav-links a > svg, .landing-nav .nav-link > svg, .mobile-bottom-nav .mobile-bottom-link > svg, #hyt-mnav-bar .mnav-tab > svg');
         for (var i = 0; i < marks.length; i++) fitNavIcon(marks[i]);
     }
     /* shared-shell.js calls this after it draws the bar, because the bar's marks are markup that
