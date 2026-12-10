@@ -925,6 +925,7 @@
     border-bottom: 1px solid color-mix(in srgb, var(--neutral-0) 10.0%, transparent);
 }
 
+.footer-col h3,
 .footer-col h4 {
     font-family: var(--font-heading);
     font-size: 1rem;
@@ -2498,6 +2499,12 @@
 
 /* dark theme: brand marks are drawn for light backgrounds, so lift them off the dark */
 [data-theme="dark"] .hyt-provider-mark img { filter: grayscale(1) invert(1) brightness(1.6) contrast(.9); opacity: .92; }
+/* the wordmark fallback is text on the strip, and the strip keeps a light paper in every theme,
+   so in the dark themes it inherited near-white ink on near-white paper: 1.05:1, invisible */
+[data-theme="dark"] .hyt-provider-mark.is-wordmark,
+[data-theme="abyss"] .hyt-provider-mark.is-wordmark,
+[data-theme="nebula"] .hyt-provider-mark.is-wordmark,
+[data-theme="ember"] .hyt-provider-mark.is-wordmark { color: var(--neutral-900); }
 [data-theme="dark"] .hyt-provider-mark:hover img { filter: none; opacity: 1; }
 
 /* the radar below the hero is the explorer tool, not a second galaxy: smaller, flat, in-panel */
