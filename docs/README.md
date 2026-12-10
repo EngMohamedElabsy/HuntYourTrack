@@ -15,7 +15,7 @@ disagree, the code wins; the fix is to change the document.
 | [requirements/REQUIREMENTS.md](requirements/REQUIREMENTS.md) | software requirements specification |
 | [ui-ux/UI_UX_DESIGN.md](ui-ux/UI_UX_DESIGN.md) | design system, tokens, layouts, screens |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | environment variables and the container deployment |
-| [run-locally.md](run-locally.md) | running the API yourself and pointing the site at it |
+| [run-locally.md](run-locally.md) | pointing the deployed site at a backend, and the address baked into `api-config.js` |
 | [manual-postings.md](manual-postings.md) | adding a course, internship, job or provider by hand and importing a CSV of cards: the screen, the rules it passes, the provider and connector export, where rows land and what it cannot do |
 | [specs/navigation-map.md](specs/navigation-map.md) | the page map |
 | [roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md](roadmaps/COMPUTERS_AND_AI_ROADMAP_TREE.md) | the track hierarchy the roadmap pages read |
@@ -29,3 +29,9 @@ The architecture diagrams are the ones that have to stay true to the code. `erd.
 [architecture/tools/make-erd.py](architecture/tools/make-erd.py) from `database/sql`, so it cannot drift
 unless someone forgets to rerun it; the other three are hand-written and should be edited whenever a
 folder, a service or a pipeline stage changes.
+
+`bash docs/architecture/tools/render-diagrams.sh --check` compares the committed images against the
+toolchain recorded in `docs/architecture/tools/render-toolchain.txt`, so it fails on a machine whose
+graphviz or JDK differs from that record. That is the check working, not a broken check: the fix is to
+render with the recorded toolchain, never to skip the step. `--write` re-renders in place and updates the
+record, and CI uploads its own fresh renders when the comparison fails.

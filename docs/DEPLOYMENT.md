@@ -7,12 +7,11 @@
 - **API (`backend/server.js`).** One Node process that serves the site and `/api/v1` on the same port.
   It carries `bcryptjs` password hashing, role-based access (`student`, `employer`, `admin`), CORS, rate
   limiting, the catalogue endpoints, the CV endpoints and the social, messaging and trust endpoints.
-- **MySQL 8.0.** 36 tables: 8 first-generation tables from `database/sql/001..005`, 20 from
-  `database/sql/core/001_schema.sql`, two added by `007` and `010`, two by `011` (the connector
-  registry), one by `012` (the sources and their terms), two by `013` (the verification pass), and
-  `schema_migrations`, which the
-  migrator writes itself. The first-generation routers still query the first eight, so a full install
-  needs all of them. See [architecture/README.md](architecture/README.md#data-stores).
+- **MySQL 8.0.** 43 tables and 2 views, which is what `npm run migrate` reports on an empty database.
+  The first 8 tables come from `database/sql/001..005` and the rest from the migrations in
+  `database/sql/core/`, plus `schema_migrations`, which the migrator writes itself. The
+  first-generation routers still query the first eight, so a full install needs all of them. See
+  [architecture/README.md](architecture/README.md#data-stores).
 - **MongoDB 7.0.** Course detail documents, localisations, message threads, the event log, saved
   searches, taxonomies, the collector's own `courses` and `opportunities` copies, `sync_log` and
   `ingestion_logs`.
@@ -72,6 +71,10 @@ Three services: `app` (`Dockerfile.app`), `mysql` (8.0.36) and `mongodb` (7.0.14
 health checks, runs `scripts/docker-entrypoint.sh` (wait, migrate, seed on first boot) and serves on
 <http://localhost:3000>. A second `docker compose up` duplicates nothing: migrations are recorded in
 `schema_migrations` and the seed only runs when the catalogue is empty.
+
+The published host ports, the two data volumes and the variables that move them (`APP_PORT_PUBLISHED`,
+`MYSQL_PORT_PUBLISHED`, `MONGO_PORT_PUBLISHED`, `COMPOSE_PROJECT_NAME`, `APP_IMAGE`) are listed in the
+README's [Run it locally](../README.md#run-it-locally) section, together with the up and down commands.
 
 `docker-compose.legacy.yml` keeps the earlier five-service stack (nginx frontend, backend, ingestion
 worker, MySQL, MongoDB) unchanged. It is not used by the current stack.
