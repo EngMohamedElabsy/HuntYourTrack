@@ -8,13 +8,15 @@
  * So the label is decided by evidence, in this order:
  *   1. a per-row override in the opportunity data (actionLabel), for a row that needs a human
  *      correction without changing the rule;
- *   2. a site root ("https://example.com/" with no path) says "Visit their site";
- *   3. a URL that is an authentication or enrolment gate says "Log in to view": the visitor will
+ *   2. a relative URL is one of our own pages, so it says "View details"; an internship with no
+ *      apply URL on its record sends its button there, and it used to read "Program";
+ *   3. a site root ("https://example.com/" with no path) says "Visit their site";
+ *   4. a URL that is an authentication or enrolment gate says "Log in to view": the visitor will
  *      be asked for an account before they see anything, and calling that "Apply Now" is the
  *      false promise this rule exists to remove. A gate is checked before an application route,
  *      so an enrolment path can never read as an application;
- *   4. a URL whose path carries an application-ish token says "Apply Now";
- *   5. everything else says "Program", the neutral label. It is short enough to stay on one
+ *   5. a URL whose path carries an application-ish token says "Apply Now";
+ *   6. everything else says "Program", the neutral label. It is short enough to stay on one
  *      line inside a card button at phone width, where "View program" wrapped and orphaned its
  *      arrow.
  *
@@ -28,6 +30,20 @@
   'use strict';
 
   var SITE_ROOT = /^https?:\/\/[^/]+\/?$/i;
+
+  var HAS_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+
+  /* No scheme and no leading double slash means the address is on this site. An internship whose
+     record carries no apply URL sends its primary button here, and that button used to read
+     "Program →" - the label for a provider's programme page elsewhere - when what it does is open
+     our own details page. The card writes the address both ways: "details.html?type=..." from a
+     page at the site root and "pages/details.html?..." from a page one directory down. */
+  function isInternal(url) {
+    var u = String(url == null ? '' : url).trim();
+    if (!u) return false;
+    if (u.indexOf('//') === 0) return false;
+    return !HAS_SCHEME.test(u);
+  }
 
   /* Kept tight on purpose: a token has to be about applying, registering, or a listing of open
      roles. "program", "training", "season" and "events" are deliberately absent, because a page
@@ -85,11 +101,12 @@
   function labelFor(item, url) {
     var override = item && typeof item.actionLabel === 'string' ? item.actionLabel.trim() : '';
     if (override) return override;
+    if (isInternal(url)) return 'View details →';
     if (isSiteRoot(url)) return 'Visit their site →';
     if (isGate(url)) return 'Log in to view →';
     if (isApplyRoute(url)) return 'Apply Now →';
     return 'Program →';
   }
 
-  return { isSiteRoot: isSiteRoot, isApplyRoute: isApplyRoute, isGate: isGate, isVerifiedGate: isVerifiedGate, finalUrlOf: finalUrlOf, labelFor: labelFor, courseLabelFor: courseLabelFor };
+  return { isSiteRoot: isSiteRoot, isInternal: isInternal, isApplyRoute: isApplyRoute, isGate: isGate, isVerifiedGate: isVerifiedGate, finalUrlOf: finalUrlOf, labelFor: labelFor, courseLabelFor: courseLabelFor };
 }));

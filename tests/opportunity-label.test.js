@@ -11,6 +11,7 @@ const VISIT = 'Visit their site →';
 const APPLY = 'Apply Now →';
 const PROGRAM = 'Program →';
 const GATE = 'Log in to view →';
+const DETAILS = 'View details →';
 
 const table = [
   // the row that started this: a program page with no application link in its markup
@@ -34,7 +35,12 @@ const table = [
   // at the login page because every per-course page sits behind enrolment, so this case is real.
   ['MaharaTech course row', 'https://maharatech.gov.eg/login/index.php', GATE],
   ['an enrolment wall', 'https://example.com/course/enrol/index.php?id=42', GATE],
-  ['a sign-in wall', 'https://example.com/sign-in?next=/internships/1', GATE]
+  ['a sign-in wall', 'https://example.com/sign-in?next=/internships/1', GATE],
+  // no apply URL on the record: the card's primary button goes to our own details page, and it has
+  // to say that rather than sending the reader to a programme page that is not there
+  ['an internship with no apply URL (in-page card)', 'details.html?type=internship&id=post-demo-data-analyst', DETAILS],
+  ['an internship with no apply URL (from pages/)', 'pages/details.html?type=internship&id=post-demo-data-analyst', DETAILS],
+  ['a root-relative details page', '/pages/details.html?type=internship&id=7', DETAILS]
 ];
 
 test('the label matches the table', () => {
@@ -46,6 +52,14 @@ test('the label matches the table', () => {
 test('a per-row override wins over the rule', () => {
   assert.strictEqual(labelFor({ actionLabel: 'Apply through NTI →' }, 'https://www.nti.sci.eg/summertraining/'), 'Apply through NTI →');
   assert.strictEqual(labelFor({ actionLabel: '' }, 'https://www.nti.sci.eg/summertraining/'), PROGRAM);
+});
+
+test('an internal page is never read as the provider’s programme page', () => {
+  assert.strictEqual(labelFor({}, 'details.html?type=internship&id=1'), DETAILS);
+  // an external programme page still reads as a programme page
+  assert.strictEqual(labelFor({}, 'https://www.nti.sci.eg/summertraining/'), PROGRAM);
+  // an external application route still reads as an application
+  assert.strictEqual(labelFor({}, 'https://careers.microsoft.com/v2/global/en/students'), APPLY);
 });
 
 test('a course row whose link lands on a login wall says so, and the URL cannot tell you', () => {
