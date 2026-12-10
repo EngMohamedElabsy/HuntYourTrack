@@ -32,11 +32,41 @@ async function issueSession(userId, req) {
   return { token, sessionId, expiresIn: ttl };
 }
 
+/* The account row carries the onboarding answers too. They live on student_profiles rather than
+   on the account, because that is where the schema already put them, so the two are joined here
+   once and every route that answers with a user answers with the same shape. A row that has no
+   profile yet is the ordinary "the wizard has not been answered" case, not an error. */
 async function userWithScopes(userId) {
   const row = await one('SELECT * FROM app_users WHERE id = ?', [userId]);
   if (!row) return null;
   const scopes = (await query('SELECT scope FROM admin_scopes WHERE user_id = ?', [userId])).map((r) => r.scope);
-  return userOut(row, scopes);
+  const profile = await one(
+    'SELECT onboarding_path, career_track, detected_skills_json FROM student_profiles WHERE account_id = ? LIMIT 1',
+    [userId]
+  );
+  return userOut({ ...row, ...(profile || {}) }, scopes);
+}
+
+const ONBOARDING_PATHS = new Set(['beginner', 'experienced']);
+const ONBOARDING_MAX_SKILLS = 20;
+
+/* The wizard's three answers, validated before anything is written: a path the product does not
+   have, or a skill list that is not a list, is refused with a sentence instead of being stored. */
+function onboardingFrom(body) {
+  const path = String(body.path || '').trim();
+  if (!ONBOARDING_PATHS.has(path)) {
+    throw new ApiError(400, 'The starting path must be beginner or experienced.');
+  }
+  const careerTrack = String(body.careerTrack || '').trim().slice(0, 100);
+  const asked = Array.isArray(body.skills) ? body.skills : [];
+  const skills = [];
+  for (const raw of asked) {
+    const skill = String(raw === undefined || raw === null ? '' : raw).trim().slice(0, 60);
+    if (!skill || skills.includes(skill)) continue;
+    skills.push(skill);
+    if (skills.length >= ONBOARDING_MAX_SKILLS) break;
+  }
+  return { path, careerTrack, skills };
 }
 
 router.post('/register', asyncHandler(async (req, res) => {
@@ -165,6 +195,32 @@ router.patch('/profile', requireAuth, asyncHandler(async (req, res) => {
   const user = await userWithScopes(req.user.id);
   await mongo.logEvent('auth.profile.update', { actorId: req.user.id, fields: Object.keys(body) });
   res.json({ success: true, user });
+}));
+
+/* What the onboarding wizard asked: a starting path, the track it recommended, and the skills the
+ * student ticked. Stored once, read back on every /auth/me, and shown on the student's own
+ * settings page - the three answers used to be written to the browser and read by nothing.
+ *
+ * student_profiles already holds the columns (002_student_profiles.sql): onboarding_path,
+ * career_track and detected_skills_json. The account's uuid goes in the legacy user_id column,
+ * which is the table's primary key and has no default, so an insert has to name it. */
+router.put('/onboarding', requireAuth, asyncHandler(async (req, res) => {
+  const answers = onboardingFrom(req.body || {});
+  const existing = await one('SELECT user_id FROM student_profiles WHERE account_id = ? LIMIT 1', [req.user.id]);
+  if (existing) {
+    await queryAll(
+      'UPDATE student_profiles SET onboarding_path = ?, career_track = ?, detected_skills_json = ? WHERE account_id = ?',
+      [answers.path, answers.careerTrack, JSON.stringify(answers.skills), req.user.id]
+    );
+  } else {
+    await queryAll(
+      `INSERT INTO student_profiles (user_id, account_id, full_name, onboarding_path, career_track, detected_skills_json)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [req.user.uuid, req.user.id, req.user.full_name, answers.path, answers.careerTrack, JSON.stringify(answers.skills)]
+    );
+  }
+  await mongo.logEvent('auth.onboarding.save', { actorId: req.user.id, path: answers.path, skills: answers.skills.length });
+  res.json({ success: true, onboarding: answers, user: await userWithScopes(req.user.id) });
 }));
 
 /* The seven scopes the console offers, the same list lite mode enforces (lib/admin-scopes). */

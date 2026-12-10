@@ -131,6 +131,29 @@ function jobOut(row, skills = []) {
   };
 }
 
+/* The three answers the onboarding wizard collects, as one object or null.
+ *
+ * The columns live on student_profiles (onboarding_path, career_track, detected_skills_json), so
+ * a caller that has read them merges them onto the account row before asking for the shape; the
+ * lite build keeps the same three names on its user row, so both modes answer the same way.
+ * null means "the wizard has not been answered", which is a state a page has to be able to draw
+ * rather than a missing field it has to guess at. */
+function onboardingOf(row) {
+  if (!row || !row.onboarding_path) return null;
+  let skills = [];
+  try {
+    const raw = row.detected_skills_json;
+    skills = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : [];
+  } catch (err) {
+    skills = [];
+  }
+  return {
+    path: String(row.onboarding_path),
+    careerTrack: row.career_track ? String(row.career_track) : '',
+    skills: Array.isArray(skills) ? skills.map(String) : [],
+  };
+}
+
 function userOut(row, scopes = []) {
   return {
     id: row.uuid,
@@ -150,7 +173,8 @@ function userOut(row, scopes = []) {
     // read the answer back, so the decision is part of the account's shape.
     status: row.status || 'active',
     scopes,
+    onboarding: onboardingOf(row),
   };
 }
 
-module.exports = { slugify, dateOnly, num, courseOut, providerOut, internshipOut, jobOut, userOut };
+module.exports = { slugify, dateOnly, num, courseOut, providerOut, internshipOut, jobOut, userOut, onboardingOf };

@@ -673,6 +673,33 @@ router.post('/auth/password', requireAuth, (req, res) => {
   res.json({ success: true, changed: true });
 });
 
+/* The onboarding answers, on the account itself. The same three names the SQL build keeps on
+   student_profiles, so publicUser answers the same shape in both modes and the pages read one
+   field either way. Validated with the same rules as the API router. */
+const ONBOARDING_PATHS = new Set(['beginner', 'experienced']);
+
+router.put('/auth/onboarding', requireAuth, (req, res, next) => {
+  const body = req.body || {};
+  const path = String(body.path || '').trim();
+  if (!ONBOARDING_PATHS.has(path)) {
+    return next(new ApiError(400, 'The starting path must be beginner or experienced.'));
+  }
+  const user = req.user;
+  const skills = [];
+  const asked = Array.isArray(body.skills) ? body.skills : [];
+  for (const raw of asked) {
+    const skill = String(raw === undefined || raw === null ? '' : raw).trim().slice(0, 60);
+    if (!skill || skills.includes(skill)) continue;
+    skills.push(skill);
+    if (skills.length >= 20) break;
+  }
+  user.onboarding_path = path;
+  user.career_track = String(body.careerTrack || '').trim().slice(0, 100);
+  user.detected_skills_json = skills;
+  saveState();
+  res.json({ success: true, onboarding: { path, careerTrack: user.career_track, skills }, user: publicUser(user) });
+});
+
 /* Forgot and reset by email, against the JSON store. Same answers, same single use, same
  * "end every session" step as the API router. */
 router.post('/auth/forgot', asyncHandler(async (req, res) => {
