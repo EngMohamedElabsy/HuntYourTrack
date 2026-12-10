@@ -58,9 +58,83 @@
     }
 
     /* ---- theme before first paint ------------------------------------------------ */
+    /* The saved theme is the one in the appearance store, and this reads it rather than the
+       mirror. hyt_theme only holds whatever was resolved the last time some script applied it,
+       so a reader on System (or on their own colour) had the previous answer painted here and
+       the right one a moment later, when shared-shell.js finally ran: a light overlay over a
+       dark page on every cold load where the OS had moved since the last apply, and on every
+       page that never runs shared-shell at all.
+       The resolution matches js/appearance-boot.js and shared-shell's applyAppearance, because
+       three scripts writing three different answers to the same question is the bug, not the
+       fix. The store is only read; the mirror is written, which is what appearance-boot.js
+       already does on every apply, so i18n.js at DOMContentLoaded applies this same answer
+       instead of the stale one it would otherwise have captured. */
+    function isDarkHex(hex) {
+        if (typeof hex !== 'string' || !/^#[0-9a-f]{6}$/i.test(hex)) return false;
+        var ch = [1, 3, 5].map(function (i) {
+            var v = parseInt(hex.substr(i, 2), 16) / 255;
+            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        });
+        var lum = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+        return !(lum > 0.35);
+    }
+
+    function savedTheme() {
+        var prefs = {};
+        try { prefs = JSON.parse(window.localStorage.getItem('hyt_ui_prefs_v1') || '{}') || {}; }
+        catch (e) { prefs = {}; }
+        var theme = prefs.theme;
+        if (theme === 'dark' || theme === 'light') return theme;
+        if (theme === 'system') {
+            try {
+                return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            } catch (e) { return 'light'; }
+        }
+        if (theme === 'custom') return isDarkHex(prefs.themeCustom) ? 'dark' : 'light';
+        /* no store yet: the mirror is the only thing left to go on */
+        try {
+            var mirror = window.localStorage.getItem('hyt_theme');
+            if (mirror === 'dark' || mirror === 'light') return mirror;
+        } catch (e) {}
+        return 'light';
+    }
+
+    /* The browser's own chrome (the address bar on a phone) is tinted by the theme-color meta.
+       Two pages hardcoded a light #EEF2FF, so a reader on dark got a pale blue bar above a dark
+       page, and every other page carried no meta at all and got the default light chrome. It is
+       set from the same resolved answer as data-theme, read back off the surface token once the
+       stylesheet can answer, so it follows the theme and any palette with it. */
+    function syncThemeColor() {
+        try {
+            var root = document.documentElement;
+            if (!root) return;
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (!meta) {
+                meta = document.createElement('meta');
+                meta.setAttribute('name', 'theme-color');
+                (document.head || root).appendChild(meta);
+            }
+            var surface = '';
+            try {
+                surface = (window.getComputedStyle(root).getPropertyValue('--color-background') || '').trim();
+            } catch (e) {}
+            if (!surface || surface.indexOf('var(') === 0) {
+                surface = root.getAttribute('data-theme') === 'dark' ? '#090d16' : '#f8fafc';
+            }
+            meta.setAttribute('content', surface);
+        } catch (e) {}
+    }
+
     try {
-        var saved = window.localStorage.getItem('hyt_theme');
-        if (saved) document.documentElement.setAttribute('data-theme', saved);
+        var resolvedTheme = savedTheme();
+        document.documentElement.setAttribute('data-theme', resolvedTheme);
+        try { window.localStorage.setItem('hyt_theme', resolvedTheme); } catch (e) {}
+        syncThemeColor();
+        /* the token table lands with the stylesheets, so ask again once they are applied */
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', syncThemeColor);
+        }
+        window.addEventListener('load', syncThemeColor);
     } catch (e) {
         /* storage blocked: the page keeps the theme the markup already carries */
     }
