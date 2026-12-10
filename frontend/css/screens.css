@@ -660,6 +660,8 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   min-height: 126px;
+  /* the cover's initials size themselves from this box, so the plate is their container */
+  container-type: inline-size;
   background: linear-gradient(110deg, rgba(14, 165, 233, 0.08) 8%, rgba(14, 165, 233, 0.18) 18%, rgba(14, 165, 233, 0.08) 33%);
   background-size: 200% 100%;
   animation: hytThumbShimmer 1.4s linear infinite;
@@ -1716,11 +1718,15 @@
 .hyt-clean-cover-glyph {
   position: absolute;
   right: 0.02em;
-  bottom: -0.16em;
+  bottom: 0.02em;
   z-index: 0;
-  font-size: 6.4rem;
+  /* The initials are the cover's subject, so they are set as large as the plate allows without
+     leaving it. At a fixed 6.4rem with a -0.16em bleed the foot of the letters was cut by the
+     cover's overflow, which read as "MI" instead of "ML". The size follows the plate width, so a
+     narrow card shrinks the initials instead of cropping them. */
+  font-size: min(6.4rem, 30cqw);
   font-weight: 800;
-  line-height: 0.8;
+  line-height: 0.9;
   letter-spacing: -0.05em;
   /* The initials are the cover's subject, so they have to read. A 14% white watermark measured
      1.50:1 against the plate. The card's own hue taken to a pale tint clears 3:1 on every hue,
