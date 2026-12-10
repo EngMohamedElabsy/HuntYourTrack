@@ -2508,35 +2508,45 @@ html.hyt-strip-paused .hyt-provider-strip-track { animation-play-state: paused; 
    the catalogue reads as a bug. Each block is driven by an attribute the settings panel writes on
    <html>, and each one changes something a person can see. */
 
-html[data-palette="sand"] {
-    --color-background: var(--danger-50);
-    --color-card: var(--neutral-0);
-    --color-card-solid: var(--neutral-0);
-    --color-muted-foreground: var(--neutral-600);
-    --glass: rgba(255, 253, 247, 0.86);
-    --glass-strong: rgba(250, 246, 238, 0.96);
+/* The selectors below carry `:root:root` for one reason: system.css declares --color-background,
+   --color-card and the glass tokens on `:root:root` (0,2,0) so that a page's own `:root` table
+   cannot shadow them. A bare `html[data-palette="sand"]` is 0,1,1 and lost, which is why the
+   Palette row wrote the attribute, changed nothing, and looked like a dead switch. Matching the
+   system's specificity and adding the element gives 0,2,1. The dark variants keep their theme
+   attribute and gain the same suffix, so they still win over the light preset. */
+html[data-palette="sand"]:root:root {
+    /* A warm paper, written as colours rather than borrowed from a ramp: this preset used
+       --danger-50, which is the error surface, so Sand painted the page pink. */
+    --color-background: var(--paper-sand-bg);
+    --color-card: var(--paper-sand-card);
+    --color-card-solid: var(--paper-sand-card);
+    --color-muted-foreground: var(--paper-sand-ink);
+    --glass: rgba(255, 251, 241, 0.86);
+    --glass-strong: rgba(250, 243, 229, 0.96);
 }
-html[data-theme="dark"][data-palette="sand"] {
-    --color-background: var(--neutral-950);
-    --color-card: var(--neutral-900);
-    --color-card-solid: var(--neutral-900);
-    --color-muted-foreground: var(--neutral-400);
+html[data-theme="dark"][data-palette="sand"]:root:root {
+    --color-background: var(--paper-sand-dark-bg);
+    --color-card: var(--paper-sand-dark-card);
+    --color-card-solid: var(--paper-sand-dark-card);
+    --color-muted-foreground: var(--paper-sand-dark-ink);
     --glass: rgba(34, 26, 18, 0.78);
     --glass-strong: rgba(20, 16, 11, 0.95);
 }
-html[data-palette="forest"] {
-    --color-background: var(--neutral-100);
-    --color-card: var(--neutral-0);
-    --color-card-solid: var(--neutral-0);
-    --color-muted-foreground: var(--neutral-600);
+html[data-palette="forest"]:root:root {
+    /* The same fix as Sand: --neutral-100 is a blue-grey, so Forest read as Slate one step
+       lighter. A green paper, written as a colour. */
+    --color-background: var(--paper-forest-bg);
+    --color-card: var(--paper-forest-card);
+    --color-card-solid: var(--paper-forest-card);
+    --color-muted-foreground: var(--paper-forest-ink);
     --glass: color-mix(in srgb, var(--neutral-0) 86.0%, transparent);
-    --glass-strong: rgba(242, 247, 243, 0.96);
+    --glass-strong: rgba(240, 247, 241, 0.96);
 }
-html[data-theme="dark"][data-palette="forest"] {
-    --color-background: var(--neutral-950);
-    --color-card: var(--neutral-800);
-    --color-card-solid: var(--neutral-800);
-    --color-muted-foreground: var(--neutral-400);
+html[data-theme="dark"][data-palette="forest"]:root:root {
+    --color-background: var(--paper-forest-dark-bg);
+    --color-card: var(--paper-forest-dark-card);
+    --color-card-solid: var(--paper-forest-dark-card);
+    --color-muted-foreground: var(--paper-forest-dark-ink);
     --glass: rgba(16, 37, 26, 0.78);
     --glass-strong: rgba(8, 19, 13, 0.95);
 }
