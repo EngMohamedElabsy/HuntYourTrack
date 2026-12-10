@@ -1,0 +1,713 @@
+/* The Data pipeline section.
+ *
+ * The pipeline is shown as numbered steps, in the order the workflow runs them, with a strip at the
+ * top that says where each one stands. Each step has its own panel: what it does, the numbers it
+ * produced (read from the file that step wrote), the stages that belong to it, and its log.
+ *
+ * Two runners, independent of each other:
+ *   - local: the server runs that step's own commands in this checkout and streams what they print;
+ *   - GitHub: the page reads the workflow's runs, jobs and logs back from the API.
+ * Neither needs the other, and on the static preview both say what is missing instead of pretending.
+ *
+ * Every number on this page comes from a file the pipeline wrote. Nothing is typed in here.
+ */
+(function () {
+  'use strict';
+
+  var root = document.getElementById('admin-pipeline-root');
+  if (!root) return;
+
+  var STATE = null;
+  var SOURCE = 'shipped';
+  var ACTIVE = null;
+  var RUNS = {};
+  var POLL = {};
+  var GH = null;
+  var VERIFY = null;
+  var GUARDS = null;
+  var CONNECTIONS = null;
+
+  /* ------------------------------------------------------------------ helpers */
+
+  function esc(value) {
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function num(value) {
+    var n = Number(value);
+    return isFinite(n) ? n.toLocaleString() : '—';
+  }
+  function when(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    var mins = Math.round((Date.now() - d.getTime()) / 60000);
+    var ago = mins < 1 ? 'just now' : mins < 60 ? mins + (mins === 1 ? ' minute ago' : ' minutes ago')
+      : mins < 1440 ? Math.round(mins / 60) + (Math.round(mins / 60) === 1 ? ' hour ago' : ' hours ago')
+      : Math.round(mins / 1440) + (Math.round(mins / 1440) === 1 ? ' day ago' : ' days ago');
+    return d.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' · ' + ago;
+  }
+  function clock(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    return isNaN(d.getTime()) ? '' : d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  }
+  function apiBase() { return String((window.HYT_API_CONFIG && window.HYT_API_CONFIG.baseUrl) || '').replace(/\/+$/, ''); }
+  function token() {
+    try { return (localStorage.getItem('hyt_token') || sessionStorage.getItem('hyt_token') || '').replace(/^"|"$/g, ''); } catch (e) { return ''; }
+  }
+  function isLive() { return Boolean(apiBase() && token()); }
+  function authHeaders() { return { Authorization: 'Bearer ' + token() }; }
+
+  var PILL = {
+    passed: ['is-ok', 'PASSED'],
+    warned: ['is-warn', 'WARNING'],
+    failed: ['is-bad', 'FAILED'],
+    'ran, no verdict': ['is-none', 'RAN, NO VERDICT'],
+    'no record': ['is-none', 'NO RECORD'],
+    none: ['is-none', 'NO RECORD'],
+    pass: ['is-ok', 'PASS'],
+    warn: ['is-warn', 'WARN'],
+    fail: ['is-bad', 'FAIL'],
+    unknown: ['is-none', 'NOT READ'],
+  };
+  function pill(state) {
+    var pair = PILL[state] || PILL.none;
+    return '<span class="hyt-pl-pill ' + pair[0] + '">' + pair[1] + '</span>';
+  }
+
+  /* ------------------------------------------------------------------ source viewer */
+
+  function openSource(file, host) {
+    if (!isLive()) {
+      host.innerHTML = '<div class="hyt-pl-source">The source viewer needs the local server. On this preview the file is <code>' + esc(file) + '</code> in the checkout.</div>';
+      return;
+    }
+    host.innerHTML = '<div class="hyt-pl-source">Reading ' + esc(file) + '…</div>';
+    fetch(apiBase() + '/admin/pipeline/source?path=' + encodeURIComponent(file), { headers: authHeaders() })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (out) {
+        if (!out.ok) { host.innerHTML = '<div class="hyt-pl-source">' + esc((out.j && out.j.message) || 'That file could not be read.') + '</div>'; return; }
+        host.innerHTML = '<div class="hyt-pl-source">' + esc(out.j.content || '') + '</div>';
+      })
+      .catch(function (e) { host.innerHTML = '<div class="hyt-pl-source">' + esc(e.message) + '</div>'; });
+  }
+
+  /* ------------------------------------------------------------------ pieces */
+
+  function figureTile(f) {
+    return '<div class="hyt-pl-figure">' +
+      '<div class="hyt-pl-figure-label">' + esc(f.label) + '</div>' +
+      '<div class="hyt-pl-figure-value">' + (typeof f.value === 'number' ? num(f.value) : esc(f.value)) + '</div>' +
+      (f.note ? '<div class="hyt-pl-figure-note">' + esc(f.note) + '</div>' : '') +
+      '</div>';
+  }
+
+  function listBlock(list) {
+    return '<div class="hyt-pl-listblock">' +
+      '<div class="hyt-pl-listtitle">' + esc(list.title) + ' <span class="text-muted">' + list.rows.length + '</span></div>' +
+      '<ul class="hyt-pl-list">' + list.rows.slice(0, 40).map(function (r) {
+        return '<li><span>' + esc(r.name) + '</span><span class="text-muted">' + esc(r.detail || '') + '</span></li>';
+      }).join('') + '</ul>' +
+      (list.rows.length > 40 ? '<div class="text-muted" style="font-size:.76rem;">Showing the first 40 of ' + list.rows.length + '.</div>' : '') +
+      '</div>';
+  }
+
+  function stageRows(step) {
+    if (!step.stages.length) {
+      return '<p class="text-muted" style="margin:0;font-size:.85rem;">This step reads files rather than running a stage of its own.</p>';
+    }
+    return '<div class="table-responsive" style="overflow:auto;"><table class="data-table hyt-pl-table">' +
+      '<thead><tr><th>#</th><th>Stage</th><th>Last ran</th><th>Verdict</th></tr></thead><tbody>' +
+      step.stages.map(function (s) {
+        var where = '<details class="hyt-pl-details"><summary>file and command</summary>' +
+          '<div class="hyt-pl-cmd"><code>' + esc(s.file) + '</code></div>' +
+          (s.command ? '<div class="hyt-pl-cmd"><code>' + esc(s.command) + '</code></div>' : '') + '</details>';
+        return '<tr>' +
+          '<td class="hyt-pl-num" data-label="#">' + esc(s.number) + '</td>' +
+          '<td data-label="Stage"><div class="hyt-pl-name">' + esc(s.name) + '</div>' + where + '</td>' +
+          '<td data-label="Last ran">' + (s.lastRanAt ? esc(when(s.lastRanAt)) : '<span class="text-muted">no record of a run</span>') +
+            (s.lastWrittenAt ? '<div class="hyt-pl-from">files last written ' + esc(when(s.lastWrittenAt)) + '</div>' : '') + '</td>' +
+          '<td data-label="Verdict">' + pill(s.verdict && s.verdict.state) +
+            (s.verdict && s.verdict.note ? '<div class="hyt-pl-note">' + esc(s.verdict.note) + '</div>' : '') + '</td>' +
+          '</tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  /* ------------------------------------------------------------------ runners */
+
+  function localRunner(step) {
+    var run = RUNS[step.id] || null;
+    var canRun = step.canRun && isLive();
+    var why = !isLive() ? 'The local runner needs the server: it runs these commands on this machine. This preview has no server.'
+      : !step.canRun ? 'This step has no command of its own to run.'
+      : '';
+    return '<div class="hyt-pl-runner">' +
+      '<div class="hyt-pl-runner-head"><strong>Run it here</strong>' +
+      '<button type="button" class="btn btn-primary btn-sm" id="admin-pl-run"' + (canRun ? '' : ' disabled') + '>' +
+      (run && run.state === 'running' ? 'Running…' : 'Run this step') + '</button></div>' +
+      (why ? '<p class="text-muted" style="margin:.35rem 0 0;font-size:.82rem;">' + esc(why) + '</p>' : '') +
+      (step.commands.length ? '<div class="hyt-pl-cmd" style="margin-top:.4rem;"><code>' + step.commands.map(esc).join('</code><br><code>') + '</code></div>' : '') +
+      ((step.heldBack || []).map(function (h) {
+        return '<p class="text-muted" style="margin:.4rem 0 0;font-size:.78rem;">Not run here: <code>' + esc(h.command) + '</code> — ' + esc(h.why) + '</p>';
+      }).join('')) +
+      '<div id="admin-pl-run-log" aria-live="polite">' + (run ? logHtml(run) : '') + '</div>' +
+      '</div>';
+  }
+
+  function logHtml(run) {
+    var head = '<div class="hyt-pl-check-head">' + pill(run.state === 'running' ? 'unknown' : run.state === 'passed' ? 'pass' : 'fail') +
+      '<span>started ' + esc(when(run.startedAt)) + '</span>' +
+      (run.finishedAt ? '<span class="text-muted">· finished ' + esc(clock(run.finishedAt)) + '</span>' : '<span class="text-muted">· still running</span>') +
+      '</div>';
+    var body = run.lines.map(function (l) {
+      var cls = l.stream === 'stderr' ? 'is-err' : l.stream === 'meta' ? 'is-meta' : '';
+      return '<div class="hyt-pl-logline ' + cls + '">' + esc(l.text) + '</div>';
+    }).join('');
+    return head + '<pre class="hyt-pl-pre">' + body + '</pre>' +
+      '<p class="text-muted" style="margin:.35rem 0 0;font-size:.76rem;">A run is kept while the server is up. The durable record is the run report.</p>';
+  }
+
+  function githubCard(step) {
+    if (!GH) {
+      return '<div class="hyt-pl-runner"><div class="hyt-pl-runner-head"><strong>Run it on GitHub</strong></div>' +
+        '<p class="text-muted" style="margin:.35rem 0 0;font-size:.82rem;">Reading GitHub…</p></div>';
+    }
+    if (!GH.runs.configured) {
+      return '<div class="hyt-pl-runner"><div class="hyt-pl-runner-head"><strong>Run it on GitHub</strong></div>' +
+        '<p class="text-muted" style="margin:.35rem 0 0;font-size:.82rem;">' + esc(GH.runs.reason || 'GitHub cannot be read from here.') + '</p>' +
+        (GH.runs.repo ? '<p class="text-muted" style="margin:.25rem 0 0;font-size:.78rem;">Repository: <code>' + esc(GH.runs.repo) + '</code>. Set <code>GITHUB_TOKEN</code> for the server and this card shows the workflow\'s runs, their jobs and their logs.</p>' : '') +
+        '</div>';
+    }
+    if (GH.runs.error) {
+      return '<div class="hyt-pl-runner"><div class="hyt-pl-runner-head"><strong>Run it on GitHub</strong></div>' +
+        '<p class="hyt-pl-missing" style="margin:.35rem 0 0;">GitHub answered with an error: ' + esc(GH.runs.error) + '</p></div>';
+    }
+    var latest = (GH.runs.runs || [])[0];
+    if (!latest) {
+      return '<div class="hyt-pl-runner"><div class="hyt-pl-runner-head"><strong>Run it on GitHub</strong></div>' +
+        '<p class="text-muted" style="margin:.35rem 0 0;font-size:.82rem;">GitHub has no run of this workflow yet.</p></div>';
+    }
+    var names = step.stages.map(function (s) { return String(s.name).toLowerCase(); });
+    var matched = [];
+    (GH.jobs && GH.jobs.jobs ? GH.jobs.jobs : []).forEach(function (job) {
+      (job.steps || []).forEach(function (s) { if (names.indexOf(String(s.name).toLowerCase()) >= 0) matched.push({ job: job, step: s }); });
+    });
+    return '<div class="hyt-pl-runner"><div class="hyt-pl-runner-head"><strong>Run it on GitHub</strong>' +
+      '<a class="btn btn-secondary btn-sm" href="' + esc(latest.url) + '" target="_blank" rel="noopener">Open run #' + esc(latest.number) + '</a></div>' +
+      '<p style="margin:.35rem 0 0;font-size:.84rem;">The newest run of <code>' + esc(GH.runs.workflow || 'the workflow') + '</code> is <b>' + esc(latest.status || '') + (latest.conclusion ? ' · ' + esc(latest.conclusion) : '') + '</b>, started ' + esc(when(latest.createdAt)) + '.</p>' +
+      (matched.length ? '<ul class="hyt-pl-list">' + matched.map(function (m) {
+        return '<li><span>' + esc(m.step.name) + '</span><span class="text-muted">' + esc(m.step.conclusion || m.step.status || '') + '</span></li>';
+      }).join('') + '</ul>' : '<p class="text-muted" style="margin:.3rem 0 0;font-size:.8rem;">That run has no job step whose name matches this step\'s stages, so there is nothing to line up here. The run link above has the whole log.</p>') +
+      '</div>';
+  }
+
+  function verifyCard() {
+    var out = VERIFY;
+    return '<div class="hyt-pl-runner"><div class="hyt-pl-runner-head"><strong>Verify now</strong>' +
+      '<button type="button" class="btn btn-primary btn-sm" id="admin-pl-verify"' + (isLive() ? '' : ' disabled') + '>Verify now</button></div>' +
+      '<p class="text-muted" style="margin:.35rem 0 0;font-size:.82rem;">Runs the counts check and the floor check as the repository\'s own scripts, against the files in this checkout, and prints what they printed. Those two leave no file behind, so this is the only way to see their verdict without reading a CI log.' +
+      (isLive() ? '' : ' The checks need the local server, so on this preview the button is off.') + '</p>' +
+      (out ? '<div class="hyt-pl-check-head" style="margin-top:.5rem;">' + pill(out.ok ? 'pass' : 'fail') + '<span>' + esc(out.note || '') + '</span><span class="text-muted">· run ' + esc(when(out.ranAt)) + '</span></div>' +
+        (out.checks || []).map(function (c) {
+          return '<div class="hyt-pl-check">' +
+            '<div class="hyt-pl-check-head">' + pill(c.code === 0 ? 'pass' : 'fail') + '<strong>' + esc(c.label || c.key) + '</strong>' +
+            '<span class="text-muted"><code>' + esc(c.file) + '</code> exit ' + esc(c.code) + ' · ' + (c.ms / 1000).toFixed(1) + 's</span></div>' +
+            (c.stdout ? '<pre class="hyt-pl-pre">' + esc(c.stdout) + '</pre>' : '') +
+            (c.stderr ? '<pre class="hyt-pl-pre is-err">' + esc(c.stderr) + '</pre>' : '') +
+            '</div>';
+        }).join('') : '') +
+      '</div>';
+  }
+
+  /* ------------------------------------------------------------------ panels */
+
+  function stepPanel(step) {
+    return '<div class="hyt-pl-step">' +
+      '<h3 style="margin:0;font-size:1.05rem;">' + esc(step.number) + '. ' + esc(step.title) + ' ' + pill(step.state) + '</h3>' +
+      '<p class="text-muted" style="margin:.35rem 0 .9rem;font-size:.88rem;max-width:80ch;">' + esc(step.why) + '</p>' +
+      (step.figures.length ? '<div class="hyt-pl-figures">' + step.figures.map(figureTile).join('') + '</div>' : '') +
+      (step.note ? '<p class="text-muted" style="margin:.2rem 0 .9rem;font-size:.8rem;">' + esc(step.note) + '</p>' : '') +
+      (step.lists.length ? '<div class="hyt-pl-lists">' + step.lists.map(listBlock).join('') + '</div>' : '') +
+      '<h4 class="hyt-pl-h4">The stages in this step</h4>' + stageRows(step) +
+      (step.id === 'floors' ? '<h4 class="hyt-pl-h4">The checks</h4>' + verifyCard() : '') +
+      '<h4 class="hyt-pl-h4">Its log</h4>' +
+      '<div class="hyt-pl-runners">' + localRunner(step) + githubCard(step) + '</div>' +
+      '</div>';
+  }
+
+  function allStagesPanel() {
+    var flat = { id: 'all', stages: STATE.steps.reduce(function (acc, s) { return acc.concat(s.stages); }, []) };
+    return '<div class="hyt-pl-step">' +
+      '<h3 style="margin:0;font-size:1.05rem;">All ' + flat.stages.length + ' stages, in the order the workflow runs them</h3>' +
+      '<p class="text-muted" style="margin:.35rem 0 .9rem;font-size:.88rem;max-width:80ch;">Parsed from <code>' + esc((STATE.workflow && STATE.workflow.file) || '.github/workflows/daily-catalog-sync.yml') + '</code> at read time, so a step added to the workflow appears here instead of being missing from a list written by hand. <em>No record</em> means the stage leaves nothing behind to read, which is not the same as a pass. A file timestamp under <em>Last ran</em> says when that stage\'s files were last written in this checkout, which on a fresh clone is the checkout time.</p>' +
+      stageRows(flat) +
+      (STATE.unplaced && STATE.unplaced.length ? '<p class="hyt-pl-missing" style="margin-top:.6rem;">' + STATE.unplaced.length + ' stage(s) are in the workflow and in no step: ' + STATE.unplaced.map(function (s) { return esc(s.name); }).join(', ') + '</p>' : '') +
+      '</div>';
+  }
+
+  function guardsPanel() {
+    var rows = GUARDS || [];
+    var run = RUNS.guards || null;
+    var body;
+    if (!rows.length) {
+      body = '<p class="text-muted">Reading the guards…</p>';
+    } else {
+      var verdictOf = function (guard) {
+        if (!run || !run.commands) return null;
+        var i = (rows.filter(function (g) { return g.runnable; }).map(function (g) { return g.id; })).indexOf(guard.id);
+        if (i < 0 || !run.commands[i]) return null;
+        var c = run.commands[i];
+        return c.state === 'running' ? null : { state: c.state, code: c.exitCode, ms: c.ms };
+      };
+      body = '<table class="data-table hyt-pl-table"><thead><tr><th>Guard</th><th>What it checks</th><th>Verdict</th></tr></thead><tbody>' +
+        rows.map(function (g) {
+          var v = verdictOf(g);
+          var verdict = v
+            ? pill(v.state === 'passed' ? 'pass' : 'fail') + '<div class="hyt-pl-from">exit ' + esc(v.code) + ' · ' + (v.ms / 1000).toFixed(1) + 's</div>'
+            : g.runnable ? '<span class="text-muted" style="font-size:.8rem;">not run yet</span>' : '<span class="text-muted" style="font-size:.8rem;">cannot run here</span>';
+          return '<tr>' +
+            '<td data-label="Guard"><div class="hyt-pl-name">' + esc(g.name) + '</div>' +
+              '<details class="hyt-pl-details"><summary>where it lives</summary><div class="hyt-pl-cmd"><code>' + esc(g.file) + '</code></div>' +
+              (g.command ? '<div class="hyt-pl-cmd"><code>' + esc(g.command) + '</code></div>' : '') + '</details></td>' +
+            '<td data-label="What it checks" class="hyt-pl-from" style="font-size:.82rem;">' + esc(g.checks) +
+              (!g.runnable && g.why ? '<div class="hyt-pl-missing" style="margin-top:.2rem;">' + esc(g.why) + '</div>' : '') + '</td>' +
+            '<td data-label="Verdict">' + verdict + '</td>' +
+            '</tr>';
+        }).join('') + '</tbody></table>';
+      if (run) {
+        body = '<div class="hyt-pl-check-head" style="margin-bottom:.5rem;">' + pill(run.state === 'running' ? 'unknown' : run.state === 'passed' ? 'pass' : 'fail') +
+          '<span>run ' + esc(when(run.startedAt)) + '</span>' + (run.finishedAt ? '<span class="text-muted">· finished ' + esc(clock(run.finishedAt)) + '</span>' : '') + '</div>' + body;
+        body += '<details class="hyt-pl-details" style="margin-top:.6rem;"><summary>what they printed</summary><pre class="hyt-pl-pre">' +
+          run.lines.map(function (l) { return esc(l.text); }).join('\n') + '</pre></details>';
+      }
+    }
+    return '<div class="hyt-pl-step">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;">' +
+        '<h3 style="margin:0;font-size:1.05rem;">The guards</h3>' +
+        '<button type="button" class="btn btn-primary btn-sm" id="admin-pl-run-guards"' + (isLive() ? '' : ' disabled') + '>' + (run && run.state === 'running' ? 'Running…' : 'Run the guards') + '</button>' +
+      '</div>' +
+      '<p class="text-muted" style="margin:.35rem 0 .8rem;font-size:.84rem;">The checks that can refuse a change to this repository. Each row is a real file and a real run; the one that needs a fetch and a database says so instead of pretending.' +
+      (isLive() ? '' : ' Running them needs the local server, so the button is off on this preview.') + '</p>' + body + '</div>';
+  }
+
+  /* Which source is actually connected, how, and which is not. Every field is read from the
+     registry the collector runs, the run report it writes, or the shipped files; nothing here is a
+     hand-kept list, and a source with no record says so instead of showing a zero. */
+  function connectionsPanel() {
+    var c = CONNECTIONS;
+    if (!c) {
+      return '<div class="hyt-pl-step"><h3 style="margin:0;font-size:1.05rem;">What is connected</h3>' +
+        '<p class="text-muted" style="margin:.35rem 0 0;font-size:.86rem;">' + (isLive()
+          ? 'Reading the connection registry…'
+          : 'This panel reads the provider registry, the run report and the shipped files through the server, which is not here on this preview. It has no offline copy on purpose: a connection claimed from a stale file is the thing this panel exists to stop.') +
+        '</p></div>';
+    }
+    var transports = {};
+    (c.transports || []).forEach(function (t) { transports[t.id] = t; });
+    var head = '<div class="hyt-pl-step">' +
+      '<h3 style="margin:0;font-size:1.05rem;">What is connected</h3>' +
+      '<p class="text-muted" style="margin:.35rem 0 .8rem;font-size:.86rem;max-width:80ch;">One row per source, read from the provider registry the collector runs, the board table the ingest reads, the run report the last fetch wrote and the files those write. A source that is declared and reading nothing keeps its row.</p>' +
+      '<div class="hyt-pl-tiles">' +
+        '<div class="hyt-pl-tile"><b>' + num(c.counts.connected) + '</b><span>sources reading today</span></div>' +
+        '<div class="hyt-pl-tile"><b>' + num(c.counts.notConnected) + '</b><span>declared, not connected</span></div>' +
+        '<div class="hyt-pl-tile"><b>' + num(c.counts.unaccountedRows) + '</b><span>catalogue rows no connector here produces</span></div>' +
+        '<div class="hyt-pl-tile"><b>' + num(c.counts.catalogueRows) + '</b><span>rows in the shipped catalogue</span></div>' +
+      '</div>';
+
+    var rows = (c.sources || []).map(function (s) {
+      var t = transports[s.transport] || { label: s.transport, what: '' };
+      var licence = s.licence || {};
+      var licenceText = licence.licence
+        ? (licence.licenceUrl ? '<a href="' + esc(licence.licenceUrl) + '" target="_blank" rel="noopener">' + esc(licence.licence) + '</a>' : esc(licence.licence))
+        : '<span class="text-muted">no licence stated in the repository</span>';
+      var last = s.lastFetch && s.lastFetch.at
+        ? esc(when(s.lastFetch.at)) + '<div class="hyt-pl-from">' + esc(s.lastFetch.from) + '</div>'
+        : '<span class="text-muted">no dated record</span><div class="hyt-pl-from">' + esc((s.lastFetch && s.lastFetch.from) || '') + '</div>';
+      var rowsCell = s.rows && s.rows.shipped !== null && s.rows.shipped !== undefined
+        ? '<b style="font-variant-numeric:tabular-nums;">' + num(s.rows.shipped) + '</b><div class="hyt-pl-from">' + esc(s.rows.from) + '</div>'
+        : '<span class="text-muted">not counted</span>';
+      return '<tr>' +
+        '<td data-label="Source"><div class="hyt-pl-name">' + esc(s.name) + (s.connected ? '' : ' <span class="hyt-pl-pill is-bad">NOT CONNECTED</span>') + '</div>' +
+          (s.what ? '<div class="hyt-pl-from">' + esc(s.what) + '</div>' : '') +
+          (s.endpoint ? '<details class="hyt-pl-details"><summary>the endpoint</summary><div class="hyt-pl-cmd"><code>' + esc(s.endpoint) + '</code></div></details>' : '') +
+        '</td>' +
+        '<td data-label="How it is connected"><span class="hyt-pl-pill is-none">' + esc(t.label) + '</span>' +
+          '<div class="hyt-pl-from">' + esc(t.what) + '</div>' + (s.why ? '<div class="hyt-pl-missing">' + esc(s.why) + '</div>' : '') + '</td>' +
+        '<td data-label="Licence">' + licenceText + (licence.checkedAt ? '<div class="hyt-pl-from">checked ' + esc(licence.checkedAt) + '</div>' : '') +
+          (licence.note ? '<details class="hyt-pl-details"><summary>the terms it rests on</summary><div class="hyt-pl-from" style="max-width:40ch;">' + esc(licence.note) + '</div></details>' : '') + '</td>' +
+        '<td data-label="Last fetch">' + last + '</td>' +
+        '<td data-label="Rows">' + rowsCell + '</td>' +
+      '</tr>';
+    }).join('');
+
+    head += '<div class="table-responsive" style="overflow:auto;"><table class="data-table hyt-pl-table">' +
+      '<thead><tr><th>Source</th><th>How it is connected</th><th>Licence</th><th>Last fetch</th><th>Rows it produced</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table></div>';
+
+    /* The negative half. A page that answers "what is connected" without this is a page that says
+       yes to everything. */
+    head += '<h4 class="hyt-pl-h4">What is not connected</h4>';
+    head += (c.notConnected && c.notConnected.length)
+      ? '<table class="data-table hyt-pl-table"><thead><tr><th>Source</th><th>Why it is not reading</th></tr></thead><tbody>' +
+        c.notConnected.map(function (n) {
+          return '<tr><td data-label="Source"><div class="hyt-pl-name">' + esc(n.name) + ' <span class="hyt-pl-pill is-bad">NOT CONNECTED</span></div></td>' +
+            '<td data-label="Why it is not reading">' + esc(n.why) + '</td></tr>';
+        }).join('') + '</tbody></table>'
+      : '<p class="text-muted" style="font-size:.85rem;">Every source the registry names is reading today. That is a fact about the registry, not about the internet: the rows below are the ones no registry entry covers.</p>';
+
+    var gaps = c.unaccounted || { list: [], total: 0 };
+    var top = (gaps.list || []).slice(0, 12);
+    head += '<h4 class="hyt-pl-h4">Rows no connector here produces</h4>' +
+      '<p class="text-muted" style="margin:.2rem 0 .6rem;font-size:.84rem;max-width:80ch;">' + num(gaps.total) + ' of the ' + num(c.counts.catalogueRows) + ' rows in the shipped catalogue belong to none of the sources above: their link is not a curated URL, not on the API&#39;s domain, and their platform is not one a provider connector declares. They came from a harvest that is not in this repository, and they ship until a connector for them exists or they are removed.</p>';
+    head += top.length
+      ? '<table class="data-table hyt-pl-table"><thead><tr><th>Platform in the shipped rows</th><th>Rows</th></tr></thead><tbody>' +
+        top.map(function (g) {
+          return '<tr><td data-label="Platform">' + esc(g.name) + '</td><td data-label="Rows"><b style="font-variant-numeric:tabular-nums;">' + num(g.rows) + '</b></td></tr>';
+        }).join('') + '</tbody></table>' +
+        (gaps.list.length > top.length ? '<p class="text-muted" style="margin:.4rem 0 0;font-size:.78rem;">and ' + num(gaps.list.length - top.length) + ' more platforms with fewer rows each.</p>' : '')
+      : '<p class="text-muted" style="font-size:.85rem;">Every shipped row is attributable to a source above.</p>';
+
+    head += '<details class="hyt-pl-details" style="margin-top:.7rem;"><summary>what this panel read</summary><div class="hyt-pl-cmd">' +
+      (c.readFrom || []).map(function (line) { return '<div><code>' + esc(line) + '</code></div>'; }).join('') + '</div></details>';
+    if (c.errors && c.errors.length) {
+      head += '<p class="hyt-pl-missing" style="margin-top:.5rem;">' + c.errors.map(esc).join(' ') + '</p>';
+    }
+    return head + '</div>';
+  }
+
+  function provenancePanel() {
+    var rows = STATE.provenance || [];
+    return '<div class="hyt-pl-step">' +
+      '<h3 style="margin:0;font-size:1.05rem;">Who writes each shipped file</h3>' +
+      '<p class="text-muted" style="margin:.35rem 0 .9rem;font-size:.88rem;max-width:80ch;">For every file in <code>frontend/data</code>: how big it is, which script writes it, and what it is built from. A file with no producer in the repository is named as such rather than left out.</p>' +
+      '<div class="table-responsive" style="overflow:auto;"><table class="data-table hyt-pl-table">' +
+      '<thead><tr><th>Shipped file</th><th>Size</th><th>Written by</th><th>Built from</th></tr></thead><tbody>' +
+      rows.map(function (row) {
+        var size = row.rows === null || row.rows === undefined ? '<span class="text-muted">—</span>'
+          : '<b>' + esc(num(row.rows)) + '</b>' + (row.detail ? '<div class="hyt-pl-from">' + esc(row.detail) + '</div>' : '');
+        return '<tr>' +
+          '<td data-label="Shipped file"><code>' + esc(row.file) + '</code></td>' +
+          '<td data-label="Size">' + size + '</td>' +
+          '<td data-label="Written by">' + (row.declared ? esc(row.writer) : '<span class="hyt-pl-missing">' + esc(row.writer) + '</span>') + '</td>' +
+          '<td class="hyt-pl-from" data-label="Built from">' + esc(row.from) + '</td>' +
+          '</tr>';
+      }).join('') + '</tbody></table></div></div>';
+  }
+
+  function githubPanel() {
+    var body;
+    if (!GH) body = '<p class="text-muted">Reading GitHub…</p>';
+    else if (!GH.runs.configured) body = '<p class="text-muted">' + esc(GH.runs.reason || 'GitHub cannot be read from here.') + '</p>';
+    else if (GH.runs.error) body = '<p class="hyt-pl-missing">' + esc(GH.runs.error) + '</p>';
+    else {
+      var runs = GH.runs.runs || [];
+      var hist = (GH.history && GH.history.history) || [];
+      body = runs.length
+        ? '<table class="data-table hyt-pl-table"><thead><tr><th>Run</th><th>Started</th><th>Event</th><th>State</th></tr></thead><tbody>' +
+          runs.map(function (r) {
+            return '<tr><td data-label="Run"><a href="' + esc(r.url) + '" target="_blank" rel="noopener">#' + esc(r.number) + '</a></td>' +
+              '<td data-label="Started">' + esc(when(r.createdAt)) + '</td>' +
+              '<td data-label="Event">' + esc(r.event) + '</td>' +
+              '<td data-label="State">' + esc(r.status) + (r.conclusion ? ' · ' + esc(r.conclusion) : '') + '</td></tr>';
+          }).join('') + '</tbody></table>'
+        : '<p class="text-muted">GitHub has no run of this workflow yet.</p>';
+      body += '<h4 class="hyt-pl-h4">Counts recorded at each run\'s own commit</h4>';
+      body += hist.length
+        ? '<table class="data-table hyt-pl-table"><thead><tr><th>Run</th><th>When</th><th>Courses</th><th>Providers</th><th>Internships</th><th>Jobs</th></tr></thead><tbody>' +
+          hist.map(function (h) {
+            return '<tr><td data-label="Run">#' + esc(h.number) + '</td><td data-label="When">' + esc(when(h.at)) + '</td>' +
+              '<td data-label="Courses">' + esc(num(h.counts.courses)) + '</td><td data-label="Providers">' + esc(num(h.counts.providers)) + '</td>' +
+              '<td data-label="Internships">' + esc(num(h.counts.internships)) + '</td><td data-label="Jobs">' + esc(num(h.counts.jobs)) + '</td></tr>';
+          }).join('') + '</tbody></table>'
+        : '<p class="text-muted" style="font-size:.85rem;">No run has a shipped counts file at its commit, so there is no history to show. Nothing is drawn to fill the gap.</p>';
+    }
+    return '<div class="hyt-pl-step"><h3 style="margin:0;font-size:1.05rem;">The GitHub runner</h3>' +
+      '<p class="text-muted" style="margin:.35rem 0 .9rem;font-size:.88rem;max-width:80ch;">The same workflow, read back from GitHub: its runs, their state, and the counts recorded at each run\'s own commit. Independent of the local runner above.</p>' + body + '</div>';
+  }
+
+  /* ------------------------------------------------------------------ shell */
+
+  function strip() {
+    var tabs = [
+      { id: 'all', num: '·', short: 'Stages', state: '' },
+      { id: 'provenance', num: '·', short: 'Writes', state: '' },
+      { id: 'guards', num: '·', short: 'Guards', state: '' },
+      { id: 'sources', num: '·', short: 'Sources', state: '' },
+      { id: 'github', num: '·', short: 'GitHub', state: '' },
+    ];
+    var steps = STATE.steps.map(function (step) {
+      return { id: step.id, num: String(step.number), short: step.short || step.title, state: step.state };
+    });
+    return '<div class="hyt-pl-strip" role="tablist">' + steps.concat(tabs).map(function (t) {
+      var on = t.id === ACTIVE;
+      var dot = t.state ? '<span class="hyt-pl-dot ' + (PILL[t.state] || PILL.none)[0] + '" title="' + esc((PILL[t.state] || PILL.none)[1]) + '"></span>' : '';
+      return '<button type="button" class="hyt-pl-chip' + (on ? ' is-on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t.short + (t.state ? ': ' + (PILL[t.state] || PILL.none)[1] : '')) + '" data-step="' + esc(t.id) + '">' +
+        '<span class="hyt-pl-chip-num">' + esc(t.num) + '</span>' +
+        '<span class="hyt-pl-chip-title">' + esc(t.short) + '</span>' + dot +
+        '</button>';
+    }).join('') + '</div>';
+  }
+
+  function panelFor(id) {
+    if (id === 'all') return allStagesPanel();
+    if (id === 'provenance') return provenancePanel();
+    if (id === 'github') return githubPanel();
+    if (id === 'guards') return guardsPanel();
+    if (id === 'sources') return connectionsPanel();
+    var step = STATE.steps.filter(function (s) { return s.id === id; })[0];
+    return step ? stepPanel(step) : '';
+  }
+
+  function paintPanel() {
+    var host = document.getElementById('admin-pl-panel');
+    if (!host) return;
+    host.innerHTML = panelFor(ACTIVE);
+    bindPanel();
+  }
+
+  function select(id) {
+    ACTIVE = id;
+    var stripHost = document.getElementById('admin-pl-strip');
+    if (stripHost) stripHost.innerHTML = strip();
+    bindStrip();
+    paintPanel();
+  }
+
+  function bindStrip() {
+    var stripHost = document.getElementById('admin-pl-strip');
+    if (!stripHost) return;
+    stripHost.querySelectorAll('[data-step]').forEach(function (b) {
+      b.addEventListener('click', function () { select(b.getAttribute('data-step')); });
+    });
+  }
+
+  function bindPanel() {
+    var host = document.getElementById('admin-pl-panel');
+    if (!host) return;
+    host.querySelectorAll('[data-file]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var box = document.createElement('div');
+        box.className = 'hyt-pl-source-host';
+        b.parentElement.appendChild(box);
+        openSource(b.getAttribute('data-file'), box);
+      });
+    });
+    var run = host.querySelector('#admin-pl-run');
+    if (run) run.addEventListener('click', startRun);
+    var verify = host.querySelector('#admin-pl-verify');
+    if (verify) verify.addEventListener('click', runVerify);
+    var guardsBtn = host.querySelector('#admin-pl-run-guards');
+    if (guardsBtn) guardsBtn.addEventListener('click', runGuards);
+  }
+
+  /* ------------------------------------------------------------------ actions */
+
+  function startRun() {
+    var step = STATE.steps.filter(function (s) { return s.id === ACTIVE; })[0];
+    if (!step) return;
+    var btn = document.getElementById('admin-pl-run');
+    if (btn) { btn.disabled = true; btn.textContent = 'Running…'; }
+    fetch(apiBase() + '/admin/pipeline/run', {
+      method: 'POST',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, authHeaders()),
+      body: JSON.stringify({ stepId: step.id }),
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (out) {
+        if (!out.ok) throw new Error((out.j && out.j.message) || 'The run did not start.');
+        RUNS[step.id] = out.j.run;
+        renderLog(step);
+        pollRun(step.id, out.j.run.id);
+      })
+      .catch(function (e) {
+        var box = document.getElementById('admin-pl-run-log');
+        if (box) box.innerHTML = '<p class="hyt-pl-missing" style="margin:.4rem 0 0;">' + esc(e.message) + '</p>';
+        if (btn) { btn.disabled = false; btn.textContent = 'Run this step'; }
+      });
+  }
+
+  function renderLog(step) {
+    var box = document.getElementById('admin-pl-run-log');
+    if (box && RUNS[step.id]) box.innerHTML = logHtml(RUNS[step.id]);
+  }
+
+  function pollRun(stepId, runId) {
+    if (POLL[stepId]) clearTimeout(POLL[stepId]);
+    var tick = function () {
+      fetch(apiBase() + '/admin/pipeline/run/' + encodeURIComponent(runId), { headers: authHeaders() })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || !j.run) return;
+          RUNS[stepId] = j.run;
+          if (ACTIVE === stepId) renderLog({ id: stepId });
+          if (j.run.state === 'running') {
+            POLL[stepId] = setTimeout(tick, 900);
+          } else {
+            var btn = document.getElementById('admin-pl-run');
+            if (btn) { btn.disabled = false; btn.textContent = 'Run this step'; }
+          }
+        })
+        .catch(function () { POLL[stepId] = setTimeout(tick, 2000); });
+    };
+    POLL[stepId] = setTimeout(tick, 500);
+  }
+
+  function runGuards() {
+    var btn = document.getElementById('admin-pl-run-guards');
+    if (btn) { btn.disabled = true; btn.textContent = 'Running…'; }
+    fetch(apiBase() + '/admin/pipeline/run', {
+      method: 'POST',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, authHeaders()),
+      body: JSON.stringify({ stepId: 'guards' }),
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (out) {
+        if (!out.ok) throw new Error((out.j && out.j.message) || 'The guards did not start.');
+        RUNS.guards = out.j.run;
+        paintPanel();
+        pollGuards(out.j.run.id);
+      })
+      .catch(function (e) {
+        var host = document.getElementById('admin-pl-panel');
+        if (host) host.insertAdjacentHTML('afterbegin', '<p class="hyt-pl-missing">' + esc(e.message) + '</p>');
+      });
+  }
+
+  function pollGuards(runId) {
+    var tick = function () {
+      fetch(apiBase() + '/admin/pipeline/run/' + encodeURIComponent(runId), { headers: authHeaders() })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || !j.run) return;
+          RUNS.guards = j.run;
+          if (ACTIVE === 'guards') paintPanel();
+          if (j.run.state === 'running') setTimeout(tick, 1200);
+        })
+        .catch(function () { setTimeout(tick, 2000); });
+    };
+    setTimeout(tick, 800);
+  }
+
+  function runVerify() {
+    var btn = document.getElementById('admin-pl-verify');
+    if (btn) { btn.disabled = true; btn.textContent = 'Running…'; }
+    fetch(apiBase() + '/admin/pipeline/verify', { method: 'POST', headers: authHeaders() })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { VERIFY = j; paintPanel(); })
+      .catch(function (e) {
+        var out = document.getElementById('admin-pl-verify-out');
+        if (out) out.innerHTML = '<p class="hyt-pl-missing">' + esc(e.message) + '</p>';
+      });
+  }
+
+  function loadGuards() {
+    if (!isLive()) { GUARDS = []; return Promise.resolve(); }
+    return fetch(apiBase() + '/admin/pipeline/guards', { headers: authHeaders() })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { GUARDS = (j && j.guards) || []; })
+      .catch(function () { GUARDS = []; });
+  }
+
+  function loadConnections() {
+    if (!isLive()) { CONNECTIONS = null; return Promise.resolve(); }
+    return fetch(apiBase() + '/admin/pipeline/connections', { headers: authHeaders() })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { CONNECTIONS = (j && j.connections) || null; })
+      .catch(function () { CONNECTIONS = null; });
+  }
+
+  function loadGithub() {
+    if (!isLive()) {
+      GH = { runs: { configured: false, reason: 'The GitHub runner reads the workflow\'s runs through the server, which is not here on this preview.' } };
+      return Promise.resolve();
+    }
+    return fetch(apiBase() + '/admin/pipeline/github', { headers: authHeaders() })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        GH = { runs: (j && j.runs) || { configured: false, reason: 'The server did not answer with the GitHub runs.' }, history: j && j.history };
+        var latest = GH.runs && GH.runs.runs && GH.runs.runs[0];
+        if (!latest) return null;
+        return fetch(apiBase() + '/admin/pipeline/github/jobs?runId=' + latest.id, { headers: authHeaders() })
+          .then(function (r) { return r.json(); })
+          .then(function (j2) { GH.jobs = j2; });
+      })
+      .catch(function (e) { GH = { runs: { configured: false, reason: e.message } }; });
+  }
+
+  /* ------------------------------------------------------------------ render */
+
+  function render() {
+    if (!STATE) {
+      root.innerHTML = '<p class="text-muted">The pipeline record could not be read. Nothing is shown rather than an empty pipeline.</p>';
+      return;
+    }
+    var s = STATE;
+    var summary = s.summary || {};
+    var head =
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:.75rem;">' +
+        '<div>' +
+          '<h3 style="margin:0;font-size:1.02rem;">The run, step by step</h3>' +
+
+        '</div>' +
+        '<span style="display:flex;align-items:center;gap:.5rem;">' +
+          '<span id="admin-pipeline-read" class="text-muted" style="font-size:.8rem;">' + (SOURCE === 'live' ? 'live · ' + esc(clock(s.readAt)) : 'shipped record · ' + esc(clock(s.readAt))) + '</span>' +
+          '<button type="button" class="btn btn-secondary btn-sm" id="admin-pl-reload">Read again</button>' +
+        '</span>' +
+      '</div>' +
+      '<div class="hyt-pl-stamp ' + (SOURCE === 'live' ? 'is-live' : 'is-shipped') + '">' +
+        (SOURCE === 'live'
+          ? 'Read from the server at ' + esc(when(s.readAt)) + '. The workflow holds ' + esc(summary.stages || 0) + ' stages, placed in ' + esc(summary.steps || 0) + ' steps.'
+          : 'This is the record shipped with the site, written by the last run at ' + esc(when(s.readAt)) + '. The steps, their stages and their numbers are the ones that run wrote; the two runners need the local server.') +
+      '</div>' +
+      '<div class="hyt-pl-figures" style="margin-bottom:1rem;">' +
+        figureTile({ label: 'steps', value: summary.steps }) +
+        figureTile({ label: 'with a record', value: summary.withARecord, note: 'a stage in the step recorded a run or a write' }) +
+        figureTile({ label: 'ran, no verdict', value: summary.ranNoVerdict, note: 'a file was written; nothing recorded a verdict' }) +
+        figureTile({ label: 'with no record', value: summary.withoutARecord, note: 'nothing on disk says these ran' }) +
+        figureTile({ label: 'stages', value: summary.stages, note: (summary.unplacedStages ? summary.unplacedStages + ' in no step' : 'all placed in a step') }) +
+      '</div>' +
+      '<div id="admin-pl-strip">' + strip() + '</div>' +
+      '<div id="admin-pl-panel"></div>';
+    root.innerHTML = head;
+    bindStrip();
+    paintPanel();
+    var reload = document.getElementById('admin-pl-reload');
+    if (reload) reload.addEventListener('click', function () { load(); });
+  }
+
+  /* ------------------------------------------------------------------ boot */
+
+  function shipped() {
+    SOURCE = 'shipped';
+    return fetch('../data/run-report.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rep) {
+        var st = rep && (rep.steps || (rep.pipeline && rep.pipeline.steps));
+        if (st) { STATE = st; if (!STATE.readAt) STATE.readAt = rep.generatedAt; }
+      })
+      .catch(function () { STATE = null; });
+  }
+
+  function load() {
+    if (!isLive()) {
+      shipped().then(function () { ACTIVE = STATE && STATE.steps.length ? STATE.steps[0].id : 'all'; render(); });
+      return;
+    }
+    fetch(apiBase() + '/admin/pipeline/steps', { headers: authHeaders() })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (j && j.steps) { STATE = j; SOURCE = 'live'; } else { return shipped(); }
+      })
+      .catch(function () { return shipped(); })
+      .then(function () {
+        ACTIVE = STATE && STATE.steps.length ? STATE.steps[0].id : 'all';
+        render();
+        loadGuards().then(function () { if (ACTIVE === 'guards') paintPanel(); });
+        loadGithub().then(function () { if (ACTIVE === 'github') paintPanel(); });
+        loadConnections().then(function () { if (ACTIVE === 'sources') paintPanel(); });
+      });
+  }
+
+  window.HYT_PIPELINE = { load: load, select: select };
+  load();
+})();

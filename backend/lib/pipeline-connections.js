@@ -1,0 +1,316 @@
+'use strict';
+
+/**
+ * What is connected, and what only looks connected.
+ *
+ * Every row here is read from something the collector already keeps: the provider registry
+ * (scripts/ingestion/providers/index.js), the board table the ingest reads
+ * (scripts/ingestion/ats-jobs-ingestion.js), the run report the last fetch wrote, the shipped jobs
+ * file, the curated page list inside the fetch script, and the manual rows file. Nothing is typed
+ * into this module as a fact: the transport, the licence, the endpoint and the row counts are all
+ * read, and a source with no record says it has no record instead of showing a number.
+ *
+ * The point of the page this feeds is the negative half. A source that is declared and not reading
+ * anything is a row, and rows in the catalogue that no connector here produces are named with their
+ * count, because "what is connected" is only answered honestly beside "what is not".
+ */
+
+const fs = require('fs');
+const path = require('path');
+
+/** The vocabulary the page uses, in one place so a row cannot invent a sixth kind of connection. */
+const TRANSPORTS = [
+  { id: 'api', label: 'A real API', what: 'a published endpoint that answers with records' },
+  { id: 'page', label: 'A public page we parse', what: 'an HTML page fetched and read for the facts it states' },
+  { id: 'reverse', label: 'An endpoint we reverse-engineered', what: 'an endpoint found by watching the site, not published for reuse' },
+  { id: 'manual', label: 'Manual entry', what: 'a row a person added by hand, with the page its facts were read from' },
+  { id: 'none', label: 'Not connected', what: 'named here, but reading nothing today' },
+];
+
+function readJson(root, rel) {
+  try { return JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8')); } catch (e) { return null; }
+}
+
+function readText(root, rel) {
+  try { return fs.readFileSync(path.join(root, rel), 'utf8'); } catch (e) { return ''; }
+}
+
+function rowsOfCatalogue(root) {
+  const doc = readJson(root, 'frontend/data/courses-catalog.json');
+  if (Array.isArray(doc)) return doc;
+  return doc && Array.isArray(doc.courses) ? doc.courses : [];
+}
+
+function countBy(rows, keyOf) {
+  const out = {};
+  rows.forEach((row) => {
+    const key = keyOf(row);
+    if (!key) return;
+    out[key] = (out[key] || 0) + 1;
+  });
+  return out;
+}
+
+/**
+ * The curated open-courseware list and the Coursera endpoint, read out of the script that fetches
+ * them. Reading the source keeps this page honest when the list changes: the count on the page is
+ * the count in the file, and the endpoint named is the endpoint called.
+ */
+function fetchScript(root) {
+  const src = readText(root, 'scripts/ingestion/reverse-api-ingestion.js');
+  const start = src.indexOf('const CANONICAL_OPEN_COURSES = [');
+  const end = start === -1 ? -1 : src.indexOf('\n];', start);
+  const block = start !== -1 && end !== -1 ? src.slice(start, end) : '';
+  const urls = [];
+  const platforms = [];
+  let m;
+  const urlRe = /enrollmentUrl:\s*'([^']+)'/g;
+  while ((m = urlRe.exec(block))) urls.push(m[1]);
+  const platformRe = /platform:\s*'([^']+)'/g;
+  while ((m = platformRe.exec(block))) if (platforms.indexOf(m[1]) === -1) platforms.push(m[1]);
+  const api = (src.match(/https:\/\/api\.coursera\.org[^'"\s`]*/) || [])[0] || '';
+  const hostMatch = api.match(/https:\/\/([^/?#]+)/);
+  // The link a row carries is on the site, not the API host, so the domain is what is compared.
+  const domain = hostMatch ? hostMatch[1].toLowerCase().split('.').slice(-2).join('.') : '';
+  return { present: Boolean(src), api, domain, urls, platforms };
+}
+
+function providerRegistry(root) {
+  try {
+    // The registry the collector itself runs, not a copy: a provider added there appears here.
+    const index = require(path.join(root, 'scripts', 'ingestion', 'providers', 'index.js'));
+    const disabled = Array.isArray(index.disabled) ? index.disabled.slice() : [];
+    const enabled = Array.prototype.slice.call(index).filter((m) => m && typeof m === 'object');
+    return { enabled, disabled, error: '' };
+  } catch (e) {
+    return { enabled: [], disabled: [], error: 'The provider registry could not be read: ' + e.message };
+  }
+}
+
+function boardTable(root) {
+  try {
+    const mod = require(path.join(root, 'scripts', 'ingestion', 'ats-jobs-ingestion.js'));
+    return { boards: Array.isArray(mod.BOARDS) ? mod.BOARDS : [], error: '' };
+  } catch (e) {
+    return { boards: [], error: 'The board table could not be read: ' + e.message };
+  }
+}
+
+function specOf(module) {
+  try { return (typeof module.spec === 'function' ? module.spec() : null) || {}; } catch (e) { return { error: e.message }; }
+}
+
+function termsRow(terms) {
+  const t = terms || {};
+  return {
+    licence: t.licence || '',
+    licenceUrl: t.licenceUrl || '',
+    source: t.source || t.dataSource || '',
+    checkedAt: t.checkedAt || '',
+    reuse: t.reuse || '',
+    note: t.note || '',
+  };
+}
+
+/** The provider connectors, each with the licence its own spec states and the fetch record if any. */
+function providerSources(root, ctx) {
+  const registry = providerRegistry(root);
+  const report = ctx.report;
+  const byProvider = {};
+  if (report && Array.isArray(report.providers)) {
+    report.providers.forEach((p) => { if (p && p.provider) byProvider[String(p.provider)] = p; });
+  }
+  const out = [];
+  const push = (module, disabled) => {
+    const spec = specOf(module);
+    const terms = termsRow(spec.terms);
+    const name = String(spec.name || module.name || 'unnamed');
+    const record = byProvider[name] || null;
+    const platform = String(spec.platform || '');
+    const catalogueRows = disabled ? 0 : (platform ? (ctx.platforms[platform.toLowerCase()] || 0) : 0);
+    out.push({
+      id: 'provider:' + name,
+      name: name,
+      what: platform ? platform + ', from ' + String(spec.provider || 'a provider the registry names') : '',
+      transport: disabled ? 'none' : (spec.terms && spec.terms.api ? 'api' : spec.terms && spec.terms.endpoint ? 'api' : 'page'),
+      endpoint: String((spec.terms && (spec.terms.api || spec.terms.endpoint)) || ''),
+      licence: terms,
+      connected: !disabled,
+      why: disabled ? 'built and tested, but not run: the registry holds it in the disabled list' : '',
+      lastFetch: record ? { at: String(report.generatedAt || ''), from: 'database/registry/ingestion-run-report.json' } : { at: '', from: 'no record of this source in the run report' },
+      rows: record
+        ? { shipped: Number(record.accepted), fetched: Number(record.fetched), dropped: record.dropped == null ? null : Number(record.dropped), from: 'the run report, ' + String(record.status || 'no status') }
+        : { shipped: catalogueRows, fetched: null, dropped: null, from: disabled
+            ? 'the disabled connector produces no rows of its own; the rows this platform carries come from the enabled connector for the same platform'
+            : 'counted in the shipped catalogue by platform' },
+    });
+  };
+  registry.enabled.forEach((m) => push(m, false));
+  registry.disabled.forEach((m) => push(m, true));
+  return { rows: out, error: registry.error };
+}
+
+/** The applicant-tracking families the ingest reads, with the boards and the rows each produced. */
+function boardSources(root, ctx) {
+  const table = boardTable(root);
+  const families = {};
+  table.boards.forEach((b) => {
+    const family = String((b && b.source) || 'unnamed');
+    families[family] = families[family] || { family, boards: 0 };
+    families[family].boards += 1;
+  });
+  const rows = Object.keys(families).sort().map((family) => {
+    const shipped = ctx.jobSources[family] || 0;
+    return {
+      id: 'board:' + family,
+      name: family,
+      what: families[family].boards + ' board(s) in the table the ingest reads',
+      transport: 'api',
+      endpoint: '',
+      licence: { licence: '', licenceUrl: '', source: '', checkedAt: '', reuse: '', note: 'The board serves its own postings and the repository states no licence for them. Nothing is copied out of a page: the postings API is read and the row keeps the apply link.' },
+      connected: true,
+      why: '',
+      lastFetch: { at: ctx.jobsMeta ? String(ctx.jobsMeta.generated || '') : '', from: 'frontend/data/jobs-live.json meta.generated' },
+      rows: { shipped, fetched: null, dropped: null, from: 'counted in frontend/data/jobs-live.json by source' },
+      boards: families[family].boards,
+    };
+  });
+  return { rows, error: table.error };
+}
+
+function courseraSource(root, ctx) {
+  const script = ctx.script;
+  const rows = ctx.platforms.coursera || 0;
+  return {
+    id: 'api:coursera',
+    name: 'Coursera public catalogue API',
+    what: 'paginated through api.coursera.org/api/courses.v1 by scripts/ingestion/reverse-api-ingestion.js',
+    transport: 'api',
+    endpoint: String(script.api || '').split('?')[0],
+    licence: { licence: '', licenceUrl: '', source: '', checkedAt: '', reuse: '', note: 'The repository states no licence for this endpoint. The rows keep the course URL and the provider the API names.' },
+    connected: Boolean(script.api),
+    why: script.api ? '' : 'the fetch script names no Coursera endpoint',
+    lastFetch: { at: '', from: 'the fetch writes no dated record of this source; the run report covers the provider connectors only' },
+    rows: { shipped: rows, fetched: null, dropped: null, from: 'counted in the shipped catalogue by platform' },
+  };
+}
+
+function curatedSource(root, ctx) {
+  const script = ctx.script;
+  const urls = script.urls || [];
+  const set = new Set(urls);
+  const shipped = ctx.catalogueRows.filter((row) => set.has(String(row.enrollmentUrl || '')) || set.has(String(row.source_url || ''))).length;
+  return {
+    id: 'page:curated',
+    name: 'Curated open-courseware pages',
+    what: urls.length + ' page(s) named in the fetch script, each fetched and read for its title and its og:image',
+    transport: 'page',
+    endpoint: '',
+    licence: { licence: '', licenceUrl: '', source: '', checkedAt: '', reuse: '', note: 'Each page belongs to the institution that publishes it, and the repository records no licence per page. ' + (script.platforms.length ? 'The list names: ' + script.platforms.join(', ') + '.' : '') },
+    connected: urls.length > 0,
+    why: urls.length ? '' : 'the fetch script holds no curated list',
+    lastFetch: { at: '', from: 'no dated record: the fetch script keeps no run log of this list' },
+    rows: { shipped, fetched: null, dropped: null, from: 'catalogue rows whose link is one of the ' + urls.length + ' declared URLs' },
+  };
+}
+
+function manualSource(root, ctx) {
+  const doc = readJson(root, 'frontend/data/manual-postings.json');
+  const rows = doc && Array.isArray(doc.rows) ? doc.rows : null;
+  return {
+    id: 'manual:postings',
+    name: 'Rows added by hand',
+    what: 'a person added them for providers no collector reaches; each one records who added it, when, and the page its facts were read from',
+    transport: 'manual',
+    endpoint: '',
+    licence: { licence: '', licenceUrl: '', source: '', checkedAt: '', reuse: '', note: 'A manual row is not covered by a licence: it records the page it was read from and the status of its link.' },
+    connected: true,
+    why: '',
+    lastFetch: { at: doc && doc.generated ? String(doc.generated) : '', from: 'frontend/data/manual-postings.json generated' },
+    rows: { shipped: rows ? rows.length : 0, fetched: null, dropped: null, from: 'the rows in frontend/data/manual-postings.json' },
+  };
+}
+
+/**
+ * The platforms in the catalogue that no source above accounts for. A row here is data with no
+ * live collector behind it, which is the thing a "what is connected" page exists to say.
+ *
+ * Attribution is mechanical, in this order: a row whose link is one of the curated URLs belongs to
+ * the curated list; a row whose link is on the API's own host belongs to that API; a row whose
+ * platform is the platform a provider connector declares belongs to that connector. Everything
+ * left over is counted here by platform, so the negative half of the page has numbers under it.
+ */
+function unaccounted(root, ctx, sources) {
+  const declared = new Set();
+  sources.forEach((s) => {
+    if (s.id.indexOf('provider:') === 0 && s.what) declared.add(s.what.split(',')[0].trim().toLowerCase());
+  });
+  const curatedUrls = new Set(ctx.script.urls || []);
+  const curatedPlatforms = new Set((ctx.script.platforms || []).map((p) => String(p).toLowerCase()));
+  const apiDomain = String(ctx.script.domain || '');
+  const byPlatform = {};
+  ctx.catalogueRows.forEach((row) => {
+    const url = String(row.enrollmentUrl || row.source_url || '');
+    if (curatedUrls.has(url)) return;
+    if (apiDomain && url.toLowerCase().indexOf(apiDomain) !== -1) return;
+    const platform = String(row.platform || 'no platform named').toLowerCase();
+    if (declared.has(platform)) return;
+    if (curatedPlatforms.has(platform)) return;
+    byPlatform[platform] = (byPlatform[platform] || 0) + 1;
+  });
+  const list = Object.keys(byPlatform)
+    .map((name) => ({ name, rows: byPlatform[name] }))
+    .sort((a, b) => b.rows - a.rows);
+  return { list, total: list.reduce((n, r) => n + r.rows, 0) };
+}
+
+/** The whole answer: every source, its transport, its licence, its last fetch, and what is missing. */
+function connectionsState(root) {
+  const report = readJson(root, 'database/registry/ingestion-run-report.json');
+  const jobs = readJson(root, 'frontend/data/jobs-live.json');
+  const catalogueRows = rowsOfCatalogue(root);
+  const ctx = {
+    report,
+    jobsMeta: jobs && jobs.meta ? jobs.meta : null,
+    jobSources: jobs && Array.isArray(jobs.jobs) ? countBy(jobs.jobs, (j) => String(j.source || '')) : {},
+    catalogueRows,
+    platforms: countBy(catalogueRows, (r) => String(r.platform || '').toLowerCase()),
+    script: fetchScript(root),
+  };
+
+  const providers = providerSources(root, ctx);
+  const boards = boardSources(root, ctx);
+  const sources = providers.rows.concat(boards.rows, [courseraSource(root, ctx), curatedSource(root, ctx), manualSource(root, ctx)]);
+  const gaps = unaccounted(root, ctx, sources);
+
+  const notConnected = sources.filter((s) => !s.connected).map((s) => ({
+    name: s.name, why: s.why || 'declared, but reading nothing today', transport: 'none', rowsShipped: s.rows ? s.rows.shipped : null,
+  }));
+
+  return {
+    readAt: new Date().toISOString(),
+    transports: TRANSPORTS,
+    sources,
+    notConnected,
+    unaccounted: gaps,
+    counts: {
+      sources: sources.length,
+      connected: sources.filter((s) => s.connected).length,
+      notConnected: notConnected.length,
+      unaccountedRows: gaps.total,
+      catalogueRows: catalogueRows.length,
+    },
+    errors: [providers.error, boards.error].filter(Boolean),
+    readFrom: [
+      'scripts/ingestion/providers/index.js, and each provider module\'s own spec()',
+      'scripts/ingestion/ats-jobs-ingestion.js, its BOARDS table',
+      'database/registry/ingestion-run-report.json',
+      'frontend/data/jobs-live.json',
+      'frontend/data/courses-catalog.json',
+      'frontend/data/manual-postings.json',
+      'scripts/ingestion/reverse-api-ingestion.js, its endpoint and its curated list',
+    ],
+  };
+}
+
+module.exports = { TRANSPORTS, connectionsState };
