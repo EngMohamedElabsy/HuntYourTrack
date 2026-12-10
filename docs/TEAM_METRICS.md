@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-10 04:22:46 UTC`
+**Generated At:** `2026-12-10 04:24:06 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **19** | 🔵 **0** | ⚪ **11** | **63%** |
+| **30** | 🟢 **17** | 🔵 **0** | ⚪ **13** | **57%** |
 
 ```
-Sprint Completion Velocity: [████████████░░░░░░░░] 63%
+Sprint Completion Velocity: [███████████░░░░░░░░░] 57%
 ```
 
 ---
@@ -24,15 +24,18 @@ Sprint Completion Velocity: [████████████░░░░░
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **19 Done** (63%) · 🔵 **0 In Progress** · ⚪ **11 Todo**
+- **Completion Status:** 🟢 **17 Done** (57%) · 🔵 **0 In Progress** · ⚪ **13 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#1028** | The employer rail is divided into named groups | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#1027** | The student rail is divided into named groups | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#1026** | The admin rail is divided into named groups | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#1024** | 34 of 57 employers show the mark their own job board publishes, the rest keep the monogram | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#1023** | The 64 FutureLearn courses whose page refused a plain fetch now show the picture that page declares | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#1022** | A course card shows the picture its own source publishes, and none where the source publishes none | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
-| **#1020** | US442: the theme switch spec polls instead of sampling once | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#1020** | US442: the theme switch spec polls instead of sampling once | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#1018** | US441: the night's frontend work, in one unit | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#1015** | US440: the employer dashboard card headers wrap at 360 | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#1014** | US439: the search card headers wrap instead of squeezing their buttons | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
@@ -56,9 +59,6 @@ Sprint Completion Velocity: [████████████░░░░░
 | **#978** | US421: the pin is a drawn glyph and works on every menu row | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#976** | US420: a saved logo comes back from the account | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#974** | US419: the reports queue drops the Remove Course button | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#972** | US418: the home page applies the stored palette and accent | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#969** | US417: the theme sweep keeps its speed on a phone | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#968** | US416: the home bar fits a 360 screen without losing the account | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
