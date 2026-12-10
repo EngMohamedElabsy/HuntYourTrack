@@ -69,6 +69,12 @@
   --danger-500: #ef4444;
   --danger-600: #dc2626;
   --danger-700: #b91c1c;
+
+  /* masks — a mask stop is alpha, not paint. It is opaque black on purpose and it must
+     never read a surface or palette token: a --color-card or --neutral-950 here would
+     mean the next person to retune a surface silently retunes a fade nobody connects
+     to it. In a mask #000 paints nothing; it only says "visible here". */
+  --mask-opaque: #000;
 }
 
 /* ── 2. Semantic tokens, light (the default) ─────────────────────────────── */
