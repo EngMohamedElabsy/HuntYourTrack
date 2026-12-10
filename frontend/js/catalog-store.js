@@ -1217,6 +1217,13 @@
         let coverHue = 7;
         for (const ch of String(provider || title || '')) coverHue = (coverHue * 31 + ch.charCodeAt(0)) % 360;
         const coverStyle = `--hyt-cover-hue:${coverHue}`;
+        // The picture is a target: a thumb taps the card's picture, and until now only the title
+        // and the primary button went anywhere. The cover carries one anchor over the whole plate,
+        // so a photographed cover and a designed one behave the same. It is out of the tab order
+        // and hidden from the accessibility tree on purpose: the title link is the same
+        // destination, and two stops for one page is one stop too many. A screen reader meets the
+        // card once, as the title, and a pointer meets the picture it aimed at.
+        const coverLink = `<a class="hyt-card-media-link" href="${detailsUrl}" tabindex="-1" aria-hidden="true"></a>`;
         const favIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
         const infoIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
         // ── where an application starts ────────────────────────────────────────
@@ -1296,6 +1303,7 @@
                         <span class="hyt-clean-cover-glyph" aria-hidden="true">${escapeHtml(coverGlyph)}</span>
                         <div class="hyt-clean-cover-badge">${renderLogoBox(provider, item.platform, 40)}<span>${escapeHtml(provider)}</span></div>
                         ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
+                        ${coverLink}
                     </div>` : `
                     <div class="hyt-card-media has-cover-base${thumb ? '' : ' is-nocover'}"${curatedCover && curatedCover.src ? ' data-curated="1"' : ''}>
                         <div class="hyt-cover-base" aria-hidden="true">
@@ -1303,6 +1311,7 @@
                             ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                         </div>
                         ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" onload="var p=this.parentElement; if(p)p.classList.add('is-loaded');" onerror="var p=this.parentElement; this.remove(); if(p)p.classList.add('is-nocover');" />` : ''}
+                        ${coverLink}
                     </div>`}
                     <div class="hyt-card-body">
                         <div class="hyt-card-prov">${renderLogoBox(provider, item.platform, 26)}<strong title="${escapeHtml(creditLabel)}">${escapeHtml(creditLabel)}</strong>${isCourse ? '' : `<span class="hyt-kind-chip">${oppChip(item.type)}</span>`}<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button></div>
