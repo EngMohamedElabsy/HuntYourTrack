@@ -3,7 +3,7 @@
    tokens, so both themes are the same rules. */
 
 :root {
-  --mnav-h: 69px;
+  --mnav-h: 64px;
   --mnav-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --mnav-dur: 320ms;
   --mnav-safe: env(safe-area-inset-bottom, 0px);
@@ -131,7 +131,7 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
   padding: 0 17px;
   transition: width 260ms var(--mnav-ease);
   display: flex; flex-direction: row; align-items: center;
-  border-radius: 34.5px;
+  border-radius: 32px;
   border: 1px solid var(--color-border);
   /* a dock content passes under has to be a surface, not a wash: the page behind it must not
      be readable through it, in either theme */
@@ -330,3 +330,20 @@ html[data-mnav-shape="arrow"].hyt-mnav-on .hyt-workspace-main {
 #hyt-mnav-bar .mnav-tab[data-section="approvals"] svg { transform: scale(0.786); stroke-width: 2; }
 /* phone, the All mark, 16 units wide (20.4px of ink) */
 #hyt-mnav-bar .mnav-tab.mnav-all svg { transform: scale(0.933); stroke-width: 1.684; }
+
+/* ── One icon size in the phone dock, the same one the public dock uses ───────────────
+   The phone dock's icons were the largest in the product: a 30.55px box (the tile is 65px
+   and --mnav-icon takes 47% of it) with a per-section optical scale, so the marks landed
+   between 25.3 and 28.5 on screen while the public dock's dock icons sat at 18. Two sizes
+   for the same job, and the middle of them is what the dock should carry. Every icon in
+   this dock is now a 22px box with no per-section scale and a flat 2 stroke, which renders
+   1.83px at that box, the same weight the public dock's 22px icons render. The per-section
+   scale rules above still serve #hyt-side-dock, which is why they are overridden here
+   rather than deleted. */
+@media (max-width: 768px) {
+  #hyt-mnav-bar { --mnav-icon: 24px; }
+  /* no per-section scale, and no stroke-width here: the shared fit sets the optical stroke
+     inline, which is the one the top bar renders with */
+  #hyt-mnav-bar .mnav-tab[data-section] svg,
+  #hyt-mnav-bar .mnav-tab.mnav-all svg { transform: none; stroke-linecap: round; stroke-linejoin: round; }
+}

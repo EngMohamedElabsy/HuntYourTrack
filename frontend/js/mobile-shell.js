@@ -201,6 +201,10 @@
       '<span class="mnav-div" aria-hidden="true"></span>' +
       allBtn;
     document.body.appendChild(bar);
+    /* The dock's marks are the top bar's marks: the shared fit normalises each glyph to the
+       same 19px optical ink in a 24px box with a 2px stroke. Called here because the bar is
+       built after the shared shell has already run its own pass. */
+    try { window.HYT_NAV_FIT && window.HYT_NAV_FIT.fit(); } catch (e) {}
     bar.querySelectorAll('.mnav-tab[data-section]').forEach(function (t) {
       t.addEventListener('click', function () {
         /* a drag that happens to end on a tile is not a tap */
@@ -277,7 +281,10 @@
     window.setTimeout(function () { pageState.settling = false; }, 340);
     setWidth(bar, pageWidth(bar, pageState.index), pageState.index);
     applyPage(bar, 0, animate !== false);
-  }
+  
+    /* the tabs that were hidden when the bar was first measured could not be fitted: a hidden
+       svg has no box, so fitNavIcon leaves it alone. Every page turn asks for a fresh pass. */
+    try { window.HYT_NAV_FIT && window.HYT_NAV_FIT.fit(); } catch (e) {}}
 
   /* Press magnify. The tile scales up under the finger, and the click that follows does the
      navigating, so the magnify is a state on the way to the action rather than a replacement
