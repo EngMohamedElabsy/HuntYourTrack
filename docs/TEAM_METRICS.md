@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-10 06:57:14 UTC`
+**Generated At:** `2026-12-10 06:59:16 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **27** | 🔵 **0** | ⚪ **3** | **90%** |
+| **30** | 🟢 **25** | 🔵 **0** | ⚪ **5** | **83%** |
 
 ```
-Sprint Completion Velocity: [██████████████████░░] 90%
+Sprint Completion Velocity: [████████████████░░░░] 83%
 ```
 
 ---
@@ -24,11 +24,13 @@ Sprint Completion Velocity: [█████████████████
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **27 Done** (90%) · 🔵 **0 In Progress** · ⚪ **3 Todo**
+- **Completion Status:** 🟢 **25 Done** (83%) · 🔵 **0 In Progress** · ⚪ **5 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#1080** | The static preview accepts a support message and says nothing about who will never see it | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
+| **#1078** | Three Egypt opportunity rows point at images that are not on disk | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#1074** | The admin console has no surface for the data pipeline | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#1072** | The metrics workflow commits to main on every issue event | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#1070** | English and leftover copy: brand duplicate, leaked screen label, Divide/Group by, page-title shapes, stale doc sentences | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -57,8 +59,6 @@ Sprint Completion Velocity: [█████████████████
 | **#1027** | The student rail is divided into named groups | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#1026** | The admin rail is divided into named groups | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#1024** | 34 of 57 employers show the mark their own job board publishes, the rest keep the monogram | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#1023** | The 64 FutureLearn courses whose page refused a plain fetch now show the picture that page declares | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#1022** | A course card shows the picture its own source publishes, and none where the source publishes none | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
