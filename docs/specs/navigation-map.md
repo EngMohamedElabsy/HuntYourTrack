@@ -4,17 +4,18 @@ The page map as the site is built. Every path below exists in `frontend/`.
 
 ```text
 Public
-├── index.html                    landing page, catalogue teasers, track hunter
-├── pages/courses.html            course catalogue, filters, pagination
+├── index.html                    landing page, catalog teasers, track hunter
+├── pages/courses.html            course catalog, filters, pagination
 ├── pages/internships.html        internships and opportunities
 ├── pages/jobs.html               live postings from the ATS feeds
 ├── pages/providers.html          provider directory
-├── pages/provider.html           one provider and its catalogue
+├── pages/provider.html           one provider and its catalog
 ├── pages/details.html            one course, internship or job
-├── pages/search.html             unified search: all, courses, internships, organisations
-├── pages/explore.html            legacy entry, redirects to the catalogue
+├── pages/search.html             unified search: courses, internships, jobs and providers
+├── pages/explore.html            legacy entry, redirects to the catalog
 ├── pages/splash.html             first-visit splash
 ├── pages/auth.html               sign in, sign up, demo role switcher
+├── pages/reset.html              set a new password from an emailed link
 └── pages/cv.html                 CV keyword check: reads the pasted text, stores nothing,
                                   calls no account endpoint, so it needs no session
 
@@ -28,7 +29,7 @@ Employer
 └── pages/employer.html           workspace: postings, applicants, followers, settings
 
 Admin
-└── pages/admin.html              workspace: overview, users, approvals, catalogue, sync health
+└── pages/admin.html              workspace: overview, users, approvals, catalog, sync health
 
 Utility
 └── 404.html                      served for any unknown page by the API process
@@ -41,17 +42,17 @@ Utility
   (`frontend/js/workspace-dock.js`, `frontend/css/workspace-dock.css`).
 - **Routing:** in-page sections use URL hashes so a section can be linked and reloaded
   (`#providers`, `#tab-verification`, and so on), with `hashchange` support.
-- **Narrow screens:** the dock collapses behind a menu button that opens a labelled drawer, closes on
+- **Narrow screens:** the dock collapses behind a menu button that opens a labeled drawer, closes on
   Escape, and returns focus to its opener.
 
 ## Journeys
 
-- **Student:** landing -> auth -> student workspace -> catalogue, saved items, roadmap, CV match.
+- **Student:** landing -> auth -> student workspace -> catalog, saved items, roadmap, CV match.
 - **Employer:** auth -> employer workspace -> post an opportunity -> read applications -> followers.
-- **Admin:** auth -> admin workspace -> approvals queue -> catalogue and provider control -> sync health.
+- **Admin:** auth -> admin workspace -> approvals queue -> catalog and provider control -> sync health.
 
 ## Access control
 
 `frontend/js/guard.js` runs before the page paints and sends an account to `auth.html` when the stored
 session does not carry the role the page needs. The API enforces the same rules server side
-(`requireAuth`, `requireRole`), so hiding a page is never the only defence.
+(`requireAuth`, `requireRole`), so hiding a page is never the only defense.

@@ -1,6 +1,6 @@
 /* HuntYourTrack · track ladders
    The roadmap's layered view. Each track is an authored ladder of layers; every
-   course in the catalogue is placed in the layer its subject matter belongs to,
+   course in the catalog is placed in the layer its subject matter belongs to,
    and standing on a course shows what comes before and after it.
    The ladder is HuntYourTrack's recommended path, not a provider requirement. */
 (function () {
@@ -21,7 +21,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function patW(p) { return String(p).replace(/[\\b()?]/g, '').length; }
 
   // The ladder is ours, so a course is placed by what its title says it teaches, not by
-  // the track slug the catalogue files it under (those slugs are unreliable: the
+  // the track slug the catalog files it under (those slugs are unreliable: the
   // embedded track, for instance, holds biology and waste-management courses).
   // The most specific layer wins; a deeper layer breaks a tie, so a course titled
   // "Deep Learning with Python" lands in deep learning rather than in Python.
@@ -126,7 +126,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return '<article class="hyt-ladder-layer is-extra" data-layer="extra">'
       + '<header class="hyt-ladder-layer-head">'
       + '<span class="hyt-ladder-layer-no">Also here</span>'
-      + '<div><h3>More in this track</h3><p>Courses the catalogue files under this track that no layer names directly. They sit alongside the ladder rather than inside a step.</p></div>'
+      + '<div><h3>More in this track</h3><p>Courses the catalog files under this track that no layer names directly. They sit alongside the ladder rather than inside a step.</p></div>'
       + '<span class="hyt-ladder-layer-count">' + all.length + (all.length === 1 ? ' course' : ' courses') + '</span>'
       + '</header>'
       + '<div class="hyt-ladder-grid">' + shown.map(function (c) { return courseCard(c, 'extra'); }).join('') + '</div>'
@@ -135,7 +135,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   }
 
   // A track ends at the last layer that actually holds courses: an honest shorter ladder
-  // reads better than a labelled hole.
+  // reads better than a labeled hole.
   function visibleLayers(tr) {
     var held = tr.layers.filter(function (l) { return coursesIn(tr, l.n).length > 0; });
     return held.length ? held : tr.layers.slice(0, 1);
@@ -154,7 +154,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '<div><h3>' + esc(lay.name) + '</h3><p>' + esc(lay.blurb) + '</p></div>'
       + '<span class="hyt-ladder-layer-count">' + all.length + (all.length === 1 ? ' course' : ' courses') + '</span>'
       + '</header>'
-      + '<div class="hyt-ladder-grid">' + (shown.length ? shown.map(function (c) { return courseCard(c, lay.n); }).join('') : '<p class="hyt-ladder-empty">No course in the catalogue matches this layer yet.</p>') + '</div>'
+      + '<div class="hyt-ladder-grid">' + (shown.length ? shown.map(function (c) { return courseCard(c, lay.n); }).join('') : '<p class="hyt-ladder-empty">No course in the catalog matches this layer yet.</p>') + '</div>'
       + (more > 0 ? '<button type="button" class="hyt-ladder-more" data-more="' + tr.id + ':' + lay.n + '">Show ' + more + ' more in this layer</button>' : '')
       + '<footer class="hyt-ladder-edges">'
       + (prev ? '<span class="hyt-edge is-before"><b>Comes before</b> ' + esc(prev.name) + '</span>' : '<span class="hyt-edge is-before"><b>Entry point</b> nothing before it</span>')

@@ -6,13 +6,13 @@
   today; any static host works, and the pages take `?api=<origin>` to talk to a backend elsewhere.
 - **API (`backend/server.js`).** One Node process that serves the site and `/api/v1` on the same port.
   It carries `bcryptjs` password hashing, role-based access (`student`, `employer`, `admin`), CORS, rate
-  limiting, the catalogue endpoints, the CV endpoints and the social, messaging and trust endpoints.
+  limiting, the catalog endpoints, the CV endpoints and the social, messaging and trust endpoints.
 - **MySQL 8.0.** 43 tables and 2 views, which is what `npm run migrate` reports on an empty database.
   The first 8 tables come from `database/sql/001..005` and the rest from the migrations in
   `database/sql/core/`, plus `schema_migrations`, which the migrator writes itself. The
   first-generation routers still query the first eight, so a full install needs all of them. See
   [architecture/README.md](architecture/README.md#data-stores).
-- **MongoDB 7.0.** Course detail documents, localisations, message threads, the event log, saved
+- **MongoDB 7.0.** Course detail documents, localizations, message threads, the event log, saved
   searches, taxonomies, the collector's own `courses` and `opportunities` copies, `sync_log` and
   `ingestion_logs`.
 - **Collector (`scripts/ingestion/`).** Run by the cron in `.github/workflows/daily-catalog-sync.yml`,
@@ -33,7 +33,7 @@ Copy `.env.example` to `.env` and change the secrets. Every name below is read b
 | `PORT`, `HOST`, `NODE_ENV` | App process. Default `3000`, `0.0.0.0`, `production`. |
 | `DATABASE_MODE` | `full`, `auto` or `lite`. `docker compose` sets `full`. |
 | `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DB`, `MYSQL_USER`, `MYSQL_PASSWORD` | MySQL connection. Inside compose the host is the service name `mysql`. |
-| `MYSQL_ROOT_PASSWORD` | Used once by the MySQL container to initialise. The app never reads it. |
+| `MYSQL_ROOT_PASSWORD` | Used once by the MySQL container to initialize. The app never reads it. |
 | `MYSQL_PORT_PUBLISHED` | Host port for the MySQL container. Default `3307`, so a local MySQL keeps 3306. |
 | `MONGO_URI`, `MONGO_DB_NAME` | MongoDB connection and database. Default database name `huntyourtrack_catalog`. |
 | `MONGO_INITDB_ROOT_USERNAME`, `MONGO_INITDB_ROOT_PASSWORD`, `MONGO_PORT_PUBLISHED` | The root user the container creates, and its host port (default `27018`). |
@@ -70,11 +70,11 @@ docker compose up -d --build
 Three services: `app` (`Dockerfile.app`), `mysql` (8.0.36) and `mongodb` (7.0.14). The app waits for both
 health checks, runs `scripts/docker-entrypoint.sh` (wait, migrate, seed on first boot) and serves on
 <http://localhost:3000>. A second `docker compose up` duplicates nothing: migrations are recorded in
-`schema_migrations` and the seed only runs when the catalogue is empty.
+`schema_migrations` and the seed only runs when the catalog is empty.
 
 The published host ports, the two data volumes and the variables that move them (`APP_PORT_PUBLISHED`,
 `MYSQL_PORT_PUBLISHED`, `MONGO_PORT_PUBLISHED`, `COMPOSE_PROJECT_NAME`, `APP_IMAGE`) are listed in the
-README's [Run it locally](../README.md#run-it-locally) section, together with the up and down commands.
+README's [Run it locally](../README.md#run-it) section, together with the up and down commands.
 
 `docker-compose.legacy.yml` keeps the earlier five-service stack (nginx frontend, backend, ingestion
 worker, MySQL, MongoDB) unchanged. It is not used by the current stack.
@@ -92,7 +92,7 @@ each file creates and the apply order.
 npm install
 npm run migrate && npm run seed   # MySQL and MongoDB installed locally
 npm run start:full                # or: npm start, which falls back to the dataset
-npm run self-test                 # verifies databases, migrations, counts, sign-in, catalogue
+npm run self-test                 # verifies databases, migrations, counts, sign-in, catalog
 ```
 
 ## 4. Health and verification
@@ -106,7 +106,7 @@ npm run self-test                 # verifies databases, migrations, counts, sign
 
 | Where | How |
 | --- | --- |
-| GitHub Actions | `daily-catalog-sync.yml`, cron `0 4 * * *`, then commits the data files |
+| GitHub Actions | `daily-catalog-sync.yml`, `workflow_dispatch` only: the `0 4 * * *` schedule is commented out in the file. A run commits the data files |
 | Kubernetes | `k8s/07-ingestion-cronjob.yaml` |
 | Any host | `node scripts/ingestion/reverse-api-ingestion.js --max-pages=10`, or the same script with `--daemon` for an interval inside the process |
 | MySQL sync | `npm run sync` (or `npm run sync:reconcile`) after the data files change |

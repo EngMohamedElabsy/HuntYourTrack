@@ -41,7 +41,7 @@
     if (ratio >= 1.7) {
       img.setAttribute(SEEN, 'wide'); img.classList.add('is-as-is');
       var host = img.parentElement;
-      // A mark that belongs to another organisation than the name printed beside it (a course
+      // A mark that belongs to another organization than the name printed beside it (a course
       // card drawing the platform's wordmark for an institution that has none) keeps that
       // name: it is widened so the wordmark is legible, but it never claims to spell the line.
       var foreign = !!(host && host.getAttribute('data-mark-owner') === 'other');

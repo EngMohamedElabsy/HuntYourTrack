@@ -75,7 +75,7 @@ test('the details page opens the posting the card named, past a stale row and at
   for (const row of data.stale) {
     const details = await page.context().newPage();
     await details.goto('/pages/details.html?type=job&id=' + encodeURIComponent(row.id));
-    await expect(details.locator('#details-root')).toContainText('not in the catalogue', { timeout: 25000 });
+    await expect(details.locator('#details-root')).toContainText('not in the catalog', { timeout: 25000 });
     await details.close();
   }
 });
