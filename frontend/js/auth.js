@@ -163,6 +163,9 @@ const ROLE_REDIRECTS = {
 const AUTH_ERROR_MESSAGES = {
     session_expired: 'Your session has expired. Please sign in again.',
     login_required: 'Please sign in to continue.',
+    /* A control whose whole job is to put something on the account says so: "please sign in to
+       continue" would leave a person guessing what they were in the middle of. */
+    save_requires_account: 'Sign in to save this to your account. You will come back to this page.',
     /* A person reaches this only after the page guard found a real session with the wrong
      * role, so telling them to sign in is not true: they are signed in. */
     unauthorized: 'You are signed in, but that page belongs to a different kind of account. Sign in with the right account to open it.',
@@ -172,21 +175,47 @@ const AUTH_ERROR_MESSAGES = {
     forbidden: 'You are signed in, but that page belongs to a different kind of account. Sign in with the right account to open it.',
     auth_unavailable: 'Unable to verify your session. Please sign in again.'
 };
+/* Every page a sign-in may come back to. The card is opened from provider.html, providers.html,
+ * jobs.html and roadmap.html as well, and a name missing from this list is a person sent to the
+ * dashboard instead of back to the page they were reading: that is how a sign-in from a provider
+ * page lost the provider. The rule that an unknown name falls back to the role's home is held by
+ * tests/auth-security-test.js. */
 const KNOWN_REDIRECT_PAGES = new Set([
     'student.html',
     'employer.html',
     'admin.html',
     'courses.html',
     'internships.html',
+    'jobs.html',
     'search.html',
     'details.html',
+    'provider.html',
+    'providers.html',
+    'explore.html',
+    'roadmap.html',
     'onboarding.html',
+    'splash.html',
     'index.html'
 ]);
+/* The pages that carry no role rule: anyone signed in may be sent back to them. The role pages
+ * above are the ones that do, so they are listed per role and nowhere else. */
+const PUBLIC_PAGES = [
+    'courses.html',
+    'internships.html',
+    'jobs.html',
+    'search.html',
+    'details.html',
+    'provider.html',
+    'providers.html',
+    'explore.html',
+    'roadmap.html',
+    'splash.html',
+    'index.html'
+];
 const ROLE_ALLOWED_PAGES = {
-    student: new Set(['student.html', 'courses.html', 'internships.html', 'search.html', 'details.html', 'onboarding.html', 'index.html']),
-    employer: new Set(['employer.html', 'courses.html', 'internships.html', 'search.html', 'details.html', 'index.html']),
-    admin: new Set(['admin.html', 'student.html', 'employer.html', 'courses.html', 'internships.html', 'search.html', 'details.html', 'onboarding.html', 'index.html'])
+    student: new Set(PUBLIC_PAGES.concat(['student.html', 'onboarding.html'])),
+    employer: new Set(PUBLIC_PAGES.concat(['employer.html'])),
+    admin: new Set(PUBLIC_PAGES.concat(['admin.html', 'student.html', 'employer.html', 'onboarding.html']))
 };
 let authRequestInFlight = false;
 
@@ -273,7 +302,16 @@ function getSafeRedirectTarget(fallback, role) {
 
 function redirectAfterAuth(role) {
     if (window.HYT_AUTH_EMBED) {
-        window.parent.postMessage({ type: 'hyt-auth-done', role: String(role || 'student') }, window.location.origin);
+        /* The card is a frame on the page the person was reading, so the answer carries the page
+           they came from as well as their role: the frame cannot navigate the page around it, and
+           the dashboard is the wrong place to land after signing in from a course. The target is
+           the same validated one the standalone page navigates to, so a page this role cannot open
+           still falls back to that role's home. */
+        window.parent.postMessage({
+            type: 'hyt-auth-done',
+            role: String(role || 'student'),
+            target: getSafeRedirectTarget(null, role)
+        }, window.location.origin);
         return;
     }
     const fallback = ROLE_REDIRECTS[role] || ROLE_REDIRECTS.student;
