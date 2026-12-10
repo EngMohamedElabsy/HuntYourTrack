@@ -28,6 +28,7 @@
     <link rel="stylesheet" href="../css/screens.css">
     <link rel="stylesheet" href="../css/for-you.css">
   <script src="../js/data-cache.js"></script>
+  <script src="../js/labels.js"></script>
   <script src="../js/api-config.js"></script>
     <link rel="stylesheet" href="../css/motion.css">
 </head>
@@ -491,7 +492,9 @@
                             return '<option value="' + v.replace(/"/g, '&quot;') + '">' + label + ' (' + counts[v].toLocaleString() + ')</option>';
                         }).join('');
                     };
-                    const pretty = (v) => (window.hytLabelCase ? window.hytLabelCase(v) : String(v).replace(/[-_]+/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase()));
+                    /* one formatter, in js/labels.js: a page that spells a stored value itself is how
+                       two surfaces come to print different words for the same value */
+                    const pretty = (v) => (window.hytLabelCase ? window.hytLabelCase(v) : String(v == null ? '' : v));
                     // The empty bucket is not a category a student picks. It holds the Arabic
                     // localisation records and the hand-added rows whose title names no faculty,
                     // so it is labelled for both: calling it an Arabic catalogue described less
