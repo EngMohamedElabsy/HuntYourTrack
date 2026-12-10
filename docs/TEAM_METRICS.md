@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-10 06:31:10 UTC`
+**Generated At:** `2026-12-10 06:32:27 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -29,6 +29,7 @@ Sprint Completion Velocity: [████████████████░
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#1068** | The nightly sync compares the fetch and the export by row, not by bytes | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#1065** | The README is rewritten as a project page - the stack, the units and three run paths | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#1064** | The workspace dock reads as a dock - one rhythm, dividers instead of voids | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#1062** | The all-disciplines chip carries no count, so the home page shows one catalogue number | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -58,7 +59,6 @@ Sprint Completion Velocity: [████████████████░
 | **#1020** | US442: the theme switch spec polls instead of sampling once | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#1018** | US441: the night's frontend work, in one unit | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#1015** | US440: the employer dashboard card headers wrap at 360 | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
-| **#1014** | US439: the search card headers wrap instead of squeezing their buttons | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
