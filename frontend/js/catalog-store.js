@@ -399,12 +399,15 @@
         try {
             const user = getCurrentUser();
             if (!user) return false;
+            /* A cached user object is what the page draws from; it is not proof of a session. The
+               token is (api.js writes it at sign-in and clears it with the account object on a
+               401), and on the static build the demo session in this browser is. Accepting
+               user.email here is what kept a removed account drawn as signed in - the pill, the
+               menu and "signed in" - on every page that never asks the server. */
             const hasToken = Boolean(
                 (window.HYT_API && typeof window.HYT_API.getToken === 'function' && window.HYT_API.getToken())
                 || window.sessionStorage.getItem('hyt_token')
                 || window.localStorage.getItem('hyt_token')
-                || user.email
-                || user.role
             );
             return hasToken;
         } catch (e) {
