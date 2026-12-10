@@ -20,7 +20,17 @@ function loadJSON(url) {
   var els = {};
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]; }); }
-  function typeLabel(t) { return t === 'university' ? 'University' : t === 'company' ? 'Company' : t === 'individual_publisher' ? 'Individual publisher' : t; }
+  /* The registry's types are stored values (`university`, `company`, `individual_publisher`,
+     `other`). The words come from js/labels.js, so this row, the provider's own page and the admin
+     console print the same name for the same value, and a type nobody anticipated is still printed
+     as words instead of as its stored spelling. */
+  function typeLabel(t) { return window.HYT_LABELS ? window.HYT_LABELS.providerType(t) : ''; }
+  /* A region the registry could not place is stored as "Other / not recorded". It is not a place, so
+     the filter offers it under the sentence that says so rather than printing the stored value. */
+  function regionLabel(r) {
+    var v = window.HYT_LABELS ? window.HYT_LABELS.region(r) : '';
+    return v || 'Region not recorded';
+  }
 
 
   // A scraped field must never reach the page as raw text.
@@ -208,7 +218,11 @@ function loadJSON(url) {
       // shows is this page's decision, so no data file has to be re-exported to change it.
       ALL = ALL.slice().sort(byFame);
       var counts = ALL.reduce(function (m, p) { m[p.type] = (m[p.type] || 0) + 1; return m; }, {});
-      fill(els.type, ['company', 'university', 'individual_publisher'].filter(function (t) { return counts[t]; }));
+      /* every type the registry holds gets its option, so a row typed "other" is still reachable;
+         the stored value stays on the option and only the words change */
+      var typeOrder = ['university', 'company', 'individual_publisher'];
+      Object.keys(counts).forEach(function (t) { if (typeOrder.indexOf(t) < 0) typeOrder.push(t); });
+      fill(els.type, typeOrder.filter(function (t) { return counts[t]; }));
       Array.prototype.forEach.call(els.type.options, function (o) { if (o.value) o.textContent = typeLabel(o.value) + ' (' + counts[o.value].toLocaleString() + ')'; });
       fill(els.region, uniq('region'));
       fill(els.country, uniq('country'));
@@ -218,7 +232,7 @@ function loadJSON(url) {
       });
       var regionCounts = ALL.reduce(function (m, p) { if (p.region) m[p.region] = (m[p.region] || 0) + 1; return m; }, {});
       Array.prototype.forEach.call(els.region.options, function (o) {
-        if (o.value && regionCounts[o.value]) o.textContent = o.value + ' (' + regionCounts[o.value].toLocaleString() + ')';
+        if (o.value && regionCounts[o.value]) o.textContent = regionLabel(o.value) + ' (' + regionCounts[o.value].toLocaleString() + ')';
       });
       // every number here is counted from the rows this page lists, so the sentence and the
       // list cannot quote different totals: counts.json counts the registry, and the providers

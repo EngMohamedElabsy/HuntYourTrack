@@ -27,6 +27,7 @@
     <link rel="stylesheet" href="../css/landing.css">
     <link rel="stylesheet" href="../css/screens.css">
   <script src="../js/data-cache.js"></script>
+  <script src="../js/labels.js"></script>
   <script src="../js/api-config.js"></script>
     <link rel="stylesheet" href="../css/motion.css">
 </head>
@@ -318,7 +319,13 @@
                             </div>
                             <div class="hyt-unified-grid">
                                 ${jobSlice.map(j => {
-                                    const where = [j.location, j.employment_type, j.remote ? 'Remote' : ''].filter(Boolean).join(' · ');
+                                    /* the stored type is a database value ("fulltime_permanent",
+                                       "FullTime"); the words come from js/labels.js, the same rule the
+                                       jobs board prints */
+                                    const L = window.HYT_LABELS || {};
+                                    const typeWords = L.jobType ? L.jobType(j.employment_type) : '';
+                                    const placeWords = L.workplace ? L.workplace(j.remote) : (j.remote ? 'Remote' : '');
+                                    const where = [j.location, typeWords, placeWords].filter(Boolean).join(' · ');
                                     return `<a class="panel" style="padding:1rem;display:block;text-decoration:none;color:inherit;" href="details.html?type=job&amp;id=${encodeURIComponent(j.__jid || '')}">
                                         <div style="font-weight:700;font-size:0.98rem;">${String(j.title || 'Untitled posting').replace(/</g, '&lt;')}</div>
                                         <div style="font-size:0.85rem;color:var(--color-muted-foreground);margin-top:0.2rem;">${String(j.company || 'Unknown employer').replace(/</g, '&lt;')}${where ? ' · ' + String(where).replace(/</g, '&lt;') : ''}</div>
