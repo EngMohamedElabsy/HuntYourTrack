@@ -3235,7 +3235,9 @@
       if (!m) return;
       var key = m[1];
       var base = chip.textContent.replace(/\s*\([\d,]+\)\s*$/, '').trim();
-      if (key === 'all') { chip.textContent = base + ' (' + all.length.toLocaleString() + ')'; return; }
+      /* The all chip carries no count: the page beside it prints the published catalogue total,
+         and two numbers for what looks like the same thing make a reader work out why. */
+      if (key === 'all') { chip.textContent = base; return; }
       var n = tally[key] || 0;
       chip.textContent = n ? base + ' (' + n.toLocaleString() + ')' : base;
     });
