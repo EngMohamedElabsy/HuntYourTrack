@@ -554,10 +554,11 @@ function shardDescriptions(rows, held = readShards()) {
         shards.get(name)[key] = text;
         return {
             ...row,
-            // clip(), not a bare slice: the excerpt is what a card prints, and a slice at the budget
-            // stops inside a word. 504 of 511 shipped rows ended mid-word ("...and nearly 55") because
-            // the full text was cut here rather than at a boundary.
-            description: clip(text, EXCERPT_CHARS),
+            // excerptClip(), not a bare slice and not a bare clip: a slice at the budget stops
+            // inside a word, and a clip stops at a boundary but leaves the card reading as a
+            // sentence that ran out of page. The marker is part of the excerpt, not something a
+            // surface adds later, so every reader of the stored text gets an honest one.
+            description: excerptClip(text, EXCERPT_CHARS),
             description_shard: `job-descriptions/${name}.json`,
         };
     });
@@ -814,6 +815,23 @@ function clip(value, max) {
     const cut = text.slice(0, max);
     const space = cut.lastIndexOf(' ');
     return (space > max * 0.6 ? cut.slice(0, space) : cut).trim();
+}
+
+/*
+ * The excerpt a card prints, with the marker that says it is one.
+ *
+ * clip() cuts at a word boundary and hands back the words alone, which on a card reads as a
+ * sentence that simply stops: the first twelve postings all ended "...including TikTok, Amazon,
+ * Google, and nearly 55", and nothing on the page said a shard held the rest. The full text is in
+ * the shard, so the marker hides nothing; it is the only thing that tells a reader there is more
+ * behind the card. It is written here, at the cut, because this is the one place an excerpt is
+ * made: the seed loads this excerpt, the export writes it back, and no surface downstream re-cuts
+ * text to add a marker it never had.
+ */
+function excerptClip(value, max) {
+    const text = String(value == null ? '' : value).trim();
+    const clipped = clip(text, max);
+    return clipped.length < text.length ? `${clipped}\u2026` : text;
 }
 
 /*
