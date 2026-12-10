@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-10 05:18:03 UTC`
+**Generated At:** `2026-12-10 06:18:42 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **27** | 🔵 **0** | ⚪ **3** | **90%** |
+| **30** | 🟢 **26** | 🔵 **0** | ⚪ **4** | **87%** |
 
 ```
-Sprint Completion Velocity: [██████████████████░░] 90%
+Sprint Completion Velocity: [█████████████████░░░] 87%
 ```
 
 ---
@@ -24,11 +24,12 @@ Sprint Completion Velocity: [█████████████████
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **27 Done** (90%) · 🔵 **0 In Progress** · ⚪ **3 Todo**
+- **Completion Status:** 🟢 **26 Done** (87%) · 🔵 **0 In Progress** · ⚪ **4 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#1058** | The home course button counts the published catalogue, not the rendered list | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#1056** | The student and employer pages carry the icon link the other nine pages have | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#1054** | The README and the architecture doc say what the static build actually does | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#1052** | The three dashboard frames in the README are re-shot after the rail work | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -58,7 +59,6 @@ Sprint Completion Velocity: [█████████████████
 | **#1010** | US437: a README a judge can read | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#1008** | US436: a cut job description says it was cut | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#1006** | US435: an administrator holding no scopes holds no permission | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#1004** | US434: the full-mode account routes refuse a removed account | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
