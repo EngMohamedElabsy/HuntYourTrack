@@ -112,27 +112,38 @@ router.get('/jobs/:id', asyncHandler(async (req, res) => {
   res.json({ success: true, job: jobOut(row, skills.get(row.id) || []) });
 }));
 
+/* The id decides the target, not the type the page sends. A board row is not always an
+ * internships row: GET /internships appends the approved employer postings to the same list, and
+ * the apply dialog posts the id it was given with targetType 'internship'. An id that matches no
+ * internship is looked up in employer_postings, and a live posting is stored as a posting target
+ * (database/sql/core/027_application_posting_target.sql) instead of being refused. The client never
+ * has to know which table the row it applied to came from. */
 async function resolveTarget(targetType, id) {
   if (targetType === 'course') {
     const row = /^\d+$/.test(String(id))
       ? await one('SELECT id FROM courses WHERE id = ?', [Number(id)])
       : await one('SELECT id FROM courses WHERE external_id = ?', [String(id)]);
     if (!row) throw new ApiError(404, 'Course not found.');
-    return { column: 'course_id', value: row.id };
+    return { targetType, column: 'course_id', value: row.id };
   }
   if (targetType === 'internship') {
     const row = /^\d+$/.test(String(id))
       ? await one('SELECT id FROM internships WHERE id = ?', [Number(id)])
       : await one('SELECT id FROM internships WHERE external_id = ?', [String(id)]);
-    if (!row) throw new ApiError(404, 'Internship not found.');
-    return { column: 'internship_id', value: row.id };
+    if (row) return { targetType, column: 'internship_id', value: row.id };
+    const posting = await one(
+      "SELECT posting_id FROM employer_postings WHERE posting_id = ? AND status IN ('approved_permanent','approved_once')",
+      [String(id)]
+    );
+    if (posting) return { targetType: 'posting', column: 'posting_id', value: posting.posting_id };
+    throw new ApiError(404, 'Internship not found.');
   }
   if (targetType === 'job') {
     const row = /^\d+$/.test(String(id))
       ? await one('SELECT id FROM jobs WHERE id = ?', [Number(id)])
       : await one('SELECT id FROM jobs WHERE external_id = ?', [String(id)]);
     if (!row) throw new ApiError(404, 'Job not found.');
-    return { column: 'job_id', value: row.id };
+    return { targetType, column: 'job_id', value: row.id };
   }
   throw new ApiError(400, 'targetType must be course, internship or job.');
 }
@@ -141,15 +152,35 @@ router.post('/applications', requireAuth, asyncHandler(async (req, res) => {
   const body = req.body || {};
   const targetType = String(body.targetType || '').toLowerCase();
   const target = await resolveTarget(targetType, body.id || body.targetId || body.courseId || body.internshipId || body.jobId);
-  const result = await queryAll(
-    `INSERT INTO applications (user_id, target_type, ${target.column}, status, cover_note)
-     VALUES (?, ?, ?, 'submitted', ?)`,
-    [req.user.id, targetType, target.value, body.coverNote || null]
-  );
-  await mongo.logEvent('application.create', { actorId: req.user.id, targetType, targetId: target.value, applicationId: result.insertId });
+  let result;
+  try {
+    result = await queryAll(
+      `INSERT INTO applications (user_id, target_type, ${target.column}, status, cover_note)
+       VALUES (?, ?, ?, 'submitted', ?)`,
+      [req.user.id, target.targetType, target.value, body.coverNote || null]
+    );
+  } catch (err) {
+    /* uq_applications_user_target (database/sql/core/028_application_target_unique.sql): one
+       application per student per target. A second call is not an error and not a second row: it
+       answers with the application that already exists, so the dialog can say what is true (it is
+       on the server) instead of telling the student nothing was saved. */
+    if (err && err.code === 'ER_DUP_ENTRY') {
+      const existing = await one(
+        'SELECT id, target_type, status FROM applications WHERE user_id = ? AND target_key = ?',
+        [req.user.id, `${target.targetType}:${target.value}`]
+      );
+      return res.status(200).json({
+        success: true,
+        alreadyApplied: true,
+        application: { id: existing.id, targetType: existing.target_type, targetId: body.id || null, status: existing.status },
+      });
+    }
+    throw err;
+  }
+  await mongo.logEvent('application.create', { actorId: req.user.id, targetType: target.targetType, targetId: target.value, applicationId: result.insertId });
   res.status(201).json({
     success: true,
-    application: { id: result.insertId, targetType, targetId: body.id || null, status: 'submitted' },
+    application: { id: result.insertId, targetType: target.targetType, targetId: body.id || null, status: 'submitted' },
   });
 }));
 
@@ -157,11 +188,13 @@ router.get('/applications', requireAuth, asyncHandler(async (req, res) => {
   const rows = await queryAll(
     `SELECT a.*, c.external_id AS course_external, c.title AS course_title,
             i.external_id AS internship_external, i.title AS internship_title,
-            j.external_id AS job_external, j.title AS job_title
+            j.external_id AS job_external, j.title AS job_title,
+            a.posting_id AS posting_external, p.title AS posting_title
        FROM applications a
        LEFT JOIN courses c ON c.id = a.course_id
        LEFT JOIN internships i ON i.id = a.internship_id
        LEFT JOIN jobs j ON j.id = a.job_id
+       LEFT JOIN employer_postings p ON p.posting_id = a.posting_id
       WHERE a.user_id = ?
       ORDER BY a.submitted_at DESC`,
     [req.user.id]
