@@ -50,13 +50,16 @@ function requireRole(...roles) {
   };
 }
 
+/* An admin may do a thing only when a row grants it. An admin holding no scopes holds no
+ * permission: the empty list is refused, never read as "all of them". The console grants its
+ * seven scopes at creation (lib/admin-scopes.js), so an empty list means something went wrong
+ * with the grant, and the safe answer to that is no. */
 function requireScope(scope) {
   return (req, res, next) => {
     if (!req.user) return next(new ApiError(401, 'Authentication required.'));
     if (req.user.role !== 'admin') return next(new ApiError(403, 'Requires an admin account.'));
-    if (req.user.scopes.length && !req.user.scopes.includes(scope)) {
-      return next(new ApiError(403, `Requires admin scope: ${scope}`));
-    }
+    const held = Array.isArray(req.user.scopes) ? req.user.scopes : [];
+    if (!held.includes(scope)) return next(new ApiError(403, `Requires admin scope: ${scope}`));
     next();
   };
 }

@@ -136,7 +136,9 @@ router.get('/approvals', requireAuth, requireRole('admin'), asyncHandler(async (
 /* The employer's own decisions. /approvals is the admin queue and stays admin-only; this reads only
    the rows whose employer_user_id is the caller, so the answer is the same decision the admin made,
    seen from the side that owns the posting. */
-router.get('/employer/approvals', requireAuth, asyncHandler(async (req, res) => {
+/* An employer's own postings and what an admin decided about them: an employer surface, so a
+ * student is refused rather than handed an empty employer-shaped payload. */
+router.get('/employer/approvals', requireAuth, requireRole('employer', 'admin'), asyncHandler(async (req, res) => {
   const rows = await queryAll(
     'SELECT * FROM employer_postings WHERE employer_user_id = ? ORDER BY created_at DESC',
     [req.user.id]
