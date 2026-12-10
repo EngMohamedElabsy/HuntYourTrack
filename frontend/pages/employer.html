@@ -64,6 +64,15 @@
       margin-top: 0.35rem;
       color: var(--color-foreground);
     }
+    /* A card whose count the server cannot answer says so in words, at the weight the
+       number would have had, instead of printing a zero nothing measured. */
+    .hyt-kpi-note {
+      font-size: 0.86rem;
+      font-weight: 600;
+      line-height: 1.35;
+      margin: 0.45rem 0 0.5rem;
+      color: var(--color-muted-foreground);
+    }
     .hyt-panel-card {
       background: var(--color-card);
       border: 1px solid var(--color-border);
@@ -185,7 +194,7 @@
       <div class="hyt-section-head">
         <div>
           <h1 id="emp-welcome-heading">Employer Hiring Hub</h1>
-          <p class="text-muted">Post internships and review applicants, ranked against the posting.</p>
+          <p class="text-muted">Post internships and keep track of the ones you have published.</p>
         </div>
         <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
           <button type="button" class="btn btn-primary" id="quick-post-btn">+ Post Opportunity</button>
@@ -205,14 +214,14 @@
           <div class="hyt-kpi-icon-badge purple" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           </div>
-          <div class="hyt-kpi-value" id="emp-kpi-applicants">0</div>
+          <div class="hyt-kpi-note" id="emp-kpi-applicants">Applicant tracking is not connected to the server yet.</div>
           <div class="hyt-kpi-label">Total Applicants</div>
         </div>
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge green" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
           </div>
-          <div class="hyt-kpi-value" id="emp-kpi-highmatch">0</div>
+          <div class="hyt-kpi-note" id="emp-kpi-highmatch">No applicant score is stored yet.</div>
           <div class="hyt-kpi-label">High-Match Candidates</div>
         </div>
         <div class="hyt-kpi-card">
@@ -575,7 +584,6 @@
   <script>
     (function () {
       const POSTINGS_KEY = 'hyt_employer_postings_v1';
-      const APPLICANTS_KEY = 'hyt_employer_applicants_v1';
       let currentUser = null;
       let pendingAvatarUrl = '';
       let pendingPostImage = '';
@@ -644,17 +652,11 @@
         if (typeof renderApprovalHistory === 'function') renderApprovalHistory();
       }
 
-      function readApplicants() {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(APPLICANTS_KEY) || '[]');
-          if (Array.isArray(parsed)) return parsed;
-        } catch { /* unreadable: treat as none */ }
-        return [];
-      }
-
-      function writeApplicants(list) {
-        localStorage.setItem(APPLICANTS_KEY, JSON.stringify(list));
-      }
+      /* There is no applicant list here, and none is kept in this browser. The server holds
+         applications, but its only read of them is scoped to the caller's own applications, so
+         nothing on this page can answer "who applied to my postings". The cards and the table
+         say that in words; they do not print a zero that nothing measured. */
+      const APPLICANT_TRACKING_NOTE = 'Applicant tracking is not connected to the server yet.';
 
       // One state, one name. The stored value stays "Pending review" because the filter and the
       // server row key on it; what the employer reads is the same phrase the admin queue prints.
@@ -783,36 +785,19 @@
       }
 
       function renderApplicants() {
-        const list = readApplicants();
-        const filter = document.getElementById('applicant-filter-status')?.value || 'all';
-        const filtered = filter === 'all' ? list : list.filter((a) => a.status === filter);
-        document.getElementById('emp-kpi-applicants').textContent = String(list.length);
-        document.getElementById('emp-kpi-highmatch').textContent = String(list.filter((a) => a.atsScore >= 85).length);
-
+        // Nothing to list and nothing to count: the read this table needs does not exist on the
+        // server, so the row says that instead of the old "No applicants yet", which read as
+        // "nobody applied" when the truth is "this page cannot see who applied".
         const tbody = document.getElementById('emp-applicants-tbody');
-        tbody.innerHTML = filtered.map((a) => `
-          <tr>
-            <td><strong>${a.name}</strong></td>
-            <td>${a.track || 'Track not set'}</td>
-            <td><strong>${a.atsScore == null ? 'Not scored' : a.atsScore + '%'}</strong></td>
-            <td>${window.HYT_LABELS ? window.HYT_LABELS.statusLabel(a.status) : a.status}</td>
-            <td>
-              <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-                <button type="button" class="btn btn-outline btn-sm" data-app-id="${a.id}" data-decision="Shortlisted">Shortlist</button>
-                <button type="button" class="btn btn-primary btn-sm" data-app-id="${a.id}" data-decision="Accepted">Accept</button>
-                <button type="button" class="btn btn-outline btn-sm" data-app-id="${a.id}" data-decision="Rejected">Reject</button>
-                <button type="button" class="btn btn-outline btn-sm" data-message-app-id="${a.id}" data-message-name="${a.name}">Message</button>
-              </div>
-            </td>
-          </tr>
-        `).join('') || '<tr><td colspan="5" class="text-muted">No applicants yet. Once a student applies, their CV match and your decision show up here.</td></tr>';
+        if (!tbody) return;
+        tbody.innerHTML = '<tr><td colspan="5" class="text-muted">' + APPLICANT_TRACKING_NOTE
+          + ' Until that read exists, this table has no rows to show.</td></tr>';
         renderEmployerExecutiveOverview();
         renderEmployerApprovals();
         renderApprovalHistory();
       }
 
       function renderEmployerExecutiveOverview() {
-        const applicants = readApplicants();
         const postings = readPostings();
         const orgName = (currentUser && currentUser.name) ? currentUser.name : 'Employer';
         const followerCount = window.HYT_FOLLOWS ? window.HYT_FOLLOWS.getFollowersCount(orgName) : 0;
@@ -821,24 +806,10 @@
 
         const pendingEl = document.getElementById('emp-pending-applicants-summary');
         if (pendingEl) {
-          const pending = applicants.filter((a) => a.status === 'Pending').length;
-          const shortlisted = applicants.filter((a) => a.status === 'Shortlisted').length;
-          const accepted = applicants.filter((a) => a.status === 'Accepted').length;
-          const statusChart = window.HYT_CHARTS && (pending + shortlisted + accepted) > 0
-            ? '<div class="is-arming" style="margin-bottom:.75rem;">' +
-              window.HYT_CHARTS.donut([
-                { label: 'Pending review', value: pending },
-                { label: 'Shortlisted', value: shortlisted },
-                { label: 'Accepted', value: accepted }
-              ], { big: String(pending + shortlisted + accepted), small: 'applicants' }) +
-              '<p class="hyt-chart-src" style="margin-top:.6rem;"><b>Plots</b> the status field of each applicant on your postings.</p></div>'
-            : '';
-          pendingEl.innerHTML = statusChart + `
-            <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);"><span>Pending Review</span><strong>${pending}</strong></div>
-            <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);"><span>Shortlisted</span><strong>${shortlisted}</strong></div>
-            <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);"><span>Accepted</span><strong>${accepted}</strong></div>
-          `;
-          if (window.HYT_CHARTS) window.HYT_CHARTS.arm(pendingEl);
+          // The three counts this panel used to print came from the same missing read, so they
+          // were three zeros dressed as a review queue. One line that says what is true instead.
+          pendingEl.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">' + APPLICANT_TRACKING_NOTE
+            + ' There is nothing to review here until it is.</p>';
         }
 
         const glEl = null; // the postings list owns this now; the overview does not repeat it
@@ -876,7 +847,7 @@
             ? notifs.map((n) => ({ text: n.title + (n.body ? ` — ${n.body}` : ''), time: 'Recent', color: '#0EA5E9' }))
             : [
                 { text: `${postings.filter((p) => p.status === 'Active').length} live postings in the catalog`, time: 'Now', color: '#10B981' },
-                { text: `${applicants.length} total candidates screened via ATS`, time: 'Today', color: '#0284C7' },
+                { text: APPLICANT_TRACKING_NOTE, time: 'Now', color: '#0284C7' },
                 // an empty follower list says nothing rather than printing 0 followers
               ];
           actEl.innerHTML = feed.map((f) => `
@@ -1409,82 +1380,10 @@
         });
 
         document.getElementById('applicant-filter-status').addEventListener('change', renderApplicants);
-        // Message on an applicant row opens a composer in place, then the thread lives in Messages
-        document.getElementById('emp-applicants-tbody').addEventListener('click', (e) => {
-          /* A hiring decision is a write to the server's applicant rows. Read-only pages say so
-             instead of moving a candidate in this browser. */
-          if (window.HYT_READ_ONLY && e.target.closest('button[data-app-id]')) {
-            e.preventDefault();
-            if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.sayLine) {
-              window.HYT_API_REQUIRED.sayLine('A hiring decision needs the server.');
-            }
-            return;
-          }
-          const msgBtn = e.target.closest('button[data-message-app-id]');
-          if (msgBtn) {
-            const row = msgBtn.closest('tr');
-            const open = row && row.nextElementSibling;
-            if (open && open.classList.contains('emp-msg-compose-row')) { open.remove(); return; }
-            const list = readApplicants();
-            const app = list.find((a) => a.id === msgBtn.getAttribute('data-message-app-id'));
-            if (!row || !app) return;
-            const tr = document.createElement('tr');
-            tr.className = 'emp-msg-compose-row';
-            tr.innerHTML = '<td colspan="5" style="background:var(--color-muted);padding:.75rem;">' +
-              '<form class="emp-msg-compose-form" data-candidate="' + app.name.replace(/"/g, '&quot;') + '">' +
-              '<label style="display:block;font-weight:700;margin-bottom:.35rem;">Message ' + app.name + '</label>' +
-              '<textarea class="form-control" rows="3" placeholder="Write to ' + app.name + '..." required></textarea>' +
-              '<div style="display:flex;gap:.5rem;align-items:center;margin-top:.5rem;">' +
-              '<button type="submit" class="btn btn-primary btn-sm">Send message</button>' +
-              '<button type="button" class="btn btn-outline btn-sm" data-cancel-message>Cancel</button>' +
-              '<span class="text-muted" style="font-size:.82rem;">It opens in Messages, in the same thread list.</span>' +
-              '</div></form></td>';
-            row.parentNode.insertBefore(tr, row.nextSibling);
-            tr.querySelector('textarea').focus();
-            tr.querySelector('[data-cancel-message]').addEventListener('click', () => tr.remove());
-            tr.querySelector('form').addEventListener('submit', (ev) => {
-              ev.preventDefault();
-              const text = tr.querySelector('textarea').value.trim();
-              if (!text) return;
-              const org = (currentUser && currentUser.name) || 'Employer';
-              if (window.HYT_MESSAGES && window.HYT_MESSAGES.startWith) {
-                const notice = tr.querySelector('.text-muted');
-                const openMessages = () => {
-                  if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.select) window.HYT_WORKSPACE.select('messages');
-                  renderEmployerMessages();
-                };
-                /* With an API on the page the thread is a server row: it exists when the server
-                   says it does, and a candidate with no account comes back as an error instead
-                   of a thread only this browser can see. */
-                Promise.resolve(window.HYT_MESSAGES.startWith({
-                  name: app.name, email: app.email || '', org: org, fromName: org,
-                  subject: 'Message from ' + org, body: text
-                })).then(() => {
-                  tr.remove();
-                  openMessages();
-                }).catch((err) => {
-                  if (notice) notice.textContent = 'Not sent: ' + String((err && err.message) || err);
-                });
-                return;
-              }
-              tr.remove();
-              if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.select) window.HYT_WORKSPACE.select('messages');
-              renderEmployerMessages();
-            });
-            return;
-          }
-          const btn = e.target.closest('button[data-app-id]');
-          if (!btn) return;
-          const appId = btn.getAttribute('data-app-id');
-          const decision = btn.getAttribute('data-decision');
-          const list = readApplicants();
-          const item = list.find((a) => a.id === appId);
-          if (item) {
-            item.status = decision;
-            writeApplicants(list);
-            renderApplicants();
-          }
-        });
+        /* The applicant table has no rows to click: it renders one line saying the read does not
+           exist yet. The Shortlist / Accept / Reject / Message handlers that used to live here
+           acted on rows from this browser's own storage, which is the thing being removed. They
+           come back with the server-side read and the decision write, not before. */
 
         document.getElementById('emp-avatar-file').addEventListener('change', async (e) => {
           const file = e.target.files && e.target.files[0];
