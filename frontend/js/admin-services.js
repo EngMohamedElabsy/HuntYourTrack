@@ -154,6 +154,9 @@
   }
 
   function load() {
+    /* no backend behind this page: there is no mode to ask about, and the probe itself was one of
+       the failed requests the static preview put in the console */
+    if (window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer === false) { hide(); return Promise.resolve(null); }
     return serverMode().then(function (mode) {
       if (mode !== 'full') { hide(); return null; }
       return call('/admin/services').then(function (r) {

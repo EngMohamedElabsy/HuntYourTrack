@@ -93,6 +93,15 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
   margin-left: auto; font-size: 0.72rem; font-weight: 700; padding: 0.1rem 0.42rem;
   border-radius: 999px; background: rgba(14, 165, 233, 0.14); color: var(--color-primary);
 }
+/* Something is waiting in this section: the same red as the dock badge, so the phone bar, the
+   phone sheet and the desktop rail all say "unread" with one colour. */
+#hyt-mnav-sheet .mnav-row .mnav-count.is-unread { background: #dc2626; color: #fff; }
+#hyt-mnav-bar .mnav-badge {
+  position: absolute; top: 2px; right: 4px;
+  min-width: 15px; height: 15px; padding: 0 4px; border-radius: 999px;
+  background: #dc2626; color: #fff; font-size: 10px; font-weight: 800; line-height: 15px;
+  text-align: center; pointer-events: none;
+}
 #hyt-mnav-sheet .mnav-row .mnav-chev { margin-left: auto; opacity: 0.35; display: flex; }
 #hyt-mnav-sheet .mnav-row .mnav-chev svg { width: 15px; height: 15px; }
 #hyt-mnav-sheet .mnav-row.active {
@@ -153,6 +162,14 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.68), 0 3px 12px rgba(0, 0, 0, 0.5),
               inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
+/* a 320dp phone is narrower than the dock's own content. At the 17px end inset the bar is
+   296px wide while its tiles need 307px, and overflow:hidden cuts about 12px off the right end:
+   the All tile, the one control that opens the sheet, was the piece being clipped. Below 345px
+   the end inset halves so every tile stays whole instead of the bar trimming its own controls. */
+@media (max-width: 345px) {
+  #hyt-mnav-bar { padding: 0 10px; }
+}
+
 #hyt-mnav-bar .mnav-track { position: relative; flex: 0 0 auto; height: 100%; overflow: hidden; padding: 0; }
 #hyt-mnav-bar .mnav-pages { display: flex; height: 100%; will-change: transform; }
 #hyt-mnav-bar .mnav-page {

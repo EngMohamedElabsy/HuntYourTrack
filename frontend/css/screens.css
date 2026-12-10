@@ -2415,10 +2415,11 @@ body.gd-mesh-bg {
 .hyt-job-card .hyt-job-facts dt { font-size: .6rem; letter-spacing: .06em; text-transform: uppercase; }
 .hyt-job-card .hyt-job-facts dd { margin: .12rem 0 0; font-size: .8rem; font-weight: 700; }
 .hyt-job-credit { font-size: 0.72rem; color: var(--color-muted-foreground); margin: 0.4rem 0 0; }
-#hyt-job-list.hyt-job-list { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: stretch; }
-#hyt-job-list .hyt-job-card { flex: 0 0 340px; width: 340px; max-width: 340px; }
-#hyt-job-list .hyt-job-poster { aspect-ratio: auto; height: 190px; }
-#hyt-job-list .hyt-job-poster img { width: 100%; height: 190px; object-fit: cover; }
+/* the sideways slider's own cards keep their fixed 340px; the grid cards fill their column,
+   which is what stops a 340px card sitting in a 390px column and leaving a gutter beside it */
+.hyt-job-list .hyt-job-card { flex: 0 0 340px; width: 340px; max-width: 340px; }
+.hyt-job-list .hyt-job-poster { aspect-ratio: auto; height: 190px; }
+.hyt-job-list .hyt-job-poster img { width: 100%; height: 190px; object-fit: cover; }
 
 /* ── Empty states that hold the panel instead of leaving a void ───────────── */
 .hyt-empty {
@@ -2502,15 +2503,49 @@ body.gd-mesh-bg {
 .hyt-mark img { height: 100%; width: auto; max-width: 46px; object-fit: contain; display: block; }
 [data-theme="dark"] .hyt-mark { background: rgba(255,255,255,.1); }
 
-/* ===== Jobs: live postings grid, status bar, pagination ===== */
+/* ===== Jobs: live postings, divided into ordered sections ===== */
 .hyt-job-filters { flex-wrap: wrap; }
 .hyt-job-statusbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: .85rem 0 .9rem; }
-.hyt-job-pager { display: inline-flex; align-items: center; gap: .6rem; }
-.hyt-job-pageno { font-size: .78rem; font-weight: 700; color: var(--color-muted-foreground); }
-.hyt-job-pager .hyt-job-arrow { border: 1px solid var(--color-border); background: var(--color-card-solid, #fff); border-radius: 8px; width: 30px; height: 30px; cursor: pointer; color: var(--color-foreground); }
-.hyt-job-pager .hyt-job-arrow:disabled { opacity: .35; cursor: default; }
-.hyt-job-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
-.hyt-job-grid .hyt-job-card { display: flex; flex-direction: column; }
+/* the two controls that decide the division sit beside the count they change */
+.hyt-job-view-controls { display: inline-flex; align-items: flex-end; gap: .55rem; flex-wrap: wrap; }
+.hyt-job-view-field { display: flex; flex-direction: column; gap: .2rem; font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted-foreground, #64748B); }
+.hyt-job-view-field select { font: inherit; font-size: .82rem; text-transform: none; letter-spacing: 0; font-weight: 700; padding: .38rem .55rem; border-radius: 9px; border: 1px solid var(--color-border, #E2E8F0); background: var(--color-card, #fff); color: var(--color-foreground, #0F172A); }
+/* the section bar: every section on the board, with how much is in it, one press away */
+.hyt-job-index { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 1.15rem; }
+.hyt-job-index[hidden] { display: none; }
+.hyt-job-index-chip { display: inline-flex; align-items: center; gap: .45rem; padding: .42rem .78rem; border-radius: 999px; border: 1px solid var(--color-border, #E2E8F0); background: var(--color-card-solid, var(--color-card, #fff)); color: var(--color-foreground, #0F172A); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; transition: border-color .18s, transform .18s, box-shadow .18s; }
+.hyt-job-index-chip:hover { border-color: var(--color-primary, #1F5FE0); transform: translateY(-1px); box-shadow: 0 8px 18px -14px rgba(2,132,199,.9); }
+.hyt-job-index-chip em { font-style: normal; font-size: .7rem; font-weight: 800; padding: .06rem .4rem; border-radius: 999px; background: color-mix(in srgb, var(--color-primary, #1F5FE0) 12%, transparent); color: var(--color-primary, #1F5FE0); }
+.hyt-job-sections { display: flex; flex-direction: column; gap: 1.7rem; }
+.hyt-job-section { scroll-margin-top: 92px; }
+.hyt-job-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin: 0 0 .8rem; padding-bottom: .6rem; border-bottom: 1px solid color-mix(in srgb, var(--color-primary, #1F5FE0) 18%, var(--color-border, #E2E8F0)); }
+.hyt-job-section-head h2 { display: flex; align-items: center; gap: .55rem; margin: 0; font-size: 1.08rem; font-weight: 800; letter-spacing: -.012em; color: var(--color-foreground, #0F172A); }
+.hyt-job-section-head h2 em { font-style: normal; font-size: .72rem; font-weight: 800; padding: .1rem .45rem; border-radius: 999px; background: color-mix(in srgb, var(--color-primary, #1F5FE0) 12%, transparent); color: var(--color-primary, #1F5FE0); }
+.hyt-job-section-head p { margin: .28rem 0 0; max-width: 64ch; font-size: .8rem; line-height: 1.45; color: var(--color-muted-foreground, #64748B); }
+.hyt-job-section-shown { flex: 0 0 auto; font-size: .74rem; font-weight: 700; color: var(--color-muted-foreground, #64748B); white-space: nowrap; }
+.hyt-job-more { margin: .85rem 0 0; align-self: flex-start; padding: .5rem .9rem; border-radius: 10px; border: 1px dashed color-mix(in srgb, var(--color-primary, #1F5FE0) 40%, var(--color-border, #E2E8F0)); background: transparent; color: var(--color-primary, #1F5FE0); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; transition: background .18s, border-style .18s; }
+.hyt-job-more:hover { border-style: solid; background: color-mix(in srgb, var(--color-primary, #1F5FE0) 6%, transparent); }
+@media (max-width: 620px) {
+  .hyt-job-statusbar { flex-direction: column; align-items: stretch; gap: .5rem; }
+  .hyt-job-view-controls { justify-content: space-between; }
+  .hyt-job-view-field { flex: 1 1 0; min-width: 0; }
+  .hyt-job-view-field select { width: 100%; }
+  .hyt-job-section-head { flex-direction: column; align-items: flex-start; gap: .3rem; }
+  .hyt-job-section-shown { white-space: normal; }
+  .hyt-job-index { gap: .35rem; }
+  .hyt-job-index-chip { font-size: .76rem; padding: .36rem .62rem; }
+  /* ten wrapped chips were five rows tall on a phone and pushed the first card off the screen:
+     the bar scrolls sideways instead, one row, and the chips stay in reach of a thumb */
+  .hyt-job-index { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: .15rem; }
+  .hyt-job-index::-webkit-scrollbar { display: none; }
+  .hyt-job-index-chip { flex: 0 0 auto; }
+  .hyt-job-sections { gap: 1.4rem; }
+}
+/* min(320px, 100%) rather than a flat 320px: at a 320px viewport the page has less than 320
+   of column to give, and a 320px track there pushed the card past the right edge where it was
+   clipped */
+.hyt-job-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 1rem; }
+.hyt-job-grid .hyt-job-card { display: flex; flex-direction: column; flex: 1 1 auto; width: auto; max-width: none; }
 .hyt-tag-pill--manual {
   background: color-mix(in srgb, var(--color-accent) 14%, transparent);
   color: var(--color-accent);
@@ -3401,16 +3436,19 @@ body { overflow-x: clip; }
   }
   main.explore-shell:has(> .hyt-filter-toolbar) > .hyt-filter-toolbar { padding: 0.95rem 0.85rem 1.05rem; }
 }
-/* three-up: the head row is tighter, so an organisation name may take two lines
-   instead of being cut to "Howard U..." - the name is the one thing that must read. */
+/* the organisation name is the one thing on the card that must read in full, so it wraps as far
+   as it needs and the card grows to hold it. It used to be clamped to two lines in two places;
+   the later one won, and it cut "Food and Agriculture Organization (FAO)" to "Food and
+   Agriculture..." while the card carried free space below it. A long name making the card taller
+   is the card being honest about its content: the grid stretches every card in a row to the
+   tallest, so the row stays even and nothing is clipped. */
 .hyt-card-prov strong {
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  display: block;
   line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 /* back face: the facts that answer "is this for me, when, how long" read as a list,
    and a record with no dates says so instead of printing a bare arrow. */
@@ -3517,6 +3555,22 @@ body { overflow-x: clip; }
   background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.6));
 }
 
+/* A cover whose photograph failed to load is not the same record as one that never had a
+   cover. US94 closes the band for the second kind; for the first the slot has to keep the
+   box a live photograph occupies, or one dead provider link drops that card to a 69px band
+   while the cards beside it hold 190 and the row stops lining up. */
+.hyt-card-media.has-cover-base.is-nocover {
+  aspect-ratio: 16 / 9;
+  min-height: 126px;
+  height: auto;
+}
+.hyt-card-media.has-cover-base.is-nocover .hyt-cover-base {
+  position: absolute;
+  inset: 0;
+  justify-content: flex-end;
+  padding: 0.85rem 1rem;
+}
+
 /* ── One chip for every mark on the provider band ─────────────────────────── */
 /* Every mark sits on the same chip: same width, height and radius, so the row reads as a rhythm
    instead of a jumble of differently sized logos. The chip is white in both themes on purpose: a
@@ -3592,9 +3646,8 @@ body { overflow-x: clip; }
 /* ── a short card is short, not a card with a hole in it ─────────────────────── */
 /* 68% of the catalogue has no description, so a card stretched to the tallest in its row carries
    a hole in the middle of itself. On a wide grid the cards align to the top of the row instead,
-   and the two things that make heights vary are capped: the title at two lines, and the provider
-   name at two lines so it is not clipped to "DeepL" for DeepLearning.AI. Narrow and two-column
-   layouts keep stretch, where a row is one card wide and the hole cannot appear. */
+   and the one thing capped for height is the title at two lines. The provider name is not
+   capped: it is the name the card exists to show, so it wraps in full and the row grows. */
 /* measured: with the cards aligned to the top of the row, the row bottoms in the filtered
    no-cover grid scattered by 90px (585 / 495 / 525), because a card with a description and a
    duration is far taller than one with neither. That is past the 30px the ragged edge was
@@ -3609,14 +3662,7 @@ body { overflow-x: clip; }
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.hyt-card-prov strong {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
+/* (the provider name is styled once, above: it wraps in full and is never clamped) */
 
 /* ── the page subtitle is not glued to the filter card ───────────────────────── */
 /* measured at 390: the subtitle's bottom edge sat at 208 and the filter card's top at 209, one
@@ -3670,6 +3716,17 @@ body { overflow-x: clip; }
   border-radius: 10px !important; background: #fff; border: 1px solid var(--color-border);
 }
 .hyt-job-cover-co { font-size: .92rem; font-weight: 700; color: var(--color-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* a posting that carries a picture shows it: the band takes its full height and the image fills
+   it, so nothing about closing the empty band makes a real cover impossible later */
+.hyt-job-cover--post { flex: 0 0 auto; }
+.hyt-job-cover--post.has-cover { height: 92px; min-height: 92px; padding: 0; overflow: hidden; }
+.hyt-job-cover-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* the empty band goes. Every card on /pages/jobs.html carried a 66px tinted plate holding a
+   two-letter monogram and the employer name, and both are already on the card: the initials sit
+   in the 34px mark at the top of the body, 12px below the plate, and the name is in the Apply
+   button. Measured before: 0 of 12 postings had a cover, 12 of 12 were monogram-only, and the
+   plate was 66px of 557-575px cards. The body carries the identity, so nothing is lost. */
+.hyt-job-cover--post.is-nocover { display: none; }
 .hyt-job-meta { margin: .15rem 0 .35rem; font-size: .78rem; font-weight: 600; color: var(--color-muted-foreground, #475569); }
 
 /* a row that scrolls sideways can be dragged with a mouse: the grab cursor says so */
@@ -3823,7 +3880,12 @@ body { overflow-x: clip; }
    reveal is the thing that gives way: the chip takes 12px back from it, which is "Moham..." at
    360 and "Moha..." at 349 instead of "Moh..." and "Mo...". */
 @media (max-width: 360px) {
-  .landing-nav .hyt-account-chip { max-width: min(9.5rem, calc(100vw - 238px)); }
+  /* the 238px reserve was 28px more than the row actually needs. Measured at 360 with the cap
+     lifted: the chip takes 135px - avatar, the full 65px name and the caret - and the row grows
+     from 209 to 222 inside a 334px container, so 112px of the bar is still free. Nothing else in
+     the row had to give way, and the wordmark reveal keeps its 10px. The name now reads in full
+     at 360 and 349 instead of "Moham..." and "Moha...". */
+  .landing-nav .hyt-account-chip { max-width: min(9.5rem, calc(100vw - 210px)); }
   .landing-nav .brand-wrapper .brand-title { font-size: 10px; }
 }
 /* With the bell pinned at these widths the row has room for the mark, the theme control, the bell

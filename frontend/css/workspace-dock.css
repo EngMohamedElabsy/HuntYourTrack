@@ -506,12 +506,33 @@ html.hyt-theme-anim body * {
   flex-shrink: 0;
 }
 
+/* An unread count on a dock mark. Without it the only way to learn that a student wrote is to
+   open the section, so the count sits on the mark itself, in the corner, at both the desktop
+   rail and the phone dock. */
+.hyt-dock-badge {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--color-background, #fff);
+  pointer-events: none;
+}
+
 .hyt-dock-label,
 .hyt-dock-online-status {
   display: none;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 961px) {
   body.hyt-sidebar-expanded .hyt-side-dock {
     left: 14px;
     top: 72px;
@@ -1058,6 +1079,14 @@ body.hyt-dock-labels-off .hyt-dock-btn .hyt-dock-tooltip { display: none !import
     transition: opacity .14s ease, transform .14s ease;
 }
 .hyt-tip:hover::after, .hyt-tip:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+/* A tip on the last column has no room to centre over its control: the sentence ran off the right
+   edge of the window and was cut mid-word. Anchored to the element's own right edge and allowed to
+   wrap, the same words are readable where there is no space to the right. */
+.hyt-tip.hyt-tip--end::after {
+    left: auto; right: 0; transform: translate(0, 4px);
+    white-space: normal; width: max-content; max-width: 16rem; text-align: left;
+}
+.hyt-tip.hyt-tip--end:hover::after, .hyt-tip.hyt-tip--end:focus-visible::after { transform: translate(0, 0); }
 
 /* Settings reads as one centred column */
 /* settings uses the width: two columns on wide screens, one below 1000px */
@@ -1127,6 +1156,20 @@ body.hyt-dock-labels-off .hyt-dock-btn .hyt-dock-tooltip { display: none !import
 .hyt-table.hyt-provider-table { min-width: 720px; }
 .hyt-table.hyt-provider-table th, .hyt-table.hyt-provider-table td { white-space: nowrap; }
 .hyt-table.hyt-provider-table td:first-child, .hyt-table.hyt-provider-table th:first-child { white-space: normal; }
+/* Country and Region are 12% of a fixed-layout table, which is 121px of content at 1440: "United
+   Arab Emirates" needs 146 and "Middle East & North Africa" needs 186, and with nowrap the extra
+   painted over the next column. They wrap at a word boundary instead, so the name reads in full
+   and the row grows rather than the name being cut or the neighbouring column being squeezed.
+   Scoped to the widths where the column is wide enough to hold a word: below 900 the table is
+   already crushed into its panel (a separate defect, see the note by min-width: 0) and wrapping
+   there would stack one letter per line. */
+@media (min-width: 900px) {
+  .hyt-table.hyt-provider-table th:nth-child(3), .hyt-table.hyt-provider-table td:nth-child(3),
+  .hyt-table.hyt-provider-table th:nth-child(4), .hyt-table.hyt-provider-table td:nth-child(4) {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+}
 @media (max-width: 1400px) {
   .hyt-table.hyt-provider-table th:nth-child(4), .hyt-table.hyt-provider-table td:nth-child(4) { display: none; }
 }
@@ -1138,6 +1181,13 @@ body.hyt-dock-labels-off .hyt-dock-btn .hyt-dock-tooltip { display: none !import
 #admin-catalog-subpanel-providers .hyt-table-wrap, #admin-catalog-subpanel-items .hyt-table-wrap { max-width: 100%; }
 .hyt-table.hyt-provider-table { min-width: 0; }
 .hyt-table.hyt-provider-table .hyt-row-actions { flex-wrap: nowrap; }
+
+/* The provider table had no bounded height: .hyt-table-wrap's 62vh cap is overridden, so the
+   table grew past its panel, an ancestor clipped it mid-row, and the orange note under it
+   painted across that cut row. Measured at 1440 with taller country rows: wrapper 1281-5051,
+   note at 1847, i.e. 3,204px of table behind the note. Bounding the wrapper gives it its own
+   scroll area and puts the note below it with a real gap, at both widths. */
+#admin-providers-table .hyt-table-wrap { max-height: 62vh; overflow-y: auto; }
 
 /* no page-level horizontal scroll at narrow widths; tables scroll inside their own region */
 body.hyt-ws-body { overflow-x: hidden; }
@@ -2082,7 +2132,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
   display: none;
 }
 
-@media (min-width: 960px) {
+@media (min-width: 961px) {
   :root {
     --rail-w: 64px;
     --rail-w-expanded: 288px;
@@ -2452,7 +2502,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
      right - and two chevrons pointing different ways at the bottom of the same column read as
      two different actions. Below 960 the arrow is not drawn at all (the dock is the phone bar
      there), so the pin stays as the way to hold the list open. */
-  @media (min-width: 960px) {
+  @media (min-width: 961px) {
     .hyt-rail-pin { display: none; }
   }
   .hyt-rail-pin:focus-visible {
@@ -2616,13 +2666,17 @@ html.hyt-reveal-fade::view-transition-new(root) {
     text-overflow: ellipsis;
   }
 
+  /* the pointer and the place you are must never read as the same thing. At 8% and 14% the two
+     pills were a shade apart and the list showed two highlighted rows: one under the cursor and
+     one saying where you are. The hover is now a whisper and the active row is the accent, so
+     the difference survives a light panel, a dark one, and every accent colour. */
   .hyt-rail-row.is-hover {
-    background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 5%, transparent);
     color: var(--color-foreground);
   }
 
   .hyt-rail-row.is-active {
-    background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 22%, transparent);
     color: var(--color-foreground);
     font-weight: 600;
   }
@@ -2720,7 +2774,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
    standing on its end: one glass pill, centred vertically so it never touches the window floor,
    tiles instead of circles, and icons that grow from their own centre. Nothing about the phone
    dock or the 960 breakpoint changes; this block is the desktop rail only. */
-@media (min-width: 960px) {
+@media (min-width: 961px) {
   :root {
     --rail-w: 64px;
     --rail-inset: 20px;

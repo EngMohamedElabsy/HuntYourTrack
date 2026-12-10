@@ -301,6 +301,15 @@ router.post('/password', requireAuth, asyncHandler(async (req, res) => {
 }));
 
 router.post('/admin/provision', requireAuth, requireRole('admin'), asyncHandler(async (req, res) => {
+  /* Being an administrator is not the permission to make more of them. This handler checked the
+   * role and nothing else, so a one-scope administrator - or one holding no scopes at all - could
+   * mint a brand new full administrator and go around every scope the console offers.
+   * manage_users is the permission, the same rule the permissions editor applies below, and an
+   * admin holding no scopes does not hold it. */
+  const callerScopes = await query('SELECT scope FROM admin_scopes WHERE user_id = ?', [req.user.id]);
+  if (!callerScopes.some((r) => r.scope === 'manage_users')) {
+    throw new ApiError(403, 'Provisioning an administrator requires the manage_users scope.');
+  }
   const body = req.body || {};
   const email = String(body.email || '').trim().toLowerCase();
   const password = String(body.password || '');

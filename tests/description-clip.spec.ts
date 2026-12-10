@@ -46,6 +46,10 @@ test('the jobs page prints every summary through the shared cut, so no card ends
   const checked = await page.evaluate(async () => {
     const file = await (await fetch('/data/jobs-live.json')).json();
     const flat = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+    /* the card joins a block boundary that has no terminator on its left with a separator, so the
+       card text and the posting differ by that separator and by nothing else: both sides are read
+       with it collapsed back to the space the posting has there */
+    const same = (s) => String(s || '').replace(/\s\u00b7\s/g, ' ');
     /* The posting's own full text, from the shard the details page reads. The jobs file carries
        the excerpt the card prints, and that excerpt now ends on its own marker, so comparing a
        card against it would only prove the card repeats the file. The shard is what says whether
@@ -66,10 +70,15 @@ test('the jobs page prints every summary through the shared cut, so no card ends
     const bad = [];
     for (const s of sums) {
       const cut = s.endsWith('\u2026');
-      const body = cut ? s.slice(0, -1).trim() : s;
-      /* employers repeat their opening word for word (all 68 AECOM rows), so the candidates are
-         every posting that opens the same way and the card has to be a prefix of one of them */
-      const candidates = descs.filter((d) => d.startsWith(body.slice(0, 30)));
+      const body = same(cut ? s.slice(0, -1).trim() : s);
+      /* A posting's description is matched to the card by its opening, and employers repeat
+         their opening word for word: every Thndr posting starts "About the role Thndr's Asset
+         Management team is growing", and so do all 68 AECOM rows. The board is divided into
+         sections now, so which postings are on screen is no longer simply the first rows of
+         the file, and matching only the first description with the same opening compared a
+         card against a sibling posting and failed for a cut that was correct. The candidates
+         are every description that opens the same way; the card has to be a prefix of one. */
+      const candidates = descs.map(same).filter((d) => d.startsWith(body.slice(0, 30)));
       if (!candidates.length) continue;            // a hand-added post, not in the collected file
       checked += 1;
       const src = candidates.find((d) => d.startsWith(body));

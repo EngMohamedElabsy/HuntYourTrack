@@ -16,7 +16,7 @@
 const express = require('express');
 const { query, queryAll, one } = require('../db/mysql');
 const { asyncHandler, ApiError } = require('../lib/http');
-const { requireAuth, requireRole } = require('../middleware/auth');
+const {requireAuth, requireRole, requireScope } = require('../middleware/auth');
 const postings = require('../lib/postings');
 
 const router = express.Router();
@@ -113,7 +113,7 @@ router.get('/opportunities/mine', requireAuth, asyncHandler(async (req, res) => 
   res.json({ success: true, count: rows.length, postings: rows.map(postings.toApi) });
 }));
 
-router.get('/approvals', requireAuth, requireRole('admin'), asyncHandler(async (req, res) => {
+router.get('/approvals', requireAuth, requireRole('admin'), requireScope('approve_posts'), asyncHandler(async (req, res) => {
   const rows = await queryAll('SELECT * FROM employer_postings ORDER BY created_at DESC');
   const api = rows.map(postings.toApi);
   const pending = api.filter((p) => p.approval.status === 'pending');
@@ -168,7 +168,7 @@ router.get('/employer/approvals', requireAuth, requireRole('employer', 'admin'),
   });
 }));
 
-router.patch('/approvals/:id', requireAuth, requireRole('admin'), asyncHandler(async (req, res) => {
+router.patch('/approvals/:id', requireAuth, requireRole('admin'), requireScope('approve_posts'), asyncHandler(async (req, res) => {
   const decision = String((req.body || {}).decision || '').trim();
   if (!postings.DECISIONS.includes(decision)) {
     throw new ApiError(400, `decision must be one of ${postings.DECISIONS.join(', ')}`);

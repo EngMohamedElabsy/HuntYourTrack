@@ -65,7 +65,10 @@
         id: b.getAttribute('data-section') || '',
         label: (b.querySelector('.hyt-dock-label') || b).textContent.trim(),
         icon: svg ? svg.outerHTML : '',
-        active: b.classList.contains('active')
+        active: b.classList.contains('active'),
+        /* the count the page put on the dock mark (the admin's unread support messages); empty
+           for every mark that has nothing waiting, so nothing else changes shape */
+        badge: b.getAttribute('data-badge') || ''
       };
     }).filter(function (i) { return i.id && i.id !== '__denied'; });
   }
@@ -92,6 +95,7 @@
     return '<a class="mnav-row' + (it.id === act ? ' active' : '') + '" href="#' + esc(it.id) +
       '" data-section="' + esc(it.id) + '"' + (it.id === act ? ' aria-current="page"' : '') + '>' +
       it.icon + '<span>' + esc(it.label) + '</span>' +
+      (it.badge ? '<span class="mnav-count is-unread">' + esc(it.badge) + '</span>' : '') +
       '<span class="mnav-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></a>';
   }
 
@@ -168,9 +172,11 @@
   function tabHtml(it, act, conf, extra) {
     var shortName = (conf.short && conf.short[it.id]) || it.label;
     var icon = ICON_OVERRIDE[it.id] || it.icon;
+    var badge = it.badge ? '<span class="mnav-badge">' + esc(it.badge) + '</span>' : '';
     return '<button type="button" class="mnav-tab' + (it.id === act ? ' active' : '') + (extra || '') +
       '" data-section="' + esc(it.id) + '"' + (it.id === act ? ' aria-current="page"' : '') +
-      ' aria-label="' + esc(it.label) + '">' + icon + '<span>' + esc(shortName) + '</span></button>';
+      ' aria-label="' + esc(it.label) + (it.badge ? ' — ' + esc(it.badge) + ' unread' : '') + '">' +
+      icon + badge + '<span>' + esc(shortName) + '</span></button>';
   }
 
   function buildBar() {
