@@ -1669,6 +1669,11 @@ body.hyt-reduced-motion .hyt-bar-pin-in { animation: none; }
 @media (hover: none) {
   .hyt-account-menu-pin { opacity: 1; }
 }
+/* A narrow window on a desktop is still a phone-shaped menu with no room to hover a row before
+   pressing it, so the pin is drawn there too rather than waiting for a hover that will not come. */
+@media (max-width: 640px) {
+  .hyt-account-menu-pin { opacity: 1; }
+}
 @media (pointer: coarse) {
   .hyt-account-menu-pin { width: 44px; height: 44px; }
 }
