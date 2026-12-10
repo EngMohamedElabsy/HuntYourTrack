@@ -4,14 +4,14 @@ import { test, expect } from '@playwright/test';
  *
  * Two states, and the difference between them is the whole point of the demo session:
  *
- *   no session: the page is the shipped export, its writes are off, and one line at the top
- *   says to sign in. It used to be a redirect to a card that could not sign anyone in; it used
- *   to be a whole-page gate before that. Neither is a page a visitor can read.
+ *   no session: the pages are shipped previews and writes are off; only the admin preview
+ *   says provisioning is unavailable. Student and employer pages keep the sign-in route.
  *
  *   a session: frontend/js/local-api.js keeps one in this browser, the guard resolves it the
  *   same way it resolves a server session, and the page is the account's own.
  */
 const PREVIEW_LINE = 'Preview: shipped data. Sign in to save, apply and keep it in this browser.';
+const ADMIN_PREVIEW_LINE = 'Preview: shipped data. Admin provisioning is off in this demo.';
 
 const protectedRoutes = [
   { path: '/pages/admin.html' },
@@ -20,7 +20,7 @@ const protectedRoutes = [
 ];
 
 for (const route of protectedRoutes) {
-  test(`no session: ${route.path} is the shipped preview, with the way in at the top`, async ({ page, context }) => {
+  test(`no session: ${route.path} is the shipped preview`, async ({ page, context }) => {
     await context.clearCookies();
     await page.goto(route.path);
     await page.evaluate(() => {
@@ -32,7 +32,11 @@ for (const route of protectedRoutes) {
     // It stays on its own URL: no card, no gate, no bounce.
     expect(new URL(page.url()).pathname).toBe(route.path);
     await expect(page.locator('#hyt-api-gate')).toHaveCount(0);
-    await expect(page.locator('#hyt-readonly-bar')).toHaveText(PREVIEW_LINE);
+    if (route.path === '/pages/admin.html') {
+      await expect(page.locator('#hyt-readonly-bar')).toHaveText(ADMIN_PREVIEW_LINE);
+    } else {
+      await expect(page.locator('#hyt-readonly-bar')).toHaveText(PREVIEW_LINE);
+    }
     await expect(page.locator('.hyt-ws-section.active')).toBeVisible();
 
     // Nothing was stored to make it look signed in.
