@@ -180,17 +180,27 @@
             startLoop();
         }
 
-        // Allow mobile tap on navbar logo to preview the brand name smoothly. The reveal is
-        // transient: it closes itself after a couple of seconds, and a tap anywhere else closes
-        // it too, so a logo that has been touched is never a logo that stays covered.
+        // A touch on the logo reveals the brand name first and navigates second. The first tap
+        // opens the wordmark and cancels the navigation the tap would otherwise start, the second
+        // tap goes home. A pointer that can hover already sees the name on hover, so a mouse click
+        // is left alone and navigates straight away. The reveal is transient: it closes itself
+        // after a couple of seconds, and a tap anywhere else closes it too.
         document.querySelectorAll('.brand-wrapper').forEach(brand => {
-            brand.addEventListener('touchstart', () => {
-                brand.classList.toggle('is-expanded');
-                clearTimeout(brand._expandTimer);
-                if (brand.classList.contains('is-expanded')) {
-                    brand._expandTimer = setTimeout(() => brand.classList.remove('is-expanded'), 2600);
-                }
+            brand.addEventListener('pointerdown', (e) => {
+                brand._lastPointer = e.pointerType || '';
             }, { passive: true });
+            brand.addEventListener('click', (e) => {
+                const pt = brand._lastPointer || '';
+                const touch = pt === 'touch'
+                    || (pt === '' && window.matchMedia && window.matchMedia('(hover: none)').matches);
+                if (!touch) return;                       // mouse: the logo is a plain link
+                if (brand.classList.contains('is-expanded')) return; // second tap: go home
+                e.preventDefault();                       // first tap: open, do not navigate
+                e.stopPropagation();
+                brand.classList.add('is-expanded');
+                clearTimeout(brand._expandTimer);
+                brand._expandTimer = setTimeout(() => brand.classList.remove('is-expanded'), 2600);
+            });
         });
         document.addEventListener('click', (e) => {
             document.querySelectorAll('.brand-wrapper.is-expanded').forEach(brand => {

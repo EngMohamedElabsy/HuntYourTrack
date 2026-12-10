@@ -3809,6 +3809,9 @@ body { overflow-x: clip; }
   .landing-nav .brand-wrapper:focus .brand-title,
   .landing-nav .brand-wrapper:focus-visible .brand-title,
   .landing-nav .brand-wrapper.is-expanded .brand-title { max-width: 195px; opacity: 1; }
+  /* while the wordmark is open a tap on it is a tap on the logo, so it goes home instead of
+     reaching whatever control the overlay happens to be covering */
+  .landing-nav .brand-wrapper.is-expanded .brand-title { pointer-events: auto; }
 }
 /* The reveal opens into the gap between the mark and the controls, and that gap is what gives
    way when the name needs the room: at 11px the wordmark clears the theme button at 360, 390
