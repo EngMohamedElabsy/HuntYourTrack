@@ -6,6 +6,18 @@
     <script src="../js/boot-loader.js"></script>
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
     <script src="../js/data-cache.js"></script>
+    <script src="../js/labels.js"></script>
+    <script>
+      /* A stored stamp ("2026-12-08T18:09:58.157Z") is not a date a person reads. adminWhen turns the
+         stamps the data carries into words, and leaves a value that is already words alone. */
+      function adminWhen(v) {
+        if (!v) return '';
+        var L = window.HYT_LABELS;
+        if (!L) return String(v);
+        var d = String(v).length > 10 ? L.dateTime(v) : L.date(v);
+        return d || String(v);
+      }
+    </script>
     <script src="../js/api-config.js"></script>
     <script src="../js/api-required.js"></script>
     <script src="../js/api-data.js"></script>
@@ -1095,7 +1107,7 @@
                         <small class="user-email">${u.email}</small>
                         ${u.role === 'admin' ? `<div class="hyt-perm-chips">${window.HYT_PERMS.chips(permsForUser(u), { max: 3 })}</div>` : ''}
                     </td>
-                    <td data-label="Joined" class="text-muted" style="font-size:0.82rem;white-space:nowrap;">${u.joined || 'not recorded'}</td>
+                    <td data-label="Joined" class="text-muted" style="font-size:0.82rem;white-space:nowrap;">${adminWhen(u.joined) || 'Not recorded'}</td>
                     <td data-label="Role"><span class="role-tag">${u.role.toUpperCase()}</span></td>
                     <td data-label="Status"><span class="status-badge ${stBadge}">${stLabel}</span></td>
                     <td data-label="Actions">
@@ -2395,7 +2407,7 @@
                         const idKey = JSON.stringify(r.id || r.title).replace(/"/g, '&quot;');
                         const provKey = JSON.stringify(r.provider || '').replace(/"/g, '&quot;');
                         const href = 'details.html?type=course&id=' + encodeURIComponent(r.id || r.title) + '&title=' + encodeURIComponent(r.title);
-                        return `<tr class="${removed ? 'hyt-row-removed' : ''}"><td><a class="hyt-row-link" href="${href}" target="_blank" rel="noopener" title="Opens the public course page in a new tab"><strong>${adminEsc(r.title)}</strong></a>${removed ? ' <span class="status-badge pending" style="font-size:.68rem;">REMOVED</span>' : (flagged ? ' <span class="status-badge pending" style="font-size:.68rem;">FLAGGED</span>' : '')}</td><td>${adminEsc(r.provider || '—')}</td><td>${adminEsc(String(r.track || '—').replace(/-/g, ' '))}</td><td>${adminEsc(r.lang)}</td><td>${adminEsc(r.file)}</td>
+                        return `<tr class="${removed ? 'hyt-row-removed' : ''}"><td><a class="hyt-row-link" href="${href}" target="_blank" rel="noopener" title="Opens the public course page in a new tab"><strong>${adminEsc(r.title)}</strong></a>${removed ? ' <span class="status-badge pending" style="font-size:.68rem;">REMOVED</span>' : (flagged ? ' <span class="status-badge pending" style="font-size:.68rem;">FLAGGED</span>' : '')}</td><td>${adminEsc(r.provider || '—')}</td><td>${adminEsc(HYT_LABELS.trackLabel(r.track) || 'Not recorded')}</td><td>${adminEsc(HYT_LABELS.language(r.lang) || 'Not recorded')}</td><td>${adminEsc(r.file)}</td>
                         <td class="hyt-actions-cell"><div class="hyt-row-actions">
                             <a class="btn btn-secondary btn-sm hyt-tip" data-tip="Opens the public course page in a new tab" title="Opens the public course page in a new tab" href="${href}" target="_blank" rel="noopener">Open</a>
                             <button type="button" class="btn btn-secondary btn-sm hyt-tip" data-tip="${flagged ? 'Clears the flag on this row; a report already sent stays in the reports queue' : 'Sends this course to the reports queue on the server'}" title="${flagged ? 'Clears the flag on this row; a report already sent stays in the reports queue' : 'Sends this course to the reports queue on the server'}" onclick="flagAdminCourse(${key}, ${provKey}, ${idKey})">${flagged ? 'Unflag' : 'Flag'}</button>
@@ -2468,7 +2480,10 @@
                         .filter((c) => c.n > 0)
                         .map((c) => c.n.toLocaleString() + ' ' + c.label);
                     const restTotal = restTypes.reduce((sum, k) => sum + byType[k], 0);
-                    if (restTotal > 0) parts.push(restTotal.toLocaleString() + ' ' + (restTypes.length === 1 ? String(restTypes[0]).replace(/_/g, ' ') : 'other'));
+                    /* the registry stores "other" as a type. The note says "other types" rather than
+                       printing the stored word, and a single unanticipated type is named the way every
+                       other stored value is named */
+                    if (restTotal > 0) parts.push(restTotal.toLocaleString() + ' ' + (restTypes.length === 1 ? HYT_LABELS.providerType(restTypes[0]) + ' type' : 'other types'));
                     return { parts, total: parts.length ? TYPE_BUCKETS.reduce((n, b) => n + inBucket(b), 0) + restTotal : 0 };
                 })();
                 const tracks = counts && counts.trackFamilies ? counts.trackFamilies : new Set(d.catalog.map((c) => c.track).filter(Boolean)).size;
@@ -2518,7 +2533,7 @@
                 body: rows ? C.bars(rows) : C.empty(note),
                 source: 'GET /admin/stats "topTracks": courses grouped by their track field across the whole catalogue. "No track set" is the courses whose track field is empty.' });
             const typeSegs = TYPE_BUCKETS.map((b) => ({ label: inBucket(b) === 1 ? b.one : b.many, value: inBucket(b) }))
-                .concat([{ label: 'other', value: restTypes.reduce((n, k) => n + byType[k], 0) }])
+                .concat([{ label: 'Other types', value: restTypes.reduce((n, k) => n + byType[k], 0) }])
                 .filter((s) => s.value > 0);
             const withCourses = counts && counts.providersWithCourses != null ? counts.providersWithCourses : Object.keys(d.providerCourses).length;
             const provTotal = d.providers.length;
@@ -2535,10 +2550,10 @@
                 const body = have >= 7
                     ? '<p style="margin:0 0 .5rem;"><b style="font-size:1.8rem;">' + Number(total).toLocaleString() + '</b> <span class="text-muted">courses today</span></p>' +
                       C.trend(hist.map((r) => ({ label: r.day, value: r.courses })), {}) +
-                      '<p class="text-muted" style="margin:.6rem 0 0;font-size:.78rem;">Recorded daily since ' + hist[0].day + ' (' + have + ' days).</p>'
+                      '<p class="text-muted" style="margin:.6rem 0 0;font-size:.78rem;">Recorded daily since ' + (HYT_LABELS.date(hist[0].day) || hist[0].day) + ' (' + have + ' days).</p>'
                     : '<p style="margin:0 0 .9rem;"><b style="font-size:3.4rem;line-height:1;">' + Number(total).toLocaleString() + '</b> <span class="text-muted">courses today</span></p>' +
                       C.legend([{ label: 'Arabic-language editions on top', value: counts && counts.localisations != null ? counts.localisations : 0 }, { label: 'track families', value: counts && counts.trackFamilies != null ? counts.trackFamilies : 0 }].filter((r) => r.value > 0)) +
-                      '<p class="text-muted" style="margin:0;font-size:.82rem;">The course file carries no date per course, so there is no past to draw. The count is recorded once a day from now' + (have ? ' (' + have + ' day' + (have === 1 ? '' : 's') + ' so far, since ' + hist[0].day + ')' : '') + ', and a line appears after 7 days.</p>';
+                      '<p class="text-muted" style="margin:0;font-size:.82rem;">The course file carries no date per course, so there is no past to draw. The count is recorded once a day from now' + (have ? ' (' + have + ' day' + (have === 1 ? '' : 's') + ' so far, since ' + (HYT_LABELS.date(hist[0].day) || hist[0].day) + ')' : '') + ', and a line appears after 7 days.</p>';
                 return C.card({ id: 'admin-chart-courses', title: 'Courses in the catalogue', sub: 'The running total',
                     body: body, source: 'data/counts.json "courses", "localisations" and "trackFamilies" for today; the daily series is "countHistory" from GET /admin/stats, one row per day.' });
             };
@@ -2568,7 +2583,7 @@
                 const latest = Object.keys(by).sort().pop();
                 if (!latest) { el.outerHTML = monthsCard(null, 'No posting dates in this build.'); return; }
                 const out = []; let y = Number(latest.slice(0, 4)), mo = Number(latest.slice(5, 7));
-                for (let i = 0; i < 12; i++) { const k = y + '-' + String(mo).padStart(2, '0'); out.unshift({ label: k, value: by[k] || 0 }); mo -= 1; if (mo < 1) { mo = 12; y -= 1; } }
+                for (let i = 0; i < 12; i++) { const k = y + '-' + String(mo).padStart(2, '0'); out.unshift({ label: HYT_LABELS.month(k) || k, value: by[k] || 0 }); mo -= 1; if (mo < 1) { mo = 12; y -= 1; } }
                 el.outerHTML = monthsCard(out, ''); C.arm(document.getElementById('admin-charts'));
             }).catch(() => { const el = document.getElementById('admin-chart-jobs-months'); if (el) el.outerHTML = monthsCard(null, 'The posting dates could not be read.'); });
             if (!cfg.baseUrl || !tok) { swap(trackCard(null, 'The server is not answering, so per-track counts are not shown.')); return; }
@@ -2578,7 +2593,7 @@
                     const t = j && (j.data || j).topTracks;
                     if (!Array.isArray(t) || !t.length) { swap(trackCard(null, 'The server returned no per-track counts.')); return; }
                     const oldC = document.getElementById('admin-chart-courses'); if (oldC) { oldC.outerHTML = coursesCard(j.countHistory || (j.data && j.data.countHistory) || []); C.arm(document.getElementById('admin-charts')); }
-                    swap(trackCard(t.map((r) => ({ label: /^other$/i.test(r.track) || !r.track ? 'No track set' : String(r.track).replace(/-/g, ' '), value: Number(r.count) || 0, muted: /^other$/i.test(r.track) || !r.track })), ''));
+                    swap(trackCard(t.map((r) => ({ label: /^other$/i.test(r.track) || !r.track ? 'No track set' : HYT_LABELS.trackLabel(r.track), value: Number(r.count) || 0, muted: /^other$/i.test(r.track) || !r.track })), ''));
                 })
                 .catch(() => swap(trackCard(null, 'The server is not answering, so per-track counts are not shown.')));
         }
@@ -2933,8 +2948,13 @@
                 if (!el) return;
                 if (!doc || !Array.isArray(doc.rows)) { el.textContent = 'The connector file is not in this build yet.'; return; }
                 var tally = doc.tally || {};
-                var parts = Object.keys(tally).sort().map(function (k) { return k + ': ' + tally[k].toLocaleString(); });
-                el.textContent = doc.rows.length.toLocaleString() + ' provider row(s) on ' + doc.generated + ' - ' + parts.join(', ') + '.';
+                /* the tally keys are stored connector kinds ("ats", "site-crawl", "unknown"); the
+                   sentence names each kind in words, and the date is the day a person reads */
+                var parts = Object.keys(tally).sort().map(function (k) {
+                    var name = k === 'unknown' ? 'no connector recorded' : HYT_LABELS.text(k);
+                    return name + ': ' + tally[k].toLocaleString();
+                });
+                el.textContent = doc.rows.length.toLocaleString() + ' provider rows checked on ' + (HYT_LABELS.date(doc.generated) || 'an unrecorded day') + ' - ' + parts.join(', ') + '.';
             });
         fetch('../data/manual-postings.json', { cache: 'no-cache' })
             .then(function (r) { return r.ok ? r.json() : { rows: [] }; })
@@ -2980,10 +3000,10 @@
                         + '<td>' + (url
                             ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(String(url).slice(0, 48)) + '</a>'
                             : '<span class="text-muted">no link recorded</span>') + '</td>'
-                        + '<td>' + esc(prov.addedBy || '\u2014') + '<br><span class="text-muted" style="font-size:0.78rem;">' + esc(prov.addedAt || '') + '</span></td>'
+                        + '<td>' + esc(prov.addedBy || 'Not recorded') + '<br><span class="text-muted" style="font-size:0.78rem;">' + esc(adminWhen(prov.addedAt)) + '</span></td>'
                         + '<td class="text-muted" style="font-size:0.8rem;">' + esc(prov.factsReadFrom || '\u2014') + '</td>'
                         + '<td>' + (check.status ? 'HTTP ' + esc(check.status) : '<span class="text-muted">not checked</span>')
-                        + '<br><span class="text-muted" style="font-size:0.78rem;">' + esc(check.checkedAt || '') + '</span></td>'
+                        + '<br><span class="text-muted" style="font-size:0.78rem;">' + esc(adminWhen(check.checkedAt)) + '</span></td>'
                         + '</tr>';
                 }).join('');
             });

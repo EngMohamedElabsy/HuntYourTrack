@@ -11,29 +11,12 @@
     const ENROLLED_KEY = 'hyt_enrolled_courses_v1';
     const ONBOARDING_KEY = 'hyt_onboarding_prefs_v1';
 
-    // Labels the data hands over in lower case are printed for people, so they are title-cased
-    // once here, with the acronyms and the joined-up words the catalogue actually uses.
-    const LABEL_WORDS = {
-        ai: 'AI', ml: 'ML', nlp: 'NLP', sql: 'SQL', api: 'API', apis: 'APIs', ui: 'UI', ux: 'UX',
-        iot: 'IoT', aws: 'AWS', gcp: 'GCP', css: 'CSS', html: 'HTML', seo: 'SEO', cad: 'CAD',
-        qa: 'QA', ar: 'AR', vr: 'VR', devops: 'DevOps', ios: 'iOS', php: 'PHP', it: 'IT',
-        deeplearning: 'Deep Learning', machinelearning: 'Machine Learning', datascience: 'Data Science',
-        bigdata: 'Big Data', cloudcomputing: 'Cloud Computing', cybersecurity: 'Cybersecurity',
-        fullstack: 'Full Stack', frontend: 'Frontend', backend: 'Backend',
-        projectmanagement: 'Project Management', '3d': '3D'
-    };
+    // One formatter decides what a stored value looks like as words, and it lives in js/labels.js
+    // so the catalogue, the jobs board, the provider directory and the admin console cannot drift
+    // apart again. These two names stay because the cards already call them.
+    const LABELS = window.HYT_LABELS;
     function labelCase(value) {
-        return String(value == null ? '' : value)
-            .trim().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ')
-            .split(' ')
-            .map(function (word) {
-                if (!word) return '';
-                const hit = LABEL_WORDS[word.toLowerCase()];
-                if (hit) return hit;
-                if (word.length <= 4 && word === word.toUpperCase() && /[A-Z]/.test(word)) return word;
-                return word.charAt(0).toUpperCase() + word.slice(1);
-            })
-            .join(' ');
+        return LABELS ? LABELS.labelCase(value) : String(value == null ? '' : value);
     }
     window.hytLabelCase = labelCase;
     const NOTIF_READ_KEY = 'hyt_notifications_read_v1';
@@ -831,28 +814,10 @@
 
     // The catalogue stores faculty as a slug. The screen never shows the slug: one map,
     // used by the course filter and by anything else that names a discipline.
-    // These are the names the discipline filter already shows, so a card and the filter
-    // that produced it never disagree about what a faculty is called.
-    var FACULTY_LABEL = {
-        'computers-ai': 'Programming, AI & Cybersecurity',
-        'design': 'Graphic Design, Photoshop & Video',
-        'engineering': 'Engineering (Civil, Mechanical, Electrical)',
-        'medicine': 'Medicine & Healthcare',
-        'business': 'Business, Finance & Marketing',
-        'law': 'Law & Governance',
-        'agriculture': 'Agriculture & Agritech',
-        'languages': 'Languages & Communication',
-        'science': 'Science & Bioinformatics',
-        'general': 'General',
-        'health': 'Health',
-        'data': 'Data',
-        'commerce': 'Commerce'
-    };
+    // The faculty names the discipline filter shows live beside the track names in js/labels.js, so a
+    // card and the filter that produced it never disagree about what a faculty is called.
     function facultyLabel(v) {
-        var k = String(v || '').trim().toLowerCase();
-        if (!k) return '';
-        if (FACULTY_LABEL[k]) return FACULTY_LABEL[k];
-        return window.hytLabelCase ? window.hytLabelCase(k) : k.replace(/[-_]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+        return LABELS ? LABELS.facultyLabel(v) : String(v == null ? '' : v);
     }
     if (typeof window !== 'undefined') window.hytFacultyLabel = facultyLabel;
 
@@ -3197,7 +3162,7 @@
   if (typeof document === 'undefined') return;
   var pretty = function (v) {
     if (window.hytLabelCase) return window.hytLabelCase(v);
-    return String(v || '').replace(/[-_]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    return String(v == null ? '' : v);
   };
   function relabel() {
     var sel = document.getElementById('hyt-rm-track');

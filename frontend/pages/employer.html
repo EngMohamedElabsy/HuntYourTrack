@@ -21,6 +21,7 @@
   <title>Employer Workspace — HuntYourTrack</title>
   <link rel="stylesheet" href="../css/fonts.css">
   <script src="../js/data-cache.js"></script>
+  <script src="../js/labels.js"></script>
   <script src="../js/api-config.js"></script>
   <script src="../js/api-required.js"></script>
   <script src="../js/api-data.js"></script>
@@ -697,7 +698,7 @@
           <div class="hyt-list-row" data-posting-id="${p.id}">
             <div>
               <div style="font-weight:700;font-size:1rem;">${p.title}</div>
-              <div class="text-muted" style="font-size:0.84rem;">${[p.faculty, p.location, p.deadline ? 'Deadline: ' + p.deadline : 'No deadline set'].filter(Boolean).join(' · ')}</div>
+              <div class="text-muted" style="font-size:0.84rem;">${[p.faculty, p.location, p.deadline ? 'Deadline: ' + (window.HYT_LABELS ? window.HYT_LABELS.date(p.deadline) : p.deadline) : 'No deadline set'].filter(Boolean).join(' · ')}</div>
             </div>
             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
               <span class="hyt-badge ${p.status === 'Active' ? 'hyt-badge-active' : (p.status === 'Pending review' ? 'hyt-badge-pending' : 'hyt-badge-closed')}">${postingStatusLabel(p.status)}</span>
@@ -737,7 +738,7 @@
             <td><strong>${a.name}</strong></td>
             <td>${a.track || 'Track not set'}</td>
             <td><strong>${a.atsScore == null ? 'Not scored' : a.atsScore + '%'}</strong></td>
-            <td>${a.status}</td>
+            <td>${window.HYT_LABELS ? window.HYT_LABELS.statusLabel(a.status) : a.status}</td>
             <td>
               <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
                 <button type="button" class="btn btn-outline btn-sm" data-app-id="${a.id}" data-decision="Shortlisted">Shortlist</button>
@@ -792,7 +793,7 @@
               ? ''
               : (A ? '<span class="hyt-appr-pill ' + (st.status === 'approved_permanent' ? 'is-ok' : st.status === 'approved_once' ? 'is-once' : st.status === 'revoked' ? 'is-bad' : 'is-wait') + '">' + A.label(st.status) + '</span>' : '');
             return '<div class="hyt-glance-row"><div><b>' + (p.title || 'Untitled post') + '</b>'
-              + '<span>' + (p.kind || 'internship') + ' · ' + (p.faculty || 'All faculties') + ' · ' + (p.location || 'location not set') + '</span></div>'
+              + '<span>' + (window.HYT_LABELS ? window.HYT_LABELS.text(p.kind || 'internship') : (p.kind || 'Internship')) + ' · ' + (p.faculty || 'All faculties') + ' · ' + (p.location || 'Location not set') + '</span></div>'
               + '<div class="hyt-glance-right"><span class="hyt-badge ' + (p.status === 'Active' ? 'hyt-badge-active' : (p.status === 'Pending review' ? 'hyt-badge-pending' : 'hyt-badge-closed')) + '">' + postingStatusLabel(p.status) + '</span>' + pill + '</div></div>';
           }).join('') + '</div>'
             : '<p class="text-muted" style="margin:0;font-size:.88rem;">Nothing posted yet. Publish an internship or a course and its approval state shows here.</p>';
@@ -805,9 +806,9 @@
           dlEl.innerHTML = dated.length ? dated.slice(0, 4).map((p) => {
             const days = Math.ceil((new Date(p.deadline + 'T23:59:59').getTime() - Date.now()) / 86400000);
             const tone = isNaN(days) ? '' : days < 0 ? 'is-past' : days <= 30 ? 'is-soon' : '';
-            const when = isNaN(days) ? p.deadline : days < 0 ? 'closed' : days + ' day' + (days === 1 ? '' : 's') + ' left';
+            const when = isNaN(days) ? '' : days < 0 ? 'closed' : days + ' day' + (days === 1 ? '' : 's') + ' left';
             return '<div class="hyt-deadline-row ' + tone + '"><span>' + (p.title || 'Untitled post') + '</span>'
-              + '<span class="hyt-deadline-date">' + p.deadline + ' · ' + when + '</span></div>';
+              + '<span class="hyt-deadline-date">' + (window.HYT_LABELS ? window.HYT_LABELS.date(p.deadline) : p.deadline) + ' · ' + when + '</span></div>';
           }).join('') : '<p class="text-muted" style="margin:0;font-size:.88rem;">No deadlines yet. A posting carries its own deadline once you publish one.</p>';
         }
 
