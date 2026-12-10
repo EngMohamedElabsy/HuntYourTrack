@@ -86,6 +86,20 @@
       }
     },
 
+    /* The employer's side of applications. `/applications` above is the student's own list; this
+       is who applied to the postings this seat published, and it is the only source the Hiring Hub
+       counts from. */
+    employerApplicants: {
+      list: async function () {
+        needSession();
+        return request('GET', '/employer/applicants');
+      },
+      decide: async function (applicationId, status) {
+        needSession();
+        return request('PATCH', '/employer/applicants/' + encodeURIComponent(applicationId), { status: status });
+      }
+    },
+
     applications: {
       list: async function () {
         needSession();

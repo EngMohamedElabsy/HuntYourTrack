@@ -90,6 +90,12 @@ async function main() {
         console.log('');
         console.log('  The password is printed once and stored nowhere in the repository.');
         console.log('  Start the demo with:  npm run start:lite   (or scripts/dev-up.sh)');
+        console.log('');
+        console.log('  Before the Hiring Hub numbers mean anything, two steps by hand:');
+        console.log('    1. sign in as an employer, publish a posting, and give it a deadline');
+        console.log('    2. sign in as this administrator and approve that posting');
+        console.log('  The employer owns no postings until step 1, and a posting is not live until');
+        console.log('  step 2, so Live postings reads 0 without both. Neither step is automated here.');
         return;
     }
     if (status === 401) {
