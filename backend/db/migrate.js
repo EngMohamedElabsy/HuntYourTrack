@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
 const env = require('../config/env');
+const { main: repairRegistry } = require('../../scripts/ci/repair-registry-certificate');
 
 const SQL_ROOT = path.join(__dirname, '..', '..', 'database', 'sql');
 const SQL_DIR = path.join(SQL_ROOT, 'core');
@@ -97,6 +98,10 @@ async function main() {
   );
   console.log(`[migrate] schema ready: ${rows.length} tables -> ${rows.map((r) => r.t).join(', ')}`);
   await conn.end();
+  // The registry copy can carry a key its producer stopped writing (the provider pass used to
+  // put certificate: "" on every record). Repair it here, before anything compares the copies:
+  // the nightly's guard runs after this step, and running it again removes nothing.
+  repairRegistry();
 }
 
 if (require.main === module) {
