@@ -68,7 +68,13 @@
     }
 
     // These pages live in /pages/ on every deployment; resolve it rather than assume.
-    function base() { return /\/pages\/[^/]*$/.test(window.location.pathname) ? '' : 'pages/'; }
+    function base() {
+        // The root the page worked out for itself wins: the 404 page is served at a mistyped
+        // address, and its address cannot say where /pages/ is. Every other page leaves
+        // HYT_SITE_ROOT unset and keeps the address rule.
+        if (window.HYT_SITE_ROOT) return window.HYT_SITE_ROOT + 'pages/';
+        return /\/pages\/[^/]*$/.test(window.location.pathname) ? '' : 'pages/';
+    }
 
     function apiQuery() {
         var c = window.HYT_API_CONFIG;
