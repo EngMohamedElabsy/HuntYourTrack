@@ -440,14 +440,14 @@
     var steps = STATE.steps.map(function (step) {
       return { id: step.id, num: String(step.number), short: step.short || step.title, state: step.state };
     });
-    return '<div class="hyt-pl-strip" role="tablist">' + steps.concat(tabs).map(function (t) {
+    return '<div class="hyt-pl-strip"><div class="hyt-pl-row"><div class="hyt-pl-track" role="tablist">' + steps.concat(tabs).map(function (t) {
       var on = t.id === ACTIVE;
       var dot = t.state ? '<span class="hyt-pl-dot ' + (PILL[t.state] || PILL.none)[0] + '" title="' + esc((PILL[t.state] || PILL.none)[1]) + '"></span>' : '';
-      return '<button type="button" class="hyt-pl-chip' + (on ? ' is-on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t.short + (t.state ? ': ' + (PILL[t.state] || PILL.none)[1] : '')) + '" data-step="' + esc(t.id) + '">' +
+      return '<button type="button" class="hyt-pl-chip sys-press' + (on ? ' is-on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t.short + (t.state ? ': ' + (PILL[t.state] || PILL.none)[1] : '')) + '" data-step="' + esc(t.id) + '">' +
         '<span class="hyt-pl-chip-num">' + esc(t.num) + '</span>' +
         '<span class="hyt-pl-chip-title">' + esc(t.short) + '</span>' + dot +
         '</button>';
-    }).join('') + '</div>';
+    }).join('') + '</div></div></div>';
   }
 
   function panelFor(id) {
@@ -481,6 +481,87 @@
     stripHost.querySelectorAll('[data-step]').forEach(function (b) {
       b.addEventListener('click', function () { select(b.getAttribute('data-step')); });
     });
+    var track = stripHost.querySelector('.hyt-pl-track');
+    if (track && !track.getAttribute('data-edges')) {
+      track.setAttribute('data-edges', '1');
+      track.addEventListener('scroll', syncStripEdges, { passive: true });
+      window.addEventListener('resize', fitStrip);
+      /* the strip is drawn into a section that can still be hidden at that moment, and a
+         hidden box has no width to fit into: watch the strip itself, so the fit happens
+         when it first has a width rather than when someone happens to resize the window */
+      if (window.ResizeObserver && !STRIP_RO) {
+        STRIP_RO = new window.ResizeObserver(function () { fitStrip(); });
+      }
+      if (STRIP_RO) STRIP_RO.observe(stripHost.querySelector('.hyt-pl-strip') || stripHost);
+    }
+    /* the strip is measured once the browser has laid the new chips out; the timers
+       cover a first paint that settles a fraction later, and fitStrip is cheap */
+    fitStrip();
+    if (window.requestAnimationFrame) window.requestAnimationFrame(fitStrip);
+    [0, 120, 400, 1200].forEach(function (ms) { window.setTimeout(fitStrip, ms); });
+  }
+
+  /* The strip is the dashboard's row of steps, and it has the same two jobs the dock's
+     row has: end on a whole chip, and mark the end that is scrolled off. A chip cut in
+     half at rest reads as a broken strip, not as one with more to show. The width is
+     measured again until a pass would set the width the track already has, because a
+     chip's label can settle a fraction wider on the first paint. */
+  var STRIP_RO = null;
+
+  function stripParts() {
+    var strip = document.querySelector('.hyt-pl-strip');
+    if (!strip) return null;
+    return { strip: strip, row: strip.querySelector('.hyt-pl-row'), track: strip.querySelector('.hyt-pl-track') };
+  }
+
+  function syncStripEdges() {
+    var p = stripParts();
+    if (!p || !p.row || !p.track) return;
+    var t = p.track;
+    var more = t.scrollWidth - t.clientWidth;
+    var has = more > 1;
+    p.row.classList.toggle('has-more-left', has && t.scrollLeft > 1);
+    p.row.classList.toggle('has-more-right', has && t.scrollLeft < more - 1);
+  }
+
+  function fitStrip() {
+    var p = stripParts();
+    if (!p || !p.row || !p.track) return;
+    var t = p.track;
+    /* at 1280 and wider the strip wraps, so there is nothing to cut and nothing to fade */
+    if (window.getComputedStyle(t).flexWrap === 'wrap') {
+      t.style.width = '';
+      p.row.classList.remove('has-more-left', 'has-more-right');
+      return;
+    }
+    var kids = Array.prototype.slice.call(t.children);
+    if (!kids.length) return;
+    var avail = Math.floor(p.strip.clientWidth - 2);
+    if (avail < 40) return;   /* not laid out yet: the ResizeObserver calls back when it is */
+    for (var pass = 0; pass < 4; pass++) {
+      var rects = kids.map(function (el) { return el.getBoundingClientRect(); });
+      var base = rects[0].left;
+      var total = rects[rects.length - 1].right - base;
+      var target = null;
+      if (total > avail) {
+        for (var i = 0; i < rects.length; i++) {
+          if (rects[i].right - base <= avail) target = Math.ceil(rects[i].right - base);
+          else break;
+        }
+        if (!target) target = avail;
+      }
+      var current = t.style.width;
+      if (target === null) {
+        if (!current) break;
+        t.style.width = '';
+        t.scrollLeft = 0;
+        continue;
+      }
+      if (current === target + 'px') break;
+      t.style.flex = '0 0 auto';
+      t.style.width = target + 'px';
+    }
+    syncStripEdges();
   }
 
   function bindPanel() {
