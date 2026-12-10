@@ -111,8 +111,8 @@ body:has(#hyt-dock) .mobile-bottom-nav { display: none; }
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-width: 54px;
-  padding: var(--space-2) var(--space-1);
+  min-width: 48px;
+  padding: calc(var(--space-2) - 2px) var(--space-1);
   border: 0;
   border-radius: var(--radius-xl);
   background: transparent;
@@ -137,6 +137,16 @@ body:has(#hyt-dock) .mobile-bottom-nav { display: none; }
 }
 .hyt-dock-ico svg { width: 22px; height: 22px; display: block; }
 
+/* The tile's mark, tuned to the row rather than to the sheet. At 22px in a 54px tile the
+   mark carried the eye and the name under it read as a caption; 18px in a 48px tile keeps
+   the name legible beside it and the row lighter. The sheet keeps the 22px glyph: its rows
+   are 14px labels with a whole line of air, and a mark there is not a tile. */
+.hyt-dock-tile .hyt-dock-ico {
+  width: 20px;
+  height: 20px;
+}
+.hyt-dock-tile .hyt-dock-ico svg { width: 18px; height: 18px; }
+
 .hyt-dock-name {
   max-width: 64px;
   overflow: hidden;
@@ -148,7 +158,7 @@ body:has(#hyt-dock) .mobile-bottom-nav { display: none; }
 /* Dock labels, from the settings row of the same name: the row writes
    hyt_ui_prefs_v1.dockLabels, and the dock reads it on mount and on storage. */
 body.hyt-dock-names-off .hyt-dock-name { display: none; }
-body.hyt-dock-names-off .hyt-dock-tile { min-width: 46px; padding: var(--space-2); }
+body.hyt-dock-names-off .hyt-dock-tile { min-width: 42px; padding: calc(var(--space-2) - 2px); }
 
 /* The right end: the way to every destination, pinned or not. It sits outside the
    scrolling row, on its own opaque surface above the fade, so it never leaves the
@@ -162,8 +172,8 @@ body.hyt-dock-names-off .hyt-dock-tile { min-width: 46px; padding: var(--space-2
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-width: 50px;
-  padding: var(--space-2) var(--space-1);
+  min-width: 46px;
+  padding: calc(var(--space-2) - 2px) var(--space-1);
   border: 0;
   border-left: var(--border-w) solid var(--color-border);
   border-radius: var(--radius-xl);
@@ -174,7 +184,7 @@ body.hyt-dock-names-off .hyt-dock-tile { min-width: 46px; padding: var(--space-2
   font-weight: 700;
   cursor: pointer;
 }
-.hyt-dock-all svg { width: 22px; height: 22px; display: block; }
+.hyt-dock-all svg { width: 18px; height: 18px; display: block; }
 .hyt-dock-all:hover { background: var(--color-muted); }
 .hyt-dock-all[aria-expanded="true"] { color: var(--color-primary); }
 

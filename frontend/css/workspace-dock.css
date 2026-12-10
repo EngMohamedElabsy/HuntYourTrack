@@ -512,6 +512,19 @@ html.hyt-theme-anim body * {
   flex-shrink: 0;
 }
 
+/* The phone bar's mark, one step down from the base. In a 44px tile the 22px glyph the base
+   rule sets is a 58% fill once the optical scales below land on it, and the owner read that
+   as the icons carrying the bar. 18px lands at 47% in the same tile, which is the same weight
+   the catalog's dock tile now draws, and the bar is the same height it was: the tile is the
+   touch target and does not move. Scoped to the phone layout, so the desktop rail keeps its
+   own size in the block further down. */
+@media (max-width: 768px) {
+  .hyt-side-dock .hyt-dock-btn svg {
+    inline-size: 18px;
+    block-size: 18px;
+  }
+}
+
 /* An unread count on a dock mark. Without it the only way to learn that a student wrote is to
    open the section, so the count sits on the mark itself, in the corner, at both the desktop
    rail and the phone dock. */
@@ -996,6 +1009,12 @@ body.hyt-reduced-motion *::after {
 .hyt-dock-btn { transform-origin: left center; transition: transform .16s cubic-bezier(.22,1,.36,1), background .16s, color .16s; will-change: transform; }
 .hyt-side-dock.is-magnifying .hyt-dock-btn { transition: transform .09s linear; }
 .hyt-dock-btn .hyt-dock-tooltip { transition: opacity .12s ease, transform .12s ease; }
+/* Two exits, because a pointer and a finger are not the same gesture. A pointer that leaves
+   takes the name with it, on the same beat it arrived. A tap cannot: the finger is off the
+   screen before the name has been read, so js/workspace-dock.js holds the name and then
+   releases it with this class for the length of one fade. The transition that applies is the
+   one on the state being moved to, which is why the slow one is a state and not a duration. */
+.hyt-side-dock.is-tip-release .hyt-dock-btn .hyt-dock-tooltip { transition-duration: .34s; }
 
 /* floating dock label: solid chip, clear of the rail, above page content, never clipped */
 .hyt-side-dock { z-index: 40; }
@@ -1017,7 +1036,6 @@ body.hyt-reduced-motion *::after {
   opacity: 0;
   pointer-events: none;
   z-index: 80;
-  transition: opacity .12s ease, transform .12s ease;
 }
 .hyt-dock-btn.tip-active .hyt-dock-tooltip { opacity: 1; transform: translateY(-50%) translateX(0); }
 .hyt-dock-btn.tip-top .hyt-dock-tooltip { top: 0; transform: translateY(0); }
@@ -3041,23 +3059,25 @@ body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > sp
    on a 60px bar. On the desktop rail the same 22px sat in a 42px tile, so 20px of the tile was
    air on two sides and the eye read the air, not the mark: the space between two neighbouring
    glyphs was 23px on a 22px icon, which is why the dock read as small marks scattered down a
-   strip. 28px in the 44px tile is 64% fill, and the optical scale rules the sections already
-   carry (mobile-shell.css, 0.94 to 1.15) ride on top of it, so each mark keeps the relative
-   size it was normalised to. Scoped to the rail: the phone bar keeps its 22px. */
+   strip. The rail then carried 28px, which with the optical scale rules the sections already
+   carry (mobile-shell.css, 0.94 to 1.15) rode up to 32px in a 44px tile, and the owner read
+   that as the marks being too big. 24px is 27.6px at the top of that scale, a 63% fill of the
+   same tile: a step down from the mark that was too big, not back to the air the 22px left.
+   Scoped to the rail: the phone bar has its own size above. */
 @media (min-width: 961px) {
   .hyt-side-dock.hyt-rail .hyt-dock-btn svg {
-    inline-size: 28px;
-    block-size: 28px;
+    inline-size: 24px;
+    block-size: 24px;
   }
 }
 
-/* The short-window pitch is smaller, so the mark steps down with it: 28px in a 40px tile and
+/* The short-window pitch is smaller, so the mark steps down with it: 24px in a 40px tile and
    then in a 36px tile would keep growing in fill until the dock read as one solid column. */
 @media (min-width: 961px) and (max-height: 820px) {
-  .hyt-side-dock.hyt-rail .hyt-dock-btn svg { inline-size: 26px; block-size: 26px; }
+  .hyt-side-dock.hyt-rail .hyt-dock-btn svg { inline-size: 22px; block-size: 22px; }
 }
 @media (min-width: 961px) and (max-height: 680px) {
-  .hyt-side-dock.hyt-rail .hyt-dock-btn svg { inline-size: 24px; block-size: 24px; }
+  .hyt-side-dock.hyt-rail .hyt-dock-btn svg { inline-size: 20px; block-size: 20px; }
 }
 
 /* ── Appearance: the rows that arrived with the specificity fix ───────────────
