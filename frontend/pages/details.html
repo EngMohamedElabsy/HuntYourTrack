@@ -140,6 +140,10 @@
 <script src="../js/course-shard.js"></script>
 <script src="../js/catalog-store.js"></script>
 <script src="../js/topbar-account.js"></script>
+    <!-- The in-app apply dialog. components.js owns it (openOpportunityApply, the cover note,
+         the send and its answer), and this page is where a visitor decides to apply: without the
+         file the only apply control here is the partner link, which leaves the site. -->
+    <script src="../js/components.js"></script>
     <script src="../js/description-shards.js"></script>
     <script src="../js/messages.js"></script>
     <script>
@@ -549,6 +553,9 @@
                         <a href="${actionUrl || '#'}" target="_blank" rel="noopener noreferrer" id="details-primary-cta" class="btn btn-primary" style="text-align: center; padding: 0.8rem 1rem;" onclick="handlePrimaryAction('${type}', '${item.id}')">
                             ${isJob ? `Apply on ${provider} ↗` : (isProject ? `View project on ${provider} →` : (isCourse ? `${item.isFree === true ? 'Enroll free on' : 'View course on'} ${provider} →` : 'Apply on partner site →'))}
                         </a>
+                        ${(!isCourse && !isJob && window.hytApplyInApp && window.hytOpportunities && typeof window.hytOpportunities.getById === 'function' && window.hytOpportunities.getById(item.id))
+                            ? `<button type="button" id="details-apply-in-app" class="btn btn-secondary" style="padding: 0.8rem 1rem;" onclick="window.hytApplyInApp('${item.id}', location.href)">Apply through HuntYourTrack</button>`
+                            : ''}
 
                         <button type="button" id="details-fav-btn" class="btn ${isFav ? 'btn-accent' : 'btn-secondary'}" style="padding: 0.7rem 1rem;" onclick="handleDetailsFav('${type}', '${item.id}', this)">
                             ${isFav ? 'Saved in Favorites ✓' : 'Save to Favorites'}
