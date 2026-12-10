@@ -4,18 +4,22 @@
  * GitHub Pages host): the API is the same origin, so the base is the relative path and
  * nothing has to be edited when the hostname changes.
  *
- * Served from somewhere else (file:// or github.io): fall back to the one fixed origin
- * below. It is a Cloudflare quick tunnel: free, temporary, and dead once it is
- * reissued. docs/run-locally.md explains how to run the backend yourself and point the page
- * at it without touching this file.
+ * Served from somewhere else (file:// or github.io): there is no backend on that
+ * origin, so useServer stays false and every read comes from the shipped JSON.
+ * No host is baked in here. A fixed origin outlives the server it named, and the
+ * one that used to sit in this file was a Cloudflare quick tunnel that had already
+ * died while still being shipped. ?api= or HYT_API.use() points the page at a
+ * backend without touching this file; docs/run-locally.md explains both.
  */
 (function () {
   'use strict';
-  var FIXED_ORIGIN = 'https://assembled-capability-temperatures-mitsubishi.trycloudflare.com/api/v1';
   var host = window.location.hostname || '';
   var fromFile = window.location.protocol === 'file:';
   var onPages = /(^|\.)github\.io$/i.test(host);
-  var baseUrl = (fromFile || onPages) ? FIXED_ORIGIN : '/api/v1';
+  /* Relative on every http(s) page: the API follows whatever origin served the page,
+     so there is nothing to edit when the hostname changes. Empty from disk, because
+     file:// has no origin to talk to. */
+  var baseUrl = fromFile ? '' : '/api/v1';
 
   /* Testing override, no file edit needed. Either add ?api=http://localhost:3000 to
    * the page URL, or call HYT_API.use('http://localhost:3000') in the console. The
