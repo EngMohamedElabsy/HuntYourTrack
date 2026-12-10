@@ -37,6 +37,7 @@ const { slugify, courseOut, providerOut, internshipOut, jobOut, userOut } = shap
 
 const { loadState, saveState } = require('./state');
 const postingsLib = require('../lib/postings');
+const applicantsLib = require('../lib/applicants');
 
 const nextId = () => {
   loadState();
@@ -372,6 +373,20 @@ router.post('/applications', requireAuth, asyncHandler(async (req, res) => {
   const { targetType, id } = applicationTarget(body);
   const s = loadState();
   if (!s.applications) s.applications = [];
+  /* One application per student per target: the rule MySQL enforces with
+     uq_applications_user_target (database/sql/core/028_application_target_unique.sql). This layer
+     has no keys, so the check lives here. Without it the same candidate appears twice in the
+     employer's table. A second call answers with the row that already exists rather than an error,
+     because the application is on the server and the dialog should say so. */
+  const already = (s.applications || []).find((a) => String(a.user_id) === String(req.user.id)
+    && String(a.target_type) === targetType && String(a.target_id) === id);
+  if (already) {
+    return res.status(200).json({
+      success: true,
+      alreadyApplied: true,
+      application: { id: already.id, targetType, targetId: id, status: already.status },
+    });
+  }
   const application = {
     id: nextId(),
     user_id: req.user.id,
@@ -1950,15 +1965,21 @@ function employerApprovals(req, res) {
  * page prints "Not scored" rather than inventing a number, and counts.scored says how many rows
  * actually have one, so a caller can tell "none are high-match" from "nothing is scored".
  */
-const APPLICANT_STATUSES = ['submitted', 'in_review', 'accepted', 'rejected', 'withdrawn'];
+const APPLICANT_STATUSES = applicantsLib.STATUSES;
 /* What an employer may set. 'withdrawn' belongs to the student who applied. */
-const EMPLOYER_DECISIONS = ['submitted', 'in_review', 'accepted', 'rejected'];
+const EMPLOYER_DECISIONS = applicantsLib.DECISIONS;
 
 function employerApplicantRows(s, user) {
   const mine = (s.postings || []).filter((p) => String(p.employer_user_id) === String(user.id));
   const byPosting = new Map(mine.map((p) => [String(p.posting_id), p]));
+  /* A posting application is stored here as target_type 'internship' with the posting id in
+     target_id, because this layer accepts any id; 'posting' is the type the MySQL layer stores
+     (migration 027). A state file written by either layer reads the same way. A draft was never
+     submitted, so it is not an applicant. */
   return (s.applications || [])
-    .filter((a) => a.target_type === 'internship' && byPosting.has(String(a.target_id)))
+    .filter((a) => (a.target_type === 'internship' || a.target_type === 'posting')
+      && byPosting.has(String(a.target_id))
+      && a.status !== 'draft')
     .map((a) => {
       const posting = byPosting.get(String(a.target_id));
       const student = (s.users || []).find((u) => String(u.id) === String(a.user_id)) || null;
@@ -1978,20 +1999,9 @@ function employerApplicantRows(s, user) {
     .sort((a, b) => String(b.appliedAt).localeCompare(String(a.appliedAt)));
 }
 
-function applicantCounts(rows) {
-  const by = (status) => rows.filter((r) => r.status === status).length;
-  const scored = rows.filter((r) => typeof r.score === 'number').length;
-  return {
-    total: rows.length,
-    submitted: by('submitted'),
-    in_review: by('in_review'),
-    accepted: by('accepted'),
-    rejected: by('rejected'),
-    withdrawn: by('withdrawn'),
-    scored,
-    highMatch: rows.filter((r) => typeof r.score === 'number' && r.score >= 85).length,
-  };
-}
+/* The same function the MySQL router counts with (backend/lib/applicants.js), so the two layers
+   cannot count the same rows differently. */
+const applicantCounts = applicantsLib.counts;
 
 router.get('/employer/applicants', requireAuth, (req, res, next) => {
   if (!req.user || (req.user.role !== 'employer' && req.user.role !== 'admin')) {
