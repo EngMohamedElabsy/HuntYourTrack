@@ -1,9 +1,12 @@
 /* The label on an opportunity card's button has to match where the button goes.
  *
- * "Apply Now" is a promise: it says an application form is behind this link. A URL that is the
- * organization's own front page, or a page describing a program, breaks that promise. NTI's
- * summer-training page is the case that surfaced it: it describes a four-week program and
- * carries no application link at all, and the button still said "Apply Now".
+ * "Apply Now" was a promise: it said an application form is behind this link, and it never said
+ * whose site that form was on. For an application route that lives on someone else's site the
+ * label now says where the click goes, in words: "Apply on the employer's site", because the
+ * application happens there and not here. A URL that is the organization's own front page, or a
+ * page describing a program, breaks the promise either way. NTI's summer-training page is the
+ * case that surfaced it: it describes a four-week program and carries no application link at
+ * all, and the button still said "Apply Now".
  *
  * So the label is decided by evidence, in this order:
  *   1. a per-row override in the opportunity data (actionLabel), for a row that needs a human
@@ -15,7 +18,9 @@
  *      be asked for an account before they see anything, and calling that "Apply Now" is the
  *      false promise this rule exists to remove. A gate is checked before an application route,
  *      so an enrolment path can never read as an application;
- *   5. a URL whose path carries an application-ish token says "Apply Now";
+ *   5. a URL whose path carries an application-ish token says "Apply on the employer's site":
+ *      the form is behind that link, on their site, and the label says where the application
+ *      happens rather than implying it happens here;
  *   6. everything else says "Program", the neutral label. It is short enough to stay on one
  *      line inside a card button at phone width, where "View program" wrapped and orphaned its
  *      arrow.
@@ -104,7 +109,7 @@
     if (isInternal(url)) return 'View details →';
     if (isSiteRoot(url)) return 'Visit their site →';
     if (isGate(url)) return 'Log in to view →';
-    if (isApplyRoute(url)) return 'Apply Now →';
+    if (isApplyRoute(url)) return "Apply on the employer's site";
     return 'Program →';
   }
 
