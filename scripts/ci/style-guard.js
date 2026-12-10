@@ -14,6 +14,11 @@
  * so is anything inside url(...) — an SVG in a data URI is not a colour the page
  * paints with, it is a picture.
  *
+ * The step strip's shape, measured on main rather than assumed: the admin data
+ * pipeline strip is two rows at 1280 and wider (7 + 8 at 1440 and 1920, 6 + 9 at
+ * 1280) and one row of 15 that scrolls with a fade below 1280. If a layout rule
+ * ever lands here, 7 + 8 is the value to assert, never "one row".
+ *
  * The allowlist is the debt, not a hiding place: every entry names the file, the
  * rule and the reason, and the run prints what each allowlisted file still
  * carries, so the number is visible and can only go down. A file that is clean
@@ -38,6 +43,11 @@ const ALLOWLIST = [
     { path: 'frontend/css/fonts.css', rules: ['font-family'], reason: 'the @font-face declarations: a face is named where it is defined, and system.css names these faces' }
 ];
 
+/* Every exemption counts itself. An exception that does not print a number grows,
+ * because nobody can see it growing: these two are printed with the allowlist
+ * counts on every run, so a change in either is visible in the run's output. */
+const exemptions = { shadowWithToken: 0, skipped404: 0 };
+
 const RULES = {
     'hex-colour': /#[0-9a-fA-F]{3,8}(?![\w-])/,
     'font-family': /font-family\s*:\s*([^;}]+)/,
@@ -55,7 +65,7 @@ function blankUrls(text) {
 
 /* Only declaration values count: a hex in a selector, a comment or a url() is not a
  * visual decision. `style="..."` attributes are wrapped as one rule by the caller. */
-function violationsIn(text, file) {
+function violationsIn(text, file, countExempt = true) {
     const out = [];
     const lines = text.split('\n');
     lines.forEach((line, i) => {
@@ -80,6 +90,8 @@ function violationsIn(text, file) {
                it at all is a page inventing one. */
             if (!/var\(/.test(v) && !/^(none|inherit|unset|initial)\b/.test(v)) {
                 out.push({ file, line: i + 1, rule: 'shadow-literal', value: v, where });
+            } else if (countExempt && /var\(/.test(v) && !/^(none|inherit|unset|initial)\b/.test(v)) {
+                exemptions.shadowWithToken += 1;
             }
         }
     });
@@ -102,7 +114,7 @@ function collect() {
         const rel = path.relative(ROOT, abs).split(path.sep).join('/');
         if (rel === SYSTEM) continue;
         const text = blankUrls(stripComments(fs.readFileSync(abs, 'utf8')));
-        results.set(rel, violationsIn(text, rel));
+        results.set(rel, violationsIn(text, rel, !ALLOWLIST.some((a) => a.path === rel)));
     }
     const html = walkFiles(path.join(ROOT, 'frontend'), (f) => f.endsWith('.html'));
     for (const abs of html) {
@@ -113,18 +125,21 @@ function collect() {
            the page, and its --check fails the build when the copy drifts. The literals in that
            block are system.css's own token values and fonts.css's @font-face names, so the block
            is checked by its generator, not counted twice here. */
-        raw = raw.replace(/<style[^>]*data-404-inline[^>]*>[\s\S]*?<\/style>/g, '');
+        raw = raw.replace(/<style[^>]*data-404-inline[^>]*>([\s\S]*?)<\/style>/g, (block, inner) => {
+            exemptions.skipped404 += violationsIn(blankUrls(inner), rel).length;
+            return '';
+        });
         const found = [];
         let m;
         const styleBlock = /<style[^>]*>([\s\S]*?)<\/style>/g;
         while ((m = styleBlock.exec(raw))) {
             const before = raw.slice(0, m.index).split('\n').length;
-            violationsIn(blankUrls(m[1]), rel).forEach((v) => found.push({ ...v, line: before + v.line - 1, where: `${rel}:${before + v.line - 1} (inline <style>)` }));
+            violationsIn(blankUrls(m[1]), rel, false).forEach((v) => found.push({ ...v, line: before + v.line - 1, where: `${rel}:${before + v.line - 1} (inline <style>)` }));
         }
         const attr = /style="([^"]*)"/g;
         while ((m = attr.exec(raw))) {
             const before = raw.slice(0, m.index).split('\n').length;
-            violationsIn(blankUrls('x{' + m[1] + '}'), rel).forEach((v) => found.push({ ...v, line: before, where: `${rel}:${before} (style attribute)`, value: v.value }));
+            violationsIn(blankUrls('x{' + m[1] + '}'), rel, false).forEach((v) => found.push({ ...v, line: before, where: `${rel}:${before} (style attribute)`, value: v.value }));
         }
         if (found.length) results.set(rel, found);
         else results.set(rel, []);
@@ -144,13 +159,16 @@ for (const [file, list] of results) {
 }
 
 if (process.argv.includes('--json')) {
-    console.log(JSON.stringify({ failures, allowlisted: debt, ok: failures.length === 0 }, null, 2));
+    console.log(JSON.stringify({ failures, allowlisted: debt, exemptions, ok: failures.length === 0 }, null, 2));
 } else {
     for (const f of failures) console.log(`${f.where}  ${f.rule}  ${f.value}`);
     if (debt.length) {
         console.log('\nallowlisted (frozen, counted, not hidden):');
         for (const d of debt) console.log(`  ${d.file}  ${d.count} raw values  — ${d.reason}`);
     }
+    console.log('\nexceptions (counted, not hidden):');
+    console.log(`  shadow declarations that read a token  ${exemptions.shadowWithToken}  — a shadow containing var() is a token decision; the lengths in it are geometry`);
+    console.log(`  404.html's compiled block  ${exemptions.skipped404} raw values  — written by scripts/ci/inline-404-styles.js and kept level by its --check`);
     const files = new Set(failures.map((f) => f.file));
     console.log(failures.length
         ? `\nstyle:guard FAILED — ${failures.length} raw visual values in ${files.size} files outside ${SYSTEM}.`
