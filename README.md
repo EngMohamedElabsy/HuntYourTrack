@@ -108,8 +108,9 @@ The four surfaces are one responsive site. The catalogue at 390 pixels wide:
 <img src="docs/screenshots/06-mobile.png" alt="The catalogue on a 390 pixel viewport" width="300">
 
 All six screenshots are from a fresh local install of this repository on 10 December 2026, signed in with
-the demo accounts described below. The student frame has a few saved courses and follows in it and the
-employer frame has one submitted posting, so the panels are not empty. They are screenshots, not mockups.
+the demo accounts described below. The student frame has a few saved courses and followed providers in it
+and the employer frame has one submitted posting, so the panels are not empty. They are screenshots, not
+mockups.
 
 ## Run it locally
 
