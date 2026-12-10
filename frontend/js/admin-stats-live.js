@@ -52,7 +52,8 @@
     var max = list.reduce(function (m, r) { return Math.max(m, Number(r.count) || 0); }, 0) || 1;
     host.innerHTML = list.slice(0, 8).map(function (r) {
       var pct = Math.round(((Number(r.count) || 0) / max) * 100);
-      var name = String(r.track || '').replace(/-/g, ' ');
+      /* the server sends the track slug; the words come from js/labels.js */
+      var name = window.HYT_LABELS ? window.HYT_LABELS.trackLabel(r.track) : String(r.track || '');
       return '<div class="hyt-top-track-row"><span class="hyt-top-track-name">' + name + '</span>'
         + '<span class="hyt-top-track-bar"><i style="width:' + pct + '%"></i></span>'
         + '<b>' + (Number(r.count) || 0).toLocaleString() + '</b></div>';

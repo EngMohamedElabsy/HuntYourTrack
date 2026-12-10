@@ -8,7 +8,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   'use strict';
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]; }); }
-  function typeLabel(t) { return t === 'university' ? 'University' : t === 'company' ? 'Company' : t === 'individual_publisher' ? 'Individual publisher' : (t || 'Provider'); }
+  /* The registry's types and regions are stored values; js/labels.js turns them into words, so this
+     page and the directory row that led here print the same name for the same provider. */
+  function typeLabel(t) { return (window.HYT_LABELS && window.HYT_LABELS.providerType(t)) || 'Provider'; }
+  function regionText(v) { return window.HYT_LABELS ? window.HYT_LABELS.region(v) : ''; }
 
   function fact(label, valueHtml) {
     return '<div class="hyt-prov-fact"><dt>' + esc(label) + '</dt><dd>' + valueHtml + '</dd></div>';
@@ -66,7 +69,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       }
 
       document.getElementById('hyt-provider-name').textContent = p.name;
-      document.getElementById('hyt-provider-sub').textContent = [typeLabel(p.type), p.country || 'country not recorded', p.region || 'region not recorded'].join(' · ');
+      /* the same sentence the facts block uses: a value the registry does not carry is a sentence a
+         person would write, not a lower-case fragment of a database field */
+      document.getElementById('hyt-provider-sub').textContent = [typeLabel(p.type), p.country || 'Country not recorded', regionText(p.region)].filter(Boolean).join(' · ');
 
       var ids = map[p.slug] || [];
       var facts = document.getElementById('hyt-provider-facts');
@@ -79,7 +84,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       facts.innerHTML =
         fact('Type', esc(typeLabel(p.type))) +
         fact('Country', esc(p.country || 'Not recorded')) +
-        fact('Region', esc(p.region || 'Not recorded')) +
+        /* a region the registry could not place prints no row at all: "Other / not recorded" is a
+           stored value, and a fact that says nothing is better than a fact that says that */
+        (regionText(p.region) ? fact('Region', esc(regionText(p.region))) : '') +
         fact('Official website', (p.site_reachable === false || !p.website)
           ? '<span class="hyt-prov-unreachable">Not reachable from our network, so no link is shown</span>'
           : '<a href="' + esc(p.website) + '" target="_blank" rel="noopener noreferrer">' + esc(p.website.replace(/^https?:\/\//, '')) + '</a>') +
