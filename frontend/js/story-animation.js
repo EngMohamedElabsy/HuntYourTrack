@@ -180,11 +180,25 @@
             startLoop();
         }
 
-        // Allow mobile tap on navbar logo to preview the brand name smoothly
+        // Allow mobile tap on navbar logo to preview the brand name smoothly. The reveal is
+        // transient: it closes itself after a couple of seconds, and a tap anywhere else closes
+        // it too, so a logo that has been touched is never a logo that stays covered.
         document.querySelectorAll('.brand-wrapper').forEach(brand => {
             brand.addEventListener('touchstart', () => {
                 brand.classList.toggle('is-expanded');
+                clearTimeout(brand._expandTimer);
+                if (brand.classList.contains('is-expanded')) {
+                    brand._expandTimer = setTimeout(() => brand.classList.remove('is-expanded'), 2600);
+                }
             }, { passive: true });
         });
+        document.addEventListener('click', (e) => {
+            document.querySelectorAll('.brand-wrapper.is-expanded').forEach(brand => {
+                if (!brand.contains(e.target)) {
+                    brand.classList.remove('is-expanded');
+                    clearTimeout(brand._expandTimer);
+                }
+            });
+        }, true);
     });
 })(window);
