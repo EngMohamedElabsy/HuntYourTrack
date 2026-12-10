@@ -86,21 +86,28 @@
     if (document.getElementById(STYLE_ID)) return;
     var style = document.createElement('style');
     style.id = STYLE_ID;
+    /* The strip is a surface like any other, so it takes the theme's own surface and muted ink
+       rather than the light hex it used to carry: in dark it was a white band across the top of a
+       dark page. The old light values stay as the fallback for a page that has no token table, the
+       same way #hyt-api-gate below already does it. Light is unchanged (#f8fafc with #475569 ink,
+       7.24:1); dark is #090d16 with #94a3b8 ink, 7.61:1. */
     style.textContent = [
       '#hyt-api-notice{position:relative;z-index:9000;display:flex;gap:.55rem;align-items:center;',
-      'justify-content:space-between;padding:.3rem .7rem;background:#f8fafc;color:#475569;',
-      'border-bottom:1px solid #e2e8f0;font-family:inherit;font-size:.75rem;line-height:1.2;}',
+      'justify-content:space-between;padding:.3rem .7rem;background:var(--color-background,#f8fafc);',
+      'color:var(--color-muted-foreground,#475569);',
+      'border-bottom:1px solid var(--color-border,#e2e8f0);font-family:inherit;font-size:.75rem;line-height:1.2;}',
       '#hyt-api-notice .hyt-api-notice-body{min-width:0;display:flex;align-items:center;gap:.55rem;}',
       '#hyt-api-notice .hyt-api-notice-text{margin:0;white-space:nowrap;font-size:.75rem;line-height:1.2;}',
       '#hyt-api-notice summary{display:block;}',
       '#hyt-api-notice .hyt-api-notice-details{position:relative;flex:0 0 auto;}',
-      '#hyt-api-notice .hyt-api-notice-details summary{cursor:pointer;color:#64748b;white-space:nowrap;}',
+      '#hyt-api-notice .hyt-api-notice-details summary{cursor:pointer;color:var(--color-muted-foreground,#475569);white-space:nowrap;}',
       '#hyt-api-notice .hyt-api-notice-full-text{position:fixed;z-index:9001;top:2rem;left:1rem;width:min(78ch,calc(100vw - 2rem));',
-      'margin:0;padding:.75rem .9rem;background:#fff;color:#334155;border:1px solid #cbd5e1;border-radius:6px;',
+      'margin:0;padding:.75rem .9rem;background:var(--color-card,#fff);color:var(--color-foreground,#334155);',
+      'border:1px solid var(--color-border,#cbd5e1);border-radius:6px;',
       'box-shadow:0 4px 14px rgba(15,23,42,.12);font-size:.82rem;line-height:1.5;white-space:normal;}',
       '#hyt-api-notice .hyt-api-notice-close{flex:0 0 auto;background:none;border:0;',
-      'color:#64748b;border-radius:4px;width:22px;height:22px;padding:0;font-size:1rem;line-height:1;cursor:pointer;}',
-      '#hyt-api-notice .hyt-api-notice-close:hover{background:#e2e8f0;color:#334155;}',
+      'color:var(--color-muted-foreground,#475569);border-radius:4px;width:22px;height:22px;padding:0;font-size:1rem;line-height:1;cursor:pointer;}',
+      '#hyt-api-notice .hyt-api-notice-close:hover{background:var(--color-muted,#e2e8f0);color:var(--color-foreground,#334155);}',
       '@media(max-width:420px){#hyt-api-notice{gap:.35rem;padding:.25rem .45rem;font-size:.7rem;}',
       '#hyt-api-notice .hyt-api-notice-body{gap:.35rem;}#hyt-api-notice .hyt-api-notice-text{font-size:.7rem;}',
       '#hyt-api-notice .hyt-api-notice-full-text{top:2rem;left:1rem;}}',
