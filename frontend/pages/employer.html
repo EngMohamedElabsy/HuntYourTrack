@@ -2,6 +2,8 @@
 <html lang="en" dir="ltr" data-theme="light">
 <head>
     <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
+    <!-- One visual system: tokens and component shapes first, page styles after. -->
+    <link rel="stylesheet" href="../css/system.css">
     <link rel="stylesheet" href="../css/boot-loader.css">
     <script src="../js/boot-loader.js"></script>
   <meta charset="UTF-8" />
@@ -47,7 +49,7 @@
     .hyt-kpi-card {
       background: var(--color-card);
       border: 1px solid var(--color-border);
-      border-radius: 14px;
+      border-radius: var(--radius-xl);
       padding: 1.15rem 1.25rem;
       box-shadow: var(--shadow-sm);
     }
@@ -76,7 +78,7 @@
     .hyt-panel-card {
       background: var(--color-card);
       border: 1px solid var(--color-border);
-      border-radius: 16px;
+      border-radius: var(--radius-2xl);
       padding: 1.35rem;
       margin-bottom: 1.25rem;
       box-shadow: var(--shadow-sm);
@@ -115,7 +117,7 @@
     .hyt-field input, .hyt-field select, .hyt-field textarea {
       width: 100%;
       padding: 0.65rem 0.85rem;
-      border-radius: 10px;
+      border-radius: var(--radius-lg);
       border: 1px solid var(--color-border);
       background: var(--color-background);
       color: var(--color-foreground);
@@ -129,7 +131,7 @@
       flex-wrap: wrap;
       padding: 1rem;
       border: 1px solid var(--color-border);
-      border-radius: 12px;
+      border-radius: var(--radius-xl);
       background: var(--color-background);
       margin-bottom: 0.75rem;
     }
@@ -137,18 +139,18 @@
       display: inline-flex;
       align-items: center;
       padding: 0.2rem 0.6rem;
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       font-size: 0.75rem;
       font-weight: 700;
     }
-    .hyt-badge-active { background: #ECFDF5; color: #047857; }
-    .hyt-badge-closed { background: #FEF2F2; color: #B91C1C; }
+    .hyt-badge-active { background: var(--success-50); color: var(--success-700); }
+    .hyt-badge-closed { background: var(--danger-50); color: var(--danger-700); }
     /* Waiting on admin is neither live nor closed: it gets its own amber, not the
        red the closed state uses. A pending posting in red reads as rejected. */
-    .hyt-badge-pending { background: #FFFBEB; color: #B45309; }
-    [data-theme="dark"] .hyt-badge-active { background: rgba(16, 185, 129, 0.2); color: #6EE7B7; }
-    [data-theme="dark"] .hyt-badge-closed { background: rgba(239, 68, 68, 0.2); color: #FCA5A5; }
-    [data-theme="dark"] .hyt-badge-pending { background: rgba(245, 158, 11, 0.18); color: #FCD34D; }
+    .hyt-badge-pending { background: var(--warn-50); color: var(--warn-700); }
+    [data-theme="dark"] .hyt-badge-active { background: color-mix(in srgb, var(--success-500) 20.0%, transparent); color: var(--brand-300); }
+    [data-theme="dark"] .hyt-badge-closed { background: color-mix(in srgb, var(--danger-500) 20.0%, transparent); color: var(--danger-200); }
+    [data-theme="dark"] .hyt-badge-pending { background: color-mix(in srgb, var(--warn-500) 18.0%, transparent); color: var(--warn-500); }
     .hyt-table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -196,11 +198,11 @@
     .hyt-avatar-preview {
       width: 68px;
       height: 68px;
-      border-radius: 16px;
+      border-radius: var(--radius-2xl);
       object-fit: cover;
       border: 2px solid var(--color-border);
       background: var(--color-primary);
-      color: #fff;
+      color: var(--neutral-0);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -411,7 +413,7 @@
           <h1>Applicant Screening Matrix</h1>
           <p class="text-muted">Every application to a posting you published, with the decision you recorded on it.</p>
         </div>
-        <select id="applicant-filter-status" style="padding:0.55rem 0.85rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-card);color:var(--color-foreground);">
+        <select id="applicant-filter-status" style="padding:0.55rem 0.85rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-card);color:var(--color-foreground);">
           <option value="all">All Statuses</option>
           <option value="Pending">Pending</option>
           <option value="Shortlisted">Shortlisted</option>
@@ -493,7 +495,7 @@
               <input type="file" id="emp-avatar-file" accept="image/png,image/jpeg,image/webp" />
               <p class="text-muted" style="margin:.35rem 0 0;font-size:.8rem;">It is scaled down to fit and saved with your account.</p>
               <input type="url" id="emp-avatar-url" placeholder="...or paste a logo URL (https://...)" style="margin-top:.5rem;" />
-              <div id="emp-avatar-error" style="display:none;margin-top:.4rem;font-size:.8rem;font-weight:600;color:#B91C1C;"></div>
+              <div id="emp-avatar-error" style="display:none;margin-top:.4rem;font-size:.8rem;font-weight:600;color:var(--danger-700);"></div>
               <span class="text-muted" style="font-size:.78rem;">PNG, JPG or WebP up to 2 MB, or a direct image URL. Square works best.</span>
               <span class="text-muted" style="font-size:.78rem;">The logo is saved with your account, so it shows on your profile and your postings.</span>
             </div>
@@ -944,9 +946,9 @@
                 '<p class="hyt-chart-src" style="margin-top:.6rem;"><b>Plots</b> the status field of each application to your postings.</p></div>'
               : '';
             pendingEl.innerHTML = statusChart + `
-              <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);"><span>Pending Review</span><strong>${pending}</strong></div>
-              <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);"><span>Shortlisted</span><strong>${shortlisted}</strong></div>
-              <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);"><span>Accepted</span><strong>${accepted}</strong></div>
+              <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);"><span>Pending Review</span><strong>${pending}</strong></div>
+              <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);"><span>Shortlisted</span><strong>${shortlisted}</strong></div>
+              <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);"><span>Accepted</span><strong>${accepted}</strong></div>
             `;
             if (window.HYT_CHARTS) window.HYT_CHARTS.arm(pendingEl);
           }
@@ -993,8 +995,8 @@
                 // an empty follower list says nothing rather than printing 0 followers
               ];
           actEl.innerHTML = feed.map((f) => `
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
-              <span style="display:flex;align-items:center;gap:0.5rem;"><span style="width:8px;height:8px;border-radius:50%;background:${f.color};display:inline-block;"></span>${f.text}</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);">
+              <span style="display:flex;align-items:center;gap:0.5rem;"><span style="width:8px;height:8px;border-radius:var(--radius-circle);background:${f.color};display:inline-block;"></span>${f.text}</span>
               <span class="text-muted" style="font-size:0.78rem;white-space:nowrap;">${f.time}</span>
             </div>
           `).join('');

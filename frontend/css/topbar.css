@@ -75,11 +75,11 @@
 .hyt-ws-topbar .brand-mark {
   width: 46px;
   height: 46px;
-  border-radius: 14px;
-  background-color: #f0f9ff;
+  border-radius: var(--radius-xl);
+  background-color: var(--brand-50);
   background-image: linear-gradient(135deg, rgba(25, 240, 232, 0.14), rgba(29, 78, 216, 0.14));
-  border: 1px solid rgba(14, 165, 233, 0.32);
-  box-shadow: 0 2px 12px rgba(14, 165, 233, 0.16);
+  border: 1px solid color-mix(in srgb, var(--brand-500) 32.0%, transparent);
+  box-shadow: var(--shadow-md);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -88,13 +88,13 @@
 }
 
 [data-theme="dark"] .hyt-ws-topbar .brand-mark {
-  background-color: rgba(15, 23, 42, 0.72);
+  background-color: color-mix(in srgb, var(--neutral-900) 72.0%, transparent);
 }
 
 .hyt-ws-topbar .brand-wrapper:hover .brand-mark,
 .hyt-ws-topbar .brand-wrapper:focus-visible .brand-mark {
   transform: scale(1.06);
-  box-shadow: 0 0 20px rgba(14, 165, 233, 0.42);
+  box-shadow: var(--shadow-xs);
 }
 
 .hyt-ws-topbar .brand-title {
@@ -129,7 +129,7 @@
 }
 
 .hyt-ws-topbar .brand-word-track {
-  background: linear-gradient(135deg, #19F0E8 0%, #0EA5E9 50%, #1D4ED8 100%);
+  background: linear-gradient(135deg, var(--brand-300) 0%, var(--brand-500) 50%, var(--brand-700) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -162,15 +162,15 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-  background: rgba(14, 165, 233, 0.14);
-  color: #0369a1;
-  border: 1px solid rgba(14, 165, 233, 0.28);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--brand-500) 14.0%, transparent);
+  color: var(--brand-700);
+  border: 1px solid color-mix(in srgb, var(--brand-500) 28.0%, transparent);
 }
 
 [data-theme="dark"] .hyt-ws-role-pill {
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.16);
+  color: var(--brand-400);
+  background: color-mix(in srgb, var(--brand-400) 16.0%, transparent);
 }
 
 .hyt-ws-nav-links {
@@ -250,14 +250,14 @@
   gap: 0.45rem;
   background: var(--color-background);
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 0 0.85rem;
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .hyt-ws-search-form:focus-within {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14);
+  box-shadow: var(--shadow-xs);
 }
 
 .hyt-ws-search-form .hyt-search-dropdown {
@@ -271,8 +271,8 @@
   background: var(--color-card);
   color: var(--color-foreground);
   border: 1px solid var(--color-border);
-  border-radius: 16px;
-  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-lg);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   padding: 0.45rem;
@@ -311,7 +311,7 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.25rem 0.65rem 0.25rem 0.3rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-muted);
   border: 1px solid var(--color-border);
   font-size: 0.82rem;
@@ -327,19 +327,19 @@
 .hyt-ws-avatar-chip:hover,
 .hyt-ws-avatar-chip:focus,
 .hyt-ws-avatar-chip:active { text-decoration: none; }
-.hyt-ws-avatar-chip:focus-visible { outline: 2px solid var(--color-primary, #0284C7); outline-offset: 2px; }
+.hyt-ws-avatar-chip:focus-visible { outline: 2px solid var(--color-primary, var(--brand-600)); outline-offset: 2px; }
 
 
 .hyt-ws-avatar-img {
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   object-fit: cover;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #0ea5e9, #0284c7);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--brand-500), var(--brand-600));
+  color: var(--neutral-0);
   font-size: 0.75rem;
   font-weight: 800;
   overflow: hidden;
@@ -379,7 +379,7 @@
     transform: translateX(-50%);
     flex-direction: row;
     padding: 0.4rem 0.55rem;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     max-width: calc(100vw - 76px);
     overflow-x: auto;
   }
@@ -395,11 +395,11 @@
     z-index: 160;
     width: 38px;
     height: 38px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--color-border);
     background: var(--color-card);
     color: var(--color-foreground);
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+    box-shadow: var(--shadow-md);
     backdrop-filter: blur(12px);
     display: inline-flex;
     align-items: center;
@@ -493,8 +493,8 @@ body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > sp
   max-width: min(1400px, calc(100% - 1.5rem));
   margin: 0.5rem auto 0;
   border: 1px solid var(--color-border);
-  border-radius: 999px;
-  box-shadow: 0 10px 30px -18px rgba(15, 23, 42, 0.35), 0 1px 2px rgba(15, 23, 42, 0.05);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-xs);
 }
 
 /* The capsule's own thickness: the row keeps its 46px mark and gives up the strip's padding. */
