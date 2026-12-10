@@ -27,6 +27,7 @@
   <script src="../js/data-cache.js"></script>
   <script src="../js/labels.js"></script>
   <script src="../js/api-config.js"></script>
+  <script src="../js/local-api.js"></script>
   <script src="../js/api-required.js"></script>
   <script src="../js/api-data.js"></script>
     <script src="../js/api.js"></script>
@@ -758,9 +759,9 @@
             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
               <span class="hyt-badge ${p.status === 'Active' ? 'hyt-badge-active' : (p.status === 'Pending review' ? 'hyt-badge-pending' : 'hyt-badge-closed')}">${postingStatusLabel(p.status)}</span>
               ${approvalBadge(p)}
-              <button type="button" class="btn btn-outline btn-sm" data-action="edit" data-id="${p.id}"${window.HYT_READ_ONLY ? ' disabled aria-disabled="true" title="Editing a posting needs the server."' : ''}>Edit</button>
+              <button type="button" class="btn btn-outline btn-sm" data-action="edit" data-id="${p.id}"${window.HYT_READ_ONLY ? ' disabled aria-disabled="true" title="Editing a posting needs an account."' : ''}>Edit</button>
               ${serverMode || window.HYT_READ_ONLY ? '' : '<button type="button" class="btn btn-outline btn-sm" data-action="toggle" data-id="' + p.id + '">' + (p.status === 'Active' ? 'Close' : 'Reopen') + '</button>'}
-              <button type="button" class="btn btn-outline btn-sm" data-action="delete" data-id="${p.id}"${window.HYT_READ_ONLY ? ' disabled aria-disabled="true" title="Deleting a posting needs the server."' : ''}>Delete</button>
+              <button type="button" class="btn btn-outline btn-sm" data-action="delete" data-id="${p.id}"${window.HYT_READ_ONLY ? ' disabled aria-disabled="true" title="Deleting a posting needs an account."' : ''}>Delete</button>
             </div>
           </div>
         `;
@@ -1230,7 +1231,7 @@
           const ro = window.HYT_API_REQUIRED;
           const publish = document.getElementById('emp-publish-btn');
           if (publish) {
-            const why = 'Publishing needs the server, so this form cannot submit here.';
+            const why = 'Publishing needs an account, so this form cannot submit here.';
             publish.disabled = true;
             publish.setAttribute('aria-disabled', 'true');
             publish.title = why;
@@ -1239,8 +1240,8 @@
 
           /* The two buttons that open the publish form are muted too: a live-looking button that
              leads to a form that cannot submit is the same dead end as a form that pretends. */
-          [['quick-post-btn', 'Publishing needs the server, so this is off here.'],
-           ['new-posting-from-list-btn', 'Publishing needs the server, so this is off here.']].forEach(([id, why]) => {
+          [['quick-post-btn', 'Publishing needs an account, so this is off here.'],
+           ['new-posting-from-list-btn', 'Publishing needs an account, so this is off here.']].forEach(([id, why]) => {
             const el = document.getElementById(id);
             if (!el) return;
             if (ro && ro.muteControl) ro.muteControl(el, why);
@@ -1248,14 +1249,14 @@
           /* One line under the header row, not one beside each button: the reason belongs to the
              pair, and two copies of it read like noise. */
           const overviewHead = document.querySelector('.hyt-ws-section[data-ws-section="overview"] .hyt-section-head');
-          if (overviewHead && ro && ro.reason) ro.reason(overviewHead, 'Publishing needs the server, so this is off here.');
+          if (overviewHead && ro && ro.reason) ro.reason(overviewHead, 'Publishing needs an account, so this is off here.');
 
           if (ro && ro.watchWrites) {
             ro.watchWrites([
               '#emp-manage-postings-list button[data-action]',
               '#emp-applicants-tbody button[data-app-id]',
               '#emp-settings-form button[type="submit"]'
-            ], 'That needs the server. This workspace is read-only here.');
+            ], 'That needs an account. This workspace is read-only here.');
           }
 
           renderShippedBoard();
@@ -1456,7 +1457,7 @@
           e.preventDefault();
           if (window.HYT_READ_ONLY) {
             const ds = document.getElementById('emp-post-status');
-            if (ds) { ds.textContent = 'Not sent: publishing needs the server.'; ds.style.color = '#dc2626'; }
+            if (ds) { ds.textContent = 'Not sent: publishing needs an account.'; ds.style.color = '#dc2626'; }
             return;
           }
           // A deadline in the past is accepted by nothing else: the API stores whatever date it
@@ -1625,7 +1626,7 @@
           if (!status) return;
           if (!(window.HYT_SERVER && window.HYT_SERVER.on())) {
             if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.sayLine) {
-              window.HYT_API_REQUIRED.sayLine('A hiring decision needs the server.');
+              window.HYT_API_REQUIRED.sayLine('A hiring decision needs an account.');
             }
             return;
           }
