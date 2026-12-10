@@ -49,10 +49,22 @@ const PROBE_LIMIT = Number(process.env.REPORT_PROBE_LIMIT || 200);
 const PROBE_CONCURRENCY = Number(process.env.REPORT_PROBE_CONCURRENCY || 8);
 const PROBE_TIMEOUT_MS = Number(process.env.REPORT_PROBE_TIMEOUT_MS || 8000);
 const UA = 'Mozilla/5.0 (compatible; HuntYourTrack-Report/1.0)';
+// Some sites answer 404 to an agent they do not recognise and 200 to a browser. A page that does
+// that is not gone, so a dead answer is asked once more from a browser before it is believed.
+const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
 
 // Tracks mapDomainToFacultyAndTrack() can return (scripts/ingestion/reverse-api-ingestion.js:389-450),
 // plus the tracks the hand-written seed rows declare. A track outside this list was not written by
 // the code that runs every night.
+// A platform is a site that hosts courses; several of them also sell their own courses, so their
+// name appears in the provider column too. That is not the defect this check looks for: a platform
+// name in the platform field is the field doing its job.
+const PLATFORM_NAMES = new Set([
+    'coursera', 'edx', 'futurelearn', 'mit opencourseware', 'openlearn', 'udemy', 'codecademy',
+    'lecturio', 'udacity', 'pluralsight', 'edraak', 'maharatech', 'skillshare', 'microsoft learn',
+    'grow with google', 'datacamp', 'kadenze', 'openwho', 'simplilearn', 'almentor',
+]);
+
 const MAPPER_TRACKS = new Set([
     'photoshop-illustration', 'ui-ux-design', 'graphic-design', 'video-editing', 'agritech',
     'sustainable-agriculture', 'public-health', 'medicine-healthcare', 'english-communication',
@@ -181,7 +193,7 @@ function groupStats(spec, doc) {
 
 /* ---------------------------------------------------------------- dead links */
 
-function requestOnce(url, redirectsLeft = 3) {
+function requestOnce(url, redirectsLeft = 3, agent = UA) {
     return new Promise((resolve) => {
         let parsed;
         try {
@@ -191,7 +203,7 @@ function requestOnce(url, redirectsLeft = 3) {
         }
         const client = parsed.protocol === 'http:' ? http : https;
         const req = client.get(url, {
-            headers: { 'User-Agent': UA, Accept: 'text/html,*/*;q=0.8', Range: 'bytes=0-2048' },
+            headers: { 'User-Agent': agent, Accept: 'text/html,*/*;q=0.8', Range: 'bytes=0-2048' },
             timeout: PROBE_TIMEOUT_MS,
         }, (res) => {
             if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirectsLeft > 0) {
@@ -202,7 +214,7 @@ function requestOnce(url, redirectsLeft = 3) {
                 } catch {
                     return resolve({ state: 'dead', note: 'bad redirect' });
                 }
-                return requestOnce(next, redirectsLeft - 1).then(resolve);
+                return requestOnce(next, redirectsLeft - 1, agent).then(resolve);
             }
             res.resume();
             const code = res.statusCode;
@@ -226,8 +238,7 @@ function requestOnce(url, redirectsLeft = 3) {
     });
 }
 
-async function mapWithConcurrency(items, limit, worker) {
-    const out = new Array(items.length);
+async function mapWithConcurrency(items, limit, worker) {    const out = new Array(items.length);
     let cursor = 0;
     async function run() {
         while (cursor < items.length) {
@@ -241,6 +252,16 @@ async function mapWithConcurrency(items, limit, worker) {
 
 // One rotating slice per run: stable order, remembered cursor, wrap-around. Every URL in the
 // catalogue is checked within a predictable number of runs, and the report says which slice ran.
+// A dead answer from our own agent is asked once more from a browser before it is believed: a page
+// that 404s the first and 200s the second is behind a bot wall, not gone.
+async function probeUrl(url) {
+    const first = await requestOnce(url);
+    if (first.state !== 'dead') return first;
+    const second = await requestOnce(url, 3, BROWSER_UA);
+    if (second.state === 'dead') return first;
+    return { state: second.state, note: `${second.note} from a browser after ${first.note} from this agent` };
+}
+
 async function probeSlice(candidates, cursor, limit) {
     const total = candidates.length;
     if (!total || limit <= 0) return { results: [], nextCursor: cursor, total, slice: [] };
@@ -248,10 +269,45 @@ async function probeSlice(candidates, cursor, limit) {
     const slice = [];
     for (let i = 0; i < Math.min(limit, total); i += 1) slice.push(candidates[(start + i) % total]);
     const results = await mapWithConcurrency(slice, PROBE_CONCURRENCY, async (item) => {
-        const res = await requestOnce(item.url);
+        const res = await probeUrl(item.url);
         return { ...item, ...res };
     });
     return { results, nextCursor: (start + slice.length) % total, total, slice };
+}
+
+// The rows nobody's collector fetched: an administrator typed them in, or they were written into the
+// seed by hand. There are only a few hundred, so every run asks each one for its status instead of
+// waiting for a rotating slice to reach it. A dead one of these is the link a visitor clicks.
+const HAND_SEED_ID = /^course-(ai|web|sec|mslearn|google-grow|eg-edraak|eng-civil)-\d+$/i;
+
+function handWrittenCandidates(docs) {
+    const out = [];
+    const seen = new Set();
+    const push = (group, url, label, id) => {
+        const text = String(url || '').trim();
+        if (!/^https?:\/\//i.test(text)) return;
+        // the whole URL is the identity here: a course page addressed by ?id= is a different page
+        // from its neighbour, and normUrl() would fold them into one and check neither
+        const key = text.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push({ group, url: text, label: String(label || '').slice(0, 70), id: String(id || '').slice(0, 60) });
+    };
+    const manual = readJson(path.join(DATA, 'manual-postings.json'), null);
+    for (const row of (manual && Array.isArray(manual.rows)) ? manual.rows : []) {
+        push('Manual posting', row.enrollmentUrl, row.title, row.id);
+    }
+    for (const row of GROUPS[1].rowsOf(docs.internships)) {
+        push('Opportunity', row.applyUrl, row.title, row.id);
+    }
+    for (const row of GROUPS[0].rowsOf(docs.courses)) {
+        if (String(row.type || '').toLowerCase() === 'guided project') {
+            push('Guided project', row.enrollmentUrl, row.title, row.id);
+        } else if (HAND_SEED_ID.test(String(row.id || ''))) {
+            push('Hand-written course', row.enrollmentUrl, row.title, row.id);
+        }
+    }
+    return out;
 }
 
 function urlCandidates(spec, doc) {
@@ -272,7 +328,7 @@ function urlCandidates(spec, doc) {
 
 /* ---------------------------------------------------------------- the checks */
 
-function defectWatch(docs, groups, runStats, counts, jobsMeta) {
+function defectWatch(docs, groups, runStats, counts, jobsMeta, probes) {
     const checks = [];
     const push = (state, name, detail) => checks.push({ state, name, detail });
 
@@ -312,11 +368,16 @@ function defectWatch(docs, groups, runStats, counts, jobsMeta) {
             : (sourceProblems.length ? sourceProblems.join('; ')
                 : `${Object.keys(sources).length} sources answered${boards.length ? `, ${boards.length} job boards answered` : ''}`));
 
-    // 3. Dead links stay in the file because the merge never removes a record.
-    const courseUrls = urlCandidates(GROUPS[0], docs.courses);
-    const seedLike = courseUrls.filter((c) => /harvard|cs50|fullstackopen|netacad|maharatech|learn\.microsoft|grow\.google|edraak|depi\.gov|ocw\.mit|online\.stanford|elearning\.fao/.test(c.url));
-    push('WARN', 'Hand-written source links still resolve',
-        `${seedLike.length} hand-written URLs in the catalogue; the dead-link section below says which answered`);
+    // 3. The links a person typed in, checked every run rather than once per rotation.
+    const hand = (probes && probes.handWritten) || null;
+    const handDead = hand ? hand.dead : [];
+    push(hand && hand.checked ? (handDead.length ? 'WARN' : 'PASS') : 'WARN',
+        'Hand-written source links still resolve',
+        !hand || !hand.checked
+            ? 'no hand-written link was checked in this run'
+            : (handDead.length
+                ? `${handDead.length} of ${hand.checked} answered as gone: ` + handDead.slice(0, 6).map((d) => `${d.label || d.id} (${d.url}) ${d.note}`).join('; ')
+                : `all ${hand.checked} hand-written links answered (${hand.byState.alive || 0} alive, ${hand.byState.blocked || 0} behind a bot wall, ${hand.byState.unknown || 0} unknown)`));
 
     // 4. Fields the nightly generator cannot fill.
     const courseRows = GROUPS[0].rowsOf(docs.courses);
@@ -340,7 +401,7 @@ function defectWatch(docs, groups, runStats, counts, jobsMeta) {
     const providerNames = new Set(courseRows.map((row) => normTitle(row.provider)).filter(Boolean));
     const platformAsProvider = courseRows.filter((row) => {
         const p = normTitle(row.platform);
-        return p && providerNames.has(p) && p !== 'coursera' && p !== 'edx';
+        return p && providerNames.has(p) && !PLATFORM_NAMES.has(p);
     }).length;
     push(platformAsProvider ? 'WARN' : 'PASS', 'The platform field names a platform',
         platformAsProvider ? `${platformAsProvider} rows carry a provider name in the platform field` : 'no provider names found in platform');
@@ -543,6 +604,25 @@ function render(doc) {
         }
     }
 
+    if (probes && probes.handWritten) {
+        const hand = probes.handWritten;
+        lines.push('### The links a person typed in');
+        lines.push('');
+        lines.push(`Every manual posting, opportunity, guided project and hand-written seed course was asked for`);
+        lines.push(`its status: ${hand.checked} distinct URLs, ${hand.byState.alive || 0} alive, ${hand.byState.dead || 0} gone, `);
+        lines.push(`${hand.byState.blocked || 0} behind a bot wall, ${hand.byState.unknown || 0} unknown.`);
+        lines.push('');
+        if (hand.dead.length) {
+            lines.push(mdTable(['Group', 'Title', 'URL', 'Answer'], hand.dead.slice(0, 25).map((d) => [d.group, d.label, d.url, d.note])));
+            lines.push('');
+            if (hand.dead.length > 25) lines.push(`(${hand.dead.length - 25} more not listed)`);
+            lines.push('');
+        } else {
+            lines.push('None of them answered as gone.');
+            lines.push('');
+        }
+    }
+
     lines.push('## 6. The eight things that break');
     lines.push('');
     lines.push(mdTable(['', 'Check', 'Detail'], checks.map((c) => [c.state, c.name, c.detail])));
@@ -581,6 +661,16 @@ async function main() {
         }
         docs[spec.key] = doc === null ? [] : doc;
     }
+    // A standing caveat about the verification pass, not a finding about the data. It is written
+    // here because the pass is the thing a reader would otherwise take for a cover of the catalogue:
+    // it checks the first --limit records by id and nothing schedules it, and its verdict compares
+    // the page to the record title, so a page that answers 200 without that title reads as mismatch.
+    notes.push('The verification pass (`scripts/verify/records.js`) is a bounded sample and nothing schedules it: '
+        + 'a run checks the first `--limit` records by id (default 50) and describes those records, not the catalogue. '
+        + 'Its verdict is a title comparison against the page, so a record whose page answers 200 without that title '
+        + 'reads as mismatch - a verdict about the check, not proof the row is wrong. Some course pages redirect '
+        + '(a Coursera /learn/ URL can land on /projects/), so the landed URL in the findings can differ from the '
+        + 'URL the row carries while the title still matches.');
     const counts = readJson(path.join(DATA, 'counts.json'), null);
     const runStats = readJson(RUN_STATS_FILE, null);
     // The job board run keeps its counters inside the file it writes, not in the registry.
@@ -597,6 +687,20 @@ async function main() {
     const probed = await probeSlice(candidates, cursor, PROBE_LIMIT);
     const byState = {};
     for (const result of probed.results) byState[result.state] = (byState[result.state] || 0) + 1;
+
+    // The hand-written rows are few enough to ask every run, so the check that names them is
+    // answerable tonight instead of after the rotating slice has worked its way round.
+    const handItems = handWrittenCandidates(docs);
+    const handResults = await mapWithConcurrency(handItems, PROBE_CONCURRENCY, async (item) => ({ ...item, ...(await probeUrl(item.url)) }));
+    const handByState = {};
+    for (const result of handResults) handByState[result.state] = (handByState[result.state] || 0) + 1;
+    const handWritten = {
+        checked: handResults.length,
+        byState: handByState,
+        dead: handResults.filter((r) => r.state === 'dead'),
+        blocked: handResults.filter((r) => r.state === 'blocked'),
+    };
+
     const probes = {
         checked: probed.results.length,
         total: probed.total,
@@ -605,9 +709,10 @@ async function main() {
         byState,
         dead: probed.results.filter((r) => r.state === 'dead'),
         blocked: probed.results.filter((r) => r.state === 'blocked'),
+        handWritten,
     };
 
-    const checks = defectWatch(docs, Object.fromEntries(groups.map((g) => [g.key, g])), runStats, counts, jobsMeta);
+    const checks = defectWatch(docs, Object.fromEntries(groups.map((g) => [g.key, g])), runStats, counts, jobsMeta, probes);
 
     const report = render({
         generatedAt: new Date().toISOString(),
@@ -651,6 +756,7 @@ async function main() {
     console.log(`[report] docs/DATA_RUN_REPORT.md written`);
     console.log(`[report] groups: ${groups.map((g) => `${g.key}=${g.count}`).join(' ')}`);
     console.log(`[report] links checked: ${probes.checked} of ${probes.total}, dead ${probes.dead.length}, blocked ${probes.blocked.length}`);
+    console.log(`[report] hand-written links checked: ${handWritten.checked}, dead ${handWritten.dead.length}, blocked ${handWritten.blocked.length}`);
     for (const check of checks) console.log(`[report] ${check.state} ${check.name}`);
     if (failed.length) {
         console.log('');

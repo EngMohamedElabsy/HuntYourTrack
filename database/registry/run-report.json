@@ -1,13 +1,13 @@
 {
- "generatedAt": "2026-12-10T06:54:04.951Z",
- "probeCursor": 320,
+ "generatedAt": "2026-12-10T07:54:43.876Z",
+ "probeCursor": 520,
  "groups": {
   "courses": {
    "count": 10241,
    "empty": {
     "title": 0,
     "provider": 0,
-    "platform": 0,
+    "platform": 1707,
     "description": 3731,
     "thumbnail": 1747,
     "language": 1553,
@@ -15,7 +15,7 @@
     "skills": 9985,
     "rating": 9546,
     "level": 6459,
-    "duration": 8224,
+    "duration": 6959,
     "certificate": 8291,
     "isFree": 5698
    }
@@ -72,14 +72,14 @@
    "detail": "0 sources answered, 57 job boards answered"
   },
   {
-   "state": "WARN",
+   "state": "PASS",
    "name": "Hand-written source links still resolve",
-   "detail": "2606 hand-written URLs in the catalogue; the dead-link section below says which answered"
+   "detail": "all 857 hand-written links answered (765 alive, 0 behind a bot wall, 92 unknown)"
   },
   {
-   "state": "WARN",
+   "state": "PASS",
    "name": "Coursera rows carry language and duration",
-   "detail": "4178 Coursera rows, 0 with no language, 2161 with no duration"
+   "detail": "4178 Coursera rows, 0 with no language, 896 with no duration"
   },
   {
    "state": "WARN",
@@ -87,9 +87,9 @@
    "detail": "6182 rows carry 14 track(s) no current code path returns: data-science x323, web-development x170, software-engineering x255, health x894, engineering x445, networking x57, business x637, mobile-development x20"
   },
   {
-   "state": "WARN",
+   "state": "PASS",
    "name": "The platform field names a platform",
-   "detail": "1738 rows carry a provider name in the platform field"
+   "detail": "no provider names found in platform"
   },
   {
    "state": "PASS",
@@ -110,7 +110,7 @@
  "deadLinks": 0,
  "blockedLinks": 0,
  "pipeline": {
-  "readAt": "2026-12-10T06:54:05.785Z",
+  "readAt": "2026-12-10T07:54:44.273Z",
   "source": "live",
   "workflow": {
    "file": ".github/workflows/daily-catalog-sync.yml",
@@ -215,7 +215,7 @@
     "countsFrom": "frontend/data/courses-catalog.json (the file it writes, not this run's counter)",
     "lastRanAt": null,
     "lastRanFrom": null,
-    "lastWrittenAt": "2026-12-10T06:33:26.748Z",
+    "lastWrittenAt": "2026-12-10T07:53:20.131Z",
     "lastWrittenFrom": "frontend/data/courses-catalog.json",
     "verdict": {
      "state": "none",
@@ -252,7 +252,7 @@
     "countsFrom": "frontend/data/jobs-live.json (meta block)",
     "lastRanAt": "2026-12-10",
     "lastRanFrom": "frontend/data/jobs-live.json meta.generated (a date, not a clock time)",
-    "lastWrittenAt": "2026-12-10T06:33:26.844Z",
+    "lastWrittenAt": "2026-12-10T06:47:41.900Z",
     "lastWrittenFrom": "frontend/data/jobs-live.json",
     "verdict": {
      "state": "pass",
@@ -293,7 +293,7 @@
     "countsFrom": "database/registry/ingestion-run-report.json",
     "lastRanAt": "2026-12-08T17:37:58.947Z",
     "lastRanFrom": "database/registry/ingestion-run-report.json",
-    "lastWrittenAt": "2026-12-10T06:33:26.860Z",
+    "lastWrittenAt": "2026-12-10T06:47:41.908Z",
     "lastWrittenFrom": "frontend/data/providers.json",
     "verdict": {
      "state": "pass",
@@ -440,7 +440,7 @@
     "countsFrom": "frontend/data/counts.json (written by this stage from the database)",
     "lastRanAt": null,
     "lastRanFrom": null,
-    "lastWrittenAt": "2026-12-10T06:54:04.945Z",
+    "lastWrittenAt": "2026-12-10T07:54:43.875Z",
     "lastWrittenFrom": "frontend/data",
     "verdict": {
      "state": "none",
@@ -520,11 +520,11 @@
      },
      {
       "label": "checks PASS",
-      "value": 5
+      "value": 8
      },
      {
       "label": "checks WARN",
-      "value": 4
+      "value": 1
      },
      {
       "label": "checks FAIL",
@@ -532,13 +532,13 @@
      }
     ],
     "countsFrom": "frontend/data/run-report.json",
-    "lastRanAt": "2026-12-10T06:54:04.951Z",
+    "lastRanAt": "2026-12-10T07:54:43.876Z",
     "lastRanFrom": "frontend/data/run-report.json",
-    "lastWrittenAt": "2026-12-10T06:54:04.945Z",
+    "lastWrittenAt": "2026-12-10T07:54:43.875Z",
     "lastWrittenFrom": "frontend/data/run-report.json",
     "verdict": {
      "state": "warn",
-     "note": "5 PASS, 4 WARN, no FAIL: the data is honest but thinner than the page suggests."
+     "note": "8 PASS, 1 WARN, no FAIL: the data is honest but thinner than the page suggests."
     },
     "known": true
    },
@@ -583,7 +583,7 @@
     "countsFrom": "database/registry/data-floor.json (what this stage writes)",
     "lastRanAt": "2026-12-09",
     "lastRanFrom": "database/registry/data-floor.json generated (a date, not a clock time)",
-    "lastWrittenAt": "2026-12-10T06:52:49.410Z",
+    "lastWrittenAt": "2026-12-10T06:47:41.724Z",
     "lastWrittenFrom": "database/registry/data-floor.json",
     "verdict": {
      "state": "none",
@@ -670,7 +670,7 @@
     "rows": 1757,
     "detail": "",
     "writer": "scripts/export/frontend-data.js",
-    "from": "the Arabic localizations table",
+    "from": "the Arabic localisations table",
     "declared": true
    },
    {
@@ -910,7 +910,7 @@
   "notes": []
  },
  "steps": {
-  "readAt": "2026-12-10T06:54:06.586Z",
+  "readAt": "2026-12-10T07:54:44.644Z",
   "source": "live",
   "workflow": {
    "file": ".github/workflows/daily-catalog-sync.yml",
@@ -922,6 +922,7 @@
     "id": "setup",
     "number": 1,
     "title": "Set up the machine",
+    "short": "Setup",
     "why": "Check the repository out, install the Node version the scripts are written for, and install their packages. Nothing is fetched or written to the data yet.",
     "state": "no record",
     "stageCount": 4,
@@ -995,6 +996,7 @@
     "id": "came-back",
     "number": 2,
     "title": "What came back",
+    "short": "Fetch",
     "why": "What the fetch actually produced: courses and internships from the catalogue providers, postings from the employer boards. A source can answer and still return nothing usable, and that is what this step shows.",
     "state": "passed",
     "stageCount": 2,
@@ -1011,7 +1013,7 @@
       },
       "lastRanAt": null,
       "lastRanFrom": null,
-      "lastWrittenAt": "2026-12-10T06:33:26.748Z",
+      "lastWrittenAt": "2026-12-10T07:53:20.131Z",
       "command": "node scripts/ingestion/reverse-api-ingestion.js --max-pages=20"
      },
      {
@@ -1024,7 +1026,7 @@
       },
       "lastRanAt": "2026-12-10",
       "lastRanFrom": "frontend/data/jobs-live.json meta.generated (a date, not a clock time)",
-      "lastWrittenAt": "2026-12-10T06:33:26.844Z",
+      "lastWrittenAt": "2026-12-10T06:47:41.900Z",
       "command": "node scripts/ingestion/ats-jobs-ingestion.js"
      }
     ],
@@ -1117,6 +1119,7 @@
     "id": "asked",
     "number": 3,
     "title": "Who the run asks",
+    "short": "Providers",
     "why": "Every source the run asks for data, and whether that source answered. A source listed here that answered is usable; one that did not answer is broken, and this step names it rather than counting it.",
     "state": "passed",
     "stageCount": 1,
@@ -1133,7 +1136,7 @@
       },
       "lastRanAt": "2026-12-08T17:37:58.947Z",
       "lastRanFrom": "database/registry/ingestion-run-report.json",
-      "lastWrittenAt": "2026-12-10T06:33:26.860Z",
+      "lastWrittenAt": "2026-12-10T06:47:41.908Z",
       "command": "node scripts/ingestion/run-providers.js --concurrency=4"
      }
     ],
@@ -1181,6 +1184,7 @@
     "id": "floors",
     "number": 4,
     "title": "The copy it compares against, and the floor",
+    "short": "Floor",
     "why": "The two checks that can stop a run: no shipped count may fall below its floor, and the numbers the site prints must match the files it serves. These two leave no file behind, so their verdict exists only where they were run: here, or in a CI log.",
     "state": "no record",
     "stageCount": 2,
@@ -1276,6 +1280,7 @@
     "id": "database",
     "number": 5,
     "title": "The database and what ships",
+    "short": "Database",
     "why": "The schema is built, the fetched rows are seeded, and the projection the site reads is exported from the database. This is where the data stops being files and becomes the site.",
     "state": "ran, no verdict",
     "stageCount": 3,
@@ -1318,7 +1323,7 @@
       },
       "lastRanAt": null,
       "lastRanFrom": null,
-      "lastWrittenAt": "2026-12-10T06:54:04.945Z",
+      "lastWrittenAt": "2026-12-10T07:54:43.875Z",
       "command": "npm run data:export"
      }
     ],
@@ -1363,6 +1368,7 @@
     "id": "new",
     "number": 6,
     "title": "What is new since the last run",
+    "short": "Compare",
     "why": "The records this run added, per source, from the comparison the pipeline writes between two runs. A record that is new is one the previous run did not have.",
     "state": "no record",
     "stageCount": 2,
@@ -1464,6 +1470,7 @@
     "id": "old",
     "number": 7,
     "title": "What is old and must go",
+    "short": "Stale",
     "why": "Records the comparison says are gone from their source, and postings old enough that they should not be shown. This step only reads: no stage of the nightly run deletes anything.",
     "state": "no record",
     "stageCount": 0,
@@ -1555,6 +1562,7 @@
     "id": "record",
     "number": 8,
     "title": "The run record",
+    "short": "Report",
     "why": "The report the run writes about itself, the commit of the data it produced, and the artefact kept when a run fails. This is what the rest of this page reads.",
     "state": "warned",
     "stageCount": 1,
@@ -1567,11 +1575,11 @@
       "file": "scripts/ci/run-report.js",
       "verdict": {
        "state": "warn",
-       "note": "5 PASS, 4 WARN, no FAIL: the data is honest but thinner than the page suggests."
+       "note": "8 PASS, 1 WARN, no FAIL: the data is honest but thinner than the page suggests."
       },
-      "lastRanAt": "2026-12-10T06:54:04.951Z",
+      "lastRanAt": "2026-12-10T07:54:43.876Z",
       "lastRanFrom": "frontend/data/run-report.json",
-      "lastWrittenAt": "2026-12-10T06:54:04.945Z",
+      "lastWrittenAt": "2026-12-10T07:54:43.875Z",
       "command": "node scripts/ci/run-report.js"
      }
     ],
@@ -1582,7 +1590,7 @@
     "figures": [
      {
       "label": "the report was written",
-      "value": "2026-12-10 06:54",
+      "value": "2026-12-10 07:54",
       "note": ""
      },
      {
@@ -1592,12 +1600,12 @@
      },
      {
       "label": "passed",
-      "value": 5,
+      "value": 8,
       "note": ""
      },
      {
       "label": "warned",
-      "value": 4,
+      "value": 1,
       "note": ""
      }
     ],
@@ -1609,6 +1617,7 @@
     "id": "counts",
     "number": 9,
     "title": "The counts check, and the floor it raises",
+    "short": "Counts",
     "why": "The check that can stop a commit: the numbers the site prints must match the files it serves. It leaves no file behind, so its verdict exists only where it was run, here or in a CI log. The raise that follows writes the new floor from what this run shipped.",
     "state": "ran, no verdict",
     "stageCount": 2,
@@ -1638,7 +1647,7 @@
       },
       "lastRanAt": "2026-12-09",
       "lastRanFrom": "database/registry/data-floor.json generated (a date, not a clock time)",
-      "lastWrittenAt": "2026-12-10T06:52:49.410Z",
+      "lastWrittenAt": "2026-12-10T06:47:41.724Z",
       "command": "node scripts/ci/data-floor.js --raise"
      }
     ],
@@ -1704,6 +1713,7 @@
     "id": "commit",
     "number": 10,
     "title": "The commit and the artefact",
+    "short": "Commit",
     "why": "The run commits the data it produced, and keeps the run report as an artefact when a run fails. This is how the other runner leaves a record: the workflow commits, and the page reads it back.",
     "state": "no record",
     "stageCount": 2,
@@ -1747,7 +1757,7 @@
     "figures": [
      {
       "label": "the report in this checkout was written",
-      "value": "2026-12-10 06:54",
+      "value": "2026-12-10 07:54",
       "note": ""
      },
      {
@@ -1765,6 +1775,7 @@
   "summary": {
    "steps": 10,
    "withARecord": 3,
+   "ranNoVerdict": 2,
    "withoutARecord": 5,
    "stages": 19,
    "unplacedStages": 0
@@ -1807,7 +1818,7 @@
     "rows": 1757,
     "detail": "",
     "writer": "scripts/export/frontend-data.js",
-    "from": "the Arabic localizations table",
+    "from": "the Arabic localisations table",
     "declared": true
    },
    {
