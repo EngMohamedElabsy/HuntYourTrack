@@ -223,25 +223,25 @@
 
       <div class="hyt-exec-grid-2" style="margin-bottom:1rem;">
         <div class="hyt-panel-card" style="margin-bottom:0;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem 0.75rem;margin-bottom:0.85rem;">
             <h2 style="font-size:1.05rem;margin:0;">Pending Applicant Reviews</h2>
-            <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('applicants')">Review All →</button>
+            <button type="button" class="btn btn-outline btn-sm" style="flex:0 0 auto;white-space:nowrap;" onclick="window.HYT_WORKSPACE.select('applicants')">Review All →</button>
           </div>
           <div id="emp-pending-applicants-summary" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
         </div>
         <div class="hyt-panel-card" style="margin-bottom:0;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem 0.75rem;margin-bottom:0.85rem;">
             <h2 style="font-size:1.05rem;margin:0;">Recent Employer Activity</h2>
-            <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('postings')">Manage Postings →</button>
+            <button type="button" class="btn btn-outline btn-sm" style="flex:0 0 auto;white-space:nowrap;" onclick="window.HYT_WORKSPACE.select('postings')">Manage Postings →</button>
           </div>
           <div id="emp-recent-activity" style="display:flex;flex-direction:column;gap:0.6rem;font-size:0.88rem;"></div>
         </div>
       </div>
 
       <div class="hyt-panel-card" style="margin-bottom:1rem;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem 0.75rem;margin-bottom:0.85rem;">
           <h2 style="font-size:1.05rem;margin:0;">Approval status</h2>
-          <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('post')">Post Opportunity →</button>
+          <button type="button" class="btn btn-outline btn-sm" style="flex:0 0 auto;white-space:nowrap;" onclick="window.HYT_WORKSPACE.select('post')">Post Opportunity →</button>
         </div>
         <div id="emp-approval-card"></div>
         <p class="text-muted" style="margin:.75rem 0 0;font-size:.84rem;">Approved once covers a posting until it is edited; approved permanently covers it until it is revoked.</p>
@@ -488,7 +488,7 @@
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
             <span>Theme Mode</span>
-            <button type="button" class="btn btn-outline btn-sm" onclick="window.hytI18n && window.hytI18n.toggleTheme()">Toggle Light / Dark Theme</button>
+            <button type="button" class="btn btn-outline btn-sm" style="flex:0 0 auto;white-space:nowrap;" onclick="window.hytI18n && window.hytI18n.toggleTheme()">Toggle Light / Dark Theme</button>
           </div>
           <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
             <input type="checkbox" id="emp-pref-glass" />
@@ -821,7 +821,7 @@
                 // an empty follower list says nothing rather than printing 0 followers
               ];
           actEl.innerHTML = feed.map((f) => `
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
               <span style="display:flex;align-items:center;gap:0.5rem;"><span style="width:8px;height:8px;border-radius:50%;background:${f.color};display:inline-block;"></span>${f.text}</span>
               <span class="text-muted" style="font-size:0.78rem;white-space:nowrap;">${f.time}</span>
             </div>
