@@ -50,6 +50,15 @@ const CASES = [
     status: 400,
     error: 'Password must be at least 8 characters.',
   },
+  {
+    /* Two things wrong at once. Which one is answered first is part of the contract: the role is
+       decided before the fields are inspected in all three implementations, so a caller cannot
+       read the order to work out which backend it reached. */
+    name: 'a request wrong in two ways is answered on the role, in every implementation',
+    body: () => ({ name: 'Double Fault', email: 'not-an-email', password: 'Password123!', role: 'superadmin' }),
+    status: 400,
+    error: 'Invalid role specified.',
+  },
 ];
 
 module.exports = { CASES };

@@ -73,21 +73,24 @@ router.post('/register', asyncHandler(async (req, res) => {
   const email = String(body.email || '').trim().toLowerCase();
   const password = String(body.password || '');
   const name = String(body.name || body.fullName || '').trim();
-  if (!EMAIL_RE.test(email)) throw new ApiError(400, 'A valid email address is required.');
-  if (password.length < 8) throw new ApiError(400, 'Password must be at least 8 characters.');
-  if (!name) throw new ApiError(400, 'Your name is required.');
-  if (name.length > 120) throw new ApiError(400, 'Name must be 120 characters or fewer.');
+  /* The role first, before the fields are looked at, because the other two implementations do it
+     that way (backend/lite/routes.js and the demo in frontend/js/local-api.js) and a request that
+     is wrong in two ways must not get one sentence here and another there. A request asking for
+     an unknown role with a bad address is 400 "Invalid role specified." in all three.
 
-  /* A role the product does not have is refused, not quietly turned into a student: this used to
+     A role the product does not have is refused, not quietly turned into a student: this used to
      answer 201 and hand the caller an account they did not ask for, which is the same lie the
      admin refusal exists to prevent, only quieter. No role at all still means student, because
-     the form is allowed to leave it out. The two sentences and both statuses are lite's
-     (backend/lite/routes.js POST /auth/register), so the same request gets the same answer
-     whichever mode it reached. */
+     the form is allowed to leave it out. */
   const askedRole = body.role === undefined || body.role === null ? '' : String(body.role).trim().toLowerCase();
   if (askedRole === 'admin') throw new ApiError(403, 'Admin accounts can only be provisioned by an existing admin.');
   if (askedRole && askedRole !== 'student' && askedRole !== 'employer') throw new ApiError(400, 'Invalid role specified.');
   const role = askedRole === 'employer' ? 'employer' : 'student';
+
+  if (!EMAIL_RE.test(email)) throw new ApiError(400, 'A valid email address is required.');
+  if (password.length < 8) throw new ApiError(400, 'Password must be at least 8 characters.');
+  if (!name) throw new ApiError(400, 'Your name is required.');
+  if (name.length > 120) throw new ApiError(400, 'Name must be 120 characters or fewer.');
 
   const existing = await one('SELECT id FROM app_users WHERE email = ?', [email]);
   if (existing) throw new ApiError(409, 'An account with this email already exists.');
