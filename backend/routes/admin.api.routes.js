@@ -16,9 +16,31 @@ const managed = require('../services/managed');
 const syncState = require('../sync/state');
 
 const router = express.Router();
-const adminOnly = [requireAuth, requireRole('admin')];
+/* Which administrator, not only whether one.
+ *
+ * The console hides every section an admin account holds no scope for (SECTION_PERM in
+ * frontend/js/admin-perms.js), and the lite route layer enforces the same seven names
+ * (backend/lite/routes.js). This layer only checked the administrator role, so an account
+ * holding nothing but View numbers could read accounts, change a role, provision an
+ * administrator, decide a report, pause a provider or run a sync - hidden in the interface and
+ * 200 from the API. Each route below now names the scope its section uses.
+ *
+ * An account holding no scopes at all is refused rather than trusted: that is what the console
+ * already does with it, and what the provisioning form grants when no box is ticked.
+ */
+const adminScope = (scope) => [
+  requireAuth,
+  requireRole('admin'),
+  (req, res, next) => {
+    const held = Array.isArray(req.user && req.user.scopes) ? req.user.scopes : [];
+    if (!held.includes(scope)) {
+      return next(new ApiError(403, `This action needs the ${scope} scope.`));
+    }
+    next();
+  },
+];
 
-router.get('/admin/stats', ...adminOnly, asyncHandler(async (req, res) => {
+router.get('/admin/stats', ...adminScope('view_numbers'), asyncHandler(async (req, res) => {
   const [providers, courses, internships, jobs, users, applications, reports, queue] = await Promise.all([
     one('SELECT COUNT(*) AS c FROM providers'),
     one('SELECT COUNT(*) AS c FROM courses WHERE stale = 0'),
@@ -81,7 +103,7 @@ router.get('/admin/stats', ...adminOnly, asyncHandler(async (req, res) => {
   });
 }));
 
-router.get('/admin/users', ...adminOnly, asyncHandler(async (req, res) => {
+router.get('/admin/users', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
   const { page, limit, offset } = pagination(req.query);
   const where = ['1 = 1'];
   const params = [];
@@ -161,7 +183,7 @@ async function describeReportTargets(reports) {
   return found;
 }
 
-router.get('/admin/reports', ...adminOnly, asyncHandler(async (req, res) => {
+router.get('/admin/reports', ...adminScope('moderate_reports'), asyncHandler(async (req, res) => {
   const asked = String(req.query.status || 'all');
   const params = [];
   let whereSql = '';
@@ -194,7 +216,7 @@ router.get('/admin/reports', ...adminOnly, asyncHandler(async (req, res) => {
   res.json({ success: true, count: out.length, openCount: Number(openRow.c || 0), reports: out });
 }));
 
-router.patch('/admin/users/:id/role', ...adminOnly, asyncHandler(async (req, res) => {
+router.patch('/admin/users/:id/role', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
   const role = String((req.body || {}).role || '');
   if (!['student', 'employer', 'admin'].includes(role)) throw new ApiError(400, 'role must be student, employer or admin.');
   const row = await one('SELECT id FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
@@ -224,7 +246,7 @@ function adminScopesFrom(body) {
 
 /* The permissions editor writes here. A caller may only change scopes if it holds manage_users
    itself, so a narrowly scoped admin cannot widen its own account. */
-router.patch('/admin/users/:id/scopes', ...adminOnly, asyncHandler(async (req, res) => {
+router.patch('/admin/users/:id/scopes', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
   const callerScopes = await queryAll('SELECT scope FROM admin_scopes WHERE user_id = ?', [req.user.id]);
   if (!callerScopes.some((r) => r.scope === 'manage_users')) {
     throw new ApiError(403, 'Changing another account\'s permissions needs the manage_users scope.');
@@ -246,7 +268,7 @@ router.patch('/admin/users/:id/scopes', ...adminOnly, asyncHandler(async (req, r
 
 /* Suspending is a server-side decision: the account cannot sign in, and the sessions it already
    holds stop working instead of living until the token expires. */
-router.patch('/admin/users/:id/status', ...adminOnly, asyncHandler(async (req, res) => {
+router.patch('/admin/users/:id/status', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
   const status = String((req.body || {}).status || '');
   if (!['active', 'suspended'].includes(status)) throw new ApiError(400, 'status must be active or suspended.');
   const row = await one('SELECT id, role FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
@@ -273,7 +295,7 @@ router.patch('/admin/users/:id/status', ...adminOnly, asyncHandler(async (req, r
   res.json({ success: true, id: req.params.id, status, sessionsRevoked, user: userOut(updated) });
 }));
 
-router.delete('/admin/users/:id', ...adminOnly, asyncHandler(async (req, res) => {
+router.delete('/admin/users/:id', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
   const row = await one('SELECT id, role FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
   if (!row) throw new ApiError(404, 'User not found.');
   if (row.id === req.user.id) throw new ApiError(400, 'You cannot delete your own account.');
@@ -291,7 +313,7 @@ router.delete('/admin/users/:id', ...adminOnly, asyncHandler(async (req, res) =>
   res.json({ success: true, deleted: req.params.id, status: 'deleted', mode: 'soft', sessionsRevoked: Number((ended && ended.affectedRows) || 0) });
 }));
 
-router.get('/admin/courses', ...adminOnly, asyncHandler(async (req, res) => {
+router.get('/admin/courses', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const { page, limit, offset } = pagination(req.query);
   const where = ['1 = 1'];
   const params = [];
@@ -311,7 +333,7 @@ router.get('/admin/courses', ...adminOnly, asyncHandler(async (req, res) => {
   res.json(paged(rows.map((r) => courseOut(r, [], { slug: r.provider_slug })), countRow.total, page, limit, 'courses'));
 }));
 
-router.get('/admin/providers', ...adminOnly, asyncHandler(async (req, res) => {
+router.get('/admin/providers', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const { page, limit, offset } = pagination(req.query);
   const where = ['1 = 1'];
   const params = [];
@@ -359,7 +381,7 @@ function connectorOut(row) {
 // one row per provider, with the board it also runs on that row, and the last check and failure
 // count beside it. An empty or stale registry answers an empty list, it never throws, so nothing
 // that reads it can be blocked by it.
-router.get('/admin/connectors', ...adminOnly, asyncHandler(async (req, res) => {
+router.get('/admin/connectors', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const { page, limit, offset } = pagination(req.query);
   const where = ['1 = 1'];
   const params = [];
@@ -454,7 +476,7 @@ router.get('/admin/connectors', ...adminOnly, asyncHandler(async (req, res) => {
  * when each was last checked, and the records that did not verify. A source that was checked and
  * came back broken shows that it was checked, which is a different fact from never looked at.
  */
-router.get('/admin/verifications', ...adminOnly, asyncHandler(async (req, res) => {
+router.get('/admin/verifications', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const runs = await queryAll(
     `SELECT id, started_at, finished_at, source_key, records_total, checked, ok_count, mismatch_count,
             missing_count, error_count, status, note
@@ -478,7 +500,7 @@ router.get('/admin/verifications', ...adminOnly, asyncHandler(async (req, res) =
  * A licence and its terms are returned together, because a licence name with no terms beside it is
  * a claim without a source, and 'unknown' is returned as unknown rather than as a softer answer.
  */
-router.get('/admin/sources', ...adminOnly, asyncHandler(async (req, res) => {
+router.get('/admin/sources', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const rows = await queryAll(
     `SELECT source_key, label, kind, licence_status, licence_name, licence_url, terms_display,
             terms_url, DATE_FORMAT(terms_checked_at, '%Y-%m-%d') AS terms_checked_at,
@@ -492,7 +514,7 @@ router.get('/admin/sources', ...adminOnly, asyncHandler(async (req, res) => {
 }));
 
 
-router.get('/admin/applications', ...adminOnly, asyncHandler(async (req, res) => {
+router.get('/admin/applications', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
   const { page, limit, offset } = pagination(req.query);
   const countRow = await one('SELECT COUNT(*) AS total FROM applications');
   const rows = await queryAll(
@@ -505,7 +527,7 @@ router.get('/admin/applications', ...adminOnly, asyncHandler(async (req, res) =>
 // The admin page polls this after a catalogue refresh.
 // Start a run and answer at once. The admin page polls /admin/sync/status while
 // it runs, so the screen can show the work instead of a spinner.
-router.post('/admin/sync', ...adminOnly, asyncHandler(async (req, res) => {
+router.post('/admin/sync', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   if (syncState.isActive()) {
     return res.status(409).json({
       success: false,
@@ -589,7 +611,7 @@ async function lastActions() {
   return out;
 }
 
-router.get('/admin/services', ...adminOnly, asyncHandler(async (req, res) => {
+router.get('/admin/services', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   // stamped at the probe, not at the render: a card that says "checked N seconds ago" is honest
   const probedAt = new Date().toISOString();
   const health = await buildHealth();
@@ -604,7 +626,7 @@ router.get('/admin/services', ...adminOnly, asyncHandler(async (req, res) => {
  * Ping is the probe that already exists: buildHealth, the same call the health endpoint makes. It
  * is not a second probe and it reports the same measured latency.
  */
-router.post('/admin/services/:service/ping', ...adminOnly, asyncHandler(async (req, res) => {
+router.post('/admin/services/:service/ping', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const service = String(req.params.service || '');
   if (!SERVICES.includes(service)) throw new ApiError(404, 'no such service');
   const startedAtMs = Date.now();
@@ -632,7 +654,7 @@ async function probeUntil(service, wantConnected, timeoutMs = 25000) {
   return { state: last, settled: false };
 }
 
-router.post('/admin/services/:service/restart', ...adminOnly, asyncHandler(async (req, res) => {
+router.post('/admin/services/:service/restart', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const service = String(req.params.service || '');
   if (!SERVICES.includes(service)) throw new ApiError(404, 'no such service');
   if (service === 'api') throw new ApiError(409, 'this server is the API: it cannot restart itself, and saying it had would be a lie');
@@ -658,7 +680,7 @@ router.post('/admin/services/:service/restart', ...adminOnly, asyncHandler(async
   res.json({ service, action: 'restart', outcome, pid: result.pid, previousPid: result.previousPid, ...probe.state });
 }));
 
-router.post('/admin/services/:service/stop', ...adminOnly, asyncHandler(async (req, res) => {
+router.post('/admin/services/:service/stop', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const service = String(req.params.service || '');
   if (!SERVICES.includes(service)) throw new ApiError(404, 'no such service');
   if (service === 'api') throw new ApiError(409, 'this server is the API: stopping it from itself would drop the request that asked');
@@ -681,13 +703,13 @@ router.post('/admin/services/:service/stop', ...adminOnly, asyncHandler(async (r
 }));
 
 // What the run is doing right now: phase, source, progress and running totals.
-router.get('/admin/sync/status', ...adminOnly, asyncHandler(async (req, res) => {
+router.get('/admin/sync/status', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   res.json({ success: true, ...syncState.status() });
 }));
 
 // What the health page and the admin dashboard read: the newest run plus how
 // much arrived since the run before it.
-router.get('/admin/sync/latest', ...adminOnly, asyncHandler(async (req, res) => {
+router.get('/admin/sync/latest', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const latest = await latestRun();
   if (!latest) {
     return res.json({ success: true, lastRun: null, note: 'No reconciliation has run yet. POST /api/v1/admin/sync starts one.' });
@@ -714,7 +736,7 @@ router.get('/admin/sync/latest', ...adminOnly, asyncHandler(async (req, res) => 
 }));
 
 // Provider moderation endpoints used by the existing admin page.
-router.patch('/providers/:id/status', ...adminOnly, asyncHandler(async (req, res) => {
+router.patch('/providers/:id/status', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const status = String((req.body || {}).status || '');
   if (!['active', 'paused', 'blocked'].includes(status)) throw new ApiError(400, 'status must be active, paused or blocked.');
   const row = /^\d+$/.test(req.params.id)
@@ -727,7 +749,7 @@ router.patch('/providers/:id/status', ...adminOnly, asyncHandler(async (req, res
   res.json({ success: true, id: row.id, status, provider: updated });
 }));
 
-router.delete('/providers/:id', ...adminOnly, asyncHandler(async (req, res) => {
+router.delete('/providers/:id', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   const row = /^\d+$/.test(req.params.id)
     ? await one('SELECT id FROM providers WHERE id = ?', [Number(req.params.id)])
     : await one('SELECT id FROM providers WHERE slug = ?', [req.params.id]);
@@ -740,7 +762,7 @@ router.delete('/providers/:id', ...adminOnly, asyncHandler(async (req, res) => {
 
 /* An admin ping is stored in the same notifications table the bell already reads, one row per
    recipient, so it survives a restart and reaches that account on any machine. */
-router.post('/admin/notifications', ...adminOnly, asyncHandler(async (req, res) => {
+router.post('/admin/notifications', ...adminScope('answer_support'), asyncHandler(async (req, res) => {
   const body = req.body || {};
   const title = String(body.title || '').trim();
   const text = String(body.body || '').trim();
