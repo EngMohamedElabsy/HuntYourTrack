@@ -470,7 +470,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var open = !!openSteps[c.id];
     var shown = open ? c.courses.slice(0, 5) : [];
     return '<div class="hyt-node-head"><span class="hyt-step-badge" aria-hidden="true">' + rankOf(c.id) + '</span>' +
-        '<h3 class="hyt-node-title">' + esc(c.title) + '</h3></div>' +
+        '<h2 class="hyt-node-title">' + esc(c.title) + '</h2></div>' +
       (c.blurb ? '<p class="hyt-node-blurb">' + esc(c.blurb) + '</p>' : '') +
       '<span class="hyt-node-meta hyt-node-prov">' + logoHtml(c) + '<span class="hyt-node-prov-name">' +
         esc(c.provider || 'Several providers') + '</span>' +
@@ -503,7 +503,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         '<button type="button" class="hyt-node-btn" data-chain="' + esc(c.id) + '" title="Add the next box after this one" aria-label="Add the next box after ' + esc(c.title) + '">&#65291;</button>' +
         '<button type="button" class="hyt-node-btn hyt-node-x" data-remove="' + esc(c.id) + '" title="Remove" aria-label="Remove ' + esc(c.title) + '">&times;</button>';
     return '<span class="hyt-node-track">' + esc(trackLabel) + '</span>' +
-      '<h3 class="hyt-node-title">' + titleHtml + '</h3>' +
+      '<h2 class="hyt-node-title">' + titleHtml + '</h2>' +
       '<span class="hyt-node-meta hyt-node-prov">' + logoHtml(c) + '<span class="hyt-node-prov-name">' +
         esc(c.provider || 'Provider not recorded') + (c.level ? ' &middot; ' + esc(c.level) : '') + '</span></span>' +
       (note ? '<p class="hyt-node-note">' + esc(note) + '</p>' : '') +

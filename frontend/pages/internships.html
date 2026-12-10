@@ -203,8 +203,8 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
                 <span id="opp-results-count" style="font-size: 0.9rem; font-weight: 600; color: var(--color-muted-foreground);">Loading internships...</span>
                 <div class="hyt-view-toggle" role="group" aria-label="Layout View Switcher">
-                    <button type="button" class="hyt-view-btn active" data-view="grid" onclick="setOppViewMode('grid')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span class="hyt-sr">Grid</span></button>
-                    <button type="button" class="hyt-view-btn" data-view="list" onclick="setOppViewMode('list')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.6" cy="6" r="1.35"/><circle cx="4.6" cy="12" r="1.35"/><circle cx="4.6" cy="18" r="1.35"/></svg><span class="hyt-sr">List</span></button>
+                    <button type="button" class="hyt-view-btn active" data-view="grid" aria-pressed="true" onclick="setOppViewMode('grid')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span class="hyt-sr">Grid</span></button>
+                    <button type="button" class="hyt-view-btn" data-view="list" aria-pressed="false" onclick="setOppViewMode('list')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.6" cy="6" r="1.35"/><circle cx="4.6" cy="12" r="1.35"/><circle cx="4.6" cy="18" r="1.35"/></svg><span class="hyt-sr">List</span></button>
                 </div>
             </div>
 
@@ -301,7 +301,13 @@
 
         function setOppViewMode(mode) {
             try { localStorage.setItem('hyt_view_mode', mode); } catch {}
-            document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.getAttribute('data-view') === mode));
+            // the class paints the button, aria-pressed tells a screen reader the same thing: one
+            // control, one state, written in the same place so the two can never disagree
+            document.querySelectorAll('[data-view]').forEach(b => {
+                const on = b.getAttribute('data-view') === mode;
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
             const grid = document.getElementById('opp-results-grid');
             if (grid) grid.classList.toggle('hyt-list-view', mode === 'list');
         }
