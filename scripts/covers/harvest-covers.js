@@ -500,6 +500,78 @@ async function harvestOne(rec, ctx) {
   return verdict;
 }
 
+// a page read in a real browser (after the site refused a plain fetch) names its og:image;
+// the image itself is still fetched and measured here, under the same rules
+async function importBrowser(rec, row, ctx) {
+  const verdict = {
+    kind: rec.kind,
+    id: rec.id,
+    title: rec.title,
+    provider: rec.provider,
+    page: rec.page,
+    verdict: 'none',
+    reason: null,
+    image: null,
+    from: null,
+    httpStatus: row.status == null ? null : row.status,
+    bytes: null,
+    width: null,
+    height: null,
+    alt: null,
+    licence: null,
+    checkedAt: new Date().toISOString().slice(0, 10),
+  };
+  const label = 'browser read (' + (row.from || 'og:image') + ')';
+  const c = { url: row.image, from: label, alt: null, cls: null, w: 0, h: 0, rank: 0 };
+  const why = preReject(c, ctx);
+  if (why) {
+    verdict.reason = 'the page read in a browser names an image, but ' + why;
+    return verdict;
+  }
+  const img = await get(c.url, { as: 'image', timeout: IMAGE_TIMEOUT });
+  if (!img.buf) {
+    verdict.reason = 'the page read in a browser names ' + c.url + ', but the file did not load (' + (img.error || 'no bytes') + ')';
+    return verdict;
+  }
+  const dim = measure(img.buf);
+  if (!dim) {
+    verdict.reason = 'not a picture ' + c.url;
+    return verdict;
+  }
+  const aspect = dim.width / dim.height;
+  if (dim.width < MIN_W || dim.height < MIN_H) {
+    verdict.reason = `too small ${dim.width}x${dim.height} ${c.url}`;
+    return verdict;
+  }
+  if (aspect < MIN_ASPECT || aspect > MAX_ASPECT) {
+    verdict.reason = `wrong shape ${dim.width}x${dim.height} ${c.url}`;
+    return verdict;
+  }
+  if (img.bytes < MIN_BYTES) {
+    verdict.reason = `too light ${img.bytes}B ${c.url}`;
+    return verdict;
+  }
+  if (ctx.logoHashes.has(sha1(img.buf))) {
+    verdict.reason = 'it is the provider logo ' + c.url;
+    return verdict;
+  }
+  const shared = ctx.imageOwners.get(img.finalUrl) || ctx.imageOwners.get(c.url);
+  if (shared && shared !== rec.provider) {
+    verdict.reason = `another provider's image (${shared}) ${c.url}`;
+    return verdict;
+  }
+  verdict.verdict = 'sourced';
+  verdict.image = img.finalUrl || c.url;
+  verdict.from = label;
+  verdict.bytes = img.bytes;
+  verdict.width = dim.width;
+  verdict.height = dim.height;
+  verdict.format = dim.type;
+  verdict.reason = null;
+  verdict.verifiedBy = 'page read in a real browser after the site refused a plain fetch';
+  return verdict;
+}
+
 function preReject(c, ctx) {
   const u = c.url;
   if (/\.svg(?:$|\?)/i.test(u)) return 'vector mark';
@@ -625,6 +697,28 @@ async function main() {
       verdictsNone: none,
     }, null, 2));
     if (flag('plan')) return;
+  }
+
+  if (flag('import-browser')) {
+    const rows = readJson(opt('import-browser', ''));
+    const ctx = buildContext();
+    const byPage = new Map(gapSet().map((r) => [r.page, r]));
+    let imported = 0;
+    let sourced = 0;
+    const skipped = [];
+    for (const row of rows) {
+      const rec = byPage.get(row.page);
+      if (!rec) { skipped.push('no open record for ' + row.page); continue; }
+      if (!row.image) { skipped.push('no image named on ' + row.page); continue; }
+      const v = await importBrowser(rec, row, ctx);
+      covers.verdicts[rec.id] = v;
+      imported++;
+      if (v.verdict === 'sourced') sourced++;
+    }
+    covers.generated = new Date().toISOString().slice(0, 10);
+    writeJson(COVERS, covers);
+    console.log(JSON.stringify({ imported, sourced, none: imported - sourced, skipped: skipped.length, skippedSample: skipped.slice(0, 5) }, null, 2));
+    return;
   }
 
   if (flag('apply')) {
