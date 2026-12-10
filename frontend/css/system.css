@@ -596,3 +596,77 @@ body {
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
+
+/* ── 8. One press and selection state ─────────────────────────────────────
+   A control that is chosen reads the same on every surface, and it reads as the
+   glass this site already paints its surfaces with: the tint token, the top
+   highlight, the hairline and the blur that the Transparency, Glass tint and
+   Corners rows already control. Nothing new is invented here; the accent only
+   tints the material so a choice is visible in the ink as well as the glass.
+
+   A control joins by carrying .sys-press beside whatever it already is. The
+   state is read from the markup that already carries it - aria-checked on a
+   radio group, aria-selected on a tab, aria-pressed on a toggle, and the .is-on
+   / .is-active / .active / .is-selected classes the surfaces grew before this
+   existed - so no page needs a second flag. The doubled class in each selector
+   is what lets one definition win over the per-page fill that surface grew on
+   its own; the page rule stays where it is until that file is retired. */
+:root:root {
+  --press-tint:       color-mix(in srgb, var(--brand) 26%, var(--glass-tint-strong));
+  --press-tint-touch: color-mix(in srgb, var(--brand) 34%, var(--glass-tint-strong));
+  --press-border:     color-mix(in srgb, var(--brand) 55%, var(--glass-border));
+  --press-ink:        var(--text);
+  --press-blur:       var(--glass-blur);
+  --press-saturate:   var(--glass-saturate);
+  --press-height:       36px;
+  --press-height-phone: 44px;
+}
+/* Solid is a promise the site keeps: with Transparency on Solid there is no glass
+   to blur, so a chosen control is an opaque tint of the accent instead. */
+html[data-transparency="solid"] {
+  --press-tint:       color-mix(in srgb, var(--brand) 14%, var(--surface-raised));
+  --press-tint-touch: color-mix(in srgb, var(--brand) 20%, var(--surface-raised));
+  --press-blur: 0px;
+}
+
+.sys-press.sys-press {
+  min-height: var(--press-height);
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out),
+              transform 90ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+/* The touch: the glass arrives under the finger, so the press is answered before
+   the choice is made rather than only after it. */
+.sys-press.sys-press:active {
+  background: var(--press-tint-touch);
+  -webkit-backdrop-filter: blur(var(--press-blur)) saturate(var(--press-saturate));
+  backdrop-filter: blur(var(--press-blur)) saturate(var(--press-saturate));
+}
+.sys-press.sys-press.is-on,
+.sys-press.sys-press.is-active,
+.sys-press.sys-press.active,
+.sys-press.sys-press.is-selected,
+.sys-press.sys-press[aria-checked="true"],
+.sys-press.sys-press[aria-pressed="true"],
+.sys-press.sys-press[aria-selected="true"] {
+  background: var(--press-tint);
+  color: var(--press-ink);
+  /* an inset hairline rather than a border, so joining the system never moves a
+     control by two pixels */
+  box-shadow: inset 0 0 0 var(--border-w) var(--press-border),
+              var(--glass-highlight),
+              var(--shadow-sm);
+  -webkit-backdrop-filter: blur(var(--press-blur)) saturate(var(--press-saturate));
+  backdrop-filter: blur(var(--press-blur)) saturate(var(--press-saturate));
+}
+/* A finger needs 44: the four surfaces that carry this state are all touch
+   surfaces on a phone, and they were 29 to 37 pixels tall. Height only - a
+   minimum width would squeeze a chip whose label is longer than 44 and let the
+   text run over the chip beside it. */
+@media (max-width: 700px) {
+  .sys-press.sys-press { min-height: var(--press-height-phone); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sys-press.sys-press { transition-duration: 0.001ms !important; }
+}
