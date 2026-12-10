@@ -1934,7 +1934,9 @@
   "british university in egypt": "british-university-in-egypt.png",
   "cairo university": "cairo-university.jpg",
   "zagazig university": "zagazig-university.png",
-  "alexandria university": "alexandria-university.webp"
+  "alexandria university": "alexandria-university.webp",
+  "databricks": "databricks.png",
+  "world health organization": "world-health-organization.png"
  },
  "bySlug": {
   "coursera": "coursera.png",
