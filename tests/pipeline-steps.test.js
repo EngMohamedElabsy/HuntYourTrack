@@ -1,0 +1,95 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert');
+const path = require('path');
+const fs = require('fs');
+
+const ROOT = path.join(__dirname, '..');
+const steps = require('../backend/lib/pipeline-steps');
+const pipeline = require('../backend/lib/data-pipeline');
+const github = require('../backend/lib/pipeline-github');
+
+const state = steps.stepsState(ROOT);
+
+test('every stage parsed from the workflow is placed in exactly one step', () => {
+  const workflow = pipeline.pipelineState(ROOT).stages.map((s) => s.name);
+  const placed = state.steps.reduce((acc, s) => acc.concat(s.stages.map((x) => x.name)), []);
+  assert.strictEqual(placed.length, new Set(placed).size, 'a stage is claimed by two steps');
+  workflow.forEach((name) => assert.ok(placed.includes(name), `stage not in any step: ${name}`));
+  assert.strictEqual(state.summary.unplacedStages, 0);
+});
+
+test('the steps are numbered in the order the pipeline runs them', () => {
+  state.steps.forEach((step, index) => assert.strictEqual(step.number, index + 1));
+  const order = state.steps.reduce((acc, s) => acc.concat(s.stages.map((x) => x.number)), []);
+  for (let i = 1; i < order.length; i += 1) assert.ok(order[i] > order[i - 1], 'stages are out of workflow order across steps');
+});
+
+test('a step that leaves nothing behind says so instead of showing a zero', () => {
+  const setup = state.steps.find((s) => s.id === 'setup');
+  assert.strictEqual(setup.figures.length, 0);
+  assert.match(setup.note, /nothing in the tree/i);
+  const old = state.steps.find((s) => s.id === 'old');
+  assert.ok(old.figures.length > 0, 'the stale step reads the comparison and the jobs file');
+});
+
+test('no runnable command can change a committed file', () => {
+  const all = state.steps.reduce((acc, s) => acc.concat(s.commands), []);
+  assert.ok(all.length > 0);
+  all.forEach((command) => {
+    assert.ok(!/--raise\b/.test(command), `the button would run a floor raise: ${command}`);
+    assert.ok(!/^\s*git\s+(commit|push|add)\b/.test(command), `the button would run git: ${command}`);
+    assert.ok(!/--write\b/.test(command), `the button would write: ${command}`);
+  });
+  const held = state.steps.reduce((acc, s) => acc.concat(s.heldBack || []), []);
+  assert.ok(held.some((h) => /--raise/.test(h.command)), 'the floor raise is held back and named');
+  assert.ok(held.some((h) => /git commit/.test(h.command)), 'the commit is held back and named');
+  assert.ok(held.every((h) => h.why && h.why.length > 20), 'every held-back command says why');
+});
+
+test('the counts step runs the counts check and nothing that writes', () => {
+  const counts = state.steps.find((s) => s.id === 'counts');
+  assert.deepStrictEqual(counts.commands, ['node scripts/ci/verify-data-counts.js']);
+  assert.ok(counts.heldBack.some((h) => /--raise/.test(h.command)));
+});
+
+test('every figure a step shows comes with a value and a label', () => {
+  state.steps.forEach((step) => {
+    step.figures.forEach((f) => {
+      assert.ok(f.label && typeof f.label === 'string', 'a figure has no label');
+      assert.notStrictEqual(f.value, undefined);
+      assert.notStrictEqual(f.value, null);
+    });
+  });
+});
+
+test('the GitHub runner reads the public runs without a token, and says what a token buys', async () => {
+  const saved = { t: process.env.GITHUB_TOKEN, g: process.env.GH_TOKEN };
+  delete process.env.GITHUB_TOKEN;
+  delete process.env.GH_TOKEN;
+  try {
+    const repo = github.repoOf(ROOT);
+    assert.ok(repo === null || /^[^/]+\/[^/]+$/.test(repo), 'the repository is a name or nothing');
+    const out = await github.runs(ROOT, 3);
+    // The runs of a public repository are public, so a missing token is not a reason to show
+    // nothing. What a token adds is the raw job log, and that is the only thing gated.
+    assert.strictEqual(out.configured, true);
+    assert.ok(Array.isArray(out.runs), 'the answer carries a list of runs');
+    const log = await github.jobLog(ROOT, '1', '1');
+    assert.strictEqual(log.configured, false);
+    assert.match(log.reason, /GITHUB_TOKEN|GH_TOKEN/);
+    assert.strictEqual(log.text, '', 'no invented log');
+  } finally {
+    if (saved.t) process.env.GITHUB_TOKEN = saved.t;
+    if (saved.g) process.env.GH_TOKEN = saved.g;
+  }
+});
+
+test('the shipped run report carries the same steps the live server serves', () => {
+  const rep = JSON.parse(fs.readFileSync(path.join(ROOT, 'frontend/data/run-report.json'), 'utf8'));
+  assert.ok(rep.steps, 'the shipped report has no steps block');
+  assert.strictEqual(rep.steps.steps.length, state.steps.length);
+  assert.deepStrictEqual(rep.steps.steps.map((s) => s.id), state.steps.map((s) => s.id));
+  assert.strictEqual(rep.steps.summary.stages, state.summary.stages);
+});
