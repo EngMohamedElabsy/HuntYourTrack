@@ -219,8 +219,9 @@ router.get('/admin/reports', ...adminScope('moderate_reports'), asyncHandler(asy
 router.patch('/admin/users/:id/role', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
   const role = String((req.body || {}).role || '');
   if (!['student', 'employer', 'admin'].includes(role)) throw new ApiError(400, 'role must be student, employer or admin.');
-  const row = await one('SELECT id FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
+  const row = await one('SELECT id, status FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
   if (!row) throw new ApiError(404, 'User not found.');
+  if (String(row.status || '') === 'deleted') throw new ApiError(409, 'That account has been removed. Reload the list.');
   await queryAll('UPDATE app_users SET role = ? WHERE id = ?', [role, row.id]);
   await mongo.logEvent('admin.user.role', { actorId: req.user.id, targetId: row.id, role });
   res.json({ success: true, id: req.params.id, role });
@@ -251,8 +252,9 @@ router.patch('/admin/users/:id/scopes', ...adminScope('manage_users'), asyncHand
   if (!callerScopes.some((r) => r.scope === 'manage_users')) {
     throw new ApiError(403, 'Changing another account\'s permissions needs the manage_users scope.');
   }
-  const row = await one('SELECT id, role FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
+  const row = await one('SELECT id, role, status FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
   if (!row) throw new ApiError(404, 'User not found.');
+  if (String(row.status || '') === 'deleted') throw new ApiError(409, 'That account has been removed. Reload the list.');
   if (row.role !== 'admin') throw new ApiError(400, 'Only an administrator account holds permission scopes.');
   const scopes = adminScopesFrom(req.body || {});
   await transaction(async (conn) => {
@@ -271,8 +273,9 @@ router.patch('/admin/users/:id/scopes', ...adminScope('manage_users'), asyncHand
 router.patch('/admin/users/:id/status', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
   const status = String((req.body || {}).status || '');
   if (!['active', 'suspended'].includes(status)) throw new ApiError(400, 'status must be active or suspended.');
-  const row = await one('SELECT id, role FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
+  const row = await one('SELECT id, role, status FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
   if (!row) throw new ApiError(404, 'User not found.');
+  if (String(row.status || '') === 'deleted') throw new ApiError(409, 'That account has been removed. Reload the list.');
   if (row.id === req.user.id) {
     throw new ApiError(400, 'That is the account you are signed in with. Another administrator has to change it.');
   }
@@ -296,8 +299,9 @@ router.patch('/admin/users/:id/status', ...adminScope('manage_users'), asyncHand
 }));
 
 router.delete('/admin/users/:id', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
-  const row = await one('SELECT id, role FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
+  const row = await one('SELECT id, role, status FROM app_users WHERE uuid = ? OR id = ?', [String(req.params.id), Number(req.params.id) || 0]);
   if (!row) throw new ApiError(404, 'User not found.');
+  if (String(row.status || '') === 'deleted') throw new ApiError(409, 'That account has been removed. Reload the list.');
   if (row.id === req.user.id) throw new ApiError(400, 'You cannot delete your own account.');
   if (row.role === 'admin') {
     const active = await one('SELECT COUNT(*) AS c FROM app_users WHERE role = "admin" AND (status = "active" OR status IS NULL)');
@@ -306,7 +310,9 @@ router.delete('/admin/users/:id', ...adminScope('manage_users'), asyncHandler(as
     }
   }
   /* Soft delete: the row is kept so the reports and postings it filed still name somebody, and
-     the account can no longer sign in. Same shape as the lite build answers. */
+     the account can no longer sign in. Same shape as the lite build answers. The tombstone is
+     read-only: a second press, or any role, status or scope change, is refused above rather than
+     writing to a row the console no longer lists. */
   await queryAll('UPDATE app_users SET status = "deleted" WHERE id = ?', [row.id]);
   const ended = await queryAll('UPDATE app_sessions SET revoked_at = NOW() WHERE user_id = ? AND revoked_at IS NULL', [row.id]);
   await mongo.logEvent('admin.user.delete', { actorId: req.user.id, targetId: row.id });
