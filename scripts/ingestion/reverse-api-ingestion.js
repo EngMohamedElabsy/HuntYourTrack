@@ -24,6 +24,11 @@ const FRONTEND_CATALOG_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'courses-c
 const REGISTRY_CATALOG_FILE = path.join(ROOT_DIR, 'database', 'registry', 'courses-catalog.json');
 const OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'database', 'nosql', 'opportunities.json');
 const FRONTEND_OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'frontend', 'data', 'opportunities.json');
+// The copy the seed reads. Without it a round of page checks - an internship whose link died, one the
+// boards opened tonight - was written to the shipped copy and the nosql mirror, then thrown away when
+// the export rebuilt the shipped copy from the registry copy nobody had touched. The three copies are
+// one document, so they are written together, the way ats-jobs-ingestion.js writes jobs-live.json.
+const REGISTRY_OPPORTUNITIES_FILE = path.join(ROOT_DIR, 'database', 'registry', 'opportunities.json');
 const RUN_STATS_FILE = path.join(ROOT_DIR, 'database', 'registry', 'ingestion-run.json');
 
 // What each source returned, what we kept, and why we dropped the rest.
@@ -1107,6 +1112,7 @@ async function verifyAndPruneOpportunities() {
         const serializedOpps = JSON.stringify(keptOpportunities, null, 2) + '\n';
         fs.writeFileSync(OPPORTUNITIES_FILE, serializedOpps, 'utf-8');
         fs.writeFileSync(FRONTEND_OPPORTUNITIES_FILE, serializedOpps, 'utf-8');
+        fs.writeFileSync(REGISTRY_OPPORTUNITIES_FILE, serializedOpps, 'utf-8');
         console.log(`[Opportunities] ${verified.length} verified this run, ${keptOpportunities.length} in the catalogue after merge.`);
     }
 
