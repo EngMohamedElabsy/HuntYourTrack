@@ -1,0 +1,894 @@
+/* The demo session: a real sign-in, real saves and real applications, kept in this browser.
+ *
+ * api-config.js is the one switch, and this file sits behind it. When a page is served by the
+ * app itself, or pointed at an API with ?api=, HYT_API_CONFIG.useServer is true and nothing
+ * here runs: every call goes over the network exactly as it did before this file existed. When
+ * the page is the static build (github.io, a plain file server, file://), there is no server
+ * on that origin, so the two places that talk to the API hand the call to send() below instead
+ * of refusing it: apiRequest in api.js and request in server-mode.js.
+ *
+ * What this is: a demonstration account that lives in localStorage under one key of its own,
+ * so a visitor can sign up, save a course, apply to an internship and still see all of it after
+ * a reload. What this is not: a server. Nothing leaves the browser, no account follows anyone
+ * to another device, and the password is checked here, in this browser, by this file.
+ *
+ * The endpoints are the ones the pages already call, with the shapes the pages already read:
+ *
+ *   POST   /auth/register            -> { success, token, user }
+ *   POST   /auth/login               -> { success, token, user }
+ *   GET    /auth/me                  -> { success, user }
+ *   POST   /auth/logout              -> { success, loggedOut }
+ *   PATCH  /auth/profile             -> { success, user }
+ *   GET    /auth/sessions            -> { success, sessions: [{ id, current, label, signedInAt }] }
+ *   POST   /auth/sessions/revoke     -> { success, revoked }
+ *   POST   /auth/password            -> { success, changed }
+ *   GET    /saves[?type=]            -> { success, count, saved: [...] }
+ *   POST   /saves                    -> { success, saved }
+ *   DELETE /saves/:id                -> { success, deleted }
+ *   GET    /applications             -> { success, count, applications: [...] }
+ *   POST   /applications             -> { success, application }
+ *   GET    /health                   -> { success, mode: 'demo' }
+ *
+ * Everything else answers 501 with one plain sentence. The demo is a sign-in, a saved list and
+ * an application list; a page that asks for more than that is told so in words it can show,
+ * rather than being handed a red wall or a silent failure.
+ */
+(function (window) {
+  'use strict';
+
+  /* One key for the whole demo, so it cannot collide with the keys the site already keeps:
+     hyt_theme, hyt_lang, the view-mode key, the demo personas and hyt_token. */
+  var KEY = 'hyt_demo_v1';
+  var VERSION = 1;
+  var MAX_SESSIONS = 20;
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var ROLES = { student: 1, employer: 1 };
+
+  /* ── storage ────────────────────────────────────────────────────────────── */
+
+  function storage() {
+    try {
+      return window.localStorage || null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  /* The demo needs somewhere to keep the account. A browser with storage blocked cannot keep
+     one, and saying so is better than a session that evaporates on the next click: active()
+     returns false and every surface falls back to what it does today. */
+  function storageWorks() {
+    var store = storage();
+    if (!store) return false;
+    try {
+      var probe = '__hyt_demo_probe__';
+      store.setItem(probe, '1');
+      store.removeItem(probe);
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function blank() {
+    return {
+      version: VERSION,
+      users: [],
+      sessions: [],
+      saves: [],
+      applications: [],
+      follows: [],
+      roadmaps: [],
+      seq: { user: 0, save: 0, application: 0, follow: 0 }
+    };
+  }
+
+  function looksRight(doc) {
+    return !!(doc
+      && typeof doc === 'object'
+      && doc.version === VERSION
+      && Array.isArray(doc.users)
+      && Array.isArray(doc.sessions)
+      && Array.isArray(doc.saves)
+      && Array.isArray(doc.applications)
+      && doc.seq && typeof doc.seq === 'object');
+  }
+
+  /* A value that is missing, half written, from another version, or edited by hand is not
+     worth a thrown exception in the middle of a sign-in. It starts clean instead: the visitor
+     gets an empty demo, not a page that cannot load. */
+  function read() {
+    var store = storage();
+    if (!store) return blank();
+    var raw = null;
+    try {
+      raw = store.getItem(KEY);
+    } catch (err) {
+      return blank();
+    }
+    if (!raw) return blank();
+    var parsed = null;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (err) {
+      return blank();
+    }
+    if (!looksRight(parsed)) return blank();
+    /* A document written by an older build of this file is not corrupt: it simply has fewer
+       lists. They are added empty rather than throwing the account away. */
+    ['follows', 'roadmaps'].forEach(function (key) {
+      if (!Array.isArray(parsed[key])) parsed[key] = [];
+    });
+    if (!parsed.seq || typeof parsed.seq !== 'object') parsed.seq = { user: 0, save: 0, application: 0, follow: 0 };
+    parsed.users = parsed.users.filter(function (u) {
+      return u && typeof u.email === 'string' && typeof u.hash === 'string' && typeof u.id === 'string';
+    });
+    parsed.sessions = parsed.sessions.filter(function (s) {
+      return s && typeof s.token === 'string' && typeof s.userId === 'string';
+    });
+    return parsed;
+  }
+
+  function write(doc) {
+    var store = storage();
+    if (!store) return false;
+    try {
+      store.setItem(KEY, JSON.stringify(doc));
+      return true;
+    } catch (err) {
+      /* Quota or a blocked write: the in-memory answer for this call is still returned, and
+         the next page load will not have it. Nothing claims it was saved. */
+      return false;
+    }
+  }
+
+  function nextId(doc, kind) {
+    doc.seq[kind] = (doc.seq[kind] || 0) + 1;
+    return doc.seq[kind];
+  }
+
+  /* ── passwords and tokens ───────────────────────────────────────────────── */
+
+  function randomHex(bytes) {
+    var out = '';
+    var i;
+    var buf = new Uint8Array(bytes);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(buf);
+      for (i = 0; i < buf.length; i++) out += ('0' + buf[i].toString(16)).slice(-2);
+      return out;
+    }
+    for (i = 0; i < bytes; i++) out += ('0' + Math.floor(Math.random() * 256).toString(16)).slice(-2);
+    return out;
+  }
+
+  /* A salted hash, so the password is not sitting in localStorage as typed. SHA-256 is not
+     bcrypt and this is not a security boundary - there is no server, and anyone who can run a
+     script on this origin can read the browser's storage anyway - but a demo should not store
+     a password in the clear, and a hash costs nothing. */
+  function hashPassword(password, salt) {
+    var input = String(salt) + ':' + String(password);
+    var subtle = window.crypto && window.crypto.subtle;
+    if (subtle && typeof TextEncoder === 'function') {
+      var bytes = new TextEncoder().encode(input);
+      return subtle.digest('SHA-256', bytes).then(function (buf) {
+        var view = new Uint8Array(buf);
+        var out = '';
+        for (var i = 0; i < view.length; i++) out += ('0' + view[i].toString(16)).slice(-2);
+        return out;
+      }).catch(function () {
+        return weakHash(input);
+      });
+    }
+    /* A page on a plain-http origin that is not localhost has no SubtleCrypto. */
+    return Promise.resolve(weakHash(input));
+  }
+
+  function weakHash(text) {
+    var h1 = 0x811c9dc5;
+    var h2 = 0x01000193;
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charCodeAt(i);
+      h1 = (h1 ^ c) * 16777619 >>> 0;
+      h2 = (h2 + c * 31 + (h2 << 5)) >>> 0;
+    }
+    return 'w' + h1.toString(16) + h2.toString(16);
+  }
+
+  function b64url(value) {
+    var json = JSON.stringify(value);
+    var b64 = window.btoa(unescape(encodeURIComponent(json)));
+    return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  /* A token shaped like the ones the server issues, because api.js refuses anything that is
+     not three parts: a token the server never issued is not a session, and that rule is right.
+     This one is a session - of this browser. Its third part is random, and only the table in
+     localStorage behind it decides what it opens. */
+  function mintToken(user) {
+    return b64url({ alg: 'none', typ: 'JWT', demo: true })
+      + '.' + b64url({ sub: user.id, email: user.email, iat: Date.now() })
+      + '.' + randomHex(16);
+  }
+
+  /* ── the account ────────────────────────────────────────────────────────── */
+
+  function publicUser(user) {
+    return {
+      id: user.id,
+      numericId: user.numericId,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      faculty: user.faculty || null,
+      department: user.department || null,
+      country: user.country || null,
+      bio: user.bio || null,
+      avatarUrl: user.avatarUrl || null,
+      emailVerified: false,
+      createdAt: user.createdAt,
+      lastLoginAt: user.lastLoginAt || null,
+      status: 'active',
+      scopes: []
+    };
+  }
+
+  function userFor(doc, token) {
+    if (!token) return null;
+    var session = null;
+    for (var i = 0; i < doc.sessions.length; i++) {
+      if (doc.sessions[i].token === token) { session = doc.sessions[i]; break; }
+    }
+    if (!session) return null;
+    for (var j = 0; j < doc.users.length; j++) {
+      if (doc.users[j].id === session.userId) return doc.users[j];
+    }
+    return null;
+  }
+
+  function deviceLabel() {
+    var ua = String(window.navigator && window.navigator.userAgent || '');
+    var browser = /Edg\//.test(ua) ? 'Edge'
+      : /OPR\//.test(ua) ? 'Opera'
+      : /Firefox\//.test(ua) ? 'Firefox'
+      : /Chrome\//.test(ua) ? 'Chrome'
+      : /Safari\//.test(ua) ? 'Safari'
+      : 'Unknown browser';
+    var platform = /Windows NT/.test(ua) ? 'Windows'
+      : /Android/.test(ua) ? 'Android'
+      : /iPhone|iPad|iPod/.test(ua) ? 'iOS'
+      : /Mac OS X/.test(ua) ? 'macOS'
+      : /Linux/.test(ua) ? 'Linux'
+      : 'this device';
+    return browser + ' on ' + platform;
+  }
+
+  /* ── answers ────────────────────────────────────────────────────────────── */
+
+  function reply(status, payload) {
+    var text = payload === undefined ? '' : JSON.stringify(payload);
+    var make = function () {
+      return {
+        ok: status >= 200 && status < 300,
+        status: status,
+        statusText: String(status),
+        headers: {
+          get: function (name) {
+            return String(name || '').toLowerCase() === 'content-type' ? 'application/json' : null;
+          }
+        },
+        text: function () { return Promise.resolve(text); },
+        json: function () { return Promise.resolve(payload === undefined ? null : payload); },
+        clone: function () { return make(); }
+      };
+    };
+    return make();
+  }
+
+  function fail(status, message) {
+    return reply(status, { success: false, error: message });
+  }
+
+  /* One sentence, and it names the thing rather than the missing machinery: no endpoint, no
+     status code, and nothing that tells a visitor to run a server they cannot run. */
+  var NOT_IN_DEMO = ' This demo keeps everything in your browser.';
+
+  function notInDemo(what) {
+    return fail(501, String(what || 'That') + ' needs the full version of the site.' + NOT_IN_DEMO);
+  }
+
+  /* The title of a saved item, for the list the dashboard draws. The catalogue is the shipped
+     data on this page, so the name comes from it rather than from a guess. */
+  function catalogTitle(type, id) {
+    try {
+      var key = String(id);
+      if (type === 'course' && window.HYT_CATALOG && typeof window.HYT_CATALOG.getAllCourses === 'function') {
+        var courses = window.HYT_CATALOG.getAllCourses() || [];
+        for (var i = 0; i < courses.length; i++) if (String(courses[i].id) === key) return courses[i].title || null;
+      }
+      if (type !== 'course') {
+        var opps = [];
+        if (window.HYT_CATALOG && typeof window.HYT_CATALOG.getAllOpportunities === 'function') {
+          opps = window.HYT_CATALOG.getAllOpportunities() || [];
+        } else if (typeof window.DEFAULT_OPPORTUNITIES !== 'undefined' && Array.isArray(window.DEFAULT_OPPORTUNITIES)) {
+          opps = window.DEFAULT_OPPORTUNITIES;
+        }
+        for (var j = 0; j < opps.length; j++) {
+          if (String(opps[j].id) === key) return opps[j].titleEn || opps[j].title || null;
+        }
+      }
+    } catch (err) {
+      /* no catalogue on this page: the row keeps its id and the list says "Opportunity" */
+    }
+    return null;
+  }
+
+  function saveRow(doc, row) {
+    var out = {
+      id: row.id,
+      item_type: row.itemType,
+      note: row.note || null,
+      created_at: row.createdAt
+    };
+    if (row.itemType === 'course') {
+      out.course_external = row.externalId;
+      out.course_title = catalogTitle('course', row.externalId);
+    } else if (row.itemType === 'internship') {
+      out.internship_external = row.externalId;
+      out.internship_title = catalogTitle('internship', row.externalId);
+    } else if (row.itemType === 'job') {
+      out.job_external = row.externalId;
+      out.job_title = catalogTitle('job', row.externalId);
+    } else {
+      out.provider_name = row.externalId;
+    }
+    return out;
+  }
+
+  function applicationRow(doc, row) {
+    var out = {
+      id: row.id,
+      target_type: row.targetType,
+      status: row.status || 'submitted',
+      cover_note: row.coverNote || null,
+      submitted_at: row.createdAt
+    };
+    var title = row.title || catalogTitle(row.targetType, row.externalId);
+    if (row.targetType === 'course') {
+      out.course_external = row.externalId;
+      out.course_title = title;
+    } else if (row.targetType === 'internship') {
+      out.internship_external = row.externalId;
+      out.internship_title = title;
+    } else if (row.targetType === 'job') {
+      out.job_external = row.externalId;
+      out.job_title = title;
+    }
+    return out;
+  }
+
+  /* ── routes ─────────────────────────────────────────────────────────────── */
+
+  function register(body) {
+    var doc = read();
+    var email = String(body.email || '').trim().toLowerCase();
+    var password = String(body.password || '');
+    var name = String(body.name || body.fullName || '').trim();
+    var role = ROLES[String(body.role || 'student').toLowerCase()] ? String(body.role || 'student').toLowerCase() : 'student';
+
+    if (!EMAIL_RE.test(email)) return Promise.resolve(fail(400, 'A valid email address is required.'));
+    if (password.length < 8) return Promise.resolve(fail(400, 'Password must be at least 8 characters.'));
+    if (!name) return Promise.resolve(fail(400, 'Your name is required.'));
+    if (String(body.role || '').toLowerCase() === 'admin') {
+      return Promise.resolve(fail(403, 'Admin accounts can only be provisioned by an existing admin.'));
+    }
+    for (var i = 0; i < doc.users.length; i++) {
+      if (doc.users[i].email === email) return Promise.resolve(fail(409, 'An account with this email already exists.'));
+    }
+
+    var salt = randomHex(12);
+    return hashPassword(password, salt).then(function (hash) {
+      var user = {
+        id: 'demo-user-' + randomHex(6),
+        numericId: nextId(doc, 'user'),
+        email: email,
+        name: name,
+        role: role,
+        faculty: body.faculty || null,
+        department: body.department || null,
+        country: body.country || null,
+        createdAt: new Date().toISOString(),
+        lastLoginAt: new Date().toISOString(),
+        salt: salt,
+        hash: hash
+      };
+      doc.users.push(user);
+      var token = mintToken(user);
+      doc.sessions.unshift({ token: token, userId: user.id, createdAt: user.createdAt, label: deviceLabel() });
+      doc.sessions = doc.sessions.slice(0, MAX_SESSIONS);
+      write(doc);
+      return reply(201, { success: true, token: token, user: publicUser(user) });
+    });
+  }
+
+  function login(body) {
+    var doc = read();
+    var email = String(body.email || '').trim().toLowerCase();
+    var password = String(body.password || '');
+    if (!email || !password) return Promise.resolve(fail(400, 'Email and password are required.'));
+    var user = null;
+    for (var i = 0; i < doc.users.length; i++) {
+      if (doc.users[i].email === email) { user = doc.users[i]; break; }
+    }
+    if (!user) return Promise.resolve(fail(401, 'Invalid email or password.'));
+    return hashPassword(password, user.salt).then(function (hash) {
+      if (hash !== user.hash) return fail(401, 'Invalid email or password.');
+      user.lastLoginAt = new Date().toISOString();
+      var token = mintToken(user);
+      doc.sessions.unshift({ token: token, userId: user.id, createdAt: user.lastLoginAt, label: deviceLabel() });
+      doc.sessions = doc.sessions.slice(0, MAX_SESSIONS);
+      write(doc);
+      return reply(200, { success: true, token: token, user: publicUser(user) });
+    });
+  }
+
+  function profilePatch(body, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    ['name', 'faculty', 'department', 'bio', 'avatarUrl', 'country'].forEach(function (field) {
+      if (body && Object.prototype.hasOwnProperty.call(body, field)) {
+        var value = body[field];
+        if (field === 'name' && !String(value || '').trim()) return;
+        user[field] = value === '' ? null : value;
+      }
+    });
+    write(doc);
+    return reply(200, { success: true, user: publicUser(user) });
+  }
+
+  function sessionsList(token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var rows = doc.sessions.filter(function (s) { return s.userId === user.id; }).map(function (s) {
+      return {
+        id: s.token.slice(-12),
+        current: s.token === token,
+        label: s.label || deviceLabel(),
+        signedInAt: s.createdAt,
+        ip: null
+      };
+    });
+    return reply(200, { success: true, sessions: rows });
+  }
+
+  function sessionRevoke(body, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var id = String((body && body.id) || '');
+    var found = null;
+    for (var i = 0; i < doc.sessions.length; i++) {
+      if (doc.sessions[i].userId === user.id && doc.sessions[i].token.slice(-12) === id) { found = doc.sessions[i]; break; }
+    }
+    if (!found) return fail(404, 'That session is not one of yours, or it has already ended.');
+    if (found.token === token) return fail(400, 'That is this device. Sign out to end it.');
+    doc.sessions = doc.sessions.filter(function (s) { return s.token !== found.token; });
+    write(doc);
+    return reply(200, { success: true, revoked: id });
+  }
+
+  function changePassword(body, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Your session is no longer valid.');
+    var current = String((body && body.currentPassword) || '');
+    var next = String((body && body.newPassword) || '');
+    if (!current) return Promise.resolve(fail(400, 'Your current password is required.'));
+    if (next.length < 8) return Promise.resolve(fail(400, 'The new password must be at least 8 characters.'));
+    return hashPassword(current, user.salt).then(function (currentHash) {
+      if (currentHash !== user.hash) return fail(400, 'That is not your current password.');
+      var salt = randomHex(12);
+      return hashPassword(next, salt).then(function (hash) {
+        if (hash === user.hash) return fail(400, 'The new password must be different from the current one.');
+        user.salt = salt;
+        user.hash = hash;
+        write(doc);
+        return reply(200, { success: true, changed: true });
+      });
+    });
+  }
+
+  function savesList(query, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var type = query.type || '';
+    var rows = doc.saves
+      .filter(function (s) { return s.userId === user.id && (!type || type === 'all' || s.itemType === type); })
+      .sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); })
+      .map(function (row) { return saveRow(doc, row); });
+    return reply(200, { success: true, count: rows.length, saved: rows });
+  }
+
+  function savesAdd(body, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var itemType = String((body && (body.itemType || body.type)) || '').toLowerCase();
+    var externalId = String((body && (body.id || body.itemId || body.externalId)) || '');
+    if (!itemType || !externalId) return fail(400, 'itemType and id are required.');
+    if (!/^(course|internship|job|provider)$/.test(itemType)) {
+      return fail(400, 'itemType must be course, internship, job or provider.');
+    }
+    var existing = null;
+    for (var i = 0; i < doc.saves.length; i++) {
+      var row = doc.saves[i];
+      if (row.userId === user.id && row.itemType === itemType && row.externalId === externalId) { existing = row; break; }
+    }
+    if (existing) {
+      if (body && body.note) existing.note = body.note;
+      write(doc);
+      return reply(200, { success: true, saved: saveRow(doc, existing) });
+    }
+    var created = {
+      id: nextId(doc, 'save'),
+      userId: user.id,
+      itemType: itemType,
+      externalId: externalId,
+      note: (body && body.note) || null,
+      createdAt: new Date().toISOString()
+    };
+    doc.saves.push(created);
+    write(doc);
+    return reply(201, { success: true, saved: saveRow(doc, created) });
+  }
+
+  function savesRemove(id, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var numeric = Number(id);
+    var kept = [];
+    var removed = false;
+    doc.saves.forEach(function (row) {
+      if (!removed && row.userId === user.id && (row.id === numeric || String(row.id) === String(id))) {
+        removed = true;
+        return;
+      }
+      kept.push(row);
+    });
+    if (!removed) return fail(404, 'Saved item not found.');
+    doc.saves = kept;
+    write(doc);
+    return reply(200, { success: true, deleted: numeric });
+  }
+
+  function applicationsList(token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var rows = doc.applications
+      .filter(function (a) { return a.userId === user.id; })
+      .sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); })
+      .map(function (row) { return applicationRow(doc, row); });
+    return reply(200, { success: true, count: rows.length, applications: rows });
+  }
+
+  function applicationsAdd(body, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var targetType = String((body && body.targetType) || '').toLowerCase();
+    var externalId = String((body && (body.id || body.targetId || body.courseId || body.internshipId || body.jobId)) || '');
+    if (!/^(course|internship|job)$/.test(targetType)) {
+      return fail(400, 'targetType must be course, internship or job.');
+    }
+    if (!externalId) return fail(400, 'id is required.');
+    for (var i = 0; i < doc.applications.length; i++) {
+      var row = doc.applications[i];
+      if (row.userId === user.id && row.targetType === targetType && row.externalId === externalId) {
+        return reply(200, {
+          success: true,
+          alreadyApplied: true,
+          application: { id: row.id, targetType: row.targetType, targetId: externalId, status: row.status }
+        });
+      }
+    }
+    var created = {
+      id: nextId(doc, 'application'),
+      userId: user.id,
+      targetType: targetType,
+      externalId: externalId,
+      title: catalogTitle(targetType, externalId),
+      status: 'submitted',
+      coverNote: (body && body.coverNote) || null,
+      createdAt: new Date().toISOString()
+    };
+    doc.applications.push(created);
+    write(doc);
+    return reply(201, {
+      success: true,
+      application: { id: created.id, targetType: created.targetType, targetId: externalId, status: created.status }
+    });
+  }
+
+  /* ── follows and roadmaps ───────────────────────────────────────────────── */
+
+  function followRow(row) {
+    return {
+      id: row.id,
+      target: row.target,
+      targetType: row.targetType,
+      target_type: row.targetType,
+      created_at: row.createdAt
+    };
+  }
+
+  function followsList(token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var rows = doc.follows.filter(function (f) { return f.userId === user.id; }).map(followRow);
+    return reply(200, { success: true, count: rows.length, follows: rows });
+  }
+
+  function followsAdd(body, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var target = String(body.target || body.targetId || body.providerName || body.trackSlug || '').trim();
+    var targetType = String(body.targetType || body.type || body.entityType || 'provider').toLowerCase();
+    if (!target) return fail(400, 'A follow needs a target.');
+    for (var i = 0; i < doc.follows.length; i++) {
+      var row = doc.follows[i];
+      if (row.userId === user.id && row.target.toLowerCase() === target.toLowerCase() && row.targetType === targetType) {
+        return reply(200, { success: true, follow: followRow(row) });
+      }
+    }
+    var created = {
+      id: nextId(doc, 'follow'),
+      userId: user.id,
+      target: target,
+      targetType: targetType,
+      createdAt: new Date().toISOString()
+    };
+    doc.follows.push(created);
+    write(doc);
+    return reply(201, { success: true, follow: followRow(created) });
+  }
+
+  function followsRemove(path, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var parts = path.split('/').filter(Boolean);
+    var kept = [];
+    var removed = null;
+    doc.follows.forEach(function (row) {
+      var match = row.userId === user.id && (
+        (parts.length === 2 && String(row.id) === parts[1])
+        || (parts.length === 3 && row.targetType === parts[1] && row.target.toLowerCase() === decodeURIComponent(parts[2]).toLowerCase())
+      );
+      if (!removed && match) { removed = row; return; }
+      kept.push(row);
+    });
+    if (!removed) return fail(404, 'That follow is not one of yours.');
+    doc.follows = kept;
+    write(doc);
+    return reply(200, { success: true, removed: removed.id });
+  }
+
+  function roadmapGet(query, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var track = String(query.track || '');
+    var row = null;
+    doc.roadmaps.forEach(function (r) {
+      if (r.userId === user.id && r.track === track) row = r;
+    });
+    return reply(200, { success: true, roadmap: row ? row.doc : null });
+  }
+
+  function roadmapPut(body, token) {
+    var doc = read();
+    var user = userFor(doc, token);
+    if (!user) return fail(401, 'Authentication required.');
+    var track = String(body.track || '');
+    var roadmap = body.roadmap && typeof body.roadmap === 'object' ? body.roadmap : null;
+    if (!roadmap) return fail(400, 'A roadmap is required.');
+    var found = false;
+    doc.roadmaps.forEach(function (r) {
+      if (r.userId === user.id && r.track === track) { r.doc = roadmap; found = true; }
+    });
+    if (!found) doc.roadmaps.push({ userId: user.id, track: track, doc: roadmap });
+    write(doc);
+    return reply(200, { success: true, saved: true });
+  }
+
+  /* ── the one entry point ────────────────────────────────────────────────── */
+
+  function parse(path) {
+    var raw = String(path || '');
+    var at = raw.indexOf('?');
+    var query = {};
+    if (at >= 0) {
+      var params = new URLSearchParams(raw.slice(at + 1));
+      params.forEach(function (value, key) { query[key] = value; });
+      raw = raw.slice(0, at);
+    }
+    return { path: raw.replace(/\/+$/, '') || '/', query: query };
+  }
+
+  function send(method, path, bodyText) {
+    var m = String(method || 'GET').toUpperCase();
+    var target = parse(path);
+    var body = null;
+    if (bodyText) {
+      try {
+        body = JSON.parse(bodyText);
+      } catch (err) {
+        return Promise.resolve(fail(400, 'The request body was not valid JSON.'));
+      }
+    }
+    var token = readToken();
+
+    if (target.path === '/health') {
+      return Promise.resolve(reply(200, { success: true, mode: 'demo', note: 'No server: this is the browser demo session.' }));
+    }
+    if (target.path === '/auth/register' && m === 'POST') return register(body || {});
+    if (target.path === '/auth/login' && m === 'POST') return login(body || {});
+    if (target.path === '/auth/me' && m === 'GET') {
+      var doc = read();
+      var user = userFor(doc, token);
+      if (!user) return Promise.resolve(fail(401, 'Authentication required.'));
+      return Promise.resolve(reply(200, { success: true, user: publicUser(user) }));
+    }
+    if (target.path === '/auth/logout') {
+      var out = read();
+      out.sessions = out.sessions.filter(function (s) { return s.token !== token; });
+      write(out);
+      return Promise.resolve(reply(200, { success: true, loggedOut: true }));
+    }
+    if (target.path === '/auth/profile' && (m === 'PATCH' || m === 'PUT')) {
+      return Promise.resolve(profilePatch(body || {}, token));
+    }
+    if (target.path === '/auth/sessions' && m === 'GET') return Promise.resolve(sessionsList(token));
+    if (target.path === '/auth/sessions/revoke' && m === 'POST') return Promise.resolve(sessionRevoke(body || {}, token));
+    if (target.path === '/auth/password' && m === 'POST') return changePassword(body || {}, token);
+    if (target.path === '/auth/forgot') {
+      return Promise.resolve(notInDemo('A password reset email'));
+    }
+    if (target.path === '/auth/reset') {
+      return Promise.resolve(notInDemo('Setting a password from an email link'));
+    }
+    if (target.path === '/auth/admin/provision') {
+      return Promise.resolve(fail(403, 'Admin accounts are provisioned by the server, and this build has none. ' + NOT_IN_DEMO));
+    }
+    if (target.path === '/saves') {
+      if (m === 'GET') return Promise.resolve(savesList(target.query, token));
+      if (m === 'POST') return Promise.resolve(savesAdd(body || {}, token));
+    }
+    if (/^\/saves\/[^/]+$/.test(target.path) && m === 'DELETE') {
+      return Promise.resolve(savesRemove(decodeURIComponent(target.path.split('/')[2]), token));
+    }
+    if (target.path === '/applications') {
+      if (m === 'GET') return Promise.resolve(applicationsList(token));
+      if (m === 'POST') return Promise.resolve(applicationsAdd(body || {}, token));
+    }
+    if (/^\/applications\/[^/]+\/status$/.test(target.path)) {
+      return Promise.resolve(notInDemo('Changing an application status'));
+    }
+    if (target.path === '/follows') {
+      if (m === 'GET') return Promise.resolve(followsList(token));
+      if (m === 'POST') return Promise.resolve(followsAdd(body || {}, token));
+    }
+    if (/^\/follows\/[^/]+(\/[^/]+)?$/.test(target.path) && m === 'DELETE') {
+      return Promise.resolve(followsRemove(target.path, token));
+    }
+    if (target.path === '/roadmap') {
+      if (m === 'GET') return Promise.resolve(roadmapGet(target.query, token));
+      if (m === 'PUT' || m === 'POST') return Promise.resolve(roadmapPut(body || {}, token));
+    }
+    /* Two lists a signed-in page asks for on every load. Neither has anything in it here, and
+       an empty list is the true answer: this browser has no server rows and no follows. It is
+       also quiet, where a 404 from the static host on every page load is not. */
+    if (target.path === '/notifications' && m === 'GET') {
+      return Promise.resolve(reply(200, { success: true, count: 0, notifications: [] }));
+    }
+    if (target.path === '/notifications/read-all' && m === 'POST') {
+      return Promise.resolve(reply(200, { success: true, marked: 0 }));
+    }
+    if (target.path === '/follows' && m === 'GET') {
+      return Promise.resolve(reply(200, { success: true, count: 0, follows: [] }));
+    }
+    if (target.path === '/notifications' || target.path === '/notifications/read-all' || target.path === '/follows') {
+      return Promise.resolve(notInDemo('That'));
+    }
+
+    /* No endpoint name ever reaches the reader: the sentence names the job the control does,
+       and an unknown path falls back to the plainest version of the same sentence. */
+    var PHRASES = {
+      '/opportunities': 'Posting a job',
+      '/opportunities/mine': 'Your postings',
+      '/employer/applicants': 'The applicant list',
+      '/employer/approvals': 'The approval queue',
+      '/approvals': 'The approval queue',
+      '/reports': 'Sending a report',
+      '/messages': 'Support messages',
+      '/threads': 'Support messages',
+      '/sessions': 'Signed-in devices',
+      '/profile': 'Saving a profile',
+      '/stats': 'The platform numbers'
+    };
+    return Promise.resolve(notInDemo(PHRASES[target.path] || 'That'));
+  }
+
+  function readToken() {
+    try {
+      return window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function active() {
+    if (!window.HYT_API_CONFIG || window.HYT_API_CONFIG.useServer) return false;
+    return storageWorks();
+  }
+
+  /* Not every caller goes through apiRequest or HYT_SERVER.request. The follow button, the
+     notification bell, the roadmap graph and the support panel each call fetch() on the API
+     path themselves. On a page with no server those calls used to stop early because there was
+     no token; with a session there is a token, so they would be sent to a host that answers
+     nothing, and a page load would show failed requests in the console.
+
+     So the same adapter answers them, at the transport they already use. The wrapper is
+     installed only when active() is true, only for URLs on the API path, and the original
+     fetch is called for everything else. A page with a server behind it never reaches this
+     code at all. */
+  var shimInstalled = false;
+
+  function apiPathOf(url) {
+    var raw = String(url || '');
+    var base = String((window.HYT_API_CONFIG && window.HYT_API_CONFIG.baseUrl) || '/api/v1').replace(/\/+$/, '');
+    var absolute = null;
+    try {
+      absolute = new URL(raw, window.location.href);
+    } catch (err) {
+      return null;
+    }
+    if (absolute.origin !== window.location.origin) return null;
+    var path = absolute.pathname;
+    if (path.indexOf(base) !== 0) return null;
+    return path.slice(base.length) + absolute.search;
+  }
+
+  function installFetch() {
+    if (shimInstalled || typeof window.fetch !== 'function') return;
+    shimInstalled = true;
+    var realFetch = window.fetch;
+    window.fetch = function (input, init) {
+      var url = typeof input === 'string' ? input : ((input && input.url) || '');
+      var path = apiPathOf(url);
+      if (path === null) return realFetch.apply(window, arguments);
+      var method = (init && init.method) || (input && input.method) || 'GET';
+      return send(method, path, init && init.body);
+    };
+  }
+
+  if (active()) installFetch();
+
+  window.HYT_LOCAL_API = {
+    /* true only on a page with no server behind it, and only when this browser can keep a
+       session at all. Every surface asks this instead of asking about useServer directly. */
+    active: active,
+    /* The transport: the same request the pages already make, answered from localStorage.
+       apiRequest and server-mode.request hand their call here and keep their own handling of
+       the answer, so nothing about how a page reads a response changes. */
+    send: send,
+    key: KEY
+  };
+})(window);

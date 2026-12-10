@@ -2,20 +2,28 @@
  *
  * api-config.js is the one switch: HYT_API_CONFIG.useServer is true only when the page
  * was pointed at a backend (?api=... in the URL, or a stored hytApiBase). Everywhere
- * else the site is a static preview, and a surface that needs the API says so instead
- * of pretending: nothing here writes a token, a save or an application.
+ * else the site is the static build, and one of two things is true:
+ *
+ *   local-api.js can keep a session in this browser (it can, unless storage is blocked),
+ *   so signing in, saving and applying really work and really are kept, on this device
+ *   only. notice() then says so in one line, and nothing on the page claims a server.
+ *
+ *   it cannot, and a surface that needs the API says so instead of pretending: nothing
+ *   here writes a token, a save or an application.
  *
  * One helper, one sentence, so the same situation reads the same way on every page:
  *
  *   message('Saving a course')
- *   -> Saving a course needs the API: this is the static preview, with no server
- *      behind it, so nothing was sent or saved. To use it, run the backend locally
- *      (docs/run-locally.md: PORT=3000 npm start) and open the site from it at
- *      http://localhost:3000, or point this preview at a local API with
- *      ?api=http://localhost:3000.
+ *   -> Saving a course needs an account on the full version of the site.
+ *      Nothing was sent or saved.
+ *
+ * That sentence names what the control does and what happened. It never names an endpoint,
+ * never prints a status code, and never tells the reader to run a server or open a port: a
+ * reader who pressed Save is asking what happened. The way to run the real thing lives in the
+ * notice's Details disclosure, which is where a reader goes when that is the question.
  *
  * notice(what)  a banner at the top of a page that still works (catalog, details,
- *               providers, search, roadmap): says what needs the API before a visitor
+ *               providers, search, roadmap): says what this page is before a visitor
  *               starts a flow. Dismissible for the session.
  * gate(what)    a whole-page panel for a surface that has nothing to show without the API
  *               (sign in). The account surfaces no longer use it: they render the shipped
@@ -29,29 +37,49 @@
 (function (window, document) {
   'use strict';
 
-  var DOC = 'docs/run-locally.md';
-  var COMMAND = 'PORT=3000 npm start';
   var API_ORIGIN = 'http://localhost:3000';
   /* Both routes, because they fail in different places. Opening the site from the backend is the
      one that works from anywhere; pointing the page at a local API with ?api= is the one that
      works when the page is already open locally. A page served from a remote host cannot reach a
      loopback API at all (Chrome refuses it as Private Network Access), so the second route is
      named as an option rather than as the way. */
-  var HOW = 'and open the site from it at ' + API_ORIGIN + ', or point this preview at a local API with'
-    + ' ?api=' + API_ORIGIN + '.';
+  /* The route to the real thing lives in ONE place: the Details disclosure of the notice. A
+     refusal sentence never carries it - a reader who pressed Save is asking what happened, not
+     how to run a server - so message() below is a plain statement and nothing else. */
+  var HOW_TO_RUN = 'To use the full version, run the backend as the README describes (npm start)'
+    + ' and open the site from it at ' + API_ORIGIN + '.';
   var DISMISS_KEY = 'hyt_api_notice_dismissed';
   var STYLE_ID = 'hyt-api-required-style';
   var gated = false;
 
+  /* One line for the static host, and one for the demo session that now runs on it. They say
+     different things because they are different situations: the first has no account at all,
+     the second has a real account kept in this browser. */
+  var STATIC_LINE = 'Nothing is saved here - this browser is not keeping a session.';
+  var DEMO_LINE = 'Demo session - what you save stays in this browser.';
+
+  /* The demo is the sign-in, the saves and the applications, kept on this device by
+     local-api.js. Saying so is the whole point: a visitor must be able to tell what is real. */
+  function demoMessage() {
+    return 'This is a demo session. Your sign-in, your saved items and your applications are kept'
+      + ' in this browser and nowhere else: nothing is sent to a server, no account follows you to'
+      + ' another device or browser, and clearing this browser\'s site data clears it. The courses,'
+      + ' internships and jobs are the real catalogue. To use the real thing, run the backend'
+      + ' locally (README, Run it: npm start) and open the site from it at ' + API_ORIGIN + '.';
+  }
+
+  function demoOn() {
+    return !!(window.HYT_LOCAL_API && typeof window.HYT_LOCAL_API.active === 'function' && window.HYT_LOCAL_API.active());
+  }
+
   function off() {
+    if (demoOn()) return false;
     return !(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer);
   }
 
   /* The sentence every surface uses. `what` names what the feature does. */
   function message(what) {
-    return String(what || 'This feature') + ' needs the API: this is the static preview, with no server behind it,'
-      + ' so nothing was sent or saved. To use it, run the backend locally ('
-      + DOC + ': ' + COMMAND + ') ' + HOW;
+    return String(what || 'This feature') + ' needs an account on the full version of the site. Nothing was sent or saved.'
   }
 
   function injectStyles() {
@@ -126,7 +154,18 @@
 
   /* A compact, dismissible mode notice on pages that still work without the API. */
   function notice(what) {
-    if (!off() || dismissed()) return null;
+    if (dismissed()) return null;
+    var line = '';
+    var detail = '';
+    if (demoOn()) {
+      line = DEMO_LINE;
+      detail = demoMessage();
+    } else if (off()) {
+      line = STATIC_LINE;
+      detail = message(what) + ' ' + HOW_TO_RUN;
+    } else {
+      return null;
+    }
     var bar = null;
     whenBody(function () {
       if (document.getElementById('hyt-api-notice')) return;
@@ -140,7 +179,7 @@
       body.className = 'hyt-api-notice-body';
       var text = document.createElement('p');
       text.className = 'hyt-api-notice-text';
-      text.textContent = 'Static preview - nothing is saved here.';
+      text.textContent = line;
 
       var details = document.createElement('details');
       details.className = 'hyt-api-notice-details';
@@ -148,7 +187,7 @@
       summary.textContent = 'Details';
       var fullText = document.createElement('p');
       fullText.className = 'hyt-api-notice-full-text';
-      fullText.textContent = message(what);
+      fullText.textContent = detail;
       details.append(summary, fullText);
       body.append(text, details);
 
@@ -191,7 +230,7 @@
 
       var tag = document.createElement('p');
       tag.className = 'hyt-api-gate-tag';
-      tag.textContent = 'Static preview';
+      tag.textContent = 'Preview';
 
       var title = document.createElement('h1');
       title.className = 'hyt-api-gate-title';
@@ -245,6 +284,10 @@
    * carries in the page itself. Nothing here writes, and no handler shows a success for a
    * write that did not happen. */
   var READ_ONLY_LINE = 'Read-only: shipped data, no server. Writes are off.';
+  /* The same page, for a browser that can keep a demo session: the writes are off because
+     nobody is signed in yet, and the line says how to change that instead of implying the
+     product has no account at all. */
+  var READ_ONLY_LINE_DEMO = 'Preview: shipped data. Sign in to save, apply and keep it in this browser.';
   var READ_ONLY_STYLE_ID = 'hyt-readonly-style';
 
   function injectReadOnlyStyles() {
@@ -263,7 +306,8 @@
     (document.head || document.documentElement).appendChild(style);
   }
 
-  function readOnly() {
+  function readOnly(kind) {
+    var line = kind === 'demo' ? READ_ONLY_LINE_DEMO : READ_ONLY_LINE;
     whenBody(function () {
       if (document.getElementById('hyt-readonly-bar')) return;
       injectReadOnlyStyles();
@@ -271,7 +315,7 @@
       bar.id = 'hyt-readonly-bar';
       bar.className = 'hyt-readonly-bar';
       bar.setAttribute('role', 'status');
-      bar.textContent = READ_ONLY_LINE;
+      bar.textContent = line;
       document.body.insertBefore(bar, document.body.firstChild);
       document.documentElement.setAttribute('data-read-only', 'true');
     });
@@ -291,7 +335,7 @@
     el.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
-      sayLine(el.title || 'That needs the server.');
+      sayLine(el.title || 'That needs an account.');
     }, true);
   }
 
@@ -351,7 +395,7 @@
       box.id = 'hyt-api-say';
       box.className = 'hyt-api-say';
       box.setAttribute('role', 'status');
-      box.textContent = String(text || 'That needs the server, so nothing was changed.');
+      box.textContent = String(text || 'That needs an account, so nothing was changed.');
       document.body.appendChild(box);
       window.setTimeout(function () { if (box.parentElement) box.remove(); }, 8000);
     });
@@ -369,6 +413,9 @@
 
   window.HYT_API_REQUIRED = {
     off: off,
+    demo: demoOn,
+    demoMessage: demoMessage,
+    demoLine: DEMO_LINE,
     message: message,
     notice: notice,
     gate: gate,
@@ -376,6 +423,7 @@
     say: say,
     sayLine: sayLine,
     readOnly: readOnly,
+    readOnlyDemoLine: READ_ONLY_LINE_DEMO,
     reason: reason,
     muteControl: muteControl,
     watchWrites: watchWrites,

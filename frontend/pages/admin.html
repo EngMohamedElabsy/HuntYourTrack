@@ -22,6 +22,7 @@
       }
     </script>
     <script src="../js/api-config.js"></script>
+    <script src="../js/local-api.js"></script>
     <script src="../js/api-required.js"></script>
     <script src="../js/api-data.js"></script>
     <script src="../js/api.js"></script>
@@ -2109,8 +2110,8 @@
                     host.parentNode.insertBefore(p, after ? host.nextSibling : host);
                 };
                 [
-                    ['prov-admin-submit', 'Provisioning an admin needs the server.'],
-                    ['admin-notify-send', 'Sending a notification needs the server.']
+                    ['prov-admin-submit', 'Provisioning an admin needs an account.'],
+                    ['admin-notify-send', 'Sending a notification needs an account.']
                 ].forEach(([id, text]) => {
                     const el = document.getElementById(id);
                     if (!el) return;
@@ -2120,7 +2121,7 @@
                     if (ro && ro.reason) ro.reason(el, text);
                 });
                 document.querySelectorAll('#admin-settings-form button[type="submit"]').forEach((el) => {
-                    const text = 'Saving an admin profile needs the server.';
+                    const text = 'Saving an admin profile needs an account.';
                     el.disabled = true;
                     el.setAttribute('aria-disabled', 'true');
                     el.title = text;
@@ -2131,13 +2132,13 @@
                    row it sits in; Manage Users is left live, because it only opens the table. */
                 const provisionBtn = document.getElementById('provision-admin-btn');
                 if (provisionBtn) {
-                    const why = 'Provisioning an admin needs the server, so this is off here.';
+                    const why = 'Provisioning an admin needs an account, so this is off here.';
                     if (ro && ro.muteControl) ro.muteControl(provisionBtn, why);
                     if (ro && ro.reason) ro.reason(provisionBtn, why);
                 }
 
                 /* The user table has no action column here at all: every row action changes an
-                   account, and a per-row "needs the server" line would be eight of them. */
+                   account, and a per-row "needs an account" line would be eight of them. */
                 const actionsTh = document.getElementById('admin-users-actions-th');
                 if (actionsTh) actionsTh.hidden = true;
 
@@ -2146,9 +2147,9 @@
                 if (catalogWrap) line(catalogWrap.closest('.table-responsive') || catalogWrap, 'Flagging and removing need the server, so those buttons are off here.');
                 line(document.getElementById('admin-providers-table'), 'Pausing, flagging and removing a provider need the server, so those buttons are off here.');
                 line(document.getElementById('admin-courses-table'), 'Flagging and restoring a course need the server, so those buttons are off here.');
-                line(document.getElementById('admin-approvals-queue'), 'An approval decision needs the server.');
-                line(document.getElementById('admin-reports-list'), 'Resolving or dismissing a report needs the server.');
-                line(document.getElementById('admin-run-sync-btn'), 'A sync run needs the server, so this is off here.', true);
+                line(document.getElementById('admin-approvals-queue'), 'An approval decision needs an account.');
+                line(document.getElementById('admin-reports-list'), 'Resolving or dismissing a report needs an account.');
+                line(document.getElementById('admin-run-sync-btn'), 'A sync run needs an account, so this is off here.', true);
 
                 if (ro && ro.watchWrites) {
                     ro.watchWrites([
@@ -2160,7 +2161,7 @@
                         '#admin-providers-table button',
                         '#admin-catalog-tbody button',
                         '#admin-courses-table button[onclick*="AdminCourse"]'
-                    ], 'That needs the server. This console is read-only here.');
+                    ], 'That needs an account. This console is read-only here.');
                 }
             }
         });

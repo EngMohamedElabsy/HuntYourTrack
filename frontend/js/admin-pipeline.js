@@ -140,7 +140,7 @@
   function localRunner(step) {
     var run = RUNS[step.id] || null;
     var canRun = step.canRun && isLive();
-    var why = !isLive() ? 'The local runner needs the server: it runs these commands on this machine. This preview has no server.'
+    var why = !isLive() ? 'The local runner needs an account: it runs these commands on this machine. This preview has no server.'
       : !step.canRun ? 'This step has no command of its own to run.'
       : '';
     return '<div class="hyt-pl-runner">' +

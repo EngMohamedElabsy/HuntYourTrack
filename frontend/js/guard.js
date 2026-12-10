@@ -92,6 +92,19 @@
         window.HYT_READ_ONLY = false;
 
         if (!api || typeof api.me !== 'function' || !api.getToken()) {
+            /* No session yet, and this browser can keep one (local-api.js): show the surface as
+               the shipped export with its writes off, and one line at the top says to sign in.
+               Sending a first-time visitor to a form they did not ask for is worse than showing
+               them what the page does; the header's Sign In is one click away and creates the
+               demo account. */
+            if (rendersWithoutServer && window.HYT_LOCAL_API
+                && typeof window.HYT_LOCAL_API.active === 'function' && window.HYT_LOCAL_API.active()) {
+                window.HYT_READ_ONLY = true;
+                if (window.HYT_API_REQUIRED) window.HYT_API_REQUIRED.readOnly('demo');
+                document.dispatchEvent(new CustomEvent('hyt:read-only', { detail: { surface: surfaceName } }));
+                revealPage();
+                return null;
+            }
             redirectToAuth('login_required');
             return null;
         }
