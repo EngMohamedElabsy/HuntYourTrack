@@ -527,65 +527,30 @@
         </form>
       </div>
 
+      <div id="hyt-appearance-slot"></div>
+
       <div class="hyt-panel-card" style="margin-top:1.25rem;">
-        <h2 style="font-size:1.1rem;margin-bottom:0.85rem;">UI, Layout &amp; Notification Preferences</h2>
-        <div style="display:flex;flex-direction:column;gap:0.85rem;max-width:560px;">
-          <div class="hyt-field">
-            <label for="emp-pref-sidebar">Sidebar Navigation Style</label>
-            <select id="emp-pref-sidebar">
-              <option value="compact">Compact Floating Icon Dock (Default)</option>
-              <option value="expanded">Expanded Sidebar (Labels + Online Status)</option>
-            </select>
-          </div>
-          <div class="hyt-field">
-            <label for="emp-pref-accent">Accent Color</label>
-            <select id="emp-pref-accent">
-              <option value="blue">Ocean Blue (Default)</option>
-              <option value="indigo">Indigo</option>
-              <option value="emerald">Emerald Green</option>
-              <option value="violet">Royal Violet</option>
-              <option value="amber">Solar Amber</option>
-              <option value="rose">Rose</option>
-            </select>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
-            <span>Theme Mode</span>
-            <button type="button" class="btn btn-outline btn-sm" onclick="window.hytI18n && window.hytI18n.toggleTheme()">Toggle Light / Dark Theme</button>
-          </div>
-          <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
-            <input type="checkbox" id="emp-pref-glass" />
-            <span>Liquid Glass Dock Effect (macOS Frosted Blur)</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
-            <input type="checkbox" id="emp-pref-motion" />
-            <span>Reduced Motion</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
-            <input type="checkbox" id="emp-pref-density" />
-            <span>Compact Table &amp; Card Density</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
-            <input type="checkbox" id="emp-pref-notify-follows" />
-            <span>Notify when students follow my organization</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
-            <input type="checkbox" id="emp-pref-notify-opps" />
-            <span>Notify on new internship applications</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:0.55rem;cursor:pointer;">
-            <input type="checkbox" id="emp-pref-notify-msgs" />
-            <span>Notify on candidate &amp; support messages</span>
-          </label>
-        </div>
+        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Behaviour</h2>
+        <p class="text-muted" style="margin-bottom:0.5rem;">How the workspace moves, spaces itself and labels its rail. Motion and Density are the same two settings as the Appearance panel above, not a second copy of them.</p>
+        <div id="emp-pref-rows"></div>
       </div>
-                <div class="hyt-panel-card" style="margin-top:1rem;">
-                <h3 style="margin:0 0 .6rem;font-size:1.02rem;">Rail labels</h3>
-                <label style="display:flex;align-items:center;gap:.6rem;font-size:.9rem;cursor:pointer;">
-                    <input type="checkbox" class="dock-labels-toggle" onchange="(function(on){try{localStorage.setItem('hyt_dock_labels',on?'1':'0')}catch(e){};document.body.classList.toggle('hyt-dock-labels-off',!on)})(this.checked)" checked />
-                    <span>Show the name of a rail icon on hover</span>
-                </label>
-                <p class="text-muted" style="margin:.5rem 0 0;font-size:.82rem;">On by default. Applies to every workspace rail on this device.</p>
-            </div>
+
+      <div class="hyt-panel-card" style="margin-top:1.25rem;">
+        <h2 style="font-size:1.1rem;margin-bottom:0.35rem;">Notifications</h2>
+        <p class="text-muted" style="margin-bottom:0.5rem;">What this account is told about. These are stored on this device.</p>
+        <div id="emp-notify-rows"></div>
+      </div>
+
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          if (window.HYT_SETTINGS_CARD) window.HYT_SETTINGS_CARD.mount({
+            rowsHost: 'emp-pref-rows',
+            notifyHost: 'emp-notify-rows',
+            notify: [["notifyFollows", "Students following my organization", "A student adds you to their follow list."], ["notifyOpps", "New internship applications", "An application arrives for one of your postings."], ["notifyMessages", "Candidate and support messages", "A candidate or an administrator writes to you."]]
+          });
+        });
+      </script>
+
 </section>
   </main>
 
