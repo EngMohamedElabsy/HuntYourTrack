@@ -2878,21 +2878,33 @@ header.navbar a, header.hyt-ws-topbar a, #hyt-shared-topbar a,
 .hyt-card-body > .hyt-back-block:last-of-type { margin-top: auto; }
 .hyt-3d-face.hyt-3d-front { display: flex; flex-direction: column; }
 
-/* ── Page header band: one solid surface and a hairline, in both themes ──── */
+/* ── Page header: a card lifted off the page, in both themes ────────────────
+   It used to be a full-bleed fill with one hairline under it. On a light page
+   whose own surface is #f8fafc, a #fff rectangle with no corner and no shadow is
+   a sheet of paper lying on another sheet: there is no edge to read, and the
+   title looks like it is printed on the page below rather than on a header. The
+   filter rail beside it has been a card all along, so the top of the page now
+   matches it: a card surface, a border on all four sides, the same corner as the
+   cards, and the smallest shadow, with the text inset from the new edge. Dark
+   theme had the opposite fault - transparent on a transparent page, so the
+   header had no edge at all - and takes the same treatment: the card surface
+   sits one step above the page there too. */
 .explore-header-banner, .explore-header, .hyt-page-band {
-  background: var(--color-card) !important;
-  background-image: none !important;
-  border-bottom: 1px solid var(--color-border);
-  box-shadow: none !important;
+  background: var(--color-card);
+  background-image: none;
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5) var(--space-6);
+  margin-bottom: var(--space-4);
 }
-[data-theme="dark"] .explore-header-banner,
-[data-theme="dark"] .explore-header,
-[data-theme="dark"] .hyt-page-band {
-  /* transparent, not a second dark fill: a filled band sits as a lighter
-     rectangle inside the page and reads as a stray panel */
-  background: transparent !important;
-  background-image: none !important;
-  border-bottom: 1px solid var(--color-border);
+/* the phone keeps the card but not the desktop inset: 24px of padding on a 350px
+   column leaves the title three words wide */
+@media (max-width: 640px) {
+  .explore-header-banner, .explore-header, .hyt-page-band {
+    padding: var(--space-4);
+    border-radius: var(--radius-xl);
+  }
 }
 
 /* ── The story photograph: framed around the person, not the hedge ────────── */
