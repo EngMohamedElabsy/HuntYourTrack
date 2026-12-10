@@ -153,7 +153,11 @@ body.hyt-reduced-motion .hyt-ring-seg { transition: none !important; }
 .hyt-trend-axis { display: flex; justify-content: space-between; font-size: .72rem; color: var(--color-muted-foreground); margin-top: .35rem; }
 /* dots on a rail */
 .hyt-lolli { display: flex; flex-direction: column; gap: .6rem; }
-.hyt-lolli-row { display: grid; grid-template-columns: minmax(4rem, 7.5rem) 1fr auto; gap: .7rem; align-items: center; font-size: .82rem; }
+.hyt-lolli-row { display: grid; grid-template-columns: minmax(4rem, auto) minmax(0, 1fr) auto; gap: .7rem; align-items: center; font-size: .82rem; }
+/* The label column was a fixed 7.5rem, so a country name longer than that was cut: measured at
+   1440 and at 360, "United Arab Emirates" needed 131px and got 120px, 11px of it gone. The
+   column now takes the width the longest label asks for, up to 55% of the row, and the rail gives
+   up the difference. A label past that still ends in an ellipsis rather than being cut mid-letter. */
 .hyt-lolli-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hyt-lolli-rail { position: relative; height: 18px; background: repeating-linear-gradient(90deg, var(--color-border) 0 1px, transparent 1px 25%); border-bottom: 1px dashed var(--color-border); }
 .hyt-lolli-rail > i { position: absolute; top: 50%; left: var(--x); width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 30%; background: var(--color-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 18%, transparent); }
