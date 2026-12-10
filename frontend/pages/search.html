@@ -275,9 +275,9 @@
                 if (courseSlice.length > 0) {
                     html += `
                         <div style="margin-bottom: 2.25rem;">
-                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem 0.75rem;margin-bottom:0.85rem;">
                                 <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Courses (${matchedCourses.length})</h2>
-                                ${currentTab === 'all' && matchedCourses.length > 12 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="setSearchTab('courses', document.querySelector('[data-search-tab=courses]'))">See all ${matchedCourses.length} courses →</button>` : ''}
+                                ${currentTab === 'all' && matchedCourses.length > 12 ? `<button type="button" class="btn btn-secondary btn-sm" style="flex:0 0 auto;white-space:nowrap;" onclick="setSearchTab('courses', document.querySelector('[data-search-tab=courses]'))">See all ${matchedCourses.length} courses →</button>` : ''}
                             </div>
                             <div class="${viewClass}">
                                 ${courseSlice.map(c => window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true })).join('')}
@@ -292,9 +292,9 @@
                 if (oppSlice.length > 0) {
                     html += `
                         <div style="margin-bottom: 2rem;">
-                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem 0.75rem;margin-bottom:0.85rem;">
                                 <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Internships &amp; Programs (${matchedOpps.length})</h2>
-                                ${currentTab === 'all' && matchedOpps.length > 12 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="setSearchTab('internships', document.querySelector('[data-search-tab=internships]'))">See all ${matchedOpps.length} internships →</button>` : ''}
+                                ${currentTab === 'all' && matchedOpps.length > 12 ? `<button type="button" class="btn btn-secondary btn-sm" style="flex:0 0 auto;white-space:nowrap;" onclick="setSearchTab('internships', document.querySelector('[data-search-tab=internships]'))">See all ${matchedOpps.length} internships →</button>` : ''}
                             </div>
                             <div class="${viewClass}">
                                 ${oppSlice.map(o => window.HYT_CARDS.renderUnifiedCard(o, 'internship', { inPages: true })).join('')}
@@ -312,9 +312,9 @@
                     // (details.html?type=job&id=job-N), built from the same filtered order
                     html += `
                         <div style="margin-bottom: 2rem;">
-                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem 0.75rem;margin-bottom:0.85rem;">
                                 <h2 style="font-size: 1.15rem; font-weight: 800; margin: 0;">Jobs (${matchedJobs.length})</h2>
-                                ${currentTab === 'all' && matchedJobs.length > 12 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="setSearchTab('jobs', document.querySelector('[data-search-tab=jobs]'))">See all ${matchedJobs.length} jobs →</button>` : ''}
+                                ${currentTab === 'all' && matchedJobs.length > 12 ? `<button type="button" class="btn btn-secondary btn-sm" style="flex:0 0 auto;white-space:nowrap;" onclick="setSearchTab('jobs', document.querySelector('[data-search-tab=jobs]'))">See all ${matchedJobs.length} jobs →</button>` : ''}
                             </div>
                             <div class="hyt-unified-grid">
                                 ${jobSlice.map(j => {
