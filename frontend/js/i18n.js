@@ -166,7 +166,7 @@ const HYT_TRANSLATIONS = {
  t4Role:"FinTech Quantitative Analyst",
 
  // Quick Hunter Chips & Previews
- hunterChipAll:"All disciplines (17)",
+ hunterChipAll:"All disciplines",
  hunterChipAI:"AI & Deep Learning (484)",
  hunterChipCloud:"Cloud & DevOps (321)",
  hunterChipSec:"Cybersecurity (214)",
