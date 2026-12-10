@@ -15,6 +15,7 @@ const path = require('path');
 const http = require('http');
 const https = require('https');
 const { stripPlatformAnnouncements } = require('./platform-announcements');
+const { opportunityTypeFor, isOpportunityType, typeNotice } = require('../../backend/lib/opportunity-type');
 
 const { getMongoDb } = require('../../backend/config/db');
 
@@ -836,6 +837,27 @@ function isGenuineInternshipTitle(title = '') {
     return /\b(intern|internship|summer|trainee|apprentice|student|fellow|co-op|graduate program|early career|entry)\b/.test(t);
 }
 
+/**
+ * The opportunity type a board posting gets, read from the posting's own words with the site's own
+ * rule (backend/lib/opportunity-type.js): a posting that says trainee, training or fellow is a
+ * training opportunity, and the rest of the internships this pipeline accepts are internships.
+ * The board's employment field is never consulted for it; see the drop below.
+ */
+function boardOpportunityType({ title, tags } = {}) {
+    const words = [title || ''].concat(Array.isArray(tags) ? tags : []).join(' ');
+    return opportunityTypeFor(words);
+}
+
+/**
+ * The line a run prints when a board fills its employment field with something that is not an
+ * opportunity type. The label is the board's own record, so it is dropped rather than stored, but
+ * a value that no longer fits where it used to go is information about the source: the row, the
+ * value and its length all go to the run's output, and the count goes to its run report.
+ */
+function boardEmploymentLabelNotice({ source, id, employmentType, type }) {
+    return typeNotice({ source: source || 'live-board', row: id, field: 'board employment label', value: employmentType, recorded: type });
+}
+
 async function ingestLiveBoardInternships(maxItems = 55) {
     const collected = [];
     const seenUrls = new Set();
@@ -886,12 +908,25 @@ async function ingestLiveBoardInternships(maxItems = 55) {
         const region = regionForProvider(company);
         const language = '';
 
+        // The opportunity's own type, read from the posting's own words. The board's employment
+        // field is the board's vocabulary, not this site's: Arbeitnow writes German contract
+        // labels there ("Unbefristeter arbeitsvertrag, hilfstätigkeit / student", 54 characters),
+        // and copying that into `type` is what put a value nobody renders into a VARCHAR(40)
+        // column and stopped the seed that reads it. It is dropped here, said out loud with the
+        // row it came on, and counted in the run's own record.
+        const type = boardOpportunityType({ title, tags });
+        if (employmentType && !isOpportunityType(employmentType)) {
+            stat.droppedFields = stat.droppedFields || {};
+            stat.droppedFields['board employment label'] = (stat.droppedFields['board employment label'] || 0) + 1;
+            console.log(boardEmploymentLabelNotice({ source, id, employmentType, type }));
+        }
+
         collected.push({
             id,
             title: title.trim(),
             orgName: company.trim(),
             orgLogoText: '',
-            type: employmentType || '',
+            type,
             discipline: faculty,
             facultyTrack: faculty,
             track,
@@ -1345,5 +1380,7 @@ module.exports = {
     runIngestionPipeline,
     verifyAndPruneOpportunities,
     fetchMissingOfficialLogos,
-    extractOgImage
+    extractOgImage,
+    boardOpportunityType,
+    boardEmploymentLabelNotice
 };
