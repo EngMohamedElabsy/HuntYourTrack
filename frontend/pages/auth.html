@@ -47,7 +47,9 @@
  <!-- Top Navigation Bar -->
  <header class="auth-top-bar">
  <a href="../index.html" class="auth-brand brand-wrapper" aria-label="HuntYourTrack Home">
-     <span class="brand-mark" style="width: 32px; height: 32px; border-radius: 9px;">
+     <!-- 34 border-box, not 32: the 1px border would leave a 30px content box and squash the
+             32px mark to 30x32. 34 keeps the drawn mark at 32x32 like every other page. -->
+     <span class="brand-mark" style="width: 34px; height: 34px; border-radius: 9px;">
          <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
                         <defs>
                             <linearGradient id="hytNavL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22F5EA"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>
