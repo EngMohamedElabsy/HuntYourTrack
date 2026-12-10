@@ -31,7 +31,10 @@ test('theme switch is reachable, labelled, and actually switches the theme', asy
     await drawerToggle.click();
   }
 
+  await expect.poll(
+    () => page.evaluate(() => document.documentElement.getAttribute('data-theme')),
+    { timeout: 5000 },
+  ).not.toBe(before);
   const after = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
-  expect(after).not.toBe(before);
   expect(['light', 'dark']).toContain(after);
 });

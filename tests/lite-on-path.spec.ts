@@ -81,9 +81,10 @@ test('saving a course is recorded on the account', async ({ page }) => {
   const before = (await serverSaves()).length;
   await save.click();
   await expect(page.locator('#hyt-api-say')).toHaveCount(0);
-  const after = (await serverSaves()).length;
-  // One row on the account more (or one fewer when the card was already saved).
-  expect(after).toBe(wasSaved ? before - 1 : before + 1);
+  // The click handler awaits the server, but Playwright's click does not await that promise.
+  // Poll the persisted state instead of sampling the API while the write may still be in flight.
+  await expect.poll(async () => (await serverSaves()).length, { timeout: 10000 })
+    .toBe(wasSaved ? before - 1 : before + 1);
 });
 
 test('a student session is still sent away from the admin console', async ({ page }) => {
