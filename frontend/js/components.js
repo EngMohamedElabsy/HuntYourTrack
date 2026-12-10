@@ -260,9 +260,9 @@ function openOpportunityApply(oppId) {
                         <span style="color: var(--color-muted-foreground);">Candidate:</span>
                         <span style="font-weight: 600;">${escapeHtml(studentName)}</span>
                     </div>
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.6rem; margin-bottom: 0.35rem;">
                         <span style="color: var(--color-muted-foreground);">Email:</span>
-                        <span style="font-weight: 600;">${escapeHtml(studentEmail || 'Not signed in')}</span>
+                        <span style="font-weight: 600; flex: 1 1 auto; min-width: 12rem; overflow-wrap: anywhere; text-align: right;">${escapeHtml(studentEmail || 'Not signed in')}</span>
                     </div>
                 </div>
 
