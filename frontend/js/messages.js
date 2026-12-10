@@ -335,9 +335,7 @@
     if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.message === 'function') {
       return window.HYT_API_REQUIRED.message('Sending a support message');
     }
-    return 'Sending a support message needs the API: this is the static preview, with no server'
-      + ' behind it, so nothing was sent. Run the backend locally (docs/run-locally.md:'
-      + ' PORT=3000 npm start) and open the site from it at http://localhost:3000 to use it.';
+    return 'Sending a support message' + ' needs an account on the full version of the site. Nothing was sent or saved.'
   }
 
   function composeHtml(viewer) {
