@@ -1,8 +1,10 @@
 name: Team Metrics & Sprint Leaderboard Generator
 
+# The issue triggers are off. Each issue event committed the regenerated report
+# straight to main with [skip ci], which moved main under patches in flight and
+# rewrote a generated file faster than it could be reviewed. The file and the
+# report stay; the workflow is run by hand when the scorecard is wanted.
 on:
-  issues:
-    types: [opened, closed, reopened, assigned, unassigned, labeled, unlabeled]
   workflow_dispatch:
 
 concurrency:
