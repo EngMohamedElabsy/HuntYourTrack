@@ -90,10 +90,12 @@ function coverageVerdict(entry) {
  * the map still carries the names the identity merge absorbed, and counting those is how the
  * document came to say 246 and 904 while the seeded table held 236 and 892.
  *
- * via_platform_partner counts two kinds of provider, and neither is counted twice: the ones whose
- * verdict says platform-partner or both, and the ones the catalogue's platform column labelled
- * because the verdict found no source at all (the 66 in build()). Both are rows the table and this
- * file type platform-partner, which is the number the Docker smoke compares the table against.
+ * via_platform_partner counts the rows typed platform-partner. That one expression is also what
+ * the seed's summary prints, what the admin connectors API returns as summary.platformPartner and
+ * what the Docker smoke counts in the table, so the record, the page and the database cannot report
+ * three versions of the same number. The type itself is derived in one place: the verdict says
+ * platform-partner or both, and where the verdict found no source the catalogue's platform column
+ * decides (backend/lib/platform-catalogue.js, the 66 providers in build()).
  * own_course_pages is counted from the verdicts alone, since a catalogue row says nothing about a
  * provider's own pages.
  */
@@ -101,9 +103,8 @@ function coverageTotals(rows, coverage) {
     let platformPartner = 0;
     let ownCoursePages = 0;
     for (const row of rows) {
+        if (row.connector_type === 'platform-partner') platformPartner += 1;
         const verdict = coverageVerdict(coverage[row.provider_slug]);
-        if (verdict === 'platform-partner' || verdict === 'both') platformPartner += 1;
-        else if (!verdict && row.connector_type === 'platform-partner') platformPartner += 1;
         if (verdict === 'site-crawl' || verdict === 'both') ownCoursePages += 1;
     }
     return { via_platform_partner: platformPartner, own_course_pages: ownCoursePages };
@@ -133,7 +134,11 @@ function coverageNote(rows, coverage, catalogue) {
         if (entry && String(entry.source || '').trim()) saidNone += 1;
         else noRecord += 1;
     }
-    return `Counted over the provider directory in two parts. ${fromVerdict} providers count because this record's verdict for them says platform-partner or both. ${fromCatalogue} count because their verdict records no source (${saidNone} say none, ${noRecord} have no record), they have no job board and no job search feed, and every course row the catalogue holds for them names a platform: ${catalogueCourses} course rows, the same evidence that types the row platform-partner in frontend/data/provider-connectors.json and in the provider_connectors table. backend/lib/platform-catalogue.js holds that rule, and scripts/admin/build-provider-connectors.js and backend/seed/connectors.js both call it, so this number, the shipped file and the table are one derivation. Those ${fromCatalogue} were typed unknown on both sides until 2026-12-10, when this total moved from ${fromVerdict} to ${fromVerdict + fromCatalogue}. own_course_pages counts the verdicts alone.`;
+    return {
+        fromVerdict,
+        fromCatalogue,
+        text: `Counted over the provider directory as the rows typed platform-partner: ${fromVerdict} of them because this record's verdict says platform-partner or both, and ${fromCatalogue} because their verdict records no source (${saidNone} say none, ${noRecord} have no record), they have no job board and no job search feed, and every course row the catalogue holds for them names a platform (${catalogueCourses} course rows). backend/lib/platform-catalogue.js holds that rule, and scripts/admin/build-provider-connectors.js and backend/seed/connectors.js both call it, so this number, the shipped file and the provider_connectors table are one derivation. Those ${fromCatalogue} were typed unknown on both sides until 2026-12-10, when this total moved from ${fromVerdict} to ${fromVerdict + fromCatalogue}. own_course_pages counts the verdicts alone.`,
+    };
 }
 
 function build() {
@@ -447,7 +452,12 @@ if (require.main === module) {
     const coverage = coverageMap();
     const totals = coverageTotals(doc.rows, coverage);
     const note = coverageNote(doc.rows, coverage, platformRows(readCatalogue(CATALOGUE_FILE)));
-    const changed = writeCoverageTotals(totals, note);
+    // the sentence splits the total into its two parts, so a row counted in neither would make it
+    // false: fail instead of writing a number the words do not add up to
+    if (note.fromVerdict + note.fromCatalogue !== totals.via_platform_partner) {
+        throw new Error(`the derivation note would be false: ${note.fromVerdict} from the verdicts plus ${note.fromCatalogue} from the catalogue is not the ${totals.via_platform_partner} rows typed platform-partner`);
+    }
+    const changed = writeCoverageTotals(totals, note.text);
     console.log(`coverage totals: via_platform_partner ${totals.via_platform_partner}, own_course_pages ${totals.own_course_pages}`);
     console.log(changed.length ? `rewrote ${changed.join(' and ')}` : 'the coverage totals were already what the inventory says');
 }
