@@ -135,12 +135,53 @@ test('a browsable page carries the notice and still works', async ({ page }) => 
 
   const notice = page.locator('#hyt-api-notice');
   await expect(notice).toBeVisible();
-  await expect(notice.locator('.hyt-api-notice-tag')).toHaveText('Static preview');
-  await expect(notice.locator('.hyt-api-notice-text')).toHaveText(message('Saving a course'));
+  await expect(notice.locator('.hyt-api-notice-text')).toHaveText('Static preview - nothing is saved here.');
+  await expect(notice.locator('.hyt-api-notice-details summary')).toHaveText('Details');
+  await expect(notice.locator('.hyt-api-notice-full-text')).toHaveText(message('Saving a course'));
+  await expect(notice.locator('.hyt-api-notice-details')).not.toHaveAttribute('open', '');
+  const height = await notice.evaluate((el) => el.getBoundingClientRect().height);
+  expect(height).toBeLessThanOrEqual(36);
+
+  await notice.locator('summary').click();
+  await expect(notice.locator('.hyt-api-notice-full-text')).toBeVisible();
 
   // The catalogue is still the catalogue.
   await expect(page.locator('#courses-results-grid .hyt-card-title').first()).toBeVisible();
   await expect(page.locator('#hyt-api-gate')).toHaveCount(0);
+});
+
+
+test('the landing, courses, and jobs pages keep the notice to one compact line at desktop and mobile widths', async ({ page }) => {
+  const pages = ['/index.html', '/pages/courses.html', '/pages/jobs.html'];
+  for (const path of pages) {
+    for (const width of [1440, 360]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      if (path === '/index.html') await page.waitForTimeout(900);
+      const notice = page.locator('#hyt-api-notice');
+      await expect(notice).toBeVisible();
+      if (path === '/index.html') await expect(page.locator('#hyt-boot-loader')).toHaveCount(0);
+      if (path === '/index.html') await expect(page.getByRole('heading', { name: 'Stop collecting courses. Start building a track.' })).toBeVisible();
+      else if (path === '/pages/courses.html') await expect(page.locator('#courses-results-grid .hyt-card-title').first()).toBeVisible();
+      else await expect(page.locator('main h1').first()).toBeVisible();
+      await expect(notice.locator('.hyt-api-notice-text')).toHaveText('Static preview - nothing is saved here.');
+      const metrics = await notice.evaluate((el) => ({
+        height: el.getBoundingClientRect().height,
+        textHeight: el.querySelector('.hyt-api-notice-text')!.getBoundingClientRect().height,
+        nextTop: el.nextElementSibling!.getBoundingClientRect().top,
+      }));
+      expect(metrics.height, `${path} at ${width}px`).toBeLessThanOrEqual(36);
+      expect(metrics.textHeight, `${path} text at ${width}px`).toBeLessThanOrEqual(16);
+      expect(metrics.nextTop, `${path} content starts directly below notice`).toBeLessThanOrEqual(metrics.height + 1);
+      await page.screenshot({ path: `artifacts/static-preview-${path.split('/').pop()}-${width}.png`, fullPage: false });
+      if (path === '/pages/courses.html' && width === 360) {
+        await notice.locator('.hyt-api-notice-details').evaluate((el: HTMLDetailsElement) => { el.open = true; });
+        await expect(notice.locator('.hyt-api-notice-full-text')).toBeVisible();
+        await expect(notice.locator('.hyt-api-notice-full-text')).toBeInViewport();
+        await page.screenshot({ path: 'artifacts/static-preview-details-open-360.png', fullPage: false });
+      }
+    }
+  }
 });
 
 test('the notice is dismissible for the session and comes back next session', async ({ page }) => {
