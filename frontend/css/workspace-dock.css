@@ -1729,9 +1729,15 @@ body.hyt-reduced-motion .hyt-bar-pin-in { animation: none; }
 }
 [data-type-scale="large"] { --size-body: 1.09rem; }
 body.hyt-ws-body { font-size: var(--size-body, 1rem); }
+/* The face the panel picks reaches the shell's headings. style.css pins every heading to Inter
+   with !important for the English document, so this has to answer with the same weight; it is
+   scoped to the shell body, which is the only place the appearance setting lives. Body copy keeps
+   its own face: the pairing tokens describe a display face, and Plus Jakarta Sans ships 600-800
+   only, so it is not a body face. */
 .hyt-ws-body h1, .hyt-ws-body h2, .hyt-ws-body h3,
+.hyt-ws-body h4, .hyt-ws-body h5, .hyt-ws-body h6,
 .hyt-ws-body .hyt-ws-title, .hyt-ws-body .brand-title {
-  font-family: var(--font-display, 'Sora', 'Inter', 'Cairo', sans-serif);
+  font-family: var(--font-display, 'Sora', 'Inter', 'Cairo', sans-serif) !important;
   font-weight: var(--weight-display, 600);
   letter-spacing: var(--tracking-display, -0.01em);
 }
@@ -1752,7 +1758,10 @@ body.hyt-ws-body { font-size: var(--size-body, 1rem); }
   --color-border: rgba(226, 232, 240, 0.55);
 }
 
-.hyt-appearance { margin-bottom: 1.15rem; }
+/* One inset on all four sides. The card used to have none, so at narrow widths the labels sat on
+   the left border and the controls ran into the right one, and every row read as if it were
+   falling off the edge. */
+.hyt-appearance { margin-bottom: 1.15rem; padding: 1.15rem 1.2rem 1.6rem; }
 .hyt-appear-head h2 { margin: 0 0 0.2rem; font-size: 1.05rem; }
 .hyt-appear-head p { margin: 0 0 1rem; color: var(--color-muted-foreground); font-size: 0.84rem; }
 
@@ -1881,6 +1890,7 @@ body.hyt-ws-body { font-size: var(--size-body, 1rem); }
 .hyt-seg-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 /* Custom colour beside the presets. The swatch is the input itself, so one control sets the value
    and shows it; the pill around it is the same shape as a preset so the row reads as one choice. */
+.hyt-color span { white-space: nowrap; }
 .hyt-color {
   display: inline-flex;
   align-items: center;
@@ -1942,14 +1952,41 @@ html[data-surface="custom"] body { background: var(--hyt-surface-custom); }
 @media (max-width: 700px) {
   /* Stacked, the copy must not keep its 200px flex-basis: in a column container that basis becomes
      a height, which pushed the control down the card and left the rows 277px tall. */
-  .hyt-appear-row { flex-direction: column; align-items: stretch; justify-content: flex-start; }
+  .hyt-appear-row { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0.55rem; }
   .hyt-appear-copy { flex: 0 0 auto; }
-  .hyt-appear-control { width: 100%; }
-  .hyt-seg { width: 100%; }
-  .hyt-seg-btn { flex: 1 1 auto; }
+  /* The control is the whole group: the presets and the custom colour share one wrap context, so a
+     colour pill can never be stranded on a line of its own away from the presets it belongs to. */
+  .hyt-appear-control { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+  /* Six presets used to be squeezed onto one line until the text was unreadable and the last chip
+     was clipped. A group now wraps into as many readable rows as the width needs. */
+  .hyt-seg {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+    gap: 0.3rem;
+    border-radius: 16px;
+    padding: 0.3rem;
+  }
+  .hyt-seg-btn { width: 100%; justify-content: center; white-space: nowrap; text-align: center; }
+  .hyt-color { margin-left: 0; }
   .hyt-spec-row { justify-content: stretch; }
   .hyt-spec { width: 100%; }
 }
+
+/* The floating dock is fixed over the bottom of the page on the narrow shell, so the panel's last
+   section needs room under it rather than behind it. */
+@media (max-width: 900px) {
+  /* Density presets set the card's own padding from style.css, so the clearance rule has to name
+     the same shape to win: without this the panel's last section still sat behind the dock. */
+  html[data-density] .hyt-appearance,
+  .hyt-ws-body .hyt-appearance,
+  .hyt-appearance { padding-bottom: 6.5rem; }
+}
+
+/* A press has to land somewhere: the choice resolves on release (the lit pill moves with the
+   value), and the finger gets an answer on press as well. */
+.hyt-seg-btn:active { transform: scale(0.96); }
+.hyt-spec:active { transform: scale(0.985); }
 
 /* Circular theme reveal from the top bar's theme button. The circle's centre and radius are set
    on :root by shared-shell.js before the transition starts; without them it falls back to the
