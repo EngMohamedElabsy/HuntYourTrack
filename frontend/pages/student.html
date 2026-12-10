@@ -2,6 +2,8 @@
 <html lang="en" dir="ltr" data-theme="light">
 <head>
     <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
+    <!-- One visual system: tokens and component shapes first, page styles after. -->
+    <link rel="stylesheet" href="../css/system.css">
     <link rel="stylesheet" href="../css/boot-loader.css">
     <script src="../js/boot-loader.js"></script>
   <meta charset="UTF-8" />
@@ -42,7 +44,7 @@
     .hyt-student-empty {
       margin: 0 0 1.15rem;
       padding: 1.1rem 1.25rem;
-      border-radius: 14px;
+      border-radius: var(--radius-xl);
       border: 1px solid var(--color-border);
       background: var(--color-card-solid, var(--color-card));
       font-size: 0.95rem;
@@ -59,7 +61,7 @@
     .hyt-kpi-card {
       background: var(--color-card);
       border: 1px solid var(--color-border);
-      border-radius: 14px;
+      border-radius: var(--radius-xl);
       padding: 1.15rem 1.25rem;
       box-shadow: var(--shadow-sm);
     }
@@ -79,7 +81,7 @@
     .hyt-panel-card {
       background: var(--color-card);
       border: 1px solid var(--color-border);
-      border-radius: 16px;
+      border-radius: var(--radius-2xl);
       padding: 1.35rem;
       margin-bottom: 1.25rem;
       box-shadow: var(--shadow-sm);
@@ -143,9 +145,9 @@
       gap: 1rem;
       flex-wrap: wrap;
       padding: 1rem 1.25rem;
-      border-radius: 14px;
+      border-radius: var(--radius-xl);
       border: 1px dashed var(--color-primary);
-      background: rgba(14, 165, 233, 0.08);
+      background: color-mix(in srgb, var(--brand-500) 8.0%, transparent);
       margin-bottom: 1.25rem;
     }
     .hyt-milestone-list {
@@ -159,15 +161,15 @@
       gap: 0.85rem;
       padding: 0.95rem 1rem;
       border: 1px solid var(--color-border);
-      border-radius: 12px;
+      border-radius: var(--radius-xl);
       background: var(--color-background);
     }
     .hyt-milestone-step {
       width: 28px;
       height: 28px;
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       background: var(--color-primary);
-      color: #fff;
+      color: var(--neutral-0);
       font-size: 0.8rem;
       font-weight: 800;
       display: inline-flex;
@@ -196,7 +198,7 @@
     .hyt-field input, .hyt-field select, .hyt-field textarea {
       width: 100%;
       padding: 0.65rem 0.85rem;
-      border-radius: 10px;
+      border-radius: var(--radius-lg);
       border: 1px solid var(--color-border);
       background: var(--color-background);
       color: var(--color-foreground);
@@ -205,11 +207,11 @@
     .hyt-avatar-preview {
       width: 68px;
       height: 68px;
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       object-fit: cover;
       border: 2px solid var(--color-border);
       background: var(--color-primary);
-      color: #fff;
+      color: var(--neutral-0);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -221,10 +223,10 @@
       display: inline-flex;
       align-items: center;
       padding: 0.25rem 0.65rem;
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       font-size: 0.78rem;
       font-weight: 600;
-      background: rgba(14, 165, 233, 0.12);
+      background: color-mix(in srgb, var(--brand-500) 12.0%, transparent);
       color: var(--color-primary);
       margin: 0.2rem;
     }
@@ -283,22 +285,22 @@
       <div id="hyt-dash-skeleton" aria-hidden="true">
         <div class="hyt-kpi-grid">
           <div class="hyt-kpi-card">
-            <div class="skeleton-shimmer skeleton-line" style="width:44px;height:44px;border-radius:12px;margin-bottom:.7rem;"></div>
+            <div class="skeleton-shimmer skeleton-line" style="width:44px;height:44px;border-radius:var(--radius-xl);margin-bottom:.7rem;"></div>
             <div class="skeleton-shimmer skeleton-line" style="width:38%;height:26px;margin-bottom:.6rem;"></div>
             <div class="skeleton-shimmer skeleton-line" style="width:72%;"></div>
           </div>
           <div class="hyt-kpi-card">
-            <div class="skeleton-shimmer skeleton-line" style="width:44px;height:44px;border-radius:12px;margin-bottom:.7rem;"></div>
+            <div class="skeleton-shimmer skeleton-line" style="width:44px;height:44px;border-radius:var(--radius-xl);margin-bottom:.7rem;"></div>
             <div class="skeleton-shimmer skeleton-line" style="width:38%;height:26px;margin-bottom:.6rem;"></div>
             <div class="skeleton-shimmer skeleton-line" style="width:78%;"></div>
           </div>
           <div class="hyt-kpi-card">
-            <div class="skeleton-shimmer skeleton-line" style="width:44px;height:44px;border-radius:12px;margin-bottom:.7rem;"></div>
+            <div class="skeleton-shimmer skeleton-line" style="width:44px;height:44px;border-radius:var(--radius-xl);margin-bottom:.7rem;"></div>
             <div class="skeleton-shimmer skeleton-line" style="width:38%;height:26px;margin-bottom:.6rem;"></div>
             <div class="skeleton-shimmer skeleton-line" style="width:66%;"></div>
           </div>
           <div class="hyt-kpi-card">
-            <div class="skeleton-shimmer skeleton-line" style="width:44px;height:44px;border-radius:12px;margin-bottom:.7rem;"></div>
+            <div class="skeleton-shimmer skeleton-line" style="width:44px;height:44px;border-radius:var(--radius-xl);margin-bottom:.7rem;"></div>
             <div class="skeleton-shimmer skeleton-line" style="width:38%;height:26px;margin-bottom:.6rem;"></div>
             <div class="skeleton-shimmer skeleton-line" style="width:84%;"></div>
           </div>
@@ -456,7 +458,7 @@
             <span id="cv-chosen-name" class="text-muted" style="font-size:.88rem;"></span>
             <button type="button" class="btn btn-primary btn-sm" id="cv-check-btn">Check this CV</button>
           </div>
-          <div id="ats-result-box" style="padding:0.9rem;border-radius:12px;background:var(--color-background);border:1px solid var(--color-border);">
+          <div id="ats-result-box" style="padding:0.9rem;border-radius:var(--radius-xl);background:var(--color-background);border:1px solid var(--color-border);">
             <div id="cv-ats-head" style="display:none;margin-bottom:.6rem;">
               <div style="display:flex;align-items:center;gap:.9rem;">
                 <span class="hyt-ring-mini" id="cv-ats-ring" aria-hidden="true" style="display:none;"></span>
@@ -551,7 +553,7 @@
               <label for="settings-avatar-file">Profile Photo (PNG / JPG / WebP)</label>
               <input type="file" id="settings-avatar-file" accept="image/png,image/jpeg,image/webp" />
               <p class="text-muted" style="margin:.35rem 0 0;font-size:.8rem;">Up to 2 MB. It is scaled down to fit and saved with your account.</p>
-              <div id="settings-avatar-error" style="display:none;margin-top:.4rem;font-size:.8rem;font-weight:600;color:#B91C1C;"></div>
+              <div id="settings-avatar-error" style="display:none;margin-top:.4rem;font-size:.8rem;font-weight:600;color:var(--danger-700);"></div>
             </div>
           </div>
           <div class="hyt-form-grid">
@@ -768,9 +770,9 @@
           return;
         }
         listEl.innerHTML = follows.slice(0, 5).map((f) => `
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);">
             <span><strong>${f.target}</strong> · <span class="text-muted">${f.targetType || 'provider'}</span></span>
-            <span class="hyt-badge" style="background:rgba(16,185,129,0.12);color:#10B981;font-size:0.75rem;padding:0.15rem 0.5rem;border-radius:999px;">Following</span>
+            <span class="hyt-badge" style="background:color-mix(in srgb, var(--success-500) 12.0%, transparent);color:var(--success-500);font-size:0.75rem;padding:0.15rem 0.5rem;border-radius:var(--radius-pill);">Following</span>
           </div>
         `).join('');
       }
@@ -1195,7 +1197,7 @@
             }
             sessions.forEach((s) => {
               const row = document.createElement('div');
-              row.style.cssText = 'display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;padding:0.75rem 0.9rem;border:1px solid var(--color-border);border-radius:12px;';
+              row.style.cssText = 'display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap;padding:0.75rem 0.9rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);';
               const left = document.createElement('div');
               left.style.cssText = 'flex:1;min-width:200px;';
               const title = document.createElement('div');
@@ -1204,7 +1206,7 @@
               if (s.current) {
                 const chip = document.createElement('span');
                 chip.textContent = 'This device';
-                chip.style.cssText = 'font-size:0.72rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:0.1rem 0.45rem;border-radius:999px;background:#dcfce7;color:#166534;';
+                chip.style.cssText = 'font-size:0.72rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:0.1rem 0.45rem;border-radius:var(--radius-pill);background:#dcfce7;color:#166534;';
                 title.appendChild(chip);
               }
               const meta = document.createElement('div');
