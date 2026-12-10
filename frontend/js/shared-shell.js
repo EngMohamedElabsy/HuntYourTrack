@@ -449,8 +449,6 @@
         { key: 'typeface', label: 'Typeface', caption: 'The face the headings are set in, with the weight and tracking that go with it.',
           options: [['sora', 'Sora + Inter'], ['inter', 'Inter + Inter'], ['jakarta', 'Plus Jakarta Sans + Inter']],
           specimen: true },
-        { key: 'palette', label: 'Palette', caption: 'The paper and the cards under everything, independent of light or dark.',
-          options: [['slate', 'Slate'], ['sand', 'Sand'], ['forest', 'Forest']] },
         { key: 'focusRing', label: 'Focus ring', caption: 'How a keyboard focus looks. Strong is a thicker accent ring.',
           options: [['default', 'Default'], ['strong', 'Strong']] },
         { key: 'selection', label: 'Text selection', caption: 'The color behind text when you drag across it.',
@@ -463,12 +461,8 @@
           options: [['neutral', 'Neutral'], ['cool', 'Cool'], ['warm', 'Warm']] },
         { key: 'themeTransition', label: 'Theme change', caption: 'How a new theme arrives. Sweep is a circle from the theme control.',
           options: [['sweep', 'Sweep'], ['fade', 'Fade'], ['none', 'None']] },
-        { key: 'cardLift', label: 'Card hover', caption: 'The cards rise under the pointer, or hold still.',
-          options: [['lift', 'Lift'], ['still', 'Hold still']] },
         { key: 'toast', label: 'Message position', caption: 'Where the small confirmations appear.',
           options: [['bottom', 'Bottom right'], ['top', 'Top right']] },
-        { key: 'tables', label: 'Table stripes', caption: 'The admin tables stripe every other row.',
-          options: [['compact', 'Off'], ['comfortable', 'On']] },
         { key: 'density', label: 'Density', caption: 'How much air the cards, the fields and the table rows get.',
           options: [['compact', 'Compact'], ['comfortable', 'Comfortable'], ['spacious', 'Spacious']] },
         { key: 'avatarShape', label: 'Avatar shape', caption: 'The account avatar: a circle or a rounded square.',
@@ -479,8 +473,6 @@
           options: [['on', 'Shown'], ['off', 'Hidden']] },
         { key: 'motion', label: 'Motion', caption: 'Animation across the site, including the canvases.',
           options: [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']] },
-        { key: 'highContrast', label: 'High contrast', caption: 'Stronger ink and borders.',
-          options: [['off', 'Off'], ['on', 'On']] },
         { key: 'contentWidth', label: 'Content width', caption: 'Narrower takes 80px off the column cap, so the table and the cards step in.',
           options: [['comfortable', 'Full'], ['contained', 'Narrower']] },
         { key: 'radius', label: 'Corners', caption: 'How round the cards, the buttons and the fields are.',
@@ -500,9 +492,9 @@
     ];
     var APPEARANCE_DEFAULTS = {
         theme: 'light', accentColor: 'blue', typeface: 'inter', typeScale: 'normal',
-        glassTint: 'neutral', motion: 'full', highContrast: 'off', themeTransition: 'sweep',
+        glassTint: 'neutral', motion: 'full', themeTransition: 'sweep',
         themeCustom: '#f8fafc', accentCustom: '#0284c7',
-        palette: 'slate', focusRing: 'default', selection: 'default',         transparency: 'on', cardLift: 'lift', toast: 'bottom', tables: 'compact', dockLabels: 'on', avatarShape: 'circle', density: 'comfortable', shadowDepth: 'deep', contentWidth: 'comfortable',
+        focusRing: 'default', selection: 'default',         transparency: 'on', toast: 'bottom', dockLabels: 'on', avatarShape: 'circle', density: 'comfortable', shadowDepth: 'deep', contentWidth: 'comfortable',
         radius: 'soft', cardEdge: 'hairline', lineHeight: 'normal', headingScale: 'normal',
         headingInk: 'ink', readingBar: 'off', topbar: 'sticky'
     };
@@ -719,13 +711,10 @@
         else root.style.removeProperty('--color-primary');
         setRootAttr('data-typeface', prefs.typeface);
         setRootAttr('data-type-scale', prefs.typeScale);
-        setRootAttr('data-palette', prefs.palette);
         setRootAttr('data-focus-ring', prefs.focusRing);
         setRootAttr('data-selection', prefs.selection);
         setRootAttr('data-transparency', prefs.transparency);
-        setRootAttr('data-card-lift', prefs.cardLift);
         setRootAttr('data-toast', prefs.toast);
-        setRootAttr('data-tables', prefs.tables);
         // The dock's own label key is the storage for this row: the panel adopts it at boot and
         // writes it only when the row actually changes, so it never creates the key for a user who
         // has not touched this row and never overrides the page's own checkbox.
@@ -740,7 +729,6 @@
         setRootAttr('data-width', prefs.contentWidth);
         applyDockLabelPref();
         setRootAttr('data-glass-tint', prefs.glassTint);
-        setRootAttr('data-contrast', prefs.highContrast === 'on' ? 'high' : 'normal');
         setRootAttr('data-radius', prefs.radius);
         setRootAttr('data-card-edge', prefs.cardEdge);
         setRootAttr('data-line-height', prefs.lineHeight);
@@ -817,17 +805,17 @@
     // joins a group by adding one string here.
     var APPEARANCE_GROUPS = [
         ['Appearance', '', 'lead',
-            ['theme', 'palette', 'accentColor', 'typeface', 'typeScale', 'headingScale', 'headingInk']],
+            ['theme', 'accentColor', 'typeface', 'typeScale', 'headingScale', 'headingInk']],
         ['Surface', 'What the page sits on, and how far it sits off it.', 'standard',
-            ['transparency', 'glassTint', 'shadowDepth', 'cardLift', 'cardEdge', 'radius']],
+            ['transparency', 'glassTint', 'shadowDepth', 'cardEdge', 'radius']],
         ['Layout', 'Space, size and shape.', 'standard',
             ['contentWidth', 'density', 'lineHeight', 'dockLabels', 'avatarShape', 'topbar', 'readingBar']],
         ['Motion', '', 'compact',
             ['themeTransition', 'motion']],
         ['Access', '', 'compact',
-            ['focusRing', 'selection', 'highContrast']],
+            ['focusRing', 'selection']],
         ['Feedback', '', 'compact',
-            ['toast', 'tables']]
+            ['toast']]
     ];
 
     function renderAppearance(focusRow, focusValue) {
