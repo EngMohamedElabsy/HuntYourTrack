@@ -135,6 +135,7 @@
     <script src="../js/logo-kind.js"></script>
         <script src="../js/manual-postings.js"></script>
 <script src="../js/opportunity-label.js"></script>
+<script src="../js/course-shard.js"></script>
 <script src="../js/catalog-store.js"></script>
 <script src="../js/topbar-account.js"></script>
     <script src="../js/description-shards.js"></script>
@@ -165,10 +166,28 @@
             let type = params.get('type') || 'course';
             let id = params.get('id') || '';
 
+            // This page needs one course row, not the catalogue. Ask the shard for it first: one
+            // file of about a hundred kilobytes instead of the 1.77 MB gzipped catalogue and the
+            // 10,241-record parse. Any failure falls through to the full catalogue below, which is
+            // exactly the path this page took before the shards existed.
+            let shardCourse = null;
+            if (id && type !== 'internship' && window.HYT_COURSE_SHARD) {
+                try {
+                    const hit = await window.HYT_COURSE_SHARD.load(id);
+                    if (hit && hit.record) shardCourse = hit.record;
+                    else if (hit && hit.source && hit.source !== 'no-id') {
+                        console.warn('[details] course shard fast path missed (' + hit.source + '); using the full catalogue');
+                    }
+                } catch (e) {
+                    console.warn('[details] course shard fast path failed; using the full catalogue', e);
+                }
+            }
+
             // Await full catalog & opportunities hydration BEFORE resolving ID
             try {
                 await Promise.all([
-                    typeof store.syncCatalog === 'function' ? store.syncCatalog() : Promise.resolve(),
+                    shardCourse ? Promise.resolve()
+                        : (typeof store.syncCatalog === 'function' ? store.syncCatalog() : Promise.resolve()),
                     window.hytOpportunities && typeof window.hytOpportunities.syncFromBackend === 'function'
                         ? window.hytOpportunities.syncFromBackend()
                         : Promise.resolve()
@@ -183,7 +202,7 @@
                             ? window.hytOpportunities.opportunities.find(o => o.id === id || o._id === id)
                             : null);
                 } else {
-                    item = store.getCourseById(id);
+                    item = shardCourse || store.getCourseById(id);
                 }
             }
 
