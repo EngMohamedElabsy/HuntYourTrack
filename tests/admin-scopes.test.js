@@ -153,3 +153,70 @@ test('a scoped administrator is refused on a route whose scope it does not hold'
     fs.rmSync(stateFile, { force: true });
   }
 });
+
+test('every admin route names the scope it belongs to', () => {
+  /* The guard this keeps: a new admin route added without a scope is a route the console hides
+     and the API answers. This reads the route lines in both layers, so it holds in full mode too,
+     where there is no database in CI to send a request against. */
+  for (const rel of ['backend/lite/routes.js', 'backend/routes/admin.api.routes.js']) {
+    const src = read(rel);
+    const adminLines = src.split('\n').filter((line) => /^router\.(get|post|patch|put|delete)\(/.test(line)
+      && /adminOnly|adminScope/.test(line));
+    assert.ok(adminLines.length >= 10, `${rel} still declares its admin routes`);
+    for (const line of adminLines) {
+      assert.match(line, /adminScope\('/, `${rel}: ${line.trim().slice(0, 80)} names a scope`);
+    }
+  }
+});
+
+/*
+ * An administrator holding no scopes at all is refused, not trusted.
+ *
+ * The console closes every section for such an account (SECTION_PERM matches nothing), so the API
+ * has to agree. The old rule in backend/middleware/auth.js did the opposite: it only checked a
+ * scope when the account held any (`if (req.user.scopes.length && !includes)`), so an empty list
+ * passed every gate. This is the same hole from the other side, and it is the one an account
+ * created with no permission boxes ticked would walk through.
+ */
+test('an administrator holding no scopes is refused everywhere', async () => {
+  const os = require('node:os');
+  const fs = require('node:fs');
+  const stateFile = path.join(os.tmpdir(), `hyt-admin-noscope-${process.pid}-${Date.now()}.json`);
+  process.env.DATABASE_MODE = 'lite';
+  process.env.LITE_STATE_FILE = stateFile;
+  process.env.SEED_DEMO_ADMIN = 'true';
+  process.env.LITE_ADMIN_PASSWORD = 'AdminLocal2026!';
+
+  const { createApp } = require('../backend/app');
+  const server = createApp({ mode: 'lite' }).listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+  const base = 'http://127.0.0.1:' + server.address().port + '/api/v1';
+  const call = async (method, route, token, body) => {
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const res = await fetch(base + route, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    const text = await res.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch (e) { json = null; }
+    return { status: res.status, json };
+  };
+  try {
+    const admin = await call('POST', '/auth/login', null, { email: 'admin@huntyourtrack.local', password: 'AdminLocal2026!' });
+    const token = admin.json && admin.json.token;
+    assert.ok(token, 'the seeded administrator can sign in');
+    const made = await call('POST', '/auth/admin/provision', token, {
+      name: 'No Scopes', email: 'no.scopes@huntyourtrack.local', password: 'NoScopes2026!', scopes: [],
+    });
+    assert.strictEqual(made.status, 201, 'an administrator can be created with no permission boxes ticked');
+    const nobody = await call('POST', '/auth/login', null, { email: 'no.scopes@huntyourtrack.local', password: 'NoScopes2026!' });
+    assert.ok(nobody.json && nobody.json.token, 'it can sign in');
+    assert.deepStrictEqual(nobody.json.user.scopes, [], 'it holds nothing');
+    for (const [method, route] of [['GET', '/admin/users'], ['GET', '/admin/stats'], ['GET', '/admin/reports'], ['POST', '/admin/sync']]) {
+      const res = await call(method, route, nobody.json.token, method === 'GET' ? undefined : {});
+      assert.strictEqual(res.status, 403, `${method} ${route} answers 403 to an administrator holding no scopes, got ${res.status}`);
+    }
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    try { fs.unlinkSync(stateFile); } catch (e) { /* nothing to clean */ }
+  }
+});
