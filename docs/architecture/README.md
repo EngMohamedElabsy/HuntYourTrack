@@ -17,7 +17,7 @@ This document is the long version. The README carries a one-screen summary and a
 
 | Component | Folder | Responsibility |
 | --- | --- | --- |
-| Static site | `frontend/` | 18 pages, 62 JavaScript modules, 16 stylesheets, 32 data files, logos and images. No build step: the files are the product. |
+| Static site | `frontend/` | 18 pages, 58 JavaScript modules, 17 stylesheets, 31 data files plus three shard folders, logos and images. No build step: the files are the product. |
 | API process | `backend/server.js`, `backend/app.js` | Express app: CORS, compression, request log, static files, `/api/v1`, the site's own 404 page, one error handler. |
 | Mode resolver | `backend/mode.js` | `DATABASE_MODE=auto` probes MySQL and serves `full` when it answers, `lite` when it does not. `full` and `lite` pin the layer. |
 | API routers | `backend/routes/*.api.routes.js` | health, auth, catalog, opportunities, social, messages, trust, admin, roadmap, cv, data, postings. |
@@ -33,7 +33,7 @@ This document is the long version. The README carries a one-screen summary and a
 | --- | --- | --- |
 | Public catalog | `index.html`, `courses`, `internships`, `jobs`, `providers`, `provider`, `details`, `search`, `explore`, `roadmap` | the dataset only. Works with no API, which is why the hosted site is browsable. |
 | Sign in and account recovery | `auth`, `reset` | the API. These are the first surfaces that stop working on a static host. |
-| Student workspace | `student`, `cv`, `profile`, `onboarding` | the dataset plus an account: saves, follows, applications, CV checks, roadmaps |
+| Student workspace | `student`, `onboarding` | the dataset plus an account: saves, follows, applications, CV checks, roadmaps |
 | Employer workspace | `employer` | an employer account: postings, applicants, approval state |
 | Admin console | `admin` | an administrator account and one or more of the seven console permissions |
 
@@ -51,7 +51,7 @@ file, which is how the deployed site can be demonstrated against a local server.
 One process, one port, one prefix. `/api/v1` answers health, auth (sign in, sign up, profile, password
 reset, logout), courses, providers, tracks, search, facets, internships, jobs, applications, follows,
 saves, saved searches, notifications, message threads, reports and moderation, roadmap, the CV endpoints,
-employer opportunities and approvals, the admin routes, and `data/<file>.json`. There are 167 route
+employer opportunities and approvals, the admin routes, and `data/<file>.json`. There are 198 route
 registrations across the routers and the lite layer, counted by grepping `router.get|post|put|patch|delete`
 in `backend/routes/*.api.routes.js` and `backend/lite/routes.js`.
 
@@ -60,7 +60,7 @@ default). The token names a session row, and the session row is what actually au
 revoking a session ends the token. Passwords are hashed with bcrypt at `BCRYPT_ROUNDS` (10 by default).
 
 Authorisation has two levels. A route needs an account, or it needs an administrator. Inside the console
-each of the twelve sections maps to one of seven permissions (`view_numbers`, `manage_users`,
+each of the thirteen sections maps to one of seven permissions (`view_numbers`, `manage_users`,
 `manage_catalogue`, `approve_posts`, `moderate_reports`, `answer_support`, `manage_settings`), and the
 console hides every section an account does not hold. That is where the section permissions are enforced:
 they decide what an administrator is shown and offered. They do not yet decide what every API route
@@ -77,19 +77,19 @@ accepts.
 - `database/sql/001..005` create the first eight tables (`roles`, `users`, `student_profiles`, `sessions`,
   `opportunity_applications`, `courses_catalog`, `student_course_enrollments`,
   `completion_verifications`). The first-generation routers behind `legacy.bridge.js` still query these.
-- `database/sql/core/001..026` create the current schema: accounts and sessions, providers, courses,
-  skills, internships, jobs, applications, follows, saves, message threads, reports and the moderation
-  queue, notifications, roadmaps, employer postings, the connector registry, record verifications, service
-  actions and the skill index.
+- `database/sql/core/001..029`, thirty-one files with two numbers used twice (`015` and `025`), create the
+  current schema: accounts and sessions, providers, courses, skills, internships, jobs, applications,
+  follows, saves, message threads, reports and the moderation queue, notifications, roadmaps, employer
+  postings, the connector registry, record verifications, service actions and the skill index.
 - `016_accounts.sql` reconciles the two: it renames the old `users` table aside, creates `accounts` as the
   one account table, and exposes `app_users` and `users` as views over it, so both generations keep reading
   the names they know.
 - `schema_migrations` is written by `backend/db/migrate.js` itself, one row per applied file.
 
-Replaying the `CREATE TABLE`, `DROP TABLE` and `RENAME TABLE` statements across the 33 migration files
-leaves 40 tables, plus `schema_migrations`, and the two views above. That is 41 tables and 2 views. The
-count is reproducible with the files; a hand-written total in a document is not, which is why this
-paragraph says how it was counted.
+Replaying the `CREATE TABLE`, `DROP TABLE` and `RENAME TABLE` statements across the 36 migration files (5 in
+`database/sql`, 31 under `core/`) leaves 41 tables, and the migrator adds `schema_migrations` itself, so a
+live database holds 42 tables and the two views above. The count is reproducible with the files; a
+hand-written total in a document is not, which is why this paragraph says how it was counted.
 
 **MongoDB** holds what is not relational: course details, course localizations, message threads, the event
 log, saved searches, taxonomies, and the collector's own `courses`, `opportunities`, `sync_log` and
@@ -98,8 +98,9 @@ one the API reads in full mode, and the Mongo copies are the collector's record 
 
 **The shipped dataset** in `frontend/data` is the third store and the one the site reads directly. It is
 written by the collector and served as static files, which is why the catalog works on Pages with no API
-at all. It is 32 files: the course catalog, jobs, internships, providers, provider coverage, logos,
-Arabic editions, track ladders, skill courses, the description shards, and `counts.json`.
+at all. It is 31 files at the top level plus three shard folders (`descriptions/`, `course-shards/`,
+`job-descriptions/`): the course catalog, jobs, internships, providers, provider coverage, logos, Arabic
+editions, track ladders, skill courses, and `counts.json`.
 
 ## The ingestion pipeline
 
@@ -122,10 +123,11 @@ One run, as `.github/workflows/daily-catalog-sync.yml` executes it:
 | Report | `meta.boards` in `jobs-live.json`, `ingestion_logs`, `sync_log`, `.data/sync-log.json` | Per-source run history, so a broken source is visible the morning after |
 | MySQL sync | `backend/sync/run.js`, `live.js`, `reconcile.js` | Insert, update, mark `stale = 1`; never delete |
 
-The numbers from the run shipped in this repository: 57 boards across 7 ATS systems were offering 13,882
-postings, 2,448 came back, and the per-board cap kept the other 11,434 out of the request. The published
-file holds 2,500 rows because a posting not fetched that night keeps the copy it had. 739 of those rows state a salary and 2,146 carry
-skills taken from the posting's own words.
+The numbers from the run shipped in this repository, read from `meta` in `jobs-live.json`: 57 boards across
+7 ATS systems listed 13,896 postings, the run fetched 2,479 of them, and the per-board cap left the other
+11,417 out of the request. The published file holds 2,500 rows because a posting not fetched that night
+keeps the copy it had. 769 of those rows state a salary and 2,138 carry skills taken from the posting's own
+words.
 
 The connector registry (`backend/seed/connectors.js`, tables `provider_connectors` and
 `provider_connector_runs`) records, for every provider, how its data can be read or why it cannot: one row
