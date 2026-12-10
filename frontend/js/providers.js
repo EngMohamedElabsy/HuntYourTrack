@@ -106,9 +106,9 @@ function loadJSON(url) {
     return '<article class="hyt-prov-row">' +
       logo +
       '<div class="hyt-prov-body">' +
-        '<h3 class="hyt-prov-name">' + (p.source === 'manual'
+        '<h2 class="hyt-prov-name">' + (p.source === 'manual'
           ? esc(p.name)
-          : '<a href="provider.html?id=' + encodeURIComponent(p.slug) + '">' + esc(p.name) + '</a>') + '</h3>' +
+          : '<a href="provider.html?id=' + encodeURIComponent(p.slug) + '">' + esc(p.name) + '</a>') + '</h2>' +
         '<span class="hyt-prov-type">' + esc(typeLabel(p.type)) + '</span>' +
         (p.source === 'manual' ? '<span class="hyt-tag-pill hyt-tag-pill--manual" title="Added by ' + esc((p.manual && p.manual.addedBy) || 'an administrator') + '">Added by admin</span>' : '') +
         (placeLine(p) ? '<span class="hyt-prov-meta">' + esc(placeLine(p)) + '</span>' : '') +
