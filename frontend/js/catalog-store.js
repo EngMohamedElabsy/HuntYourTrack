@@ -1146,27 +1146,28 @@
         const coverStyle = `--hyt-cover-hue:${coverHue}`;
         const favIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`;
         const infoIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
-        // the in-app apply, the control the legacy card carried and the unified card lost when it
-        // replaced the details modal with a link: the partner link stays, this is the other job
-        // a page with a check on it, not a paper plane: this submits an application, it does not share
-        const applyIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg>`;
-        // Only where the apply flow is on the page: components.js owns it, and a page that does not
-        // load it would render a control that cannot open anything.
-        const canApplyInApp = typeof window.hytApplyInApp === 'function';
-        // An in-app application only reaches somebody when an employer account owns the posting:
-        // the employer's Hiring Hub reads applications joined to its own postings, so an application
-        // to a catalogue internship is recorded, shown to the student as submitted, and delivered to
-        // nobody. Only rows the API marks source:'employer' are owned; everything else keeps the
-        // link to the employer's own site as its one action.
-        const employerOwned = !!item && item.source === 'employer';
-        // The rule already says where an external application happens. This override stands in only
-        // for an answer the rule would have given as an apply label: a programme page, a site root,
-        // our own details page and a login gate keep exactly the label the rule chose for them.
-        const ruleLabel = isCourse ? '' : opportunityLabel(item, actionUrl);
-        const applyLabel = (!isCourse && !employerOwned && item.applyUrl && /^Apply\b/.test(ruleLabel))
-            ? "Apply on the employer's site"
-            : null;
-        const applyButton = (extraClass) => `<button type="button" class="hyt-icon-sq-btn hyt-apply-in-app${extraClass ? ' ' + extraClass : ''}" title="Apply through HuntYourTrack" aria-label="Apply through HuntYourTrack" onclick="window.hytApplyInApp('${escapeHtml(item.id)}', '${escapeHtml(detailsUrl)}')">${applyIconSvg}</button>`;
+        // ── where an application starts ────────────────────────────────────────
+        // An internship is applied to on the details page: that page carries the in-app apply
+        // ("Apply through HuntYourTrack", components.js owns the dialog) beside the employer's own
+        // link, and it offers both for every internship row in the opportunities store. The card's
+        // one action therefore opens that page. A visitor who leaves the site from the card never
+        // learns an in-app application exists, which is what the wide green button was doing.
+        //
+        // The details page's own test is an internship row that is in the opportunities store
+        // (details.html). A card is only ever drawn from such a row, so on the card that test is
+        // the same set as "this record is an internship". Measured on main cc2497b5: every
+        // internship card answered getById with its own row - 18 of 18 on internships.html,
+        // 12 of 12 on search.html, 2 of 2 on student.html, out of 309 rows in the store.
+        //
+        // A course keeps its own button: a course is enrolled from the provider, not applied to.
+        //
+        // One limit is inherited, not introduced here: an application to a catalogue internship is
+        // recorded and shown to the student, and an employer's Hiring Hub only reads applications
+        // joined to its own postings (the rows the API marks source:'employer'). So the in-app
+        // apply reaches an employer on those rows only, and the employer's own link on the details
+        // page is the route that always reaches somebody. That is the details page's existing
+        // behaviour and this change does not alter it.
+        const inAppApply = !isCourse && item.type !== 'job';
         // a course that never stated a level says nothing here rather than claiming "All Levels"
         // level is a constant in the data, so it is not printed as if it were assessed
         const audienceLabel = item.targetFaculty || item.targetFacultyEn
@@ -1250,16 +1251,17 @@
                         </div>` : ''}
                         <div class="hyt-card-skills">${skills.slice(0, 4).map(sk => `<span class="hyt-skill-chip">${escapeHtml(sk)}</span>`).join('')}</div>
                         <div class="hyt-card-actions opp-footer-actions">
-                            <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : (applyLabel || opportunityLabel(item, actionUrl))}</a>
-                            ${(isCourse || !canApplyInApp || !employerOwned) ? '' : applyButton('')}
-                            <a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details">${infoIconSvg}</a>
+                            ${inAppApply
+                                ? `<a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">View details &amp; apply</a>`
+                                : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl)}</a>`}
+                            ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details">${infoIconSvg}</a>`}
                             <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                         <div class="hyt-card-org-row hyt-card-org-row--actions">
-                            <a href="${detailsUrl}" class="hyt-details-pill" title="Open the details page">
+                            ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-details-pill" title="Open the details page">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
                                 <span class="hyt-flip-label">Details</span>
-                            </a>
+                            </a>`}
                             <button type="button" class="hyt-flip-trigger" title="Flip the card for the other side" aria-label="Flip the card for the other side" onclick="window.HYT_CARDS.toggleFlip(this)">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>
                                 <span class="hyt-flip-label">Flip</span>
@@ -1310,9 +1312,10 @@
                             </div>` : ''}
                         </div>
                         <div class="hyt-back-actions">
-                            <a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : (applyLabel || opportunityLabel(item, actionUrl))}</a>
-                            ${(isCourse || !canApplyInApp || !employerOwned) ? '' : applyButton('')}
-                            <a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details">${infoIconSvg}</a>
+                            ${inAppApply
+                                ? `<a href="${detailsUrl}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">View details &amp; apply</a>`
+                                : `<a href="${escapeHtml(actionUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">${isCourse ? courseActionLabel(item, actionUrl) : opportunityLabel(item, actionUrl)}</a>`}
+                            ${inAppApply ? '' : `<a href="${detailsUrl}" class="hyt-icon-sq-btn" title="View Details" aria-label="View Details">${infoIconSvg}</a>`}
                             <button type="button" class="hyt-icon-sq-btn hyt-fav-toggle ${isFav ? 'active' : ''}" data-fav-id="${escapeHtml(item.id)}" title="${isFav ? 'Saved to Favorites' : 'Save to Favorites'}" aria-label="Save to Favorites" onclick="window.HYT_CARDS.handleFavToggle('${normalizedKind}', '${escapeHtml(item.id)}', this)">${favIconSvg}</button>
                         </div>
                     </div>
