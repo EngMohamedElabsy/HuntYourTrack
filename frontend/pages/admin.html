@@ -500,7 +500,7 @@
             <div class="hyt-ws-header">
                 <div>
                     <h2>Reported Courses Moderation</h2>
-                    <p>Review flagged courses, verify external link health, resolve, or remove from catalog.</p>
+                    <p>Review flagged courses, verify external link health, and decide each report: resolve it or dismiss it. Taking a course out of the catalogue is not a decision this console can make.</p>
                 </div>
             </div>
             <div class="panel-card">
@@ -1970,8 +1970,6 @@
             renderAdminSupportChats();
         });
 
-        const REMOVED_COURSES_KEY = 'hyt_removed_courses_v1';
-
         const ADMIN_DATA = { cache: null };
         function loadAdminData() {
             if (ADMIN_DATA.cache) return ADMIN_DATA.cache;
@@ -2775,9 +2773,7 @@
                         ${href ? `<a class="btn btn-secondary btn-sm" href="${adminEsc(href)}" target="_blank" rel="noopener">Open the ${adminEsc(typeLabel)}</a>` : ''}
                         ${status === 'open'
                             ? `<button type="button" class="btn btn-primary btn-sm" onclick="updateReportStatus('${r.id}', 'actioned')">Resolve</button>
-                               <button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus('${r.id}', 'dismissed')">Dismiss</button>
-                               <button type="button" class="btn btn-danger btn-sm" onclick="removeReportedCourse('${r.id}', '${r.targetId || ''}')">Remove Course</button>`
-                            : `<button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus('${r.id}', 'open')">Reopen</button>`}
+                               <button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus('${r.id}', 'dismissed')">Dismiss</button>`                            : `<button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus('${r.id}', 'open')">Reopen</button>`}
                     </div>
                 </div>`;
             }).join('');
@@ -2812,19 +2808,14 @@
             renderAdminReports();
         }
 
-        /* Taking a reported course out of the catalogue is a decision the API has no endpoint
-           for, so the report is resolved on the server and the course is hidden in this browser.
-           The note says exactly that, instead of implying the catalogue changed. */
-        async function removeReportedCourse(repId, courseId) {
-            const removed = JSON.parse(localStorage.getItem(REMOVED_COURSES_KEY) || '[]');
-            if (courseId && !removed.includes(courseId)) removed.push(courseId);
-            localStorage.setItem(REMOVED_COURSES_KEY, JSON.stringify(removed));
-            await updateReportStatus(repId, 'actioned');
-            const note = document.getElementById('admin-report-status-note');
-            if (note && adminServerOn()) {
-                note.textContent += ' The course is hidden from the catalogue in this browser only: the API has no endpoint for that decision.';
-            }
-        }
+        /* There is no "Remove Course" button here any more, and there is no removeReportedCourse().
+           Removing a course from the catalogue is not something this console can do: the API has
+           no endpoint for it (backend/routes/admin.api.routes.js has no course delete or status
+           route), and the handler that used to sit here pushed the id into a localStorage list
+           that nothing reads, then resolved the report - which the Resolve button beside it
+           already does. So it resolved a report, claimed on screen that the course was hidden,
+           and the catalogue was untouched. A control that cannot do what its label says is worse
+           than no control: a report is decided, and a course is not removed from here. */
 
         function renderAdminSupportChats() {
             const root = document.getElementById('admin-support-chats-list');
