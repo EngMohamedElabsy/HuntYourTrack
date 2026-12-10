@@ -443,7 +443,7 @@
     return '<div class="hyt-pl-strip" role="tablist">' + steps.concat(tabs).map(function (t) {
       var on = t.id === ACTIVE;
       var dot = t.state ? '<span class="hyt-pl-dot ' + (PILL[t.state] || PILL.none)[0] + '" title="' + esc((PILL[t.state] || PILL.none)[1]) + '"></span>' : '';
-      return '<button type="button" class="hyt-pl-chip' + (on ? ' is-on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t.short + (t.state ? ': ' + (PILL[t.state] || PILL.none)[1] : '')) + '" data-step="' + esc(t.id) + '">' +
+      return '<button type="button" class="hyt-pl-chip sys-press' + (on ? ' is-on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" aria-label="' + esc(t.short + (t.state ? ': ' + (PILL[t.state] || PILL.none)[1] : '')) + '" data-step="' + esc(t.id) + '">' +
         '<span class="hyt-pl-chip-num">' + esc(t.num) + '</span>' +
         '<span class="hyt-pl-chip-title">' + esc(t.short) + '</span>' + dot +
         '</button>';

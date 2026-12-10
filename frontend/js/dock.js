@@ -179,7 +179,7 @@
       ? 'href="' + href + '"'
       : 'type="button" data-section="' + item.id + '"';
     var active = onOwnPage(r, item) && ((location.hash || '').replace(/^#/, '') || '') === item.id;
-    return '<' + tag + ' class="hyt-dock-tile' + (active ? ' is-active' : '') + '" data-key="' + entry.key + '"' +
+    return '<' + tag + ' class="hyt-dock-tile sys-press' + (active ? ' is-active' : '') + '" data-key="' + entry.key + '"' +
       (tag === 'a' ? '' : ' data-hyt-dock-section="' + item.id + '"') +
       ' aria-label="' + item.label.replace(/"/g, '&quot;') + '">' +
       '<span class="hyt-dock-ico" aria-hidden="true">' + (item.icon || '') + '</span>' +

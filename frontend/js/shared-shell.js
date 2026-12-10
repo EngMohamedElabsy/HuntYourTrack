@@ -889,7 +889,7 @@
                 rowOut += '<div class="hyt-seg" role="radiogroup" aria-label="' + row.label + '">'
                     + row.options.map(function (o) {
                         var on = String(current) === String(o[0]);
-                        return '<button type="button" role="radio" aria-checked="' + on + '" class="hyt-seg-btn' + (on ? ' is-on' : '') + '" data-value="' + o[0] + '">' + o[1] + '</button>';
+                        return '<button type="button" role="radio" aria-checked="' + on + '" class="hyt-seg-btn sys-press' + (on ? ' is-on' : '') + '" data-value="' + o[0] + '">' + o[1] + '</button>';
                     }).join('')
                     + customHtml + '</div>';
             }
@@ -1012,7 +1012,7 @@
             + row.options.map(function (o) {
                 var on = cur === String(o[0]);
                 return '<button type="button" role="radio" aria-checked="' + (on ? 'true' : 'false') + '"'
-                    + ' class="hyt-seg-btn' + (on ? ' is-on' : '') + '" data-value="' + o[0] + '">' + o[1] + '</button>';
+                    + ' class="hyt-seg-btn sys-press' + (on ? ' is-on' : '') + '" data-value="' + o[0] + '">' + o[1] + '</button>';
             }).join('')
             + '</div></div></div>';
     }
