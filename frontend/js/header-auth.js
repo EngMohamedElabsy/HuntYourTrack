@@ -1,6 +1,6 @@
-/* The account area of a sub-page header, for pages that do not load the catalogue store.
+/* The account area of a sub-page header, for pages that do not load the catalog store.
  * It reads the session the sign-in page already wrote, so nothing here calls the API and
- * nothing here loads the catalogue. Same pill, same dashboard link, same sign out.
+ * nothing here loads the catalog. Same pill, same dashboard link, same sign out.
  */
 (function () {
   'use strict';

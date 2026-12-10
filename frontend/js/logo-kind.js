@@ -3,7 +3,7 @@
    A wordmark already spells the provider name, so the mark stands alone.
    A symbol (crest, monogram, glyph) carries no name of its own, so the name goes beside it.
    A file that is not classified yet keeps the name and drops the mark, so a name can never be
-   printed twice while the rest of the catalogue is classified.
+   printed twice while the rest of the catalog is classified.
 
    The classification lives in data/provider-logos.json as kindByFile, measured once from each
    file's ink box, and is never guessed from how a mark happens to be drawn. */

@@ -3,7 +3,7 @@
  * The switch is the one api-config.js already exposes. HYT_API_CONFIG.useServer is
  * true only when the page was pointed at a server (?api=... in the URL, or
  * HYT_API.use('http://host:3000')). When it is false nothing here is called and
- * every page keeps exactly the behaviour it has on the static host: the shipped
+ * every page keeps exactly the behavior it has on the static host: the shipped
  * JSON, localStorage, no network.
  *
  * Every call is the same one the page would make locally, just recorded on the

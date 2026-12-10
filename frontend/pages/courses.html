@@ -216,7 +216,7 @@
 
         <section aria-live="polite">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
-                <span id="courses-results-count" style="font-size: 0.9rem; font-weight: 600; color: var(--color-muted-foreground);">Loading the catalogue...</span>
+                <span id="courses-results-count" style="font-size: 0.9rem; font-weight: 600; color: var(--color-muted-foreground);">Loading the catalog...</span>
                 <div class="hyt-view-toggle" role="group" aria-label="Layout View Switcher">
                     <button type="button" class="hyt-view-btn active" data-view="grid" onclick="setCoursesViewMode('grid')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg><span class="hyt-sr">Grid</span></button>
                     <button type="button" class="hyt-view-btn" data-view="list" onclick="setCoursesViewMode('list')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.6" cy="6" r="1.35"/><circle cx="4.6" cy="12" r="1.35"/><circle cx="4.6" cy="18" r="1.35"/></svg><span class="hyt-sr">List</span></button>
@@ -253,7 +253,7 @@
             if (grid) grid.classList.toggle('hyt-list-view', mode === 'list');
         }
 
-        // One country, one name: the catalogue carries both 'USA' and 'United States',
+        // One country, one name: the catalog carries both 'USA' and 'United States',
         // and splitting them hides the larger half behind a second entry.
         function regionName(v) {
             const r = String(v || 'Global').trim();
@@ -291,7 +291,7 @@
             if (sortBy === 'az') list = [...list].sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
             else if (sortBy === 'track') list = [...list].sort((a, b) => String(a.track || a.faculty || '').localeCompare(String(b.track || b.faculty || '')));
             else {
-                // the default view opens on a different slice of the catalogue each visit instead of
+                // the default view opens on a different slice of the catalog each visit instead of
                 // always the same first records; the seed is kept for the session so paging stays stable
                 let seed = 0;
                 try { seed = Number(sessionStorage.getItem('hyt-catalog-seed')) || 0; } catch (e) { seed = 0; }
@@ -320,9 +320,9 @@
             renderCoursesPage();
         }
 
-        // The catalogue is 11.7 MB, and on a slow phone it can take ten seconds to arrive. An empty
+        // The catalog is 11.7 MB, and on a slow phone it can take ten seconds to arrive. An empty
         // grid for that long reads as a broken page, and printing the five-row seed instead would
-        // claim it was the catalogue. So the grid holds the same shimmer cards the home page uses,
+        // claim it was the catalog. So the grid holds the same shimmer cards the home page uses,
         // marked as placeholders, and the count line says what is actually happening.
         function showCoursesSkeleton() {
             const grid = document.getElementById('courses-results-grid');
@@ -340,18 +340,18 @@
             `).join('');
         }
 
-        // The store keeps VERIFIED_CORE_SEED when it cannot read the catalogue. Five rows that are
-        // not the catalogue must never be drawn as one, so the page says so and offers the only
+        // The store keeps VERIFIED_CORE_SEED when it cannot read the catalog. Five rows that are
+        // not the catalog must never be drawn as one, so the page says so and offers the only
         // thing that can help: another load.
         function showCatalogueUnavailable() {
             const grid = document.getElementById('courses-results-grid');
             const countEl = document.getElementById('courses-results-count');
             const noteEl = document.getElementById('courses-count-note');
-            if (countEl) countEl.textContent = 'The catalogue did not load';
+            if (countEl) countEl.textContent = 'The catalog did not load';
             if (noteEl) noteEl.textContent = 'The course file did not arrive, so there is nothing honest to list here yet.';
             if (!grid) return;
             grid.removeAttribute('aria-busy');
-            grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px;">The catalogue did not load. <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="location.reload()">Try again</button></div>`;
+            grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px;">The catalog did not load. <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="location.reload()">Try again</button></div>`;
         }
 
         function renderCoursesPage() {
@@ -373,17 +373,17 @@
 
             if (countEl) {
                 const pool = window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses() : [];
-                // the same pool the filters read: the catalogue plus its Arabic localisations
+                // the same pool the filters read: the catalog plus its Arabic localizations
                 const nLocal = pool.filter(c => c && c.compact === true).length;
                 // a course an administrator added by hand is listed here but is not part of the
-                // catalogue count: counts.json still describes what the collectors fetched
+                // catalog count: counts.json still describes what the collectors fetched
                 const nHandAdded = pool.filter(c => c && (c.source === 'manual' || (c.manual && typeof c.manual === 'object'))).length;
                 const nBase = pool.length - nLocal - nHandAdded;
                 const served = (window.HYT_SERVED_TOTALS && window.HYT_SERVED_TOTALS.courses) || 0;
-                // The catalogue's size comes from the server when the server answered: the records
+                // The catalog's size comes from the server when the server answered: the records
                 // in this array are a part of it, and the two are named apart so neither is read as
                 // the other. On the shipped file there is no server total and nBase is the whole
-                // catalogue, so the static build keeps printing what it always printed.
+                // catalog, so the static build keeps printing what it always printed.
                 const catalogueTotal = Math.max(served, nBase);
                 const partial = served > 0 && nBase < served;
                 countEl.textContent = `Showing ${total === 0 ? 0 : fmtN(start + 1)}-${fmtN(Math.min(start + slice.length, total))} of ${fmtN(total)} ${partial ? 'loaded records' : 'records'}`;
@@ -391,8 +391,8 @@
                 if (noteEl) {
                     // the admin page's framing, so 10,562 is never called a number of courses
                     noteEl.textContent = nLocal
-                        ? `${fmtN(catalogueTotal)} courses in the catalogue · ${fmtN(pool.length - nHandAdded)} records with the Arabic catalogue (${fmtN(nLocal)} localisations).`
-                        : `${fmtN(catalogueTotal)} courses in the catalogue.`;
+                        ? `${fmtN(catalogueTotal)} courses in the catalog · ${fmtN(pool.length - nHandAdded)} records with the Arabic catalog (${fmtN(nLocal)} localizations).`
+                        : `${fmtN(catalogueTotal)} courses in the catalog.`;
                     if (nHandAdded) noteEl.textContent += ` ${fmtN(nHandAdded)} added by admin, marked on the card.`;
                     // what the search box and the filters actually read, in plain words
                     if (partial) noteEl.textContent += ` This page loaded ${fmtN(nBase)} of them, so the search box and the filters cover those ${fmtN(nBase)} records, not the other ${fmtN(served - nBase)}.`;
@@ -400,14 +400,14 @@
             }
 
             if (slice.length === 0) {
-                // a search over the loaded part of the catalogue must not answer for the whole of
+                // a search over the loaded part of the catalog must not answer for the whole of
                 // it: "no courses matched" and "the page never loaded the rest" are two different
                 // answers, and the second one is the truth when the mirror is partial
                 const servedAll = (window.HYT_SERVED_TOTALS && window.HYT_SERVED_TOTALS.courses) || 0;
                 const poolAll = window.HYT_CATALOG ? window.HYT_CATALOG.getAllCourses().length : 0;
                 const partialNow = servedAll > 0 && poolAll < servedAll;
                 const emptyCopy = partialNow
-                    ? `No match in the ${fmtN(poolAll)} records this page loaded. The catalogue holds ${fmtN(servedAll)} courses and this page does not search the rest, so the course may still exist.`
+                    ? `No match in the ${fmtN(poolAll)} records this page loaded. The catalog holds ${fmtN(servedAll)} courses and this page does not search the rest, so the course may still exist.`
                     : 'No courses matched your filters.';
                 grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px;">${emptyCopy} <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="resetCoursesFilters()">Reset Filters</button></div>`;
                 if (pagEl) pagEl.innerHTML = '';
@@ -468,7 +468,7 @@
                         provSel.appendChild(o);
                     });
                 }
-                // The discipline and sub-track lists are built from the catalogue, not typed:
+                // The discipline and sub-track lists are built from the catalog, not typed:
                 // a value the data holds must always be reachable through its own filter.
                 (function hydrateFacetSelects() {
                     const all = window.HYT_CATALOG.getAllCourses();
@@ -496,10 +496,10 @@
                        two surfaces come to print different words for the same value */
                     const pretty = (v) => (window.hytLabelCase ? window.hytLabelCase(v) : String(v == null ? '' : v));
                     // The empty bucket is not a category a student picks. It holds the Arabic
-                    // localisation records and the hand-added rows whose title names no faculty,
-                    // so it is labelled for both: calling it an Arabic catalogue described less
+                    // localization records and the hand-added rows whose title names no faculty,
+                    // so it is labeled for both: calling it an Arabic catalog described less
                     // than half of what picking it returns. The sub-track bucket is wider too
-                    // (it also holds catalogue courses with a faculty but no sub-track), so it
+                    // (it also holds catalog courses with a faculty but no sub-track), so it
                     // says exactly what it holds.
                     build('filter-discipline', (c) => (c.faculty || NONE), (v) => (window.hytFacultyLabel ? window.hytFacultyLabel(v) : pretty(v)), 'All disciplines', 'Arabic editions or no faculty');
                     build('filter-subtrack', (c) => (c.track || NONE), pretty, 'All sub-tracks', 'No sub-track recorded');

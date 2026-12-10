@@ -66,7 +66,7 @@ function generateReport() {
 
   markdown += `---\n\n`;
   markdown += `## 1. Executive Sprint Summary\n\n`;
-  markdown += `| Total User Stories | Completed (Done) | In Progress (\`toprogram\`) | Pending (\`Todo\`) | Overall Sprint Completion |\n`;
+  markdown += `| Total User Stories | Completed (Done) | In Progress | Pending (\`Todo\`) | Overall Sprint Completion |\n`;
   markdown += `| :---: | :---: | :---: | :---: | :---: |\n`;
   markdown += `| **${totalIssues}** | 🟢 **${totalDone}** | 🔵 **${issues.filter(i => i.state === 'OPEN' && i.labels.some(l => l.name === 'toprogram')).length}** | ⚪ **${issues.filter(i => i.state === 'OPEN' && !i.labels.some(l => l.name === 'toprogram')).length}** | **${sprintProgress}%** |\n\n`;
 
@@ -96,7 +96,7 @@ function generateReport() {
     markdown += `| :---: | :--- | :---: | :---: | :---: | :---: |\n`;
     data.assigned.forEach(i => {
       const isClosed = i.state === 'CLOSED' || i.labels.some(l => l.name === 'Done');
-      const st = isClosed ? '🟢 Done' : (i.labels.some(l => l.name === 'toprogram') ? '🔵 toprogram' : '⚪ Todo');
+      const st = isClosed ? '🟢 Done' : (i.labels.some(l => l.name === 'toprogram') ? '🔵 In progress' : '⚪ Todo');
       const deadlineCol = 'Nov 1, 2026';
       const timeAlert = isClosed ? '🟢 Delivered on Time' : (i.labels.some(l => l.name === 'toprogram') ? '🟡 Active (Due Nov 1)' : '⚪ Pending Start (Due Nov 1)');
       const verified = isClosed ? '✅ Fully Verified' : '🔄 Awaiting Finish';

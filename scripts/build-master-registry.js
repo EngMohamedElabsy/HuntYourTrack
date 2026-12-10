@@ -1,3 +1,10 @@
+/*
+ * Builds the master registry from the two lists a person kept: database/registry/providers/providers_1000.txt
+ * and database/registry/tracks/tracks_master.txt, into database/registry/{providers,tracks,courses,internships}/.
+ *
+ * Run once, on 2026-12-07, for Sprint 12. No workflow and no npm script calls it: the registry it produced
+ * is what the pipeline reads, and this file is the record of how it was built.
+ */
 const fs = require('fs');
 const path = require('path');
 
