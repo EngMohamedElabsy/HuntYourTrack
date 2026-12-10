@@ -2870,6 +2870,11 @@
                 badge.textContent = unread > 9 ? '9+' : String(unread);
                 badge.style.display = unread > 0 ? 'inline-flex' : 'none';
             });
+            // The home bar's bell is not a standing control: it is out of the bar until this
+            // count is above zero, and it goes back in when it returns to zero.
+            document.querySelectorAll('.landing-nav .hyt-notif-wrap').forEach(wrap => {
+                wrap.classList.toggle('has-unread', unread > 0);
+            });
             // a panel that is already open follows the count, so the badge and the list
             // never disagree while both are on screen
             document.querySelectorAll('.hyt-notif-dropdown').forEach(dd => {
