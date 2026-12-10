@@ -489,7 +489,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     if (c.step) return stepBodyHtml(c);
     var color = colorOf(c);
     var note = state.notes[c.id];
-    var trackLabel = c.own ? ('Layer ' + (c.layer || 1)) : (c.track || 'other').replace(/-/g, ' ');
+    var trackLabel = c.own ? ('Layer ' + (c.layer || 1)) : (window.HYT_LABELS ? window.HYT_LABELS.trackLabel(c.track) : '');
     var titleHtml = c.own
       ? (c.url ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' + esc(c.title) + '</a>' : esc(c.title))
       : '<a href="details.html?id=' + encodeURIComponent(c.id) + '">' + esc(c.title) + '</a>';
@@ -1712,7 +1712,8 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     }
     sel.disabled = false;
     sel.innerHTML = tracks.map(function (t) {
-      return '<option value="' + esc(t) + '"' + (t === state.track ? ' selected' : '') + '>' + esc(t.replace(/-/g, ' ')) + '</option>';
+      /* the option's value stays the stored track so the filter still matches it; only the words change */
+      return '<option value="' + esc(t) + '"' + (t === state.track ? ' selected' : '') + '>' + esc(window.HYT_LABELS ? window.HYT_LABELS.trackLabel(t) : t) + '</option>';
     }).join('');
     sel.value = state.track;
   }
@@ -1727,7 +1728,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     render(); syncTrackSelect(); syncControls();
     if (!had && ladderForTrack(next)) { stackChain(); freshView(); }
     else if (!had) fitView();
-    announce('Track: ' + next.replace(/-/g, ' ') + '.');
+    announce('Track: ' + (window.HYT_LABELS ? window.HYT_LABELS.trackLabel(next) : next) + '.');
   }
 
   function ownLayerOptions() {
@@ -1782,7 +1783,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       }).slice(0, 8);
       box.innerHTML = hits.length ? hits.map(function (c) {
         return '<button type="button" class="hyt-rm-hit" data-add="' + esc(c.id) + '"><b>' + esc(c.title) +
-          '</b><span>' + esc(c.provider) + ' &middot; ' + esc((c.track || '').replace(/-/g, ' ')) + '</span><em>Add</em></button>';
+          '</b><span>' + esc(c.provider) + ' &middot; ' + esc(window.HYT_LABELS ? window.HYT_LABELS.trackLabel(c.track) : '') + '</span><em>Add</em></button>';
       }).join('') : '<p class="hyt-rm-none">No course matches that. Try a shorter word.</p>';
       box.hidden = false;
       Array.prototype.forEach.call(box.querySelectorAll('[data-add]'), function (b) {

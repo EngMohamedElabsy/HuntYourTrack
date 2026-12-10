@@ -185,7 +185,7 @@
       /* A scope the console has no label for used to join as an empty string, so an account
          holding three unknown scopes read "permissions: , ," - punctuation standing where words
          should be. Each entry now names itself even without a label, and no entry reads "none". */
-      const held = permsOf(me).map((k) => LABEL[k] || String(k || '').replace(/_/g, ' ').trim()).filter(Boolean);
+      const held = permsOf(me).map((k) => LABEL[k] || (window.HYT_LABELS ? window.HYT_LABELS.text(k) : '')).filter(Boolean);
       who.textContent = `Signed in as ${me.name} · ${me.email} — permissions: ${held.length ? held.join(', ') : 'none'}`;
     }
     /* The seat switcher is a preview affordance. With a session, changing seat in the browser
