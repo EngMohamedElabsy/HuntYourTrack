@@ -163,6 +163,9 @@ const ROLE_REDIRECTS = {
 const AUTH_ERROR_MESSAGES = {
     session_expired: 'Your session has expired. Please sign in again.',
     login_required: 'Please sign in to continue.',
+    /* A control whose whole job is to put something on the account says so: "please sign in to
+       continue" would leave a person guessing what they were in the middle of. */
+    save_requires_account: 'Sign in to save this to your account. You will come back to this page.',
     /* A person reaches this only after the page guard found a real session with the wrong
      * role, so telling them to sign in is not true: they are signed in. */
     unauthorized: 'You are signed in, but that page belongs to a different kind of account. Sign in with the right account to open it.',
