@@ -91,6 +91,10 @@
      want them, and the workspace last because it is theirs, not a hub. Pages that ship
      their own bar keep it; the workspace pages keep their own dock instead. */
   function buildBottomBar() {
+    /* One dock on every page: js/dock.js draws it from js/dock-model.js, and this bar
+       would be a second, older answer to the same question. The drawer above stays -
+       that is the top bar's own control, not a dock. */
+    if (window.HYT_DOCK || document.getElementById('hyt-dock')) return;
     if (document.querySelector('.mobile-bottom-nav')) return;
     if (document.querySelector('#hyt-side-dock')) return;
     /* the workspace phone dock owns navigation on the role pages; never paint two */
