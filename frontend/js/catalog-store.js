@@ -1169,7 +1169,7 @@
                             <div class="hyt-clean-cover-badge"><span>${escapeHtml(provider)}</span></div>
                             ${coverLabel ? `<span class="hyt-clean-cover-track">${escapeHtml(coverLabel)}</span>` : ''}
                         </div>
-                        ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" onload="this.parentElement.classList.add('is-loaded');" onerror="var p=this.parentElement; this.remove(); if(p)p.classList.add('is-nocover');" />` : ''}
+                        ${thumb ? `<img class="hyt-card-thumb" src="${escapeHtml(thumb)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" draggable="false" onload="var p=this.parentElement; if(p)p.classList.add('is-loaded');" onerror="var p=this.parentElement; this.remove(); if(p)p.classList.add('is-nocover');" />` : ''}
                     </div>`}
                     <div class="hyt-card-body">
                         <div class="hyt-card-prov">${renderLogoBox(provider, item.platform, 26)}<strong title="${escapeHtml(creditLabel)}">${escapeHtml(creditLabel)}</strong>${isCourse ? '' : `<span class="hyt-kind-chip">${oppChip(item.type)}</span>`}<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button></div>

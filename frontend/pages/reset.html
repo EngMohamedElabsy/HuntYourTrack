@@ -5,17 +5,19 @@
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
  <title>HuntYourTrack · Set a new password</title>
  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
+ <!-- One visual system: tokens and component shapes first, page styles after. -->
+ <link rel="stylesheet" href="../css/system.css">
  <link rel="stylesheet" href="../css/style.css">
  <link rel="stylesheet" href="../css/auth.css">
  <script src="../js/api-config.js"></script>
  <style>
   .reset-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
-  .reset-card { width: 100%; max-width: 460px; padding: 2rem; border: 1px solid var(--color-border, #E5E7EB); border-radius: 16px; background: var(--color-surface, #FFFFFF); box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); }
+  .reset-card { width: 100%; max-width: 460px; padding: 2rem; border: 1px solid var(--color-border, var(--neutral-200)); border-radius: var(--radius-2xl); background: var(--color-surface, var(--neutral-0)); box-shadow: var(--shadow-lg); }
   .reset-card h1 { margin: 0 0 0.5rem; font-size: 1.45rem; }
-  .reset-lede { margin: 0 0 1.25rem; font-size: 0.92rem; color: var(--color-text-muted, #6B7280); }
+  .reset-lede { margin: 0 0 1.25rem; font-size: 0.92rem; color: var(--color-text-muted, var(--neutral-500)); }
   .reset-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.25rem; }
   .reset-foot { margin: 1.25rem 0 0; font-size: 0.88rem; }
-  .reset-foot a { color: var(--color-primary, #2563EB); font-weight: 600; text-decoration: none; }
+  .reset-foot a { color: var(--color-primary, var(--brand-600)); font-weight: 600; text-decoration: none; }
   .reset-foot a:hover { text-decoration: underline; }
  </style>
 </head>
