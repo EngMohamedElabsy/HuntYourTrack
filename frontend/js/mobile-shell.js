@@ -234,14 +234,24 @@
   var pageState = { index: 0, count: 1, dragging: false, startX: 0, startY: 0, dx: 0, locked: null, width: 1 };
 
   /* geometry: fixed tile width and a constant gap, so the pill is only as wide as its
-     content. If a page ever needs more than 344px of row, the tiles narrow to fit rather
-     than the pill growing or the row overflowing. */
-  var TILE = 65, TGAP = 4, PADX = 18, ALLW = 65, DIVW = 13; /* All and the divider are outside the paging track */
-  var MAXROW = 344 - ALLW - DIVW;
+     content. A page that needs more row than the phone has narrows its tiles rather than
+     growing the pill or running off it.
+
+     The budget is the bar's own max-width (calc(100vw - 24px), capped at 366) minus what sits
+     outside the paging track - the two end insets, the All tile and the divider - and it is
+     read from the viewport rather than fixed: a 344px budget was wider than the 366px a 390
+     phone allows and far wider than the 336px a 360 one does, so a page with four tiles put
+     the All tile under the bar's own overflow clip at both widths. */
+  var TILE = 58, TGAP = 4, PADX = 15, ALLW = 58, DIVW = 13; /* All and the divider are outside the paging track */
+  function maxRow() {
+    var barMax = Math.min(366, Math.max(240, window.innerWidth - 24));
+    return barMax - PADX * 2 - ALLW - DIVW;
+  }
   function geomFor(n) {
     n = Math.max(1, n);
-    var t = TILE;
-    if (n * t + (n - 1) * TGAP > MAXROW) t = Math.floor((MAXROW - (n - 1) * TGAP) / n);
+    var t = TILE, max = maxRow();
+    if (n * t + (n - 1) * TGAP > max) t = Math.floor((max - (n - 1) * TGAP) / n);
+    t = Math.max(1, t);
     return { tile: t, row: n * t + (n - 1) * TGAP };
   }
   function pageTiles(bar, i) {
