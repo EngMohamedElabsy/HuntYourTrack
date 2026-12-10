@@ -31,12 +31,17 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const http = require('http');
+const pipeline = require('../../backend/lib/data-pipeline');
 
 const ROOT = path.join(__dirname, '..', '..');
 const DATA = path.join(ROOT, 'frontend', 'data');
 const REGISTRY = path.join(ROOT, 'database', 'registry');
 const REPORT_MD = path.join(ROOT, 'docs', 'DATA_RUN_REPORT.md');
 const SNAPSHOT_FILE = path.join(REGISTRY, 'run-report.json');
+/* The same snapshot, shipped: the admin console's Data pipeline section reads it when no server is
+ * running (the static preview), and backend/lib/data-pipeline.js reads the same shape when one is.
+ * One producer, two copies, and backend/lib/export-mirrors.js holds them to being identical. */
+const SHIPPED_SNAPSHOT_FILE = path.join(DATA, 'run-report.json');
 const RUN_STATS_FILE = path.join(REGISTRY, 'ingestion-run.json');
 
 const PROBE_LIMIT = Number(process.env.REPORT_PROBE_LIMIT || 200);
@@ -555,7 +560,8 @@ function render(doc) {
     lines.push('---');
     lines.push('');
     lines.push('Regenerate with `npm run report`. The snapshot this page diffs against lives at');
-    lines.push('`database/registry/run-report.json`; the counters from the last ingestion run live at');
+    lines.push('`database/registry/run-report.json`, and the copy the admin console reads when no server is');
+    lines.push('running is `frontend/data/run-report.json`; the counters from the last ingestion run live at');
     lines.push('`database/registry/ingestion-run.json`.');
     lines.push('');
     return lines.join('\n');
@@ -620,11 +626,23 @@ async function main() {
         generatedAt: new Date().toISOString(),
         probeCursor: probes.nextCursor,
         groups: Object.fromEntries(groups.map((g) => [g.key, { count: g.count, empty: g.empty }])),
-        checks: checks.map((c) => ({ state: c.state, name: c.name })),
+        checks: checks.map((c) => ({ state: c.state, name: c.name, detail: c.detail })),
         deadLinks: probes.dead.length,
         blockedLinks: probes.blocked.length,
     };
-    fs.writeFileSync(SNAPSHOT_FILE, `${JSON.stringify(snapshot, null, 1)}\n`, 'utf-8');
+    fs.mkdirSync(path.dirname(SHIPPED_SNAPSHOT_FILE), { recursive: true });
+    const before = `${JSON.stringify(snapshot, null, 1)}\n`;
+    fs.writeFileSync(SNAPSHOT_FILE, before, 'utf-8');
+    fs.writeFileSync(SHIPPED_SNAPSHOT_FILE, before, 'utf-8');
+
+    /* The pipeline record the admin console renders when no server is running. It is built by the
+       same module the server answers from, and it is built after the snapshot is on disk, so the
+       report stage inside it reads the report this run just wrote rather than the one before it.
+       Both copies are written from one string, so they cannot disagree. */
+    snapshot.pipeline = pipeline.pipelineState(ROOT);
+    const snapshotText = `${JSON.stringify(snapshot, null, 1)}\n`;
+    fs.writeFileSync(SNAPSHOT_FILE, snapshotText, 'utf-8');
+    fs.writeFileSync(SHIPPED_SNAPSHOT_FILE, snapshotText, 'utf-8');
 
     const failed = checks.filter((c) => c.state === 'FAIL');
     console.log(`[report] docs/DATA_RUN_REPORT.md written`);

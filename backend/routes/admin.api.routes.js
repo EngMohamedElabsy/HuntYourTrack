@@ -5,6 +5,7 @@
  * catalogue sync check.
  */
 const express = require('express');
+const path = require('path');
 const { queryAll, one, query, transaction } = require('../db/mysql');
 const { asyncHandler, ApiError, pagination, paged, likeTerm } = require('../lib/http');
 const { requireAuth, requireRole } = require('../middleware/auth');
@@ -14,6 +15,7 @@ const { runReconcile, latestRun } = require('../sync/reconcile');
 const { buildHealth } = require('./health.api.routes');
 const managed = require('../services/managed');
 const syncState = require('../sync/state');
+const pipeline = require('../lib/data-pipeline');
 
 const router = express.Router();
 /* Which administrator, not only whether one.
@@ -739,6 +741,37 @@ router.get('/admin/sync/latest', ...adminScope('manage_catalogue'), asyncHandler
     staleNow: latest.staleNow,
     failedSources: (latest.sources || []).filter((s) => (s.errors || []).length).map((s) => s.source),
   });
+}));
+
+/* The data pipeline, as the pipeline itself records it.
+ *
+ * The console's Data pipeline section reads these three routes and nothing else. They are a read of
+ * the checkout the server runs from: the stage list is parsed from
+ * .github/workflows/daily-catalog-sync.yml, the counts come from the artefact each stage writes,
+ * and a stage that leaves no record says so. Nothing here is a number the console supplies.
+ *
+ * verify runs the two stages that are checks rather than writers - the counts check and the floor
+ * check - as the repository's own scripts, against the files on this machine, and returns what
+ * they printed. It is the only route in this file that starts a process, and the command and its
+ * arguments are fixed in backend/lib/data-pipeline.js: no path, flag or file name comes from the
+ * request.
+ */
+router.get('/admin/pipeline', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  res.json(Object.assign({ success: true }, pipeline.pipelineState()));
+}));
+
+router.post('/admin/pipeline/verify', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const result = await pipeline.runVerify();
+  res.json(Object.assign({ success: true }, result));
+}));
+
+router.get('/admin/pipeline/source', ...adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const wanted = String((req.query && req.query.path) || '');
+  const found = pipeline.sourceOf(path.join(__dirname, '..', '..'), wanted);
+  if (!found) {
+    throw new ApiError(404, 'That path is not one of the files this console names. It shows source only for the workflow, the stage scripts and the shipped data files it lists.');
+  }
+  res.json(Object.assign({ success: true }, found));
 }));
 
 // Provider moderation endpoints used by the existing admin page.

@@ -22,6 +22,7 @@ const reset = require('../lib/reset');
 const { syncLive } = require('../sync/live');
 const { writeLog, latestLog } = require('../sync/log');
 const syncState = require('../sync/state');
+const pipeline = require('../lib/data-pipeline');
 
 const ApiError = http.ApiError;
 const asyncHandler = http.asyncHandler || ((fn) => fn);
@@ -1555,6 +1556,29 @@ router.post('/admin/sync', adminOnly, adminScope('manage_catalogue'), asyncHandl
 
 router.get('/admin/sync/status', adminOnly, adminScope('manage_catalogue'), (req, res) => {
   res.json({ success: true, mode: 'lite', ...syncState.status() });
+});
+
+/* The data pipeline. It is the same read in both modes because it is a read of the checkout, not
+   of a database: the stage list comes from .github/workflows/daily-catalog-sync.yml, the counts
+   from the artefact each stage writes, and the two checks run as the repository's own scripts.
+   Lite mode is where most demos run, so leaving this section empty here would be the one thing
+   the console must not do - claim a pipeline it cannot show. */
+router.get('/admin/pipeline', adminOnly, adminScope('manage_catalogue'), (req, res) => {
+  res.json(Object.assign({ success: true, mode: 'lite' }, pipeline.pipelineState()));
+});
+
+router.post('/admin/pipeline/verify', adminOnly, adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
+  const result = await pipeline.runVerify();
+  res.json(Object.assign({ success: true, mode: 'lite' }, result));
+}));
+
+router.get('/admin/pipeline/source', adminOnly, adminScope('manage_catalogue'), (req, res, next) => {
+  const wanted = String((req.query && req.query.path) || '');
+  const found = pipeline.sourceOf(path.join(__dirname, '..', '..'), wanted);
+  if (!found) {
+    return next(new ApiError(404, 'That path is not one of the files this console names. It shows source only for the workflow, the stage scripts and the shipped data files it lists.'));
+  }
+  res.json(Object.assign({ success: true, mode: 'lite' }, found));
 });
 
 const PROVIDER_STATUSES = ['active', 'paused', 'blocked'];

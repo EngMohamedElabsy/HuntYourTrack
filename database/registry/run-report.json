@@ -1,23 +1,23 @@
 {
- "generatedAt": "2026-12-08T17:33:09.533Z",
+ "generatedAt": "2026-12-10T06:43:40.699Z",
  "probeCursor": 320,
  "groups": {
   "courses": {
-   "count": 9353,
+   "count": 10241,
    "empty": {
     "title": 0,
     "provider": 0,
     "platform": 0,
-    "description": 2815,
-    "thumbnail": 1463,
-    "language": 617,
-    "region": 1990,
-    "skills": 9095,
-    "rating": 8648,
-    "level": 5557,
-    "duration": 7316,
-    "certificate": 7383,
-    "isFree": 4790
+    "description": 3731,
+    "thumbnail": 1747,
+    "language": 1553,
+    "region": 1971,
+    "skills": 9985,
+    "rating": 9546,
+    "level": 6459,
+    "duration": 8224,
+    "certificate": 8291,
+    "isFree": 5698
    }
   },
   "internships": {
@@ -36,17 +36,17 @@
    }
   },
   "jobs": {
-   "count": 512,
+   "count": 2500,
    "empty": {
     "title": 0,
     "company": 0,
     "location": 0,
-    "country": 216,
-    "employment_type": 227,
-    "salary_range": 512,
+    "country": 802,
+    "employment_type": 990,
+    "salary_range": 1731,
     "posted_date": 0,
-    "description": 103,
-    "skills": 451
+    "description": 0,
+    "skills": 362
    }
   },
   "localisations": {
@@ -63,41 +63,850 @@
  "checks": [
   {
    "state": "PASS",
-   "name": "Printed counts match the data files"
-  },
-  {
-   "state": "WARN",
-   "name": "Every source that was called returned something we could keep"
-  },
-  {
-   "state": "WARN",
-   "name": "Hand-written source links still resolve"
-  },
-  {
-   "state": "WARN",
-   "name": "Coursera rows carry language and duration"
-  },
-  {
-   "state": "WARN",
-   "name": "Every track is one the current code can produce"
-  },
-  {
-   "state": "WARN",
-   "name": "The platform field names a platform"
-  },
-  {
-   "state": "WARN",
-   "name": "Jobs carry the fields the card shows"
-  },
-  {
-   "state": "WARN",
-   "name": "No record appears twice under two identities"
+   "name": "Printed counts match the data files",
+   "detail": "counts.json agrees with all three files"
   },
   {
    "state": "PASS",
-   "name": "No source failed while the run reported success"
+   "name": "Every source that was called returned something we could keep",
+   "detail": "0 sources answered, 57 job boards answered"
+  },
+  {
+   "state": "WARN",
+   "name": "Hand-written source links still resolve",
+   "detail": "2606 hand-written URLs in the catalogue; the dead-link section below says which answered"
+  },
+  {
+   "state": "WARN",
+   "name": "Coursera rows carry language and duration",
+   "detail": "4178 Coursera rows, 0 with no language, 2161 with no duration"
+  },
+  {
+   "state": "WARN",
+   "name": "Every track is one the current code can produce",
+   "detail": "6182 rows carry 14 track(s) no current code path returns: data-science x323, web-development x170, software-engineering x255, health x894, engineering x445, networking x57, business x637, mobile-development x20"
+  },
+  {
+   "state": "WARN",
+   "name": "The platform field names a platform",
+   "detail": "1738 rows carry a provider name in the platform field"
+  },
+  {
+   "state": "PASS",
+   "name": "Jobs carry the fields the card shows",
+   "detail": "2500 rows: 362 with no skills, 1731 with no salary, 0 with no description"
+  },
+  {
+   "state": "PASS",
+   "name": "No record appears twice under two identities",
+   "detail": "internships: 0 repeated ids (0 extra rows), 10 repeated titles; jobs: 0 repeated URLs, 184 repeated titles"
+  },
+  {
+   "state": "PASS",
+   "name": "No source failed while the run reported success",
+   "detail": "no source errors recorded"
   }
  ],
  "deadLinks": 0,
- "blockedLinks": 0
+ "blockedLinks": 0,
+ "pipeline": {
+  "readAt": "2026-12-10T06:43:41.573Z",
+  "source": "live",
+  "workflow": {
+   "file": ".github/workflows/daily-catalog-sync.yml",
+   "found": true,
+   "steps": 19
+  },
+  "stages": [
+   {
+    "number": 1,
+    "name": "Checkout Repository",
+    "what": "Checks the repository out at the commit the run started from, with full history, because the floor compares against git HEAD.",
+    "command": "uses: actions/checkout@v4",
+    "file": ".github/workflows/daily-catalog-sync.yml",
+    "fileExists": true,
+    "condition": "",
+    "counts": null,
+    "countsFrom": null,
+    "lastRanAt": null,
+    "lastRanFrom": null,
+    "lastWrittenAt": null,
+    "lastWrittenFrom": null,
+    "verdict": {
+     "state": "none",
+     "note": "no record"
+    },
+    "known": true
+   },
+   {
+    "number": 2,
+    "name": "Setup Node.js 20",
+    "what": "Installs the Node version the scripts are written for.",
+    "command": "uses: actions/setup-node@v4",
+    "file": ".github/workflows/daily-catalog-sync.yml",
+    "fileExists": true,
+    "condition": "",
+    "counts": null,
+    "countsFrom": null,
+    "lastRanAt": null,
+    "lastRanFrom": null,
+    "lastWrittenAt": null,
+    "lastWrittenFrom": null,
+    "verdict": {
+     "state": "none",
+     "note": "no record"
+    },
+    "known": true
+   },
+   {
+    "number": 3,
+    "name": "Install Backend Dependencies",
+    "what": "npm ci for the backend: the MySQL, MongoDB and Express packages the migrate, the seed and the export load.",
+    "command": "npm ci --prefix backend --ignore-scripts",
+    "file": "backend/package.json",
+    "fileExists": true,
+    "condition": "",
+    "counts": null,
+    "countsFrom": null,
+    "lastRanAt": null,
+    "lastRanFrom": null,
+    "lastWrittenAt": null,
+    "lastWrittenFrom": null,
+    "verdict": {
+     "state": "none",
+     "note": "no record"
+    },
+    "known": true
+   },
+   {
+    "number": 4,
+    "name": "Install Dependencies",
+    "what": "npm ci for the root package: the scripts this run calls.",
+    "command": "npm ci --no-audit --no-fund",
+    "file": "package.json",
+    "fileExists": true,
+    "condition": "",
+    "counts": null,
+    "countsFrom": null,
+    "lastRanAt": null,
+    "lastRanFrom": null,
+    "lastWrittenAt": null,
+    "lastWrittenFrom": null,
+    "verdict": {
+     "state": "none",
+     "note": "no record"
+    },
+    "known": true
+   },
+   {
+    "number": 5,
+    "name": "Run Multi-Provider Ingestion Pipeline",
+    "what": "Fetches the course catalogue from every platform connector and merges it into the catalogue the site ships.",
+    "command": "node scripts/ingestion/reverse-api-ingestion.js --max-pages=20",
+    "file": "scripts/ingestion/reverse-api-ingestion.js",
+    "fileExists": true,
+    "condition": "",
+    "counts": [
+     {
+      "label": "courses in the catalogue now",
+      "value": 10241
+     }
+    ],
+    "countsFrom": "frontend/data/courses-catalog.json (the file it writes, not this run's counter)",
+    "lastRanAt": null,
+    "lastRanFrom": null,
+    "lastWrittenAt": "2026-12-10T06:33:26.748Z",
+    "lastWrittenFrom": "frontend/data/courses-catalog.json",
+    "verdict": {
+     "state": "none",
+     "note": "database/registry/ingestion-run.json is not in this checkout, so this stage's own counters are not here. The only record of it is the catalogue it wrote."
+    },
+    "known": true
+   },
+   {
+    "number": 6,
+    "name": "Refresh live jobs board",
+    "what": "Asks every employer board in the registry for its postings and writes the jobs file and its description shards.",
+    "command": "node scripts/ingestion/ats-jobs-ingestion.js",
+    "file": "scripts/ingestion/ats-jobs-ingestion.js",
+    "fileExists": true,
+    "condition": "",
+    "counts": [
+     {
+      "label": "postings shipped",
+      "value": 2500
+     },
+     {
+      "label": "boards asked",
+      "value": 57
+     },
+     {
+      "label": "postings the boards returned",
+      "value": 2479
+     },
+     {
+      "label": "left out by the per-board cap",
+      "value": 11417
+     }
+    ],
+    "countsFrom": "frontend/data/jobs-live.json (meta block)",
+    "lastRanAt": "2026-12-10",
+    "lastRanFrom": "frontend/data/jobs-live.json meta.generated (a date, not a clock time)",
+    "lastWrittenAt": "2026-12-10T06:33:26.844Z",
+    "lastWrittenFrom": "frontend/data/jobs-live.json",
+    "verdict": {
+     "state": "pass",
+     "note": "57 board(s) answered and every one returned postings"
+    },
+    "known": true
+   },
+   {
+    "number": 7,
+    "name": "Fetch provider catalogues",
+    "what": "Runs one module per provider (MIT OpenCourseWare is the enabled one) and writes one line per provider with what it fetched and what it dropped.",
+    "command": "node scripts/ingestion/run-providers.js --concurrency=4",
+    "file": "scripts/ingestion/run-providers.js",
+    "fileExists": true,
+    "condition": "",
+    "counts": [
+     {
+      "label": "providers asked",
+      "value": 1
+     },
+     {
+      "label": "records fetched",
+      "value": 936
+     },
+     {
+      "label": "records accepted",
+      "value": 936
+     },
+     {
+      "label": "records rejected",
+      "value": 0
+     },
+     {
+      "label": "catalogue rows after the run",
+      "value": 10289
+     }
+    ],
+    "countsFrom": "database/registry/ingestion-run-report.json",
+    "lastRanAt": "2026-12-08T17:37:58.947Z",
+    "lastRanFrom": "database/registry/ingestion-run-report.json",
+    "lastWrittenAt": "2026-12-10T06:33:26.860Z",
+    "lastWrittenFrom": "frontend/data/providers.json",
+    "verdict": {
+     "state": "pass",
+     "note": "1 provider module(s) reported ok"
+    },
+    "known": true
+   },
+   {
+    "number": 8,
+    "name": "Copy the fetched tree aside for the comparison",
+    "what": "Copies frontend/data to /tmp/fetched after the fetch and before the seed, so the comparison later reads what the fetch wrote rather than a projection of it.",
+    "command": "rm -rf /tmp/fetched\ncp -r frontend/data /tmp/fetched\necho \"copied $(find /tmp/fetched -name '*.json' | wc -l) file(s)\"\n",
+    "file": ".github/workflows/daily-catalog-sync.yml",
+    "fileExists": true,
+    "condition": "",
+    "counts": null,
+    "countsFrom": null,
+    "lastRanAt": null,
+    "lastRanFrom": null,
+    "lastWrittenAt": null,
+    "lastWrittenFrom": null,
+    "verdict": {
+     "state": "none",
+     "note": "no record"
+    },
+    "known": true
+   },
+   {
+    "number": 9,
+    "name": "Stop if the fetch fell below the floor",
+    "what": "Compares every shipped count against the floor recorded in database/registry/data-floor.json, and stops the run before anything is committed when one is short.",
+    "command": "node scripts/ci/data-floor.js --check",
+    "file": "scripts/ci/data-floor.js",
+    "fileExists": true,
+    "condition": "",
+    "counts": [
+     {
+      "label": "counts with a recorded floor",
+      "value": 8
+     }
+    ],
+    "countsFrom": "database/registry/data-floor.json (the record this stage reads and a green run raises)",
+    "lastRanAt": null,
+    "lastRanFrom": null,
+    "lastWrittenAt": null,
+    "lastWrittenFrom": null,
+    "verdict": {
+     "state": "none",
+     "note": "this stage writes nothing: it prints what it measured and exits. The floor file was last raised 2026-12-09. Press Verify now to run the check here."
+    },
+    "known": true
+   },
+   {
+    "number": 10,
+    "name": "Build the schema",
+    "what": "Applies the migrations to MySQL: the tables the seed writes and the export reads.",
+    "command": "npm run migrate",
+    "file": "backend/db/migrate.js",
+    "fileExists": true,
+    "condition": "",
+    "counts": null,
+    "countsFrom": null,
+    "lastRanAt": null,
+    "lastRanFrom": null,
+    "lastWrittenAt": null,
+    "lastWrittenFrom": null,
+    "verdict": {
+     "state": "none",
+     "note": "the schema it leaves lives in MySQL; the repository keeps the migrations, not the result"
+    },
+    "known": true
+   },
+   {
+    "number": 11,
+    "name": "Seed the database from what the fetch wrote",
+    "what": "Reads the registry documents and the shipped files and writes the rows the export then projects back out.",
+    "command": "npm run seed",
+    "file": "backend/seed/seed.js",
+    "fileExists": true,
+    "condition": "",
+    "counts": [
+     {
+      "label": "courses it reads",
+      "value": 10241
+     },
+     {
+      "label": "providers it reads",
+      "value": 5297
+     },
+     {
+      "label": "internships it reads",
+      "value": 309
+     },
+     {
+      "label": "jobs it reads",
+      "value": 2500
+     }
+    ],
+    "countsFrom": "frontend/data/counts.json (the rows the seed reads; the tables it writes are in MySQL)",
+    "lastRanAt": null,
+    "lastRanFrom": null,
+    "lastWrittenAt": null,
+    "lastWrittenFrom": null,
+    "verdict": {
+     "state": "none",
+     "note": "it writes rows into MySQL, and nothing in the repository records how many"
+    },
+    "known": true
+   },
+   {
+    "number": 12,
+    "name": "Export the projection from the database",
+    "what": "Builds every shipped data file from the database and writes it, so the site serves what the database holds.",
+    "command": "npm run data:export",
+    "file": "scripts/export/frontend-data.js",
+    "fileExists": true,
+    "condition": "",
+    "counts": [
+     {
+      "label": "courses written",
+      "value": 10241
+     },
+     {
+      "label": "providers written",
+      "value": 5297
+     },
+     {
+      "label": "internships written",
+      "value": 309
+     },
+     {
+      "label": "jobs written",
+      "value": 2500
+     },
+     {
+      "label": "data dated",
+      "value": "2026-12-08"
+     },
+     {
+      "label": "jobs dated",
+      "value": "2026-12-10"
+     }
+    ],
+    "countsFrom": "frontend/data/counts.json (written by this stage from the database)",
+    "lastRanAt": null,
+    "lastRanFrom": null,
+    "lastWrittenAt": "2026-12-10T06:43:40.692Z",
+    "lastWrittenFrom": "frontend/data",
+    "verdict": {
+     "state": "none",
+     "note": "the export prints its own result and keeps no verdict, and counts.json records the date of the data it counted rather than the time the export ran. The counts above are the files it wrote."
+    },
+    "known": true
+   },
+   {
+    "number": 13,
+    "name": "The fetch and the database must agree",
+    "what": "Compares the tree the fetch wrote with the projection the export wrote, keyed on the link the harvest merges on, and fails the run when a row exists on one side only.",
+    "command": "node scripts/ci/data-diff.js --fetched /tmp/fetched --shipped frontend/data --allow counts.json",
+    "file": "scripts/ci/data-diff.js",
+    "fileExists": true,
+    "condition": "",
+    "counts": [
+     {
+      "label": "rows in the shipped catalogue",
+      "value": 10241
+     },
+     {
+      "label": "rows in the harvest copy",
+      "value": 10243
+     }
+    ],
+    "countsFrom": "frontend/data/courses-catalog.json and database/registry/courses-catalog.json (the two sides it compares)",
+    "lastRanAt": null,
+    "lastRanFrom": null,
+    "lastWrittenAt": null,
+    "lastWrittenFrom": null,
+    "verdict": {
+     "state": "none",
+     "note": "it prints the comparison and writes no file; the numbers above are the two sides as they stand now"
+    },
+    "known": true
+   },
+   {
+    "number": 14,
+    "name": "The shipped data must match the database",
+    "what": "Runs the export again in check mode: every shipped file must be what the database would produce, or the run stops.",
+    "command": "npm run data:check",
+    "file": "scripts/export/frontend-data.js",
+    "fileExists": true,
+    "condition": "",
+    "counts": null,
+    "countsFrom": null,
+    "lastRanAt": null,
+    "lastRanFrom": null,
+    "lastWrittenAt": null,
+    "lastWrittenFrom": null,
+    "verdict": {
+     "state": "none",
+     "note": "no record"
+    },
+    "known": true
+   },
+   {
+    "number": 15,
+    "name": "Write the data run report",
+    "what": "Writes docs/DATA_RUN_REPORT.md and the snapshot the next run diffs against: per group how many rows, what is empty, what repeats, what is dead, and the nine checks.",
+    "command": "node scripts/ci/run-report.js",
+    "file": "scripts/ci/run-report.js",
+    "fileExists": true,
+    "condition": "",
+    "counts": [
+     {
+      "label": "courses in the report",
+      "value": 10241
+     },
+     {
+      "label": "internships in the report",
+      "value": 309
+     },
+     {
+      "label": "jobs in the report",
+      "value": 2500
+     },
+     {
+      "label": "checks PASS",
+      "value": 5
+     },
+     {
+      "label": "checks WARN",
+      "value": 4
+     },
+     {
+      "label": "checks FAIL",
+      "value": 0
+     }
+    ],
+    "countsFrom": "frontend/data/run-report.json",
+    "lastRanAt": "2026-12-10T06:43:40.699Z",
+    "lastRanFrom": "frontend/data/run-report.json",
+    "lastWrittenAt": "2026-12-10T06:43:40.692Z",
+    "lastWrittenFrom": "frontend/data/run-report.json",
+    "verdict": {
+     "state": "warn",
+     "note": "5 PASS, 4 WARN, no FAIL: the data is honest but thinner than the page suggests."
+    },
+    "known": true
+   },
+   {
+    "number": 16,
+    "name": "Verify data counts before committing",
+    "what": "Fails the run when the numbers the site prints disagree with the files it serves, when a file that ships in two places has drifted, or when the catalogue copies disagree.",
+    "command": "node scripts/ci/verify-data-counts.js",
+    "file": "scripts/ci/verify-data-counts.js",
+    "fileExists": true,
+    "condition": "",
+    "counts": null,
+    "countsFrom": null,
+    "lastRanAt": null,
+    "lastRanFrom": null,
+    "lastWrittenAt": null,
+    "lastWrittenFrom": null,
+    "verdict": {
+     "state": "none",
+     "note": "no record"
+    },
+    "known": true
+   },
+   {
+    "number": 17,
+    "name": "Raise the floor to what this run shipped",
+    "what": "Moves the recorded floor up to what the green run shipped, in the same commit as the data it describes.",
+    "command": "node scripts/ci/data-floor.js --raise",
+    "file": "scripts/ci/data-floor.js",
+    "fileExists": true,
+    "condition": "",
+    "counts": [
+     {
+      "label": "floors recorded",
+      "value": 8
+     },
+     {
+      "label": "lowest floor (courses)",
+      "value": 10241
+     }
+    ],
+    "countsFrom": "database/registry/data-floor.json (what this stage writes)",
+    "lastRanAt": "2026-12-09",
+    "lastRanFrom": "database/registry/data-floor.json generated (a date, not a clock time)",
+    "lastWrittenAt": "2026-12-10T06:33:26.548Z",
+    "lastWrittenFrom": "database/registry/data-floor.json",
+    "verdict": {
+     "state": "none",
+     "note": "the file records the floor and the day it was raised; it does not record which run raised it"
+    },
+    "known": true
+   },
+   {
+    "number": 18,
+    "name": "Commit Updated Catalog Data",
+    "what": "Commits database/nosql, database/registry, frontend/data, the logo files and the run report, and pushes, only if every stage above was green.",
+    "command": "if [ -n \"$(git status --porcelain database/nosql database/registry frontend/data frontend/assets/logos docs)\" ]; then\ngit config user.name \"github-actions[bot]\"\ngit config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\ngit add database/nosql/ database/registry/ frontend/data/ frontend/assets/logos/ docs/DATA_RUN_REPORT.md\ngit commit -m \"chore(catalog): automated daily courses & internships sync\"\ngit push\nelse\necho \"No catalog changes detected.\"\nfi\n",
+    "file": ".github/workflows/daily-catalog-sync.yml",
+    "fileExists": true,
+    "condition": "",
+    "counts": null,
+    "countsFrom": null,
+    "lastRanAt": null,
+    "lastRanFrom": null,
+    "lastWrittenAt": null,
+    "lastWrittenFrom": null,
+    "verdict": {
+     "state": "none",
+     "note": "no record"
+    },
+    "known": true
+   },
+   {
+    "number": 19,
+    "name": "Keep the run report on failure",
+    "what": "Uploads the run report and the ingestion report as a build artefact when the run fails, so a red night explains itself.",
+    "command": "uses: actions/upload-artifact@v4",
+    "file": ".github/workflows/daily-catalog-sync.yml",
+    "fileExists": true,
+    "condition": "failure()",
+    "counts": null,
+    "countsFrom": null,
+    "lastRanAt": null,
+    "lastRanFrom": null,
+    "lastWrittenAt": null,
+    "lastWrittenFrom": null,
+    "verdict": {
+     "state": "none",
+     "note": "no record"
+    },
+    "known": true
+   }
+  ],
+  "provenance": [
+   {
+    "file": "company-logos.json",
+    "rows": 35,
+    "detail": "keys in a map, not a row list",
+    "writer": "scripts/covers/harvest-company-logos.js",
+    "from": "the employer boards",
+    "declared": true
+   },
+   {
+    "file": "constellation.json",
+    "rows": 4,
+    "detail": "keys in a map, not a row list",
+    "writer": "authored content",
+    "from": "the constellation graphic on the landing page",
+    "declared": true
+   },
+   {
+    "file": "country-courses.json",
+    "rows": 137,
+    "detail": "keys in a map, not a row list",
+    "writer": "scripts/export/frontend-data.js",
+    "from": "the course table, grouped by country",
+    "declared": true
+   },
+   {
+    "file": "counts.json",
+    "rows": 10241,
+    "detail": "the course count the site prints",
+    "writer": "scripts/export/frontend-data.js",
+    "from": "the files it writes in the same run, counted after they are built",
+    "declared": true
+   },
+   {
+    "file": "courses-arabic.json",
+    "rows": 1757,
+    "detail": "",
+    "writer": "scripts/export/frontend-data.js",
+    "from": "the Arabic localisations table",
+    "declared": true
+   },
+   {
+    "file": "courses-catalog.json",
+    "rows": 10241,
+    "detail": "",
+    "writer": "scripts/export/frontend-data.js",
+    "from": "the courses table, seeded from database/registry/courses-catalog.json (the harvest) and corrected by database/registry/course-corrections.json",
+    "declared": true
+   },
+   {
+    "file": "covers-manifest.json",
+    "rows": 5806,
+    "detail": "keys in a map, not a row list",
+    "writer": "no script in this repository writes it",
+    "from": "the cover harvest's verdict map: course id, the image URL its own source publishes, and the file it was saved as. scripts/covers/harvest-covers.js keeps its own record at database/registry/covers.json; nothing in the repository writes this copy, and the nightly workflow does not touch it",
+    "declared": true
+   },
+   {
+    "file": "descriptions",
+    "rows": 5721,
+    "detail": "entries across 256 shard file(s)",
+    "writer": "scripts/export/frontend-data.js",
+    "from": "the full description text in the course table",
+    "declared": true
+   },
+   {
+    "file": "earth-landmask.json",
+    "rows": 5,
+    "detail": "keys in a map, not a row list",
+    "writer": "authored content",
+    "from": "the land mask behind the earth pins",
+    "declared": true
+   },
+   {
+    "file": "earth-pins.json",
+    "rows": 7,
+    "detail": "keys in a map, not a row list",
+    "writer": "authored content",
+    "from": "the map pins on the landing page",
+    "declared": true
+   },
+   {
+    "file": "home-covers.json",
+    "rows": 6,
+    "detail": "keys in a map, not a row list",
+    "writer": "no script in this repository writes it",
+    "from": "the covers the home page shows; frontend/js/home-rows.js reads it",
+    "declared": true
+   },
+   {
+    "file": "job-descriptions",
+    "rows": 2500,
+    "detail": "entries across 64 shard file(s)",
+    "writer": "scripts/ingestion/ats-jobs-ingestion.js",
+    "from": "the posting bodies the boards return",
+    "declared": true
+   },
+   {
+    "file": "jobs-demo.json",
+    "rows": 6,
+    "detail": "",
+    "writer": "no script in this repository writes it",
+    "from": "a demo fixture for the jobs page",
+    "declared": true
+   },
+   {
+    "file": "jobs-live.json",
+    "rows": 2500,
+    "detail": "",
+    "writer": "scripts/ingestion/ats-jobs-ingestion.js writes it, then scripts/export/frontend-data.js writes it from the jobs table",
+    "from": "the employer boards in the connector registry",
+    "declared": true
+   },
+   {
+    "file": "manual-postings.json",
+    "rows": 3,
+    "detail": "keys in a map, not a row list",
+    "writer": "scripts/admin/manual-admin.js",
+    "from": "what an administrator typed in; no collector writes it",
+    "declared": true
+   },
+   {
+    "file": "opportunities.json",
+    "rows": 309,
+    "detail": "",
+    "writer": "scripts/export/frontend-data.js",
+    "from": "the internships table, seeded from database/registry/opportunities.json",
+    "declared": true
+   },
+   {
+    "file": "provider-connectors.csv",
+    "rows": null,
+    "detail": "a CSV, not a row list",
+    "writer": "scripts/admin/build-provider-connectors.js",
+    "from": "the same inventory as the JSON above",
+    "declared": true
+   },
+   {
+    "file": "provider-connectors.json",
+    "rows": 6,
+    "detail": "keys in a map, not a row list",
+    "writer": "scripts/admin/build-provider-connectors.js",
+    "from": "the provider registry and the connector table",
+    "declared": true
+   },
+   {
+    "file": "provider-courses.json",
+    "rows": 1156,
+    "detail": "keys in a map, not a row list",
+    "writer": "scripts/export/frontend-data.js",
+    "from": "the course and provider tables",
+    "declared": true
+   },
+   {
+    "file": "provider-coverage.json",
+    "rows": 8,
+    "detail": "keys in a map, not a row list",
+    "writer": "scripts/admin/build-provider-connectors.js",
+    "from": "the provider registry",
+    "declared": true
+   },
+   {
+    "file": "provider-identity.json",
+    "rows": 4,
+    "detail": "keys in a map, not a row list",
+    "writer": "no script in this repository writes it",
+    "from": "the harvest identity map (aliases and canonical names), kept by hand",
+    "declared": true
+   },
+   {
+    "file": "provider-logo-order.json",
+    "rows": 60,
+    "detail": "",
+    "writer": "no script in this repository writes it",
+    "from": "an editorial choice about the order of the logo strip",
+    "declared": true
+   },
+   {
+    "file": "provider-logos.json",
+    "rows": 3,
+    "detail": "keys in a map, not a row list",
+    "writer": "scripts/export/frontend-data.js",
+    "from": "the provider logo table and frontend/assets/logos",
+    "declared": true
+   },
+   {
+    "file": "providers-first.json",
+    "rows": 24,
+    "detail": "",
+    "writer": "scripts/export/frontend-data.js",
+    "from": "the providers table",
+    "declared": true
+   },
+   {
+    "file": "providers-registry.json",
+    "rows": 1079,
+    "detail": "",
+    "writer": "scripts/build-master-registry.js",
+    "from": "the provider registry the harvest reads",
+    "declared": true
+   },
+   {
+    "file": "providers.json",
+    "rows": 5297,
+    "detail": "",
+    "writer": "scripts/export/frontend-data.js",
+    "from": "the providers table, seeded from database/registry/providers.json",
+    "declared": true
+   },
+   {
+    "file": "run-report.json",
+    "rows": 6,
+    "detail": "keys in a map, not a row list",
+    "writer": "scripts/ci/run-report.js",
+    "from": "the shipped files, the ingestion counters and the last report",
+    "declared": true
+   },
+   {
+    "file": "skill-courses.json",
+    "rows": 2,
+    "detail": "keys in a map, not a row list",
+    "writer": "scripts/export/frontend-data.js",
+    "from": "the skill index (database/registry/skill-list.json) and the course table",
+    "declared": true
+   },
+   {
+    "file": "strip-marks.json",
+    "rows": 4,
+    "detail": "keys in a map, not a row list",
+    "writer": "authored content",
+    "from": "the marks on the home page strip",
+    "declared": true
+   },
+   {
+    "file": "sync-diff.json",
+    "rows": 2,
+    "detail": "keys in a map, not a row list",
+    "writer": "the sync comparison (backend/sync)",
+    "from": "the difference between two reconciliation runs",
+    "declared": true
+   },
+   {
+    "file": "track-ladders.json",
+    "rows": 2,
+    "detail": "keys in a map, not a row list",
+    "writer": "authored content",
+    "from": "the career ladder copy the roadmap page shows",
+    "declared": true
+   },
+   {
+    "file": "tracks-hierarchy.json",
+    "rows": 4,
+    "detail": "keys in a map, not a row list",
+    "writer": "scripts/export/frontend-data.js",
+    "from": "the tracks table",
+    "declared": true
+   },
+   {
+    "file": "world-countries-110m.json",
+    "rows": 2,
+    "detail": "keys in a map, not a row list",
+    "writer": "authored content",
+    "from": "the world outline the globe draws",
+    "declared": true
+   }
+  ],
+  "provenanceMissing": false,
+  "summary": {
+   "stages": 19,
+   "withARecord": 4,
+   "withoutARecord": 15,
+   "files": 33,
+   "filesWithoutAProducer": 0,
+   "runnable": 2
+  },
+  "notes": []
+ }
 }

@@ -475,6 +475,104 @@
             </div>
         </section>
 
+        <!-- The nightly catalogue run, as the pipeline itself records it: every stage in the order
+             .github/workflows/daily-catalog-sync.yml runs it, the file that performs it, when it last
+             ran, what it produced and what its record says. Every value is read from the run's own
+             files (backend/lib/data-pipeline.js); a stage that leaves no record says so, and the two
+             checks that leave nothing behind are run on demand from here. -->
+        <section class="hyt-ws-section" data-ws-section="pipeline">
+            <div class="hyt-ws-header">
+                <div>
+                    <h2>Data pipeline</h2>
+                    <p>Every stage the nightly catalogue run performs, in the order it performs them: the file that does it, when it last ran, what it produced, and what its own record says. Read from the pipeline's own files rather than typed in here.</p>
+                </div>
+                <span style="display:flex;align-items:center;gap:0.5rem;">
+                    <span id="admin-pipeline-read" class="text-muted" style="font-size:0.8rem;">not read yet</span>
+                    <button type="button" class="btn btn-secondary btn-sm" id="admin-pipeline-reload">Read again</button>
+                </span>
+            </div>
+
+            <style>
+                /* Scoped to this section by the hyt-pl- prefix. The tones are the same three the rest
+                   of the console uses for a verdict, and every one of them is a word as well as a
+                   colour, so the state survives a monochrome screen. */
+                .hyt-pl-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:0 0 1rem}
+                .hyt-pl-tile{border:1px solid var(--color-border);border-radius:12px;padding:.7rem .8rem;background:var(--color-background)}
+                .hyt-pl-tile b{display:block;font-size:1.3rem;line-height:1.2}
+                .hyt-pl-tile span{display:block;font-size:.78rem;color:var(--color-muted-foreground);margin-top:.2rem}
+                .hyt-pl-table{min-width:760px}
+                .hyt-pl-table td{vertical-align:top}
+                /* A phone cannot swipe to the verdict, and the verdict is what this panel is for.
+                   Under 700px each row becomes a card: the column names go above their values and
+                   nothing needs scrolling sideways. Desktop keeps the table exactly as it is. */
+                @media (max-width: 700px){
+                    .hyt-pl-table{min-width:0;width:100%}
+                    .hyt-pl-table thead{display:none}
+                    .hyt-pl-table,.hyt-pl-table tbody,.hyt-pl-table tr,.hyt-pl-table td{display:block;width:auto}
+                    .hyt-pl-table tr{border:1px solid var(--color-border);border-radius:12px;background:var(--color-background);padding:.6rem .8rem;margin:0 0 .75rem}
+                    .hyt-pl-table td{border:0;padding:.35rem 0}
+                    .hyt-pl-table td::before{content:attr(data-label);display:block;font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:var(--color-muted-foreground);margin-bottom:.2rem}
+                    .hyt-pl-table td.hyt-pl-num{display:none}
+                }
+                .hyt-pl-num{color:var(--color-muted-foreground);font-variant-numeric:tabular-nums}
+                .hyt-pl-name{font-weight:600}
+                .hyt-pl-what{font-size:.84rem;color:var(--color-muted-foreground);margin-top:.15rem;max-width:44ch}
+                .hyt-pl-cmd{margin-top:.3rem}
+                .hyt-pl-cmd code{font-size:.74rem;word-break:break-word}
+                .hyt-pl-from{font-size:.76rem;color:var(--color-muted-foreground);margin-top:.2rem}
+                .hyt-pl-counts{display:flex;flex-wrap:wrap;gap:.15rem .7rem;max-width:32ch}
+                .hyt-pl-count{font-size:.8rem;white-space:nowrap}
+                .hyt-pl-count b{font-variant-numeric:tabular-nums}
+                .hyt-pl-pill{display:inline-block;border:1px solid;border-radius:999px;padding:.05rem .45rem;font-size:.68rem;font-weight:700;letter-spacing:.03em}
+                .hyt-pl-note{font-size:.78rem;color:var(--color-muted-foreground);margin-top:.3rem;max-width:34ch}
+                .hyt-pl-missing{color:#B42318;font-size:.78rem}
+                .hyt-pl-link{background:none;border:0;padding:0;cursor:pointer;text-align:left;color:inherit;font:inherit}
+                .hyt-pl-link code{border-bottom:1px dotted var(--color-muted-foreground)}
+                .hyt-pl-source{margin-top:.35rem;max-height:260px;overflow:auto;border:1px solid var(--color-border);border-radius:8px;padding:.5rem;font-size:.72rem;white-space:pre-wrap;word-break:break-word;background:var(--color-background)}
+                .hyt-pl-stamp{font-size:.82rem;color:var(--color-muted-foreground);margin:0 0 .9rem;padding:.6rem .75rem;border:1px solid var(--color-border);border-radius:10px;background:var(--color-background)}
+                .hyt-pl-stamp.is-live{border-left:3px solid #0E9F6E}
+                .hyt-pl-stamp.is-shipped{border-left:3px solid #B54708}
+                .hyt-pl-verify-line{font-size:.86rem;margin:.2rem 0 .6rem}
+                .hyt-pl-verify-line.is-pass{color:#0E9F6E}
+                .hyt-pl-verify-line.is-fail{color:#B42318}
+                .hyt-pl-verify-line.is-warn{color:#B54708}
+                .hyt-pl-check{border-top:1px solid var(--color-border);padding:.6rem 0 0;margin-top:.6rem}
+                .hyt-pl-check-head{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;font-size:.84rem}
+                .hyt-pl-pre{margin:.45rem 0 0;padding:.6rem .7rem;border:1px solid var(--color-border);border-radius:8px;background:var(--color-background);font-size:.74rem;line-height:1.45;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto}
+            </style>
+
+            <div class="panel-card" style="margin-bottom:1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:.75rem;">
+                    <div>
+                        <h3 style="margin:0;font-size:1.02rem;">Verify now</h3>
+                        <p class="text-muted" style="margin:.25rem 0 0;font-size:.86rem;">Runs the two stages that are checks rather than writers — the counts check and the floor check — as the repository's own scripts, against the files in this checkout, and shows what they printed. Those two leave no file behind, so this is the only way to see their verdict without reading a CI log.</p>
+                    </div>
+                    <span style="display:flex;align-items:center;gap:.5rem;">
+                        <button type="button" class="btn btn-primary btn-sm" id="admin-pipeline-verify">Verify now</button>
+                    </span>
+                </div>
+                <div id="admin-pipeline-verify-out" aria-live="polite"></div>
+            </div>
+
+            <div class="panel-card" style="margin-bottom:1rem;">
+                <div style="margin-bottom:.75rem;">
+                    <h3 style="margin:0;font-size:1.02rem;">The stages, in order</h3>
+                    <p class="text-muted" style="margin:.25rem 0 0;font-size:.86rem;">Parsed from <code>.github/workflows/daily-catalog-sync.yml</code> at read time, so a step added to the workflow appears here instead of being missing from a list written by hand. <em>No record</em> means the stage leaves nothing behind to read, which is not the same as a pass. A file timestamp under <em>Last ran</em> says when that stage's files were last written in this checkout, which on a fresh clone is the checkout time, so it is evidence of a write rather than proof of a run.</p>
+                </div>
+                <div id="admin-pipeline-stages">
+                    <div class="hyt-sync-msg">Reading the pipeline record…</div>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div style="margin-bottom:.75rem;">
+                    <h3 style="margin:0;font-size:1.02rem;">Who writes each shipped file</h3>
+                    <p class="text-muted" style="margin:.25rem 0 0;font-size:.86rem;">For every file in <code>frontend/data</code>: how big it is, which script writes it, and what it is built from. A file with no producer in the repository is named as such rather than left out.</p>
+                </div>
+                <div id="admin-pipeline-provenance"></div>
+            </div>
+        </section>
+
         <!-- 6. Reported Courses Moderation Queue -->
         <!-- Directory views the owner asked for by name: employees, providers, courses, numbers -->
         <section class="hyt-ws-section" data-ws-section="employees">
@@ -780,6 +878,43 @@
                 document.querySelectorAll('.hyt-kebab-menu.open').forEach(m => m.classList.remove('open'));
             }
         });
+
+        /* The last data run, read from the run report the nightly run writes. It is the honest
+           answer to "is anything happening" when the activity log is empty: when the run was, and
+           what its own checks said. A report that is not in this build says so; it never shows a zero. */
+        function renderLastDataRun() {
+            const host = document.getElementById('admin-activity-run');
+            if (!host) return;
+            const missing = '<p class="text-muted" style="margin:0;font-size:.82rem;">The run report is not in this build, so the last data run cannot be shown here.</p>';
+            const paint = (rep) => {
+                const checks = rep && Array.isArray(rep.checks) ? rep.checks : [];
+                if (!checks.length) { host.innerHTML = missing; return; }
+                const state = (c) => String(c && c.state || '').toUpperCase();
+                const pass = checks.filter(c => state(c) === 'PASS').length;
+                const warn = checks.filter(c => state(c) === 'WARN').length;
+                const fail = checks.length - pass - warn;
+                const verdict = fail ? fail + ' of its ' + checks.length + ' checks failed'
+                    : warn ? pass + ' of its ' + checks.length + ' checks passed, ' + warn + ' with a warning'
+                    : 'every one of its ' + checks.length + ' checks passed';
+                const warnNames = checks.filter(c => state(c) === 'WARN').map(c => String(c && c.name || '')).filter(Boolean);
+                const safe = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const at = rep.generatedAt ? new Date(rep.generatedAt) : null;
+                const when = at && !isNaN(at.getTime())
+                    ? at.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+                    : 'no time recorded in the report';
+                host.innerHTML = '<div style="display:flex;justify-content:space-between;gap:.75rem;align-items:baseline;flex-wrap:wrap;">'
+                    + '<span style="font-size:.9rem;font-weight:600;">The last data run: ' + verdict + '</span>'
+                    + '<span class="text-muted" style="font-size:.8rem;white-space:nowrap;">' + when + '</span></div>'
+                    + (warnNames.length ? '<p class="text-muted" style="margin:.3rem 0 0;font-size:.76rem;">The warning' + (warnNames.length === 1 ? ' is' : 's are') + ': ' + warnNames.map(safe).join('; ') + '.</p>' : '')
+                    + '<p class="text-muted" style="margin:.4rem 0 0;font-size:.76rem;">Read from data/run-report.json, the file the run writes about itself.'
+                    + (window.HYT_PERMS && window.HYT_PERMS.can('manage_catalogue') ? ' <button type="button" class="btn btn-secondary btn-sm" style="margin-left:.35rem;padding:.1rem .5rem;font-size:.75rem;" onclick="window.HYT_WORKSPACE.select(&#39;pipeline&#39;)">See every stage</button>' : '')
+                    + '</p>';
+            };
+            fetch('../data/run-report.json', { cache: 'no-store' })
+                .then(r => (r.ok ? r.json() : null))
+                .then(paint)
+                .catch(() => { host.innerHTML = missing; });
+        }
 
         function clearAdminActivity() {
             /* Clearing means the log this panel shows is gone, not that the page moves to another
@@ -1469,8 +1604,16 @@
                     { label: 'Internships awaiting approval', value: flaggedOpps, to: 'catalog', perm: 'manage_catalogue' },
                     { label: 'Reported items', value: openReportsNow, to: 'reports', perm: 'moderate_reports' }
                 ].filter(r => window.HYT_PERMS.can(r.perm));
-                attnRoot.innerHTML = attnRows.map(r => `<button type="button" class="hyt-pending-row" onclick="window.HYT_WORKSPACE.select('${r.to}')" style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.65rem .85rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;">
-                    <span style="display:flex;flex-direction:column;gap:.15rem;"><span>${r.label}</span><span class="hyt-pending-route">routed to ${window.HYT_PERMS.recipientsLabel(r.perm)}</span></span><strong style="font-variant-numeric:tabular-nums;">${r.value}</strong></button>`).join('') || '<p class="text-muted" style="margin:0;font-size:.86rem;">Nothing needs your attention under your permissions.</p>';
+                const attnRowHtml = (r) => `<button type="button" class="hyt-pending-row" onclick="window.HYT_WORKSPACE.select('${r.to}')" style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.65rem .85rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;">
+                    <span style="display:flex;flex-direction:column;gap:.15rem;"><span>${r.label}</span><span class="hyt-pending-route">routed to ${window.HYT_PERMS.recipientsLabel(r.perm)}</span></span><strong style="font-variant-numeric:tabular-nums;">${r.value}</strong></button>`;
+                /* Five rows all reading zero is a card that looks unused. When every count is zero the
+                   rows collapse to one line, and the five counts stay behind a disclosure so the
+                   zeros are still checkable. Any row above zero and the rows show as they always did. */
+                const attnQuiet = attnRows.length > 0 && attnRows.every(r => !Number(r.value));
+                attnRoot.innerHTML = attnQuiet
+                    ? '<p style="margin:0;font-size:.9rem;">Nothing is waiting on you right now. No employer or post approvals, no flagged courses or internships, no reported items.</p>'
+                        + '<details style="margin-top:.6rem;"><summary class="text-muted" style="cursor:pointer;font-size:.8rem;">The five counts, all zero</summary><div style="display:flex;flex-direction:column;gap:.6rem;margin-top:.6rem;">' + attnRows.map(attnRowHtml).join('') + '</div></details>'
+                    : attnRows.map(attnRowHtml).join('') || '<p class="text-muted" style="margin:0;font-size:.86rem;">Nothing needs your attention under your permissions.</p>';
                 if (srcNote) attnRoot.insertAdjacentHTML('beforeend', '<p class="text-muted" style="margin:.5rem 0 0;font-size:.76rem;">Counted from the demo accounts and items stored on this device' + srcNote + '. The seeded posts, reports and support threads are invented demo records, labelled as such.</p>');
             }
             // with no server there is no account count: a zero here would state a fact that is
@@ -1544,7 +1687,13 @@
                 let logged = [];
                 try { logged = JSON.parse(localStorage.getItem('hyt_admin_activity_v1') || '[]'); } catch (e) { logged = []; }
                 if (!Array.isArray(logged) || !logged.length) {
-                    actRoot.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">Nothing has been recorded on this device yet. Sync runs and moderation actions appear here as they happen.</p>';
+                    /* An empty log on a fresh device is truthful but reads as a broken card. So the
+                       card says that in one line, then shows the last data run, which is the other
+                       thing "is anything happening" means here. The run block fills from the run
+                       report itself, and says the report is missing rather than showing a zero. */
+                    actRoot.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">No admin action has been recorded on this device yet. Moderation actions appear here as they happen.</p>'
+                        + '<div id="admin-activity-run" style="margin-top:.8rem;padding-top:.7rem;border-top:1px solid var(--color-border);"><p class="text-muted" style="margin:0;font-size:.82rem;">Reading the last data run…</p></div>';
+                    renderLastDataRun();
                 } else {
                     actRoot.innerHTML = logged.slice(0, 8).map(i => `
                     <div style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
@@ -1927,6 +2076,7 @@
                 items: [
                                                             { id: 'overview', label: 'Dashboard Overview', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>' },
                     { id: 'catalog', label: 'Catalog & Providers', group: 'Catalogue', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg>' },
+                    { id: 'pipeline', label: 'Data Pipeline', group: 'Catalogue', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>' },
                     { id: 'courses', label: 'Courses', group: 'Catalogue', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
                     { id: 'approvals', label: 'Post Approvals', group: 'Moderation', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>' },
                     { id: 'reports', label: 'Reported Courses', group: 'Moderation', icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>' },
@@ -1938,6 +2088,10 @@
                 ].filter((it) => window.HYT_PERMS.canSection(it.id)),
                 onSelect: (sec) => {
                     if (sec === 'catalog') { switchAdminCatalogSubtab(); renderAdminProviderDirectory(); checkAdminSystemHealth(); }
+                    /* The pipeline section reads itself when it is drawn (frontend/js/admin-pipeline.js),
+                       and its own Read again button re-reads it. Entering the section does not re-run
+                       the checks: a check that ran because a page was opened would be a verdict nobody
+                       asked for. */
                     /* Courses has its own section and its own directory below; this used to bounce
                        to Catalog & Providers, so the twelfth dock mark opened the eleventh page and
                        the courses icon never took the active state. */
@@ -2624,14 +2778,25 @@
                 source: 'posted_date of each row in data/jobs-live.json, counted per calendar month over the last 12 months.' });
             const coursesCard = (hist) => {
                 const have = (hist || []).length;
-                const total = counts && counts.courses != null ? counts.courses : d.courses.length;
-                const body = have >= 7
+                const total = counts && counts.courses != null ? Number(counts.courses) : d.courses.length;
+                const arabic = counts && counts.localisations != null ? Number(counts.localisations) : null;
+                const families = counts && counts.trackFamilies != null ? Number(counts.trackFamilies) : null;
+                const since = have ? (HYT_LABELS.date(hist[0].day) || hist[0].day) : '';
+                /* One reading is not a trend, and a plot with one point in it is an empty plot. Under
+                   two days the card shows the catalogue as it is made up today instead: the total, the
+                   Arabic editions inside it as one bar, and the track families it is grouped into.
+                   Every figure comes from counts.json; nothing here is written down by hand. */
+                const composition = (arabic != null && arabic > 0 && arabic < total)
+                    ? C.stack([{ label: 'Arabic-language editions on top', value: arabic }, { label: 'No Arabic edition', value: total - arabic }]) +
+                      C.legend([{ label: 'Arabic-language editions on top', value: arabic }, { label: 'No Arabic edition', value: total - arabic }])
+                    : '';
+                const body = have >= 2
                     ? '<p style="margin:0 0 .5rem;"><b style="font-size:1.8rem;">' + Number(total).toLocaleString() + '</b> <span class="text-muted">courses today</span></p>' +
                       C.trend(hist.map((r) => ({ label: r.day, value: r.courses })), {}) +
-                      '<p class="text-muted" style="margin:.6rem 0 0;font-size:.78rem;">Recorded daily since ' + (HYT_LABELS.date(hist[0].day) || hist[0].day) + ' (' + have + ' days).</p>'
-                    : '<p style="margin:0 0 .9rem;"><b style="font-size:3.4rem;line-height:1;">' + Number(total).toLocaleString() + '</b> <span class="text-muted">courses today</span></p>' +
-                      C.legend([{ label: 'Arabic-language editions on top', value: counts && counts.localisations != null ? counts.localisations : 0 }, { label: 'track families', value: counts && counts.trackFamilies != null ? counts.trackFamilies : 0 }].filter((r) => r.value > 0)) +
-                      '<p class="text-muted" style="margin:0;font-size:.82rem;">The course file carries no date per course, so there is no past to draw. The count is recorded once a day from now' + (have ? ' (' + have + ' day' + (have === 1 ? '' : 's') + ' so far, since ' + (HYT_LABELS.date(hist[0].day) || hist[0].day) + ')' : '') + ', and a line appears after 7 days.</p>';
+                      '<p class="text-muted" style="margin:.6rem 0 0;font-size:.78rem;">Recorded daily since ' + since + ' (' + have + ' days).</p>'
+                    : '<p style="margin:0 0 .55rem;"><b style="font-size:2.6rem;line-height:1.1;">' + Number(total).toLocaleString() + '</b> <span class="text-muted">courses today</span>' + (families != null ? '<br><span class="text-muted" style="font-size:.85rem;">grouped into ' + families + ' track families</span>' : '') + '</p>' +
+                      composition +
+                      '<p class="text-muted" style="margin:.6rem 0 0;font-size:.78rem;">The course file carries no date per course, so there is no past to draw. The count is recorded once a day from now' + (have ? ' (' + have + ' day' + (have === 1 ? '' : 's') + ' so far, since ' + since + ')' : '') + ', and a line appears after two days.</p>';
                 return C.card({ id: 'admin-chart-courses', title: 'Courses in the catalogue', sub: 'The running total',
                     body: body, source: 'data/counts.json "courses", "localisations" and "trackFamilies" for today; the daily series is "countHistory" from GET /admin/stats, one row per day.' });
             };
@@ -3008,6 +3173,7 @@
   <script src="../js/admin-health-report.js"></script>
   <script src="../js/admin-health.js"></script>
   <script src="../js/admin-services.js"></script>
+  <script src="../js/admin-pipeline.js"></script>
     <script src="../js/mobile-nav.js"></script>
     <script>
     /* The hand-added rows ship in the data folder, so this panel reads the same file the cards do. */
