@@ -96,6 +96,29 @@
                 <p style="margin: 0.4rem 0 0; color: var(--color-muted-foreground); font-size: 0.95rem;">
                     Every card opens its own details page.
                 </p>
+
+                <!-- What the number is. No course row carries a start date, an end date or any other
+                     state, so nothing here can know whether a course is still running: the page says
+                     what it holds instead of implying a live list. The date comes from the shipped
+                     data's own stamp, so it cannot drift away from the rows it describes. -->
+                <p id="courses-snapshot-note" style="margin: 0.35rem 0 0; color: var(--color-muted-foreground); font-size: 0.85rem;">
+                    The catalog is a snapshot: a row says the collector found that course on the provider's site, not that it is still open for enrolment.
+                </p>
+                <script>
+                  (function () {
+                    fetch('../data/counts.json')
+                      .then(function (r) { return r.json(); })
+                      .then(function (c) {
+                        var d = c && (c.dataGenerated || c.generated);
+                        var el = document.getElementById('courses-snapshot-note');
+                        if (!d || !el) return;
+                        el.textContent = 'The catalog is a snapshot as of '
+                          + new Date(d + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+                          + ": a row says the collector found that course on the provider's site, not that it is still open for enrolment.";
+                      })
+                      .catch(function () { /* the sentence above already says it without the date */ });
+                  })();
+                </script>
             </div>
         </header>
 
