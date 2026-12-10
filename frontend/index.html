@@ -133,6 +133,10 @@
          hidden and the mobile bar and drawer above stay exactly as they were. -->
     <div id="hyt-public-topbar"></div>
     <script src="js/shared-shell.js"></script>
+    <!-- Pressed state for a destination while the next page loads. Its own file: it does not
+         touch the bar builder, and it can be dropped by removing this line. -->
+    <link rel="stylesheet" href="css/nav-pending.css">
+    <script src="js/nav-pending.js"></script>
     <script>
       (function () {
         var host = document.getElementById('hyt-public-topbar');
