@@ -433,7 +433,8 @@ class I18nManager {
 
   init() {
     this.applyLanguage("en");
-    this.applyTheme(this.theme);
+    /* the boot apply is not a choice, so it must not write the appearance store */
+    this.applyTheme(this.theme, true);
     this.bindGlobalControls();
   }
 
@@ -480,10 +481,28 @@ class I18nManager {
     // Pure English architecture - no-op
   }
 
-  applyTheme(theme) {
+  applyTheme(theme, fromBoot) {
     this.theme = theme;
     localStorage.setItem("hyt_theme", theme);
     document.documentElement.setAttribute("data-theme", theme);
+    /* The store is what the next page load paints from: js/boot-loader.js and
+       js/appearance-boot.js both read hyt_ui_prefs_v1.theme in <head> and rewrite hyt_theme from
+       it. Writing only the mirror here meant that a press of any of this file's theme buttons
+       changed the page and was undone by the next load, which is what every public page did once
+       an appearance store existed - and visiting a workspace page is enough to create one. Adopt
+       the choice into the store the way the workspace shell's syncThemeStore already does, and
+       leave every other appearance key untouched. The boot apply is skipped: it is not a choice,
+       and adopting it would pin a reader who asked for System to whatever the OS resolved to at
+       that moment. */
+    if (!fromBoot && (theme === "dark" || theme === "light")) {
+      try {
+        const prefs = JSON.parse(localStorage.getItem("hyt_ui_prefs_v1") || "{}") || {};
+        if (prefs.theme !== theme) {
+          prefs.theme = theme;
+          localStorage.setItem("hyt_ui_prefs_v1", JSON.stringify(prefs));
+        }
+      } catch (e) {}
+    }
 
     const themeToggleBtn = document.getElementById("hyt-theme-toggle");
     const isDark = theme === "dark" || theme === "abyss" || theme === "reef" || theme === "nebula" || theme === "ember";
