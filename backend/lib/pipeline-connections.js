@@ -240,8 +240,22 @@ function manualSource(root, ctx) {
  * platform is the platform a provider connector declares belongs to that connector. Everything
  * left over is counted here by platform, so the negative half of the page has numbers under it.
  */
+/**
+ * The platforms the connector registry names, lower-cased. The registry answers a different
+ * question from the ingestion sources (which providers the catalogue claims to cover, not which
+ * ones a collector pulls), and the two lists do not overlap, so a row whose provider is a known
+ * connector must not be counted as one "no connector produces". This is the same union
+ * scripts/verify/records.js courseSourceMap() builds; a test asserts the two agree.
+ */
+function registryPlatforms(root) {
+  const doc = readJson(root, 'frontend/data/provider-connectors.json');
+  const rows = doc && Array.isArray(doc.rows) ? doc.rows : [];
+  return new Set(rows.map((r) => String((r && r.provider) || '').trim().toLowerCase()).filter(Boolean));
+}
+
 function unaccounted(root, ctx, sources) {
   const declared = new Set();
+  registryPlatforms(root).forEach((p) => declared.add(p));
   sources.forEach((s) => {
     if (s.id.indexOf('provider:') === 0 && s.what) declared.add(s.what.split(',')[0].trim().toLowerCase());
   });
@@ -249,19 +263,29 @@ function unaccounted(root, ctx, sources) {
   const curatedPlatforms = new Set((ctx.script.platforms || []).map((p) => String(p).toLowerCase()));
   const apiDomain = String(ctx.script.domain || '');
   const byPlatform = {};
+  let curated = 0;
   ctx.catalogueRows.forEach((row) => {
     const url = String(row.enrollmentUrl || row.source_url || '');
-    if (curatedUrls.has(url)) return;
-    if (apiDomain && url.toLowerCase().indexOf(apiDomain) !== -1) return;
     const platform = String(row.platform || 'no platform named').toLowerCase();
     if (declared.has(platform)) return;
-    if (curatedPlatforms.has(platform)) return;
+    // A row a curated list or the reverse API produces is accounted for, but by a different
+    // mechanism from a connector platform. It is counted on its own line so the headline number
+    // answers one question - does any connector or platform map name this row - and the same
+    // question the verifier answers.
+    if (curatedUrls.has(url) || (apiDomain && url.toLowerCase().indexOf(apiDomain) !== -1) || curatedPlatforms.has(platform)) {
+      curated += 1;
+      return;
+    }
     byPlatform[platform] = (byPlatform[platform] || 0) + 1;
   });
   const list = Object.keys(byPlatform)
     .map((name) => ({ name, rows: byPlatform[name] }))
     .sort((a, b) => b.rows - a.rows);
-  return { list, total: list.reduce((n, r) => n + r.rows, 0) };
+  // One headline number, answering one question: does any connector or platform map name this row.
+  // The rows a curated list produces are inside that total and named on their own line, so the
+  // number the tile prints is the number the verifier reports.
+  if (curated) list.push({ name: 'produced by a curated list or the reverse API', rows: curated });
+  return { list, total: list.reduce((n, r) => n + r.rows, 0), curated };
 }
 
 /** The whole answer: every source, its transport, its licence, its last fetch, and what is missing. */
@@ -313,4 +337,4 @@ function connectionsState(root) {
   };
 }
 
-module.exports = { TRANSPORTS, connectionsState };
+module.exports = { TRANSPORTS, connectionsState, registryPlatforms };
