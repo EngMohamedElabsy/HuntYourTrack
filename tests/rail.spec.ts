@@ -197,11 +197,12 @@ test('the stack starts at the top of the panel in every role', async ({ browser,
         return y;
       };
       const panel = document.querySelector('#hyt-rail-panel') as HTMLElement;
-      const head = panel.querySelector('.hyt-rail-head') as HTMLElement;
       const row = panel.querySelector('.hyt-rail-row') as HTMLElement;
       const btn = document.querySelector('#hyt-side-dock .hyt-dock-btn') as HTMLElement;
       return {
-        headGap: Math.round(head.getBoundingClientRect().top - panel.getBoundingClientRect().top),
+        /* the head block is gone: the first row is the top of the column, so the same guard
+           reads the row's gap to the panel's top edge */
+        rowGap: Math.round(row.getBoundingClientRect().top - panel.getBoundingClientRect().top),
         rowOffset: Math.round(chainTop(row) - chainTop(panel)),
         /* the layout chain, not rects: the icon under the pointer is magnified, which changes
            its box without moving it in the layout */
@@ -214,10 +215,10 @@ test('the stack starts at the top of the panel in every role', async ({ browser,
     await expect.poll(async () => (await read()).rowOnIcon, { timeout: 4000 }).toBe(0);
     const m = await read();
 
-    // nothing above the head, whatever the role
-    /* the head sits at the top of the panel's padding box: the panel now carries the dock's
-       own padding, so its head lands on the dock's handle */
-    expect(m.headGap, `${role}: the head must sit at the top of the panel`).toBeLessThanOrEqual(9);
+    // nothing above the first row, whatever the role
+    /* the panel carries the pill's own padding and the column adds one gap above the list,
+       so the first row lands within a few pixels of the panel's top edge */
+    expect(m.rowGap, `${role}: the first row must sit at the top of the panel`).toBeLessThanOrEqual(20);
     offsets.push(m.rowOffset);
     await ctx.close();
   }
