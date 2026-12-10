@@ -48,6 +48,25 @@
         }
     }
 
+    /* The account object the pages draw from is part of the session, not a decoration: the pill,
+       the menu and "signed in" all read it. A 401 used to clear the token and leave the object
+       behind, so a removed or expired account kept being drawn as signed in on every page that
+       does not ask the server (catalog-store's isAuthenticated took a cached user as a session).
+       Both go together, under the names the top bar's menu and the guard's bounce clear. */
+    const SESSION_USER_KEYS = ['hyt_mock_user', 'hyt_session_user', 'hyt_user'];
+
+    function clearLocalSession() {
+        clearToken();
+        try {
+            SESSION_USER_KEYS.forEach((key) => {
+                window.sessionStorage.removeItem(key);
+                window.localStorage.removeItem(key);
+            });
+        } catch (err) {
+            // Storage unavailable: the token is gone, which is what authentication reads.
+        }
+    }
+
     function setSessionUser(user) {
         if (!user) return;
         const serialized = JSON.stringify(user);
@@ -137,7 +156,7 @@
         if (!response.ok) {
             const requestError = new Error((data && data.error) || 'Request failed. Please try again.');
             requestError.status = response.status;
-            if (response.status === 401 && config.auth) clearToken();
+            if (response.status === 401 && config.auth) clearLocalSession();
             throw requestError;
         }
 
