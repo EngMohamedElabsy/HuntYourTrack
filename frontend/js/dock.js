@@ -199,7 +199,7 @@
       ? '<span class="hyt-dock-pin-badge" role="button" tabindex="0" data-pin-key="' + entry.key + '" aria-pressed="true"' +
         ' aria-label="Unpin ' + label + '" title="Pinned - press to unpin"' + BADGE_STYLE + '>' + PIN_ICON + '</span>'
       : '';
-    return '<' + tag + ' class="hyt-dock-tile' + (active ? ' is-active' : '') + (entry.pinned ? ' is-pinned' : '') + '"' + ' data-key="' + entry.key + '"' +
+    return '<' + tag + ' class="hyt-dock-tile sys-press' + (active ? ' is-active' : '') + (entry.pinned ? ' is-pinned' : '') + '"' + ' data-key="' + entry.key + '"' +
       ' ' + attrs +
       (entry.pinned ? ' style="position:relative;"' : '') +
       ' aria-label="' + label + '">' +
@@ -418,7 +418,7 @@
         target = null;                       /* every tile fits: the row is its content */
       } else {
         for (var i = 0; i < rects.length; i++) {
-          if (rects[i].right - base <= avail) target = Math.floor(rects[i].right - base);
+          if (rects[i].right - base <= avail) target = Math.ceil(rects[i].right - base);
           else break;
         }
         if (!target) target = avail;         /* not even one tile fits: the row is the width it has */

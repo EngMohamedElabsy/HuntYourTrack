@@ -544,7 +544,15 @@
                 .hyt-pl-pre{margin:.45rem 0 0;padding:.6rem .7rem;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-background);font-size:.74rem;line-height:1.45;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto}
                 /* The steps strip: one chip per step, numbered, with its state, so a run's shape is
                    readable before anything else on the page is read. */
-                .hyt-pl-strip{display:flex;flex-wrap:nowrap;gap:0;margin:0 0 .9rem;border:1px solid var(--color-border);border-radius:var(--radius-lg);overflow-x:auto;overflow-y:hidden;background:var(--color-card);scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-right:26px;-webkit-mask-image:linear-gradient(to right,var(--mask-opaque) calc(100% - 26px),transparent);mask-image:linear-gradient(to right,var(--mask-opaque) calc(100% - 26px),transparent)}
+                .hyt-pl-strip{position:relative;min-width:0;max-width:100%;margin:0 0 .9rem;border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-card);overflow:hidden}
+                /* The row inside the card, and the two fades it paints: the same shape the dock uses,
+                   so a strip that continues off the edge says so instead of ending mid-word. */
+                .hyt-pl-row{position:relative;display:flex;min-width:0;max-width:100%;overflow:hidden}
+                .hyt-pl-row::before,.hyt-pl-row::after{content:"";position:absolute;top:0;bottom:0;width:var(--space-5);z-index:1;pointer-events:none;opacity:0;transition:opacity 120ms linear}
+                .hyt-pl-row::before{left:0;background:linear-gradient(to right,var(--color-card),transparent)}
+                .hyt-pl-row::after{right:0;background:linear-gradient(to left,var(--color-card),transparent)}
+                .hyt-pl-row.has-more-left::before,.hyt-pl-row.has-more-right::after{opacity:1}
+                .hyt-pl-track{display:flex;flex-wrap:nowrap;gap:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-y}
                 .hyt-pl-chip{display:flex;align-items:center;gap:.14rem;border:0;box-shadow:inset -1px 0 0 var(--color-border);background:transparent;border-radius:0;padding:.34rem .22rem;cursor:pointer;font:inherit;font-size:.70rem;white-space:nowrap;color:inherit}
                 .hyt-pl-chip:hover{background:color-mix(in srgb, var(--color-foreground) 5%, transparent)}
                 .hyt-pl-chip.is-on{background:var(--brand-800);color:var(--neutral-0)}
@@ -558,9 +566,11 @@
                    being cut in half with no sign that there is more. The right padding keeps the last
                    chip clear of the fade once the row is scrolled all the way. At 1280 and wider all
                    fifteen fit on one line, so the strip stops scrolling and no chip can be cut. */
-                .hyt-pl-strip::-webkit-scrollbar{display:none}
+                .hyt-pl-track::-webkit-scrollbar{display:none}
                 @media (min-width: 1280px){
-                    .hyt-pl-strip{flex-wrap:wrap;overflow:hidden;padding-right:0;-webkit-mask-image:none;mask-image:none}
+                    .hyt-pl-row,.hyt-pl-track{flex-wrap:wrap}
+                    .hyt-pl-track{overflow:visible;width:auto}
+                    .hyt-pl-row::before,.hyt-pl-row::after{display:none}
                 }
                 .hyt-pl-dot.is-ok{background:var(--success-600)}
                 .hyt-pl-dot.is-warn{background:var(--warn-700)}
