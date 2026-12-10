@@ -2,7 +2,7 @@
 
 **Project:** HuntYourTrack (Graduation Project 2026)
 **Institution:** Faculty of Computers & Information, Damanhour University (CS Department)
-**Generated At:** `2026-12-10 03:42:13 UTC`
+**Generated At:** `2026-12-10 03:43:49 UTC`
 **Sprint Deadline:** **Sunday, November 1, 2026**
 
 ---
@@ -11,10 +11,10 @@
 
 | Total User Stories | Completed (Done) | In Progress (`toprogram`) | Pending (`Todo`) | Overall Sprint Completion |
 | :---: | :---: | :---: | :---: | :---: |
-| **30** | 🟢 **24** | 🔵 **0** | ⚪ **6** | **80%** |
+| **30** | 🟢 **23** | 🔵 **0** | ⚪ **7** | **77%** |
 
 ```
-Sprint Completion Velocity: [████████████████░░░░] 80%
+Sprint Completion Velocity: [███████████████░░░░░] 77%
 ```
 
 ---
@@ -24,11 +24,12 @@ Sprint Completion Velocity: [████████████████░
 ### 👤 Mohamed Yasser Elabsy (@EngMohamedElabsy)
 - **Role:** `Lead Architect & Core/Admin`
 - **Assigned Stories:** **30** Issues
-- **Completion Status:** 🟢 **24 Done** (80%) · 🔵 **0 In Progress** · ⚪ **6 Todo**
+- **Completion Status:** 🟢 **23 Done** (77%) · 🔵 **0 In Progress** · ⚪ **7 Todo**
 - **Engineering Badge:** 🚀 Early Achiever (Ahead of Schedule)
 
 | Issue # | Story Title | State | Deadline | Time Limit Alert | Verified |
 | :---: | :--- | :---: | :---: | :---: | :---: |
+| **#1008** | US436: a cut job description says it was cut | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#1006** | US435: an administrator holding no scopes holds no permission | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#1004** | US434: the full-mode account routes refuse a removed account | ⚪ Todo | Nov 1, 2026 | ⚪ Pending Start (Due Nov 1) | 🔄 Awaiting Finish |
 | **#1002** | US433: a removed administrator stays removed | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
@@ -58,7 +59,6 @@ Sprint Completion Velocity: [████████████████░
 | **#951** | US408: the sign-in chip never draws a text underline | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#949** | US407: the arrow points the way the list moves, and says so once | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 | **#947** | US406: the courses page CLS trade is written down | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
-| **#945** | US405: the lit choice follows the press, and the panel fits its card | 🟢 Done | Nov 1, 2026 | 🟢 Delivered on Time | ✅ Fully Verified |
 
 ### 👤 Hager Khaled (@hager678)
 - **Role:** `Student Experience & Auth`
