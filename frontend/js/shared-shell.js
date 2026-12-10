@@ -77,7 +77,7 @@
                             <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">${opts.guest ? GUEST_GLYPH : escapeHtml(opts.accountInitial || '?')}</span>
                             <span id="hyt-ws-user-name">${escapeHtml(opts.accountName || 'Sign in')}</span>
                         </a>`
-            : `<button type="button" class="hyt-ws-avatar-chip" id="hyt-ws-profile-chip" title="Account Settings" onclick="window.HYT_WORKSPACE && window.HYT_WORKSPACE.select('settings')">
+            : `<button type="button" class="hyt-ws-avatar-chip" id="hyt-ws-profile-chip" title="Account menu" aria-haspopup="menu">
                             <span class="hyt-ws-avatar-img" id="hyt-ws-avatar-box">${escapeHtml((roleLabel || 'U').charAt(0).toUpperCase())}</span>
                             <span id="hyt-ws-user-name">${escapeHtml(roleLabel)}</span>
                         </button>`;
@@ -189,6 +189,18 @@
         document.addEventListener('click', function (e) {
             if (!menu.hidden && !menu.contains(e.target) && e.target !== chip) close(false);
         });
+        /* The menu floats over the settings panel, and at phone widths it covers most of it. A
+           press outside the menu is a press to dismiss it, so the press itself must not also land
+           on the row underneath: closing on the press and swallowing the click that follows is
+           what keeps a dismissal from quietly flipping a setting the person never aimed at. */
+        document.addEventListener('pointerdown', function (e) {
+            if (menu.hidden || menu.contains(e.target) || chip.contains(e.target)) return;
+            close(false);
+            document.addEventListener('click', function swallow(ev) {
+                ev.stopPropagation();
+                ev.preventDefault();
+            }, { capture: true, once: true });
+        }, true);
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && !menu.hidden) { e.preventDefault(); close(true); }
         });
@@ -216,7 +228,10 @@
         bell: 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9|M13.73 21a2 2 0 0 1-3.46 0',
         saved: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z',
         dashboard: 'M3 10.5 12 3l9 7.5|M5 9.5V21h14V9.5',
-        settings: 'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+        /* The whole gear, not the circle at its centre: this mark is what a pinned Settings looks
+           like in the bar, and the short path drew a dot beside the avatar. Same geometry as the
+           menu row's icon. */
+        settings: 'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z|M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
         logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4|M16 17l5-5-5-5|M21 12H9'
     };
     var PIN_LABELS = {
