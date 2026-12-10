@@ -27,6 +27,7 @@
     <link rel="stylesheet" href="../css/landing.css">
     <link rel="stylesheet" href="../css/screens.css">
   <script src="../js/data-cache.js"></script>
+  <script src="../js/labels.js"></script>
   <script src="../js/api-config.js"></script>
     <link rel="stylesheet" href="../css/motion.css">
 </head>
@@ -137,6 +138,23 @@
     <script src="../js/description-shards.js"></script>
     <script src="../js/messages.js"></script>
     <script>
+        /* Every stored value this page prints goes through js/labels.js: a posting's type arrives as
+           "fulltime_permanent", a course's language as "ar", and neither is a word to put on a page.
+           The raw value stays on the record, and only the words change. */
+        const LBL = (function () {
+            const L = window.HYT_LABELS;
+            const blank = (v) => v == null || String(v).trim() === '';
+            const plain = (v) => (blank(v) ? String(v == null ? '' : v) : String(v).trim());
+            return {
+                jobType: (v) => (L ? L.jobType(v) : plain(v)),
+                jobTypeLabel: (v) => (L ? L.jobTypeLabel(v) : plain(v)),
+                workplace: (v) => (L ? L.workplace(v) : (v ? 'Remote' : 'On site')),
+                experience: (v) => (L ? L.experience(v) : plain(v)),
+                language: (v) => (L ? L.language(v) : plain(v)),
+                text: (v) => (L && L.text ? L.text(v) : plain(v))
+            };
+        })();
+
         async function renderDetailsPage() {
             const store = window.HYT_CATALOG;
             if (!store) return;
@@ -346,14 +364,14 @@
 
             const benefits = (isJob
                 ? [
-                    item.employmentType ? `Type: ${item.employmentType}` : '',
-                    item.remote ? 'Workplace: Remote' : 'Workplace: On site',
+                    item.employmentType ? `Type: ${LBL.jobTypeLabel(item.employmentType)}` : '',
+                    LBL.workplace(item.remote) ? `Workplace: ${LBL.workplace(item.remote)}` : '',
                     item.location ? `Location: ${item.location}` : '',
                     item.salary ? `Salary: ${item.salary}` : '',
                     item.country ? `Country: ${item.country}` : '',
                     item.department ? `Department: ${item.department}` : '',
                     item.industry ? `Industry: ${item.industry}` : '',
-                    item.experience ? `Experience: ${item.experience}` : '',
+                    LBL.experience(item.experience) ? `Experience: ${LBL.experience(item.experience)}` : '',
                     item.posted ? `Posted: ${fmtDate(item.posted)}` : '',
                     item.sourceLabel ? `Posted on ${item.sourceLabel}, confirmed live` : ''
                 ]
@@ -361,7 +379,7 @@
                 ? [
                     item.platform ? `Platform: ${item.platform}` : '',
                     item.isFree === true ? 'Cost: free to audit' : '',
-                    item.certificate ? `Certificate: ${item.certificate}` : ''
+                    item.certificate ? `Certificate: ${LBL.text(item.certificate)}` : ''
                 ]
                 : [
                     (item.stipendEn || item.stipend) ? `Pay: ${item.stipendEn || item.stipend}` : '',
@@ -410,8 +428,8 @@
                         </p>`}
 
                         <div style="display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.9rem; color: var(--color-foreground); font-weight: 600;">
-                            <span>${isJob ? (item.employmentType || '') : (isCourse ? (item.duration || '') : (item.termEn || item.term || ''))}</span>
-                            <span>${isJob ? (item.location || '') : (isCourse ? (item.language || '') : (item.locationEn || item.location || ''))}</span>
+                            <span>${isJob ? LBL.jobType(item.employmentType) : (isCourse ? (item.duration || '') : (item.termEn || item.term || ''))}</span>
+                            <span>${isJob ? (item.location || '') : (isCourse ? LBL.language(item.language) : (item.locationEn || item.location || ''))}</span>
                         </div>
                     </article>
 
@@ -515,7 +533,7 @@
                 // state is absent, not announced, and a workplace is printed only when the row
                 // carries one rather than defaulting to "On site"
                 const t = [];
-                if (item.employmentType) t.push(['Type', item.employmentType]);
+                if (item.employmentType) t.push(['Type', LBL.jobTypeLabel(item.employmentType)]);
                 if (typeof item.remote === 'boolean') t.push(['Workplace', item.remote ? 'Remote' : 'On site']);
                 if (item.location) t.push(['Location', item.location]);
                 // the posting's own fields, and only those: no tile is filled with a guess
@@ -524,7 +542,7 @@
                 // experience level are not skills, so they print as facts and never as chips
                 if (item.department) t.push(['Department', item.department]);
                 if (item.industry) t.push(['Industry', item.industry]);
-                if (item.experience) t.push(['Experience', item.experience]);
+                if (LBL.experience(item.experience)) t.push(['Experience', LBL.experience(item.experience)]);
                 if (item.posted) {
                     const d = new Date(item.posted);
                     t.push(['Posted', isNaN(d.getTime()) ? String(item.posted)
@@ -540,7 +558,7 @@
                 if (item.isFree === true) t.push(['Pricing', 'Free to audit']);
                 else if (item.isFree === false) t.push(['Pricing', 'Paid']);
                 // a fact the record does not state is absent, not announced
-                if (item.language) t.push(['Language', item.language]);
+                if (LBL.language(item.language)) t.push(['Language', LBL.language(item.language)]);
                 if (item.duration) t.push(['Duration', item.duration]);
                 if (item.certificate) t.push(['Credential', item.certificate]);
                 return t;

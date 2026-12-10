@@ -1,0 +1,63 @@
+import { test, expect } from '@playwright/test';
+
+/* A rendered page never shows a stored value.
+ *
+ * The jobs board printed "Fulltime_permanent" where its neighbours printed "Full-time": one path
+ * formatted the stored employment type and another passed it through. tests/labels.test.js keeps the
+ * formatter honest against the data and the source; this spec keeps the pages honest by reading what
+ * a visitor actually gets, in the place the defect was found.
+ *
+ * The check is the shape of a stored token, not a list of known bad strings: no snake_case and no
+ * all-lowercase-underscore run in the text a person reads. */
+
+const STORED_TOKEN = /\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/;
+
+async function visibleText(page: any) {
+  return (await page.evaluate(() => document.body.innerText)) as string;
+}
+
+function offendingLines(text: string) {
+  return text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0 && line.length < 400 && STORED_TOKEN.test(line));
+}
+
+test('the jobs board prints no stored value on a card', async ({ page }) => {
+  await page.goto('/pages/jobs.html');
+  await expect(page.locator('.hyt-job-card').first()).toBeVisible({ timeout: 25000 });
+  await page.waitForTimeout(600);
+  /* a company whose postings carry the stored spelling this defect was found on */
+  await page.fill('#hyt-job-q', 'Synapse Analytics');
+  await page.waitForTimeout(900);
+  const cards = await page.locator('.hyt-job-card').count();
+  expect(cards).toBeGreaterThan(0);
+  const text = await page.evaluate(() =>
+    [...document.querySelectorAll('.hyt-job-card')].map((c) => (c as HTMLElement).innerText).join('\n'));
+  expect(offendingLines(text)).toEqual([]);
+  /* and the label is the same word the Type filter counts it under */
+  expect(text).not.toContain('fulltime_permanent');
+  expect(text).not.toContain('Fulltime_permanent');
+});
+
+test('search results print the type as words', async ({ page }) => {
+  await page.goto('/pages/search.html?q=python');
+  await page.waitForTimeout(2500);
+  const text = await visibleText(page);
+  expect(offendingLines(text)).toEqual([]);
+});
+
+test('the provider directory prints its region buckets as words', async ({ page }) => {
+  await page.goto('/pages/providers.html');
+  await expect(page.locator('.hyt-prov-row').first()).toBeVisible({ timeout: 25000 });
+  await page.waitForTimeout(800);
+  const options = await page.evaluate(() =>
+    [...document.querySelectorAll('#hyt-prov-region option')].map((o) => (o as HTMLOptionElement).textContent || ''));
+  expect(options.length).toBeGreaterThan(1);
+  for (const label of options) expect(STORED_TOKEN.test(label)).toBe(false);
+  expect(options.join(' ')).not.toContain('Other / not recorded');
+  /* the stored value is still on the option, so the filter still matches the rows exactly */
+  const values = await page.evaluate(() =>
+    [...document.querySelectorAll('#hyt-prov-region option')].map((o) => (o as HTMLOptionElement).value));
+  expect(values).toContain('Other / not recorded');
+});

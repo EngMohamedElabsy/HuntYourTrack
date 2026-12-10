@@ -79,59 +79,15 @@
   }
 
   /* ── the words the data uses, printed for people ──────────────────────── */
-  // The catalogue keeps a track as a slug. These are the same names the sub-track filter on
-  // the courses page prints, so a reason on a card never disagrees with the filter.
-  var TRACK_LABEL = {
-    general: 'General',
-    business: 'Business',
-    fintech: 'FinTech & Finance',
-    'ai-deeplearning': 'AI & Deep Learning',
-    design: 'Design',
-    'cloud-devops': 'Cloud & DevOps',
-    'mechanical-engineering': 'Mechanical Engineering',
-    cybersecurity: 'Cybersecurity',
-    'software-engineering': 'Software Engineering',
-    engineering: 'Engineering',
-    health: 'Health',
-    'data-science': 'Data Science',
-    science: 'Science',
-    'medicine-healthcare': 'Medicine & Clinical',
-    'corporate-law': 'Corporate Law',
-    'digital-marketing': 'Digital Marketing',
-    'civil-engineering': 'Civil Engineering',
-    'fullstack-web': 'Full-Stack Web',
-    'embedded-systems': 'Embedded Systems & IoT',
-    'mobile-development': 'Mobile Development',
-    'web-development': 'Web Development',
-    'graphic-design': 'Graphic Design',
-    networking: 'Networking',
-    cyberlaw: 'Digital & Corporate Law',
-    'video-editing': 'Video Editing & Motion',
-    'global-languages': 'Global Languages',
-    bioinformatics: 'Bioinformatics',
-    'ui-ux-design': 'UI/UX Design',
-    'english-communication': 'English & Communication',
-    'photoshop-illustration': 'Photoshop & Illustration',
-    'public-health': 'Public Health',
-    'electrical-engineering': 'Electrical Engineering',
-    'renewable-energy': 'Renewable Energy',
-    agritech: 'Agritech',
-    'sustainable-agriculture': 'Sustainable Agriculture',
-    entrepreneurship: 'Entrepreneurship'
-  };
-
+  // The track names live in js/labels.js beside every other stored-to-words rule, so a reason on a
+  // card, a chart label and the sub-track filter cannot disagree about what a track is called.
   function trackLabel(v) {
-    var k = String(v || '').trim().toLowerCase();
-    if (!k) return '';
-    if (TRACK_LABEL[k]) return TRACK_LABEL[k];
-    return window.hytLabelCase ? window.hytLabelCase(k) : k.replace(/[-_]+/g, ' ');
+    return window.HYT_LABELS ? window.HYT_LABELS.trackLabel(v) : '';
   }
 
   function facultyLabel(v) {
-    var k = String(v || '').trim();
-    if (!k) return '';
-    if (typeof window.hytFacultyLabel === 'function') return window.hytFacultyLabel(k);
-    return trackLabel(k);
+    if (window.HYT_LABELS) return window.HYT_LABELS.facultyLabel(v);
+    return typeof window.hytFacultyLabel === 'function' ? window.hytFacultyLabel(v) : trackLabel(v);
   }
 
   /* ── the profile ──────────────────────────────────────────────────────── */
@@ -779,21 +735,10 @@
   // The public jobs page builds its own cards inside js/jobs.js. This is the same markup
   // with the site's own classes, so a job looks the same in the student tabs as it does in
   // the catalogue. The only addition is the fit chip and the why block.
-  var JOB_TYPE_GROUPS = [
-    ['Full-time', /full[\s_-]*time|permanent|salaried/i],
-    ['Part-time', /part[\s_-]*time/i],
-    ['Contract', /contract|fixed[\s_-]*term|temporary|temp\b/i],
-    ['Internship', /intern/i],
-    ['Freelance', /freelance|consult/i],
-    ['Remote', /remote/i]
-  ];
-
+  // The groups live in js/labels.js: this card and the public jobs board have to print the same
+  // word for the same stored value, and two copies of the list is how they came to disagree.
   function jobTypeGroup(raw) {
-    var v = String(raw || '').trim();
-    if (!v) return 'Not stated';
-    for (var i = 0; i < JOB_TYPE_GROUPS.length; i++) {
-      if (JOB_TYPE_GROUPS[i][1].test(v)) return JOB_TYPE_GROUPS[i][0];
-    }
+    if (window.HYT_LABELS) return window.HYT_LABELS.jobTypeGroup(raw) || 'Not stated';
     return 'Not stated';
   }
 
