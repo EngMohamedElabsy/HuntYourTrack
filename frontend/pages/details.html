@@ -177,10 +177,20 @@
             // 10,241-record parse. Any failure falls through to the full catalogue below, which is
             // exactly the path this page took before the shards existed.
             let shardCourse = null;
+            /* An opportunity page reads data/opportunities.json and nothing else: the 11.9 MB
+               course catalogue cannot answer a question about an internship, so it is not
+               fetched for one. Same for a course id the shard has already answered: the shards
+               are a complete slice of the catalogue (scripts/ci/verify-course-shards.js fails
+               the build when they disagree), so 'not in the shard' means 'not in the
+               catalogue', and loading the catalogue to be told the same thing costs 1.72 MB
+               over the wire and 11.9 MB of parsing. Every other failure - the shard missing,
+               an HTTP error, unreadable JSON - still falls back to the full catalogue. */
+            let shardSaysAbsent = false;
             if (id && type !== 'internship' && window.HYT_COURSE_SHARD) {
                 try {
                     const hit = await window.HYT_COURSE_SHARD.load(id);
                     if (hit && hit.record) shardCourse = hit.record;
+                    else if (hit && hit.source === 'shard-missing-id') shardSaysAbsent = true;
                     else if (hit && hit.source && hit.source !== 'no-id') {
                         console.warn('[details] course shard fast path missed (' + hit.source + '); using the full catalogue');
                     }
@@ -205,7 +215,8 @@
             // Await full catalog & opportunities hydration BEFORE resolving ID
             try {
                 await Promise.all([
-                    shardCourse || handAddedCourse ? Promise.resolve()
+                    shardCourse || handAddedCourse || shardSaysAbsent || type === 'internship'
+                        ? Promise.resolve()
                         : (typeof store.syncCatalog === 'function' ? store.syncCatalog() : Promise.resolve()),
                     window.hytOpportunities && typeof window.hytOpportunities.syncFromBackend === 'function'
                         ? window.hytOpportunities.syncFromBackend()
