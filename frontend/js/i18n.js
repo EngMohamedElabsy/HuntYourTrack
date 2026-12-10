@@ -599,7 +599,7 @@ window.hytSignOut = function(e) {
   localStorage.setItem("hyt_lang", savedLang);
   localStorage.setItem("hyt_theme", savedTheme);
 
-  const isInPages = window.location.pathname.includes("/pages/");
+  const isInPages = window.HYT_SITE_ROOT ? false : window.location.pathname.includes("/pages/");
   window.HYT_NAV.go(isInPages ? "auth.html" : "pages/auth.html");
 };
 document.addEventListener("click", (e) => {
