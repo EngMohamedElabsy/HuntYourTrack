@@ -31,6 +31,20 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     document.getElementById('hyt-provider-courses').innerHTML = '';
   }
 
+  /* The logo maps load asynchronously and the mark decision needs both of them. Waiting keeps
+     one page from painting differently on two loads; the cap is only for a map that never
+     arrives, so a failed fetch cannot leave the slot waiting forever. */
+  function whenLogoMapsReady(fn) {
+    var started = Date.now();
+    (function wait() {
+      var files = window.HYT_LOGO_FILES && window.HYT_LOGO_FILES.ready;
+      var kinds = window.HYT_LOGO_KIND && window.HYT_LOGO_KIND.ready;
+      if (files && kinds) return fn();
+      if (Date.now() - started > 6000) return fn();
+      setTimeout(wait, 50);
+    })();
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var params = new URLSearchParams(window.location.search);
     var id = params.get('id') || params.get('slug') || '';
@@ -55,18 +69,27 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
       document.title = p.name + ' · HuntYourTrack';
 
-      // mark: the verified logo_url at 28px, or nothing at all (the name carries the row)
+      // mark: the provider's own logo. The two maps this decision reads - which local file the
+      // provider has, and what kind that file is - arrive from data/provider-logos.json after
+      // the page starts, so the decision waits for them. Deciding first made one page paint a
+      // mark on one load and drop it on the next, and made the same provider take its local file
+      // in one load and its third-party url in another.
       var mark = document.getElementById('hyt-provider-mark');
-      var localFile = (window.HYT_LOGO_FILES && window.HYT_LOGO_FILES.bySlug && window.HYT_LOGO_FILES.bySlug[p.slug]) || '';
-      var markSrc = localFile ? ('../assets/logos/' + localFile) : (p.logo_url || '');
-      var markKind = window.hytLogoKind ? window.hytLogoKind(markSrc) : null;
-      // a wordmark already spells the name the h1 shows, and at 28px it is not legible anyway,
-      // so the row keeps the name alone; a symbol has no name of its own and sits beside it
-      if (markSrc && markKind !== 'wordmark' && markKind !== 'ambiguous') {
-        mark.innerHTML = '<img src="' + esc(markSrc) + '" alt="" referrerpolicy="no-referrer" onerror="var p=this.parentElement;if(p)p.remove();">';
-      } else {
-        mark.remove();
-      }
+      whenLogoMapsReady(function () {
+        if (!mark || !document.body.contains(mark)) return;
+        var localFile = (window.HYT_LOGO_FILES && window.HYT_LOGO_FILES.bySlug && window.HYT_LOGO_FILES.bySlug[p.slug]) || '';
+        var markSrc = localFile ? ('../assets/logos/' + localFile) : (p.logo_url || '');
+        if (!markSrc) { mark.remove(); return; }
+        var markKind = window.hytLogoKind ? window.hytLogoKind(markSrc) : null;
+        /* A symbol sits in the 40px slot at its own width. A wordmark spells the name the h1
+           already shows, and the directory row shows it too, so the page draws it rather than
+           dropping it - at the slot's full height and its own width, which is where a wordmark
+           stays legible. data-logo-form stops the wide-image rule from squeezing it. */
+        var wordmark = (markKind === 'wordmark' || markKind === 'ambiguous');
+        mark.innerHTML = '<img src="' + esc(markSrc) + '" alt="" referrerpolicy="no-referrer"' +
+          (wordmark ? ' data-logo-form="mark"' : '') +
+          ' onerror="var p=this.parentElement;if(p)p.remove();">';
+      });
 
       document.getElementById('hyt-provider-name').textContent = p.name;
       /* the same sentence the facts block uses: a value the registry does not carry is a sentence a
