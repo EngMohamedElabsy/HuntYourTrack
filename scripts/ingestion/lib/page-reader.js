@@ -278,10 +278,12 @@ async function readPages(urls, options = {}) {
 
     const needsBrowser = browser === 'always'
         ? wanted
-        : wanted.filter(u => {
-            const record = records.get(u);
-            return !record || record.needsBrowser;
-        });
+        : browser === 'never'
+            ? []
+            : wanted.filter(u => {
+                const record = records.get(u);
+                return !record || record.needsBrowser;
+            });
 
     if (needsBrowser.length) {
         const browserCrawler = new PlaywrightCrawler({
