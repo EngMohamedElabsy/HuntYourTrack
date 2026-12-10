@@ -2240,7 +2240,7 @@
   --depth-shadow-lg: 0 30px 70px -46px rgba(15, 23, 42, 0.55);
 }
 body.gd-mesh-bg {
-  background-color: #F4F9FE;
+  background-color: var(--color-background, #F4F9FE);
   background-image:
     radial-gradient(1100px 620px at 12% -8%, rgba(14, 165, 233, 0.20), transparent 62%),
     radial-gradient(900px 520px at 92% 2%, rgba(20, 184, 166, 0.16), transparent 60%),
@@ -2248,7 +2248,7 @@ body.gd-mesh-bg {
   background-attachment: fixed;
 }
 [data-theme="dark"] body.gd-mesh-bg {
-  background-color: #070F1A;
+  background-color: var(--color-background, #070F1A);
   background-image:
     radial-gradient(1100px 620px at 12% -8%, rgba(14, 165, 233, 0.22), transparent 62%),
     radial-gradient(900px 520px at 92% 2%, rgba(2, 132, 199, 0.16), transparent 60%),
