@@ -125,6 +125,34 @@ function hasMarkup(value) {
   return findMarkup(value).length > 0;
 }
 
+/*
+ * The characters a misread encoding leaves behind.
+ *
+ * A field whose bytes were decoded as ISO-8859-1 instead of UTF-8 turns every multi-byte character
+ * into two to four Latin-1 characters, and the continuation bytes of a UTF-8 sequence are the range
+ * Latin-1 calls C1 controls (U+0080 to U+009F). "教育" arrives as "æ\x95\x99è\x82²", and "world’s"
+ * as "worldâ\x80\x99s". No title, description, company or location a visitor reads holds a C1
+ * control, so one of these in a display field is proof that something upstream read the bytes as
+ * the wrong encoding, and the page cannot undo it because the page escapes what it prints.
+ *
+ * This sees the misread whose continuation bytes land in 0x80-0x9F, which is every CJK title we
+ * have met. It does not see one whose bytes all land in 0xA0-0xFF: "é" misread is "Ã©", and both
+ * of those are ordinary characters. A check on "Ã" would fail a Portuguese name like "São", so the
+ * guard stays on the range that cannot be legitimate display text.
+ */
+const CONTROLS = /[\u0080-\u009f]/g;
+
+// The C1 control characters in the value, in the order they appear. Empty when there is none.
+function findControls(value) {
+  const text = String(value == null ? '' : value);
+  const found = text.match(CONTROLS);
+  return found || [];
+}
+
+function hasControls(value) {
+  return findControls(value).length > 0;
+}
+
 function collapseWhitespace(value) {
   return String(value == null ? '' : value)
     .replace(/\u00a0/g, ' ')
@@ -271,6 +299,8 @@ module.exports = {
   hasEntity,
   findMarkup,
   hasMarkup,
+  findControls,
+  hasControls,
   stripMarkup,
   collapseWhitespace,
   toPlainText,
