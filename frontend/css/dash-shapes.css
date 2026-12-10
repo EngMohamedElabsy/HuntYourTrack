@@ -82,9 +82,9 @@
 .hyt-hbars { display: flex; flex-direction: column; gap: .62rem; }
 .hyt-hbar { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr) auto; align-items: center; gap: .7rem; font-size: .82rem; }
 .hyt-hbar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; text-transform: capitalize; }
-.hyt-hbar-track { height: 12px; border-radius: 999px; background: var(--color-muted); overflow: hidden; }
+.hyt-hbar-track { height: 12px; border-radius: var(--radius-pill); background: var(--color-muted); overflow: hidden; }
 .hyt-hbar-track > i {
-  display: block; height: 100%; width: var(--w, 0%); border-radius: 999px;
+  display: block; height: 100%; width: var(--w, 0%); border-radius: var(--radius-pill);
   background: linear-gradient(90deg, color-mix(in srgb, var(--color-primary) 70%, var(--color-card)), var(--color-primary));
   transform-origin: left center;
 }
@@ -95,7 +95,7 @@
 .hyt-cols { display: flex; align-items: flex-end; gap: 5px; height: 132px; padding-top: 6px; border-bottom: 1px solid var(--color-border); }
 .hyt-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
 .hyt-col > i {
-  display: block; width: 100%; height: var(--h, 0%); min-height: 0; border-radius: 8px 8px 3px 3px;
+  display: block; width: 100%; height: var(--h, 0%); min-height: 0; border-radius: var(--radius-md) var(--radius-md) var(--radius-xs) var(--radius-xs);
   background: linear-gradient(180deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 55%, var(--color-card)));
   transform-origin: bottom center;
 }
@@ -115,11 +115,11 @@
 .hyt-ring-mid span { font-size: .68rem; color: var(--color-muted-foreground); margin-top: .15rem; }
 .hyt-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; font-size: .82rem; min-width: 0; flex: 1 1 9rem; }
 .hyt-legend li { display: grid; grid-template-columns: 11px minmax(0, 1fr) auto; gap: .55rem; align-items: center; }
-.hyt-legend i { width: 11px; height: 11px; border-radius: 30%; background: var(--sw); }
+.hyt-legend i { width: 11px; height: 11px; border-radius: var(--hyt-squircle); background: var(--sw); }
 .hyt-legend b { font-variant-numeric: tabular-nums; }
 
 /* a single stacked bar split into real segments */
-.hyt-stack { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--color-muted); margin: 0 0 .85rem; }
+.hyt-stack { display: flex; height: 14px; border-radius: var(--radius-pill); overflow: hidden; background: var(--color-muted); margin: 0 0 .85rem; }
 .hyt-stack > i { display: block; width: var(--w, 0%); background: var(--sw); }
 
 /* a small ring in a squircle holder, used beside a heading */
@@ -160,40 +160,40 @@ body.hyt-reduced-motion .hyt-ring-seg { transition: none !important; }
    up the difference. A label past that still ends in an ellipsis rather than being cut mid-letter. */
 .hyt-lolli-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hyt-lolli-rail { position: relative; height: 18px; background: repeating-linear-gradient(90deg, var(--color-border) 0 1px, transparent 1px 25%); border-bottom: 1px dashed var(--color-border); }
-.hyt-lolli-rail > i { position: absolute; top: 50%; left: var(--x); width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 30%; background: var(--color-primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 18%, transparent); }
+.hyt-lolli-rail > i { position: absolute; top: 50%; left: var(--x); width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: var(--hyt-squircle); background: var(--color-primary); box-shadow: var(--shadow-xs); }
 .hyt-lolli-row b { font-variant-numeric: tabular-nums; }
 /* category tiles */
 .hyt-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .75rem; }
-.hyt-chip { border-radius: 26px; padding: .9rem 1rem; background: linear-gradient(160deg, color-mix(in srgb, var(--sw) 22%, var(--color-card)), var(--color-card)); border: 1px solid color-mix(in srgb, var(--sw) 35%, var(--color-border)); display: flex; flex-direction: column; gap: .15rem; }
+.hyt-chip { border-radius: var(--radius-3xl); padding: .9rem 1rem; background: linear-gradient(160deg, color-mix(in srgb, var(--sw) 22%, var(--color-card)), var(--color-card)); border: 1px solid color-mix(in srgb, var(--sw) 35%, var(--color-border)); display: flex; flex-direction: column; gap: .15rem; }
 .hyt-chip b { font-size: 1.8rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .hyt-chip span { font-size: .8rem; color: var(--color-muted-foreground); text-transform: capitalize; }
 
 /* vocabulary: heat row, waterfall, small multiples, bullet, dumbbell */
 .hyt-trend.is-spark svg { height: 56px; }
 .hyt-heat { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
-.hyt-heat > i { height: 34px; border-radius: 30%; background: color-mix(in srgb, var(--color-primary) var(--t), var(--color-muted)); }
+.hyt-heat > i { height: 34px; border-radius: var(--hyt-squircle); background: color-mix(in srgb, var(--color-primary) var(--t), var(--color-muted)); }
 .hyt-fall { display: flex; flex-direction: column; gap: .5rem; }
 .hyt-fall-row { display: grid; grid-template-columns: minmax(4rem, 7.5rem) 1fr auto; gap: .7rem; align-items: center; font-size: .82rem; }
 .hyt-fall-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hyt-fall-rail { position: relative; height: 14px; border-radius: 999px; background: var(--color-muted); }
-.hyt-fall-rail > i { position: absolute; top: 0; bottom: 0; left: var(--l); width: max(var(--w), 6px); border-radius: 999px; background: var(--sw); }
+.hyt-fall-rail { position: relative; height: 14px; border-radius: var(--radius-pill); background: var(--color-muted); }
+.hyt-fall-rail > i { position: absolute; top: 0; bottom: 0; left: var(--l); width: max(var(--w), 6px); border-radius: var(--radius-pill); background: var(--sw); }
 .hyt-fall-row.is-total { border-top: 1px solid var(--color-border); padding-top: .5rem; font-weight: 600; }
 .hyt-smalls { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; align-items: end; height: 110px; }
 .hyt-small { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; gap: .3rem; font-size: .7rem; text-align: center; color: var(--color-muted-foreground); }
-.hyt-small > i { display: block; height: var(--h); min-height: 3px; border-radius: 30% 30% 12% 12%; background: var(--color-primary); }
-.hyt-bullet { position: relative; height: 18px; border-radius: 999px; background: var(--color-muted); }
-.hyt-bullet-fill { position: absolute; inset: 4px auto 4px 0; width: var(--w); border-radius: 999px; background: var(--color-primary); }
-.hyt-bullet-mark { position: absolute; top: -3px; bottom: -3px; left: var(--x); width: 3px; border-radius: 2px; background: var(--color-foreground, currentColor); }
+.hyt-small > i { display: block; height: var(--h); min-height: 3px; border-radius: var(--hyt-squircle) var(--hyt-squircle) var(--radius-xl) var(--radius-xl); background: var(--color-primary); }
+.hyt-bullet { position: relative; height: 18px; border-radius: var(--radius-pill); background: var(--color-muted); }
+.hyt-bullet-fill { position: absolute; inset: 4px auto 4px 0; width: var(--w); border-radius: var(--radius-pill); background: var(--color-primary); }
+.hyt-bullet-mark { position: absolute; top: -3px; bottom: -3px; left: var(--x); width: 3px; border-radius: var(--radius-xs); background: var(--color-foreground, currentColor); }
 .hyt-lolli-rail > u { position: absolute; top: 50%; left: var(--a); width: var(--b); height: 3px; margin-top: -1.5px; background: color-mix(in srgb, var(--color-primary) 40%, transparent); text-decoration: none; }
 .hyt-lolli-rail > i.is-before { background: var(--color-muted-foreground); box-shadow: none; width: 12px; height: 12px; margin: -6px 0 0 -6px; }
 .hyt-hg { display: grid; grid-template-columns: 2.6rem repeat(var(--cols), 1fr); gap: 3px; align-items: center; font-size: .66rem; color: var(--color-muted-foreground); }
 .hyt-hg em { font-style: normal; text-align: center; }
 .hyt-hg-y { font-variant-numeric: tabular-nums; }
-.hyt-hg > i { height: 13px; border-radius: 30%; background: color-mix(in srgb, var(--color-primary) var(--t), var(--color-muted)); }
+.hyt-hg > i { height: 13px; border-radius: var(--hyt-squircle); background: color-mix(in srgb, var(--color-primary) var(--t), var(--color-muted)); }
 
 /* KPI numerals keep one width per digit, so a figure that changes does not shift the tile */
 .hyt-num-tile strong, .hyt-num-tile .hyt-num-value, .hyt-kpi-value, .hyt-ws-kpi-card b { font-variant-numeric: tabular-nums; }
 /* tinted categorical panel: one numeral and a caption, tint from the palette */
-.hyt-panel-tint { border-radius: 26px; padding: 1.1rem 1.2rem; background: linear-gradient(155deg, color-mix(in srgb, var(--sw, var(--color-primary)) 20%, var(--color-card)), color-mix(in srgb, var(--sw, var(--color-primary)) 6%, var(--color-card))); border: 1px solid color-mix(in srgb, var(--sw, var(--color-primary)) 30%, var(--color-border)); }
+.hyt-panel-tint { border-radius: var(--radius-3xl); padding: 1.1rem 1.2rem; background: linear-gradient(155deg, color-mix(in srgb, var(--sw, var(--color-primary)) 20%, var(--color-card)), color-mix(in srgb, var(--sw, var(--color-primary)) 6%, var(--color-card))); border: 1px solid color-mix(in srgb, var(--sw, var(--color-primary)) 30%, var(--color-border)); }
 .hyt-panel-tint b { display: block; font-size: 2.2rem; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .hyt-panel-tint span { display: block; margin-top: .25rem; font-size: .82rem; color: var(--color-muted-foreground); }

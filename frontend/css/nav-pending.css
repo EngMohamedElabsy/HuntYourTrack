@@ -11,7 +11,7 @@
   z-index: 2147483000;
   pointer-events: none;
   overflow: hidden;
-  background: color-mix(in srgb, var(--color-primary, #0ea5e9) 26%, transparent);
+  background: color-mix(in srgb, var(--color-primary, var(--brand-500)) 26%, transparent);
 }
 
 .hyt-nav-pending-line::after {
@@ -21,8 +21,8 @@
   bottom: 0;
   left: 0;
   width: 45%;
-  background: var(--color-primary, #0ea5e9);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--color-primary, #0ea5e9) 60%, transparent);
+  background: var(--color-primary, var(--brand-500));
+  box-shadow: var(--shadow-xs);
   animation: hyt-nav-pending-sweep 1.05s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
@@ -44,7 +44,7 @@
   color: var(--color-primary);
   background: color-mix(in srgb, var(--color-primary) 14%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary) 34%, transparent);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .hyt-ws-nav-links a.is-pending .hyt-ws-nav-ico { opacity: 1; }

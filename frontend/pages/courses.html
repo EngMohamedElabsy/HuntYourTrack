@@ -2,6 +2,8 @@
 <html lang="en" dir="ltr" data-theme="light">
 <head>
     <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
+    <!-- One visual system: tokens and component shapes first, page styles after. -->
+    <link rel="stylesheet" href="../css/system.css">
     <link rel="stylesheet" href="../css/boot-loader.css">
     <script src="../js/boot-loader.js"></script>
     <meta charset="UTF-8">
@@ -195,8 +197,8 @@
             .hyt-filter-toolbar { gap: .6rem; }
             .hyt-filter-toggle {
               display: inline-flex; align-items: center; gap: .45rem; width: 100%;
-              justify-content: center; padding: .6rem .9rem; border-radius: 10px;
-              border: 1px solid var(--color-border); background: var(--color-card-solid, #fff);
+              justify-content: center; padding: .6rem .9rem; border-radius: var(--radius-lg);
+              border: 1px solid var(--color-border); background: var(--color-card-solid, var(--neutral-0));
               color: var(--color-foreground); font-weight: 700; font-size: .9rem; cursor: pointer;
             }
             .hyt-filter-rest { display: none; width: 100%; }
@@ -351,7 +353,7 @@
             if (noteEl) noteEl.textContent = 'The course file did not arrive, so there is nothing honest to list here yet.';
             if (!grid) return;
             grid.removeAttribute('aria-busy');
-            grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px;">The catalog did not load. <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="location.reload()">Try again</button></div>`;
+            grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-2xl);">The catalog did not load. <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="location.reload()">Try again</button></div>`;
         }
 
         function renderCoursesPage() {
@@ -422,7 +424,7 @@
                 const emptyCopy = partialNow
                     ? `No match in the ${fmtN(poolAll)} records this page loaded. The catalog holds ${fmtN(servedAll)} courses and this page does not search the rest, so the course may still exist.`
                     : 'No courses matched your filters.';
-                grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 16px;">${emptyCopy} <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="resetCoursesFilters()">Reset Filters</button></div>`;
+                grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-2xl);">${emptyCopy} <button class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="resetCoursesFilters()">Reset Filters</button></div>`;
                 if (pagEl) pagEl.innerHTML = '';
                 return;
             }

@@ -57,7 +57,7 @@ body.auth-page {
     max-width: 960px;
     background: var(--color-card);
     border: 1px solid var(--color-border);
-    border-radius: 28px;
+    border-radius: var(--radius-3xl);
     box-shadow: var(--shadow-xl);
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -72,8 +72,8 @@ body.auth-page {
 
 /* Visual Left Panel */
 .auth-visual-hero {
-    background: linear-gradient(135deg, #0B4F86 0%, #0284C7 52%, #38BDF8 100%);
-    color: #FFFFFF;
+    background: linear-gradient(135deg, var(--brand-800) 0%, var(--brand-600) 52%, var(--brand-400) 100%);
+    color: var(--neutral-0);
     padding: 3.5rem 2.5rem;
     display: flex;
     flex-direction: column;
@@ -87,8 +87,8 @@ body.auth-page {
     position: absolute;
     width: 250px;
     height: 250px;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 50%;
+    background: color-mix(in srgb, var(--neutral-0) 8.0%, transparent);
+    border-radius: var(--radius-circle);
     top: -50px;
     right: -50px;
     filter: blur(40px);
@@ -98,13 +98,13 @@ body.auth-page {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    background: rgba(255, 255, 255, 0.15);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: #FFFFFF;
+    background: color-mix(in srgb, var(--neutral-0) 15.0%, transparent);
+    border: 1px solid color-mix(in srgb, var(--neutral-0) 25.0%, transparent);
+    color: var(--neutral-0);
     font-size: 0.75rem;
     font-weight: 600;
     padding: 0.35rem 0.85rem;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     backdrop-filter: blur(8px);
     width: fit-content;
 }
@@ -120,7 +120,7 @@ body.auth-page {
 .auth-visual-hero p {
     font-size: 0.95rem;
     line-height: 1.6;
-    color: #E0E7FF;
+    color: var(--neutral-200);
 }
 
 .hero-features-list {
@@ -136,14 +136,14 @@ body.auth-page {
     align-items: center;
     gap: 0.6rem;
     font-size: 0.88rem;
-    color: #EEF2FF;
+    color: var(--neutral-100);
 }
 
 .hero-academic-footer {
-    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    border-top: 1px solid color-mix(in srgb, var(--neutral-0) 18.0%, transparent);
     padding-top: 1rem;
     font-size: 0.75rem;
-    color: #C7D2FE;
+    color: var(--neutral-300);
     line-height: 1.5;
 }
 
@@ -184,7 +184,7 @@ body.auth-page {
 .tab-switcher {
     display: flex;
     background: var(--color-muted);
-    border-radius: 12px;
+    border-radius: var(--radius-xl);
     padding: 0.3rem;
     margin-bottom: 1.25rem;
     position: relative;
@@ -201,7 +201,7 @@ body.auth-page {
     font-weight: 600;
     color: var(--color-muted-foreground);
     cursor: pointer;
-    border-radius: 9px;
+    border-radius: var(--radius-md);
     transition: all 180ms ease;
     display: inline-flex;
     align-items: center;
@@ -211,7 +211,7 @@ body.auth-page {
 .tab-btn.active {
     background: var(--color-card);
     color: var(--color-primary-dark);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-sm);
 }
 
 /* Password Input with Show/Hide */
@@ -237,7 +237,7 @@ body.auth-page {
     border: none;
     cursor: pointer;
     padding: 0.4rem;
-    color: #475569;
+    color: var(--neutral-600);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -287,7 +287,7 @@ body.auth-page {
     min-height: 48px;
     font-size: 1rem;
     font-weight: 700;
-    border-radius: 12px;
+    border-radius: var(--radius-xl);
     margin-top: auto;
 }
 
@@ -315,7 +315,7 @@ body.auth-page {
     font: inherit;
     font-size: 0.88rem;
     font-weight: 600;
-    color: var(--color-primary, #2563EB);
+    color: var(--color-primary, var(--brand-600));
     cursor: pointer;
 }
 
@@ -324,9 +324,9 @@ body.auth-page {
 .auth-forgot-panel {
     margin: 0.9rem 0 0;
     padding: 0.9rem 1rem;
-    border: 1px solid var(--color-border, #E5E7EB);
-    border-radius: 12px;
-    background: var(--color-background, #F9FAFB);
+    border: 1px solid var(--color-border, var(--neutral-200));
+    border-radius: var(--radius-xl);
+    background: var(--color-background, var(--neutral-50));
 }
 
 .auth-forgot-panel[hidden] { display: none; }
@@ -334,7 +334,7 @@ body.auth-page {
 .auth-forgot-lede {
     margin: 0 0 0.75rem;
     font-size: 0.88rem;
-    color: var(--color-text-muted, #6B7280);
+    color: var(--color-text-muted, var(--neutral-500));
 }
 
 .auth-forgot-actions {
@@ -351,8 +351,8 @@ body.auth-page {
     text-align: center;
 }
 
-.auth-status-line.error { color: #DC2626; }
-.auth-status-line.success { color: #16A34A; }
+.auth-status-line.error { color: var(--danger-600); }
+.auth-status-line.success { color: var(--success-600); }
 
 /* Responsive Mobile & Tablet Rules */
 @media (max-width: 850px) {
@@ -407,7 +407,7 @@ body.auth-page {
     }
 
     .auth-split-card {
-        border-radius: 18px;
+        border-radius: var(--radius-2xl);
     }
 
     .auth-form-panel {

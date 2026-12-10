@@ -2,6 +2,8 @@
 <html lang="en" dir="ltr" data-theme="light">
 <head>
     <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
+    <!-- One visual system: tokens and component shapes first, page styles after. -->
+    <link rel="stylesheet" href="../css/system.css">
     <link rel="stylesheet" href="../css/boot-loader.css">
     <script src="../js/boot-loader.js"></script>
  <meta charset="UTF-8">
@@ -49,7 +51,7 @@
  <a href="../index.html" class="auth-brand brand-wrapper" aria-label="HuntYourTrack Home">
      <!-- 34 border-box, not 32: the 1px border would leave a 30px content box and squash the
              32px mark to 30x32. 34 keeps the drawn mark at 32x32 like every other page. -->
-     <span class="brand-mark" style="width: 34px; height: 34px; border-radius: 9px;">
+     <span class="brand-mark" style="width: 34px; height: 34px; border-radius: var(--radius-md);">
          <svg class="brand-h-svg" width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
                         <defs>
                             <linearGradient id="hytNavL" x1="12" y1="8" x2="26" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#22F5EA"/><stop offset="55%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0284C7"/></linearGradient>

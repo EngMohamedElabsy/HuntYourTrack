@@ -2,6 +2,8 @@
 <html lang="en" dir="ltr" data-theme="light">
 <head>
     <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
+    <!-- One visual system: tokens and component shapes first, page styles after. -->
+    <link rel="stylesheet" href="../css/system.css">
     <link rel="stylesheet" href="../css/boot-loader.css">
     <script src="../js/boot-loader.js"></script>
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg?v=2">
@@ -206,16 +208,16 @@
             <div class="panel-card" style="margin-top:1.15rem;">
                 <h3 style="margin:0 0 0.85rem;">What each role can do</h3>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.85rem;">
-                    <div style="padding:0.9rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
-                        <strong style="color:#0284C7;">Admin</strong>
+                    <div style="padding:0.9rem;border-radius:var(--radius-xl);border:1px solid var(--color-border);background:var(--color-background);">
+                        <strong style="color:var(--brand-600);">Admin</strong>
                         <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Full platform governance, RBAC provisioning, catalog and provider moderation, and catalog sync control.</p>
                     </div>
-                    <div style="padding:0.9rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
-                        <strong style="color:#0EA5E9;">Student</strong>
+                    <div style="padding:0.9rem;border-radius:var(--radius-xl);border:1px solid var(--color-border);background:var(--color-background);">
+                        <strong style="color:var(--brand-500);">Student</strong>
                         <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Personalized career roadmaps, CV ATS matching, saved courses/internships, and provider following.</p>
                     </div>
-                    <div style="padding:0.9rem;border-radius:12px;border:1px solid var(--color-border);background:var(--color-background);">
-                        <strong style="color:#0284C7;">Employer</strong>
+                    <div style="padding:0.9rem;border-radius:var(--radius-xl);border:1px solid var(--color-border);background:var(--color-background);">
+                        <strong style="color:var(--brand-600);">Employer</strong>
                         <p class="text-muted" style="margin:0.35rem 0 0;font-size:0.84rem;">Publish internships &amp; partner courses, screen ATS-ranked applicants, and track student followers.</p>
                     </div>
                 </div>
@@ -410,9 +412,9 @@
                 </div>
                 <p class="text-muted" style="margin:0 0 .75rem;font-size:.86rem;">How each provider's data can be read, and whether the last check worked, read live from the <code>provider_connectors</code> table rather than from the shipped file above. One row per provider, with the ATS board it also runs on that row. A connector holds the <em>name</em> of a secret, never the key: no credential is stored in the database.</p>
                 <div id="admin-connector-summary" class="text-muted" style="font-size:.86rem;margin-bottom:.6rem;">Loading…</div>
-                <div id="admin-source-licences" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:12px;background:var(--color-background);"></div>
-                <div id="admin-dev-mailbox" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:12px;background:var(--color-background);"></div>
-                <div id="admin-verification-block" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:12px;background:var(--color-background);">
+                <div id="admin-source-licences" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);"></div>
+                <div id="admin-dev-mailbox" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);"></div>
+                <div id="admin-verification-block" style="margin:0 0 1.25rem;padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);">
                     <p class="text-muted" style="margin:0;font-size:.86rem;">Reading the last check…</p>
                 </div>
                 <div id="admin-connector-rows" style="overflow:auto;max-height:62vh;"></div>
@@ -461,16 +463,16 @@
                 <div id="admin-services-health" aria-live="polite"></div>
                 <style>
                     .hyt-svc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.75rem}
-                    .hyt-svc-card{border:1px solid #d8dee9;border-radius:.6rem;padding:.75rem;background:#fff}
-                    .hyt-svc-card.is-down{border-color:#b3261e;background:#fdf3f2}
-                    .hyt-svc-card.is-down .hyt-svc-state{color:#b3261e;font-weight:600}
+                    .hyt-svc-card{border:1px solid var(--neutral-200);border-radius:var(--radius-lg);padding:.75rem;background:var(--neutral-0)}
+                    .hyt-svc-card.is-down{border-color:var(--danger-700);background:var(--danger-50)}
+                    .hyt-svc-card.is-down .hyt-svc-state{color:var(--danger-700);font-weight:600}
                     .hyt-svc-head{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
                     .hyt-svc-head strong{text-transform:capitalize}
-                    .hyt-svc-when{font-size:.8rem;color:#57606a;margin-top:.2rem}
-                    .hyt-svc-meta{font-size:.8rem;color:#57606a;margin-top:.3rem}
+                    .hyt-svc-when{font-size:.8rem;color:var(--neutral-600);margin-top:.2rem}
+                    .hyt-svc-meta{font-size:.8rem;color:var(--neutral-600);margin-top:.3rem}
                     .hyt-svc-controls{display:flex;gap:.4rem;margin-top:.6rem;flex-wrap:wrap;align-items:center}
-                    .hyt-svc-note{font-size:.8rem;color:#57606a}
-                    .hyt-svc-stop{border-color:#b3261e;color:#b3261e}
+                    .hyt-svc-note{font-size:.8rem;color:var(--neutral-600)}
+                    .hyt-svc-stop{border-color:var(--danger-700);color:var(--danger-700)}
                 </style>
             </div>
         </section>
@@ -493,7 +495,7 @@
                    of the console uses for a verdict, and every one of them is a word as well as a
                    colour, so the state survives a monochrome screen. */
                 .hyt-pl-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:0 0 1rem}
-                .hyt-pl-tile{border:1px solid var(--color-border);border-radius:12px;padding:.7rem .8rem;background:var(--color-background)}
+                .hyt-pl-tile{border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:.7rem .8rem;background:var(--color-background)}
                 .hyt-pl-tile b{display:block;font-size:1.3rem;line-height:1.2}
                 .hyt-pl-tile span{display:block;font-size:.78rem;color:var(--color-muted-foreground);margin-top:.2rem}
                 .hyt-pl-table{min-width:760px}
@@ -505,7 +507,7 @@
                     .hyt-pl-table{min-width:0;width:100%}
                     .hyt-pl-table thead{display:none}
                     .hyt-pl-table,.hyt-pl-table tbody,.hyt-pl-table tr,.hyt-pl-table td{display:block;width:auto}
-                    .hyt-pl-table tr{border:1px solid var(--color-border);border-radius:12px;background:var(--color-background);padding:.6rem .8rem;margin:0 0 .75rem}
+                    .hyt-pl-table tr{border:1px solid var(--color-border);border-radius:var(--radius-xl);background:var(--color-background);padding:.6rem .8rem;margin:0 0 .75rem}
                     .hyt-pl-table td{border:0;padding:.35rem 0}
                     .hyt-pl-table td::before{content:attr(data-label);display:block;font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:var(--color-muted-foreground);margin-bottom:.2rem}
                     .hyt-pl-table td.hyt-pl-num{display:none}
@@ -519,33 +521,33 @@
                 .hyt-pl-counts{display:flex;flex-wrap:wrap;gap:.15rem .7rem;max-width:32ch}
                 .hyt-pl-count{font-size:.8rem;white-space:nowrap}
                 .hyt-pl-count b{font-variant-numeric:tabular-nums}
-                .hyt-pl-pill{display:inline-block;border:1px solid;border-radius:999px;padding:.05rem .45rem;font-size:.68rem;font-weight:700;letter-spacing:.03em}
+                .hyt-pl-pill{display:inline-block;border:1px solid;border-radius:var(--radius-pill);padding:.05rem .45rem;font-size:.68rem;font-weight:700;letter-spacing:.03em}
                 .hyt-pl-note{font-size:.78rem;color:var(--color-muted-foreground);margin-top:.3rem;max-width:34ch}
-                .hyt-pl-missing{color:#B42318;font-size:.78rem}
+                .hyt-pl-missing{color:var(--danger-700);font-size:.78rem}
                 .hyt-pl-link{background:none;border:0;padding:0;cursor:pointer;text-align:left;color:inherit;font:inherit}
                 .hyt-pl-link code{border-bottom:1px dotted var(--color-muted-foreground)}
-                .hyt-pl-source{margin-top:.35rem;max-height:260px;overflow:auto;border:1px solid var(--color-border);border-radius:8px;padding:.5rem;font-size:.72rem;white-space:pre-wrap;word-break:break-word;background:var(--color-background)}
-                .hyt-pl-stamp{font-size:.82rem;color:var(--color-muted-foreground);margin:0 0 .9rem;padding:.6rem .75rem;border:1px solid var(--color-border);border-radius:10px;background:var(--color-background)}
-                .hyt-pl-stamp.is-live{border-left:3px solid #0E9F6E}
-                .hyt-pl-stamp.is-shipped{border-left:3px solid #B54708}
+                .hyt-pl-source{margin-top:.35rem;max-height:260px;overflow:auto;border:1px solid var(--color-border);border-radius:var(--radius-md);padding:.5rem;font-size:.72rem;white-space:pre-wrap;word-break:break-word;background:var(--color-background)}
+                .hyt-pl-stamp{font-size:.82rem;color:var(--color-muted-foreground);margin:0 0 .9rem;padding:.6rem .75rem;border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-background)}
+                .hyt-pl-stamp.is-live{border-left:3px solid var(--success-600)}
+                .hyt-pl-stamp.is-shipped{border-left:3px solid var(--warn-700)}
                 .hyt-pl-verify-line{font-size:.86rem;margin:.2rem 0 .6rem}
-                .hyt-pl-verify-line.is-pass{color:#0E9F6E}
-                .hyt-pl-verify-line.is-fail{color:#B42318}
-                .hyt-pl-verify-line.is-warn{color:#B54708}
+                .hyt-pl-verify-line.is-pass{color:var(--success-600)}
+                .hyt-pl-verify-line.is-fail{color:var(--danger-700)}
+                .hyt-pl-verify-line.is-warn{color:var(--warn-700)}
                 .hyt-pl-check{border-top:1px solid var(--color-border);padding:.6rem 0 0;margin-top:.6rem}
                 .hyt-pl-check-head{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;font-size:.84rem}
-                .hyt-pl-pre{margin:.45rem 0 0;padding:.6rem .7rem;border:1px solid var(--color-border);border-radius:8px;background:var(--color-background);font-size:.74rem;line-height:1.45;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto}
+                .hyt-pl-pre{margin:.45rem 0 0;padding:.6rem .7rem;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-background);font-size:.74rem;line-height:1.45;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto}
                 /* The steps strip: one chip per step, numbered, with its state, so a run's shape is
                    readable before anything else on the page is read. */
-                .hyt-pl-strip{display:flex;flex-wrap:nowrap;gap:0;margin:0 0 .9rem;border:1px solid var(--color-border);border-radius:10px;overflow-x:auto;overflow-y:hidden;background:var(--color-card);scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-right:26px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent)}
+                .hyt-pl-strip{display:flex;flex-wrap:nowrap;gap:0;margin:0 0 .9rem;border:1px solid var(--color-border);border-radius:var(--radius-lg);overflow-x:auto;overflow-y:hidden;background:var(--color-card);scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-right:26px;-webkit-mask-image:linear-gradient(to right,var(--neutral-950) calc(100% - 26px),transparent);mask-image:linear-gradient(to right,var(--neutral-950) calc(100% - 26px),transparent)}
                 .hyt-pl-chip{display:flex;align-items:center;gap:.14rem;border:0;box-shadow:inset -1px 0 0 var(--color-border);background:transparent;border-radius:0;padding:.34rem .22rem;cursor:pointer;font:inherit;font-size:.70rem;white-space:nowrap;color:inherit}
                 .hyt-pl-chip:hover{background:color-mix(in srgb, var(--color-foreground) 5%, transparent)}
-                .hyt-pl-chip.is-on{background:#0B4F86;color:#fff}
-                .hyt-pl-chip.is-on .hyt-pl-chip-num{background:rgba(255,255,255,.22);color:#fff}
-                .hyt-pl-chip.is-on .hyt-pl-dot{box-shadow:0 0 0 2px rgba(255,255,255,.5)}
-                .hyt-pl-chip-num{display:inline-flex;align-items:center;justify-content:center;width:1.15rem;height:1.15rem;border-radius:5px;background:color-mix(in srgb, var(--color-foreground) 8%, transparent);font-weight:700;font-size:.7rem}
+                .hyt-pl-chip.is-on{background:var(--brand-800);color:var(--neutral-0)}
+                .hyt-pl-chip.is-on .hyt-pl-chip-num{background:color-mix(in srgb, var(--neutral-0) 22.0%, transparent);color:var(--neutral-0)}
+                .hyt-pl-chip.is-on .hyt-pl-dot{box-shadow:var(--shadow-xs)}
+                .hyt-pl-chip-num{display:inline-flex;align-items:center;justify-content:center;width:1.15rem;height:1.15rem;border-radius:var(--radius-xs);background:color-mix(in srgb, var(--color-foreground) 8%, transparent);font-weight:700;font-size:.7rem}
                 .hyt-pl-chip-title{font-weight:600}
-                .hyt-pl-dot{width:.45rem;height:.45rem;border-radius:999px;display:inline-block}
+                .hyt-pl-dot{width:.45rem;height:.45rem;border-radius:var(--radius-pill);display:inline-block}
                 /* Below 1280 the fifteen segments do not fit on one line, so the strip scrolls, and
                    the fade at the right edge is the affordance: a segment leaves by fading, never by
                    being cut in half with no sign that there is more. The right padding keeps the last
@@ -555,35 +557,35 @@
                 @media (min-width: 1280px){
                     .hyt-pl-strip{flex-wrap:wrap;overflow:hidden;padding-right:0;-webkit-mask-image:none;mask-image:none}
                 }
-                .hyt-pl-dot.is-ok{background:#0E9F6E}
-                .hyt-pl-dot.is-warn{background:#B54708}
-                .hyt-pl-dot.is-bad{background:#B42318}
+                .hyt-pl-dot.is-ok{background:var(--success-600)}
+                .hyt-pl-dot.is-warn{background:var(--warn-700)}
+                .hyt-pl-dot.is-bad{background:var(--danger-700)}
                 .hyt-pl-dot.is-none{background:color-mix(in srgb, var(--color-foreground) 30%, transparent)}
                 .hyt-pl-details summary{cursor:pointer;font-size:.74rem;color:var(--color-muted-foreground)}
                 .hyt-pl-details[open] summary{margin-bottom:.25rem}
                 .hyt-pl-figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:0 0 .9rem}
-                .hyt-pl-figure{border:1px solid var(--color-border);border-radius:10px;background:var(--color-background);padding:.55rem .7rem}
+                .hyt-pl-figure{border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-background);padding:.55rem .7rem}
                 .hyt-pl-figure-label{font-size:.72rem;color:var(--color-muted-foreground);text-transform:uppercase;letter-spacing:.04em}
                 .hyt-pl-figure-value{font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25;margin-top:.1rem}
                 .hyt-pl-figure-note{font-size:.74rem;color:var(--color-muted-foreground);margin-top:.15rem}
                 .hyt-pl-h4{font-size:.86rem;margin:1.1rem 0 .5rem;letter-spacing:.01em}
                 .hyt-pl-lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.75rem;margin:0 0 .9rem}
-                .hyt-pl-listblock{border:1px solid var(--color-border);border-radius:10px;padding:.55rem .7rem;background:var(--color-background)}
+                .hyt-pl-listblock{border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:.55rem .7rem;background:var(--color-background)}
                 .hyt-pl-listtitle{font-size:.8rem;font-weight:600;margin-bottom:.35rem}
                 .hyt-pl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.2rem}
                 .hyt-pl-list li{display:flex;justify-content:space-between;gap:.6rem;font-size:.78rem;border-top:1px solid color-mix(in srgb, var(--color-border) 60%, transparent);padding-top:.2rem}
                 .hyt-pl-list li:first-child{border-top:0;padding-top:0}
                 .hyt-pl-runners{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.75rem}
-                .hyt-pl-runner{border:1px solid var(--color-border);border-radius:10px;padding:.6rem .75rem;background:var(--color-background)}
+                .hyt-pl-runner{border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:.6rem .75rem;background:var(--color-background)}
                 .hyt-pl-runner-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
-                .hyt-pl-logline{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.72rem;line-height:1.45}
-                .hyt-pl-logline.is-err{color:#B42318}
+                .hyt-pl-logline{font-family:var(--font-mono);font-size:.72rem;line-height:1.45}
+                .hyt-pl-logline.is-err{color:var(--danger-700)}
                 .hyt-pl-logline.is-meta{color:var(--color-muted-foreground)}
-                .hyt-pl-pill.is-ok{color:#0E9F6E;border-color:#0E9F6E}
-                .hyt-pl-pill.is-warn{color:#B54708;border-color:#B54708}
-                .hyt-pl-pill.is-bad{color:#B42318;border-color:#B42318}
+                .hyt-pl-pill.is-ok{color:var(--success-600);border-color:var(--success-600)}
+                .hyt-pl-pill.is-warn{color:var(--warn-700);border-color:var(--warn-700)}
+                .hyt-pl-pill.is-bad{color:var(--danger-700);border-color:var(--danger-700)}
                 .hyt-pl-pill.is-none{color:var(--color-muted-foreground);border-color:var(--color-border)}
-                .hyt-pl-pre.is-err{color:#B42318}
+                .hyt-pl-pre.is-err{color:var(--danger-700)}
                 .hyt-pl-source-host{margin-top:.4rem}
             </style>
 
@@ -621,7 +623,7 @@
                     </select>
                     <span class="hyt-list-count" id="admin-course-count"></span>
                 </div>
-                <div id="admin-course-count-note" style="margin:0 0 .85rem;font-size:.82rem;line-height:1.5;color:var(--color-muted-foreground, #64748B);"></div>
+                <div id="admin-course-count-note" style="margin:0 0 .85rem;font-size:.82rem;line-height:1.5;color:var(--color-muted-foreground, var(--neutral-500));"></div>
                 <div id="admin-courses-table"></div>
             </div>
         </section>
@@ -1586,7 +1588,7 @@
                     { label: 'Internships awaiting approval', value: flaggedOpps, to: 'catalog', perm: 'manage_catalogue' },
                     { label: 'Reported items', value: openReportsNow, to: 'reports', perm: 'moderate_reports' }
                 ].filter(r => window.HYT_PERMS.can(r.perm));
-                attnRoot.innerHTML = attnRows.map(r => `<button type="button" class="hyt-pending-row" onclick="window.HYT_WORKSPACE.select('${r.to}')" style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.65rem .85rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;">
+                attnRoot.innerHTML = attnRows.map(r => `<button type="button" class="hyt-pending-row" onclick="window.HYT_WORKSPACE.select('${r.to}')" style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.65rem .85rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;">
                     <span style="display:flex;flex-direction:column;gap:.15rem;"><span>${r.label}</span><span class="hyt-pending-route">routed to ${window.HYT_PERMS.recipientsLabel(r.perm)}</span></span><strong style="font-variant-numeric:tabular-nums;">${r.value}</strong></button>`).join('') || '<p class="text-muted" style="margin:0;font-size:.86rem;">Nothing needs your attention under your permissions.</p>';
                 if (srcNote) attnRoot.insertAdjacentHTML('beforeend', '<p class="text-muted" style="margin:.5rem 0 0;font-size:.76rem;">Counted from the demo accounts and items stored on this device' + srcNote + '. The seeded posts, reports and support threads are invented demo records, labeled as such.</p>');
             }
@@ -1634,8 +1636,8 @@
                             <span>${r.label}</span>
                             <span>${r.count}</span>
                         </div>
-                        <div style="height:8px;border-radius:999px;background:var(--color-border);overflow:hidden;">
-                            <div style="height:100%;width:${Math.round((r.count / total) * 100)}%;background:${r.color};border-radius:999px;"></div>
+                        <div style="height:8px;border-radius:var(--radius-pill);background:var(--color-border);overflow:hidden;">
+                            <div style="height:100%;width:${Math.round((r.count / total) * 100)}%;background:${r.color};border-radius:var(--radius-pill);"></div>
                         </div>
                     </div>
                 `).join('');
@@ -1664,8 +1666,8 @@
                     actRoot.innerHTML = '<p class="text-muted" style="margin:0;font-size:.86rem;">Nothing has been recorded on this device yet. Sync runs and moderation actions appear here as they happen.</p>';
                 } else {
                     actRoot.innerHTML = logged.slice(0, 8).map(i => `
-                    <div style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.75rem;border-radius:10px;border:1px solid var(--color-border);background:var(--color-background);">
-                        <span style="display:flex;align-items:center;gap:0.5rem;"><span style="width:8px;height:8px;border-radius:50%;background:#0284C7;display:inline-block;"></span>${String(i.text || '')}</span>
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);">
+                        <span style="display:flex;align-items:center;gap:0.5rem;"><span style="width:8px;height:8px;border-radius:var(--radius-circle);background:var(--brand-600);display:inline-block;"></span>${String(i.text || '')}</span>
                         <span class="text-muted" style="font-size:0.78rem;white-space:nowrap;">${String(i.time || '')}</span>
                     </div>`).join('');
                 }
@@ -2998,7 +3000,7 @@
                 const href = r.targetHref || null;
                 const typeLabel = String(r.targetType || r.kind || 'record');
                 return `
-                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;padding:0.9rem;border:1px solid var(--color-border);border-radius:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;padding:0.9rem;border:1px solid var(--color-border);border-radius:var(--radius-xl);">
                     <div>
                         <div style="font-weight:700;">${adminEsc(label)}
                             <span class="tag-pill" style="font-size:0.72rem;">${adminEsc(r.reason || 'other')}</span>

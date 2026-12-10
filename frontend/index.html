@@ -2,6 +2,8 @@
 <html lang="en" dir="ltr" data-theme="light">
 <head>
     <!-- Boot loader: the saved theme before first paint, and the overlay that stays up until the page is ready -->
+    <!-- One visual system: tokens and component shapes first, page styles after. -->
+    <link rel="stylesheet" href="css/system.css">
     <link rel="stylesheet" href="css/boot-loader.css">
     <script src="js/boot-loader.js"></script>
     <meta charset="UTF-8">
@@ -364,7 +366,7 @@
                     <div class="hunter-search-box" style="display: flex; gap: 0.5rem; align-items: center; padding: 0.35rem 0.65rem;">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-inline-start: 4px; opacity: 0.8;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                         <input type="text" id="hunter-quick-search" placeholder="Search tracks to focus roadmap (AI, Cloud, Mechatronics...)" oninput="handleHunterSearch(this.value)" onfocus="handleHunterSearch(this.value)" data-i18n="hunterSearchPh" style="flex: 1; border: none; background: transparent; color: var(--color-foreground); outline: none; font-size: 0.92rem;" autocomplete="off" />
-                        <button type="button" class="btn btn-secondary" style="padding: 0.45rem 0.9rem; font-size: 0.82rem; border-radius: 9999px; white-space: nowrap;" onclick="if(window.hytHunter) window.hytHunter.shuffleTrack();" data-i18n="hunterShuffleBtn">Shuffle Hunt</button>
+                        <button type="button" class="btn btn-secondary" style="padding: 0.45rem 0.9rem; font-size: 0.82rem; border-radius: var(--radius-pill); white-space: nowrap;" onclick="if(window.hytHunter) window.hytHunter.shuffleTrack();" data-i18n="hunterShuffleBtn">Shuffle Hunt</button>
                     </div>
                     <div id="hunter-autocomplete-dropdown" class="hunter-autocomplete-dropdown" style="display: none;"></div>
                 </div>
@@ -413,10 +415,10 @@
     <div class="hyt-gx-tip" data-gx-tip hidden></div>
     <div class="hyt-gx-panel" data-gx-panel hidden></div>
     <div class="hyt-gx-legend">
-      <span><i style="background:#2F76F0"></i>Discipline</span>
-      <span><i style="background:#4A87F5"></i>Sub-track</span>
-      <span><i style="background:#12B981"></i>Course</span>
-      <span><i style="background:#F0A020"></i>Internship</span>
+      <span><i style="background:var(--brand-600)"></i>Discipline</span>
+      <span><i style="background:var(--brand-600)"></i>Sub-track</span>
+      <span><i style="background:var(--success-500)"></i>Course</span>
+      <span><i style="background:var(--warn-500)"></i>Internship</span>
     </div>
   </div>
 
@@ -729,7 +731,7 @@
         </section>
 
         <!-- Employers Section -->
-        <section class="section-wrapper" id="employers" style="background: var(--color-card); border-radius: 28px; padding: 3rem 2rem; border: 1px solid var(--color-border); margin: 3rem auto; max-width: 1200px;">
+        <section class="section-wrapper" id="employers" style="background: var(--color-card); border-radius: var(--radius-3xl); padding: 3rem 2rem; border: 1px solid var(--color-border); margin: 3rem auto; max-width: 1200px;">
             <div style="text-align: center; max-width: 750px; margin: 0 auto;">
                 <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 1rem; color: var(--color-foreground);" data-i18n="empHeading">Are you an employer looking for engineering talent?</h2>
                 <p style="font-size: 1rem; color: var(--color-muted-foreground); line-height: 1.6; margin-bottom: 2rem;" data-i18n="empSub">Partner with Damanhour University to publish summer internships and certified training tracks. Receive pre-screened, skills-matched applicant profiles.</p>
@@ -741,7 +743,7 @@
     </main>
 
     <!-- Employer Opportunity Publishing Modal -->
-    <dialog class="modal" id="publish-opportunity-modal" style="max-width: 580px; border-radius: 24px; padding: 2rem;">
+    <dialog class="modal" id="publish-opportunity-modal" style="max-width: 580px; border-radius: var(--radius-3xl); padding: 2rem;">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
             <div>
                 <span class="hunter-status-chip" data-i18n="modalOppChip">Post New Opportunity</span>
@@ -818,7 +820,7 @@
             <div class="footer-col">
                 <h4 style="display: flex; align-items: center; gap: 0.5rem;" data-i18n="footerAboutTitle">HuntYourTrack</h4>
                 <p style="margin-bottom: 1rem; line-height: 1.6;" data-i18n="footerAboutText">Graduation Project 2026 · Faculty of Computers and Information, Damanhour University (CS Department).</p>
-                <p style="color: #64748B; font-size: 0.8rem;" data-i18n="footerLeadText">HuntYourTrack · Damanhour University</p>
+                <p style="color: var(--neutral-500); font-size: 0.8rem;" data-i18n="footerLeadText">HuntYourTrack · Damanhour University</p>
             </div>
             <div class="footer-col">
                 <h4 data-i18n="footerPlatformHeading">Platform</h4>
@@ -1246,7 +1248,7 @@
                 try {
                     const savedAvatar = localStorage.getItem('hyt_avatar_' + (email || '').toLowerCase());
                     if (savedAvatar) {
-                        avatarCircleHtml = `<img src="${savedAvatar}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+                        avatarCircleHtml = `<img src="${savedAvatar}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:var(--radius-circle);">`;
                     }
                 } catch (e) {}
 
@@ -1487,7 +1489,7 @@
                                         <small style="color: var(--color-muted-foreground); font-size: 0.78rem;">${oppOrg} · ${oppType} · ${o.region || o.location || 'Global'}</small>
                                     </div>
                                 </div>
-                                <span style="font-size: 0.78rem; color: #10B981; font-weight: 600;">View ↗</span>
+                                <span style="font-size: 0.78rem; color: var(--success-500); font-weight: 600;">View ↗</span>
                             </div>
                         `;
                     });
@@ -1501,8 +1503,8 @@
                         <span style="font-size: 0.78rem; color: var(--color-primary); font-weight: 600;">Courses →</span>
                     </div>
                     <div class="cmd-result-item" onclick="window.HYT_NAV.go('pages/internships.html?q=' + encodeURIComponent('${q.replace(/'/g, '')}'))">
-                        <div style="font-weight: 600; font-size: 0.9rem; color: #10B981;">Browse all ${totalOppMatches} matching Internships for "${q.replace(/</g, '&lt;')}"</div>
-                        <span style="font-size: 0.78rem; color: #10B981; font-weight: 600;">Internships →</span>
+                        <div style="font-weight: 600; font-size: 0.9rem; color: var(--success-500);">Browse all ${totalOppMatches} matching Internships for "${q.replace(/</g, '&lt;')}"</div>
+                        <span style="font-size: 0.78rem; color: var(--success-500); font-weight: 600;">Internships →</span>
                     </div>
                 `;
             }
