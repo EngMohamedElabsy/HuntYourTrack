@@ -14,6 +14,7 @@ const bcrypt = require('bcryptjs');
 const env = require('../config/env');
 const http = require('../lib/http');
 const shapes = require('../lib/shapes');
+const { FOLLOW_TYPES, normalizeFollowType, followTargetId, isFollowType } = require('../lib/follows');
 const { store, reload } = require('./store');
 const verification = require('../lib/completion-verification');
 const devices = require('../lib/devices');
@@ -78,6 +79,9 @@ function adminScopesFrom(body) {
 }
 
 const isActive = (user) => String((user && user.status) || 'active') === 'active';
+
+/* The address rule the API router and the original controller use. */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function issueSession(user, req) {
   const token = mintToken();
@@ -160,15 +164,24 @@ function adminScope(scope) {
 function createUser({ email, password, name, role = 'student', faculty = null, department = null, country = null, scopes = [] }) {
   loadState();
   const lower = String(email || '').trim().toLowerCase();
-  if (!lower || !password) throw new ApiError(400, 'Email and password are required.');
+  const secret = password === undefined || password === null ? '' : String(password);
+  const fullName = String(name === undefined || name === null ? '' : name).trim();
+  if (!lower || !secret) throw new ApiError(400, 'Email and password are required.');
+  /* The same two rules the API router and the original controller apply, in the same words.
+     Without them this layer created an account for "not-an-email" with a 1-character password:
+     the page checks the form, but the API is the boundary, and anything that is not the page
+     (a script, another site, a test) could register one and sign in with it. */
+  if (!EMAIL_RE.test(lower)) throw new ApiError(400, 'A valid email address is required.');
+  if (secret.length < 8) throw new ApiError(400, 'Password must be at least 8 characters.');
+  if (fullName.length > 120) throw new ApiError(400, 'Name must be 120 characters or fewer.');
   if (loadState().users.some((u) => u.email === lower)) throw new ApiError(409, 'An account with that email already exists.');
   const id = nextId();
   const row = {
     id,
     uuid: crypto.randomUUID(),
     email: lower,
-    full_name: name || lower.split('@')[0],
-    password_hash: bcrypt.hashSync(String(password), 10),
+    full_name: fullName || lower.split('@')[0],
+    password_hash: bcrypt.hashSync(secret, 10),
     role,
     faculty,
     department,
@@ -368,9 +381,41 @@ function applicationTarget(body) {
   return { targetType, id: String(id) };
 }
 
+/* Does the target this write names actually exist?
+ *
+ * This layer has no foreign keys, so nothing stopped a caller storing an application or a save
+ * against an id that matches no row: the student's list then showed a row with no title, and the
+ * employer's Hiring Hub listed a candidate for a seat that is not there. The lookups are the same
+ * ones the read routes use, so a row a page can open is a row a write can name. An
+ * 'internship' id may also be an approved employer posting, because the apply dialog posts the id
+ * it was given from the merged opportunity list (backend/routes/opportunities.api.routes.js
+ * resolveTarget does the same in full mode). */
+function targetExists(targetType, rawId) {
+  const s = store();
+  const key = String(rawId);
+  const numeric = Number(key);
+  const inMap = (map) => map.has(key) || (Number.isFinite(numeric) && map.has(numeric));
+  if (targetType === 'course') return inMap(s.courseById);
+  if (targetType === 'job') return inMap(s.jobById);
+  if (targetType === 'provider') return s.bySlug.has(key) || s.providers.some((p) => String(p.id) === key);
+  if (targetType === 'internship') {
+    if (inMap(s.internshipById)) return true;
+    return (loadState().postings || []).some((p) => String(p.posting_id) === key && postingsLib.LIVE.includes(p.status));
+  }
+  return false;
+}
+
+function targetMissing(targetType) {
+  return new ApiError(404, targetType === 'course' ? 'Course not found.'
+    : targetType === 'job' ? 'Job not found.'
+      : targetType === 'provider' ? 'Provider not found.'
+        : 'Internship not found.');
+}
+
 router.post('/applications', requireAuth, asyncHandler(async (req, res) => {
   const body = req.body || {};
   const { targetType, id } = applicationTarget(body);
+  if (!targetExists(targetType, id)) throw targetMissing(targetType);
   const s = loadState();
   if (!s.applications) s.applications = [];
   /* One application per student per target: the rule MySQL enforces with
@@ -493,11 +538,20 @@ router.get('/stats', (req, res) => {
 // ---------------------------------------------------------------- auth
 router.post('/auth/register', asyncHandler(async (req, res) => {
   const body = req.body || {};
+  /* A request that asks for an administrator is refused, not quietly answered with a student
+     account: a 201 to a request the server did not honour is a lie the caller can quote, and the
+     account it got is one they did not ask for. An unknown role is refused for the same reason.
+     The two sentences are the ones the original controller uses and tests/auth-security-test.js
+     asserts (that suite's §5 and §6 predate the 1 MB body limit and the reflected origin, so the
+     file is not a gate as it stands; see docs/api/contract.md). */
+  const askedRole = body.role === undefined || body.role === null ? '' : String(body.role).trim().toLowerCase();
+  if (askedRole === 'admin') throw new ApiError(400, 'Admin accounts cannot be self-registered.');
+  if (askedRole && askedRole !== 'student' && askedRole !== 'employer') throw new ApiError(400, 'Invalid role specified.');
   const user = createUser({
     email: body.email,
     password: body.password,
     name: body.name || body.fullName,
-    role: body.role === 'employer' ? 'employer' : 'student',
+    role: askedRole === 'employer' ? 'employer' : 'student',
     faculty: body.faculty || null,
     department: body.department || null,
     country: body.country || null,
@@ -898,8 +952,11 @@ router.get('/follows', requireAuth, (req, res) => {
 
 router.post('/follows', requireAuth, (req, res) => {
   const body = req.body || {};
-  const targetType = String(body.targetType || body.type || 'provider');
-  const targetId = String(body.targetId || body.id || '');
+  /* One vocabulary in both layers: the follow button sends targetType and entityType, and
+     `employer` and `company` are the same target (backend/lib/follows.js). */
+  const targetType = normalizeFollowType(body);
+  if (!isFollowType(targetType)) throw new ApiError(400, `targetType must be ${FOLLOW_TYPES.join(', ')}.`);
+  const targetId = followTargetId(body);
   if (!targetId) throw new ApiError(400, 'targetId is required.');
   loadState();
   const existing = loadState().follows.find((f) => f.userId === req.user.id && f.targetType === targetType && f.targetId === targetId);
@@ -912,9 +969,11 @@ router.post('/follows', requireAuth, (req, res) => {
 
 router.delete('/follows/:targetType/:targetId', requireAuth, (req, res) => {
   loadState();
+  /* The same aliasing as the POST, so unfollowing an employer removes the company row it made. */
+  const targetType = normalizeFollowType({ targetType: req.params.targetType });
   const before = loadState().follows.length;
   loadState().follows = loadState().follows.filter(
-    (f) => !(f.userId === req.user.id && f.targetType === req.params.targetType && f.targetId === req.params.targetId)
+    (f) => !(f.userId === req.user.id && f.targetType === targetType && f.targetId === req.params.targetId)
   );
   saveState();
   res.json({ success: true, removed: before !== loadState().follows.length });
@@ -956,6 +1015,7 @@ router.post('/saves', requireAuth, (req, res, next) => {
   }
   const targetId = String(body.id || body.itemId || body.targetId || body.externalId || '');
   if (!targetId) return next(new ApiError(400, 'id is required.'));
+  if (!targetExists(itemType, targetId)) return next(targetMissing(itemType));
   const existing = loadState().saves.find(
     (s) => s.userId === req.user.id && (s.item_type || s.targetType) === itemType && String(s.targetId) === targetId
   );
@@ -1206,7 +1266,10 @@ router.get('/threads/:id', requireAuth, (req, res, next) => {
 
 router.get('/threads/:id/messages', requireAuth, (req, res, next) => {
   const thread = loadState().threads.find((t) => String(t.id) === String(req.params.id));
-  if (thread && !canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.'));
+  /* A thread that does not exist is a 404, like GET /threads/:id: answering 200 with an empty
+     list made "this thread has no messages" and "there is no such thread" the same answer. */
+  if (!thread) return next(new ApiError(404, 'Thread not found.'));
+  if (!canSeeThread(req.user, thread)) return next(new ApiError(403, 'Not your conversation.'));
   const rows = threadMessages(req.params.id).map(threadMessageRow);
   res.json({ success: true, count: rows.length, messages: rows });
 });
@@ -1327,7 +1390,10 @@ router.patch('/admin/users/:id/role', adminOnly, adminScope('manage_users'), (re
   if (!user) return next(new ApiError(404, 'User not found.'));
   refuseIfDeleted(user);
   const role = String(body.role || '');
-  if (!['student', 'employer', 'admin', 'moderator'].includes(role)) throw new ApiError(400, 'Unknown role.');
+  /* The three roles the schema, the API router and every requireRole() know. This list also
+     accepted 'moderator', which no route and no console section reads: setting it took a working
+     employer account out of every employer surface with no way back through the console. */
+  if (!['student', 'employer', 'admin'].includes(role)) throw new ApiError(400, 'role must be student, employer or admin.');
   user.role = role;
   saveState();
   res.json({ success: true, user: publicUser(user) });
