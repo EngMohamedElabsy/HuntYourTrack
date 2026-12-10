@@ -664,6 +664,10 @@
                 window.HYT_API_REQUIRED.say('Reporting a course');
                 return;
             }
+            /* A refusal on the last attempt put "Report not sent" on this control, and the
+               dialog is a new one each time: the label goes back before it opens again. */
+            const opener = document.getElementById('details-report-btn');
+            if (opener) { opener.textContent = 'Report Issue'; opener.removeAttribute('title'); }
             const user = window.HYT_CATALOG && window.HYT_CATALOG.getCurrentUser ? window.HYT_CATALOG.getCurrentUser() : null;
             if (!user) {
                 window.HYT_NAV.go(`auth.html?error=login_required&redirect=${encodeURIComponent('details.html' + window.location.search)}`);
@@ -714,13 +718,28 @@
                     reason,
                     details: message
                 });
-                if (st) {
-                    st.style.color = sent.ok ? '#10b981' : '#dc2626';
-                    st.textContent = sent.ok
-                        ? 'Report submitted. It is in the admin report queue.'
-                        : 'The server did not record the report: ' + (sent.message || 'the server did not answer');
+                if (sent.ok) {
+                    if (st) {
+                        st.style.color = '#10b981';
+                        st.textContent = 'Report submitted. It is in the admin report queue.';
+                    }
+                    setTimeout(() => dlg.close(), 900);
+                    return;
                 }
-                if (sent.ok) setTimeout(() => dlg.close(), 900);
+                /* A refusal ends the interaction. Printing it inside the form it just refused
+                   left Submit enabled under a sentence the server would answer the same way
+                   again, which reads as a control that does nothing. The dialog closes and the
+                   sentence goes where the answer to a press belongs: the toast, and the control
+                   that opened the dialog. */
+                const refusal = 'The server did not record the report: ' + (sent.message || 'the server did not answer');
+                dlg.close();
+                if (window.HYT_API_REQUIRED && typeof window.HYT_API_REQUIRED.sayLine === 'function') {
+                    window.HYT_API_REQUIRED.sayLine(refusal);
+                }
+                if (opener) {
+                    opener.textContent = 'Report not sent';
+                    opener.title = refusal;
+                }
             });
         }
 
