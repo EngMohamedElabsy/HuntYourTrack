@@ -43,7 +43,6 @@
   var VERSION = 1;
   var MAX_SESSIONS = 20;
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  var ROLES = { student: 1, employer: 1 };
 
   /* ── storage ────────────────────────────────────────────────────────────── */
 
@@ -388,14 +387,24 @@
     var email = String(body.email || '').trim().toLowerCase();
     var password = String(body.password || '');
     var name = String(body.name || body.fullName || '').trim();
-    var role = ROLES[String(body.role || 'student').toLowerCase()] ? String(body.role || 'student').toLowerCase() : 'student';
+    /* The role, refused the way both real backends refuse it (backend/lite/routes.js POST
+       /auth/register): an administrator is a 403 on authorization, a role the product does not
+       have is a 400, and only an omitted role means student. This used to coerce anything
+       unknown to student, so the demo answered 201 with an account nobody asked for - the same
+       lie the server refuses to tell, in the one mode a visitor on the deployed link talks to. */
+    var askedRole = String(body.role === undefined || body.role === null ? '' : body.role).trim().toLowerCase();
+    if (askedRole === 'admin') {
+      return Promise.resolve(fail(403, 'Admin accounts can only be provisioned by an existing admin.'));
+    }
+    if (askedRole && askedRole !== 'student' && askedRole !== 'employer') {
+      return Promise.resolve(fail(400, 'Invalid role specified.'));
+    }
+    var role = askedRole === 'employer' ? 'employer' : 'student';
 
     if (!EMAIL_RE.test(email)) return Promise.resolve(fail(400, 'A valid email address is required.'));
     if (password.length < 8) return Promise.resolve(fail(400, 'Password must be at least 8 characters.'));
     if (!name) return Promise.resolve(fail(400, 'Your name is required.'));
-    if (String(body.role || '').toLowerCase() === 'admin') {
-      return Promise.resolve(fail(403, 'Admin accounts can only be provisioned by an existing admin.'));
-    }
+    if (name.length > 120) return Promise.resolve(fail(400, 'Name must be 120 characters or fewer.'));
     for (var i = 0; i < doc.users.length; i++) {
       if (doc.users[i].email === email) return Promise.resolve(fail(409, 'An account with this email already exists.'));
     }
