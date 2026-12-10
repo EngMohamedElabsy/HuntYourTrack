@@ -661,16 +661,11 @@
     var avEl = panel.querySelector('.hyt-rail-avatar');
     if (nameEl) nameEl.textContent = name;
     if (avEl) avEl.textContent = initialOf(name);
-    var hEl = rail && rail.querySelector('.hyt-rail-handle');
-    if (hEl) hEl.textContent = initialOf(name);
   }
 
   function buildPanel(dock) {
     var old = document.getElementById('hyt-rail-panel');
     if (old) old.remove();
-    var label = String(dock.getAttribute('aria-label') || '').replace(/\s*Workspace Dock\s*$/i, '') || 'Workspace';
-    var nameEl = document.getElementById('hyt-ws-user-name');
-    var name = (nameEl && nameEl.textContent.trim()) || label;
     var p = document.createElement('div');
     p.id = 'hyt-rail-panel';
     p.className = 'hyt-rail-panel';
@@ -678,10 +673,6 @@
     p.setAttribute('aria-hidden', 'true');
     p.setAttribute('inert', '');
     p.innerHTML =
-      '<div class="hyt-rail-head">' +
-        '<span class="hyt-rail-avatar" aria-hidden="true">' + esc(name.charAt(0).toUpperCase()) + '</span>' +
-        '<div class="hyt-rail-id"><span class="hyt-rail-name">' + esc(name) + '</span></div>' +
-      '</div>' +
       '<div class="hyt-rail-rows" role="presentation"></div>' +
       '<div class="hyt-rail-foot">' +
         '<button type="button" class="hyt-rail-pin" aria-label="Pin the rail open" aria-pressed="false" aria-expanded="false" aria-controls="hyt-rail-panel" title="Pin the rail open">' +
@@ -864,31 +855,9 @@
       rail.appendChild(foot);
     }
 
-    /* the handle: at rest this is the only thing on the dock that says it opens. It is the
-       account shape itself, in the same 40px squircle and the same box the panel's avatar
-       takes over when the panel is out, so the shape does not turn into a chevron in the
-       compact state, and it keeps its size and its gap to the first icon in both states. */
-    if (!rail.querySelector('.hyt-rail-handle')) {
-      var handle = document.createElement('button');
-      handle.type = 'button';
-      handle.className = 'hyt-rail-handle';
-      handle.setAttribute('aria-label', 'Open the workspace menu');
-      handle.setAttribute('aria-controls', 'hyt-rail-panel');
-      handle.title = 'Open the workspace menu';
-      handle.textContent = initialOf(currentUserName());
-      /* below 960 the bar cannot pin anything, so the shape is not a control there and must
-         not sit in the tab order as one */
-      if (!window.matchMedia('(min-width: 960px)').matches) handle.setAttribute('tabindex', '-1');
-      handle.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        /* collapsed, the circle is the way into the menu rather than a pin switch: the pin lives
-           in the panel foot and in this mode only reserves the circle's width */
-        if (!modePolicy().pinOpensPanel) openNow();
-        else setPinned(!pinned);
-      });
-      rail.insertBefore(handle, rail.firstChild);
-    }
+    /* there is no handle. The dock opens on its first destination, and the only thing that
+       opens the labelled list is the arrow in the foot, which is the dock-to-list toggle; the
+       account itself lives in the top bar's own menu, not in this column. */
 
     /* the mode arrow: one control, always on screen in both modes. At rest in rail mode it
        sits in the empty foot slot of the column; collapsed, it sits beside the circle.
