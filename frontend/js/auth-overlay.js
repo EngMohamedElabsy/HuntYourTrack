@@ -93,6 +93,15 @@
     if (root) return;
     var src = authUrl(href || 'auth.html');
     if (!src) return;
+    /* The card opens on top of the page the person was reading, so signing in here has to put
+       them back on it. The frame is handed the address it is covering as the same redirect the
+       standalone page takes, and the answer below navigates to the target the sign-in page
+       validated, which is a course page rather than the dashboard. An href that already names
+       its own redirect keeps it: for-you.js opens this card with a target of its own. */
+    if (!/[?&]redirect=/.test(src)) {
+      var here = window.location.pathname + window.location.search + window.location.hash;
+      src += (src.indexOf('?') >= 0 ? '&' : '?') + 'redirect=' + encodeURIComponent(here);
+    }
     styles();
     trigger = opener || document.activeElement;
 
@@ -196,7 +205,10 @@
     if (data.type === 'hyt-auth-done') {
       var role = String(data.role || 'student');
       var page = role === 'admin' ? 'admin.html' : (role === 'employer' ? 'employer.html' : 'student.html');
-      var target = pagePrefix() + page;
+      /* The sign-in page answers with the redirect it was opened with, once it has checked that
+         the page exists and that this role may open it. The role's own home is what is left when
+         there is no such answer, or when the page the person came from cannot hold them. */
+      var target = typeof data.target === 'string' && data.target ? data.target : pagePrefix() + page;
       closeOverlay();
       /* the navigation helper owns the API base, so hand it the plain target and let it
          add the query; the assignment below only runs on a page that has no helper */
