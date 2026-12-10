@@ -2285,9 +2285,11 @@ html.hyt-strip-paused .hyt-provider-strip-track { animation-play-state: paused; 
   /* every destination shares the bar: eight items on a 390 screen are ~48px each */
   .hyt-side-dock .hyt-dock-btn { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; max-width: none !important; }
   .hyt-side-dock .hyt-dock-mobile-toggle { flex: 0 0 32px !important; width: 32px !important; min-width: 32px !important; }
-  .hyt-side-dock .hyt-dock-tooltip, .hyt-side-dock .hyt-dock-label { display: none !important; }
-  /* a tap has no hover to name the icon: the one that was tapped names itself, then goes */
-  .hyt-side-dock .hyt-dock-btn.tip-active .hyt-dock-tooltip { display: block !important; }
+  .hyt-side-dock .hyt-dock-label { display: none !important; }
+  /* The chip keeps its box in this bar instead of being switched off between taps, because a
+     box that is display:none cannot fade: the name popped in on the tap and popped out when
+     the hold ended. Transparent and out of the pointer until the tapped icon names itself. */
+  .hyt-side-dock .hyt-dock-tooltip { display: block !important; }
   .hyt-side-dock .hyt-dock-btn { flex: 1 1 0; min-width: 0; }
   /* the bar is measured at runtime; the page always ends clear of it plus the safe area */
   body, body.hyt-ws-body { padding-bottom: calc(var(--hyt-dock-space, 60px) + env(safe-area-inset-bottom, 0px) + 18px) !important; }
