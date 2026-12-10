@@ -428,6 +428,19 @@ async function handleUpdateProfile(req, res, body) {
     }
 }
 
+/* The scopes an administrator holds. An admin with no rows holds none: the empty list is not
+ * a licence to do everything, it is a grant that never happened. */
+async function adminScopesOf(userId) {
+    const pool = await getMysqlPool();
+    if (!pool) return [];
+    try {
+        const [rows] = await pool.execute('SELECT scope FROM admin_scopes WHERE user_id = ?', [userId]);
+        return rows.map((r) => r.scope);
+    } catch {
+        return [];
+    }
+}
+
 async function handleProvisionAdmin(req, res, body) {
     const actor = await resolveAuthUser(req);
     if (!actor) {
@@ -435,6 +448,14 @@ async function handleProvisionAdmin(req, res, body) {
     }
     if (actor.role !== 'admin') {
         return sendJSON(res, 403, { error: 'Only existing administrators can provision new admin accounts.' }, { 'Cache-Control': 'no-store' });
+    }
+    /* Being an administrator is not the permission to make more of them. A one-scope
+     * administrator could mint a brand new full administrator from here, which is a way around
+     * every scope the console offers. manage_users is the permission, and an admin holding no
+     * scopes does not hold it. */
+    const actorScopes = await adminScopesOf(actor.id);
+    if (!actorScopes.includes('manage_users')) {
+        return sendJSON(res, 403, { error: 'Provisioning an administrator requires the manage_users scope.' }, { 'Cache-Control': 'no-store' });
     }
     try {
         const payload = typeof body === 'string' ? JSON.parse(body || '{}') : (body || {});

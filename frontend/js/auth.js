@@ -163,8 +163,13 @@ const ROLE_REDIRECTS = {
 const AUTH_ERROR_MESSAGES = {
     session_expired: 'Your session has expired. Please sign in again.',
     login_required: 'Please sign in to continue.',
-    unauthorized: 'Please sign in to continue.',
-    forbidden: 'You do not have access to that page.',
+    /* A person reaches this only after the page guard found a real session with the wrong
+     * role, so telling them to sign in is not true: they are signed in. */
+    unauthorized: 'You are signed in, but that page belongs to a different kind of account. Sign in with the right account to open it.',
+    /* guard.js bounces a signed-in person who opened another role's page with error=forbidden, and
+     * this sentence is the one they read. Saying "sign in" to someone who is signed in is not true;
+     * the honest line names what happened and what will open the page. */
+    forbidden: 'You are signed in, but that page belongs to a different kind of account. Sign in with the right account to open it.',
     auth_unavailable: 'Unable to verify your session. Please sign in again.'
 };
 const KNOWN_REDIRECT_PAGES = new Set([

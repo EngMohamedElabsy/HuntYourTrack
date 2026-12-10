@@ -92,7 +92,41 @@
         });
     }
 
-    function initWorkspace(config = {}) {
+    /* Every section announces itself the same way: its group above its own title, and one rule
+     under the bar that divides the bar from the section. The group name is read from the rail
+     button, so the bar and the rail can never disagree about which group a section is in, and a
+     section with no group (the dashboard's own front page) gets the rule and no label.
+
+     Additive on purpose: it creates its own element inside the header's first cell and adds one
+     class to the header. It never rewrites a page's own heading, description or actions, and a
+     page that has not opted in with data-secbar="1" on <body> is left exactly as it is. */
+  function syncSectionBars() {
+    if (!document.body || document.body.getAttribute('data-secbar') !== '1') return;
+    var groupOf = {};
+    Array.prototype.forEach.call(document.querySelectorAll('.hyt-dock-btn'), function (b) {
+      groupOf[b.getAttribute('data-section')] = b.getAttribute('data-group') || '';
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.hyt-ws-section[data-ws-section]'), function (sec) {
+      var head = sec.querySelector('.hyt-ws-header, .hyt-section-head');
+      if (!head) return;
+      var cell = head.querySelector('div') || head;
+      var group = groupOf[sec.getAttribute('data-ws-section')] || '';
+      var eb = cell.querySelector('.hyt-sec-eyebrow');
+      if (group) {
+        if (!eb) {
+          eb = document.createElement('div');
+          eb.className = 'hyt-sec-eyebrow';
+          cell.insertBefore(eb, cell.firstChild);
+        }
+        if (eb.textContent !== group) eb.textContent = group;
+      } else if (eb && eb.parentNode) {
+        eb.parentNode.removeChild(eb);
+      }
+      head.classList.add('hyt-sec-bar');
+    });
+  }
+
+  function initWorkspace(config = {}) {
         const dockEl = document.getElementById('hyt-side-dock');
         const items = Array.isArray(config.items) ? config.items : [];
         // a section can exist without a dock button: folded routes stay reachable
@@ -192,6 +226,11 @@
         if (window.HYT_API && typeof window.HYT_API.me === 'function') {
             window.HYT_API.me().then(syncUserCluster).catch(() => {});
         }
+
+        // The section bar: each section names the group it belongs to, above its own title,
+        // with one rule under the bar. One call, and the function is additive: it reads the two
+        // header classes the pages already use and writes nothing into them but its own label.
+        syncSectionBars();
 
         window.HYT_WORKSPACE = {
             select: selectSection,
