@@ -16,7 +16,13 @@ function message(what: string): string {
     + ` so nothing was sent or saved. To use it, run the backend locally (${DOC}: ${COMMAND}) ${HOW}`;
 }
 
-const GATED = [
+/* The account surfaces used to be replaced by a whole-page card that said a server was
+ * needed. That card was a dead gate: a reader could see nothing of what the product does.
+ * They now render the rows that ship in frontend/data, and the contract is one quiet line
+ * plus a disabled control with its reason in the page. */
+const READ_ONLY_LINE = 'Read-only: shipped data, no server. Writes are off.';
+
+const READ_ONLY = [
   { path: '/pages/student.html', surface: 'The student dashboard' },
   { path: '/pages/employer.html', surface: 'The employer workspace' },
   { path: '/pages/admin.html', surface: 'The admin console' },
@@ -80,20 +86,17 @@ test('no shipped script contains a fabricated session', async ({ page }) => {
   }
 });
 
-for (const target of GATED) {
-  test(`${target.path} shows what it needs instead of a portal`, async ({ page }) => {
+for (const target of READ_ONLY) {
+  test(`${target.path} renders the export and says it is read-only`, async ({ page }) => {
     await page.goto(target.path);
 
-    const gate = page.locator('#hyt-api-gate');
-    await expect(gate).toBeVisible();
-    await expect(gate.locator('.hyt-api-gate-tag')).toHaveText('Static preview');
-    await expect(gate.locator('.hyt-api-gate-title')).toHaveText(target.surface);
-    await expect(gate.locator('.hyt-api-gate-text')).toHaveText(message(target.surface));
+    // The page is the page: no gate, no empty shell.
+    await expect(page.locator('#hyt-api-gate')).toHaveCount(0);
+    await expect(page.locator('.hyt-ws-section.active')).toBeVisible();
 
-    // The portal itself is not on screen: no sign-in form, no dashboard shell.
-    await expect(page.locator('#login-form')).toBeHidden();
-    await expect(page.locator('#student-settings-form')).toBeHidden();
-    await expect(page.locator('#emp-post-form')).toBeHidden();
+    // One line says what the reader is looking at.
+    await expect(page.locator('#hyt-readonly-bar')).toHaveText(READ_ONLY_LINE);
+    expect(await page.evaluate(() => (window as any).HYT_READ_ONLY)).toBe(true);
 
     // And nothing was stored to make the page look signed in.
     const stored = await page.evaluate(() => sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token'));

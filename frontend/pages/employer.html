@@ -26,7 +26,7 @@
   <script src="../js/api-data.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/server-mode.js"></script>
-  <script src="../js/guard.js" data-allowed-roles="employer" data-surface="The employer workspace"></script>
+  <script src="../js/guard.js" data-allowed-roles="employer" data-surface="The employer workspace" data-static-render="true"></script>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/screens.css" />
   <link rel="stylesheet" href="../css/workspace-dock.css" />
@@ -220,6 +220,28 @@
           <div class="hyt-kpi-value" id="emp-kpi-followers">0</div>
           <div class="hyt-kpi-label">Followers</div>
         </div>
+      </div>
+
+      <!-- The board this seat can honestly show on a static host: the platform's own shipped
+           rows. An employer's postings live on the server, so they are not in the export and
+           are not invented here. -->
+      <div class="hyt-panel-card" id="emp-board-card" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:.85rem;">
+          <div>
+            <h2 style="font-size:1.05rem;margin:0;">Platform board</h2>
+            <p class="text-muted" id="emp-board-summary" style="margin:.35rem 0 0;font-size:.88rem;"></p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('postings')">Manage Postings &#8594;</button>
+        </div>
+        <div class="table-responsive" style="overflow:auto;max-height:46vh;">
+          <table class="data-table">
+            <thead>
+              <tr><th>Title</th><th>Organization</th><th>Type</th><th>Location</th><th>Deadline or posted</th></tr>
+            </thead>
+            <tbody id="emp-board-tbody"></tbody>
+          </table>
+        </div>
+        <p class="text-muted" id="emp-board-note" style="margin:.6rem 0 0;font-size:.82rem;"></p>
       </div>
 
       <div class="hyt-exec-grid-2" style="margin-bottom:1rem;">
@@ -682,6 +704,40 @@
           <div class="hyt-appr-mini-list">${rows || '<span class="text-muted" style="font-size:.86rem;">No postings yet. Post an internship and it waits here for admin approval.</span>'}</div>`;
       }
 
+      /* Read-only: the board this seat can honestly show.
+       *
+       * The export ships the platform's own board and no posting that belongs to this seat,
+       * because an employer's postings are rows on the server. So the table below is the shipped
+       * board, labelled as such, and this seat's own list stays the empty list it really is.
+       * Nothing here is invented for this employer. */
+      async function renderShippedBoard() {
+        const card = document.getElementById('emp-board-card');
+        const tbody = document.getElementById('emp-board-tbody');
+        if (!card || !tbody) return;
+        const load = (file) => fetch('../data/' + file).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+        const [opps, jobsDoc] = await Promise.all([load('opportunities.json'), load('jobs-live.json')]);
+        const opportunities = Array.isArray(opps) ? opps : [];
+        const jobs = (jobsDoc && Array.isArray(jobsDoc.jobs)) ? jobsDoc.jobs : [];
+        if (!opportunities.length && !jobs.length) return;
+        const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        const rows = [];
+        opportunities.slice(0, 6).forEach((o) => rows.push([o.title, o.orgName || '', o.type || 'internship', o.location || o.region || '', o.deadline || '']));
+        jobs.slice(0, 6).forEach((j) => rows.push([j.title, j.company || '', j.employment_type || 'Job', j.location || '', j.posted_date || '']));
+        tbody.innerHTML = rows.map((r) => '<tr>' + r.map((c) => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('');
+        const total = opportunities.length + jobs.length;
+        const summary = document.getElementById('emp-board-summary');
+        if (summary) {
+          summary.textContent = opportunities.length.toLocaleString('en-US') + ' internships and '
+            + jobs.length.toLocaleString('en-US') + ' live jobs ship with the site. None of them belong to this seat.';
+        }
+        const note = document.getElementById('emp-board-note');
+        if (note) {
+          note.textContent = 'Showing ' + rows.length + ' of ' + total.toLocaleString('en-US')
+            + ' rows from the shipped export. Your own postings are held on the server, so this preview cannot list, edit or add one.';
+        }
+        card.hidden = false;
+      }
+
       function renderPostings() {
         const list = readPostings();
         // Edit and Delete are real on both hosts: the server answers PATCH and DELETE
@@ -702,9 +758,9 @@
             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
               <span class="hyt-badge ${p.status === 'Active' ? 'hyt-badge-active' : (p.status === 'Pending review' ? 'hyt-badge-pending' : 'hyt-badge-closed')}">${postingStatusLabel(p.status)}</span>
               ${approvalBadge(p)}
-              <button type="button" class="btn btn-outline btn-sm" data-action="edit" data-id="${p.id}">Edit</button>
-              ${serverMode ? '' : '<button type="button" class="btn btn-outline btn-sm" data-action="toggle" data-id="' + p.id + '">' + (p.status === 'Active' ? 'Close' : 'Reopen') + '</button>'}
-              <button type="button" class="btn btn-outline btn-sm" data-action="delete" data-id="${p.id}">Delete</button>
+              <button type="button" class="btn btn-outline btn-sm" data-action="edit" data-id="${p.id}"${window.HYT_READ_ONLY ? ' disabled aria-disabled="true" title="Editing a posting needs the server."' : ''}>Edit</button>
+              ${serverMode || window.HYT_READ_ONLY ? '' : '<button type="button" class="btn btn-outline btn-sm" data-action="toggle" data-id="' + p.id + '">' + (p.status === 'Active' ? 'Close' : 'Reopen') + '</button>'}
+              <button type="button" class="btn btn-outline btn-sm" data-action="delete" data-id="${p.id}"${window.HYT_READ_ONLY ? ' disabled aria-disabled="true" title="Deleting a posting needs the server."' : ''}>Delete</button>
             </div>
           </div>
         `;
@@ -721,7 +777,7 @@
         if (countEl) countEl.textContent = shown.length + ' of ' + list.length + ' posting' + (list.length === 1 ? '' : 's');
         document.getElementById('emp-manage-postings-list').innerHTML =
           shown.map((p) => rowHtml(p)).join('')
-          || '<div class="hyt-empty" style="margin-top:.5rem;"><div><h3>' + (list.length ? 'No posting matches that filter' : 'No postings yet') + '</h3><p>' + (list.length ? 'Clear the search or switch the status filter to see the rest of your listings.' : 'Post an internship or a free course. It waits here until an admin approves it.') + '</p></div></div>';
+          || '<div class="hyt-empty" style="margin-top:.5rem;"><div><h3>' + (list.length ? 'No posting matches that filter' : 'No postings yet') + '</h3><p>' + (list.length ? 'Clear the search or switch the status filter to see the rest of your listings.' : (window.HYT_READ_ONLY ? 'Your postings are held on the server, so this preview has none to list. The platform board on the overview is the shipped one.' : 'Post an internship or a free course. It waits here until an admin approves it.')) + '</p></div></div>';
       }
 
       function renderApplicants() {
@@ -1005,7 +1061,51 @@
         // one sentence on the page, so nothing below runs.
         if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.blocked()) return;
 
-        currentUser = await window.HYT_API.me();
+        /* Read-only: the page renders the shipped export. The controls that write to an account
+           or a posting are disabled here with their reason in the page, and the board this seat
+           can honestly show is the platform's own shipped one. */
+        if (window.HYT_READ_ONLY) {
+          const ro = window.HYT_API_REQUIRED;
+          const publish = document.getElementById('emp-publish-btn');
+          if (publish) {
+            const why = 'Publishing needs the server, so this form cannot submit here.';
+            publish.disabled = true;
+            publish.setAttribute('aria-disabled', 'true');
+            publish.title = why;
+            if (ro && ro.reason) ro.reason(publish, why);
+          }
+
+          /* The two buttons that open the publish form are muted too: a live-looking button that
+             leads to a form that cannot submit is the same dead end as a form that pretends. */
+          [['quick-post-btn', 'Publishing needs the server, so this is off here.'],
+           ['new-posting-from-list-btn', 'Publishing needs the server, so this is off here.']].forEach(([id, why]) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (ro && ro.muteControl) ro.muteControl(el, why);
+          });
+          /* One line under the header row, not one beside each button: the reason belongs to the
+             pair, and two copies of it read like noise. */
+          const overviewHead = document.querySelector('.hyt-ws-section[data-ws-section="overview"] .hyt-section-head');
+          if (overviewHead && ro && ro.reason) ro.reason(overviewHead, 'Publishing needs the server, so this is off here.');
+
+          if (ro && ro.watchWrites) {
+            ro.watchWrites([
+              '#emp-manage-postings-list button[data-action]',
+              '#emp-applicants-tbody button[data-app-id]',
+              '#emp-settings-form button[type="submit"]'
+            ], 'That needs the server. This workspace is read-only here.');
+          }
+
+          renderShippedBoard();
+        }
+
+        /* No server means no session to resolve. The page still renders: what it cannot do is
+           write, and each write control says so. */
+        try {
+          currentUser = await window.HYT_API.me();
+        } catch (error) {
+          currentUser = null;
+        }
         syncSettingsForm(currentUser);
         if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.syncUserCluster) {
           window.HYT_WORKSPACE.syncUserCluster(currentUser);
@@ -1191,6 +1291,11 @@
 
       document.getElementById('emp-post-form').addEventListener('submit', async (e) => {
           e.preventDefault();
+          if (window.HYT_READ_ONLY) {
+            const ds = document.getElementById('emp-post-status');
+            if (ds) { ds.textContent = 'Not sent: publishing needs the server.'; ds.style.color = '#dc2626'; }
+            return;
+          }
           // A deadline in the past is accepted by nothing else: the API stores whatever date it
           // is given, so the check has to be here. (The server should refuse it too; that needs
           // a rule in POST /api/v1/opportunities, which this change does not touch.)
@@ -1304,6 +1409,15 @@
         document.getElementById('applicant-filter-status').addEventListener('change', renderApplicants);
         // Message on an applicant row opens a composer in place, then the thread lives in Messages
         document.getElementById('emp-applicants-tbody').addEventListener('click', (e) => {
+          /* A hiring decision is a write to the server's applicant rows. Read-only pages say so
+             instead of moving a candidate in this browser. */
+          if (window.HYT_READ_ONLY && e.target.closest('button[data-app-id]')) {
+            e.preventDefault();
+            if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.sayLine) {
+              window.HYT_API_REQUIRED.sayLine('A hiring decision needs the server.');
+            }
+            return;
+          }
           const msgBtn = e.target.closest('button[data-message-app-id]');
           if (msgBtn) {
             const row = msgBtn.closest('tr');
@@ -1391,6 +1505,13 @@
         document.getElementById('emp-settings-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const status = document.getElementById('emp-settings-status');
+          if (window.HYT_READ_ONLY) {
+            if (status) {
+              status.textContent = 'Not saved: this preview has no server behind it.';
+              status.style.color = '#dc2626';
+            }
+            return;
+          }
           let updated;
           try {
             updated = await window.HYT_API.updateProfile({
