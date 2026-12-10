@@ -853,7 +853,7 @@
       function serverApplicationRows() {
         if (!serverLists.applications) return null;
         return serverLists.applications.map((a) => ({
-          title: a.internship_title || a.course_title || a.job_title || 'Opportunity',
+          title: a.internship_title || a.course_title || a.job_title || a.posting_title || 'Opportunity',
           company: a.job_company || 'Partner',
           status: a.status || 'submitted'
         }));
