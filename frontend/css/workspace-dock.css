@@ -2299,7 +2299,8 @@ html.hyt-reveal-fade::view-transition-new(root) {
   /* ---- the panel: one surface, full width, revealed by clip-path ---- */
   .hyt-rail-panel {
     position: fixed;
-    inset-block: var(--rail-top) auto;
+    inset-block: var(--rail-top) var(--rail-inset);
+    margin-block: auto;
     inset-inline-start: var(--rail-inset);
     inline-size: var(--rail-w-expanded);
     block-size: max-content;
@@ -2630,6 +2631,19 @@ html.hyt-reveal-fade::view-transition-new(root) {
      spacers with the old children and left the panel's bars standing, and every row past the
      first boundary sat one bar - 37px at the compact metrics - off its icon. A margin on the
      pair cannot be lost without the pair. */
+  /* The dock is one row of marks, so in the dock there is no boundary at all: no band, no
+     extra margin and no divider. Every gap in the column is the one --rail-gap the flex
+     container leaves, which makes the pitch identical between every pair of icons. The band
+     below stays for the list, where the words the groups are named with actually live, and
+     both stacks still read it, so a row still lands on its icon when the list is open. */
+  html[data-dock-mode="rail"] .hyt-side-dock.hyt-rail .hyt-dock-btn.is-group-start {
+    margin-block-start: 0;
+  }
+  /* the group's rule, drawn by the boundary's pseudo-element: the dock draws none */
+  html[data-dock-mode="rail"] .hyt-side-dock.hyt-rail .hyt-dock-btn.is-group-start::before {
+    content: none;
+  }
+
   .hyt-side-dock.hyt-rail,
   .hyt-rail-panel { --rail-group-h: 34px; }
 
@@ -2672,11 +2686,14 @@ html.hyt-reveal-fade::view-transition-new(root) {
      only text on the sheet, so it leaves with them and the margin keeps its height */
   html[data-rail-labels="off"] .hyt-rail-bar { opacity: 0; }
 
-  /* one hairline across the same margin, so the icons keep the clusters the words name */
+  /* one hairline across the same margin, so the list keeps the clusters the words name. This
+     is the list's rule only: the dock removes it above. The boundary is the band plus the two
+     gaps around it - the margin's own and the flex column's - so the rule is centred on it
+     rather than on the margin alone, which used to leave the line 1.5px high. */
   .hyt-side-dock.hyt-rail .hyt-dock-btn.is-group-start::before {
     content: '';
     position: absolute;
-    inset-block-start: calc((var(--rail-group-h) + var(--rail-gap)) * -0.5);
+    inset-block-start: calc((var(--rail-group-h) + var(--rail-gap) * 2) * -0.5);
     inset-inline-start: 50%;
     inline-size: 26px;
     block-size: 1px;
@@ -2851,9 +2868,13 @@ html.hyt-reveal-fade::view-transition-new(root) {
     --rail-radius: 32px;
     /* twelve destinations and their gaps have to fit inside the pill with air above and below
        at 700px of window height, or the dock is a column again and the last item falls off
-       the floor. 42px is still a comfortable target. */
-    --rail-item: 42px;
-    --rail-gap: 3px;
+       the floor. 44px is a comfortable target and it is the size the glyph is drawn for: a
+       28px mark in a 44px tile is the fill a dock's icon has, where 22px in 42px left the
+       mark small enough that the gaps around it read as the spacing. --rail-gap is now the
+       only gap in the column - nothing adds to it at a group boundary any more - so it is the
+       pitch between every pair of marks and nothing else. */
+    --rail-item: 44px;
+    --rail-gap: 5px;
     --rail-head: 40px;
     --rail-foot: 26px;
     --rail-pair-gap: 12px;
@@ -2863,10 +2884,17 @@ html.hyt-reveal-fade::view-transition-new(root) {
   }
 
   .hyt-side-dock.hyt-rail {
-    /* anchored under the topbar, not centred in the window: at 720 the window is not tall
-       enough for a centred pill and the panel's head ran up under the chrome */
+    /* Centred in the window, in the band between the chrome and the floor. Both insets are
+       set and the block-size is max-content, so the auto margins split whatever room is left
+       and the pill sits in the middle instead of hanging from the topbar. When the row is as
+       tall as the band there is no room to split, the margins fall to zero and the pill fills
+       the band from the topbar to the inset - so a long row clamps and stays whole rather than
+       centring itself off the floor. The top inset is the topbar's own height, which is what
+       keeps a tall row from sliding under the chrome: the viewport is measured from the top of
+       the window, but the dock lives in the part of it the page actually shows. */
     inset-block-start: var(--rail-top);
-    inset-block-end: auto;
+    inset-block-end: var(--rail-inset);
+    margin-block: auto;
     transform: none;
     inline-size: var(--rail-w);
     max-block-size: calc(100dvh - var(--rail-top) - var(--rail-inset));
@@ -2874,7 +2902,13 @@ html.hyt-reveal-fade::view-transition-new(root) {
     border: 1px solid var(--glass-border, rgba(255, 255, 255, .60));
     border-radius: var(--rail-radius);
     background: var(--rail-tint);
+    /* The dock is the one surface on the page that has to read as an object lying on it, and
+       the shared glass shadow is drawn for a card that sits flush in a grid: 48px of blur
+       pulled back by a -24px spread, which on a pale wash under a white pill paints almost
+       nothing. The second layer is the contact shadow the pill was missing, and it is added
+       here rather than to the token so every other glass card keeps the shadow it has. */
     box-shadow: var(--glass-shadow, var(--rail-shadow)),
+                0 3px 10px -2px rgba(15, 23, 42, .16),
                 var(--glass-highlight, inset 0 1px 0 rgba(255, 255, 255, .75));
     backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-saturate, 180%));
     -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-saturate, 180%));
@@ -2911,10 +2945,10 @@ html.hyt-reveal-fade::view-transition-new(root) {
 
   /* a short window closes the pitch up instead of running off the floor under the topbar */
   @media (max-height: 820px) {
-    :root { --rail-item: 38px; --rail-gap: 2px; --rail-head: 44px; --rail-foot: 24px; }
+    :root { --rail-item: 40px; --rail-gap: 4px; --rail-head: 44px; --rail-foot: 24px; }
   }
   @media (max-height: 680px) {
-    :root { --rail-item: 34px; --rail-gap: 2px; --rail-head: 40px; --rail-foot: 22px; }
+    :root { --rail-item: 36px; --rail-gap: 3px; --rail-head: 40px; --rail-foot: 22px; }
   }
 
   /* tiles, not circles: the same 14px tile the phone dock's icons sit on. The tile is
@@ -2934,13 +2968,16 @@ html.hyt-reveal-fade::view-transition-new(root) {
 
   /* the list opens level with the pill, from the same vertical centre, in every state: the
      open state used to clear the transform, which dropped the panel's top back to the middle
-     of the window and pushed its last rows past the floor */
+     of the window and pushed its last rows past the floor. The panel now takes the pill's own
+     centring - the same two insets, the same auto margins - so the two boxes are placed by one
+     rule and the rows cannot drift off the icons when either one changes height. */
   .hyt-rail-panel,
   .hyt-rail-panel[data-state="opening"],
   .hyt-rail-panel[data-state="open"],
   .hyt-rail-panel[data-state="pinned"],
   .hyt-rail-panel[data-state="closing"] {
-    inset-block: var(--rail-top) auto;
+    inset-block: var(--rail-top) var(--rail-inset);
+    margin-block: auto;
     transform: none;
     /* it starts below the topbar and shrinks inside its own height instead of growing up
        into the chrome: the rows scroll, the head never leaves the window */
@@ -2977,10 +3014,13 @@ html.hyt-reveal-fade::view-transition-new(root) {
 
   /* the panel's head and rows have to land on the dock's handle and tiles, and the dock now
      carries its own top padding: without the same padding here every row sat 8px above its
-     icon. The extra room at the foot is the chevron's own, so it never lies over a row. */
+     icon. The foot is one --rail-foot, not two: the panel used to reserve it once as the
+     chevron's room in the padding and again as the empty foot block the pin leaves behind at
+     961 and up, which made the card exactly --rail-foot taller than the pill it stands beside.
+     Two boxes placed by one centring rule only share a top edge when they share a height, so
+     the duplicate goes and the rows stay on their icons. */
   .hyt-rail-panel {
     padding-block: var(--rail-pill-pad);
-    padding-block-end: calc(var(--rail-pill-pad) + var(--rail-foot));
   }
 
   /* The pill floats over the background; the page does not float over the pill. The content
@@ -3012,3 +3052,27 @@ body.hyt-dock-labels-off .hyt-side-dock.hyt-rail .hyt-dock-btn .hyt-dock-tooltip
 body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a:hover > span,
 body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a:focus-visible > span,
 body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > span { max-width: 0; margin-left: 0; opacity: 0; }
+
+/* ── The dock's marks are drawn for the tile they sit in ────────────────────────────────
+   The base rule sizes every dock glyph at 22px because the phone bar draws them at that size
+   on a 60px bar. On the desktop rail the same 22px sat in a 42px tile, so 20px of the tile was
+   air on two sides and the eye read the air, not the mark: the space between two neighbouring
+   glyphs was 23px on a 22px icon, which is why the dock read as small marks scattered down a
+   strip. 28px in the 44px tile is 64% fill, and the optical scale rules the sections already
+   carry (mobile-shell.css, 0.94 to 1.15) ride on top of it, so each mark keeps the relative
+   size it was normalised to. Scoped to the rail: the phone bar keeps its 22px. */
+@media (min-width: 961px) {
+  .hyt-side-dock.hyt-rail .hyt-dock-btn svg {
+    inline-size: 28px;
+    block-size: 28px;
+  }
+}
+
+/* The short-window pitch is smaller, so the mark steps down with it: 28px in a 40px tile and
+   then in a 36px tile would keep growing in fill until the dock read as one solid column. */
+@media (min-width: 961px) and (max-height: 820px) {
+  .hyt-side-dock.hyt-rail .hyt-dock-btn svg { inline-size: 26px; block-size: 26px; }
+}
+@media (min-width: 961px) and (max-height: 680px) {
+  .hyt-side-dock.hyt-rail .hyt-dock-btn svg { inline-size: 24px; block-size: 24px; }
+}
