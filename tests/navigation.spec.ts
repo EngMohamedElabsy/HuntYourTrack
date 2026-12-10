@@ -12,6 +12,14 @@ test('theme switch is reachable, labelled, and actually switches the theme', asy
     const title = await headerToggle.getAttribute('title');
     expect(ariaLabel || title).toBeTruthy();
     await headerToggle.click();
+  } else if (await page.locator('#hyt-mobile-theme-btn').isVisible()) {
+    /* On a phone the bar carries its own theme control now that the hamburger has left it, so
+       the control is reached in the bar rather than through the drawer. The assertions are the
+       same ones: a vector glyph, a name, and a theme that actually changes. */
+    const barToggle = page.locator('#hyt-mobile-theme-btn');
+    expect(await barToggle.locator('svg, i, img').count()).toBeGreaterThanOrEqual(1);
+    expect((await barToggle.getAttribute('aria-label')) || (await barToggle.getAttribute('title'))).toBeTruthy();
+    await barToggle.click();
   } else {
     // Below the mobile breakpoint the header cluster is hidden and the drawer
     // carries the same control (frontend/index.html, #mobile-drawer). Asserting
