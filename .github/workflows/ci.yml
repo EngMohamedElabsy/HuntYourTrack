@@ -39,7 +39,6 @@ jobs:
             'frontend/pages/employer.html',
             'frontend/pages/explore.html',
             'frontend/pages/details.html',
-            'frontend/pages/profile.html',
             'frontend/pages/onboarding.html',
             'frontend/pages/splash.html',
             'frontend/css/style.css',
