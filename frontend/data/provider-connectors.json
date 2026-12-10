@@ -4,8 +4,8 @@
   "last_catalogue_run": "2026-12-10",
   "connector_state_source": "unknown until provider_connector_runs is seeded; the columns are present and marked unknown",
   "tally": {
-    "unknown": 4194,
-    "platform-partner": 236,
+    "unknown": 4128,
+    "platform-partner": 302,
     "site-crawl": 860,
     "ats": 57
   },
@@ -79,14 +79,15 @@
       "provider_type": "company",
       "region": "Other / not recorded",
       "website": "https://365careers.com",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (4 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "3M",
@@ -815,14 +816,15 @@
       "country": "Ireland",
       "region": "Europe",
       "website": "https://www.accenture.com/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (2 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Accra Technical University",
@@ -5722,14 +5724,15 @@
       "country": "Australia",
       "region": "Oceania",
       "website": "https://www.anu.edu.au/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (2 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Austrian Research Institute for Artificial Intelligence",
@@ -8102,14 +8105,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://college.berklee.edu/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (9 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Berlin School of Economics and Law",
@@ -9476,14 +9480,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://www.brown.edu/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (5 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Brusov State University",
@@ -10750,14 +10755,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://cmu.edu",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Carnegie Mellon University, Qatar",
@@ -12187,14 +12193,15 @@
       "country": "Sweden",
       "region": "Europe",
       "website": "http://www.chalmers.se/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (17 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Chandigarh Group of Colleges, Landran",
@@ -13755,14 +13762,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://www.colgate.edu/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (1 course row)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "College Board",
@@ -14027,14 +14035,15 @@
       "country": "China",
       "region": "East Asia",
       "website": "http://www.cuc.edu.cn/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: FutureLearn (15 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Complutense University of Madrid",
@@ -14233,14 +14242,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://cornell.edu",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (12 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Corozal Junior College",
@@ -14696,14 +14706,15 @@
       "country": "Australia",
       "region": "Oceania",
       "website": "https://www.curtin.edu.au/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (37 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Curtin University, Malaysia",
@@ -15541,14 +15552,15 @@
       "country": "United States",
       "region": "North America",
       "website": "http://www.davidson.edu/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (30 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Dawat University",
@@ -15621,14 +15633,15 @@
       "country": "Australia",
       "region": "Oceania",
       "website": "http://www.deakin.edu.au/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: FutureLearn (12 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Debre Berhan University",
@@ -15846,14 +15859,15 @@
       "country": "Netherlands",
       "region": "Europe",
       "website": "https://www.tudelft.nl/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (168 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Delhi Technological University",
@@ -17793,14 +17807,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://www.ets.org/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (2 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Educative",
@@ -19081,14 +19096,15 @@
       "country": "Switzerland",
       "region": "Europe",
       "website": "https://www.ethz.ch/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (11 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Ethereum Foundation",
@@ -19464,14 +19480,15 @@
       "country": "United States",
       "region": "North America",
       "website": "http://www.exploratorium.edu/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (3 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "ExxonMobil",
@@ -21770,14 +21787,15 @@
       "country": "Brazil",
       "region": "Latin America & Caribbean",
       "website": "http://www.fundacaolemann.org.br",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (5 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Fundación Universitaria Juan de Castellanos",
@@ -22010,14 +22028,15 @@
       "country": "Guatemala",
       "region": "Latin America & Caribbean",
       "website": "http://www.galileo.edu",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (42 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Gallaudet University",
@@ -22218,14 +22237,15 @@
       "country": "United States",
       "region": "North America",
       "website": "http://www.gene.com/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (5 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "General Electric",
@@ -22456,14 +22476,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://www.georgetown.edu",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (26 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Georgia Institute of Technology",
@@ -24210,14 +24231,15 @@
       "country": "Qatar",
       "region": "Middle East & North Africa",
       "website": "http://hbku.edu.qa/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (12 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Hamamatsu University School of Medicine",
@@ -24274,14 +24296,15 @@
       "country": "United States",
       "region": "North America",
       "website": "http://www.hamilton.edu",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (3 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Hamline University",
@@ -26192,14 +26215,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://howard.edu",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (11 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Howcast",
@@ -28803,14 +28827,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://www.intel.com",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (12 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Inter-American Development Bank",
@@ -28819,14 +28844,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://www.iadb.org/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (63 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Inter-University Centre for Astronomy and Astrophysics",
@@ -31248,14 +31274,15 @@
       "country": "Japan",
       "region": "Other / not recorded",
       "website": "https://www.wiley.com",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (27 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Johns Hopkins Medicine",
@@ -31377,14 +31404,15 @@
       "country": "Jordan",
       "region": "Middle East & North Africa",
       "website": "http://www.just.edu.jo",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (5 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Jorge Tadeo Lozano University",
@@ -36174,14 +36202,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://www.linuxfoundation.org/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (39 of 43), Coursera (4 of 43)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Lipetsk State Technical University",
@@ -38232,14 +38261,15 @@
       "country": "United States",
       "region": "North America",
       "website": "http://www.marshall.edu/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (3 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Martin Luther University Halle-Wittenberg",
@@ -40026,14 +40056,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://www.modernatx.com/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Mofid University",
@@ -41960,14 +41991,15 @@
       "country": "Singapore",
       "region": "Southeast Asia",
       "website": "https://ntu.edu.sg",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (4 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Nanyang University",
@@ -45957,14 +45989,15 @@
       "country": "United Kingdom",
       "region": "Europe",
       "website": "https://www.ntu.ac.uk",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: FutureLearn (10 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "NOVA University Lisbon",
@@ -45989,14 +46022,15 @@
       "country": "Switzerland",
       "region": "Europe",
       "website": "http://www.novartis.com/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (10 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Novosibirsk State Medical University",
@@ -47183,14 +47217,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://www.oracle.com/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (10 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Orange Egypt",
@@ -47679,14 +47714,15 @@
       "country": "United Kingdom",
       "region": "Other / not recorded",
       "website": "https://www.packtpub.com",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (203 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Padang State University",
@@ -48287,14 +48323,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://www.newschool.edu/parsons-paris/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (7 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Partnership for Advanced Computing in Europe",
@@ -50822,14 +50859,15 @@
       "country": "Qatar",
       "region": "Middle East & North Africa",
       "website": "http://www.qu.edu.qa",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (11 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Qena University",
@@ -52902,14 +52940,15 @@
       "country": "Germany",
       "region": "Europe",
       "website": "https://www.rwth-aachen.de/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (64 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Ryazan State Agrotechnological University",
@@ -53205,14 +53244,15 @@
       "country": "United States",
       "region": "Other / not recorded",
       "website": "https://group.sagepub.com",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (12 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Sahl",
@@ -53237,14 +53277,15 @@
       "country": "United Kingdom",
       "region": "Europe",
       "website": "https://www.sbs.ox.ac.uk/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (11 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Saigon University",
@@ -55973,14 +56014,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://www.smith.edu/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (1 course row)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Smithsonian Institution",
@@ -56085,14 +56127,15 @@
       "country": "United States",
       "region": "North America",
       "website": "http://www.socialfinance.org/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: FutureLearn (1 course row)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Société Générale",
@@ -58196,14 +58239,15 @@
       "country": "South Africa",
       "region": "Sub-Saharan Africa",
       "website": "https://www.su.ac.za",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (16 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Stetson University",
@@ -60002,14 +60046,15 @@
       "country": "India",
       "region": "South Asia",
       "website": "http://www.tiss.edu/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Tatar State University of Humanities and Education",
@@ -61787,14 +61832,15 @@
       "provider_type": "company",
       "region": "Other / not recorded",
       "website": "https://tinder.com/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Tiraspol State University",
@@ -63481,14 +63527,15 @@
       "country": "France",
       "region": "Europe",
       "website": "https://unesco.org/en",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (1 course row)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Unicorn University",
@@ -63626,14 +63673,15 @@
       "country": "United Arab Emirates",
       "region": "Middle East & North Africa",
       "website": "http://www.uaeu.ac.ae/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (4 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "United Cities and Local Governments of Africa",
@@ -64171,14 +64219,15 @@
       "country": "Spain",
       "region": "Europe",
       "website": "http://www.uc3m.es",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (45 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Universidad Católica \"Nuestra Señora de la Asunción\"",
@@ -67827,14 +67876,15 @@
       "country": "Malaysia",
       "region": "Southeast Asia",
       "website": "https://www.um.edu.my/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: FutureLearn (8 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Universiti Malaysia Kelantan",
@@ -69688,14 +69738,15 @@
       "country": "United Kingdom",
       "region": "Europe",
       "website": "http://www.bath.ac.uk/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: FutureLearn (13 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "University of Batna",
@@ -70152,14 +70203,15 @@
       "country": "United Kingdom",
       "region": "Europe",
       "website": "https://bristol.ac.uk",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: FutureLearn (9 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "University of Bucharest",
@@ -70815,14 +70867,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://uchicago.edu/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (7 of 13), edX (6 of 13)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "University of Chinese Academy of Sciences",
@@ -71377,14 +71430,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://www.du.edu",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (6 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "University of Derby",
@@ -73157,14 +73211,15 @@
       "country": "United Kingdom",
       "region": "Europe",
       "website": "http://hud.ac.uk/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (11 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "University of Huelva",
@@ -75323,14 +75378,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://www.umbc.edu/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (13 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "University of Massachusetts Amherst",
@@ -75547,14 +75603,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://welcome.miami.edu/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (3 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "University of Michigan",
@@ -76764,14 +76821,15 @@
       "country": "United Kingdom",
       "region": "Europe",
       "website": "https://ox.ac.uk/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (17 of 20), FutureLearn (2 of 20), Coursera (1 of 20)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "University of Paderborn",
@@ -77581,14 +77639,15 @@
       "country": "United Kingdom",
       "region": "Europe",
       "website": "http://www.reading.ac.uk/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: FutureLearn (16 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "University of Regensburg",
@@ -78925,14 +78984,15 @@
       "country": "United Kingdom",
       "region": "Europe",
       "website": "https://www.strath.ac.uk/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: FutureLearn (10 of 11), Coursera (1 of 11)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "University of Stuttgart",
@@ -79005,14 +79065,15 @@
       "country": "United Kingdom",
       "region": "Europe",
       "website": "https://www.surrey.ac.uk/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (4 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "University of Suwon",
@@ -80961,14 +81022,15 @@
       "country": "Poland",
       "region": "Europe",
       "website": "https://www.uw.edu.pl/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: Coursera (2 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "University of Washington",
@@ -82471,14 +82533,15 @@
       "country": "New Zealand",
       "region": "Oceania",
       "website": "https://www.victoria.ac.nz/",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (7 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Vienna University of Economics and Business",
@@ -83065,14 +83128,15 @@
       "country": "Netherlands",
       "region": "Europe",
       "website": "https://vu.nl",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: FutureLearn (3 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Vrije Universiteit Brussel",
@@ -83413,14 +83477,15 @@
       "country": "United States",
       "region": "North America",
       "website": "https://www.wellesley.edu",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (10 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Wells Fargo",
@@ -85239,14 +85304,15 @@
       "country": "Switzerland",
       "region": "Europe",
       "website": "https://www.zhaw.ch",
-      "connector_type": "unknown",
+      "connector_type": "platform-partner",
+      "connector_name": "platform catalogue",
+      "source_ref": "platform catalogue: edX (14 course rows)",
       "secret_registered": "unknown",
       "enabled": "unknown",
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "reached only through the platform catalogue"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Zhejiang Sci-Tech University",

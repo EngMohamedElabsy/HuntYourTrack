@@ -21,6 +21,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { CATALOGUE_FILE, readCatalogue, platformRows, reachFor, labelOf } = require('../../backend/lib/platform-catalogue.js');
 
 const ROOT = path.join(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'frontend', 'data', 'provider-connectors.json');
@@ -35,6 +36,9 @@ const COVERAGE_COPIES = [
 ];
 
 const UNKNOWN = 'unknown';
+
+/** the key the coverage document carries the derivation sentence under */
+const NOTE_KEY = 'via_platform_partner_derivation';
 
 function readJson(rel, fallback) {
     try {
@@ -85,20 +89,70 @@ function coverageVerdict(entry) {
  * have their own course pages. Counted over the directory as it stands, not over the coverage map:
  * the map still carries the names the identity merge absorbed, and counting those is how the
  * document came to say 246 and 904 while the seeded table held 236 and 892.
+ *
+ * via_platform_partner counts the rows typed platform-partner. That one expression is also what
+ * the seed's summary prints, what the admin connectors API returns as summary.platformPartner and
+ * what the Docker smoke counts in the table, so the record, the page and the database cannot report
+ * three versions of the same number. The type itself is derived in one place: the verdict says
+ * platform-partner or both, and where the verdict found no source the catalogue's platform column
+ * decides (backend/lib/platform-catalogue.js, the 66 providers in build()).
+ * own_course_pages is counted from the verdicts alone, since a catalogue row says nothing about a
+ * provider's own pages.
  */
 function coverageTotals(rows, coverage) {
     let platformPartner = 0;
     let ownCoursePages = 0;
     for (const row of rows) {
+        if (row.connector_type === 'platform-partner') platformPartner += 1;
         const verdict = coverageVerdict(coverage[row.provider_slug]);
-        if (verdict === 'platform-partner' || verdict === 'both') platformPartner += 1;
         if (verdict === 'site-crawl' || verdict === 'both') ownCoursePages += 1;
     }
     return { via_platform_partner: platformPartner, own_course_pages: ownCoursePages };
 }
 
+/**
+ * The sentence that stands beside via_platform_partner, built from the same rows and the same
+ * catalogue the total is counted from, so it cannot describe a rule the number was not counted by.
+ * It has to be true for every row it mentions: a reader who saw 236 yesterday and 302 today is
+ * owed the reason, and a note that overstates the rule would be worse than no note.
+ */
+function coverageNote(rows, coverage, catalogue) {
+    let fromVerdict = 0;
+    let fromCatalogue = 0;
+    let catalogueCourses = 0;
+    let saidNone = 0;
+    let noRecord = 0;
+    for (const row of rows) {
+        const verdict = coverageVerdict(coverage[row.provider_slug]);
+        if (verdict === 'platform-partner' || verdict === 'both') { fromVerdict += 1; continue; }
+        if (verdict) continue;
+        const reach = reachFor(catalogue, row.provider);
+        if (!reach || row.connector_type !== 'platform-partner') continue;
+        fromCatalogue += 1;
+        catalogueCourses += reach.rows;
+        const entry = coverage[row.provider_slug];
+        if (entry && String(entry.source || '').trim()) saidNone += 1;
+        else noRecord += 1;
+    }
+    return {
+        fromVerdict,
+        fromCatalogue,
+        text: `Counted over the provider directory as the rows typed platform-partner: ${fromVerdict} of them because this record's verdict says platform-partner or both, and ${fromCatalogue} because their verdict records no source (${saidNone} say none, ${noRecord} have no record), they have no job board and no job search feed, and every course row the catalogue holds for them names a platform (${catalogueCourses} course rows). backend/lib/platform-catalogue.js holds that rule, and scripts/admin/build-provider-connectors.js and backend/seed/connectors.js both call it, so this number, the shipped file and the provider_connectors table are one derivation. Those ${fromCatalogue} were typed unknown on both sides until 2026-12-10, when this total moved from ${fromVerdict} to ${fromVerdict + fromCatalogue}. own_course_pages counts the verdicts alone.`,
+    };
+}
+
 function build() {
     const providers = readJson('frontend/data/providers.json', []);
+    /*
+     * The catalogue's platform column is evidence of how a provider's courses were read. A provider
+     * whose every course row names a platform arrived through the platform catalogue, whichever
+     * connector read the catalogue itself. The coverage document
+     * says nothing about those providers when its own crawl found no course pages on their sites,
+     * and filing them as "nothing reaches it" while 1,164 of their courses sit in the shipped file
+     * is the wrong answer to the question this table exists to answer. The rule is not written
+     * here: backend/lib/platform-catalogue.js holds it, and the seed calls the same functions.
+     */
+    const catalogue = platformRows(readCatalogue(CATALOGUE_FILE));
     const jobs = readJson('frontend/data/jobs-live.json', {});
     const jobsMeta = (jobs && jobs.meta) || {};
     const { BOARDS } = require(path.join(ROOT, 'scripts', 'ingestion', 'ats-jobs-ingestion.js'));
@@ -232,11 +286,20 @@ function build() {
         } else if (connector) {
             base.connector_type = 'platform-partner';
         } else {
-            base.connector_type = 'unknown';
-            base.secret_registered = UNKNOWN;
-            base.unknown_reason = provider.has_courses
-                ? 'reached only through the platform catalogue'
-                : 'listed only; nothing reaches it';
+            const platformReach = reachFor(catalogue, name);
+            if (platformReach) {
+                // every course row this provider ships names the platform it came from, so the
+                // platform is the connector and the row says which one instead of "unknown"
+                base.connector_type = 'platform-partner';
+                base.connector_name = 'platform catalogue';
+                base.source_ref = labelOf(platformReach);
+            } else {
+                base.connector_type = 'unknown';
+                base.secret_registered = UNKNOWN;
+                base.unknown_reason = provider.has_courses
+                    ? 'reached only through the platform catalogue'
+                    : 'listed only; nothing reaches it';
+            }
         }
         if (base.connector_type !== 'unknown') base.unknown_reason = '';
         // A provider can be reached more than one way; the column above names the best route, this
@@ -340,11 +403,13 @@ function write(doc) {
 }
 
 /**
- * Rewrites the two totals in every copy of the coverage document. Only the value after the key is
- * touched: the files are not re-serialised, so a copy indented by one space and a copy indented by
- * two both keep their own formatting and the rest of their bytes.
+ * Rewrites the two totals in every copy of the coverage document, and the sentence that says how
+ * they are counted. Only the value after the key is touched: the files are not re-serialised, so a
+ * copy indented by one space and a copy indented by two both keep their own formatting and the
+ * rest of their bytes. The note is inserted after via_platform_partner the first time, and the
+ * result is parsed before it is written, so a document that would not load is never left on disk.
  */
-function writeCoverageTotals(totals) {
+function writeCoverageTotals(totals, note) {
     const changed = [];
     for (const file of COVERAGE_COPIES) {
         let raw;
@@ -358,7 +423,20 @@ function writeCoverageTotals(totals) {
             const pattern = new RegExp(`(\\n[ \\t]*"${name}":\\s*)-?\\d+`);
             next = next.replace(pattern, `$1${value}`);
         }
+        if (note) {
+            const quoted = JSON.stringify(note);
+            const existing = new RegExp(`\\n([ \\t]*)"${NOTE_KEY}":\\s*"(?:[^"\\\\]|\\\\.)*"`);
+            const found = next.match(existing);
+            if (found) {
+                next = next.replace(existing, `\n${found[1]}"${NOTE_KEY}": ${quoted}`);
+            } else {
+                const anchor = next.match(new RegExp(`\\n([ \\t]*)"via_platform_partner":\\s*-?\\d+`));
+                if (!anchor) throw new Error(`${file} has no via_platform_partner line to hang the derivation note on`);
+                next = next.replace(anchor[0], `${anchor[0]},\n${anchor[1]}"${NOTE_KEY}": ${quoted}`);
+            }
+        }
         if (next !== raw) {
+            JSON.parse(next); // a copy that no longer loads is not written over the one that does
             fs.writeFileSync(file, next, 'utf-8');
             changed.push(path.relative(ROOT, file));
         }
@@ -371,10 +449,17 @@ if (require.main === module) {
     const file = write(doc);
     console.log(`${doc.rows.length} provider row(s) written to ${path.relative(ROOT, file)} and the CSV beside it`);
     console.log(Object.entries(doc.tally).map(([k, v]) => `${k}: ${v}`).join(', '));
-    const totals = coverageTotals(doc.rows, coverageMap());
-    const changed = writeCoverageTotals(totals);
+    const coverage = coverageMap();
+    const totals = coverageTotals(doc.rows, coverage);
+    const note = coverageNote(doc.rows, coverage, platformRows(readCatalogue(CATALOGUE_FILE)));
+    // the sentence splits the total into its two parts, so a row counted in neither would make it
+    // false: fail instead of writing a number the words do not add up to
+    if (note.fromVerdict + note.fromCatalogue !== totals.via_platform_partner) {
+        throw new Error(`the derivation note would be false: ${note.fromVerdict} from the verdicts plus ${note.fromCatalogue} from the catalogue is not the ${totals.via_platform_partner} rows typed platform-partner`);
+    }
+    const changed = writeCoverageTotals(totals, note.text);
     console.log(`coverage totals: via_platform_partner ${totals.via_platform_partner}, own_course_pages ${totals.own_course_pages}`);
     console.log(changed.length ? `rewrote ${changed.join(' and ')}` : 'the coverage totals were already what the inventory says');
 }
 
-module.exports = { build, write, coverageMap, coverageTotals, writeCoverageTotals, OUT };
+module.exports = { build, write, coverageMap, coverageTotals, coverageNote, writeCoverageTotals, OUT };
