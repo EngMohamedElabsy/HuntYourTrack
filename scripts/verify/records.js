@@ -7,6 +7,17 @@
  * its page answers 200 and carries the record's own title. That is a narrow claim on purpose, and
  * the findings column says exactly what was compared, so nobody has to trust a tick.
  *
+ * How the judgement is made, before anyone reads a run as a verdict on the catalogue. The rule is a
+ * title comparison on the page the record points at: 200, and the record's own title found on that
+ * page word for word, or a measured word overlap of 0.8 or more when the page has been renamed. A
+ * page that answers 200 and carries neither the title nor its words reads as mismatch, which is the
+ * right answer for a page that now serves something else and the wrong answer for a source whose
+ * page is rendered for a person rather than for a plain GET. Redirects are followed and the landed
+ * URL is kept in the findings when it differs from the record's, so a /learn/ URL that lands on
+ * /projects/ can still pass on its title. A run's row records how many records it checked, never
+ * how many the catalogue holds: a pass with a small --limit is a small pass, and reading it as a
+ * statement about the whole catalogue is the mistake this note exists to prevent.
+ *
  * What it will not do:
  *   - mark a record verified that was not fetched. A timeout is 'error', not 'ok'.
  *   - treat a feed answering as proof. The feed is how a record arrived; this pass reads the page
