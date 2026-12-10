@@ -94,7 +94,12 @@ test('the dock names a destination on hover without unfolding, and the chevron o
     return t ? { text: t.textContent, opacity: getComputedStyle(t).opacity } : null;
   });
   expect(tip, 'a tooltip names the destination under the pointer').not.toBeNull();
-  expect(tip!.opacity).toBe('1');
+  /* polled, not read once: the tooltip fades in, and a loaded runner can still be three frames
+     short of opaque when a fixed wait expires - the value it caught was 0.9836 of 1 */
+  await expect.poll(async () => page.evaluate(() => {
+    const t = document.querySelector('.hyt-dock-btn.tip-active .hyt-dock-tooltip') as HTMLElement | null;
+    return t ? getComputedStyle(t).opacity : '0';
+  }), { timeout: 3000 }).toBe('1');
 
   await openList(page);
   expect(await page.getAttribute('#hyt-side-dock', 'data-state')).toBe('open');
