@@ -376,7 +376,10 @@ body.auth-page {
     }
 
     .auth-form-panel {
-        padding: 1.75rem 1.5rem;
+        /* The phone dock floats over the bottom of the page, and the status line is the last thing
+           in this panel: without the dock's own reserve under it the last line of a long message
+           (the API-off sentence) sits behind the dock. */
+        padding: 1.75rem 1.5rem calc(1.75rem + var(--hyt-dock-h, 60px) + var(--hyt-dock-inset, 12px) + 12px);
     }
 }
 
@@ -411,7 +414,8 @@ body.auth-page {
     }
 
     .auth-form-panel {
-        padding: 1.25rem 0.85rem;
+        /* Same dock reserve as the 850px rule: this one would otherwise put the padding back. */
+        padding: 1.25rem 0.85rem calc(1.25rem + var(--hyt-dock-h, 60px) + var(--hyt-dock-inset, 12px) + 12px);
     }
 
     .auth-form-header {
