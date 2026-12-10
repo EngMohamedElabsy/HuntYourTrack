@@ -115,15 +115,27 @@ test('a scoped administrator is refused on a route whose scope it does not hold'
       ['PATCH', '/reports/46', { status: 'dismissed' }],
       ['GET', '/approvals', null],
       ['PATCH', '/approvals/1', { decision: 'approved' }],
+      ['POST', '/admin/notifications', { title: 't', body: 'b', recipient: 'all' }],
+      ['GET', '/admin/sync/latest', null],
+      ['POST', '/admin/sync', {}],
+      ['GET', '/admin/sync/status', null],
+      ['PATCH', '/providers/1/status', { status: 'paused' }],
+      ['DELETE', '/providers/1', null],
+      ['GET', '/auth/dev-mailbox', null],
     ];
     for (const [method, route, body] of refused) {
       const res = await call(method, route, scoped.token, body);
       assert.strictEqual(res.status, 403, `${method} ${route} answers 403 to a View numbers administrator, got ${res.status}`);
-      assert.match(String(res.json && res.json.error), /manage_users|moderate_reports|approve_posts/, `${method} ${route} names the scope it needs`);
+      assert.match(String(res.json && res.json.error), /manage_users|moderate_reports|approve_posts|manage_catalogue|answer_support|view_numbers|manage_settings/, `${method} ${route} names the scope it needs`);
     }
 
     const allowed = await call('GET', '/admin/users', admin.token);
     assert.strictEqual(allowed.status, 200, 'the administrator holding manage_users still reads the list');
+
+    /* The one route this account does hold: the figures are view_numbers, so it still reads them.
+       Without this the test above would pass just as well against a guard that refused everything. */
+    const figures = await call('GET', '/admin/stats', scoped.token);
+    assert.strictEqual(figures.status, 200, 'the View numbers administrator still reads the figures');
 
     const registered = await call('POST', '/auth/register', null, {
       name: 'Guard Student', email: 'guard.student@huntyourtrack.local', password: 'StudentLocal2026!',
