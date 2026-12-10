@@ -551,7 +551,22 @@
 
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                         <a href="${actionUrl || '#'}" target="_blank" rel="noopener noreferrer" id="details-primary-cta" class="btn btn-primary" style="text-align: center; padding: 0.8rem 1rem;" onclick="handlePrimaryAction('${type}', '${item.id}')">
-                            ${isJob ? `Apply on ${provider} ↗` : (isProject ? `View project on ${provider} →` : (isCourse ? `${item.isFree === true ? 'Enroll free on' : 'View course on'} ${provider} →` : 'Apply on partner site →'))}
+                            ${(() => {
+                                // The label names the action, not the provider. "Enroll free on
+                                // Massachusetts Institute of Technology →" measured 346px in this
+                                // 310px button and, because the button centres its one line and
+                                // clips, it lost "Enroll " on the left and "gy →" on the right:
+                                // the button began mid-word. A label that changes length with the
+                                // provider's name breaks again with the next long one, so the
+                                // provider stays where the page already says it - the panel header
+                                // and the line directly above this button - and the button keeps
+                                // the wording the card uses for the same action.
+                                const label = isJob ? `Apply on ${provider} ↗`
+                                    : (isProject ? 'View project →'
+                                        : (isCourse ? `${item.isFree === true ? 'Enroll free' : 'View course'} →`
+                                            : 'Apply on partner site →'));
+                                return label;
+                            })()}
                         </a>
                         ${(!isCourse && !isJob && window.hytApplyInApp && window.hytOpportunities && typeof window.hytOpportunities.getById === 'function' && window.hytOpportunities.getById(item.id))
                             ? `<button type="button" id="details-apply-in-app" class="btn btn-secondary" style="padding: 0.8rem 1rem;" onclick="window.hytApplyInApp('${item.id}', location.href)">Apply through HuntYourTrack</button>`
