@@ -1,10 +1,10 @@
 {
   "generated": "2026-12-10",
   "note": "One row per provider: what it is, how it is reached, which board or endpoint that is, whether a credential is registered (by name only - never a value), and what the last check said. Columns that nothing records yet read \"unknown\" rather than blank, so a blank always means \"not applicable\".",
-  "last_catalogue_run": "2026-12-09",
+  "last_catalogue_run": "2026-12-10",
   "connector_state_source": "unknown until provider_connector_runs is seeded; the columns are present and marked unknown",
   "tally": {
-    "unknown": 4175,
+    "unknown": 4194,
     "platform-partner": 236,
     "site-crawl": 860,
     "ats": 57
@@ -858,6 +858,7 @@
     },
     {
       "provider": "Acutech Group",
+      "provider_slug": "acutech-group",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "greenhouse",
@@ -869,8 +870,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "AdaCore",
@@ -1469,6 +1469,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Agoda",
+      "provider_slug": "agoda",
+      "provider_type": "company",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
       "provider": "Agostinho Neto University",
       "provider_slug": "agostinho-neto-university",
       "provider_type": "university",
@@ -1741,6 +1754,7 @@
     },
     {
       "provider": "AHS Properties",
+      "provider_slug": "ahs-properties",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "workable",
@@ -1752,8 +1766,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Ahvaz Jundishapur University of Medical Sciences",
@@ -1916,6 +1929,7 @@
     },
     {
       "provider": "Ajax",
+      "provider_slug": "ajax",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "lever",
@@ -1927,8 +1941,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Ajayi Crowther University",
@@ -2013,6 +2026,7 @@
     },
     {
       "provider": "Akeed",
+      "provider_slug": "akeed",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "workable",
@@ -2024,8 +2038,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Akita International University",
@@ -2588,6 +2601,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Alan",
+      "provider_slug": "alan",
+      "provider_type": "company",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
       "provider": "Alan Turing Institute",
       "provider_slug": "alan-turing-institute",
       "provider_type": "university",
@@ -2701,6 +2727,7 @@
     },
     {
       "provider": "Aleph",
+      "provider_slug": "aleph",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "lever",
@@ -2712,8 +2739,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Alex Genadinik",
@@ -2828,6 +2854,7 @@
     },
     {
       "provider": "AlgoDriven",
+      "provider_slug": "algodriven",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "ashby",
@@ -2839,8 +2866,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "ALHOSN University",
@@ -3167,7 +3193,7 @@
       "website": "https://www.amazon.com/",
       "connector_type": "ats",
       "connector_name": "amazon",
-      "source_ref": "amazon:50 postings",
+      "source_ref": "amazon:66 postings",
       "feed_kind": "search_feed",
       "feed_ref": "amazon",
       "secret_registered": "no",
@@ -4416,6 +4442,7 @@
     },
     {
       "provider": "Applied",
+      "provider_slug": "applied",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "ashby",
@@ -4427,8 +4454,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Applied Science Private University",
@@ -4671,6 +4697,7 @@
     },
     {
       "provider": "Archirodon",
+      "provider_slug": "archirodon",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "smartrecruiters",
@@ -4682,8 +4709,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Archive and Research Centre for Women's History",
@@ -5499,6 +5525,19 @@
       "last_status": "unknown",
       "consecutive_failures": "unknown",
       "next_check_at": "unknown"
+    },
+    {
+      "provider": "Atlys",
+      "provider_slug": "atlys",
+      "provider_type": "company",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
     },
     {
       "provider": "Atma Jaya Catholic University of Indonesia",
@@ -8377,6 +8416,7 @@
     },
     {
       "provider": "Binance",
+      "provider_slug": "binance",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "greenhouse",
@@ -8388,8 +8428,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Binghamton University",
@@ -9485,6 +9524,19 @@
       "country": "United States",
       "region": "North America",
       "website": "https://www.brynmawr.edu/",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "BS International",
+      "provider_slug": "bs-international",
+      "provider_type": "company",
       "connector_type": "unknown",
       "secret_registered": "unknown",
       "enabled": "unknown",
@@ -12354,6 +12406,7 @@
     },
     {
       "provider": "Chatbase",
+      "provider_slug": "chatbase",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "ashby",
@@ -12365,8 +12418,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Chaudhary Charan Singh University",
@@ -13647,6 +13699,7 @@
     },
     {
       "provider": "Cognition",
+      "provider_slug": "cognition",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "ashby",
@@ -13658,8 +13711,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Cohere",
@@ -14062,6 +14114,19 @@
       "last_status": "unknown",
       "consecutive_failures": "unknown",
       "next_check_at": "unknown"
+    },
+    {
+      "provider": "Contentsquare",
+      "provider_slug": "contentsquare",
+      "provider_type": "company",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
     },
     {
       "provider": "Cooch Behar Panchanan Barma University",
@@ -15155,6 +15220,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Dandy",
+      "provider_slug": "dandy",
+      "provider_type": "company",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
       "provider": "Daniel Alcides Carrión National University",
       "provider_slug": "daniel-alcides-carri-n-national-university",
       "provider_type": "university",
@@ -15346,6 +15424,20 @@
       "last_status": "unknown",
       "consecutive_failures": "unknown",
       "next_check_at": "unknown"
+    },
+    {
+      "provider": "Databricks",
+      "provider_slug": "databricks",
+      "provider_type": "company",
+      "website": "https://databricks.com/",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
     },
     {
       "provider": "DataCamp",
@@ -15620,6 +15712,7 @@
     },
     {
       "provider": "Decima International",
+      "provider_slug": "decima-international",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "greenhouse",
@@ -15631,8 +15724,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Dedan Kimathi University of Technology",
@@ -15780,6 +15872,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Deliveroo",
+      "provider_slug": "deliveroo",
+      "provider_type": "company",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
       "provider": "Dell",
       "provider_slug": "dell",
       "provider_type": "company",
@@ -15801,6 +15906,19 @@
       "provider_type": "company",
       "region": "Other / not recorded",
       "website": "https://www.deloitte.com",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Delta Electronics",
+      "provider_slug": "delta-electronics",
+      "provider_type": "company",
       "connector_type": "unknown",
       "secret_registered": "unknown",
       "enabled": "unknown",
@@ -17284,6 +17402,7 @@
     },
     {
       "provider": "EBANX",
+      "provider_slug": "ebanx",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "greenhouse",
@@ -17295,8 +17414,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Ebonyi State University",
@@ -20502,6 +20620,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Figma",
+      "provider_slug": "figma",
+      "provider_type": "company",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
       "provider": "Figure Eight",
       "provider_slug": "figure-eight",
       "provider_type": "company",
@@ -20774,6 +20905,7 @@
     },
     {
       "provider": "Flowlife",
+      "provider_slug": "flowlife",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "lever",
@@ -20785,8 +20917,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Fluminense Federal University",
@@ -20875,6 +21006,20 @@
       "country": "Armenia",
       "region": "Europe",
       "website": "https://ufar.am",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Food and Agriculture Organization (FAO)",
+      "provider_slug": "food-and-agriculture-organization-fao",
+      "provider_type": "company",
+      "website": "https://fao.org/",
       "connector_type": "unknown",
       "secret_registered": "unknown",
       "enabled": "unknown",
@@ -25530,6 +25675,7 @@
     },
     {
       "provider": "Hive",
+      "provider_slug": "hive",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "smartrecruiters",
@@ -25541,8 +25687,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Ho Chi Minh City Fine Arts University",
@@ -30619,6 +30764,7 @@
     },
     {
       "provider": "Jasara PMC",
+      "provider_slug": "jasara-pmc",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "workable",
@@ -30630,8 +30776,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Jashore University of Science and Technology",
@@ -35419,6 +35564,7 @@
     },
     {
       "provider": "Lean Technologies",
+      "provider_slug": "lean-technologies",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "ashby",
@@ -35430,8 +35576,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Learning Assessment System",
@@ -37450,6 +37595,20 @@
       "country": "Saudi Arabia",
       "region": "Middle East & North Africa",
       "website": "http://www.mu.edu.sa/",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Major League Hacking (MLH)",
+      "provider_slug": "major-league-hacking-mlh",
+      "provider_type": "other",
+      "website": "https://mlh.com/",
       "connector_type": "unknown",
       "secret_registered": "unknown",
       "enabled": "unknown",
@@ -39606,6 +39765,7 @@
     },
     {
       "provider": "Mirabaud",
+      "provider_slug": "mirabaud",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "smartrecruiters",
@@ -39617,8 +39777,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Mirantis",
@@ -44483,6 +44642,19 @@
       "unknown_reason": "listed only; nothing reaches it"
     },
     {
+      "provider": "Nebuly",
+      "provider_slug": "nebuly",
+      "provider_type": "company",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
       "provider": "Neelain University",
       "provider_slug": "neelain-university",
       "provider_type": "university",
@@ -46386,6 +46558,19 @@
       "next_check_at": "unknown"
     },
     {
+      "provider": "Ogilvy MENA",
+      "provider_slug": "ogilvy-mena",
+      "provider_type": "company",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
       "provider": "Ohio University",
       "provider_slug": "ohio-university",
       "provider_type": "university",
@@ -46499,6 +46684,7 @@
     },
     {
       "provider": "OKX",
+      "provider_slug": "okx",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "greenhouse",
@@ -46510,8 +46696,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Ola Cabs",
@@ -48351,6 +48536,7 @@
     },
     {
       "provider": "Payrails",
+      "provider_slug": "payrails",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "ashby",
@@ -48362,8 +48548,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Paytm",
@@ -52696,6 +52881,7 @@
     },
     {
       "provider": "RWS",
+      "provider_slug": "rws",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "lever",
@@ -52707,8 +52893,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "RWTH Aachen University",
@@ -53031,6 +53216,7 @@
     },
     {
       "provider": "Sahl",
+      "provider_slug": "sahl",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "recruitee",
@@ -53042,8 +53228,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Saïd Business School",
@@ -53560,6 +53745,7 @@
     },
     {
       "provider": "Sana Commerce",
+      "provider_slug": "sana-commerce",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "smartrecruiters",
@@ -53571,8 +53757,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Sanata Dharma University",
@@ -53848,6 +54033,7 @@
     },
     {
       "provider": "Sarjai",
+      "provider_slug": "sarjai",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "ashby",
@@ -53859,8 +54045,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "SAS",
@@ -56789,6 +56974,7 @@
     },
     {
       "provider": "Speechify",
+      "provider_slug": "speechify",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "greenhouse",
@@ -56800,8 +56986,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Spiru Haret University",
@@ -58107,6 +58292,20 @@
       "country": "United States",
       "region": "North America",
       "website": "https://www.stonybrook.edu/",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Stripe",
+      "provider_slug": "stripe",
+      "provider_type": "company",
+      "website": "https://stripe.com/",
       "connector_type": "unknown",
       "secret_registered": "unknown",
       "enabled": "unknown",
@@ -60675,6 +60874,7 @@
     },
     {
       "provider": "Telnyx",
+      "provider_slug": "telnyx",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "greenhouse",
@@ -60686,8 +60886,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Telšiai Bishop Vincentas Borisevičius Priest Seminary",
@@ -61405,6 +61604,19 @@
       "last_status": "unknown",
       "consecutive_failures": "unknown",
       "next_check_at": "unknown"
+    },
+    {
+      "provider": "Thirdbridge",
+      "provider_slug": "thirdbridge",
+      "provider_type": "company",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
     },
     {
       "provider": "Thndr",
@@ -62351,6 +62563,19 @@
       "next_check_at": "unknown"
     },
     {
+      "provider": "Trendyol",
+      "provider_slug": "trendyol",
+      "provider_type": "company",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
       "provider": "Tribhuvan University",
       "provider_slug": "tribhuvan-university",
       "provider_type": "university",
@@ -62545,6 +62770,7 @@
     },
     {
       "provider": "TSMG",
+      "provider_slug": "tsmg",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "lever",
@@ -62556,8 +62782,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Tsuda University",
@@ -81728,6 +81953,7 @@
     },
     {
       "provider": "UXBERT Labs",
+      "provider_slug": "uxbert-labs",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "workable",
@@ -81739,8 +81965,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Uzbek State University of Physical Culture and Sport",
@@ -82545,6 +82770,7 @@
     },
     {
       "provider": "Virtua Advanced Solution",
+      "provider_slug": "virtua-advanced-solution",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "smartrecruiters",
@@ -82556,8 +82782,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Virtual University of Côte d'Ivoire",
@@ -82872,6 +83097,19 @@
       "country": "Czechia",
       "region": "Europe",
       "website": "http://www.vsb.cz/",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "Vtex",
+      "provider_slug": "vtex",
+      "provider_type": "company",
       "connector_type": "unknown",
       "secret_registered": "unknown",
       "enabled": "unknown",
@@ -83786,6 +84024,20 @@
       "country": "Switzerland",
       "region": "Europe",
       "website": "https://jp.weforum.org/",
+      "connector_type": "unknown",
+      "secret_registered": "unknown",
+      "enabled": "unknown",
+      "last_checked_at": "unknown",
+      "last_status": "unknown",
+      "consecutive_failures": "unknown",
+      "next_check_at": "unknown",
+      "unknown_reason": "listed only; nothing reaches it"
+    },
+    {
+      "provider": "World Health Organization",
+      "provider_slug": "world-health-organization",
+      "provider_type": "other",
+      "website": "https://who.int/",
       "connector_type": "unknown",
       "secret_registered": "unknown",
       "enabled": "unknown",
@@ -85094,6 +85346,7 @@
     },
     {
       "provider": "Ziina",
+      "provider_slug": "ziina",
       "provider_type": "company",
       "connector_type": "ats",
       "connector_name": "ashby",
@@ -85105,8 +85358,7 @@
       "last_checked_at": "unknown",
       "last_status": "unknown",
       "consecutive_failures": "unknown",
-      "next_check_at": "unknown",
-      "unknown_reason": "board has no provider record"
+      "next_check_at": "unknown"
     },
     {
       "provider": "Zimbabwe Open University",
