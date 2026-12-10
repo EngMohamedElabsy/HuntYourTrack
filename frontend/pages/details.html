@@ -183,10 +183,23 @@
                 }
             }
 
+            /* A course an administrator added by hand is in neither the catalogue nor its shards:
+               it ships in data/manual-postings.json, which is 28 KB gzipped against the catalogue's
+               1.77 MB. Asking there first is what keeps those pages off the catalogue; a miss still
+               falls through to the full catalogue exactly as before. */
+            let handAddedCourse = null;
+            if (!shardCourse && id && type !== 'internship' && window.HYT_MANUAL && typeof window.HYT_MANUAL.byId === 'function') {
+                try {
+                    handAddedCourse = await window.HYT_MANUAL.byId(id);
+                } catch (e) {
+                    console.warn('[details] hand-added lookup failed; using the full catalogue', e);
+                }
+            }
+
             // Await full catalog & opportunities hydration BEFORE resolving ID
             try {
                 await Promise.all([
-                    shardCourse ? Promise.resolve()
+                    shardCourse || handAddedCourse ? Promise.resolve()
                         : (typeof store.syncCatalog === 'function' ? store.syncCatalog() : Promise.resolve()),
                     window.hytOpportunities && typeof window.hytOpportunities.syncFromBackend === 'function'
                         ? window.hytOpportunities.syncFromBackend()
@@ -202,7 +215,7 @@
                             ? window.hytOpportunities.opportunities.find(o => o.id === id || o._id === id)
                             : null);
                 } else {
-                    item = shardCourse || store.getCourseById(id);
+                    item = shardCourse || handAddedCourse || store.getCourseById(id);
                 }
             }
 
