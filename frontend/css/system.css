@@ -1,0 +1,575 @@
+/* ==========================================================================
+   HuntYourTrack · system.css — the one place a visual decision is made
+   --------------------------------------------------------------------------
+   Every page links this file first. Nothing else in frontend/ may state a
+   colour, a font family, a corner radius or a shadow as a literal: it states a
+   token from here. `npm run style:guard` fails the build on a literal, so this
+   is enforced rather than asked for.
+
+   Two rules hold the file together:
+     1. tokens first, components second, and a component only reads tokens;
+     2. one value per decision. If a page needs a new colour it gets a token
+        here, not a hex there.
+
+   Why the tokens are declared on `:root:root` and not `:root`: several page
+   stylesheets still carry a `:root` table of their own (workspace-dock.css is
+   the last one, frozen by the owner's instruction this pass). At equal
+   specificity the later file wins, which is exactly how the pages drifted
+   apart: the admin shell's table overrode the home page's on load order alone.
+   Doubling the class puts this table above any single `:root` regardless of
+   order, so the file is the source rather than the first opinion. When the
+   remaining tables are deleted nothing here changes.
+   ========================================================================== */
+
+/* ── 1. Palette ────────────────────────────────────────────────────────────
+   Ramps, not one-offs. A page picks a step; it does not invent a colour.      */
+:root:root {
+  /* neutrals — surfaces, text, borders */
+  --neutral-0:   #ffffff;
+  --neutral-50:  #f8fafc;
+  --neutral-100: #f1f5f9;
+  --neutral-200: #e2e8f0;
+  --neutral-300: #cbd5e1;
+  --neutral-400: #94a3b8;
+  --neutral-500: #64748b;
+  --neutral-600: #475569;
+  --neutral-700: #334155;
+  --neutral-800: #1e293b;
+  --neutral-900: #0f172a;
+  --neutral-950: #090d16;
+
+  /* brand — the sky the product has used since the first screen */
+  --brand-50:  #f0f9ff;
+  --brand-100: #e0f2fe;
+  --brand-200: #bae6fd;
+  --brand-300: #7dd3fc;
+  --brand-400: #38bdf8;
+  --brand-500: #0ea5e9;
+  --brand-600: #0284c7;
+  --brand-700: #0369a1;
+  --brand-800: #075985;
+  --brand-900: #0c4a6e;
+  --brand-950: #082f49;
+
+  /* state — every one carries a word as well as a colour in the markup */
+  --success-50:  #ecfdf5;
+  --success-100: #d1fae5;
+  --success-500: #10b981;
+  --success-600: #0e9f6e;
+  --success-700: #047857;
+  --warn-50:  #fffbeb;
+  --warn-100: #fef3c7;
+  --warn-500: #f59e0b;
+  --warn-600: #d97706;
+  --warn-700: #b45309;
+  --danger-50:  #fef2f2;
+  --danger-200: #fca5a5;
+  --danger-300: #f87171;
+  --danger-100: #fee2e2;
+  --danger-500: #ef4444;
+  --danger-600: #dc2626;
+  --danger-700: #b91c1c;
+}
+
+/* ── 2. Semantic tokens, light (the default) ─────────────────────────────── */
+:root:root,
+html[data-theme="light"]:root:root,
+html[data-theme="daylight"]:root:root {
+  /* #0284C7 sat at 4.10 to 4.49 as text on our light surfaces; #0369A1 clears
+     4.5 for the default state and #0284C7 stays as the accent, not the text ink. */
+  --brand:            var(--brand-700);
+  --brand-strong:     var(--brand-800);
+  --brand-soft:       var(--brand-50);
+  --brand-ink:        var(--neutral-0);   /* text on a brand fill */
+
+  --surface:          var(--neutral-50);
+  --surface-raised:   var(--neutral-0);
+  --surface-sunken:   var(--neutral-100);
+  --surface-overlay:  var(--neutral-0);
+
+  --text:             var(--neutral-900);
+  --text-muted:       var(--neutral-600);
+  --text-subtle:      var(--neutral-500);
+  --text-inverse:     var(--neutral-0);
+
+  --border:           rgba(15, 23, 42, 0.08);
+  --border-strong:    rgba(15, 23, 42, 0.16);
+  --border-brand:     var(--brand-600);
+
+  --state-ok:         var(--success-600);
+  --state-ok-soft:    var(--success-50);
+  --state-warn:       var(--warn-700);
+  --state-warn-soft:  var(--warn-50);
+  --state-danger:     var(--danger-700);
+  --state-danger-soft:var(--danger-50);
+  --state-info:       var(--brand-700);
+  --state-info-soft:  var(--brand-50);
+
+  --ring:             rgba(2, 132, 199, 0.35);
+  --scrim:            rgba(15, 23, 42, 0.42);
+
+  /* the old names, kept as aliases so 600KB of existing rules keep working
+     while the pages are moved over. Same value, one source. */
+  --color-primary:          var(--brand);
+  --color-primary-dark:     var(--brand-strong);
+  --color-accent:           var(--brand);
+  --color-secondary:        var(--surface-sunken);
+  --color-glow-2:           var(--brand-500);
+  --color-glow-3:           var(--brand-600);
+  --color-background:       var(--surface);
+  --color-foreground:       var(--text);
+  --color-card:             var(--surface-raised);
+  --color-card-solid:       var(--surface-raised);
+  --color-border:           var(--border);
+  --color-muted:            var(--surface-sunken);
+  --color-muted-foreground: var(--text-muted);
+  --color-ring:             var(--ring);
+
+  /* one gradient, two stops of the brand ramp: the hero fill and the primary button */
+  --grad-brand:       linear-gradient(135deg, var(--brand-800) 0%, var(--brand-700) 55%, var(--brand-900) 100%);
+  --grad-brand-soft:  linear-gradient(135deg, var(--brand-700) 0%, var(--brand-600) 55%, var(--brand-800) 100%);
+  --hyt-grad-primary: var(--grad-brand);
+  --hyt-grad-accent:  var(--grad-brand-soft);
+  --hyt-ink:          var(--text);
+  --hyt-accent:       var(--brand-600);
+  --hyt-accent-deep:  var(--brand-800);
+
+  --glass:          rgba(255, 255, 255, 0.85);
+  --glass-strong:   rgba(255, 255, 255, 0.98);
+  --glass-tint:         color-mix(in srgb, var(--neutral-0) 62%, transparent);
+  --glass-tint-strong:  color-mix(in srgb, var(--neutral-0) 78%, transparent);
+  --material-layer:     var(--glass-tint);
+  --glass-highlight:    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --glass-border:       var(--border);
+  --glass-blur:     22px;
+  --glass-saturate: 180%;
+}
+
+/* ── 3. Semantic tokens, dark ────────────────────────────────────────────── */
+html[data-theme="dark"]:root:root,
+html[data-theme="abyss"]:root:root {
+  --brand:            var(--brand-400);
+  --brand-strong:     var(--brand-500);
+  --brand-soft:       rgba(56, 189, 248, 0.14);
+  --brand-ink:        var(--neutral-950);
+
+  --surface:          var(--neutral-950);
+  --surface-raised:   #131b2e;
+  --surface-sunken:   #1a1e28;
+  --surface-overlay:  #131b2e;
+
+  --text:             var(--neutral-50);
+  --text-muted:       var(--neutral-400);
+  --text-subtle:      var(--neutral-500);
+  --text-inverse:     var(--neutral-950);
+
+  --border:           rgba(255, 255, 255, 0.10);
+  --border-strong:    rgba(255, 255, 255, 0.18);
+  --border-brand:     var(--brand-400);
+
+  --state-ok:         var(--success-500);
+  --state-ok-soft:    rgba(16, 185, 129, 0.14);
+  --state-warn:       var(--warn-500);
+  --state-warn-soft:  rgba(245, 158, 11, 0.14);
+  --state-danger:     var(--danger-500);
+  --state-danger-soft:rgba(239, 68, 68, 0.14);
+  --state-info:       var(--brand-400);
+  --state-info-soft:  rgba(56, 189, 248, 0.14);
+
+  --ring:             rgba(56, 189, 248, 0.40);
+  --scrim:            rgba(2, 6, 23, 0.60);
+
+  --color-secondary:  var(--surface-sunken);
+  --color-card:       var(--surface-raised);
+  --color-card-solid: var(--surface-raised);
+  --color-muted:      rgba(255, 255, 255, 0.06);
+  --color-glow-2:     rgba(14, 165, 233, 0.25);
+  --color-glow-3:     rgba(2, 132, 199, 0.20);
+  --hyt-grad-primary: var(--grad-brand);
+  --hyt-grad-accent:  var(--grad-brand-soft);
+  --hyt-ink:          var(--text);
+  --hyt-accent:       var(--brand-400);
+  --hyt-accent-deep:  var(--brand-600);
+
+  --glass:          rgba(19, 27, 46, 0.78);
+  --glass-strong:   rgba(11, 15, 25, 0.95);
+  --glass-tint:        color-mix(in srgb, #131b2e 58%, transparent);
+  --glass-tint-strong: color-mix(in srgb, #131b2e 78%, transparent);
+  --glass-highlight:   inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* the two named themes the appearance panel still offers, on the same tokens */
+html[data-theme="reef"]:root:root {
+  --brand: var(--brand-600); --brand-strong: var(--brand-700); --brand-soft: rgba(34, 211, 238, 0.14);
+  --surface: #0b1915; --surface-raised: #132e25; --surface-sunken: #0f231d;
+  --text: #e3f2ec; --text-muted: #86a397; --text-subtle: #6b8579;
+  --border: rgba(227, 242, 236, 0.14); --border-strong: rgba(227, 242, 236, 0.24);
+  --glass: rgba(19, 46, 37, 0.70); --glass-strong: rgba(11, 24, 22, 0.95);
+  --color-secondary: #22d3ee; --color-glow-2: #a3e635; --color-glow-3: #22d3ee;
+}
+html[data-theme="nebula"]:root:root {
+  --brand: var(--neutral-0); --brand-strong: var(--neutral-200); --brand-soft: rgba(255, 255, 255, 0.10);
+  --surface: #0b0f19; --surface-raised: #14182a; --surface-sunken: #1a1e28;
+  --text: var(--neutral-50); --text-muted: var(--neutral-400);
+  --border: rgba(255, 255, 255, 0.12); --border-strong: rgba(255, 255, 255, 0.20);
+  --color-secondary: #1a1e28; --color-glow-2: rgba(255, 255, 255, 0.20); --color-glow-3: rgba(255, 255, 255, 0.10);
+}
+
+/* accent presets: a chosen accent replaces the brand, it does not add a palette */
+html[data-accent="indigo"]:root:root  { --brand: #6366f1; --brand-strong: #4f46e5; --ring: rgba(99, 102, 241, 0.35); }
+html[data-accent="emerald"]:root:root { --brand: #059669; --brand-strong: #047857; --ring: rgba(5, 150, 105, 0.35); }
+html[data-accent="violet"]:root:root  { --brand: #8b5cf6; --brand-strong: #7c3aed; --ring: rgba(139, 92, 246, 0.35); }
+html[data-accent="amber"]:root:root   { --brand: #b45309; --brand-strong: #92400e; --ring: rgba(180, 83, 9, 0.35); }
+html[data-theme="dark"][data-accent="amber"]:root:root { --brand: #d97706; --brand-strong: #b45309; }
+html[data-accent="rose"]:root:root    { --brand: #e11d48; --brand-strong: #be123c; --ring: rgba(225, 29, 72, 0.35); }
+
+/* ── 4. Type ───────────────────────────────────────────────────────────────
+   Two families and one mono. The pages used to load eight.                    */
+:root:root {
+  --font-display: 'Sora', 'Inter', 'Cairo', sans-serif;
+  --font-sans:    'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Cairo', sans-serif;
+  --font-arabic:  'Cairo', 'Tajawal', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --font-mono:    'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --font-heading: var(--font-display);   /* old names */
+  --font-main:    var(--font-sans);
+
+  --text-2xs:  0.6875rem;  /* 11 */
+  --text-xs:   0.75rem;    /* 12 */
+  --text-sm:   0.8125rem;  /* 13 */
+  --text-md:   0.875rem;   /* 14 — body */
+  --text-base: 0.9375rem;  /* 15 */
+  --text-lg:   1.0625rem;  /* 17 */
+  --text-xl:   1.25rem;    /* 20 */
+  --text-2xl:  1.5rem;     /* 24 */
+  --text-3xl:  1.875rem;   /* 30 */
+  --text-4xl:  2.25rem;    /* 36 */
+  --display-1: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  --display-2: clamp(1.6rem, 1.2rem + 1.6vw, 2.5rem);
+
+  --weight-regular: 400;
+  --weight-medium:  500;
+  --weight-semi:    600;
+  --weight-bold:    700;
+
+  --leading-tight: 1.15;
+  --leading-snug:  1.35;
+  --leading-body:  1.6;
+  --tracking-tight: -0.02em;
+  --tracking-wide:  0.04em;
+}
+
+/* ── 5. Space, radius, shadow, border ───────────────────────────────────── */
+:root:root {
+  --space-0: 0;
+  --space-1: 0.25rem;   /* 4 */
+  --space-2: 0.5rem;    /* 8 */
+  --space-3: 0.75rem;   /* 12 */
+  --space-4: 1rem;      /* 16 */
+  --space-5: 1.25rem;   /* 20 */
+  --space-6: 1.5rem;    /* 24 */
+  --space-8: 2rem;      /* 32 */
+  --space-10: 2.5rem;   /* 40 */
+  --space-12: 3rem;     /* 48 */
+  --space-16: 4rem;     /* 64 */
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+  --radius-pill: 999px;
+  --radius-circle: 50%;
+  /* the shape tokens the shell reads; one value each, here */
+  --hyt-tile-radius: var(--radius-2xl);
+  --hyt-panel-radius: var(--radius-2xl);
+  --hyt-squircle: 30%;
+
+  --border-w: 1px;
+  --border-w-strong: 2px;
+  --border-w-accent: 3px;
+
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 24px -12px rgba(15, 23, 42, 0.18);
+  --shadow-lg: 0 18px 42px -18px rgba(15, 23, 42, 0.18);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.06), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+  --shadow-focus: 0 0 0 3px var(--ring);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  --glass-shadow: var(--shadow-lg);
+  --depth-shadow-sm: var(--shadow-sm);
+  --depth-shadow-md: var(--shadow-md);
+  --depth-shadow-lg: var(--shadow-lg);
+
+  --focus-ring: 2px solid var(--brand);
+  --focus-offset: 2px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur-mid: 200ms;
+  --dur-slow: 320ms;
+}
+
+html[data-theme="dark"]:root:root,
+html[data-theme="abyss"]:root:root {
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.40);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 10px 26px -12px rgba(0, 0, 0, 0.60);
+  --shadow-lg: 0 20px 48px -20px rgba(0, 0, 0, 0.70);
+  --shadow-xl: 0 24px 56px -24px rgba(0, 0, 0, 0.75);
+  --glass-shadow: var(--shadow-lg);
+  --depth-shadow-sm: var(--shadow-sm);
+  --depth-shadow-md: var(--shadow-md);
+  --depth-shadow-lg: var(--shadow-lg);
+}
+
+/* ── 6. Base ─────────────────────────────────────────────────────────────── */
+html { -webkit-text-size-adjust: 100%; }
+/* Base sets the face and the ink, not the size: every page already states its own
+   body size, and a system that quietly moved it from 16px to 14px would reflow
+   pages nobody asked to change. */
+body {
+  font-family: var(--font-sans);
+  color: var(--text);
+  background: var(--surface);
+}
+:where(a) { color: var(--brand-strong); }
+:where(h1, h2, h3, h4) { font-family: var(--font-display); letter-spacing: var(--tracking-tight); }
+:where(:focus-visible) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+:where(code, pre, kbd, samp) { font-family: var(--font-mono); }
+:where([dir="rtl"], [lang="ar"], .is-arabic) { font-family: var(--font-arabic); }
+
+/* ── 7. Components ─────────────────────────────────────────────────────────
+   Every value below is a token. Where a page already styles the same class,
+   the mirror is written as `:where(...)` so it carries no specificity and the
+   page keeps winning until it is moved over: adoption is progressive and no
+   page changes shape behind its own rules. New markup should use `.sys-*`.  */
+
+/* app bar and its nav — one bar, one height, one radius, public and workspace */
+.sys-app-bar {
+  display: flex; align-items: center; gap: var(--space-3);
+  min-height: 56px; padding: var(--space-2) var(--space-4);
+  background: var(--surface-raised);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+}
+.sys-app-bar__brand { display: inline-flex; align-items: center; gap: var(--space-2); font-family: var(--font-display); font-weight: var(--weight-bold); }
+.sys-app-bar__nav { display: inline-flex; align-items: center; gap: var(--space-1); margin-inline: auto; }
+.sys-app-bar__link {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-width: 40px; min-height: 40px; padding: 0 var(--space-3);
+  border-radius: var(--radius-lg); color: var(--text-muted);
+  font-size: var(--text-sm); text-decoration: none; white-space: nowrap;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.sys-app-bar__link:hover { background: var(--surface-sunken); color: var(--text); }
+.sys-app-bar__link[aria-current="page"],
+.sys-app-bar__link.is-active { background: var(--brand-soft); color: var(--brand-strong); }
+
+/* page header — the block every page opens with */
+.sys-page-header {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: var(--space-4); flex-wrap: wrap;
+  padding-bottom: var(--space-4); margin-bottom: var(--space-6);
+  border-bottom: var(--border-w) solid var(--border);
+}
+.sys-page-header__title {
+  margin: 0; font-family: var(--font-display); font-size: var(--text-2xl);
+  line-height: var(--leading-tight); letter-spacing: var(--tracking-tight); color: var(--text);
+}
+.sys-page-header__sub { margin: var(--space-1) 0 0; font-size: var(--text-md); color: var(--text-muted); max-width: 68ch; }
+.sys-page-header__actions { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+/* card and panel */
+.sys-card,
+:where(.card, .panel-card) {
+  background: var(--surface-raised);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-xs);
+  padding: var(--space-5);
+  color: var(--text);
+}
+.sys-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+.sys-card__title { margin: 0; font-family: var(--font-display); font-size: var(--text-lg); line-height: var(--leading-snug); }
+.sys-card__sub { margin: var(--space-1) 0 0; font-size: var(--text-md); color: var(--text-muted); }
+.sys-card--flat { box-shadow: none; }
+.sys-card--pad-0 { padding: 0; }
+
+/* table — one header treatment, one row rhythm, one numeric alignment */
+.sys-table,
+:where(.table) {
+  width: 100%; border-collapse: collapse; font-size: var(--text-md);
+}
+.sys-table th {
+  text-align: left; font-family: var(--font-sans); font-size: var(--text-2xs);
+  font-weight: var(--weight-semi); letter-spacing: var(--tracking-wide); text-transform: uppercase;
+  color: var(--text-subtle); padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-w) solid var(--border);
+}
+.sys-table td {
+  padding: var(--space-3); border-bottom: var(--border-w) solid var(--border);
+  vertical-align: top; color: var(--text);
+}
+.sys-table tbody tr:last-child td { border-bottom: 0; }
+.sys-table .is-num { font-variant-numeric: tabular-nums; color: var(--text-muted); white-space: nowrap; }
+.sys-table--cards-on-phone { min-width: 0; }
+
+/* badge and pill — a tone plus a word, never colour alone */
+.sys-badge,
+:where(.badge) {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: 0.05rem var(--space-2); border-radius: var(--radius-pill);
+  border: var(--border-w) solid var(--border-strong);
+  font-size: var(--text-2xs); font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide); text-transform: uppercase;
+  color: var(--text-muted); background: var(--surface-sunken); white-space: nowrap;
+}
+.sys-badge--ok    { color: var(--state-ok);     background: var(--state-ok-soft);     border-color: color-mix(in srgb, var(--state-ok) 35%, transparent); }
+.sys-badge--warn  { color: var(--state-warn);   background: var(--state-warn-soft);   border-color: color-mix(in srgb, var(--state-warn) 35%, transparent); }
+.sys-badge--danger{ color: var(--state-danger); background: var(--state-danger-soft); border-color: color-mix(in srgb, var(--state-danger) 35%, transparent); }
+.sys-badge--info  { color: var(--state-info);   background: var(--state-info-soft);   border-color: color-mix(in srgb, var(--state-info) 35%, transparent); }
+.sys-pill,
+:where(.pill) {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill);
+  background: var(--surface-sunken); color: var(--text-muted);
+  font-size: var(--text-xs); font-weight: var(--weight-medium);
+}
+
+/* buttons — one shape, four intents, two sizes */
+.sys-btn,
+:where(.btn) {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: 40px; padding: 0 var(--space-4);
+  border: var(--border-w) solid transparent; border-radius: var(--radius-lg);
+  font-family: var(--font-sans); font-size: var(--text-md); font-weight: var(--weight-semi);
+  line-height: 1; cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.sys-btn:active { transform: translateY(1px); }
+.sys-btn:disabled, .sys-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.sys-btn--primary, :where(.btn-primary) { background: var(--brand); color: var(--brand-ink); }
+.sys-btn--primary:hover, :where(.btn-primary:hover) { background: var(--brand-strong); }
+.sys-btn--secondary, :where(.btn-secondary) {
+  background: var(--surface-raised); color: var(--text); border-color: var(--border-strong);
+}
+.sys-btn--secondary:hover, :where(.btn-secondary:hover) { background: var(--surface-sunken); }
+.sys-btn--ghost { background: transparent; color: var(--text-muted); }
+.sys-btn--ghost:hover { background: var(--surface-sunken); color: var(--text); }
+.sys-btn--danger { background: var(--state-danger); color: var(--neutral-0); }
+.sys-btn--sm, :where(.btn-sm) { min-height: 32px; padding: 0 var(--space-3); font-size: var(--text-sm); border-radius: var(--radius-md); }
+
+/* segmented control */
+.sys-segmented {
+  display: inline-flex; padding: 3px; gap: 2px;
+  background: var(--surface-sunken); border: var(--border-w) solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.sys-segmented__item {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-1) var(--space-3); border: 0; border-radius: var(--radius-md);
+  background: transparent; color: var(--text-muted);
+  font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); cursor: pointer;
+}
+.sys-segmented__item[aria-selected="true"],
+.sys-segmented__item.is-active {
+  background: var(--surface-raised); color: var(--text); box-shadow: var(--shadow-xs);
+}
+
+/* empty state */
+.sys-empty {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2);
+  padding: var(--space-6); border: var(--border-w) dashed var(--border-strong);
+  border-radius: var(--radius-2xl); background: var(--surface-sunken); color: var(--text-muted);
+}
+.sys-empty__title { margin: 0; font-family: var(--font-display); font-size: var(--text-lg); color: var(--text); }
+.sys-empty__body { margin: 0; font-size: var(--text-md); max-width: 60ch; }
+
+/* the details control used for "what it runs" and every disclosure */
+.sys-details,
+:where(details) { border-top: var(--border-w) solid var(--border); padding-top: var(--space-3); }
+.sys-details > summary,
+:where(details > summary) {
+  cursor: pointer; color: var(--text-muted); font-size: var(--text-sm);
+  list-style: none; display: inline-flex; align-items: center; gap: var(--space-2);
+}
+.sys-details > summary::-webkit-details-marker { display: none; }
+.sys-details > summary::before {
+  content: ""; width: 0; height: 0; border-left: 5px solid currentColor;
+  border-top: 4px solid transparent; border-bottom: 4px solid transparent;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.sys-details[open] > summary::before { transform: rotate(90deg); }
+.sys-details__body { margin-top: var(--space-3); font-size: var(--text-md); color: var(--text-muted); }
+
+/* stat tile, stamp and note — the three shapes the pipeline panel needed */
+.sys-tile {
+  border: var(--border-w) solid var(--border); border-radius: var(--radius-xl);
+  background: var(--surface); padding: var(--space-3) var(--space-4);
+}
+.sys-tile__value { display: block; font-family: var(--font-display); font-size: var(--text-xl); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; }
+.sys-tile__label { display: block; margin-top: var(--space-1); font-size: var(--text-xs); color: var(--text-muted); }
+.sys-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-2); }
+.sys-stamp {
+  margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4);
+  border: var(--border-w) solid var(--border); border-left: var(--border-w-accent) solid var(--text-subtle);
+  border-radius: var(--radius-lg); background: var(--surface);
+  font-size: var(--text-sm); color: var(--text-muted);
+}
+.sys-stamp--live { border-left-color: var(--state-ok); }
+.sys-stamp--shipped { border-left-color: var(--state-warn); }
+.sys-note { margin: var(--space-1) 0 0; font-size: var(--text-xs); color: var(--text-muted); max-width: 40ch; }
+.sys-code { font-family: var(--font-mono); font-size: var(--text-2xs); word-break: break-word; }
+
+/* form controls, so a field looks the same on every page */
+.sys-field { display: flex; flex-direction: column; gap: var(--space-1); }
+.sys-label { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-muted); }
+.sys-input,
+:where(input[type="text"], input[type="search"], input[type="email"], select, textarea) {
+  min-height: 40px; padding: var(--space-2) var(--space-3);
+  border: var(--border-w) solid var(--border-strong); border-radius: var(--radius-md);
+  background: var(--surface-raised); color: var(--text); font: inherit; font-size: var(--text-md);
+}
+.sys-input:focus, :where(input:focus-visible, select:focus-visible, textarea:focus-visible) {
+  outline: none; border-color: var(--brand); box-shadow: var(--shadow-focus);
+}
+
+/* phone: one column, one rhythm, and a table that stops needing a sideways swipe */
+@media (max-width: 700px) {
+  .sys-page-header { align-items: flex-start; }
+  .sys-card { padding: var(--space-4); border-radius: var(--radius-xl); }
+  .sys-table--cards-on-phone { min-width: 0; width: 100%; }
+  .sys-table--cards-on-phone thead { display: none; }
+  .sys-table--cards-on-phone, .sys-table--cards-on-phone tbody,
+  .sys-table--cards-on-phone tr, .sys-table--cards-on-phone td { display: block; width: auto; }
+  .sys-table--cards-on-phone tr {
+    border: var(--border-w) solid var(--border); border-radius: var(--radius-xl);
+    background: var(--surface); padding: var(--space-2) var(--space-3); margin: 0 0 var(--space-3);
+  }
+  .sys-table--cards-on-phone td { border: 0; padding: var(--space-1) 0; }
+  .sys-table--cards-on-phone td::before {
+    content: attr(data-label); display: block; font-size: var(--text-2xs);
+    letter-spacing: var(--tracking-wide); text-transform: uppercase;
+    color: var(--text-subtle); margin-bottom: 2px;
+  }
+  .sys-table--cards-on-phone td.is-num { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sys-btn, .sys-details > summary::before, .sys-app-bar__link { transition-duration: 0.001ms !important; }
+}
+
+/* A control that is off because the server is not there says why, on its own line.
+   admin.js inserts this <p> into whatever row the control sits in; without a width it
+   becomes one more flex item and lands on top of the button beside it. */
+.hyt-readonly-reason {
+  flex-basis: 100%;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
