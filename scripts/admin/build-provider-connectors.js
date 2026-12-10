@@ -99,6 +99,28 @@ function coverageTotals(rows, coverage) {
 
 function build() {
     const providers = readJson('frontend/data/providers.json', []);
+    /*
+     * The catalogue's own platform column is evidence of how a provider is reached. A provider
+     * whose every course row names a platform, and links to that platform's page, arrived through
+     * the platform catalogue - whichever connector read the catalogue itself. The coverage
+     * document says nothing about those providers when its own crawl found no course pages on
+     * their sites, and filing them as "nothing reaches it" while 168 of their courses sit in the
+     * shipped file is the wrong answer to the question this table exists to answer.
+     */
+    const catalogue = readJson('frontend/data/courses-catalog.json', []);
+    const catalogueRows = Array.isArray(catalogue) ? catalogue : (catalogue.courses || []);
+    const platformsByProvider = new Map();
+    const courseRowsByProvider = new Map();
+    for (const row of catalogueRows) {
+        const k = key(row && row.provider);
+        if (!k) continue;
+        courseRowsByProvider.set(k, (courseRowsByProvider.get(k) || 0) + 1);
+        const platform = String((row && row.platform) || '').trim();
+        if (!platform) continue;
+        if (!platformsByProvider.has(k)) platformsByProvider.set(k, new Map());
+        const tally = platformsByProvider.get(k);
+        tally.set(platform, (tally.get(platform) || 0) + 1);
+    }
     const jobs = readJson('frontend/data/jobs-live.json', {});
     const jobsMeta = (jobs && jobs.meta) || {};
     const { BOARDS } = require(path.join(ROOT, 'scripts', 'ingestion', 'ats-jobs-ingestion.js'));
@@ -232,11 +254,25 @@ function build() {
         } else if (connector) {
             base.connector_type = 'platform-partner';
         } else {
-            base.connector_type = 'unknown';
-            base.secret_registered = UNKNOWN;
-            base.unknown_reason = provider.has_courses
-                ? 'reached only through the platform catalogue'
-                : 'listed only; nothing reaches it';
+            const platforms = platformsByProvider.get(key(name));
+            const courseRows = courseRowsByProvider.get(key(name)) || 0;
+            const named = platforms ? [...platforms.values()].reduce((total, n) => total + n, 0) : 0;
+            if (courseRows > 0 && named === courseRows) {
+                // every course row this provider ships names the platform it came from, so the
+                // platform is the connector and the row says which one instead of "unknown"
+                base.connector_type = 'platform-partner';
+                base.connector_name = 'platform catalogue';
+                base.source_ref = `platform catalogue: ${[...platforms.entries()]
+                    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+                    .map(([platform, n]) => `${platform} ${n} of ${courseRows}`)
+                    .join(', ')}`;
+            } else {
+                base.connector_type = 'unknown';
+                base.secret_registered = UNKNOWN;
+                base.unknown_reason = provider.has_courses
+                    ? 'reached only through the platform catalogue'
+                    : 'listed only; nothing reaches it';
+            }
         }
         if (base.connector_type !== 'unknown') base.unknown_reason = '';
         // A provider can be reached more than one way; the column above names the best route, this
