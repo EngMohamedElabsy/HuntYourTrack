@@ -382,17 +382,20 @@ main, footer, .landing-nav, .portal-container, .auth-top-bar, .auth-centered-wra
 
 /* Professional Button System with Accessible Touch Targets (min 44px) */
 .btn {
-    min-height: 44px;
-    padding: 0.8rem 1.5rem;
+    min-height: var(--btn-h);
+    padding: var(--btn-pad-y) var(--btn-pad-x);
+    line-height: var(--btn-line);
     border-radius: var(--radius-xl);
     font-family: var(--font-heading);
     font-weight: 600;
     cursor: pointer;
-    border: none;
+    /* a transparent hairline rather than none: the dark theme's rule adds a real
+       border, and with none underneath the same button was 2px taller in dark */
+    border: var(--btn-border) solid transparent;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: var(--btn-gap);
     text-decoration: none;
     transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, color 200ms ease;
     touch-action: manipulation;
