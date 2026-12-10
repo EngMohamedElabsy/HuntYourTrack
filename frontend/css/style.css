@@ -2811,3 +2811,19 @@ html[data-density] select {
     padding: 0.25rem 1px;
   }
 }
+
+/* Accent presets for the pages that do not load workspace-dock.css.
+   The same preset values live in workspace-dock.css, which only the three shell pages load, so a
+   preset set there never reached the public pages. This copy is what makes data-accent mean
+   something on courses, explore and providers. Written with html[...] so it outranks the
+   :root defaults in either stylesheet regardless of load order. One table, two files, until the
+   post-submission consolidation moves it to a single home. */
+/* blue is left out on purpose: it is the default, and the landing sheet already carries its
+   light and dark pair (#0369A1 / #38BDF8). Writing the dock's #0284C7 here would dim the dark
+   public pages from the #38BDF8 they paint today. Only a chosen preset overrides. */
+html[data-accent="indigo"] { --color-primary: #6366F1; --color-primary-dark: #4F46E5; --color-ring: rgba(99, 102, 241, 0.35); }
+html[data-accent="emerald"] { --color-primary: #059669; --color-primary-dark: #047857; --color-ring: rgba(5, 150, 105, 0.35); }
+html[data-accent="violet"] { --color-primary: #8B5CF6; --color-primary-dark: #7C3AED; --color-ring: rgba(139, 92, 246, 0.35); }
+html[data-accent="amber"] { --color-primary: #B45309; --color-primary-dark: #92400E; --color-ring: rgba(180, 83, 9, 0.35); }
+html[data-theme="dark"][data-accent="amber"] { --color-primary: #D97706; --color-primary-dark: #B45309; --color-ring: rgba(217, 119, 6, 0.35); }
+html[data-accent="rose"] { --color-primary: #E11D48; --color-primary-dark: #BE123C; --color-ring: rgba(225, 29, 72, 0.35); }
