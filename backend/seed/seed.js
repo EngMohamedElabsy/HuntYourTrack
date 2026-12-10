@@ -657,27 +657,28 @@ async function seedMongo(courseIdMap, payloadMeta) {
   const prunedDetails = await courseDetails.deleteMany({ externalId: { $nin: Array.from(seenDoc) } });
 
   const arabic = readJson('courses-arabic.json');
-  const arabicOps = arabic.map((a) => ({
-    updateOne: {
-      filter: { courseId: String(a.id) },
-      update: {
-        $set: {
-          courseId: String(a.id),
-          mysqlCourseId: courseIdMap.get(String(a.id)) || null,
-          title: a.title || null,
-          provider: a.provider || null,
-          platform: a.platform || null,
-          lang: a.language || null,
-          compact: a.compact ?? null,
-          enrollmentUrl: a.enrollmentUrl || null,
-          source: a.source || null,
-          verifiedAt: a.verifiedAt || null,
-          updatedAt: new Date(),
-        },
-      },
-      upsert: true,
-    },
-  }));
+  const arabicOps = arabic.map((a) => {
+    const set = {
+      courseId: String(a.id),
+      mysqlCourseId: courseIdMap.get(String(a.id)) || null,
+      title: a.title || null,
+      provider: a.provider || null,
+      platform: a.platform || null,
+      lang: a.language || null,
+      compact: a.compact ?? null,
+      enrollmentUrl: a.enrollmentUrl || null,
+      source: a.source || null,
+      verifiedAt: a.verifiedAt || null,
+      updatedAt: new Date(),
+    };
+    // 1,454 of the 1,757 editions publish a thumbnail and 303 publish no such key, so the
+    // document carries the field only when the record does. The unset matters on a re-seed:
+    // an edition that loses its thumbnail upstream must not keep the one it had.
+    const update = { $set: set };
+    if (Object.prototype.hasOwnProperty.call(a, 'thumbnail')) set.thumbnail = a.thumbnail;
+    else update.$unset = { thumbnail: '' };
+    return { updateOne: { filter: { courseId: String(a.id) }, update, upsert: true } };
+  });
   let arabicWritten = 0;
   for (const chunk of chunks(arabicOps, 500)) {
     const res = await localizations.bulkWrite(chunk, { ordered: false });
