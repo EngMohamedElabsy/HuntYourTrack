@@ -235,29 +235,30 @@ test('the stack starts at the top of the panel in every role', async ({ browser,
 test('below 960px the panel does not exist at all', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 900 });
   await signIn(page, 'student@huntyourtrack.local');
-  /* below 960 the phone shell is the navigation and the old dock is hidden, so this waits for
-     the shell's own bar: openWorkspace waits for the dock button, which is not visible here */
+  /* below 960 the dock is the navigation: one dock from js/dock.js, and the desktop rail and its
+     toggle stand down. openWorkspace waits for the dock button, which is not visible here, so this
+     waits for the dock itself instead */
   await page.goto(`${LITE}/pages/student.html?api=${LITE}`);
-  await page.waitForSelector('#hyt-mnav-bar');
+  await page.waitForSelector('#hyt-dock');
   await page.waitForTimeout(600);
   expect(await page.evaluate(() => {
     const p = document.querySelector('#hyt-rail-panel') as HTMLElement;
     return p ? getComputedStyle(p).display : 'none';
   })).toBe('none');
 
-  /* the phone is where the demo happens, so the bar itself is checked too: at 375 the dock
-     is a row pinned to the bottom of the viewport, and the panel is still absent */
+  /* the phone is where the demo happens, so the dock itself is checked too: at 375 it is a row
+     pinned near the bottom of the viewport, and the panel is still absent */
   await page.setViewportSize({ width: 375, height: 812 });
   await page.waitForTimeout(300);
-  /* the bar's `bottom` is transitioned, so resizing from 1440 to 375 leaves it mid-flight for
+  /* the dock's `bottom` is transitioned, so resizing from 1440 to 375 leaves it mid-flight for
      a moment; poll until it has landed instead of reading one frame */
   await expect.poll(async () => page.evaluate(() => {
-    const d = document.getElementById('hyt-mnav-bar') as HTMLElement;
+    const d = document.getElementById('hyt-dock') as HTMLElement;
     return Math.round(d.getBoundingClientRect().height);
   }), { timeout: 4000 }).toBeGreaterThan(0);
 
   const bar = await page.evaluate(() => {
-    const d = document.getElementById('hyt-mnav-bar') as HTMLElement;
+    const d = document.getElementById('hyt-dock') as HTMLElement;
     const r = d.getBoundingClientRect();
     const p = document.getElementById('hyt-rail-panel') as HTMLElement;
     return {
@@ -269,8 +270,8 @@ test('below 960px the panel does not exist at all', async ({ page }) => {
       vh: window.innerHeight,
     };
   });
-  /* the shell's bar floats a few pixels above the foot of the phone screen rather than
-     touching it, so the check is that it is there, full-width-bounded and at the bottom */
+  /* the dock floats a few pixels above the foot of the phone screen rather than touching it,
+     so the check is that it is there, inside the viewport width and at the bottom */
   expect(bar.direction).toBe('row');
   expect(bar.width).toBeLessThanOrEqual(bar.vw);
   expect(bar.bottom).toBeLessThanOrEqual(bar.vh);

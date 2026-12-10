@@ -576,7 +576,10 @@
     sync();
   }
 
-  function mount() {
+  /* the paged dock this file used to own. Kept as mountOwn() because it is still the
+     answer on a page that loads this file without js/dock.js, and because unmount()
+     and the rest of the file are written against it. */
+  function mountOwn() {
     if (document.getElementById('hyt-mnav-sheet')) return;
     if (window.innerWidth > PHONE_MAX) { document.documentElement.classList.remove('hyt-mnav-on'); return; }
     state.items = readItems();
@@ -621,6 +624,13 @@
     watchDock.el = dock;
   }
 
+  /* mount() is called from boot() and from the dock's own mutation watcher, and either
+     can run after js/dock.js has already drawn the one dock. */
+  function mount() {
+    if (window.HYT_DOCK || document.getElementById('hyt-dock')) return;
+    return mountOwn();
+  }
+
   function unmount() {
     if (watchDock.obs) { watchDock.obs.disconnect(); watchDock.obs = null; }
     watchDock.el = null;
@@ -646,6 +656,10 @@
   };
 
   function boot() {
+    /* js/dock.js is the one dock now: it draws the same bar on this page from the
+       shared list, and merges the dashboard's destinations into the public five.
+       Two docks on one page is the one outcome this file must never produce. */
+    if (window.HYT_DOCK || document.getElementById('hyt-dock')) return;
     /* the dock is built by the workspace init that runs after the shell mounts */
     var tries = 0;
     (function wait() {

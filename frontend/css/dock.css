@@ -1,0 +1,298 @@
+/* HuntYourTrack · the dock, one shape for every page
+   ---------------------------------------------------------------------------
+   Tokens only: every colour, radius, shadow and size here reads system.css, so
+   `npm run style:guard` stays green and the dock cannot drift from the pages it
+   sits on. The dock is a phone shape - it is drawn below 960px and the desktop
+   keeps the top bar and the workspace rail - and it is the same pill on the
+   catalog, the home page and each dashboard, which is the point: one dock, not
+   one per surface.
+   =========================================================================== */
+
+#hyt-dock {
+  display: none;
+}
+
+/* One dock per page. The home page ships its own bar in its markup and the workspace
+   shell can build a paged one; both are older answers to the same question and both
+   stand down when this dock is on the page. (js/dock.js also removes them, so this
+   rule is the belt to that braces: it holds even before the script runs.) */
+body:has(#hyt-dock) .mobile-bottom-nav { display: none; }
+
+/* Below 960 the dock is the navigation, so the desktop rail and its toggle stand
+   down on the workspace pages. They used to be hidden by the phone shell's own class
+   (html.hyt-mnav-on), which nothing sets now that one dock owns the bar: without this
+   rule the rail draws under the dock as a second column of icons. */
+@media (max-width: 960px) {
+  body:has(#hyt-dock) #hyt-side-dock,
+  body:has(#hyt-dock) #hyt-dock-mobile-toggle,
+  body:has(#hyt-dock) #hyt-rail-panel,
+  body:has(#hyt-dock) .hyt-rail-mode { display: none; }
+}
+
+@media (max-width: 960px) {
+  #hyt-dock {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 60;
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-1);
+    max-width: calc(100vw - var(--space-4));
+    padding: var(--space-1);
+    background: var(--color-card);
+    border: var(--border-w) solid var(--color-border);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-lg);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+/* The row and its edges. The tiles scroll inside .hyt-dock-track; the row around it
+   paints a fade at whichever end is scrolled off, so a tile that continues past the
+   edge reads as continuing rather than as cut off. The row holds nothing but the
+   track - the All control is a sibling on its own surface - so neither the fade nor
+   the row's clipping can reach the control. js/dock.js sets the row's width so it
+   ends on a tile boundary, which is what stops a tile being sliced in half at rest. */
+.hyt-dock-row {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.hyt-dock-row::before,
+.hyt-dock-row::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--space-3);
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms linear;
+}
+.hyt-dock-row::before {
+  left: 0;
+  background: linear-gradient(to right, var(--color-card), transparent);
+}
+.hyt-dock-row::after {
+  right: 0;
+  background: linear-gradient(to left, var(--color-card), transparent);
+}
+.hyt-dock-row.has-more-left::before,
+.hyt-dock-row.has-more-right::after { opacity: 1; }
+
+/* The row itself: it fits what the screen holds and scrolls for the rest, by
+   dragging. touch-action keeps a horizontal drag for the row and hands vertical
+   drags back to the page, so swiping along the dock never scrolls the page and
+   swiping down the dock still does. */
+.hyt-dock-track {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  touch-action: pan-y;
+  scroll-behavior: auto;
+  cursor: grab;
+}
+.hyt-dock-track::-webkit-scrollbar { display: none; }
+.hyt-dock-track.is-dragging { cursor: grabbing; }
+
+.hyt-dock-tile {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 54px;
+  padding: var(--space-2) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: transparent;
+  color: var(--color-muted-foreground);
+  font: inherit;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hyt-dock-tile:hover { background: var(--color-muted); }
+.hyt-dock-tile:focus-visible { outline: var(--border-w-strong) solid var(--ring); outline-offset: 2px; }
+.hyt-dock-tile.is-active { color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 12%, transparent); }
+
+.hyt-dock-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+.hyt-dock-ico svg { width: 22px; height: 22px; display: block; }
+
+.hyt-dock-name {
+  max-width: 64px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+
+/* Dock labels, from the settings row of the same name: the row writes
+   hyt_ui_prefs_v1.dockLabels, and the dock reads it on mount and on storage. */
+body.hyt-dock-names-off .hyt-dock-name { display: none; }
+body.hyt-dock-names-off .hyt-dock-tile { min-width: 46px; padding: var(--space-2); }
+
+/* The right end: the way to every destination, pinned or not. It sits outside the
+   scrolling row, on its own opaque surface above the fade, so it never leaves the
+   screen and the row's edge never runs under it. */
+.hyt-dock-all {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 50px;
+  padding: var(--space-2) var(--space-1);
+  border: 0;
+  border-left: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-card);
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+.hyt-dock-all svg { width: 22px; height: 22px; display: block; }
+.hyt-dock-all:hover { background: var(--color-muted); }
+.hyt-dock-all[aria-expanded="true"] { color: var(--color-primary); }
+
+/* The sheet: every destination in the model, grouped, each with a pin. */
+#hyt-dock-sheet {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: min(420px, calc(100vw - var(--space-4)));
+  max-height: min(70vh, 560px);
+  display: flex;
+  flex-direction: column;
+  z-index: 70;
+  background: var(--color-card);
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-xl);
+  overflow: hidden;
+}
+#hyt-dock-sheet[hidden] { display: none; }
+
+.hyt-dock-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-w) solid var(--color-border);
+}
+.hyt-dock-sheet-head h2 {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+}
+.hyt-dock-sheet-close {
+  border: 0;
+  background: transparent;
+  color: var(--color-muted-foreground);
+  font-size: var(--text-lg);
+  line-height: 1;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.hyt-dock-sheet-close:hover { background: var(--color-muted); }
+
+.hyt-dock-sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-2) var(--space-2) var(--space-4);
+  -webkit-overflow-scrolling: touch;
+}
+.hyt-dock-sheet-group h3 {
+  margin: var(--space-3) var(--space-2) var(--space-1);
+  font-size: var(--text-2xs);
+  font-weight: 800;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+.hyt-dock-sheet-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  border-radius: var(--radius-lg);
+}
+.hyt-dock-sheet-row:hover { background: var(--color-muted); }
+.hyt-dock-sheet-go {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  min-width: 0;
+}
+.hyt-dock-sheet-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The pin: the same control the account menu already uses, so a person learns one
+   pin and it works in both places. */
+.hyt-dock-pin {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-right: var(--space-1);
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+}
+.hyt-dock-pin svg { width: 15px; height: 15px; display: block; }
+.hyt-dock-pin[aria-pressed="true"] {
+  color: var(--color-primary-ink, var(--neutral-0));
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.hyt-dock-pin:focus-visible { outline: var(--border-w-strong) solid var(--ring); outline-offset: 2px; }
+
+body.hyt-dock-sheet-open { overflow: hidden; }
