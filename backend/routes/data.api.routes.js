@@ -50,8 +50,20 @@ router.get('/data/courses-catalog.json', asyncHandler(async (req, res) => {
     "SELECT c.* FROM courses c WHERE c.visibility = 'visible' ORDER BY c.id"
   );
   const skills = await skillsByOwner('course_skills', 'course_id');
+  // the source's own keys (topics, courseNumber, asTaughtIn, license ...), the same map
+  // buildCourses in lib/dataset-files.js passes: without it this response dropped five
+  // keys the file carries on 3,706 courses, and the export and the API disagreed
+  const attributeRows = await queryAll(
+    'SELECT course_id, name, value_json FROM course_attributes ORDER BY course_id, position, name'
+  );
+  const attributes = new Map();
+  for (const row of attributeRows) {
+    if (!attributes.has(row.course_id)) attributes.set(row.course_id, {});
+    // mysql2 hands a JSON column back already parsed
+    attributes.get(row.course_id)[row.name] = row.value_json;
+  }
   res.set('Cache-Control', CACHE);
-  res.json(rows.map((row) => datasetCourse(row, skills.get(row.id) || [])));
+  res.json(rows.map((row) => datasetCourse(row, skills.get(row.id) || [], attributes.get(row.id) || {})));
 }));
 
 router.get('/data/providers.json', asyncHandler(async (req, res) => {
@@ -132,17 +144,23 @@ router.get('/data/courses-arabic.json', asyncHandler(async (req, res) => {
   // natural order: the seed inserts them in the file's order
   const docs = await mongo.collections().localizations.find({}).toArray();
   res.set('Cache-Control', CACHE);
-  res.json(docs.map((d) => ({
-    id: d.courseId,
-    title: d.title,
-    provider: d.provider,
-    platform: d.platform,
-    language: d.lang,
-    compact: d.compact,
-    enrollmentUrl: d.enrollmentUrl,
-    source: d.source,
-    verifiedAt: d.verifiedAt,
-  })));
+  res.json(docs.map((d) => {
+    const row = {
+      id: d.courseId,
+      title: d.title,
+      provider: d.provider,
+      platform: d.platform,
+      language: d.lang,
+      compact: d.compact,
+      enrollmentUrl: d.enrollmentUrl,
+      source: d.source,
+      verifiedAt: d.verifiedAt,
+    };
+    // 1,454 of the 1,757 editions publish a thumbnail and 303 publish no such key,
+    // so the field is written only where the record has it
+    if (d.thumbnail !== undefined && d.thumbnail !== null) row.thumbnail = d.thumbnail;
+    return row;
+  }));
 }));
 
 /* ------------------------------------------------------------------ derived
@@ -160,41 +178,13 @@ router.get('/data/counts.json', asyncHandler(async (req, res) => {
 }));
 
 router.get('/data/skill-courses.json', asyncHandler(async (req, res) => {
-  // one best course per skill, scored the way tools/build-skill-courses.js scores:
-  // free first, then rating, then review count (capped at 5,000)
-  const rows = await queryAll(`
-    SELECT c.id, c.external_id, c.title, c.provider_name, c.platform, c.enrollment_url,
-           c.is_free, c.rating, c.reviews_count, s.skill
-    FROM courses c JOIN course_skills s ON s.course_id = c.id
-    ORDER BY c.id, s.position`);
-  const bySkill = new Map();
-  for (const row of rows) {
-    if (!row.enrollment_url || !row.title) continue;
-    const skill = String(row.skill || '').trim();
-    if (!skill) continue;
-    const list = bySkill.get(skill) || [];
-    list.push(row);
-    bySkill.set(skill, list);
-  }
-  const score = (row) => (row.is_free ? 100 : 0)
-    + (Number(row.rating) || 0) * 4
-    + Math.min(Number(row.reviews_count) || 0, 5000) / 500;
-  const skills = {};
-  for (const [skill, list] of bySkill) {
-    const best = list.slice().sort((a, b) => score(b) - score(a))[0];
-    skills[skill] = {
-      id: best.external_id,
-      title: best.title,
-      provider: best.provider_name || best.platform || '',
-      url: best.enrollment_url,
-      free: !!best.is_free,
-      rating: Number(best.rating) || null,
-      courses: list.length,
-    };
-  }
-  const meta = await datasetMeta();
+  // The same builder `npm run data:export` writes the file with, run against the same
+  // table, exactly as counts.json above: one implementation for both callers, so the
+  // file on disk and this response cannot quote two different answers for one skill.
+  // This route used to recompute its own list from courses and course_skills, which is
+  // a third implementation and disagreed with the builder on the skill vocabulary.
   res.set('Cache-Control', CACHE);
-  res.json({ generated: meta.generated || '', skills });
+  res.json(await files.buildSkillCourses());
 }));
 
 router.get('/data/country-courses.json', asyncHandler(async (req, res) => {
