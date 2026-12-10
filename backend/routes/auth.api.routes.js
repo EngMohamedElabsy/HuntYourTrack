@@ -17,7 +17,6 @@ const reset = require('../lib/reset');
 const router = express.Router();
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const ROLES = new Set(['student', 'employer', 'admin']);
 
 async function issueSession(userId, req) {
   const token = mintToken();
@@ -74,12 +73,21 @@ router.post('/register', asyncHandler(async (req, res) => {
   const email = String(body.email || '').trim().toLowerCase();
   const password = String(body.password || '');
   const name = String(body.name || body.fullName || '').trim();
-  const role = ROLES.has(body.role) ? body.role : 'student';
-
   if (!EMAIL_RE.test(email)) throw new ApiError(400, 'A valid email address is required.');
   if (password.length < 8) throw new ApiError(400, 'Password must be at least 8 characters.');
   if (!name) throw new ApiError(400, 'Your name is required.');
-  if (role === 'admin') throw new ApiError(403, 'Admin accounts can only be provisioned by an existing admin.');
+  if (name.length > 120) throw new ApiError(400, 'Name must be 120 characters or fewer.');
+
+  /* A role the product does not have is refused, not quietly turned into a student: this used to
+     answer 201 and hand the caller an account they did not ask for, which is the same lie the
+     admin refusal exists to prevent, only quieter. No role at all still means student, because
+     the form is allowed to leave it out. The two sentences and both statuses are lite's
+     (backend/lite/routes.js POST /auth/register), so the same request gets the same answer
+     whichever mode it reached. */
+  const askedRole = body.role === undefined || body.role === null ? '' : String(body.role).trim().toLowerCase();
+  if (askedRole === 'admin') throw new ApiError(403, 'Admin accounts can only be provisioned by an existing admin.');
+  if (askedRole && askedRole !== 'student' && askedRole !== 'employer') throw new ApiError(400, 'Invalid role specified.');
+  const role = askedRole === 'employer' ? 'employer' : 'student';
 
   const existing = await one('SELECT id FROM app_users WHERE email = ?', [email]);
   if (existing) throw new ApiError(409, 'An account with this email already exists.');
