@@ -140,6 +140,26 @@ async function handleApply(req, res, body) {
         const applicationId = `app_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
         const pool = await getMysqlPool();
         if (pool) {
+            /* A posting id is not an opportunity id in this table's sense. opportunity_applications
+               has no foreign key and would take one, and nothing in this project reads that table,
+               so a posting filed here would be an application no read can show. POST /applications
+               is the one write path for a posting (applications.posting_id, migration 027), and this
+               endpoint says so instead of filing a row nobody will see. */
+            let postingRows = [];
+            try {
+                const [postings] = await pool.execute('SELECT posting_id FROM employer_postings WHERE posting_id = ? LIMIT 1', [String(opportunityId)]);
+                postingRows = postings;
+            } catch (err) {
+                /* a database that has not run the employer_postings migration holds no postings */
+                postingRows = [];
+            }
+            if (postingRows.length > 0) {
+                return sendJSON(res, 410, {
+                    success: false,
+                    error: 'Postings are applied to through POST /applications.',
+                    message: 'This endpoint no longer files an application to an employer posting. Apply through POST /applications with the posting id.'
+                });
+            }
             const [users] = await pool.execute('SELECT id FROM users WHERE email = ? LIMIT 1', [String(applicantEmail).trim().toLowerCase()]);
             if (users.length > 0) {
                 await pool.execute(
