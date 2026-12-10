@@ -22,6 +22,8 @@ const {
   hasEntity,
   findMarkup,
   hasMarkup,
+  findControls,
+  hasControls,
   isDataField,
 } = require('../backend/lib/display-text');
 
@@ -129,4 +131,23 @@ test('the items of one list stay together, and a marker never sits alone on its 
   assert.strictEqual(toPlainTextBlocks('<ul><li><p>One.</p></li><li><p>Two.</p></li></ul>'), '- One.\n- Two.');
   // a paragraph before the list keeps its blank line
   assert.strictEqual(toPlainTextBlocks('<p>You will:</p><ul><li>One.</li></ul>'), 'You will:\n\n- One.');
+});
+
+/*
+ * A misread encoding, which is the fault the boundary guard exists for.
+ *
+ * "教育" read as ISO-8859-1 is "æ\x95\x99è\x82²" and "world’s" is "worldâ\x80\x99s": the
+ * continuation bytes of a UTF-8 sequence land in the C1 range, so the misread is visible as control
+ * characters. A Portuguese "São" and a French "café" are ordinary text and must stay quiet.
+ */
+test('a misread encoding is found, and ordinary accented text is not', () => {
+  const misreadTitle = '\u00e6\u0095\u0099\u00e8\u0082\u00b2';
+  const misreadApostrophe = 'world\u00e2\u0080\u0099s';
+  assert.strictEqual(findControls(misreadTitle).length, 3);
+  assert.strictEqual(findControls(misreadApostrophe).length, 2);
+  assert.ok(hasControls(misreadTitle));
+  for (const clean of ['教育', 'world\u2019s most complex challenges', 'S\u00e3o Paulo', 'caf\u00e9', '\u65e5\u672c\u8a9e\u306e\u30bf\u30a4\u30c8\u30eb', '']) {
+    assert.deepStrictEqual(findControls(clean), [], clean);
+    assert.ok(!hasControls(clean), clean);
+  }
 });
