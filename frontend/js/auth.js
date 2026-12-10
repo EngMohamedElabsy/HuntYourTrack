@@ -160,6 +160,12 @@ const ROLE_REDIRECTS = {
     employer: 'employer.html',
     admin: 'admin.html'
 };
+/* The codes that explain why the card opened rather than report something that went wrong.
+ * Nothing the person did failed: the sentence is the reassurance that they are in the right
+ * place and will not lose the page they were reading. Red is this product's colour for a
+ * failure - a wrong password, a refused action - so these two are drawn in the muted colour
+ * instead. Every other code keeps the error colour it had. */
+const AUTH_NOTICE_CODES = new Set(['login_required', 'save_requires_account']);
 const AUTH_ERROR_MESSAGES = {
     session_expired: 'Your session has expired. Please sign in again.',
     login_required: 'Please sign in to continue.',
@@ -237,8 +243,8 @@ function setAuthStatus(message, state) {
     const status = document.getElementById('auth-status');
     if (!status) return;
     status.textContent = message || '';
-    status.classList.remove('error', 'success');
-    if (state === 'error' || state === 'success') status.classList.add(state);
+    status.classList.remove('error', 'success', 'notice');
+    if (state === 'error' || state === 'success' || state === 'notice') status.classList.add(state);
     /* The phone dock floats over the bottom of the page, so a long message can end up behind it.
        The panel carries the dock's reserve; this scrolls the line into the space above it. */
     if (!message) return;
@@ -605,6 +611,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const message = (errorParam === 'auth_unavailable' && config && config.useServer && config.baseUrl)
             ? 'Unable to reach the server at ' + config.baseUrl + '. Sign in again once it answers.'
             : (AUTH_ERROR_MESSAGES[errorParam] || errorParam.slice(0, 200));
-        setAuthStatus(message, 'error');
+        /* A card that opened because an action needed an account is not an error, so the line
+           that says so is not red. A card that opened because a session ended or a page was
+           refused still is. */
+        setAuthStatus(message, AUTH_NOTICE_CODES.has(errorParam) ? 'notice' : 'error');
     }
 });
