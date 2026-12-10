@@ -211,20 +211,41 @@ function verificationProbe(db) {
     }, {});
     const at = new Date(run.finished_at || run.started_at).toISOString();
     const fresh = freshness(at);
+    // A run checks the records it selected, and the pass selects a sample. The panel has to say so,
+    // or a two-record run reads as the state of a ten-thousand-row catalogue.
+    const catalogue = await db.one('SELECT COUNT(*) AS c FROM courses WHERE stale = 0');
+    const failed = await db.queryAll(
+      `SELECT record_kind, record_id, status, http_status, url,
+              DATE_FORMAT(checked_at, '%Y-%m-%d %H:%i') AS checked_at
+         FROM record_verifications
+        WHERE run_id = ? AND status <> 'ok'
+        ORDER BY id LIMIT 10`,
+      [run.id]
+    );
+    const notVerified = failed.map((row) => `${row.record_kind} ${row.record_id}: ${row.status}`
+        + (row.http_status ? ` HTTP ${row.http_status}` : '')
+        + (row.checked_at ? ` at ${row.checked_at}` : '') + ` - ${row.url}`);
+    const scope = `${Number(run.checked)} of ${Number(catalogue.c)} catalogue rows`;
     return {
       status: fresh.status,
       ageMinutes: fresh.ageMinutes,
+      note: [run.note, `${scope} were looked at: the pass samples the catalogue rather than covering it`]
+        .filter(Boolean).join(' · '),
       measures: {
         runId: Number(run.id),
         startedAt: new Date(run.started_at).toISOString(),
         finishedAt: run.finished_at ? new Date(run.finished_at).toISOString() : null,
         recordsChecked: Number(run.checked),
+        recordsTotal: Number(run.records_total),
+        catalogueRows: Number(catalogue.c),
+        runScope: scope,
         ok: Number(run.ok_count),
         mismatch: Number(run.mismatch_count),
         missing: Number(run.missing_count),
         errors: Number(run.error_count),
         runStatus: run.status,
         recordsInRun: byStatus,
+        notVerified,
         note: run.note || null,
       },
     };

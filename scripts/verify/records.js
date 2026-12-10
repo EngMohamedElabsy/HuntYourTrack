@@ -124,6 +124,37 @@ function classify(record, response) {
   };
 }
 
+/**
+ * Fetch the record's page, classify it, and ask once more before a 404/410 is written down.
+ *
+ * A 404/410 is a claim that the page is gone, and providers hand one out for a moment's trouble:
+ * a Lever posting answered 410 at 08:53 and 200 to the same agent at 09:30 the same morning. One
+ * GET is not enough evidence for that claim, so the answer is re-asked and the first one is kept
+ * in the findings either way. A retry that itself fails leaves the first verdict standing, because
+ * a network error on the second attempt says nothing about the page.
+ */
+async function verdictFor(record, fetchPage) {
+  let response;
+  try {
+    response = await fetchPage(record.url);
+  } catch (err) {
+    response = { error: String((err && err.message) || err) };
+  }
+  const first = classify(record, response);
+  if (first.status !== 'missing') return first;
+  let again;
+  try {
+    again = await fetchPage(record.url);
+  } catch (err) {
+    again = { error: String((err && err.message) || err) };
+  }
+  const second = classify(record, again);
+  if (second.status === 'error') {
+    return { ...first, findings: { ...first.findings, reasked: true, retryError: again.error } };
+  }
+  return { ...second, findings: { ...second.findings, reasked: true, firstHttpStatus: first.httpStatus } };
+}
+
 /** a real GET, following redirects, with a hard timeout */
 async function defaultFetchPage(url, timeoutMs) {
   const controller = new AbortController();
@@ -238,13 +269,7 @@ async function verifyRecords(options = {}) {
   };
 
   await mapWithConcurrency(records, concurrency, async (record) => {
-    let response;
-    try {
-      response = await fetchPage(record.url);
-    } catch (err) {
-      response = { error: String((err && err.message) || err) };
-    }
-    const verdict = classify(record, response);
+    const verdict = await verdictFor(record, fetchPage);
     await query(
       `INSERT INTO record_verifications
          (run_id, record_kind, record_id, source_key, url, checked_at, status, http_status, landed_url, findings)
@@ -321,4 +346,4 @@ if (require.main === module) {
   main().catch((err) => { console.error('[verify] failed:', err.message); process.exit(1); });
 }
 
-module.exports = { verifyRecords, classify, titleFoundIn, normaliseText, pageTitleOf, recordsToVerify };
+module.exports = { verifyRecords, verdictFor, classify, titleFoundIn, normaliseText, pageTitleOf, recordsToVerify };

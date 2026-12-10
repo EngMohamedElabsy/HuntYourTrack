@@ -1,6 +1,6 @@
 # Data run report
 
-Generated 2026-12-08T17:33:09.532Z by `npm run report`.
+Generated 2026-12-10T07:42:36.551Z by `npm run report`.
 
 This page is written by the pipeline, not by hand. It says what the data is after the last
 run: how many rows, what changed, what is empty, what repeats, what is dead, and which
@@ -10,9 +10,9 @@ source stopped answering. If a number here disagrees with the site, the site is 
 
 | Group | Rows now | Rows last report | Change |
 | --- | --- | --- | --- |
-| Courses | 9353 | 8789 | +564 |
+| Courses | 10241 | 10241 | +0 |
 | Internships and training | 309 | 309 | +0 |
-| Jobs | 512 | 512 | +0 |
+| Jobs | 2500 | 2500 | +0 |
 | Arabic localizations | 1757 | 1757 | +0 |
 
 A group that grows without bound is a group nothing prunes. A group that shrinks is a
@@ -25,23 +25,23 @@ Zero and an empty list count as empty. The course catalogue carries a 300 charac
 of each description and the full text sits in `frontend/data/descriptions/`; empty here means
 the record has neither.
 
-### Courses (9353 rows)
+### Courses (10241 rows)
 
 | Field | Filled | Empty | Empty share |
 | --- | --- | --- | --- |
-| title | 9353 | 0 | 0% |
-| provider | 9353 | 0 | 0% |
-| platform | 9353 | 0 | 0% |
-| description | 6538 | 2815 | 30.1% |
-| thumbnail | 7890 | 1463 | 15.6% |
-| language | 8736 | 617 | 6.6% |
-| region | 7363 | 1990 | 21.3% |
-| skills | 258 | 9095 | 97.2% |
-| rating | 705 | 8648 | 92.5% |
-| level | 3796 | 5557 | 59.4% |
-| duration | 2037 | 7316 | 78.2% |
-| certificate | 1970 | 7383 | 78.9% |
-| isFree | 4563 | 4790 | 51.2% |
+| title | 10241 | 0 | 0% |
+| provider | 10241 | 0 | 0% |
+| platform | 8534 | 1707 | 16.7% |
+| description | 6510 | 3731 | 36.4% |
+| thumbnail | 8494 | 1747 | 17.1% |
+| language | 8688 | 1553 | 15.2% |
+| region | 8270 | 1971 | 19.2% |
+| skills | 256 | 9985 | 97.5% |
+| rating | 695 | 9546 | 93.2% |
+| level | 3782 | 6459 | 63.1% |
+| duration | 3282 | 6959 | 68% |
+| certificate | 1950 | 8291 | 81% |
+| isFree | 4543 | 5698 | 55.6% |
 
 ### Internships and training (309 rows)
 
@@ -58,19 +58,19 @@ the record has neither.
 | language | 309 | 0 | 0% |
 | type | 309 | 0 | 0% |
 
-### Jobs (512 rows)
+### Jobs (2500 rows)
 
 | Field | Filled | Empty | Empty share |
 | --- | --- | --- | --- |
-| title | 512 | 0 | 0% |
-| company | 512 | 0 | 0% |
-| location | 512 | 0 | 0% |
-| country | 296 | 216 | 42.2% |
-| employment_type | 285 | 227 | 44.3% |
-| salary_range | 0 | 512 | 100% |
-| posted_date | 512 | 0 | 0% |
-| description | 409 | 103 | 20.1% |
-| skills | 61 | 451 | 88.1% |
+| title | 2500 | 0 | 0% |
+| company | 2500 | 0 | 0% |
+| location | 2500 | 0 | 0% |
+| country | 1698 | 802 | 32.1% |
+| employment_type | 1510 | 990 | 39.6% |
+| salary_range | 769 | 1731 | 69.2% |
+| posted_date | 2500 | 0 | 0% |
+| description | 2500 | 0 | 0% |
+| skills | 2138 | 362 | 14.5% |
 
 ### Arabic localizations (1757 rows)
 
@@ -104,14 +104,14 @@ course. The row is kept, and so is the text, in `database/registry/blanked-descr
 
 | Group | Repeated ids | Extra rows from ids | Repeated URLs | Repeated titles | Extra rows from titles |
 | --- | --- | --- | --- | --- | --- |
-| Courses | 0 | 0 | 6 | 257 | 307 |
-| Internships and training | 11 | 14 | 0 | 10 | 12 |
-| Jobs | 0 | 0 | 0 | 18 | 23 |
+| Courses | 0 | 0 | 6 | 290 | 341 |
+| Internships and training | 0 | 0 | 1 | 10 | 12 |
+| Jobs | 0 | 0 | 0 | 184 | 424 |
 | Arabic localizations | 0 | 0 | 0 | 13 | 13 |
 
 - Courses: `ai x5`, `mathematics for computer science x5`, `formation continue x5`, `single variable calculus x4`, `community growth and land use planning x4`
 - Internships and training: `2027 area manager intern amazon operations x4`, `software engineer intern 2027 x2`, `software engineer intern 2027 austin tx x2`, `social media intern x2`, `insurance graduate program x2`
-- Jobs: `cost control engineer x3`, `senior data scientist x3`, `structural engineer x3`, `senior planning engineer x3`, `ai voice recording contributor arabic gulf x3`
+- Jobs: `ai ml data contributor x76`, `adas data collection driver x19`, `adas test driver x16`, `client partner chatgpt ads by aleph x14`, `aircraft painter x13`
 - Arabic localizations: `كورس أساليب وفنون القيادة الناجحة x2`, `كورس اكتشف قدراتك وإمكانياتك المرحلة 1 x2`, `كورس كيفية التحضير لمقابلات العمل المرحلة 4 x2`, `كورس كيف تصل إلى فرص العمل المرحلة 3 x2`, `كورس بناء علامتك الشخصية المرحلة 2 x2`
 
 ## 4. What the sources returned
@@ -120,36 +120,64 @@ No instrumented run has been recorded yet. Run `node scripts/ingestion/reverse-a
 and `node scripts/ingestion/ats-jobs-ingestion.js` first; they write
 `database/registry/ingestion-run.json`, which this section reads.
 
+### Job boards
+
+57 employer boards were called on 2026-12-10: 2479 postings returned, 2500 kept, 11417 dropped by the per-board cap, 0 dropped by a feed parser. The cap is a choice, not a failure, but it is why the page shows 2500 of 2479.
+
+| Source | Boards | Boards failed | Returned | Kept |
+| --- | --- | --- | --- | --- |
+| greenhouse | 14 | 0 | 925 | 931 |
+| lever | 12 | 0 | 657 | 654 |
+| ashby | 13 | 0 | 323 | 336 |
+| workable | 5 | 0 | 124 | 112 |
+| smartrecruiters | 10 | 0 | 382 | 383 |
+| recruitee | 2 | 0 | 18 | 18 |
+| amazon | 1 | 0 | 50 | 66 |
+
+No board failed, returned nothing, or dropped a row it fetched.
 
 ## 5. Dead links
 
-Checked 200 of 11923 distinct URLs (slice starting at 120, 
-next run continues at 320). The slice rotates, so the whole set is covered over
+Checked 200 of 14798 distinct URLs (slice starting at 320, 
+next run continues at 520). The slice rotates, so the whole set is covered over
 several runs rather than every run.
 
 | Answer | URLs | Share |
 | --- | --- | --- |
 | alive | 200 | 100% |
 
+### The links a person typed in
+
+Every manual posting, opportunity, guided project and hand-written seed course was asked for
+its status: 857 distinct URLs, 765 alive, 0 gone, 
+0 behind a bot wall, 92 unknown.
+
+None of them answered as gone.
+
 ## 6. The eight things that break
 
 |  | Check | Detail |
 | --- | --- | --- |
 | PASS | Printed counts match the data files | counts.json agrees with all three files |
-| WARN | Every source that was called returned something we could keep | no instrumented run recorded yet (run the ingestion scripts, then this report) |
-| WARN | Hand-written source links still resolve | 2608 hand-written URLs in the catalogue; the dead-link section below says which answered |
-| WARN | Coursera rows carry language and duration | 4224 Coursera rows, 0 with no language, 2187 with no duration |
-| WARN | Every track is one the current code can produce | 6213 rows carry 14 track(s) no current code path returns: data-science x327, web-development x176, software-engineering x255, health x900, engineering x446, networking x57, business x641, mobile-development x20 |
-| WARN | The platform field names a platform | 1740 rows carry a provider name in the platform field |
-| WARN | Jobs carry the fields the card shows | 512 rows: 451 with no skills, 512 with no salary, 103 with no description |
-| WARN | No record appears twice under two identities | internships: 11 repeated ids (14 extra rows), 10 repeated titles; jobs: 0 repeated URLs, 18 repeated titles |
+| PASS | Every source that was called returned something we could keep | 0 sources answered, 57 job boards answered |
+| PASS | Hand-written source links still resolve | all 857 hand-written links answered (765 alive, 0 behind a bot wall, 92 unknown) |
+| PASS | Coursera rows carry language and duration | 4178 Coursera rows, 0 with no language, 896 with no duration |
+| PASS | Every track is one the current code can produce | all tracks are in the mapper set |
+| PASS | The platform field names a platform | no provider names found in platform |
+| PASS | Jobs carry the fields the card shows | 2500 rows: 362 with no skills, 1731 with no salary, 0 with no description |
+| PASS | No record appears twice under two identities | internships: 0 repeated ids (0 extra rows), 10 repeated titles; jobs: 0 repeated URLs, 184 repeated titles |
 | PASS | No source failed while the run reported success | no source errors recorded |
 
 FAIL means the shipped data disagrees with itself or a source is gone. WARN means the data
 is honest but thinner than the page suggests. PASS means the check found nothing today.
 
+## 7. Notes
+
+- The verification pass (`scripts/verify/records.js`) is a bounded sample and nothing schedules it: a run checks the first `--limit` records by id (default 50) and describes those records, not the catalogue. Its verdict is a title comparison against the page, so a record whose page answers 200 without that title reads as mismatch - a verdict about the check, not proof the row is wrong. Some course pages redirect (a Coursera /learn/ URL can land on /projects/), so the landed URL in the findings can differ from the URL the row carries while the title still matches.
+
 ---
 
 Regenerate with `npm run report`. The snapshot this page diffs against lives at
-`database/registry/run-report.json`; the counters from the last ingestion run live at
+`database/registry/run-report.json`, and the copy the admin console reads when no server is
+running is `frontend/data/run-report.json`; the counters from the last ingestion run live at
 `database/registry/ingestion-run.json`.
