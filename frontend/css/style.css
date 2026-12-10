@@ -2827,3 +2827,36 @@ html[data-accent="violet"] { --color-primary: #8B5CF6; --color-primary-dark: #7C
 html[data-accent="amber"] { --color-primary: #B45309; --color-primary-dark: #92400E; --color-ring: rgba(180, 83, 9, 0.35); }
 html[data-theme="dark"][data-accent="amber"] { --color-primary: #D97706; --color-primary-dark: #B45309; --color-ring: rgba(217, 119, 6, 0.35); }
 html[data-accent="rose"] { --color-primary: #E11D48; --color-primary-dark: #BE123C; --color-ring: rgba(225, 29, 72, 0.35); }
+
+/* The theme reveal: the new frame is masked by a circle growing out of the theme control, so the
+   switch reads as light arriving rather than a repaint. theme-reveal.js sets --hyt-reveal-x/y/r
+   before the transition starts and takes the class off when it ends. Without the class nothing
+   here applies, so reduced motion, an unsupported browser and a plain navigation all get exactly
+   the switch they had before. */
+@property --hyt-sweep-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+html.hyt-reveal-sweep::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+html.hyt-reveal-sweep::view-transition-new(root) {
+  animation: hyt-theme-sweep var(--hyt-theme-dur, 520ms) cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  mix-blend-mode: normal;
+  -webkit-mask-image: radial-gradient(circle at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%), #000 calc(var(--hyt-sweep-r) * 0.94), transparent var(--hyt-sweep-r));
+  mask-image: radial-gradient(circle at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%), #000 calc(var(--hyt-sweep-r) * 0.94), transparent var(--hyt-sweep-r));
+}
+/* The bar, the dock and the notification panel carry their own view-transition-name for page
+   navigation, and a named element is cut out of the root snapshot and cross-faded on its own
+   clock. That is why the bar went dark before the arc reached it: it was not being painted late,
+   it was never in the swept frame at all. During a reveal the name comes off so the chrome is
+   part of the swept image like everything else; it is scoped to the reveal class, so navigation
+   keeps its own cross-fade. */
+html.hyt-reveal-sweep .landing-nav,
+html.hyt-reveal-sweep .hyt-ws-topbar,
+html.hyt-reveal-sweep #hyt-shared-topbar,
+html.hyt-reveal-sweep #hyt-public-topbar,
+html.hyt-reveal-sweep #hyt-side-dock,
+html.hyt-reveal-sweep #hyt-notif-panel { view-transition-name: none; }
+@keyframes hyt-theme-sweep {
+  from { --hyt-sweep-r: 0px; }
+  to { --hyt-sweep-r: var(--hyt-reveal-r, 150vmax); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.hyt-reveal-sweep::view-transition-new(root) { animation: none; -webkit-mask-image: none; mask-image: none; }
+}
