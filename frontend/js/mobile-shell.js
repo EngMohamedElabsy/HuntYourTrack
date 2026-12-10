@@ -8,18 +8,18 @@
   var GROUPS = {
     student: {
       order: ['Now', 'Plan', 'Library', 'Help', 'Account'],
-      of: { overview: 'Now', 'for-you': 'Now', roadmap: 'Plan', cv: 'Plan', saved: 'Library', support: 'Help', settings: 'Account' },
+      of: { overview: 'Now', 'for-you': 'Now', roadmap: 'Plan', cv: 'Plan', saved: 'Library', jobs: 'Library', support: 'Help', settings: 'Account' },
       /* the bar reads short, the sheet reads the section's own name: a bar label that has to
          ellipsise is a label that failed */
-      short: { overview: 'Overview', roadmap: 'Roadmap', saved: 'Saved', 'for-you': 'For you' },
-      primary: ['overview', 'roadmap', 'saved']
+      short: { overview: 'Overview', roadmap: 'Roadmap', saved: 'Saved', 'for-you': 'For you', jobs: 'Jobs' },
+      primary: ['overview', 'roadmap', 'saved', 'jobs']
     },
     admin: {
       order: ['Watch', 'People', 'Catalog', 'Queue', 'Account'],
       of: {
         overview: 'Watch', numbers: 'Watch', reports: 'Watch',
         users: 'People', employees: 'People', provision: 'People',
-        catalog: 'Catalog', courses: 'Catalog', providers: 'Catalog',
+        catalog: 'Catalog', courses: 'Catalog', providers: 'Catalog', jobs: 'Catalog',
         approvals: 'Queue', messages: 'Queue',
         settings: 'Account'
       },
@@ -27,19 +27,19 @@
          teach each other instead of inventing a third name */
       short: { overview: 'Overview', users: 'People', approvals: 'Approvals', employees: 'Employees',
                numbers: 'Numbers', reports: 'Reports', provision: 'Provision', catalog: 'Catalog',
-               courses: 'Courses', providers: 'Providers', messages: 'Messages', settings: 'Settings' },
-      primary: ['overview', 'users', 'approvals']
+               courses: 'Courses', providers: 'Providers', messages: 'Messages', settings: 'Settings', jobs: 'Jobs' },
+      primary: ['overview', 'users', 'approvals', 'jobs']
     },
     employer: {
       order: ['Now', 'Hiring', 'Queue', 'Account'],
       of: {
         overview: 'Now',
-        postings: 'Hiring', post: 'Hiring', applicants: 'Hiring',
+        postings: 'Hiring', post: 'Hiring', applicants: 'Hiring', jobs: 'Hiring',
         approvals: 'Queue', messages: 'Queue',
         settings: 'Account'
       },
-      short: { overview: 'Overview', postings: 'Postings', applicants: 'Applicants', post: 'Post job' },
-      primary: ['overview', 'postings', 'applicants']
+      short: { overview: 'Overview', postings: 'Postings', applicants: 'Applicants', post: 'Post job', jobs: 'Jobs' },
+      primary: ['overview', 'postings', 'applicants', 'jobs']
     }
   };
 
@@ -65,6 +65,9 @@
         id: b.getAttribute('data-section') || '',
         label: (b.querySelector('.hyt-dock-label') || b).textContent.trim(),
         icon: svg ? svg.outerHTML : '',
+        /* a mark that names a page outside this workspace carries its address; the dock paints
+           it as a link and the bar and sheet follow it instead of selecting a section */
+        href: b.getAttribute('data-href') || '',
         active: b.classList.contains('active'),
         /* the count the page put on the dock mark (the admin's unread support messages); empty
            for every mark that has nothing waiting, so nothing else changes shape */
@@ -92,8 +95,9 @@
   }
 
   function rowHtml(it, act) {
-    return '<a class="mnav-row' + (it.id === act ? ' active' : '') + '" href="#' + esc(it.id) +
-      '" data-section="' + esc(it.id) + '"' + (it.id === act ? ' aria-current="page"' : '') + '>' +
+    var page = it.href || '';
+    return '<a class="mnav-row' + (it.id === act ? ' active' : '') + '" href="' + esc(page || ('#' + it.id)) +
+      '" data-section="' + esc(it.id) + '"' + (page ? ' data-href="' + esc(page) + '"' : '') + (it.id === act ? ' aria-current="page"' : '') + '>' +
       it.icon + '<span>' + esc(it.label) + '</span>' +
       (it.badge ? '<span class="mnav-count is-unread">' + esc(it.badge) + '</span>' : '') +
       '<span class="mnav-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></a>';
@@ -125,6 +129,8 @@
     sheet.querySelectorAll('.mnav-row').forEach(function (r) {
       r.addEventListener('click', function (e) {
         e.preventDefault();
+        var page = r.getAttribute('data-href');
+        if (page) { close(); if (window.HYT_NAV && window.HYT_NAV.go) window.HYT_NAV.go(page); else window.location.href = page; return; }
         var id = r.getAttribute('data-section');
         if (window.HYT_WORKSPACE) window.HYT_WORKSPACE.select(id);
         close();
@@ -174,7 +180,7 @@
     var icon = ICON_OVERRIDE[it.id] || it.icon;
     var badge = it.badge ? '<span class="mnav-badge">' + esc(it.badge) + '</span>' : '';
     return '<button type="button" class="mnav-tab' + (it.id === act ? ' active' : '') + (extra || '') +
-      '" data-section="' + esc(it.id) + '"' + (it.id === act ? ' aria-current="page"' : '') +
+      '" data-section="' + esc(it.id) + '"' + (it.href ? ' data-href="' + esc(it.href) + '"' : '') + (it.id === act ? ' aria-current="page"' : '') +
       ' aria-label="' + esc(it.label) + (it.badge ? ' — ' + esc(it.badge) + ' unread' : '') + '">' +
       icon + badge + '<span>' + esc(shortName) + '</span></button>';
   }
@@ -215,6 +221,8 @@
       t.addEventListener('click', function () {
         /* a drag that happens to end on a tile is not a tap */
         if (Date.now() - lastDragEnd < 350) return;
+        var page = t.getAttribute('data-href');
+        if (page) { if (window.HYT_NAV && window.HYT_NAV.go) window.HYT_NAV.go(page); else window.location.href = page; return; }
         if (window.HYT_WORKSPACE) window.HYT_WORKSPACE.select(t.getAttribute('data-section'));
         close();
       });
@@ -370,7 +378,11 @@
       if (!pageState.dragging) return;
       pageState.dragging = false;
       var dx = pageState.dx; pageState.dx = 0;
-      lastDragEnd = Date.now();
+      /* Only a real horizontal drag swallows the click that follows it. Every pointerup used to
+         stamp a drag end, so a finger that went down and up on the same tile was read as a drag
+         and the tile's own click handler skipped it - every tab in this bar was dead to touch
+         and to a mouse, on the shipped build, and only a scripted .click() got through. */
+      if (pageState.locked === 'x') lastDragEnd = Date.now();
       if (pageState.locked !== 'x') { setWidth(bar, pageWidth(bar, pageState.index), pageState.index); applyPage(bar, 0, true); return; }
       var threshold = Math.min(70, pageState.width * 0.22);
       var next = pageState.index;
