@@ -2211,7 +2211,14 @@
         const ADMIN_DATA = { cache: null };
         function loadAdminData() {
             if (ADMIN_DATA.cache) return ADMIN_DATA.cache;
-            const load = (f) => fetch('../data/' + f).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+            /* Through the shared cache, not a bare fetch. The catalogue reader asks for the
+               same files through HYT_FETCH_JSON, and a bare fetch requested
+               courses-catalog.json a second time, unstamped, so one admin load parsed 11.5 MB
+               twice. HYT_FETCH_JSON stamps the URL with the build id and answers the second
+               caller from the first request. */
+            const load = (f) => (window.HYT_FETCH_JSON
+                ? window.HYT_FETCH_JSON('../data/' + f).catch(() => null)
+                : fetch('../data/' + f).then((r) => (r.ok ? r.json() : null)).catch(() => null));
             ADMIN_DATA.cache = Promise.all([
                 load('providers.json'), load('provider-courses.json'), load('courses-catalog.json'),
                 load('courses-arabic.json'), load('opportunities.json'), load('tracks-hierarchy.json')
