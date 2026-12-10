@@ -648,7 +648,7 @@ router.post('/auth/reset', asyncHandler(async (req, res) => {
   res.json({ success: true, reset: true });
 }));
 
-router.get('/auth/dev-mailbox', adminOnly, (req, res) => {
+router.get('/auth/dev-mailbox', adminOnly, adminScope('manage_settings'), (req, res) => {
   res.json({ success: true, transport: mail.describe(), messages: mail.recent() });
 });
 
@@ -995,7 +995,7 @@ router.post('/notifications/read-all', requireAuth, (req, res) => {
    by that recipient's bell through GET /notifications. It is deliberately not a message the admin
    page writes into the browser: that would only reach the same browser, look right in a frame and
    be gone on any other machine. */
-router.post('/admin/notifications', adminOnly, (req, res, next) => {
+router.post('/admin/notifications', adminOnly, adminScope('answer_support'), (req, res, next) => {
   const body = req.body || {};
   const title = String(body.title || '').trim();
   const text = String(body.body || '').trim();
@@ -1103,7 +1103,7 @@ router.post('/messages', requireAuth, (req, res) => {
 });
 
 // ---------------------------------------------------------------- admin
-router.get('/admin/stats', adminOnly, (req, res) => {
+router.get('/admin/stats', adminOnly, adminScope('view_numbers'), (req, res) => {
   const s = store();
   /* A removed account is not an account any more: the users list already leaves it out, so the
      totals here have to leave it out too or the two panels quote different numbers for the same
@@ -1316,7 +1316,7 @@ router.patch('/reports/:id', adminOnly, adminScope('moderate_reports'), (req, re
 
 // Sync reconciliation is a database operation: in lite mode there is nothing to
 // reconcile, the dataset *is* the source. Say so instead of faking a run.
-router.get('/admin/sync/latest', adminOnly, (req, res) => {
+router.get('/admin/sync/latest', adminOnly, adminScope('manage_catalogue'), (req, res) => {
   const s = store();
   const lastRun = latestLog();
   res.json({
@@ -1342,7 +1342,7 @@ router.get('/admin/sync/latest', adminOnly, (req, res) => {
 
 // A real run: fetch the live catalogue, append what is new, reload the store.
 // Started in the background so the admin page can watch it through the status route.
-router.post('/admin/sync', adminOnly, asyncHandler(async (req, res) => {
+router.post('/admin/sync', adminOnly, adminScope('manage_catalogue'), asyncHandler(async (req, res) => {
   if (syncState.isActive()) {
     return res.status(409).json({
       success: false,
@@ -1414,13 +1414,13 @@ router.post('/admin/sync', adminOnly, asyncHandler(async (req, res) => {
   });
 }));
 
-router.get('/admin/sync/status', adminOnly, (req, res) => {
+router.get('/admin/sync/status', adminOnly, adminScope('manage_catalogue'), (req, res) => {
   res.json({ success: true, mode: 'lite', ...syncState.status() });
 });
 
 const PROVIDER_STATUSES = ['active', 'paused', 'blocked'];
 
-router.patch('/providers/:id/status', adminOnly, (req, res, next) => {
+router.patch('/providers/:id/status', adminOnly, adminScope('manage_catalogue'), (req, res, next) => {
   const s = store();
   const provider = s.providers.find((p) => String(p.id) === String(req.params.id) || p.slug === req.params.id);
   if (!provider) return next(new ApiError(404, 'Provider not found.'));
@@ -1439,7 +1439,7 @@ router.patch('/providers/:id/status', adminOnly, (req, res, next) => {
   res.json({ success: true, provider: providerOut(provider), mode: 'lite' });
 });
 
-router.delete('/providers/:id', adminOnly, (req, res) => {
+router.delete('/providers/:id', adminOnly, adminScope('manage_catalogue'), (req, res) => {
   res.status(501).json({ success: false, mode: 'lite', error: 'Deleting a provider needs the full stack; lite mode is read-only over the shipped dataset.' });
 });
 
@@ -1569,7 +1569,7 @@ router.post('/courses/:id/verify', requireAuth, (req, res, next) => {
     },
   });
 });
-router.get('/moderation', adminOnly, notInLite('The moderation queue'));
+router.get('/moderation', adminOnly, adminScope('moderate_reports'), notInLite('The moderation queue'));
 
 // ---------------------------------------------------------------- employer postings
 // A posting is written by an employer account and waits as 'pending'. An admin
