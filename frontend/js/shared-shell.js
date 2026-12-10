@@ -601,12 +601,25 @@
         var prefs = readPrefsRaw();
         var before = resolvedTheme(appearancePrefs().theme);
         prefs[key] = value;
+        // Motion and Density are one field each. The settings card writes these same keys through
+        // the same store, and the dock and the canvas readers still ask for the boolean, so the
+        // boolean is kept as a projection of the field: whichever surface writes it, every reader
+        // sees the same choice, and neither control can drift from the other.
+        if (key === 'motion') prefs.reducedMotion = value !== 'full';
+        if (key === 'density') prefs.compactDensity = value === 'compact';
         // A preset and a custom color are two ways to set the same thing, so choosing the preset
         // removes the stored custom value rather than leaving a stale hex behind it.
         if (clearKey) delete prefs[clearKey];
         var write = function () {
             try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(prefs)); } catch (e) {}
             applyAppearance();
+            // The dock paints its own body classes from the same store, including the two booleans
+            // the panel's Motion and Density rows project onto. Re-applying here is what makes a
+            // choice made in the panel reach the rail on the same click.
+            if (window.HYT_UI_PREFS && typeof window.HYT_UI_PREFS.apply === 'function') window.HYT_UI_PREFS.apply();
+            // A panel click has to move the settings card too: one setting, one answer, whichever
+            // door it was changed at.
+            if (window.HYT_SETTINGS_CARD && window.HYT_SETTINGS_CARD.redrawAll) window.HYT_SETTINGS_CARD.redrawAll();
             if (typeof after === 'function') after();
         };
         if (key === 'theme' && resolvedTheme(value) !== before) { revealTheme(write); return; }
@@ -767,6 +780,13 @@
         var write = function () {
             try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(prefs)); } catch (e) {}
             applyAppearance();
+            // The dock paints its own body classes from the same store, including the two booleans
+            // the panel's Motion and Density rows project onto. Re-applying here is what makes a
+            // choice made in the panel reach the rail on the same click.
+            if (window.HYT_UI_PREFS && typeof window.HYT_UI_PREFS.apply === 'function') window.HYT_UI_PREFS.apply();
+            // A panel click has to move the settings card too: one setting, one answer, whichever
+            // door it was changed at.
+            if (window.HYT_SETTINGS_CARD && window.HYT_SETTINGS_CARD.redrawAll) window.HYT_SETTINGS_CARD.redrawAll();
             renderAppearance(key, 'custom');
         };
         if (key === 'theme') revealTheme(write); else write();
@@ -974,6 +994,118 @@
         try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(prefs)); } catch (e) {}
     }
 
+
+    // ── Settings card rows ───────────────────────────────────────────────────
+    // The settings section used to hold two selects and five checkboxes beside the Appearance
+    // panel's named pills, which read as two systems on one page. A row here is the panel's row:
+    // a label, a caption, and a group of pills with one current value. Motion and Density are the
+    // panel's fields written through the panel's writer; Sidebar style, Liquid glass and the
+    // notification rows have no panel row and write the store directly. Nothing here writes a key
+    // the panel does not read, so there is one answer per setting and one door per answer.
+    var SETTINGS_CARD_ROWS = {};
+    function prefRowHtml(row) {
+        var cur = String(row.current());
+        return '<div class="hyt-appear-row" data-row="' + row.key + '">'
+            + '<div class="hyt-appear-copy"><span class="hyt-appear-label">' + row.label + '</span>'
+            + '<span class="hyt-appear-caption">' + row.caption + '</span></div>'
+            + '<div class="hyt-appear-control"><div class="hyt-seg" role="radiogroup" aria-label="' + row.label + '">'
+            + row.options.map(function (o) {
+                var on = cur === String(o[0]);
+                return '<button type="button" role="radio" aria-checked="' + (on ? 'true' : 'false') + '"'
+                    + ' class="hyt-seg-btn' + (on ? ' is-on' : '') + '" data-value="' + o[0] + '">' + o[1] + '</button>';
+            }).join('')
+            + '</div></div></div>';
+    }
+    function mountSettingsCard(spec) {
+        var rows = [];
+        // Resolved on use, not at mount: this card is drawn on DOMContentLoaded and the dock that
+        // owns the store may not have run yet, which made every row that reads it fall back to its
+        // default and then write nothing at all.
+        var ui = function () { return window.HYT_UI_PREFS || null; };
+        var boolKey = function (k, dflt) {
+            var st = ui();
+            if (!st) return dflt;
+            var v = st.get()[k];
+            return v === undefined ? dflt : v;
+        };
+        rows.push({ key: 'sidebarMode', label: 'Sidebar style',
+            caption: 'The rail beside the page: an icon dock, or an expanded sidebar with names.',
+            options: [['compact', 'Icon dock'], ['expanded', 'Expanded sidebar']],
+            current: function () { var st = ui(); return (st && st.get().sidebarMode) || 'compact'; },
+            write: function (v) { var st = ui(); if (st) st.save({ sidebarMode: v }); } });
+        rows.push({ key: 'liquidGlass', label: 'Liquid glass',
+            caption: 'The frosted blur behind the dock, the bar and the panels.',
+            options: [['on', 'Frosted'], ['off', 'Solid']],
+            current: function () { return boolKey('liquidGlass', false) ? 'on' : 'off'; },
+            write: function (v) { var st = ui(); if (st) st.save({ liquidGlass: v === 'on' }); } });
+        rows.push({ key: 'motion', label: 'Motion',
+            caption: 'Animation across the site, including the canvases and the theme sweep.',
+            options: [['full', 'Full'], ['reduced', 'Reduced'], ['off', 'Off']],
+            current: function () { return appearancePrefs().motion; },
+            write: function (v) { writeAppearance('motion', v); } });
+        rows.push({ key: 'density', label: 'Density',
+            caption: 'How much air the cards, the fields and the table rows get.',
+            options: [['compact', 'Compact'], ['comfortable', 'Comfortable'], ['spacious', 'Spacious']],
+            current: function () { return appearancePrefs().density; },
+            write: function (v) { writeAppearance('density', v); } });
+        rows.push({ key: 'dockLabels', label: 'Rail labels',
+            caption: 'The name of a rail icon on hover. On by default, on every workspace rail on this device.',
+            options: [['on', 'Shown'], ['off', 'Hidden']],
+            current: function () { return appearancePrefs().dockLabels; },
+            write: function (v) {
+                try { localStorage.setItem('hyt_dock_labels', v === 'on' ? '1' : '0'); } catch (e) {}
+                document.body.classList.toggle('hyt-dock-labels-off', v !== 'on');
+                writeAppearance('dockLabels', v);
+            } });
+        (spec.notify || []).forEach(function (n) {
+            rows.push({ key: n[0], label: n[1], caption: n[2],
+                options: [['on', 'On'], ['off', 'Off']],
+                current: function () { return boolKey(n[0], true) ? 'on' : 'off'; },
+                write: function (v) { var st = ui(); var o = {}; o[n[0]] = v === 'on'; if (st) st.save(o); } });
+        });
+        var draw = function () {
+            var host = document.getElementById(spec.rowsHost);
+            if (host) host.innerHTML = rows.slice(0, 5).map(prefRowHtml).join('');
+            var nh = document.getElementById(spec.notifyHost);
+            if (nh) nh.innerHTML = rows.slice(5).map(prefRowHtml).join('');
+        };
+        var pick = function (e) {
+            var btn = e.target && e.target.closest ? e.target.closest('.hyt-seg-btn') : null;
+            if (!btn) return;
+            var rowEl = btn.closest('.hyt-appear-row');
+            if (!rowEl) return;
+            var key = rowEl.getAttribute('data-row');
+            var row = rows.filter(function (r) { return r.key === key; })[0];
+            if (!row) return;
+            rowEl.querySelectorAll('.hyt-seg-btn').forEach(function (b) {
+                var on = b === btn;
+                b.classList.toggle('is-on', on);
+                b.setAttribute('aria-checked', on ? 'true' : 'false');
+            });
+            row.write(btn.getAttribute('data-value'));
+            // The panel's own writer repaints its tokens; both surfaces then redraw from the store,
+            // so a change made in either place shows in both without a reload.
+            if (window.HYT_APPEARANCE_REFRESH) window.HYT_APPEARANCE_REFRESH();
+            setTimeout(draw, 0);
+        };
+        draw();
+        [spec.rowsHost, spec.notifyHost].forEach(function (id) {
+            var host = document.getElementById(id);
+            if (host && !host.__hytPrefBound) { host.__hytPrefBound = 1; host.addEventListener('click', pick); }
+        });
+        SETTINGS_CARD_ROWS[spec.rowsHost] = draw;
+    }
+    window.HYT_SETTINGS_CARD = {
+        mount: mountSettingsCard,
+        redraw: function (id) { if (SETTINGS_CARD_ROWS[id]) SETTINGS_CARD_ROWS[id](); },
+        // Every card on the page, for a write that came from the panel.
+        redrawAll: function () { Object.keys(SETTINGS_CARD_ROWS).forEach(function (id) { SETTINGS_CARD_ROWS[id](); }); }
+    };
+
+    // The panel's rows are drawn from the store, so a choice made in the settings card has to redraw
+    // them: two controls on one page showing two different values for one setting is the bug this
+    // whole surface is being fixed for.
+    window.HYT_APPEARANCE_REFRESH = function () { renderAppearance(); };
     function mountAppearance() {
         adoptThemeKey();
         // The tokens go on <html> and the motion class on <body>, so they are the page's, not the
@@ -988,7 +1120,12 @@
             host = document.createElement('div');
             host.id = 'hyt-appearance';
             host.className = 'hyt-panel-card hyt-appearance';
-            section.insertBefore(host, section.firstChild);
+            // The section opens on the person: the card is mounted where the page says it goes,
+            // which is under the profile block, not in front of the section heading. A page with
+            // no slot keeps the old placement rather than losing the card.
+            var slot = section.querySelector('#hyt-appearance-slot');
+            if (slot && slot.parentNode) slot.parentNode.replaceChild(host, slot);
+            else section.insertBefore(host, section.firstChild);
         }
         renderAppearance();
         if (window.matchMedia) {
