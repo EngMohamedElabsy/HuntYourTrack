@@ -111,11 +111,15 @@ test('a scoped administrator is refused on a route whose scope it does not hold'
       ['PATCH', '/admin/users/' + target + '/scopes', { scopes: ['manage_users'] }],
       ['DELETE', '/admin/users/' + target, null],
       ['POST', '/auth/admin/provision', { name: 'X', email: 'x.guard@huntyourtrack.local', password: 'Xlocal2026!', scopes: ['manage_users'] }],
+      ['GET', '/admin/reports', null],
+      ['PATCH', '/reports/46', { status: 'dismissed' }],
+      ['GET', '/approvals', null],
+      ['PATCH', '/approvals/1', { decision: 'approved' }],
     ];
     for (const [method, route, body] of refused) {
       const res = await call(method, route, scoped.token, body);
       assert.strictEqual(res.status, 403, `${method} ${route} answers 403 to a View numbers administrator, got ${res.status}`);
-      assert.match(String(res.json && res.json.error), /manage_users/, `${method} ${route} names the scope it needs`);
+      assert.match(String(res.json && res.json.error), /manage_users|moderate_reports|approve_posts/, `${method} ${route} names the scope it needs`);
     }
 
     const allowed = await call('GET', '/admin/users', admin.token);
