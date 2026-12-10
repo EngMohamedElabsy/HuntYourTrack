@@ -181,11 +181,13 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
   display: flex; align-items: stretch; justify-content: flex-start;
   flex: 1 1 auto; min-height: 0; width: 100%; gap: 4px; overflow: hidden;
 }
-/* All is the door to the catalogue, not one more section: a hairline separates it from the
-   section tiles. Decoration only, never a target. */
+/* All is the door to the catalogue, not one more section. The slot that separated it from the
+   section tiles is kept - the bar's width maths reserves DIVW for it, so removing the element
+   would move every tile - but it paints nothing: the phone dock is one row of marks, the same
+   as the rail, and a stroke across it is the line that was taken off the rail. */
 #hyt-mnav-bar .mnav-div {
   flex: 0 0 1px; width: 1px; height: 20px; align-self: center;
-  background: var(--color-border); margin: 0 2px; pointer-events: none;
+  background: none; margin: 0 2px; pointer-events: none;
 }
 /* All is the fixed tail of the dock, pinned at the right end and never paged */
 #hyt-mnav-bar > .mnav-all {
