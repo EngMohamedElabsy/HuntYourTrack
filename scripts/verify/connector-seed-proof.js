@@ -19,6 +19,11 @@
  *   node scripts/verify/connector-seed-proof.js --rows    # one line per row
  *   node scripts/verify/connector-seed-proof.js --json    # one object per row, for a later diff
  *
+ * It also prints the two splits the admin connectors API reports, computed the way the API's own
+ * query computes them: platformPartner is the count of rows typed platform-partner, ownCoursePages
+ * the count of rows whose stored verdict says the provider has pages of its own. Those are the
+ * numbers the coverage record states, so the record, the table and the page are checked together.
+ *
  * Exit code 1 when any row differs, so it can stand in a build step with nobody reading the output.
  */
 const fs = require('fs');
@@ -117,6 +122,9 @@ function main() {
             type,
             feed_kind: board ? 'board' : feed ? 'search_feed' : '',
             also_reachable_via: secondRoute(entry, type),
+            // the two facts the admin summary counts, stored the way the seed stores them
+            coverage_source: String((entry && entry.source) || ''),
+            has_board: Boolean(board),
         });
     }
 
@@ -197,6 +205,14 @@ function main() {
     if (unexplained.length) {
         process.stdout.write(`unexplained employer-only rows: ${unexplained.map((key) => key.replace('|', ' ')).join(', ')}\n`);
     }
+    // the admin connectors API's summary, computed from the same rows by the same expressions the
+    // query uses: platformPartner is the rows typed platform-partner, ownCoursePages the rows whose
+    // stored verdict says the provider publishes course pages of its own
+    const all = [...derived.values()];
+    const apiPlatformPartner = all.filter((row) => row.type === 'platform-partner').length;
+    const apiOwnCoursePages = all.filter((row) => row.coverage_source === 'provider-site' || row.coverage_source === 'both').length;
+    const coverageDoc = readJson('frontend/data/provider-coverage.json');
+    process.stdout.write(`admin summary: platformPartner ${apiPlatformPartner} (the coverage record says ${coverageDoc.via_platform_partner}), ownCoursePages ${apiOwnCoursePages} (the record says ${coverageDoc.own_course_pages})\n`);
     process.stdout.write(`rows compared: ${lines.length}\n`);
     process.stdout.write(`rows where the seed and the file differ: ${differences.length}\n`);
     for (const line of differences.slice(0, 40)) {
@@ -204,7 +220,9 @@ function main() {
     }
     if (differences.length > 40) process.stdout.write(`  ... ${differences.length - 40} more\n`);
 
-    process.exit(differences.length || unexplained.length ? 1 : 0);
+    const summaryDisagrees = apiPlatformPartner !== Number(coverageDoc.via_platform_partner)
+        || apiOwnCoursePages !== Number(coverageDoc.own_course_pages);
+    process.exit(differences.length || unexplained.length || summaryDisagrees ? 1 : 0);
 }
 
 main();
