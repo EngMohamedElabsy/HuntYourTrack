@@ -13,17 +13,37 @@
  *
  * --allow names the files whose producer deliberately moved to the database, so they are reported
  * and not counted as drift.
+ *
+ * Row identity, for the files the export projects rather than copies
+ * ----------------------------------------------------------------
+ * A byte comparison of the whole tree cannot pass on a productive night, and the reason is not a
+ * defect in the harvest: the two sides are written to different contracts. The harvest writes the
+ * catalogue with the registry's full description text and with the rows course-corrections.json has
+ * not removed yet; the export writes the card's 300 character excerpt, the corrections applied, and
+ * every count derived from the rows (providers.json carries each provider's course_count, which no
+ * harvest writes). So the first night the catalogue harvest writes anything, the byte comparison
+ * reports DRIFT on courses-catalog.json and providers.json, the run stops, and nothing is committed.
+ *
+ *   --identities           compare which rows each side holds, in order, instead of the bytes
+ *   --allow-removed FILE   a document whose `removed` ids are legitimately absent from the shipped
+ *                          side (course-corrections.json). Only those ids are excused.
+ *
+ * Identity mode still fails on the thing the guard exists for: a harvest that lost a row, or a
+ * database that invented one. Field differences are reported as `note` lines, because the export
+ * derives them on purpose; a row on one side only is a failure, because nothing does.
  */
 const fs = require('fs');
 const path = require('path');
 
 function parseArgs(argv) {
-  const out = { allow: [] };
+  const out = { allow: [], identities: false, removed: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--fetched') out.fetched = argv[i + 1];
     else if (arg === '--shipped') out.shipped = argv[i + 1];
     else if (arg === '--allow') out.allow = String(argv[i + 1] || '').split(',').filter(Boolean);
+    else if (arg === '--identities') out.identities = true;
+    else if (arg === '--allow-removed') out.removed = argv[i + 1];
   }
   return out;
 }
@@ -97,9 +117,93 @@ function explainJson(wantText, haveText) {
   return 'the documents are equal but the bytes differ (formatting)';
 }
 
-const { fetched, shipped, allow } = parseArgs(process.argv.slice(2));
+/* ------------------------------------------------------------------ row identity */
+
+/** what a row is called, in the same order the export uses to report a row it cannot match */
+function identityOf(row) {
+  if (!row || typeof row !== 'object') return String(row);
+  // the link a row points at is the key the harvest merges on and the seed stores, and it is the
+  // only one that is stable across the two sides: the catalogue's id is rewritten for the rows a
+  // source publishes twice, so 935 shipped ids are absent from the harvest's copy of the same rows
+  const named = row.apply_url || row.applyUrl || row.enrollmentUrl || row.external_id || row.slug || row.id || row.title || row.name;
+  return named === undefined || named === null ? '' : String(named);
+}
+
+/** the rows a document holds, or null when it is not a row list (jobs-live.json wraps its rows) */
+function rowsOf(doc) {
+  if (Array.isArray(doc)) return doc;
+  if (doc && Array.isArray(doc.jobs)) return doc.jobs;
+  return null;
+}
+
+/** the identities a document holds, in file order; objects are compared by their keys */
+function identitiesOf(doc) {
+  const rows = rowsOf(doc);
+  if (rows) return rows.map(identityOf);
+  if (doc && typeof doc === 'object') return Object.keys(doc);
+  return [];
+}
+
+/**
+ * The harvest and the database, row for row.
+ *
+ * Fails when a row the harvest wrote is not in the database's projection, and when the projection
+ * holds a row the harvest did not write. Reports, without failing, the rows whose fields differ:
+ * the export derives those on purpose (the excerpt, the provider's course count), so they are a
+ * note rather than drift, and a run that printed nothing about them would hide a real change.
+ */
+function explainIdentities(wantText, haveText, excused) {
+  let want;
+  let have;
+  try {
+    want = JSON.parse(wantText);
+  } catch (err) {
+    return { failure: `the database side is not valid JSON (${err.message})` };
+  }
+  try {
+    have = JSON.parse(haveText);
+  } catch (err) {
+    return { failure: `the fetched side is not valid JSON (${err.message})` };
+  }
+  const fetchedIds = identitiesOf(have);
+  const shippedIds = identitiesOf(want);
+  const shippedSet = new Set(shippedIds);
+  const fetchedSet = new Set(fetchedIds);
+
+  const missing = fetchedIds.filter((id) => !shippedSet.has(id) && !excused.has(id));
+  const invented = shippedIds.filter((id) => !fetchedSet.has(id));
+  const excusedHere = fetchedIds.filter((id) => !shippedSet.has(id) && excused.has(id)).length;
+  const named = (list) => `${list.length}${list.length ? ` (${list.slice(0, 5).join(', ')}${list.length > 5 ? ', ...' : ''})` : ''}`;
+
+  if (missing.length || invented.length) {
+    const lines = [];
+    if (missing.length) lines.push(`${missing.length} row(s) the fetch wrote and the database did not: ${named(missing)}`);
+    if (invented.length) lines.push(`${invented.length} row(s) the database wrote and the fetch did not: ${named(invented)}`);
+    return { failure: lines.join('; ') };
+  }
+
+  const rows = rowsOf(want) && rowsOf(have);
+  let changed = 0;
+  if (rows) {
+    const shippedRows = rowsOf(want);
+    const fetchedRows = rowsOf(have);
+    const byId = new Map(shippedRows.map((row, i) => [identityOf(row), row]));
+    for (const row of fetchedRows) {
+      const other = byId.get(identityOf(row));
+      if (!other) continue;
+      if (JSON.stringify(row) !== JSON.stringify(other)) changed += 1;
+    }
+  }
+  const order = fetchedIds.join('\u0000') === shippedIds.join('\u0000') ? '' : 'the rows are the same but in a different order; ';
+  const notes = [`${shippedIds.length} row(s) on both sides`, `${changed} with fields the export derives`, excusedHere ? `${excusedHere} removed by the corrections document` : ''].filter(Boolean);
+  return { note: `${order}${notes.join(', ')}` };
+}
+
+/* ------------------------------------------------------------------ run */
+
+const { fetched, shipped, allow, identities, removed } = parseArgs(process.argv.slice(2));
 if (!fetched || !shipped) {
-  console.error('usage: node scripts/ci/data-diff.js --fetched <dir> --shipped <dir> [--allow a.json,b.json]');
+  console.error('usage: node scripts/ci/data-diff.js --fetched <dir> --shipped <dir> [--allow a.json,b.json] [--identities] [--allow-removed FILE]');
   process.exit(2);
 }
 if (!fs.existsSync(fetched) || !fs.existsSync(shipped)) {
@@ -107,10 +211,36 @@ if (!fs.existsSync(fetched) || !fs.existsSync(shipped)) {
   process.exit(2);
 }
 
+/** the ids a document says are not courses any more, and so cannot be in the projection */
+function excusedIds(file) {
+  const out = new Set();
+  if (!file) return out;
+  try {
+    const doc = JSON.parse(fs.readFileSync(file, 'utf-8'));
+    for (const entry of doc.removed || []) {
+      // a removed row is named by its id and by the link it pointed at, and the comparison runs on
+      // the link, so every name the document gives it has to be excused
+      if (entry && typeof entry === 'object') {
+        for (const field of ['id', 'enrollmentUrl', 'applyUrl', 'apply_url', 'slug']) {
+          if (entry[field]) out.add(String(entry[field]));
+        }
+      } else {
+        out.add(String(entry));
+      }
+    }
+  } catch (err) {
+    console.error(`[data-diff] cannot read the document whose removed rows are excused (${err.code || err.message}): ${file}`);
+    process.exit(2);
+  }
+  return out;
+}
+
+const excused = excusedIds(removed);
 const allowed = new Set(allow);
 const names = [...new Set([...walk(fetched), ...walk(shipped)])].sort();
 let failures = 0;
 let allowedDiffs = 0;
+let noted = 0;
 for (const name of names) {
   const wantFile = path.join(shipped, name);
   const haveFile = path.join(fetched, name);
@@ -131,7 +261,18 @@ for (const name of names) {
   if (wantText === haveText) continue;
   if (allowed.has(name)) {
     allowedDiffs += 1;
-    console.log(`ok (moved) ${name}: ${explainJson(wantText, haveText)}`);
+    console.log(`ok (moved) ${name}: ${identities ? 'written by the database only' : explainJson(wantText, haveText)}`);
+    continue;
+  }
+  if (identities) {
+    const verdict = explainIdentities(wantText, haveText, excused);
+    if (verdict.failure) {
+      failures += 1;
+      console.error(`DRIFT ${name}: ${verdict.failure}`);
+    } else {
+      noted += 1;
+      console.log(`ok ${name}: ${verdict.note}`);
+    }
     continue;
   }
   failures += 1;
@@ -144,4 +285,4 @@ if (failures) {
   console.error('The fetch and the pipeline disagree, so the run stops here: nothing is committed.');
   process.exit(1);
 }
-console.log(`fetch and database agree on ${names.length - allowedDiffs} file(s)${allowedDiffs ? `, ${allowedDiffs} moved to the database` : ''}`);
+console.log(`fetch and database agree on ${names.length - allowedDiffs} file(s)${allowedDiffs ? `, ${allowedDiffs} moved to the database` : ''}${identities ? `, ${noted} by row identity` : ''}`);
