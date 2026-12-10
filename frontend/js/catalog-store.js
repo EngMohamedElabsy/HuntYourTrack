@@ -9,7 +9,13 @@
 
     const FAVORITES_KEY = 'hyt_favorites_v1';
     const ENROLLED_KEY = 'hyt_enrolled_courses_v1';
-    const ONBOARDING_KEY = 'hyt_onboarding_prefs_v1';
+    /* The wizard's answers, waiting for the account they belong to.
+     *
+     * Browser-wide, not per-account, on purpose: the wizard is usually answered before anyone
+     * signs in, so there is no account to key it to yet. The moment there is one, pushOnboarding()
+     * sends it to the server and drops this copy - the answers live on the account from then on,
+     * and the same key is read by auth.js right after a sign-up. */
+    const PENDING_ONBOARDING_KEY = 'hyt_onboarding_pending_v1';
 
     // One formatter decides what a stored value looks like as words, and it lives in js/labels.js
     // so the catalog, the jobs board, the provider directory and the admin console cannot drift
@@ -703,21 +709,58 @@
             return list;
         },
 
+        /* The wizard's answers as this browser still holds them, or null. Not the account's copy:
+         * read that from the user object (/auth/me answers it as `onboarding`). */
         getOnboardingPrefs() {
-            return safeReadJson(ONBOARDING_KEY, null);
+            return safeReadJson(PENDING_ONBOARDING_KEY, null);
         },
 
+        /* Store what the wizard collected, and send it if there is already an account to send it
+         * to. No goal: the wizard no longer asks one, because nothing read the answer. */
         saveOnboardingPrefs(prefs) {
             const payload = {
                 faculty: prefs.faculty || 'computers-ai',
-                goal: prefs.goal || 'Software & AI Career',
-                path: prefs.path || 'beginner',
+                path: prefs.path === 'experienced' ? 'experienced' : 'beginner',
                 recommendedTrack: prefs.recommendedTrack || '',
                 skills: Array.isArray(prefs.skills) ? prefs.skills : [],
                 completedAt: new Date().toISOString()
             };
-            safeWriteJson(ONBOARDING_KEY, payload);
+            safeWriteJson(PENDING_ONBOARDING_KEY, payload);
+            if (getCurrentUser()) this.pushOnboarding(payload);
             return payload;
+        },
+
+        /* Send the pending answers to the signed-in account. Resolves to what the server stored,
+         * or null when there is nothing pending, no session, or the send failed - in which case the
+         * pending copy stays put and the next page that calls this tries again. */
+        async pushOnboarding(prefs) {
+            const payload = prefs || this.getOnboardingPrefs();
+            if (!payload || !payload.path) return null;
+            let token = '';
+            try {
+                token = window.sessionStorage.getItem('hyt_token') || window.localStorage.getItem('hyt_token') || '';
+            } catch (e) {
+                token = '';
+            }
+            if (!token) return null;
+            const base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
+            try {
+                const res = await fetch(base + '/auth/onboarding', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+                    body: JSON.stringify({
+                        path: payload.path,
+                        careerTrack: payload.recommendedTrack || '',
+                        skills: Array.isArray(payload.skills) ? payload.skills : []
+                    })
+                });
+                if (!res.ok) return null;
+                const data = await res.json();
+                try { window.localStorage.removeItem(PENDING_ONBOARDING_KEY); } catch (e) {}
+                return (data && data.onboarding) || payload;
+            } catch (e) {
+                return null;
+            }
         },
 
         getNotifications() {
