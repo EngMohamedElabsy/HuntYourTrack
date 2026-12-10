@@ -159,10 +159,18 @@ function transform(raw, context = {}) {
         topics: Array.isArray(record.ocw_topics) ? record.ocw_topics.map((topic) => plainText(topic)).filter(Boolean) : [],
         region: providerRecord && providerRecord.country ? providerRecord.country : '',
         isFree: record.free === true ? true : '',
-        certificate: record.certification && record.certification_type && record.certification_type.name
-            ? plainText(record.certification_type.name)
-            : '',
     };
+    // The API states a certificate type on every record: {code: 'none', name: 'No Certificate'}
+    // where the course grants none. Writing "" for that invented a key the source never
+    // published, and the shipped copy - which follows the record's own key list - has no such
+    // key, so the two copies disagreed on course-eng-civil-01. A row carries the field only
+    // when the source grants a certificate; a course that grants none carries no key, exactly
+    // like the 944 rows whose source key list never mentioned it.
+    const certificateName = record.certification && record.certification_type
+        && record.certification_type.code !== 'none' && record.certification_type.name
+        ? plainText(record.certification_type.name)
+        : '';
+    if (certificateName) row.certificate = certificateName;
     const level = levelText(run.level);
     if (level) row.level = level;
     const language = languageText(record.languages || run.languages);

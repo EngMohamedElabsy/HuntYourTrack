@@ -39,7 +39,8 @@
     "test:data-floor": "node --test --test-force-exit tests/data-floor.test.js",
     "data:export": "node scripts/export/frontend-data.js",
     "data:check": "node scripts/export/frontend-data.js --check",
-    "refresh": "node scripts/local/refresh.js"
+    "refresh": "node scripts/local/refresh.js",
+    "registry:repair": "node scripts/ci/repair-registry-certificate.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
