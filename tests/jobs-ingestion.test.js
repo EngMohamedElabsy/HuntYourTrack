@@ -15,6 +15,10 @@ const {
   BOARDS,
   TO_ROW,
   joinSections,
+  unwrapBrackets,
+  descriptionDefect,
+  assertDescriptionShape,
+  excerptClip,
   makeRow,
   MAX_LOCATION_CHARS,
   EXCERPT_CHARS,
@@ -576,4 +580,79 @@ test('the excerpt a card prints stops between words, not inside one, and says it
   // a posting shorter than the budget is the posting itself, with no marker bolted on
   const short = shardDescriptions([{ apply_url: 'https://example.com/10', description: 'A short posting.' }], new Map());
   assert.strictEqual(short.rows[0].description, 'A short posting.');
+});
+
+test('a bracketed segment is unwrapped, and only a note to the recruiter is dropped', () => {
+  // The words inside a bracket are content: a city the role is open to, the employer's own
+  // emphasis, a real requirement, a real date range. Deleting the segment is what printed
+  // "(e.g., )" and "Full-time · · Reports to the" on a card.
+  assert.strictEqual(unwrapBrackets('open to candidates based in [Dammam]'), 'open to candidates based in Dammam');
+  assert.strictEqual(unwrapBrackets('- [Preferred] Prior security auditing experience.'), '- Preferred Prior security auditing experience.');
+  assert.strictEqual(unwrapBrackets('minimum [1-3] years preferred'), 'minimum 1-3 years preferred');
+  assert.strictEqual(unwrapBrackets('graduating between [December 2027 and June 2028]'), 'graduating between December 2027 and June 2028');
+  assert.strictEqual(unwrapBrackets('teams (e.g., [NX, SolidWorks]).'), 'teams (e.g., NX, SolidWorks).');
+  assert.strictEqual(unwrapBrackets('[20-40% travel]'), '20-40% travel');
+  // a note the employer wrote to a recruiter is not a value: it is dropped, not printed
+  assert.strictEqual(unwrapBrackets('without sponsorship. [Confirm wording with recruiting.]'), 'without sponsorship.');
+  assert.strictEqual(unwrapBrackets('Kubernetes [TBD] and Terraform'), 'Kubernetes and Terraform');
+  assert.strictEqual(unwrapBrackets('[]'), '');
+  assert.strictEqual(unwrapBrackets('no brackets here'), 'no brackets here');
+  // length alone does not make a note: this is a qualification, and dropping it left "Experience
+  // in ." on the page
+  assert.strictEqual(
+    unwrapBrackets('- Experience in [specific industry or technology, e.g., aerospace, telecommunications].'),
+    '- Experience in specific industry or technology, e.g., aerospace, telecommunications.',
+  );
+  // the header that used to arrive as "Full-time · · Reports to the" reads as a sentence now
+  const dopay = 'Full-time · [City / Remote] · Reports to the [CTO / VP Engineering]';
+  assert.strictEqual(unwrapBrackets(dopay), 'Full-time · City / Remote · Reports to the CTO / VP Engineering');
+  assert.strictEqual(descriptionDefect(unwrapBrackets(dopay)), '');
+});
+
+test('the row builder hands the description on without its bracket markup', () => {
+  const job = {
+    title: 'Engineering Manager',
+    city: 'Cairo',
+    country: 'Egypt',
+    employment_type: 'Full-time',
+    url: 'https://apply.workable.com/j/A6F327CB57',
+    published_on: '2026-11-05',
+    description: '<p>Full-time · [City / Remote] · Reports to the [CTO / VP Engineering]<br></p><p>You lead a team of [6–10] backend and frontend engineers.</p>',
+  };
+  const row = TO_ROW.workable(board, job);
+  assert.ok(!/\[[^\]]*\]/.test(row.description), `no bracket survives the composition: ${JSON.stringify(row.description)}`);
+  assert.ok(row.description.includes('City / Remote'), 'the words inside the bracket are kept');
+  assert.ok(row.description.includes('6–10 backend and frontend engineers'), 'a bracketed range keeps its numbers');
+  assert.strictEqual(descriptionDefect(row.description), '');
+});
+
+test('a description that does not read as text is refused before the file is written', () => {
+  assert.strictEqual(descriptionDefect('A posting that reads as text.'), '');
+  assert.strictEqual(descriptionDefect('Full-time · · Reports to the'), 'two separators with nothing between them');
+  assert.strictEqual(descriptionDefect('· Full-time'), 'a separator with nothing before it');
+  assert.strictEqual(descriptionDefect('Full-time ·'), 'a separator with nothing after it');
+  assert.strictEqual(descriptionDefect('Full-time · [City / Remote] · Cairo'), 'a bracketed segment reached the stored text');
+  // a bullet line opens with the same character and is a list, not a separator
+  assert.strictEqual(descriptionDefect('Key duties\n· Analyzes inquiries\n· Prepares quotes'), '');
+  assert.strictEqual(descriptionDefect('Responsibilities·'), '');
+  const rows = [
+    { company: 'Example Co', title: 'Engineer', source: 'workable', description: 'A posting that reads as text.' },
+    { company: 'Dopay', title: 'Engineering Manager', source: 'workable', description: 'Full-time · [City / Remote] · Reports to the' },
+  ];
+  assert.throws(() => assertDescriptionShape(rows, 'the file'), /the file would ship 1 description/);
+  assert.throws(() => assertDescriptionShape(rows, 'the file'), /Dopay \/ Engineering Manager \(workable\)/);
+  assert.strictEqual(assertDescriptionShape([rows[0]], 'the file'), 0);
+});
+
+test('an excerpt never ends on a list marker', () => {
+  // a cut that lands right after a bullet marker leaves the card reading "-…", which is the marker
+  // of a list item with nothing in it rather than the end of a sentence
+  const text = `${'a'.repeat(239)}-${'b'.repeat(20)}`;
+  const excerpt = excerptClip(text, 240);
+  assert.ok(excerpt.endsWith('\u2026'), 'the excerpt says it is one');
+  assert.ok(!/[\s\u00b7\u2022*\-\u2013\u2014]\u2026$/.test(excerpt), `the excerpt ends on a word: ${JSON.stringify(excerpt.slice(-6))}`);
+  // and the shipped file holds no excerpt that ends on one
+  const shipped = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'frontend/data/jobs-live.json'), 'utf-8')).jobs;
+  const marked = shipped.filter((row) => /[\s\u00b7\u2022*\-\u2013\u2014]\u2026$/.test(String(row.description || '')));
+  assert.deepEqual(marked.slice(0, 3).map((row) => `${row.company}: ${row.description.slice(-20)}`), []);
 });
