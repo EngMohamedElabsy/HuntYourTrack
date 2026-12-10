@@ -123,6 +123,33 @@ function adminOnly(req, res, next) {
   next();
 }
 
+/* Which administrator, not only whether one.
+ *
+ * An admin account holds a set of the console's seven scopes, and the console hides every
+ * section whose scope it does not hold (frontend/js/admin-perms.js, SECTION_PERM). The API only
+ * ever asked "is this an administrator", so a token minted for an account holding nothing but
+ * View numbers could change roles, suspend and delete accounts and provision new administrators:
+ * the section was hidden and the route behind it answered 200. Each admin route now names the
+ * scope it belongs to, using the same words as the console's section map.
+ *
+ * An account holding no scopes at all is refused rather than trusted. That is what the console
+ * already does with such an account - every section is closed to it - and what the provisioning
+ * form now grants when no box is ticked.
+ */
+function adminScope(scope) {
+  return function requireAdminScope(req, res, next) {
+    const user = req.user || currentUser(req);
+    if (!user) return next(new ApiError(401, 'Authentication required.'));
+    if (user.role !== 'admin') return next(new ApiError(403, 'Administrator role required.'));
+    const held = Array.isArray(user.scopes) ? user.scopes : [];
+    if (!held.includes(scope)) {
+      return next(new ApiError(403, `This action needs the ${scope} scope.`));
+    }
+    req.user = user;
+    next();
+  };
+}
+
 function createUser({ email, password, name, role = 'student', faculty = null, department = null, country = null, scopes = [] }) {
   loadState();
   const lower = String(email || '').trim().toLowerCase();
@@ -636,7 +663,7 @@ async function logoutHandler(req, res) {
 router.post('/auth/logout', requireAuth, logoutHandler);
 router.get('/auth/logout', requireAuth, logoutHandler);
 
-router.post('/auth/admin/provision', adminOnly, asyncHandler(async (req, res) => {
+router.post('/auth/admin/provision', adminOnly, adminScope('manage_users'), asyncHandler(async (req, res) => {
   const body = req.body || {};
   // validated before the account exists, so a bad scope cannot leave a half-created admin
   const scopes = adminScopesFrom(body);
@@ -1126,7 +1153,7 @@ router.get('/admin/stats', adminOnly, (req, res) => {
   });
 });
 
-router.get('/admin/users', adminOnly, (req, res) => {
+router.get('/admin/users', adminOnly, adminScope('manage_users'), (req, res) => {
   const q = req.query;
   // a removed account is not a row in the table any more; ?status=deleted asks for it by name
   let rows = loadState().users.filter((u) => (q.status === 'deleted' ? u.status === 'deleted' : u.status !== 'deleted'));
@@ -1138,7 +1165,7 @@ router.get('/admin/users', adminOnly, (req, res) => {
   res.json(paged(items.map((u) => publicUser(u)), rows.length, page, limit, 'users'));
 });
 
-router.patch('/admin/users/:id/role', adminOnly, (req, res, next) => {
+router.patch('/admin/users/:id/role', adminOnly, adminScope('manage_users'), (req, res, next) => {
   const body = req.body || {};
   const user = loadState().users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
   if (!user) return next(new ApiError(404, 'User not found.'));
@@ -1164,7 +1191,7 @@ function revokeSessions(userId) {
   return before - st.sessions.length;
 }
 
-router.patch('/admin/users/:id/status', adminOnly, (req, res, next) => {
+router.patch('/admin/users/:id/status', adminOnly, adminScope('manage_users'), (req, res, next) => {
   const body = req.body || {};
   const user = loadState().users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
   if (!user) return next(new ApiError(404, 'User not found.'));
@@ -1186,7 +1213,7 @@ router.patch('/admin/users/:id/status', adminOnly, (req, res, next) => {
 
 /* Removing an account is a soft delete: the row stays, the account cannot sign in, and the
    reports and applications it owns keep pointing at a real account instead of nothing. */
-router.delete('/admin/users/:id', adminOnly, (req, res, next) => {
+router.delete('/admin/users/:id', adminOnly, adminScope('manage_users'), (req, res, next) => {
   const user = loadState().users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
   if (!user) return next(new ApiError(404, 'User not found.'));
   if (user.id === req.user.id) {
@@ -1236,11 +1263,7 @@ function describeTarget(report) {
 /* The permissions editor writes here. Without it the dialog changed a record in the browser and
    the account went on holding whatever the server had. A caller may only change scopes if it
    holds manage_users itself, so a narrowly scoped admin cannot widen its own account. */
-router.patch('/admin/users/:id/scopes', adminOnly, (req, res, next) => {
-  const callerScopes = Array.isArray(req.user.scopes) ? req.user.scopes : [];
-  if (!callerScopes.includes('manage_users')) {
-    return next(new ApiError(403, 'Changing another account\'s permissions needs the manage_users scope.'));
-  }
+router.patch('/admin/users/:id/scopes', adminOnly, adminScope('manage_users'), (req, res, next) => {
   const user = loadState().users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
   if (!user) return next(new ApiError(404, 'User not found.'));
   if (user.role !== 'admin') {
