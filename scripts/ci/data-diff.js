@@ -48,6 +48,29 @@ function parseArgs(argv) {
   return out;
 }
 
+/**
+ * The files the export writes and the fetch does not.
+ *
+ * The run copies frontend/data aside straight after the fetch and compares that copy with the
+ * export. That is the right comparison for the files the fetch writes, and the wrong one for the
+ * files it never touches: descriptions/ and country-courses.json are built by the export
+ * (scripts/export/frontend-data.js:226 and :87, from backend/lib/dataset-files.js:83-99 and
+ * :325-345), so the copy on the fetched side is the last commit, not the fetch's output. Every
+ * course the fetch adds or updates then shows up as one row the database "wrote" that the fetch
+ * "did not", one file per shard, and the run stops on a comparison of today's export against
+ * yesterday's commit. Those files have one owner, the export, and data:check is the guard that
+ * compares them with the database. They are skipped here and counted in the summary, so the
+ * comparison cannot get quietly smaller without the count saying so.
+ */
+const EXPORT_ONLY = [
+  { prefix: 'descriptions/', label: 'descriptions/' },
+  { name: 'country-courses.json', label: 'country-courses.json' },
+];
+
+function isExportOnly(name) {
+  return EXPORT_ONLY.some((entry) => (entry.prefix ? name.startsWith(entry.prefix) : name === entry.name));
+}
+
 /** every .json file under a tree, as paths relative to it */
 function walk(dir, prefix = '') {
   const out = [];
@@ -241,7 +264,13 @@ const names = [...new Set([...walk(fetched), ...walk(shipped)])].sort();
 let failures = 0;
 let allowedDiffs = 0;
 let noted = 0;
+let exportOnly = 0;
 for (const name of names) {
+  if (isExportOnly(name)) {
+    // written by the export, checked by data:check; not the fetch's to write
+    exportOnly += 1;
+    continue;
+  }
   const wantFile = path.join(shipped, name);
   const haveFile = path.join(fetched, name);
   const wantExists = fs.existsSync(wantFile);
@@ -285,4 +314,9 @@ if (failures) {
   console.error('The fetch and the pipeline disagree, so the run stops here: nothing is committed.');
   process.exit(1);
 }
-console.log(`fetch and database agree on ${names.length - allowedDiffs} file(s)${allowedDiffs ? `, ${allowedDiffs} moved to the database` : ''}${identities ? `, ${noted} by row identity` : ''}`);
+const compared = names.length - allowedDiffs - exportOnly;
+console.log(`fetch and database agree on ${compared} file(s)${allowedDiffs ? `, ${allowedDiffs} moved to the database` : ''}${identities ? `, ${noted} by row identity` : ''}`);
+if (exportOnly) {
+  // named, not just counted: a file that stops being compared has to be visible in the run log
+  console.log(`not compared: ${exportOnly} file(s) under ${EXPORT_ONLY.map((entry) => entry.label).join(' and ')}, written by the export and checked by data:check (of ${names.length} in the two trees)`);
+}
