@@ -79,24 +79,118 @@ test('an internship card opens the details page, where the application starts', 
   }
 });
 
-test('a course card keeps its own button and both of its details routes', async ({ page }) => {
+test('a course card keeps its own button, and one Tab stop per face for the details page', async ({ page }) => {
   await page.goto('/pages/courses.html');
   await expect(page.locator(CARD_ACTION).first()).toBeAttached({ timeout: 20000 });
 
   const rows = await page.$$eval('.hyt-unified-card', (cards) => cards.slice(0, 6).map((card) => {
     const front = card.querySelector('.hyt-3d-front');
+    const back = card.querySelector('.hyt-3d-back');
     const action = front ? front.querySelector('.hyt-card-actions a.btn-primary') : null;
+    const stops = (face: Element | null) => (face ? face.querySelectorAll('a[href*="details.html"]:not([tabindex="-1"])').length : -1);
     return {
       label: action ? (action.textContent || '').replace(/\s+/g, ' ').trim() : '',
       pill: !!(front && front.querySelector('.hyt-details-pill')),
       icon: !!(front && front.querySelector('.hyt-card-actions a.hyt-icon-sq-btn')),
+      iconInTabOrder: !!(front && front.querySelector('.hyt-card-actions a.hyt-icon-sq-btn:not([tabindex="-1"])')),
+      frontStops: stops(front),
+      backStops: stops(back),
     };
   }));
 
   expect(rows.length, 'the courses page renders cards').toBeGreaterThan(0);
   for (const row of rows) {
     expect(row.label, 'a course names its provider route, never an application').not.toBe('View details & apply');
-    expect(row.pill, 'a course keeps its Details pill').toBe(true);
-    expect(row.icon, 'a course keeps its View Details icon').toBe(true);
+    // one destination is one Tab stop: the title carries it on each face, and the icon and the
+    // pill that used to repeat it are a pointer target and gone respectively
+    expect(row.frontStops, 'the front face has one Tab stop for the details page').toBe(1);
+    expect(row.backStops, 'the back face has one Tab stop for the details page').toBe(1);
+    expect(row.pill, 'no third route to the details page').toBe(false);
+    expect(row.icon, 'the View Details icon is still on the card').toBe(true);
+    expect(row.iconInTabOrder, 'the View Details icon is out of the tab order').toBe(false);
   }
+});
+
+/* The details page's action column had a control that looked like the way to apply and went
+   nowhere: the seeded posting post-demo-data-analyst has no apply URL, and the page rendered
+   `<a href="#">Apply on partner site →` because the label was chosen by record type and the href
+   fell back to "#". Every check that clicked "the apply control" clicked that one and saw no
+   change, which is how it stayed invisible. These two tests hold the rule that replaced it: a
+   control is a real link or a real action, and never a link to nowhere. */
+const LITE = 'http://127.0.0.1:4322';
+const DEMO_PASSWORD = 'HuntYourTrack2026!';
+
+test('no control on a details page is a link to nowhere', async ({ page }) => {
+  await page.goto('/pages/details.html?type=course&id=course-eng-civil-01');
+  await expect(page.locator('#details-primary-cta')).toBeAttached({ timeout: 20000 });
+
+  const dead = await page.$$eval('aside a, aside button', (els) => els
+    .map((el) => ({ text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40), href: el.getAttribute('href') }))
+    .filter((c) => c.href !== null && (c.href === '#' || c.href === '')));
+
+  expect(dead, 'a control with an empty href is a promise the page cannot keep').toEqual([]);
+});
+
+test('the in-app apply is a real action, and the off-site link is a real link', async ({ page }) => {
+  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
+  await page.fill('#login-email', 'student@huntyourtrack.local');
+  await page.fill('#login-password', DEMO_PASSWORD);
+  await page.click('#login-submit-btn');
+  await page.waitForFunction(
+    () => !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')),
+    null,
+    { timeout: 15000 }
+  );
+
+  await page.goto(`${LITE}/pages/details.html?type=internship&id=opp-microsoft-2027&api=${LITE}`);
+  await expect(page.locator('#details-apply-in-app')).toBeAttached({ timeout: 20000 });
+
+  const controls = await page.$$eval('aside a, aside button', (els) => els
+    .map((el) => ({ id: el.id || null, text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40), href: el.getAttribute('href') }))
+    .filter((c) => /apply/i.test(c.text)));
+
+  expect(controls.length, 'the posting has apply controls').toBeGreaterThan(0);
+  for (const c of controls) {
+    if (c.href !== null) {
+      expect(c.href, `${c.text} must be a real address`).toMatch(/^https?:\/\//);
+    }
+  }
+  expect(controls.some((c) => c.id === 'details-apply-in-app'), 'the in-app apply is offered').toBe(true);
+
+  const before = await page.screenshot();
+  await page.click('#details-apply-in-app');
+  await expect(page.locator('#hyt-opp-apply-modal')).toBeVisible({ timeout: 5000 });
+  expect(Buffer.compare(before, await page.screenshot()), 'the in-app apply changes the page').not.toBe(0);
+});
+
+test('a posting with no apply URL offers no off-site control at all', async ({ page }) => {
+  await page.goto(`${LITE}/pages/auth.html?api=${LITE}`);
+  await page.fill('#login-email', 'student@huntyourtrack.local');
+  await page.fill('#login-password', DEMO_PASSWORD);
+  await page.click('#login-submit-btn');
+  await page.waitForFunction(
+    () => !!(sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token')),
+    null,
+    { timeout: 15000 }
+  );
+
+  await page.goto(`${LITE}/pages/details.html?type=internship&id=post-demo-data-analyst&api=${LITE}`);
+  await page.waitForTimeout(2000);
+  const resolved = await page.evaluate(() => !/not in the catalog/i.test(document.title + ' ' + (document.querySelector('h1') || {}).textContent));
+  // the seeded posting only exists where the database was seeded; the assertion runs there and
+  // is skipped on a bare lite server, so CI stays honest instead of quietly passing
+  test.skip(!resolved, 'the seeded demo posting is not in this database');
+
+  const controls = await page.$$eval('aside a, aside button', (els) => els
+    .map((el) => ({ id: el.id || null, text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40), href: el.getAttribute('href'), cls: el.className }))
+    .filter((c) => /apply/i.test(c.text)));
+
+  expect(controls.length, 'a posting with no URL still offers the in-app apply').toBe(1);
+  expect(controls[0].id, 'and it is the in-app one').toBe('details-apply-in-app');
+  expect(controls[0].cls, 'in the primary slot the off-site control would have had').toContain('btn-primary');
+
+  const before = await page.screenshot();
+  await page.click('#details-apply-in-app');
+  await expect(page.locator('#hyt-opp-apply-modal')).toBeVisible({ timeout: 5000 });
+  expect(Buffer.compare(before, await page.screenshot()), 'the one apply control changes the page').not.toBe(0);
 });

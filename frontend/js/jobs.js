@@ -254,7 +254,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
           + lines.map(function (l) { return '<li>' + esc(l.trim()) + '</li>'; }).join('') + '</ul></div>' : '')
       + (skills ? '<div class="hyt-back-block"><strong>Skills on this posting</strong><span class="hyt-back-chips">' + skills + '</span></div>' : '')
       + '<div class="hyt-job-actions">'
-      + '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer">Apply on ' + esc(j.company) + ' ↗</a>'
+      + '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer">Apply on their site ↗</a>'
       + '<a class="hyt-icon-sq-btn hyt-job-details" title="View details" aria-label="View details" href="details.html?type=job&id=' + esc(j.__jid || '') + '">'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></a>'
       + '</div></div>';
@@ -321,7 +321,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + (j.posted_date ? '<div><dt>Posted</dt><dd>' + esc(postedOf(j)) + '</dd></div>' : '')
       + '</dl>'
       + '<div class="hyt-job-actions">'
-      + '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer">Apply on ' + esc(j.company) + ' ↗</a>'
+      + '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer">Apply on their site ↗</a>'
       + '<a class="hyt-icon-sq-btn hyt-job-details" title="View details" aria-label="View details" href="details.html?type=job&id=' + esc(j.__jid || '') + '">'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></a>'
       + '<button type="button" class="hyt-icon-sq-btn hyt-job-save' + (isSaved ? ' is-active' : '') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this, \'' + esc(jid) + '\')">'
