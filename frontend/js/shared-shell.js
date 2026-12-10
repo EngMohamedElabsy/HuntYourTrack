@@ -444,8 +444,6 @@
           options: [['on', 'Translucent'], ['solid', 'Solid']] },
         { key: 'typeScale', label: 'Type scale', caption: 'Body text size across the app.',
           options: [['normal', 'Normal'], ['large', 'Large']] },
-        { key: 'material', label: 'Background material', caption: 'What sits behind the page.',
-          options: [['flat', 'Flat'], ['aurora', 'Aurora wash'], ['grid', 'Grid']] },
         { key: 'glassTint', label: 'Glass tint', caption: 'The hue of the glass surfaces. Blur stays as it is.',
           options: [['neutral', 'Neutral'], ['cool', 'Cool'], ['warm', 'Warm']] },
         { key: 'themeTransition', label: 'Theme change', caption: 'How a new theme arrives. Sweep is a circle from the theme control.',
@@ -456,7 +454,7 @@
           options: [['on', 'On'], ['off', 'Off']] },
         { key: 'toast', label: 'Message position', caption: 'Where the small confirmations appear.',
           options: [['bottom', 'Bottom right'], ['top', 'Top right']] },
-        { key: 'tables', label: 'Sticky header and stripes', caption: 'The admin tables keep their header in view and stripe their rows.',
+        { key: 'tables', label: 'Table stripes', caption: 'The admin tables stripe every other row.',
           options: [['compact', 'Off'], ['comfortable', 'On']] },
         { key: 'density', label: 'Density', caption: 'How much air the cards, the fields and the table rows get.',
           options: [['compact', 'Compact'], ['comfortable', 'Comfortable'], ['spacious', 'Spacious']] },
@@ -474,8 +472,8 @@
           options: [['comfortable', 'Full'], ['contained', 'Narrower']] }
     ];
     var APPEARANCE_DEFAULTS = {
-        theme: 'light', accentColor: 'blue', typeface: 'sora', typeScale: 'normal',
-        material: 'flat', glassTint: 'neutral', motion: 'full', highContrast: 'off', themeTransition: 'sweep',
+        theme: 'light', accentColor: 'blue', typeface: 'inter', typeScale: 'normal',
+        glassTint: 'neutral', motion: 'full', highContrast: 'off', themeTransition: 'sweep',
         themeCustom: '#f8fafc', accentCustom: '#0284c7',
         palette: 'slate', focusRing: 'default', selection: 'default',         transparency: 'on', cardLift: 'lift', shimmer: 'on', toast: 'bottom', tables: 'compact', dockLabels: 'on', avatarShape: 'circle', density: 'comfortable', shadowDepth: 'deep', contentWidth: 'comfortable'
     };
@@ -499,6 +497,13 @@
         if (raw.dockLabels === undefined) {
             var storedLabels = dockLabelsStored();
             if (storedLabels !== null) out.dockLabels = storedLabels ? 'on' : 'off';
+        }
+        // Motion has a second writer for the same concept: the rail's checkbox and the canvas
+        // readers store a boolean under reducedMotion, and workspace-dock.js paints the body class
+        // from it. The panel's row stores motion. Adopt the boolean when the row has never been
+        // touched, so a choice made on either control is the choice the page paints.
+        if (raw.motion === undefined && typeof raw.reducedMotion === 'boolean') {
+            out.motion = raw.reducedMotion ? 'reduced' : 'full';
         }
         return out;
     }
@@ -633,6 +638,7 @@
 
     function applyAppearance() {
         var prefs = appearancePrefs();
+        var raw = readPrefsRaw();
         var root = document.documentElement;
         var customSurface = prefs.theme === 'custom' && isHex(prefs.themeCustom) ? prefs.themeCustom : '';
         setRootAttr('data-theme', customSurface ? (luminance(customSurface) > 0.35 ? 'light' : 'dark') : resolvedTheme(prefs.theme));
@@ -675,7 +681,6 @@
         setRootAttr('data-shadow', prefs.shadowDepth);
         setRootAttr('data-width', prefs.contentWidth);
         applyDockLabelPref();
-        setRootAttr('data-material', prefs.material);
         setRootAttr('data-glass-tint', prefs.glassTint);
         setRootAttr('data-contrast', prefs.highContrast === 'on' ? 'high' : 'normal');
         // The body class is the app switch as far as js/motion-pref.js is concerned, and that
@@ -683,7 +688,14 @@
         // replace HYT_MOTION.reduced with the app value here: that dropped the device preference
         // for every canvas on the page, and with it the listener that reacts when someone changes
         // it in their settings while the page is open.
-        document.body.classList.toggle('hyt-reduced-motion', prefs.motion !== 'full');
+        var wantReduced = prefs.motion !== 'full';
+        document.body.classList.toggle('hyt-reduced-motion', wantReduced);
+        // Mirror it into the boolean the canvases and the rail checkbox read, so one press of the
+        // row reaches them and so the choice is still there on the next page load.
+        if (typeof raw.reducedMotion !== 'boolean' || raw.reducedMotion !== wantReduced) {
+            raw.reducedMotion = wantReduced;
+            try { localStorage.setItem(PIN_STORE_KEY, JSON.stringify(raw)); } catch (e) {}
+        }
         // the top bar's own button must agree with the row, System included
         var themeBtn = document.getElementById('hyt-theme-btn');
         if (themeBtn) {
@@ -757,20 +769,20 @@
         var host = document.getElementById('hyt-appearance');
         if (!host) return;
         var prefs = appearancePrefs();
-        // A row only renders if it can change something visible. Background material and glass tint
-        // have no token to write yet - the body wash and --glass belong to the rail and glass lane -
-        // and a switch that changes nothing is worse than an absent one.
+        // A row only renders if it can change something visible. Glass tint has no token of its
+        // own until the dock lane's stylesheet is loaded, and a switch that changes nothing is
+        // worse than an absent one.
         var cssHas = function (name) {
             try { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() !== ''; } catch (e) { return false; }
         };
         // --glass-tint is written by this panel, so testing it would be self-fulfilling: the row
         // would appear the first time it painted its own token. The gate is the dock lane's own
         // alias, which only exists once its stylesheet is loaded and actually paints the glass.
-        // Background material stays hidden on purpose: --material-layer in the dock lane's patch is an
-        // alias for --glass-tint with one value per theme, there is no [data-material] selector, and a
-        // row of three presets that all paint the same tint is a dead switch. Its real paint is the
-        // after-submission item, not tonight's.
-        var available = { material: false, glassTint: cssHas('--material-layer') };
+        // Background material was a record here and never a feature: --material-layer is an alias
+        // for --glass-tint with one value per theme, no stylesheet ever read a [data-material]
+        // selector, and the three presets would all have painted the same tint. The record is gone
+        // rather than gated, so the registry and the page carry the same number.
+        var available = { glassTint: cssHas('--material-layer') };
         var rowHtml = {};
         var rowOrder = [];
         APPEARANCE_ROWS.forEach(function (row) {
@@ -907,6 +919,11 @@
 
     function mountAppearance() {
         adoptThemeKey();
+        // The tokens go on <html> and the motion class on <body>, so they are the page's, not the
+        // panel's. Applying them before the section is looked for means a stored choice paints on
+        // every page, including the ones whose settings section is drawn later or never exists.
+        // Before this, a stored Reduced motion was lost on reload until the panel was opened.
+        applyAppearance();
         var section = document.querySelector('[data-ws-section="settings"]');
         if (!section) return;
         var host = document.getElementById('hyt-appearance');
@@ -917,7 +934,6 @@
             section.insertBefore(host, section.firstChild);
         }
         renderAppearance();
-        applyAppearance();
         if (window.matchMedia) {
             try {
                 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
