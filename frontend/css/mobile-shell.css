@@ -201,7 +201,10 @@ html.hyt-mnav-on #hyt-mnav-scrim.on { opacity: 1; pointer-events: auto; }
   flex: 0 0 var(--mnav-tile, 58px); width: var(--mnav-tile, 58px); min-width: 0; overflow: hidden;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   background: none; border: 0; cursor: pointer; font: inherit;
-  color: var(--color-muted-foreground); padding: 0 3px 2px;
+  /* 2px of side padding, not 3: the label's box is the tile minus twice this, and at 58 - 6
+     "Applicants" (53px) had 52 to live in and ellipsised on the employer bar. At 58 - 4 it has
+     54 and clears with a pixel to spare. The tile stays 58 and the bar stays 273. */
+  color: var(--color-muted-foreground); padding: 0 2px 2px;
   position: relative; z-index: 0;
 }
 /* the icon is sized off the tile so it grows with the dock instead of being pinned at 20px;
