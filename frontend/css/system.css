@@ -70,6 +70,23 @@
   --danger-600: #dc2626;
   --danger-700: #b91c1c;
 
+  /* paper — the two alternate palettes the settings panel offers. They are steps of their own
+     rather than borrowings from a ramp: Sand used to read --danger-50 (the error surface) and
+     Forest read --neutral-100 (a blue-grey), so both presets painted something other than
+     their name. Naming them here keeps the raw value in the one file allowed to hold one. */
+  --paper-sand-bg:        #faf3e6;
+  --paper-sand-card:      #fffdf8;
+  --paper-sand-ink:       #6b5f4b;
+  --paper-sand-dark-bg:   #171208;
+  --paper-sand-dark-card: #221a11;
+  --paper-sand-dark-ink:  #cbbda6;
+  --paper-forest-bg:        #f0f6f1;
+  --paper-forest-card:      #ffffff;
+  --paper-forest-ink:       #4b5f52;
+  --paper-forest-dark-bg:   #0a1512;
+  --paper-forest-dark-card: #122019;
+  --paper-forest-dark-ink:  #a9c2b4;
+
   /* masks — a mask stop is alpha, not paint. It is opaque black on purpose and it must
      never read a surface or palette token: a --color-card or --neutral-950 here would
      mean the next person to retune a surface silently retunes a fade nobody connects
