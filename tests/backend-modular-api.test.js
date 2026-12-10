@@ -108,10 +108,13 @@ async function runTestSuite() {
             applicantEmail: 'student@fci.dmu.edu.eg',
             resumeText: 'Python, Docker, Kubernetes experience'
         });
-        assert.strictEqual(applyRes.status, 201);
-        assert.strictEqual(applyRes.data.success, true);
-        assert(applyRes.data.application.id.startsWith('app_'));
-        console.log('  ✓ Opportunities router and application pipeline verified.');
+        /* This endpoint used to file an application for whatever applicantEmail the body named,
+           with no session at all. The applicant is the session now: lite mode has no application
+           store and says so (501), full mode asks for the token (401). POST /applications is the
+           write the pages use, and it has always taken the account from the token. */
+        assert([401, 501].includes(applyRes.status), `an anonymous apply must be refused, got ${applyRes.status}`);
+        assert.strictEqual(applyRes.data.success, false);
+        console.log('  ✓ Opportunities router verified; an anonymous application is refused.');
 
         // [5/8] CV ATS Parser & Domain Keyword Matching
         console.log('--- [5/8] Testing CV ATS Keyword Matcher (/api/v1/cv/parse-keywords) ---');

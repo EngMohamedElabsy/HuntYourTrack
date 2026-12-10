@@ -7,6 +7,7 @@ const { queryAll, one } = require('../db/mysql');
 const { asyncHandler, ApiError, pagination, paged } = require('../lib/http');
 const { requireAuth } = require('../middleware/auth');
 const { slugify } = require('../lib/shapes');
+const { FOLLOW_TYPES, normalizeFollowType, followTargetId, isFollowType } = require('../lib/follows');
 const mongo = require('../db/mongo');
 
 const router = express.Router();
@@ -29,17 +30,29 @@ async function providerIdFrom(body) {
 
 router.post('/follows', requireAuth, asyncHandler(async (req, res) => {
   const body = req.body || {};
-  const entityType = String(body.entityType || body.type || '').toLowerCase();
-  if (!['provider', 'track', 'company'].includes(entityType)) {
-    throw new ApiError(400, 'entityType must be provider, track or company.');
+  /* The same vocabulary lite mode accepts (backend/lib/follows.js): targetType or entityType, and
+     `employer` is `company`. A follow that answers 201 in lite must not answer 400 here. */
+  const entityType = normalizeFollowType(body);
+  if (!isFollowType(entityType)) {
+    throw new ApiError(400, `entityType must be ${FOLLOW_TYPES.join(', ')}.`);
   }
   let providerId = null;
   let trackSlug = null;
-  if (entityType === 'provider' || entityType === 'company') {
+  if (entityType === 'provider') {
     providerId = await providerIdFrom(body);
     if (!providerId) throw new ApiError(404, 'Provider not found for the supplied id/slug/name.');
+  } else if (entityType === 'company') {
+    /* A company is not always a provider row: the Hiring Hub follows an employer by name. When no
+       provider matches, the follow is still real and is kept under its slug, which is what
+       GET /follows joins back to the page (provider_name is null, track_slug carries the name). */
+    providerId = await providerIdFrom(body);
+    if (!providerId) {
+      const slug = slugify(followTargetId(body)).slice(0, 80);
+      if (!slug) throw new ApiError(400, 'A company follow needs a name, id or slug.');
+      trackSlug = slug;
+    }
   } else {
-    trackSlug = String(body.trackSlug || body.track || '').trim();
+    trackSlug = String(body.trackSlug || body.track || followTargetId(body) || '').trim();
     if (!trackSlug) throw new ApiError(400, 'trackSlug is required to follow a track.');
   }
   const targetKey = `${entityType}:${providerId || 0}:${trackSlug || ''}`;
