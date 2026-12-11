@@ -136,10 +136,10 @@ const NOT_EXPORTED = {
  */
 const dataFloor = require('../../database/registry/data-floor.json');
 const FLOORS = [
-  { name: 'courses-catalog.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 10241 },
+  { name: 'courses-catalog.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: Number(dataFloor.counts.courses.floor) },
   { name: 'providers.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: Number(dataFloor.counts.providers.floor) },
   { name: 'providers-first.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 24 },
-  { name: 'provider-courses.json', rows: (v) => Object.values(v || {}).reduce((n, x) => n + (Array.isArray(x) ? x.length : 0), 0), floor: 10241 },
+  { name: 'provider-courses.json', rows: (v) => Object.values(v || {}).reduce((n, x) => n + (Array.isArray(x) ? x.length : 0), 0), floor: Number(dataFloor.counts.courses.floor) },
   { name: 'opportunities.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 309 },
   // The ingest holds jobs-live.json to MAX_FILE_ROWS (2,500) and never writes more, so the cap bounds
   // the file above and this bounds it below. The gap between them, a fifth of the cap, is the room a
@@ -149,7 +149,7 @@ const FLOORS = [
   // which the old floor of 512 let through.
   { name: 'jobs-live.json', rows: (v) => (v && Array.isArray(v.jobs) ? v.jobs.length : 0), floor: 2000 },
   { name: 'courses-arabic.json', rows: (v) => (Array.isArray(v) ? v.length : 0), floor: 1757 },
-  { name: 'counts.json', rows: (v) => Number((v && v.courses) || 0), floor: 10241 },
+  { name: 'counts.json', rows: (v) => Number((v && v.courses) || 0), floor: Number(dataFloor.counts.courses.floor) },
   { name: 'skill-courses.json', rows: (v) => Object.keys((v && v.skills) || {}).length, floor: 80 },
   { name: 'country-courses.json', rows: (v) => Object.keys(v || {}).length, floor: 137 },
   { name: 'tracks-hierarchy.json', rows: (v) => (v && Array.isArray(v.trackTitles) ? v.trackTitles.length : 0), floor: 2536 },
