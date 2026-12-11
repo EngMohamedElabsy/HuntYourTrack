@@ -502,21 +502,3 @@ body.hyt-dock-labels-off .hyt-ws-topbar-inner .hyt-ws-nav-links a.is-active > sp
 
 /* The capsule's own thickness: the row keeps its 46px mark and gives up the strip's padding. */
 .hyt-ws-topbar-inner { padding: 0.4rem 0.9rem; }
-
-/* The demo mark. One word inside the account chip, at both widths, so the top-right corner of a
-   seeded or preview session cannot pass for the reader's own account. Small, token-coloured and
-   non-interactive: it is a label, not a control. */
-.hyt-demo-mark {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.06rem 0.4rem;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--brand-500) 15.0%, transparent);
-  color: var(--brand-700);
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  line-height: 1.55;
-  white-space: nowrap;
-}

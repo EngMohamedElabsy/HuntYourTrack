@@ -2974,3 +2974,32 @@ html.hyt-reveal-sweep #hyt-notif-panel { view-transition-name: none; }
 @media (prefers-reduced-motion: reduce) {
   html.hyt-reveal-sweep::view-transition-new(root) { animation: none; -webkit-mask-image: none; mask-image: none; }
 }
+
+/* The demo mark on the account chip. It lives here rather than in topbar.css because the public
+   catalogue pages (courses, jobs, internships, providers, details) do not load topbar.css at all -
+   they load this file - so a rule kept there would style the mark on the landing page and leave it
+   unstyled on the five pages a signed-in reader actually browses. */
+.hyt-demo-mark {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.06rem 0.4rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--brand-500) 15.0%, transparent);
+  color: var(--brand-700);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.55;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+/* On a narrow bar the mark costs the name its room: at 390 the public chip truncated the first
+   name to "Mo…" to fit the word. The mark is the sentence and must not be cut, so the name falls
+   back to the initial - the same fallback the workspace capsule uses when a name does not fit. */
+@media (max-width: 480px) {
+  .hyt-account-chip:has(.hyt-demo-mark) .user-name-text {
+    display: none;
+  }
+}
