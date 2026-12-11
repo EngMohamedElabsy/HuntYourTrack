@@ -111,7 +111,7 @@
                     fetch('../data/counts.json')
                       .then(function (r) { return r.json(); })
                       .then(function (c) {
-                        var d = c && (c.dataGenerated || c.generated);
+                        var d = c && c.generated;
                         var el = document.getElementById('courses-snapshot-note');
                         if (!d || !el) return;
                         el.textContent = 'The catalog is a snapshot as of '
