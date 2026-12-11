@@ -171,8 +171,13 @@ html[data-theme="light"]:root:root {
 
   --glass:          rgba(255, 255, 255, 0.85);
   --glass-strong:   rgba(255, 255, 255, 0.98);
-  --glass-tint:         color-mix(in srgb, var(--neutral-0) 62%, transparent);
-  --glass-tint-strong:  color-mix(in srgb, var(--neutral-0) 78%, transparent);
+  /* The tint under every panel and card, and it is the card's own colour, not white. It used to
+     be --neutral-0, so a palette got a white 78% card over a saturated ground with that
+     palette's pale ink on it: the surface carried a colour from the theme the user had just
+     left. Reading --color-card keeps the default light and dark themes byte-identical and makes
+     every palette's panels follow the palette. */
+  --glass-tint:         color-mix(in srgb, var(--color-card) 62%, transparent);
+  --glass-tint-strong:  color-mix(in srgb, var(--color-card) 78%, transparent);
   --material-layer:     var(--glass-tint);
   --glass-highlight:    inset 0 1px 0 rgba(255, 255, 255, 0.75);
   --glass-border:       var(--border);
