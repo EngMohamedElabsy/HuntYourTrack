@@ -58,6 +58,38 @@ function seedLite() {
     return state.seq;
   };
   const hash = bcrypt.hashSync(password, 10);
+  const notes = [];
+
+  /* Fails, rather than repairing: a database or state file that carries a state the code can no
+     longer produce is a fact somebody needs to see, and the seed command is the moment they are
+     looking at it. */
+  function checkTeam(current) {
+    const admins = (current.users || []).filter((u) => u.role === 'admin' && String(u.status || 'active') !== 'deleted');
+    const selfHeaded = admins.filter((u) => Number(u.admin_head_id) === Number(u.id)).map((u) => u.email);
+    const roots = admins.filter((u) => u.admin_head_id === null || u.admin_head_id === undefined || u.admin_head_id === '').map((u) => u.email);
+    if (selfHeaded.length) {
+      throw new Error(`[test-accounts] ${selfHeaded.length} administrator account(s) name themselves as their own head: ${selfHeaded.join(', ')}. `
+        + 'That row cannot say who it answers to and the console prints its own name under it. Set admin_head_id to null (a root) or to the account it answers to, then seed again.');
+    }
+    if (!admins.length) {
+      throw new Error('[test-accounts] the state file holds no administrator at all. Something removed the rows the seeder just wrote: check the file before seeding again.');
+    }
+    if (roots.length > 1) {
+      throw new Error(`[test-accounts] the team has ${roots.length} head administrators (${roots.join(', ')}). `
+        + 'Exactly one account heads the team: point the others at it (admin_head_id), or re-run with --root <email> to name the one that does.');
+    }
+    return { selfHeaded, roots };
+  }
+
+  /* One boss, the same rule the SQL seeder applies: an account that already heads itself keeps the
+     headship, and the root seeded here answers to it instead of becoming a second head. */
+  const existingRoot = state.users.find((u) => u.role === 'admin'
+    && (u.admin_head_id === null || u.admin_head_id === undefined)
+    && String(u.status || 'active') !== 'deleted'
+    && String(u.email).toLowerCase() !== String(TEST_ACCOUNTS[0].email).toLowerCase()) || null;
+  if (existingRoot) {
+    notes.push(`a head administrator already exists (${existingRoot.email}); the administrator seeded here answers to it rather than becoming a second head`);
+  }
 
   for (const account of TEST_ACCOUNTS) {
     const email = account.email.toLowerCase();
@@ -67,7 +99,7 @@ function seedLite() {
     }
     const head = account.head
       ? state.users.find((u) => String(u.email).toLowerCase() === account.head.toLowerCase())
-      : null;
+      : existingRoot;
     if (account.head && !head) throw new Error(`[test-accounts] ${email} answers to ${account.head}, which does not exist.`);
     state.users.push({
       id: nextId(),
@@ -80,7 +112,8 @@ function seedLite() {
       department: account.department || null,
       country: account.country || null,
       provider_slug: null,
-      admin_head_id: head ? head.id : null,
+      /* only an administrator answers to a head; a student or employer row carries none */
+      admin_head_id: account.role === 'admin' && head ? head.id : null,
       avatar_url: null,
       bio: null,
       email_verified: 1,
@@ -110,8 +143,14 @@ function seedLite() {
     emptied = { email: student.email, removed: counts };
   }
 
+  /* What the state holds, checked rather than assumed - the same two checks the MySQL seeder
+     runs, on the way in and on the way out. The code cannot produce a row that names itself as its
+     own head or a team with two roots, but a state file can still carry either from an older
+     build, and a screenshot is the worst place to find out. */
+  const checked = checkTeam(state);
+
   saveState();
-  return { mode: 'lite', stateFile: STATE_FILE, created, present, emptied };
+  return { mode: 'lite', stateFile: STATE_FILE, created, present, emptied, notes, checked };
 }
 
 /* ---------------------------------------------------------------- mysql */
@@ -129,6 +168,10 @@ async function main() {
   console.log(`\nTest seats on the ${result.mode} data layer${result.mode === 'lite' ? ` (${result.stateFile})` : ''}.`);
   if (result.created.length) console.log(`  created: ${result.created.map((a) => a.email).join(', ')}`);
   if (result.present.length) console.log(`  already there, left alone: ${result.present.map((a) => a.email).join(', ')}`);
+  if (result.notes && result.notes.length) result.notes.forEach((n) => console.log('  ' + n));
+  if (result.checked) {
+    console.log(`  checked: one head administrator (${result.checked.roots[0]}), and no administrator row names itself as its head`);
+  }
   if (result.emptied) {
     const counts = Object.entries(result.emptied.removed).filter(([, n]) => n).map(([t, n]) => `${n} ${t}`).join(', ');
     console.log(`  emptied ${result.emptied.email}: ${counts || 'it held nothing'}`);

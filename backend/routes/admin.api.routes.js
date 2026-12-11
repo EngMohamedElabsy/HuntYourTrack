@@ -352,7 +352,10 @@ router.get('/admin/team', ...adminScope('manage_users'), asyncHandler(async (req
     subsByHead.get(head).push(r);
   }
   const team = rows.map((r) => {
-    const head = byId.get(hierarchy.headIdOf(r) || 0) || null;
+    /* A head that points at the account itself is not a head: it is a row that would otherwise
+       read "reports to <its own name>". Treated as a root here, so no screen can print that. */
+    const selfHeaded = hierarchy.headIdOf(r) === Number(r.id);
+    const head = selfHeaded ? null : (byId.get(hierarchy.headIdOf(r) || 0) || null);
     const subs = subsByHead.get(Number(r.id)) || [];
     return {
       id: r.uuid,
@@ -366,7 +369,14 @@ router.get('/admin/team', ...adminScope('manage_users'), asyncHandler(async (req
       siblingNames: head ? (subsByHead.get(Number(head.id)) || []).filter((s) => Number(s.id) !== Number(r.id)).map((s) => s.full_name) : [],
     };
   });
-  res.json({ success: true, count: team.length, team });
+  /* The one account that heads the team, so a row can only call itself the head when the server
+     says it is: two rows reading "Heads the admin team" is what sent a walker looking for a
+     data fault that did not exist in the label. */
+  const rootIds = rows.filter((r) => hierarchy.headIdOf(r) === null || hierarchy.headIdOf(r) === Number(r.id)).map((r) => Number(r.id));
+  const headRow = rootIds.length === 1
+    ? byId.get(rootIds[0])
+    : (rows.find((r) => rootIds.includes(Number(r.id)) && (subsByHead.get(Number(r.id)) || []).length) || null);
+  res.json({ success: true, count: team.length, headId: headRow ? headRow.uuid : null, team });
 }));
 
 /* Deleting an account is permanent: the row goes, and so does what belonged to it.
@@ -462,9 +472,17 @@ router.post('/admin/users/:id/head', ...adminScope('manage_users'), asyncHandler
   const moved = await transaction(async (conn) => {
     await conn.execute('UPDATE accounts SET admin_head_id = NULL WHERE id = ?', [row.id]);
     const [others] = await conn.execute(
-      'UPDATE accounts SET admin_head_id = ? WHERE admin_head_id = ? AND id <> ?',
+      'UPDATE accounts SET admin_head_id = ? WHERE admin_head_id = ? AND id <> ? AND role = \'admin\'',
       [row.id, fromHead, row.id]
     );
+    /* The administrator this one answered to stops being a head in the same write. Its
+       admin_head_id was NULL, and NULL is what a root is, so leaving it alone left two roots
+       behind: the walker pressed "Make head" and both rows then read "Heads the admin team" -
+       that was the data, not the label. A promotion moves the headship, so exactly one root
+       survives it. The old head now answers to the new one and can still be deleted. */
+    if (fromHead && Number(fromHead) !== Number(row.id)) {
+      await conn.execute('UPDATE accounts SET admin_head_id = ? WHERE id = ? AND admin_head_id IS NULL AND role = \'admin\'', [row.id, fromHead]);
+    }
     return Number((others && others.affectedRows) || 0);
   });
 
