@@ -126,7 +126,11 @@ test('no typed count sits in text a reader sees', () => {
 const STRIP = {
   // label: the expression the count is read from
   'disciplines': 'c.fields',                 // tracks-hierarchy.json: the 16 disciplines
-  'courses': 'c.courses - c.guidedProjects', // the catalogue's rows minus its guided projects, the split counts.json makes
+  // the catalogue's course rows, which is what the map plots: every course row is a point, and the
+  // 161 guided projects among them are labelled "Guided project" when a point is opened. The strip
+  // used to subtract them, which put 10,270 in the band and 10,109 on the same page under the same
+  // word; a legend counts what it draws.
+  'courses': 'c.courses',
   'providers': 'c.providers',                // frontend/data/providers.json, held equal to counts.json by scripts/ci/verify-data-counts.js
   'internships': 'c.opps',                   // frontend/data/opportunities.json, likewise
 };
