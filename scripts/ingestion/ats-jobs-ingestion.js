@@ -530,9 +530,32 @@ function skillsFromText(text) {
     return found;
 }
 
+// A currency figure in a posting is not a salary. The same blurb carries the company's funding
+// round, its revenue, how many clients it has and how much it has under management, and taking the
+// first figure in the text turned those into pay: "$67.5M Series B" shipped as a salary of $67.5,
+// and a Fortune 500 firm's "$16.1 billion" revenue shipped as $16.1, both printed under "Salary" on
+// the card, the details page and the comparison table. A figure is pay only when the text beside it
+// says pay, or when the figure itself carries a pay period, and never when a magnitude suffix sits
+// against it, because a funding total is not a rate.
+const SALARY_FIGURE = /[$\u20ac\u00a3]\s?\d[\d,]*(?:\.\d+)?(?:\s?[-\u2013\u2014]\s?[$\u20ac\u00a3]?\s?\d[\d,]*(?:\.\d+)?)?(?:\s?(?:k|K|per year|\/year|a year|per month|\/month|per hour|\/hour))?/g;
+const SALARY_WORD = /salary|compensation|remunerat|pay range|base pay|stipend|hourly|per annum|per year|per month|per hour|a year|\/year|\/month|\/hour|we pay|you(?:'| wi)ll earn|package/i;
+const SALARY_PERIOD = /\b(?:k|K)\b|per\s|\/|hour|annual|annum|year|month|week|day|rate/i;
+// the magnitude a funding round or a balance sheet carries: "$67.5M", "$500B", "$350 million"
+const SALARY_MAGNITUDE = /^\s*(?:M|B|K|bn|mn|million|billion|trillion)\b/i;
+
 function salaryFromText(text) {
-    const match = String(text || '').match(/(?:[$\u20ac\u00a3]\s?\d[\d,.]*(?:\s?[-\u2013]\s?[$\u20ac\u00a3]?\s?\d[\d,.]*)?(?:\s?(?:k|K|per year|\/year|a year|per month|\/month|per hour|\/hour))?)/);
-    return match ? match[0].replace(/\s+/g, ' ').trim() : '';
+    const hay = String(text || '');
+    SALARY_FIGURE.lastIndex = 0;
+    let match;
+    while ((match = SALARY_FIGURE.exec(hay)) !== null) {
+        const figure = match[0].replace(/\s+/g, ' ').trim();
+        const after = hay.slice(match.index + match[0].length, match.index + match[0].length + 12);
+        if (SALARY_MAGNITUDE.test(after)) continue;
+        if (SALARY_PERIOD.test(figure)) return figure;
+        const around = hay.slice(Math.max(0, match.index - 140), match.index + match[0].length + 140);
+        if (SALARY_WORD.test(around)) return figure;
+    }
+    return '';
 }
 
 function remoteFromFeed(value, locationText) {
