@@ -1021,7 +1021,9 @@
     var cat = state.catalogue;
     var withSkills = cat ? cat.rows.filter(function (c) { return (c.skills || []).length; }).length : 0;
     var total = cat ? cat.rows.length : 0;
-    var line = withSkills + ' of ' + total.toLocaleString() + ' courses in the catalogue list their skills, and only those can be drawn on this map.';
+    /* pinned to en-US: the sentence is English, so a browser locale of ar-EG must not put
+       Arabic-Indic digits inside it. The reader this page is for is in Cairo. */
+    var line = withSkills + ' of ' + total.toLocaleString('en-US') + ' courses in the catalogue list their skills, and only those can be drawn on this map.';
     if (g.meta.coursesWithoutSkills) {
       line += ' ' + g.meta.coursesWithoutSkills + ' of your saved courses list no skills, so they are not here.';
     }
@@ -1102,7 +1104,7 @@
       state.loading = false;
       var m = state.graph.meta;
       state.note = (m.jobsMatching > m.jobsShown)
-        ? 'Showing ' + m.jobsShown + ' of ' + m.jobsMatching.toLocaleString() + ' postings that ask for these skills, newest first.'
+        ? 'Showing ' + m.jobsShown + ' of ' + m.jobsMatching.toLocaleString('en-US') + ' postings that ask for these skills, newest first.'
         : '';
       paint();
       setStatus(m.sample && !m.own
