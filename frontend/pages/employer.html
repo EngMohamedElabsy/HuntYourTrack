@@ -2021,6 +2021,7 @@
           // refuses, nothing is claimed as sent. An edit is a real PATCH: the row stays,
           // and it goes back to review because the admin approved the old text.
           const serverMode = !!(window.HYT_SERVER && window.HYT_SERVER.on());
+          let returnedToReview = false;
           if (serverMode) {
             const serverStatus = document.getElementById('emp-post-status');
             const body = {
@@ -2042,6 +2043,10 @@
               payload.submittedAt = saved.submittedAt || payload.submittedAt;
               payload.approval = saved.approval || payload.approval;
               payload.status = saved.status === 'Active' ? 'Active' : (saved.status === 'Revoked' ? 'Revoked' : 'Pending review');
+              /* The server says whether the edit put this posting back in front of an admin. It is
+                 the difference between "saved" and "saved, and now nobody can see it until an admin
+                 looks again", which is what an employer needs to be told. */
+              returnedToReview = editId ? saved.backToReview === true : false;
               payload.source = 'server';
             } catch (err) {
               serverStatus.textContent = (editId ? 'Not saved: ' : 'Not sent: ') + String((err && err.message) || err);
@@ -2067,10 +2072,21 @@
           renderPostings();
           resetPostForm();
           const status = document.getElementById('emp-post-status');
-          status.textContent = editId
-            ? 'Posting updated. It goes back to admin review.'
-            : 'Sent to admin for approval. It appears on the jobs board once approved.';
+          /* An edit to a live posting takes it off the student side until an admin approves the new
+             text. That is the policy, but it used to happen in silence: the employer fixed a typo,
+             watched the posting vanish from the board, and had to know the review rule in advance to
+             understand why. The sentence names what happened and what it means, and it is written
+             where the page lands rather than only on the form it left. */
+          const reviewSentence = 'Saved. An edit sends a posting back for review, so it is hidden from students until an admin approves it again.';
+          status.textContent = returnedToReview
+            ? reviewSentence
+            : (editId ? 'Posting updated.' : 'Sent to admin for approval. It appears on the jobs board once approved.');
           status.style.color = 'var(--success-600)';
+          if (typeof postingsSay === 'function') {
+            postingsSay(returnedToReview
+              ? reviewSentence
+              : (editId ? 'Posting updated.' : 'Sent to admin for approval. It appears on the jobs board once approved.'), false);
+          }
           window.HYT_WORKSPACE.select('postings');
         });
 
