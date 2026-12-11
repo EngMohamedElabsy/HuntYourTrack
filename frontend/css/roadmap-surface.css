@@ -217,3 +217,14 @@
    with smaller cards. Give it the height the fit needs in that ancestor and let the section grow:
    the public page is width-limited, so this rule does not touch its zoom at all. */
 .hyt-ws-section .hyt-cv { min-height: 880px; }
+
+        /* ── An achievement box: something the student finished, drawn as done ────
+           The border and the track label come from --lane-color, which the graph sets to
+           --state-ok for a checked issuer address and --state-info for a certificate that is
+           only on file. The chip repeats it in words, because a green box with nothing written
+           on it would be this page claiming a check nobody performed. */
+        .hyt-node.ach { background: color-mix(in srgb, var(--lane-color) 6%, var(--color-card)); }
+        .hyt-node.ach .hyt-node-title { margin: .1rem 0 0; }
+        .hyt-node.ach .hyt-node-prov-name { white-space: normal; overflow: visible; }
+        .hyt-ach-proof { align-self: flex-start; margin-top: .4rem; padding: .1rem .5rem; border-radius: var(--radius-pill); font-size: .66rem; font-weight: 800; letter-spacing: .02em; color: var(--state-ok); background: var(--state-ok-soft); }
+        .hyt-ach-proof[data-proof="attached"] { color: var(--state-info); background: var(--state-info-soft); }
