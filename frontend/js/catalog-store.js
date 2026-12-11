@@ -957,15 +957,24 @@
             // student to another device and the saved grid can be read back from it. With no
             // session there is nothing to record it against, and the request would only be
             // refused, so the browser mirror above is the whole save.
+            const itemType = isOpp ? 'internship' : 'course';
             if (authed && window.HYT_SERVER && window.HYT_SERVER.on()) {
-                const itemType = isOpp ? 'internship' : 'course';
                 const call = added
                     ? window.HYT_SERVER.saves.add(itemType, id)
                     : window.HYT_SERVER.saves.list().then((rows) => {
                         const row = rows.find((r) => String(r.course_external || r.internship_external || r.job_external || r.id) === String(id));
                         return row ? window.HYT_SERVER.saves.remove(row.id) : null;
                     });
-                call.catch((err) => {
+                /* The outcome is announced either way, so the shared notice (js/save-notice.js)
+                   can confirm a save that landed as well as report one the server refused: a page
+                   that only hears about failures can say no and never yes. The refusal path still
+                   undoes the local write first, so the button cannot stay filled for a save the
+                   account never took. */
+                Promise.resolve(call).then(() => {
+                    window.dispatchEvent(new CustomEvent('hyt:serverSaveOk', {
+                        detail: { type: itemType, id: id, added: added }
+                    }));
+                }).catch((err) => {
                     /* The account refused the save, so the page must not keep saying it was saved.
                        The local write above happens before the server answers, and this handler
                        used to only say why: the button stayed filled and the saved grid kept the
@@ -980,10 +989,19 @@
                     safeWriteJson(getUserScopedKey(FAVORITES_KEY), now);
                     if (isOpp) safeWriteJson('hyt_saved_bookmarks', now.opportunities);
                     window.dispatchEvent(new CustomEvent('hyt:favoritesChanged', { detail: { type, id, added: !added, favs: now } }));
+
+
                     window.dispatchEvent(new CustomEvent('hyt:serverSaveFailed', {
-                        detail: { type: itemType, id: id, added: added, message: String((err && err.message) || err) }
+                        detail: { type: itemType, id: id, added: added, status: (err && err.status) || 0, message: String((err && err.message) || err) }
                     }));
                 });
+            } else if (!authed) {
+                /* No session: the browser mirror above is the whole save, and the person is owed
+                   the sentence that says so - a filled bookmark on a signed-out page reads as
+                   saved to an account that does not have it. */
+                window.dispatchEvent(new CustomEvent('hyt:saveLocal', {
+                    detail: { type: itemType, id: id, added: added }
+                }));
             }
             return added;
         },
