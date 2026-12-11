@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T01:28:33.124Z",
+  "generatedAt": "2026-12-11T01:45:20.484Z",
   "catalogue": {
     "before": 10272,
     "after": 10272,
@@ -29,7 +29,7 @@
       "errors": 0,
       "retries": 0,
       "reasons": {},
-      "durationMs": 3231,
+      "durationMs": 3169,
       "added": 0,
       "updated": 2587
     },
@@ -56,7 +56,7 @@
       "errors": 0,
       "retries": 0,
       "reasons": {},
-      "durationMs": 955,
+      "durationMs": 1251,
       "added": 0,
       "updated": 936
     }
