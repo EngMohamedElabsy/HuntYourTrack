@@ -12,12 +12,14 @@
   'use strict';
 
   var MARKUP = `
-        <div class="hyt-rm-tabs" role="tablist" aria-label="Roadmap surfaces">
-            <button type="button" class="hyt-rm-tab is-active" role="tab" id="hyt-tab-plan" data-rm-tab="plan" aria-selected="true" aria-controls="hyt-plan-panel">Plan</button>
-            <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-map" data-rm-tab="map" aria-selected="false" aria-controls="hyt-map-panel" tabindex="-1">Map</button>
+        <div class="hyt-stabs" data-stabs data-stabs-panels="1">
+            <div class="hyt-stabs-track" role="tablist" aria-label="Roadmap surfaces">
+                <button type="button" class="hyt-stabs-tab" role="tab" id="hyt-tab-plan" data-stabs-tab="plan" aria-selected="true" aria-controls="hyt-plan-panel" tabindex="0">Plan</button>
+                <button type="button" class="hyt-stabs-tab" role="tab" id="hyt-tab-map" data-stabs-tab="map" aria-selected="false" aria-controls="hyt-map-panel" tabindex="-1">Map</button>
+            </div>
         </div>
 
-        <div id="hyt-plan-panel" role="tabpanel" aria-labelledby="hyt-tab-plan">
+        <div id="hyt-plan-panel" class="hyt-stabs-panel" role="tabpanel" aria-labelledby="hyt-tab-plan">
 
         <section class="hyt-rm-bar" aria-label="Roadmap tools">
             <div class="hyt-rm-search">
@@ -104,7 +106,7 @@
 
         </div>
 
-        <div id="hyt-map-panel" role="tabpanel" aria-labelledby="hyt-tab-map" hidden>
+        <div id="hyt-map-panel" class="hyt-stabs-panel" role="tabpanel" aria-labelledby="hyt-tab-map" hidden>
             <div class="hyt-map-bar">
                 <div class="hyt-zoom-group" role="group" aria-label="Zoom the map">
                     <button type="button" id="hyt-map-zoom-out" class="hyt-tool-btn" aria-label="Zoom out">&minus;</button>
@@ -135,7 +137,10 @@
   var state = { tab: 'plan' };
 
   /* The page's one sentence about the roadmap. It follows the tab: the plan's copy over a map
-     that does something else was the first wrong thing anyone read on this page. */
+     that does something else was the first wrong thing anyone read on this page.
+
+     The bar itself (the marker, the arrow keys, the announcement) is js/section-tabs.js: this
+     only answers "that sub-view was chosen" by swapping the panel, the sentence and the URL. */
   function showTab(which, opts) {
     var plan = document.getElementById('hyt-plan-panel');
     var map = document.getElementById('hyt-map-panel');
@@ -143,12 +148,10 @@
     var isMap = which === 'map';
     plan.hidden = isMap;
     map.hidden = !isMap;
-    Array.prototype.forEach.call(document.querySelectorAll('[data-rm-tab]'), function (b) {
-      var on = b.getAttribute('data-rm-tab') === (isMap ? 'map' : 'plan');
-      b.classList.toggle('is-active', on);
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
-      b.tabIndex = on ? 0 : -1;
-    });
+    var bar = document.querySelector('[data-stabs]');
+    if (bar && bar.__hytStabs && bar.__hytStabs.selected() !== (isMap ? 'map' : 'plan')) {
+      bar.__hytStabs.select(isMap ? 'map' : 'plan', { silent: true });
+    }
     var lede = document.getElementById('hyt-rm-lede');
     if (lede) {
       var copy = lede.getAttribute(isMap ? 'data-lede-map' : 'data-lede-plan');
@@ -169,19 +172,27 @@
     document.dispatchEvent(new CustomEvent('hyt:roadmap-tab', { detail: { tab: state.tab } }));
   }
 
+  /* The bar is the shared one. If js/section-tabs.js has not loaded (an old cached page), the
+     two buttons still work: a click and the two arrow keys, wired here and nowhere else. */
   function wireTabs() {
-    Array.prototype.forEach.call(document.querySelectorAll('[data-rm-tab]'), function (b) {
+    var bar = document.querySelector('[data-stabs]');
+    if (!bar) return null;
+    if (window.HYT_STABS) {
+      return window.HYT_STABS.init(bar, { onSelect: function (id) { showTab(id); } });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-stabs-tab]'), function (b) {
       if (b.getAttribute('data-hyt-wired')) return;
       b.setAttribute('data-hyt-wired', '1');
-      b.addEventListener('click', function () { showTab(b.getAttribute('data-rm-tab')); });
+      b.addEventListener('click', function () { showTab(b.getAttribute('data-stabs-tab')); });
       b.addEventListener('keydown', function (ev) {
         if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
         ev.preventDefault();
-        showTab(b.getAttribute('data-rm-tab') === 'map' ? 'plan' : 'map');
-        var next = document.querySelector('[data-rm-tab].is-active');
+        showTab(b.getAttribute('data-stabs-tab') === 'map' ? 'plan' : 'map');
+        var next = document.querySelector('[data-stabs-tab][aria-selected="true"]');
         if (next) next.focus();
       });
     });
+    return null;
   }
 
   /* Mount into a root element. Runs synchronously, at parse time on both pages, because the two
@@ -191,8 +202,10 @@
     var host = root || document.getElementById('hyt-roadmap-surface');
     if (!host) return null;
     if (!host.firstChild) host.innerHTML = MARKUP;
-    wireTabs();
-    showTab(/^#map/.test(String(location.hash || '')) ? 'map' : 'plan', { writeUrl: false });
+    var bar = wireTabs();
+    var opening = /^#map/.test(String(location.hash || '')) ? 'map' : 'plan';
+    if (bar) bar.select(opening, { silent: true, animate: false });
+    showTab(opening, { writeUrl: false });
     /* A surface mounted inside a section that is hidden at boot measures zero, and both modules
        behind it lay themselves out from that measurement. Watch the root instead of guessing when
        it becomes visible: the first time it has width, tell the page to re-measure. */

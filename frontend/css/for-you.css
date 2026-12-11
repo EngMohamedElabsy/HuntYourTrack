@@ -246,58 +246,10 @@
   align-items: center;
 }
 
-/* ── tabs ───────────────────────────────────────────────────────────────── */
-.hyt-fy-tabs {
-  display: flex;
-  gap: 0.35rem;
-  padding: 0.3rem;
-  margin: 0 0 0.9rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-card);
-  box-shadow: var(--shadow-xs);
-}
-
-.hyt-fy-tab {
-  flex: 1 1 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  padding: 0.58rem 0.85rem;
-  border: 0;
-  border-radius: var(--radius-lg);
-  background: transparent;
-  color: var(--color-muted-foreground);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.hyt-fy-tab:hover {
-  color: var(--color-foreground);
-  background: var(--color-muted);
-}
-
-.hyt-fy-tab[aria-selected="true"] {
-  background: var(--color-primary);
-  color: var(--neutral-0);
-  box-shadow: var(--shadow-md);
-}
-
-.hyt-fy-tab-count {
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 0.06rem 0.4rem;
-  border-radius: var(--radius-pill);
-  background: rgba(2, 6, 23, 0.09);
-}
-
-.hyt-fy-tab[aria-selected="true"] .hyt-fy-tab-count {
-  background: color-mix(in srgb, var(--neutral-0) 26.0%, transparent);
-}
+/* The three sub-views of this section are drawn by css/section-tabs.css, the one bar every
+   section with more than one view uses. What stood here was a card of equal-width buttons
+   with the selected one filled solid: a second shape for the same job, and the only one on
+   the site that read as a form control rather than as the first line of its section. */
 
 /* ── the toolbar above each tab's results ───────────────────────────────── */
 .hyt-fy-toolbar {
@@ -578,23 +530,6 @@
 
 /* ── narrow screens ─────────────────────────────────────────────────────── */
 @media (max-width: 760px) {
-  .hyt-fy-tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .hyt-fy-tabs::-webkit-scrollbar {
-    display: none;
-  }
-
-  .hyt-fy-tab {
-    flex: 0 0 auto;
-    padding: 0.55rem 0.75rem;
-    font-size: 0.86rem;
-  }
-
   .hyt-fy-toolbar {
     gap: 0.5rem;
     padding: 0.7rem;
@@ -611,11 +546,4 @@
 }
 
 @media (max-width: 430px) {
-  .hyt-fy-tab {
-    padding: 0.5rem 0.6rem;
-  }
-
-  .hyt-fy-tab-count {
-    display: none;
-  }
 }

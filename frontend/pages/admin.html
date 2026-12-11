@@ -50,6 +50,7 @@
     
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/section-tabs.css">
     <link rel="stylesheet" href="../css/workspace-dock.css">
     <link rel="stylesheet" href="../css/sec-bar.css">
   <!-- Narrow screens, two bounded fixes in the catalog section.
@@ -517,36 +518,15 @@
                 .hyt-pl-check{border-top:1px solid var(--color-border);padding:.6rem 0 0;margin-top:.6rem}
                 .hyt-pl-check-head{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;font-size:.84rem}
                 .hyt-pl-pre{margin:.45rem 0 0;padding:.6rem .7rem;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-background);font-size:.74rem;line-height:1.45;white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto}
-                /* The steps strip: one chip per step, numbered, with its state, so a run's shape is
-                   readable before anything else on the page is read. */
-                .hyt-pl-strip{position:relative;min-width:0;max-width:100%;margin:0 0 .9rem;border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-card);overflow:hidden}
-                /* The row inside the card, and the two fades it paints: the same shape the dock uses,
-                   so a strip that continues off the edge says so instead of ending mid-word. */
-                .hyt-pl-row{position:relative;display:flex;min-width:0;max-width:100%;overflow:hidden}
-                .hyt-pl-row::before,.hyt-pl-row::after{content:"";position:absolute;top:0;bottom:0;width:var(--space-5);z-index:1;pointer-events:none;opacity:0;transition:opacity 120ms linear}
-                .hyt-pl-row::before{left:0;background:linear-gradient(to right,var(--color-card),transparent)}
-                .hyt-pl-row::after{right:0;background:linear-gradient(to left,var(--color-card),transparent)}
-                .hyt-pl-row.has-more-left::before,.hyt-pl-row.has-more-right::after{opacity:1}
-                .hyt-pl-track{display:flex;flex-wrap:nowrap;gap:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-                .hyt-pl-chip{display:flex;align-items:center;gap:.14rem;border:0;box-shadow:inset -1px 0 0 var(--color-border);background:transparent;border-radius:0;padding:.34rem .22rem;cursor:pointer;font:inherit;font-size:.70rem;white-space:nowrap;color:inherit}
-                .hyt-pl-chip:hover{background:color-mix(in srgb, var(--color-foreground) 5%, transparent)}
-                .hyt-pl-chip.is-on{background:var(--brand-800);color:var(--neutral-0)}
-                .hyt-pl-chip.is-on .hyt-pl-chip-num{background:color-mix(in srgb, var(--neutral-0) 22.0%, transparent);color:var(--neutral-0)}
-                .hyt-pl-chip.is-on .hyt-pl-dot{box-shadow:var(--shadow-xs)}
-                .hyt-pl-chip-num{display:inline-flex;align-items:center;justify-content:center;width:1.15rem;height:1.15rem;border-radius:var(--radius-xs);background:color-mix(in srgb, var(--color-foreground) 8%, transparent);font-weight:700;font-size:.7rem}
-                .hyt-pl-chip-title{font-weight:600}
+                /* The steps and the five views are one bar now: css/section-tabs.css, the same bar a
+                   student section uses, so a step's tab travels and is announced like any other
+                   sub-view. The card, the inset separators and the two painted edge fades that stood
+                   here are gone with the chips; the bar's own mask says there is more to scroll, and
+                   it says it in both themes because it is alpha, not a surface colour.
+                   What stays is what a step carries inside its tab: its number and its state dot. */
+                .hyt-pl-num{display:inline-flex;align-items:center;justify-content:center;min-width:1.15rem;height:1.15rem;padding:0 .2rem;border-radius:var(--radius-xs);background:color-mix(in srgb, var(--color-foreground) 8%, transparent);font-size:.68rem;font-weight:700;font-variant-numeric:tabular-nums}
+                .hyt-stabs-tab[aria-selected="true"] .hyt-pl-num{background:color-mix(in srgb, var(--color-primary) 16%, transparent);color:var(--color-primary)}
                 .hyt-pl-dot{width:.45rem;height:.45rem;border-radius:var(--radius-pill);display:inline-block}
-                /* Below 1280 the fifteen segments do not fit on one line, so the strip scrolls, and
-                   the fade at the right edge is the affordance: a segment leaves by fading, never by
-                   being cut in half with no sign that there is more. The right padding keeps the last
-                   chip clear of the fade once the row is scrolled all the way. At 1280 and wider all
-                   fifteen fit on one line, so the strip stops scrolling and no chip can be cut. */
-                .hyt-pl-track::-webkit-scrollbar{display:none}
-                @media (min-width: 1280px){
-                    .hyt-pl-row,.hyt-pl-track{flex-wrap:wrap}
-                    .hyt-pl-track{overflow:visible;width:auto}
-                    .hyt-pl-row::before,.hyt-pl-row::after{display:none}
-                }
                 .hyt-pl-dot.is-ok{background:var(--success-600)}
                 .hyt-pl-dot.is-warn{background:var(--warn-700)}
                 .hyt-pl-dot.is-bad{background:var(--danger-700)}
@@ -3598,6 +3578,7 @@
   <script src="../js/admin-health-report.js"></script>
   <script src="../js/admin-health.js"></script>
   <script src="../js/admin-services.js"></script>
+  <script src="../js/section-tabs.js"></script>
   <script src="../js/admin-pipeline.js"></script>
     <script src="../js/mobile-nav.js"></script>
     <script>

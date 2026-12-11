@@ -124,10 +124,9 @@
         /* ── The connection map: the second surface on this page, with its own
               composition. A canvas that fills the width, and the rail that says what
               you are looking at beside it. Same tokens, same two themes. ─────────── */
-        .hyt-rm-tabs { display: inline-flex; gap: .25rem; padding: .25rem; margin: .75rem 0 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-card); }
-        .hyt-rm-tab { border: 0; background: transparent; color: var(--color-muted-foreground); font: inherit; font-size: .85rem; font-weight: 700; padding: .4rem 1.1rem; border-radius: var(--radius-pill); cursor: pointer; }
-        .hyt-rm-tab.is-active { background: var(--color-primary); color: var(--color-card-solid); }
-        .hyt-rm-tab:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+        /* The Plan / Map sub-views are drawn by css/section-tabs.css, the one bar every section
+           with more than one view uses. The pill pair that stood here was a second shape for the
+           same job, and it had no marker to follow and no arrow keys. */
 
         .hyt-map-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .75rem; }
         .hyt-map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 322px; gap: 1rem; align-items: start; }

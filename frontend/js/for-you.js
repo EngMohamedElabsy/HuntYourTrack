@@ -979,6 +979,30 @@
 
   var PAGE_SIZE = { courses: 12, internships: 12, jobs: 12 };
 
+  /* The section bar, mounted once the section's markup is in the page and again after any
+     repaint of it. The tab ids are kept (hyt-fy-tab-<id>) because the panels name them in
+     aria-labelledby and the keyboard focus is moved to them by name. */
+  var tabsCtrl = null;
+
+  function mountTabs() {
+    var host = document.getElementById('hyt-fy-tabs');
+    if (!host || !window.HYT_STABS) return;
+    tabsCtrl = window.HYT_STABS.create(host, {
+      label: 'What fits you',
+      selected: S.tab,
+      tabs: TABS.map(function (t) {
+        return {
+          id: t.id,
+          label: esc(t.label),
+          tabId: 'hyt-fy-tab-' + t.id,
+          panel: 'hyt-fy-panel-' + t.id,
+          count: 0
+        };
+      }),
+      onSelect: function (id) { selectTab(id, false); }
+    });
+  }
+
   var S = {
     mounted: false,
     wired: false,
@@ -1052,17 +1076,13 @@
           '</div>' +
         '</div>' +
       '</div>' +
-      '<div class="hyt-fy-tabs" role="tablist" aria-label="What fits you">' +
-        TABS.map(function (t, i) {
-          return '<button type="button" class="hyt-fy-tab sys-press" role="tab" id="hyt-fy-tab-' + t.id + '" ' +
-            'aria-controls="hyt-fy-panel-' + t.id + '" aria-selected="' + (i === 0 ? 'true' : 'false') + '" ' +
-            'tabindex="' + (i === 0 ? '0' : '-1') + '" data-fy-tab="' + t.id + '">' +
-            esc(t.label) + '<span class="hyt-fy-tab-count">0</span></button>';
-        }).join('') +
-      '</div>' +
+      /* The bar itself is drawn by js/section-tabs.js from the same TABS list, so the three
+         sub-views of this section are marked, moved between and announced the same way as every
+         other section's. The host is empty here; mountTabs() fills it. */
+      '<div class="hyt-stabs" id="hyt-fy-tabs" data-stabs></div>' +
       TABS.map(function (t, i) {
         var gridClass = t.id === 'jobs' ? 'hyt-job-grid' : 'hyt-unified-grid';
-        return '<section id="hyt-fy-panel-' + t.id + '" role="tabpanel" aria-labelledby="hyt-fy-tab-' + t.id + '" ' +
+        return '<section class="hyt-stabs-panel" id="hyt-fy-panel-' + t.id + '" role="tabpanel" aria-labelledby="hyt-fy-tab-' + t.id + '" ' +
           'data-fy-panel="' + t.id + '"' + (i === 0 ? '' : ' hidden') + '>' +
           '<div class="hyt-fy-toolbar" id="hyt-fy-toolbar-' + t.id + '"></div>' +
           '<p class="hyt-fy-count" id="hyt-fy-count-' + t.id + '"></p>' +
@@ -1488,8 +1508,7 @@
     var ctx = context();
     var pool = scoredPool(tab);
 
-    var chip = document.querySelector('#hyt-fy-tab-' + tab + ' .hyt-fy-tab-count');
-    if (chip) chip.textContent = fmtN(pool.length);
+    if (tabsCtrl) tabsCtrl.setCount(tab, fmtN(pool.length));
 
     if (!ctx || ctx.empty) {
       if (countEl) countEl.textContent = '';
@@ -1576,11 +1595,24 @@
   }
 
   /* ── mounting the section ─────────────────────────────────────────────── */
+  /* The section's own answer to a sub-view being chosen: remember it, keep the bar in step (a
+     choice made anywhere else, such as a deep link, has to move the marker too), and paint it. */
+  function selectTab(id, focus) {
+    S.tab = id;
+    if (tabsCtrl && tabsCtrl.selected() !== id) tabsCtrl.select(id, { silent: true });
+    renderTab(id);
+    if (focus) {
+      var b = document.getElementById('hyt-fy-tab-' + id);
+      if (b) b.focus();
+    }
+  }
+
   function mountStudent() {
     var host = document.querySelector('[data-ws-section="for-you"]');
     if (!host || S.mounted) return;
     S.mounted = true;
     host.innerHTML = studentMarkup();
+    mountTabs();
     fillCountrySelect();
     fillSkillDatalist();
 
@@ -1689,43 +1721,9 @@
       });
     }
 
-    var tablist = document.querySelector('.hyt-fy-tabs');
-    function selectTab(id, focus) {
-      S.tab = id;
-      TABS.forEach(function (t) {
-        var btn = document.getElementById('hyt-fy-tab-' + t.id);
-        var panel = document.getElementById('hyt-fy-panel-' + t.id);
-        var on = t.id === id;
-        if (btn) {
-          btn.setAttribute('aria-selected', on ? 'true' : 'false');
-          btn.tabIndex = on ? 0 : -1;
-        }
-        if (panel) panel.hidden = !on;
-      });
-      renderTab(id);
-      if (focus) {
-        var b = document.getElementById('hyt-fy-tab-' + id);
-        if (b) b.focus();
-      }
-    }
-    if (tablist) {
-      tablist.addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-fy-tab]');
-        if (btn) selectTab(btn.getAttribute('data-fy-tab'), false);
-      });
-      tablist.addEventListener('keydown', function (e) {
-        var keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
-        if (keys.indexOf(e.key) < 0) return;
-        e.preventDefault();
-        var ids = TABS.map(function (t) { return t.id; });
-        var idx = ids.indexOf(S.tab);
-        if (e.key === 'ArrowRight') idx = (idx + 1) % ids.length;
-        else if (e.key === 'ArrowLeft') idx = (idx - 1 + ids.length) % ids.length;
-        else if (e.key === 'Home') idx = 0;
-        else idx = ids.length - 1;
-        selectTab(ids[idx], true);
-      });
-    }
+    /* The bar owns the click, the arrow keys, the marker and the announcement (js/section-tabs.js);
+       this is the section's own answer to a sub-view being chosen: remember it and paint it. */
+    if (tabsCtrl) tabsCtrl.select(S.tab, { silent: true, animate: false });
 
     // pagers, resets and the empty-state link, delegated once for the whole section
     document.addEventListener('click', function (e) {

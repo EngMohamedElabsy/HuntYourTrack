@@ -1,0 +1,216 @@
+/* HuntYourTrack — the section bar.
+ *
+ * The bar that splits a section into sub-views, drawn inside the page under the section's own
+ * title. It is not chrome belonging to the site: it carries no card, no shadow and no border of
+ * its own beyond the hairline the section already uses to divide its header from its content, so
+ * it reads as the first line of that section rather than as a second navigation system above it.
+ *
+ * What the three strips it replaces (For you, My Roadmap, the admin data pipeline) had between
+ * them was three different shapes, and none of them moved: the selected sub-view was a colour
+ * swap. Here the selected marker is one element that travels, so a change of view is a movement
+ * the eye can follow, and the panels fade in on opacity only, so nothing flashes and the bar
+ * never changes height.
+ *
+ * One row, always. A strip that wraps to a second line moves everything under it when the tab
+ * count changes and leaves the marker on whichever row the selected tab landed in; a strip that
+ * scrolls keeps the bar exactly as tall as it was and says there is more with an edge fade.
+ *
+ * Every value here is a token from system.css. There is no colour, radius, shadow or font stack
+ * of its own, so both themes and every palette follow without a second palette, and
+ * scripts/ci/style-guard.js has nothing to report.
+ *
+ * The controller is frontend/js/section-tabs.js; the markup contract is described there.
+ */
+
+/* ── the bar ────────────────────────────────────────────────────────────── */
+.hyt-stabs {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0 0 1.05rem;
+}
+
+/* The track scrolls sideways and never wraps. The hairline under it is the section's own rule:
+   the indicator sits on top of it, so the selected sub-view is joined to the content below. */
+.hyt-stabs-track {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 0.1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-bottom: 1px solid var(--color-border);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.hyt-stabs-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* The fade at an edge that has more behind it. A mask is used rather than a gradient painted in
+   a surface colour, because the bar sits on a card in one section and on the page in another and
+   a painted fade would be the wrong colour in one of them. The black/transparent stops are alpha
+   only: nothing here is painted. */
+.hyt-stabs-track[data-edge="end"] {
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - 24px), transparent);
+}
+
+.hyt-stabs-track[data-edge="start"] {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 24px);
+  mask-image: linear-gradient(to right, transparent, black 24px);
+}
+
+.hyt-stabs-track[data-edge="both"] {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent);
+}
+
+/* ── a sub-view ─────────────────────────────────────────────────────────── */
+.hyt-stabs-tab {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.55rem;
+  margin: 0;
+  padding: 0.5rem 0.7rem 0.6rem;
+  border: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: transparent;
+  color: var(--color-muted-foreground);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+
+.hyt-stabs-tab:hover {
+  color: var(--color-foreground);
+  background: color-mix(in srgb, var(--color-muted-foreground) 8%, transparent);
+}
+
+.hyt-stabs-tab[aria-selected="true"] {
+  color: var(--color-foreground);
+}
+
+.hyt-stabs-tab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+/* The marker. It is a sibling of the tabs inside the track, so it scrolls with them, and its
+   position and width come from the tab it belongs to: the script writes both as custom
+   properties and the transition is the whole of the motion. It is invisible until the first
+   measurement lands, so it never flies in from the left edge on load. */
+.hyt-stabs-ind {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--hyt-stabs-w, 0px);
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  transform: translateX(var(--hyt-stabs-x, 0px));
+  pointer-events: none;
+  opacity: 0;
+}
+
+.hyt-stabs.is-ready .hyt-stabs-ind {
+  opacity: 1;
+  transition: transform var(--dur-mid) var(--ease-out), width var(--dur-mid) var(--ease-out);
+}
+
+/* ── the count a sub-view carries ───────────────────────────────────────── */
+.hyt-stabs-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.4rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-muted);
+  color: var(--color-muted-foreground);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hyt-stabs-tab[aria-selected="true"] .hyt-stabs-count {
+  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+  color: var(--color-primary);
+}
+
+/* ── the panel a sub-view shows ─────────────────────────────────────────── */
+.hyt-stabs-panel[hidden] {
+  display: none;
+}
+
+/* Opacity only: no translate, no scale, nothing that could move the content under the bar or
+   make the page taller for a frame. The panel keeps its own background, so the fade is its
+   content appearing over the surface it already sits on, not a white flash. */
+.hyt-stabs-panel.is-entering {
+  animation: hyt-stabs-fade var(--dur-mid) var(--ease-out) both;
+}
+
+@keyframes hyt-stabs-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ── the announcement, for a screen reader ──────────────────────────────── */
+.hyt-stabs-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── less motion, when the person asked for it ──────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .hyt-stabs.is-ready .hyt-stabs-ind {
+    transition: none;
+  }
+  .hyt-stabs-panel.is-entering {
+    animation: none;
+  }
+}
+
+body.hyt-reduced-motion .hyt-stabs.is-ready .hyt-stabs-ind {
+  transition: none;
+}
+
+body.hyt-reduced-motion .hyt-stabs-panel.is-entering {
+  animation: none;
+}
+
+/* ── a phone ────────────────────────────────────────────────────────────── */
+/* 375 wide with five sub-views: the labels stay whole and the strip scrolls. Nothing is cut to
+   an ellipsis and nothing hides behind a menu, because a sub-view whose name is not on screen
+   is a sub-view most people will not find. */
+@media (max-width: 560px) {
+  .hyt-stabs {
+    margin-bottom: 0.85rem;
+  }
+  .hyt-stabs-tab {
+    gap: 0.3rem;
+    padding: 0.45rem 0.55rem 0.55rem;
+    font-size: 0.86rem;
+  }
+  .hyt-stabs-count {
+    min-width: 1.2rem;
+    padding: 0.04rem 0.3rem;
+    font-size: 0.68rem;
+  }
+}
