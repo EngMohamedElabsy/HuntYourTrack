@@ -109,10 +109,18 @@
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem;">
             <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;" role="tablist" aria-label="Search Result Categories">
                 <button type="button" class="opp-filter-chip active" data-search-tab="all" onclick="setSearchTab('all', this)"><span>All</span></button>
-                <button type="button" class="opp-filter-chip" data-search-tab="courses" onclick="setSearchTab('courses', this)"><span>Courses (<span id="tab-count-courses">0</span>)</span></button>
-                <button type="button" class="opp-filter-chip" data-search-tab="internships" onclick="setSearchTab('internships', this)"><span>Internships (<span id="tab-count-internships">0</span>)</span></button>
-                <button type="button" class="opp-filter-chip" data-search-tab="jobs" onclick="setSearchTab('jobs', this)"><span>Jobs (<span id="tab-count-jobs">0</span>)</span></button>
-                <button type="button" class="opp-filter-chip" data-search-tab="orgs" onclick="setSearchTab('orgs', this)"><span>Providers in these results (<span id="tab-count-orgs">0</span>)</span></button>
+                <!-- A tab that has not counted anything yet says so. These four shipped a typed 0 and
+                     read "Courses (0)" from first paint until the catalogue had been read and the
+                     query run - on a throttled connection that is ten seconds of a page stating
+                     there are no courses, which is a claim about the catalogue and not about the
+                     load. The count is written by runUnifiedSearch once it has a result set; until
+                     then the slot holds a dash, the same mark index.html uses for a figure it has
+                     not earned. A real zero (a query that matches nothing) is still printed as 0,
+                     because by then something was counted. -->
+                <button type="button" class="opp-filter-chip" data-search-tab="courses" onclick="setSearchTab('courses', this)"><span>Courses (<span id="tab-count-courses">&mdash;</span>)</span></button>
+                <button type="button" class="opp-filter-chip" data-search-tab="internships" onclick="setSearchTab('internships', this)"><span>Internships (<span id="tab-count-internships">&mdash;</span>)</span></button>
+                <button type="button" class="opp-filter-chip" data-search-tab="jobs" onclick="setSearchTab('jobs', this)"><span>Jobs (<span id="tab-count-jobs">&mdash;</span>)</span></button>
+                <button type="button" class="opp-filter-chip" data-search-tab="orgs" onclick="setSearchTab('orgs', this)"><span>Providers in these results (<span id="tab-count-orgs">&mdash;</span>)</span></button>
             </div>
 
             <div class="hyt-view-toggle" role="group" aria-label="Layout View Switcher">
