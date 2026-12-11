@@ -83,12 +83,10 @@
 
             <!-- Controls & Auth CTAs -->
             <div class="nav-cta-group">
-                <!-- Unified Inline Topbar Search (Facebook-Style Anchored Dropdown) -->
-                <div class="hyt-topbar-search-wrap" id="nav-search-bar">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.65;flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input id="hyt-topbar-search-input" type="search" placeholder="Search" autocomplete="off" aria-label="Search courses, skills, internships and jobs">
-                    <div id="hyt-topbar-search-dropdown" class="hyt-search-dropdown" hidden></div>
-                </div>
+                <!-- The bar's search field is the shared shell's (hyt-ws-search-input, mounted below).
+                     This block used to hold a second one with its own dropdown: at 1440 it measured
+                     0x0 while the shell's field sat visible above it, so the page carried two search
+                     controls, one dead, with two dropdowns and two sets of behaviour. One control. -->
 
                 <!-- Saved Favorites Icon Button -->
                 <a href="pages/student.html#saved" id="hyt-fav-nav-btn" class="nav-util-btn nav-icon-only-btn" aria-label="Saved Favorites" title="Saved Favorites">
@@ -1605,15 +1603,10 @@
         }
         window.selectCommandOpportunity = selectCommandOpportunity;
 
-        // Mount Unified Inline Topbar Search (Anchored Facebook-Style Dropdown)
-        if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
-            window.HYT_TOPBAR_SEARCH.mount({
-                inputId: 'hyt-topbar-search-input',
-                dropdownId: 'hyt-topbar-search-dropdown'
-            });
-        }
+        /* The one search field on this page is the shell's, mounted in the head of the page. Nothing
+           to mount here; Ctrl+K and the command palette point at the same field. */
         window.openCommandSearch = function () {
-            const input = document.getElementById('hyt-topbar-search-input');
+            const input = document.getElementById('hyt-ws-search-input');
             if (input) input.focus();
         };
 
