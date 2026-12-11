@@ -21,6 +21,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   var CURRENT_COLOR = '#0E9F6E';
 
   var CATALOG = [];
+  var CATALOG_INDEX = null;
   var LADDERS = null;
   var layerCountCache = {};
   var openSteps = {};
@@ -255,7 +256,32 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     });
   }
   function newEdgeId() { return 'e' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
-  function byId(id) { for (var i = 0; i < CATALOG.length; i++) if (CATALOG[i].id === id) return CATALOG[i]; return null; }
+  function byId(id) {
+    var key = String(id == null ? '' : id);
+    if (CATALOG_INDEX && CATALOG_INDEX[key]) return CATALOG_INDEX[key];
+    for (var i = 0; i < CATALOG.length; i++) if (CATALOG[i].id === key) return CATALOG[i];
+    return null;
+  }
+
+  /* A box on the canvas stores a course id, and a plan saved before the merge stores an id that
+     no longer names a row. Read raw, that box drew nothing and its name, its link and the course
+     list behind it were gone - the merge deleting something the student put there. The alias map
+     is the one rule the site resolves an id through, so every alias is registered here against the
+     row that answers for it, under both key shapes a node can carry: the raw id the canvas writes
+     and the 'c:' prefix the map surface writes. One resolver, no second copy of the rule. */
+  function indexCatalogue(rows) {
+    var index = {};
+    rows.forEach(function (c) { if (c && c.id) { index[String(c.id)] = c; index['c:' + c.id] = c; } });
+    var resolve = window.hytResolveCourseId;
+    var aliases = window.HYT_COURSE_ALIASES;
+    if (resolve && aliases) {
+      Object.keys(aliases).forEach(function (old) {
+        var target = index[String(resolve(old))];
+        if (target) { index[old] = target; index['c:' + old] = target; }
+      });
+    }
+    return index;
+  }
 
   function ladderById(id) {
     if (!LADDERS || !Array.isArray(LADDERS.tracks)) return null;
@@ -2369,6 +2395,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     wireToolbar();
     Promise.all([fetchCatalog(), fetchLadders()]).then(function (res) {
       CATALOG = res[0] || [];
+      CATALOG_INDEX = indexCatalogue(CATALOG);
       LADDERS = res[1] || null;
       layerCountCache = {};
       var track = state.track || (CATALOG[0] && CATALOG[0].track) || '';
