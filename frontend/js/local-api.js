@@ -233,6 +233,9 @@
       email: user.email,
       name: user.name,
       role: user.role,
+      /* The provider an account is bound to, named the way the server names it. A page reads the
+         session's binding, never a slug from the address. */
+      providerSlug: user.providerSlug || null,
       faculty: user.faculty || null,
       department: user.department || null,
       country: user.country || null,
@@ -401,9 +404,10 @@
     if (askedRole === 'admin') {
       return Promise.resolve(fail(403, 'Admin accounts can only be provisioned by an existing admin.'));
     }
-    /* A provider seat is a claim about a company, so the demo refuses it exactly as both backends
-       do. There is no provider page here to open either: the static build has no server holding a
-       provider's own rows. */
+    /* A provider seat is a claim about a company, so the demo refuses a self-registered one
+       exactly as both backends do: the seat is provisioned, with the provider bound to it by an
+       administrator. This file does answer that seat once it exists - see the provider section
+       below, which serves /provider/me and /provider/courses from the data this build ships. */
     if (askedRole === 'provider') {
       return Promise.resolve(fail(403, 'Provider accounts can only be provisioned by an existing admin.'));
     }
@@ -472,6 +476,12 @@
       faculty: 'computers-ai', department: 'Computer Science', country: 'Egypt' },
     { email: 'employer@huntyourtrack.local', name: 'Nadia Fahmy', role: 'employer',
       faculty: 'computers-ai', department: 'Talent Acquisition', country: 'Egypt' },
+    /* A provider seat, provisioned with the binding an administrator sets on a server: the account
+       carries the slug of the provider it reads, and that binding - not the address - decides what
+       the page shows. Coursera because it is the provider the directory names first and a reader
+       recognises it; its 337 course ids ship in data/provider-courses.json. */
+    { email: 'provider@huntyourtrack.local', name: 'Laila Mansour', role: 'provider',
+      providerSlug: 'coursera', country: 'United States' },
     { email: 'admin@demo.huntyourtrack.local', name: 'Demo Admin', role: 'admin', asksFirst: true,
       scopes: ['approve_posts', 'moderate_reports', 'answer_support', 'manage_users',
                'manage_catalogue', 'view_numbers', 'manage_settings'] }
@@ -504,6 +514,7 @@
         hash: hash
       };
       if (spec.scopes) user.scopes = spec.scopes.slice();
+      if (spec.providerSlug) user.providerSlug = String(spec.providerSlug);
       doc.users.push(user);
       write(doc);
       return user;
@@ -1155,6 +1166,144 @@
     });
   }
 
+  /* ── the provider seat ────────────────────────────────────────────────────
+   *
+   * A provider account reads its own page and its own courses, and nothing else. The static build
+   * already has every piece of that except the two answers below: pages/provider.html draws the
+   * page, provider-account.js asks /auth/me and then /provider/me before anything is drawn, and
+   * provider.js draws the own-page from whatever those two answer. On a host with no server they
+   * answered 501, so a provisioned provider seat could sign in and find no page at all.
+   *
+   * Nothing here is fetched from a server, because there is none: the directory and each
+   * provider's course ids ship as data files beside the pages, and the catalogue rows are the
+   * same ones every other page draws. What the two answers keep is the rule the server enforces -
+   * the provider comes from the session's binding, never from the address, and a request that
+   * names another provider is refused in the server's own words.
+   *
+   * Read-only. There is no management verb here, exactly as on the server-backed seat.
+   */
+  /* Read inside the function, not at load: this file is loaded by tests in a node VM that has no
+     browser globals, and a bare `location` at module scope is a ReferenceError there - the same
+     mistake the file avoids further down by asking window.location. Everything in this section
+     that touches a browser global does it from inside a handler, so the file can be loaded where
+     there is no page at all. */
+  function dataBase() {
+    var path = (window.location && window.location.pathname) || '';
+    return /\/pages\//.test(path) ? '../data/' : 'data/';
+  }
+
+  function dataFile(name) {
+    var url = dataBase() + name;
+    if (typeof window.HYT_FETCH_JSON === 'function') return window.HYT_FETCH_JSON(url);
+    return window.fetch(url).then(function (r) {
+      if (!r.ok) throw new Error(url + ' -> HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  /* The provider row the account is bound to. A binding that names a slug the directory does not
+     carry is reported as that, in the server's sentence, rather than drawn as an empty page. */
+  function providerRow(slug) {
+    return dataFile('providers.json').then(function (doc) {
+      var rows = Array.isArray(doc) ? doc : ((doc && doc.providers) || []);
+      for (var i = 0; i < rows.length; i++) {
+        if (String(rows[i].slug) === String(slug)) return rows[i];
+      }
+      return null;
+    });
+  }
+
+  /* This provider's course rows, joined the way the catalogue already joins them: the ids come
+     from provider-courses.json, the rows from courses-catalog.json. A row that is not in the
+     catalogue is left out rather than drawn as a blank card, and the count says how many rows were
+     actually found, so a count can never promise more cards than the page can draw. */
+  function ownCourseRows(slug) {
+    return Promise.all([dataFile('provider-courses.json'), dataFile('courses-catalog.json')])
+      .then(function (res) {
+        var map = res[0] || {};
+        var cat = Array.isArray(res[1]) ? res[1] : ((res[1] && res[1].courses) || []);
+        var ids = map[slug] || [];
+        var byId = {};
+        var i;
+        for (i = 0; i < cat.length; i += 1) byId[String(cat[i].id)] = cat[i];
+        var rows = [];
+        var free = 0;
+        for (i = 0; i < ids.length; i += 1) {
+          var row = byId[String(ids[i])];
+          if (!row) continue;
+          if (row.isFree === true) free += 1;
+          rows.push(row);
+        }
+        return { rows: rows, ids: ids.length, free: free };
+      });
+  }
+
+  /* The account's binding, or the refusal the server would have sent. */
+  function providerBinding(user) {
+    var slug = String((user && user.providerSlug) || '').trim().toLowerCase();
+    if (!slug) {
+      return { fail: fail(403, 'This account is not bound to a provider yet. An administrator sets that when the account is provisioned.') };
+    }
+    return { slug: slug };
+  }
+
+  function providerMe(token) {
+    var user = userFor(read(), token);
+    if (!user) return Promise.resolve(fail(401, 'Authentication required.'));
+    if (String(user.role || '') !== 'provider') {
+      return Promise.resolve(fail(403, 'Only a provider account can read a provider page\'s own rows.'));
+    }
+    var bound = providerBinding(user);
+    if (bound.fail) return Promise.resolve(bound.fail);
+    return providerRow(bound.slug).then(function (p) {
+      if (!p) {
+        return fail(404, 'This account is bound to "' + bound.slug
+          + '", and no provider in the directory has that slug.');
+      }
+      return ownCourseRows(bound.slug).then(function (own) {
+        return reply(200, {
+          success: true,
+          account: { name: user.name, email: user.email, providerSlug: bound.slug },
+          provider: p,
+          /* what the catalogue holds of theirs, not what it holds in total */
+          stats: { courses: own.rows.length, freeCourses: own.free, internships: 0 }
+        });
+      });
+    }).catch(function () {
+      return fail(503, 'The directory data did not load, so this page cannot show the provider it belongs to.');
+    });
+  }
+
+  function providerCourses(token, query) {
+    var user = userFor(read(), token);
+    if (!user) return Promise.resolve(fail(401, 'Authentication required.'));
+    if (String(user.role || '') !== 'provider') {
+      return Promise.resolve(fail(403, 'Only a provider account can read a provider page\'s own rows.'));
+    }
+    var bound = providerBinding(user);
+    if (bound.fail) return Promise.resolve(bound.fail);
+    var asked = String((query && query.provider) || '').trim().toLowerCase();
+    if (asked && asked !== bound.slug) {
+      return Promise.resolve(fail(403, 'That page belongs to another provider. This account is signed in as '
+        + bound.slug + ', and a provider account reads only its own page and its own courses.'));
+    }
+    var page = Math.max(1, Math.floor(Number((query && query.page) || 1)) || 1);
+    var limit = Math.min(60, Math.max(1, Math.floor(Number((query && query.limit) || 24)) || 24));
+    return ownCourseRows(bound.slug).then(function (own) {
+      var start = (page - 1) * limit;
+      return reply(200, {
+        success: true,
+        provider: bound.slug,
+        courses: own.rows.slice(start, start + limit),
+        total: own.rows.length,
+        page: page,
+        limit: limit
+      });
+    }).catch(function () {
+      return fail(503, 'The catalogue did not load, so your courses could not be listed.');
+    });
+  }
+
   /* ── the one entry point ────────────────────────────────────────────────── */
 
   function parse(path) {
@@ -1194,6 +1343,8 @@
       if (!user) return Promise.resolve(fail(401, 'Authentication required.'));
       return Promise.resolve(reply(200, { success: true, user: publicUser(user) }));
     }
+    if (target.path === '/provider/me' && m === 'GET') return providerMe(token);
+    if (target.path === '/provider/courses' && m === 'GET') return providerCourses(token, target.query);
     if (target.path === '/auth/logout') {
       var out = read();
       out.sessions = out.sessions.filter(function (s) { return s.token !== token; });
