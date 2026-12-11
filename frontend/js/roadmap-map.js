@@ -788,8 +788,10 @@
     if (!el.world) return;
     var v = state.view;
     el.world.style.transform = 'translate(' + Math.round(v.x) + 'px,' + Math.round(v.y) + 'px) scale(' + v.k + ')';
+    /* named: the map fits its own content, so its percentage is not the plan's and a person
+       should not have to work that out */
     var level = document.getElementById('hyt-map-zoom-level');
-    if (level) level.textContent = Math.round(v.k * 100) + '%';
+    if (level) level.textContent = 'Map ' + Math.round(v.k * 100) + '%';
     if (state.tip) showTip(state.tip);
   }
 
