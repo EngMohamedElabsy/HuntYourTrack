@@ -31,6 +31,10 @@ function emptyState() {
     // an admin's provider decision (paused / active) per slug. The shipped providers.json is
     // read-only, so a pause that is not recorded here would answer success and be forgotten.
     providerStatus: {},
+    // an admin's decision to take a course out of the catalogue, keyed by the course's public id.
+    // Same reason as providerStatus: the shipped catalogue is read-only, so the decision needs a
+    // place to live, and the full-mode equivalent is courses.visibility.
+    courseVisibility: {},
     approvalLog: [],
     // one row of catalogue counts per calendar day, written when an admin reads /admin/stats
     countSnapshots: [],
