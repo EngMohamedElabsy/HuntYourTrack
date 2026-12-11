@@ -380,7 +380,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
           </div>
           <div class="hyt-kpi-value" id="kpi-ats-score">&mdash;</div>
-          <div class="hyt-kpi-label">ATS readiness, from the CV check</div>
+          <div class="hyt-kpi-label">Overlap with the postings shown, from the CV check</div>
         </div>
       </div>
 
@@ -453,7 +453,8 @@
             <input type="file" id="cv-file-input" accept=".pdf,.doc,.docx,.txt" />
           <p class="text-muted" style="font-size:0.82rem;margin:0 0 0.9rem;">
             The full report - the postings this CV fits with the reason for each, and a course for every missing skill - is on
-            <a href="cv-match.html">the CV match report</a>. It reads the file on the server, so it runs on the local stack.
+            <a href="cv-match.html">the CV match report</a>. It reads the file in this browser and matches it against the
+            catalogue that ships with the site, so it opens here with nothing installed.
           </p>
           </div>
           <div id="cv-chosen-row" style="display:none;align-items:center;gap:.7rem;flex-wrap:wrap;margin-bottom:.9rem;">
@@ -1692,6 +1693,16 @@
                 ? skills.length + ' skills found' + (matches.length ? ', ' + matches.length + ' postings scored against them.' : '.')
                 : 'The CV was read (' + read.text.length.toLocaleString() + ' characters) and the service recognized none of the skills it looks for.';
               list.appendChild(line);
+              // How many postings were in the running. Ten rows over a catalogue of thousands
+              // reads as a thin site unless the page says what the ten were chosen from.
+              if (data.postingsEligible && matches.length) {
+                var pool = document.createElement('div');
+                pool.style.fontSize = '0.85rem';
+                pool.textContent = data.postingsEligible.toLocaleString()
+                  + ' postings asked for five or more skills and shared at least two with this CV; the '
+                  + matches.length + ' above are the best of those.';
+                list.appendChild(pool);
+              }
               // What would raise the number, with the course that teaches each gap: the figure
               // above is only worth showing if the page says what moves it. Every row here is
               // a skill the near postings ask for and this CV does not show, and the course is
@@ -1749,7 +1760,7 @@
               var basisEl = document.getElementById('cv-ats-basis');
               if (head) head.style.display = 'block';
               if (big) big.textContent = ats !== null
-                ? String(ats) + (data.atsScoreMax ? ' / ' + data.atsScoreMax : '')
+                ? String(ats) + (data.atsScoreMax ? '% overlap' : '')
                 : '';
               if (basisEl) basisEl.textContent = data.atsScoreBasis || (ats === null
                 ? 'No headline figure: the service returned no average for these postings.'

@@ -107,3 +107,75 @@ test('the shipped index says how much of the catalogue it holds', async () => {
     'the index kept most of the catalogue, so the prune is not doing its job',
   );
 });
+
+/* The score has to survive the question "why 56". These are the rules that make it
+ * explainable, asserted against the same run the pages print. */
+test('every shown posting asks for a real list, and the order is the number shown', async () => {
+  const engine = loadEngine();
+  const index = JSON.parse(read(INDEX_FILE));
+  const result = JSON.parse(JSON.stringify(engine.analyse.run({
+    text: SAMPLE_TEXT,
+    file: { name: 'sample.txt', kind: 'txt' },
+    index: engine.analyse.buildIndex(index),
+    mode: 'browser',
+    readMs: 0,
+    indexMs: 0,
+    startedAt: Date.now(),
+  })));
+
+  assert.ok(result.matches.length > 0, 'the sample CV matched nothing, so nothing below is tested');
+
+  for (const m of result.matches) {
+    const listed = m.matchedSkills.length + m.missingSkills.length;
+    assert.strictEqual(m.scoredOn, 'skills', `${m.id} was scored on something other than its skill list`);
+    assert.ok(listed >= 5, `${m.id} is shown with only ${listed} listed skills, which is a coincidence, not a match`);
+    assert.ok(m.matchedSkills.length >= 2, `${m.id} is shown with ${m.matchedSkills.length} matched skill(s)`);
+    assert.strictEqual(
+      m.matchScore,
+      Math.round((m.matchedSkills.length / listed) * 100),
+      `${m.id} prints ${m.matchScore}% beside ${m.matchedSkills.length} of ${listed} skills, so the number is not the skills it is shown with`,
+    );
+  }
+
+  // The order the rows arrive in is the order they were chosen in: the printed
+  // percentages never rise down the list.
+  const scores = result.matches.map((m) => m.matchScore);
+  assert.deepStrictEqual(scores, [...scores].sort((a, b) => b - a), 'the rows are not in the order of the number printed on them');
+
+  // The headline is the mean of the rows beside it, and it says what it is an average of.
+  const mean = Math.round(scores.reduce((sum, v) => sum + v, 0) / scores.length);
+  assert.strictEqual(result.atsScore, mean, 'atsScore is not the mean of the rows it sits above');
+  assert.match(result.atsScoreBasis, /overlap/i, 'the basis sentence does not say the figure is an overlap rather than a mark');
+});
+
+test('a word that names who a course is for is not a skill', async () => {
+  const engine = loadEngine();
+  const index = JSON.parse(read(INDEX_FILE));
+  const found = engine.match.findSkills('Probe Student\nAssociate\nPython, SQL', engine.analyse.buildIndex(index).vocab);
+  const names = [...found.values()];
+  assert.ok(!names.includes('Students'), 'the extractor read "Probe Student" as the skill Students');
+  assert.ok(!names.includes('Associate'), 'the extractor read "Associate" as a skill');
+  assert.ok(names.includes('Python') && names.includes('SQL'), 'the extractor stopped finding real skills');
+});
+
+/* The card says the report "reads the file in this browser and matches it against the
+ * catalogue that ships with the site". That sentence was true, then stopped being true,
+ * and nothing failed - no test, no guard, no error. It just quietly became a lie that
+ * told a reader not to click a working link.
+ *
+ * This is the cheap half of a guard against the same rot: if the page loses the engine or
+ * the index, or the copy goes back to saying the report needs the local stack, the build
+ * fails. It cannot check that the claim is still the best description of the page - only
+ * that the parts which make it true are still there. */
+test('the sentence about the report still has the page that makes it true', () => {
+  const ROOT = path.join(__dirname, '..');
+  const page = read(path.join(ROOT, 'frontend/pages/cv-match.html'));
+  const card = read(path.join(ROOT, 'frontend/pages/student.html'));
+
+  assert.match(page, /js\/cv-engine\.js/, 'cv-match.html no longer loads the engine that runs the check in the browser');
+  assert.match(page, /js\/cv-match\.js/, 'cv-match.html no longer loads its own page script');
+  assert.ok(fs.existsSync(INDEX_FILE), 'the shipped catalogue is gone, so the browser run cannot work');
+  assert.ok(fs.existsSync(ENGINE_FILE), 'the bundled engine is gone, so the browser run cannot work');
+  assert.match(card, /It reads the file in this browser/, 'the card no longer says the report runs in the browser');
+  assert.ok(!/runs on the local stack/.test(card), 'the card is telling readers the report needs the local stack again');
+});
