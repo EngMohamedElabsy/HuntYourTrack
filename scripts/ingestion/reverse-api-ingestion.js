@@ -19,6 +19,7 @@ const { readPages } = require('./lib/page-reader');
 const { opportunityTypeFor, isOpportunityType, typeNotice } = require('../../backend/lib/opportunity-type');
 const { toPlainText } = require('../../backend/lib/display-text');
 const { companyForSlug, slugOfOpportunity } = require('../../backend/lib/board-names');
+const { normaliseTitle } = require('../../backend/lib/title-text');
 
 const { getMongoDb } = require('../../backend/config/db');
 const { mongoUpsertLine } = require('../../backend/lib/ingest-log');
@@ -800,7 +801,7 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
             }
             const row = {
                 id: `coursera-${item.id}`,
-                title: item.name.trim(),
+                title: normaliseTitle(item.name).trim(),
                 provider,
                 platform: 'Coursera',
                 track,
@@ -1664,6 +1665,19 @@ async function runIngestionPipeline(options = {}) {
         const live = existingCatalogue.filter((c) => !(c.enrollmentUrl && linkCheck.dead.has(linkKey(c.enrollmentUrl))));
         const prunedDead = beforePrune - live.length;
         if (prunedDead > 0) console.log(`[Catalog] ${prunedDead} row(s) dropped: the course link check recorded the URL as 404.`);
+        // A title that shipped with the listing page's separator in front of it is corrected here,
+        // on every stored row, so the fix does not wait for a run that happens to re-fetch that row.
+        // The rule removes the separator and nothing else, and a second run finds nothing to change.
+        const retitled = [];
+        for (const row of existingCatalogue) {
+            if (!row || typeof row.title !== 'string') continue;
+            const title = normaliseTitle(row.title);
+            if (title !== row.title) retitled.push({ ...row, title });
+        }
+        if (retitled.length > 0) {
+            console.log(`[Titles] ${retitled.length} stored row(s) lost the listing page's separator.`);
+            merged.push(...retitled);
+        }
         // A course's category comes from the source's own field, and a row the source still lists is
         // corrected here whether or not this run re-fetched it.
         const reclassified = await reclassifyStoredCoursera(existingCatalogue);

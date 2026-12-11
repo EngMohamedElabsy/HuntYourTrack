@@ -25,6 +25,7 @@ const path = require('path');
 
 const providers = require('./providers');
 const { validateRecord, inventedFields } = require('./providers/lib/validate');
+const { normaliseTitle } = require('../../backend/lib/title-text');
 const { plainText } = require('./providers/lib/text');
 
 const ROOT_DIR = path.join(__dirname, '..', '..');
@@ -174,6 +175,10 @@ async function runProvider(provider, context = {}) {
                 continue;
             }
             report.accepted += 1;
+            // A listing page leaves its separator on the front of the card's title (": Chiang Mai
+            // University, THAILAND", "— INHA University in Tashkent"). The row keeps the source's
+            // words and loses only that mark. See backend/lib/title-text.js.
+            if (typeof row.title === 'string') row.title = normaliseTitle(row.title);
             report.rows.push(row);
             if (item.etag || item.lastModified) nextState[item.url] = { etag: item.etag, lastModified: item.lastModified };
         }
