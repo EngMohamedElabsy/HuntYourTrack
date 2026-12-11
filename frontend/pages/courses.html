@@ -360,6 +360,20 @@
             return r === 'USA' ? 'United States' : r;
         }
 
+        /* A language value as a reader sees it. The catalogue writes "Arabic"; a row an
+           administrator added by hand carried the raw code "ar", so the filter listed the same
+           language twice, once as a code, and picking one missed the other nine courses. The
+           label comes from js/labels.js, which already maps every code this data uses, and it is
+           used to bucket as well as to print, so one language is one option and its number is the
+           number picking it returns. */
+        function languageName(v) {
+            const raw = String(v == null ? '' : v).trim();
+            if (!raw) return '';
+            return (window.HYT_LABELS && typeof window.HYT_LABELS.language === 'function')
+                ? (window.HYT_LABELS.language(raw) || raw)
+                : raw;
+        }
+
         function applyCoursesFilters(page = 1) {
             const store = window.HYT_CATALOG;
             if (!store) return;
@@ -378,7 +392,7 @@
                 if (discipline !== 'all' && (c.faculty || '__none') !== discipline) return false;
                 if (subtrack !== 'all' && (c.track || '__none') !== subtrack) return false;
                 if (region !== 'all' && regionName(c.region) !== region) return false;
-                if (language !== 'all' && (c.language || '__none') !== language) return false;
+                if (language !== 'all' && (languageName(c.language) || '__none') !== language) return false;
                 if (level !== 'all' && (c.level || '').toLowerCase() !== level.toLowerCase()) return false;
                 if (provider !== 'all' && (c.provider || '') !== provider) return false;
                 return true;
@@ -675,7 +689,7 @@
                     // language is the field's own strings: English, Arabic, Chinese, Russian, Korean
                     // a row with no language stated is its own bucket, not English: the option's
                     // number has to be the number picking it returns
-                    build('filter-language', (c) => (c.language || NONE), (v) => v, 'All languages', 'Not stated');
+                    build('filter-language', (c) => (languageName(c.language) || NONE), (v) => (v === NONE ? v : languageName(v)), 'All languages', 'Not stated');
                     const params = new URLSearchParams(window.location.search);
                     if (params.get('track')) document.getElementById('filter-subtrack').value = params.get('track');
                 })();
