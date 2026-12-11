@@ -298,7 +298,9 @@
       /* every saved thing the catalogue could not name, by the words a reader understands:
          the rail says how many and that they are not drawn, instead of claiming the saves it
          does not have */
-      unmatched: { course: 0, posting: 0, internship: 0 }
+      unmatched: { course: 0, posting: 0, internship: 0 },
+      /* saves the catalogue matched but the canvas cannot draw, with the reason */
+      undrawn: [], foldedSaves: 0
     };
 
     function addNode(n) {
@@ -320,9 +322,24 @@
 
     var own = { courses: [], postings: [], follows: saves.follows.slice() };
     var ownCourseIds = {}, ownJobIds = {}, ownFollows = {};
+    /* A saved id is resolved through the merge map before anything is counted. Two ids that name
+       the same course - the id it was merged away from and the id that answers for it - are one
+       save, and counting them as two made the page say it held two courses it was not showing.
+       A save the map cannot draw is remembered with the reason, so the rail can name it instead of
+       the count dying in meta. */
+    var seenSave = {};
     saves.courses.forEach(function (id) {
-      var c = cat.byId[String(id)];
-      if (c && c.title) own.courses.push(c); else { meta.skippedCourses++; meta.unmatched.course++; }
+      var raw = String(id);
+      var key = (typeof window.hytResolveCourseId === 'function') ? String(window.hytResolveCourseId(raw)) : raw;
+      if (seenSave[key]) { meta.foldedSaves++; return; }
+      seenSave[key] = 1;
+      if (key !== raw) meta.foldedSaves++;
+      var c = cat.byId[key];
+      if (c && c.title) { own.courses.push(c); return; }
+      /* counted once, in unmatched: a save whose course left the catalogue is the sentence the
+         orphan line already writes, and listing it twice made the total a lie */
+      meta.skippedCourses++;
+      meta.unmatched.course++;
     });
     saves.jobs.forEach(function (id) {
       var row = jobs.byId[String(id)];
@@ -487,7 +504,14 @@
       courseNodes.push(node);
     }
     own.courses.forEach(function (c) {
-      if (!c.__keys.length) { meta.coursesWithoutSkills++; return; }
+      /* the canvas joins a course to a skill to a posting. A course the catalogue gives no skills
+         to has nothing to join, so it cannot be drawn - and that is a fact about the course, not a
+         failure, so it is named in the rail with its reason rather than counted and forgotten. */
+      if (!c.__keys.length) {
+        meta.coursesWithoutSkills++;
+        meta.undrawn.push({ title: String(c.title || ''), why: 'no-skills' });
+        return;
+      }
       courseNode(c, false);
     });
     sampleCourses.forEach(function (c) { courseNode(c, true); });
@@ -1088,17 +1112,28 @@
        between a map that is smaller than the person's saves and a map that pretends they are not
        there. */
     var un = m.unmatched || { course: 0, posting: 0, internship: 0 };
-    var unTotal = un.course + un.posting + un.internship;
+    var undrawn = m.undrawn || [];
+    var unTotal = un.course + un.posting + un.internship + undrawn.length;
     if (unTotal) {
       var parts = [];
       var is = function (n) { return n === 1 ? ' is' : ' are'; };
       var s2 = function (n) { return n === 1 ? '' : 's'; };
+      var noSkills = undrawn.filter(function (u) { return u.why === 'no-skills'; });
+      var missing = undrawn.filter(function (u) { return u.why === 'missing'; });
       if (un.course) parts.push(un.course + ' course' + s2(un.course) + is(un.course) + ' no longer in the catalog');
+      if (noSkills.length) {
+        /* the three cases a save can be in, told apart: not in the catalogue, in the catalogue but
+           with nothing to join it to, and never drawable here for any other reason */
+        var names = noSkills.map(function (u) { return u.title; }).filter(Boolean);
+        parts.push(noSkills.length + ' course' + s2(noSkills.length) + (noSkills.length === 1 ? ' the catalog lists no skills for' : ' the catalog lists no skills for') +
+          (names.length ? ' (' + names.slice(0, 3).join(', ') + (names.length > 3 ? ', and ' + (names.length - 3) + ' more' : '') + ')' : '') +
+          ', so nothing on this map can join ' + (noSkills.length === 1 ? 'it' : 'them') + ' to anything');
+      }
       if (un.posting) parts.push(un.posting + ' posting' + s2(un.posting) + is(un.posting) + ' no longer in the live postings file');
       if (un.internship) parts.push(un.internship + ' internship' + s2(un.internship) + is(un.internship) + ' no longer in the opportunities file');
       html += '<p class="hyt-map-note hyt-map-orphans"><b>' + unTotal + ' saved item' + (unTotal === 1 ? ' is' : 's are') +
-        ' not on this map.</b> ' + esc(parts.join(', and ')) + ', so there is nothing here to join ' +
-        (unTotal === 1 ? 'it' : 'them') + ' to. The save itself is kept.</p>';
+        ' not on this map.</b> ' + esc(parts.join(', and ')) + '. The save itself is kept' +
+        (missing.length ? '; a save whose course left the catalogue has nothing left to draw' : '') + '.</p>';
     }
 
     if (m.gapSkills.length) {
@@ -1209,9 +1244,16 @@
         ? 'Showing ' + m.jobsShown + ' of ' + m.jobsMatching.toLocaleString('en-US') + ' postings that ask for these skills, newest first.'
         : '';
       paint();
+      /* the count is of cards on the canvas, not of saves in the store: it said "Drawn from 2 saved
+         courses" when both saves had been matched and neither drawn, which is the page describing
+         a picture it is not showing */
+      var drawn = m.savedCourseNodes || 0;
+      var sampled = Math.max(0, (m.courseNodes || 0) - drawn);
       setStatus(m.sample && !m.own
         ? 'Nothing is saved yet, so this is a sample from the catalog.'
-        : 'Drawn from ' + (m.savedCourses) + ' saved course' + (m.savedCourses === 1 ? '' : 's') + ' and ' + m.jobsShown + ' posting' + (m.jobsShown === 1 ? '' : 's') + '.',
+        : 'Drawn from ' + drawn + ' saved course' + (drawn === 1 ? '' : 's') +
+          (sampled ? ' and ' + sampled + ' sample course' + (sampled === 1 ? '' : 's') : '') +
+          ', with ' + m.jobsShown + ' posting' + (m.jobsShown === 1 ? '' : 's') + '.',
         'Refresh from my saves', refresh);
     }).catch(function () {
       state.loading = false;
