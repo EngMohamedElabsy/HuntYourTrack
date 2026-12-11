@@ -163,3 +163,30 @@ test('the plan canvas is still there, on the first tab', async ({ page }) => {
   await expect(page.locator('#hyt-graph')).toHaveCount(1);
   await expect(page.locator('#hyt-rm-track')).toHaveCount(1);
 });
+
+/* The student dashboard's Roadmap section is this same surface, mounted rather than copied.
+ * It used to be a hardcoded four-faculty ladder of milestone prose that shared nothing with
+ * this page and never read a save, so a signed-in student pressing Roadmap saw a picture of a
+ * roadmap while the real one was outside. This is the test that would have caught that: the
+ * mounted plan draws, the mounted map draws, and the ladder's own fields are gone. */
+test('the student dashboard mounts the same roadmap, Plan and Map', async ({ page }) => {
+  await page.route('**/api/v1/auth/me', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ user: { id: 1, email: 'student@damanhour.edu.eg', name: 'Student Test', role: 'student' } }),
+  }));
+  await page.addInitScript(() => {
+    localStorage.setItem('hyt_session_user', JSON.stringify({ id: 1, email: 'student@damanhour.edu.eg', name: 'Student Test', role: 'student' }));
+  });
+  await page.goto('/pages/student.html');
+  // the dock's Roadmap entry is a section, not a link; on a phone the side dock is not on screen,
+  // so ask the workspace for the section instead of pressing a button that may be hidden
+  await page.evaluate(() => (window as any).HYT_WORKSPACE.select('roadmap'));
+  await expect(page.locator('#hyt-roadmap-surface #hyt-graph .hyt-cnode').first()).toBeVisible({ timeout: 30000 });
+  // the ladder is deleted, not hidden
+  await expect(page.locator('#student-faculty-select')).toHaveCount(0);
+  await expect(page.locator('#student-roadmap-list')).toHaveCount(0);
+
+  await page.locator('#hyt-tab-map').click();
+  await expect.poll(async () => page.locator('#hyt-map-panel .hyt-map-node').count(), { timeout: 45000 }).toBeGreaterThan(3);
+});

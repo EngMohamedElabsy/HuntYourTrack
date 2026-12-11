@@ -2112,6 +2112,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     undo: undo,
     resetLayout: resetLayout,
     fitView: fitView,
+    /* the view a roadmap opens at. Exported because a surface mounted inside a section that is
+       hidden at boot has nothing to measure, and has to take its opening view once it does. */
+    freshView: freshView,
     addEdge: addEdge,
     removeEdge: removeEdge,
     add: add

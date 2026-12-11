@@ -482,6 +482,7 @@
     });
 
     meta.courseNodes = courseNodes.length;
+    meta.savedCourseNodes = courseNodes.filter(function (n) { return n.saved; }).length;
     meta.skillNodes = skillKeys.length;
     meta.providerNodes = providers.length;
     meta.savedCourses = own.courses.length;
@@ -992,8 +993,12 @@
         m.courseNodes + ' real courses that share a skill with ' + m.jobsShown + ' live postings, every one of them marked Sample. ' +
         'Save a course, follow a provider or save a job and it joins the map beside them.</p>';
     } else if (m.sample) {
+      /* count the sample beside the saves, not the whole column: the courses he saved are not
+         "from the catalogue" and saying eight when two are his is the page miscounting itself */
+      var extra = Math.max(0, m.courseNodes - (m.savedCourseNodes || 0));
       html += '<p class="hyt-map-note"><b>Your saves, plus a sample.</b> What you saved is marked Saved; it does not connect to enough yet, ' +
-        'so ' + m.courseNodes + ' courses from the catalogue are here too, marked Sample. Save more and the sample gives way.</p>';
+        'so ' + extra + (extra === 1 ? ' more course from the catalogue is here too' : ' more from the catalogue are here too') +
+        ', marked Sample. Save more and the sample gives way.</p>';
     } else if (state.note) {
       html += '<p class="hyt-map-note">' + esc(state.note) + '</p>';
     }
@@ -1137,41 +1142,20 @@
 
   /* ── the tab, and the first open ─────────────────────────────────────────── */
 
-  function showTab(which) {
-    var plan = document.getElementById('hyt-plan-panel');
-    var map = document.getElementById('hyt-map-panel');
-    if (!plan || !map) return;
-    var isMap = which === 'map';
-    plan.hidden = isMap;
-    map.hidden = !isMap;
-    document.querySelectorAll('[data-rm-tab]').forEach(function (b) {
-      var on = b.getAttribute('data-rm-tab') === which;
-      b.classList.toggle('is-active', on);
-      b.setAttribute('aria-selected', on ? 'true' : 'false');
-      b.tabIndex = on ? 0 : -1;
-    });
-    state.tab = isMap;
-    var lede = document.getElementById('hyt-rm-lede');
-    if (lede) {
-      var copy = lede.getAttribute(isMap ? 'data-lede-map' : 'data-lede-plan');
-      if (copy) lede.textContent = copy;
-    }
-    if (!isMap) closeSheet();
-    if (isMap && !state.built && !state.loading) build();
-    if (isMap && state.built) requestAnimationFrame(function () { if (!state.graph) return; applyView(); });
-    try { history.replaceState(null, '', isMap ? '#map' : location.pathname + location.search); } catch (e) { /* file:// */ }
+  /* The tabs belong to the surface (frontend/js/roadmap-surface.js), which both pages mount.
+     This module only says what it does when the map becomes the visible one: build on the first
+     visit, re-measure on every return, and put the phone sheet away on the way out. */
+  function activate() {
+    state.tab = true;
+    if (!state.built && !state.loading) build();
+    else if (state.built) requestAnimationFrame(function () { if (!state.graph) return; applyView(); });
   }
 
   function wire() {
-    document.querySelectorAll('[data-rm-tab]').forEach(function (b) {
-      b.addEventListener('click', function () { showTab(b.getAttribute('data-rm-tab')); });
-      b.addEventListener('keydown', function (ev) {
-        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
-        ev.preventDefault();
-        showTab(b.getAttribute('data-rm-tab') === 'map' ? 'plan' : 'map');
-        var next = document.querySelector('[data-rm-tab].is-active');
-        if (next) next.focus();
-      });
+    document.addEventListener('hyt:roadmap-tab', function (ev) {
+      var tab = ev && ev.detail && ev.detail.tab;
+      state.tab = tab === 'map';
+      if (state.tab) activate(); else closeSheet();
     });
     var zin = document.getElementById('hyt-map-zoom-in');
     var zout = document.getElementById('hyt-map-zoom-out');
@@ -1193,11 +1177,18 @@
     });
     /* a save made on another card while this page is open joins the map */
     window.addEventListener('hyt:favoritesChanged', function () { if (state.built && state.tab) refresh(); });
-    if (/^#map/.test(location.hash)) showTab('map');
+    /* the surface mounts before this module loads, so the first tab is already chosen: if it
+       chose the map, build now rather than wait for a click nobody will make */
+    var surf = window.HYT_ROADMAP_SURFACE;
+    if (surf && typeof surf.tab === 'function' && surf.tab() === 'map') activate();
   }
 
   window.HYT_ROADMAP_MAP = {
-    open: function () { showTab('map'); },
+    open: function () {
+      if (window.HYT_ROADMAP_SURFACE) window.HYT_ROADMAP_SURFACE.showTab('map');
+      else activate();
+    },
+    activate: activate,
     refresh: refresh,
     get graph() { return state.graph; }
   };
