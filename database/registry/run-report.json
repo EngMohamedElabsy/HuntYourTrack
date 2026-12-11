@@ -1,37 +1,37 @@
 {
- "generatedAt": "2026-12-10T08:24:39.697Z",
- "probeCursor": 920,
+ "generatedAt": "2026-12-11T00:42:47.852Z",
+ "probeCursor": 1320,
  "groups": {
   "courses": {
-   "count": 10241,
+   "count": 10270,
    "empty": {
     "title": 0,
     "provider": 0,
-    "platform": 1707,
+    "platform": 1706,
     "description": 3731,
-    "thumbnail": 1017,
-    "language": 1553,
-    "region": 1971,
-    "skills": 9985,
-    "rating": 9546,
-    "level": 6459,
-    "duration": 6959,
-    "certificate": 8291,
-    "isFree": 5698
+    "thumbnail": 1912,
+    "language": 3507,
+    "region": 1085,
+    "skills": 9453,
+    "rating": 9575,
+    "level": 6488,
+    "duration": 8913,
+    "certificate": 10245,
+    "isFree": 7652
    }
   },
   "internships": {
-   "count": 309,
+   "count": 332,
    "empty": {
     "title": 0,
     "orgName": 0,
-    "desc": 46,
+    "desc": 43,
     "imageUrl": 175,
     "location": 23,
-    "deadline": 287,
+    "deadline": 313,
     "skills": 239,
-    "region": 250,
-    "language": 0,
+    "region": 278,
+    "language": 39,
     "type": 0
    }
   },
@@ -41,12 +41,12 @@
     "title": 0,
     "company": 0,
     "location": 0,
-    "country": 802,
-    "employment_type": 990,
-    "salary_range": 1731,
+    "country": 812,
+    "employment_type": 1001,
+    "salary_range": 1753,
     "posted_date": 0,
     "description": 0,
-    "skills": 362
+    "skills": 339
    }
   },
   "localisations": {
@@ -67,50 +67,50 @@
    "detail": "counts.json agrees with all three files"
   },
   {
-   "state": "PASS",
+   "state": "FAIL",
    "name": "Every source that was called returned something we could keep",
-   "detail": "0 sources answered, 57 job boards answered"
+   "detail": "muse: HTTP 404"
   },
   {
-   "state": "PASS",
+   "state": "WARN",
    "name": "Hand-written source links still resolve",
-   "detail": "all 857 hand-written links answered (761 alive, 0 behind a bot wall, 96 unknown)"
+   "detail": "1 of 880 answered as gone: Summer 2027 Internship - Software Engineering Intern (https://jobs.ashbyhq.com/dandy/d43558e9-8e51-4980-b00d-39275063f099) HTTP 404"
   },
   {
-   "state": "PASS",
+   "state": "WARN",
    "name": "Coursera rows carry language and duration",
-   "detail": "4178 Coursera rows, 0 with no language, 896 with no duration"
+   "detail": "4207 Coursera rows, 1954 with no language, 2850 with no duration"
   },
   {
    "state": "WARN",
    "name": "Every track is one the current code can produce",
-   "detail": "6182 rows carry 14 track(s) no current code path returns: data-science x323, web-development x170, software-engineering x255, health x894, engineering x445, networking x57, business x637, mobile-development x20"
+   "detail": "350 rows carry 3 track(s) no current code path returns: mobile-development x20, design x312, agriculture x18"
   },
   {
-   "state": "PASS",
+   "state": "WARN",
    "name": "The platform field names a platform",
-   "detail": "no provider names found in platform"
+   "detail": "1 rows carry a provider name in the platform field"
   },
   {
    "state": "PASS",
    "name": "Jobs carry the fields the card shows",
-   "detail": "2500 rows: 362 with no skills, 1731 with no salary, 0 with no description"
+   "detail": "2500 rows: 339 with no skills, 1753 with no salary, 0 with no description"
   },
   {
    "state": "PASS",
    "name": "No record appears twice under two identities",
-   "detail": "internships: 0 repeated ids (0 extra rows), 10 repeated titles; jobs: 0 repeated URLs, 184 repeated titles"
+   "detail": "internships: 0 repeated ids (0 extra rows), 12 repeated titles; jobs: 0 repeated URLs, 183 repeated titles"
   },
   {
-   "state": "PASS",
+   "state": "WARN",
    "name": "No source failed while the run reported success",
-   "detail": "no source errors recorded"
+   "detail": "muse: HTTP 404; greenhouse-internships: answered with something that is not JSON"
   }
  ],
  "deadLinks": 0,
  "blockedLinks": 0,
  "pipeline": {
-  "readAt": "2026-12-10T08:24:40.099Z",
+  "readAt": "2026-12-11T00:42:48.677Z",
   "source": "live",
   "workflow": {
    "file": ".github/workflows/daily-catalog-sync.yml",
@@ -208,18 +208,26 @@
     "condition": "",
     "counts": [
      {
-      "label": "courses in the catalogue now",
-      "value": 10241
+      "label": "courses kept",
+      "value": 1963
+     },
+     {
+      "label": "internships kept",
+      "value": 36
+     },
+     {
+      "label": "sources asked",
+      "value": 7
      }
     ],
-    "countsFrom": "frontend/data/courses-catalog.json (the file it writes, not this run's counter)",
-    "lastRanAt": null,
-    "lastRanFrom": null,
-    "lastWrittenAt": "2026-12-10T08:23:01.411Z",
+    "countsFrom": "database/registry/ingestion-run.json",
+    "lastRanAt": "2026-12-11T00:39:33.374Z",
+    "lastRanFrom": "database/registry/ingestion-run.json",
+    "lastWrittenAt": "2026-12-11T00:40:05.983Z",
     "lastWrittenFrom": "frontend/data/courses-catalog.json",
     "verdict": {
-     "state": "none",
-     "note": "database/registry/ingestion-run.json is not in this checkout, so this stage's own counters are not here. The only record of it is the catalogue it wrote."
+     "state": "warn",
+     "note": "muse: HTTP 404; greenhouse-internships: answered with something that is not JSON"
     },
     "known": true
    },
@@ -242,17 +250,17 @@
      },
      {
       "label": "postings the boards returned",
-      "value": 2479
+      "value": 2499
      },
      {
       "label": "left out by the per-board cap",
-      "value": 11417
+      "value": 11433
      }
     ],
     "countsFrom": "frontend/data/jobs-live.json (meta block)",
-    "lastRanAt": "2026-12-10",
+    "lastRanAt": "2026-12-11",
     "lastRanFrom": "frontend/data/jobs-live.json meta.generated (a date, not a clock time)",
-    "lastWrittenAt": "2026-12-10T06:47:41.900Z",
+    "lastWrittenAt": "2026-12-11T00:39:47.999Z",
     "lastWrittenFrom": "frontend/data/jobs-live.json",
     "verdict": {
      "state": "pass",
@@ -271,15 +279,15 @@
     "counts": [
      {
       "label": "providers asked",
-      "value": 1
+      "value": 2
      },
      {
       "label": "records fetched",
-      "value": 936
+      "value": 3523
      },
      {
       "label": "records accepted",
-      "value": 936
+      "value": 3523
      },
      {
       "label": "records rejected",
@@ -287,17 +295,17 @@
      },
      {
       "label": "catalogue rows after the run",
-      "value": 10289
+      "value": 10272
      }
     ],
     "countsFrom": "database/registry/ingestion-run-report.json",
-    "lastRanAt": "2026-12-08T17:37:58.947Z",
+    "lastRanAt": "2026-12-11T00:39:53.524Z",
     "lastRanFrom": "database/registry/ingestion-run-report.json",
-    "lastWrittenAt": "2026-12-10T06:47:41.908Z",
-    "lastWrittenFrom": "frontend/data/providers.json",
+    "lastWrittenAt": "2026-12-11T00:34:08.563Z",
+    "lastWrittenFrom": "frontend/data/provider-courses.json",
     "verdict": {
      "state": "pass",
-     "note": "1 provider module(s) reported ok"
+     "note": "2 provider module(s) reported ok"
     },
     "known": true
    },
@@ -377,15 +385,15 @@
     "counts": [
      {
       "label": "courses it reads",
-      "value": 10241
+      "value": 10270
      },
      {
       "label": "providers it reads",
-      "value": 5297
+      "value": 5346
      },
      {
       "label": "internships it reads",
-      "value": 309
+      "value": 332
      },
      {
       "label": "jobs it reads",
@@ -414,15 +422,15 @@
     "counts": [
      {
       "label": "courses written",
-      "value": 10241
+      "value": 10270
      },
      {
       "label": "providers written",
-      "value": 5297
+      "value": 5346
      },
      {
       "label": "internships written",
-      "value": 309
+      "value": 332
      },
      {
       "label": "jobs written",
@@ -434,13 +442,13 @@
      },
      {
       "label": "jobs dated",
-      "value": "2026-12-10"
+      "value": "2026-12-11"
      }
     ],
     "countsFrom": "frontend/data/counts.json (written by this stage from the database)",
     "lastRanAt": null,
     "lastRanFrom": null,
-    "lastWrittenAt": "2026-12-10T08:24:39.695Z",
+    "lastWrittenAt": "2026-12-11T00:42:47.847Z",
     "lastWrittenFrom": "frontend/data",
     "verdict": {
      "state": "none",
@@ -459,11 +467,11 @@
     "counts": [
      {
       "label": "rows in the shipped catalogue",
-      "value": 10241
+      "value": 10270
      },
      {
       "label": "rows in the harvest copy",
-      "value": 10243
+      "value": 10272
      }
     ],
     "countsFrom": "frontend/data/courses-catalog.json and database/registry/courses-catalog.json (the two sides it compares)",
@@ -508,11 +516,11 @@
     "counts": [
      {
       "label": "courses in the report",
-      "value": 10241
+      "value": 10270
      },
      {
       "label": "internships in the report",
-      "value": 309
+      "value": 332
      },
      {
       "label": "jobs in the report",
@@ -520,25 +528,25 @@
      },
      {
       "label": "checks PASS",
-      "value": 8
+      "value": 3
      },
      {
       "label": "checks WARN",
-      "value": 1
+      "value": 5
      },
      {
       "label": "checks FAIL",
-      "value": 0
+      "value": 1
      }
     ],
     "countsFrom": "frontend/data/run-report.json",
-    "lastRanAt": "2026-12-10T08:24:39.697Z",
+    "lastRanAt": "2026-12-11T00:42:47.852Z",
     "lastRanFrom": "frontend/data/run-report.json",
-    "lastWrittenAt": "2026-12-10T08:24:39.695Z",
+    "lastWrittenAt": "2026-12-11T00:42:47.847Z",
     "lastWrittenFrom": "frontend/data/run-report.json",
     "verdict": {
-     "state": "warn",
-     "note": "8 PASS, 1 WARN, no FAIL: the data is honest but thinner than the page suggests."
+     "state": "fail",
+     "note": "1 of the report's own checks FAIL; section 6 of docs/DATA_RUN_REPORT.md says which."
     },
     "known": true
    },
@@ -583,7 +591,7 @@
     "countsFrom": "database/registry/data-floor.json (what this stage writes)",
     "lastRanAt": "2026-12-09",
     "lastRanFrom": "database/registry/data-floor.json generated (a date, not a clock time)",
-    "lastWrittenAt": "2026-12-10T06:47:41.724Z",
+    "lastWrittenAt": "2026-12-10T12:54:14.470Z",
     "lastWrittenFrom": "database/registry/data-floor.json",
     "verdict": {
      "state": "none",
@@ -651,7 +659,7 @@
    },
    {
     "file": "country-courses.json",
-    "rows": 137,
+    "rows": 145,
     "detail": "keys in a map, not a row list",
     "writer": "scripts/export/frontend-data.js",
     "from": "the course table, grouped by country",
@@ -659,7 +667,7 @@
    },
    {
     "file": "counts.json",
-    "rows": 10241,
+    "rows": 10270,
     "detail": "the course count the site prints",
     "writer": "scripts/export/frontend-data.js",
     "from": "the files it writes in the same run, counted after they are built",
@@ -675,7 +683,7 @@
    },
    {
     "file": "courses-catalog.json",
-    "rows": 10241,
+    "rows": 10270,
     "detail": "",
     "writer": "scripts/export/frontend-data.js",
     "from": "the courses table, seeded from database/registry/courses-catalog.json (the harvest) and corrected by database/registry/course-corrections.json",
@@ -691,7 +699,7 @@
    },
    {
     "file": "descriptions",
-    "rows": 5721,
+    "rows": 5750,
     "detail": "entries across 256 shard file(s)",
     "writer": "scripts/export/frontend-data.js",
     "from": "the full description text in the course table",
@@ -755,7 +763,7 @@
    },
    {
     "file": "opportunities.json",
-    "rows": 309,
+    "rows": 332,
     "detail": "",
     "writer": "scripts/export/frontend-data.js",
     "from": "the internships table, seeded from database/registry/opportunities.json",
@@ -787,7 +795,7 @@
    },
    {
     "file": "provider-coverage.json",
-    "rows": 8,
+    "rows": 9,
     "detail": "keys in a map, not a row list",
     "writer": "scripts/admin/build-provider-connectors.js",
     "from": "the provider registry",
@@ -835,7 +843,7 @@
    },
    {
     "file": "providers.json",
-    "rows": 5297,
+    "rows": 5346,
     "detail": "",
     "writer": "scripts/export/frontend-data.js",
     "from": "the providers table, seeded from database/registry/providers.json",
@@ -901,8 +909,8 @@
   "provenanceMissing": false,
   "summary": {
    "stages": 19,
-   "withARecord": 4,
-   "withoutARecord": 15,
+   "withARecord": 5,
+   "withoutARecord": 14,
    "files": 33,
    "filesWithoutAProducer": 0,
    "runnable": 2
@@ -910,7 +918,7 @@
   "notes": []
  },
  "steps": {
-  "readAt": "2026-12-10T08:24:40.473Z",
+  "readAt": "2026-12-11T00:42:49.441Z",
   "source": "live",
   "workflow": {
    "file": ".github/workflows/daily-catalog-sync.yml",
@@ -998,9 +1006,9 @@
     "title": "What came back",
     "short": "Fetch",
     "why": "What the fetch actually produced: courses and internships from the catalogue providers, postings from the employer boards. A source can answer and still return nothing usable, and that is what this step shows.",
-    "state": "passed",
+    "state": "warned",
     "stageCount": 2,
-    "stagesRan": 1,
+    "stagesRan": 2,
     "stagesWrote": 2,
     "stages": [
      {
@@ -1008,12 +1016,12 @@
       "name": "Run Multi-Provider Ingestion Pipeline",
       "file": "scripts/ingestion/reverse-api-ingestion.js",
       "verdict": {
-       "state": "none",
-       "note": "database/registry/ingestion-run.json is not in this checkout, so this stage's own counters are not here. The only record of it is the catalogue it wrote."
+       "state": "warn",
+       "note": "muse: HTTP 404; greenhouse-internships: answered with something that is not JSON"
       },
-      "lastRanAt": null,
-      "lastRanFrom": null,
-      "lastWrittenAt": "2026-12-10T08:23:01.411Z",
+      "lastRanAt": "2026-12-11T00:39:33.374Z",
+      "lastRanFrom": "database/registry/ingestion-run.json",
+      "lastWrittenAt": "2026-12-11T00:40:05.983Z",
       "command": "node scripts/ingestion/reverse-api-ingestion.js --max-pages=20"
      },
      {
@@ -1024,9 +1032,9 @@
        "state": "pass",
        "note": "57 board(s) answered and every one returned postings"
       },
-      "lastRanAt": "2026-12-10",
+      "lastRanAt": "2026-12-11",
       "lastRanFrom": "frontend/data/jobs-live.json meta.generated (a date, not a clock time)",
-      "lastWrittenAt": "2026-12-10T06:47:41.900Z",
+      "lastWrittenAt": "2026-12-11T00:39:47.999Z",
       "command": "node scripts/ingestion/ats-jobs-ingestion.js"
      }
     ],
@@ -1038,17 +1046,17 @@
     "figures": [
      {
       "label": "records fetched",
-      "value": 936,
+      "value": 3523,
       "note": ""
      },
      {
       "label": "records kept",
-      "value": 936,
+      "value": 3523,
       "note": ""
      },
      {
       "label": "postings the boards returned",
-      "value": 2479,
+      "value": 2499,
       "note": ""
      },
      {
@@ -1058,17 +1066,17 @@
      },
      {
       "label": "left out by the board cap",
-      "value": 11417,
+      "value": 11433,
       "note": "the boards returned more than the run ships"
      },
      {
       "label": "courses in the catalogue now",
-      "value": 10241,
+      "value": 10270,
       "note": ""
      },
      {
       "label": "internships now",
-      "value": 309,
+      "value": 332,
       "note": ""
      },
      {
@@ -1083,27 +1091,27 @@
       "rows": [
        {
         "name": "greenhouse",
-        "detail": "931 postings"
+        "detail": "942 postings"
        },
        {
         "name": "lever",
-        "detail": "654 postings"
+        "detail": "659 postings"
        },
        {
         "name": "smartrecruiters",
-        "detail": "383 postings"
+        "detail": "361 postings"
        },
        {
         "name": "ashby",
-        "detail": "336 postings"
+        "detail": "350 postings"
        },
        {
         "name": "workable",
-        "detail": "112 postings"
+        "detail": "108 postings"
        },
        {
         "name": "amazon",
-        "detail": "66 postings"
+        "detail": "62 postings"
        },
        {
         "name": "recruitee",
@@ -1132,11 +1140,11 @@
       "file": "scripts/ingestion/run-providers.js",
       "verdict": {
        "state": "pass",
-       "note": "1 provider module(s) reported ok"
+       "note": "2 provider module(s) reported ok"
       },
-      "lastRanAt": "2026-12-08T17:37:58.947Z",
+      "lastRanAt": "2026-12-11T00:39:53.524Z",
       "lastRanFrom": "database/registry/ingestion-run-report.json",
-      "lastWrittenAt": "2026-12-10T06:47:41.908Z",
+      "lastWrittenAt": "2026-12-11T00:34:08.563Z",
       "command": "node scripts/ingestion/run-providers.js --concurrency=4"
      }
     ],
@@ -1147,17 +1155,17 @@
     "figures": [
      {
       "label": "providers in the shipped registry",
-      "value": 5297,
+      "value": 5346,
       "note": ""
      },
      {
       "label": "sources the run asked",
-      "value": 1,
+      "value": 2,
       "note": ""
      },
      {
       "label": "answered",
-      "value": 1,
+      "value": 2,
       "note": "status ok in the run report"
      },
      {
@@ -1170,6 +1178,10 @@
      {
       "title": "Sources that answered",
       "rows": [
+       {
+        "name": "mit-learn",
+        "detail": "MIT OpenCourseWare · 2587 kept"
+       },
        {
         "name": "openlearn-dataset",
         "detail": "OpenLearn · 936 kept"
@@ -1240,11 +1252,11 @@
       "rows": [
        {
         "name": "courses",
-        "detail": "now 10,241 · floor 10,241 · 0 above"
+        "detail": "now 10,270 · floor 10,241 · 29 above"
        },
        {
         "name": "providers",
-        "detail": "now 5,297 · floor 5,304 · 7 BELOW"
+        "detail": "now 5,346 · floor 5,304 · 42 above"
        },
        {
         "name": "jobs",
@@ -1252,7 +1264,7 @@
        },
        {
         "name": "internships",
-        "detail": "now 309 · floor 309 · 0 above"
+        "detail": "now 332 · floor 309 · 23 above"
        },
        {
         "name": "arabicEditions",
@@ -1323,7 +1335,7 @@
       },
       "lastRanAt": null,
       "lastRanFrom": null,
-      "lastWrittenAt": "2026-12-10T08:24:39.695Z",
+      "lastWrittenAt": "2026-12-11T00:42:47.847Z",
       "command": "npm run data:export"
      }
     ],
@@ -1341,17 +1353,17 @@
      },
      {
       "label": "courses in the projection",
-      "value": 10241,
+      "value": 10270,
       "note": ""
      },
      {
       "label": "providers in the projection",
-      "value": 5297,
+      "value": 5346,
       "note": ""
      },
      {
       "label": "internships in the projection",
-      "value": 309,
+      "value": 332,
       "note": ""
      },
      {
@@ -1487,7 +1499,7 @@
      },
      {
       "label": "postings older than 60 days still shipped",
-      "value": 889,
+      "value": 907,
       "note": "listed below"
      }
     ],
@@ -1506,51 +1518,51 @@
       "rows": [
        {
         "name": "Senior PHP developer · Hive",
-        "detail": "2016-12-13 · 3649 days old"
+        "detail": "2016-12-13 · 3650 days old"
        },
        {
         "name": "Senior game developer · Hive",
-        "detail": "2016-12-13 · 3649 days old"
+        "detail": "2016-12-13 · 3650 days old"
        },
        {
         "name": "Frontend developer · Hive",
-        "detail": "2016-12-13 · 3649 days old"
+        "detail": "2016-12-13 · 3650 days old"
        },
        {
         "name": "Senior Data Analyst · Klivvr",
-        "detail": "2026-07-05 · 158 days old"
+        "detail": "2026-07-05 · 159 days old"
        },
        {
         "name": "Senior Data Scientist · Klivvr",
-        "detail": "2026-06-08 · 185 days old"
+        "detail": "2026-06-08 · 186 days old"
        },
        {
         "name": "Senior Software Development Engineer · Sahl",
-        "detail": "2026-06-04 · 189 days old"
+        "detail": "2026-06-04 · 190 days old"
        },
        {
         "name": "Software Development Engineer · Sahl",
-        "detail": "2026-09-01 · 100 days old"
+        "detail": "2026-09-01 · 101 days old"
        },
        {
         "name": "Commercial Analyst · Soum",
-        "detail": "2026-08-16 · 116 days old"
+        "detail": "2026-08-16 · 117 days old"
        },
        {
         "name": "Senior Forward Deployed Engineer · Synapse Analytics",
-        "detail": "2026-09-20 · 81 days old"
+        "detail": "2026-09-20 · 82 days old"
        },
        {
         "name": "Forward Deployed Engineer II · Synapse Analytics",
-        "detail": "2026-02-16 · 297 days old"
+        "detail": "2026-02-16 · 298 days old"
        },
        {
         "name": "Backend Engineer II (Konan) · Synapse Analytics",
-        "detail": "2026-02-16 · 297 days old"
+        "detail": "2026-02-16 · 298 days old"
        },
        {
         "name": "AI Trainers Network - Arabic · Welo Global",
-        "detail": "2025-06-05 · 553 days old"
+        "detail": "2025-06-05 · 554 days old"
        }
       ]
      }
@@ -1564,7 +1576,7 @@
     "title": "The run record",
     "short": "Report",
     "why": "The report the run writes about itself, the commit of the data it produced, and the artefact kept when a run fails. This is what the rest of this page reads.",
-    "state": "warned",
+    "state": "failed",
     "stageCount": 1,
     "stagesRan": 1,
     "stagesWrote": 1,
@@ -1574,12 +1586,12 @@
       "name": "Write the data run report",
       "file": "scripts/ci/run-report.js",
       "verdict": {
-       "state": "warn",
-       "note": "8 PASS, 1 WARN, no FAIL: the data is honest but thinner than the page suggests."
+       "state": "fail",
+       "note": "1 of the report's own checks FAIL; section 6 of docs/DATA_RUN_REPORT.md says which."
       },
-      "lastRanAt": "2026-12-10T08:24:39.697Z",
+      "lastRanAt": "2026-12-11T00:42:47.852Z",
       "lastRanFrom": "frontend/data/run-report.json",
-      "lastWrittenAt": "2026-12-10T08:24:39.695Z",
+      "lastWrittenAt": "2026-12-11T00:42:47.847Z",
       "command": "node scripts/ci/run-report.js"
      }
     ],
@@ -1590,7 +1602,7 @@
     "figures": [
      {
       "label": "the report was written",
-      "value": "2026-12-10 08:24",
+      "value": "2026-12-11 00:42",
       "note": ""
      },
      {
@@ -1600,12 +1612,12 @@
      },
      {
       "label": "passed",
-      "value": 8,
+      "value": 3,
       "note": ""
      },
      {
       "label": "warned",
-      "value": 1,
+      "value": 5,
       "note": ""
      }
     ],
@@ -1647,7 +1659,7 @@
       },
       "lastRanAt": "2026-12-09",
       "lastRanFrom": "database/registry/data-floor.json generated (a date, not a clock time)",
-      "lastWrittenAt": "2026-12-10T06:47:41.724Z",
+      "lastWrittenAt": "2026-12-10T12:54:14.470Z",
       "command": "node scripts/ci/data-floor.js --raise"
      }
     ],
@@ -1673,11 +1685,11 @@
       "rows": [
        {
         "name": "courses",
-        "detail": "now 10,241 · floor 10,241 · 0 above"
+        "detail": "now 10,270 · floor 10,241 · 29 above"
        },
        {
         "name": "providers",
-        "detail": "now 5,297 · floor 5,304 · 7 BELOW"
+        "detail": "now 5,346 · floor 5,304 · 42 above"
        },
        {
         "name": "jobs",
@@ -1685,7 +1697,7 @@
        },
        {
         "name": "internships",
-        "detail": "now 309 · floor 309 · 0 above"
+        "detail": "now 332 · floor 309 · 23 above"
        },
        {
         "name": "arabicEditions",
@@ -1757,7 +1769,7 @@
     "figures": [
      {
       "label": "the report in this checkout was written",
-      "value": "2026-12-10 08:24",
+      "value": "2026-12-11 00:42",
       "note": ""
      },
      {
@@ -1799,7 +1811,7 @@
    },
    {
     "file": "country-courses.json",
-    "rows": 137,
+    "rows": 145,
     "detail": "keys in a map, not a row list",
     "writer": "scripts/export/frontend-data.js",
     "from": "the course table, grouped by country",
@@ -1807,7 +1819,7 @@
    },
    {
     "file": "counts.json",
-    "rows": 10241,
+    "rows": 10270,
     "detail": "the course count the site prints",
     "writer": "scripts/export/frontend-data.js",
     "from": "the files it writes in the same run, counted after they are built",
@@ -1823,7 +1835,7 @@
    },
    {
     "file": "courses-catalog.json",
-    "rows": 10241,
+    "rows": 10270,
     "detail": "",
     "writer": "scripts/export/frontend-data.js",
     "from": "the courses table, seeded from database/registry/courses-catalog.json (the harvest) and corrected by database/registry/course-corrections.json",
@@ -1839,7 +1851,7 @@
    },
    {
     "file": "descriptions",
-    "rows": 5721,
+    "rows": 5750,
     "detail": "entries across 256 shard file(s)",
     "writer": "scripts/export/frontend-data.js",
     "from": "the full description text in the course table",
@@ -1903,7 +1915,7 @@
    },
    {
     "file": "opportunities.json",
-    "rows": 309,
+    "rows": 332,
     "detail": "",
     "writer": "scripts/export/frontend-data.js",
     "from": "the internships table, seeded from database/registry/opportunities.json",
@@ -1935,7 +1947,7 @@
    },
    {
     "file": "provider-coverage.json",
-    "rows": 8,
+    "rows": 9,
     "detail": "keys in a map, not a row list",
     "writer": "scripts/admin/build-provider-connectors.js",
     "from": "the provider registry",
@@ -1983,7 +1995,7 @@
    },
    {
     "file": "providers.json",
-    "rows": 5297,
+    "rows": 5346,
     "detail": "",
     "writer": "scripts/export/frontend-data.js",
     "from": "the providers table, seeded from database/registry/providers.json",

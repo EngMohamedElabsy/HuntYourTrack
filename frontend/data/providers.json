@@ -105,7 +105,7 @@
     "website": "http://www.pearson-ga.com/",
     "logo_url": null,
     "has_courses": true,
-    "course_count": 30,
+    "course_count": 43,
     "site_reachable": true,
     "logo_file": "pearson.svg"
   },
@@ -202,7 +202,7 @@
     "website": "https://learnkarts.com/",
     "logo_url": "../assets/logos/learnkarts-official.png",
     "has_courses": true,
-    "course_count": 40,
+    "course_count": 41,
     "site_reachable": true,
     "logo_kind": "symbol",
     "logo_file": "learnkarts-official.png"
@@ -1499,7 +1499,7 @@
     "website": "https://codesignal.com/",
     "logo_url": "../assets/logos/codesignal-official.png",
     "has_courses": true,
-    "course_count": 2,
+    "course_count": 3,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "codesignal-official.png"
@@ -65492,7 +65492,7 @@
     "website": null,
     "logo_url": null,
     "has_courses": true,
-    "course_count": 24,
+    "course_count": 25,
     "site_reachable": false
   },
   {
@@ -66325,7 +66325,7 @@
     "website": "https://cloud.google.com",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Google_Cloud_logo.svg/500px-Google_Cloud_logo.svg.png",
     "has_courses": true,
-    "course_count": 162,
+    "course_count": 163,
     "site_reachable": null,
     "logo_kind": "wordmark",
     "logo_file": "google-cloud.svg",
@@ -67179,7 +67179,7 @@
     "website": "https://www.packtpub.com",
     "logo_url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Packt_Logo.png",
     "has_courses": true,
-    "course_count": 203,
+    "course_count": 209,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "packt-publishing-ltd.jpg"
@@ -67207,7 +67207,7 @@
     "website": "https://group.sagepub.com",
     "logo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/SAGE_Publishing_logo_2023.svg/500px-SAGE_Publishing_logo_2023.svg.png",
     "has_courses": true,
-    "course_count": 12,
+    "course_count": 18,
     "site_reachable": true,
     "logo_kind": "wordmark",
     "logo_file": "sage-publishing.png"

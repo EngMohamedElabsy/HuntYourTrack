@@ -80,6 +80,7 @@ const QUERY = [
 const COURSE_CODE = /^[A-Z]{1,4}\d{2,4}_\d+$/;
 
 let sweep = null;
+let pathClaims = null;
 
 function spec() {
     return {
@@ -162,11 +163,12 @@ async function fetchSweep(options = {}) {
 
 async function discover(options = {}) {
     sweep = await fetchSweep(options);
+    pathClaims = null;
     return [...sweep.keys()].sort();
 }
 
 async function read(options = {}) {
-    if (!sweep) sweep = await fetchSweep(options);
+    if (!sweep) { sweep = await fetchSweep(options); pathClaims = null; }
     const urls = options.urls || [];
     return urls.map((url) => {
         const key = canonicalUrl(url);
@@ -179,6 +181,58 @@ async function read(options = {}) {
  * One SPARQL binding to one catalogue row. No description, no image, no language, level, duration,
  * price or certificate: the records do not state them and this connector does not guess.
  */
+/**
+ * The id a record's own url implies: the whole path, slugged, so two courses on the same site cannot
+ * share one. A row stored under the old last-segment id is renamed, because that id names 867 courses.
+ */
+function slugOfPath(url) {
+    let pathname = '';
+    try {
+        pathname = new URL(url).pathname;
+    } catch {
+        pathname = String(url || '');
+    }
+    return pathname.replace(/^\/+|\/+$/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase();
+}
+
+// How many records in this sweep claim each slugged path. Built once per sweep, so a record's id
+// depends on its own url and on the sweep's contents, never on the order the records were read.
+function claimsFor(slug) {
+    if (!pathClaims) {
+        pathClaims = new Map();
+        for (const url of (sweep ? sweep.keys() : [])) {
+            const key = slugOfPath(url);
+            pathClaims.set(key, (pathClaims.get(key) || 0) + 1);
+        }
+    }
+    return pathClaims.get(slug) || 0;
+}
+
+/**
+ * The id a record's own url implies: the whole path, slugged, so two courses on the same site cannot
+ * share one. A path that more than one record claims is not an identity on its own, so those rows
+ * also carry the record's own identifier, taken from the dataset record's subject. Both parts come
+ * from the source, so the same record gets the same id on every run.
+ */
+function idForCourse(sourceUrl, previous) {
+    const slug = slugOfPath(sourceUrl);
+    if (!slug) return `${NAME}-${encodeURIComponent(String(sourceUrl || ''))}`;
+    const derived = claimsFor(slug) > 1 ? `${NAME}-${slug}-${recordToken(sourceUrl)}` : `${NAME}-${slug}`;
+    const stored = previous && previous.id ? String(previous.id) : '';
+    return stored && stored === derived ? stored : derived;
+}
+
+/**
+ * The record's own identifier, as a short digest of the dataset subject. The path cannot be the
+ * tiebreak: two records here differ only in where the slash falls ("social-care-social-work" and
+ * "social-care/social-work"), which slugs to the same string. The subject is the one thing each
+ * record states about itself and no other record shares, so the same record keeps the same id on
+ * every run and two records cannot land on one.
+ */
+function recordToken(sourceUrl) {
+    return require('crypto').createHash('sha1').update(String(sourceUrl || '')).digest('hex').slice(0, 8);
+}
+
 function transform(raw, context = {}) {
     const binding = (raw && raw.record) || null;
     if (!binding) throw new Error('record missing');
@@ -192,7 +246,11 @@ function transform(raw, context = {}) {
     const topics = tagsOf(binding);
 
     const row = {
-        id: (previous && previous.id) || `${NAME}-${sourceUrl.split('/').filter(Boolean).slice(-1)[0] || encodeURIComponent(url)}`,
+        // The id is the course's whole path, not its last segment. Every course on this site ends its
+        // path the same way - ".../content-section-0" - so the last segment named 867 different rows
+        // with one id, and a link, a provider's course list and a correction all pointed at all of
+        // them. A stored row keeps the id it has only when that id is the one its own url implies.
+        id: idForCourse(sourceUrl || url, previous),
         title,
         provider: PROVIDER,
         platform: PLATFORM,
