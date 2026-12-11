@@ -235,6 +235,15 @@ const LANGUAGE_NAMES = new Map([
     ['mn', 'Mongolian'], ['ne', 'Nepali'], ['si', 'Sinhala'], ['km', 'Khmer'], ['my', 'Burmese'],
     ['sq', 'Albanian'], ['af', 'Afrikaans'], ['zu', 'Zulu']
 ]);
+// The only access label the ingestion derives itself. A source-stated certificate name is a
+// different thing and is carried as it reads; this is the one phrase we compose.
+const FREE_AUDIT_LABEL = 'Free Audit Available';
+function certificateLabel(certificates) {
+    const stated = (Array.isArray(certificates) ? certificates : [])
+        .map((c) => (typeof c === 'string' ? c : JSON.stringify(c))).join(' ').toLowerCase();
+    return /free|audit/.test(stated) ? FREE_AUDIT_LABEL : '';
+}
+
 function languageLabel(languages) {
     const langs = (Array.isArray(languages) ? languages : [])
         .filter(Boolean)
@@ -772,11 +781,7 @@ async function ingestCourseraPages(maxPages = 5, pageSize = 100) {
             const region = regionForProvider(provider);
             // Free status is only what the feed states. A row with no audit or free option stated
             // carries null, which means "the source said neither", not "probably paid".
-            const certificate = (() => {
-                const stated = (Array.isArray(item.certificates) ? item.certificates : [])
-                    .map((c) => (typeof c === 'string' ? c : JSON.stringify(c))).join(' ').toLowerCase();
-                return /free|audit/.test(stated) ? 'Free Audit Available' : '';
-            })();
+            const certificate = certificateLabel(item.certificates);
 
             const enrollmentUrl = `https://www.coursera.org/learn/${item.slug}`;
             // A URL the link check recorded as 404 does not go back into the catalogue.
@@ -835,7 +840,7 @@ async function reclassifyStoredCoursera(existing) {
         const batch = rows.slice(i, i + 50).map((row) => String(row.id).slice('coursera-'.length));
         // The same request already reads every stored row's category; workload and primaryLanguages
         // ride along in the same response, so the duration and the language cost no extra request.
-        const apiUrl = `https://api.coursera.org/api/courses.v1?ids=${batch.map(encodeURIComponent).join(',')}&fields=domainTypes,workload,primaryLanguages`;
+        const apiUrl = `https://api.coursera.org/api/courses.v1?ids=${batch.map(encodeURIComponent).join(',')}&fields=domainTypes,workload,primaryLanguages,certificates`;
         requests += 1;
         const res = await fetchUrl(apiUrl);
         if (res.status !== 200 || !res.body) {
@@ -855,7 +860,8 @@ async function reclassifyStoredCoursera(existing) {
             recordsById.set(String(element.id), {
                 domains: element.domainTypes || [],
                 workload: String(element.workload || '').trim(),
-                languages: element.primaryLanguages || []
+                languages: element.primaryLanguages || [],
+                certificates: Array.isArray(element.certificates) ? element.certificates : []
             });
         }
         await sleep(RATE_LIMIT_DELAY_MS);
@@ -891,9 +897,17 @@ async function reclassifyStoredCoursera(existing) {
             next.language = language;
             changed = true;
         }
+        // The certificate label is derived the way the page mapper derives it, from what the
+        // source's own certificates field states. A stored label the current code cannot produce -
+        // "Free Audit / Verified Option" was one - does not survive a run.
+        const certificate = certificateLabel(record.certificates);
+        if ((row.certificate || '') !== certificate) {
+            next.certificate = certificate;
+            changed = true;
+        }
         if (changed) corrected.push(next);
     }
-    console.log(`[Coursera reclassify] ${requests} request(s): ${resolved} of ${rows.length} stored row(s) re-read from the source's own domainTypes, workload and primaryLanguages, ${corrected.length} corrected (category, duration or language), ${unknown} with no domain stated, ${rows.length - resolved} the source no longer lists.`);
+    console.log(`[Coursera reclassify] ${requests} request(s): ${resolved} of ${rows.length} stored row(s) re-read from the source's own domainTypes, workload, primaryLanguages and certificates, ${corrected.length} corrected (category, duration, language or certificate label), ${unknown} with no domain stated, ${rows.length - resolved} the source no longer lists.`);
     return { corrected, resolved, unresolved: rows.length - resolved, unknown, requests };
 }
 
