@@ -984,7 +984,7 @@
         const postings = readPostings();
         const byStatus = (st) => postings.filter((p) => p.status === st).length;
         fill('emp-strip-postings', [
-          { value: byStatus('Active'), label: 'live postings', basis: 'of ' + postings.length + ' you published', goto: 'emp-manage-postings-list', empty: 'None live' },
+          { value: byStatus('Active'), label: 'live postings', one: 'live posting', basis: 'of ' + postings.length + ' you published', goto: 'emp-manage-postings-list', empty: 'None live' },
           { value: byStatus('Pending review'), label: 'awaiting review', basis: 'admin has not decided yet', goto: 'emp-manage-postings-list', empty: 'None waiting' },
           { value: byStatus('Closed'), label: 'closed', basis: 'no longer on the board', goto: 'emp-manage-postings-list', empty: 'None closed' }
         ]);
@@ -993,7 +993,7 @@
         const waiting = rows.filter((r) => String(r.status || '') === 'Pending').length;
         const decided = rows.filter((r) => ['Shortlisted', 'Accepted', 'Rejected'].indexOf(String(r.status || '')) !== -1).length;
         fill('emp-strip-applicants', [
-          { value: rows.length, label: 'applications', basis: 'to the postings you published', goto: 'emp-applicants-table', empty: 'Nothing yet' },
+          { value: rows.length, label: 'applications', one: 'application', basis: 'to the postings you published', goto: 'emp-applicants-table', empty: 'Nothing yet' },
           { value: waiting, label: 'waiting on you', basis: 'no decision recorded', goto: 'emp-applicants-table', empty: 'Nothing waiting' },
           { value: decided, label: 'decided', basis: 'shortlisted, accepted or rejected', goto: 'emp-applicants-table', empty: 'Nothing decided' }
         ]);
@@ -1001,7 +1001,7 @@
         const hist = document.getElementById('emp-approval-history');
         const decisions = hist ? hist.querySelectorAll('.hyt-milestone-item, li, tr').length : 0;
         fill('emp-strip-approvals', [
-          { value: decisions, label: 'decisions recorded', basis: 'what admin decided on each posting', goto: 'emp-approval-history', empty: 'No decisions yet' }
+          { value: decisions, label: 'decisions recorded', one: 'decision recorded', basis: 'what admin decided on each posting', goto: 'emp-approval-history', empty: 'No decisions yet' }
         ]);
       }
 
