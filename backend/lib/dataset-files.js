@@ -28,6 +28,7 @@ const {
   datasetOpportunity,
   datasetJob,
 } = require('./dataset-shapes');
+const { countsFromFiles } = require('./counts-from-files');
 
 /** course_id / internship_id / job_id -> [skill, ...] in the dataset's order */
 async function skillsByOwner(table, column) {
@@ -241,7 +242,9 @@ async function buildProviderLogos() {
  * both true at once.
  *
  * The export passes the payloads it has already built, so nothing is queried twice. The API route
- * calls it with none and this builds them, so both callers quote the same author.
+ * calls it with none and this builds them, so both callers quote the same author. The arithmetic
+ * itself lives in counts-from-files.js, which the shipped-file guard also calls, so the file and
+ * the check on it cannot be two opinions.
  */
 async function buildCounts(built) {
   const payload = (name, build) => (built && built.has(name) ? Promise.resolve(built.get(name)) : build());
@@ -254,48 +257,9 @@ async function buildCounts(built) {
   const jobsFile = (await payload('jobs-live.json', buildJobs)) || { meta: {}, jobs: [] };
   const meta = await datasetMeta();
 
-  const text = (value) => (value === null || value === undefined ? '' : String(value).trim());
-  // a guided project is labelled by the source's own `type` key, which the course record carries
-  const guided = courses.filter((course) => text(course && course.type).toLowerCase() === 'guided project').length;
-  const tracks = new Set(courses.map((course) => text(course && course.track)).filter(Boolean));
-  const providerCountries = providers.map((provider) => text(provider && provider.country));
-  const countries = new Set(providerCountries
-    .filter((country) => country && !['other', 'not recorded'].includes(country.toLowerCase()))
-    .map((country) => country.toLowerCase()));
-
-  // jobs are counted on distinct postings: the harvest file repeats a posting URL four times
-  const distinct = new Map();
-  for (const job of jobsFile.jobs || []) {
-    const key = text(job && job.apply_url) || text(job && job.title);
-    if (key && !distinct.has(key)) distinct.set(key, job);
-  }
-  const postings = [...distinct.values()];
-  const pageLoaded = (job) => text(job && job.verification).includes('page loaded');
-  const feedOnly = (job) => !pageLoaded(job) && text(job && job.verification).toLowerCase().includes('feed');
-  // postings per country over the same deduplicated set, in the order each country first appears;
-  // a posting with no country is the "Remote / global" bucket
-  const byCountry = new Map();
-  for (const job of postings) {
-    byCountry.set(text(job && job.country) || 'Remote / global', (byCountry.get(text(job && job.country) || 'Remote / global') || 0) + 1);
-  }
-
   return {
     generated: meta.generated || '',
-    courses: courses.length,
-    guidedProjects: guided,
-    localisations: arabic.length,
-    coursesWithLocalisations: courses.length + arabic.length,
-    providers: providers.length,
-    providersWithCourses: Object.keys(listings).length,
-    trackFamilies: tracks.size,
-    internships: opportunities.length,
-    logos: logos && logos.byName ? Object.keys(logos.byName).length : 0,
-    countries: countries.size,
-    providersWithCountry: providerCountries.filter(Boolean).length,
-    jobs: postings.length,
-    jobsPageChecked: postings.filter(pageLoaded).length,
-    jobsAtsFeed: postings.filter(feedOnly).length,
-    jobsByCountry: Object.fromEntries(byCountry),
+    ...countsFromFiles({ courses, providers, listings, opportunities, arabic, logos, jobsFile }),
     dataGenerated: (meta.jobsMeta && meta.jobsMeta.generated) || '',
   };
 }

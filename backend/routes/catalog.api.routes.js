@@ -223,10 +223,28 @@ router.get('/search', asyncHandler(async (req, res) => {
     queryAll('SELECT * FROM jobs WHERE title LIKE ? OR company LIKE ? ORDER BY posted_date DESC LIMIT ?', [like, like, limit]),
   ]);
   const skills = await skillsFor(courses.map((r) => r.id));
+  // How many rows matched, separately from how many this page carries. The four lists above are
+  // capped at `limit` (10 by default), and reporting their length as `counts` made the field mean
+  // "page size": the same query answered 10 in full mode and 20 in lite mode whatever matched.
+  // One COUNT(*) per list, with the same WHERE the list uses, is the number a caller prints.
+  const [courseTotal, providerTotal, internshipTotal, jobTotal] = await Promise.all([
+    one("SELECT COUNT(*) AS n FROM courses c WHERE (c.title LIKE ? OR c.provider_name LIKE ?) AND c.visibility = 'visible'", [like, like]),
+    one('SELECT COUNT(*) AS n FROM providers WHERE name LIKE ? OR country LIKE ?', [like, like]),
+    one('SELECT COUNT(*) AS n FROM internships WHERE title LIKE ? OR org_name LIKE ?', [like, like]),
+    one('SELECT COUNT(*) AS n FROM jobs WHERE title LIKE ? OR company LIKE ?', [like, like]),
+  ]);
+  const total = (row) => Number((row && row.n) || 0);
   res.json({
     success: true,
     query: term,
-    counts: { courses: courses.length, providers: providers.length, internships: internships.length, jobs: jobs.length },
+    counts: {
+      courses: total(courseTotal),
+      providers: total(providerTotal),
+      internships: total(internshipTotal),
+      jobs: total(jobTotal),
+    },
+    returned: { courses: courses.length, providers: providers.length, internships: internships.length, jobs: jobs.length },
+    pageSize: limit,
     courses: courses.map((r) => courseOut(r, skills.get(r.id) || [], { slug: r.provider_slug })),
     providers: providers.map(providerOut),
     internships,

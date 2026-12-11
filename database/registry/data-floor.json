@@ -1,46 +1,46 @@
 {
-  "note": "The lowest each shipped count may fall. scripts/ci/data-floor.js --check compares a run against it before anything is committed, and --raise moves it up on a green run. Only a person lowers a floor, in a commit that says why. The tolerances are per count on purpose: a course that disappears from a catalogue is a defect, while an employer board that closes is Tuesday.",
-  "generated": "2026-12-09",
-  "measuredFrom": "frontend/data on the branch rebased onto origin/main df47990 (the jobs series merge), measured by node scripts/ci/data-floor.js after the export; the jobs data refresh re-measures jobs and jobDescriptions",
+  "note": "The shipped count each figure may not fall below. scripts/ci/data-floor.js --check compares a run against it before anything is committed, and --raise moves it up on a green run. There is no tolerance: the floor is the count, so a run that loses a row fails and a person either fixes the connector or lowers the floor in a commit that says why. A percentage would be a second opinion about what the data is allowed to lose, and at these sizes it hid the loss it was meant to catch: 5% of 5,304 let 258 providers disappear while the check printed ok.",
+  "generated": "2026-12-11",
+  "measuredFrom": "frontend/data on origin/main b60a55fa, measured by node scripts/ci/data-floor.js --check and raised with --raise after the OpenLearn category-id merge; every floor below equals the count the files held on that commit",
   "counts": {
     "courses": {
-      "floor": 10241,
-      "tolerance": 2,
-      "why": "a course that disappears from a catalogue is a defect, not churn: 2% is 205 rows of room, and the Dec 8 truncation lost 6,829"
+      "floor": 10270,
+      "tolerance": 0,
+      "why": "a course that disappears from a catalogue is a defect, not churn: the Dec 8 truncation lost 6,829 of them"
     },
     "providers": {
-      "floor": 5304,
-      "tolerance": 5,
-      "why": "providers arrive in batches and a provider that vanishes takes its courses with it, so a little more room than courses"
+      "floor": 5346,
+      "tolerance": 0,
+      "why": "a provider that vanishes takes its courses and its listing entries with it, so one row is already a loss"
     },
     "jobs": {
       "floor": 2500,
-      "tolerance": 10,
-      "why": "employer boards genuinely open and close, so a quiet week is not a loss"
+      "tolerance": 0,
+      "why": "a board that closes is a real reason to lower this floor, and that is a commit someone writes, not a silent slide"
     },
     "internships": {
-      "floor": 309,
-      "tolerance": 10,
+      "floor": 332,
+      "tolerance": 0,
       "why": "a programme round closes on its own deadline, and the list is small enough that one organiser matters"
     },
     "arabicEditions": {
       "floor": 1757,
-      "tolerance": 5,
+      "tolerance": 0,
       "why": "a localisation follows its parent course, so it should move with the catalogue rather than on its own"
     },
     "descriptionEntries": {
-      "floor": 5721,
-      "tolerance": 5,
+      "floor": 5750,
+      "tolerance": 0,
       "why": "the full text behind a truncated card: losing one is a detail page that stops mid-sentence"
     },
     "jobDescriptions": {
-      "floor": 2498,
-      "tolerance": 5,
+      "floor": 2500,
+      "tolerance": 0,
       "why": "the full text behind every posting: a shard that halves is a broken export, and a row pointing at a shard that is not there is a job page with no description"
     },
     "countryKeys": {
-      "floor": 137,
-      "tolerance": 5,
+      "floor": 145,
+      "tolerance": 0,
       "why": "the globe loses a country when its last course goes, which is a data question and not a churn one"
     }
   }
