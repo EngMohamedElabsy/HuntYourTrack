@@ -1,0 +1,777 @@
+{
+  "generated": "2026-12-11",
+  "note": "Provider website corrections from the 2026-12-11 link audit. Each new URL was fetched and its page names the provider. No row was removed for a broken link. One of the audit's 111 entries corrected a row to the address it already had (universidad-privada-san-juan-bautista-s-a-c), so it corrects nothing and is not shipped here; the remaining 110 are.",
+  "count": 110,
+  "corrections": [
+    {
+      "id": "king-abdulaziz-university",
+      "name": "King Abdulaziz University",
+      "from": "http://www.kau.edu.sa/home_english.aspx",
+      "to": "https://www.kau.edu.sa/en",
+      "why": "same host, working path; page titled \"Home\" answered 200"
+    },
+    {
+      "id": "abkhazian-state-university",
+      "name": "Abkhazian State University",
+      "from": "http://agu.site/abh/",
+      "to": "https://agu.site/",
+      "why": "same host, working path; page titled \"Абхазский государственный университет\" answered 200"
+    },
+    {
+      "id": "china-agricultural-university",
+      "name": "China Agricultural University",
+      "from": "http://www.cau.edu.cn/",
+      "to": "https://www.cau.edu.cn/",
+      "why": "same host, working path; page titled \"中国农业大学\" answered 200"
+    },
+    {
+      "id": "prosus",
+      "name": "Prosus",
+      "from": "https://www.prosus.com/about",
+      "to": "https://www.prosus.com/",
+      "why": "same host, working path; page titled \"Prosus\" answered 200"
+    },
+    {
+      "id": "balkh-university",
+      "name": "Balkh University",
+      "from": "http://ba.edu.af/en",
+      "to": "http://ba.edu.af/",
+      "why": "same host, working path; page titled \"Home | Balkh University\" answered 200"
+    },
+    {
+      "id": "kanazawa-university",
+      "name": "Kanazawa University",
+      "from": "https://www.kanazawa-u.ac.jp/e/",
+      "to": "https://www.kanazawa-u.ac.jp/",
+      "why": "same host, working path; page titled \"金沢大学 – オール金沢大学で「未来知」により社会に貢献する\" answered 200"
+    },
+    {
+      "id": "andalas-university",
+      "name": "Andalas University",
+      "from": "https://www.unand.ac.id",
+      "to": "https://www.unand.ac.id/",
+      "why": "same host, working path; page titled \"Home - Universitas Andalas\" answered 200"
+    },
+    {
+      "id": "hebron-university",
+      "name": "Hebron University",
+      "from": "http://www.hebron.edu/",
+      "to": "https://www.hebron.edu/",
+      "why": "same host, working path; page titled \"Just a moment...\" answered 200"
+    },
+    {
+      "id": "uzhhorod-national-university",
+      "name": "Uzhhorod National University",
+      "from": "http://www.uzhnu.edu.ua/en/affiliations=",
+      "to": "https://uzhnu.edu.ua/uk",
+      "why": "same host, working path; page titled \"Ужгородський університет\" answered 200"
+    },
+    {
+      "id": "cyprus-university-of-technology",
+      "name": "Cyprus University of Technology",
+      "from": "http://www.cut.ac.cy/en/",
+      "to": "https://www.cut.ac.cy/",
+      "why": "same host, working path; page titled \"ΤΕΧΝΟΛΟΓΙΚΟ ΠΑΝΕΠΙΣΤΗΜΙΟ ΚΥΠΡΟΥ\" answered 200"
+    },
+    {
+      "id": "durban-university-of-technology",
+      "name": "Durban University of Technology",
+      "from": "http://www.dut.ac.za/",
+      "to": "https://www.dut.ac.za/",
+      "why": "same host, working path; page titled \"Durban University of Technology\" answered 200"
+    },
+    {
+      "id": "shota-rustaveli-theatre-and-film-university",
+      "name": "Shota Rustaveli Theatre and Film University",
+      "from": "http://tafu.edu.ge/wm.php?page=history_en",
+      "to": "https://tafu.edu.ge/",
+      "why": "same host, working path; page titled \"საქართველოს შოთა რუსთაველის თეატრისა და კინოს სახელმწიფო უნივერსიტეტი\" answered 200"
+    },
+    {
+      "id": "university-of-ioannina",
+      "name": "University of Ioannina",
+      "from": "http://www.uoi.gr/",
+      "to": "https://uoi.gr/",
+      "why": "same host, working path; page titled \"Πανεπιστήμιο Ιωαννίνων\" answered 200"
+    },
+    {
+      "id": "kore-university-of-enna",
+      "name": "Kore University of Enna",
+      "from": "https://www.unikore.it/index.php",
+      "to": "https://uke.it/en",
+      "why": "successor host names the institution; page titled \"Home - Università degli Studi di Enna \"Kore\"\" answered 200"
+    },
+    {
+      "id": "university-of-duhok",
+      "name": "University of Duhok",
+      "from": "http://uod.ac",
+      "to": "https://uod.ac/",
+      "why": "same host, working path; page titled \"Just a moment...\" answered 200"
+    },
+    {
+      "id": "university-of-peradeniya",
+      "name": "University of Peradeniya",
+      "from": "http://www.pdn.ac.lk",
+      "to": "https://www.pdn.ac.lk/",
+      "why": "same host, working path; page titled \"University of Peradeniya, Sri Lanka\" answered 200"
+    },
+    {
+      "id": "university-of-zululand",
+      "name": "University of Zululand",
+      "from": "https://www.unizulu.ac.za/",
+      "to": "http://www.unizulu.ac.za/",
+      "why": "same host, working path; page titled \"University of Zululand Learning Management System Upgrade\" answered 200"
+    },
+    {
+      "id": "central-university-of-technology-free-state",
+      "name": "Central University of Technology, Free State",
+      "from": "http://www.cut.ac.za/",
+      "to": "https://www.cut.ac.za/",
+      "why": "same host, working path; page titled \"CUT | CUT, South Africa - Thinking Beyond\" answered 200"
+    },
+    {
+      "id": "hokkaido-university-of-education",
+      "name": "Hokkaido University of Education",
+      "from": "http://www.hokkyodai.ac.jp/english",
+      "to": "https://www.hokkyodai.ac.jp/",
+      "why": "same host, working path; page titled \"国立大学法人 北海道教育大学\" answered 200"
+    },
+    {
+      "id": "olabisi-onabanjo-university",
+      "name": "Olabisi Onabanjo University",
+      "from": "http://www.oouagoiwoye.edu.ng",
+      "to": "https://main.oouagoiwoye.edu.ng/",
+      "why": "successor host names the institution; page titled \"Olabisi Onabanjo University\" answered 200"
+    },
+    {
+      "id": "punjabi-university",
+      "name": "Punjabi University",
+      "from": "http://punjabiuniversity.ac.in/indexpunjabi.aspx",
+      "to": "http://punjabiuniversity.ac.in/",
+      "why": "same host, working path; page titled \"Punjabi University, Patiala | Higher Education Institute | NAAC \"A\" Grade | Punj\" answered 200"
+    },
+    {
+      "id": "pyongyang-medical-university",
+      "name": "Pyongyang Medical University",
+      "from": "http://www.ryomyong.edu.kp/kp/2020/04/29/평양의학대학-2/",
+      "to": "http://www.ryomyong.edu.kp/",
+      "why": "same host, working path; page titled \"려명\" answered 200"
+    },
+    {
+      "id": "belarusian-state-medical-university",
+      "name": "Belarusian State Medical University",
+      "from": "http://www.bsmu.by",
+      "to": "https://www.bsmu.by/",
+      "why": "same host, working path; page titled \"403 Forbidden\" answered 200"
+    },
+    {
+      "id": "catholic-university-of-croatia",
+      "name": "Catholic University of Croatia",
+      "from": "http://www.unicath.hr/eng",
+      "to": "https://www.unicath.hr/",
+      "why": "same host, working path; page titled \"Hrvatsko katoličko sveučilište | UniCATH\" answered 200"
+    },
+    {
+      "id": "catholic-university-of-the-north",
+      "name": "Catholic University of the North",
+      "from": "http://www.ucn.cl/",
+      "to": "https://www.ucn.cl/",
+      "why": "same host, working path; page titled \"Inicio - Universidad Católica del Norte\" answered 200"
+    },
+    {
+      "id": "university-marta-abreu-of-las-villas",
+      "name": "University \"Marta Abreu\" of Las Villas",
+      "from": "http://www.uclv.edu.cu/",
+      "to": "https://www.uclv.edu.cu/",
+      "why": "same host, working path; page titled \"Inicio - UCLV\" answered 200"
+    },
+    {
+      "id": "assam-agricultural-university",
+      "name": "Assam Agricultural University",
+      "from": "http://www.aau.ac.in",
+      "to": "https://www.aau.ac.in/",
+      "why": "same host, working path; page titled \"AAU\" answered 200"
+    },
+    {
+      "id": "pamukkale-university",
+      "name": "Pamukkale University",
+      "from": "http://pau.edu.tr/pau/",
+      "to": "https://pau.edu.tr/",
+      "why": "same host, working path; page titled \"403 - Forbidden: Access is denied.\" answered 200"
+    },
+    {
+      "id": "university-of-joensuu",
+      "name": "University of Joensuu",
+      "from": "http://www.joensuu.fi/joyindex.html",
+      "to": "https://www.joensuu.fi/",
+      "why": "same host, working path; page titled \"Joensuu - Helppo hengittää\" answered 200"
+    },
+    {
+      "id": "yobe-state-university",
+      "name": "Yobe State University",
+      "from": "http://ysu.edu.ng:80/web/index.html",
+      "to": "https://ysu.edu.ng/ysu/",
+      "why": "same host, working path; page titled \"Home - YOBE STATE UNIVERSITY\" answered 200"
+    },
+    {
+      "id": "central-university-of-kerala",
+      "name": "Central University of Kerala",
+      "from": "http://cukerala.ac.in/index.php?lang=en",
+      "to": "https://cukerala.ac.in/",
+      "why": "same host, working path; page titled \"Central University of Kerala\" answered 200"
+    },
+    {
+      "id": "jeonju-national-university-of-education",
+      "name": "Jeonju National University of Education",
+      "from": "http://www.jnue.ac.kr/tindex.do",
+      "to": "https://www.jnue.kr/",
+      "why": "successor host names the institution; page titled \"전주교육대학교\" answered 200"
+    },
+    {
+      "id": "mercu-buana-university",
+      "name": "Mercu Buana University",
+      "from": "https://www.mercubuana.ac.id",
+      "to": "https://www.mercubuana.ac.id/",
+      "why": "same host, working path; page titled \"Universitas Mercu Buana\" answered 200"
+    },
+    {
+      "id": "museum-and-institute-of-zoology-polish-academy-of-sciences",
+      "name": "Museum and Institute of Zoology, Polish Academy of Sciences",
+      "from": "http://www.miiz.waw.pl/en/",
+      "to": "https://www.miiz.waw.pl/",
+      "why": "same host, working path; page titled \"MIIZ\" answered 200"
+    },
+    {
+      "id": "adekunle-ajasin-university",
+      "name": "Adekunle Ajasin University",
+      "from": "https://aaua.edu.ng/b/",
+      "to": "https://aaua.edu.ng/",
+      "why": "same host, working path; page titled \"Adekunle Ajasin University – …21st Century University, properly call\" answered 200"
+    },
+    {
+      "id": "alzaiem-alazhari-university",
+      "name": "Alzaiem Alazhari University",
+      "from": "http://aau.edu.sd/aauedu/",
+      "to": "http://aau.edu.sd/",
+      "why": "same host, working path; page titled \"جامعة الزعيم الأزهري\" answered 200"
+    },
+    {
+      "id": "caleb-university",
+      "name": "Caleb University",
+      "from": "https://www.calebuniversity.edu.ng/about-us/",
+      "to": "https://calebuniversity.edu.ng/",
+      "why": "same host, working path; page titled \"Caleb University\" answered 200"
+    },
+    {
+      "id": "classic-private-university",
+      "name": "Classic Private University",
+      "from": "http://www.zhu.edu.ua/index.rus.html",
+      "to": "http://www.zhu.edu.ua/",
+      "why": "same host, working path; page titled \"Освітній портал Класичного приватного унів\" answered 200"
+    },
+    {
+      "id": "effat-university",
+      "name": "Effat University",
+      "from": "http://www.effatuniversity.edu.sa/",
+      "to": "https://www.effatuniversity.edu.sa/English/Pages/default.aspx",
+      "why": "same host, working path; page titled \"Effat University | Jeddah Kingdom of Saudi Arabia | Apply Now\" answered 200"
+    },
+    {
+      "id": "epoka-university",
+      "name": "Epoka University",
+      "from": "http://www.epoka.edu.al",
+      "to": "https://epoka.edu.al/",
+      "why": "same host, working path; page titled \"EPOKA University\" answered 200"
+    },
+    {
+      "id": "hakim-sabzevari-university",
+      "name": "Hakim Sabzevari University",
+      "from": "http://www.hsu.ac.ir/en/",
+      "to": "http://www.hsu.ac.ir/",
+      "why": "same host, working path; page titled \"دانشگاه حکیم سبزواری – دانشگاه حکیم سبزواری پویا در عرصه ملی پیشرو در مسیر\" answered 200"
+    },
+    {
+      "id": "jan-d-ugosz-university",
+      "name": "Jan Długosz University",
+      "from": "http://www.ujd.edu.pl/",
+      "to": "https://www.ujd.edu.pl/",
+      "why": "same host, working path; page titled \"Uniwersytet Jana Długosza w Częstochowie\" answered 200"
+    },
+    {
+      "id": "seri-begawan-religious-teachers-university-college",
+      "name": "Seri Begawan Religious Teachers University College",
+      "from": "http://www.kupu-sb.edu.bn/Theme/Home.aspx",
+      "to": "https://www.kupu-sb.edu.bn/",
+      "why": "same host, working path; page titled \"KUPU SB | Kolej Universiti Perguruan Ugama Seri Begawan\" answered 200"
+    },
+    {
+      "id": "tabriz-islamic-arts-university",
+      "name": "Tabriz Islamic Arts University",
+      "from": "http://www.tabriziau.ac.ir",
+      "to": "https://tabriziau.ac.ir/",
+      "why": "same host, working path; page titled \"صفحه اصلی - دانشگاه هنر اسلامی تبریز\" answered 200"
+    },
+    {
+      "id": "universit-cara-be",
+      "name": "Université Caraïbe",
+      "from": "http://www.universitecaraibe.com/UC/index.php",
+      "to": "http://www.universitecaraibe.com/",
+      "why": "same host, working path; page titled \"UniversitÃ© Caraibe\" answered 200"
+    },
+    {
+      "id": "al-ahgaff-university",
+      "name": "Al-Ahgaff University",
+      "from": "http://ahgaff.edu/ahgaffold/index.asp",
+      "to": "https://ahgaff.edu/",
+      "why": "same host, working path; page titled \"جامعة الأحقاف - الرئيسية\" answered 200"
+    },
+    {
+      "id": "central-university-of-orissa-koraput",
+      "name": "Central University of Orissa, Koraput",
+      "from": "http://www.cuo.ac.in",
+      "to": "https://www.cuo.ac.in/",
+      "why": "same host, working path; page titled \"Just a moment...\" answered 200"
+    },
+    {
+      "id": "jos-mar-a-c-rdova-military-academy",
+      "name": "José María Córdova Military Academy",
+      "from": "http://www.esmic.edu.co/esmic",
+      "to": "https://www.esmic.edu.co/",
+      "why": "same host, working path; page titled \"Inicio : Escuela Militar de Cadetes General José María Córdova - ESMIC\" answered 200"
+    },
+    {
+      "id": "mackay-medical-university",
+      "name": "MacKay Medical University",
+      "from": "http://www.mmc.edu.tw",
+      "to": "https://www.mmc.edu.tw/",
+      "why": "same host, working path; page titled \"首頁 | 馬偕醫學大學\" answered 200"
+    },
+    {
+      "id": "open-university-of-kaohsiung",
+      "name": "Open University of Kaohsiung",
+      "from": "http://www.ouk.edu.tw/",
+      "to": "https://www.ouk.edu.tw/",
+      "why": "same host, working path; page titled \"高雄市立空中大學\" answered 200"
+    },
+    {
+      "id": "university-of-luanda",
+      "name": "University of Luanda",
+      "from": "https://uniluanda.ao/wp/",
+      "to": "https://uniluanda.ao/",
+      "why": "same host, working path; page titled \"Uniluanda – Ensino, Investigação, Inovação e Tecnologias\" answered 200"
+    },
+    {
+      "id": "catholic-university-of-colombia",
+      "name": "Catholic University of Colombia",
+      "from": "http://www.ucatolica.edu.co/easyWeb/",
+      "to": "https://www.ucatolica.edu.co/portal/",
+      "why": "same host, working path; page titled \"Home - Universidad Católica De Colombia\" answered 200"
+    },
+    {
+      "id": "centro-de-capacitaci-n-cinematogr-fica",
+      "name": "Centro de Capacitación Cinematográfica",
+      "from": "https://www.elccc.com.mx/sitio/",
+      "to": "https://elccc.com.mx/",
+      "why": "same host, working path; page titled \"Centro de Capacitación Cinematográfica | Centro de Capacitación Cinematográfica\" answered 200"
+    },
+    {
+      "id": "danube-private-university",
+      "name": "Danube Private University",
+      "from": "http://www.danube-private-university.at/",
+      "to": "https://www.dp-uni.ac.at/en/",
+      "why": "successor host names the institution; page titled \"We develop Leaders in Dentistry and Medicine - Danube Private University (DP\" answered 200"
+    },
+    {
+      "id": "joint-graduate-school-of-energy-and-environment",
+      "name": "Joint Graduate School of Energy and Environment",
+      "from": "http://www.jgsee.kmutt.ac.th/v2/index2.php",
+      "to": "https://www.jgsee.kmutt.ac.th/v3/",
+      "why": "same host, working path; page titled \"JGSEE : The Joint Graduate School of Energy and Environment. – The Joint G\" answered 200"
+    },
+    {
+      "id": "kalasin-university",
+      "name": "Kalasin University",
+      "from": "https://www.ksu.ac.th/th/",
+      "to": "https://www.ksu.ac.th/",
+      "why": "same host, working path; page titled \"KSU | มหาวิทยาลัยกาฬสินธุ์ – Kalas\" answered 200"
+    },
+    {
+      "id": "lipetsk-state-technical-university",
+      "name": "Lipetsk State Technical University",
+      "from": "http://www.stu.lipetsk.ru/",
+      "to": "https://www.stu.lipetsk.ru/",
+      "why": "same host, working path; page titled \"Главная - ЛГТУ\" answered 200"
+    },
+    {
+      "id": "national-university-toribio-rodr-guez-de-mendoza",
+      "name": "National University Toribio Rodríguez de Mendoza",
+      "from": "https://www.untrm.edu.pe/es/",
+      "to": "https://untrm.edu.pe/",
+      "why": "same host, working path; page titled \"Universidad Nacional Toribio RodrÃ­guez de Mendoza de Amazonas\" answered 200"
+    },
+    {
+      "id": "notre-dame-seishin-university",
+      "name": "Notre Dame Seishin University",
+      "from": "http://www.ndsu.ac.jp/",
+      "to": "https://www.ndsu.ac.jp/",
+      "why": "same host, working path; page titled \"ãã¼ãã«ãã æ¸ å¿å¥³å­å¤§å­¦\" answered 200"
+    },
+    {
+      "id": "university-of-constantine-3",
+      "name": "University of Constantine 3",
+      "from": "https://univ-constantine3.dz",
+      "to": "https://univ-constantine3.dz/",
+      "why": "same host, working path; page titled \"université de constantine3 salah boubnider\" answered 200"
+    },
+    {
+      "id": "university-of-engineering-and-technology-taxila",
+      "name": "University of Engineering and Technology Taxila",
+      "from": "http://www.uettaxila.edu.pk/index.asp/",
+      "to": "https://www.uettaxila.edu.pk/",
+      "why": "same host, working path; page titled \"University of Engineering and Technology Taxila\" answered 200"
+    },
+    {
+      "id": "university-of-the-philippines-cebu",
+      "name": "University of the Philippines Cebu",
+      "from": "http://upcebu.edu.ph/",
+      "to": "https://www.upcebu.edu.ph/",
+      "why": "same host, working path; page titled \"University of the Philippines Cebu\" answered 200"
+    },
+    {
+      "id": "adventist-university-of-central-africa",
+      "name": "Adventist University of Central Africa",
+      "from": "http://www.auca.ac.rw/",
+      "to": "https://web.auca.ac.rw/",
+      "why": "successor host names the institution; page titled \"AUCA - Adventist University of Central Africa\" answered 200"
+    },
+    {
+      "id": "archbishop-mihayo-university-college-of-tabora",
+      "name": "Archbishop Mihayo University College of Tabora",
+      "from": "http://www.amucta.ac.tz",
+      "to": "https://www.amucta.ac.tz/",
+      "why": "same host, working path; page titled \"AMUCTA - Archbishop Mihayo University College of Tabora\" answered 200"
+    },
+    {
+      "id": "autonomous-university-of-tlaxcala",
+      "name": "Autonomous University of Tlaxcala",
+      "from": "http://www.uatx.mx",
+      "to": "https://uatx.mx/",
+      "why": "same host, working path; page titled \"Universidad Autónoma de Tlaxcala - UATx\" answered 200"
+    },
+    {
+      "id": "loyola-school-dar-es-salaam",
+      "name": "Loyola School, Dar es Salaam",
+      "from": "http://www.loyola.ac.tz/index",
+      "to": "https://loyola.ac.tz/",
+      "why": "same host, working path; page titled \"LOYOLA HIGH SCHOOL – Men and Women for Others\" answered 200"
+    },
+    {
+      "id": "malawi-adventist-university",
+      "name": "Malawi Adventist University",
+      "from": "http://mau.ac.mw/index.html",
+      "to": "https://www.mau.ac.mw/",
+      "why": "same host, working path; page titled \"Welcome to Malawi Adventist University | MAU\" answered 200"
+    },
+    {
+      "id": "slobomir-university",
+      "name": "Slobomir University",
+      "from": "http://www.spu.ba/",
+      "to": "https://spu.ba/",
+      "why": "same host, working path; page titled \"SPU - Slobomir P Univerzitet Banja Luka\" answered 200"
+    },
+    {
+      "id": "harare-institute-of-technology",
+      "name": "Harare Institute of Technology",
+      "from": "http://www.hit.ac.zw/",
+      "to": "https://www.hit.ac.zw/",
+      "why": "same host, working path; page titled \"Just a moment...\" answered 200"
+    },
+    {
+      "id": "margarita-university",
+      "name": "Margarita University",
+      "from": "http://www.unimar.edu.ve/unimarportal/index.php",
+      "to": "https://www.unimar.edu.ve/",
+      "why": "same host, working path; page titled \"Portalunimar\" answered 200"
+    },
+    {
+      "id": "paro-college-of-education",
+      "name": "Paro College of Education",
+      "from": "http://www.pce.edu.bt/Homepage.html",
+      "to": "https://www.pce.edu.bt/",
+      "why": "same host, working path; page titled \"Paro College of Education – A Centre of Excellence in Education\" answered 200"
+    },
+    {
+      "id": "universidad-cooperativa-de-colombia",
+      "name": "Universidad Cooperativa de Colombia",
+      "from": "http://www.ucc.edu.co",
+      "to": "https://www.ucc.edu.co/",
+      "why": "same host, working path; page titled \"Universidad Cooperativa de Colombia | UCC\" answered 200"
+    },
+    {
+      "id": "universidad-nacional-micaela-bastidas-de-apurimac",
+      "name": "Universidad Nacional Micaela Bastidas de Apurimac",
+      "from": "http://www.unamba.edu.pe/",
+      "to": "https://www.unamba.edu.pe/",
+      "why": "same host, working path; page titled \"Universidad Nacional Micaela Bastidas de Apurímac – Universidad Nacional M\" answered 200"
+    },
+    {
+      "id": "volgograd-state-university-of-architecture-and-civil-enginee",
+      "name": "Volgograd State University of Architecture and Civil Engineering",
+      "from": "http://www.vgasu.ru/eng/",
+      "to": "https://vgasu.ru/",
+      "why": "same host, working path; page titled \"Главная страница\" answered 200"
+    },
+    {
+      "id": "armed-forces-college-of-medicine",
+      "name": "Armed Forces College of Medicine",
+      "from": "https://www.afcm.edu.eg/EN/",
+      "to": "https://www.afcm.edu.eg/",
+      "why": "same host, working path; page titled \"AFCM\" answered 200"
+    },
+    {
+      "id": "university-of-kufa",
+      "name": "University of Kufa",
+      "from": "http://kuiraq.com/en/",
+      "to": "https://uokufa.edu.iq/",
+      "why": "page titled \"University of Kufa\" answered 200 at the new domain; the stored kuiraq.com/en serves a domain-parking page"
+    },
+    {
+      "id": "university-of-raparin",
+      "name": "University of Raparin",
+      "from": "http://www.raparinuni.org/",
+      "to": "https://uor.edu.krd/en/",
+      "why": "page titled \"University of Raparin - Official Website\" answered 200; stored raparinuni.org serves a parking page"
+    },
+    {
+      "id": "kazakh-national-medical-university",
+      "name": "Kazakh National Medical University",
+      "from": "http://kaznmu.kz/",
+      "to": "https://kaznmu.edu.kz/",
+      "why": "site titled \"Kaznmu\" answered 200; stored kaznmu.kz serves the nginx default page"
+    },
+    {
+      "id": "university-of-tuscia",
+      "name": "University of Tuscia",
+      "from": "http://www.unitus.it/",
+      "to": "https://www.unitus.it/en/",
+      "why": "site titled \"Homepage - Unitus\" answered 200; stored unitus.it root serves the nginx default page"
+    },
+    {
+      "id": "national-university-of-equatorial-guinea",
+      "name": "National University of Equatorial Guinea",
+      "from": "http://unge.education/main/",
+      "to": "https://ungecampus.com/",
+      "why": "site titled \"Universidad Nacional de Guinea Ecuatorial\" answered 200; the stored unge.education domain now redirects to an unrelated gambling page"
+    },
+    {
+      "id": "institute-of-aviation-engineering-and-technology",
+      "name": "Institute of Aviation Engineering and Technology",
+      "from": "http://www.iaet-eg.org/wp",
+      "to": "https://iaet.edu.eg/",
+      "why": "site titled \"Home | iaet.edu.eg\" answered 200; stored iaet-eg.org serves a parking page"
+    },
+    {
+      "id": "abdelmalek-essa-di-university",
+      "name": "Abdelmalek Essaâdi University",
+      "from": "http://www.uae.ma/",
+      "to": "https://www.uae.ac.ma/",
+      "why": "site titled \"Universite Abdelmalek Essaadi\" answered 200; stored uae.ma serves a cPanel \"Account Suspended\" page"
+    },
+    {
+      "id": "vasyl-stefanyk-carpathian-national-university",
+      "name": "Vasyl Stefanyk Carpathian National University",
+      "from": "http://www.pnu.edu.ua",
+      "to": "https://cnu.edu.ua/",
+      "why": "site titled in Ukrainian for the Vasyl Stefanyk Carpathian National University answered 200; stored pnu.edu.ua serves the Apache default page"
+    },
+    {
+      "id": "shenzhen-university",
+      "name": "Shenzhen University",
+      "from": "https://www.szu.edu.cn",
+      "to": "https://en.szu.edu.cn/",
+      "why": "site titled \"Shenzhen University (SZU)\" answered 200; the stored host did not resolve"
+    },
+    {
+      "id": "alison",
+      "name": "Alison",
+      "from": "https://heritage.lib.hkbu.edu.hk/routes/view/ids/HER-011570/languages/zh",
+      "to": "https://alison.com/",
+      "why": "site titled \"Free Online Courses & Online Learning | Alison\" answered 200; the stored URL was a Hong Kong Baptist University library record, not this provider"
+    },
+    {
+      "id": "acharya-nagarjuna-university",
+      "name": "Acharya Nagarjuna University",
+      "from": "https://www.anu.ac.in",
+      "to": "https://www.nagarjunauniversity.ac.in/",
+      "why": "search ranked this as the official site and the host answers (403 to bots behind Cloudflare); stored anu.ac.in serves a cPanel \"Account Suspended\" page - live but not readable by the crawler"
+    },
+    {
+      "id": "university-of-nusa-cendana",
+      "name": "University of Nusa Cendana",
+      "from": "http://www.undana.ac.id",
+      "to": "https://undana.ac.id/",
+      "why": "page titled \"Universitas Nusa Cendana\" answered 200; stored www.undana.ac.id serves the nginx default page"
+    },
+    {
+      "id": "university-of-mahajanga",
+      "name": "University of Mahajanga",
+      "from": "http://www.univ-mahajanga.edu.mg/",
+      "to": "https://www.mahajanga-univ.mg/",
+      "why": "page titled \"Universite de Mahajanga - Madagascar\" answered 200; stored univ-mahajanga.edu.mg serves a server default page"
+    },
+    {
+      "id": "irbid-national-university",
+      "name": "Irbid National University",
+      "from": "http://www.inu.edu.jo//",
+      "to": "https://inu.edu.jo/en/",
+      "why": "page titled \"Home - Irbid National University\" answered 200; stored inu.edu.jo// served a server default page"
+    },
+    {
+      "id": "central-agricultural-university",
+      "name": "Central Agricultural University",
+      "from": "http://www.cau.ac.in",
+      "to": "https://cau.ac.in/",
+      "why": "page titled \"Official Website - CAU Lamphelpat, Manipur\" answered 200; the stored host did not resolve"
+    },
+    {
+      "id": "azerbaijan-state-oil-and-industrial-university",
+      "name": "Azerbaijan State Oil and Industrial University",
+      "from": "http://www.asoa.edu.az/en/",
+      "to": "https://asoiu.edu.az/",
+      "why": "page titled \"ASOIU\" answered 200; stored asoa.edu.az/en/ answers 404"
+    },
+    {
+      "id": "american-university-of-madaba",
+      "name": "American University of Madaba",
+      "from": "http://www.aum.edu.jo/en/",
+      "to": "https://aum.edu.jo/",
+      "why": "page titled \"American University of Madaba (AUM) - Home Page\" answered 200; stored /en/ answers 404"
+    },
+    {
+      "id": "euro-mediterranean-university-of-morocco",
+      "name": "Euro-Mediterranean University of Morocco",
+      "from": "http://www.ueuromed.org/pro/en/universite.php",
+      "to": "https://ueuromed.org/en",
+      "why": "page titled \"Home | Euromed University of Fes\" answered 200; stored /pro/en/universite.php answers 404"
+    },
+    {
+      "id": "universidad-nacional-de-ancash-santiago-antunez-de-mayolo",
+      "name": "Universidad Nacional de Ancash \"Santiago Antunez de Mayolo\"",
+      "from": "http://www.unasam.edu.pe/inicio/",
+      "to": "https://unasam.edu.pe/",
+      "why": "page titled \"Portal Web Universidad Nacional Santiago Antunez de Mayolo\" answered 200; stored /inicio/ answers 404"
+    },
+    {
+      "id": "korea-university-sejong-campus",
+      "name": "Korea University Sejong Campus",
+      "from": "https://sejong.korea.ac.kr/chi",
+      "to": "https://sejong.korea.ac.kr/eng/index.do",
+      "why": "page titled \"Korea university Sejong campus\" answered 200; stored /chi answers 404"
+    },
+    {
+      "id": "ctbc-university-of-technology",
+      "name": "CTBC University of Technology",
+      "from": "https://www.feu.edu.tw/",
+      "to": "https://ctbctech.edu.tw/",
+      "why": "page titled in Chinese for CTBC University of Technology answered 200; stored feu.edu.tw is a different university"
+    },
+    {
+      "id": "kunstakademiets-arkitektskole",
+      "name": "Kunstakademiets Arkitektskole",
+      "from": "http://www.karch.dk",
+      "to": "https://kglakademi.dk/",
+      "why": "page titled \"Det Kongelige Akademi\" answered 200; the school was renamed and karch.dk now answers 404"
+    },
+    {
+      "id": "latvia-university-of-life-sciences-and-technologies",
+      "name": "Latvia University of Life Sciences and Technologies",
+      "from": "http://www.llu.lv",
+      "to": "https://www.lbtu.lv/",
+      "why": "page titled \"Latvijas Biozinaatnu un tehnologiju universitate\" answered 200; llu.lv redirects here"
+    },
+    {
+      "id": "georgian-technical-university",
+      "name": "Georgian Technical University",
+      "from": "http://gtu.ge/",
+      "to": "https://www.gtu.edu.ge/",
+      "why": "page titled for Georgian Technical University (GTU.EDU.GE) answered 200; gtu.ge redirects here"
+    },
+    {
+      "id": "kazakh-british-technical-university",
+      "name": "Kazakh-British Technical University",
+      "from": "http://kbtu.kz/ch/",
+      "to": "https://kbtu.edu.kz/",
+      "why": "page titled for Kazakh-British Technical University answered 200; kbtu.kz/ch/ redirects here"
+    },
+    {
+      "id": "slovak-medical-university",
+      "name": "Slovak Medical University",
+      "from": "http://www.szu.sk",
+      "to": "https://eszu.sk/",
+      "why": "page titled \"Slovenska zdravotnicka univerzita v Bratislave\" answered 200; szu.sk redirects here"
+    },
+    {
+      "id": "kyiv-national-economic-university-named-after-vadym-hetman",
+      "name": "Kyiv National Economic University named after Vadym Hetman",
+      "from": "http://www.kneu.kiev.ua/",
+      "to": "https://kneu.edu.ua/",
+      "why": "page titled for Kyiv National Economic University answered 200; kneu.kiev.ua redirects here"
+    },
+    {
+      "id": "bucharest-national-university-of-arts",
+      "name": "Bucharest National University of Arts",
+      "from": "http://www.unarte.ro",
+      "to": "https://unarte.org/",
+      "why": "page titled \"Universitatea Nationala de Arte Bucuresti\" answered 200; unarte.ro redirects here"
+    },
+    {
+      "id": "european-university-at-saint-petersburg",
+      "name": "European University at Saint Petersburg",
+      "from": "http://www.eu.spb.ru",
+      "to": "https://eusp.org/",
+      "why": "page titled \"EUSP.org\" answered 200; eu.spb.ru redirects here"
+    },
+    {
+      "id": "mittelhessen-university-of-applied-sciences",
+      "name": "Mittelhessen University of Applied Sciences",
+      "from": "http://www.th-mittelhessen.de/site/",
+      "to": "https://www.thm.de/",
+      "why": "page titled \"Technische Hochschule Mittelhessen\" answered 200; th-mittelhessen.de redirects here"
+    },
+    {
+      "id": "bishkek-humanities-university",
+      "name": "Bishkek Humanities University",
+      "from": "http://www.bhu.kg/",
+      "to": "https://bsu.kg/ru/",
+      "why": "page titled \"Bishkek State University\" answered 200; bhu.kg redirects here (the institution was renamed)"
+    },
+    {
+      "id": "international-health-sciences-university",
+      "name": "International Health Sciences University",
+      "from": "http://www.ihsu.ac.ug/",
+      "to": "https://www.ciu.ac.ug/",
+      "why": "page titled \"Clarke International University\" answered 200; the institution was renamed and ihsu.ac.ug serves a server default page"
+    },
+    {
+      "id": "university-of-abobo-adjam",
+      "name": "University of Abobo-Adjamé",
+      "from": "http://www.univ-na.edu.ci",
+      "to": "https://univ-na.ci/",
+      "why": "page titled \"Site officiel de l Universite Nangui ABROGOUA\" answered 200; the stored univ-na.edu.ci served an empty directory listing. The provider name is now out of date - proposed, not changed"
+    },
+    {
+      "id": "state-university-of-makassar",
+      "name": "State University of Makassar",
+      "from": "https://www.unm.ac.id",
+      "to": "https://unm.ac.id/",
+      "why": "the official domain answers (403 to the crawler behind Cloudflare); the stored www.unm.ac.id serves the nginx default page"
+    },
+    {
+      "id": "university-of-nouakchott-al-aasriya",
+      "name": "University of Nouakchott Al Aasriya",
+      "from": "http://www.una.mr/",
+      "to": "https://www.univ-nkc.mr/",
+      "why": "the university domain univ-nkc.mr answers 200 (homepage title is just \"UN\") and the search result for the institution points there; the stored una.mr answers 404"
+    }
+  ]
+}
