@@ -1381,6 +1381,9 @@
         </article>`;
     }
 
+    /* opts.noFollow drops the Follow control from the card's header. It is for a page that shows a
+       provider its own courses: the provider page already drops Follow from its own actions, and a
+       card offering to follow the reader's own provider is the same wrongness one level down. */
     function renderUnifiedCard(item, kind = 'course', opts = {}) {
         if (item && item.compact) return renderCompactCard(item);
         const isCourse = kind !== 'internship' && kind !== 'opportunity';
@@ -1604,7 +1607,7 @@
                         ${coverLink}
                     </div>`}
                     <div class="hyt-card-body">
-                        <div class="hyt-card-prov">${renderLogoBox(provider, item.platform, 26)}<strong title="${escapeHtml(creditLabel)}">${escapeHtml(creditLabel)}</strong>${isCourse ? '' : `<span class="hyt-kind-chip">${oppChip(item.type)}</span>`}<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button></div>
+                        <div class="hyt-card-prov">${renderLogoBox(provider, item.platform, 26)}<strong title="${escapeHtml(creditLabel)}">${escapeHtml(creditLabel)}</strong>${isCourse ? '' : `<span class="hyt-kind-chip">${oppChip(item.type)}</span>`}${opts.noFollow ? '' : `<button type="button" class="hyt-follow-btn hyt-follow-btn--head ${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'is-following' : ''}" data-follow-target="${escapeHtml(provider)}" onclick="window.HYT_FOLLOWS && window.HYT_FOLLOWS.toggle('${escapeHtml(provider).replace(/'/g, '&#39;')}', '${isCourse ? 'provider' : 'employer'}', this)">${window.HYT_FOLLOWS && window.HYT_FOLLOWS.isFollowing(provider) ? 'Following ✓' : '+ Follow'}</button>`}</div>
                         <div class="hyt-card-tags">
                             ${window.HYT_MANUAL ? window.HYT_MANUAL.badge(item) : ''}
                             ${regionLabel ? `<span class="hyt-tag-pill">${escapeHtml(regionLabel)}</span>` : ''}

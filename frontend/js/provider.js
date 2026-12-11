@@ -514,8 +514,10 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         var rows = r.body.courses;
         var counted = Number(r.body.total || total);
         countEl.textContent = counted.toLocaleString() + (counted === 1 ? ' course' : ' courses');
+        /* noFollow: these are the reader's own courses. The header above already drops Follow on
+           your own page; a card that still offers it would ask a provider to follow itself. */
         grid.innerHTML = rows.map(function (c) {
-          return window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true });
+          return window.HYT_CARDS.renderUnifiedCard(c, 'course', { inPages: true, noFollow: true });
         }).join('');
         window.HYT_CARDS.startLiveTimers();
         window.HYT_CARDS.renderNumberedPagination(pagEl, counted, page, OWN_COURSE_PAGE_SIZE, 'hytProviderCoursesPage');
