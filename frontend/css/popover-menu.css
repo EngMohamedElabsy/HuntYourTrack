@@ -1,0 +1,219 @@
+/* The one menu. See js/popover-menu.js for the behaviour and for why a native select cannot be
+   animated.
+
+   Motion: Chrome's Modern Web Guidance "natural interactions" pattern. The panel grows from the
+   corner that touches its trigger (--hyt-menu-origin, set from the trigger's side), 300ms on a
+   curve that overshoots to 1.08 and settles, with a separate 150ms fade. Only transform and opacity
+   are animated so the work stays on the compositor.
+
+   Reduced motion removes the transition rather than shortening it: the media query holds the whole
+   animation block, so with the preference set the panel simply appears. */
+
+.hyt-menu-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hyt-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 38px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface, var(--color-card-solid, var(--neutral-0)));
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease-out, background 150ms ease-out;
+}
+
+.hyt-menu-trigger:hover {
+  border-color: var(--color-border-strong);
+}
+
+.hyt-menu-trigger:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.hyt-menu-trigger[aria-expanded="true"] {
+  border-color: var(--color-accent);
+  /* The trigger and the open list both show the current value, so the same words appear twice on
+     screen. Dimming the trigger while its panel is open settles which of the two is live.
+     0.65 rather than 0.55: the trigger's text is the current value, and at 0.55 it composited to
+     rgb(123,127,138) on white - 3.99:1, under the 4.5:1 body minimum. At 0.65 it is 5.57:1 in
+     light and 7.53:1 in dark, measured with the theme set, not assumed. */
+  opacity: 0.65;
+}
+
+.hyt-menu-mark,
+.hyt-menu-item-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1rem;
+  flex: 0 0 auto;
+}
+
+/* The SVG is clipped to the flag's rounded corners; the box is not, because a flag emoji draws
+   outside its own advance width and a clipping box makes it vanish. */
+.hyt-menu-mark svg,
+.hyt-menu-item-mark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  clip-path: inset(0 round 2px);
+}
+
+/* A flag emoji is a glyph, not a file: nothing is fetched, and the system's own emoji font draws
+   it, which is why it is the first choice. It is set a little smaller than the label so the flag
+   never crowds the country name at 390, and it is not clipped by the mark's box the way an SVG is
+   - an emoji's ink can sit outside its advance width. */
+.hyt-flag-emoji {
+  display: inline-block;
+  font-family: var(--font-emoji);
+  font-size: 0.92rem;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: visible;
+}
+
+.hyt-menu-panel {
+  /* Rows are a fixed height and the panel is a whole number of them, so the cut at the bottom of a
+     scrolling menu always lands in the gap between rows. A half-row at the edge reads as broken
+     text, which is the same defect as a card clipping a title mid-word. */
+  --hyt-menu-row: 34px;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  /* No bottom padding: the panel is exactly nine rows plus the eight gaps between them, so the
+     tenth row starts below the padding box and is clipped whole. With bottom padding the tenth
+     row's top edge would show in it as a few pixels of a row with no text. */
+  padding: 6px 6px 0;
+  min-width: 13rem;
+  max-width: min(22rem, calc(100vw - 1.5rem));
+  /* Nine whole rows, the gaps between them, the panel's own padding and its two borders, and
+     nothing else: 34*9 + 8 gaps of 2px + 12px of padding + 2px of border. A panel that rounds this
+     short shows the top few pixels of a tenth row, which is the bisected row this is here to
+     avoid; every term is a whole pixel so the arithmetic cannot land half a row off. */
+  max-height: min(calc(var(--hyt-menu-row) * 9 + 16px + 6px + 2px), 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  /* The gutter is reserved whether or not the rows overflow, so the panel's width - and therefore
+     the edge it is aligned to - does not change the moment a scrollbar appears. */
+  scrollbar-gutter: stable;
+  /* Whole rows plus a short fade at the cut: the last row is never bisected, and the sliver of the
+     row below it fades out instead of showing the top three pixels of a letter. */
+  mask-image: linear-gradient(to bottom, black calc(100% - 6px), transparent 100%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface, var(--color-card-solid, var(--neutral-0)));
+  box-shadow: var(--shadow-lg);
+  color: var(--color-foreground);
+  transform-origin: var(--hyt-menu-origin, top left);
+}
+
+.hyt-menu-panel:focus {
+  outline: none;
+}
+
+.hyt-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hyt-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: var(--hyt-menu-row);
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.87rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hyt-menu-item.is-active,
+.hyt-menu-item:hover {
+  background: var(--color-muted);
+}
+
+.hyt-menu-item[aria-selected="true"] {
+  font-weight: 700;
+}
+
+/* The current choice says "chosen", not "a blue square": a tick and the row's own weight. */
+.hyt-menu-item[aria-selected="true"]::after {
+  content: "\2713";
+  margin-left: auto;
+  padding-left: 0.5rem;
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.hyt-menu-item-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hyt-menu-panel.is-open {
+    animation:
+      hytMenuGrow 300ms linear(0, 0.45 15%, 1.08 35%, 0.97 55%, 1.01 75%, 1) both,
+      hytMenuFade 150ms ease-out both;
+  }
+
+  .hyt-menu-item {
+    animation: hytMenuItemIn 180ms ease-out both;
+    animation-delay: calc(var(--hyt-menu-i, 0) * 12ms);
+  }
+}
+
+/* The product's own Motion setting (Full / Reduced / Off) is the same decision the canvases and
+   the theme sweep already read: shared-shell writes the preference, workspace-dock paints this
+   body class, and motion-pref.js is the one answer for scripts. A menu that animates while the
+   user has turned motion off is the newest animation on the site contradicting the oldest switch,
+   so the class removes it exactly as the OS preference does. */
+body.hyt-reduced-motion .hyt-menu-panel.is-open,
+body.hyt-reduced-motion .hyt-menu-item,
+.hyt-menu-panel.is-still,
+.hyt-menu-panel.is-still .hyt-menu-item {
+  animation: none;
+}
+
+@keyframes hytMenuGrow {
+  from { transform: scale(0.9); }
+  to { transform: scale(1); }
+}
+
+@keyframes hytMenuFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes hytMenuItemIn {
+  from { opacity: 0; transform: translateY(-2px); }
+  to { opacity: 1; transform: none; }
+}
