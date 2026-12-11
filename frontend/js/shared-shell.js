@@ -679,7 +679,11 @@
         // one control, and the compactDensity key it used to write is retired.
         if (key === 'motion') prefs.reducedMotion = value !== 'full';
         // a palette opens in the mode it was built for; the theme row still overrides it afterwards
-        if (key === 'palette' && PALETTE_MODE[value]) prefs.theme = PALETTE_MODE[value];
+        if (key === 'theme') prefs.themePinned = true;
+        if (key === 'palette') {
+            delete prefs.themePinned;
+            if (PALETTE_MODE[value]) prefs.theme = PALETTE_MODE[value];
+        }
         // A preset and a custom color are two ways to set the same thing, so choosing the preset
         // removes the stored custom value rather than leaving a stale hex behind it.
         if (clearKey) delete prefs[clearKey];
@@ -798,7 +802,13 @@
         var raw = readPrefsRaw();
         var root = document.documentElement;
         var customSurface = prefs.theme === 'custom' && isHex(prefs.themeCustom) ? prefs.themeCustom : '';
-        setRootAttr('data-theme', customSurface ? (luminance(customSurface) > 0.35 ? 'light' : 'dark') : resolvedTheme(prefs.theme));
+        /* A palette that declares its mode opens in it on every load, not only on the click that
+           chose it: a stored dark palette came back light because the mode was written at selection
+           and nothing re-applied it on the next load. The theme row still wins once it has been
+           used by hand, which is what themePinned records. */
+        var paletteMode = (typeof PALETTE_MODE === 'object' && PALETTE_MODE) ? PALETTE_MODE[prefs.palette] : null;
+        var wantTheme = (paletteMode && !readPrefsRaw().themePinned) ? paletteMode : resolvedTheme(prefs.theme);
+        setRootAttr('data-theme', customSurface ? (luminance(customSurface) > 0.35 ? 'light' : 'dark') : wantTheme);
         applyGlassTint();
         // hyt_theme is read by the i18n script and by the admin page before this shell runs. It is a
         // mirror of the store, never a second source: written here on every apply so the two agree
