@@ -409,15 +409,36 @@
                 : raw;
         }
 
-        /* The search lives in the URL, so a reader who opens a course and presses Back, or reloads,
-           gets the search back instead of the full catalogue. The page already read ?q= on load;
-           nothing ever wrote it, which is why Back returned 10,523 rows. replaceState, not push:
-           typing is one visit, not one history entry per keystroke. */
-        function syncQueryToUrl(q) {
+        /* The whole filter state lives in the URL, so a reader who opens a course and presses Back,
+           or reloads, gets the list they were reading instead of the full catalogue. The search was
+           the only part that did this: the page read ?q= and nothing else, and it never wrote more
+           than the query, which is why Back returned 10,523 rows under "All Regions" after a region
+           had been chosen. The search page already keeps its state in its URL; this is the same
+           pattern, so the two surfaces behave the same way rather than each in its own way.
+
+           replaceState, not push: typing and changing a facet are one visit, not one history entry
+           each. The page number travels too - Back from a course has to return to the page of the
+           filtered list the reader was on, and that is the same requirement as the filter itself;
+           a reload landing on that page is the price, and it is the honest one. */
+        const COURSE_FACETS = ['discipline', 'subtrack', 'region', 'language', 'provider', 'sort'];
+        /* Some facets are filled in after the page parses - the region list is 148 countries, built
+           by region-mark.js - so a value read from the URL cannot always be set at DOMContentLoaded.
+           Until every facet the URL asked for has an option to sit in, the URL is not written back:
+           writing it first would delete the very value it is waiting to apply. */
+        const pendingFacets = {};
+        function syncStateToUrl(q, page) {
+            if (Object.keys(pendingFacets).length) return;
             try {
                 const url = new URL(window.location.href);
-                if (q) url.searchParams.set('q', q);
-                else url.searchParams.delete('q');
+                if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
+                COURSE_FACETS.forEach((name) => {
+                    const el = document.getElementById('filter-' + name);
+                    const value = el ? String(el.value || '') : '';
+                    if (value && value !== 'all') url.searchParams.set(name, value);
+                    else url.searchParams.delete(name);
+                });
+                const n = Number(page) || 1;
+                if (n > 1) url.searchParams.set('page', String(n)); else url.searchParams.delete('page');
                 window.history.replaceState(null, '', url.toString());
             } catch (e) {}
         }
@@ -428,7 +449,7 @@
 
             const topbarInput = document.getElementById('hyt-topbar-search-input');
             const q = (topbarInput ? topbarInput.value : '').trim();
-            syncQueryToUrl(q);
+            syncStateToUrl(q, page);
             const discipline = document.getElementById('filter-discipline').value;
             const subtrack = document.getElementById('filter-subtrack').value;
             const region = document.getElementById('filter-region').value;
@@ -709,7 +730,43 @@
                 const topbarInput = document.getElementById('hyt-topbar-search-input');
                 if (params.get('q') && topbarInput) topbarInput.value = params.get('q');
                 if (params.get('track')) document.getElementById('filter-subtrack').value = params.get('track');
-                if (params.get('region')) document.getElementById('filter-region').value = params.get('region');
+                /* Every facet the URL can carry is read back here, not just the query and the
+                   region: the same list the writer above writes, so the two cannot drift. */
+                /* Set what has an option now; keep the rest until the list that holds them exists,
+                   then apply once and only then let the URL be written again. */
+                /* The facet is a menu drawn from the select, so setting the select is only half of
+                   it: the trigger still reads "All Regions" until the menu is told to redraw. Without
+                   this the list was filtered to the United Kingdom while the control said All
+                   Regions, which is the same disagreement this whole change is about. */
+                const refreshMenu = (el) => {
+                    const menu = el && el.__hytMenu;
+                    if (menu && typeof menu.refresh === 'function') { try { menu.refresh(); } catch (e) {} }
+                };
+                const applyPending = () => {
+                    COURSE_FACETS.forEach((name) => {
+                        const value = pendingFacets[name];
+                        if (!value) return;
+                        const el = document.getElementById('filter-' + name);
+                        if (el && [...el.options].some((o) => o.value === value)) { el.value = value; refreshMenu(el); delete pendingFacets[name]; }
+                    });
+                    return Object.keys(pendingFacets).length === 0;
+                };
+                COURSE_FACETS.forEach((name) => {
+                    const value = params.get(name);
+                    if (!value) return;
+                    const el = document.getElementById('filter-' + name);
+                    if (el && [...el.options].some((o) => o.value === value)) { el.value = value; refreshMenu(el); }
+                    else pendingFacets[name] = value;
+                });
+                if (Object.keys(pendingFacets).length) {
+                    let tries = 0;
+                    const settle = () => {
+                        if (applyPending()) { applyCoursesFilters(Number(params.get('page')) || 1); return; }
+                        if (++tries > 40) { applyCoursesFilters(Number(params.get('page')) || 1); return; }
+                        setTimeout(settle, 150);
+                    };
+                    setTimeout(settle, 150);
+                }
                 if (window.HYT_TOPBAR_SEARCH && typeof window.HYT_TOPBAR_SEARCH.mount === 'function') {
                     window.HYT_TOPBAR_SEARCH.mount({
                         inputId: 'hyt-topbar-search-input',
