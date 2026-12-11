@@ -469,7 +469,13 @@ function targetExists(targetType, rawId) {
   const numeric = Number(key);
   const inMap = (map) => map.has(key) || (Number.isFinite(numeric) && map.has(numeric));
   if (targetType === 'course') return inMap(s.courseById);
-  if (targetType === 'job') return inMap(s.jobById);
+  if (targetType === 'job') {
+    if (inMap(s.jobById)) return true;
+    /* the employer's own live posting is a job as well as an internship: this branch only checked
+       the catalogue, so a student applying to an employer's Job was told "Job not found" while the
+       posting was on the jobs board */
+    return (loadState().postings || []).some((p) => String(p.posting_id) === key && postingsLib.LIVE.includes(p.status));
+  }
   if (targetType === 'provider') return s.bySlug.has(key) || s.providers.some((p) => String(p.id) === key);
   if (targetType === 'internship') {
     if (inMap(s.internshipById)) return true;
