@@ -226,12 +226,13 @@
             if (!bar) return;
             ensureBell(bar);
             var pinned = pinnedList();
-            // The bar has room for one extra control at these widths. When two rows are pinned
-            // the first in BAR_ORDER is the one the bar shows; the other stays in the menu.
-            var first = null;
-            for (var i = 0; i < BAR_ORDER.length; i++) {
-                if (pinned.indexOf(BAR_ORDER[i]) >= 0) { first = BAR_ORDER[i]; break; }
-            }
+            /* Every pinned row is drawn, in the same order as the workspace bar, so the bar on a
+               catalogue page and the bar on the home page show the same thing. It used to draw
+               only the first pinned row in BAR_ORDER and leave the rest in the menu, which meant a
+               second pin looked as if it had not taken - and it made this bar disagree with the
+               workspace bar about what was pinned. */
+            var shown = BAR_ORDER.filter(function (k) { return pinned.indexOf(k) >= 0; });
+            var first = shown.length ? shown[0] : null;
             var wrap = bar.querySelector('.hyt-notif-wrap');
             if (wrap) wrap.classList.toggle('is-pinned', first === 'bell');
             bar.classList.toggle('has-bar-pin', !!first);
@@ -244,24 +245,25 @@
                 host.insertBefore(slot, host.firstChild);
             }
             slot.innerHTML = '';
-            if (first && first !== 'bell') {
+            shown.forEach(function (key) {
+                if (key === 'bell') return; /* the bell has its own wrap in this bar */
                 var btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'nav-util-btn nav-icon-only-btn hyt-bar-pin-btn';
-                btn.setAttribute('data-bar-key', first);
-                btn.setAttribute('aria-label', ROW_LABELS[first]);
-                btn.title = ROW_LABELS[first];
-                btn.innerHTML = icon(ICONS[first]);
-                (function (key) {
-                    btn.addEventListener('click', function () {
-                        var section = key === 'saved' ? 'saved' : (key === 'dashboard' ? 'overview' : 'settings');
-                        if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.select) window.HYT_WORKSPACE.select(section);
-                        else if (window.HYT_NAV && window.HYT_NAV.go) window.HYT_NAV.go(portal + '#' + section);
-                        else window.location.href = portal + '#' + section; /* 404.html loads this file without api-config.js: HYT_NAV.go(portal + '#' + section) is not an option there and there is no server base to preserve */
-                    });
-                })(first);
+                btn.setAttribute('data-bar-key', key);
+                btn.setAttribute('aria-label', ROW_LABELS[key]);
+                btn.title = ROW_LABELS[key];
+                btn.innerHTML = icon(ICONS[key]);
+                btn.addEventListener('click', function () {
+                    var section = key === 'saved' ? 'saved' : (key === 'dashboard' ? 'overview' : 'settings');
+                    if (window.HYT_WORKSPACE && window.HYT_WORKSPACE.select && document.getElementById(section)) {
+                        window.HYT_WORKSPACE.select(section);
+                        return;
+                    }
+                    if (window.HYT_NAV && window.HYT_NAV.go) window.HYT_NAV.go(portal + '#' + section);
+                });
                 slot.appendChild(btn);
-            }
+            });
         }
         function setPinned(key, on) {
             var list = pinnedList().filter(function (k) { return k !== key; });
