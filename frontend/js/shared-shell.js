@@ -169,12 +169,13 @@
                             <div class="hyt-notif-dropdown" hidden></div>
                         </div>
                         ${accountChip}
-                        <!-- Every destination lives in this menu. Each row carries a pin control that
-                             shows it beside the account, and right-click on the row is the same action. -->
+                        <!-- Every destination lives in this menu. Each row except Notifications carries a
+                             pin control that shows it beside the account, and right-click on the row is the
+                             same action. The bell carries none: it is a permanent member of the bar, so a
+                             pin there wrote state and moved nothing. -->
                         <div class="hyt-account-menu" data-hyt-account-menu="1" role="menu" aria-label="Account" hidden>
                             <div class="hyt-account-menu-row" data-menu-key="bell">
                                 <button type="button" class="hyt-account-menu-item" role="menuitem" id="hyt-account-menu-notif">${menuIcon('M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9|M13.73 21a2 2 0 0 1-3.46 0')}<span>Notifications</span></button>
-                                <button type="button" class="hyt-account-menu-pin" data-pin="bell" aria-pressed="false" aria-label="Show bell beside the account" title="Show beside account"><svg class="hyt-account-menu-pin-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4h6l-1.2 5.4 2.7 2.6H13v6l-1 2-1-2v-6H7.5l2.7-2.6z"/></svg></button>
                             </div>
                             <div class="hyt-account-menu-row" data-menu-key="dashboard">
                                 <a class="hyt-account-menu-item" role="menuitem" href="${dashHref}" data-hyt-section="overview">${menuIcon('M3 10.5 12 3l9 7.5|M5 9.5V21h14V9.5')}<span>My dashboard</span></a>
@@ -399,6 +400,8 @@
     function unreadCount() {
         try {
             if (!window.HYT_NOTIFICATIONS) return 0;
+            /* the same number the panel's header prints: unread among the entries it lists */
+            if (typeof window.HYT_NOTIFICATIONS.unreadVisible === 'function') return window.HYT_NOTIFICATIONS.unreadVisible();
             return window.HYT_NOTIFICATIONS.getForCurrentUser().filter(function (n) { return !n.read; }).length;
         } catch (e) { return 0; }
     }
@@ -504,6 +507,11 @@
     }
 
     function togglePin(key) {
+        /* Notifications is not pinnable, here or in the public bar's copy of this menu. The bell is a
+           permanent member of the workspace bar, so its pin wrote a pref, flipped its own label to
+           "Hide from the bar" and moved nothing - the same fault that was taken out of the public
+           menu. The row keeps its navigation. */
+        if (key === 'bell') return;
         if (PIN_ORDER.indexOf(key) < 0) return;
         var keys = pinnedKeys();
         var at = keys.indexOf(key);
