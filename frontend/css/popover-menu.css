@@ -49,6 +49,12 @@
 
 .hyt-menu-trigger[aria-expanded="true"] {
   border-color: var(--color-accent);
+  /* The trigger and the open list both show the current value, so the same words appear twice on
+     screen. Dimming the trigger while its panel is open settles which of the two is live.
+     0.65 rather than 0.55: the trigger's text is the current value, and at 0.55 it composited to
+     rgb(123,127,138) on white - 3.99:1, under the 4.5:1 body minimum. At 0.65 it is 5.57:1 in
+     light and 7.53:1 in dark, measured with the theme set, not assumed. */
+  opacity: 0.65;
 }
 
 .hyt-menu-mark,
