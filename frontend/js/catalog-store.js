@@ -2668,8 +2668,96 @@
         }
     };
 
+    /* Providers in the topbar dropdown. A company name is a question about an organisation, and the
+       only place that answers it is the provider page - which is where the course count lives and
+       where the neighbours line sits. The directory file is 2.1MB, so it is read on the first
+       keystroke rather than at page load: a reader who never types pays nothing for this, and a
+       reader who types "goog" waits once. */
+    let _providersCache = [];
+    let _providersLoaded = false;
+    let _providersLoading = null;
+
+    function loadProvidersOnce() {
+        if (_providersLoaded || _providersLoading) return _providersLoading || Promise.resolve(_providersCache);
+        const url = getAssetPrefix() + 'data/providers.json';
+        const read = window.HYT_FETCH_JSON
+            ? window.HYT_FETCH_JSON(url)
+            : fetch(url).then(r => (r.ok ? r.json() : null));
+        _providersLoading = Promise.resolve(read).then((rows) => {
+            _providersCache = Array.isArray(rows) ? rows : ((rows && rows.providers) || []);
+            _providersLoaded = true;
+            return _providersCache;
+        }).catch(() => { _providersCache = []; _providersLoaded = true; return _providersCache; });
+        return _providersLoading;
+    }
+
+    /* The order inside a provider match: the exact name, then a name that begins with what was
+       typed, then the name as a whole word, then anywhere in the name. Inside a tier the bigger
+       catalogue comes first, because "which of these has the courses" is the question a reader
+       arrives with - so "goog" puts Google Cloud (163) above Google (38), which is the whole
+       reason this section exists. */
+    function searchProviders(rows, query) {
+        const q = String(query || '').trim().toLowerCase();
+        if (!q || !rows || !rows.length) return [];
+        const tokens = q.split(/\s+/).filter(Boolean);
+        const words = (name) => ' ' + String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+        const out = [];
+        for (const p of rows) {
+            const name = String(p.name || '').toLowerCase();
+            if (!name) continue;
+            if (!tokens.every(t => name.indexOf(t) !== -1)) continue;
+            let score = 20;
+            if (name === q) score = 100;
+            else if (name.indexOf(q) === 0) score = 60;
+            else if (q.indexOf(' ') === -1 && words(name).indexOf(' ' + q + ' ') !== -1) score = 40;
+            out.push({ p, score });
+        }
+        out.sort((a, b) => b.score - a.score
+            || (Number(b.p.course_count) || 0) - (Number(a.p.course_count) || 0)
+            || String(a.p.name).localeCompare(String(b.p.name)));
+        return out.map(x => x.p);
+    }
+
     // Unified Inline Facebook-Style Topbar Search (Recent Searches + Did You Mean + Live Results)
     const RECENT_SEARCHES_KEY = 'hyt_recent_searches_v1';
+
+    /* A phone has no room for the field in the bar: below 768 the bar's search row is
+       display:none (screens.css) because brand, theme, sign-in and menu already fill 390. The
+       control comes back as a button that opens the same field over the bar - one search box
+       with two states, not a second control with a second behaviour. Injected from here rather
+       than added to twelve page headers, because this module is what every page mounts. */
+    function mountMobileSearchToggle(input, dropdown) {
+        const wrap = input.closest('.hyt-topbar-search-wrap');
+        if (!wrap || wrap.id !== 'nav-search-bar') return;
+        const nav = wrap.closest('nav');
+        if (!nav || nav.querySelector('.hyt-mobile-search-btn')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nav-util-btn nav-icon-only-btn hyt-mobile-search-btn';
+        btn.setAttribute('aria-label', 'Search');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>';
+        const themeBtn = nav.querySelector('#hyt-theme-btn, #hyt-mobile-theme-btn');
+        if (themeBtn && themeBtn.parentElement) themeBtn.parentElement.insertBefore(btn, themeBtn);
+        else nav.appendChild(btn);
+        const close = () => {
+            nav.classList.remove('hyt-search-open');
+            btn.setAttribute('aria-expanded', 'false');
+            dropdown.classList.remove('open');
+            dropdown.hidden = true;
+        };
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (nav.classList.contains('hyt-search-open')) { close(); return; }
+            nav.classList.add('hyt-search-open');
+            btn.setAttribute('aria-expanded', 'true');
+            input.focus();
+        });
+        input.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+        document.addEventListener('click', (e) => {
+            if (nav.classList.contains('hyt-search-open') && !nav.contains(e.target)) close();
+        });
+    }
 
     window.HYT_TOPBAR_SEARCH = {
         getRecent() {
@@ -2738,12 +2826,54 @@
 
                 const courses = CatalogStore.getAllCourses();
                 const opps = CatalogStore.getAllOpportunities();
-                const courseRes = window.HYT_SEARCH.searchWithSuggestion(courses, q);
-                const oppRes = window.HYT_SEARCH.searchWithSuggestion(opps, q);
-                const effectiveQuery = courseRes.suggestion || oppRes.suggestion || q;
-                const suggestion = courseRes.suggestion || oppRes.suggestion;
+                // the directory arrives after the first keystroke; until it has, no query is
+                // rewritten, because "goog" looks like a typo only to a search that cannot see
+                // providers. The re-render below replaces this pass the moment the file lands.
+                if (!_providersLoaded) {
+                    loadProvidersOnce().then(() => {
+                        // the dropdown is still open on the same query: replace the pass that ran
+                        // without the directory. (Not gated on focus: the box can hold the value
+                        // while focus sits elsewhere, and then the pass would never be replaced.)
+                        if (!dropdown.hidden && input.value === rawVal) renderDropdown(rawVal);
+                    });
+                }
+                const providerRes = searchProviders(_providersCache, q);
+                /* What the box found without correcting anything. searchWithSuggestion already
+                   substitutes the corrected list into .items, so it cannot be asked this question:
+                   asking it made every query look like it had a direct hit, which is how "goog"
+                   kept returning "good"'s courses. */
+                const courseDirect = window.HYT_SEARCH.searchAndRank(courses, q);
+                const oppDirect = window.HYT_SEARCH.searchAndRank(opps, q);
+                const hasDirectHit = courseDirect.length > 0 || oppDirect.length > 0 || providerRes.length > 0;
+                /* A correction may only rewrite a query that found nothing. "goog" is not a typo
+                   for "good" - it is the first four letters of a provider - and the box used to
+                   say so and search "good" instead, which silently changed the reader's question. */
+                const suggestion = (_providersLoaded && !hasDirectHit)
+                    ? (window.HYT_SEARCH.suggestCorrection(q, courses) || window.HYT_SEARCH.suggestCorrection(q, opps))
+                    : null;
+                const courseRes = suggestion
+                    ? { items: window.HYT_SEARCH.searchAndRank(courses, suggestion) }
+                    : { items: courseDirect };
+                const oppRes = suggestion
+                    ? { items: window.HYT_SEARCH.searchAndRank(opps, suggestion) }
+                    : { items: oppDirect };
+                const effectiveQuery = suggestion || q;
 
                 let html = '';
+                if (providerRes.length > 0) {
+                    html += `<div class="hyt-sd-section-label">Providers (${providerRes.length})</div>`;
+                    html += providerRes.slice(0, 3).map(p => {
+                        const n = Number(p.course_count) || 0;
+                        return `
+                        <a class="hyt-sd-item" href="${prefix}pages/provider.html?id=${encodeURIComponent(p.slug)}">
+                            <span class="hyt-sd-badge is-provider">PROVIDER</span>
+                            <span class="hyt-sd-item-text">
+                                <strong>${escapeHtml(p.name)}</strong>
+                                <small>${n.toLocaleString()} ${n === 1 ? 'course' : 'courses'} in the catalog</small>
+                            </span>
+                        </a>`;
+                    }).join('');
+                }
                 if (suggestion) {
                     html += `
                         <div class="hyt-sd-typo-bar">
@@ -2791,6 +2921,8 @@
                 dropdown.innerHTML = html;
                 openDropdown();
             };
+
+            mountMobileSearchToggle(input, dropdown);
 
             input.addEventListener('focus', () => {
                 renderDropdown(input.value);
