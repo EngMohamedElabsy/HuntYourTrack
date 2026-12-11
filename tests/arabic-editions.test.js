@@ -119,3 +119,22 @@ test('the home strip makes the Arabic figure a link', () => {
   assert.match(home, /<a href="pages\/courses\.html\?edition=ar"[^>]*>[^<]*<b data-count="arabic">&mdash;<\/b> Arabic-language courses<\/a>/,
     'the 1,757 on the home strip is the way in, not a number with nothing behind it');
 });
+
+test('a compact card paints the provider image and keeps its plate as the failure state', () => {
+  /* The row carries the picture the provider publishes for the course, and the tile paints it from
+     that URL - the image is fetched by the reader's browser from the provider's server, and no copy
+     of it is stored in this repository. The initials plate is drawn first and is what a card shows
+     when the request fails, so the failure state is a designed tile and not a hole in the grid. */
+  const store = read('frontend/js/catalog-store.js');
+  const start = store.indexOf('function renderCompactCard');
+  const compact = store.slice(start, store.indexOf('function renderUnifiedCard', start));
+  assert.ok(start > 0 && compact.length > 0, 'the compact card renderer is where this test looks for it');
+  assert.match(compact, /let compactThumb = String\(item\.thumbnail \|\| ''\)\.trim\(\);/, "the tile reads the row's own image URL");
+  assert.match(compact, /<span class="hyt-compact-mono">/, 'the initials plate is still drawn under the image');
+  assert.match(compact, /<img src="\$\{escapeHtml\(compactThumb\)\}"/, 'and the image is the plate\'s cover when it loads');
+  assert.match(compact, /onerror="this\.remove\(\);"/, 'a refused or blocked request removes the image and leaves the plate');
+  assert.match(compact, /loading="lazy"/, 'a long grid does not fetch every tile at once');
+  // nothing is downloaded, cached or inlined: the only src this renderer can produce is the row's
+  // own URL, so there is no local copy to serve and nothing to keep in sync
+  assert.ok(!/data:image|base64/.test(compact), 'the tile never inlines or embeds an image');
+});
