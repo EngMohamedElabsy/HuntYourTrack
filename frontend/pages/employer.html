@@ -1045,10 +1045,11 @@
             /* the board holds every collected posting; the ones whose own apply page has closed are
                still rows here and are not postings a visitor can open, so the count says which is
                which rather than printing one number that reads as the other */
-            + ' and ' + jobs.length.toLocaleString('en-US') + ' job postings in the catalogue'
-            + (openJobs < jobs.length ? ', ' + openJobs.toLocaleString('en-US') + ' of them open' : '')
+            + ' and ' + jobs.length.toLocaleString('en-US') + ' job postings'
             + (jobsDate ? ' (jobs-live.json, ' + day(jobsDate) + ')' : '')
-            + ' ship with the site. None of them belong to this seat.';
+            + ' ship with the site'
+            + (openJobs < jobs.length ? ', ' + openJobs.toLocaleString('en-US') + ' of them still open' : '')
+            + '. None of them belong to this seat.';
         }
         const note = document.getElementById('emp-board-note');
         if (note) {

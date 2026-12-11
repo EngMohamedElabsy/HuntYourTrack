@@ -493,7 +493,11 @@
                     LBL.workplace(item.remote) ? `Workplace: ${LBL.workplace(item.remote)}` : '',
                     item.location ? `Location: ${item.location}` : '',
                     item.salary ? `Salary: ${item.salary}` : '',
-                    item.country ? `Country: ${item.country}` : '',
+                    /* the employer's own location string wins over the harvest's country facet when
+                       both are present: measured on the Veeam row this page was screenshotted from,
+                       location "Bucharest, Romania" with country "Oman", and a page that prints
+                       both prints a contradiction. The facet is what a filter reads, not a fact. */
+                    (item.country && !item.location) ? `Country: ${item.country}` : '',
                     item.department ? `Department: ${item.department}` : '',
                     item.industry ? `Industry: ${item.industry}` : '',
                     LBL.experience(item.experience) ? `Experience: ${LBL.experience(item.experience)}` : '',
@@ -540,6 +544,10 @@
             const root = document.getElementById('details-root');
             root.innerHTML = `
                 <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    ${item.closed ? `<section class="details-hero-card" role="note" aria-labelledby="details-closed-head" style="border-left: 4px solid currentColor; padding: 1rem 1.25rem;">
+                        <h2 id="details-closed-head" style="font-size: 1.05rem; margin: 0 0 0.4rem;">This posting is not in the catalog</h2>
+                        <p style="margin: 0; color: var(--color-muted-foreground); line-height: 1.6;">The employer's own page was gone when we last read it${item.closedOn ? ' on ' + fmtDate(item.closedOn) : ''}, so it is no longer offered as a live posting. What follows is the record as it stood, kept because a link, a bookmark or an application may still point at it.</p>
+                    </section>` : ''}
                     <article class="details-hero-card ms-fade-up">
                         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem;">
                             <span class="section-badge">${item.closed ? 'Posting closed' : (isJob ? 'Live job posting' : (isProject ? 'Guided Project' : (isCourse ? 'Course' : 'Verified Internship')))}</span>
@@ -650,7 +658,7 @@
                     })()}
                     <p style="font-size: 0.84rem; color: var(--color-muted-foreground); margin: 0 0 1.15rem;">
                         ${isJob ? (item.closed
-                            ? 'Closed posting, kept here because a link or a save points at it' + (item.closedOn ? ': the employer\'s own page was last read on ' + fmtDate(item.closedOn) + ' and the posting was gone' : '') + '.'
+                            ? 'Closed posting, kept here because a link or a save points at it.'
                             : 'Live posting from ' + provider + "'s own job board") : (isCourse ? 'Course details from ' + (item.platform || provider)
                             // A course opened on its own is still one row of a snapshot, and this page is
                             // where a search result lands: the sentence the courses list carries has to be
@@ -737,7 +745,9 @@
                 if (typeof item.remote === 'boolean') t.push(['Workplace', item.remote ? 'Remote' : 'On site']);
                 if (item.location) t.push(['Location', item.location]);
                 // the posting's own fields, and only those: no tile is filled with a guess
-                if (item.country) t.push(['Country', item.country]);
+                // ...and the same rule as the fact list above: with a location on the row, the
+                // location carries the country and the facet would only contradict it
+                if (item.country && !item.location) t.push(['Country', item.country]);
                 // the board's categories, in the board's own words: a department, an industry and an
                 // experience level are not skills, so they print as facts and never as chips
                 if (item.department) t.push(['Department', item.department]);
