@@ -9,6 +9,9 @@ set, falling back to a fixed template when it is not.
 
 This document is the long version. The README carries a one-screen summary and a diagram.
 
+Every figure the site prints about its own data, the file each one is counted from and the command
+that recomputes it are in [data-figures.md](data-figures.md).
+
 ## Component view
 
 ![Component diagram](component.png)
