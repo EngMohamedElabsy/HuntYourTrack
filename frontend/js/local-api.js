@@ -929,7 +929,12 @@
     posting.approval = { status: decision, at: new Date().toISOString(), by: user.email };
     posting.status = decision === 'revoked' ? 'revoked' : 'live';
     write(doc);
-    return Promise.resolve(reply(200, { success: true, mode: 'demo', posting: posting }));
+    /* approvalRow, not the raw posting: every endpoint the console reads answers in the queue's
+       shape, and this one did not. The store keeps the organisation as orgName, so a decision
+       answered with the raw row reached the page with no organisation at all, and the decision
+       record - the line whose whole job is saying who decided what about whose posting - printed
+       "Partner Organization" under a queue row that named the employer. */
+    return Promise.resolve(reply(200, { success: true, mode: 'demo', posting: approvalRow(posting) }));
   }
 
   function followRow(row) {
