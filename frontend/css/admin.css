@@ -1112,3 +1112,63 @@
     mask-image: linear-gradient(to right, var(--mask-opaque) 0, var(--mask-opaque) calc(100% - var(--hyt-table-fade)), transparent 100%);
   }
 }
+
+/* ── the chart board's own head ───────────────────────────────────────────────
+   Fifteen panels used to begin with nothing: no title, and not one of them dated.
+   The head is one line of furniture for the whole board rather than fifteen repeats,
+   and it carries the day the export behind them was counted, from the same
+   counts.json the eight figures read. It spans the board's twelve columns so it
+   cannot take a panel's place in the mosaic. */
+.hyt-board-head {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.35rem 1.25rem;
+  margin: 0 0 0.2rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.hyt-board-text { min-width: 0; }
+.hyt-board-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-foreground);
+}
+.hyt-board-sub {
+  margin: 0.2rem 0 0;
+  max-width: 68ch;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--color-muted-foreground);
+}
+.hyt-board-asof {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-muted-foreground);
+}
+@media (max-width: 700px) {
+  .hyt-board-head { padding-bottom: 0.75rem; }
+  .hyt-board-asof { font-size: 0.76rem; }
+}
+
+/* ── the reader's own seat ────────────────────────────────────────────────────
+   The row for the account you are signed in as, marked so it can be picked out of
+   the list, and its delete action is not offered: it would take away the access you
+   are using. The tag is the accent at a tint, not a second colour. */
+.hyt-you-tag {
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.42rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--brand-600) 14%, transparent);
+  color: var(--brand-700);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.hyt-kebab-menu button[disabled] { opacity: 0.5; cursor: not-allowed; }
