@@ -452,7 +452,12 @@ body[data-hyt-role="admin"] #admin-charts > .hyt-vcard {
     body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-panel-card:has(#emp-deadlines) {
         grid-column: 1 / -1;
     }
-    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-role-rail {
+    /* The rail is one column on a phone, and it has to say so twice: the "nothing to chart"
+       rule above sets two prompts side by side and carries a :has() that outranks a plain
+       selector, so without this the two cards stayed side by side at 167px each on a 375px
+       screen and the second card's heading wrapped to six lines. */
+    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-role-rail,
+    body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active:has(#student-charts:empty) > .hyt-role-rail {
         grid-template-columns: minmax(0, 1fr);
     }
     body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-ws-kpi-grid {
