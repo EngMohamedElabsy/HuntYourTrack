@@ -1309,7 +1309,14 @@
         // A compact record can carry a cover too. Without one the tile keeps the initials on the
         // organization's own hue, so a compact card is the same shape whether or not it has a
         // photograph, and a row that mixes both never steps in height.
-        let compactThumb = item.thumbnail || item.imageUrl || '';
+        // No photograph on a course tile. The catalogue's images are the ones a provider's page
+        // declares for itself (og:image, twitter:image, the largest in-article picture), and a
+        // page's own picture is a banner for the page, not a picture of the course: a marketing
+        // campus shot, a stock portrait, whatever the site last redesigned. A course tile shows
+        // the initials on the organisation's own hue instead, which is true of every record and
+        // needs no review. A photograph returns when a cover has been reviewed by hand and
+        // carries a description of what it shows (data/home-covers.json).
+        let compactThumb = '';
         if (compactThumb && !compactThumb.startsWith('http') && !compactThumb.startsWith('data:')) {
             compactThumb = `${prefix}${compactThumb.replace(/^\/+/, '')}`;
         }
@@ -1375,7 +1382,12 @@
         };
         const desc = clipWords(fullDesc, 130);
         const backDesc = clipWords(fullDesc, 200);
-        let thumb = item.thumbnail || item.imageUrl || '';
+        // Courses paint a photograph only when a cover was reviewed by hand and says what it
+        // shows (data/home-covers.json); everything else gets the designed jacket. Opportunities
+        // keep the image their source publishes. See the note on compactThumb above: a provider's
+        // og:image is a banner for the page, not a picture of the course, and an unrelated
+        // photograph is worse than no photograph.
+        let thumb = isCourse ? '' : (item.thumbnail || item.imageUrl || '');
         // Thumbnails that are not course imagery. This one is a YouTube video still whose
         // frame is a screen recording of a search page, so it paints source code into the
         // media slot. The card falls back to the designed cover instead.
