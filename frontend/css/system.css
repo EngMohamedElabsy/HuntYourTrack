@@ -891,94 +891,298 @@ html[data-line-height="airy"] .text-muted {
    The shares in js/shared-shell.js are measured, not declared - see the note there. */
 
 html[data-palette="volt"]:root:root {
-  /* The shell reads its own glass tokens, not the surface: the top bar, the dock, the menus and
-     the modals are all drawn from --glass-strong and --glass. A palette that set only the
-     surface left the bar white over a navy page and the wordmark white on white. */
-  --glass: rgba(246, 241, 231, 0.86); --glass-strong: rgba(246, 241, 231, 0.98); --glass-tint: color-mix(in srgb, #F6F1E7 62%, transparent);
-  --surface-overlay: #F6F1E7; --scrim: rgba(246, 241, 231, 0.98);
-  --surface: #F6F1E7; --surface-raised: #FFFDF7; --surface-sunken: #EDE6D8;
-  --text: #101010; --text-muted: #5B564B; --text-subtle: #7A7466;
-  --border: rgba(16, 16, 16, 0.12); --border-strong: rgba(16, 16, 16, 0.24);
-  --brand: #001BFD; --brand-strong: #0014C4; --brand-soft: rgba(0, 27, 253, 0.10);
-  --color-primary: #001BFD; --color-background: #F6F1E7; --color-foreground: #101010;
-  --color-card: #FFFDF7; --color-card-solid: #FFFDF7; --color-border: rgba(16, 16, 16, 0.12);
-  --color-muted-foreground: #5B564B; --color-secondary: #D4FF3A;
+  --surface: #001BFD; --surface-raised: #0F28FC; --surface-sunken: #0019E9;
+  --text: #F6F1E7; --text-muted: #B7BDF7; --text-subtle: #8A95F8;
+  --border: rgba(246, 241, 231, 0.14); --border-strong: rgba(246, 241, 231, 0.26);
+  --brand: #D4FF3A; --brand-strong: #B2D631; --brand-soft: rgba(212, 255, 58, 0.16);
+  --color-primary: #D4FF3A; --color-background: #001BFD; --color-foreground: #F6F1E7;
+  --color-card: #0F28FC; --color-card-solid: #0F28FC; --color-border: rgba(246, 241, 231, 0.14);
+  --color-muted-foreground: #B7BDF7; --color-secondary: #D4FF3A;
+  --glass: rgba(0, 27, 253, 0.82); --glass-strong: rgba(0, 27, 253, 0.96); --glass-tint: color-mix(in srgb, #001BFD 62%, transparent);
+  --surface-overlay: #0F28FC; --scrim: rgba(0, 27, 253, 0.96);
   --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 24px; --radius-pill: 999px;
+  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
+     active underline and the chart series read a numbered step directly, so a palette that
+     set only --brand left every one of them on the theme's teal. */
+  --brand-200: color-mix(in srgb, #D4FF3A 40%, #fff); --brand-300: color-mix(in srgb, #D4FF3A 55%, #fff);
+  --brand-400: color-mix(in srgb, #D4FF3A 62%, #fff); --brand-500: #D4FF3A;
+  --brand-600: color-mix(in srgb, #D4FF3A 88%, #000); --brand-700: color-mix(in srgb, #D4FF3A 78%, #000);
+  --brand-800: color-mix(in srgb, #D4FF3A 66%, #000); --brand-900: color-mix(in srgb, #D4FF3A 54%, #000);
+  --brand-950: color-mix(in srgb, #D4FF3A 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: color-mix(in srgb, #D4FF3A 35%, transparent);
+}
+html[data-palette="ember"]:root:root {
+  --surface: #020930; --surface-raised: #10173C; --surface-sunken: #020727;
+  --text: #F2F2F2; --text-muted: #86899B; --text-subtle: #5D627A;
+  --border: rgba(242, 242, 242, 0.14); --border-strong: rgba(242, 242, 242, 0.26);
+  --brand: #FF5A1F; --brand-strong: #D64C1A; --brand-soft: rgba(255, 90, 31, 0.16);
+  --color-primary: #FF5A1F; --color-background: #020930; --color-foreground: #F2F2F2;
+  --color-card: #10173C; --color-card-solid: #10173C; --color-border: rgba(242, 242, 242, 0.14);
+  --color-muted-foreground: #86899B; --color-secondary: #FF5A1F;
+  --glass: rgba(2, 9, 48, 0.82); --glass-strong: rgba(2, 9, 48, 0.96); --glass-tint: color-mix(in srgb, #020930 62%, transparent);
+  --surface-overlay: #10173C; --scrim: rgba(2, 9, 48, 0.96);
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 24px; --radius-pill: 999px;
+  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
+     active underline and the chart series read a numbered step directly, so a palette that
+     set only --brand left every one of them on the theme's teal. */
+  --brand-200: color-mix(in srgb, #FF5A1F 40%, #fff); --brand-300: color-mix(in srgb, #FF5A1F 55%, #fff);
+  --brand-400: color-mix(in srgb, #FF5A1F 62%, #fff); --brand-500: #FF5A1F;
+  --brand-600: color-mix(in srgb, #FF5A1F 88%, #000); --brand-700: color-mix(in srgb, #FF5A1F 78%, #000);
+  --brand-800: color-mix(in srgb, #FF5A1F 66%, #000); --brand-900: color-mix(in srgb, #FF5A1F 54%, #000);
+  --brand-950: color-mix(in srgb, #FF5A1F 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: color-mix(in srgb, #FF5A1F 35%, transparent);
+}
+html[data-palette="pearl"]:root:root {
+  --surface: #3B1FA8; --surface-raised: #472BA5; --surface-sunken: #361D9B;
+  --text: #FFE07A; --text-muted: #BAA3A8; --text-subtle: #9980A8;
+  --border: rgba(255, 224, 122, 0.14); --border-strong: rgba(255, 224, 122, 0.26);
+  --brand: #CDB8FF; --brand-strong: #AC9BD6; --brand-soft: rgba(205, 184, 255, 0.16);
+  --color-primary: #CDB8FF; --color-background: #3B1FA8; --color-foreground: #FFE07A;
+  --color-card: #472BA5; --color-card-solid: #472BA5; --color-border: rgba(255, 224, 122, 0.14);
+  --color-muted-foreground: #BAA3A8; --color-secondary: #CDB8FF;
+  --glass: rgba(59, 31, 168, 0.82); --glass-strong: rgba(59, 31, 168, 0.96); --glass-tint: color-mix(in srgb, #3B1FA8 62%, transparent);
+  --surface-overlay: #472BA5; --scrim: rgba(59, 31, 168, 0.96);
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 24px; --radius-pill: 999px;
+  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
+     active underline and the chart series read a numbered step directly, so a palette that
+     set only --brand left every one of them on the theme's teal. */
+  --brand-200: color-mix(in srgb, #CDB8FF 40%, #fff); --brand-300: color-mix(in srgb, #CDB8FF 55%, #fff);
+  --brand-400: color-mix(in srgb, #CDB8FF 62%, #fff); --brand-500: #CDB8FF;
+  --brand-600: color-mix(in srgb, #CDB8FF 88%, #000); --brand-700: color-mix(in srgb, #CDB8FF 78%, #000);
+  --brand-800: color-mix(in srgb, #CDB8FF 66%, #000); --brand-900: color-mix(in srgb, #CDB8FF 54%, #000);
+  --brand-950: color-mix(in srgb, #CDB8FF 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: color-mix(in srgb, #CDB8FF 35%, transparent);
+}
+html[data-palette="bloom"]:root:root {
+  --surface: #0E3B2C; --surface-raised: #1C4537; --surface-sunken: #0B3024;
+  --text: #F7E9DF; --text-muted: #939F93; --text-subtle: #6D8276;
+  --border: rgba(247, 233, 223, 0.14); --border-strong: rgba(247, 233, 223, 0.26);
+  --brand: #FF3D8A; --brand-strong: #D63374; --brand-soft: rgba(255, 61, 138, 0.16);
+  --color-primary: #FF3D8A; --color-background: #0E3B2C; --color-foreground: #F7E9DF;
+  --color-card: #1C4537; --color-card-solid: #1C4537; --color-border: rgba(247, 233, 223, 0.14);
+  --color-muted-foreground: #939F93; --color-secondary: #FF3D8A;
+  --glass: rgba(14, 59, 44, 0.82); --glass-strong: rgba(14, 59, 44, 0.96); --glass-tint: color-mix(in srgb, #0E3B2C 62%, transparent);
+  --surface-overlay: #1C4537; --scrim: rgba(14, 59, 44, 0.96);
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 24px; --radius-pill: 999px;
+  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
+     active underline and the chart series read a numbered step directly, so a palette that
+     set only --brand left every one of them on the theme's teal. */
+  --brand-200: color-mix(in srgb, #FF3D8A 40%, #fff); --brand-300: color-mix(in srgb, #FF3D8A 55%, #fff);
+  --brand-400: color-mix(in srgb, #FF3D8A 62%, #fff); --brand-500: #FF3D8A;
+  --brand-600: color-mix(in srgb, #FF3D8A 88%, #000); --brand-700: color-mix(in srgb, #FF3D8A 78%, #000);
+  --brand-800: color-mix(in srgb, #FF3D8A 66%, #000); --brand-900: color-mix(in srgb, #FF3D8A 54%, #000);
+  --brand-950: color-mix(in srgb, #FF3D8A 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: color-mix(in srgb, #FF3D8A 35%, transparent);
 }
 html[data-palette="drift"]:root:root {
-  /* The shell reads its own glass tokens, not the surface: the top bar, the dock, the menus and
-     the modals are all drawn from --glass-strong and --glass. A palette that set only the
-     surface left the bar white over a navy page and the wordmark white on white. */
-  --glass: rgba(2, 9, 48, 0.80); --glass-strong: rgba(2, 9, 48, 0.96); --glass-tint: color-mix(in srgb, #020930 62%, transparent);
-  --surface-overlay: #020930; --scrim: rgba(2, 9, 48, 0.96);
-  --surface: #020930; --surface-raised: #0B1240; --surface-sunken: #010520;
-  --text: #F2F2F2; --text-muted: #A9AFC7; --text-subtle: #7D849E;
+  --surface: #020930; --surface-raised: #10173C; --surface-sunken: #020727;
+  --text: #F2F2F2; --text-muted: #86899B; --text-subtle: #5D627A;
   --border: rgba(242, 242, 242, 0.14); --border-strong: rgba(242, 242, 242, 0.26);
-  --brand: #FF5A1F; --brand-strong: #E04A12; --brand-soft: rgba(255, 90, 31, 0.16);
+  --brand: #FF5A1F; --brand-strong: #D64C1A; --brand-soft: rgba(255, 90, 31, 0.16);
   --color-primary: #FF5A1F; --color-background: #020930; --color-foreground: #F2F2F2;
-  --color-card: #0B1240; --color-card-solid: #0B1240; --color-border: rgba(242, 242, 242, 0.14);
-  --color-muted-foreground: #A9AFC7; --color-secondary: #F2F2F2;
+  --color-card: #10173C; --color-card-solid: #10173C; --color-border: rgba(242, 242, 242, 0.14);
+  --color-muted-foreground: #86899B; --color-secondary: #FF5A1F;
+  --glass: rgba(2, 9, 48, 0.82); --glass-strong: rgba(2, 9, 48, 0.96); --glass-tint: color-mix(in srgb, #020930 62%, transparent);
+  --surface-overlay: #10173C; --scrim: rgba(2, 9, 48, 0.96);
   --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 24px; --radius-pill: 999px;
+  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
+     active underline and the chart series read a numbered step directly, so a palette that
+     set only --brand left every one of them on the theme's teal. */
+  --brand-200: color-mix(in srgb, #FF5A1F 40%, #fff); --brand-300: color-mix(in srgb, #FF5A1F 55%, #fff);
+  --brand-400: color-mix(in srgb, #FF5A1F 62%, #fff); --brand-500: #FF5A1F;
+  --brand-600: color-mix(in srgb, #FF5A1F 88%, #000); --brand-700: color-mix(in srgb, #FF5A1F 78%, #000);
+  --brand-800: color-mix(in srgb, #FF5A1F 66%, #000); --brand-900: color-mix(in srgb, #FF5A1F 54%, #000);
+  --brand-950: color-mix(in srgb, #FF5A1F 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: color-mix(in srgb, #FF5A1F 35%, transparent);
 }
-html[data-palette="kareem-blue"]:root:root {
-  /* The shell reads its own glass tokens, not the surface: the top bar, the dock, the menus and
-     the modals are all drawn from --glass-strong and --glass. A palette that set only the
-     surface left the bar white over a navy page and the wordmark white on white. */
-  --glass: rgba(240, 236, 226, 0.88); --glass-strong: rgba(240, 236, 226, 0.98); --glass-tint: color-mix(in srgb, #F0ECE2 62%, transparent);
-  --surface-overlay: #F0ECE2; --scrim: rgba(240, 236, 226, 0.98);
-  --surface: #F0ECE2; --surface-raised: #FAF8F2; --surface-sunken: #E5E0D4;
-  --text: #1A1A1A; --text-muted: #6E7F78; --text-subtle: #8A968F;
-  --border: rgba(26, 26, 26, 0.12); --border-strong: rgba(26, 26, 26, 0.22);
-  --brand: #2546FF; --brand-strong: #1B36CC; --brand-soft: rgba(37, 70, 255, 0.10);
-  --color-primary: #2546FF; --color-background: #F0ECE2; --color-foreground: #1A1A1A;
-  --color-card: #FAF8F2; --color-card-solid: #FAF8F2; --color-border: rgba(26, 26, 26, 0.12);
-  --color-muted-foreground: #6E7F78; --color-secondary: #6E7F78;
+html[data-palette="blue"]:root:root {
+  --surface: #F0ECE2; --surface-raised: #E5E2D8; --surface-sunken: #DDD9D0;
+  --text: #3C463F; --text-muted: #686B65; --text-subtle: #868780;
+  --border: rgba(60, 70, 63, 0.14); --border-strong: rgba(60, 70, 63, 0.26);
+  --brand: #2546FF; --brand-strong: #1F3BD6; --brand-soft: rgba(37, 70, 255, 0.16);
+  --color-primary: #2546FF; --color-background: #F0ECE2; --color-foreground: #3C463F;
+  --color-card: #E5E2D8; --color-card-solid: #E5E2D8; --color-border: rgba(60, 70, 63, 0.14);
+  --color-muted-foreground: #686B65; --color-secondary: #2546FF;
+  --glass: rgba(240, 236, 226, 0.82); --glass-strong: rgba(240, 236, 226, 0.96); --glass-tint: color-mix(in srgb, #F0ECE2 62%, transparent);
+  --surface-overlay: #E5E2D8; --scrim: rgba(240, 236, 226, 0.96);
   --radius-sm: 2px; --radius-md: 3px; --radius-lg: 4px; --radius-xl: 4px; --radius-2xl: 6px; --radius-3xl: 8px; --radius-pill: 4px;
+  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
+     active underline and the chart series read a numbered step directly, so a palette that
+     set only --brand left every one of them on the theme's teal. */
+  --brand-200: color-mix(in srgb, #2546FF 40%, #fff); --brand-300: color-mix(in srgb, #2546FF 55%, #fff);
+  --brand-400: color-mix(in srgb, #2546FF 62%, #fff); --brand-500: #2546FF;
+  --brand-600: color-mix(in srgb, #2546FF 88%, #000); --brand-700: color-mix(in srgb, #2546FF 78%, #000);
+  --brand-800: color-mix(in srgb, #2546FF 66%, #000); --brand-900: color-mix(in srgb, #2546FF 54%, #000);
+  --brand-950: color-mix(in srgb, #2546FF 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: color-mix(in srgb, #2546FF 35%, transparent);
 }
-html[data-palette="kareem-pink"]:root:root {
-  /* The shell reads its own glass tokens, not the surface: the top bar, the dock, the menus and
-     the modals are all drawn from --glass-strong and --glass. A palette that set only the
-     surface left the bar white over a navy page and the wordmark white on white. */
-  --glass: rgba(26, 26, 26, 0.82); --glass-strong: rgba(26, 26, 26, 0.96); --glass-tint: color-mix(in srgb, #1A1A1A 62%, transparent);
-  --surface-overlay: #1A1A1A; --scrim: rgba(26, 26, 26, 0.96);
-  --surface: #1A1A1A; --surface-raised: #242424; --surface-sunken: #111111;
-  --text: #D6D6D6; --text-muted: #9A9A9A; --text-subtle: #7A7A7A;
-  --border: rgba(214, 214, 214, 0.14); --border-strong: rgba(214, 214, 214, 0.26);
-  --brand: #FF3B5C; --brand-strong: #E02648; --brand-soft: rgba(255, 59, 92, 0.16);
-  --color-primary: #FF3B5C; --color-background: #1A1A1A; --color-foreground: #D6D6D6;
-  --color-card: #242424; --color-card-solid: #242424; --color-border: rgba(214, 214, 214, 0.14);
-  --color-muted-foreground: #9A9A9A; --color-secondary: #D6D6D6;
+html[data-palette="pink"]:root:root {
+  --surface: #111C1A; --surface-raised: #1D2826; --surface-sunken: #0E1715;
+  --text: #E1E6E4; --text-muted: #838B89; --text-subtle: #606967;
+  --border: rgba(225, 230, 228, 0.14); --border-strong: rgba(225, 230, 228, 0.26);
+  --brand: #FF3B5C; --brand-strong: #D6324D; --brand-soft: rgba(255, 59, 92, 0.16);
+  --color-primary: #FF3B5C; --color-background: #111C1A; --color-foreground: #E1E6E4;
+  --color-card: #1D2826; --color-card-solid: #1D2826; --color-border: rgba(225, 230, 228, 0.14);
+  --color-muted-foreground: #838B89; --color-secondary: #FF3B5C;
+  --glass: rgba(17, 28, 26, 0.82); --glass-strong: rgba(17, 28, 26, 0.96); --glass-tint: color-mix(in srgb, #111C1A 62%, transparent);
+  --surface-overlay: #1D2826; --scrim: rgba(17, 28, 26, 0.96);
   --radius-sm: 2px; --radius-md: 3px; --radius-lg: 4px; --radius-xl: 4px; --radius-2xl: 6px; --radius-3xl: 8px; --radius-pill: 4px;
+  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
+     active underline and the chart series read a numbered step directly, so a palette that
+     set only --brand left every one of them on the theme's teal. */
+  --brand-200: color-mix(in srgb, #FF3B5C 40%, #fff); --brand-300: color-mix(in srgb, #FF3B5C 55%, #fff);
+  --brand-400: color-mix(in srgb, #FF3B5C 62%, #fff); --brand-500: #FF3B5C;
+  --brand-600: color-mix(in srgb, #FF3B5C 88%, #000); --brand-700: color-mix(in srgb, #FF3B5C 78%, #000);
+  --brand-800: color-mix(in srgb, #FF3B5C 66%, #000); --brand-900: color-mix(in srgb, #FF3B5C 54%, #000);
+  --brand-950: color-mix(in srgb, #FF3B5C 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: color-mix(in srgb, #FF3B5C 35%, transparent);
 }
 html[data-palette="sage"]:root:root {
-  /* The shell reads its own glass tokens, not the surface: the top bar, the dock, the menus and
-     the modals are all drawn from --glass-strong and --glass. A palette that set only the
-     surface left the bar white over a navy page and the wordmark white on white. */
-  --glass: rgba(247, 245, 239, 0.88); --glass-strong: rgba(247, 245, 239, 0.98); --glass-tint: color-mix(in srgb, #F7F5EF 62%, transparent);
-  --surface-overlay: #F7F5EF; --scrim: rgba(247, 245, 239, 0.98);
-  --surface: #F7F5EF; --surface-raised: #FFFFFF; --surface-sunken: #EDEAE0;
-  --text: #22251F; --text-muted: #6C7563; --text-subtle: #8A9181;
-  --border: rgba(34, 37, 31, 0.12); --border-strong: rgba(34, 37, 31, 0.22);
-  --brand: #E8412C; --brand-strong: #C93421; --brand-soft: rgba(232, 65, 44, 0.10);
-  --color-primary: #E8412C; --color-background: #F7F5EF; --color-foreground: #22251F;
-  --color-card: #FFFFFF; --color-card-solid: #FFFFFF; --color-border: rgba(34, 37, 31, 0.12);
-  --color-muted-foreground: #6C7563; --color-secondary: #9CAF88;
+  --surface: #9CAF88; --surface-raised: #96A782; --surface-sunken: #90A17D;
+  --text: #333124; --text-muted: #3B4031; --text-subtle: #545B47;
+  --border: rgba(51, 49, 36, 0.14); --border-strong: rgba(51, 49, 36, 0.26);
+  --brand: #E8412C; --brand-strong: #C33725; --brand-soft: rgba(232, 65, 44, 0.16);
+  --color-primary: #E8412C; --color-background: #9CAF88; --color-foreground: #333124;
+  --color-card: #96A782; --color-card-solid: #96A782; --color-border: rgba(51, 49, 36, 0.14);
+  --color-muted-foreground: #3B4031; --color-secondary: #E8412C;
+  --glass: rgba(156, 175, 136, 0.82); --glass-strong: rgba(156, 175, 136, 0.96); --glass-tint: color-mix(in srgb, #9CAF88 62%, transparent);
+  --surface-overlay: #96A782; --scrim: rgba(156, 175, 136, 0.96);
   --radius-sm: 4px; --radius-md: 6px; --radius-lg: 10px; --radius-xl: 12px; --radius-2xl: 14px; --radius-3xl: 18px; --radius-pill: 999px;
+  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
+     active underline and the chart series read a numbered step directly, so a palette that
+     set only --brand left every one of them on the theme's teal. */
+  --brand-200: color-mix(in srgb, #E8412C 40%, #fff); --brand-300: color-mix(in srgb, #E8412C 55%, #fff);
+  --brand-400: color-mix(in srgb, #E8412C 62%, #fff); --brand-500: #E8412C;
+  --brand-600: color-mix(in srgb, #E8412C 88%, #000); --brand-700: color-mix(in srgb, #E8412C 78%, #000);
+  --brand-800: color-mix(in srgb, #E8412C 66%, #000); --brand-900: color-mix(in srgb, #E8412C 54%, #000);
+  --brand-950: color-mix(in srgb, #E8412C 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: color-mix(in srgb, #E8412C 35%, transparent);
 }
-html[data-palette="carbon"]:root:root {
-  /* The shell reads its own glass tokens, not the surface: the top bar, the dock, the menus and
-     the modals are all drawn from --glass-strong and --glass. A palette that set only the
-     surface left the bar white over a navy page and the wordmark white on white. */
-  --glass: rgba(10, 12, 10, 0.82); --glass-strong: rgba(10, 12, 10, 0.96); --glass-tint: color-mix(in srgb, #0A0C0A 62%, transparent);
-  --surface-overlay: #0A0C0A; --scrim: rgba(10, 12, 10, 0.96);
-  --surface: #0A0C0A; --surface-raised: #1C2420; --surface-sunken: #060806;
-  --text: #F2F5F0; --text-muted: #9AA79C; --text-subtle: #6E7A70;
-  --border: rgba(242, 245, 240, 0.12); --border-strong: rgba(242, 245, 240, 0.24);
-  --brand: #C8FF4D; --brand-strong: #A8E02F; --brand-soft: rgba(200, 255, 77, 0.16);
+html[data-palette="brown"]:root:root {
+  --surface: #F2E8DA; --surface-raised: #E6DCCE; --surface-sunken: #DFD5C9;
+  --text: #2A2119; --text-muted: #6F675E; --text-subtle: #8B837A;
+  --border: rgba(42, 33, 25, 0.14); --border-strong: rgba(42, 33, 25, 0.26);
+  --brand: #3B2418; --brand-strong: #321E14; --brand-soft: rgba(59, 36, 24, 0.16);
+  --color-primary: #3B2418; --color-background: #F2E8DA; --color-foreground: #2A2119;
+  --color-card: #E6DCCE; --color-card-solid: #E6DCCE; --color-border: rgba(42, 33, 25, 0.14);
+  --color-muted-foreground: #6F675E; --color-secondary: #3B2418;
+  --glass: rgba(242, 232, 218, 0.82); --glass-strong: rgba(242, 232, 218, 0.96); --glass-tint: color-mix(in srgb, #F2E8DA 62%, transparent);
+  --surface-overlay: #E6DCCE; --scrim: rgba(242, 232, 218, 0.96);
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 10px; --radius-xl: 12px; --radius-2xl: 14px; --radius-3xl: 18px; --radius-pill: 999px;
+  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
+     active underline and the chart series read a numbered step directly, so a palette that
+     set only --brand left every one of them on the theme's teal. */
+  --brand-200: color-mix(in srgb, #3B2418 40%, #fff); --brand-300: color-mix(in srgb, #3B2418 55%, #fff);
+  --brand-400: color-mix(in srgb, #3B2418 62%, #fff); --brand-500: #3B2418;
+  --brand-600: color-mix(in srgb, #3B2418 88%, #000); --brand-700: color-mix(in srgb, #3B2418 78%, #000);
+  --brand-800: color-mix(in srgb, #3B2418 66%, #000); --brand-900: color-mix(in srgb, #3B2418 54%, #000);
+  --brand-950: color-mix(in srgb, #3B2418 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: color-mix(in srgb, #3B2418 35%, transparent);
+}
+html[data-palette="lime"]:root:root {
+  --surface: #0A0C0A; --surface-raised: #181A18; --surface-sunken: #080A08;
+  --text: #F2F5F0; --text-muted: #8A8C88; --text-subtle: #626561;
+  --border: rgba(242, 245, 240, 0.14); --border-strong: rgba(242, 245, 240, 0.26);
+  --brand: #C8FF4D; --brand-strong: #A8D641; --brand-soft: rgba(200, 255, 77, 0.16);
   --color-primary: #C8FF4D; --color-background: #0A0C0A; --color-foreground: #F2F5F0;
-  --color-card: #1C2420; --color-card-solid: #1C2420; --color-border: rgba(242, 245, 240, 0.12);
-  --color-muted-foreground: #9AA79C; --color-secondary: #2DE2C4;
-  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 16px; --radius-2xl: 20px; --radius-3xl: 24px; --radius-pill: 999px;
+  --color-card: #181A18; --color-card-solid: #181A18; --color-border: rgba(242, 245, 240, 0.14);
+  --color-muted-foreground: #8A8C88; --color-secondary: #C8FF4D;
+  --glass: rgba(10, 12, 10, 0.82); --glass-strong: rgba(10, 12, 10, 0.96); --glass-tint: color-mix(in srgb, #0A0C0A 62%, transparent);
+  --surface-overlay: #181A18; --scrim: rgba(10, 12, 10, 0.96);
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 18px; --radius-2xl: 22px; --radius-3xl: 28px; --radius-pill: 999px;
+  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
+     active underline and the chart series read a numbered step directly, so a palette that
+     set only --brand left every one of them on the theme's teal. */
+  --brand-200: color-mix(in srgb, #C8FF4D 40%, #fff); --brand-300: color-mix(in srgb, #C8FF4D 55%, #fff);
+  --brand-400: color-mix(in srgb, #C8FF4D 62%, #fff); --brand-500: #C8FF4D;
+  --brand-600: color-mix(in srgb, #C8FF4D 88%, #000); --brand-700: color-mix(in srgb, #C8FF4D 78%, #000);
+  --brand-800: color-mix(in srgb, #C8FF4D 66%, #000); --brand-900: color-mix(in srgb, #C8FF4D 54%, #000);
+  --brand-950: color-mix(in srgb, #C8FF4D 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: color-mix(in srgb, #C8FF4D 35%, transparent);
+}
+html[data-palette="lavender"]:root:root {
+  --surface: #F2F0FA; --surface-raised: #E5E3EE; --surface-sunken: #DFDDE6;
+  --text: #1B1830; --text-muted: #6D6A7A; --text-subtle: #8A8895;
+  --border: rgba(27, 24, 48, 0.14); --border-strong: rgba(27, 24, 48, 0.26);
+  --brand: #7B5CFF; --brand-strong: #674DD6; --brand-soft: rgba(123, 92, 255, 0.16);
+  --color-primary: #7B5CFF; --color-background: #F2F0FA; --color-foreground: #1B1830;
+  --color-card: #E5E3EE; --color-card-solid: #E5E3EE; --color-border: rgba(27, 24, 48, 0.14);
+  --color-muted-foreground: #6D6A7A; --color-secondary: #7B5CFF;
+  --glass: rgba(242, 240, 250, 0.82); --glass-strong: rgba(242, 240, 250, 0.96); --glass-tint: color-mix(in srgb, #F2F0FA 62%, transparent);
+  --surface-overlay: #E5E3EE; --scrim: rgba(242, 240, 250, 0.96);
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 18px; --radius-2xl: 22px; --radius-3xl: 28px; --radius-pill: 999px;
+  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
+     active underline and the chart series read a numbered step directly, so a palette that
+     set only --brand left every one of them on the theme's teal. */
+  --brand-200: color-mix(in srgb, #7B5CFF 40%, #fff); --brand-300: color-mix(in srgb, #7B5CFF 55%, #fff);
+  --brand-400: color-mix(in srgb, #7B5CFF 62%, #fff); --brand-500: #7B5CFF;
+  --brand-600: color-mix(in srgb, #7B5CFF 88%, #000); --brand-700: color-mix(in srgb, #7B5CFF 78%, #000);
+  --brand-800: color-mix(in srgb, #7B5CFF 66%, #000); --brand-900: color-mix(in srgb, #7B5CFF 54%, #000);
+  --brand-950: color-mix(in srgb, #7B5CFF 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: color-mix(in srgb, #7B5CFF 35%, transparent);
+}
+html[data-palette="night-violet"]:root:root {
+  --surface: #0B0614; --surface-raised: #191422; --surface-sunken: #090510;
+  --text: #F2F0FA; --text-muted: #8A8792; --text-subtle: #635F6B;
+  --border: rgba(242, 240, 250, 0.14); --border-strong: rgba(242, 240, 250, 0.26);
+  --brand: #E07FC0; --brand-strong: #BC6BA1; --brand-soft: rgba(224, 127, 192, 0.16);
+  --color-primary: #E07FC0; --color-background: #0B0614; --color-foreground: #F2F0FA;
+  --color-card: #191422; --color-card-solid: #191422; --color-border: rgba(242, 240, 250, 0.14);
+  --color-muted-foreground: #8A8792; --color-secondary: #E07FC0;
+  --glass: rgba(11, 6, 20, 0.82); --glass-strong: rgba(11, 6, 20, 0.96); --glass-tint: color-mix(in srgb, #0B0614 62%, transparent);
+  --surface-overlay: #191422; --scrim: rgba(11, 6, 20, 0.96);
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 18px; --radius-2xl: 22px; --radius-3xl: 28px; --radius-pill: 999px;
+  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
+     active underline and the chart series read a numbered step directly, so a palette that
+     set only --brand left every one of them on the theme's teal. */
+  --brand-200: color-mix(in srgb, #E07FC0 40%, #fff); --brand-300: color-mix(in srgb, #E07FC0 55%, #fff);
+  --brand-400: color-mix(in srgb, #E07FC0 62%, #fff); --brand-500: #E07FC0;
+  --brand-600: color-mix(in srgb, #E07FC0 88%, #000); --brand-700: color-mix(in srgb, #E07FC0 78%, #000);
+  --brand-800: color-mix(in srgb, #E07FC0 66%, #000); --brand-900: color-mix(in srgb, #E07FC0 54%, #000);
+  --brand-950: color-mix(in srgb, #E07FC0 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: color-mix(in srgb, #E07FC0 35%, transparent);
+}
+html[data-palette="oat"]:root:root {
+  --surface: #F3ECE4; --surface-raised: #E7E0D8; --surface-sunken: #E0D9D2;
+  --text: #2B211C; --text-muted: #706863; --text-subtle: #8C8680;
+  --border: rgba(43, 33, 28, 0.14); --border-strong: rgba(43, 33, 28, 0.26);
+  --brand: #C0502A; --brand-strong: #A14323; --brand-soft: rgba(192, 80, 42, 0.16);
+  --color-primary: #C0502A; --color-background: #F3ECE4; --color-foreground: #2B211C;
+  --color-card: #E7E0D8; --color-card-solid: #E7E0D8; --color-border: rgba(43, 33, 28, 0.14);
+  --color-muted-foreground: #706863; --color-secondary: #C0502A;
+  --glass: rgba(243, 236, 228, 0.82); --glass-strong: rgba(243, 236, 228, 0.96); --glass-tint: color-mix(in srgb, #F3ECE4 62%, transparent);
+  --surface-overlay: #E7E0D8; --scrim: rgba(243, 236, 228, 0.96);
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 18px; --radius-2xl: 22px; --radius-3xl: 28px; --radius-pill: 999px;
+  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
+     active underline and the chart series read a numbered step directly, so a palette that
+     set only --brand left every one of them on the theme's teal. */
+  --brand-200: color-mix(in srgb, #C0502A 40%, #fff); --brand-300: color-mix(in srgb, #C0502A 55%, #fff);
+  --brand-400: color-mix(in srgb, #C0502A 62%, #fff); --brand-500: #C0502A;
+  --brand-600: color-mix(in srgb, #C0502A 88%, #000); --brand-700: color-mix(in srgb, #C0502A 78%, #000);
+  --brand-800: color-mix(in srgb, #C0502A 66%, #000); --brand-900: color-mix(in srgb, #C0502A 54%, #000);
+  --brand-950: color-mix(in srgb, #C0502A 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: color-mix(in srgb, #C0502A 35%, transparent);
+}
+html[data-palette="charcoal"]:root:root {
+  --surface: #0C0906; --surface-raised: #1B1309; --surface-sunken: #0A0705;
+  --text: #FFB23F; --text-muted: #9B7236; --text-subtle: #74582E;
+  --border: rgba(255, 178, 63, 0.14); --border-strong: rgba(255, 178, 63, 0.26);
+  --brand: #FFB23F; --brand-strong: #D69635; --brand-soft: rgba(255, 178, 63, 0.16);
+  --color-primary: #FFB23F; --color-background: #0C0906; --color-foreground: #FFB23F;
+  --color-card: #1B1309; --color-card-solid: #1B1309; --color-border: rgba(255, 178, 63, 0.14);
+  --color-muted-foreground: #9B7236; --color-secondary: #FFB23F;
+  --glass: rgba(12, 9, 6, 0.82); --glass-strong: rgba(12, 9, 6, 0.96); --glass-tint: color-mix(in srgb, #0C0906 62%, transparent);
+  --surface-overlay: #1B1309; --scrim: rgba(12, 9, 6, 0.96);
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 18px; --radius-2xl: 22px; --radius-3xl: 28px; --radius-pill: 999px;
+  /* The numbered ramp is the accent: --grad-brand, the button hover, the focus ring, the
+     active underline and the chart series read a numbered step directly, so a palette that
+     set only --brand left every one of them on the theme's teal. */
+  --brand-200: color-mix(in srgb, #FFB23F 40%, #fff); --brand-300: color-mix(in srgb, #FFB23F 55%, #fff);
+  --brand-400: color-mix(in srgb, #FFB23F 62%, #fff); --brand-500: #FFB23F;
+  --brand-600: color-mix(in srgb, #FFB23F 88%, #000); --brand-700: color-mix(in srgb, #FFB23F 78%, #000);
+  --brand-800: color-mix(in srgb, #FFB23F 66%, #000); --brand-900: color-mix(in srgb, #FFB23F 54%, #000);
+  --brand-950: color-mix(in srgb, #FFB23F 42%, #000); --btn-grad-end: var(--brand-900); --edge-grad-end: var(--brand-900);
+  --ring: color-mix(in srgb, #FFB23F 35%, transparent);
 }
 
 /* The palette cards: a stacked bar per study, its widths the share of the page each colour covers,
@@ -1004,3 +1208,9 @@ html[data-palette="carbon"]:root:root {
 .hyt-pal-chip.is-none { border-style: dashed; background: transparent; }
 .hyt-pal-name { font-size: 0.78rem; font-weight: 700; }
 .hyt-pal-share { font-size: 0.68rem; opacity: 0.7; letter-spacing: 0.02em; }
+
+.hyt-pal-group { grid-column: 1 / -1; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--color-muted-foreground); margin: 0.35rem 0 -0.15rem; }
+.hyt-pal-legend { display: flex; align-items: center; gap: 0.35rem; font-size: 0.68rem; opacity: 0.85; }
+.hyt-pal-swatch { display: inline-flex; align-items: center; gap: 0.3rem; }
+.hyt-pal-swatch i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--color-border); display: block; }

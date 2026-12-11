@@ -473,9 +473,11 @@
            from a rendered page rather than copied from a spec - see PALETTE_SHARE_NOTE. */
         { key: 'palette', label: 'Palettes', caption: 'Colour systems from the reference. One saturated colour, the rest neutral, and the corners follow the palette.',
           gallery: true,
-          options: [['none', 'Current'], ['volt', 'Airborne VOLT'], ['drift', 'Airborne DRIFT'],
-                    ['kareem-blue', 'kareemecom Blue'], ['kareem-pink', 'kareemecom Pink'],
-                    ['sage', 'Sorrel Sage'], ['carbon', 'App Carbon']] },
+          options: [['none', 'Current'],
+                    ['volt', 'VOLT'], ['ember', 'EMBER'], ['pearl', 'PEARL'], ['bloom', 'BLOOM'], ['drift', 'DRIFT'],
+                    ['blue', 'BLUE'], ['pink', 'PINK'],
+                    ['sage', 'SAGE'], ['brown', 'BROWN'],
+                    ['lime', 'LIME'], ['lavender', 'LAVENDER'], ['night-violet', 'NIGHT VIOLET'], ['oat', 'OAT'], ['charcoal', 'CHARCOAL']] },
         { key: 'theme', label: 'Theme', caption: 'The surface and the ink on every page. Pick a preset or your own color.',
           customKey: 'themeCustom', customLabel: 'Your color',
           options: [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']] },
@@ -859,38 +861,52 @@
        88/1/11, DRIFT 90/10/0, kareemecom blue 88/11/1, pink 89/10/0, sage 87/11/1, carbon 18/72/11.
        Those numbers are in the patch message, not on the card: the card is the design intent, the
        measurement is what the page does, and they are not the same number. */
+    /* The share each card draws is what the reference's own product screen paints, measured by
+       bucketing every sampled pixel to its nearest palette colour - not the 60/30/10 their cards
+       print as a teaching diagram. Where a colour measured under 2% it is drawn as a swatch beside
+       the bar with its number, because a 0.1% sliver reads as nothing and a bar that shows nothing
+       is a lie. Colours that measured absent have no segment at all. */
     var PALETTES = {
-        'none':        { name: 'Current', bars: [], radius: null },
-        'volt':        { name: 'Airborne VOLT', radius: 16,
-                         bars: [['#F6F1E7', 0.60], ['#D4FF3A', 0.30], ['#001BFD', 0.10]] },
-        'drift':       { name: 'Airborne DRIFT', radius: 16,
-                         bars: [['#020930', 0.60], ['#F2F2F2', 0.30], ['#FF5A1F', 0.10]] },
-        'kareem-blue': { name: 'kareemecom Blue', radius: 3,
-                         bars: [['#F0ECE2', 0.60], ['#6E7F78', 0.30], ['#2546FF', 0.10]] },
-        'kareem-pink': { name: 'kareemecom Pink', radius: 3,
-                         bars: [['#1A1A1A', 0.60], ['#D6D6D6', 0.30], ['#FF3B5C', 0.10]] },
-        'sage':        { name: 'Sorrel Sage', radius: 10,
-                         bars: [['#F7F5EF', 0.60], ['#9CAF88', 0.30], ['#E8412C', 0.10]] },
-        'carbon':      { name: 'App Carbon', radius: 16,
-                         bars: [['#0A0C0A', 0.60], ['#1C2420', 0.30], ['#C8FF4D', 0.10]] }
+        'none':        { name: 'Current', group: 'current', radius: null, bars: [], swatch: null },
+        'volt': { name: 'VOLT', group: 'airborne', radius: 16, surface: '#001BFD', text: '#F6F1E7', accent: '#D4FF3A', bars: [['#001BFD', 96.0], ['#F6F1E7', 3.9]], swatch: ['#D4FF3A', 0.1] },
+        'ember': { name: 'EMBER', group: 'airborne', radius: 16, surface: '#020930', text: '#F2F2F2', accent: '#FF5A1F', bars: [['#020930', 90.2], ['#F2F2F2', 9.8]], swatch: ['#FF5A1F', 0.1] },
+        'pearl': { name: 'PEARL', group: 'airborne', radius: 16, surface: '#3B1FA8', text: '#FFE07A', accent: '#CDB8FF', bars: [['#3B1FA8', 94.4], ['#FFE07A', 5.4]], swatch: ['#CDB8FF', 0.2] },
+        'bloom': { name: 'BLOOM', group: 'airborne', radius: 16, surface: '#0E3B2C', text: '#F7E9DF', accent: '#FF3D8A', bars: [['#0E3B2C', 90.3], ['#F7E9DF', 9.6]], swatch: ['#FF3D8A', 0.1] },
+        'drift': { name: 'DRIFT', group: 'airborne', radius: 16, surface: '#020930', text: '#F2F2F2', accent: '#FF5A1F', bars: [['#020930', 91.4], ['#F2F2F2', 8.1]], swatch: ['#FF5A1F', 0.5] },
+        'blue': { name: 'BLUE', group: 'kareem', radius: 3, surface: '#F0ECE2', text: '#3C463F', accent: '#2546FF', bars: [['#F0ECE2', 95.2], ['#3C463F', 2.9], ['#6E7F78', 0.3]], swatch: ['#2546FF', 1.6] },
+        'pink': { name: 'PINK', group: 'kareem', radius: 3, surface: '#111C1A', text: '#E1E6E4', accent: '#FF3B5C', bars: [['#111C1A', 95.6], ['#E1E6E4', 2.6]], swatch: ['#FF3B5C', 1.9] },
+        'sage': { name: 'SAGE', group: 'earthy', radius: 12, surface: '#9CAF88', text: '#333124', accent: '#E8412C', bars: [['#9CAF88', 47.8], ['#F7F5EF', 47.4], ['#333124', 3.8]], swatch: ['#E8412C', 1.0] },
+        'brown': { name: 'BROWN', group: 'earthy', radius: 12, surface: '#F2E8DA', text: '#2A2119', accent: '#3B2418', bars: [['#F2E8DA', 83.3], ['#3B2418', 14.5], ['#2A2119', 2.2]], swatch: null },
+        'lime': { name: 'LIME', group: 'app', radius: 18, surface: '#0A0C0A', text: '#F2F5F0', accent: '#C8FF4D', bars: [['#0A0C0A', 82.2], ['#1C2420', 8.8], ['#C8FF4D', 8.9]], swatch: null },
+        'lavender': { name: 'LAVENDER', group: 'app', radius: 18, surface: '#F2F0FA', text: '#1B1830', accent: '#7B5CFF', bars: [['#F2F0FA', 89.5], ['#7B5CFF', 8.6], ['#1B1830', 1.9]], swatch: null },
+        'night-violet': { name: 'NIGHT VIOLET', group: 'app', radius: 18, surface: '#0B0614', text: '#F2F0FA', accent: '#E07FC0', bars: [['#0B0614', 83.8], ['#E07FC0', 9.5], ['#1E1430', 6.7]], swatch: null },
+        'oat': { name: 'OAT', group: 'app', radius: 18, surface: '#F3ECE4', text: '#2B211C', accent: '#C0502A', bars: [['#F3ECE4', 89.2], ['#C0502A', 8.5], ['#A47864', 1.0], ['#2B211C', 1.3]], swatch: null },
+        'charcoal': { name: 'CHARCOAL', group: 'app', radius: 18, surface: '#0C0906', text: '#FFB23F', accent: '#FFB23F', bars: [['#0C0906', 80.7], ['#231A12', 10.4], ['#FFB23F', 8.9]], swatch: null },
     };
+    var PALETTE_GROUPS = [['airborne', 'Airborne'], ['kareem', 'kareemecom'], ['earthy', 'Sorrel and Brown'], ['app', 'The app, five colourways']];
 
-    function paletteCard(id, label, current) {
-        var p = PALETTES[id] || { bars: [], radius: null };
+    function paletteCard(id, label, current, groupLabel) {
+        var p = PALETTES[id] || { bars: [], radius: null, swatch: null };
         var on = String(current) === String(id);
-        var bar = p.bars.length
+        var bar = p.bars && p.bars.length
             ? '<span class="hyt-pal-bar">' + p.bars.map(function (b) {
-                return '<i style="background:' + b[0] + ';flex:' + b[1] + ' 0 0"></i>';
+                return '<i style="background:' + b[0] + ';flex:' + b[1] + ' 0 0" title="' + b[1] + '%"></i>';
             }).join('') + '</span>'
             : '<span class="hyt-pal-bar is-none"></span>';
+        var swatch = p.swatch
+            ? '<span class="hyt-pal-swatch"><i style="background:' + p.swatch[0] + '"></i>' + p.swatch[1] + '%</span>'
+            : '';
         var chip = p.radius
             ? '<span class="hyt-pal-chip" style="border-radius:' + p.radius + 'px"></span>'
             : '<span class="hyt-pal-chip is-none"></span>';
-        var share = p.bars.length
-            ? '<span class="hyt-pal-share">' + p.bars.map(function (b) { return Math.round(b[1] * 100) + '%'; }).join(' / ') + '</span>'
-            : '<span class="hyt-pal-share">as it is</span>';
-        return '<button type="button" role="radio" aria-checked="' + on + '" class="hyt-pal-card sys-press' + (on ? ' is-on' : '') + '" data-value="' + id + '">'
-            + bar + '<span class="hyt-pal-foot">' + chip + '<span class="hyt-pal-name">' + label + '</span></span>' + share + '</button>';
+        var note = p.bars && p.bars.length
+            ? (p.swatch ? 'surface and type, accent separate' : 'share of the reference screen')
+            : 'as it is now';
+        return (groupLabel ? '<span class="hyt-pal-group">' + groupLabel + '</span>' : '')
+            + '<button type="button" role="radio" aria-checked="' + on + '" class="hyt-pal-card sys-press' + (on ? ' is-on' : '') + '" data-value="' + id + '">'
+            + bar + (swatch ? '<span class="hyt-pal-legend">' + swatch + '</span>' : '')
+            + '<span class="hyt-pal-foot">' + chip + '<span class="hyt-pal-name">' + label + '</span></span>'
+            + '<span class="hyt-pal-share">' + note + '</span></button>';
     }
 
     function specimenCard(key, prefs) {
@@ -987,8 +1003,15 @@
                     + row.options.map(function (o) { return specimenCard(o[0], prefs); }).join('')
                     + '</div>';
             } else if (row.gallery) {
+                var seen = {};
                 rowOut += '<div class="hyt-pal-row" role="radiogroup" aria-label="' + row.label + '">'
-                    + row.options.map(function (o) { return paletteCard(o[0], o[1], current); }).join('')
+                    + row.options.map(function (o) {
+                        var p = PALETTES[o[0]] || {};
+                        var g = p.group || 'current';
+                        var label = seen[g] ? null : (PALETTE_GROUPS.filter(function (x) { return x[0] === g; })[0] || [g, ''])[1];
+                        seen[g] = 1;
+                        return paletteCard(o[0], o[1], current, label);
+                    }).join('')
                     + '</div>';
             } else {
                 rowOut += '<div class="hyt-seg" role="radiogroup" aria-label="' + row.label + '">'
