@@ -561,10 +561,17 @@
     var doc = read();
     var user = userFor(doc, token);
     if (!user) return fail(401, 'Authentication required.');
+    /* A name made of spaces is not a name. The API router and the lite router both refuse this
+       with this sentence; the demo skipped the field and answered 200, so the settings form said
+       it had saved a name it had not saved, and the account kept the old one. The same request
+       cannot mean "refused" on the server and "saved" here. Refused before anything is written,
+       so a save that trips the name does not half-apply the other fields either. */
+    if (body && Object.prototype.hasOwnProperty.call(body, 'name') && !String(body.name === undefined || body.name === null ? '' : body.name).trim()) {
+      return fail(400, 'A name is required: it cannot be blank or only spaces.');
+    }
     ['name', 'faculty', 'department', 'bio', 'avatarUrl', 'country'].forEach(function (field) {
       if (body && Object.prototype.hasOwnProperty.call(body, field)) {
         var value = body[field];
-        if (field === 'name' && !String(value || '').trim()) return;
         user[field] = value === '' ? null : value;
       }
     });
