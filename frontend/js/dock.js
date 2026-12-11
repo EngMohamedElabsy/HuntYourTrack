@@ -39,9 +39,12 @@
   var REMOVE_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg>';
   var RESTORE_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10a8 8 0 1 1 2.3 6.4"/><path d="M4 4v6h6"/></svg>';
 
+  /* The badge is a state mark, not an alert: red already means a notification or a count on this
+     product, so the pinned badge wears the palette's accent and the same ink the sheet's pressed
+     pin uses, and the two read as the same control. */
   var BADGE_STYLE = ' style="position:absolute;top:0;right:0;width:19px;height:19px;padding:0;margin:0;' +
     'display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;' +
-    'background:var(--danger-600);color:var(--neutral-0);box-shadow:var(--shadow-xs);cursor:pointer;z-index:3;line-height:0"';
+    'background:var(--color-primary);color:var(--color-primary-ink,var(--neutral-0));box-shadow:var(--shadow-xs);cursor:pointer;z-index:3;line-height:0"';
 
   function model() { return window.HYT_DOCK_MODEL || null; }
 
@@ -138,11 +141,17 @@
     all.forEach(function (i) { byKey[keyOf(r, i)] = i; });
     var pinList = pins(), gone = removed();
     var out = [], seen = {};
+    /* A default destination keeps its place whether or not it carries a pin. It used to leave
+       the defaults and be appended at the right end the moment it was pinned, and that move is
+       what shrank the row: re-ordering changes where the tile boundaries fall, so the same eight
+       destinations could fit five tiles before the pin and only four after it (measured at 360:
+       track 281 of 440 before, 231 of 440 after, with the first tile 48px and the fourth 51px).
+       Pinning a destination that is already on the dock is a mark on the tile, not a move. */
     defaults.forEach(function (i) {
       var k = keyOf(r, i);
-      if (seen[k] || pinList.indexOf(k) !== -1 || gone.indexOf(k) !== -1) return;
+      if (seen[k] || gone.indexOf(k) !== -1) return;
       seen[k] = true;
-      out.push({ key: k, item: i, pinned: false });
+      out.push({ key: k, item: i, pinned: pinList.indexOf(k) !== -1 });
     });
     pinList.forEach(function (k) {
       var item = byKey[k];
@@ -237,29 +246,63 @@
     });
   }
 
-  function sheetRow(r, item, isRemoved) {
+  /* Every row on the sheet is in exactly one state, and the row shows only the controls that
+     apply to it: on the dock because the model gives it to everyone (take it off), pinned to
+     the right end by the reader (unpin, take it off), not on the dock yet (pin, take it off),
+     removed (put it back). A default destination used to be drawn with an unpressed pin, which
+     said "not pinned" about a destination that was plainly on the dock. */
+  function sheetRow(r, item, mode) {
     var key = keyOf(r, item);
-    var pinned = pins().indexOf(key) !== -1;
+    var label = item.label.replace(/"/g, '&quot;');
     var href = targetOf(r, item);
     var tag = onOwnPage(r, item) ? 'button' : 'a';
+    var controls;
+    if (mode === 'removed') {
+      controls = '<button type="button" class="hyt-dock-restore" data-restore-key="' + key + '"' +
+        ' style="width:auto;padding:0 10px;display:inline-flex;align-items:center;gap:6px"' +
+        ' aria-label="Restore ' + label + '" title="Put it back on the dock">' + RESTORE_ICON +
+        '<span class="hyt-dock-restore-word">Restore</span></button>';
+    } else if (mode === 'onDock') {
+      controls = '<button type="button" class="hyt-dock-remove" data-remove-key="' + key + '"' +
+        ' aria-label="Remove ' + label + '" title="Take it off the dock">' + REMOVE_ICON + '</button>';
+    } else {
+      var pinned = mode === 'pinned';
+      controls = '<button type="button" class="hyt-dock-pin" data-pin-key="' + key + '" aria-pressed="' + (pinned ? 'true' : 'false') + '"' +
+        ' aria-label="' + (pinned ? 'Unpin ' : 'Pin ') + label + '"' +
+        ' title="' + (pinned ? 'Pinned. Press to unpin.' : 'Pin to the dock') + '">' + PIN_ICON + '</button>' +
+        '<button type="button" class="hyt-dock-remove" data-remove-key="' + key + '"' +
+        ' aria-label="Remove ' + label + '" title="Take it off the dock">' + REMOVE_ICON + '</button>';
+    }
     return '<div class="hyt-dock-sheet-row" data-key="' + key + '">' +
       '<' + tag + ' class="hyt-dock-sheet-go"' + (tag === 'a' ? ' href="' + href + '"' : ' type="button" data-section="' + item.id + '"') + '>' +
         '<span class="hyt-dock-ico" aria-hidden="true">' + (item.icon || '') + '</span>' +
         '<span class="hyt-dock-sheet-label">' + item.label + '</span>' +
       '</' + tag + '>' +
-      (isRemoved
-        ? '<button type="button" class="hyt-dock-restore" data-restore-key="' + key + '"' +
-          ' aria-label="Restore ' + item.label.replace(/"/g, '&quot;') + '" title="Put it back on the dock">' + RESTORE_ICON + '</button>'
-        : '<button type="button" class="hyt-dock-pin" data-pin-key="' + key + '" aria-pressed="' + (pinned ? 'true' : 'false') + '"' +
-          ' aria-label="' + (pinned ? 'Unpin ' : 'Pin ') + item.label.replace(/"/g, '&quot;') + '"' +
-          ' title="' + (pinned ? 'On the dock' : 'Pin to the dock') + '">' + PIN_ICON + '</button>' +
-          '<button type="button" class="hyt-dock-remove" data-remove-key="' + key + '"' +
-          ' aria-label="Remove ' + item.label.replace(/"/g, '&quot;') + '" title="Take it off the dock for good">' + REMOVE_ICON + '</button>') +
+      controls +
       '</div>';
   }
 
   function groupsFor(r) {
-    var out = [{ name: 'Site', items: publicItems() }];
+    var docked = dockItems(r), onDock = {};
+    docked.forEach(function (e) { onDock[e.key] = true; });
+    var pinList = pins(), defaultSet = {};
+    dedupe(defaultsFor(r)).forEach(function (i) { defaultSet[keyOf(r, i)] = true; });
+
+    var out = [];
+    /* On the dock: what the model gives every reader of this role, whether or not the reader has
+       ever pinned anything. A fresh profile has no dockPins at all, so these are present, not
+       pinned, and the sheet says so. */
+    var present = docked.filter(function (e) {
+      return defaultSet[e.key] && pinList.indexOf(e.key) === -1;
+    }).map(function (e) { return e.item; });
+    if (present.length) out.push({ name: 'On the dock', items: present, mode: 'onDock' });
+
+    /* Pinned: the destinations the reader pinned to the right end. */
+    var pinnedItems = docked.filter(function (e) { return pinList.indexOf(e.key) !== -1; })
+      .map(function (e) { return e.item; });
+    if (pinnedItems.length) out.push({ name: 'Pinned', items: pinnedItems, mode: 'pinned' });
+
+    var rest = [{ name: 'Site', items: publicItems() }];
     if (r) {
       var seenHref = {};
       publicItems().forEach(function (i) { if (i.href) seenHref[hrefKey(i.href)] = true; });
@@ -269,21 +312,32 @@
         if (!map[g]) { map[g] = { name: g, items: [] }; order.push(map[g]); }
         map[g].items.push(i);
       });
-      out = out.concat(order);
+      rest = rest.concat(order);
     }
-    out = out.filter(function (g) { return g.items.length; });
-    /* The Removed group is the way back: a destructive control with no undo is a demo that breaks
-       when someone presses it. It sits at the bottom, and it is not drawn at all when empty. */
-    var gone = removed(), goneItems = [];
+    out = out.concat(rest);
+
+    /* Everything not on the dock is one pin away; anything on it is not listed twice. The Removed
+       group is the way back: a destructive control with no undo is a demo that breaks when
+       someone presses it. It sits at the bottom, and it is not drawn at all when empty. */
+    var gone = removed();
     out = out.map(function (g) {
+      if (g.mode) return g;
       g.items = g.items.filter(function (i) {
         var k = keyOf(r, i);
-        if (gone.indexOf(k) !== -1) { goneItems.push(i); return false; }
+        if (gone.indexOf(k) !== -1) return false;
+        if (onDock[k]) return false;
         return true;
       });
       return g;
     }).filter(function (g) { return g.items.length; });
-    if (goneItems.length) out.push({ name: 'Removed', items: goneItems, isRemoved: true });
+    /* The Removed group is read from the store, not from what the other groups dropped: a removed
+       default destination was never listed in a group the filter above walks. */
+    if (gone.length) {
+      var everyItem = {};
+      allFor(r).forEach(function (i) { everyItem[keyOf(r, i)] = i; });
+      var goneItems = gone.map(function (k) { return everyItem[k]; }).filter(Boolean);
+      if (goneItems.length) out.push({ name: 'Removed', items: goneItems, mode: 'removed' });
+    }
     return out;
   }
 
@@ -294,8 +348,8 @@
       '<button type="button" class="hyt-dock-sheet-close" aria-label="Close">&times;</button></div>' +
       '<div class="hyt-dock-sheet-body">' +
       groupsFor(r).map(function (g) {
-        return '<div class="hyt-dock-sheet-group' + (g.isRemoved ? ' is-removed' : '') + '"><h3>' + g.name + '</h3>' +
-          g.items.map(function (i) { return sheetRow(r, i, g.isRemoved); }).join('') + '</div>';
+        return '<div class="hyt-dock-sheet-group' + (g.mode === 'removed' ? ' is-removed' : '') + '"><h3>' + g.name + '</h3>' +
+          g.items.map(function (i) { return sheetRow(r, i, g.mode || 'off'); }).join('') + '</div>';
       }).join('') + '</div>';
     host.innerHTML = html;
     host.querySelectorAll('svg').forEach(fitIcon);
@@ -576,7 +630,7 @@
     if (row) {
       var on = list.indexOf(key) !== -1;
       row.setAttribute('aria-pressed', on ? 'true' : 'false');
-      row.title = on ? 'On the dock' : 'Pin to the dock';
+      row.title = on ? 'Pinned. Press to unpin.' : 'Pin to the dock';
     }
   }
 
