@@ -2334,13 +2334,26 @@ main.explore-shell > .explore-header {
   border-top: 10px solid var(--color-primary);
 }
 main.explore-shell .hyt-filter-toolbar .hyt-filter-head {
-  padding: 0.55rem 0.7rem;
+  /* The fill must not take width from the sentence inside it: the rail gives the count 268px and
+     it has to fit in two lines. The padding is bought back with a negative inline margin, so the
+     text box is exactly the width it was before the fill existed. */
+  padding: 0.5rem 0.6rem;
+  margin-inline: -0.6rem;
   border-bottom: 0;
   border-radius: var(--radius-md);
-  background: var(--color-primary);
-  color: var(--brand-ink);
+  /* A solid primary fill needs white or black ink, and neither clears 4.5 on all thirteen palettes:
+     white fails nine (night-violet 2.64, drift 3.12, bloom 3.34, pink 3.48, sage 4.02, lavender
+     4.36), black fails three (blue 3.40, brown 1.45, oat 4.42). An 18% tint of the accent over the
+     card takes the palette's own ink at 5.02 or better on every one, measured in the browser. */
+  background: color-mix(in srgb, var(--color-primary) 18%, var(--color-card));
 }
-main.explore-shell .hyt-filter-toolbar .hyt-filter-head .hyt-filter-head-count { opacity: 0.85; }
+main.explore-shell .hyt-filter-toolbar .hyt-filter-head .hyt-filter-head-label,
+main.explore-shell .hyt-filter-toolbar .hyt-filter-head .hyt-filter-head-count {
+  color: var(--text);
+}
+/* At 0.85 the count composites down to 4.14 on pearl and 4.04 on sage, so the tinted head keeps it
+   at full opacity; the smaller size is what separates it from the label. */
+main.explore-shell .hyt-filter-toolbar .hyt-filter-head .hyt-filter-head-count { opacity: 1; }
 main.explore-shell .hyt-3d-card .hyt-3d-face {
   border-top: 6px solid var(--color-primary);
 }
