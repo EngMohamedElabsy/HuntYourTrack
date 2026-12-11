@@ -147,6 +147,14 @@ html[data-theme="light"]:root:root {
   --color-primary:          var(--brand-600);
   --color-primary-dark:     var(--brand-700);
   --color-accent:           var(--brand);
+  /* The second accent: a palette is allowed one colour that is neither its ground nor its action
+     colour, for the single line of emphasis on a page. Everywhere else it is the brand, so this
+     changes nothing until a palette sets it. */
+  --accent-2-500:           var(--brand-500);
+  --accent-2-600:           var(--brand-600);
+  --accent-2-900:           var(--brand-900);
+  /* A card that has to stand off the page rather than melt into it. */
+  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.62) inset, 0 10px 24px -14px rgba(15, 23, 42, 0.14), 0 34px 64px -34px rgba(15, 23, 42, 0.20);
   --color-secondary:        var(--surface-sunken);
   --color-glow-2:           var(--brand-500);
   --color-glow-3:           var(--brand-600);
@@ -238,6 +246,7 @@ html[data-theme="dark"]:root:root {
   --glass-tint:        color-mix(in srgb, #131b2e 58%, transparent);
   --glass-tint-strong: color-mix(in srgb, #131b2e 78%, transparent);
   --glass-highlight:   inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 22px 56px -14px rgba(0, 0, 0, 0.7), 0 60px 110px -50px rgba(0, 0, 0, 0.8);
 }
 
 /* accent presets: a chosen accent replaces the brand, it does not add a palette */
@@ -944,14 +953,18 @@ html[data-palette="pearl"]:root:root {
      above is smoother than the ground under it, and it never becomes a second colour.
      Ink #F2E1B4 on card, 7.08:1. Every value here is measured; the table is in the patch note. */
   --surface: #463077; --surface-raised: #513D78; --surface-sunken: #3C2868; --surface-field: #5D4688;
-  --text: #F2E1B4; --text-muted: #E4D2B0; --text-subtle: #DECAAD;
-  --border: rgba(242, 225, 180, 0.14); --border-strong: rgba(242, 225, 180, 0.26);
+  --text: #F4F1FC; --text-muted: #DED8EE; --text-subtle: #CFC7E2;
+  /* The yellow is this palette's character, so it stays - as the second accent, on the one line of
+     emphasis, instead of being the body ink. A page whose every sentence is a saturated yellow has
+     nothing left to emphasise anything with. */
+  --accent-2-500: #FFE07A; --accent-2-600: #E8C64F; --accent-2-900: #B39628;
+  --border: rgba(244, 241, 252, 0.14); --border-strong: rgba(244, 241, 252, 0.26);
   --brand: #CDB8FF; --brand-strong: color-mix(in srgb, #CDB8FF 88%, #000); --brand-soft: rgba(205, 184, 255, 0.16);
   --brand-ink: #000000;
-  --color-primary: #CDB8FF; --color-background: #463077; --color-foreground: #F2E1B4;
-  --color-card: #513D78; --color-card-solid: #513D78; --color-border: rgba(242, 225, 180, 0.14);
+  --color-primary: #CDB8FF; --color-background: #463077; --color-foreground: #F4F1FC;
+  --color-card: #513D78; --color-card-solid: #513D78; --color-border: rgba(244, 241, 252, 0.14);
   --color-input: #5D4688;
-  --color-muted-foreground: #E4D2B0; --color-secondary: #CDB8FF;
+  --color-muted-foreground: #DED8EE; --color-secondary: #CDB8FF;
   --glass: rgba(70, 48, 119, 0.82); --glass-strong: rgba(70, 48, 119, 0.96); --glass-tint: color-mix(in srgb, #463077 62%, transparent);
   --surface-overlay: #513D78; --scrim: rgba(70, 48, 119, 0.96);
   --btn-edge: #C3AAFF;
@@ -1291,6 +1304,7 @@ html[data-palette="oat"]:root:root {
   --ring: rgba(192, 80, 42, 0.35);
 }
 html[data-palette="charcoal"]:root:root {
+  --accent-2-500: #FFB23F; --accent-2-600: #D69635; --accent-2-900: #8A5E1F;
   /* one structure: a ground, a card that is a step of that ground, one ink, one accent.
      The card is the ground's own hue at +4.5 L* with its chroma cut to 82%, so the layer
      above is smoother than the ground under it, and it never becomes a second colour.
@@ -1386,7 +1400,7 @@ html[data-palette] .btn-primary { border-color: var(--btn-edge, transparent) !im
    palette that is not the active one could not use them. These carry the same three values
    on the card element itself, which keeps every hex in this file and none in the script. */
 [data-pal-card="volt"] { --pal-1: #12257F; --pal-2: #F6F1E7; --pal-3: #D4FF3A; }
-[data-pal-card="pearl"] { --pal-1: #3B1FA8; --pal-2: #FFE07A; --pal-3: #CDB8FF; }
+[data-pal-card="pearl"] { --pal-1: #463077; --pal-2: #FFE07A; --pal-3: #CDB8FF; }
 [data-pal-card="bloom"] { --pal-1: #0E3B2C; --pal-2: #F7E9DF; --pal-3: #FF3D8A; }
 [data-pal-card="drift"] { --pal-1: #020930; --pal-2: #F2F2F2; --pal-3: #FF5A1F; }
 [data-pal-card="blue"] { --pal-1: #F0ECE2; --pal-2: #3C463F; --pal-3: #2546FF; }
