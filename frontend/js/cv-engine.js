@@ -41,6 +41,12 @@ const AMBIGUOUS = new Set(['r', 'c', 'go', 'ai', 'ml', 'bi', 'it', 'hr', 'qa', '
 const NOT_A_SKILL = new Set([
   'internship', 'internships', 'job', 'jobs', 'hiring', 'career', 'careers',
   'remote', 'onsite', 'hybrid', 'full time', 'part time', 'entry level',
+  /* Who a course is for, not what it teaches. The catalogue lists "Students" and
+   * "Associate" as skills on some course rows, and without this a CV line reading
+   * "Probe Student" came back with Students as a recognised skill - a missed skill
+   * is an omission, but an invented one turns up as evidence in the matches. */
+  'student', 'students', 'student & early professional', 'student & early professionals',
+  'associate', 'associates', 'early career',
 ]);
 
 /* Abbreviations the catalogue writes both ways. A posting that asks for "ML" and a CV
@@ -589,6 +595,12 @@ module.exports = {
  */
 const match = require('./match');
 
+/* A posting has to ask for a real list before it can be called a match, and the CV has to
+ * answer more than one of them. Below this, a shared skill is a coincidence rather than
+ * evidence: see the note at the eligibility filter in run(). */
+const MIN_LISTED_SKILLS = 5;
+const MIN_MATCHED_SKILLS = 2;
+
 /* Everything the ranking needs, built once from a catalogue of courses and postings.
  * The server caches the result; the browser builds it on load from the shipped index. */
 function buildIndex(catalogue) {
@@ -656,20 +668,35 @@ function run(options) {
   // counted and reported as unscored: a title is not a list of requirements.
   const scored = match.rankPostings(postings, found, idf).filter((row) => row.basis === 'skills');
   const unscored = postings.length - scored.length;
+  /* Eligibility, before anything is ranked. A posting that lists one or two skills
+   * is not a match when the CV happens to share them, it is a coincidence of a short
+   * list: on a Python and SQL CV the highest plain share in the catalogue was a
+   * "Hardware Engineer" row that listed one skill. A posting has to ask for a real
+   * list (MIN_LISTED) and the CV has to answer more than one of them (MIN_MATCHED)
+   * before it can be shown at all. Measured on the shipped catalogue: 5 and 2 leave
+   * 324 of the 2,254 postings that carry a skill list eligible for a plain software
+   * CV, and the ten that come out are engineering roles rather than the three-skill
+   * rows that 3 and 2 put on top. */
+  const listedCount = (row) => row.matched.length + row.missing.length;
+  const eligible = scored.filter((row) => listedCount(row) >= MIN_LISTED_SKILLS && row.matched.length >= MIN_MATCHED_SKILLS);
   const tiebreak = (a, b) => {
     const at = String(a.posting.title || '');
     const bt = String(b.posting.title || '');
     if (at !== bt) return at.localeCompare(bt);
     return String(a.posting.id).localeCompare(String(b.posting.id));
   };
-  // Which ten postings are shown: the highest weighted fit, so a posting that
-  // lists one skill cannot take a place from one that lists ten.
-  const ranked = scored
-    .sort((a, b) => {
-      if (b.fit !== a.fit) return b.fit - a.fit;
-      if (b.score !== a.score) return b.score - a.score;
-      return tiebreak(a, b);
-    });
+  /* One number decides both what is shown and the order it is shown in: the plain
+   * share of a posting's listed skills the CV covers, so the percentage on a row
+   * always equals the skills printed beside it and the list never reads as sorted
+   * by something the reader cannot see. The weighted fit only breaks a tie between
+   * two postings the CV covers equally, and a longer list wins the next tie because
+   * the same share of ten skills is stronger evidence than the same share of five. */
+  const ranked = eligible.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    if (b.fit !== a.fit) return b.fit - a.fit;
+    if (listedCount(b) !== listedCount(a)) return listedCount(b) - listedCount(a);
+    return tiebreak(a, b);
+  });
   // One row per posting: the same title at the same company is one row, so
   // ten matches still render as ten rows on the page.
   const seenPosting = new Set();
@@ -679,13 +706,9 @@ function run(options) {
     seenPosting.add(key);
     return true;
   });
-  // The order they are shown in is the order the page sorts by, so the API
-  // and the card never disagree: the plain share of each posting's skills.
-  const shown = uniquePostings.slice(0, 10).sort((a, b) => {
-    if (b.score !== a.score) return b.score - a.score;
-    if (b.fit !== a.fit) return b.fit - a.fit;
-    return tiebreak(a, b);
-  });
+  // Shown in the order they were chosen. There is no second sort: a list that is
+  // picked by one number and printed by another reads as broken, and it was.
+  const shown = uniquePostings.slice(0, 10);
   const rankMs = Date.now() - tRank;
   const matches = shown.map((row, i) => ({
     rank: i + 1,
@@ -708,7 +731,7 @@ function run(options) {
   }));
   say({
     stage: 'match', status: 'done', ms: rankMs,
-    scored: scored.length, shown: matches.length, unscored,
+    scored: scored.length, eligible: eligible.length, shown: matches.length, unscored,
   });
 
   const tGaps = Date.now();
@@ -720,22 +743,23 @@ function run(options) {
   });
 
   const skills = [...found.values()].sort((a, b) => a.localeCompare(b));
-  // The headline figure for the overview tile and the card: the mean of the
-  // percentages printed on the rows beside it. atsScoreBasis says so in
-  // words, so the number can be explained from the page itself.
+  /* The headline figure for the overview tile and the card: the mean of the percentages
+   * printed on the rows beside it. atsScoreBasis says what it is an average of, and says
+   * in the same breath that it is an overlap with those postings rather than a grade on
+   * the CV, because "56 out of 100" reads as a mark and this is not one. */
   const atsScore = matches.length
     ? Math.round(matches.reduce((sum, m) => sum + m.matchScore, 0) / matches.length)
     : null;
   const atsScoreBasis = matches.length
-    ? `average of the match percentages across the ${matches.length} posting${matches.length === 1 ? '' : 's'} shown`
-    : 'no posting in the catalogue came back with a working apply link, so there is no average to show';
+    ? `overlap with the ${matches.length} postings shown: the average of their match percentages, each the share of that posting's listed skills your CV covers. It is not a mark on the CV, and it moves when the catalogue moves.`
+    : 'no posting in the catalogue asked for five or more skills that this CV answers, so there is no overlap to average';
   const coursesWithSkills = totals.coursesWithSkills;
 
   return {
     success: true,
     mode,
     engine: 'deterministic skill overlap with idf weighting; no model calls',
-    ranking: 'the ten postings shown are the ones with the highest fitScore, which is the share of a posting\'s skill weight the CV covers, smoothed by the weight of a typical posting so a posting that lists one skill cannot outrank one that lists ten; the rows are then ordered by matchScore, the plain share of the skills that posting lists that the CV shows, so every percentage equals the skills printed beside it; weightedScore is the same overlap weighted by how rare each skill is',
+    ranking: 'a posting is eligible only when it lists at least five skills and the CV answers at least two of them, so a shared skill on a one-line list cannot become a 100% match; the rows are then ordered by matchScore, the plain share of the skills that posting lists that the CV shows, and the same number is printed on the row, so every percentage equals the skills beside it; the weighted fit only breaks a tie between postings the CV covers equally, and a longer list breaks the next one',
     file: file,
     text: { characters: text.length, words, preview: text.slice(0, 600) },
     skills,
@@ -760,6 +784,7 @@ function run(options) {
     scanned: postings.length,
     postings: postings.length,
     postingsWithSkills: scored.length,
+    postingsEligible: eligible.length,
     postingsWithoutSkills: unscored,
     totalMatches: matches.length,
     atsScore,

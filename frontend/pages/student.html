@@ -380,7 +380,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
           </div>
           <div class="hyt-kpi-value" id="kpi-ats-score">&mdash;</div>
-          <div class="hyt-kpi-label">ATS readiness, from the CV check</div>
+          <div class="hyt-kpi-label">Overlap with the postings shown, from the CV check</div>
         </div>
       </div>
 
@@ -1749,7 +1749,7 @@
               var basisEl = document.getElementById('cv-ats-basis');
               if (head) head.style.display = 'block';
               if (big) big.textContent = ats !== null
-                ? String(ats) + (data.atsScoreMax ? ' / ' + data.atsScoreMax : '')
+                ? String(ats) + (data.atsScoreMax ? '% overlap' : '')
                 : '';
               if (basisEl) basisEl.textContent = data.atsScoreBasis || (ats === null
                 ? 'No headline figure: the service returned no average for these postings.'
