@@ -81,6 +81,26 @@
       margin: 0.45rem 0 0.5rem;
       color: var(--color-muted-foreground);
     }
+    /* A card that HAS its figure says what the figure counts in the same quiet weight as the
+       chart source lines. The amber callout is the page's signal for a card with no number, and
+       four of them over a healthy board read as four warnings. */
+    .hyt-kpi-note.is-basis {
+      border-left: 0;
+      padding-left: 0;
+      background: none;
+      font-weight: 500;
+    }
+    /* The line under a strip of figures that says where the numbers came from. Same weight and
+       colour as the chart source lines, so a figure and its provenance read as one object. */
+    .hyt-figure-src {
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--color-muted-foreground);
+      margin: -0.75rem 0 1.25rem;
+    }
+    .hyt-panel-card .hyt-figure-src {
+      margin: 0.85rem 0 0;
+    }
     .hyt-panel-card {
       background: var(--color-card);
       border: 1px solid var(--color-border);
@@ -240,32 +260,44 @@
           <div class="hyt-kpi-icon-badge blue" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
           </div>
-          <div class="hyt-kpi-value" id="emp-kpi-active">0</div>
-          <div class="hyt-kpi-label">Live postings</div>
+          <div class="hyt-kpi-value is-state" id="emp-kpi-active">&mdash;</div>
+          <div class="hyt-kpi-note" id="emp-kpi-active-note"></div>
+          <div class="hyt-kpi-label" id="emp-kpi-active-label" data-one="Live posting">Live postings</div>
         </div>
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge purple" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           </div>
-          <div class="hyt-kpi-value" id="emp-kpi-applicants" hidden>0</div>
+          <div class="hyt-kpi-value is-state" id="emp-kpi-applicants" hidden>&mdash;</div>
           <div class="hyt-kpi-note" id="emp-kpi-applicants-note" hidden></div>
-          <div class="hyt-kpi-label">Total Applicants</div>
+          <div class="hyt-kpi-label" id="emp-kpi-applicants-label" data-one="Application">Applications</div>
         </div>
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge green" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
           </div>
-          <div class="hyt-kpi-value" id="emp-kpi-pending" hidden>0</div>
-          <div class="hyt-kpi-label">Applicants to review</div>
+          <div class="hyt-kpi-value is-state" id="emp-kpi-pending" hidden>&mdash;</div>
+          <div class="hyt-kpi-note" id="emp-kpi-pending-note" hidden></div>
+          <!-- "To review" rather than "Applications to review": at 375 the strip is two cells
+               across, a cell's text box is 140px, and the long label wrapped to a second line while
+               its neighbour stayed on one, so the row's two cards were different heights. This
+               label is the same width at 1 and at 5, and the note above it says which applications
+               it counts ("no decision recorded yet"). -->
+          <div class="hyt-kpi-label" id="emp-kpi-pending-label">To review</div>
         </div>
         <div class="hyt-kpi-card">
           <div class="hyt-kpi-icon-badge amber" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           </div>
-          <div class="hyt-kpi-value" id="emp-kpi-awaiting" hidden>0</div>
-          <div class="hyt-kpi-label">Postings in review</div>
+          <div class="hyt-kpi-value is-state" id="emp-kpi-awaiting" hidden>&mdash;</div>
+          <div class="hyt-kpi-note" id="emp-kpi-awaiting-note" hidden></div>
+          <div class="hyt-kpi-label" id="emp-kpi-awaiting-label" data-one="Posting in review">Postings in review</div>
         </div>
       </div>
+      <!-- Every figure above is one of two rows read from one place, and this line says which
+           place and when. A card whose number this page has not read says so in a word under the
+           cell instead of printing a zero nothing measured. -->
+      <p class="hyt-figure-src" id="emp-kpi-source" role="note"></p>
 
       <!-- The board this seat can honestly show on a static host: the platform's own shipped
            rows. An employer's postings live on the server, so they are not in the export and
@@ -292,7 +324,7 @@
       <div class="hyt-exec-grid-2" style="margin-bottom:1rem;">
         <div class="hyt-panel-card" style="margin-bottom:0;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-            <h2 style="font-size:1.05rem;margin:0;">Pending Applicant Reviews</h2>
+            <h2 style="font-size:1.05rem;margin:0;">Applications to your postings</h2>
             <button type="button" class="btn btn-outline btn-sm" onclick="window.HYT_WORKSPACE.select('applicants')">Review All →</button>
           </div>
           <div id="emp-pending-applicants-summary" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
@@ -332,6 +364,8 @@
         <button type="button" class="btn btn-primary" id="new-posting-from-list-btn">+ New Listing</button>
       </div>
       <div id="emp-strip-postings"></div>
+      <!-- The strip's own stamp: the same rows the cards count, read at the same moment. -->
+      <p class="hyt-figure-src" id="emp-strip-postings-src" role="note"></p>
       <div class="hyt-panel-card">
         <div class="hyt-list-toolbar">
           <input type="search" id="emp-postings-search" placeholder="Search postings by title, faculty or location" aria-label="Search postings" />
@@ -590,6 +624,10 @@
     (function () {
       const POSTINGS_KEY = 'hyt_employer_postings_v1';
       let currentUser = null;
+      /* Whether this visit has actually read the postings, and from where. A figure is printed
+         only once something measured it: before the server answers, and after it refuses, the
+         cards say so in a word instead of printing a zero nothing measured. */
+      const postingsRead = { done: false, source: '', at: null, error: '' };
       let pendingAvatarUrl = '';
       let pendingPostImage = '';
 
@@ -623,6 +661,103 @@
         return [];
       }
 
+      /* The sentence a posting figure carries instead of a number when this visit has not read the
+         postings: still reading, refused, or a preview with no store behind it at all. */
+      function postingsUnreadReason() {
+        if (postingsRead.done) return '';
+        if (window.HYT_READ_ONLY) return 'Not counted in this preview: your postings live on the server.';
+        if (postingsRead.error) return 'Could not read your postings from the server: ' + postingsRead.error;
+        return 'Reading your postings from the server…';
+      }
+
+      /* One way to put a figure in a card: the number, the line that says what it counts, and the
+         singular form of its label for an exact 1. A null value prints a state, never a zero. */
+      function setFigure(valueId, noteId, labelId, value, note) {
+        const valueEl = document.getElementById(valueId);
+        if (valueEl) {
+          valueEl.textContent = value == null ? '—' : String(value);
+          valueEl.classList.toggle('is-state', value == null);
+          valueEl.hidden = false;
+        }
+        const noteEl = document.getElementById(noteId);
+        if (noteEl) {
+          noteEl.textContent = note || '';
+          noteEl.hidden = !note;
+          noteEl.classList.toggle('is-basis', value != null && !!note);
+        }
+        const labelEl = document.getElementById(labelId);
+        if (labelEl) {
+          if (!labelEl.getAttribute('data-plural')) labelEl.setAttribute('data-plural', labelEl.textContent.trim());
+          const one = labelEl.getAttribute('data-one');
+          labelEl.textContent = (value === 1 && one) ? one : labelEl.getAttribute('data-plural');
+        }
+      }
+
+      /* When the postings were last read, in the same shape the catalogue dates itself: a date and
+         a time, because a stamp that is only a clock time is wrong for most of the day it is read. */
+      function postingsStamp() {
+        const at = postingsRead.at;
+        if (!at) return '';
+        /* HYT_LABELS reads a string, not a Date: an ISO stamp in, "11 Dec 2026, 20:25" out. */
+        const iso = (at instanceof Date ? at : new Date(at)).toISOString();
+        if (window.HYT_LABELS && window.HYT_LABELS.dateTime) return window.HYT_LABELS.dateTime(iso);
+        return iso.slice(0, 16).replace('T', ' ');
+      }
+
+      /* The one sentence that says where a set of posting figures came from and when, in three
+         states. A figure that stays on screen after the read behind it started failing has to say
+         so and name the last read that worked: a board that keeps printing a number under a stamp
+         it can no longer earn has taught the reader to trust it. */
+      function postingsSourceLine(what) {
+        if (window.HYT_READ_ONLY) {
+          return 'Not counted in this preview: ' + what + ' live on the server, and this preview has no server to read them from.';
+        }
+        if (postingsRead.done) {
+          const from = postingsRead.source === 'server' ? 'from the server' : 'from this browser';
+          const stamp = postingsStamp();
+          if (postingsRead.error) {
+            return 'The last read ' + from + ' failed (' + postingsRead.error + '). ' + what.charAt(0).toUpperCase() + what.slice(1)
+              + ' are from the last read that worked, ' + stamp + '.';
+          }
+          return 'Counted ' + from + ' at ' + stamp + ': ' + what + '.';
+        }
+        if (postingsRead.error) return 'Nothing here has been read: the read from the server failed (' + postingsRead.error + ').';
+        return 'Reading ' + what + ' from the server...';
+      }
+
+      /* Where the four cards above got their numbers: the two reads, the time of each, and the
+         unit an application is counted in. */
+      function renderKpiSource() {
+        const el = document.getElementById('emp-kpi-source');
+        if (!el) return;
+        if (window.HYT_READ_ONLY) {
+          el.textContent = 'This preview has no server, so it cannot count your postings or the applications to them. Each card says what it would count.';
+          return;
+        }
+        const parts = [];
+        if (postingsRead.done || postingsRead.error) parts.push(postingsSourceLine('the postings you published'));
+        if (applicantState.counts && applicantState.readAt) {
+          const iso = applicantState.readAt.toISOString();
+          parts.push('The applications to them were read from the server at '
+            + (window.HYT_LABELS && window.HYT_LABELS.dateTime
+              ? window.HYT_LABELS.dateTime(iso)
+              : iso.slice(0, 16).replace('T', ' ')) + '.');
+        }
+        if (!parts.length) {
+          el.textContent = 'No card above has been read yet; each one says what it will count once it is.';
+          return;
+        }
+        el.textContent = parts.join(' ')
+          + ' An application is one posting a student applied to, so a student who applied to two of your postings counts twice.';
+      }
+
+      /* The same stamp on the postings strip, which counts the same rows as the cards. */
+      function renderPostingsStripSource() {
+        const el = document.getElementById('emp-strip-postings-src');
+        if (!el) return;
+        el.textContent = postingsSourceLine('the postings you published');
+      }
+
       function writePostings(list) {
         localStorage.setItem(POSTINGS_KEY, JSON.stringify(list));
         try {
@@ -650,7 +785,11 @@
         try {
           rows = await window.HYT_SERVER.opportunities.mine();
         } catch (err) {
-          return; // not signed in, or the server is not reachable
+          /* A read that failed is not a count of nothing: the cards say what went wrong instead of
+             printing whatever this browser kept from an earlier visit. */
+          postingsRead.error = String((err && err.message) || err);
+          renderPostings();
+          return;
         }
         if (!Array.isArray(rows)) return;
         writePostings(rows.map((p) => ({
@@ -670,12 +809,15 @@
           source: 'server'
         })));
         postingsSynced = true;
+        postingsRead.done = true;
+        postingsRead.source = 'server';
+        postingsRead.at = new Date();
+        postingsRead.error = '';
         renderPostings();
         if (applicantState.loaded) renderApplicants();
-        // The approval card and the history read the same rows from this browser copy, so a
-        // posting deleted on the server has to leave those two panels as well.
-        if (typeof renderEmployerApprovals === 'function') renderEmployerApprovals();
-        if (typeof renderApprovalHistory === 'function') renderApprovalHistory();
+        // The approval card and the history read the approval record, which this posting read
+        // does not own: a posting deleted on the server has to leave both panels as well.
+        if (typeof loadApprovalRecord === 'function') loadApprovalRecord();
       }
 
       /* There is no applicant list here, and none is kept in this browser. The server holds
@@ -703,35 +845,103 @@
         return '<span class="hyt-appr-pill ' + cls + '">' + A.label(st.status) + '</span>';
       }
 
+      /* One read of the approval record for both panels that print it: the card on the overview and
+         the history on the Approvals section. Two reads is how four figures and the list under them
+         start disagreeing; one read with one source line cannot. */
+      const approvalRecord = { loaded: false, source: '', counts: null, rows: [], error: '' };
+
+      /* "11 Dec 2026, 10:40" - an absolute stamp, because two decisions a minute apart read as one
+         when both say "10 h ago". */
+      function whenStamp(value) {
+        if (!value) return '';
+        if (window.HYT_LABELS && window.HYT_LABELS.dateTime) return window.HYT_LABELS.dateTime(value);
+        const d = new Date(value);
+        return isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 16).replace('T', ' ');
+      }
+
+      function approvalReason() {
+        if (window.HYT_READ_ONLY) return 'Not counted in this preview: the approval record lives on the server.';
+        if (approvalRecord.error) return 'The approval record could not be read: ' + approvalRecord.error;
+        if (!approvalRecord.loaded) return 'Reading the approval record from the server…';
+        return '';
+      }
+
+      async function loadApprovalRecord() {
+        const A = window.HYT_APPROVALS;
+        if (!A) return;
+        approvalRecord.error = '';
+        if (window.HYT_READ_ONLY) {
+          approvalRecord.loaded = false;
+          approvalRecord.source = 'none';
+          approvalRecord.rows = [];
+          approvalRecord.counts = null;
+        } else if (window.HYT_SERVER && window.HYT_SERVER.live && window.HYT_SERVER.live()) {
+          try {
+            const res = await window.HYT_SERVER.approvals.list();
+            approvalRecord.rows = (res.pending || []).concat(res.decided || []);
+            approvalRecord.counts = res.counts || null;
+            approvalRecord.source = 'server';
+            approvalRecord.loaded = true;
+          } catch (err) {
+            approvalRecord.loaded = false;
+            approvalRecord.rows = [];
+            approvalRecord.counts = null;
+            approvalRecord.error = String((err && err.message) || err);
+          }
+        } else {
+          /* No server behind the page: the postings this browser keeps are the record. */
+          approvalRecord.rows = A.readPosts();
+          approvalRecord.counts = A.counts();
+          approvalRecord.source = 'browser';
+          approvalRecord.loaded = true;
+        }
+        renderEmployerApprovals();
+        renderApprovalHistory();
+        renderEmployerStrips();
+      }
+
       function renderEmployerApprovals() {
         const A = window.HYT_APPROVALS;
         const box = document.getElementById('emp-approval-card');
         if (!A || !box) return;
-        const posts = A.readPosts();
-        const c = A.counts();
-        const waiting = A.pending();
+        const reason = approvalReason();
+        if (reason) {
+          /* Four zeros here would say "nothing is waiting on admin" about a record this page never
+             read, which is the one claim this card must not make. */
+          box.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">' + escHtml(reason) + '</p>';
+          return;
+        }
+        const c = approvalRecord.counts || {};
+        const pendingCount = Number(c.pending) || 0;
+        const permanentCount = Number(c.approved_permanent) || 0;
+        const onceCount = Number(c.approved_once) || 0;
+        const revokedCount = Number(c.revoked) || 0;
+        const posts = approvalRecord.rows || [];
+        const waiting = posts.filter((p) => A.stateOf(p).status === 'pending');
         const rows = posts.slice(0, 4).map((p) => {
           const st = A.stateOf(p);
-          return '<div class="hyt-appr-mini"><span class="hyt-appr-mini-title">' + (p.title || 'Untitled post') + '</span>' + approvalBadge(p) + '<span class="hyt-appr-mini-when">' + (st.at ? A.when(st.at) : (p.demo ? 'sample post' : 'not sent yet')) + '</span></div>';
+          return '<div class="hyt-appr-mini"><span class="hyt-appr-mini-title">' + escHtml(p.title || 'Untitled post') + '</span>'
+            + '<span class="hyt-appr-mini-when">' + (st.at ? whenStamp(st.at) : (p.demo ? 'sample post' : 'not sent yet')) + '</span></div>';
         }).join('');
-        const apprTotal = (c.pending || 0) + (c.approved_permanent || 0) + (c.approved_once || 0) + (c.revoked || 0);
+        const apprTotal = pendingCount + permanentCount + onceCount + revokedCount;
         const apprChart = window.HYT_CHARTS && apprTotal > 0
           ? window.HYT_CHARTS.stack([
-              { label: 'awaiting admin', value: c.pending || 0 },
-              { label: 'approved permanently', value: c.approved_permanent || 0 },
-              { label: 'approved once', value: c.approved_once || 0 },
-              { label: 'revoked', value: c.revoked || 0 }
+              { label: 'awaiting admin', value: pendingCount },
+              { label: 'approved permanently', value: permanentCount },
+              { label: 'approved once', value: onceCount },
+              { label: 'revoked', value: revokedCount }
             ])
           : '';
         box.innerHTML = apprChart + `
           <div class="hyt-appr-strip">
-            <div><strong>${c.pending || 0}</strong><span>awaiting admin</span></div>
-            <div><strong>${c.approved_permanent || 0}</strong><span>approved permanently</span></div>
-            <div><strong>${c.approved_once || 0}</strong><span>approved once</span></div>
-            <div><strong>${c.revoked || 0}</strong><span>revoked</span></div>
+            <div><strong>${pendingCount}</strong><span>awaiting admin</span></div>
+            <div><strong>${permanentCount}</strong><span>approved permanently</span></div>
+            <div><strong>${onceCount}</strong><span>approved once</span></div>
+            <div><strong>${revokedCount}</strong><span>revoked</span></div>
           </div>
           ${waiting.length ? '<p class="hyt-appr-note">' + waiting.length + ' post' + (waiting.length === 1 ? '' : 's') + ' still waiting on admin. Nothing you post goes live until it is approved.</p>' : '<p class="hyt-appr-note">Nothing is waiting on admin right now.</p>'}
-          <div class="hyt-appr-mini-list">${rows || '<span class="text-muted" style="font-size:.86rem;">No postings yet. Post an internship and it waits here for admin approval.</span>'}</div>`;
+          <div class="hyt-appr-mini-list">${rows || '<span class="text-muted" style="font-size:.86rem;">No postings yet. Post an internship and it waits here for admin approval.</span>'}</div>
+          <p class="hyt-figure-src">One figure per posting you published: ${apprTotal} of them, counted from the approval record ${approvalRecord.source === 'server' ? 'on the server' : 'this browser keeps'}.</p>`;
       }
 
       /* Read-only: the board this seat can honestly show.
@@ -745,25 +955,43 @@
         const tbody = document.getElementById('emp-board-tbody');
         if (!card || !tbody) return;
         const load = (file) => fetch('../data/' + file).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-        const [opps, jobsDoc] = await Promise.all([load('opportunities.json'), load('jobs-live.json')]);
+        /* Three files, because the two halves of this board date themselves from their own:
+           the internships from the catalogue's counts.json, the job postings from the jobs file
+           the postings came out of. One date over both halves would date one with the other's
+           stamp, which is the fault this page is being fixed for. */
+        const [opps, jobsDoc, countsDoc] = await Promise.all([load('opportunities.json'), load('jobs-live.json'), load('counts.json')]);
         const opportunities = Array.isArray(opps) ? opps : [];
         const jobs = (jobsDoc && Array.isArray(jobsDoc.jobs)) ? jobsDoc.jobs : [];
         if (!opportunities.length && !jobs.length) return;
         const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        /* A date cell says which date it is. One column carried an internship's deadline and a
+           posting's posted date under the same heading, so a 2016 posting date and a 2027 deadline
+           read as the same kind of fact. */
+        const day = (v) => (window.HYT_LABELS && window.HYT_LABELS.date) ? window.HYT_LABELS.date(v) : String(v || '');
         const rows = [];
-        opportunities.slice(0, 6).forEach((o) => rows.push([o.title, o.orgName || '', o.type || 'internship', o.location || o.region || '', o.deadline || '']));
-        jobs.slice(0, 6).forEach((j) => rows.push([j.title, j.company || '', j.employment_type || 'Job', j.location || '', j.posted_date || '']));
+        const shownOpps = opportunities.slice(0, 6);
+        const shownJobs = jobs.slice(0, 6);
+        shownOpps.forEach((o) => rows.push([o.title, o.orgName || '', o.type || 'internship', o.location || o.region || '', o.deadline ? 'Deadline ' + day(o.deadline) : '']));
+        shownJobs.forEach((j) => rows.push([j.title, j.company || '', j.employment_type || 'Job', j.location || '', j.posted_date ? 'Posted ' + day(j.posted_date) : '']));
         tbody.innerHTML = rows.map((r) => '<tr>' + r.map((c) => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('');
-        const total = opportunities.length + jobs.length;
         const summary = document.getElementById('emp-board-summary');
         if (summary) {
-          summary.textContent = opportunities.length.toLocaleString('en-US') + ' internships and '
-            + jobs.length.toLocaleString('en-US') + ' live jobs ship with the site. None of them belong to this seat.';
+          /* Two kinds of row, two files, two dates, each named beside the half it dates. "Live
+             jobs" claimed a state neither file records: a posting row says the collector found it,
+             and the file says when it looked. */
+          const catalogueDate = (countsDoc && countsDoc.generated) ? countsDoc.generated : '';
+          const jobsDate = (jobsDoc && jobsDoc.meta && jobsDoc.meta.generated) ? jobsDoc.meta.generated : '';
+          summary.textContent = opportunities.length.toLocaleString('en-US') + ' internships and opportunities'
+            + (catalogueDate ? ' (counts.json, ' + day(catalogueDate) + ')' : '')
+            + ' and ' + jobs.length.toLocaleString('en-US') + ' job postings'
+            + (jobsDate ? ' (jobs-live.json, ' + day(jobsDate) + ')' : '')
+            + ' ship with the site. None of them belong to this seat.';
         }
         const note = document.getElementById('emp-board-note');
         if (note) {
-          note.textContent = 'Showing ' + rows.length + ' of ' + total.toLocaleString('en-US')
-            + ' rows from the shipped export. Your own postings are held on the server, so this preview cannot list, edit or add one.';
+          note.textContent = 'Showing the first ' + shownOpps.length + ' of ' + opportunities.length.toLocaleString('en-US')
+            + ' internship rows and ' + shownJobs.length + ' of ' + jobs.length.toLocaleString('en-US')
+            + ' job rows. Your own postings are held on the server, so this preview cannot list, edit or add one.';
         }
         card.hidden = false;
       }
@@ -776,16 +1004,20 @@
         // because "closed" is not a state the approval model has: taking a posting down is
         // a delete.
         const serverMode = !!(window.HYT_SERVER && window.HYT_SERVER.on());
+        const unread = postingsUnreadReason();
         const activeCount = list.filter((p) => p.status === 'Active').length;
-        document.getElementById('emp-kpi-active').textContent = String(activeCount);
+        /* Each posting card carries the line that says what it counts, and a state instead of a
+           zero when this visit has not read the postings. */
+        setFigure('emp-kpi-active', 'emp-kpi-active-note', 'emp-kpi-active-label',
+          unread ? null : activeCount,
+          unread || 'of the ' + list.length + ' you published');
         renderEmployerStrips();
         /* The strip's fourth cell: what is waiting on the platform, not on the employer. Same
            postings list, so it cannot disagree with the Manage Postings section. */
-        const awaitingEl = document.getElementById('emp-kpi-awaiting');
-        if (awaitingEl) {
-          awaitingEl.textContent = String(list.filter((p) => p.status === 'Pending review').length);
-          awaitingEl.hidden = false;
-        }
+        setFigure('emp-kpi-awaiting', 'emp-kpi-awaiting-note', 'emp-kpi-awaiting-label',
+          unread ? null : list.filter((p) => p.status === 'Pending review').length,
+          unread || 'waiting on an admin decision');
+        renderKpiSource();
 
         const rowHtml = (p) => `
           <div class="hyt-list-row" data-posting-id="${p.id}">
@@ -812,10 +1044,18 @@
           return matchesStatus && (!term || hay.indexOf(term) >= 0);
         });
         const countEl = document.getElementById('emp-postings-count');
-        if (countEl) countEl.textContent = shown.length + ' of ' + list.length + ' posting' + (list.length === 1 ? '' : 's');
+        /* A list this visit has not read is not "0 of 0 postings": the count stays blank until
+           there is something to count. In the read-only preview this browser's own list is the
+           list, so 0 of 0 is the true count there. */
+        if (countEl) {
+          countEl.textContent = (unread && !window.HYT_READ_ONLY) ? ''
+            : shown.length + ' of ' + list.length + ' posting' + (list.length === 1 ? '' : 's');
+        }
         document.getElementById('emp-manage-postings-list').innerHTML =
           shown.map((p) => rowHtml(p)).join('')
-          || '<div class="hyt-empty" style="margin-top:.5rem;"><div><h3>' + (list.length ? 'No posting matches that filter' : 'No postings yet') + '</h3><p>' + (list.length ? 'Clear the search or switch the status filter to see the rest of your listings.' : (window.HYT_READ_ONLY ? 'Your postings are held on the server, so this preview has none to list. The platform board on the overview is the shipped one.' : 'Post an internship or a free course. It waits here until an admin approves it.')) + '</p></div></div>';
+          || ((unread && !window.HYT_READ_ONLY)
+            ? '<div class="hyt-empty" style="margin-top:.5rem;"><div><h3>' + (postingsRead.error ? 'Your postings could not be read' : 'Reading your postings') + '</h3><p>' + escHtml(unread) + '</p></div></div>'
+            : '<div class="hyt-empty" style="margin-top:.5rem;"><div><h3>' + (list.length ? 'No posting matches that filter' : 'No postings yet') + '</h3><p>' + (list.length ? 'Clear the search or switch the status filter to see the rest of your listings.' : (window.HYT_READ_ONLY ? 'Your postings are held on the server, so this preview has none to list. The platform board on the overview is the shipped one.' : 'Post an internship or a free course. It waits here until an admin approves it.')) + '</p></div></div>');
       }
 
       /* One source for every applicant number on this page: GET /employer/applicants, which is
@@ -829,7 +1069,7 @@
       const APPLICANT_DECISION_STATUS = { Shortlisted: 'in_review', Accepted: 'accepted', Rejected: 'rejected' };
       const APPLICANT_PREVIEW_NOTE = 'Applicant tracking lives on the server, so this preview has no candidates to list.';
       const APPLICANT_SIGNIN_NOTE = 'Sign in with an employer account and every application to your postings lands here.';
-      const applicantState = { rows: [], counts: null, error: '', preview: false, needsSignIn: false, loaded: false, busy: false, newIds: new Set() };
+      const applicantState = { rows: [], counts: null, error: '', preview: false, needsSignIn: false, loaded: false, busy: false, readAt: null, newIds: new Set() };
       /* True once this visit has read the employer's postings from the server. The applicants
          table uses it to tell "nothing published yet" apart from "published, no applicants yet". */
       let postingsSynced = false;
@@ -915,8 +1155,8 @@
         const pendingCard = pendingEl ? pendingEl.closest('.hyt-kpi-card') : null;
         if (!c) {
           /* A number cell holds a number or a state, never a paragraph. The sentence that explains
-             why there is no number is printed once, in the Pending Applicant Reviews panel, which
-             is the panel that is about this queue; the card says the state in a word. */
+             why there is no number is printed once, in the applications panel, which is the panel
+             that is about this queue; the card says the state in a word. */
           if (valueEl) {
             /* A figure cell holds a figure or nothing, never a word: "Preview" printed where the
                number goes reads as a broken card, not as a state. The state belongs in the note
@@ -930,21 +1170,25 @@
           if (noteEl) {
             noteEl.textContent = applicantState.needsSignIn
               ? 'Sign in to count applications.'
-              : 'Not counted in this demo.';
+              : 'Not counted in this preview: applications live on the server.';
             show(noteEl, true);
           }
           return;
         }
-        if (valueEl) valueEl.textContent = String(c.total);
+        /* Both cells say what they count. "Applicants" would be a claim about people: this read
+           counts application rows, so a student who applied to two of your postings counts twice,
+           and the note under the figure says so. */
+        setFigure('emp-kpi-applicants', 'emp-kpi-applicants-note', 'emp-kpi-applicants-label',
+          c.total, 'to your postings, at any status');
         /* The strip's third cell: applications nobody has decided yet. Counted from the same
            rows the table draws, so the strip and the table cannot disagree. */
-        if (pendingEl) {
-          pendingEl.textContent = String(applicantState.rows.filter((a) => String(a.status) === 'submitted').length);
-          show(pendingEl, true);
-          show(pendingCard, true);
-        }
+        setFigure('emp-kpi-pending', 'emp-kpi-pending-note', 'emp-kpi-pending-label',
+          applicantState.rows.filter((a) => String(a.status) === 'submitted').length,
+          'no decision recorded yet');
+        show(pendingEl, true);
+        show(pendingCard, true);
         show(valueEl, true);
-        if (noteEl) { noteEl.textContent = ''; show(noteEl, false); }
+        renderKpiSource();
       }
 
       function renderApplicants() {
@@ -1011,11 +1255,14 @@
 
         const postings = readPostings();
         const byStatus = (st) => postings.filter((p) => p.status === st).length;
-        fill('emp-strip-postings', [
+        /* The three cells have to account for every posting this seat published, or the strip
+           says "of 3 you published" over cells that add to 2: a revoked posting is off the board
+           and belongs in the cell that says so. */
+        fill('emp-strip-postings', postingsRead.done ? [
           { value: byStatus('Active'), label: 'live postings', one: 'live posting', basis: 'of ' + postings.length + ' you published', goto: 'emp-manage-postings-list', empty: 'None live' },
           { value: byStatus('Pending review'), label: 'awaiting review', basis: 'admin has not decided yet', goto: 'emp-manage-postings-list', empty: 'None waiting' },
-          { value: byStatus('Closed'), label: 'closed', basis: 'no longer on the board', goto: 'emp-manage-postings-list', empty: 'None closed' }
-        ]);
+          { value: byStatus('Closed') + byStatus('Revoked'), label: 'closed', basis: 'taken down or revoked', goto: 'emp-manage-postings-list', empty: 'None closed' }
+        ] : []);
 
         const rows = applicantState.rows || [];
         /* The status field is the lowercase vocabulary backend/lib/applicants.js serves
@@ -1031,11 +1278,18 @@
           { value: decided, label: 'decided', basis: 'shortlisted, accepted or rejected', goto: 'emp-applicants-table', empty: 'Nothing decided' }
         ]);
 
-        const hist = document.getElementById('emp-approval-history');
-        const decisions = hist ? hist.querySelectorAll('.hyt-milestone-item, li, tr').length : 0;
-        fill('emp-strip-approvals', [
-          { value: decisions, label: 'decisions recorded', one: 'decision recorded', basis: 'what admin decided on each posting', goto: 'emp-approval-history', empty: 'No decisions yet' }
+        /* Decisions are counted from the record the history is drawn from, not from the nodes
+           under it: counting elements read 0 whatever the list held, so the strip said "No
+           decisions yet" over two decisions, and before the async render landed it said it over
+           a list that had not been read either. */
+        const decidedCount = approvalRecord.loaded
+          ? approvalRecord.rows.filter((p) => { const A = window.HYT_APPROVALS; return A ? A.stateOf(p).status !== 'pending' : false; }).length
+          : null;
+        fill('emp-strip-approvals', decidedCount == null ? [] : [
+          { value: decidedCount, label: 'decisions recorded', one: 'decision recorded', basis: 'what admin decided on each posting', goto: 'emp-approval-history', empty: 'No decisions yet' }
         ]);
+
+        renderPostingsStripSource();
       }
 
       /* One place decides what this page says about a queue it cannot count, so the KPI card, the
@@ -1079,9 +1333,11 @@
           const data = await window.HYT_SERVER.employerApplicants.list();
           applicantState.rows = (data && data.applicants) || [];
           applicantState.counts = (data && data.counts) || null;
+          applicantState.readAt = new Date();
         } catch (err) {
           applicantState.rows = [];
           applicantState.counts = null;
+          applicantState.readAt = null;
           applicantState.error = 'The server could not answer the applicant read: ' + String((err && err.message) || err);
         }
         applicantState.loaded = true;
@@ -1105,23 +1361,27 @@
           if (!c) {
             pendingEl.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">' + escHtml(applicantReason()) + '</p>';
           } else {
-            const pending = c.submitted;
-            const shortlisted = c.in_review;
-            const accepted = c.accepted;
-            const statusChart = window.HYT_CHARTS && (pending + shortlisted + accepted) > 0
+            /* All five statuses, and a ring whose centre is the same figure as the Applications
+               card. It used to plot three of them under the word "applicants", so a rejected
+               application was invisible and the panel's total disagreed with the card above it
+               without saying why. A status with no rows is a true zero from the same response and
+               is printed as one. */
+            const byStatus = [
+              ['Pending review', Number(c.submitted) || 0],
+              ['Shortlisted', Number(c.in_review) || 0],
+              ['Accepted', Number(c.accepted) || 0],
+              ['Rejected', Number(c.rejected) || 0],
+              ['Withdrawn', Number(c.withdrawn) || 0]
+            ];
+            const total = Number(c.total) || 0;
+            const statusChart = window.HYT_CHARTS && total > 0
               ? '<div class="is-arming" style="margin-bottom:.75rem;">' +
-                window.HYT_CHARTS.donut([
-                  { label: 'Pending review', value: pending },
-                  { label: 'Shortlisted', value: shortlisted },
-                  { label: 'Accepted', value: accepted }
-                ], { big: String(pending + shortlisted + accepted), small: 'applicants' }) +
+                window.HYT_CHARTS.donut(byStatus.map(([label, value]) => ({ label, value })), { big: String(total), small: 'applications' }) +
                 '<p class="hyt-chart-src" style="margin-top:.6rem;"><b>Plots</b> the status field of each application to your postings.</p></div>'
               : '';
-            pendingEl.innerHTML = statusChart + `
-              <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);"><span>Pending Review</span><strong>${pending}</strong></div>
-              <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);"><span>Shortlisted</span><strong>${shortlisted}</strong></div>
-              <div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);"><span>Accepted</span><strong>${accepted}</strong></div>
-            `;
+            pendingEl.innerHTML = statusChart + byStatus.map(([label, value]) =>
+              '<div style="display:flex;justify-content:space-between;padding:0.55rem 0.75rem;border-radius:var(--radius-lg);border:1px solid var(--color-border);background:var(--color-background);"><span>' + label + '</span><strong>' + value + '</strong></div>'
+            ).join('');
             if (window.HYT_CHARTS) window.HYT_CHARTS.arm(pendingEl);
           }
         }
@@ -1149,7 +1409,10 @@
             const days = Math.ceil((new Date(p.deadline + 'T23:59:59').getTime() - Date.now()) / 86400000);
             const tone = isNaN(days) ? '' : days < 0 ? 'is-past' : days <= 30 ? 'is-soon' : '';
             const when = isNaN(days) ? '' : days < 0 ? 'closed' : days + ' day' + (days === 1 ? '' : 's') + ' left';
-            return '<div class="hyt-deadline-row ' + tone + '"><span>' + (p.title || 'Untitled post') + '</span>'
+            /* Two postings can share a title and a deadline; the track is what tells them apart
+               without opening either one. */
+            const track = p.faculty ? ' <span class="text-muted" style="font-size:.78rem;">· ' + (window.HYT_LABELS && window.HYT_LABELS.trackLabel ? window.HYT_LABELS.trackLabel(p.faculty) : p.faculty) + '</span>' : '';
+            return '<div class="hyt-deadline-row ' + tone + '"><span>' + (p.title || 'Untitled post') + track + '</span>'
               + '<span class="hyt-deadline-date">' + (window.HYT_LABELS ? window.HYT_LABELS.date(p.deadline) : p.deadline) + ' · ' + when + '</span></div>';
           }).join('') : '<p class="text-muted" style="margin:0;font-size:.88rem;">No deadlines yet. A posting carries its own deadline once you publish one.</p>';
         }
@@ -1157,12 +1420,24 @@
         const actEl = document.getElementById('emp-recent-activity');
         if (actEl) {
           const notifs = window.HYT_NOTIFICATIONS ? window.HYT_NOTIFICATIONS.getForCurrentUser().slice(0, 3) : [];
+          /* This line counted this seat's live postings and called them the catalog's. The catalog
+             is a different list of thousands of rows; these are the postings this employer
+             published, and the sentence says so. A line this visit has not read says why instead
+             of printing a zero. */
+          const live = postings.filter((p) => p.status === 'Active').length;
+          const liveLine = !postingsRead.done
+            ? postingsUnreadReason()
+            : (postings.length === 0
+              ? 'No posting of yours is published yet'
+              : (live === postings.length && postings.length === 1
+                ? 'Your one posting is live'
+                : live + ' of your ' + postings.length + ' posting' + (postings.length === 1 ? '' : 's') + (live === 1 ? ' is' : ' are') + ' live'));
           const feed = notifs.length
             ? notifs.map((n) => ({ text: n.title + (n.body ? ` — ${n.body}` : ''), time: 'Recent', color: 'var(--brand-500)' }))
             : [
-                { text: `${postings.filter((p) => p.status === 'Active').length} live postings in the catalog`, time: 'Now', color: 'var(--success-500)' },
-                // an application count with no number behind it says nothing here either: the Pending
-                // Applicant Reviews panel is the one place that explains why there is no count.
+                { text: liveLine, time: 'Now', color: 'var(--success-500)' },
+                // an application count with no number behind it says nothing here either: the
+                // applications panel is the one place that explains why there is no count.
                 ...(applicantState.counts
                   ? [{ text: `${applicantState.counts.total} application${applicantState.counts.total === 1 ? '' : 's'} to your postings`, time: 'Now', color: 'var(--brand-600)' }]
                   : []),
@@ -1243,26 +1518,16 @@
         if (!box) return;
         const A = window.HYT_APPROVALS;
         if (!A) return;
-        const org = (currentUser && currentUser.name) || '';
-        /* With a server on, the decision lives on the server. This page used to read a log kept in
-           this browser, so a posting an admin had approved still read "No decisions recorded yet"
-           after a reload: the decision existed, and the page was looking somewhere else. */
-        let mine = A.readLog();
-        if (window.HYT_SERVER && window.HYT_SERVER.on && window.HYT_SERVER.on()) {
-          try {
-            /* decidedFromQueue, not sync(): the listener at the bottom of this page redraws the
-               history whenever hyt:approvalsSynced fires, and sync() fires it, so sync() here
-               called itself forever and the page never finished loading. */
-            const rows = (typeof A.decidedFromQueue === 'function') ? await A.decidedFromQueue() : await A.sync().then(function () { return A.decided(); });
-            mine = rows.map((p) => {
-              const st = A.stateOf(p);
-              return { action: st.status, title: p.title, seat: p.org || p.seat || 'Employer seat', at: st.at,
-                       by: (p.approval && p.approval.byName) || (st.by ? (/@/.test(String(st.by)) ? String(st.by) : 'admin #' + st.by) : 'Admin') };
-            });
-          } catch (e) { mine = A.readLog(); }
+        const reason = approvalReason();
+        if (reason) {
+          box.innerHTML = '<p class="text-muted" style="margin:0;font-size:.88rem;">' + escHtml(reason) + '</p>';
+          return;
         }
-        mine = mine.filter((l) => !org || l.org === org || l.org === 'Partner Organization' || true);
-        if (!mine.length) {
+        /* The same rows the card above counts, read once. A decision is a posting an admin has
+           decided, so the strip over this list and the list itself cannot disagree. */
+        const decided = approvalRecord.rows.filter((p) => A.stateOf(p).status !== 'pending')
+          .sort((a, b) => String(A.stateOf(b).at).localeCompare(String(A.stateOf(a).at)));
+        if (!decided.length) {
           box.innerHTML = `
             <div class="hyt-empty">
               <div class="hyt-empty-icon"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
@@ -1277,11 +1542,20 @@
             </div>`;
           return;
         }
-        box.innerHTML = mine.map((l) => {
-          const cls = l.action === 'approved_permanent' ? 'is-ok' : l.action === 'approved_once' ? 'is-once' : 'is-bad';
+        box.innerHTML = decided.map((p) => {
+          const st = A.stateOf(p);
+          const cls = st.status === 'approved_permanent' ? 'is-ok' : st.status === 'approved_once' ? 'is-once' : 'is-bad';
+          /* Two postings can share a title, so a row carries the track it was posted for and an
+             absolute decision time: "decided 10 h ago" twice is one row to a reader, and these
+             are two decisions the employer may have to tell apart. */
+          const track = p.faculty
+            ? ((window.HYT_LABELS && window.HYT_LABELS.trackLabel) ? window.HYT_LABELS.trackLabel(p.faculty) : p.faculty)
+            : '';
+          const meta = [p.seat || p.org || 'Employer seat', track, 'decided ' + whenStamp(st.at) + ' by ' + (st.byName || 'Admin')]
+            .filter(Boolean).join(' · ');
           return '<div class="hyt-appr-row"><div class="hyt-appr-main">'
-            + '<div class="hyt-appr-title">' + (l.title || 'Posting') + ' <span class="hyt-appr-pill ' + cls + '">' + A.label(l.action) + '</span></div>'
-            + '<div class="hyt-appr-meta">' + (l.seat || 'Employer seat') + ' · decided ' + A.when(l.at) + ' by ' + (l.by || 'Admin') + '</div>'
+            + '<div class="hyt-appr-title">' + escHtml(p.title || 'Posting') + ' <span class="hyt-appr-pill ' + cls + '">' + A.label(st.status) + '</span></div>'
+            + '<div class="hyt-appr-meta">' + escHtml(meta) + '</div>'
             + '</div></div>';
         }).join('');
       }
@@ -1434,8 +1708,16 @@
           window.HYT_WORKSPACE.syncUserCluster(currentUser);
         }
 
+        /* This browser keeps the postings when no server answers for them; with a server, the
+           numbers wait for the read. The read-only preview has no store at all, and says so. */
+        if (!(window.HYT_SERVER && window.HYT_SERVER.on()) && !window.HYT_READ_ONLY) {
+          postingsRead.done = true;
+          postingsRead.source = 'browser';
+          postingsRead.at = new Date();
+        }
         renderPostings();
         loadApplicants();
+        loadApprovalRecord();
         startApplicantPoll();
         initEmpUiPrefs();
 
@@ -1742,8 +2024,7 @@
         // rows. When the server answers, they redraw from it, or a posting deleted a second
         // ago still sits in both.
         document.addEventListener('hyt:approvalsSynced', () => {
-          if (typeof renderEmployerApprovals === 'function') renderEmployerApprovals();
-          if (typeof renderApprovalHistory === 'function') renderApprovalHistory();
+          if (typeof loadApprovalRecord === 'function') loadApprovalRecord();
         });
 
         document.getElementById('applicant-filter-status').addEventListener('change', renderApplicants);
