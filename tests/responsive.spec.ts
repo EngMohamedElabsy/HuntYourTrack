@@ -31,10 +31,100 @@ async function signIn(page: Page, email: string) {
   );
 }
 
-async function noOverflow(page: Page): Promise<boolean> {
-  return page.evaluate(
-    () => document.documentElement.scrollWidth > (document.documentElement.clientWidth + 2)
+/* What overflowed, named, when it did. "expected true to be false" tells the next reader
+ * nothing: it cost a round trip to work out that a red on this spec could not have come from
+ * the patch under test. This reports the page width against the viewport and the element that
+ * reaches furthest right, so a failure points at the thing to look at. */
+type OverflowReport = {
+  overflowing: boolean;
+  viewport: number;
+  scrollWidth: number;
+  widest: { selector: string; width: number; right: number };
+};
+
+async function overflowReport(page: Page): Promise<OverflowReport> {
+  return page.evaluate(() => {
+    const doc = document.documentElement;
+    const viewport = doc.clientWidth;
+    const scrollWidth = doc.scrollWidth;
+    let widest = { selector: '', width: 0, right: 0 };
+    for (const el of Array.from(document.body.querySelectorAll('*'))) {
+      const r = el.getBoundingClientRect();
+      if (r.width < 1) continue;
+      const right = Math.round(r.right);
+      if (right <= widest.right) continue;
+      const id = el.id ? '#' + el.id : '';
+      const cls = (el.className || '')
+        .toString()
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((c) => '.' + c)
+        .join('');
+      widest = { selector: el.tagName.toLowerCase() + id + cls, width: Math.round(r.width), right };
+    }
+    return { overflowing: scrollWidth > viewport + 2, viewport, scrollWidth, widest };
+  });
+}
+
+/* Why this wait exists, so nobody removes it later as an unnecessary delay.
+ *
+ * The guard clears hyt-auth-pending as soon as the page knows what it may show, which is
+ * before admin.html has painted what it is made of: its eight KPI tiles and its chart panels
+ * are inserted after its own data read. Measuring documentElement.scrollWidth at that instant
+ * measures a page mid-layout, and the tiles and panels that will decide the width are not in
+ * it yet. That is how this spec went red on branches that cannot touch admin.html - it loads
+ * neither screens.css nor filter-rail.css - while main stayed green: the measurement was
+ * correct and taken too early.
+ *
+ * So the portal is measured once it has settled, and settling is observed rather than slept
+ * through: the eight tiles present and laid out, the chart grid present with a panel in it,
+ * and then two consecutive animation frames in which the page's scrollWidth did not change.
+ * A sleep would be a guess about this machine; this is a fact about the page. If the settled
+ * page really does overflow, the assertion below still fails, and it now says what overflowed.
+ */
+async function waitUntilSettled(page: Page, path: string) {
+  if (path === '/pages/admin.html') {
+    await page.waitForFunction(
+      () => {
+        const tiles = Array.from(document.querySelectorAll('.hyt-num-grid .hyt-num-tile'));
+        if (tiles.length < 8) return false;
+        if (tiles.some((t) => t.getBoundingClientRect().height < 1)) return false;
+        const charts = document.getElementById('admin-charts');
+        if (!charts || charts.children.length === 0) return false;
+        return charts.getBoundingClientRect().height > 1;
+      },
+      null,
+      { timeout: 20000 }
+    );
+  }
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        let last = -1;
+        let same = 0;
+        const tick = () => {
+          const width = document.documentElement.scrollWidth;
+          same = width === last ? same + 1 : 0;
+          last = width;
+          if (same >= 2) resolve();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      })
   );
+}
+
+async function expectNoOverflow(page: Page, where: string) {
+  const report = await overflowReport(page);
+  expect(
+    report.overflowing,
+    `horizontal overflow on ${where}: the page is ${report.scrollWidth}px wide against a ` +
+      `${report.viewport}px viewport; the element reaching furthest right is ` +
+      `${report.widest.selector || '(none found)'} at ${report.widest.width}px wide, ending at ` +
+      `${report.widest.right}px`
+  ).toBe(false);
 }
 
 for (const target of staticPages) {
@@ -46,7 +136,8 @@ for (const target of staticPages) {
       null,
       { timeout: 15000 }
     );
-    expect(await noOverflow(page)).toBe(false);
+    await waitUntilSettled(page, target.path);
+    await expectNoOverflow(page, `the static ${target.path}`);
   });
 }
 
@@ -63,6 +154,7 @@ for (const target of portals) {
     // Still the portal, not a redirect to the door and not the gate.
     expect(new URL(page.url()).pathname).toBe(target.path);
     await expect(page.locator('#hyt-api-gate')).toHaveCount(0);
-    expect(await noOverflow(page)).toBe(false);
+    await waitUntilSettled(page, target.path);
+    await expectNoOverflow(page, `the real ${target.path}`);
   });
 }
