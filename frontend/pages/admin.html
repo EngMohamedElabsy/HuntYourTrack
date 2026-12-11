@@ -234,7 +234,6 @@
                     </div>
                 </div>
             </div>
-        </section>
 
             </div>
             <div class="hyt-people-block" id="provision">
@@ -285,7 +284,6 @@
                 </div>
             </div>
             <div class="panel-card"><div id="admin-employees"></div></div>
-        </section>
         </section>
 
         <!-- 4. Unified Catalog, Providers & Sync Health -->
@@ -681,7 +679,7 @@
             <div class="hyt-ws-header">
                 <div>
                     <h2>Reported Courses Moderation</h2>
-                    <p>Review flagged courses, verify external link health, and decide each report: resolve it or dismiss it. Taking a course out of the catalog is not a decision this console can make.</p>
+                    <p>Review flagged courses, verify external link health, and decide each report: resolve it, dismiss it, or take the course out of the catalogue. Blocking is a state, not a delete: the record and everyone's saves stay, and the course stops appearing to learners.</p>
                 </div>
             </div>
             <div class="panel-card">
@@ -3610,7 +3608,16 @@
             // removed stay because a row a browser recorded before the API was reachable carries
             // them, and those rows still have to sort somewhere sensible.
             const order = { open: 0, triaged: 1, actioned: 2, resolved: 2, removed: 2, dismissed: 3 };
-            const shown = reports.slice().sort((a, b) => (order[String(a.status || 'open')] ?? 9) - (order[String(b.status || 'open')] ?? 9));
+            /* The status is matched in lower case: an answer that says "OPEN" or "Open" sorted as
+               an unknown status (9), which put every row in the order it arrived and left a
+               decided report sitting above an open one. Within a group the newest first, so the
+               queue reads top-down: what needs a decision, then what was decided. */
+            const statusKey = (r) => order[String((r && r.status) || 'open').toLowerCase()] ?? 9;
+            const when = (r) => {
+                const t = Date.parse(r && (r.createdAt || r.created_at || r.at) || '');
+                return isNaN(t) ? 0 : t;
+            };
+            const shown = reports.slice().sort((a, b) => (statusKey(a) - statusKey(b)) || (when(b) - when(a)));
             if (!shown.length) {
                 root.innerHTML = `
                     <div class="hyt-empty">
@@ -3624,7 +3631,7 @@
                         <div class="hyt-empty-steps">
                             <div class="hyt-empty-step"><b>1 · Open it</b><span>Open the reported record and confirm it still resolves to the provider's own page.</span></div>
                             <div class="hyt-empty-step"><b>2 · Resolve</b><span>Close the report when the listing is correct and the issue was a misread.</span></div>
-                            <div class="hyt-empty-step"><b>3 · Remove</b><span>Pull the course out of the catalog when the link is dead or the page changed hands.</span></div>
+                            <div class="hyt-empty-step"><b>3 · Block</b><span>Take the course out of the catalogue when the link is dead or the page changed hands. It stops appearing to learners; the record and their saves stay.</span></div>
                         </div>
                         <div class="hyt-empty-actions">
                             <a class="btn btn-secondary btn-sm" href="courses.html">Open the catalog</a>
@@ -3648,16 +3655,53 @@
                             <span class="status-badge ${status === 'open' ? 'pending' : 'active'}" style="font-size:0.68rem;">${adminEsc(reportStatusLabel(status))}</span>
                         </div>
                         <small class="text-muted">Reported by ${adminEsc(who)}${r.reporterEmail && r.reporter ? ' (' + adminEsc(r.reporterEmail) + ')' : ''} · ${adminEsc(typeLabel)}${when ? ' · ' + adminEsc(when) : ''}</small>
+                        ${String(r.resolution || '') === 'blocked'
+                            ? `<div style="font-size:.78rem;color:var(--warn-700);font-weight:600;margin-top:.2rem;">Taken out of the catalogue${r.resolvedBy ? ' by ' + adminEsc(r.resolvedBy) : ''}${r.resolvedAt ? ' on ' + adminEsc(new Date(r.resolvedAt).toLocaleString()) : ''}.</div>`
+                            : ''}
                         <div style="font-size:0.85rem;margin-top:0.35rem;">${adminEsc(r.details || r.detail || r.message || '')}</div>
                     </div>
                     <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
                         ${href ? `<a class="btn btn-secondary btn-sm" href="${adminEsc(href)}" target="_blank" rel="noopener">Open the ${adminEsc(typeLabel)}</a>` : ''}
+                        ${String(typeLabel).toLowerCase() === 'course' && status === 'open'
+                            ? `<button type="button" class="btn btn-danger btn-sm" onclick="blockReportedCourse('${r.id}', '${adminEsc(String(r.targetId || ''))}', 'hidden')">Block the course</button>`
+                            : ''}
+                        ${String(typeLabel).toLowerCase() === 'course' && status !== 'open' && String(r.resolution || '') === 'blocked'
+                            ? `<button type="button" class="btn btn-secondary btn-sm" onclick="blockReportedCourse('${r.id}', '${adminEsc(String(r.targetId || ''))}', 'visible')">Put it back in the catalogue</button>`
+                            : ''}
                         ${status === 'open'
                             ? `<button type="button" class="btn btn-primary btn-sm" onclick="updateReportStatus('${r.id}', 'actioned')">Resolve</button>
                                <button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus('${r.id}', 'dismissed')">Dismiss</button>`                            : `<button type="button" class="btn btn-secondary btn-sm" onclick="updateReportStatus('${r.id}', 'open')">Reopen</button>`}
                     </div>
                 </div>`;
             }).join('');
+        }
+
+        /* Take the course out of the catalogue, or put it back. One call: the course's visibility
+           and the report it answers, so the queue and the catalogue cannot disagree about whether
+           anything was decided. The page only says it happened once the server has said so. */
+        async function blockReportedCourse(repId, courseId, visibility) {
+            const note = document.getElementById('admin-report-status-note');
+            const say = (text, color) => {
+                if (!note) return;
+                note.textContent = text;
+                note.style.color = color;
+            };
+            if (!adminServerOn()) {
+                say('No API is running, so a course cannot be taken out of the catalogue here.', 'var(--warn-700)');
+                return;
+            }
+            say(visibility === 'hidden' ? 'Taking the course out of the catalogue...' : 'Putting the course back...', 'var(--brand-600)');
+            try {
+                const out = await window.HYT_SERVER.request('PATCH', '/admin/courses/' + encodeURIComponent(courseId) + '/visibility', { visibility, reportId: repId });
+                say(visibility === 'hidden'
+                    ? 'The course is out of the catalogue. Learners no longer see it in any list, and a saved link says why.'
+                    : 'The course is back in the catalogue.', 'var(--success-600)');
+                renderAdminReports();
+                try { refreshAdminKpis(); } catch (e) {}
+                return out;
+            } catch (err) {
+                say('The server did not record that decision: ' + String((err && err.message) || err), 'var(--danger-600)');
+            }
         }
 
         /* The decision is the server's. The row only changes when the server answers that it
