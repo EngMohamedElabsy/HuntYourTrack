@@ -1,0 +1,191 @@
+/* The roadmap surface: one implementation of the plan canvas and the connection map, mounted
+   by whoever needs it. The public page mounts it into its own <main>; the student dashboard
+   mounts it inside its Roadmap section. Both get the same markup, the same two modules and the
+   same saved data, because a second implementation of this is what the dashboard used to have
+   and it drifted the moment it was written.
+
+   Markup lives here rather than in either page for the same reason: a page that carries its own
+   copy of these ids is a page that can quietly stop matching this one. The styles are in
+   frontend/css/roadmap-surface.css, and every value there is a token, so the same surface reads
+   the same under the dashboard's ancestors as under the public page's. */
+(function () {
+  'use strict';
+
+  var MARKUP = `
+        <div class="hyt-rm-tabs" role="tablist" aria-label="Roadmap surfaces">
+            <button type="button" class="hyt-rm-tab is-active" role="tab" id="hyt-tab-plan" data-rm-tab="plan" aria-selected="true" aria-controls="hyt-plan-panel">Plan</button>
+            <button type="button" class="hyt-rm-tab" role="tab" id="hyt-tab-map" data-rm-tab="map" aria-selected="false" aria-controls="hyt-map-panel" tabindex="-1">Map</button>
+        </div>
+
+        <div id="hyt-plan-panel" role="tabpanel" aria-labelledby="hyt-tab-plan">
+
+        <section class="hyt-rm-bar" aria-label="Roadmap tools">
+            <div class="hyt-rm-search">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="hyt-rm-q" type="search" placeholder="Search a course to add to your roadmap" autocomplete="off" aria-label="Search a course to add to your roadmap">
+                <div id="hyt-rm-results" class="hyt-rm-results" hidden></div>
+            </div>
+            <label class="hyt-rm-track"><span>Track</span>
+                <select id="hyt-rm-track"></select>
+            </label>
+            <button type="button" id="hyt-rm-clear" class="btn btn-outline hyt-rm-clear">Clear roadmap</button>
+        </section>
+
+
+        <section class="hyt-layout-bar" aria-label="Graph layout and canvas controls">
+            <span class="hyt-rm-templates-label">Layout</span>
+            <div class="hyt-layout-switch" role="group" aria-label="Choose the graph layout">
+                <button type="button" class="hyt-layout-btn" data-layout="tree" aria-pressed="false">Vertical tree</button>
+                <button type="button" class="hyt-layout-btn" data-layout="chain" aria-pressed="false">Horizontal chain</button>
+                <button type="button" class="hyt-layout-btn" data-layout="canvas" aria-pressed="true">Free canvas</button>
+            </div>
+            <div class="hyt-zoom-group" data-canvas-only role="group" aria-label="Zoom the canvas">
+                <button type="button" id="hyt-zoom-out" class="hyt-tool-btn" aria-label="Zoom out">&minus;</button>
+                <output id="hyt-zoom-level" class="hyt-zoom-level" aria-label="Zoom level">100%</output>
+                <button type="button" id="hyt-zoom-in" class="hyt-tool-btn" aria-label="Zoom in">+</button>
+                <button type="button" id="hyt-zoom-fit" class="hyt-tool-btn hyt-tool-wide" aria-label="Fit every box in the view">Fit</button>
+            </div>
+            <button type="button" id="hyt-reset-layout" class="hyt-tool-btn hyt-tool-wide" data-canvas-only aria-label="Reset the layout to the default positions">Reset layout</button>
+            <button type="button" id="hyt-rm-help" class="hyt-tool-btn hyt-help-btn" aria-expanded="false" aria-controls="hyt-rm-help-pop" aria-label="Keyboard shortcuts" title="Keyboard shortcuts"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.3-2.8 4"/><path d="M12 17.3h.01"/></svg></button>
+            <p id="hyt-rm-help-pop" class="hyt-help-pop" hidden>Tab to a box, then use the arrow keys to move it. Press C to start a connection and C again on another box to finish it; Delete removes the selected arrow. Drag empty space to pan, and use + or - to zoom.</p>
+            <span id="hyt-save-state" class="hyt-save-state" data-state="local">Saved in this browser</span>
+        </section>
+
+        <details class="hyt-own-bar" aria-label="Your own boxes">
+            <summary class="hyt-own-summary">Your own box</summary>
+            <div class="hyt-own-row">
+                <input id="hyt-own-label" type="text" maxlength="90" placeholder="Box label, e.g. Learn Figma basics" aria-label="Label for your own box">
+                <input id="hyt-own-url" type="url" placeholder="Link (optional)" aria-label="Link for your own box, optional">
+                <label class="hyt-own-layer"><span>Layer</span>
+                    <select id="hyt-own-layer" aria-label="Layer for the new box"></select>
+                </label>
+                <button type="button" id="hyt-own-add" class="btn btn-primary btn-sm">Add box</button>
+                <button type="button" id="hyt-own-add-layer" class="btn btn-secondary btn-sm">Add a layer</button>
+            </div>
+        </details>
+
+        <section id="hyt-graph" class="hyt-graph" aria-label="Roadmap graph"></section>
+        <p id="hyt-rm-status" class="hyt-rm-status" role="status" aria-live="polite"></p>
+
+        </div>
+
+        <div id="hyt-map-panel" role="tabpanel" aria-labelledby="hyt-tab-map" hidden>
+            <div class="hyt-map-bar">
+                <div class="hyt-zoom-group" role="group" aria-label="Zoom the map">
+                    <button type="button" id="hyt-map-zoom-out" class="hyt-tool-btn" aria-label="Zoom out">&minus;</button>
+                    <output id="hyt-map-zoom-level" class="hyt-zoom-level" aria-label="Zoom level">100%</output>
+                    <button type="button" id="hyt-map-zoom-in" class="hyt-tool-btn" aria-label="Zoom in">+</button>
+                    <button type="button" id="hyt-map-zoom-fit" class="hyt-tool-btn hyt-tool-wide" aria-label="Fit the whole map in the view">Fit</button>
+                </div>
+                <button type="button" id="hyt-map-add-saved" class="btn btn-outline hyt-rm-clear">Refresh from my saves</button>
+            </div>
+            <div class="hyt-map-layout">
+                <section id="hyt-map" class="hyt-map-canvas" aria-label="Connection map"></section>
+                <aside id="hyt-map-rail" class="hyt-map-rail" aria-label="What this map shows"></aside>
+            </div>
+            <p id="hyt-map-status" class="hyt-rm-status" role="status" aria-live="polite"></p>
+            <!-- On a phone the rail sits below a 58vh canvas, which is further than a thumb
+                 reaches. Pressing a card opens this instead: the same reasons, pinned to the
+                 bottom of the screen, one tap to close. It is the rail's block, not a copy. -->
+            <div id="hyt-map-sheet" class="hyt-map-sheet" role="dialog" aria-label="What this card is joined to">
+                <div class="hyt-map-sheet-head">
+                    <h2 class="hyt-map-rail-title">What this is joined to</h2>
+                    <button type="button" id="hyt-map-sheet-close" class="hyt-map-clear" style="margin: 0;">Close</button>
+                </div>
+                <div id="hyt-map-sheet-body" class="hyt-map-sheet-body"></div>
+            </div>
+        </div>
+`;
+
+  var state = { tab: 'plan' };
+
+  /* The page's one sentence about the roadmap. It follows the tab: the plan's copy over a map
+     that does something else was the first wrong thing anyone read on this page. */
+  function showTab(which) {
+    var plan = document.getElementById('hyt-plan-panel');
+    var map = document.getElementById('hyt-map-panel');
+    if (!plan || !map) return;
+    var isMap = which === 'map';
+    plan.hidden = isMap;
+    map.hidden = !isMap;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-rm-tab]'), function (b) {
+      var on = b.getAttribute('data-rm-tab') === (isMap ? 'map' : 'plan');
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    var lede = document.getElementById('hyt-rm-lede');
+    if (lede) {
+      var copy = lede.getAttribute(isMap ? 'data-lede-map' : 'data-lede-plan');
+      if (copy) lede.textContent = copy;
+    }
+    state.tab = isMap ? 'map' : 'plan';
+    try { history.replaceState(null, '', isMap ? '#map' : location.pathname + location.search); } catch (e) { /* file:// */ }
+    /* the map module builds on this and on nothing else, so a surface mounted somewhere with no
+       map module (or one that has not loaded yet) is still a working set of tabs */
+    document.dispatchEvent(new CustomEvent('hyt:roadmap-tab', { detail: { tab: state.tab } }));
+  }
+
+  function wireTabs() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-rm-tab]'), function (b) {
+      if (b.getAttribute('data-hyt-wired')) return;
+      b.setAttribute('data-hyt-wired', '1');
+      b.addEventListener('click', function () { showTab(b.getAttribute('data-rm-tab')); });
+      b.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+        ev.preventDefault();
+        showTab(b.getAttribute('data-rm-tab') === 'map' ? 'plan' : 'map');
+        var next = document.querySelector('[data-rm-tab].is-active');
+        if (next) next.focus();
+      });
+    });
+  }
+
+  /* Mount into a root element. Runs synchronously, at parse time on both pages, because the two
+     modules behind it boot on DOMContentLoaded and look their ids up by name: the ids have to
+     exist before they run. */
+  function mount(root) {
+    var host = root || document.getElementById('hyt-roadmap-surface');
+    if (!host) return null;
+    if (!host.firstChild) host.innerHTML = MARKUP;
+    wireTabs();
+    showTab(/^#map/.test(String(location.hash || '')) ? 'map' : 'plan');
+    /* A surface mounted inside a section that is hidden at boot measures zero, and both modules
+       behind it lay themselves out from that measurement. Watch the root instead of guessing when
+       it becomes visible: the first time it has width, tell the page to re-measure. */
+    if (window.ResizeObserver && !host.getAttribute('data-hyt-sized')) {
+      host.setAttribute('data-hyt-sized', '1');
+      var lastW = 0, wasHidden = false, fitted = false;
+      try {
+        new ResizeObserver(function (entries) {
+          var w = Math.round((entries[0] && entries[0].contentRect ? entries[0].contentRect.width : 0));
+          if (w === 0) wasHidden = true;
+          if (w > 0 && lastW === 0) {
+            window.dispatchEvent(new Event('resize'));
+            /* Mounted hidden, the plan had nothing to measure and opened at its fallback zoom.
+               Once it has a real width, fit it the way the public page's opening view fits -
+               but only the first time, so a person who has arranged their own view keeps it. */
+            if (wasHidden && !fitted) {
+              fitted = true;
+              setTimeout(function () {
+                /* the same opening view the page itself uses, not a fit of my own choosing */
+                if (window.HYT_ROADMAP && typeof window.HYT_ROADMAP.freshView === 'function') window.HYT_ROADMAP.freshView();
+              }, 320);
+            }
+          }
+          lastW = w;
+        }).observe(host);
+      } catch (e) { /* no observer, no re-measure; the surface still renders */ }
+    }
+    return host;
+  }
+
+  window.HYT_ROADMAP_SURFACE = {
+    mount: mount,
+    showTab: showTab,
+    tab: function () { return state.tab; },
+    markup: function () { return MARKUP; }
+  };
+
+  if (document.getElementById('hyt-roadmap-surface')) mount();
+})();
