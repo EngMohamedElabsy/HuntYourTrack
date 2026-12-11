@@ -968,10 +968,17 @@ router.get('/provider/courses', requireAuth, (req, res, next) => {
 });
 
 // ---------------------------------------------------------------- catalogue
+/* What learners may see. The shipped catalogue file is read-only, so an administrator's decision
+   to take a course out lives in the state file; a course with no decision is visible. */
+function courseVisibility(state, row) {
+  const rec = state.courseVisibility[String(row.external_id || row.id)];
+  return rec && rec.visibility ? rec.visibility : 'visible';
+}
+
 router.get('/courses', (req, res) => {
   const s = store();
   const q = req.query;
-  let rows = s.courses;
+  let rows = s.courses.filter((c) => courseVisibility(loadState(), c) === 'visible');
   if (q.q) rows = rows.filter((c) => has(c.title, q.q) || has(c.provider_name, q.q) || has(c.description, q.q) || has(c.track, q.q));
   if (q.track && q.track !== 'all') rows = rows.filter((c) => lower(c.track) === lower(q.track));
   if (q.faculty && q.faculty !== 'all') rows = rows.filter((c) => lower(c.faculty) === lower(q.faculty));
@@ -991,6 +998,11 @@ router.get('/courses/:id', (req, res, next) => {
   const key = String(req.params.id);
   const row = s.courseById.get(key) || s.courseById.get(Number(key));
   if (!row) return next(new ApiError(404, 'Course not found.'));
+  if (courseVisibility(loadState(), row) !== 'visible') {
+    /* A bookmark to a course that was taken out is not a broken link: the record exists and the
+       decision was deliberate, so the answer says which. */
+    return next(new ApiError(404, 'This course was taken out of the catalogue by an administrator.'));
+  }
   const provider = providerFor(row);
   const localisation = s.localisationById.get(row.external_id) || null;
   const related = s.courses.filter((c) => c.id !== row.id && c.track && lower(c.track) === lower(row.track)).slice(0, 6);
@@ -2346,6 +2358,41 @@ router.post('/courses/:id/verify', requireAuth, (req, res, next) => {
     },
   });
 });
+/* Taking a course out of the catalogue, and putting it back. A state, not a delete: people may
+   have saved it, and a record that vanishes takes their saves with it. The decision records who
+   made it, when, and which report it answered, and the report is closed in the same step so the
+   queue and the catalogue cannot disagree about whether anything was decided. */
+router.patch('/admin/courses/:id/visibility', adminOnly, adminScope('manage_catalogue'), (req, res, next) => {
+  const body = req.body || {};
+  const visibility = String(body.visibility || '').toLowerCase();
+  if (!['visible', 'hidden'].includes(visibility)) return next(new ApiError(400, 'visibility must be "visible" or "hidden".'));
+  const state = loadState();
+  const key = String(req.params.id);
+  const row = store().courseById.get(key) || store().courseById.get(Number(key));
+  if (!row) return next(new ApiError(404, 'Course not found.'));
+  const id = String(row.external_id || row.id);
+  const at = new Date().toISOString();
+  state.courseVisibility[id] = {
+    visibility,
+    by: req.user.email,
+    byName: req.user.full_name,
+    at,
+    reportId: body.reportId ? String(body.reportId) : (state.courseVisibility[id] || {}).reportId || null,
+  };
+  let report = null;
+  if (body.reportId) {
+    report = state.reports.find((r) => String(r.id) === String(body.reportId)) || null;
+    if (report) {
+      report.status = visibility === 'hidden' ? 'actioned' : 'open';
+      report.resolvedAt = visibility === 'hidden' ? at : null;
+      report.resolvedBy = visibility === 'hidden' ? req.user.full_name : null;
+      report.resolution = visibility === 'hidden' ? 'blocked' : 'restored';
+    }
+  }
+  saveState();
+  res.json({ success: true, course: { id, visibility: state.courseVisibility[id] }, report });
+});
+
 router.get('/moderation', adminOnly, adminScope('moderate_reports'), notInLite('The moderation queue'));
 
 // ---------------------------------------------------------------- employer postings
