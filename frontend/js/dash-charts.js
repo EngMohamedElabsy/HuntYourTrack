@@ -20,9 +20,30 @@
   /* Five series hues from the palette's own steps (system.css section 10). The first is the
      role's accent, so a single-series chart is painted in the room's colour and a second series
      is a different hue rather than a lighter one. */
-  var SERIES = ['var(--role-accent)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)'];
+  /* The hues a multi-series chart may use, resolved at paint time and de-duplicated. The accent IS
+     one of the ramp steps - student's accent is --chart-2, employer's is --chart-3 - so a fixed
+     list of ['accent','chart-2','chart-3',...] hands the same colour to two different series, and a
+     ring with two identical greens reads as one arc. Reading the resolved values and skipping any
+     that repeat the accent keeps every series its own hue whichever role is on the page. */
+  var _hueKey = '', _hueList = null;
+  function hues() {
+    var root = document.documentElement;
+    var cs = getComputedStyle(root);
+    var accent = (cs.getPropertyValue('--role-accent') || '').trim();
+    var key = [accent, root.getAttribute('data-theme'), root.getAttribute('data-role'), root.className].join('|');
+    if (_hueList && _hueKey === key) return _hueList;
+    var list = [accent || 'var(--role-accent)'];
+    ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5'].forEach(function (t) {
+      var v = (cs.getPropertyValue(t) || '').trim();
+      if (!v || list.indexOf(v) !== -1) return;
+      list.push(v);
+    });
+    _hueKey = key; _hueList = list;
+    return list;
+  }
   function swatch(i) {
-    return SERIES[Math.min(Math.max(0, Number(i) || 0), SERIES.length - 1)];
+    var l = hues();
+    return l[Math.min(Math.max(0, Number(i) || 0), l.length - 1)];
   }
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (m) {
@@ -347,5 +368,5 @@
     });
   }
 
-  window.HYT_CHARTS = { panel: panel, bigNum: bigNum, countUp: countUp, scale: scale, spark: spark, heatrow: heatrow, heatgrid: heatgrid, waterfall: waterfall, smallBars: smallBars, bullet: bullet, dumbbell: dumbbell, stackedArea: stackedArea, trend: trend, lollipop: lollipop, chips: chips, card: card, bars: bars, columns: columns, ring: ring, donut: donut, stack: stack, empty: empty, arm: arm, legend: legend, esc: esc, n: n };
+  window.HYT_CHARTS = { panel: panel, bigNum: bigNum, countUp: countUp, scale: scale, spark: spark, heatrow: heatrow, heatgrid: heatgrid, waterfall: waterfall, smallBars: smallBars, bullet: bullet, dumbbell: dumbbell, stackedArea: stackedArea, trend: trend, lollipop: lollipop, chips: chips, card: card, bars: bars, columns: columns, ring: ring, donut: donut, stack: stack, empty: empty, arm: arm, legend: legend, swatch: swatch, hues: hues, esc: esc, n: n };
 })(window, document);
