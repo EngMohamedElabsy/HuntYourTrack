@@ -13,6 +13,7 @@ const { uniqueUsername } = require('../lib/accounts');
 const devices = require('../lib/devices');
 const mail = require('../lib/mail');
 const reset = require('../lib/reset');
+const { MAX } = require('../lib/validate');
 
 const router = express.Router();
 
@@ -110,7 +111,13 @@ router.post('/register', asyncHandler(async (req, res) => {
   if (!EMAIL_RE.test(email)) throw new ApiError(400, 'A valid email address is required.');
   if (password.length < 8) throw new ApiError(400, 'Password must be at least 8 characters.');
   if (!name) throw new ApiError(400, 'Your name is required.');
-  if (name.length > 120) throw new ApiError(400, 'Name must be 120 characters or fewer.');
+  if (name.length > MAX.name) throw new ApiError(400, `Name must be ${MAX.name} characters or fewer.`);
+  /* The two profile columns are VARCHAR(80) and the insert below takes them straight from the
+     body, so a longer value used to reach MySQL and come back as a 500 instead of a sentence. */
+  const askedFaculty = body.faculty === undefined || body.faculty === null ? null : String(body.faculty).trim();
+  const askedDepartment = body.department === undefined || body.department === null ? null : String(body.department).trim();
+  if (askedFaculty && askedFaculty.length > MAX.faculty) throw new ApiError(400, `Faculty must be ${MAX.faculty} characters or fewer.`);
+  if (askedDepartment && askedDepartment.length > MAX.department) throw new ApiError(400, `Department must be ${MAX.department} characters or fewer.`);
 
   const existing = await one('SELECT id FROM app_users WHERE email = ?', [email]);
   if (existing) throw new ApiError(409, 'An account with this email already exists.');
@@ -227,6 +234,20 @@ router.patch('/profile', requireAuth, asyncHandler(async (req, res) => {
     throw new ApiError(400, 'A name is required: it cannot be blank or only spaces.');
   }
   if (body.avatarUrl !== undefined) checkAvatar(body.avatarUrl);
+  /* The columns decide, not the form: full_name holds 160, faculty and department 80, bio is TEXT
+     but a save that exceeds MAX.bio fails at the database. Refused before anything is written, so a
+     save that trips one field does not half-apply the others. */
+  /* The lower-case field names lib/validate uses, because the lite router answers this endpoint
+     with fieldText and a client must not be able to tell the two layers apart by the sentence. */
+  const LIMIT_LABEL = { name: 'name', fullName: 'name', faculty: 'faculty', department: 'department', bio: 'bio' };
+  const LIMIT_MAX = { name: MAX.name, fullName: MAX.name, faculty: MAX.faculty, department: MAX.department, bio: MAX.bio };
+  for (const key of Object.keys(LIMIT_LABEL)) {
+    if (body[key] === undefined) continue;
+    if (typeof body[key] !== 'string') throw new ApiError(400, `${LIMIT_LABEL[key]} must be text.`);
+    if (body[key].trim().length > LIMIT_MAX[key]) {
+      throw new ApiError(400, `${LIMIT_LABEL[key]} must be ${LIMIT_MAX[key]} characters or fewer.`);
+    }
+  }
   for (const [key, column] of Object.entries(allowed)) {
     if (body[key] !== undefined) {
       fields.push(`${column} = ?`);
@@ -398,6 +419,14 @@ router.post('/password', requireAuth, asyncHandler(async (req, res) => {
   }
 
   await queryAll('UPDATE app_users SET password_hash = ? WHERE id = ?', [await bcrypt.hash(next, env.auth.bcryptRounds), row.id]);
+  /* Every other session ends with the change. A password changed because somebody else had it is
+     not a change while their session keeps working; the reset path has always ended them
+     (see the reset handler above). The session making this request keeps its own token, so the tab
+     the person is using stays signed in. */
+  await queryAll(
+    'UPDATE app_sessions SET revoked_at = NOW() WHERE user_id = ? AND revoked_at IS NULL AND token_hash <> ?',
+    [row.id, sha256(req.user.token)]
+  );
   await mongo.logEvent('auth.password.change', { actorId: row.id, ip: req.ip });
   res.json({ success: true, changed: true });
 }));
