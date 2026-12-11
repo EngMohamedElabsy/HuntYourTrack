@@ -89,7 +89,10 @@
     var page = 1;
     function step() {
       var sep = path.indexOf('?') >= 0 ? '&' : '?';
-      return api(path + sep + 'limit=100&page=' + page).then(function (j) {
+      /* 200 is the server's own ceiling (backend/lib/http.js clamps limit to 200), so asking for
+         half of it walked twice the pages: the 332 opportunities were four requests at 100 and
+         are two at 200. */
+      return api(path + sep + 'limit=200&page=' + page).then(function (j) {
         var items = (j && j[key]) || [];
         if (page === 1) {
           var total = Number(j && j.total);
@@ -112,16 +115,27 @@
     return cache[path];
   }
 
-  /* One request for the whole set. The store paginates locally after that, so walking
-     PAGE_CAP pages of 100 spends round trips to arrive at the same rows, and stops short of
-     the catalog when the server holds more than the cap: the page then loads 6,000 of
-     the catalog's size and says so. A server that does not know all=1 hands back one page, and the walk
-     above takes over unchanged.
-     All three sources read this way: providers was the one that still walked, at 5,346 rows and
-     100 rows a page, and opportunities at 332. Courses was switched first and the console still
-     asked for the other two the old way, which is most of why the page cost 156 requests. */
+  /* One request for the whole set, where the server answers that shape. The store paginates
+     locally after that, so walking PAGE_CAP pages spends round trips to arrive at the same rows,
+     and stops short of the catalog when the server holds more than the cap: the page then loads
+     6,000 of the catalog's size and says so.
+     ?all=1 is not a shape every list accepts. /opportunities refuses it by name and answers 400
+     ("It is supported on /api/v1/courses and /api/v1/providers"), so asking it anyway spent one
+     request on a guaranteed failure on every page load and printed a red line in the console
+     before the walk took over and fetched the same list again. A list the server will not answer
+     in one page is walked from its first request now, not asked twice.
+     Providers was the last to switch, at 5,346 rows and 100 rows a page, and opportunities at
+     332; the console still asked for the other two the old way, which is most of why the page
+     cost 156 requests. */
+  var ONE_PAGE = { '/courses': 1, '/providers': 1 };
+
   function whole(path, key) {
     if (cache[path]) return cache[path];
+    if (!ONE_PAGE[path]) {
+      cache[path] = paged(path, key);
+      cache[path].catch(function () { delete cache[path]; });
+      return cache[path];
+    }
     var sep = path.indexOf('?') >= 0 ? '&' : '?';
     cache[path] = api(path + sep + 'all=1').then(function (j) {
       var items = (j && j[key]) || [];
