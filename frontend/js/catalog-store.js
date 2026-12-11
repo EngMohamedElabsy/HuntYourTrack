@@ -1624,8 +1624,79 @@
     }
     function fillAllDescriptionSlack() {
         document.querySelectorAll('.hyt-3d-card').forEach(fillDescriptionSlack);
+        document.querySelectorAll('.hyt-card-desc').forEach(fitDescriptionWords);
+    }
+
+    /* A clamp ends where the box ends, and the box ends inside a word: the browser then paints its
+       ellipsis in the middle of that word, so a card read "...the making and maintenance of th…".
+       Half a word reads as a typo, which is the complaint clipText already answers for the cards
+       cut to a character budget, so the same rule is applied to the clamp: the sentence is trimmed
+       to the last whole word that fits and the ellipsis follows that word. The whole sentence stays
+       on the element, because a row with room to spare gives the words back on the next pass. */
+    function fitDescriptionWords(desc) {
+        if (!desc || desc.children.length) return;
+        const node = desc.firstChild;
+        if (!node || node.nodeType !== 3) return;
+        /* If the element no longer holds what this pass last wrote, the card was rendered again and
+           the text that is in it now is the sentence to fit. */
+        if (desc.dataset.descShown !== undefined && node.data !== desc.dataset.descShown) {
+            delete desc.dataset.descFull;
+            delete desc.dataset.descFitKey;
+        }
+        const full = desc.dataset.descFull || node.data;
+        /* A sentence with no space in it has no word to stop on, and a cut anywhere in it is a cut
+           between characters rather than inside a word: leave it to the clamp. */
+        if (!full || !/\s/.test(full)) return;
+        const cs = getComputedStyle(desc);
+        const lineHeight = parseFloat(cs.lineHeight) || 0;
+        const lines = parseInt(cs.webkitLineClamp || '0', 10) || 0;
+        if (!lineHeight || !lines) return;
+        /* The box this fit was made for: same clamp, width, line height and sentence means the text
+           on the element is already the fitted one, so it is left alone. The height is not part of
+           the key, because the fit is what makes the paragraph shorter than its clamp. */
+        const key = `${lines}x${Math.round(desc.getBoundingClientRect().width)}x${Math.round(lineHeight * 100)}x${full.length}`;
+        if (desc.dataset.descFitKey === key) return;
+        desc.dataset.descFitKey = key;
+        desc.dataset.descFull = full;
+        if (node.data !== full) node.data = full;
+        const box = desc.getBoundingClientRect();
+        const limit = box.top + lines * lineHeight + 1;
+        const range = document.createRange();
+        /* A range read costs no layout, so the sentence can be searched character by character
+           without reflowing the card between one test and the next. */
+        const fits = (index) => {
+            range.setStart(node, index);
+            range.setEnd(node, index + 1);
+            const rects = range.getClientRects();
+            if (!rects.length) return false;
+            return rects[0].bottom <= limit && rects[0].right <= box.right + 1.5;
+        };
+        const ends = [];
+        const words = /\S+/g;
+        let m;
+        while ((m = words.exec(full))) ends.push(m.index + m[0].length - 1);
+        if (ends.length < 2) return;
+        if (fits(ends[ends.length - 1])) { desc.dataset.descShown = full; return; }
+        let lo = 0;
+        let hi = ends.length - 1;
+        let best = -1;
+        while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            if (fits(ends[mid])) { best = mid; lo = mid + 1; } else hi = mid - 1;
+        }
+        if (best < 0) { desc.dataset.descShown = full; return; }
+        /* The ellipsis takes room of its own, so the last word that fitted can still fall past the
+           last line once it is there: step back a word until the cut and its ellipsis fit. */
+        for (let k = best; k >= 0; k -= 1) {
+            const shown = full.slice(0, ends[k] + 1).trimEnd() + '\u2026';
+            node.data = shown;
+            if (fits(shown.length - 1)) { desc.dataset.descShown = shown; return; }
+        }
+        node.data = full;
+        desc.dataset.descShown = full;
     }
     if (typeof window !== 'undefined') window.hytFillDescriptionSlack = fillAllDescriptionSlack;
+    if (typeof window !== 'undefined') window.hytFitDescriptionWords = () => document.querySelectorAll('.hyt-card-desc').forEach(fitDescriptionWords);
 
     if (typeof window !== 'undefined') window.hytSizeCardsToBacks = sizeCardsToBacks;
     if (typeof window !== 'undefined') window.hytFitBackPanels = fitAllBackPanels;
