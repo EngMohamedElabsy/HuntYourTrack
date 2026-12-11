@@ -41,6 +41,7 @@
   <link rel="stylesheet" href="../css/mobile-shell.css" />
   <link rel="stylesheet" href="../css/dash-shapes.css" />
     <link rel="stylesheet" href="../css/dashboard-surfaces.css">
+    <link rel="stylesheet" href="../css/role-boards.css">
 
   <script src="../js/rail-prepaint.js"></script>
   <link rel="stylesheet" href="../css/for-you.css" />
@@ -262,7 +263,7 @@
   </style>
     <link rel="stylesheet" href="../css/motion.css">
 </head>
-<body class="hyt-ws-body" data-secbar="1">
+<body class="hyt-ws-body" data-secbar="1" data-hyt-role="student">
   <main class="hyt-workspace-main" id="student-workspace-main">
     <!-- For you: the profile, then the three tabs that only show what fits it (js/for-you.js) -->
     <section class="hyt-ws-section" data-ws-section="for-you" id="hyt-for-you-section"></section>
@@ -383,6 +384,7 @@
 
       <div class="hyt-chart-grid" id="student-charts" style="display:none;" aria-label="Your activity charts"></div>
 
+      <aside class="hyt-role-rail" aria-label="What needs you">
       <div class="hyt-panel-card" id="student-followed-updates-card" style="margin-bottom:1.15rem;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
           <h2 style="font-size:1.05rem;margin:0;">Followed Providers &amp; Employers Updates</h2>
@@ -401,6 +403,7 @@
           <button type="button" class="btn btn-outline btn-sm" id="skip-cv-banner-btn">Skip for now</button>
         </div>
       </div>
+      </aside>
 
       <div class="hyt-panel-card">
         <div class="hyt-section-head">
