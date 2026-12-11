@@ -104,10 +104,20 @@
                      what it holds instead of implying a live list. The date comes from the shipped
                      data's own stamp, so it cannot drift away from the rows it describes. -->
                 <p id="courses-snapshot-note" style="margin: 0.35rem 0 0; color: var(--color-muted-foreground); font-size: 0.85rem;">
-                    The catalog is a snapshot: a row says the collector found that course on the provider's site, not that it is still open for enrolment.
+                    The catalog is a snapshot: a row says the collector found that course on the provider's site, not that it is still open for enrollment.
+                </p>
+                <!-- What a row in this list holds, so the thinner card reads as the shape of the data
+                     rather than a fault in the page. The rows are the provider's own listing: a title,
+                     who publishes it, the language, the link, and the day the collector last looked. -->
+                <p id="courses-edition-rows-note" hidden style="margin: 0.35rem 0 0; color: var(--color-muted-foreground); font-size: 0.85rem;">
+                    A row here carries the course title, its provider, its language, the date it was last checked and a link to the provider's own page. The fuller description is on that page: this list does not collect or republish it, and it carries no level, duration, discipline or region either, so a card here shows what the row holds and nothing more.
                 </p>
                 <script>
                   (function () {
+                    // The edition list dates itself from its own rows (showArabicEditionHeader): the
+                    // generated date in counts.json is the English catalogue's harvest run, and
+                    // printing it here dated 1,757 rows by another list's run.
+                    if (new URLSearchParams(window.location.search).get('edition') === 'ar') return;
                     fetch('../data/counts.json')
                       .then(function (r) { return r.json(); })
                       .then(function (c) {
@@ -116,7 +126,7 @@
                         if (!d || !el) return;
                         el.textContent = 'The catalog is a snapshot as of '
                           + new Date(d + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
-                          + ": a row says the collector found that course on the provider's site, not that it is still open for enrolment.";
+                          + ": a row says the collector found that course on the provider's site, not that it is still open for enrollment.";
                       })
                       .catch(function () { /* the sentence above already says it without the date */ });
                   })();
@@ -226,6 +236,12 @@
             </div>
             <button type="button" class="btn btn-secondary hyt-filter-reset-btn" onclick="resetCoursesFilters()">Reset Filters</button>
         </section>
+
+        <!-- Four facets are not drawn on this list. Said here, because a filter that is simply
+             absent reads as a page that failed to load one. -->
+        <p id="courses-edition-filter-note" hidden style="margin: 0.5rem 0 0; color: var(--color-muted-foreground); font-size: 0.85rem;">
+            Discipline, sub-track, region and language are not filters on this list: these rows carry no discipline and no region, and every row here is Arabic, so none of the four could narrow anything.
+        </p>
 
         <style>
           .hyt-filter-toggle { display: none; }
@@ -534,8 +550,8 @@
                     // NOT counted in - so 1,757 can never be read as 1,757 more English courses.
                     const editionProviders = new Set(pool.map(c => c.provider).filter(Boolean)).size;
                     countEl.textContent = `Showing ${rangeText(total, start, slice.length)} of ${countOf(total, 'Arabic-language course', 'Arabic-language courses')}`
-                        + ` \u00b7 ${countOf(total, 'course', 'courses')} published in Arabic by ${fmtN(editionProviders)} provider${editionProviders === 1 ? '' : 's'}, their own catalogue and not counted in`
-                        + (catTotal ? ` the ${countOf(catTotal, 'catalogue course', 'catalogue courses')}` : ' the catalogue');
+                        + ` \u00b7 ${countOf(total, 'course', 'courses')} published in Arabic by ${fmtN(editionProviders)} provider${editionProviders === 1 ? '' : 's'}, their own catalog and not counted in`
+                        + (catTotal ? ` the ${countOf(catTotal, 'catalog course', 'catalog courses')}` : ' the catalog');
                 } else {
                     // The parts describe the rows the total counts. They used to be counted over the
                     // whole pool while `total` was the filtered set, so a filtered line read
@@ -546,7 +562,7 @@
                     const shownHand = filteredCourses.filter(c => c && (c.source === 'manual' || (c.manual && typeof c.manual === 'object'))).length;
                     const shownLocal = filteredCourses.filter(c => c && c.compact === true).length;
                     const shownBase = filteredCourses.length - shownHand - shownLocal;
-                    const recordParts = [countOf(unfiltered ? catalogueTotal : shownBase, 'catalogue course', 'catalogue courses')];
+                    const recordParts = [countOf(unfiltered ? catalogueTotal : shownBase, 'catalog course', 'catalog courses')];
                     if (shownLocal) recordParts.push(countOf(shownLocal, 'Arabic-language course', 'Arabic-language courses'));
                     if (shownHand) recordParts.push(countOf(shownHand, 'added by admin', 'added by admin'));
                     const recordPartsLine = recordParts.length > 1 ? ` \u00b7 ${recordParts.join(' + ')}` : '';
@@ -562,14 +578,14 @@
                 }
                 const noteEl = document.getElementById('courses-count-note');
                 if (noteEl && editionView) {
-                    noteEl.textContent = 'These are not translations of catalogue rows: most of them come from providers the English catalogue does not carry at all, and each card opens its provider\u2019s page. The catalogue itself lists '
+                    noteEl.textContent = 'These are not translations of catalog rows: most of them come from providers the English catalog does not carry at all, and each card opens its provider\u2019s page. The catalog itself lists '
                         + (catTotal ? `${fmtN(catTotal)} courses ` : 'its own courses ') + 'and is one click away.';
                 } else if (noteEl) {
                     // The parts are on the count line now, so this note carries only what that line
                     // cannot say: a mirror that did not load in full, and therefore what the search
                     // box and the filters actually read.
                     noteEl.textContent = partial
-                        ? `This page loaded ${fmtN(nBase)} of the ${fmtN(catalogueTotal)} catalogue courses, so the search box and the filters cover those ${fmtN(nBase)} records, not the other ${fmtN(served - nBase)}.`
+                        ? `This page loaded ${fmtN(nBase)} of the ${fmtN(catalogueTotal)} catalog courses, so the search box and the filters cover those ${fmtN(nBase)} records, not the other ${fmtN(served - nBase)}.`
                         : '';
                 }
             }
@@ -605,14 +621,32 @@
             const heading = document.getElementById('courses-heading');
             const sub = document.getElementById('courses-subheading');
             const pill = document.querySelector('.tag-pill');
-            if (pill) pill.textContent = 'Arabic-language courses \u00b7 their own catalogue';
+            if (pill) pill.textContent = 'Arabic-language courses \u00b7 their own catalog';
             if (heading) heading.textContent = '\u0627\u0644\u062f\u0648\u0631\u0627\u062a \u0628\u0627\u0644\u0639\u0631\u0628\u064a\u0629 \u2014 Arabic-language courses';
             if (sub) sub.innerHTML = 'Courses published in Arabic by Almentor, Edraak, Rwaq and others - most of them from providers the '
-                + 'English-language <a href="courses.html">catalogue</a> does not carry at all. Kept as their own catalogue so neither list is '
+                + 'English-language <a href="courses.html">catalog</a> does not carry at all. Kept as their own catalog so neither list is '
                 + 'padded with the other. Each card opens the provider\u2019s page.';
             document.title = 'Arabic-language courses \u00b7 HuntYourTrack';
             // the facets that would each hold one bucket in this list: a filter that cannot narrow
             // anything is not shown, because an option list with one option reads as a choice
+            // This list's date, from the rows themselves: the most recent check across them. Derived,
+            // so a re-harvest moves it without anyone editing a sentence.
+            const snap = document.getElementById('courses-snapshot-note');
+            const rows = (window.HYT_CATALOG && typeof window.HYT_CATALOG.getAllCourses === 'function') ? window.HYT_CATALOG.getAllCourses() : [];
+            const newest = rows.reduce(function (latest, row) {
+                const day = row && row.verifiedAt ? String(row.verifiedAt).slice(0, 10) : '';
+                const t = day ? Date.parse(day + 'T12:00:00') : NaN;
+                return isFinite(t) && (!latest || t > latest) ? t : latest;
+            }, 0);
+            if (snap && newest) {
+                snap.textContent = 'This list was last checked on '
+                    + new Date(newest).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+                    + ": a row says the collector found that course on the provider's site, not that it is still open for enrollment.";
+            }
+            ['courses-edition-rows-note', 'courses-edition-filter-note'].forEach(function (id) {
+                const note = document.getElementById(id);
+                if (note) note.hidden = false;
+            });
             ['filter-discipline', 'filter-subtrack', 'filter-region', 'filter-language'].forEach(function (id) {
                 const el = document.getElementById(id);
                 if (el && el.closest('.hyt-filter-field, label, div')) (el.closest('.hyt-filter-field') || el.parentElement).style.display = 'none';

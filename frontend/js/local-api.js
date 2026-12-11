@@ -1128,7 +1128,7 @@
         + count(ready.doc.totals.courses) + ', so a gap marked "no course" here may have one there.';
       return reply(200, result);
     }, function () {
-      return fail(503, 'The CV check could not load the catalogue it matches against, so nothing was scored.');
+      return fail(503, 'The CV check could not load the catalog it matches against, so nothing was scored.');
     });
   }
 
