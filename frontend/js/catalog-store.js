@@ -1676,7 +1676,7 @@
         let m;
         while ((m = words.exec(full))) ends.push(m.index + m[0].length - 1);
         if (ends.length < 2) return;
-        if (fits(ends[ends.length - 1])) { desc.dataset.descShown = full; return; }
+        if (fits(ends[ends.length - 1])) { desc.dataset.descShown = full; desc.removeAttribute('title'); return; }
         let lo = 0;
         let hi = ends.length - 1;
         let best = -1;
@@ -1684,16 +1684,19 @@
             const mid = (lo + hi) >> 1;
             if (fits(ends[mid])) { best = mid; lo = mid + 1; } else hi = mid - 1;
         }
-        if (best < 0) { desc.dataset.descShown = full; return; }
+        if (best < 0) { desc.dataset.descShown = full; desc.removeAttribute('title'); return; }
         /* The ellipsis takes room of its own, so the last word that fitted can still fall past the
-           last line once it is there: step back a word until the cut and its ellipsis fit. */
+           last line once it is there: step back a word until the cut and its ellipsis fit. The
+           sentence that was cut stays on the element as its title, so the whole thing is reachable
+           on hover and by a screen reader, which reads the title rather than the half sentence. */
         for (let k = best; k >= 0; k -= 1) {
             const shown = full.slice(0, ends[k] + 1).trimEnd() + '\u2026';
             node.data = shown;
-            if (fits(shown.length - 1)) { desc.dataset.descShown = shown; return; }
+            if (fits(shown.length - 1)) { desc.dataset.descShown = shown; desc.setAttribute('title', full); return; }
         }
         node.data = full;
         desc.dataset.descShown = full;
+        desc.removeAttribute('title');
     }
     if (typeof window !== 'undefined') window.hytFillDescriptionSlack = fillAllDescriptionSlack;
     if (typeof window !== 'undefined') window.hytFitDescriptionWords = () => document.querySelectorAll('.hyt-card-desc').forEach(fitDescriptionWords);
