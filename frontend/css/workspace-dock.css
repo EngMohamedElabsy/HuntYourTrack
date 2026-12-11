@@ -2604,7 +2604,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
   .hyt-rail-mode.is-circle svg,
   .hyt-rail-mode.is-list svg { transform: rotate(180deg); }
 
-  html[data-dock-mode="circle"] {
+  html[data-dock-mode="list"] {
     /* the circle plus the arrow: the closed panel's clip and the column share this width, so
        the collapsed card is one small pill rather than a strip with empty space in it */
     --rail-w: 90px;
@@ -2613,7 +2613,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
      That box has to stop clipping: the circle and the arrow are absolutely positioned children
      of it, and overflow:hidden on a box the icons used to give their height clipped both of them
      away, so the collapsed state painted no circle and no arrow and had no way back by pointer. */
-  html[data-dock-mode="circle"] .hyt-side-dock.hyt-rail {
+  html[data-dock-mode="list"] .hyt-side-dock.hyt-rail {
     block-size: var(--rail-head);
     overflow: visible !important;
     /* the head mask exists so the icon column cannot scroll up over the account shape. There is
@@ -2625,15 +2625,15 @@ html.hyt-reveal-fade::view-transition-new(root) {
     box-shadow: none;
     border-color: transparent;
   }
-  html[data-dock-mode="circle"] .hyt-side-dock.hyt-rail .hyt-dock-btn,
-  html[data-dock-mode="circle"] .hyt-side-dock.hyt-rail .hyt-rail-spacer { display: none; }
+  html[data-dock-mode="list"] .hyt-side-dock.hyt-rail .hyt-dock-btn,
+  html[data-dock-mode="list"] .hyt-side-dock.hyt-rail .hyt-rail-spacer { display: none; }
   /* the circle stays the circle in every state: it is the collapsed state's whole surface, and
      the panel head's avatar lands on the same pixels when the menu is out, so nothing moves */
-  html[data-dock-mode="circle"] .hyt-rail-handle { opacity: 1; pointer-events: auto; }
+  html[data-dock-mode="list"] .hyt-rail-handle { opacity: 1; pointer-events: auto; }
   /* closed, the panel must not paint its fold sliver: in rail mode the column covers it, and
      with no column here it read as a 90px white strip standing on the page */
-  html[data-dock-mode="circle"] .hyt-rail-panel[data-state="closed"] { opacity: 0; }
-  html[data-dock-mode="circle"] .hyt-rail-mode {
+  html[data-dock-mode="list"] .hyt-rail-panel[data-state="closed"] { opacity: 0; }
+  html[data-dock-mode="list"] .hyt-rail-mode {
     inset-block-start: 34px;
     inset-block-end: auto;
     /* beside the circle and inside the 88px the page already leaves free, so the arrow never
@@ -2645,9 +2645,9 @@ html.hyt-reveal-fade::view-transition-new(root) {
   }
   /* the arrow keeps that spot when the menu is out, so the name starts past it rather than
      under it: avatar, arrow, then the name, the same order as the collapsed state reads */
-  html[data-dock-mode="circle"] .hyt-rail-head .hyt-rail-id { margin-inline-start: 20px; }
+  html[data-dock-mode="list"] .hyt-rail-head .hyt-rail-id { margin-inline-start: 20px; }
   /* pinned, the collapsed dock reserves only its own width, so the page gets the rest back */
-  html[data-dock-mode="circle"] body[data-rail="pinned"] .hyt-workspace-main {
+  html[data-dock-mode="list"] body[data-rail="pinned"] .hyt-workspace-main {
     padding-inline-start: calc(var(--rail-inset) + var(--rail-w) + 12px);
   }
 
@@ -3050,7 +3050,7 @@ html.hyt-reveal-fade::view-transition-new(root) {
   }
 
   /* the collapsed circle mode is a small pill, and it needs its children unclipped */
-  html[data-dock-mode="circle"] .hyt-side-dock.hyt-rail {
+  html[data-dock-mode="list"] .hyt-side-dock.hyt-rail {
     padding: 0;
     overflow: visible !important;
   }
