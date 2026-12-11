@@ -347,6 +347,11 @@
             // the record's credit keeps a partnership the provider string alone would drop
             const credit = item.credit || provider;
             const desc = isJob ? item.description : (isCourse ? item.description : (item.descEn || item.desc));
+            // 3,731 catalogue rows carry no description at all: the OpenLearn dataset connector is
+            // metadata only by its licence, and the rows a curated list produced never had one. A
+            // heading that promises a description over a panel holding one line is the thing a
+            // visitor notices, so the panel is titled for what it actually holds.
+            const hasDesc = String(desc === null || desc === undefined ? '' : desc).trim().length > 0;
             // A job's stored text is paragraphs, headings and bullet lines: the board sent HTML and the
             // extractor keeps its breaks. Printing it in one <p> collapses them back into the wall of
             // text the extraction fixed, so each block prints as its own paragraph and the lines
@@ -463,13 +468,13 @@
                     item.verifiedAt ? `Verified: ${fmtDate(item.verifiedAt)}` : ''
                 ]).filter(Boolean);
 
-            const factTiles = detailTiles(item, type);
+            const factTiles = detailTiles(item, type, hasDesc);
             const factProse = (isCourse || (item.desc || item.descEn || '') !== desc);
             // an empty card with a heading is worse than no card: when every fact in the block is
             // absent and there is no prose either, the whole block goes
             const factsBlock = (factTiles.length || factProse) ? `
                     <section class="details-section-card ms-fade-up">
-                        <h2 style="font-size: 1.25rem; margin: 0 0 0.85rem;">${isCourse ? 'About This Course &amp; Outcomes' : (((item.desc || item.descEn || '') === desc) ? 'At a Glance' : (isJob ? 'About This Role' : 'Program Overview'))}</h2>
+                        <h2 style="font-size: 1.25rem; margin: 0 0 0.85rem;">${isCourse ? (hasDesc ? 'About This Course &amp; Outcomes' : 'At a Glance') : (((item.desc || item.descEn || '') === desc) ? 'At a Glance' : (isJob ? 'About This Role' : 'Program Overview'))}</h2>
                         ${(isCourse || (item.desc || item.descEn || '') !== desc) ? `<p style="color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.15rem;">
                             ${isCourse
                                 ? `Offered by <strong>${credit}</strong>${item.platform && item.platform !== provider ? ` via <strong>${item.platform}</strong>` : ''}.${item.attribution ? `</p><p class="details-attribution">${item.attribution}${item.licenseUrl ? ` (deed: <a href="${item.licenseUrl}" target="_blank" rel="noopener noreferrer">${item.licenseUrl}</a>)` : ''}.${item.attributionChanges ? ` ${item.attributionChanges}` : ''}` : (item.license ? ` Licensed ${item.licenseUrl ? `<a href="${item.licenseUrl}" target="_blank" rel="noopener noreferrer">${item.license}</a>` : item.license}, and reused here under the same license.` : '')}`
@@ -497,9 +502,9 @@
                         <h1 style="font-size: clamp(1.5rem, 3vw, 2.2rem); margin: 0 0 0.75rem;">${title}</h1>
                         ${isJob
                             ? `<div data-desc-id="${item.id}" style="font-size: 1.02rem; color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.25rem;">${descHtml}</div>`
-                            : `<p data-desc-id="${item.id}" style="font-size: 1.02rem; color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.25rem;">
+                            : (hasDesc ? `<p data-desc-id="${item.id}" style="font-size: 1.02rem; color: var(--color-muted-foreground); line-height: 1.65; margin: 0 0 1.25rem;">
                             ${desc}
-                        </p>`}
+                        </p>` : '')}
 
                         <div style="display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.9rem; color: var(--color-foreground); font-weight: 600;">
                             <span>${isJob ? LBL.jobType(item.employmentType) : (isCourse ? (item.duration || '') : (item.termEn || item.term || ''))}</span>
@@ -640,7 +645,7 @@
             `;
         }
 
-        function detailTiles(item, kind) {
+        function detailTiles(item, kind, hasDesc) {
             if (kind === 'job') {
                 // the same rule as the course and internship tiles: a fact the posting does not
                 // state is absent, not announced, and a workplace is printed only when the row
@@ -672,7 +677,13 @@
                 // a fact the record does not state is absent, not announced
                 if (LBL.language(item.language)) t.push(['Language', LBL.language(item.language)]);
                 if (item.duration) t.push(['Duration', item.duration]);
+                // the level the record states, in the record's own words: a course that never
+                // stated one says nothing here rather than claiming "All Levels"
+                if (item.level) t.push(['Level', item.level]);
                 if (item.certificate) t.push(['Credential', item.certificate]);
+                // only where the panel has no prose: the side card already links the course page,
+                // and a second identical link on every other course is noise
+                if (!hasDesc && item.enrollmentUrl) t.push(['Course page', `<a href="${item.enrollmentUrl}" target="_blank" rel="noopener noreferrer">Open the provider's page</a>`]);
                 return t;
             }
             // A missing fact is absent, not announced: a row with no value is not printed, so a

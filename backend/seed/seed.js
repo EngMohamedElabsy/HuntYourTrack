@@ -20,6 +20,7 @@ const { uniqueUsername } = require('../lib/accounts');
 const { seedConnectorSources } = require('./connector-sources');
 const inputs = require('../lib/data-inputs');
 const { canonicalProviderName } = require('../lib/provider-names');
+const { courseLanguage } = require('../lib/course-language');
 const { ADMIN_SCOPES } = require('../lib/admin-scopes');
 const { opportunityTypeFor, isOpportunityType, typeNotice } = require('../lib/opportunity-type');
 const { describeInsertFailure } = require('../lib/insert-failure');
@@ -322,7 +323,9 @@ async function seedCourses(providers) {
       listingSlug,
       listingPos,
       datasetPosition,
-      c.provider || 'Unknown provider',
+      // the label is trimmed here as well as at the source: a trailing space in a partner
+      // name is invisible on the card and breaks every exact match against the provider registry
+      String(c.provider || 'Unknown provider').trim(),
       text(c.platform),
       text(c.track),
       text(c.faculty),
@@ -334,7 +337,7 @@ async function seedCourses(providers) {
       publishedJson(c.rating),
       Number(c.reviewsCount || 0),
       publishedJson(c.reviewsCount),
-      text(c.language),
+      text(courseLanguage(c.title, c.language)),
       text(c.region),
       dateOnly(c.startDate),
       published(c.startDate),
