@@ -79,7 +79,7 @@
         <p class="cvm-note" id="cvm-provenance" hidden></p>
 
         <p class="cvm-local-note" id="cvm-local-note" hidden>
-            Running in your browser over the shipped catalog. A PDF or DOCX is read by the server, so that needs the local run: <code>npm start</code>, then <code>localhost:3000/pages/cv-match.html</code>. Here, paste the text or drop a <code>.txt</code>.
+            Running in your browser over the shipped catalog. A PDF, DOCX or TXT is read here in this browser and nothing is uploaded; pasting the text works too. The file is not kept once you leave the page.
         </p>
 
         <section class="cvm-needs-server" id="cvm-needs-server" hidden>
@@ -95,7 +95,7 @@
         <section class="cvm-card" id="cvm-form">
             <label class="cvm-drop" id="cvm-drop" for="cvm-file">
                 <strong>Drop a CV here, or choose a file</strong>
-                <span id="cvm-drop-hint">PDF, DOCX or TXT · up to 5 MB · read on the server</span>
+                <span id="cvm-drop-hint">PDF, DOCX or TXT · up to 5 MB · read here in this browser, not uploaded</span>
                 <input type="file" id="cvm-file" accept=".pdf,.doc,.docx,.txt">
             </label>
 
@@ -164,9 +164,12 @@
     </main>
 
     <script src="../js/api-config.js"></script>
+    <script src="../js/cv-text.js"></script>
     <script src="../js/cv-engine.js"></script>
     <script src="../js/cv-match.js"></script>
     <script src="../js/i18n.js"></script>
     <script src="../js/theme-reveal.js"></script>
+    <script src="../js/topbar-account.js"></script>
+    <script src="../js/header-auth.js"></script>
 </body>
 </html>

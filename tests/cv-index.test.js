@@ -206,6 +206,54 @@ test('a CV that names no known skill is reported as that, not as postings scored
   assert.match(page, /No posting could be compared with this CV/, 'the empty gap table still talks about postings that do not exist');
 });
 
+/* The browser reader, as the page loads it: one script, one global. FileReader is the only
+ * thing a browser has that Node does not, so it is the only thing faked here. */
+function loadCvText() {
+  const sandbox = {
+    console, Promise, Uint8Array, TextDecoder, Blob, Response, DecompressionStream,
+    FileReader: class {
+      readAsText(file) { this.result = file.__text || ''; if (this.onload) this.onload(); }
+      readAsArrayBuffer(file) { this.result = file.__bytes.buffer; if (this.onload) this.onload(); }
+    },
+  };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(read(path.join(__dirname, '..', 'frontend/js/cv-text.js')), sandbox, { filename: 'cv-text.js' });
+  assert.ok(sandbox.hytCvText, 'cv-text.js did not define window.hytCvText');
+  return sandbox.hytCvText;
+}
+
+/* A text PDF draws its words as hex codes, and a font with no /ToUnicode map gives the reader
+ * no table to look those codes up in. The standard 14 fonts carry no such map and are what
+ * most CV exporters embed, so this is the ordinary case. Before this, the run decoded to
+ * nothing and the page told a student their text-based CV "carried no text, which is what a
+ * scan or a photo looks like" - a wrong diagnosis of a file that was fine. */
+test('a PDF that draws its text as hex codes with no font map still reads', async () => {
+  const reader = loadCvText();
+  const body = 'BT /F1 12 Tf 72 720 Td <48656C6C6F> Tj ET';
+  const pdf = `%PDF-1.4\n1 0 obj\n<< /Length ${body.length} >>\nstream\n${body}\nendstream\nendobj\ntrailer\n<<>>\n%%EOF\n`;
+  const out = await reader.fromFile({ name: 'cv.pdf', __bytes: new Uint8Array(Buffer.from(pdf, 'latin1')) });
+  assert.strictEqual(out.kind, 'pdf');
+  assert.strictEqual(out.text, 'Hello', 'a hex-drawn PDF with no /ToUnicode map still reads as nothing');
+});
+
+/* The two pages a student meets must say the same true thing about what they can read. The
+ * dashboard read a DOCX in the browser while the match report told the reader a DOCX needed
+ * the local server, and the dashboard blamed the file for a text PDF it could not parse. */
+test('the CV pages agree about what they can read, and do not blame the file', () => {
+  const ROOT = path.join(__dirname, '..');
+  const card = read(path.join(ROOT, 'frontend/pages/student.html'));
+  const report = read(path.join(ROOT, 'frontend/pages/cv-match.html'));
+  const reportJs = read(path.join(ROOT, 'frontend/js/cv-match.js'));
+
+  assert.ok(!/carried no text, which is what a scan or a photo of a CV looks like/.test(card), 'the dashboard still diagnoses a text PDF as a scan');
+  assert.match(card, /export it as DOCX or TXT/, 'the dashboard no longer says what to do with a PDF it cannot read');
+  assert.match(card, /not kept/, 'the card does not say the CV is not kept');
+  assert.ok(!/A PDF or DOCX is read by the server, so that needs the local run/.test(report), 'the report page still sends a DOCX to the local server');
+  assert.match(report, /js\/cv-text\.js/, 'the report page does not load the reader that makes its promise true');
+  assert.match(reportJs, /hytCvText/, 'the report page does not use the shared reader');
+});
+
 /* A job family is not a skill. The catalogue lists "Backend" and "Engineering" as course
  * skills, and before this rule a CV that said "software engineering" in a sentence came
  * back with Engineering as a skill it had. The test is "would a person write it under

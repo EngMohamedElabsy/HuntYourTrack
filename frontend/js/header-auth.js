@@ -59,7 +59,12 @@
     var box = document.getElementById('subpage-auth-actions');
     if (!box) return;
     var user = currentUser();
-    if (!user || !token()) {
+    /* The demo session is a user record and no token: accounts live in this browser, and
+     * api.js writes hyt_mock_user and hyt_session_user without one. Requiring a token here
+     * made every page that uses this file show "Sign In" to a signed-in student, including
+     * the CV match report, which is a page about them. A stored user is the session on this
+     * site; a token on its own is the server-backed case. */
+    if (!user && !token()) {
       box.innerHTML = '<a href="' + base() + 'auth.html' + apiQuery() + '" class="btn btn-primary" style="padding: 0.45rem 0.95rem; font-size: 0.85rem;">Sign In</a>';
       return;
     }

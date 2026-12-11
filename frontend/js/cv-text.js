@@ -188,6 +188,17 @@
       }
       return { out: out, ratio: total ? hits / total : 0 };
     }
+    /* A font with no /ToUnicode map draws its text as hex codes that are plain one-byte
+     * characters in the font's own encoding. The standard 14 fonts carry no such map, and
+     * they are what most CV exporters embed, so this is the common case rather than an
+     * edge one. With no table to consult there is nothing to look up and the codes are the
+     * characters; before this, such a run decoded to nothing and a text-based PDF was
+     * reported as carrying no text at all. */
+    if (!Object.keys(map1).length && !Object.keys(map2).length) {
+      var plain = '';
+      for (var i = 0; i + 2 <= hex.length; i += 2) plain += String.fromCharCode(parseInt(hex.substr(i, 2), 16));
+      return plain;
+    }
     var two = run(2);
     var one = run(1);
     if (two.ratio > 0.5 && two.ratio >= one.ratio) return two.out;

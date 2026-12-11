@@ -667,31 +667,49 @@
       run(form, { label: describeFile(file) });
       return;
     }
-    // In the browser there is no PDF or DOCX reader, and pretending otherwise would fail
-    // on the reader's own file. Text files are read here; anything else points at the run
-    // that can read it.
+    // In the browser the file is read here too, by the same reader the dashboard's CV card
+    // uses: DOCX and text natively, and a PDF by pulling the text operators out of its
+    // content streams. Nothing is uploaded either way. Before this the page took a .txt
+    // only and told a reader a PDF or DOCX needed the local server, which the dashboard on
+    // the same site contradicted by reading a DOCX in the browser.
+    var reader = window.hytCvText;
+    if (reader && typeof reader.fromFile === 'function') {
+      if (err) { err.hidden = true; err.textContent = ''; }
+      reader.fromFile(file).then(function (out) {
+        if (out && out.text) {
+          runLocal(out.text, { label: describeFile(file), name: file.name });
+          return;
+        }
+        if (err) {
+          err.hidden = false;
+          err.textContent = (out && out.reason === 'type')
+            ? 'That is a .' + String((out && out.kind) || '') + ' file. This page reads PDF, DOCX and TXT in the browser; export the CV to one of those, or paste the text below.'
+            : 'The text could not be pulled out of ' + file.name + '. That is what a scan or a photo of a CV looks like, and it is also what a PDF whose text is drawn in a way this reader cannot follow looks like. If the file opens with selectable text, export it as DOCX or paste the text below.';
+        }
+      });
+      return;
+    }
+    // No reader on the page: text files are all this can take.
     if (!/\.(txt|md|text)$/i.test(file.name) && !/^text\//.test(String(file.type || ''))) {
       if (err) {
         err.hidden = false;
-        err.textContent = 'A ' + (file.name.split('.').pop() || 'file').toUpperCase()
-          + ' is read by the server, so it needs the local run: npm start, then localhost:3000/pages/cv-match.html. '
-          + 'Here you can drop a .txt or paste the text of the CV.';
+        err.textContent = 'A ' + (file.name.split('.').pop() || 'file').toUpperCase() + ' needs the CV reader, which this page did not load. Export the CV as TXT, or paste its text below.';
       }
       return;
     }
-    var reader = new FileReader();
-    reader.onload = function () {
-      var text = String(reader.result || '');
+    var plain = new FileReader();
+    plain.onload = function () {
+      var text = String(plain.result || '');
       if (!text.trim()) {
         if (err) { err.hidden = false; err.textContent = 'That file is empty, so there is nothing to read.'; }
         return;
       }
       runLocal(text, { label: describeFile(file), name: file.name });
     };
-    reader.onerror = function () {
+    plain.onerror = function () {
       if (err) { err.hidden = false; err.textContent = 'That file could not be read in this browser.'; }
     };
-    reader.readAsText(file);
+    plain.readAsText(file);
   }
 
   function useSample() {
@@ -758,9 +776,7 @@
       var note = $('cvm-local-note');
       if (note) note.hidden = false;
       var hint = $('cvm-drop-hint');
-      if (hint) hint.textContent = 'TXT · read here in the browser · a PDF or DOCX needs the local run';
-      var fileInput = $('cvm-file');
-      if (fileInput) fileInput.setAttribute('accept', '.txt,.md,.text,text/plain');
+      if (hint) hint.textContent = 'PDF, DOCX or TXT · read here in the browser, nothing is uploaded';
       showProvenance();
     }
 

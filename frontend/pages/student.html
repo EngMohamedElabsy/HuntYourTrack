@@ -451,7 +451,7 @@
             <h2 style="font-size:1.1rem;">Optional CV / Resume Parser</h2>
             <button type="button" class="btn btn-outline btn-sm" id="skip-cv-card-btn">Skip for now</button>
           </div>
-          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.85rem;">Upload a PDF, DOCX, or TXT resume and check it here: the card reads the file, scores it against the catalog and shows what it found.</p>
+          <p class="text-muted" style="font-size:0.88rem;margin-bottom:0.85rem;">Upload a PDF, DOCX, or TXT resume and check it here: the card reads the file, scores it against the catalog and shows what it found. The file is read here in this browser and is not kept: leave this tab and the result goes with it.</p>
           <div class="hyt-field" style="margin-bottom:0.9rem;">
             <label for="cv-file-input">CV file</label>
             <input type="file" id="cv-file-input" accept=".pdf,.doc,.docx,.txt" />
@@ -1913,8 +1913,8 @@
           if (!read.text) {
             if (label) label.textContent = '(not read)';
             if (list) list.textContent = read.reason === 'type'
-              ? file.name + ' is a .' + (read.kind || '') + ' file. The check reads PDF, DOCX and TXT, so export the CV to one of those and try again.'
-              : file.name + ' was read but carried no text, which is what a scan or a photo of a CV looks like. Export a text-based PDF (or a DOCX) and try again.';
+              ? file.name + ' is a .' + (read.kind || '') + ' file. This page reads PDF, DOCX and TXT, so export the CV to one of those and try again.'
+              : file.name + ' was read and no text came out of it. That is what a scan or a photo of a CV looks like, and it is also what a PDF whose text is drawn in a way this reader cannot pull out looks like. If the file opens with selectable text, export it as DOCX or TXT and try again.';
             return;
           }
           if (list) list.textContent = 'Scoring ' + read.text.length.toLocaleString() + ' characters against the catalog\u2026';

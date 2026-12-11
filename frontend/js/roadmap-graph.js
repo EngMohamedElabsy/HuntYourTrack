@@ -1827,8 +1827,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     openSteps = {};
     openRail = null;
     if (!L) {
-      var picks = CATALOG.filter(function (c) { return c.track === track; }).slice(0, 4);
-      state.ids = picks.map(function (c) { return c.id; });
+      /* A track with no authored ladder has no order to draw. Filling the canvas with the
+       * first four courses the catalogue files under that track name put "Get Started with iOS
+       * App Development" and "Mastering SwiftUI" on a canvas labelled Web Development, because
+       * those rows carry that track value. Four rows in catalogue order are not a ladder, so
+       * the canvas stays empty and the rail says there are no ready-made blocks for it yet. */
+      state.ids = [];
       state.layers = 1;
       save({ localOnly: true });
       return;
