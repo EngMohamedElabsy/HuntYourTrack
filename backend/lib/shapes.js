@@ -174,7 +174,9 @@ function userOut(row, scopes = []) {
     lastLoginAt: row.last_login_at,
     // Whether the account may sign in. A console that offers suspend has to be able to
     // read the answer back, so the decision is part of the account's shape.
-    status: row.status || 'active',
+    /* The account's own status, or null when this server cannot read one. It used to default to
+       'active', which made a suspended account read as live in every console that shows it. */
+    status: row.status === undefined || row.status === null ? null : String(row.status),
     scopes,
     onboarding: onboardingOf(row),
   };

@@ -168,9 +168,16 @@ router.post('/login', asyncHandler(async (req, res) => {
   if (!ok) throw new ApiError(401, 'Invalid email or password.');
 
   /* Checked after the password so the answer cannot be used to find which addresses exist.
-     A row from a database that has not run 025_account_status.sql has no status column and is
-     treated as active, so the check cannot break a schema that predates it. */
-  const status = String(row.status || 'active');
+     A status this server cannot read is REFUSED, never treated as active. It used to default to
+     'active' when the column was missing, and that default was a way past a suspension: 030
+     recreated the app_users view without the status column 025 had added, so every suspended
+     account signed in with its own password and got a token, silently. A schema mistake must fail
+     closed here, not open. */
+  const ACCOUNT_STATUSES = new Set(['active', 'suspended', 'deleted']);
+  const status = row.status === undefined || row.status === null ? '' : String(row.status).trim().toLowerCase();
+  if (!ACCOUNT_STATUSES.has(status)) {
+    throw new ApiError(403, 'This account cannot sign in: its status could not be read. An administrator can check it in the users console.');
+  }
   if (status !== 'active') {
     throw new ApiError(403, status === 'deleted'
       ? 'This account was removed. Ask an administrator to restore it.'
