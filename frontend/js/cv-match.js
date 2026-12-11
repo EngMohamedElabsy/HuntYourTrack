@@ -460,7 +460,11 @@
           : '—';
         tr.innerHTML = ''
           + '<td>' + esc(gap.skill) + '</td>'
-          + '<td class="cvm-count">' + esc(gap.wantedByPostings) + ' of the ' + esc(matches.length) + '</td>'
+          /* The count is how many of the postings nearest the top ask for this skill. It is
+           * not a share of the ten on this page - 29 postings asked for Frontend while ten
+           * were shown - so the cell says the number and what it counts rather than printing
+           * "29 of the 10", which was the page stating something false about its own run. */
+          + '<td class="cvm-count">' + esc(gap.wantedByPostings) + ' posting' + (Number(gap.wantedByPostings) === 1 ? '' : 's') + ' near the top</td>'
           + '<td class="cvm-gap-course">' + courseCell + '</td>'
           + '<td class="cvm-gap-ids">' + idCell + '</td>';
         gapBody.appendChild(tr);
