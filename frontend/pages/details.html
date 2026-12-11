@@ -676,7 +676,7 @@
                               action rather than one that goes nowhere. */
                           (!isCourse && !isJob && window.hytApplyInApp && window.hytOpportunities && typeof window.hytOpportunities.getById === 'function' && window.hytOpportunities.getById(item.id))
                             ? (signedIn
-                                ? `<button type="button" id="details-apply-in-app" class="btn ${actionUrl ? 'btn-secondary' : 'btn-primary'}" style="padding: 0.8rem 1rem;" onclick="window.hytApplyInApp('${item.id}', location.href)">Apply through HuntYourTrack</button>`
+                                ? `<button type="button" id="details-apply-in-app" class="btn ${actionUrl ? 'btn-secondary' : 'btn-primary'}" style="padding: 0.8rem 1rem;" onclick="window.hytApplyInApp('${item.id}', location.href)">Keep this application in my list</button>`
                                 /* Signed out, the sign-in is an offer and not a second way to apply:
                                    it is a line of text with the link inline, so the primary above
                                    it stays the only control that reads as "apply". With an address

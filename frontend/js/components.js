@@ -209,10 +209,24 @@ window.closeOpportunityDetails = closeOpportunityDetails;
 /**
  * US29: Multi-Step Interactive Apply Flow Modal
  */
+/* Who owns the listing decides what the confirmation may claim. An employer's own posting is
+   marked source:'employer' by the API (backend/lib/postings.js toOpportunity) and an application
+   to it lands in that employer's applicant queue. A catalogue internship belongs to a provider
+   row, and a provider has no seat in the product, so nothing but the student's own list ever
+   reads that application. The dialog used to say "Application sent" over both. */
+function applyReachesEmployer(oppId) {
+    const opp = window.hytOpportunities && typeof window.hytOpportunities.getById === 'function'
+        ? window.hytOpportunities.getById(oppId)
+        : null;
+    return !!(opp && opp.source === 'employer');
+}
+
 function openOpportunityApply(oppId) {
     if (!window.hytOpportunities) return;
     const opp = window.hytOpportunities.getById(oppId);
     if (!opp) return;
+    const reachesEmployer = applyReachesEmployer(oppId);
+    const confirmLabel = reachesEmployer ? 'Confirm & Submit' : 'Record application';
 
     const escapeHtml = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (character) => ({
         '&': '&amp;',
@@ -268,7 +282,7 @@ function openOpportunityApply(oppId) {
 
                 <div class="form-group" style="margin-bottom: 1rem;">
                     <label style="display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 0.35rem; color: var(--color-foreground);">
-                        Brief Cover Note to Employer:
+                        ${reachesEmployer ? 'Brief Cover Note to Employer:' : 'Cover Note (kept with your application):'}
                     </label>
                     <textarea id="apply-cover-note" rows="3" class="form-control" style="width: 100%; border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-muted); color: var(--color-foreground); padding: 0.65rem; font-family: inherit; font-size: 0.88rem;" placeholder="Briefly describe your passion and relevant project experiences..."></textarea>
                 </div>
@@ -278,7 +292,7 @@ function openOpportunityApply(oppId) {
                         Cancel
                     </button>
                     <button type="button" id="confirm-apply-btn" class="btn btn-primary" onclick="submitApplication('${opp.id}')" style="font-weight: 700; padding: 0.65rem 1.4rem;">
-                        Confirm & Submit
+                        ${confirmLabel}
                     </button>
                 </div>
             </div>
@@ -429,6 +443,7 @@ function apiOffMessage(what) {
 }
 
 async function submitApplication(oppId) {
+    const confirmLabel = applyReachesEmployer(oppId) ? 'Confirm & Submit' : 'Record application';
     if (apiIsOff()) {
         const form = document.getElementById('apply-step-form');
         const offStep = document.getElementById('apply-step-off');
@@ -472,7 +487,7 @@ async function submitApplication(oppId) {
                 ? 'Nothing was recorded: ' + String((error && error.message) || error) + '. Nothing was saved in this browser either, so try again.'
                 : 'The server did not record it: ' + String((error && error.message) || error) + '. Nothing was saved on this device either, so try again once the server answers.';
         }
-        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = 'Confirm & Submit'; }
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerText = confirmLabel; }
         return;
     }
     if (demoSession()) {
@@ -483,9 +498,15 @@ async function submitApplication(oppId) {
         showToast('Application saved in this browser.', 'success');
         return;
     }
-    if (title) title.textContent = 'Application sent';
-    if (copy) copy.textContent = 'The server recorded the application. It is also listed in your student workspace.';
-    showToast('Application sent.', 'success');
+    /* The words have to match where the row actually went. An employer's own posting is readable
+       in that employer's queue; a catalogue internship is readable by nobody but the student. */
+    if (title) title.textContent = 'Application recorded';
+    if (copy) {
+        copy.textContent = applyReachesEmployer(oppId)
+            ? 'Recorded on your account and listed in your student workspace. The employer who published this posting can read it in their applicant queue.'
+            : 'Recorded on your account and listed in your student workspace. The provider that owns this internship has no seat in HuntYourTrack yet, so nobody there can read it: your list is the only place it appears.';
+    }
+    showToast('Application recorded.', 'success');
 }
 window.submitApplication = submitApplication;
 

@@ -147,7 +147,7 @@ test('the in-app apply is a real action, and the off-site link is a real link', 
 
   const controls = await page.$$eval('aside a, aside button', (els) => els
     .map((el) => ({ id: el.id || null, text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40), href: el.getAttribute('href') }))
-    .filter((c) => /apply/i.test(c.text)));
+    .filter((c) => /apply|keep this application/i.test(c.text)));
 
   expect(controls.length, 'the posting has apply controls').toBeGreaterThan(0);
   for (const c of controls) {
@@ -224,7 +224,7 @@ test('a posting with no apply URL offers no off-site control at all', async ({ p
 
   const controls = await page.$$eval('aside a, aside button', (els) => els
     .map((el) => ({ id: el.id || null, text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40), href: el.getAttribute('href'), cls: el.className }))
-    .filter((c) => /apply/i.test(c.text)));
+    .filter((c) => /apply|keep this application/i.test(c.text)));
 
   expect(controls.length, 'a posting with no URL still offers the in-app apply').toBe(1);
   expect(controls[0].id, 'and it is the in-app one').toBe('details-apply-in-app');

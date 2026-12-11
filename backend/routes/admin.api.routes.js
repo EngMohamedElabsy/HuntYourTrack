@@ -196,7 +196,11 @@ router.get('/admin/reports', ...adminScope('moderate_reports'), asyncHandler(asy
   let whereSql = '';
   if (asked !== 'all') { whereSql = 'WHERE r.status = ?'; params.push(asked); }
   const rows = await queryAll(
-    `SELECT r.*, u.full_name AS reporter_name, u.email AS reporter_email
+    /* Same rule as the trust queue: the report prints, the removed reporter's identity does not
+       (frontend/pages/admin.html:3460 falls back to "an account that is no longer listed"). */
+    `SELECT r.*,
+            CASE WHEN u.status = 'deleted' THEN NULL ELSE u.full_name END AS reporter_name,
+            CASE WHEN u.status = 'deleted' THEN NULL ELSE u.email END AS reporter_email
        FROM reports r LEFT JOIN app_users u ON u.id = r.reporter_id
        ${whereSql} ORDER BY r.created_at DESC`,
     params
@@ -534,9 +538,15 @@ router.get('/admin/sources', ...adminScope('manage_catalogue'), asyncHandler(asy
 
 router.get('/admin/applications', ...adminScope('manage_users'), asyncHandler(async (req, res) => {
   const { page, limit, offset } = pagination(req.query);
-  const countRow = await one('SELECT COUNT(*) AS total FROM applications');
+  /* The page's own total counts the same rows the page prints, so a removed account cannot leave
+     the pager claiming one more application than the list holds. */
+  const countRow = await one(
+    `SELECT COUNT(*) AS total FROM applications a JOIN app_users u ON u.id = a.user_id
+      WHERE (u.status IS NULL OR u.status <> 'deleted')`
+  );
   const rows = await queryAll(
     `SELECT a.*, u.email, u.full_name FROM applications a JOIN app_users u ON u.id = a.user_id
+      WHERE (u.status IS NULL OR u.status <> 'deleted')
       ORDER BY a.submitted_at DESC LIMIT ${limit} OFFSET ${offset}`
   );
   res.json(paged(rows, countRow.total, page, limit, 'applications'));
