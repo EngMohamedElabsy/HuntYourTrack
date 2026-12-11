@@ -1,0 +1,1323 @@
+{
+ "_meta": {
+  "buckets": 9,
+  "countries": 196,
+  "generated": "from frontend/data/courses-catalog.json .region values",
+  "other": 1,
+  "rows_covered_by_a_flag": 6527,
+  "rows_naming_a_country": 7348,
+  "source": "lipis/flag-icons (MIT), 4x3, minified; sprite at frontend/assets/flags/flags.svg",
+  "values": 206,
+  "with_flag": 21,
+  "without_flag": 116,
+  "with_emoji_code": 206,
+  "with_sprite_flag": 21,
+  "country_values_in_providers": 200,
+  "country_values_in_jobs": 62,
+  "catalog_country_values": 136,
+  "unmatched_values": [
+   "Democratic Autonomous Administration of North and East Syria",
+   "Donetsk People's Republic",
+   "Somaliland"
+  ],
+  "added_from_registries": [
+   "Andorra",
+   "Anguilla",
+   "Antigua and Barbuda",
+   "Aruba",
+   "Barbados",
+   "Benin",
+   "Botswana",
+   "Burundi",
+   "Cape Verde",
+   "Curaçao",
+   "Djibouti",
+   "Equatorial Guinea",
+   "Estonia",
+   "Eswatini",
+   "Gabon",
+   "Georgia",
+   "Greece",
+   "Guinea-Bissau",
+   "Guyana",
+   "Hong Kong",
+   "Laos",
+   "Liberia",
+   "Libya",
+   "Luxembourg",
+   "Malawi",
+   "Maldives",
+   "Mali",
+   "Malta",
+   "Mauritania",
+   "Mongolia",
+   "Montenegro",
+   "Myanmar",
+   "Niue",
+   "North Korea",
+   "North Macedonia",
+   "Oman",
+   "Palestine",
+   "Paraguay",
+   "Saint Lucia",
+   "Saint Vincent and the Grenadines",
+   "Samoa",
+   "Seychelles",
+   "Sierra Leone",
+   "Sint Maarten",
+   "Slovenia",
+   "Solomon Islands",
+   "South Sudan",
+   "Suriname",
+   "Syria",
+   "São Tomé and Príncipe",
+   "Tajikistan",
+   "The Bahamas",
+   "Togo",
+   "Trinidad and Tobago",
+   "Turkey",
+   "Turkmenistan",
+   "Tuvalu",
+   "Ukraine",
+   "Yemen",
+   "Zimbabwe"
+  ],
+  "note": "A country row is marked from its ISO-3166 alpha-2 code: the emoji path needs only the code, the sprite path needs the 21 flags in assets/flags/flags.svg. Values in unmatched_values are not ISO countries (a bucket such as \"Europe\", or an entity with no ISO code), so they get the globe glyph, never a flag."
+ },
+ "United States": {
+  "code": "us",
+  "count": 4047,
+  "flag": true,
+  "kind": "country"
+ },
+ "United Kingdom": {
+  "code": "gb",
+  "count": 1163,
+  "flag": true,
+  "kind": "country"
+ },
+ "Other / not recorded": {
+  "code": "other",
+  "count": 909,
+  "flag": false,
+  "kind": "other"
+ },
+ "North America": {
+  "code": "north-america",
+  "count": 809,
+  "flag": false,
+  "kind": "bucket"
+ },
+ "Netherlands": {
+  "code": "nl",
+  "count": 210,
+  "flag": true,
+  "kind": "country"
+ },
+ "Germany": {
+  "code": "de",
+  "count": 121,
+  "flag": true,
+  "kind": "country"
+ },
+ "Spain": {
+  "code": "es",
+  "count": 113,
+  "flag": true,
+  "kind": "country"
+ },
+ "France": {
+  "code": "fr",
+  "count": 103,
+  "flag": true,
+  "kind": "country"
+ },
+ "Canada": {
+  "code": "ca",
+  "count": 101,
+  "flag": true,
+  "kind": "country"
+ },
+ "Australia": {
+  "code": "au",
+  "count": 95,
+  "flag": true,
+  "kind": "country"
+ },
+ "Switzerland": {
+  "code": "ch",
+  "count": 88,
+  "flag": true,
+  "kind": "country"
+ },
+ "Europe": {
+  "code": "europe",
+  "count": 64,
+  "flag": false,
+  "kind": "bucket"
+ },
+ "India": {
+  "code": "in",
+  "count": 61,
+  "flag": true,
+  "kind": "country"
+ },
+ "Italy": {
+  "code": "it",
+  "count": 54,
+  "flag": true,
+  "kind": "country"
+ },
+ "China": {
+  "code": "cn",
+  "count": 48,
+  "flag": true,
+  "kind": "country"
+ },
+ "Brazil": {
+  "code": "br",
+  "count": 44,
+  "flag": true,
+  "kind": "country"
+ },
+ "Guatemala": {
+  "code": "gt",
+  "count": 43,
+  "flag": true,
+  "kind": "country"
+ },
+ "Chile": {
+  "code": "cl",
+  "count": 40,
+  "flag": true,
+  "kind": "country"
+ },
+ "Denmark": {
+  "code": "dk",
+  "count": 38,
+  "flag": true,
+  "kind": "country"
+ },
+ "Kenya": {
+  "code": "ke",
+  "count": 38,
+  "flag": true,
+  "kind": "country"
+ },
+ "Sweden": {
+  "code": "se",
+  "count": 38,
+  "flag": true,
+  "kind": "country"
+ },
+ "South Africa": {
+  "code": "za",
+  "count": 32,
+  "flag": true,
+  "kind": "country"
+ },
+ "Mexico": {
+  "code": "mx",
+  "count": 29,
+  "flag": false,
+  "kind": "country"
+ },
+ "Philippines": {
+  "code": "ph",
+  "count": 29,
+  "flag": true,
+  "kind": "country"
+ },
+ "East Asia": {
+  "code": "east-asia",
+  "count": 28,
+  "flag": false,
+  "kind": "bucket"
+ },
+ "Malaysia": {
+  "code": "my",
+  "count": 27,
+  "flag": false,
+  "kind": "country"
+ },
+ "Austria": {
+  "code": "at",
+  "count": 24,
+  "flag": false,
+  "kind": "country"
+ },
+ "Qatar": {
+  "code": "qa",
+  "count": 23,
+  "flag": false,
+  "kind": "country"
+ },
+ "Indonesia": {
+  "code": "id",
+  "count": 22,
+  "flag": false,
+  "kind": "country"
+ },
+ "Ireland": {
+  "code": "ie",
+  "count": 22,
+  "flag": false,
+  "kind": "country"
+ },
+ "Egypt": {
+  "code": "eg",
+  "count": 21,
+  "flag": true,
+  "kind": "country"
+ },
+ "Japan": {
+  "code": "jp",
+  "count": 21,
+  "flag": false,
+  "kind": "country"
+ },
+ "Pakistan": {
+  "code": "pk",
+  "count": 20,
+  "flag": false,
+  "kind": "country"
+ },
+ "Romania": {
+  "code": "ro",
+  "count": 19,
+  "flag": false,
+  "kind": "country"
+ },
+ "Uganda": {
+  "code": "ug",
+  "count": 19,
+  "flag": false,
+  "kind": "country"
+ },
+ "Belgium": {
+  "code": "be",
+  "count": 18,
+  "flag": false,
+  "kind": "country"
+ },
+ "Morocco": {
+  "code": "ma",
+  "count": 18,
+  "flag": false,
+  "kind": "country"
+ },
+ "United Arab Emirates": {
+  "code": "ae",
+  "count": 18,
+  "flag": false,
+  "kind": "country"
+ },
+ "Czechia": {
+  "code": "cz",
+  "count": 16,
+  "flag": false,
+  "kind": "country"
+ },
+ "Ecuador": {
+  "code": "ec",
+  "count": 15,
+  "flag": false,
+  "kind": "country"
+ },
+ "Finland": {
+  "code": "fi",
+  "count": 15,
+  "flag": false,
+  "kind": "country"
+ },
+ "Nigeria": {
+  "code": "ng",
+  "count": 15,
+  "flag": false,
+  "kind": "country"
+ },
+ "Colombia": {
+  "code": "co",
+  "count": 14,
+  "flag": false,
+  "kind": "country"
+ },
+ "Ethiopia": {
+  "code": "et",
+  "count": 14,
+  "flag": false,
+  "kind": "country"
+ },
+ "Norway": {
+  "code": "no",
+  "count": 14,
+  "flag": false,
+  "kind": "country"
+ },
+ "Bangladesh": {
+  "code": "bd",
+  "count": 12,
+  "flag": false,
+  "kind": "country"
+ },
+ "Peru": {
+  "code": "pe",
+  "count": 12,
+  "flag": false,
+  "kind": "country"
+ },
+ "Taiwan": {
+  "code": "tw",
+  "count": 12,
+  "flag": false,
+  "kind": "country"
+ },
+ "Albania": {
+  "code": "al",
+  "count": 11,
+  "flag": false,
+  "kind": "country"
+ },
+ "Jordan": {
+  "code": "jo",
+  "count": 11,
+  "flag": false,
+  "kind": "country"
+ },
+ "Sri Lanka": {
+  "code": "lk",
+  "count": 11,
+  "flag": false,
+  "kind": "country"
+ },
+ "Tunisia": {
+  "code": "tn",
+  "count": 11,
+  "flag": false,
+  "kind": "country"
+ },
+ "Algeria": {
+  "code": "dz",
+  "count": 10,
+  "flag": false,
+  "kind": "country"
+ },
+ "Cameroon": {
+  "code": "cm",
+  "count": 10,
+  "flag": false,
+  "kind": "country"
+ },
+ "Ghana": {
+  "code": "gh",
+  "count": 10,
+  "flag": false,
+  "kind": "country"
+ },
+ "Mozambique": {
+  "code": "mz",
+  "count": 10,
+  "flag": false,
+  "kind": "country"
+ },
+ "New Zealand": {
+  "code": "nz",
+  "count": 10,
+  "flag": false,
+  "kind": "country"
+ },
+ "Portugal": {
+  "code": "pt",
+  "count": 10,
+  "flag": false,
+  "kind": "country"
+ },
+ "Singapore": {
+  "code": "sg",
+  "count": 10,
+  "flag": false,
+  "kind": "country"
+ },
+ "Israel": {
+  "code": "il",
+  "count": 9,
+  "flag": false,
+  "kind": "country"
+ },
+ "Poland": {
+  "code": "pl",
+  "count": 9,
+  "flag": false,
+  "kind": "country"
+ },
+ "South Korea": {
+  "code": "kr",
+  "count": 9,
+  "flag": false,
+  "kind": "country"
+ },
+ "Uzbekistan": {
+  "code": "uz",
+  "count": 8,
+  "flag": false,
+  "kind": "country"
+ },
+ "Argentina": {
+  "code": "ar",
+  "count": 7,
+  "flag": false,
+  "kind": "country"
+ },
+ "Bahrain": {
+  "code": "bh",
+  "count": 7,
+  "flag": false,
+  "kind": "country"
+ },
+ "Lithuania": {
+  "code": "lt",
+  "count": 7,
+  "flag": false,
+  "kind": "country"
+ },
+ "Middle East & North Africa": {
+  "code": "mena",
+  "count": 7,
+  "flag": false,
+  "kind": "bucket"
+ },
+ "Rwanda": {
+  "code": "rw",
+  "count": 7,
+  "flag": false,
+  "kind": "country"
+ },
+ "Afghanistan": {
+  "code": "af",
+  "count": 6,
+  "flag": false,
+  "kind": "country"
+ },
+ "Croatia": {
+  "code": "hr",
+  "count": 6,
+  "flag": false,
+  "kind": "country"
+ },
+ "Ivory Coast": {
+  "code": "ci",
+  "count": 6,
+  "flag": false,
+  "kind": "country"
+ },
+ "Latvia": {
+  "code": "lv",
+  "count": 6,
+  "flag": false,
+  "kind": "country"
+ },
+ "Oceania": {
+  "code": "oceania",
+  "count": 6,
+  "flag": false,
+  "kind": "bucket"
+ },
+ "Senegal": {
+  "code": "sn",
+  "count": 6,
+  "flag": false,
+  "kind": "country"
+ },
+ "Somalia": {
+  "code": "so",
+  "count": 6,
+  "flag": false,
+  "kind": "country"
+ },
+ "Tanzania": {
+  "code": "tz",
+  "count": 6,
+  "flag": false,
+  "kind": "country"
+ },
+ "Thailand": {
+  "code": "th",
+  "count": 6,
+  "flag": false,
+  "kind": "country"
+ },
+ "Venezuela": {
+  "code": "ve",
+  "count": 6,
+  "flag": false,
+  "kind": "country"
+ },
+ "Zambia": {
+  "code": "zm",
+  "count": 6,
+  "flag": false,
+  "kind": "country"
+ },
+ "Armenia": {
+  "code": "am",
+  "count": 5,
+  "flag": false,
+  "kind": "country"
+ },
+ "Belize": {
+  "code": "bz",
+  "count": 5,
+  "flag": false,
+  "kind": "country"
+ },
+ "Guinea": {
+  "code": "gn",
+  "count": 5,
+  "flag": false,
+  "kind": "country"
+ },
+ "Latin America & Caribbean": {
+  "code": "latin-america",
+  "count": 5,
+  "flag": false,
+  "kind": "bucket"
+ },
+ "Nepal": {
+  "code": "np",
+  "count": 5,
+  "flag": false,
+  "kind": "country"
+ },
+ "Serbia": {
+  "code": "rs",
+  "count": 5,
+  "flag": false,
+  "kind": "country"
+ },
+ "Slovakia": {
+  "code": "sk",
+  "count": 5,
+  "flag": false,
+  "kind": "country"
+ },
+ "Brunei": {
+  "code": "bn",
+  "count": 4,
+  "flag": false,
+  "kind": "country"
+ },
+ "Cambodia": {
+  "code": "kh",
+  "count": 4,
+  "flag": false,
+  "kind": "country"
+ },
+ "Central African Republic": {
+  "code": "cf",
+  "count": 4,
+  "flag": false,
+  "kind": "country"
+ },
+ "Democratic Republic of the Congo": {
+  "code": "cd",
+  "count": 4,
+  "flag": false,
+  "kind": "country"
+ },
+ "El Salvador": {
+  "code": "sv",
+  "count": 4,
+  "flag": false,
+  "kind": "country"
+ },
+ "Fiji": {
+  "code": "fj",
+  "count": 4,
+  "flag": false,
+  "kind": "country"
+ },
+ "Honduras": {
+  "code": "hn",
+  "count": 4,
+  "flag": false,
+  "kind": "country"
+ },
+ "Hungary": {
+  "code": "hu",
+  "count": 4,
+  "flag": false,
+  "kind": "country"
+ },
+ "Jamaica": {
+  "code": "jm",
+  "count": 4,
+  "flag": false,
+  "kind": "country"
+ },
+ "Kazakhstan": {
+  "code": "kz",
+  "count": 4,
+  "flag": false,
+  "kind": "country"
+ },
+ "Lesotho": {
+  "code": "ls",
+  "count": 4,
+  "flag": false,
+  "kind": "country"
+ },
+ "Moldova": {
+  "code": "md",
+  "count": 4,
+  "flag": false,
+  "kind": "country"
+ },
+ "Republic of the Congo": {
+  "code": "cg",
+  "count": 4,
+  "flag": false,
+  "kind": "country"
+ },
+ "South Asia": {
+  "code": "south-asia",
+  "count": 4,
+  "flag": false,
+  "kind": "bucket"
+ },
+ "Belarus": {
+  "code": "by",
+  "count": 3,
+  "flag": false,
+  "kind": "country"
+ },
+ "Bosnia and Herzegovina": {
+  "code": "ba",
+  "count": 3,
+  "flag": false,
+  "kind": "country"
+ },
+ "Bulgaria": {
+  "code": "bg",
+  "count": 3,
+  "flag": false,
+  "kind": "country"
+ },
+ "Cuba": {
+  "code": "cu",
+  "count": 3,
+  "flag": false,
+  "kind": "country"
+ },
+ "Dominican Republic": {
+  "code": "do",
+  "count": 3,
+  "flag": false,
+  "kind": "country"
+ },
+ "Grenada": {
+  "code": "gd",
+  "count": 3,
+  "flag": false,
+  "kind": "country"
+ },
+ "Iraq": {
+  "code": "iq",
+  "count": 3,
+  "flag": false,
+  "kind": "country"
+ },
+ "Kuwait": {
+  "code": "kw",
+  "count": 3,
+  "flag": false,
+  "kind": "country"
+ },
+ "Liechtenstein": {
+  "code": "li",
+  "count": 3,
+  "flag": false,
+  "kind": "country"
+ },
+ "Mauritius": {
+  "code": "mu",
+  "count": 3,
+  "flag": false,
+  "kind": "country"
+ },
+ "Southeast Asia": {
+  "code": "southeast-asia",
+  "count": 3,
+  "flag": false,
+  "kind": "bucket"
+ },
+ "The Gambia": {
+  "code": "gm",
+  "count": 3,
+  "flag": false,
+  "kind": "country"
+ },
+ "Angola": {
+  "code": "ao",
+  "count": 2,
+  "flag": false,
+  "kind": "country"
+ },
+ "Bhutan": {
+  "code": "bt",
+  "count": 2,
+  "flag": false,
+  "kind": "country"
+ },
+ "Bolivia": {
+  "code": "bo",
+  "count": 2,
+  "flag": false,
+  "kind": "country"
+ },
+ "Cayman Islands": {
+  "code": "ky",
+  "count": 2,
+  "flag": false,
+  "kind": "country"
+ },
+ "Chad": {
+  "code": "td",
+  "count": 2,
+  "flag": false,
+  "kind": "country"
+ },
+ "Costa Rica": {
+  "code": "cr",
+  "count": 2,
+  "flag": false,
+  "kind": "country"
+ },
+ "Faroe Islands": {
+  "code": "fo",
+  "count": 2,
+  "flag": false,
+  "kind": "country"
+ },
+ "Iran": {
+  "code": "ir",
+  "count": 2,
+  "flag": false,
+  "kind": "country"
+ },
+ "Kosovo": {
+  "code": "xk",
+  "count": 2,
+  "flag": false,
+  "kind": "country"
+ },
+ "Lebanon": {
+  "code": "lb",
+  "count": 2,
+  "flag": false,
+  "kind": "country"
+ },
+ "Namibia": {
+  "code": "na",
+  "count": 2,
+  "flag": false,
+  "kind": "country"
+ },
+ "Niger": {
+  "code": "ne",
+  "count": 2,
+  "flag": false,
+  "kind": "country"
+ },
+ "Panama": {
+  "code": "pa",
+  "count": 2,
+  "flag": false,
+  "kind": "country"
+ },
+ "Papua New Guinea": {
+  "code": "pg",
+  "count": 2,
+  "flag": false,
+  "kind": "country"
+ },
+ "Saint Kitts and Nevis": {
+  "code": "kn",
+  "count": 2,
+  "flag": false,
+  "kind": "country"
+ },
+ "Saudi Arabia": {
+  "code": "sa",
+  "count": 2,
+  "flag": false,
+  "kind": "country"
+ },
+ "Sub-Saharan Africa": {
+  "code": "sub-saharan-africa",
+  "count": 2,
+  "flag": false,
+  "kind": "bucket"
+ },
+ "Western Sahara": {
+  "code": "eh",
+  "count": 2,
+  "flag": false,
+  "kind": "country"
+ },
+ "Azerbaijan": {
+  "code": "az",
+  "count": 1,
+  "flag": false,
+  "kind": "country"
+ },
+ "Burkina Faso": {
+  "code": "bf",
+  "count": 1,
+  "flag": false,
+  "kind": "country"
+ },
+ "Cyprus": {
+  "code": "cy",
+  "count": 1,
+  "flag": false,
+  "kind": "country"
+ },
+ "Greenland": {
+  "code": "gl",
+  "count": 1,
+  "flag": false,
+  "kind": "country"
+ },
+ "Haiti": {
+  "code": "ht",
+  "count": 1,
+  "flag": false,
+  "kind": "country"
+ },
+ "Iceland": {
+  "code": "is",
+  "count": 1,
+  "flag": false,
+  "kind": "country"
+ },
+ "Kyrgyzstan": {
+  "code": "kg",
+  "count": 1,
+  "flag": false,
+  "kind": "country"
+ },
+ "Madagascar": {
+  "code": "mg",
+  "count": 1,
+  "flag": false,
+  "kind": "country"
+ },
+ "Marshall Islands": {
+  "code": "mh",
+  "count": 1,
+  "flag": false,
+  "kind": "country"
+ },
+ "Nicaragua": {
+  "code": "ni",
+  "count": 1,
+  "flag": false,
+  "kind": "country"
+ },
+ "Russia": {
+  "code": "ru",
+  "count": 1,
+  "flag": false,
+  "kind": "country"
+ },
+ "Sudan": {
+  "code": "sd",
+  "count": 1,
+  "flag": false,
+  "kind": "country"
+ },
+ "Timor-Leste": {
+  "code": "tl",
+  "count": 1,
+  "flag": false,
+  "kind": "country"
+ },
+ "Uruguay": {
+  "code": "uy",
+  "count": 1,
+  "flag": false,
+  "kind": "country"
+ },
+ "Vatican City": {
+  "code": "va",
+  "count": 1,
+  "flag": false,
+  "kind": "country"
+ },
+ "Vietnam": {
+  "code": "vn",
+  "count": 1,
+  "flag": false,
+  "kind": "country"
+ },
+ "Andorra": {
+  "code": "ad",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Anguilla": {
+  "code": "ai",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Antigua and Barbuda": {
+  "code": "ag",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Aruba": {
+  "code": "aw",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Barbados": {
+  "code": "bb",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Benin": {
+  "code": "bj",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Botswana": {
+  "code": "bw",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Burundi": {
+  "code": "bi",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Cape Verde": {
+  "code": "cv",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Curaçao": {
+  "code": "cw",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Djibouti": {
+  "code": "dj",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Equatorial Guinea": {
+  "code": "gq",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Estonia": {
+  "code": "ee",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Eswatini": {
+  "code": "sz",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Gabon": {
+  "code": "ga",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Georgia": {
+  "code": "ge",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Greece": {
+  "code": "gr",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Guinea-Bissau": {
+  "code": "gw",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Guyana": {
+  "code": "gy",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Hong Kong": {
+  "code": "hk",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Laos": {
+  "code": "la",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Liberia": {
+  "code": "lr",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Libya": {
+  "code": "ly",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Luxembourg": {
+  "code": "lu",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Malawi": {
+  "code": "mw",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Maldives": {
+  "code": "mv",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Mali": {
+  "code": "ml",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Malta": {
+  "code": "mt",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Mauritania": {
+  "code": "mr",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Mongolia": {
+  "code": "mn",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Montenegro": {
+  "code": "me",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Myanmar": {
+  "code": "mm",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Niue": {
+  "code": "nu",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "North Korea": {
+  "code": "kp",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "North Macedonia": {
+  "code": "mk",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Oman": {
+  "code": "om",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Palestine": {
+  "code": "ps",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Paraguay": {
+  "code": "py",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Saint Lucia": {
+  "code": "lc",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Saint Vincent and the Grenadines": {
+  "code": "vc",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Samoa": {
+  "code": "ws",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Seychelles": {
+  "code": "sc",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Sierra Leone": {
+  "code": "sl",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Sint Maarten": {
+  "code": "sx",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Slovenia": {
+  "code": "si",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Solomon Islands": {
+  "code": "sb",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "South Sudan": {
+  "code": "ss",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Suriname": {
+  "code": "sr",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Syria": {
+  "code": "sy",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "São Tomé and Príncipe": {
+  "code": "st",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Tajikistan": {
+  "code": "tj",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "The Bahamas": {
+  "code": "bs",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Togo": {
+  "code": "tg",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Trinidad and Tobago": {
+  "code": "tt",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Turkey": {
+  "code": "tr",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Turkmenistan": {
+  "code": "tm",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Tuvalu": {
+  "code": "tv",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Ukraine": {
+  "code": "ua",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Yemen": {
+  "code": "ye",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ },
+ "Zimbabwe": {
+  "code": "zw",
+  "count": 0,
+  "flag": false,
+  "kind": "country"
+ }
+}
