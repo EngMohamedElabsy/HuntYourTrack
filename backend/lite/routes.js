@@ -13,6 +13,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const env = require('../config/env');
 const http = require('../lib/http');
+const { checkSort } = require('../lib/sort-param');
 const shapes = require('../lib/shapes');
 const { FOLLOW_TYPES, normalizeFollowType, followTargetId, isFollowType } = require('../lib/follows');
 const { MAX, text: fieldText } = require('../lib/validate');
@@ -338,6 +339,11 @@ function sortRows(rows, sort) {
   const cmp = by[sort];
   return cmp ? copy.sort(cmp) : copy;
 }
+
+/* The sorts that order a course row. sortRows carries more keys for the other lists (name,
+ * courses, deadline, posted); none of them order a course, and before this list existed an
+ * unsupported ?sort= on /courses came back in file order with a 200. */
+const COURSE_SORT_KEYS = ['rating', 'reviews', 'enrolled', 'title'];
 
 function slice(rows, req) {
   // A catalogue load asks for the whole set in one request (all=1): the page paginates
@@ -882,7 +888,7 @@ router.get('/courses', (req, res) => {
   if (q.platform && q.platform !== 'all') rows = rows.filter((c) => lower(c.platform) === lower(q.platform));
   if (q.provider) rows = rows.filter((c) => lower(c.provider_slug) === lower(q.provider) || lower(c.provider_name) === lower(q.provider));
   if (q.free === '1' || q.free === 'true') rows = rows.filter((c) => c.is_free);
-  rows = sortRows(rows, q.sort || 'rating');
+  rows = sortRows(rows, checkSort(q.sort, COURSE_SORT_KEYS, 'GET /api/v1/courses', 'rating') || 'rating');
   const { page, limit, items } = slice(rows, req);
   res.json(paged(items.map((c) => courseOut(c, c.skills, providerFor(c))), rows.length, page, limit, 'courses'));
 });
