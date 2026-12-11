@@ -506,14 +506,27 @@ router.post('/admin/provision', requireAuth, requireRole('admin'), asyncHandler(
   /* A provider seat carries the provider it reads and no admin scopes: it is read-only, and an
      admin scope on it would be a permission nobody granted on purpose. */
   const isProviderSeat = askedRole === 'provider';
+  /* The head administrator hands out the supervision; a sub-admin cannot mint a peer of the
+     account it answers to. */
+  if (!isProviderSeat) {
+    const caller = await one('SELECT admin_head_id FROM app_users WHERE id = ?', [req.user.id]);
+    if (!caller || caller.admin_head_id !== null) {
+      throw new ApiError(403, 'Only the head administrator can provision another administrator.');
+    }
+  }
   const result = await queryAll(
-    `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, provider_slug, email_verified)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+    `INSERT INTO app_users (uuid, username, email, password_hash, full_name, role, faculty, department, provider_slug, admin_head_id, email_verified)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
     [
       crypto.randomUUID(), await uniqueUsername(email), email, hash, name, askedRole,
       isProviderSeat ? null : 'administration',
       isProviderSeat ? 'Partnerships' : 'platform-ops',
       isProviderSeat ? askedProvider : null,
+      /* An administrator provisioned here answers to the administrator that provisioned it, which
+         is what makes "one head admin and four sub-admins under it" a fact the platform can check
+         rather than a description of the demo. A provider seat answers to nobody: it is not part
+         of the admin team. */
+      isProviderSeat ? null : req.user.id,
     ]
   );
   if (!isProviderSeat) {

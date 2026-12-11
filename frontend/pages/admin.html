@@ -27,6 +27,30 @@
     <script src="../js/api-required.js"></script>
     <script src="../js/api-data.js"></script>
     <script src="../js/api.js"></script>
+    <script>
+      /* The two answers the console opens with are asked for here, before anything else on the
+         page asks for anything: the account list and the counts file. /admin/users is one query
+         and counts.json is one kilobyte, but the page goes on to issue forty more reads - the
+         provider registry, the 11.5 MB catalogue, the pipeline, the postings board - and a
+         browser opens six connections per host. Asked for at the end of the page's setup, these
+         two queued behind that crowd: on the served build the account list took seconds to be
+         even sent, and until it answered People & Access showed this browser's demo seats over
+         an empty table. The console's inline code consumes these promises below. */
+      window.__HYT_ADMIN_EARLY = (function () {
+        var base = String(window.HYT_API_BASE || '/api/v1').replace(/\/+$/, '');
+        var token = '';
+        try { token = sessionStorage.getItem('hyt_token') || localStorage.getItem('hyt_token') || ''; } catch (e) {}
+        var opts = { headers: { Accept: 'application/json' }, credentials: 'same-origin' };
+        if (token) opts.headers.Authorization = 'Bearer ' + token;
+        var ask = function (path) {
+          return token ? fetch(base + path, opts).catch(function () { return null; }) : Promise.resolve(null);
+        };
+        var counts = window.HYT_FETCH_JSON
+          ? window.HYT_FETCH_JSON('../data/counts.json').catch(function () { return null; })
+          : null;
+        return { users: ask('/admin/users?limit=200'), stats: ask('/admin/stats'), counts: counts };
+      })();
+    </script>
     <script src="../js/server-mode.js"></script>
     <script src="../js/guard.js" data-allowed-roles="admin" data-surface="The admin console" data-static-render="true"></script>
     <meta charset="UTF-8">
@@ -972,21 +996,55 @@
             return !!(window.HYT_ADMIN_SERVER_USERS || (window.HYT_SERVER && window.HYT_SERVER.on()));
         }
 
+        /* One read, shared while it is in flight.
+           /admin/users answers in milliseconds, but this read used to be issued only after the
+           whole catalogue had synced, so the People section spent those seconds showing this
+           browser's demo seats over an empty table. Callers share one request now, it is started
+           before the catalogue sync, and it paints the account surfaces the moment it lands. */
+        let _accountsRead = null;
         function loadServerAccounts() {
+            if (_accountsRead) return _accountsRead;
+            const read = readServerAccounts();
+            _accountsRead = read;
+            const clear = function () { if (_accountsRead === read) _accountsRead = null; };
+            read.then(clear, clear);
+            return read;
+        }
+
+        function readServerAccounts() {
             const token = adminToken();
             if (!token) { window.HYT_ADMIN_SERVER_USERS_FAILED = ''; return Promise.resolve(false); }
-            const opts = { headers: { Accept: 'application/json', Authorization: 'Bearer ' + token } };
+            /* While the server is being asked, nothing on this page may print an account figure
+               or a demo seat in its place: the tiles and the table read this flag instead. */
+            window.HYT_ADMIN_ACCOUNTS_PENDING = true;
+            const ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+            const stop = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+            const opts = { headers: { Accept: 'application/json', Authorization: 'Bearer ' + token }, signal: ctl ? ctl.signal : undefined };
             /* A 500 and a dead network both arrive here as "no list", and the section has to say
                which one it was, so the status is kept instead of being thrown away. */
             let usersFailure = '';
-            return Promise.all([
-                fetch(adminApiBase() + '/admin/users?limit=200', opts).then(function (r) {
+            /* The first read consumes the two requests the head of this page already fired; a
+               later read (after a suspend, a role change) asks again. */
+            const early = window.__HYT_ADMIN_EARLY_USED ? null : window.__HYT_ADMIN_EARLY;
+            window.__HYT_ADMIN_EARLY_USED = true;
+            const usersP = (early && early.users)
+                ? early.users.then(function (r) {
+                    if (r && r.ok) return r.json();
+                    usersFailure = 'the read did not answer';
+                    return null;
+                }).catch(function () { usersFailure = 'the request did not complete'; return null; })
+                : fetch(adminApiBase() + '/admin/users?limit=200', opts).then(function (r) {
                     if (r.ok) return r.json();
                     try { console.warn('[admin] account list failed: ' + r.status + ' ' + (r.url || '')); } catch (e) { /* no console */ }
                     usersFailure = 'the read did not answer';
                     return null;
-                }).catch(function () { usersFailure = 'the request did not complete'; return null; }),
-                fetch(adminApiBase() + '/admin/stats', opts).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+                }).catch(function () { usersFailure = 'the request did not complete'; return null; });
+            const statsP = (early && early.stats)
+                ? early.stats.then(function (r) { return r && r.ok ? r.json() : null; }).catch(function () { return null; })
+                : fetch(adminApiBase() + '/admin/stats', opts).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+            return Promise.all([
+                usersP,
+                statsP,
                 // which mode this server runs in decides which controls can act at all
                 fetch(adminApiBase() + '/health', { headers: { Accept: 'application/json' } }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
             ]).then(function (res) {
@@ -998,6 +1056,10 @@
                     window.HYT_ADMIN_SERVER_USERS = null;
                     window.HYT_ADMIN_SERVER_COUNTS = null;
                     window.HYT_ADMIN_SERVER_USERS_FAILED = usersFailure || 'the answer carried no account list';
+                    window.HYT_ADMIN_ACCOUNTS_PENDING = false;
+                    clearTimeout(stop);
+                    try { renderAdminUsersTable(); } catch (e) {}
+                    try { refreshAdminKpis(); } catch (e) {}
                     return false;
                 }
                 window.HYT_ADMIN_SERVER_USERS_FAILED = '';
@@ -1016,6 +1078,13 @@
                         // the scopes the server holds for this account, not a guess from the browser
                         scopes: Array.isArray(u.scopes) ? u.scopes.slice() : [],
                         joined: u.createdAt ? String(u.createdAt).slice(0, 10) : '',
+                        /* The row's own key. Without it every server account was rendered with
+                           onclick="updateAdminUserState('undefined', ...)", and the handler - which
+                           resolves a row by key or by email - found nothing, took the
+                           browser-only branch, and wrote a note to localStorage while the
+                           account on the server was untouched. Suspend, activate, change role
+                           and delete were all no-ops on a real account from this table. */
+                        key: String(u.email || '').toLowerCase(),
                         serverId: u.id || ''
                     };
                 });
@@ -1028,6 +1097,13 @@
                     students: s && typeof s.students === 'number' ? s.students : countRole('student'),
                     employers: s && typeof s.employers === 'number' ? s.employers : countRole('employer')
                 };
+                window.HYT_ADMIN_ACCOUNTS_PENDING = false;
+                clearTimeout(stop);
+                /* The answer is in, so every surface that reads it is drawn now instead of at the
+                   end of the catalogue sync: the strip, the table and the accounts card. */
+                if (typeof window.renderAdminPeopleStrip === 'function') { try { window.renderAdminPeopleStrip(); } catch (e) {} }
+                try { renderAdminUsersTable(); } catch (e) {}
+                try { refreshAdminKpis(); } catch (e) {}
                 return true;
             });
         }
@@ -1038,6 +1114,12 @@
             // Accounts come from the server. Nothing is typed into the page: an account
             // that is not a real registration is not shown here and not counted anywhere.
             const byEmail = {};
+            /* A page served by our own API never lists a demo seat as an account. The seats live
+               in this browser and the accounts live on the server, and painting a seat while the
+               server's answer is still on its way is how the console came to read "3 admins"
+               over a table that had not been filled yet. With the API off nothing changes: the
+               seats are the only accounts this device has. */
+            const apiOn = !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer);
             // an account carrying admin permission scopes is an admin row, whatever else the registry says
             if (window.HYT_PERMS) {
                 window.HYT_PERMS.accounts().forEach((a) => {
@@ -1045,6 +1127,7 @@
                     // let the panel say the figures are local demo data. With a server, only real
                     // registrations count.
                     if (window.HYT_ADMIN_SERVER_USERS) return;
+                    if (apiOn) return;
                     if (a.demo && window.HYT_ADMIN_SERVER_COUNTS) return;
                     /* The seat's own id keys the row, not its address. This store holds two
                        seats that share one address, and keying by address dropped one of them
@@ -1087,7 +1170,7 @@
                 try { return JSON.parse(localStorage.getItem('hyt_session_user') || localStorage.getItem('hyt_user') || 'null'); }
                 catch (e) { return null; }
             })();
-            if (signedIn && signedIn.email && !window.HYT_ADMIN_SERVER_USERS) {
+            if (signedIn && signedIn.email && !window.HYT_ADMIN_SERVER_USERS && !apiOn) {
                 const mine = String(signedIn.email).toLowerCase();
                 const holder = Object.values(byEmail).find((u) => u.email === mine);
                 if (holder) {
@@ -1250,18 +1333,26 @@
             const allActive = getAdminUsersList().filter(u => !u.deleted);
             const rolePillsRoot = document.getElementById('admin-role-pills');
             if (rolePillsRoot) {
+                /* Every role the schema has, so the chips add up to the total beside them. The
+                   provider seat (migration 030) was counted by "All" and by no chip, which put a
+                   total over a row of parts that did not sum to it - a reader is owed the same
+                   set of accounts whichever number on this line they read. */
                 const counts = {
                     all: allActive.length,
                     admin: allActive.filter(u => u.role === 'admin').length,
                     student: allActive.filter(u => u.role === 'student').length,
-                    employer: allActive.filter(u => u.role === 'employer').length
+                    employer: allActive.filter(u => u.role === 'employer').length,
+                    provider: allActive.filter(u => u.role === 'provider').length
                 };
-                rolePillsRoot.innerHTML = [
+                const pills = [
                     ['all', `All (${counts.all})`],
                     ['admin', `Admins (${counts.admin})`],
                     ['student', `Students (${counts.student})`],
                     ['employer', `Employers (${counts.employer})`]
-                ].map(([r, lbl]) => `<button type="button" class="hyt-filter-pill ${roleF === r ? 'active' : ''}" data-role-pill="${r}" onclick="filterUsersByRole('${r}')">${lbl}</button>`).join('');
+                ];
+                if (counts.provider) pills.push(['provider', `Providers (${counts.provider})`]);
+                rolePillsRoot.innerHTML = pills
+                    .map(([r, lbl]) => `<button type="button" class="hyt-filter-pill ${roleF === r ? 'active' : ''}" data-role-pill="${r}" onclick="filterUsersByRole('${r}')">${lbl}</button>`).join('');
             }
 
             const users = allActive.filter(u => {
@@ -1282,7 +1373,12 @@
                 const filtering = Boolean(q) || roleF !== 'all' || statusF !== 'all';
                 const failure = window.HYT_ADMIN_SERVER_USERS_FAILED || '';
                 let sentence;
-                if (filtering) {
+                if (!filtering && window.HYT_ADMIN_ACCOUNTS_PENDING) {
+                    /* The list has been asked for and has not answered yet. An empty table under
+                       a clean filter used to say the browser held no accounts, which read as "this
+                       server has none" while the answer was still on its way. */
+                    sentence = 'Reading the account list from the server…';
+                } else if (filtering) {
                     sentence = 'No account matches this filter. Clear the search or pick another role to see '
                         + (window.HYT_ADMIN_SERVER_USERS ? 'the accounts this server holds' : 'the accounts this browser holds') + '.';
                 } else if (failure) {
@@ -1719,14 +1815,23 @@
                zero, so a count nobody could take says so in words instead. */
             const kpiAccountsEl = document.getElementById('kpi-accounts');
             if (kpiAccountsEl) {
-                const totalAccounts = Number(srvCounts && srvCounts.total);
-                kpiAccountsEl.textContent = Number.isFinite(totalAccounts) ? totalAccounts.toLocaleString() : 'not counted';
+                /* A served page has one source for this figure: the API. While the read is in
+                   flight the card says so, and it does not print this browser's demo seats as
+                   the platform's account count. */
+                const apiOn = !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer);
+                const accountsPending = !!(apiOn && !serverCounts && window.HYT_ADMIN_ACCOUNTS_PENDING);
+                const countsHere = apiOn ? serverCounts : srvCounts;
+                const totalAccounts = Number(countsHere && countsHere.total);
+                kpiAccountsEl.textContent = accountsPending ? '…'
+                    : (Number.isFinite(totalAccounts) ? totalAccounts.toLocaleString() : 'not counted');
                 const card = kpiAccountsEl.parentElement;
                 const basis = card && card.querySelector('.hyt-kpi8-basis');
                 if (basis) {
-                    basis.textContent = Number.isFinite(totalAccounts)
-                        ? 'admins, students and employers' + srcNote
-                        : 'the server did not answer with an account count';
+                    basis.textContent = accountsPending
+                        ? 'reading the account count from the server'
+                        : (Number.isFinite(totalAccounts)
+                            ? 'admins, students and employers' + (apiOn ? '' : srcNote)
+                            : 'the server did not answer with an account count');
                 }
                 const label = card && card.querySelector('.hyt-kpi8-label');
                 if (label) label.textContent = window.HYT_READ_ONLY ? 'Accounts on this device' : 'Registered accounts';
@@ -1743,8 +1848,17 @@
 
             const rolesRoot = document.getElementById('admin-accounts-by-role');
             if (rolesRoot) {
+                const apiOnRoles = !!(window.HYT_API_CONFIG && window.HYT_API_CONFIG.useServer);
                 const srv = srvCounts;
-                {
+                if (apiOnRoles && !serverCounts) {
+                    /* Split by role is a server answer on a served page. Demo seats split here
+                       would be a bar chart of this browser, drawn under the platform's heading. */
+                    rolesRoot.innerHTML = '<p class="text-muted" style="margin:0;font-size:.84rem;">'
+                        + (window.HYT_ADMIN_ACCOUNTS_PENDING
+                            ? 'Reading the account counts from the server…'
+                            : 'The server did not answer with account counts, so there is nothing to split by role here.')
+                        + '</p>';
+                } else {
                 const adm = srv.admins, stu = srv.students, emp = srv.employers;
                 const total = Math.max(1, srv.total);
                 rolesRoot.innerHTML = [
@@ -2151,6 +2265,11 @@
             // Without the API there is no admin session to resolve: the guard has already
             // put the one sentence on the page, so nothing below runs.
             if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.blocked()) return;
+            /* The account list is asked for first, before the shell is mounted and long before the
+               catalogue sync: /admin/users answers in milliseconds, and every surface that reads
+               it draws itself when it lands. Asking for it after the sync is what left People &
+               Access showing this browser's demo seats over an empty table on a served build. */
+            const accountsRead = loadServerAccounts().catch(() => false);
             const initialHash = window.location.hash;
             window.HYT_SHARED_SHELL.mount({
                 role: 'admin',
@@ -2228,7 +2347,7 @@
                     document.getElementById('admin-settings-avatar-preview').innerHTML = `<img src="${me.avatarUrl}" alt="Admin Avatar" />`;
                 }
             }
-            await loadServerAccounts();
+            await accountsRead;
             refreshAdminKpis();
             renderAdminUsersTable();
             renderAdminCatalogTable();
@@ -2308,6 +2427,9 @@
         });
 
         const ADMIN_DATA = { cache: null };
+        /* The shape renderAdminKpis() and the board read, with nothing in it: the fast pass below
+           draws the eight figures from counts.json before any of the export has arrived. */
+        const EMPTY_EXPORT = { providers: [], providerCourses: {}, catalog: [], arabic: [], opportunities: [], tracks: [] };
         function loadAdminData() {
             if (ADMIN_DATA.cache) return ADMIN_DATA.cache;
             /* Through the shared cache, not a bare fetch. The catalogue reader asks for the
@@ -2780,7 +2902,7 @@
            between neighbours. One hue per subject - blue for what the catalog carries, teal for
            the provider registry, rose for the jobs board, violet for the people who use it - so
            the strip reads as four families instead of eight unrelated numbers. */
-        function renderAdminKpis(d, counts, postingsByDay) {
+        function renderAdminKpis(d, counts, postingsByDay, partial) {
             const root = document.getElementById('admin-kpis');
             if (!root) return;
             const V = window.HYT_VOCAB;
@@ -2815,7 +2937,9 @@
                 kpiCard({ accent: 'var(--v2)', icon: 'providers', label: 'Providers',
                     value: n(c.providers != null ? c.providers : providers.length), basis: typeParts || 'the provider registry' }),
                 kpiCard({ accent: 'var(--v2)', icon: 'links', label: 'Providers with courses',
-                    value: n(withCourses), basis: n(mapped) + ' course links mapped · ' + (Math.round((withCourses / Math.max(1, c.providers != null ? c.providers : providers.length)) * 100)) + '% of the registry' }),
+                    value: n(withCourses), basis: partial
+                        ? 'carry at least one course, of the ' + n(c.providers != null ? c.providers : providers.length) + ' providers in the registry'
+                        : (n(mapped) + ' course links mapped · ' + (Math.round((withCourses / Math.max(1, c.providers != null ? c.providers : providers.length)) * 100)) + '% of the registry') }),
                 kpiCard({ accent: 'var(--v5)', icon: 'postings', label: 'Live postings',
                     value: n(postings), basis: 'postings in the jobs board today, by the date each was posted', spark: spark }),
                 kpiCard({ accent: 'var(--v1)', icon: 'opportunities', label: 'Internships & opportunities',
@@ -3249,8 +3373,23 @@
             }
             /* Through the page's data cache: the same counts.json is read by the shell and by the
                cards, and two plain fetches of one file are two requests for one answer. */
-            const countsP = HYT_FETCH_JSON('../data/counts.json').catch(() => null);
+            const countsP = (window.__HYT_ADMIN_EARLY && !window.__HYT_ADMIN_EARLY_COUNTS_USED && window.__HYT_ADMIN_EARLY.counts)
+                ? (window.__HYT_ADMIN_EARLY_COUNTS_USED = true, window.__HYT_ADMIN_EARLY.counts)
+                : HYT_FETCH_JSON('../data/counts.json').catch(() => null);
             const jobsP = HYT_FETCH_JSON('../data/jobs-live.json').catch(() => null);
+            /* Seven of the eight figures are in counts.json, which is one kilobyte. The eighth is
+               the account count, and it comes from the API. The strip used to wait for the whole
+               export - the provider registry, the 11.5 MB catalogue, the course links, the
+               postings board - so on a served build it sat on "Reading the export…" tiles for as
+               long as that took. It is drawn from counts.json now, and drawn again when the
+               export lands to fill the two basis lines that need it. */
+            countsP.then((counts) => {
+                if (!counts) return;
+                try {
+                    renderAdminKpis(EMPTY_EXPORT, counts, null, true);
+                    if (typeof refreshAdminKpis === 'function') refreshAdminKpis();
+                } catch (e) { /* the full pass below draws it again */ }
+            });
             Promise.all([loadAdminData(), countsP, jobsP]).then(([d, counts, jobsFile]) => {
                 const jobs = (jobsFile && (jobsFile.jobs || jobsFile)) || [];
                 const byDay = {};
@@ -3837,5 +3976,9 @@
     [400, 1200, 2600].forEach(function (ms) { setTimeout(renderPeopleStrip, ms); });
   })();
 </script>
+    <!-- People & access: the confirmation in front of a delete, and the admin team's shape on the
+         row. Loaded last on purpose: it wraps the functions the scripts above define rather than
+         editing them, so this page keeps working unchanged when no server answers. -->
+    <script src="../js/admin-accounts.js"></script>
 </body>
 </html>
