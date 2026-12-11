@@ -109,6 +109,12 @@
                 <h2 id="hyt-provider-courses-title">Courses in the catalog</h2>
                 <span id="hyt-provider-courses-count" class="hyt-prov-count"></span>
             </div>
+            <!-- One provider's slice of the same snapshot, and the sentence says so where the rows
+                 start: the cards below carry an Enroll button and nothing on this page could know
+                 whether the provider still runs the course. -->
+            <p id="hyt-provider-courses-note" style="margin: -0.35rem 0 0.9rem; color: var(--color-muted-foreground); font-size: 0.85rem;">
+                The catalog is a snapshot: a row says the collector found that course on the provider's site, not that it is still open for enrollment.
+            </p>
             <div id="hyt-provider-courses" class="hyt-unified-grid"></div>
             <div id="hyt-provider-courses-pag" style="display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 2rem; flex-wrap: wrap;"></div>
         </section>
