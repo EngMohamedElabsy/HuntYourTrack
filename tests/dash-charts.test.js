@@ -98,3 +98,26 @@ test('vocabulary recipes refuse to draw without real data', () => {
   assert.match(C.waterfall([{ label: 'a', value: 5 }]), /two real parts/);
   assert.match(C.waterfall([{ label: 'a', value: 5 }, { label: 'b', value: 5 }]), /Total/);
 });
+
+/* A figure is absent in two different ways and the strip used to print one word for both:
+   "we never looked" and "we looked and found none". The people page's strip is drawn only after
+   the account list answered, so its zeros are readings - and it printed "None yet" over them,
+   which is a known zero called an unknown. These hold the two apart. */
+test('a zero is absence unless the figure says its zero is a reading', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'frontend/js/dash-charts.js'), 'utf8');
+  const dom = fakeDom(); new Function('window', 'document', 'getComputedStyle', src)(dom.window, dom.document, dom.getComputedStyle);
+  const C = dom.window.HYT_CHARTS;
+
+  const absent = C.strip([{ value: 3, label: 'admins' }, { value: 0, label: 'employer seats', basis: 'accounts that can publish' }]);
+  assert.match(absent, /None yet/, 'a bare zero beside a live figure is absence');
+  assert.match(absent, /is-empty/);
+
+  const reading = C.strip([{ value: 0, label: 'employer seats', basis: 'accounts that can publish', zero: true }]);
+  assert.match(reading, /<b>0<\/b>/, 'a zero the caller vouches for prints as a figure');
+  assert.doesNotMatch(reading, /None yet/);
+  assert.doesNotMatch(reading, /is-empty/);
+
+  assert.strictEqual(C.strip([{ value: null, label: 'x', zero: true }]), '', 'no value is never a figure');
+  assert.strictEqual(C.strip([{ value: 0, label: 'x' }]), '', 'a strip of nothing but absence is not drawn');
+  assert.match(C.strip([{ value: 0, label: 'x', zero: true }]), /hyt-strip/, 'a strip of real zeros is drawn');
+});

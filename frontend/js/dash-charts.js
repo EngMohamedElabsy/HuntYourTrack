@@ -105,13 +105,23 @@
      A figure with nothing behind it prints the words in `empty`, and a strip whose figures are
      all empty is not drawn at all - the panel underneath already says so in its own words, and
      a row of zeros over that sentence is the worst of both. */
+  /* A figure is absent in two different ways, and this used to print one word for both:
+     "we never looked" (no value at all) and "we looked and found none" (a real 0). The two are
+     not the same sentence, and a reader cannot tell them apart once they share a word. An item
+     that carries `zero: true` says its 0 is a reading, so it prints 0 in the figure's own weight;
+     an item with no value, or a 0 without that flag, is absence and prints the empty word. */
+  function stripAbsent(it) {
+    if (it.value == null || it.value === '') return true;
+    if (it.zero) return false;
+    return it.value === 0 || it.value === '0';
+  }
+
   function strip(items) {
     items = (items || []).filter(Boolean);
-    var live = items.filter(function (it) { return !(it.value === 0 || it.value === '0' || it.value == null || it.value === ''); });
+    var live = items.filter(function (it) { return !stripAbsent(it); });
     if (!live.length) return '';
     return '<div class="hyt-strip">' + items.map(function (it) {
-      var zero = !(it.value === 0 || it.value === '0' || it.value == null || it.value === '');
-      zero = !zero;
+      var zero = stripAbsent(it);
       var big = zero ? (it.empty || 'None yet') : String(it.value);
       /* One of a thing is not "1 saved items". A figure that counts something a person can hold
          carries the singular in `one`, and only an exact 1 uses it: 0 prints the empty sentence,
@@ -439,5 +449,5 @@
     });
   }
 
-  window.HYT_CHARTS = { panel: panel, bigNum: bigNum, countUp: countUp, scale: scale, spark: spark, heatrow: heatrow, heatgrid: heatgrid, waterfall: waterfall, smallBars: smallBars, bullet: bullet, dumbbell: dumbbell, stackedArea: stackedArea, trend: trend, lollipop: lollipop, chips: chips, card: card, bars: bars, columns: columns, ring: ring, donut: donut, stack: stack, empty: empty, arm: arm, legend: legend, swatch: swatch, hues: hues, seriesColors: seriesColors, topIndex: topIndex, figure: figure, strip: strip, esc: esc, n: n };
+  window.HYT_CHARTS = { panel: panel, bigNum: bigNum, countUp: countUp, scale: scale, spark: spark, heatrow: heatrow, heatgrid: heatgrid, waterfall: waterfall, smallBars: smallBars, bullet: bullet, dumbbell: dumbbell, stackedArea: stackedArea, trend: trend, lollipop: lollipop, chips: chips, card: card, bars: bars, columns: columns, ring: ring, donut: donut, stack: stack, empty: empty, arm: arm, legend: legend, swatch: swatch, hues: hues, seriesColors: seriesColors, topIndex: topIndex, figure: figure, strip: strip, stripAbsent: stripAbsent, esc: esc, n: n };
 })(window, document);
