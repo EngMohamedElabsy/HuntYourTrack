@@ -26,6 +26,16 @@
  *
  * Fields the records do not state (language, level, duration, price, certificate) stay empty. The
  * dataset does not carry them, and a value we were not told is not ours to fill.
+ *
+ * isFree is the one value this connector states without the graph, and it states it from the
+ * platform rather than from a guess: every OpenLearn course page carries "Free course" and a "Free
+ * statement of participation on completion", and says the course can be started without signing up.
+ * Read on 2026-12-11 at
+ * https://www.open.edu/openlearn/education-development/exploring-innovative-assessment-methods/content-section-overview
+ * . A site that makes every course free to study has no per-course price to vary, so the claim is
+ * true on every row, and the platform that says it is named here so a later change has to argue
+ * with the page instead of quietly flipping the field. It is a platform statement, not a record
+ * field: the graph itself still states no price, and `price` and `certificate` stay empty.
  */
 
 const { fetchWithRetry } = require('./lib/http');
@@ -92,9 +102,10 @@ function spec() {
         produces: [
             'title', 'provider', 'platform', 'enrollmentUrl', 'source_url', 'topics', 'subject',
             'license', 'licenseUrl', 'licenseSource', 'licenseScope', 'attribution', 'attributionChanges',
+            'isFree',
         ],
         // never produced, and never to be filled by anyone else on these rows
-        omits: ['description', 'language', 'level', 'duration', 'isFree', 'certificate', 'thumbnail', 'rating', 'reviewsCount'],
+        omits: ['description', 'language', 'level', 'duration', 'certificate', 'thumbnail', 'rating', 'reviewsCount'],
         incremental: 'one SPARQL sweep per run',
     };
 }
@@ -254,6 +265,9 @@ function transform(raw, context = {}) {
         title,
         provider: PROVIDER,
         platform: PLATFORM,
+        // the platform's own course pages say free, and the statement of participation is free:
+        // see the page cited in the header. Not read from the graph, which states no price.
+        isFree: true,
         enrollmentUrl: url,
         source_url: sourceUrl || url,
         description: '',
