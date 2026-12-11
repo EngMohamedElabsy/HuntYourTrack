@@ -350,7 +350,27 @@
   // look when a match looks wrong.
   var CTX_CACHE = { key: '', stamp: '', ctx: null };
 
-  function buildContext(p) {
+  /* The faculty vocabulary on an account is not the catalogue's. Settings and onboarding store
+     either the catalogue's own value ('computers-ai', 'business') or the older short one
+     ('computers', 'commerce'), and a value the catalogue never uses matches nothing: the student
+     would sit in a faculty and the matcher would say no record is in it. */
+  var FACULTY_ALIAS = {
+    computers: 'computers-ai',
+    commerce: 'business',
+    it: 'computers-ai',
+    cs: 'computers-ai'
+  };
+
+  function catalogueFaculty(value) {
+    var k = String(value || '').trim().toLowerCase();
+    if (!k) return '';
+    return FACULTY_ALIAS[k] || k;
+  }
+
+  /* `extra` is for a surface that knows something the profile does not: the faculty on the
+     student's account, and the tracks of the courses they have already saved. It adds to the same
+     signals the profile sets, so a caller never keeps a second copy of the scoring rules. */
+  function buildContext(p, extra) {
     var ctx = {
       profile: p,
       empty: profileIsEmpty(p),
@@ -370,6 +390,14 @@
       if (!name) return;
       ctx.skills[name.toLowerCase()] = name;
       ctx.skillCount++;
+    });
+
+    var ex = extra || {};
+    var extraFaculty = catalogueFaculty(ex.faculty);
+    if (extraFaculty) ctx.targetFaculties[extraFaculty] = 'account';
+    (ex.tracks || []).forEach(function (t) {
+      var k = String(t || '').trim().toLowerCase();
+      if (k) ctx.targetTracks[k] = 'saved';
     });
 
     var trackFaculty = {};
@@ -2193,12 +2221,19 @@
   }
 
   window.HYT_FOR_YOU = {
-    version: '1.0.0',
+    version: '1.1.0',
     profile: readProfile,
     saveProfile: writeProfile,
     clearProfile: clearProfile,
     context: context,
-    scoreRecord: function (record, kind) { return scoreRecord(record, kind, context()); },
+    /* A context built from this profile plus what the caller knows: {faculty, tracks}. Not
+       cached, because it is built for one call from state the profile does not hold. */
+    contextFor: function (extra) { return buildContext(readProfile(), extra); },
+    catalogueFaculty: catalogueFaculty,
+    /* How many records in the catalogue list a skill. A caller that prints a reason can say which
+       of two matched skills is the rarer one instead of printing the same sentence on every card. */
+    skillFrequency: skillFrequency,
+    scoreRecord: function (record, kind, ctx) { return scoreRecord(record, kind, ctx || context()); },
     decorateAll: decorateAll,
     refresh: repaintMarks
   };
