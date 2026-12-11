@@ -230592,10 +230592,10 @@
     "license": "CC BY-NC-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "licenseSource": "https://ocw.mit.edu/terms/",
-    "descriptionSource": "excerpt",
     "track": "business",
     "faculty": "business",
-    "language": "English"
+    "language": "English",
+    "descriptionSource": "excerpt"
   },
   {
     "id": "mit-learn-5317",
@@ -231639,10 +231639,10 @@
     "license": "CC BY-NC-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
     "licenseSource": "https://ocw.mit.edu/terms/",
-    "descriptionSource": "excerpt",
     "track": "digital-marketing",
     "faculty": "business",
-    "language": "English"
+    "language": "English",
+    "descriptionSource": "excerpt"
   },
   {
     "id": "mit-learn-3865",
