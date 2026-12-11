@@ -900,10 +900,31 @@
         if (cards.length && window.HYT_CARDS.startLiveTimers) window.HYT_CARDS.startLiveTimers();
       }
 
-      // Server mode: saves and applications live on the account, not on this device.
-      // With the server off both stay null and every line below reads localStorage,
-      // exactly as it does on the static host.
-      const serverLists = { saves: null, applications: null };
+      /* Server mode: saves and applications live on the account, not on this device.
+       *
+       * Each list carries a state, because `null` was doing four jobs and three of them were
+       * shown to the reader as the fourth:
+       *   idle    - nothing has been asked: no server behind this page, or no session to ask for
+       *   loading - the read is in flight
+       *   ready   - the read answered, so an empty list here is a fact about the account
+       *   failed  - the read threw, and the page says so instead of printing "no applications"
+       *
+       * That is the defect this replaces. The first read ran before the demo store could
+       * answer for the account, the catch turned the refusal into null, and the page painted
+       * "No applications yet" over a row the account already held. A visitor who had just
+       * applied read that as their work not happening.
+       */
+      const serverLists = {
+        saves: null,
+        applications: null,
+        state: { saves: 'idle', applications: 'idle' },
+        error: { saves: null, applications: null }
+      };
+
+      /* Four attempts across about two seconds. A demo session's first read can land before
+       * the store answers for that account; one retry is the difference between an empty list
+       * and the truth. The last attempt is the one whose failure is shown. */
+      const SERVER_LIST_RETRY_MS = [0, 250, 750, 1500];
 
       function serverFavoriteIds() {
         if (!serverLists.saves) return null;
@@ -951,14 +972,73 @@
         }));
       }
 
-      async function syncServerLists() {
-        if (!(window.HYT_SERVER && window.HYT_SERVER.on())) return;
-        try { serverLists.saves = await window.HYT_SERVER.saves.list(); } catch (e) { serverLists.saves = null; }
-        try { serverLists.applications = await window.HYT_SERVER.applications.list(); } catch (e) { serverLists.applications = null; }
-        renderSavedAndApps();
-        /* the recommendations read the tracks of the courses this account saved, so they are
-           drawn again once those rows exist */
-        renderRecommended();
+      /* guard.js resolves the session and then dispatches hyt:session-ready; HYT_AUTH_READY is
+       * that same promise. Waiting on it is what "the store is up" means on this page. A timer
+       * would be a guess at how long a restore takes, and a wrong guess here is exactly the
+       * empty list this fix is about. */
+      function serverSessionReady() {
+        const ready = window.HYT_AUTH_READY;
+        if (ready && typeof ready.then === 'function') return ready.catch(() => null);
+        return Promise.resolve(null);
+      }
+
+      /* A read needs a session to answer for. Without one the page has already been told to
+       * sign in (guard.js), and asking anyway would turn "not signed in" into "could not be
+       * read", which is a different sentence about a different thing. */
+      function serverCanRead() {
+        if (!(window.HYT_SERVER && window.HYT_SERVER.on())) return false;
+        try { return !!window.HYT_SERVER.token(); } catch (e) { return false; }
+      }
+
+      async function readServerList(kind) {
+        const read = kind === 'saves'
+          ? () => window.HYT_SERVER.saves.list()
+          : () => window.HYT_SERVER.applications.list();
+        for (let attempt = 0; attempt < SERVER_LIST_RETRY_MS.length; attempt += 1) {
+          if (SERVER_LIST_RETRY_MS[attempt]) await new Promise((r) => setTimeout(r, SERVER_LIST_RETRY_MS[attempt]));
+          try {
+            const rows = await read();
+            serverLists[kind] = Array.isArray(rows) ? rows : [];
+            serverLists.state[kind] = 'ready';
+            serverLists.error[kind] = null;
+            return true;
+          } catch (error) {
+            serverLists[kind] = null;
+            serverLists.state[kind] = 'failed';
+            serverLists.error[kind] = error;
+          }
+        }
+        return false;
+      }
+
+      /* One sync at a time: the page asks on load, on hyt:favoritesChanged and from the retry
+       * button, and overlapping reads would race each other into the same state. */
+      let serverSync = null;
+
+      function syncServerLists() {
+        if (serverSync) return serverSync;
+        if (!(window.HYT_SERVER && window.HYT_SERVER.on())) return Promise.resolve(false);
+        const run = (async () => {
+          await serverSessionReady();
+          if (!serverCanRead()) {
+            serverLists.state.saves = 'idle';
+            serverLists.state.applications = 'idle';
+            return false;
+          }
+          /* Say it is reading before it reads: the section that used to claim "no
+             applications yet" now says what it is doing while it does it. */
+          if (serverLists.state.saves !== 'ready') serverLists.state.saves = 'loading';
+          if (serverLists.state.applications !== 'ready') serverLists.state.applications = 'loading';
+          renderSavedAndApps();
+          await Promise.all([readServerList('saves'), readServerList('applications')]);
+          renderSavedAndApps();
+          /* the recommendations read the tracks of the courses this account saved, so they are
+             drawn again once those rows exist */
+          renderRecommended();
+          return serverLists.state.applications === 'ready';
+        })();
+        serverSync = run.catch(() => false).then((ok) => { serverSync = null; return ok; });
+        return serverSync;
       }
 
       /* The overview charts. They read the rows the account already holds on the server (saves
@@ -986,7 +1066,7 @@
           const trackRows = Object.keys(tracks).map((k) => ({ label: label(k), value: tracks[k] })).sort((a, b) => b.value - a.value).slice(0, 8);
           cards.push(C.card({ title: 'Courses per track', sub: 'The eight largest of ' + Object.keys(tracks).length + ' tracks in the catalogue',
             body: C.bars(trackRows),
-            source: 'the track recorded on each of the ' + catalog.length.toLocaleString() + ' courses in the catalogue this page loads. ' + tracks['No track set'].toLocaleString() + ' carry no track and are counted under "No track set".' }));
+            source: 'the track recorded on each of the ' + catalog.length.toLocaleString() + ' courses in the catalogue this page loads. ' + (tracks['No track set'] || 0).toLocaleString() + ' carry no track and are counted under "No track set".' }));
 
           const levels = tally('level', '');
           delete levels[''];
@@ -1159,9 +1239,14 @@
         }
 
         if (savedGrid) {
-          savedGrid.innerHTML = matched.join('') || (otherSaves.length
-            ? '<p class="text-muted">No courses or internships saved yet.</p>'
-            : '<p class="text-muted">Nothing saved yet. Press the bookmark on any course, internship, job or provider and it lands here.</p>');
+          const cards = matched.join('');
+          if (cards) savedGrid.innerHTML = cards;
+          else if (otherSaves.length) savedGrid.innerHTML = '<p class="text-muted">No courses or internships saved yet.</p>';
+          /* A count above zero with no card drawn is a grid that has not been given its rows
+             yet, not an empty account. The retry above is what draws them; until it does, this
+             says so. "Nothing saved yet" is now only reachable at a count of zero. */
+          else if (savedWanted > 0) savedGrid.innerHTML = '<p class="text-muted" role="status">Showing your ' + savedWanted + ' saved item' + (savedWanted === 1 ? '' : 's') + '\u2026 the catalogue they are drawn from is still loading.</p>';
+          else savedGrid.innerHTML = '<p class="text-muted">Nothing saved yet. Press the bookmark on any course, internship, job or provider and it lands here.</p>';
         }
         const othersEl = document.getElementById('student-saved-others');
         if (othersEl) {
@@ -1173,17 +1258,42 @@
         // Applications are recorded on the account, never on this device. With the
         // server on they come from /applications; with it off this page is gated and
         // there is nothing to list here.
-        const apps = serverApplicationRows() || [];
+        /* Four answers, and only one of them is "you have none":
+         *   rows    -> the rows
+         *   ready   -> "No applications yet", a sentence the page has now earned
+         *   loading -> that it is reading them
+         *   failed  -> that it could not read them just now, and a way to ask again
+         * A page that is going to read says "reading" while it has not answered yet: the flash
+         * of "no applications" before the answer arrives is the same lie in a shorter window. */
+        const apps = serverApplicationRows();
+        const appState = (serverLists.state.applications === 'idle' && serverCanRead()) ? 'loading' : serverLists.state.applications;
         if (appsEl) {
-          appsEl.innerHTML = apps.length
-            ? apps.map((a) => {
+          if (apps && apps.length) {
+            appsEl.innerHTML = apps.map((a) => {
                 const name = a.href
                   ? '<a href="' + escText(a.href) + '">' + escText(a.title || 'Opportunity') + '</a>'
                   : escText(a.title || 'Opportunity');
                 return '<div class="hyt-milestone-item"><div><strong>' + name + '</strong><div class="text-muted" style="font-size:0.84rem;">'
                   + escText(a.company || 'Partner') + ' \u00b7 Status: ' + escText(a.status || 'Submitted') + '</div></div></div>';
-              }).join('')
-            : '<p class="text-muted">No applications yet. Apply to an internship and it shows up here with its deadline.</p>';
+              }).join('');
+          } else if (apps) {
+            appsEl.innerHTML = '<p class="text-muted">No applications yet. Apply to an internship and it shows up here with its deadline.</p>';
+          } else if (appState === 'failed') {
+            const why = serverLists.error.applications && serverLists.error.applications.message
+              ? String(serverLists.error.applications.message) : 'the read did not answer';
+            appsEl.innerHTML = '<p class="text-muted" role="status">Your applications could not be read just now (' + escText(why) + '). Nothing has been lost: they are on your account, and this section asks again.</p>'
+              + '<button type="button" class="btn btn-secondary" id="student-apps-retry" style="margin-top:.6rem;">Try again</button>';
+            const retry = document.getElementById('student-apps-retry');
+            if (retry) retry.addEventListener('click', () => {
+              serverLists.state.saves = 'idle';
+              serverLists.state.applications = 'idle';
+              syncServerLists();
+            });
+          } else if (appState === 'loading') {
+            appsEl.innerHTML = '<p class="text-muted" role="status">Reading the applications on your account\u2026</p>';
+          } else {
+            appsEl.innerHTML = '<p class="text-muted">No applications yet. Apply to an internship and it shows up here with its deadline.</p>';
+          }
         }
 
         const savedCountEl = document.getElementById('kpi-saved-count');
@@ -1195,8 +1305,11 @@
            item, and the chart's own breakdown names it, so the band counts it too. */
         const savedTotal = serverLists.saves ? serverLists.saves.length : (favCourses.length + favOpps.length);
         if (savedCountEl) savedCountEl.textContent = String(savedTotal);
-        if (appCountEl) appCountEl.textContent = String(apps.length);
-        renderStudentCharts();
+        /* A count is a claim too: an unread or failed read is a dash, never a zero. */
+        if (appCountEl) appCountEl.textContent = apps ? String(apps.length) : (appState === 'loading' || appState === 'failed' ? '—' : '0');
+        /* A chart is decoration; the account's rows are the page. A throw in here used to take
+         * the rest of this function, and the caller's sync block, down with it. */
+        try { renderStudentCharts(); } catch (error) { console.error('student charts:', error); }
         renderPanelStrips();
 
         // Four cards reading 0, 0, 0, — tell a new student nothing except that the page is empty.
@@ -1210,7 +1323,10 @@
             .map((el) => (el ? parseInt(el.textContent.replace(/[^0-9]/g, ''), 10) || 0 : 0));
           const ats = document.getElementById('kpi-ats-score');
           const atsEmpty = !ats || /^(\s*—\s*|\s*-\s*)?$/.test(ats.textContent);
-          const empty = nums.every((n) => n === 0) && atsEmpty;
+          /* A pending or failed read is not an empty account: four zeros with a "could not be
+             read" line under them would be one more claim nobody made. */
+          const unread = ['saves', 'applications'].some((k) => serverLists.state[k] === 'loading' || serverLists.state[k] === 'failed');
+          const empty = !unread && nums.every((n) => n === 0) && atsEmpty;
           // display, not the hidden attribute: .hyt-kpi-grid sets display:grid, which beats
           // the user agent's [hidden] rule and would leave four zero cards on screen
           grid.style.display = empty ? 'none' : '';
