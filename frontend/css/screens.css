@@ -2214,7 +2214,7 @@ html[data-density="spacious"] .hyt-card-media { aspect-ratio: 16 / 10; }
 /* Home hero: keep the second headline line readable at the right edge (the
    inherited gradient faded to near-white and lost contrast on light mode). */
 .hero-headline span.gradient-text {
-  background: linear-gradient(92deg, var(--brand-500) 0%, var(--brand-600) 55%, var(--brand-900) 100%);
+  background: linear-gradient(92deg, var(--accent-2-500) 0%, var(--accent-2-600) 55%, var(--accent-2-900) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
