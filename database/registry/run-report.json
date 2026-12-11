@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-11T01:34:12.191Z",
- "probeCursor": 1720,
+ "generatedAt": "2026-12-11T01:51:05.894Z",
+ "probeCursor": 1920,
  "groups": {
   "courses": {
    "count": 10270,
@@ -16,7 +16,7 @@
     "rating": 9575,
     "level": 6488,
     "duration": 7874,
-    "certificate": 10245,
+    "certificate": 10270,
     "isFree": 7652
    }
   },
@@ -110,7 +110,7 @@
  "deadLinks": 0,
  "blockedLinks": 0,
  "pipeline": {
-  "readAt": "2026-12-11T01:34:13.181Z",
+  "readAt": "2026-12-11T01:51:06.704Z",
   "source": "live",
   "workflow": {
    "file": ".github/workflows/daily-catalog-sync.yml",
@@ -209,11 +209,11 @@
     "counts": [
      {
       "label": "courses kept",
-      "value": 2222
+      "value": 1988
      },
      {
       "label": "internships kept",
-      "value": 37
+      "value": 34
      },
      {
       "label": "sources asked",
@@ -221,9 +221,9 @@
      }
     ],
     "countsFrom": "database/registry/ingestion-run.json",
-    "lastRanAt": "2026-12-11T01:28:13.853Z",
+    "lastRanAt": "2026-12-11T01:45:01.461Z",
     "lastRanFrom": "database/registry/ingestion-run.json",
-    "lastWrittenAt": "2026-12-11T01:28:45.824Z",
+    "lastWrittenAt": "2026-12-11T01:45:33.927Z",
     "lastWrittenFrom": "frontend/data/courses-catalog.json",
     "verdict": {
      "state": "warn",
@@ -260,7 +260,7 @@
     "countsFrom": "frontend/data/jobs-live.json (meta block)",
     "lastRanAt": "2026-12-11",
     "lastRanFrom": "frontend/data/jobs-live.json meta.generated (a date, not a clock time)",
-    "lastWrittenAt": "2026-12-11T01:28:28.680Z",
+    "lastWrittenAt": "2026-12-11T01:45:15.803Z",
     "lastWrittenFrom": "frontend/data/jobs-live.json",
     "verdict": {
      "state": "pass",
@@ -299,7 +299,7 @@
      }
     ],
     "countsFrom": "database/registry/ingestion-run-report.json",
-    "lastRanAt": "2026-12-11T01:28:33.124Z",
+    "lastRanAt": "2026-12-11T01:45:20.484Z",
     "lastRanFrom": "database/registry/ingestion-run-report.json",
     "lastWrittenAt": "2026-12-11T00:34:08.563Z",
     "lastWrittenFrom": "frontend/data/provider-courses.json",
@@ -448,7 +448,7 @@
     "countsFrom": "frontend/data/counts.json (written by this stage from the database)",
     "lastRanAt": null,
     "lastRanFrom": null,
-    "lastWrittenAt": "2026-12-11T01:34:12.184Z",
+    "lastWrittenAt": "2026-12-11T01:51:05.891Z",
     "lastWrittenFrom": "frontend/data",
     "verdict": {
      "state": "none",
@@ -540,9 +540,9 @@
      }
     ],
     "countsFrom": "frontend/data/run-report.json",
-    "lastRanAt": "2026-12-11T01:34:12.191Z",
+    "lastRanAt": "2026-12-11T01:51:05.894Z",
     "lastRanFrom": "frontend/data/run-report.json",
-    "lastWrittenAt": "2026-12-11T01:34:12.184Z",
+    "lastWrittenAt": "2026-12-11T01:51:05.891Z",
     "lastWrittenFrom": "frontend/data/run-report.json",
     "verdict": {
      "state": "fail",
@@ -918,7 +918,7 @@
   "notes": []
  },
  "steps": {
-  "readAt": "2026-12-11T01:34:13.990Z",
+  "readAt": "2026-12-11T01:51:07.450Z",
   "source": "live",
   "workflow": {
    "file": ".github/workflows/daily-catalog-sync.yml",
@@ -1019,9 +1019,9 @@
        "state": "warn",
        "note": "muse: HTTP 404; greenhouse-internships: answered with something that is not JSON"
       },
-      "lastRanAt": "2026-12-11T01:28:13.853Z",
+      "lastRanAt": "2026-12-11T01:45:01.461Z",
       "lastRanFrom": "database/registry/ingestion-run.json",
-      "lastWrittenAt": "2026-12-11T01:28:45.824Z",
+      "lastWrittenAt": "2026-12-11T01:45:33.927Z",
       "command": "node scripts/ingestion/reverse-api-ingestion.js --max-pages=20"
      },
      {
@@ -1034,7 +1034,7 @@
       },
       "lastRanAt": "2026-12-11",
       "lastRanFrom": "frontend/data/jobs-live.json meta.generated (a date, not a clock time)",
-      "lastWrittenAt": "2026-12-11T01:28:28.680Z",
+      "lastWrittenAt": "2026-12-11T01:45:15.803Z",
       "command": "node scripts/ingestion/ats-jobs-ingestion.js"
      }
     ],
@@ -1142,7 +1142,7 @@
        "state": "pass",
        "note": "2 provider module(s) reported ok"
       },
-      "lastRanAt": "2026-12-11T01:28:33.124Z",
+      "lastRanAt": "2026-12-11T01:45:20.484Z",
       "lastRanFrom": "database/registry/ingestion-run-report.json",
       "lastWrittenAt": "2026-12-11T00:34:08.563Z",
       "command": "node scripts/ingestion/run-providers.js --concurrency=4"
@@ -1335,7 +1335,7 @@
       },
       "lastRanAt": null,
       "lastRanFrom": null,
-      "lastWrittenAt": "2026-12-11T01:34:12.184Z",
+      "lastWrittenAt": "2026-12-11T01:51:05.891Z",
       "command": "npm run data:export"
      }
     ],
@@ -1589,9 +1589,9 @@
        "state": "fail",
        "note": "1 of the report's own checks FAIL; section 6 of docs/DATA_RUN_REPORT.md says which."
       },
-      "lastRanAt": "2026-12-11T01:34:12.191Z",
+      "lastRanAt": "2026-12-11T01:51:05.894Z",
       "lastRanFrom": "frontend/data/run-report.json",
-      "lastWrittenAt": "2026-12-11T01:34:12.184Z",
+      "lastWrittenAt": "2026-12-11T01:51:05.891Z",
       "command": "node scripts/ci/run-report.js"
      }
     ],
@@ -1602,7 +1602,7 @@
     "figures": [
      {
       "label": "the report was written",
-      "value": "2026-12-11 01:34",
+      "value": "2026-12-11 01:51",
       "note": ""
      },
      {
@@ -1769,7 +1769,7 @@
     "figures": [
      {
       "label": "the report in this checkout was written",
-      "value": "2026-12-11 01:34",
+      "value": "2026-12-11 01:51",
       "note": ""
      },
      {
