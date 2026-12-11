@@ -2315,7 +2315,11 @@ function employerApplicantRows(s, user) {
       && a.status !== 'draft')
     .map((a) => {
       const posting = byPosting.get(String(a.target_id));
-      const student = (s.users || []).find((u) => String(u.id) === String(a.user_id)) || null;
+      /* A removed account is a tombstone (routes.js:1708): the row stays so the applications it
+         owns keep pointing at a real account, and it is not a candidate any more. Printing its
+         name and email in the employer's queue showed a person who has left. */
+      const student = (s.users || []).find((u) => String(u.id) === String(a.user_id)
+        && (!u.status || u.status !== 'deleted')) || null;
       return {
         id: a.id,
         name: (student && (student.full_name || student.name)) || 'Candidate',
