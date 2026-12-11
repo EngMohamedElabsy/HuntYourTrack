@@ -156,6 +156,7 @@ test('the team, the refusals, and the two ways out', async () => {
     assert.match(String(subProvision.json.error), /head administrator/, 'and the refusal names who can');
 
     /* --- way out two: the head promotes one sub to head over the rest -------------------- */
+    const rootsBefore = (await call('GET', '/admin/team', token)).json.team.filter((m) => !m.headId).map((m) => m.email).sort();
     const promote = await call('POST', '/admin/users/' + sub1Login.json.user.id + '/head', token, {});
     assert.strictEqual(promote.status, 200, 'the head administrator can make a sub-admin the head');
     assert.strictEqual(promote.json.movedSubAdmins, 3, 'it takes over the other three');
@@ -164,11 +165,24 @@ test('the team, the refusals, and the two ways out', async () => {
     const afterPromote = await call('GET', '/admin/team', asSub1);
     const newHead = afterPromote.json.team.find((m) => m.email === 'sub1@huntyourtrack.local');
     const oldHead = afterPromote.json.team.find((m) => m.email === 'root@huntyourtrack.local');
-    assert.strictEqual(newHead.subAdmins.length, 3, 'the promoted account heads the other three');
+    /* four, not three: the three sub-admins plus the administrator it replaced, which now answers
+       to it. The headship moves; it is not duplicated. */
+    assert.strictEqual(newHead.subAdmins.length, 4, 'the promoted account heads the other three and the old head');
     assert.strictEqual(oldHead.subAdmins.length, 0, 'the old head now heads nobody');
-    for (const sub of newHead.subAdmins) {
-      assert.ok(['sub2@huntyourtrack.local', 'sub3@huntyourtrack.local', 'sub4@huntyourtrack.local'].includes(sub.email), 'the right accounts moved');
-    }
+    /* One boss, and only one. The promote write used to leave the old head's admin_head_id NULL,
+       which is exactly what a root is, so the team ended up with two roots and both rows read
+       "Heads the admin team" - the walker who pressed Make head read that as two heads and could
+       not tell whether the write or the label was wrong. It was the write. */
+    assert.strictEqual(afterPromote.json.headId, newHead.id, 'the server names exactly one account as the head');
+    assert.strictEqual(oldHead.headId, newHead.id, 'and the old head answers to the promoted account');
+    /* the count of roots does not grow: the promoted account takes the old head's place in it.
+       (The demo administrator this harness seeds is a root of its own and is none of this test's
+       business, which is why the assertion is about the set, not about the number one.) */
+    const rootsAfter = afterPromote.json.team.filter((m) => !m.headId).map((m) => m.email).sort();
+    const expectedRoots = rootsBefore.filter((e) => e !== 'root@huntyourtrack.local').concat(['sub1@huntyourtrack.local']).sort();
+    assert.deepStrictEqual(rootsAfter, expectedRoots, 'the promotion moves the headship instead of adding a second root');
+    const movedEmails = newHead.subAdmins.map((sub) => sub.email).sort();
+    assert.deepStrictEqual(movedEmails, ['root@huntyourtrack.local', 'sub2@huntyourtrack.local', 'sub3@huntyourtrack.local', 'sub4@huntyourtrack.local'], 'the right accounts moved, and the old head with them');
 
     /* --- the old head can now be deleted, and another administrator remains ------------- */
     const nowDeletable = await call('DELETE', '/admin/users/uuid-root', asSub1);
