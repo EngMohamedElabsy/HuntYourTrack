@@ -2669,8 +2669,21 @@
             const input = document.getElementById(options.inputId || 'hyt-topbar-search-input');
             const dropdown = document.getElementById(options.dropdownId || 'hyt-topbar-search-dropdown');
             const wrap = input ? input.closest('.hyt-topbar-search-wrap, .hyt-ws-search-form') : null;
-            if (!input || !dropdown || input.dataset.hytSearchBound === '1') return;
+            if (!input || !dropdown) return;
+            if (input.dataset.hytSearchBound === '1') {
+                /* A page that mounts this field again is not asking for a second set of listeners:
+                   it is handing over what its own filter does with the value, which the bar could
+                   not know when it drew the field. The first mount owns the field, so the handlers
+                   are put on the options that mount captured, and the second call is done. */
+                const live = input.__hytSearchOptions;
+                if (live) {
+                    if (typeof options.onInput === 'function') live.onInput = options.onInput;
+                    if (typeof options.onSubmit === 'function') live.onSubmit = options.onSubmit;
+                }
+                return;
+            }
             input.dataset.hytSearchBound = '1';
+            input.__hytSearchOptions = options;
             const prefix = getAssetPrefix();
             const searchPageUrl = `${prefix}pages/search.html`;
 
