@@ -1057,7 +1057,7 @@
           return '<button type="button" class="hyt-fy-tab sys-press" role="tab" id="hyt-fy-tab-' + t.id + '" ' +
             'aria-controls="hyt-fy-panel-' + t.id + '" aria-selected="' + (i === 0 ? 'true' : 'false') + '" ' +
             'tabindex="' + (i === 0 ? '0' : '-1') + '" data-fy-tab="' + t.id + '">' +
-            esc(t.label) + '<span class="hyt-fy-tab-count">0</span></button>';
+            esc(t.label) + '<span class="hyt-fy-tab-count">\u2014</span></button>';
         }).join('') +
       '</div>' +
       TABS.map(function (t, i) {
