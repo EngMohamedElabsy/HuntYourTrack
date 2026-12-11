@@ -169,7 +169,7 @@ function adminScope(scope) {
   };
 }
 
-function createUser({ email, password, name, role = 'student', faculty = null, department = null, country = null, scopes = [], providerSlug = null }) {
+function createUser({ email, password, name, role = 'student', faculty = null, department = null, country = null, scopes = [], providerSlug = null, adminHeadId = null }) {
   loadState();
   /* A field is the type it says it is. String() used to do the validating, and String({a:1}) is the
      15-character "[object Object]", which passed the length check and signed in with the same
@@ -223,6 +223,9 @@ function createUser({ email, password, name, role = 'student', faculty = null, d
     /* A provider account carries the provider it reads, on the account. Nothing in a request can
        change it: the guard reads this field and no other. */
     provider_slug: providerSlug ? String(providerSlug).trim().toLowerCase() : null,
+    /* Which administrator this one answers to (migration 032 puts the same column on accounts).
+       Null means it heads itself: a root administrator. */
+    admin_head_id: adminHeadId === undefined || adminHeadId === null ? null : Number(adminHeadId),
     avatar_url: null,
     bio: null,
     email_verified: 1,
@@ -877,6 +880,12 @@ router.post('/auth/admin/provision', adminOnly, adminScope('manage_users'), asyn
   if (askedRole !== 'admin' && askedRole !== 'provider') {
     throw new ApiError(400, 'An administrator can provision an admin account or a provider account.');
   }
+  /* Being an administrator is not the permission to make more of them. The head administrator
+     hands out the supervision; a sub-admin works inside what it was given and cannot mint a peer
+     of the account it answers to. */
+  if (askedRole === 'admin' && !hierarchy.isRootAdmin(loadState().users, req.user.id)) {
+    throw new ApiError(403, 'Only the head administrator can provision another administrator.');
+  }
   let providerSlug = null;
   if (askedRole === 'provider') {
     providerSlug = String(body.providerSlug === undefined || body.providerSlug === null ? '' : body.providerSlug).trim().toLowerCase();
@@ -893,6 +902,10 @@ router.post('/auth/admin/provision', adminOnly, adminScope('manage_users'), asyn
     department: body.department || null,
     providerSlug,
     scopes: askedRole === 'admin' ? scopes : [],
+    /* An administrator provisioned here answers to the administrator that provisioned it, which
+       is what makes "one head admin and four sub-admins under it" a fact this layer can check
+       rather than a description of the demo. A provider seat is not part of the admin team. */
+    adminHeadId: askedRole === 'admin' ? req.user.id : null,
   });
   res.status(201).json({ success: true, user: publicUser(user) });
 }));
@@ -1641,6 +1654,20 @@ function refuseIfDeleted(user) {
   }
 }
 
+/* Who heads whom among administrators, and what a delete or a suspension must not do to that
+   shape. The same file the SQL layer uses, so both modes refuse the same things in the same
+   words. */
+const hierarchy = require('../lib/admin-hierarchy');
+
+/* The team, and what each account may do: the two facts every hierarchy guard needs. Lite holds
+   the scopes on the row, so this is one pass over the state and no query at all. */
+function adminTeam() {
+  const rows = loadState().users;
+  const scopesByUser = new Map();
+  for (const row of rows) scopesByUser.set(Number(row.id), Array.isArray(row.scopes) ? row.scopes : []);
+  return { rows, scopesByUser };
+}
+
 router.patch('/admin/users/:id/role', adminOnly, adminScope('manage_users'), (req, res, next) => {
   const body = req.body || {};
   const user = loadState().users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
@@ -1651,16 +1678,18 @@ router.patch('/admin/users/:id/role', adminOnly, adminScope('manage_users'), (re
      accepted 'moderator', which no route and no console section reads: setting it took a working
      employer account out of every employer surface with no way back through the console. */
   if (!['student', 'employer', 'admin'].includes(role)) throw new ApiError(400, 'role must be student, employer or admin.');
+  /* Taking the administrator role away from a head leaves its sub-admins answering to an account
+     that is no longer an administrator: the same orphan the delete rule refuses, reached through
+     a different control. */
+  if (user.role === 'admin' && role !== 'admin') {
+    const { rows } = adminTeam();
+    const refused = hierarchy.demoteRefusal({ target: user, rows });
+    if (refused) return next(new ApiError(refused.status, refused.message));
+  }
   user.role = role;
   saveState();
   res.json({ success: true, user: publicUser(user) });
 });
-
-/* Who can still sign in and administer. Used to refuse the one change an access panel must not
-   allow: leaving the platform with no administrator at all. */
-function activeAdmins() {
-  return loadState().users.filter((u) => u.role === 'admin' && isActive(u));
-}
 
 /* Kill the account's live sessions. A suspension that leaves a working token behind is not a
    suspension: the holder keeps the console until the token expires. */
@@ -1683,8 +1712,12 @@ router.patch('/admin/users/:id/status', adminOnly, adminScope('manage_users'), (
   if (user.id === req.user.id) {
     return next(new ApiError(400, 'That is the account you are signed in with. Another administrator has to change it.'));
   }
-  if (status !== 'active' && user.role === 'admin' && activeAdmins().length <= 1) {
-    return next(new ApiError(409, 'This is the only active administrator. Give another account the administrator role first.'));
+  /* The same guards the delete route applies, for the same reason: a suspended head is the same
+     loss as a deleted one for everybody who answers to it. */
+  if (status !== 'active') {
+    const { rows, scopesByUser } = adminTeam();
+    const refused = hierarchy.suspendRefusal({ target: user, actorId: req.user.id, rows, scopesByUser });
+    if (refused) return next(new ApiError(refused.status, refused.message));
   }
   user.status = status;
   const sessionsRevoked = status === 'active' ? 0 : revokeSessions(user.id);
@@ -1692,23 +1725,125 @@ router.patch('/admin/users/:id/status', adminOnly, adminScope('manage_users'), (
   res.json({ success: true, user: publicUser(user), sessionsRevoked, mode: 'lite' });
 });
 
-/* Removing an account is a soft delete: the row stays, the account cannot sign in, and the
-   reports and applications it owns keep pointing at a real account instead of nothing. */
+/* The admin team, and who answers to whom. The same answer the SQL layer gives, from the same
+   rows, so the console draws one team whichever mode is serving it. */
+router.get('/admin/team', adminOnly, adminScope('manage_users'), (req, res) => {
+  const rows = loadState().users.filter((u) => u.role === 'admin' && String(u.status || 'active') !== 'deleted');
+  const byId = new Map(rows.map((r) => [Number(r.id), r]));
+  const subsByHead = new Map();
+  for (const r of rows) {
+    const head = hierarchy.headIdOf(r);
+    if (!head) continue;
+    if (!subsByHead.has(head)) subsByHead.set(head, []);
+    subsByHead.get(head).push(r);
+  }
+  const team = rows.map((r) => {
+    const head = byId.get(hierarchy.headIdOf(r) || 0) || null;
+    const subs = subsByHead.get(Number(r.id)) || [];
+    return {
+      id: r.uuid || r.id,
+      name: r.full_name,
+      email: r.email,
+      status: r.status || 'active',
+      headId: head ? (head.uuid || head.id) : null,
+      headName: head ? head.full_name : null,
+      subAdmins: subs.map((s) => ({ id: s.uuid || s.id, name: s.full_name, email: s.email })),
+      siblingNames: head ? (subsByHead.get(Number(head.id)) || []).filter((s) => Number(s.id) !== Number(r.id)).map((s) => s.full_name) : [],
+    };
+  });
+  res.json({ success: true, count: team.length, team });
+});
+
+/* Removing an account is permanent: the row goes, and so does what belonged to it.
+
+   This was a soft delete - the row stayed behind as a 'deleted' tombstone and the account could no
+   longer sign in - and the console fired it on the FIRST CLICK of the kebab menu with no
+   confirmation at all. The guards below are the same three the SQL layer applies, from the same
+   file: you cannot delete the account you are signed in with; an administrator that still heads
+   sub-admins cannot be deleted until they are removed or one is promoted head over the rest; and
+   no delete may leave the platform with no active administrator holding manage_users, which is
+   the invariant the whole rule exists for.
+
+   What it takes with it: the account row, its sessions, saves, follows, applications,
+   notifications and roadmaps. What it leaves: a report it filed keeps its record and stops naming
+   an account that no longer exists, exactly as the schema's ON DELETE SET NULL does in full mode,
+   and an application another student filed to this employer's posting stays - it records
+   something that happened to that student, not a child row of the posting. */
 router.delete('/admin/users/:id', adminOnly, adminScope('manage_users'), (req, res, next) => {
-  const user = loadState().users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
+  const s = loadState();
+  const user = s.users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
   if (!user) return next(new ApiError(404, 'User not found.'));
   refuseIfDeleted(user);
-  if (user.id === req.user.id) {
-    return next(new ApiError(400, 'You cannot remove the account you are signed in with.'));
+  const { rows, scopesByUser } = adminTeam();
+  const refused = hierarchy.deleteRefusal({ target: user, actorId: req.user.id, rows, scopesByUser });
+  if (refused) return next(new ApiError(refused.status, refused.message));
+
+  const id = user.id;
+  const gone = { saves: 0, follows: 0, applications: 0, notifications: 0, roadmaps: 0, postings: 0 };
+  const keep = (arr, pred) => { const out = arr.filter(pred); const n = arr.length - out.length; return [out, n]; };
+
+  const sessionsRevoked = revokeSessions(id);
+  [s.saves, gone.saves] = keep(s.saves || [], (r) => String(r.userId) !== String(id));
+  [s.follows, gone.follows] = keep(s.follows || [], (r) => String(r.userId) !== String(id));
+  [s.applications, gone.applications] = keep(s.applications || [], (r) => String(r.user_id === undefined ? r.userId : r.user_id) !== String(id));
+  [s.notifications, gone.notifications] = keep(s.notifications || [], (r) => String(r.userId) !== String(id));
+  /* The employer's own postings go with it, the way employer_postings.employer_user_id is deleted
+     explicitly in the SQL layer: no foreign key covers that column in either mode. */
+  [s.postings, gone.postings] = keep(s.postings || [], (r) => String(r.employer_user_id || r.employerUserId) !== String(id));
+  /* A roadmap is keyed '<account id>::<track>'. */
+  for (const key of Object.keys(s.roadmaps || {})) {
+    if (key.startsWith(`${id}::`)) { delete s.roadmaps[key]; gone.roadmaps += 1; }
   }
-  if (user.role === 'admin' && activeAdmins().length <= 1) {
-    return next(new ApiError(409, 'This is the only active administrator. Give another account the administrator role first.'));
+  /* Reports, threads and messages stay, with no author named - the same SET NULL the schema does
+     in full mode. A thread a person opened is still a record of the conversation; it just stops
+     naming an account that no longer exists. */
+  for (const report of s.reports || []) {
+    if (String(report.userId) === String(id)) report.userId = null;
   }
-  user.status = 'deleted';
-  user.deleted_at = new Date().toISOString();
-  const sessionsRevoked = revokeSessions(user.id);
+  for (const thread of s.threads || []) {
+    if (String(thread.userId) === String(id)) { thread.userId = null; thread.userName = null; thread.userEmail = null; }
+    if (String(thread.participantId) === String(id)) { thread.participantId = null; thread.participantName = null; thread.participantEmail = null; }
+  }
+  for (const message of s.messages || []) {
+    if (String(message.senderId) === String(id)) message.senderId = null;
+  }
+
+  const at = (s.users || []).findIndex((u) => String(u.id) === String(id));
+  if (at >= 0) s.users.splice(at, 1);
   saveState();
-  res.json({ success: true, deleted: user.uuid || user.id, status: 'deleted', mode: 'soft', sessionsRevoked });
+  res.json({
+    success: true,
+    deleted: user.uuid || user.id,
+    email: user.email,
+    role: user.role,
+    mode: 'purged',
+    sessionsRevoked,
+    removed: { accounts: 1, ...gone },
+  });
+});
+
+/* The second way out of the delete rule: promote a sub-admin to head.
+
+   The promoted account stops answering to anybody and takes over the sub-admins of the
+   administrator it answered to, which is what "make one of them the head over the rest" means.
+   After it, the old head heads nobody and can be deleted. Nobody is left without a head. */
+router.post('/admin/users/:id/head', adminOnly, adminScope('manage_users'), (req, res, next) => {
+  const s = loadState();
+  const user = s.users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
+  if (!user) return next(new ApiError(404, 'User not found.'));
+  const refused = hierarchy.promoteRefusal({ target: user, actorId: req.user.id, rows: loadState().users });
+  if (refused) return next(new ApiError(refused.status, refused.message));
+  const fromHead = hierarchy.headIdOf(user);
+  user.admin_head_id = null;
+  let moved = 0;
+  for (const row of s.users) {
+    if (Number(row.admin_head_id) === Number(fromHead) && Number(row.id) !== Number(user.id)) {
+      row.admin_head_id = user.id;
+      moved += 1;
+    }
+  }
+  saveState();
+  res.json({ success: true, user: publicUser(user), movedSubAdmins: moved, mode: 'lite' });
 });
 
 /* What a report is about, in words the panel can print: two opaque ids are not a row an admin
@@ -1749,6 +1884,11 @@ router.patch('/admin/users/:id/scopes', adminOnly, adminScope('manage_users'), (
   const user = loadState().users.find((u) => String(u.id) === String(req.params.id) || u.uuid === req.params.id);
   if (!user) return next(new ApiError(404, 'User not found.'));
   refuseIfDeleted(user);
+  /* Permissions are the head administrator's to grant and revoke. A sub-admin cannot widen itself,
+     and cannot widen anybody else either. */
+  if (!hierarchy.isRootAdmin(loadState().users, req.user.id)) {
+    return next(new ApiError(403, 'Only the head administrator can change an administrator\'s permissions.'));
+  }
   if (user.role !== 'admin') {
     return next(new ApiError(400, 'Only an administrator account holds permission scopes.'));
   }
