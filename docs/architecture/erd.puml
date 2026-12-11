@@ -504,7 +504,7 @@ package "Messaging and trust" {
     * id : bigint
     + thread_id : char(36)
     + sender_id : bigint
-      sender_role : enum('student','employer','admin','system')
+      sender_role : enum('student','employer','admin','provider','system')
       body : text
       read_at : datetime
       created_at : datetime
