@@ -85,8 +85,17 @@ sentence so a demo can be debugged.
 | GET | `/auth/dev-mailbox` | admin + `manage_settings` | — | 200 `{transport, messages}` — the development outbox, which holds reset links. |
 | POST | `/auth/admin/provision` | admin + `manage_users` | `email, password (8+), name, scopes[]` | 201 `{user}`. Unknown scope names are 400 before any row is written. |
 
-A registration that asks for `role:"admin"` is **400** `Admin accounts cannot be self-registered.`
-An unknown role is **400** `Invalid role specified.` A caller that leaves `role` out gets a student.
+A registration that asks for `role:"admin"` is **403** `Admin accounts can only be provisioned by an
+existing admin.` An unknown role is **400** `Invalid role specified.` A caller that leaves `role` out
+gets a student.
+
+A registration for an address that already has an account is **409** `An account with this email
+already exists.` This is the one place the API tells a caller that an address is taken, and it is a
+known gap on the record, not an oversight. Answering 401 there the way `/auth/login` does does not
+close it: a new address answers 201 with a session, so an existing one answering 401 hands a script
+the same fact in a different status. Closing it needs a confirmation step, not a status code -
+register answers the same either way, the account is usable only after the address confirms, and
+the session is issued then. That is a product change with a mail transport behind it.
 
 ## 5. Student, employer, admin
 
