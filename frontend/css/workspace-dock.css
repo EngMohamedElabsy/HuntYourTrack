@@ -2556,7 +2556,13 @@ html.hyt-reveal-fade::view-transition-new(root) {
      two different actions. Below 960 the arrow is not drawn at all (the dock is the phone bar
      there), so the pin stays as the way to hold the list open. */
   @media (min-width: 961px) {
-    .hyt-rail-pin { display: none; }
+    /* The pin rides with the list. Above 960 the foot arrow opens the list, and the pin used to
+       be hidden outright here so two chevrons would not sit side by side; the result was a
+       control that existed in the DOM at 0x0 with an accessible name, reachable by nothing. Now
+       it is not drawn while the list is closed and it is drawn at its own size whenever the list
+       is out, whichever gesture opened it, and its glyph is a pin rather than a second chevron. */
+    .hyt-rail-panel[data-state="closed"] .hyt-rail-pin,
+    .hyt-rail-panel[data-state="closing"] .hyt-rail-pin { display: none; }
   }
   .hyt-rail-pin:focus-visible {
     outline: 2px solid var(--color-primary);
