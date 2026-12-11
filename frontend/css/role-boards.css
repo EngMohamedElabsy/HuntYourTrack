@@ -314,13 +314,12 @@ body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active >
     grid-column: 1 / -1;
 }
 
-/* the count strip spans the console. It keeps its place after the headline row rather than
-   being lifted above the header: the heading stays the first thing in reading order, and a
+/* the eight KPI cards span the console. They keep their place after the headline row rather
+   than being lifted above the header: the heading stays the first thing in reading order, and a
    visual order that disagrees with the DOM is how a page loses its screen-reader sequence. */
-body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .panel-card:has(#admin-numbers) {
+body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > #admin-kpis {
     grid-column: 1 / -1;
     margin: 0;
-    padding: var(--space-4) var(--space-5);
 }
 
 body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > #admin-charts {
@@ -347,74 +346,11 @@ body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active >
     margin: 0;
 }
 
-/* the strip: eight counts in one band, divided, with the figure set in tabular numerals and the
-   label above it in small caps. A console reads as a row of instruments, not as eight cards. */
-body[data-hyt-role="admin"] #admin-numbers .hyt-num-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-    overflow: hidden;
-    background: var(--color-background);
-}
-
-body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: "icon label" "value value" "note note";
-    align-items: center;
-    gap: var(--space-1) var(--space-2);
-    border: 0;
-    border-left: 1px solid var(--color-border);
-    border-top: 1px solid var(--color-border);
-    border-radius: 0;
-    background: transparent;
-    padding: var(--space-3) var(--space-4);
-}
-
-body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile:nth-child(-n+4) {
-    border-top: 0;
-}
-
-body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile:nth-child(4n+1) {
-    border-left: 0;
-}
-
-body[data-hyt-role="admin"] #admin-numbers .hyt-num-icon {
-    grid-area: icon;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: var(--radius-md);
-}
-
-body[data-hyt-role="admin"] #admin-numbers .hyt-num-label {
-    grid-area: label;
-    margin: 0;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: .07em;
-    text-transform: uppercase;
-    color: var(--color-muted-foreground);
-}
-
-body[data-hyt-role="admin"] #admin-numbers .hyt-num-value {
-    grid-area: value;
-    margin-top: var(--space-1);
-    font-size: 1.55rem;
-    font-weight: 800;
-    line-height: 1.05;
-    letter-spacing: -.02em;
-    font-variant-numeric: tabular-nums;
-}
-
-body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile em {
-    grid-area: note;
-    margin-top: 0;
-    font-size: 0.72rem;
-    line-height: 1.35;
-    color: var(--color-muted-foreground);
-}
+/* The eight counts are cards, not a divided band. aae6b109 made them one band of cells with
+   the note that a console "reads as a row of instruments, not as eight cards"; the owner
+   looked at that on 2026-12-11 and asked for the eight cards back. The cards win, and the
+   rule that demoted them is deleted rather than left here for the next lane to obey. The
+   card itself is .hyt-kpi8-card in frontend/css/dash-vocab.css. */
 
 /* the four headline numbers under the strip: one row, compact, with the role's hue on the edge
    so they read as the same surface as the header rather than as four more tiles */
@@ -433,14 +369,10 @@ body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active >
     font-variant-numeric: tabular-nums;
 }
 
-/* the chart grid is the console's working area: two across at this width, each tile keeping its
-   own title and its own numbers, and the whole board one gap from the rail */
-body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > #admin-charts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
-}
-
-body[data-hyt-role="admin"] #admin-charts > .hyt-chart-card {
+/* the chart board is the console's working area. Its columns and the span each panel takes are
+   the vocabulary's (frontend/css/dash-vocab.css, .hyt-vgrid): one place decides the mosaic, so a
+   panel is a shape plus its data and not a hand-placed tile. */
+body[data-hyt-role="admin"] #admin-charts > .hyt-vcard {
     margin: 0;
 }
 
@@ -497,26 +429,8 @@ body[data-hyt-role="admin"] #admin-charts > .hyt-chart-card {
     body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-role-rail {
         grid-template-columns: minmax(0, 1fr);
     }
-    body[data-hyt-role="admin"] #admin-numbers .hyt-num-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile:nth-child(-n+4) {
-        border-top: 1px solid var(--color-border);
-    }
-    body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile:nth-child(-n+2) {
-        border-top: 0;
-    }
-    body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile:nth-child(4n+1) {
-        border-left: 1px solid var(--color-border);
-    }
-    body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile:nth-child(odd) {
-        border-left: 0;
-    }
     body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-ws-kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > #admin-charts {
-        grid-template-columns: minmax(0, 1fr);
     }
     body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-exec-grid-2 {
         grid-template-columns: minmax(0, 1fr);
@@ -526,18 +440,15 @@ body[data-hyt-role="admin"] #admin-charts > .hyt-chart-card {
 @media (max-width: 560px) {
     body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid,
     body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid,
-    body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-ws-kpi-grid,
-    body[data-hyt-role="admin"] #admin-numbers .hyt-num-grid {
+    body[data-hyt-role="admin"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-ws-kpi-grid {
         grid-template-columns: minmax(0, 1fr);
     }
     body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid > .hyt-kpi-card,
-    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid > .hyt-kpi-card,
-    body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile {
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid > .hyt-kpi-card {
         border-left: 0;
     }
     body[data-hyt-role="student"] .hyt-ws-section[data-ws-section="overview"].active > #hyt-kpi-grid > .hyt-kpi-card + .hyt-kpi-card,
-    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid > .hyt-kpi-card + .hyt-kpi-card,
-    body[data-hyt-role="admin"] #admin-numbers .hyt-num-tile + .hyt-num-tile {
+    body[data-hyt-role="employer"] .hyt-ws-section[data-ws-section="overview"].active > .hyt-kpi-grid > .hyt-kpi-card + .hyt-kpi-card {
         border-top: 1px solid var(--color-border);
     }
 }
