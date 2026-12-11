@@ -351,6 +351,40 @@
     return false;
   }
 
+  /* ── what a course costs ────────────────────────────────────────────────
+     A course is priced by its row and by nothing else. The row carries isFree: true, false or
+     null, and true has two meanings that a reader needs told apart:
+
+       - the platform's own pages state that its courses are free, so the course is free and there
+         is nothing to buy. It prints "Free".
+       - the row is marked free but its platform is not one of those, which is the audit case: the
+         teaching is free and the certificate is not. It prints "Free to audit".
+
+     The list below is the second half of database/registry/free-platforms.json, which names the page
+     each platform's claim rests on and is what tests/free-claims.test.js holds the catalogue to. The
+     two lists are compared there, so a platform added to one and not the other fails a test instead
+     of changing a page's words silently. */
+  var FREE_PLATFORMS = ['MIT OpenCourseWare', 'OpenLearn', 'Microsoft Learn', 'edX / Harvard CS50',
+    'Cisco NetAcad', 'Edraak', 'University of Helsinki'];
+
+  /* Which kind of free this row is: 'course', 'audit', or '' when the row claims nothing. */
+  function freeBasis(item) {
+    if (!item || item.isFree !== true) return '';
+    return FREE_PLATFORMS.indexOf(String(item.platform == null ? '' : item.platform).trim()) >= 0
+      ? 'course' : 'audit';
+  }
+
+  /* The cost in the words the row supports. A row with no verdict prints nothing rather than a
+     guess: an empty field is not "Paid", and it is not "Free" either. */
+  function cost(item) {
+    if (!item || typeof item !== 'object') return '';
+    if (item.isFree === false) return 'Paid';
+    var basis = freeBasis(item);
+    if (basis === 'course') return 'Free';
+    if (basis === 'audit') return 'Free to audit';
+    return '';
+  }
+
   return {
     isBlank: isBlank,
     raw: raw,
@@ -371,8 +405,11 @@
     dateTime: dateTime,
     month: month,
     isRawLabel: isRawLabel,
+    cost: cost,
+    freeBasis: freeBasis,
     /* exported for the test that keeps the maps honest against the shipped data */
     EMPTY: EMPTY,
+    FREE_PLATFORMS: FREE_PLATFORMS,
     TRACK_LABEL: TRACK_LABEL,
     FACULTY_LABEL: FACULTY_LABEL,
     JOB_TYPE_GROUPS: JOB_TYPE_GROUPS,
