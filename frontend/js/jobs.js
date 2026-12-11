@@ -211,15 +211,80 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     try { return new Set(JSON.parse(localStorage.getItem('hyt_job_saved_v1') || '[]')); } catch (e) { return new Set(); }
   }
 
+  /* A saved job is account state, exactly like a saved course: the bookmark writes the list this
+     page reads AND the account's own saved list, so the job turns up on the student's dashboard
+     and follows them to another device. This used to write only the local list, so a saved job
+     never reached the account at all and the dashboard had nothing to count. */
+  function signedIn() {
+    return !!(window.HYT_SERVER && window.HYT_SERVER.on() && window.HYT_SERVER.token && window.HYT_SERVER.token());
+  }
+
+  function askToSignIn() {
+    var here = window.location.pathname + window.location.search + window.location.hash;
+    if (window.HYT_AUTH_OVERLAY && typeof window.HYT_AUTH_OVERLAY.open === 'function') {
+      window.HYT_AUTH_OVERLAY.open('auth.html?error=save_requires_account&redirect=' + encodeURIComponent(here));
+    }
+  }
+
+  function paintSave(btn, saved) {
+    if (!btn) return;
+    btn.classList.toggle('is-active', !!saved);
+    btn.title = saved ? 'Saved' : 'Save this job';
+    btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+    var path = btn.querySelector('svg path');
+    if (path) path.setAttribute('fill', saved ? 'currentColor' : 'none');
+  }
+
+  function syncSaveButtons() {
+    var s = savedJobs();
+    document.querySelectorAll('.hyt-job-save[data-job-id]').forEach(function (b) {
+      paintSave(b, s.has(b.getAttribute('data-job-id')));
+    });
+  }
+
+  /* The account's saves come back in a browser that never wrote them: fold them into the local
+     set once, so a job saved on another device is not drawn here as unsaved. */
+  function hydrateSaves() {
+    if (!signedIn()) return;
+    window.HYT_SERVER.saves.list('job').then(function (rows) {
+      var s = savedJobs();
+      var changed = false;
+      (rows || []).forEach(function (r) {
+        var id = String(r.job_external || r.externalId || '');
+        if (id && !s.has(id)) { s.add(id); changed = true; }
+      });
+      if (changed) {
+        localStorage.setItem('hyt_job_saved_v1', JSON.stringify(Array.from(s)));
+        syncSaveButtons();
+      }
+    }).catch(function () {});
+  }
+
   function toggleSave(btn, id) {
     if (window.HYT_API_REQUIRED && window.HYT_API_REQUIRED.off()) {
       window.HYT_API_REQUIRED.say('Saving a job');
       return;
     }
+    if (!signedIn()) { askToSignIn(); return; }
     var s = savedJobs();
-    if (s.has(id)) { s.delete(id); btn.classList.remove('is-active'); btn.title = 'Save this job'; }
-    else { s.add(id); btn.classList.add('is-active'); btn.title = 'Saved'; }
+    var added;
+    if (s.has(id)) { s.delete(id); added = false; }
+    else { s.add(id); added = true; }
+    paintSave(btn, added);
     localStorage.setItem('hyt_job_saved_v1', JSON.stringify(Array.from(s)));
+    /* The title travels with the save so the dashboard can name the posting. A server that holds
+       the job row joins the title itself; the demo store keeps what the page knew. */
+    var call = added
+      ? window.HYT_SERVER.saves.add('job', id, { label: (btn && btn.getAttribute('data-job-title')) || null })
+      : window.HYT_SERVER.saves.list('job').then(function (rows) {
+          var row = (rows || []).filter(function (r) { return String(r.job_external || '') === String(id); })[0];
+          return row ? window.HYT_SERVER.saves.remove(row.id) : null;
+        });
+    Promise.resolve(call).catch(function (err) {
+      window.dispatchEvent(new CustomEvent('hyt:serverSaveFailed', {
+        detail: { type: 'job', id: id, added: added, message: String((err && err.message) || err) }
+      }));
+    });
   }
   window.HYT_JOBS_TOGGLE_SAVE = toggleSave;
 
@@ -324,7 +389,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       + '<a class="btn btn-primary btn-sm hyt-job-apply" href="' + esc(j.apply_url) + '" target="_blank" rel="noopener noreferrer">Apply on their site ↗</a>'
       + '<a class="hyt-icon-sq-btn hyt-job-details" title="View details" aria-label="View details" href="details.html?type=job&id=' + esc(j.__jid || '') + '">'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></a>'
-      + '<button type="button" class="hyt-icon-sq-btn hyt-job-save sys-press' + (isSaved ? ' is-active' : '') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this, \'' + esc(jid) + '\')">'
+      + '<button type="button" class="hyt-icon-sq-btn hyt-job-save sys-press' + (isSaved ? ' is-active' : '') + '" data-job-id="' + esc(jid) + '" data-job-title="' + esc(j.title || '') + '" aria-pressed="' + (isSaved ? 'true' : 'false') + '" title="' + (isSaved ? 'Saved' : 'Save this job') + '" aria-label="Save this job" onclick="window.HYT_JOBS_TOGGLE_SAVE(this, \'' + esc(jid) + '\')">'
       + '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></button>'
       + '</div>'
       + '<div class="hyt-job-flip-row"><button type="button" class="hyt-flip-trigger" title="Flip the card for the details" aria-label="Flip the card for the details" onclick="window.HYT_JOB_FLIP(this)">'
@@ -695,6 +760,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
         shownCount = {}; render();
       });
       render();
+      hydrateSaves();
     }).catch(function () {
       els.list.innerHTML = '<p class="hyt-rm-none">The posting data could not be loaded. Open the page from the site root.</p>';
     });
