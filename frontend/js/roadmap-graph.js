@@ -45,6 +45,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function blank() {
     return {
       ids: [], track: '', layout: 'canvas', pos: {}, notes: {}, custom: {},
+      /* nums is a box's own number, given once and kept; seq is the last number handed out,
+         so a number is never reused for a different box */
+      nums: {}, seq: 0,
       layers: 1, edges: [], view: { x: 28, y: 18, k: 1 }, updatedAt: 0
     };
   }
@@ -106,6 +109,14 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     s.pos = (raw.pos && typeof raw.pos === 'object') ? raw.pos : {};
     s.notes = (raw.notes && typeof raw.notes === 'object') ? raw.notes : {};
     s.custom = (raw.custom && typeof raw.custom === 'object') ? raw.custom : {};
+    s.nums = {};
+    if (raw.nums && typeof raw.nums === 'object') {
+      Object.keys(raw.nums).forEach(function (id) {
+        var n = Number(raw.nums[id]);
+        if (n > 0 && isFinite(n)) s.nums[id] = Math.round(n);
+      });
+    }
+    s.seq = Math.max(0, Math.round(Number(raw.seq) || 0));
     s.layers = Math.max(1, Math.min(24, Number(raw.layers) || 1));
     s.layout = ['tree', 'chain', 'canvas'].indexOf(raw.layout) >= 0 ? raw.layout : 'canvas';
     s.track = typeof raw.track === 'string' ? raw.track : '';
@@ -124,6 +135,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       return true;
     }).map(function (e) {
       return { id: typeof e.id === 'string' && e.id ? e.id : newEdgeId(), from: e.from, to: e.to,
+               rel: typeof e.rel === 'string' ? e.rel.slice(0, 80) : '',
                chain: e.chain === true || (!('chain' in e) && isStepId(e.from) && isStepId(e.to)) };
     });
     return s;
@@ -510,7 +522,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     var color = colorOf(c);
     var open = !!openSteps[c.id];
     var shown = open ? c.courses.slice(0, 5) : [];
-    return '<div class="hyt-node-head"><span class="hyt-step-badge" aria-hidden="true">' + rankOf(c.id) + '</span>' +
+    return '<div class="hyt-node-head"><span class="hyt-step-badge" aria-hidden="true">' + (numOf(c.id) || '') + '</span>' +
         '<h2 class="hyt-node-title">' + esc(c.title) + '</h2></div>' +
       (c.blurb ? '<p class="hyt-node-blurb">' + esc(c.blurb) + '</p>' : '') +
       '<span class="hyt-node-meta hyt-node-prov">' + logoHtml(c) + '<span class="hyt-node-prov-name">' +
@@ -585,9 +597,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     article.classList.toggle('step', !!c.step);
     node.classList.toggle('step', !!c.step);
     article.style.setProperty('--lane-color', colorOf(c));
-    node.setAttribute('aria-label', c.step
-      ? c.title + ', ' + c.layer + ' of ' + c.layers + (c.provider ? ', ' + c.provider : '') + ', ' + c.count + ' matching courses'
-      : c.title + ', ' + (c.provider || 'no provider') + (c.own ? ', your own box' : ''));
+    node.setAttribute('aria-label', nodeLabel(c));
     if (c.step) {
       node.setAttribute('aria-expanded', openSteps[c.id] ? 'true' : 'false');
       node.classList.toggle('is-open', !!openSteps[c.id]);
@@ -964,10 +974,76 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return id;
   }
 
-  function edgeLabel(edge) {
-    var from = itemFor(edge.from), to = itemFor(edge.to);
-    return 'Arrow from ' + (from ? from.title : 'a removed box') + ' to ' + (to ? to.title : 'a removed box');
+  /* ── what a line can say ──────────────────────────────────────────────────
+     A line between two boxes is a claim about them, so the claims offered are only the ones the
+     shipped catalogue can stand behind: the order two steps come in, and a skill both steps teach
+     (read from the skills the catalogue lists on the courses in each layer). A pair the data says
+     nothing about still gets a plain line, and it is drawn as exactly that - a line, with no
+     sentence invented for it. Nothing here is guessed from a title or a name. */
+  var stepSkillCache = {};
+  var skillDisplay = {};
+
+  /* the catalogue's own spelling wins, so a skill it writes as "SQL" is not renamed "Sql" here */
+  function skillLabel(key) {
+    if (skillDisplay[key]) return skillDisplay[key];
+    return String(key).replace(/(^|[\s/-])([a-z])/g, function (m, sep, ch) { return sep + ch.toUpperCase(); });
   }
+
+  function stepSkills(id) {
+    if (stepSkillCache[id]) return stepSkillCache[id];
+    var c = itemFor(id);
+    var out = [];
+    if (c && c.step && Array.isArray(c.courses)) {
+      c.courses.forEach(function (row) {
+        (row.skills || []).forEach(function (skill) {
+          var raw = String(skill || '').trim();
+          var k = raw.toLowerCase();
+          if (!k) return;
+          if (!skillDisplay[k]) skillDisplay[k] = raw;
+          if (out.indexOf(k) < 0) out.push(k);
+        });
+      });
+    }
+    stepSkillCache[id] = out;
+    return out;
+  }
+
+  function nameOf(c) { return c ? c.title : 'a removed box'; }
+
+  /* the kinds of line this pair can carry, most meaningful first */
+  function relationsFor(fromId, toId) {
+    var a = itemFor(fromId), b = itemFor(toId);
+    var out = [];
+    if (a && b && a.step && b.step) {
+      out.push({ rel: 'order', label: 'Comes first', sentence: a.title + ' comes before ' + b.title + '.' });
+      var mine = stepSkills(fromId);
+      var theirs = stepSkills(toId);
+      mine.forEach(function (k) {
+        if (theirs.indexOf(k) < 0) return;
+        out.push({ rel: 'skill:' + k, label: 'Both teach ' + skillLabel(k), sentence: 'Both teach ' + skillLabel(k) + '.' });
+      });
+    }
+    out.push({ rel: '', label: 'Just a line', sentence: 'A plain line from ' + nameOf(a) + ' to ' + nameOf(b) + '.' });
+    return out;
+  }
+
+  function relationOf(edge) {
+    var from = itemFor(edge.from), to = itemFor(edge.to);
+    var rel = String(edge.rel || '');
+    if (rel === 'order' && from && to && from.step && to.step) {
+      return { rel: rel, sentence: from.title + ' comes before ' + to.title + '.', short: from.title + ' comes before ' + to.title };
+    }
+    if (rel.indexOf('skill:') === 0 && from && to && from.step && to.step) {
+      var k = rel.slice(6);
+      if (stepSkills(edge.from).indexOf(k) >= 0 && stepSkills(edge.to).indexOf(k) >= 0) {
+        return { rel: rel, sentence: 'Both teach ' + skillLabel(k) + '.', short: 'Both teach ' + skillLabel(k) };
+      }
+    }
+    return { rel: '', sentence: 'A plain line from ' + nameOf(from) + ' to ' + nameOf(to) + '.',
+             short: 'Line from ' + nameOf(from) + ' to ' + nameOf(to) };
+  }
+
+  function edgeLabel(edge) { return relationOf(edge).short; }
 
   function syncEdges() {
     var seen = {};
@@ -1025,21 +1101,24 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
     return state.edges.some(function (e) { return e.from === from && e.to === to; });
   }
 
-  function addEdge(from, to, quiet) {
+  function addEdge(from, to, opts) {
+    var quiet = !!(opts && opts.quiet);
     if (!from || !to || from === to) return false;
     if (!itemFor(from) || !itemFor(to)) return false;
     if (hasEdge(from, to)) {
       if (!quiet) announce('Those two boxes are already joined.');
       return false;
     }
+    var rel = (opts && typeof opts.rel === 'string') ? opts.rel.slice(0, 80) : '';
+    /* a meaning is only kept when the data backs it for this pair; anything else is a plain line */
+    var allowed = relationsFor(from, to).some(function (k) { return k.rel === rel; });
+    if (!allowed) rel = '';
     pushUndo();
-    state.edges.push({ id: newEdgeId(), from: from, to: to });
+    var edge = { id: newEdgeId(), from: from, to: to, rel: rel };
+    state.edges.push(edge);
     save();
     syncEdges();
-    if (!quiet) {
-      var a = itemFor(from), b = itemFor(to);
-      announce('Arrow added: ' + a.title + ' to ' + b.title + '.', 'Undo', undo);
-    }
+    if (!quiet) announce(relationOf(edge).sentence, 'Undo', undo);
     return true;
   }
 
@@ -1562,6 +1641,12 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
   function render() {
     var host = document.getElementById('hyt-graph');
     if (!host) return;
+    /* every box has its own number before it is drawn, and a plan that arrived without one
+       is given it here once and saved, so the same plan reads the same on the next visit */
+    if (ensureNums()) save({ localOnly: true });
+    stepSkillCache = {};
+    skillDisplay = {};
+    syncJoin();
     syncLayoutButtons();
     renderRail();
     var list = items();
@@ -1861,7 +1946,92 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   /* ── toolbar, boot ──────────────────────────────────────────────────────── */
 
+  /* ── the Join row: pick two boxes and what the line means ──────────────────
+     This is the visible way to join two things. It lists the kinds of line the two chosen boxes
+     can carry and nothing else, and it says the sentence the line will make before the line is
+     drawn, so a person is never guessing what an arrow is going to mean. */
+  function joinSelects() {
+    return {
+      from: document.getElementById('hyt-join-from'),
+      to: document.getElementById('hyt-join-to'),
+      kind: document.getElementById('hyt-join-kind'),
+      add: document.getElementById('hyt-join-add'),
+      why: document.getElementById('hyt-join-why')
+    };
+  }
+
+  function joinOption(sel, value, text) {
+    var o = document.createElement('option');
+    o.value = value;
+    o.textContent = text;
+    sel.appendChild(o);
+  }
+
+  function boxOptionLabel(c) {
+    var n = c.step ? numOf(c.id) : 0;
+    return (n ? n + '. ' : '') + c.title;
+  }
+
+  function syncJoin() {
+    var el2 = joinSelects();
+    if (!el2.from || !el2.to) return;
+    var list = items();
+    var key = list.map(function (c) { return c.id; }).join('|');
+    if (el2.from.getAttribute('data-boxes') !== key) {
+      var keepFrom = el2.from.value, keepTo = el2.to.value;
+      el2.from.innerHTML = '';
+      el2.to.innerHTML = '';
+      list.forEach(function (c) {
+        joinOption(el2.from, c.id, boxOptionLabel(c));
+        joinOption(el2.to, c.id, boxOptionLabel(c));
+      });
+      if (keepFrom && list.some(function (c) { return c.id === keepFrom; })) el2.from.value = keepFrom;
+      if (keepTo && list.some(function (c) { return c.id === keepTo; })) el2.to.value = keepTo;
+      if (list.length > 1 && el2.to.value === el2.from.value) {
+        el2.to.selectedIndex = el2.from.selectedIndex === 0 ? 1 : 0;
+      }
+      el2.from.setAttribute('data-boxes', key);
+    }
+    syncJoinKinds();
+  }
+
+  function syncJoinKinds() {
+    var el2 = joinSelects();
+    if (!el2.kind) return;
+    var from = el2.from ? el2.from.value : '';
+    var to = el2.to ? el2.to.value : '';
+    var kinds = (from && to && from !== to) ? relationsFor(from, to) : [];
+    var key = kinds.map(function (k) { return k.rel; }).join('|');
+    if (el2.kind.getAttribute('data-kinds') !== key) {
+      var keep = el2.kind.value;
+      el2.kind.innerHTML = '';
+      if (!kinds.length) joinOption(el2.kind, '', 'Pick two boxes');
+      kinds.forEach(function (k) { joinOption(el2.kind, k.rel, k.label); });
+      if (keep && kinds.some(function (k) { return k.rel === keep; })) el2.kind.value = keep;
+      el2.kind.setAttribute('data-kinds', key);
+    }
+    var chosen = kinds.filter(function (k) { return k.rel === el2.kind.value; })[0] || kinds[0];
+    if (el2.why) el2.why.textContent = chosen ? chosen.sentence : 'Pick two different boxes to join them.';
+    if (el2.add) el2.add.disabled = !chosen;
+  }
+
+  function wireJoin() {
+    var el2 = joinSelects();
+    if (!el2.from || !el2.to || !el2.kind || !el2.add) return;
+    el2.from.addEventListener('change', syncJoinKinds);
+    el2.to.addEventListener('change', syncJoinKinds);
+    el2.kind.addEventListener('change', syncJoinKinds);
+    el2.add.addEventListener('click', function () {
+      var from = el2.from.value, to = el2.to.value;
+      if (!from || !to || from === to) { announce('Pick two different boxes to join them.'); return; }
+      var rel = el2.kind.value;
+      var made = addEdge(from, to, { rel: rel });
+      if (made) { syncJoin(); }
+    });
+  }
+
   function wireToolbar() {
+    wireJoin();
     Array.prototype.forEach.call(document.querySelectorAll('[data-layout]'), function (b) {
       b.addEventListener('click', function () {
         var next = b.getAttribute('data-layout');
@@ -1930,8 +2100,34 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
      spaced by its real height so the arrow between them stays in the gap */
   function isStepId(id) { return String(id).indexOf('step:') === 0; }
 
-  // the numeral a box carries is its place in the arrangement, not the authored layer
-  function rankOf(id) {
+  /* The numeral a box carries is its own. It is handed out once, when the box joins the plan,
+     and kept in state.nums from then on, so dragging a box, moving it with the arrow keys, or
+     changing which box it hangs under changes where it sits and nothing else. A number read off
+     a box's place in the arrangement rewrites itself the moment anything moves, which is the
+     same defect as a save whose id was rebuilt from something that moves: a value that should be
+     stable, recomputed from something that is not. Place is still readable - the ladder is drawn
+     in order - it is just not what the number means. */
+  function numOf(id) {
+    var n = Number(state.nums[id]);
+    return n > 0 && isFinite(n) ? n : 0;
+  }
+
+  /* a plan saved before numbers were kept gets them once, in the order it is arranged now, and
+     keeps them from then on; a box that comes back keeps the number it left with */
+  function ensureNums() {
+    var changed = false;
+    state.ids.forEach(function (id) {
+      var c = itemFor(id);
+      if (!c || !c.step || numOf(id)) return;
+      state.seq = Math.max(state.seq, 0) + 1;
+      state.nums[id] = state.seq;
+      changed = true;
+    });
+    return changed;
+  }
+
+  // where a box sits in the ladder right now: 1 at the top. This is read, never written.
+  function placeOf(id) {
     var n = 0;
     for (var i = 0; i < state.ids.length; i++) {
       var c = itemFor(state.ids[i]);
@@ -1940,6 +2136,13 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (state.ids[i] === id) return n;
     }
     return 0;
+  }
+
+  function nodeLabel(c) {
+    if (!c.step) return c.title + ', ' + (c.provider || 'no provider') + (c.own ? ', your own box' : '');
+    var n = numOf(c.id);
+    return c.title + (n ? ', step ' + n : '') + (c.provider ? ', ' + c.provider : '') +
+      ', ' + c.count + ' matching courses';
   }
 
   function stepIds() {
@@ -2010,20 +2213,17 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       rebuildChain();
     }
     restackSteps();
+    /* the boxes keep the numbers they were given; only where they sit changed */
     var total = stepIds().length;
     stepIds().forEach(function (sid) {
       var node = nodeEls[sid];
       var item = itemFor(sid);
       if (!node || !item) return;
-      var r = rankOf(sid);
-      var badge = node.querySelector('.hyt-step-badge');
-      if (badge) badge.textContent = String(r);
-      node.setAttribute('aria-label', item.title + ', ' + r + ' of ' + total +
-        (item.provider ? ', ' + item.provider : '') + ', ' + item.count + ' matching courses');
+      node.setAttribute('aria-label', nodeLabel(item));
     });
     syncEdges();
     save();
-    if (changed) announce('Moved ' + c.title + ' to ' + rankOf(id) + ' of ' + total + '.');
+    if (changed) announce('Moved ' + c.title + ' to place ' + placeOf(id) + ' of ' + total + '.');
   }
 
   function stackChain() {
@@ -2121,6 +2321,7 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
       if (clear) clear.addEventListener('click', function () {
         pushUndo();
         state.ids = []; state.pos = {}; state.notes = {}; state.custom = {}; state.edges = []; state.layers = 1;
+        state.nums = {}; state.seq = 0;
         save(); render(); ownLayerOptions();
         announce('Roadmap cleared for this track.', 'Undo', undo);
       });
@@ -2148,6 +2349,9 @@ var HYT_DATA_BASE = (function () { return /\/pages\//.test(location.pathname) ? 
 
   window.HYT_ROADMAP = {
     get state() { return state; },
+    /* read-only: the kinds of line a pair of boxes can carry, so a test can hold the Join row
+       to the data instead of to a hard-coded list */
+    relationsFor: relationsFor,
     render: render,
     save: save,
     undo: undo,
