@@ -1,13 +1,21 @@
 'use strict';
 /*
- * A removed account stays removed.
+ * A deleted account stays deleted.
  *
- * The delete control is a soft delete: the row survives so the reports and applications it owns
- * keep pointing at a real account. The account list is what an administrator works from, and a
- * second operator can remove a row while that list is open on someone else's screen. Pressing
- * "activate" on that stale row used to set the tombstone back to active, which cleared the
- * deletion, left the account's password working, and brought a removed administrator back into
- * the console with the scopes it had before. These assertions are the guard on that path.
+ * The delete control is permanent: the row leaves the database, and so does what belonged to it.
+ * Two things still have to hold, and they are what this file guards:
+ *
+ *   1. Nothing can bring the account back. A stale row on another operator's screen, a second
+ *      press of delete, a status change, a role change, a scope change - every one of them finds
+ *      no account and says so, instead of writing to a row the console no longer lists.
+ *   2. The account really is gone: it cannot sign in, it is not a row in the account list, and a
+ *      tombstone query does not find it either. That last assertion is the difference between a
+ *      delete and a flag, and it is the one this file exists to make.
+ *
+ * (Until this change the delete was a soft one: the row stayed as a 'deleted' tombstone and could
+ * not be revived. The revive path was the original defect - "activate" on a stale row set the
+ * tombstone back to active and the account's password worked again - so both the revive guard and
+ * the row's disappearance are checked here.)
  */
 const test = require('node:test');
 const assert = require('node:assert');
@@ -54,23 +62,24 @@ test('a removed account cannot be brought back from a stale row', async () => {
 
     const removed = await call('DELETE', '/admin/users/' + id, admin.token);
     assert.strictEqual(removed.status, 200, 'the first delete removes the account');
-    assert.strictEqual(removed.json.status, 'deleted', 'the row is a tombstone');
+    assert.strictEqual(removed.json.mode, 'purged', 'the delete is permanent, not a flag');
+    assert.strictEqual(removed.json.removed.accounts, 1, 'one account row was deleted');
 
     const signedIn = await login(email, password);
     assert.notStrictEqual(signedIn.status, 200, 'a removed account cannot sign in');
 
+    /* Nothing can revive it: every write aimed at the old id finds no account at all, which is a
+       stronger answer than the tombstone's 409 and is the one a permanent delete owes. */
     for (const [method, route, body] of [
       ['PATCH', '/admin/users/' + id + '/status', { status: 'active' }],
       ['PATCH', '/admin/users/' + id + '/role', { role: 'admin' }],
       ['PATCH', '/admin/users/' + id + '/scopes', { scopes: ['manage_users', 'manage_settings'] }],
+      ['DELETE', '/admin/users/' + id, null],
     ]) {
       const res = await call(method, route, admin.token, body);
-      assert.strictEqual(res.status, 409, `${method} ${route} on a removed account answers 409, got ${res.status}`);
-      assert.match(String(res.json && res.json.error), /has been removed/, `${method} ${route} says the account is gone`);
+      assert.strictEqual(res.status, 404, `${method} ${route} on a deleted account answers 404, got ${res.status}`);
+      assert.match(String(res.json && res.json.error), /not found|has been removed/i, `${method} ${route} says the account is gone`);
     }
-
-    const second = await call('DELETE', '/admin/users/' + id, admin.token);
-    assert.strictEqual(second.status, 409, 'pressing delete twice says the account is already removed');
 
     const again = await login(email, password);
     assert.notStrictEqual(again.status, 200, 'the removed account still cannot sign in after those attempts');
@@ -78,13 +87,74 @@ test('a removed account cannot be brought back from a stale row', async () => {
     const live = await call('GET', '/admin/users', admin.token);
     assert.ok(!(live.json.users || []).some((u) => u.email === email), 'the removed account is not a row in the working list');
 
+    /* The row is gone from the store itself, not only from the list the console reads. */
+    const store = JSON.parse(require('node:fs').readFileSync(stateFile, 'utf8'));
+    assert.ok(!store.users.some((u) => u.email === email), 'the account row is gone from the store');
     const tombstones = await call('GET', '/admin/users?status=deleted', admin.token);
-    const row = (tombstones.json.users || []).find((u) => u.email === email);
-    assert.ok(row, 'the tombstone is still on record');
-    assert.strictEqual(row.status, 'deleted', 'the tombstone is still deleted');
+    assert.ok(!(tombstones.json.users || []).some((u) => u.email === email), 'and there is no tombstone to find');
+
+    /* The account it had signed in with lost its session with the row. */
+    const stale = await call('GET', '/auth/me', target.token);
+    assert.notStrictEqual(stale.status, 200, 'a token issued to a deleted account no longer answers');
   } finally {
     await new Promise((resolve) => server.close(resolve));
     try { require('node:fs').unlinkSync(stateFile); } catch (e) { /* nothing to clean */ }
+  }
+});
+
+/* A row left behind by the OLD soft delete is still a tombstone, and every write to it is refused
+   rather than writing to an account the console no longer lists. A database that ran the earlier
+   version still holds these rows, so the guard has to stay. */
+test('a tombstone left by the old soft delete refuses every write', async () => {
+  const fs = require('node:fs');
+  /* One process, one lite state: the file path was resolved when env was first required, so the
+     tombstone is put into the state the server is already holding rather than into a new file. */
+  const { loadState, saveState } = require('../backend/lite/state');
+  const stateFile = require('../backend/config/env').liteStateFile;
+  process.env.DATABASE_MODE = 'lite';
+  process.env.SEED_DEMO_ADMIN = 'true';
+  process.env.LITE_ADMIN_PASSWORD = 'AdminLocal2026!';
+
+  const state = loadState();
+  const tombstoneId = 900001;
+  state.users = state.users.filter((u) => u.id !== tombstoneId);
+  state.users.push({
+    id: tombstoneId, uuid: 'tombstone-1', email: 'gone@huntyourtrack.local', full_name: 'Gone Account',
+    password_hash: 'x', role: 'admin', status: 'deleted', scopes: ['manage_users'],
+    created_at: '2026-01-01T00:00:00.000Z',
+  });
+  saveState();
+
+  const { createApp } = require('../backend/app');
+  const server = createApp({ mode: 'lite' }).listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+  const base = 'http://127.0.0.1:' + server.address().port + '/api/v1';
+  const call = async (method, route, token, body) => {
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const res = await fetch(base + route, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    const text = await res.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch (e) { json = null; }
+    return { status: res.status, json };
+  };
+  try {
+    const login = await call('POST', '/auth/login', null, { email: 'admin@huntyourtrack.local', password: 'AdminLocal2026!' });
+    const token = login.json && login.json.token;
+    assert.ok(token, 'the seeded administrator can sign in');
+    for (const [method, route, body] of [
+      ['PATCH', '/admin/users/tombstone-1/status', { status: 'active' }],
+      ['PATCH', '/admin/users/tombstone-1/role', { role: 'student' }],
+      ['PATCH', '/admin/users/tombstone-1/scopes', { scopes: [] }],
+      ['DELETE', '/admin/users/tombstone-1', null],
+    ]) {
+      const res = await call(method, route, token, body);
+      assert.strictEqual(res.status, 409, `${method} ${route} on a tombstone answers 409, got ${res.status}`);
+      assert.match(String(res.json && res.json.error), /has been removed/, `${method} ${route} says the account is gone`);
+    }
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    try { fs.unlinkSync(stateFile); } catch (e) { /* nothing to clean */ }
   }
 });
 
