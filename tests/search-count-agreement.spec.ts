@@ -5,9 +5,12 @@ import { test, expect } from '@playwright/test';
    its own tabs. They agreed by luck rather than by construction, and a deployed build shipped
    where the count settled on a number neither surface could reach.
 
-   This pins the two together for the same query, and pins the results page's own arithmetic: the
-   Courses, Internships, Jobs and Providers tabs have to add up to All. A query that matches
-   nothing is in the list on purpose - the tabs have to agree on zero as well as on thousands. */
+   This pins the two together for the same query: the Courses count the results page prints has to
+   equal the Courses count the header dropdown prints. The tabs no longer add up to a printed All,
+   because the All tab names no count - its old total added the providers tab, whose rows are the
+   course rows again, so it counted the same rows twice while reading as "results" - and that
+   removal is pinned in search-jobs.spec.ts instead. A query that matches nothing is in the list
+   on purpose: the two surfaces have to agree on zero as well as on thousands. */
 
 const QUERIES = ['data', 'python', 'zzzznotathing'];
 
@@ -57,12 +60,7 @@ for (const query of QUERIES) {
     );
 
     const courses = await tabCount(page, 'courses');
-    const internships = await tabCount(page, 'internships');
-    const jobs = await tabCount(page, 'jobs');
-    const orgs = await tabCount(page, 'orgs');
-    const all = await tabCount(page, 'all');
 
     expect(courses, `the results page counts ${courses} courses for "${query}", the dropdown counted ${dropdownCount}`).toBe(dropdownCount);
-    expect(courses + internships + jobs + orgs, `the four tabs do not add up to All (${all}) for "${query}"`).toBe(all);
   });
 }
