@@ -36,10 +36,21 @@ reorganised 2026-12-08)
 1. **English-only interface:** the interface is English and left to right, with no translated chrome.
    The catalog still ships 1,757 Arabic-language editions, because those are course titles a provider
    published in Arabic: the rule is about the interface, not about the rows.
-2. **Zero Mock Data / Zero Fake Media:** All courses & internships use verified `HTTP 200` URLs & authentic thumbnails.
+2. **Zero Mock Data / Zero Fake Media:** every course, internship and job row is a record the collector read from a provider, and every card's picture comes from the provider's own server. A row is not a claim that its link still answers: the catalogue is a snapshot, and rule 6 says what that does and does not promise.
 3. **Strict Logo Policy:** All curated partner logos preserved (`frontend/assets/logos/`).
 4. **Mandatory Pre-Push Security Gate:** `.env`, `.env.*`, `local-credentials.csv`, and `backend/node_modules/` remain gitignored; `git status` and `git diff --cached` audited before every push.
 5. **A grid of labels is an instrument that lies:** reading marks off a crowded contact sheet made the logo lane name the French government marque on Clayton Christensen Institute when it was on Clermont Auvergne University. The mistake was caught by the per-file sheet, where the provider name is printed under each file, and it is recorded rather than quietly fixed: marks are judged one file at a time, every verdict carries a date and who checked it (`scripts/logos/mark-verdicts.json`), and a mark is drawn only when its source is named or its content was checked against the institution.
+6. **A catalogue row is a snapshot, not an availability claim.** No sentence, badge or field says a course is
+   open, running or current. No course row carries a start date, an end date or any other state (6,712 rows have
+   `startDate` and `endDate` present and empty, 3,354 have no such keys, none carries a real value), and the
+   shipped export carries `verifiedAt` on 0 of its 10,066 rows, so the site cannot know whether a course is
+   still running. The statement is printed where the rows are: the courses page (dated from `counts.json`),
+   the home page's courses section, a provider's course list, a single course's details page, and the README.
+   A course card's button says "Enroll free" because the row's own source says the course is free; it is not
+   a claim that enrolment is open today. Jobs are the one collection that carries a per-row sighting - `verification`
+   reads "ATS feed returned this posting on <date>" on all 2,500 rows - and that sentence, with its date and how
+   the row was seen, is the shape a course field would have to take before any course page claims more than
+   the snapshot.
 
 ### Known accepted trades
 - **The courses page carries about 0.025 of CLS at mobile**, from the sticky bar reserving its height after
