@@ -2922,7 +2922,7 @@ html[data-accent="rose"] { --color-primary: var(--danger-600); --color-primary-d
 @property --hyt-sweep-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
 html.hyt-reveal-sweep::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
 html.hyt-reveal-sweep::view-transition-new(root) {
-  animation: hyt-theme-sweep var(--hyt-theme-dur, 520ms) var(--hyt-theme-ease, linear) forwards;
+  animation: hyt-theme-sweep var(--hyt-theme-dur, 620ms) var(--hyt-theme-ease, cubic-bezier(0.22, 0.61, 0.36, 1)) forwards;
   mix-blend-mode: normal;
   -webkit-mask-image: radial-gradient(circle at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%), var(--mask-opaque) calc(var(--hyt-sweep-r) * 0.94), transparent var(--hyt-sweep-r));
   mask-image: radial-gradient(circle at var(--hyt-reveal-x, 50%) var(--hyt-reveal-y, 50%), var(--mask-opaque) calc(var(--hyt-sweep-r) * 0.94), transparent var(--hyt-sweep-r));
