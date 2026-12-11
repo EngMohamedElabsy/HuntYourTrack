@@ -783,7 +783,9 @@ body.hyt-reduced-motion *::after {
 
 .hyt-dock-btn.active {
   background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
-  color: #ffffff;
+  /* the palette's own ink for an accent fill, not white: PEARL and CHARCOAL put a pale accent under
+     this label, where white measured 2.87 and 2.93 */
+  color: var(--brand-ink, #ffffff);
   box-shadow: 0 6px 16px rgba(14, 165, 233, 0.35);
 }
 
