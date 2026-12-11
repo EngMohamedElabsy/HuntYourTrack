@@ -139,6 +139,14 @@
       var rows = Array.isArray(data) ? data : (data && data.courses) || [];
       var byId = {};
       rows.forEach(function (c) { if (c && c.id) byId[String(c.id)] = c; });
+      // A saved roadmap node stores an id, and that id may have been merged into another row.
+      // Register both key shapes so a node saved before the merge keeps its name and keeps opening.
+      if (window.HYT_COURSE_ALIASES) {
+        Object.keys(window.HYT_COURSE_ALIASES).forEach(function (old) {
+          var target = window.HYT_COURSE_ALIASES[old];
+          if (byId[target]) { byId[old] = byId[target]; byId['c:' + old] = byId[target]; }
+        });
+      }
       state.catalogue = { rows: rows, byId: byId };
       return state.catalogue;
     });

@@ -150,6 +150,7 @@
     <script src="../js/components.js"></script>
     <script src="../js/description-shards.js"></script>
     <script src="../js/messages.js"></script>
+    <script src="../js/course-ids.js"></script>
     <script>
         /* Every stored value this page prints goes through js/labels.js: a posting's type arrives as
            "fulltime_permanent", a course's language as "ar", and neither is a word to put on a page.
@@ -178,7 +179,9 @@
 
             const params = new URLSearchParams(window.location.search);
             let type = params.get('type') || 'course';
-            let id = params.get('id') || '';
+            // a saved link can name an id that was merged into another row; resolve it through the
+            // one map rather than 404ing on a course that still exists under its survivor.
+            let id = window.hytResolveCourseId ? window.hytResolveCourseId(params.get('id') || '') : (params.get('id') || '');
 
             // This page needs one course row, not the catalogue. Ask the shard for it first: one
             // file of about a hundred kilobytes instead of the 1.77 MB gzipped catalogue and the
