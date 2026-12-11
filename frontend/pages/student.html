@@ -46,6 +46,8 @@
     <link rel="stylesheet" href="../css/role-boards.css">
   <!-- the roadmap surface's own styles, the same file the public page links -->
   <link rel="stylesheet" href="../css/roadmap-surface.css" />
+  <!-- the achievements card: the student's own record, and the three states it can be in -->
+  <link rel="stylesheet" href="../css/achievements.css" />
 
   <script src="../js/rail-prepaint.js"></script>
   <link rel="stylesheet" href="../css/for-you.css" />
@@ -515,6 +517,59 @@
       </div>
     </section>
 
+    <!-- Section 3b: Achievements. The student's own record of what they finished, with the
+         evidence behind each line and what that evidence actually proves. A student with no CV
+         starts here: nothing on this card needs a file to exist, and nothing on it needs a
+         server. js/achievements.js draws the rows; the roadmap draws the ones with evidence as
+         done boxes. -->
+    <section class="hyt-ws-section" data-ws-section="achievements">
+      <div class="hyt-section-head">
+        <div>
+          <h1>Achievements &amp; Certificates</h1>
+          <p class="text-muted">What you finished, what you can show for it, and which of those two things each line is.</p>
+        </div>
+      </div>
+      <div id="student-strip-achievements"></div>
+      <div class="hyt-ach-layout">
+        <div class="hyt-panel-card" id="ach-add-card">
+          <h2 style="font-size:1.1rem;">Add an achievement</h2>
+          <form id="ach-form" novalidate>
+            <div class="hyt-ach-field">
+              <label for="ach-title">What you finished</label>
+              <input type="text" id="ach-title" maxlength="120" autocomplete="off" placeholder="Python for Everybody" />
+            </div>
+            <div class="hyt-ach-pair">
+              <div class="hyt-ach-field">
+                <label for="ach-issuer">Who issued it</label>
+                <input type="text" id="ach-issuer" maxlength="80" autocomplete="off" placeholder="Coursera" />
+              </div>
+              <div class="hyt-ach-field">
+                <label for="ach-finished">Finished</label>
+                <input type="month" id="ach-finished" />
+              </div>
+            </div>
+            <div class="hyt-ach-field">
+              <label for="ach-file">Certificate file</label>
+              <input type="file" id="ach-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.docx" />
+            </div>
+            <p class="hyt-ach-hint">PDF, PNG, JPG, TXT or DOCX. The file is copied into this browser, never uploaded, and it does not follow you to another device.</p>
+            <div class="hyt-ach-field">
+              <label for="ach-link">Or a link to the issuer's page</label>
+              <input type="url" id="ach-link" autocomplete="off" placeholder="https://coursera.org/verify/..." />
+            </div>
+            <p class="hyt-ach-hint">A link is checked against the issuer's own certificate address. That checks the address, not that you finished.</p>
+            <button type="submit" class="btn btn-primary" id="ach-save">Save this achievement</button>
+            <p class="hyt-ach-status" id="ach-status" role="status"></p>
+          </form>
+          <p class="hyt-ach-store">Everything here lives in this browser. Nothing is uploaded, nothing reaches another device, and clearing this site's data deletes it. A file too large to keep is not kept, and the card says so rather than pretending it was saved.</p>
+        </div>
+        <div class="hyt-panel-card" id="ach-list-card">
+          <h2 style="font-size:1.1rem;">Your achievements</h2>
+          <div id="ach-list"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- Section 4: Saved & Applications -->
     <section class="hyt-ws-section" data-ws-section="saved">
       <div class="hyt-section-head">
@@ -681,6 +736,7 @@
   <script src="../js/opportunities.js"></script>
   <!-- the roadmap's behaviour: the plan canvas, then the connection map. Same two files the
        public page loads, in the same order. -->
+  <script src="../js/achievements.js"></script>
   <script src="../js/roadmap-graph.js"></script>
   <script src="../js/roadmap-map.js"></script>
   <script src="../js/workspace-dock.js"></script>
